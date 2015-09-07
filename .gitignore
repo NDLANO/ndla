@@ -1,0 +1,6 @@
+*.iml
+/.idea
+/.history
+/target
+**/target
+**/.DS_Store
