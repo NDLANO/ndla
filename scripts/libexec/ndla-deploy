@@ -5,7 +5,7 @@
 # Exmaple: Deploy image-api to test
 #    ndla deploy test image-api
 
-# TODO: Sort out autocomplete-problems. 
+# provide ndla completions
 
 # Check if all necessary env-variables are set
 # TODO: When more scripts appear, move to common script
@@ -20,6 +20,19 @@ fi
 if [ -z "$NDLA_DEPLOY" ]; then
 	echo "NDLA_DEPLOY is not set. Exiting"
 	exit 1
+fi
+
+components="image-api"
+
+if [ "$1" = "--complete" ]; then
+  if [ "$#" = "1" ]; then
+	echo `ls -d $NDLA_DEPLOY/environments/*/ | rev | cut -d'/' -f2 | rev`
+	exit 0
+  elif [ "$#" = "2" ]; then
+	echo "$components"
+	exit 0
+  fi
+  exit 0
 fi
 
 if [ -z "$1" ]; then
@@ -38,27 +51,51 @@ PROJECT="ndla/$component"
 VERSION_NUMBER=`grep "NDLAComponentVersion = " $NDLA_HOME/$component/build.sbt | sed 's/.*NDLAComponentVersion = //' | sed 's/"//g'`
 VER="v$VERSION_NUMBER"
 GIT_HASH=`git --git-dir $NDLA_HOME/image-api/.git log --pretty=format:%h -n 1`
-
 VERSION=${VER}_${GIT_HASH}
 EC2_PK="$NDLA_DEPLOY/environments/$environment/amazon/NDLA.pem"
-echo "Version is $VERSION"
 
 source "$NDLA_DEPLOY/environments/$environment/$component.properties"
 
+# Check for required parameters
+if [ -z "$EC2_CONTAINER" ]; then
+	echo "EC2_CONTAINER not defined. Exiting..."
+	exit 1
+fi
+
+if [ -z "$DOCKER_PORT" ]; then
+	echo "DOCKER_PORT not defined. Exiting..."
+	exit 1
+fi
+
+if [ -z "$DOCKER_LOG_VOLUME" ]; then
+	echo "DOCKER_LOG_VOLUME not defined. Exiting..."
+	exit 1
+fi
+
+if [ -z "$HOST_BIND_PORT" ]; then
+	echo "HOST_BIND_PORT not defined. Exiting..."
+	exit 1
+fi
+
 SSH="ssh -i $EC2_PK $EC2_CONTAINER"
 
+echo
 echo ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>"
-echo "> DEPLOY $PROJECT:$VERSION with options : $SSH                   "
+echo ">>> DEPLOY: $PROJECT:"
+echo ">>> VERSION: $VERSION"
+echo ">>> TO: $environment"
+echo ">>> HOST: $EC2_CONTAINER"
 echo ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>"
+echo
 
 set -e
 
 echo '>>> Pushing local image to Docker Hub'
-#docker push $PROJECT:$VERSION
+docker push $PROJECT:$VERSION
 
 echo '>>> Get old container id'
 CID=$($SSH docker ps | grep "$PROJECT" | awk '{print $1}')
-echo "Old container id: "$CID
+echo ">>> Old container id: "$CID
 
 echo '>>> Stopping old container'
 if [ "$CID" != "" ];
