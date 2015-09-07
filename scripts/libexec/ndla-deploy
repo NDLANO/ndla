@@ -103,5 +103,11 @@ then
   $SSH docker stop $CID
 fi
 
+echo '>>> Copying env-file'
+scp -i $EC2_PK "$NDLA_DEPLOY/environments/$environment/$component.properties" "$EC2_CONTAINER:"
+
 echo '>>> Starting new container'
-$SSH docker run -p $HOST_BIND_PORT:$DOCKER_PORT -d --restart=always -t -v $DOCKER_LOG_VOLUME:/log $PROJECT:$VERSION
+$SSH docker run -p $HOST_BIND_PORT:$DOCKER_PORT --env-file=$component.properties -d --restart=always -t -v $DOCKER_LOG_VOLUME:/log $PROJECT:$VERSION
+
+echo '>>> Removing env-file'
+$SSH rm $component.properties
