@@ -22,7 +22,7 @@ if [ -z "$NDLA_DEPLOY" ]; then
 	exit 1
 fi
 
-components="image-api"
+components="image-api image-search"
 
 if [ "$1" = "--complete" ]; then
   if [ "$#" = "1" ]; then
@@ -48,9 +48,9 @@ environment=$1
 component=$2
 
 PROJECT="ndla/$component"
-VERSION_NUMBER=`grep "NDLAComponentVersion = " $NDLA_HOME/$component/build.sbt | sed 's/.*NDLAComponentVersion = //' | sed 's/"//g'`
+VERSION_NUMBER=`grep "NDLAComponentVersion=" $NDLA_HOME/$component/build.properties | sed 's/.*NDLAComponentVersion=//' | sed 's/"//g'`
 VER="v$VERSION_NUMBER"
-GIT_HASH=`git --git-dir $NDLA_HOME/image-api/.git log --pretty=format:%h -n 1`
+GIT_HASH=`git --git-dir $NDLA_HOME/$component/.git log --pretty=format:%h -n 1`
 VERSION=${VER}_${GIT_HASH}
 EC2_PK="$NDLA_DEPLOY/environments/$environment/amazon/NDLA.pem"
 
@@ -59,11 +59,6 @@ source "$NDLA_DEPLOY/environments/$environment/$component.properties"
 # Check for required parameters
 if [ -z "$APPLICATION_PORT" ]; then
 	echo "APPLICATION_PORT not defined. Exiting..."
-	exit 1
-fi
-
-if [ -z "$DOCKER_LOG_VOLUME" ]; then
-	echo "DOCKER_LOG_VOLUME not defined. Exiting..."
 	exit 1
 fi
 
@@ -115,8 +110,13 @@ if [ "$environment" != "local" ]; then
 fi
 
 
+LOG_VOLUME=""
+if [ "$HOST_LOG_VOLUME" != "" ] && [ "$DOCKER_LOG_VOLUME" != "" ]; then
+	LOG_VOLUME="-v $HOST_LOG_VOLUME:$DOCKER_LOG_VOLUME"
+fi
+
 echo '>>> Starting new container'
-$SSH docker run -p $HOST_BIND_PORT:$APPLICATION_PORT --env-file=$envfile -d --restart=always -t -v $DOCKER_LOG_VOLUME:/log $PROJECT:$VERSION
+$SSH docker run -p $HOST_BIND_PORT:$APPLICATION_PORT --env-file=$envfile -d --restart=always -t $LOG_VOLUME $PROJECT:$VERSION
 
 if [ "$environment" != "local" ]; then
 	echo '>>> Removing env-file'
