@@ -87,7 +87,10 @@ echo
 
 set -e
 
+HOST_ADDR=`boot2docker ip`
 if [ "$environment" != "local" ]; then
+	HOST_ADDR=`$SSH ip -4 -o addr show eth0 | awk '{print $4}' | cut -d'/' -f1`
+
 	echo '>>> Pushing local image to Docker Hub'
 	docker push $PROJECT:$VERSION
 fi
@@ -116,7 +119,7 @@ if [ "$HOST_LOG_VOLUME" != "" ] && [ "$DOCKER_LOG_VOLUME" != "" ]; then
 fi
 
 echo '>>> Starting new container'
-$SSH docker run -p $HOST_BIND_PORT:$APPLICATION_PORT --env-file=$envfile -d --restart=always -t $LOG_VOLUME $PROJECT:$VERSION
+$SSH docker run -p $HOST_BIND_PORT:$APPLICATION_PORT --env-file=$envfile -d --restart=always -t -e "HOST_ADDR=$HOST_ADDR" $LOG_VOLUME $PROJECT:$VERSION
 
 if [ "$environment" != "local" ]; then
 	echo '>>> Removing env-file'
