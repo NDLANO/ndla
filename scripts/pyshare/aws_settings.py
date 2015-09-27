@@ -7,7 +7,10 @@ import os
 
 # Config-file constants
 subnet = 'subnet_id'
-proxy_server_ec2 = 'proxy_server_ec2_id'
+proxy_server = 'proxy_server'
+ec2 = 'ec2'
+ec2_id = 'ec2_id'
+security_group = 'security_group_id'
 
 def validate_environment():
     """Validates that necessary environment variables are set"""
