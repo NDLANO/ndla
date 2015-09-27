@@ -20,9 +20,9 @@ def find_id_in_config_file(id_type, *keys):
         if len(inner_keys) == 1:
             return config_dict.get(inner_keys[0])
         else:
-            return get_value_from_config(config_dict.get(inner_keys[0]), inner_keys[1:])
+            return get_value_from_config(config_dict.get(inner_keys[0]), *inner_keys[1:])
 
-    id_value = get_value_from_config(aws_information, keys)
+    id_value = get_value_from_config(aws_information, *keys)
     if not id_value:
         print('No {} found in config file. Creating a new one.'.format(id_type))
     else:
