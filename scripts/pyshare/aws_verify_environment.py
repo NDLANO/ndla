@@ -12,15 +12,18 @@ from netaddr import IPNetwork
 import aws_settings as settings
 
 ec2 = None
+vpc = None
+subnet = None
 aws_information = {}
 
 
 def find_id_in_config_file(id_type, *keys):
     def get_value_from_config(config_dict, *inner_keys):
-        if len(inner_keys) == 1:
-            return config_dict.get(inner_keys[0])
+        temp_value = config_dict.get(inner_keys[0])
+        if len(inner_keys) == 1 or temp_value is None:
+            return temp_value
         else:
-            return get_value_from_config(config_dict.get(inner_keys[0]), *inner_keys[1:])
+            return get_value_from_config(temp_value, *inner_keys[1:])
 
     id_value = get_value_from_config(aws_information, *keys)
     if not id_value:
@@ -39,37 +42,38 @@ def check_vpc_id(resource_type, resource):
 
 
 def check_subnet_id(resource_type, resource):
-    if resource.subnet_id != aws_information.get(settings.subnet):
+    if resource.subnet_id != aws_information.get(settings.SUBNET):
         raise ValueError(
             'The subnet connected to {} {} is {}, and not the expected {}'.format(resource_type, resource,
                                                                                   resource.subnet_id,
                                                                                   aws_information.get(
-                                                                                      settings.subnet)))
+                                                                                      settings.SUBNET)))
 
 
 def validate_subnet(env_name):
     def create_subnet():
-        vpc = ec2.Vpc(settings.aws_vpc_id)
-        subnet = vpc.create_subnet(CidrBlock=generate_next_cidr(list(vpc.subnets.all())))
-        subnet.create_tags(Tags=settings.tags('', env_name))
-        aws_information.update({settings.subnet: subnet.subnet_id})
+        new_subnet = vpc.create_subnet(CidrBlock=generate_next_cidr(list(vpc.subnets.all())))
+        new_subnet.create_tags(Tags=settings.tags('', env_name))
+        aws_information.update({settings.SUBNET: new_subnet.subnet_id})
         print('Created subnet:')
-        print '{}\n\n'.format(subnet_output(subnet))
+        print '{}\n\n'.format(subnet_output(new_subnet))
 
     def generate_next_cidr(subnets):
         if not subnets:
             return settings.default_subnet_cidr
-        ip_networks = [IPNetwork(subnet.cidr_block) for subnet in subnets]
+        ip_networks = [IPNetwork(subnet_inst.cidr_block) for subnet_inst in subnets]
         return str(sorted(ip_networks, reverse=True)[0].next().cidr)
 
-    def subnet_output(subnet):
-        return 'id:{}, cidr:{}, vpc_id:{}, state:{}, tags:{}'.format(subnet.subnet_id, subnet.cidr_block, subnet.vpc_id,
-                                                                     subnet.state, subnet.tags)
+    def subnet_output(subnet_info):
+        return 'id:{}, cidr:{}, vpc_id:{}, state:{}, tags:{}'.format(subnet_info.subnet_id, subnet_info.cidr_block,
+                                                                     subnet_info.vpc_id,
+                                                                     subnet_info.state, subnet_info.tags)
 
-    subnet_id = find_id_in_config_file('subnet_id', settings.subnet)
+    subnet_id = find_id_in_config_file('subnet_id', settings.SUBNET)
     if subnet_id is None:
         create_subnet()
     else:
+        global subnet
         subnet = ec2.Subnet(subnet_id)
         check_vpc_id('subnet', subnet)
         if subnet.state != 'available':
@@ -80,6 +84,7 @@ def validate_subnet(env_name):
 
 def validate_vpc():
     print 'Validating vpc_id {}...'.format(settings.aws_vpc_id)
+    global vpc
     vpc = ec2.Vpc(settings.aws_vpc_id)
 
     if not vpc:
@@ -100,23 +105,70 @@ def validate_vpc():
 
 def validate_proxy_server(env_name):
     def create_proxy_server_secgroup():
-        pass
+        new_security_group = vpc.create_security_group(GroupName=settings.environment_string(env_name),
+                                                       Description=settings.instance_string('proxy_server', env_name))
+        new_security_group.authorize_ingress(
+            IpPermissions=[settings.create_ip_permission('http', 'all')])
+        new_security_group.create_tags(Tags=settings.tags('proxy_server', env_name))
+        aws_information.update(
+            {settings.PROXY_SERVER: {settings.EC2: {settings.SECURITY_GROUP: new_security_group.id}}})
+        print('Created security_group for proxy_server:')
+        print '{}\n\n'.format(security_group_output(new_security_group))
+        return new_security_group
 
-    def create_proxy_server():
-        pass
+    def security_group_output(security_group_instance):
+        return 'id:{}, group_name:{}, description:{}, vpc_id:{}, outbound_permissions:{}, inbound_permissions:{}, tags:{}, '.format(
+            security_group_instance.id, security_group_instance.group_name, security_group_instance.description,
+            security_group_instance.vpc_id,
+            security_group_instance.ip_permissions_egress, security_group_instance.ip_permissions,
+            security_group_instance.tags)
+
+    def create_proxy_server_ec2():
+        with open(os.path.join(os.path.dirname(__file__), "./cloudinit.sh"), "r") as myfile:
+            user_data = myfile.read()
+        (new_ec2,) = subnet.create_instances(ImageId=settings.ec2_image_id, MinCount=1, MaxCount=1,
+                                             KeyName=settings.ec2_key_pair_name,
+                                             SecurityGroupIds=[proxy_server_secgroup.id],
+                                             UserData=user_data,
+                                             InstanceType=settings.ec2_instance_type,
+                                             )
+        new_ec2.create_tags(Tags=settings.tags('proxy_ec2', env_name))
+        new_ec2.wait_until_running()
+        aws_information.update(
+            {settings.PROXY_SERVER: {settings.EC2: {settings.EC2_ID: new_ec2.id}}})
+        print('Created ec2 for proxy_server:')
+        print '{}\n\n'.format(ec2_output(new_ec2))
+
+    def ec2_output(ec2_instance):
+        return 'id:{}, private_ip_address:{}, public_ip_address:{}, image_id:{}, vpc_id:{}, ' \
+               'subnet_id:{}, security_groups:{}, instance_type:{}, key_name:{}, state:{}, tags:{}, '.format(
+            ec2_instance.id, ec2_instance.private_ip_address, ec2_instance.public_ip_address, ec2_instance.image_id,
+            ec2_instance.vpc_id, ec2_instance.subnet_id, ec2_instance.security_groups, ec2_instance.instance_type,
+            ec2_instance.key_name, ec2_instance.state, ec2_instance.tags)
 
     proxy_server_secgroup_id = find_id_in_config_file('proxy_server_secgroup',
-                                                      settings.proxy_server, settings.ec2, settings.security_group)
+                                                      settings.PROXY_SERVER, settings.EC2, settings.SECURITY_GROUP)
     if proxy_server_secgroup_id is None:
-        create_proxy_server_secgroup()
+        proxy_server_secgroup = create_proxy_server_secgroup()
     else:
-        pass
+        proxy_server_secgroup = ec2.SecurityGroup(proxy_server_secgroup_id)
+        check_vpc_id('proxy_server_secgroup', proxy_server_secgroup)
+        if proxy_server_secgroup.ip_permissions != [settings.create_ip_permission(*settings.proxy_server_access)]:
+            raise ValueError(
+                'The ip_permissions of proxy_server security group {} is {}, and not the expected {}'.format(
+                    proxy_server_secgroup,
+                    proxy_server_secgroup.ip_permissions,
+                    settings.create_ip_permission('http', 'all')))
+
+        print('Proxy server security group validated OK:')
+        print '{}\n\n'.format(security_group_output(proxy_server_secgroup))
 
     proxy_server_ec2_id = find_id_in_config_file('proxy_server_ec2',
-                                                 settings.proxy_server, settings.ec2, settings.ec2_id)
+                                                 settings.PROXY_SERVER, settings.EC2, settings.EC2_ID)
     if proxy_server_ec2_id is None:
-        create_proxy_server()
+        create_proxy_server_ec2()
     else:
+        raise SystemError("Not implemented")
         proxy_ec2 = ec2.Instance(proxy_server_ec2_id)
         check_vpc_id('proxy_server_ec2', proxy_ec2)
         check_subnet_id('proxy_server_ec2', proxy_ec2)
