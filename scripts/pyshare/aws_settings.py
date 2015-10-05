@@ -8,6 +8,7 @@ import os
 # Config-file constants
 SUBNET = 'subnet_id'
 PROXY_SERVER = 'proxy_server'
+API_SERVER = 'api_server'
 EC2 = 'ec2'
 EC2_ID = 'ec2_id'
 SECURITY_GROUP = 'security_group_id'
@@ -43,27 +44,55 @@ def instance_string(instance_name, env_name):
     return '{}{}'.format(instance_name + '_' if instance_name else '', environment_string(env_name))
 
 
-def create_ip_permission(protocol, iprange):
-    protocols = {'http': 'tcp'}
-    ports = {'http': 80}
-    cidrs = {'all': '0.0.0.0/0'}
-    return {
-        u'IpProtocol': protocols.get(protocol),
-        u'FromPort': ports.get(protocol),
-        u'ToPort': ports.get(protocol),
-        u'IpRanges': [
-            {
-                u'CidrIp': cidrs.get(iprange)
-            },
-        ],
-        u'PrefixListIds': [],
-        u'UserIdGroupPairs': []
-    }
+def create_ip_permissions(ip_permission_tuples):
+    def create_ip_permission(inner_protocol, inner_iprange_or_secgroup):
+        protocols = {'http': 'tcp', 'ssh': 'tcp'}
+        ports = {'http': 80, 'ssh': 22}
+        cidrs = {'all': '0.0.0.0/0', 'knowit': '***REMOVED***/32'}
+
+        ip_ranges = []
+        user_id_group_pairs = []
+        if cidrs.get(inner_iprange_or_secgroup):
+            ip_ranges = [
+                {
+                    u'CidrIp': cidrs.get(inner_iprange_or_secgroup)
+                },
+            ]
+        else:
+            user_id_group_pairs = [
+                {
+                    u'UserId': aws_user_account_id,
+                    u'GroupId': inner_iprange_or_secgroup
+                },
+            ]
+        return {
+            u'IpProtocol': protocols.get(inner_protocol),
+            u'FromPort': ports.get(inner_protocol),
+            u'ToPort': ports.get(inner_protocol),
+            u'IpRanges': ip_ranges,
+            u'PrefixListIds': [],
+            u'UserIdGroupPairs': user_id_group_pairs
+        }
+
+    return [create_ip_permission(protocol, iprange_or_secgroup) for (protocol, iprange_or_secgroup) in
+            ip_permission_tuples]
 
 
-default_subnet_cidr = '10.0.0.0/26'
-proxy_server_access = ('http', 'all')
+def generate_security_group_list(security_group_id, instance_name, env_name):
+    return [{u'GroupName': instance_string(instance_name, env_name), u'GroupId': security_group_id}]
+
+
+def generate_api_server_access(proxy_server_secgroup_id):
+    return [('http', proxy_server_secgroup_id), ('ssh', 'knowit')]
+
+
+proxy_server_access = [('http', 'all'), ('ssh', 'knowit')]
+
+running_state = {u'Code': 16, u'Name': 'running'}
+
 aws_vpc_id = 'vpc-b49f28dd'
-ec2_image_id = 'ami-accff2b1'
+aws_user_account_id = '910073758480'
 ec2_key_pair_name = 'NDLA'
+ec2_image_id = 'ami-accff2b1'
 ec2_instance_type = 't2.micro'
+default_subnet_cidr = '10.0.0.0/26'

@@ -50,6 +50,32 @@ def check_subnet_id(resource_type, resource):
                                                                                       settings.SUBNET)))
 
 
+def check_existance(resource_type, resource, resource_id):
+    if resource is None:
+        raise ValueError('The {} {} could not be found in aws.'.format(resource_type, resource_id))
+
+
+def create_secgroup(env_name, instance_name, ip_permission_tuples_list):
+    new_security_group = vpc.create_security_group(GroupName=settings.instance_string(instance_name, env_name),
+                                                   Description=settings.instance_string(instance_name, env_name))
+    new_security_group.authorize_ingress(
+        IpPermissions=settings.create_ip_permissions(ip_permission_tuples_list))
+    new_security_group.create_tags(Tags=settings.tags(instance_name, env_name))
+    aws_information.update(
+        {instance_name: {settings.EC2: {settings.SECURITY_GROUP: new_security_group.id}}})
+    print 'Created security_group for {}:'.format(instance_name)
+    print '{}\n\n'.format(security_group_output(new_security_group))
+    return new_security_group
+
+
+def security_group_output(security_group_instance):
+    return 'id:{}, group_name:{}, description:{}, vpc_id:{}, outbound_permissions:{}, inbound_permissions:{}, tags:{}, '.format(
+        security_group_instance.id, security_group_instance.group_name, security_group_instance.description,
+        security_group_instance.vpc_id,
+        security_group_instance.ip_permissions_egress, security_group_instance.ip_permissions,
+        security_group_instance.tags)
+
+
 def validate_subnet(env_name):
     def create_subnet():
         new_subnet = vpc.create_subnet(CidrBlock=generate_next_cidr(list(vpc.subnets.all())))
@@ -75,9 +101,10 @@ def validate_subnet(env_name):
     else:
         global subnet
         subnet = ec2.Subnet(subnet_id)
+        check_existance('subnet', subnet, subnet_id)
         check_vpc_id('subnet', subnet)
         if subnet.state != 'available':
-            raise SystemError('The subnet {} is not available. Status is {}'.format(subnet_id, subnet.state))
+            raise SystemError('The subnet {} is not available. Status is {}'.format(subnet, subnet.state))
         print('Subnet validated OK:')
         print '{}\n\n'.format(subnet_output(subnet))
 
@@ -89,6 +116,7 @@ def validate_vpc():
 
     if not vpc:
         raise EnvironmentError('The vpc {} could not be found.'.format(settings.aws_vpc_id))
+    check_existance('vpc', vpc, settings.aws_vpc_id)
     if vpc.state != 'available':
         raise ValueError(
             'The vpc {} is not available. Status is {}'.format(settings.aws_vpc_id))
@@ -104,25 +132,6 @@ def validate_vpc():
 
 
 def validate_proxy_server(env_name):
-    def create_proxy_server_secgroup():
-        new_security_group = vpc.create_security_group(GroupName=settings.environment_string(env_name),
-                                                       Description=settings.instance_string('proxy_server', env_name))
-        new_security_group.authorize_ingress(
-            IpPermissions=[settings.create_ip_permission('http', 'all')])
-        new_security_group.create_tags(Tags=settings.tags('proxy_server', env_name))
-        aws_information.update(
-            {settings.PROXY_SERVER: {settings.EC2: {settings.SECURITY_GROUP: new_security_group.id}}})
-        print('Created security_group for proxy_server:')
-        print '{}\n\n'.format(security_group_output(new_security_group))
-        return new_security_group
-
-    def security_group_output(security_group_instance):
-        return 'id:{}, group_name:{}, description:{}, vpc_id:{}, outbound_permissions:{}, inbound_permissions:{}, tags:{}, '.format(
-            security_group_instance.id, security_group_instance.group_name, security_group_instance.description,
-            security_group_instance.vpc_id,
-            security_group_instance.ip_permissions_egress, security_group_instance.ip_permissions,
-            security_group_instance.tags)
-
     def create_proxy_server_ec2():
         with open(os.path.join(os.path.dirname(__file__), "./cloudinit.sh"), "r") as myfile:
             user_data = myfile.read()
@@ -141,41 +150,85 @@ def validate_proxy_server(env_name):
 
     def ec2_output(ec2_instance):
         return 'id:{}, private_ip_address:{}, public_ip_address:{}, image_id:{}, vpc_id:{}, ' \
-               'subnet_id:{}, security_groups:{}, instance_type:{}, key_name:{}, state:{}, tags:{}, '.format(
+               'subnet_id:{}, security_groups:{}, instance_type:{}, key_name:{}, state:{}, launch_time:{}, tags:{}, '.format(
             ec2_instance.id, ec2_instance.private_ip_address, ec2_instance.public_ip_address, ec2_instance.image_id,
             ec2_instance.vpc_id, ec2_instance.subnet_id, ec2_instance.security_groups, ec2_instance.instance_type,
-            ec2_instance.key_name, ec2_instance.state, ec2_instance.tags)
+            ec2_instance.key_name, ec2_instance.state, ec2_instance.launch_time, ec2_instance.tags)
 
     proxy_server_secgroup_id = find_id_in_config_file('proxy_server_secgroup',
                                                       settings.PROXY_SERVER, settings.EC2, settings.SECURITY_GROUP)
     if proxy_server_secgroup_id is None:
-        proxy_server_secgroup = create_proxy_server_secgroup()
+        proxy_server_secgroup = create_secgroup(env_name, settings.PROXY_SERVER, settings.proxy_server_access)
     else:
-        proxy_server_secgroup = ec2.SecurityGroup(proxy_server_secgroup_id)
-        check_vpc_id('proxy_server_secgroup', proxy_server_secgroup)
-        if proxy_server_secgroup.ip_permissions != [settings.create_ip_permission(*settings.proxy_server_access)]:
-            raise ValueError(
-                'The ip_permissions of proxy_server security group {} is {}, and not the expected {}'.format(
-                    proxy_server_secgroup,
-                    proxy_server_secgroup.ip_permissions,
-                    settings.create_ip_permission('http', 'all')))
-
-        print('Proxy server security group validated OK:')
-        print '{}\n\n'.format(security_group_output(proxy_server_secgroup))
+        validate_secgroup('proxy_server_security_group', proxy_server_secgroup_id, settings.proxy_server_access)
 
     proxy_server_ec2_id = find_id_in_config_file('proxy_server_ec2',
                                                  settings.PROXY_SERVER, settings.EC2, settings.EC2_ID)
     if proxy_server_ec2_id is None:
         create_proxy_server_ec2()
     else:
-        raise SystemError("Not implemented")
-        proxy_ec2 = ec2.Instance(proxy_server_ec2_id)
-        check_vpc_id('proxy_server_ec2', proxy_ec2)
-        check_subnet_id('proxy_server_ec2', proxy_ec2)
+        proxy_server_ec2 = ec2.Instance(proxy_server_ec2_id)
+        check_existance('proxy_server_ec2', proxy_server_ec2, proxy_server_ec2_id)
+        if not proxy_server_ec2.vpc:
+            raise ValueError(
+                'The proxy_server ec2 {} has no vpc attached.'.format(proxy_server_ec2))
+        check_vpc_id('proxy_server_ec2', proxy_server_ec2)
+        check_subnet_id('proxy_server_ec2', proxy_server_ec2)
+        if proxy_server_ec2.state != settings.running_state:
+            raise ValueError(
+                'The proxy_server ec2 {} is not running. Status is {}'.format(proxy_server_ec2, proxy_server_ec2.state))
+        if proxy_server_ec2.image_id != settings.ec2_image_id:
+            raise ValueError(
+                'The image_id of proxy_server ec2 {} is {}, and not the expected {}'.format(proxy_server_ec2,
+                                                                                            proxy_server_ec2.image_id,
+                                                                                            settings.ec2_image_id))
+        if proxy_server_ec2.instance_type != settings.ec2_instance_type:
+            raise ValueError(
+                'The instance_type of proxy_server ec2 {} is {}, and not the expected {}'.format(proxy_server_ec2,
+                                                                                                 proxy_server_ec2.instance_type,
+                                                                                                 settings.ec2_instance_type))
+        expected_security_groups = settings.generate_security_group_list(proxy_server_secgroup_id,
+                                                                         settings.PROXY_SERVER, env_name)
+        if proxy_server_ec2.security_groups != expected_security_groups:
+            raise ValueError(
+                'The security_group of proxy_server ec2 {} is {}, and not the expected {}'.format(proxy_server_ec2,
+                                                                                                  proxy_server_ec2.security_groups,
+                                                                                                  expected_security_groups))
+        if proxy_server_ec2.key_name != settings.ec2_key_pair_name:
+            raise ValueError(
+                'The key_name of proxy_server ec2 {} is {}, and not the expected {}'.format(proxy_server_ec2,
+                                                                                            proxy_server_ec2.key_name,
+                                                                                            settings.ec2_key_pair_name))
+        print('Proxy server ec2 validated OK:')
+        print '{}\n\n'.format(ec2_output(proxy_server_ec2))
+
+
+def validate_secgroup(resource_type, secgroup_id, expected_ip_permissions):
+    secgroup = ec2.SecurityGroup(secgroup_id)
+    check_existance(resource_type, secgroup, secgroup_id)
+    check_vpc_id(resource_type, secgroup)
+    if secgroup.ip_permissions != settings.create_ip_permissions(expected_ip_permissions):
+        raise ValueError(
+            'The ip_permissions of proxy_server security group {} is {}, and not the expected {}'.format(secgroup,
+                                                                                                         secgroup.ip_permissions,
+                                                                                                         settings.create_ip_permissions(
+                                                                                                             expected_ip_permissions)))
+    print '{} validated OK:'.format(resource_type)
+    print '{}\n\n'.format(security_group_output(secgroup))
 
 
 def validate_api_server(env_name):
-    raise SystemError("Not implemented")
+    api_server_secgroup_id = find_id_in_config_file('api_server_secgroup', settings.API_SERVER, settings.EC2,
+                                                    settings.SECURITY_GROUP)
+    proxy_server_secgroup_id = find_id_in_config_file('proxy_server_secgroup',
+                                                      settings.PROXY_SERVER, settings.EC2, settings.SECURITY_GROUP)
+    # Depending on succesful validation of proxy_server ahead of this
+    if api_server_secgroup_id is None:
+        api_server_secgroup = create_secgroup(env_name, settings.API_SERVER,
+                                              settings.generate_api_server_access(proxy_server_secgroup_id))
+    else:
+        validate_secgroup('api_server_security_group', api_server_secgroup_id,
+                          settings.generate_api_server_access(proxy_server_secgroup_id))
 
 
 def verify_environment(env_name):
