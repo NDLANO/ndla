@@ -2,6 +2,7 @@
 # coding:utf-8
 
 import argparse
+import collections
 import os
 import sys
 
@@ -15,6 +16,21 @@ ec2 = None
 vpc = None
 subnet = None
 aws_information = {}
+
+
+# Tatt fra http://stackoverflow.com/questions/3232943/update-value-of-a-nested-dictionary-of-varying-depth
+def deep_update(source, overrides):
+    """Update a nested dictionary or similar mapping.
+
+    Modify ``source`` in place.
+    """
+    for key, value in overrides.iteritems():
+        if isinstance(value, collections.Mapping) and value:
+            returned = deep_update(source.get(key, {}), value)
+            source[key] = returned
+        else:
+            source[key] = overrides[key]
+    return source
 
 
 def find_id_in_config_file(id_type, *keys):
@@ -61,11 +77,26 @@ def create_secgroup(env_name, instance_name, ip_permission_tuples_list):
     new_security_group.authorize_ingress(
         IpPermissions=settings.create_ip_permissions(ip_permission_tuples_list))
     new_security_group.create_tags(Tags=settings.tags(instance_name, env_name))
-    aws_information.update(
-        {instance_name: {settings.EC2: {settings.SECURITY_GROUP: new_security_group.id}}})
+    deep_update(aws_information,
+                {instance_name: {settings.EC2: {settings.SECURITY_GROUP: new_security_group.id}}})
     print 'Created security_group for {}:'.format(instance_name)
     print '{}\n\n'.format(security_group_output(new_security_group))
     return new_security_group
+
+
+def validate_secgroup(resource_type, secgroup_id, expected_ip_permissions):
+    secgroup = ec2.SecurityGroup(secgroup_id)
+    check_existance(resource_type, secgroup, secgroup_id)
+    check_vpc_id(resource_type, secgroup)
+    if secgroup.ip_permissions != settings.create_ip_permissions(expected_ip_permissions):
+        raise ValueError(
+            'The ip_permissions of {} {} is {}, and not the expected {}'.format(resource_type, secgroup,
+                                                                                secgroup.ip_permissions,
+                                                                                settings.create_ip_permissions(
+                                                                                    expected_ip_permissions)))
+    print '{} validated OK:'.format(resource_type)
+    print '{}\n\n'.format(security_group_output(secgroup))
+    return secgroup
 
 
 def security_group_output(security_group_instance):
@@ -76,11 +107,74 @@ def security_group_output(security_group_instance):
         security_group_instance.tags)
 
 
+def create_ec2_server(env_name, secgroup_id, instance_name):
+    with open(os.path.join(os.path.dirname(__file__), "./cloudinit.sh"), "r") as myfile:
+        user_data = myfile.read()
+    (new_ec2,) = subnet.create_instances(ImageId=settings.ec2_image_id, MinCount=1, MaxCount=1,
+                                         KeyName=settings.ec2_key_pair_name,
+                                         SecurityGroupIds=[secgroup_id],
+                                         UserData=user_data,
+                                         InstanceType=settings.ec2_instance_type,
+                                         )
+    new_ec2.create_tags(Tags=settings.tags(instance_name, env_name))
+    new_ec2.wait_until_running()
+    deep_update(aws_information,
+                {instance_name: {settings.EC2: {settings.EC2_ID: new_ec2.id}}})
+    print 'Created ec2 for {}:'.format(instance_name)
+    print '{}\n\n'.format(ec2_output(new_ec2))
+
+
+def validate_ec2_server(resource_type, env_name, instance_name, ec2_server_id, ec2_server_secgroup_id):
+    ec2_server = ec2.Instance(ec2_server_id)
+    check_existance(resource_type, ec2_server, ec2_server_id)
+    if not ec2_server.vpc:
+        raise ValueError(
+            'The {} {} has no vpc attached.'.format(resource_type, ec2_server))
+    check_vpc_id(resource_type, ec2_server)
+    check_subnet_id(resource_type, ec2_server)
+    if ec2_server.state != settings.running_state:
+        raise ValueError(
+            'The {} {} is not running. Status is {}'.format(resource_type, ec2_server, ec2_server.state))
+    if ec2_server.image_id != settings.ec2_image_id:
+        raise ValueError(
+            'The image_id of {} {} is {}, and not the expected {}'.format(resource_type, ec2_server,
+                                                                          ec2_server.image_id,
+                                                                          settings.ec2_image_id))
+    if ec2_server.instance_type != settings.ec2_instance_type:
+        raise ValueError(
+            'The instance_type of {} {} is {}, and not the expected {}'.format(resource_type, ec2_server,
+                                                                               ec2_server.instance_type,
+                                                                               settings.ec2_instance_type))
+    expected_security_groups = settings.generate_security_group_list(ec2_server_secgroup_id,
+                                                                     instance_name, env_name)
+    if ec2_server.security_groups != expected_security_groups:
+        raise ValueError(
+            'The security_group of {} {} is {}, and not the expected {}'.format(resource_type, ec2_server,
+                                                                                ec2_server.security_groups,
+                                                                                expected_security_groups))
+    if ec2_server.key_name != settings.ec2_key_pair_name:
+        raise ValueError(
+            'The key_name of {} {} is {}, and not the expected {}'.format(resource_type, ec2_server,
+                                                                          ec2_server.key_name,
+                                                                          settings.ec2_key_pair_name))
+    print '{} validated OK:'.format(resource_type)
+    print '{}\n\n'.format(ec2_output(ec2_server))
+
+
+def ec2_output(ec2_instance):
+    return 'id:{}, private_ip_address:{}, public_ip_address:{}, image_id:{}, vpc_id:{}, ' \
+           'subnet_id:{}, security_groups:{}, instance_type:{}, key_name:{}, state:{}, launch_time:{}, ' \
+           'tags:{}'.format(ec2_instance.id, ec2_instance.private_ip_address, ec2_instance.public_ip_address,
+                            ec2_instance.image_id, ec2_instance.vpc_id, ec2_instance.subnet_id,
+                            ec2_instance.security_groups, ec2_instance.instance_type, ec2_instance.key_name,
+                            ec2_instance.state, ec2_instance.launch_time, ec2_instance.tags)
+
+
 def validate_subnet(env_name):
     def create_subnet():
         new_subnet = vpc.create_subnet(CidrBlock=generate_next_cidr(list(vpc.subnets.all())))
         new_subnet.create_tags(Tags=settings.tags('', env_name))
-        aws_information.update({settings.SUBNET: new_subnet.subnet_id})
+        deep_update(aws_information, {settings.SUBNET: new_subnet.subnet_id})
         print('Created subnet:')
         print '{}\n\n'.format(subnet_output(new_subnet))
 
@@ -132,89 +226,21 @@ def validate_vpc():
 
 
 def validate_proxy_server(env_name):
-    def create_proxy_server_ec2():
-        with open(os.path.join(os.path.dirname(__file__), "./cloudinit.sh"), "r") as myfile:
-            user_data = myfile.read()
-        (new_ec2,) = subnet.create_instances(ImageId=settings.ec2_image_id, MinCount=1, MaxCount=1,
-                                             KeyName=settings.ec2_key_pair_name,
-                                             SecurityGroupIds=[proxy_server_secgroup.id],
-                                             UserData=user_data,
-                                             InstanceType=settings.ec2_instance_type,
-                                             )
-        new_ec2.create_tags(Tags=settings.tags('proxy_ec2', env_name))
-        new_ec2.wait_until_running()
-        aws_information.update(
-            {settings.PROXY_SERVER: {settings.EC2: {settings.EC2_ID: new_ec2.id}}})
-        print('Created ec2 for proxy_server:')
-        print '{}\n\n'.format(ec2_output(new_ec2))
-
-    def ec2_output(ec2_instance):
-        return 'id:{}, private_ip_address:{}, public_ip_address:{}, image_id:{}, vpc_id:{}, ' \
-               'subnet_id:{}, security_groups:{}, instance_type:{}, key_name:{}, state:{}, launch_time:{}, tags:{}, '.format(
-            ec2_instance.id, ec2_instance.private_ip_address, ec2_instance.public_ip_address, ec2_instance.image_id,
-            ec2_instance.vpc_id, ec2_instance.subnet_id, ec2_instance.security_groups, ec2_instance.instance_type,
-            ec2_instance.key_name, ec2_instance.state, ec2_instance.launch_time, ec2_instance.tags)
-
     proxy_server_secgroup_id = find_id_in_config_file('proxy_server_secgroup',
                                                       settings.PROXY_SERVER, settings.EC2, settings.SECURITY_GROUP)
     if proxy_server_secgroup_id is None:
         proxy_server_secgroup = create_secgroup(env_name, settings.PROXY_SERVER, settings.proxy_server_access)
     else:
-        validate_secgroup('proxy_server_security_group', proxy_server_secgroup_id, settings.proxy_server_access)
+        proxy_server_secgroup = validate_secgroup('proxy_server_security_group', proxy_server_secgroup_id,
+                                                  settings.proxy_server_access)
 
     proxy_server_ec2_id = find_id_in_config_file('proxy_server_ec2',
                                                  settings.PROXY_SERVER, settings.EC2, settings.EC2_ID)
     if proxy_server_ec2_id is None:
-        create_proxy_server_ec2()
+        create_ec2_server(env_name, proxy_server_secgroup.id, settings.PROXY_SERVER)
     else:
-        proxy_server_ec2 = ec2.Instance(proxy_server_ec2_id)
-        check_existance('proxy_server_ec2', proxy_server_ec2, proxy_server_ec2_id)
-        if not proxy_server_ec2.vpc:
-            raise ValueError(
-                'The proxy_server ec2 {} has no vpc attached.'.format(proxy_server_ec2))
-        check_vpc_id('proxy_server_ec2', proxy_server_ec2)
-        check_subnet_id('proxy_server_ec2', proxy_server_ec2)
-        if proxy_server_ec2.state != settings.running_state:
-            raise ValueError(
-                'The proxy_server ec2 {} is not running. Status is {}'.format(proxy_server_ec2, proxy_server_ec2.state))
-        if proxy_server_ec2.image_id != settings.ec2_image_id:
-            raise ValueError(
-                'The image_id of proxy_server ec2 {} is {}, and not the expected {}'.format(proxy_server_ec2,
-                                                                                            proxy_server_ec2.image_id,
-                                                                                            settings.ec2_image_id))
-        if proxy_server_ec2.instance_type != settings.ec2_instance_type:
-            raise ValueError(
-                'The instance_type of proxy_server ec2 {} is {}, and not the expected {}'.format(proxy_server_ec2,
-                                                                                                 proxy_server_ec2.instance_type,
-                                                                                                 settings.ec2_instance_type))
-        expected_security_groups = settings.generate_security_group_list(proxy_server_secgroup_id,
-                                                                         settings.PROXY_SERVER, env_name)
-        if proxy_server_ec2.security_groups != expected_security_groups:
-            raise ValueError(
-                'The security_group of proxy_server ec2 {} is {}, and not the expected {}'.format(proxy_server_ec2,
-                                                                                                  proxy_server_ec2.security_groups,
-                                                                                                  expected_security_groups))
-        if proxy_server_ec2.key_name != settings.ec2_key_pair_name:
-            raise ValueError(
-                'The key_name of proxy_server ec2 {} is {}, and not the expected {}'.format(proxy_server_ec2,
-                                                                                            proxy_server_ec2.key_name,
-                                                                                            settings.ec2_key_pair_name))
-        print('Proxy server ec2 validated OK:')
-        print '{}\n\n'.format(ec2_output(proxy_server_ec2))
-
-
-def validate_secgroup(resource_type, secgroup_id, expected_ip_permissions):
-    secgroup = ec2.SecurityGroup(secgroup_id)
-    check_existance(resource_type, secgroup, secgroup_id)
-    check_vpc_id(resource_type, secgroup)
-    if secgroup.ip_permissions != settings.create_ip_permissions(expected_ip_permissions):
-        raise ValueError(
-            'The ip_permissions of proxy_server security group {} is {}, and not the expected {}'.format(secgroup,
-                                                                                                         secgroup.ip_permissions,
-                                                                                                         settings.create_ip_permissions(
-                                                                                                             expected_ip_permissions)))
-    print '{} validated OK:'.format(resource_type)
-    print '{}\n\n'.format(security_group_output(secgroup))
+        validate_ec2_server('proxy_server_ec2', env_name, settings.PROXY_SERVER, proxy_server_ec2_id,
+                            proxy_server_secgroup_id)
 
 
 def validate_api_server(env_name):
@@ -222,13 +248,19 @@ def validate_api_server(env_name):
                                                     settings.SECURITY_GROUP)
     proxy_server_secgroup_id = find_id_in_config_file('proxy_server_secgroup',
                                                       settings.PROXY_SERVER, settings.EC2, settings.SECURITY_GROUP)
-    # Depending on succesful validation of proxy_server ahead of this
+    # Depends on succesful validation of proxy_server ahead of this
     if api_server_secgroup_id is None:
         api_server_secgroup = create_secgroup(env_name, settings.API_SERVER,
                                               settings.generate_api_server_access(proxy_server_secgroup_id))
     else:
-        validate_secgroup('api_server_security_group', api_server_secgroup_id,
-                          settings.generate_api_server_access(proxy_server_secgroup_id))
+        api_server_secgroup = validate_secgroup('api_server_security_group', api_server_secgroup_id,
+                                                settings.generate_api_server_access(proxy_server_secgroup_id))
+    api_server_ec2_id = find_id_in_config_file('api_server_ec2',
+                                               settings.API_SERVER, settings.EC2, settings.EC2_ID)
+    if api_server_ec2_id is None:
+        create_ec2_server(env_name, api_server_secgroup.id, settings.API_SERVER)
+    else:
+        validate_ec2_server('api_server_ec2', env_name, settings.API_SERVER, api_server_ec2_id, api_server_secgroup_id)
 
 
 def verify_environment(env_name):
