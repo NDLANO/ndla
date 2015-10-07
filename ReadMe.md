@@ -5,7 +5,7 @@ Scripts and environment setup for NDLA-components
 Contains scripts used for administrative tasks for the ndla components.  
 The scripts follows the [sub pattern from 37 signals](https://github.com/basecamp/sub) 
 
-### Setup environment for script tab-completion
+### Setup environment 
 The following needs to be added to your `~/.bash_profile`
 
     # Path to where NDLA-repos are located. E.g:
@@ -13,6 +13,12 @@ The following needs to be added to your `~/.bash_profile`
     
     # Path to the deploy repo. E.g:
     export NDLA_DEPLOY=$NDLA_HOME/deploy
+    
+    # Your AWS_ACCESS_KEY_ID
+    export AWS_ACCESS_KEY_ID=<your aws key here>
+    
+    # Your AWS_SECRET_ACCESS_KEY
+    export AWS_SECRET_ACCESS_KEY=<your secret aws key here>
     
     # Setup script tab-completion for ndla-scripts
     eval "$($NDLA_DEPLOY/scripts/bin/ndla init -)"
