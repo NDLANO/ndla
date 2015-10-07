@@ -33,7 +33,7 @@ def deep_update(source, overrides):
     return source
 
 
-def find_id_in_config_file(id_type, *keys):
+def find_id_in_config_file(*keys):
     def get_value_from_config(config_dict, *inner_keys):
         temp_value = config_dict.get(inner_keys[0])
         if len(inner_keys) == 1 or temp_value is None:
@@ -43,9 +43,9 @@ def find_id_in_config_file(id_type, *keys):
 
     id_value = get_value_from_config(aws_information, *keys)
     if not id_value:
-        print('No {} found in config file. Creating a new one.'.format(id_type))
+        print('No {} found in config file. Creating a new one.'.format('.'.join(map(str, keys))))
     else:
-        print('Found {} {} stored in config file. Validating...'.format(id_type, id_value))
+        print('Found {} stored in config file, with value {}. Validating...'.format('.'.join(map(str, keys)), id_value))
     return id_value
 
 
@@ -177,6 +177,7 @@ def validate_subnet(env_name):
         deep_update(aws_information, {settings.SUBNET: new_subnet.subnet_id})
         print('Created subnet:')
         print '{}\n\n'.format(subnet_output(new_subnet))
+        return new_subnet
 
     def generate_next_cidr(subnets):
         if not subnets:
@@ -189,11 +190,11 @@ def validate_subnet(env_name):
                                                                      subnet_info.vpc_id,
                                                                      subnet_info.state, subnet_info.tags)
 
-    subnet_id = find_id_in_config_file('subnet_id', settings.SUBNET)
+    subnet_id = find_id_in_config_file(settings.SUBNET)
+    global subnet
     if subnet_id is None:
-        create_subnet()
+        subnet = create_subnet()
     else:
-        global subnet
         subnet = ec2.Subnet(subnet_id)
         check_existance('subnet', subnet, subnet_id)
         check_vpc_id('subnet', subnet)
@@ -226,16 +227,14 @@ def validate_vpc():
 
 
 def validate_proxy_server(env_name):
-    proxy_server_secgroup_id = find_id_in_config_file('proxy_server_secgroup',
-                                                      settings.PROXY_SERVER, settings.EC2, settings.SECURITY_GROUP)
+    proxy_server_secgroup_id = find_id_in_config_file(settings.PROXY_SERVER, settings.EC2, settings.SECURITY_GROUP)
     if proxy_server_secgroup_id is None:
         proxy_server_secgroup = create_secgroup(env_name, settings.PROXY_SERVER, settings.proxy_server_access)
     else:
         proxy_server_secgroup = validate_secgroup('proxy_server_security_group', proxy_server_secgroup_id,
                                                   settings.proxy_server_access)
 
-    proxy_server_ec2_id = find_id_in_config_file('proxy_server_ec2',
-                                                 settings.PROXY_SERVER, settings.EC2, settings.EC2_ID)
+    proxy_server_ec2_id = find_id_in_config_file(settings.PROXY_SERVER, settings.EC2, settings.EC2_ID)
     if proxy_server_ec2_id is None:
         create_ec2_server(env_name, proxy_server_secgroup.id, settings.PROXY_SERVER)
     else:
@@ -244,10 +243,8 @@ def validate_proxy_server(env_name):
 
 
 def validate_api_server(env_name):
-    api_server_secgroup_id = find_id_in_config_file('api_server_secgroup', settings.API_SERVER, settings.EC2,
-                                                    settings.SECURITY_GROUP)
-    proxy_server_secgroup_id = find_id_in_config_file('proxy_server_secgroup',
-                                                      settings.PROXY_SERVER, settings.EC2, settings.SECURITY_GROUP)
+    api_server_secgroup_id = find_id_in_config_file(settings.API_SERVER, settings.EC2, settings.SECURITY_GROUP)
+    proxy_server_secgroup_id = find_id_in_config_file(settings.PROXY_SERVER, settings.EC2, settings.SECURITY_GROUP)
     # Depends on succesful validation of proxy_server ahead of this
     if api_server_secgroup_id is None:
         api_server_secgroup = create_secgroup(env_name, settings.API_SERVER,
@@ -255,12 +252,56 @@ def validate_api_server(env_name):
     else:
         api_server_secgroup = validate_secgroup('api_server_security_group', api_server_secgroup_id,
                                                 settings.generate_api_server_access(proxy_server_secgroup_id))
-    api_server_ec2_id = find_id_in_config_file('api_server_ec2',
-                                               settings.API_SERVER, settings.EC2, settings.EC2_ID)
+    api_server_ec2_id = find_id_in_config_file(settings.API_SERVER, settings.EC2, settings.EC2_ID)
     if api_server_ec2_id is None:
         create_ec2_server(env_name, api_server_secgroup.id, settings.API_SERVER)
     else:
         validate_ec2_server('api_server_ec2', env_name, settings.API_SERVER, api_server_ec2_id, api_server_secgroup_id)
+
+
+def validate_image_bucket(env_name):
+    def create_s3_bucket():
+        bucket = s3.Bucket(settings.bucket_string(env_name))
+        bucket.create(CreateBucketConfiguration={'LocationConstraint': settings.aws_default_region},
+                      GrantFullControl='id={}'.format(settings.aws_canonical_user_account_id))
+        bucket.Tagging().put(Tagging={'TagSet': settings.tags('images', env_name)})
+        bucket.wait_until_exists()
+        deep_update(aws_information, {settings.IMAGE_STORAGE: bucket.name})
+        print 'Created image bucket'
+        print '{}\n\n'.format(image_bucket_output(bucket))
+
+    def image_bucket_output(bucket_instance):
+        return 'name:{}, location:{}, creation_date:{}, acls:{}, tags:{}'.format(bucket_instance.name,
+                                                                                 get_bucket_location(bucket_instance),
+                                                                                 bucket_instance.creation_date,
+                                                                                 bucket_instance.Acl().grants,
+                                                                                 bucket_instance.Tagging().tag_set)
+
+    def validate_s3_bucket():
+        bucket = s3.Bucket(settings.bucket_string(env_name))
+        check_existance('image_bucket', bucket, settings.bucket_string(env_name))
+        if bucket.Acl().grants != settings.s3_access:
+            raise ValueError(
+                'The acls of image_bucket {} is {}, and not the expected {}'.format(bucket.name, bucket.Acl().grants,
+                                                                                    settings.s3_access))
+        if get_bucket_location(bucket) != settings.aws_default_region:
+            raise ValueError(
+                'The location of image_bucket {} is {}, and not the expected {}'.format(bucket.name,
+                                                                                        get_bucket_location(bucket),
+                                                                                        settings.aws_default_region))
+        print 'image_bucket validated OK:'
+        print '{}\n\n'.format(image_bucket_output(bucket))
+
+    def get_bucket_location(bucket):
+        return boto3.client('s3').get_bucket_location(Bucket=bucket.name).get('LocationConstraint')
+
+    s3 = boto3.resource('s3', region_name=settings.aws_default_region)
+
+    s3_bucket_id = find_id_in_config_file(settings.IMAGE_STORAGE)
+    if s3_bucket_id is None:
+        create_s3_bucket()
+    else:
+        validate_s3_bucket()
 
 
 def verify_environment(env_name):
@@ -269,6 +310,7 @@ def verify_environment(env_name):
         if not os.path.exists(os.path.dirname(confpath)):
             os.makedirs(os.path.dirname(confpath))
         with open(confpath, 'w') as ymlfile:
+            ymlfile.write("# This is aws-information for the {} environment\n".format(env_name))
             ymlfile.write(yaml.dump(aws_information, default_flow_style=False))
         print 'Wrote configuration file to: {}\n'.format(confpath)
 
@@ -293,6 +335,7 @@ def verify_environment(env_name):
     validate_subnet(env_name)
     validate_proxy_server(env_name)
     validate_api_server(env_name)
+    validate_image_bucket(env_name)
 
     write_configuration()
 
