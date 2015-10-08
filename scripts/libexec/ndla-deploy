@@ -1,0 +1,97 @@
+#!/usr/bin/env python
+# Usage: ndla deploy environment component
+# Summary: Deploy a component to the given environment
+# Help: Deploy a component to the given environment
+# Exmaple: Deploy image-api to test
+#    ndla deploy test image-api
+
+# Provide ndla completions
+
+# Check if all necessary env-variables are set
+# TODO: When more scripts appear, move to common script
+
+from os import listdir, environ
+from os.path import isdir, join
+from sys import argv, exit
+
+import subprocess
+import re
+
+# Custom assert function for undefined properties
+def assert_not_defined(property_value, property_name):
+    if(property_value == None):
+        print "Property %s not set. Exiting." % property_name
+        exit(1)
+
+ndla_home = environ.get('NDLA_HOME')
+ndla_deploy = environ.get('NDLA_DEPLOY')
+
+environments_path = join(ndla_deploy, "environments")
+
+assert_not_defined(ndla_home, "NDLA_HOME")
+assert_not_defined(ndla_deploy, "NDLA_DEPLOY")
+
+def is_environment(path):
+    if path[0] == '.': return False                 # if folder is hidden, ignore it
+    return isdir(join(environments_path, path))
+
+environments = [f for f in listdir(environments_path) if is_environment(f)]
+components = ["image-api", "image-search"]
+
+if len(argv) < 2:
+    print "Usage: ndla deploy environment component"
+    exit(1)
+
+if argv[1] == "--complete":
+    if len(argv) == 2:
+        print " ".join(environments)
+        exit(0)
+    elif len(argv) == 3:
+        print " ".join(components)
+        exit(0)
+    else:
+        exit(0)
+
+def get_property(property_name, property_file):
+    regex_pattern = re.compile("^(\\s*" + property_name + "\\s*=\\s*)(.*)$")
+    for line in open(property_file):
+        match = regex_pattern.match(line)
+        if match:
+            return match.group(2)
+    return None
+
+
+environment = argv[1]
+component = argv[2]
+project = "ndla/%s" % component
+component_path = "/".join([ndla_home, component])
+version_number = get_property("NDLAComponentVersion", "/".join([component_path, "build.properties"]))
+assert_not_defined(version_number, "NDLAComponentVersion")
+
+ver = "v" + version_number
+
+git_hash = subprocess.check_output(["git",
+                                    "--git-dir=" + "/".join([component_path, ".git"]),
+                                    "log", "--pretty=format:%h", "-n1"])
+version = ver + "_" + git_hash
+EC2_pk = ndla_deploy + "/environment/" + environment + "/amazon/NDLA.pem"
+
+component_properties_path = "/".join([ndla_deploy,
+                                      "environments",
+                                      environment,
+                                      component + ".properties"])
+
+application_port = get_property("APPLICATION_PORT", component_properties_path)
+host_bind_port = get_property("HOST_BIND_PORT", component_properties_path)
+
+assert_not_defined(application_port, "APPLICATION_PORT")
+assert_not_defined(host_bind_port, "HOST_BIND_PORT")
+
+if application_port == None:
+    print "APPLICATION_PORT is not defined. Exiting."
+    exit(1)
+
+if host_bind_port == None:
+    print "HOST_BIND_PORT is not defined. Exiting."
+    exit(1)
+
