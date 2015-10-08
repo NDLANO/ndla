@@ -83,15 +83,22 @@ component_properties_path = "/".join([ndla_deploy,
 
 application_port = get_property("APPLICATION_PORT", component_properties_path)
 host_bind_port = get_property("HOST_BIND_PORT", component_properties_path)
+EC2_container = get_property("EC2_CONTAINER", component_properties_path)
 
 assert_not_defined(application_port, "APPLICATION_PORT")
 assert_not_defined(host_bind_port, "HOST_BIND_PORT")
 
-if application_port == None:
-    print "APPLICATION_PORT is not defined. Exiting."
-    exit(1)
+ssh = ""
+if environment != "local":
+    assert_not_defined(EC2_container, "EC2_CONTAINER")
+    ssh = "ssh -i " + EC2_pk + " " + EC2_container
 
-if host_bind_port == None:
-    print "HOST_BIND_PORT is not defined. Exiting."
-    exit(1)
+print "\n"
+print ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>"
+print ">>> DEPLOY: " + project + ":"
+print ">>> VERSION: " + version
+print ">>> TO: " + environment
+print ">>> HOST: " + EC2_container
+print ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>"
+
 
