@@ -14,6 +14,17 @@ EC2_ID = 'ec2_id'
 SECURITY_GROUP = 'security-group_id'
 IMAGE_STORAGE = 'image-bucket_id'
 
+aws_vpc_id = 'vpc-b49f28dd'
+aws_canonical_user_account_id = 'f0a67bfac4f523807a1e6682091d43eaa49adef147f9d80efb7033aa6bbfe62a'
+aws_user_account_id = '910073758480'
+aws_default_region = "eu-central-1"
+ec2_key_pair_name = 'NDLA'
+ec2_image_id = 'ami-accff2b1'
+ec2_instance_type = 't2.micro'
+default_subnet_cidr = '10.0.0.0/26'
+aws_jumpserver_secgroup_id = 'sg-a7d0b7ce'
+aws_jumpserver_ec2_id = 'i-4b5d8bf7'
+
 
 def validate_environment():
     """Validates that necessary environment variables are set"""
@@ -53,7 +64,7 @@ def create_ip_permissions(ip_permission_tuples):
     def create_ip_permission(inner_protocol, inner_iprange_or_secgroup):
         protocols = {'http': 'tcp', 'ssh': 'tcp'}
         ports = {'http': 80, 'ssh': 22}
-        cidrs = {'all': '0.0.0.0/0', 'knowit': '***REMOVED***/32'}
+        cidrs = {'all': '0.0.0.0/0'}
 
         ip_ranges = []
         user_id_group_pairs = []
@@ -88,19 +99,10 @@ def generate_security_group_list(security_group_id, instance_name, env_name):
 
 
 def generate_api_server_access(proxy_server_secgroup_id):
-    return [('http', proxy_server_secgroup_id), ('ssh', 'knowit')]
+    return [('ssh', aws_jumpserver_secgroup_id), ('http', proxy_server_secgroup_id)]
 
 
-proxy_server_access = [('http', 'all'), ('ssh', 'knowit')]
+proxy_server_access = [('ssh', aws_jumpserver_secgroup_id), ('http', 'all')]
+s3_access = [{u'Grantee': {u'ID': aws_canonical_user_account_id}, u'Permission': 'FULL_CONTROL'}]
 
 running_state = {u'Code': 16, u'Name': 'running'}
-
-aws_vpc_id = 'vpc-b49f28dd'
-aws_canonical_user_account_id = 'f0a67bfac4f523807a1e6682091d43eaa49adef147f9d80efb7033aa6bbfe62a'
-s3_access = [{u'Grantee': {u'ID': aws_canonical_user_account_id}, u'Permission': 'FULL_CONTROL'}]
-aws_user_account_id = '910073758480'
-aws_default_region = "eu-central-1"
-ec2_key_pair_name = 'NDLA'
-ec2_image_id = 'ami-accff2b1'
-ec2_instance_type = 't2.micro'
-default_subnet_cidr = '10.0.0.0/26'
