@@ -13,6 +13,7 @@
 from os import listdir, environ
 from os.path import isdir, join
 from sys import argv, exit, platform
+from termcolor import colored
 
 import subprocess
 import commands
@@ -41,7 +42,7 @@ environments = [f for f in listdir(environments_path) if is_environment(f)]
 components = ["image-api", "image-search"]
 
 if len(argv) < 2:
-    print "Usage: ndla deploy environment component"
+    print colored("Usage: ndla deploy environment component", "red")
     exit(1)
 
 if argv[1] == "--complete":
@@ -63,7 +64,7 @@ def get_property(property_name, property_file):
                 return match.group(2)
         return None
     except IOError as e:
-        print "Unable to open file \"%s\"." % property_file
+        print colored("Unable to open file \"%s\"." % property_file, "red")
         exit(1)
     except:
         raise
@@ -109,10 +110,10 @@ docker_log_volume = get_property("DOCKER_LOG_VOLUME", component_properties_path)
 
 print "\n"
 print ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>"
-print ">>> DEPLOY: " + project + ":"
-print ">>> VERSION: " + version
-print ">>> TO: " + environment
-print ">>> HOST: " + hostname
+print ">>> DEPLOY:  " + colored(project + ":", "green")
+print ">>> VERSION: " + colored(version, "green")
+print ">>> TO:      " + colored(environment, "green")
+print ">>> HOST:    " + colored(hostname, "green")
 print ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>"
 
 # if Linux, run Docker natively; if not, run Docker in a virtual Linux environment"
@@ -134,11 +135,17 @@ if environment != "local":
 
 print ">>> Get old container id"
 cid = commands.getoutput(ssh + " docker ps | grep \"" + project + "\" | awk '{print $1}'")
-print ">>> Old container id: %s" % cid
-
-print ">>> Stopping old container"
 if cid != "":
+    print ">>> Old container id: %s" % cid
+else:
+    print ">>> No old containers running."
+
+if cid != "":
+    print ">>> Stopping old container"
     commands.getoutput(ssh + " docker stop %s" % cid)
+    # Remove old container
+    print ">>> Removing old container"
+    commands.getoutput(ssh + " docker rm %s" % cid)
 
 envfile = "%s/environments/%s/%s.properties" % (ndla_deploy, environment, component)
 if environment != "local":
@@ -153,13 +160,19 @@ print ">>> Starting new container"
 cmd = "%s docker run -p %s:%s " % (ssh, host_bind_port, application_port)
 cmd += "--env-file=%s -d --restart=always -t " % (envfile)
 cmd += "-e \"HOST_ADDR=%s\" %s %s:%s" % (host_addr, log_volume, project, version)
-print cmd
-print commands.getoutput(cmd)
+
+# Purify string
+cmd = cmd.lstrip().rstrip()
+cmd = re.sub(r'\s+', ' ', cmd)
+
+if subprocess.call(cmd.split(' ')) != 0:
+    print colored("Failure during docker container startup, exiting.", "red")
+    exit(1)
 
 if environment != "local":
     print ">>> Removing env-file"
     commands.getoutput("%s rm %s.properties" % (ssh, component))
 
 cid = commands.getoutput(ssh + " docker ps | grep \"" + project + "\" | awk '{print $1}'")
-print ">>> New container id: %s" % cid
+print colored(">>> New container id: %s" % cid, "green")
 
