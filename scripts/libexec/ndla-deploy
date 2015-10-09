@@ -55,13 +55,19 @@ if argv[1] == "--complete":
         exit(0)
 
 def get_property(property_name, property_file):
-    regex_pattern = re.compile("^(\\s*" + property_name + "\\s*=\\s*)(.*)$")
-    for line in open(property_file):
-        match = regex_pattern.match(line)
-        if match:
-            return match.group(2)
+    try:
+        regex_pattern = re.compile("^(\\s*" + property_name + "\\s*=\\s*)(.*)$")
+        for line in open(property_file):
+            match = regex_pattern.match(line)
+            if match:
+                return match.group(2)
+        return None
+    except IOError as e:
+        print "Unable to open file \"%s\"." % property_file
+        exit(1)
+    except:
+        raise
     return None
-
 
 environment = argv[1]
 component = argv[2]
@@ -90,6 +96,14 @@ EC2_container = get_property("EC2_CONTAINER", component_properties_path)
 assert_not_defined(application_port, "APPLICATION_PORT")
 assert_not_defined(host_bind_port, "HOST_BIND_PORT")
 
+hostname = ""
+if environment != "local":
+    assert_not_defined(EC2_container, "EC2_CONTAINER")
+    hostname = EC2_container
+elif EC2_container == None:
+    EC2_container = ""
+    hostname = "localhost"
+
 host_log_volume = get_property("HOST_LOG_VOLUME", component_properties_path)
 docker_log_volume = get_property("DOCKER_LOG_VOLUME", component_properties_path)
 
@@ -98,7 +112,7 @@ print ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>"
 print ">>> DEPLOY: " + project + ":"
 print ">>> VERSION: " + version
 print ">>> TO: " + environment
-print ">>> HOST: " + EC2_container
+print ">>> HOST: " + hostname
 print ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>"
 
 # if Linux, run Docker natively; if not, run Docker in a virtual Linux environment"
@@ -110,7 +124,6 @@ ssh = ""
 
 # Push to Docker Hub
 if environment != "local":
-    assert_not_defined(EC2_container, "EC2_CONTAINER")
     ssh = "ssh -i " + EC2_pk + " " + EC2_container
     cmd = ssh + " ip -4 -o addr show eth0 | awk '{print $4}' | cut -d'/' -f1"
     host_addr = commands.getoutput(cmd)
@@ -121,6 +134,7 @@ if environment != "local":
 
 print ">>> Get old container id"
 cid = commands.getoutput(ssh + " docker ps | grep \"" + project + "\" | awk '{print $1}'")
+print ">>> Old container id: %s" % cid
 
 print ">>> Stopping old container"
 if cid != "":
@@ -132,15 +146,20 @@ if environment != "local":
     commands.getoutput("scp -i %s \"%s\" \"%s:\"" % (EC2_pk, envfile, EC2_container))
 
 log_volume = ""
-if host_log_volume != "" and docker_log_volume != "":
+if host_log_volume != None and docker_log_volume != None:
     log_volume = "-v %s:%s" % (host_log_volume, docker_log_volume)
 
 print ">>> Starting new container"
-commands.getoutput("%s docker run -p %s:%s " % (ssh, host_bind_port, application_port)
-                 + "--env-file=%s -d --restart=always -t " % (envfile)
-                 + "-e \"HOST_ADDR=%s\" %s %s:%s" % (host_addr, log_volume, project, version))
+cmd = "%s docker run -p %s:%s " % (ssh, host_bind_port, application_port)
+cmd += "--env-file=%s -d --restart=always -t " % (envfile)
+cmd += "-e \"HOST_ADDR=%s\" %s %s:%s" % (host_addr, log_volume, project, version)
+print cmd
+print commands.getoutput(cmd)
 
 if environment != "local":
     print ">>> Removing env-file"
     commands.getoutput("%s rm %s.properties" % (ssh, component))
+
+cid = commands.getoutput(ssh + " docker ps | grep \"" + project + "\" | awk '{print $1}'")
+print ">>> New container id: %s" % cid
 
