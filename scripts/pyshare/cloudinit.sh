@@ -4,3 +4,5 @@ echo unattended-upgrades unattended-upgrades/enable_auto_updates boolean true | 
 apt-get -y install  unattended-upgrades
 
 wget -qO- https://get.docker.com | sh
+
+usermod -aG docker ubuntu
