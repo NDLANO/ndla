@@ -23,7 +23,7 @@ import re
 # Custom assert function for undefined properties
 def assert_not_defined(property_value, property_name):
     if(property_value == None):
-        print "Property %s not set. Exiting." % property_name
+        print colored(">>> Property %s not set. Exiting." % property_name, "red")
         exit(1)
 
 ndla_home = environ.get('NDLA_HOME')
@@ -166,7 +166,7 @@ cmd = cmd.lstrip().rstrip()
 cmd = re.sub(r'\s+', ' ', cmd)
 
 if subprocess.call(cmd.split(' ')) != 0:
-    print colored("Failure during docker container startup, exiting.", "red")
+    print colored(">>> Failure during docker container startup. Try pulling last git revision for %s." % project, "red")
     exit(1)
 
 if environment != "local":
