@@ -12,10 +12,12 @@
 
 from os import listdir, environ
 from os.path import isdir, join
-from sys import argv, exit
+from sys import argv, exit, platform
 
 import subprocess
+import commands
 import re
+#import platform
 
 # Custom assert function for undefined properties
 def assert_not_defined(property_value, property_name):
@@ -74,7 +76,7 @@ git_hash = subprocess.check_output(["git",
                                     "--git-dir=" + "/".join([component_path, ".git"]),
                                     "log", "--pretty=format:%h", "-n1"])
 version = ver + "_" + git_hash
-EC2_pk = ndla_deploy + "/environment/" + environment + "/amazon/NDLA.pem"
+EC2_pk = ndla_deploy + "/environments/" + environment + "/amazon/NDLA.pem"
 
 component_properties_path = "/".join([ndla_deploy,
                                       "environments",
@@ -88,10 +90,8 @@ EC2_container = get_property("EC2_CONTAINER", component_properties_path)
 assert_not_defined(application_port, "APPLICATION_PORT")
 assert_not_defined(host_bind_port, "HOST_BIND_PORT")
 
-ssh = ""
-if environment != "local":
-    assert_not_defined(EC2_container, "EC2_CONTAINER")
-    ssh = "ssh -i " + EC2_pk + " " + EC2_container
+host_log_volume = get_property("HOST_LOG_VOLUME", component_properties_path)
+docker_log_volume = get_property("DOCKER_LOG_VOLUME", component_properties_path)
 
 print "\n"
 print ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>"
@@ -101,4 +101,46 @@ print ">>> TO: " + environment
 print ">>> HOST: " + EC2_container
 print ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>"
 
+# if Linux, run Docker natively; if not, run Docker in a virtual Linux environment"
+host_addr = "127.0.0.1"
+if not platform.startswith("linux"):
+    host_addr = subprocess.check_output(["boot2docker", "ip"])
+
+ssh = ""
+
+# Push to Docker Hub
+if environment != "local":
+    assert_not_defined(EC2_container, "EC2_CONTAINER")
+    ssh = "ssh -i " + EC2_pk + " " + EC2_container
+    cmd = ssh + " ip -4 -o addr show eth0 | awk '{print $4}' | cut -d'/' -f1"
+    host_addr = commands.getoutput(cmd)
+    print "host address: " + host_addr
+
+    print ">>> Pushing local image to Docker Hub"
+    commands.getoutput("docker push %s:%s" % (project, version))
+
+print ">>> Get old container id"
+cid = commands.getoutput(ssh + " docker ps | grep \"" + project + "\" | awk '{print $1}'")
+
+print ">>> Stopping old container"
+if cid != "":
+    commands.getoutput(ssh + " docker stop %s" % cid)
+
+envfile = "%s/environments/%s/%s.properties" % (ndla_deploy, environment, component)
+if environment != "local":
+    print ">>> Copying env-file"
+    commands.getoutput("scp -i %s \"%s\" \"%s:\"" % (EC2_pk, envfile, EC2_container))
+
+log_volume = ""
+if host_log_volume != "" and docker_log_volume != "":
+    log_volume = "-v %s:%s" % (host_log_volume, docker_log_volume)
+
+print ">>> Starting new container"
+commands.getoutput("%s docker run -p %s:%s " % (ssh, host_bind_port, application_port)
+                 + "--env-file=%s -d --restart=always -t " % (envfile)
+                 + "-e \"HOST_ADDR=%s\" %s %s:%s" % (host_addr, log_volume, project, version))
+
+if environment != "local":
+    print ">>> Removing env-file"
+    commands.getoutput("%s rm %s.properties" % (ssh, component))
 
