@@ -41,6 +41,7 @@ def is_environment(path):
 environments = [f for f in listdir(environments_path) if is_environment(f)]
 components = ["image-api", "image-search"]
 
+
 if len(argv) < 2:
     print colored("Usage: ndla deploy environment component", "red")
     exit(1)
@@ -51,6 +52,11 @@ if argv[1] == "--complete":
         exit(0)
     elif len(argv) == 3:
         print " ".join(components)
+        exit(0)
+    elif len(argv) == 4:
+        repo_name = "ndla/%s" % argv[2]
+        available_images = commands.getoutput("docker images | grep 'ndla/%s' | awk '{print $2}'" % (argv[3]))
+        print available_images
         exit(0)
     else:
         exit(0)
@@ -83,6 +89,9 @@ git_hash = subprocess.check_output(["git",
                                     "--git-dir=" + "/".join([component_path, ".git"]),
                                     "log", "--pretty=format:%h", "-n1"])
 version = ver + "_" + git_hash
+if len(argv) > 3:
+    version = argv[3]
+
 EC2_pk = ndla_deploy + "/environments/" + environment + "/amazon/NDLA.pem"
 
 component_properties_path = "/".join([ndla_deploy,
@@ -116,7 +125,7 @@ print ">>> TO:      " + colored(environment, "green")
 print ">>> HOST:    " + colored(hostname, "green")
 print ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>"
 
-# if Linux, run Docker natively; if not, run Docker in a virtual Linux environment"
+# if Linux, Docker is run natively; if not, Docker is run in a virtual Linux environment"
 host_addr = "127.0.0.1"
 if not platform.startswith("linux"):
     host_addr = subprocess.check_output(["boot2docker", "ip"])
