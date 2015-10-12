@@ -89,6 +89,8 @@ git_hash = subprocess.check_output(["git",
                                     "--git-dir=" + "/".join([component_path, ".git"]),
                                     "log", "--pretty=format:%h", "-n1"])
 version = ver + "_" + git_hash
+
+# use the specified image, if provided
 if len(argv) > 3:
     version = argv[3]
 
@@ -126,9 +128,11 @@ print ">>> HOST:    " + colored(hostname, "green")
 print ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>"
 
 # if Git repository for component has modified files, then you will not be allowed to deploy.
-modified_files = commands.getoutput("git --git-dir=$NDLA_HOME/%s/.git status --porcelain" % component)
+modified_files = commands.getoutput("git -C $NDLA_HOME/%s status --porcelain | grep \"^[^?][^?]\"" % component)
 if modified_files != "":
     print colored(">>> Unable to deploy while having non-committed changes to %s repository." % component, "red")
+    print colored(">>> Modified files:", "red")
+    print colored(modified_files, "red")
     exit(1)
 
 # if Linux, Docker is run natively; if not, Docker is run in a virtual Linux environment"
@@ -146,7 +150,7 @@ if environment != "local":
     print "host address: " + host_addr
 
     print ">>> Pushing local image to Docker Hub"
-    commands.getoutput("docker push %s:%s" % (project, version))
+    #commands.getoutput("docker push %s:%s" % (project, version))
 
 print ">>> Get old container id"
 cid = commands.getoutput(ssh + " docker ps | grep \"" + project + "\" | awk '{print $1}'")
