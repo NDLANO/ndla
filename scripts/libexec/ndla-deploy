@@ -125,6 +125,12 @@ print ">>> TO:      " + colored(environment, "green")
 print ">>> HOST:    " + colored(hostname, "green")
 print ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>"
 
+# if Git repository for component has modified files, then you will not be allowed to deploy.
+modified_files = commands.getoutput("git --git-dir=$NDLA_HOME/%s/.git status --porcelain" % component)
+if modified_files != "":
+    print colored(">>> Unable to deploy while having non-committed changes to %s repository." % component, "red")
+    exit(1)
+
 # if Linux, Docker is run natively; if not, Docker is run in a virtual Linux environment"
 host_addr = "127.0.0.1"
 if not platform.startswith("linux"):
