@@ -131,7 +131,7 @@ if environment != "local":
     print "host address: " + host_addr
 
     print ">>> Pushing local image to Docker Hub"
-    #commands.getoutput("docker push %s:%s" % (project, version))
+    commands.getoutput("docker push %s:%s" % (project, version))
 
 print ">>> Get old container id"
 cid = commands.getoutput(ssh + " docker ps | grep \"" + project + "\" | awk '{print $1}'")
