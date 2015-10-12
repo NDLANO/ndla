@@ -87,7 +87,7 @@ echo
 
 set -e
 
-HOST_ADDR=`boot2docker ip`
+HOST_ADDR=127.0.0.1
 if [ "$environment" != "local" ]; then
 	HOST_ADDR=`$SSH ip -4 -o addr show eth0 | awk '{print $4}' | cut -d'/' -f1`
 

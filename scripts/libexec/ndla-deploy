@@ -131,7 +131,7 @@ if environment != "local":
     print "host address: " + host_addr
 
     print ">>> Pushing local image to Docker Hub"
-    commands.getoutput("docker push %s:%s" % (project, version))
+    #commands.getoutput("docker push %s:%s" % (project, version))
 
 print ">>> Get old container id"
 cid = commands.getoutput(ssh + " docker ps | grep \"" + project + "\" | awk '{print $1}'")
@@ -143,14 +143,12 @@ else:
 if cid != "":
     print ">>> Stopping old container"
     commands.getoutput(ssh + " docker stop %s" % cid)
-    # Remove old container
-    print ">>> Removing old container"
-    commands.getoutput(ssh + " docker rm %s" % cid)
 
 envfile = "%s/environments/%s/%s.properties" % (ndla_deploy, environment, component)
 if environment != "local":
     print ">>> Copying env-file"
     commands.getoutput("scp -i %s \"%s\" \"%s:\"" % (EC2_pk, envfile, EC2_container))
+    envfile = "%s.properties" % (component)
 
 log_volume = ""
 if host_log_volume != None and docker_log_volume != None:
