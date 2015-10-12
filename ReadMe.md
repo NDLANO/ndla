@@ -5,7 +5,7 @@ Scripts and environment setup for NDLA-components
 Contains scripts used for administrative tasks for the ndla components.  
 The scripts follows the [sub pattern from 37 signals](https://github.com/basecamp/sub) 
 
-### Setup environment for script tab-completion
+### Setup environment 
 The following needs to be added to your `~/.bash_profile`
 
     # Path to where NDLA-repos are located. E.g:
@@ -13,6 +13,12 @@ The following needs to be added to your `~/.bash_profile`
     
     # Path to the deploy repo. E.g:
     export NDLA_DEPLOY=$NDLA_HOME/deploy
+    
+    # Your AWS_ACCESS_KEY_ID
+    export AWS_ACCESS_KEY_ID=<your aws key here>
+    
+    # Your AWS_SECRET_ACCESS_KEY
+    export AWS_SECRET_ACCESS_KEY=<your secret aws key here>
     
     # Setup script tab-completion for ndla-scripts
     eval "$($NDLA_DEPLOY/scripts/bin/ndla init -)"
@@ -35,9 +41,10 @@ Contains logic related to autocompleting and finding scripts. Is part of the sub
 **libexec/**  
 The actual scripts. These scripts are maintained by the ndla-developers.  
 New scripts should be put here and should be name `ndla-<name-of-script>`
+For python scripts, only a wrapper is placed here, and the actual contents are placed in pyshare/ to have testability
 
-**share/**  
-Data or script-fragments that are shared between scripts should be placed here.
+**pyshare/**
+The actual python scripts, as well as shared data or script fragments.
 
 ### How to tab-complete
 In order to get tab-completion for arguments in your script, handling of the parameter `--complete` is necessary.
@@ -53,13 +60,11 @@ The following is an example for how this is done in the `ndla-deploy` script:
     fi
 
 ## Environments
-Contains configuration files for components per environment.  
+Contains configuration files for each environment. One folder per environment.
+Each environment folder is expected to contain a folder called 'amazon/' containing a file called aws-information.yml.
+This file is maintained by the 'ndla-aws-verify' script and should normally not be edited manually.
+Additionaly each environment folder contains configurationfiles for components.
 It is expected that each component has exactly one configuration file.  
-E.g for the image-api component there should be the following files:
-    
-    local/image-api.properties
-    test/image-api.properties
-    prod/image-api.properties
 
 ### Example configuration for image-api.properties
 
