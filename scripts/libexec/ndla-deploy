@@ -73,7 +73,7 @@ if [ "$environment" != "local" ]; then
 		echo "EC2_CONTAINER not defined. Exiting..."
 		exit 1
 	fi
-	SSH="ssh -i $EC2_PK $EC2_CONTAINER"
+	SSH="ssh $EC2_CONTAINER"
 fi
 
 echo
@@ -109,7 +109,7 @@ envfile="$NDLA_DEPLOY/environments/$environment/$component.properties"
 if [ "$environment" != "local" ]; then
 	echo '>>> Copying env-file'
 	envfile="$component.properties"
-	scp -i $EC2_PK "$NDLA_DEPLOY/environments/$environment/$component.properties" "$EC2_CONTAINER:"
+	scp "$NDLA_DEPLOY/environments/$environment/$component.properties" "$EC2_CONTAINER:"
 fi
 
 
