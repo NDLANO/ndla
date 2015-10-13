@@ -10,6 +10,20 @@
 # Check if all necessary env-variables are set
 # TODO: When more scripts appear, move to common script
 
+
+import sys
+from os import path
+
+me = path.abspath(__file__)
+script_directory = path.dirname(path.dirname(me))
+sys.path.insert(0, script_directory)
+
+import pyshare.deploy_environment
+
+sys.exit(pyshare.deploy_environment.main([path.basename(__file__).replace('-', ' ')] + sys.argv[1:]))
+
+# Unreachable code below
+
 from os import listdir, environ
 from os.path import isdir, join
 from sys import argv, exit, platform
