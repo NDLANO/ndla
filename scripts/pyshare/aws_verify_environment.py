@@ -175,6 +175,9 @@ def validate_subnet(env_name):
         new_subnet = vpc.create_subnet(CidrBlock=generate_next_cidr(list(vpc.subnets.all())))
         new_subnet.create_tags(Tags=settings.tags(subnet_type, env_name))
 
+        if subnet_type == settings.PUBLIC:
+            new_subnet.meta.client.modify_subnet_attribute(SubnetId=new_subnet.id, MapPublicIpOnLaunch={"Value": True})
+
         route_table = ec2.RouteTable(associated_route_table)
         route_table.associate_with_subnet(SubnetId=new_subnet.subnet_id)
 
