@@ -22,7 +22,7 @@ if [ -z "$NDLA_DEPLOY" ]; then
 	exit 1
 fi
 
-components="image-api image-search proxy"
+components="image-api image-search proxy content-api"
 
 if [ "$1" = "--complete" ]; then
   if [ "$#" = "1" ]; then
