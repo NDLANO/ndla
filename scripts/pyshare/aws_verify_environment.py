@@ -14,7 +14,8 @@ import aws_settings as settings
 
 ec2 = None
 vpc = None
-subnet = None
+public_subnet = None
+private_subnet = None
 aws_information = {}
 
 
@@ -57,13 +58,12 @@ def check_vpc_id(resource_type, resource):
                                                                                settings.aws_vpc_id))
 
 
-def check_subnet_id(resource_type, resource):
-    if resource.subnet_id != aws_information.get(settings.SUBNET):
+def check_subnet_id(resource_type, resource, subnet):
+    if resource.subnet_id != subnet.subnet_id:
         raise ValueError(
             'The subnet connected to {} {} is {}, and not the expected {}'.format(resource_type, resource,
                                                                                   resource.subnet_id,
-                                                                                  aws_information.get(
-                                                                                      settings.SUBNET)))
+                                                                                  subnet.subnet_id))
 
 
 def check_existance(resource_type, resource, resource_id):
@@ -107,7 +107,7 @@ def security_group_output(security_group_instance):
         security_group_instance.tags)
 
 
-def create_ec2_server(env_name, secgroup_id, instance_name):
+def create_ec2_server(subnet, env_name, secgroup_id, instance_name):
     with open(os.path.join(os.path.dirname(__file__), "./cloudinit.sh"), "r") as myfile:
         user_data = myfile.read()
     (new_ec2,) = subnet.create_instances(ImageId=settings.ec2_image_id, MinCount=1, MaxCount=1,
@@ -124,14 +124,14 @@ def create_ec2_server(env_name, secgroup_id, instance_name):
     print '{}\n\n'.format(ec2_output(new_ec2))
 
 
-def validate_ec2_server(resource_type, env_name, instance_name, ec2_server_id, ec2_server_secgroup_id):
+def validate_ec2_server(subnet, resource_type, env_name, instance_name, ec2_server_id, ec2_server_secgroup_id):
     ec2_server = ec2.Instance(ec2_server_id)
     check_existance(resource_type, ec2_server, ec2_server_id)
     if not ec2_server.vpc:
         raise ValueError(
             'The {} {} has no vpc attached.'.format(resource_type, ec2_server))
     check_vpc_id(resource_type, ec2_server)
-    check_subnet_id(resource_type, ec2_server)
+    check_subnet_id(resource_type, ec2_server, subnet)
     if ec2_server.state != settings.running_state:
         raise ValueError(
             'The {} {} is not running. Status is {}'.format(resource_type, ec2_server, ec2_server.state))
@@ -171,10 +171,17 @@ def ec2_output(ec2_instance):
 
 
 def validate_subnet(env_name):
-    def create_subnet():
+    def create_subnet(subnet_type, associated_route_table):
         new_subnet = vpc.create_subnet(CidrBlock=generate_next_cidr(list(vpc.subnets.all())))
-        new_subnet.create_tags(Tags=settings.tags('', env_name))
-        deep_update(aws_information, {settings.SUBNET: new_subnet.subnet_id})
+        new_subnet.create_tags(Tags=settings.tags(subnet_type, env_name))
+
+        if subnet_type == settings.PUBLIC:
+            new_subnet.meta.client.modify_subnet_attribute(SubnetId=new_subnet.id, MapPublicIpOnLaunch={"Value": True})
+
+        route_table = ec2.RouteTable(associated_route_table)
+        route_table.associate_with_subnet(SubnetId=new_subnet.subnet_id)
+
+        deep_update(aws_information, {settings.subnet_type(subnet_type): new_subnet.subnet_id})
         print('Created subnet:')
         print '{}\n\n'.format(subnet_output(new_subnet))
         return new_subnet
@@ -190,18 +197,26 @@ def validate_subnet(env_name):
                                                                      subnet_info.vpc_id,
                                                                      subnet_info.state, subnet_info.tags)
 
-    subnet_id = find_id_in_config_file(settings.SUBNET)
-    global subnet
-    if subnet_id is None:
-        subnet = create_subnet()
-    else:
-        subnet = ec2.Subnet(subnet_id)
-        check_existance('subnet', subnet, subnet_id)
-        check_vpc_id('subnet', subnet)
-        if subnet.state != 'available':
-            raise SystemError('The subnet {} is not available. Status is {}'.format(subnet, subnet.state))
-        print('Subnet validated OK:')
-        print '{}\n\n'.format(subnet_output(subnet))
+    def validate(subnet_id, associated_routing_table, subnet_type):
+        if subnet_id is None:
+            return create_subnet(subnet_type, associated_routing_table)
+        else:
+            subnet = ec2.Subnet(subnet_id)
+            check_existance('subnet', subnet, subnet_id)
+            check_vpc_id('subnet', subnet)
+            if subnet.state != 'available':
+                raise SystemError('The subnet {} is not available. Status is {}'.format(subnet, subnet.state))
+            print('Subnet validated OK:')
+            print '{}\n\n'.format(subnet_output(subnet))
+            return subnet
+
+    global private_subnet, public_subnet
+
+    private_subnet_id = find_id_in_config_file(settings.subnet_type(settings.PRIVATE))
+    private_subnet = validate(private_subnet_id, settings.aws_route_table_private, settings.PRIVATE)
+
+    public_subnet_id = find_id_in_config_file(settings.subnet_type(settings.PUBLIC))
+    public_subnet = validate(public_subnet_id, settings.aws_route_table_public, settings.PUBLIC)
 
 
 def validate_vpc():
@@ -219,6 +234,21 @@ def validate_vpc():
     if not internet_gateways:
         raise EnvironmentError('The vpc {} does not have an internet gateway'.format(settings.aws_vpc_id))
 
+    route_tables = list(vpc.route_tables.all())
+    public_found = False
+    private_found = False
+    for route_table in route_tables:
+        if settings.aws_route_table_public == route_table.id:
+            public_found = True
+        if settings.aws_route_table_private == route_table.id:
+            private_found = True
+
+    if not public_found:
+        raise EnvironmentError('The public route table {} could not be found.'.format(settings.aws_route_table_public))
+
+    if not private_found:
+        raise EnvironmentError('The private route table {} could not be found.'.format(settings.aws_route_table_private))
+
     print('Vpc validated OK:')
     print 'id:{}, cidr:{}, state:{}, tags:{}'.format(vpc.vpc_id, vpc.cidr_block, vpc.state, vpc.tags)
     for internet_gateway in internet_gateways:
@@ -226,7 +256,7 @@ def validate_vpc():
                                                                           internet_gateway.tags)
 
 
-def validate_proxy_server(env_name):
+def validate_proxy_server(subnet, env_name):
     proxy_server_secgroup_id = find_id_in_config_file(settings.PROXY_SERVER, settings.EC2, settings.SECURITY_GROUP)
     if proxy_server_secgroup_id is None:
         proxy_server_secgroup = create_secgroup(env_name, settings.PROXY_SERVER, settings.proxy_server_access)
@@ -236,13 +266,13 @@ def validate_proxy_server(env_name):
 
     proxy_server_ec2_id = find_id_in_config_file(settings.PROXY_SERVER, settings.EC2, settings.EC2_ID)
     if proxy_server_ec2_id is None:
-        create_ec2_server(env_name, proxy_server_secgroup.id, settings.PROXY_SERVER)
+        create_ec2_server(subnet, env_name, proxy_server_secgroup.id, settings.PROXY_SERVER)
     else:
-        validate_ec2_server('proxy_server_ec2', env_name, settings.PROXY_SERVER, proxy_server_ec2_id,
+        validate_ec2_server(subnet, 'proxy_server_ec2', env_name, settings.PROXY_SERVER, proxy_server_ec2_id,
                             proxy_server_secgroup_id)
 
 
-def validate_api_server(env_name):
+def validate_api_server(subnet, env_name):
     api_server_secgroup_id = find_id_in_config_file(settings.API_SERVER, settings.EC2, settings.SECURITY_GROUP)
     proxy_server_secgroup_id = find_id_in_config_file(settings.PROXY_SERVER, settings.EC2, settings.SECURITY_GROUP)
     # Depends on succesful validation of proxy_server ahead of this
@@ -254,9 +284,9 @@ def validate_api_server(env_name):
                                                 settings.generate_api_server_access(proxy_server_secgroup_id))
     api_server_ec2_id = find_id_in_config_file(settings.API_SERVER, settings.EC2, settings.EC2_ID)
     if api_server_ec2_id is None:
-        create_ec2_server(env_name, api_server_secgroup.id, settings.API_SERVER)
+        create_ec2_server(subnet, env_name, api_server_secgroup.id, settings.API_SERVER)
     else:
-        validate_ec2_server('api_server_ec2', env_name, settings.API_SERVER, api_server_ec2_id, api_server_secgroup_id)
+        validate_ec2_server(subnet, 'api_server_ec2', env_name, settings.API_SERVER, api_server_ec2_id, api_server_secgroup_id)
 
 
 def validate_image_bucket(env_name):
@@ -333,8 +363,8 @@ def verify_environment(env_name):
 
     validate_vpc()
     validate_subnet(env_name)
-    validate_proxy_server(env_name)
-    validate_api_server(env_name)
+    validate_proxy_server(public_subnet, env_name)
+    validate_api_server(private_subnet, env_name)
     validate_image_bucket(env_name)
 
     write_configuration()

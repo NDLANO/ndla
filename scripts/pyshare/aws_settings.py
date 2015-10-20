@@ -6,6 +6,8 @@ General settings for the amazon-environment of NDLA
 import os
 
 # Config-file constants
+PRIVATE = 'private'
+PUBLIC = 'public'
 SUBNET = 'subnet_id'
 PROXY_SERVER = 'proxy-server'
 API_SERVER = 'api-server'
@@ -24,6 +26,8 @@ ec2_instance_type = 't2.micro'
 default_subnet_cidr = '10.0.0.0/26'
 aws_jumpserver_secgroup_id = 'sg-a7d0b7ce'
 aws_jumpserver_ec2_id = 'i-4b5d8bf7'
+aws_route_table_public = 'rtb-8dc443e4'
+aws_route_table_private = 'rtb-0854d061'
 
 
 def validate_environment():
@@ -59,6 +63,8 @@ def instance_string(instance_name, env_name):
 def bucket_string(env_name):
     return instance_string('images', env_name)
 
+def subnet_type(permission_name):
+    return '{}-{}'.format(permission_name, SUBNET)
 
 def create_ip_permissions(ip_permission_tuples):
     def create_ip_permission(inner_protocol, inner_iprange_or_secgroup):

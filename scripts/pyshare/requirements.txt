@@ -5,4 +5,8 @@ termcolor
 pytest
 docker
 bunch
+fabric
+git
+json
+argparse
 
