@@ -12,7 +12,7 @@ import signal
 
 from sys import platform
 from bunch import bunchify
-from autocomplete_arguments import autocomplete_arguments
+from ndla_utils import autocomplete
 
 from termcolor import colored
 
@@ -141,8 +141,11 @@ def start_remote_component_container(environment, component, tag, properties):
     EC2_pk_path = os.path.join(env_vars.NDLA_DEPLOY, "environments", environment, "amazon", "NDLA.pem")
     EC2_container = properties.EC2_CONTAINER
     log_volume = ""
-    if properties.HOST_LOG_VOLUME != None and properties.DOCKER_LOG_VOLUME != None:
-        log_volume = "-v %s:%s" % (properties.HOST_LOG_VOLUME, properties.DOCKER_LOG_VOLUME)
+    try:
+        if properties.HOST_LOG_VOLUME != None and properties.DOCKER_LOG_VOLUME != None:
+            log_volume = "-v %s:%s" % (properties.HOST_LOG_VOLUME, properties.DOCKER_LOG_VOLUME)
+    except AttributeError as e:
+        pass
     with fabric.api.settings(key_filename=EC2_pk_path, use_ssh_config=True, host_string=EC2_container), fabric.api.hide('output','running'):
         new_container = fabric.api.run("docker run -p %s:%s " % (properties.HOST_BIND_PORT, properties.APPLICATION_PORT)
                                         + "--env-file=%s.properties -d --restart=always -t " % (component)
@@ -164,16 +167,19 @@ def push_image_to_dockerhub(component, tag):
         status["abort"] = True
     with SigIntHandler(abort_function):
         for line in c.push(project_name, tag, stream=True):
-            if status["abort"]:
-                print "Aborting pushing to DockerHub"
-                break
-            report = json.loads(line)
-            if report["status"] == "Image already exists":
-                print ">>> %s already exists" % report["id"]
-            elif report["status"].startswith("Status:"):
-                print ">>> %s" % report["status"]
-            else:
-                print ">>> %s" % (report["status"])
+            try:
+                if status["abort"]:
+                    print "Aborting pushing to DockerHub"
+                    break
+                report = json.loads(line)
+                if report["status"] == "Image already exists":
+                    print ">>> %s already exists" % report["id"]
+                elif report["status"].startswith("Status:"):
+                    print ">>> %s" % report["status"]
+                else:
+                    print ">>> %s" % (report["status"])
+            except KeyError as e:
+                pass
 
 def pull_image_from_dockerhub(component, tag):
     c = connect_to_local_docker()
@@ -292,9 +298,9 @@ def get_available_tags(args):
 
 def main(main_args):
     try:
-        args = autocomplete_arguments(main_args[1:], [("environment", get_available_environments),
-                                                      ("component", get_available_components),
-                                                      ("tag", get_available_tags)])
+        args = autocomplete(main_args[1:], [("environment", get_available_environments),
+                                            ("component", get_available_components),
+                                            ("tag?", get_available_tags)])
 
         # if this program call was for auto-completion purposes, exit program now.
         if args.complete:
