@@ -3,10 +3,9 @@ netaddr
 pyyaml
 termcolor
 pytest
-docker
+docker-py
 bunch
 fabric
-git
-json
+GitPython
 argparse
 

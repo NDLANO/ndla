@@ -10,9 +10,11 @@ import json
 import fabric.api
 import signal
 
+import deploy_settings as settings
+
 from sys import platform
 from bunch import bunchify
-from ndla_utils import autocomplete
+from ndla_utils import autocomplete, load_properties_file
 
 from termcolor import colored
 
@@ -51,20 +53,6 @@ def milestone_message(message):
 def log_message(message):
     print ">>> " + message
 
-def load_properties_file(filepath):
-    params = bunchify({})
-    regex_pattern = re.compile(r"^\s*([^=\s]+)\s*=\s*(.*)$")
-    with open(filepath) as f:
-        lines = f.readlines()
-        for line in lines:
-            match = regex_pattern.match(line)
-            if match:
-                # .properties file may contain environment variables, which needs to be resolved
-                resolved_val = re.sub(r"\$([a-zA-Z0-9_]+)", lambda x: try_get_environment_variable(x.group(1)), match.group(2))
-                params[match.group(1)] = resolved_val
-
-    return params
-
 def get_local_docker_connection():
     c = ""
     if platform.startswith("Linux"):
@@ -95,8 +83,7 @@ def stop_local_component_containers(environment, component, properties):
 
 def stop_remote_component_containers(environment, component, properties):
     matching_components_pattern = re.compile("^([0-9a-f]+)\s+(ndla/%s.*)\s+.*$" % component)
-    env_vars = get_environment_variables(["NDLA_HOME", "NDLA_DEPLOY"])
-    EC2_pk_path = os.path.join(env_vars.NDLA_DEPLOY, "environments", environment, "amazon", "NDLA.pem")
+    EC2_pk_path = os.path.join(settings.ndla_deploy_path, "environments", environment, "amazon", "NDLA.pem")
     EC2_container = properties.EC2_CONTAINER
     with fabric.api.settings(key_filename=EC2_pk_path, use_ssh_config=True, host_string=EC2_container), fabric.api.hide('output','running'):
         running_containers_str = fabric.api.run("docker ps")
@@ -136,8 +123,7 @@ def start_local_component_container(environment, component, tag, properties):
     milestone_message("Started container %s for component %s" % (container.get('Id'), component))
 
 def start_remote_component_container(environment, component, tag, properties):
-    env_vars = get_environment_variables(["NDLA_HOME", "NDLA_DEPLOY"])
-    EC2_pk_path = os.path.join(env_vars.NDLA_DEPLOY, "environments", environment, "amazon", "NDLA.pem")
+    EC2_pk_path = os.path.join(settings.ndla_deploy_path, "environments", environment, "amazon", "NDLA.pem")
     log_volume = ""
     try:
         if properties.HOST_LOG_VOLUME != None and properties.DOCKER_LOG_VOLUME != None:
@@ -191,14 +177,12 @@ def pull_image_from_dockerhub(component, tag):
 
 # Returns the same as $(git log --pretty=format:%h -n1)
 def get_current_component_hash(component):
-    env_vars = get_environment_variables(["NDLA_HOME", "NDLA_DEPLOY"])
-    repo = git.Repo(os.path.join(env_vars.NDLA_HOME, component))
+    repo = git.Repo(os.path.join(settings.ndla_home_path, component))
     current_hash = repo.head.log()[-1].newhexsha
     return current_hash[0:7]
 
 def has_uncommitted_changes(component):
-    env_vars = get_environment_variables(["NDLA_HOME", "NDLA_DEPLOY"])
-    repo = git.Repo(os.path.join(env_vars.NDLA_HOME, component))
+    repo = git.Repo(os.path.join(settings.ndla_home_path, component))
     diff = repo.index.diff(None)
     if len(diff) > 0:
         return True
@@ -212,18 +196,16 @@ def try_get_environment_variable(variable):
     return result
 
 def upload_env_file_to_server(environment, component, properties):
-    env_vars = get_environment_variables(["NDLA_HOME", "NDLA_DEPLOY"])
-    EC2_pk_path = os.path.join(env_vars.NDLA_DEPLOY, "environments", environment, "amazon", "NDLA.pem")
-    properties_path = os.path.join(env_vars.NDLA_DEPLOY, "environments", environment, component + ".properties")
+    EC2_pk_path = os.path.join(settings.ndla_deploy_path, "environments", environment, "amazon", "NDLA.pem")
+    properties_path = os.path.join(settings.ndla_deploy_path, "environments", environment, component + ".properties")
     with fabric.api.settings(key_filename=EC2_pk_path, use_ssh_config=True, host_string=properties.EC2_CONTAINER), fabric.api.hide('running'):
         milestone_message("Uploading %s to server %s" % (properties_path, properties.EC2_CONTAINER))
         fabric.api.put(properties_path, component + ".properties")
     return
 
 def remove_env_file_from_server(environment, component, properties):
-    env_vars = get_environment_variables(["NDLA_HOME", "NDLA_DEPLOY"])
-    EC2_pk_path = os.path.join(env_vars.NDLA_DEPLOY, "environments", environment, "amazon", "NDLA.pem")
-    properties_path = os.path.join(env_vars.NDLA_DEPLOY, "environments", environment, component + ".properties")
+    EC2_pk_path = os.path.join(settings.ndla_deploy_path, "environments", environment, "amazon", "NDLA.pem")
+    properties_path = os.path.join(settings.ndla_deploy_path, "environments", environment, component + ".properties")
     with fabric.api.settings(key_filename=EC2_pk_path, use_ssh_config=True, host_string=properties.EC2_CONTAINER), fabric.api.hide('running'):
         milestone_message("Removing %s from server %s" % (properties_path, properties.EC2_CONTAINER))
         fabric.api.run("rm %s.properties" % component)
@@ -235,7 +217,6 @@ def deploy_to_local(environment, component, tag, properties):
     return
 
 def deploy_to_server(environment, component, tag, properties):
-    env_vars = get_environment_variables(["NDLA_HOME", "NDLA_DEPLOY"])
     push_image_to_dockerhub(component, tag)
     upload_env_file_to_server(environment, component, properties)
     stop_remote_component_containers(environment, component, properties)
@@ -243,9 +224,8 @@ def deploy_to_server(environment, component, tag, properties):
     return
 
 def deploy(environment, component, tag):
-    env_vars = get_environment_variables(["NDLA_HOME", "NDLA_DEPLOY"])
-    environment_dir = os.path.join(env_vars.NDLA_DEPLOY, "environments", environment)
-    component_dir = os.path.join(env_vars.NDLA_HOME, component)
+    environment_dir = os.path.join(settings.environments_path, environment)
+    component_dir = os.path.join(settings.ndla_home_path, component)
 
     # if tag to deploy has not been specified, find the current tag and use that for deployment
     if tag == None:
@@ -266,30 +246,15 @@ def deploy(environment, component, tag):
     else:
         deploy_to_server(environment, component, tag, properties)
 
-def get_environment_variables(variables):
-    env_vars = bunchify({})
-    for var_name in variables:
-        var = try_get_environment_variable(var_name)
-        env_vars[var_name] = var
-    return env_vars
-
-def assert_and_get_environment_variables(variables):
-    try:
-        env_vars = get_environment_variables(variables)
-        return env_vars
-    except UndefinedEnvVarError as e:
-        exit(1)
-
 def get_available_environments(args):
-    env_vars = assert_and_get_environment_variables(["NDLA_HOME", "NDLA_DEPLOY"])
-    environments_path = os.path.join(env_vars.NDLA_DEPLOY, "environments")
-    return " ".join(os.listdir(environments_path))
+    if settings.environments_path == None:
+        exit(1)
+    return " ".join(os.listdir(settings.environments_path))
 
 def get_available_components(args):
-    env_vars = assert_and_get_environment_variables(["NDLA_HOME", "NDLA_DEPLOY"])
-    if not "environment" in args:
+    if settings.environments_path == None or not "environment" in args:
         exit(1)
-    components_path = os.path.join(env_vars.NDLA_DEPLOY, "environments", args.environment)
+    components_path = os.path.join(settings.environments_path, args.environment)
     dir_contents = os.listdir(components_path)
 
     # find all files matching '*.properties' in specified environment folder, and return their prefixes
@@ -318,6 +283,11 @@ def main(main_args):
             exit(0)
 
         signal.signal(signal.SIGINT, sigint_handler_function)
+
+        if settings.ndla_home_path == None:
+            fail_with_message("Environment variable $NDLA_HOME not set. Exiting.")
+        if settings.ndla_deploy_path == None:
+            fail_with_message("Environment variable $NDLA_DEPLOY not set. Exiting.")
 
         # create a dot-indexable dictionary object from args
         args = bunchify(args)

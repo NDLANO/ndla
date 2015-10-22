@@ -1,6 +1,9 @@
 
 import argparse
 import re
+import os
+import signal
+from bunch import bunchify
 
 def autocomplete(args, arg_acquisition_methods):
     class NonterminatingArgumentParser(argparse.ArgumentParser):
@@ -32,3 +35,19 @@ def autocomplete(args, arg_acquisition_methods):
             print method(completion_parse_result)
             break
     return completion_parse_result
+
+def load_properties_file(filepath):
+    params = bunchify({})
+    regex_pattern = re.compile(r"^\s*([^=\s]+)\s*=\s*(.*)$")
+    with open(filepath) as f:
+        lines = f.readlines()
+        for line in lines:
+            match = regex_pattern.match(line)
+            if match:
+                # .properties file may contain environment variables, which needs to be resolved
+                resolved_val = re.sub(r"\$([a-zA-Z0-9_]+)", lambda x: os.environ.get(x.group(1)), match.group(2))
+                params[match.group(1)] = resolved_val
+
+    return params
+
+
