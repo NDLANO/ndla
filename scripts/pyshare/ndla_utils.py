@@ -38,11 +38,17 @@ def autocomplete(args, arg_acquisition_methods):
 
 def load_properties_file(filepath):
     params = bunchify({})
-    regex_pattern = re.compile(r"^\s*([^=\s]+)\s*=\s*(.*)$")
+
+    # This regular expression matches a line containing a "key = value"-pair,
+    # with an arbitrary number of whitespace characters before and after
+    # the key, and before the value. Every character until newline is treated
+    # as part of the value. The key can be accessed as group 1 of the
+    # expression, and the value as group 2.
+    key_value_pattern = re.compile(r"^\s*([^=\s]+)\s*=\s*(.*)$")
     with open(filepath) as f:
         lines = f.readlines()
         for line in lines:
-            match = regex_pattern.match(line)
+            match = key_value_pattern.match(line)
             if match:
                 # .properties file may contain environment variables, which needs to be resolved
                 resolved_val = re.sub(r"\$([a-zA-Z0-9_]+)", lambda x: os.environ.get(x.group(1)), match.group(2))
