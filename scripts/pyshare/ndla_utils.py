@@ -5,13 +5,13 @@ import os
 import signal
 from bunch import bunchify
 
-def autocomplete(args, arg_acquisition_methods):
+def autocomplete(args=None, description="", arg_acquisition_methods=[]):
     class NonterminatingArgumentParser(argparse.ArgumentParser):
         def error(self, message):
             pass
-    completion_parser = NonterminatingArgumentParser(description='parse for --complete flag', prog="ndla deploy", add_help=False)
+    completion_parser = NonterminatingArgumentParser(description='parse for --complete flag', add_help=False)
     completion_parser.add_argument('--complete', action='store_true', help=argparse.SUPPRESS)
-    deploy_parser = argparse.ArgumentParser(description='parse for program flags', prog="ndla deploy")
+    deploy_parser = argparse.ArgumentParser(description=description)
     deploy_parser.add_argument('--complete', action='store_true', help=argparse.SUPPRESS)
     for (name,method) in arg_acquisition_methods:
         arg_name = name.replace("?", "")

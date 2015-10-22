@@ -257,9 +257,12 @@ def get_available_tags(args):
 
 def main(main_args):
     try:
-        args = autocomplete(main_args[1:], [("environment", get_available_environments),
-                                            ("component", get_available_components),
-                                            ("tag?", get_available_tags)])
+        args = autocomplete(args=main_args[1:],
+                            description="""Deploy a component to the specified environment. If no tag is specified,
+                                           the latest tag for the specified component will be deployed.""",
+                            arg_acquisition_methods=[("environment", get_available_environments),
+                                                     ("component", get_available_components),
+                                                     ("tag?", get_available_tags)])
 
         # if this program call was for auto-completion purposes, exit program now.
         if args.complete:
