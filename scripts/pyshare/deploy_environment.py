@@ -126,7 +126,6 @@ def start_remote_component_container(environment, component, tag, properties):
                                         + "--env-file=%s.properties -d --restart=always -t " % (component)
                                         + "-e \"HOST_ADDR=%s\" %s ndla/%s:%s" % (get_host_address(environment), log_volume, component, tag))
         milestone_message("new container id: %s" % new_container)
-        # delete environment file from remote host
 
 def get_host_address(environment):
     if platform.startswith("Linux"):
@@ -249,9 +248,9 @@ def get_available_components(args):
     return " ".join(components)
 
 def get_available_tags(args):
-    available_tags_pattern = re.compile("^ndla/%s:(.*)$" % args.component)
     if not "component" in args:
         exit(1)
+    available_tags_pattern = re.compile("^ndla/%s:(.*)$" % args.component)
     relevant_repo_tags = get_available_component_images(args.component)
     formatted_repo_tags = map(lambda x: available_tags_pattern.match(x).group(1), relevant_repo_tags)
     return " ".join(formatted_repo_tags)
