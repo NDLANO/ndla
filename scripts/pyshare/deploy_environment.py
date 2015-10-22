@@ -59,8 +59,8 @@ def get_available_component_images(component):
     c = get_local_docker_connection()
     images = c.images()
     all_images = sum(map(lambda x: x[u'RepoTags'], images), [])
-    pattern = re.compile("^ndla/%s:(.*)$" % component)
-    relevant_images = filter(lambda x: pattern.match(x), all_images)
+    component_match_pattern = re.compile("^ndla/%s:(.*)$" % component)
+    relevant_images = filter(lambda x: component_match_pattern.match(x), all_images)
     return relevant_images
 
 def stop_local_component_containers(environment, component, properties):
@@ -77,9 +77,7 @@ def stop_local_component_containers(environment, component, properties):
 
 def stop_remote_component_containers(environment, component, properties):
     matching_components_pattern = re.compile("^([0-9a-f]+)\s+(ndla/%s.*)\s+.*$" % component)
-    EC2_pk_path = os.path.join(settings.ndla_deploy_path, "environments", environment, "amazon", "NDLA.pem")
-    EC2_container = properties.EC2_CONTAINER
-    with fabric.api.settings(key_filename=EC2_pk_path, use_ssh_config=True, host_string=EC2_container), fabric.api.hide('output','running'):
+    with fabric.api.settings(key_filename=properties.EC2_pk_path, use_ssh_config=True, host_string=properties.EC2_CONTAINER), fabric.api.hide('output','running'):
         running_containers_str = fabric.api.run("docker ps")
         matching_containers = filter(matching_components_pattern.match, running_containers_str.splitlines())
         if len(matching_containers) == 0:
@@ -117,20 +115,18 @@ def start_local_component_container(environment, component, tag, properties):
     milestone_message("Started container %s for component %s" % (container.get('Id'), component))
 
 def start_remote_component_container(environment, component, tag, properties):
-    EC2_pk_path = os.path.join(settings.ndla_deploy_path, "environments", environment, "amazon", "NDLA.pem")
     log_volume = ""
     try:
         if properties.HOST_LOG_VOLUME != None and properties.DOCKER_LOG_VOLUME != None:
             log_volume = "-v %s:%s" % (properties.HOST_LOG_VOLUME, properties.DOCKER_LOG_VOLUME)
     except AttributeError as e:
         pass
-    with fabric.api.settings(key_filename=EC2_pk_path, use_ssh_config=True, host_string=properties.EC2_CONTAINER), fabric.api.hide('output','running'):
+    with fabric.api.settings(key_filename=properties.EC2_pk_path, use_ssh_config=True, host_string=properties.EC2_CONTAINER), fabric.api.hide('output','running'):
         new_container = fabric.api.run("docker run -p %s:%s " % (properties.HOST_BIND_PORT, properties.APPLICATION_PORT)
                                         + "--env-file=%s.properties -d --restart=always -t " % (component)
                                         + "-e \"HOST_ADDR=%s\" %s ndla/%s:%s" % (get_host_address(environment), log_volume, component, tag))
         milestone_message("new container id: %s" % new_container)
         # delete environment file from remote host
-        fabric.api.run("rm %s.properties" % component)
 
 def get_host_address(environment):
     if platform.startswith("Linux"):
@@ -184,17 +180,15 @@ def has_uncommitted_changes(component):
         return False
 
 def upload_env_file_to_server(environment, component, properties):
-    EC2_pk_path = os.path.join(settings.ndla_deploy_path, "environments", environment, "amazon", "NDLA.pem")
     properties_path = os.path.join(settings.ndla_deploy_path, "environments", environment, component + ".properties")
-    with fabric.api.settings(key_filename=EC2_pk_path, use_ssh_config=True, host_string=properties.EC2_CONTAINER), fabric.api.hide('running'):
+    with fabric.api.settings(key_filename=properties.EC2_pk_path, use_ssh_config=True, host_string=properties.EC2_CONTAINER), fabric.api.hide('running'):
         milestone_message("Uploading %s to server %s" % (properties_path, properties.EC2_CONTAINER))
         fabric.api.put(properties_path, component + ".properties")
     return
 
 def remove_env_file_from_server(environment, component, properties):
-    EC2_pk_path = os.path.join(settings.ndla_deploy_path, "environments", environment, "amazon", "NDLA.pem")
     properties_path = os.path.join(settings.ndla_deploy_path, "environments", environment, component + ".properties")
-    with fabric.api.settings(key_filename=EC2_pk_path, use_ssh_config=True, host_string=properties.EC2_CONTAINER), fabric.api.hide('running'):
+    with fabric.api.settings(key_filename=properties.EC2_pk_path, use_ssh_config=True, host_string=properties.EC2_CONTAINER), fabric.api.hide('running'):
         milestone_message("Removing %s from server %s" % (properties_path, properties.EC2_CONTAINER))
         fabric.api.run("rm %s.properties" % component)
     return
@@ -205,10 +199,12 @@ def deploy_to_local(environment, component, tag, properties):
     return
 
 def deploy_to_server(environment, component, tag, properties):
+    properties.EC2_pk_path = os.path.join(settings.environments_path, environment, "amazon", "NDLA.pem")
     push_image_to_dockerhub(component, tag)
     upload_env_file_to_server(environment, component, properties)
     stop_remote_component_containers(environment, component, properties)
     start_remote_component_container(environment, component, tag, properties)
+    remove_env_file_from_server(environment, component, properties)
     return
 
 def deploy(environment, component, tag):
@@ -247,17 +243,17 @@ def get_available_components(args):
 
     # find all files matching '*.properties' in specified environment folder, and return their prefixes
     # as component names.
-    pattern = re.compile(r'(^([a-zA-Z0-9-]+).properties$)')
-    components = [m.group(2) for m in [pattern.match(elem) for elem in dir_contents] if m]
+    available_components_pattern = re.compile(r'(^([a-zA-Z0-9-]+).properties$)')
+    components = [m.group(2) for m in [available_components_pattern.match(elem) for elem in dir_contents] if m]
 
     return " ".join(components)
 
 def get_available_tags(args):
-    pattern = re.compile("^ndla/%s:(.*)$" % args.component)
+    available_tags_pattern = re.compile("^ndla/%s:(.*)$" % args.component)
     if not "component" in args:
         exit(1)
     relevant_repo_tags = get_available_component_images(args.component)
-    formatted_repo_tags = map(lambda x: pattern.match(x).group(1), relevant_repo_tags)
+    formatted_repo_tags = map(lambda x: available_tags_pattern.match(x).group(1), relevant_repo_tags)
     return " ".join(formatted_repo_tags)
 
 def main(main_args):
