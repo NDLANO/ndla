@@ -287,6 +287,8 @@ def get_available_environments(args):
 
 def get_available_components(args):
     env_vars = assert_and_get_environment_variables(["NDLA_HOME", "NDLA_DEPLOY"])
+    if not "environment" in args:
+        exit(1)
     components_path = os.path.join(env_vars.NDLA_DEPLOY, "environments", args.environment)
     dir_contents = os.listdir(components_path)
 
@@ -299,6 +301,8 @@ def get_available_components(args):
 
 def get_available_tags(args):
     pattern = re.compile("^ndla/%s:(.*)$" % args.component)
+    if not "component" in args:
+        exit(1)
     relevant_repo_tags = get_available_component_images(args.component)
     formatted_repo_tags = map(lambda x: pattern.match(x).group(1), relevant_repo_tags)
     return " ".join(formatted_repo_tags)
