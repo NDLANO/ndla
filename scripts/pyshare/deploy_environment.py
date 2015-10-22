@@ -65,7 +65,7 @@ def load_properties_file(filepath):
 
     return params
 
-def connect_to_local_docker():
+def get_local_docker_connection():
     c = ""
     if platform.startswith("Linux"):
         c = docker.Client(base_url='unix://var/run/docker.sock')
@@ -74,7 +74,7 @@ def connect_to_local_docker():
     return c
 
 def get_available_component_images(component):
-    c = connect_to_local_docker()
+    c = get_local_docker_connection()
     images = c.images()
     all_images = sum(map(lambda x: x[u'RepoTags'], images), [])
     pattern = re.compile("^ndla/%s:(.*)$" % component)
@@ -82,10 +82,9 @@ def get_available_component_images(component):
     return relevant_images
 
 def stop_local_component_containers(environment, component, properties):
-    c = connect_to_local_docker()
+    c = get_local_docker_connection()
 
-    running_containers = c.containers()
-    containers = filter(lambda x: x['Image'].startswith('ndla/%s' % component), running_containers)
+    containers = filter(lambda x: x['Image'].startswith('ndla/%s' % component), c.containers())
     if(len(containers) == 0):
         milestone_message("No containers found for ndla/%s" % component)
         return
@@ -95,16 +94,16 @@ def stop_local_component_containers(environment, component, properties):
         c.stop(id)
 
 def stop_remote_component_containers(environment, component, properties):
-    pattern = re.compile("^([0-9a-f]+)\s+(ndla/%s.*)\s+.*$" % component)
+    matching_components_pattern = re.compile("^([0-9a-f]+)\s+(ndla/%s.*)\s+.*$" % component)
     env_vars = get_environment_variables(["NDLA_HOME", "NDLA_DEPLOY"])
     EC2_pk_path = os.path.join(env_vars.NDLA_DEPLOY, "environments", environment, "amazon", "NDLA.pem")
     EC2_container = properties.EC2_CONTAINER
     with fabric.api.settings(key_filename=EC2_pk_path, use_ssh_config=True, host_string=EC2_container), fabric.api.hide('output','running'):
         running_containers_str = fabric.api.run("docker ps")
-        matching_containers = filter(pattern.match, running_containers_str.splitlines())
+        matching_containers = filter(matching_components_pattern.match, running_containers_str.splitlines())
         if len(matching_containers) == 0:
             return
-        matching_ids = map(lambda x: pattern.match(x).group(1), matching_containers)
+        matching_ids = map(lambda x: matching_components_pattern.match(x).group(1), matching_containers)
         for container in matching_ids:
             milestone_message("Stopping container %s" % (container))
             fabric.api.run("docker stop %s" % container)
@@ -112,7 +111,7 @@ def stop_remote_component_containers(environment, component, properties):
     return
 
 def start_local_component_container(environment, component, tag, properties):
-    c = connect_to_local_docker()
+    c = get_local_docker_connection()
     env_vars = properties.copy()
     env_vars["HOST_ADDR"] = get_host_address(environment)
     available_images = sum(map(lambda x: x[u'RepoTags'], c.images()), [])
@@ -139,14 +138,13 @@ def start_local_component_container(environment, component, tag, properties):
 def start_remote_component_container(environment, component, tag, properties):
     env_vars = get_environment_variables(["NDLA_HOME", "NDLA_DEPLOY"])
     EC2_pk_path = os.path.join(env_vars.NDLA_DEPLOY, "environments", environment, "amazon", "NDLA.pem")
-    EC2_container = properties.EC2_CONTAINER
     log_volume = ""
     try:
         if properties.HOST_LOG_VOLUME != None and properties.DOCKER_LOG_VOLUME != None:
             log_volume = "-v %s:%s" % (properties.HOST_LOG_VOLUME, properties.DOCKER_LOG_VOLUME)
     except AttributeError as e:
         pass
-    with fabric.api.settings(key_filename=EC2_pk_path, use_ssh_config=True, host_string=EC2_container), fabric.api.hide('output','running'):
+    with fabric.api.settings(key_filename=EC2_pk_path, use_ssh_config=True, host_string=properties.EC2_CONTAINER), fabric.api.hide('output','running'):
         new_container = fabric.api.run("docker run -p %s:%s " % (properties.HOST_BIND_PORT, properties.APPLICATION_PORT)
                                         + "--env-file=%s.properties -d --restart=always -t " % (component)
                                         + "-e \"HOST_ADDR=%s\" %s ndla/%s:%s" % (get_host_address(environment), log_volume, component, tag))
@@ -159,7 +157,7 @@ def get_host_address(environment):
         return "127.0.0.1"
 
 def push_image_to_dockerhub(component, tag):
-    c = connect_to_local_docker()
+    c = get_local_docker_connection()
     project_name = "ndla/%s" % component
     milestone_message("pushing %s:%s to dockerhub (press Ctrl-C to cancel)" % (project_name, tag))
     status = {'abort': False}
@@ -182,7 +180,7 @@ def push_image_to_dockerhub(component, tag):
                 pass
 
 def pull_image_from_dockerhub(component, tag):
-    c = connect_to_local_docker()
+    c = get_local_docker_connection()
     print "image 'ndla/%s:%s' is not available. Pulling from DockerHub:" % (component, tag)
     for line in c.pull("ndla/%s" % component, tag=tag, stream=True):
         report = json.loads(line)
@@ -220,6 +218,15 @@ def upload_env_file_to_server(environment, component, properties):
     with fabric.api.settings(key_filename=EC2_pk_path, use_ssh_config=True, host_string=properties.EC2_CONTAINER), fabric.api.hide('running'):
         milestone_message("Uploading %s to server %s" % (properties_path, properties.EC2_CONTAINER))
         fabric.api.put(properties_path, component + ".properties")
+    return
+
+def remove_env_file_from_server(environment, component, properties):
+    env_vars = get_environment_variables(["NDLA_HOME", "NDLA_DEPLOY"])
+    EC2_pk_path = os.path.join(env_vars.NDLA_DEPLOY, "environments", environment, "amazon", "NDLA.pem")
+    properties_path = os.path.join(env_vars.NDLA_DEPLOY, "environments", environment, component + ".properties")
+    with fabric.api.settings(key_filename=EC2_pk_path, use_ssh_config=True, host_string=properties.EC2_CONTAINER), fabric.api.hide('running'):
+        milestone_message("Removing %s from server %s" % (properties_path, properties.EC2_CONTAINER))
+        fabric.api.run("rm %s.properties" % component)
     return
 
 def deploy_to_local(environment, component, tag, properties):
