@@ -18,12 +18,6 @@ from ndla_utils import autocomplete, load_properties_file
 
 from termcolor import colored
 
-class UndefinedEnvVarError(Exception):
-    def __init__(self, var_name):
-        self.value = var_name
-    def __str__(self):
-        return repr(self.var_name)
-
 def abort_execution(signal, frame):
     fail_with_message("Execution terminated manually")
 
@@ -189,12 +183,6 @@ def has_uncommitted_changes(component):
     else:
         return False
 
-def try_get_environment_variable(variable):
-    result = os.environ.get(variable)
-    if result == None:
-        raise UndefinedEnvVarError(variable)
-    return result
-
 def upload_env_file_to_server(environment, component, properties):
     EC2_pk_path = os.path.join(settings.ndla_deploy_path, "environments", environment, "amazon", "NDLA.pem")
     properties_path = os.path.join(settings.ndla_deploy_path, "environments", environment, component + ".properties")
@@ -259,7 +247,7 @@ def get_available_components(args):
 
     # find all files matching '*.properties' in specified environment folder, and return their prefixes
     # as component names.
-    pattern = re.compile(r'(^([a-zA-Z1-9-]+).properties$)')
+    pattern = re.compile(r'(^([a-zA-Z0-9-]+).properties$)')
     components = [m.group(2) for m in [pattern.match(elem) for elem in dir_contents] if m]
 
     return " ".join(components)
@@ -292,8 +280,6 @@ def main(main_args):
         # create a dot-indexable dictionary object from args
         args = bunchify(args)
         deploy(args.environment, args.component, args.tag)
-    except UndefinedEnvVarError as e:
-        fail_with_message("Environment variable %s is not set. Exiting." % e.value)
     except git.InvalidGitRepositoryError as e:
         fail_with_message("path %s is not a git repository. Exiting." % e)
     except IOError as e:
