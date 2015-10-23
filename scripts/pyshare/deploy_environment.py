@@ -52,7 +52,9 @@ def get_local_docker_connection():
     if platform.startswith("Linux"):
         c = docker.Client(base_url='unix://var/run/docker.sock')
     else:
-        c = docker.Client(**docker.utils.kwargs_from_env())
+        kwargs = docker.utils.kwargs_from_env()
+        kwargs['tls'].assert_hostname = False
+        c = docker.Client(**kwargs)
     return c
 
 def get_available_component_images(component):
@@ -77,7 +79,7 @@ def stop_local_component_containers(environment, component, properties):
 
 def stop_remote_component_containers(environment, component, properties):
     matching_components_pattern = re.compile("^([0-9a-f]+)\s+(ndla/%s.*)\s+.*$" % component)
-    with fabric.api.settings(key_filename=properties.EC2_pk_path, use_ssh_config=True, host_string=properties.EC2_CONTAINER), fabric.api.hide('output','running'):
+    with fabric.api.settings(use_ssh_config=True, host_string=properties.EC2_CONTAINER), fabric.api.hide('output','running'):
         running_containers_str = fabric.api.run("docker ps")
         matching_containers = filter(matching_components_pattern.match, running_containers_str.splitlines())
         if len(matching_containers) == 0:
@@ -121,7 +123,7 @@ def start_remote_component_container(environment, component, tag, properties):
             log_volume = "-v %s:%s" % (properties.HOST_LOG_VOLUME, properties.DOCKER_LOG_VOLUME)
     except AttributeError as e:
         pass
-    with fabric.api.settings(key_filename=properties.EC2_pk_path, use_ssh_config=True, host_string=properties.EC2_CONTAINER), fabric.api.hide('output','running'):
+    with fabric.api.settings(use_ssh_config=True, host_string=properties.EC2_CONTAINER), fabric.api.hide('output','running'):
         new_container = fabric.api.run("docker run -p %s:%s " % (properties.HOST_BIND_PORT, properties.APPLICATION_PORT)
                                         + "--env-file=%s.properties -d --restart=always -t " % (component)
                                         + "-e \"HOST_ADDR=%s\" %s ndla/%s:%s" % (get_host_address(environment), log_volume, component, tag))
@@ -130,6 +132,11 @@ def start_remote_component_container(environment, component, tag, properties):
 def get_host_address(environment):
     if platform.startswith("Linux"):
         return "127.0.0.1"
+    else:
+        # TODO: Remove boot2docker or at least support both boot2docker and docker-machine
+        with fabric.api.hide('running', 'output'):
+            ip = fabric.api.local("boot2docker ip")
+            return ip
 
 def push_image_to_dockerhub(component, tag):
     c = get_local_docker_connection()
@@ -180,15 +187,15 @@ def has_uncommitted_changes(component):
 
 def upload_env_file_to_server(environment, component, properties):
     properties_path = os.path.join(settings.ndla_deploy_path, "environments", environment, component + ".properties")
-    with fabric.api.settings(key_filename=properties.EC2_pk_path, use_ssh_config=True, host_string=properties.EC2_CONTAINER), fabric.api.hide('running'):
+    with fabric.api.settings(use_ssh_config=True, host_string=properties.EC2_CONTAINER), fabric.api.hide('running'):
         milestone_message("Uploading %s to server %s" % (properties_path, properties.EC2_CONTAINER))
         fabric.api.put(properties_path, component + ".properties")
     return
 
 def remove_env_file_from_server(environment, component, properties):
     properties_path = os.path.join(settings.ndla_deploy_path, "environments", environment, component + ".properties")
-    with fabric.api.settings(key_filename=properties.EC2_pk_path, use_ssh_config=True, host_string=properties.EC2_CONTAINER), fabric.api.hide('running'):
-        milestone_message("Removing %s from server %s" % (properties_path, properties.EC2_CONTAINER))
+    with fabric.api.settings(use_ssh_config=True, host_string=properties.EC2_CONTAINER), fabric.api.hide('running'):
+        milestone_message("Removing %s.properties from server %s" % (component, properties.EC2_CONTAINER))
         fabric.api.run("rm %s.properties" % component)
     return
 
@@ -198,7 +205,6 @@ def deploy_to_local(environment, component, tag, properties):
     return
 
 def deploy_to_server(environment, component, tag, properties):
-    properties.EC2_pk_path = os.path.join(settings.environments_path, environment, "amazon", "NDLA.pem")
     push_image_to_dockerhub(component, tag)
     upload_env_file_to_server(environment, component, properties)
     stop_remote_component_containers(environment, component, properties)
