@@ -49,9 +49,10 @@ def log_message(message):
 
 def get_local_docker_connection():
     c = ""
-    if platform.startswith("Linux"):
+    if platform.lower().startswith("linux"):
         c = docker.Client(base_url='unix://var/run/docker.sock')
     else:
+        print("platform: " + platform)
         kwargs = docker.utils.kwargs_from_env()
         kwargs['tls'].assert_hostname = False
         c = docker.Client(**kwargs)
@@ -94,7 +95,7 @@ def stop_remote_component_containers(environment, component, properties):
 def start_local_component_container(environment, component, tag, properties):
     c = get_local_docker_connection()
     env_vars = properties.copy()
-    env_vars["HOST_ADDR"] = get_host_address(environment)
+    env_vars["HOST_ADDR"] = get_host_address(environment, properties)
     available_images = sum(map(lambda x: x[u'RepoTags'], c.images()), [])
     image_id = "ndla/%s:%s" % (component, tag)
     log_volume = ""
@@ -126,17 +127,23 @@ def start_remote_component_container(environment, component, tag, properties):
     with fabric.api.settings(use_ssh_config=True, host_string=properties.EC2_CONTAINER), fabric.api.hide('output','running'):
         new_container = fabric.api.run("docker run -p %s:%s " % (properties.HOST_BIND_PORT, properties.APPLICATION_PORT)
                                         + "--env-file=%s.properties -d --restart=always -t " % (component)
-                                        + "-e \"HOST_ADDR=%s\" %s ndla/%s:%s" % (get_host_address(environment), log_volume, component, tag))
+                                        + "-e \"HOST_ADDR=%s\" %s ndla/%s:%s" % (get_host_address(environment, properties), log_volume, component, tag))
         milestone_message("new container id: %s" % new_container)
 
-def get_host_address(environment):
-    if platform.startswith("Linux"):
-        return "127.0.0.1"
+def get_host_address(environment, properties):
+    if environment == "local":
+        if platform.lower().startswith("linux"):
+            return "127.0.0.1"
+        else:
+            # TODO: Remove boot2docker or at least support both boot2docker and docker-machine
+            with fabric.api.hide('running', 'output'):
+                ip = fabric.api.local("boot2docker ip")
+                return ip
     else:
-        # TODO: Remove boot2docker or at least support both boot2docker and docker-machine
-        with fabric.api.hide('running', 'output'):
-            ip = fabric.api.local("boot2docker ip")
-            return ip
+        host_addr = ""
+        with fabric.api.settings(use_ssh_config=True, host_string=properties.EC2_CONTAINER), fabric.api.hide('output','running'):
+            host_addr = fabric.api.run("ip -4 -o addr show eth0 | awk '{print $4}' | cut -d'/' -f1")
+        return host_addr
 
 def push_image_to_dockerhub(component, tag):
     c = get_local_docker_connection()
