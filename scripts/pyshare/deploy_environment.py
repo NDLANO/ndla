@@ -101,8 +101,6 @@ def start_local_component_container(environment, component, tag, properties):
     log_volume = ""
     if "HOST_LOG_VOLUME" in properties and "DOCKER_LOG_VOLUME" in properties:
         log_volume = "%s:%s" % (properties.HOST_LOG_VOLUME, properties.DOCKER_LOG_VOLUME)
-    if not image_id in available_images:
-        pull_image_from_dockerhub(component, tag)
     container = c.create_container(
         image=image_id,
         environment=env_vars,
@@ -168,15 +166,19 @@ def push_image_to_dockerhub(component, tag):
             except KeyError as e:
                 pass
 
-def pull_image_from_dockerhub(component, tag):
-    c = get_local_docker_connection()
-    print "image 'ndla/%s:%s' is not available. Pulling from DockerHub:" % (component, tag)
-    for line in c.pull("ndla/%s" % component, tag=tag, stream=True):
-        report = json.loads(line)
-        if report["status"] == "Already exists":
-            print ">>> %s already exists" % report["id"]
-        elif report["status"].startswith("Status:"):
-            print ">>> %s" % report["status"]
+def pull_image_from_dockerhub(environment, component, tag, properties):
+    if environment == "local":
+        c = get_local_docker_connection()
+        print "image 'ndla/%s:%s' is not available. Pulling from DockerHub:" % (component, tag)
+        for line in c.pull("ndla/%s" % component, tag=tag, stream=True):
+            report = json.loads(line)
+            if report["status"] == "Already exists":
+                print ">>> %s already exists" % report["id"]
+            elif report["status"].startswith("Status:"):
+                print ">>> %s (%s)" % (report["status"], report)
+    else:
+        with fabric.api.settings(use_ssh_config=True, host_string=properties.EC2_CONTAINER), fabric.api.hide('running'):
+            fabric.api.run("docker pull ndla/%s:%s" % (component, tag))
 
 # Returns the same as $(git log --pretty=format:%h -n1)
 def get_current_component_hash(component):
@@ -207,12 +209,14 @@ def remove_env_file_from_server(environment, component, properties):
     return
 
 def deploy_to_local(environment, component, tag, properties):
+    pull_image_from_dockerhub(environment, component, tag, properties)
     stop_local_component_containers(environment, component, properties)
     start_local_component_container(environment, component, tag, properties)
     return
 
 def deploy_to_server(environment, component, tag, properties):
     push_image_to_dockerhub(component, tag)
+    pull_image_from_dockerhub(environment, component, tag, properties)
     upload_env_file_to_server(environment, component, properties)
     stop_remote_component_containers(environment, component, properties)
     start_remote_component_container(environment, component, tag, properties)
