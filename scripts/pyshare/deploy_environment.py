@@ -160,25 +160,32 @@ def push_image_to_dockerhub(component, tag):
                 if report["status"] == "Image already exists":
                     print ">>> %s already exists" % report["id"]
                 elif report["status"].startswith("Status:"):
-                    print ">>> %s" % report["status"]
+                    print ">>> %s (%s)" % (report["status"], report)
+                elif report["status"] == "Pushing":
+                    print ">>> Pushing %s. Progress: %s" % (report["id"], report["progress"])
+                elif report["status"] == "Image successfully pushed":
+                    print ">>> Image %s successfully pushed." % report["id"]
                 else:
-                    print ">>> %s" % (report["status"])
+                    print ">>> %s: %s" % (report["id"], report["status"])
             except KeyError as e:
                 pass
 
 def pull_image_from_dockerhub(environment, component, tag, properties):
+    image_name = "ndla/%s:%s" % (component, tag)
+    milestone_message("pulling image '%s' from DockerHub..." % image_name)
     if environment == "local":
         c = get_local_docker_connection()
-        print "image 'ndla/%s:%s' is not available. Pulling from DockerHub:" % (component, tag)
         for line in c.pull("ndla/%s" % component, tag=tag, stream=True):
             report = json.loads(line)
             if report["status"] == "Already exists":
                 print ">>> %s already exists" % report["id"]
             elif report["status"].startswith("Status:"):
-                print ">>> %s (%s)" % (report["status"], report)
+                print ">>> %s" % report["status"]
+            else:
+                print ">>> %s" % report["status"]
     else:
         with fabric.api.settings(use_ssh_config=True, host_string=properties.EC2_CONTAINER), fabric.api.hide('running'):
-            fabric.api.run("docker pull ndla/%s:%s" % (component, tag))
+            fabric.api.run("docker pull %s" % image_name)
 
 # Returns the same as $(git log --pretty=format:%h -n1)
 def get_current_component_hash(component):
