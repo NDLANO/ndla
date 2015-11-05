@@ -158,7 +158,7 @@ def push_image_to_dockerhub(component, tag):
                 if report["status"] == "Image already exists":
                     print ">>> %s already exists" % report["id"]
                 elif report["status"].startswith("Status:"):
-                    print ">>> %s (%s)" % (report["status"], report)
+                    print ">>> %s" % report["status"]
                 elif report["status"] == "Pushing":
                     print ">>> Pushing %s. Progress: %s" % (report["id"], report["progress"])
                 elif report["status"] == "Image successfully pushed":
