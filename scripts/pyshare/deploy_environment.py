@@ -241,14 +241,14 @@ def deploy(environment, component, tag):
         deploy(environment, component, new_tag)
         return
 
-    if has_uncommitted_changes(component):
-        fail_with_message("Please commit all changes to %s before deploying." % component)
     properties = load_properties_file(os.path.join(environment_dir, component + ".properties"))
     milestone_message("Deploying component %s with tag %s to environment %s." % (component, tag, environment))
 
     if environment == "local":
         deploy_to_local(environment, component, tag, properties)
     else:
+        if has_uncommitted_changes(component):
+            fail_with_message("Please commit all changes to %s before deploying." % component)
         deploy_to_server(environment, component, tag, properties)
 
 def get_available_environments(args):
