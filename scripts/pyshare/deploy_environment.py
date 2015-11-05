@@ -12,7 +12,7 @@ import signal
 
 import deploy_settings as settings
 
-from sys import platform
+from sys import platform, stdout
 from bunch import bunchify
 from ndla_utils import autocomplete, load_properties_file
 
@@ -149,18 +149,27 @@ def push_image_to_dockerhub(component, tag):
     def abort_function(signal, frame):
         status["abort"] = True
     with SigIntHandler(abort_function):
+        last_image_id = ""
         for line in c.push(project_name, tag, stream=True):
             try:
                 if status["abort"]:
                     print "Aborting pushing to DockerHub"
                     break
                 report = json.loads(line)
+                if last_image_id != "" and report["status"] != "Pushing":
+                    # Force newline at end of image push progress
+                    print ""
+                    last_image_id = ""
                 if report["status"] == "Image already exists":
                     print ">>> %s already exists" % report["id"]
                 elif report["status"].startswith("Status:"):
                     print ">>> %s" % report["status"]
                 elif report["status"] == "Pushing":
-                    print ">>> Pushing %s. Progress: %s" % (report["id"], report["progress"])
+                    if last_image_id == report["id"]:
+                        stdout.write("\r")
+                    stdout.write(">>> Pushing %s. Progress: %s" % (report["id"], report["progress"]))
+                    stdout.flush()
+                    last_image_id = report["id"]
                 elif report["status"] == "Image successfully pushed":
                     print ">>> Image %s successfully pushed." % report["id"]
                 else:
