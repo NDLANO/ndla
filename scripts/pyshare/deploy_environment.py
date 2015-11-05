@@ -133,9 +133,8 @@ def get_host_address(environment, properties):
         if platform.lower().startswith("linux"):
             return "127.0.0.1"
         else:
-            # TODO: Remove boot2docker or at least support both boot2docker and docker-machine
             with fabric.api.hide('running', 'output'):
-                ip = fabric.api.local("boot2docker ip")
+                ip = fabric.api.local("docker-machine ip $(docker-machine active)")
                 return ip
     else:
         host_addr = ""
