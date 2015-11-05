@@ -52,7 +52,6 @@ def get_local_docker_connection():
     if platform.lower().startswith("linux"):
         c = docker.Client(base_url='unix://var/run/docker.sock')
     else:
-        print("platform: " + platform)
         kwargs = docker.utils.kwargs_from_env()
         kwargs['tls'].assert_hostname = False
         c = docker.Client(**kwargs)
@@ -134,7 +133,7 @@ def get_host_address(environment, properties):
             return "127.0.0.1"
         else:
             with fabric.api.hide('running', 'output'):
-                ip = fabric.api.local("docker-machine ip $(docker-machine active)")
+                ip = fabric.api.local("docker-machine ip $(docker-machine active)", capture=True)
                 return ip
     else:
         host_addr = ""
