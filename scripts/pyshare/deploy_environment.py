@@ -183,13 +183,16 @@ def pull_image_from_dockerhub(environment, component, tag, properties):
     if environment == "local":
         c = get_local_docker_connection()
         for line in c.pull("ndla/%s" % component, tag=tag, stream=True):
-            report = json.loads(line)
-            if report["status"] == "Already exists":
-                print ">>> %s already exists" % report["id"]
-            elif report["status"].startswith("Status:"):
-                print ">>> %s" % report["status"]
-            else:
-                print ">>> %s" % report["status"]
+            try:
+                report = json.loads(line)
+                if report["status"] == "Already exists":
+                    print ">>> %s already exists" % report["id"]
+                elif report["status"].startswith("Status:"):
+                    print ">>> %s" % report["status"]
+                else:
+                    print ">>> %s" % report["status"]
+            except KeyError:
+                pass
     else:
         with fabric.api.settings(use_ssh_config=True, host_string=properties.EC2_CONTAINER), fabric.api.hide('running'):
             fabric.api.run("docker pull %s" % image_name)
