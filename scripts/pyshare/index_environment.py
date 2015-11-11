@@ -17,10 +17,10 @@ def index(args):
     url = "http://localhost:%s/admin/index" % properties.APPLICATION_PORT
 
     if args.environment == "local":
-        print requests.post(url)
+        print requests.post(url).text
     else:
         with fabric.api.settings(use_ssh_config=True, host_string=properties.EC2_CONTAINER), fabric.api.hide('output','running'):
-            fabric.api.run("curl -XPOST %s" % url)
+            print fabric.api.run("curl -XPOST %s" % url)
 
 def get_available_environments(args):
     if settings.environments_path == None:
