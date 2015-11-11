@@ -1,0 +1,24 @@
+#!/usr/bin/env python
+# Usage: ndla deploy environment component
+# Summary: Deploy a component to the given environment
+# Help: Deploy a component to the given environment
+# Exmaple: Deploy image-api to test
+#    ndla deploy test image-api
+
+# Provide ndla completions
+
+# Check if all necessary env-variables are set
+# TODO: When more scripts appear, move to common script
+
+
+import sys
+from os import path
+
+me = path.abspath(__file__)
+script_directory = path.dirname(path.dirname(me))
+sys.path.insert(0, script_directory)
+
+import pyshare.index_environment
+
+sys.exit(pyshare.index_environment.main([path.basename(__file__).replace('-', ' ')] + sys.argv[1:]))
+
