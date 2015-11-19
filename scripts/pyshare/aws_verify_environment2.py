@@ -3,8 +3,8 @@
 
 import argparse
 import os
+import shlex
 from subprocess import call
-
 import sys
 
 ec2 = None
@@ -30,8 +30,12 @@ def verify_environment(env_name):
 
     tfstate_path = "{}terraform.tfstate".format(configuration_dir(env_name))
     tfstate_backup_path = "{}terraform.tfstate.backup".format(configuration_dir(env_name))
+    tfstate_paths = ["-state={}".format(tfstate_path), "-backup={}".format(tfstate_backup_path)]
+    tf_vars = ["-var aws_access_key={}".format(os.environ.get('AWS_ACCESS_KEY_ID')), "-var aws_secret_key={}".format(
+        os.environ.get('AWS_SECRET_ACCESS_KEY'))]
 
-    call(["terraform", "plan", "-state={}".format(tfstate_path), "-backup={}".format(tfstate_backup_path), configuration_dir(env_name)])
+    command = " ".join(["terraform", "plan"] + tf_vars + tfstate_paths + [configuration_dir(env_name)])
+    call(shlex.split(command))
     call(["terraform", "show", tfstate_path])
 
 
