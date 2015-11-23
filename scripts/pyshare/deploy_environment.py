@@ -109,21 +109,24 @@ def start_local_component_container(environment, component, tag, properties):
         host_config=c.create_host_config(
             port_bindings={properties.APPLICATION_PORT: properties.HOST_BIND_PORT},
             restart_policy={"Name": "always"},
-            binds=[log_volume] if log_volume != "" else []
+            binds=[log_volume] if log_volume != "" else [],
+            volumes_from=properties.DATA_VOLUME_CONTAINER if "DATA_VOLUME_CONTAINER" in properties else []
             ))
     c.start(container.get('Id'))
     milestone_message("Started container %s for component %s" % (container.get('Id'), component))
 
 def start_remote_component_container(environment, component, tag, properties):
+    volumes_from = "--volumes-from %s" % properties.DATA_VOLUME_CONTAINER if "DATA_VOLUME_CONTAINER" in properties else ""
     log_volume = ""
     try:
         if properties.HOST_LOG_VOLUME != None and properties.DOCKER_LOG_VOLUME != None:
             log_volume = "-v %s:%s" % (properties.HOST_LOG_VOLUME, properties.DOCKER_LOG_VOLUME)
     except AttributeError as e:
         pass
+
     with fabric.api.settings(use_ssh_config=True, host_string=properties.EC2_CONTAINER), fabric.api.hide('output','running'):
         new_container = fabric.api.run("docker run -p %s:%s " % (properties.HOST_BIND_PORT, properties.APPLICATION_PORT)
-                                        + "--env-file=%s.properties -d --restart=always -t " % (component)
+                                        + "--env-file=%s.properties -d --restart=always -t %s " % (component, volumes_from)
                                         + "-e \"HOST_ADDR=%s\" %s ndla/%s:%s" % (get_host_address(environment, properties), log_volume, component, tag))
         milestone_message("new container id: %s" % new_container)
 
@@ -225,8 +228,51 @@ def remove_env_file_from_server(environment, component, properties):
         fabric.api.run("rm %s.properties" % component)
     return
 
+def create_local_data_volume_container(environment, component, tag, properties):
+    if "DATA_VOLUME_CONTAINER" in properties:
+        c = get_local_docker_connection()
+        env_vars = properties.copy()
+
+        containers = filter(lambda x: '/' + properties.DATA_VOLUME_CONTAINER in x['Names'], c.containers(all=True))
+        if len(containers) > 0:
+            milestone_message("Using existing data volume container '%s' with container id '%s'." % (properties.DATA_VOLUME_CONTAINER, containers[0]["Id"]))
+            return
+
+        image_id = "ndla/%s:%s" % (component, tag)
+
+        container = c.create_container(
+                image=image_id,
+                name=properties.DATA_VOLUME_CONTAINER,
+                environment=env_vars,
+                volumes=properties.VOLUME,
+                detach=True,
+                entrypoint="/bin/echo",
+                command="Data container",
+        )
+        milestone_message("Created data volume container '%s' with container id '%s' for component '%s'" % (properties.DATA_VOLUME_CONTAINER, container.get('Id'), component))
+
+def create_remote_data_volume_container(environment, component, tag, properties):
+    if "DATA_VOLUME_CONTAINER" in properties:
+        data_volume_container_pattern = re.compile("^([0-9a-f]+): (%s)$" % properties.DATA_VOLUME_CONTAINER)
+        with fabric.api.settings(use_ssh_config=True, host_string=properties.EC2_CONTAINER), fabric.api.hide('output','running'):
+            all_containers_str = fabric.api.run("docker ps --all --format \"{{.ID}}: {{.Names}}\"")
+            matching_containers = filter(data_volume_container_pattern.match, all_containers_str.splitlines())
+            if len(matching_containers) > 0:
+                milestone_message("Using existing data volume container '%s'." % (matching_containers[0]))
+                return
+
+
+        with fabric.api.settings(use_ssh_config=True, host_string=properties.EC2_CONTAINER), fabric.api.hide('output','running'):
+            new_container = fabric.api.run("docker create "
+                                       + "--entrypoint=/bin/echo --env-file=%s.properties " % component
+                                       + "--name=%s --volume=%s " % (properties.DATA_VOLUME_CONTAINER, properties.VOLUME)
+                                       + "ndla/%s:%s Data container " % (component, tag))
+            milestone_message("new container id: %s" % new_container)
+
+
 def deploy_to_local(environment, component, tag, properties):
     pull_image_from_dockerhub(environment, component, tag, properties)
+    create_local_data_volume_container(environment, component, tag, properties)
     stop_local_component_containers(environment, component, properties)
     start_local_component_container(environment, component, tag, properties)
     return
@@ -235,6 +281,7 @@ def deploy_to_server(environment, component, tag, properties):
     push_image_to_dockerhub(component, tag)
     pull_image_from_dockerhub(environment, component, tag, properties)
     upload_env_file_to_server(environment, component, properties)
+    create_remote_data_volume_container(environment, component, tag, properties)
     stop_remote_component_containers(environment, component, properties)
     start_remote_component_container(environment, component, tag, properties)
     remove_env_file_from_server(environment, component, properties)
