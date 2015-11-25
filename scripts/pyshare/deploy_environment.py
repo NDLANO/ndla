@@ -14,7 +14,7 @@ import deploy_settings as settings
 
 from sys import platform, stdout
 from bunch import bunchify
-from ndla_utils import autocomplete, load_properties_file
+from ndla_utils import autocomplete2, load_properties_file
 
 from termcolor import colored
 
@@ -291,10 +291,10 @@ def get_available_tags(args):
 
 def main(main_args):
     try:
-        args = autocomplete(args=main_args[1:],
-                            description="""Deploy a component to the specified environment. If no tag is specified,
+        args = autocomplete2(args=main_args[1:],
+                             description="""Deploy a component to the specified environment. If no tag is specified,
                                            the latest tag for the specified component will be deployed.""",
-                            arg_acquisition_methods=[("environment", get_available_environments),
+                             arg_acquisition_methods=[("environment", get_available_environments),
                                                      ("component", get_available_components),
                                                      ("tag?", get_available_tags)])
 
