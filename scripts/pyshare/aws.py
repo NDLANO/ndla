@@ -35,8 +35,8 @@ def verify_environment(command, env_name):
     validate_environment()
 
     conf_dir = configuration_dir(env_name)
-    tfstate_path = "{}terraform.tfstate".format(ndla_deploy_home())
-    tfstate_backup_path = "{}terraform.tfstate.backup".format(ndla_deploy_home())
+    tfstate_path = "{}/terraform.tfstate".format(ndla_deploy_home())
+    tfstate_backup_path = "{}/terraform.tfstate.backup".format(ndla_deploy_home())
     tfstate_paths = ["-state={}".format(tfstate_path), "-backup={}".format(tfstate_backup_path)]
     tf_access_vars = ["-var aws_access_key={}".format(os.environ.get('AWS_ACCESS_KEY_ID')),
                       "-var aws_secret_key={}".format(os.environ.get('AWS_SECRET_ACCESS_KEY'))]
