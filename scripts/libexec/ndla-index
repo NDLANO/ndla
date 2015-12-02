@@ -8,7 +8,6 @@
 # Provide ndla completions
 
 # Check if all necessary env-variables are set
-# TODO: When more scripts appear, move to common script
 
 
 import sys

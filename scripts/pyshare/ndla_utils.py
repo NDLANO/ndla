@@ -2,7 +2,7 @@
 import argparse
 import re
 import os
-import signal
+import deploy_settings as settings
 from bunch import bunchify
 
 def autocomplete(args=None, description="", arg_acquisition_methods=[]):
@@ -56,4 +56,18 @@ def load_properties_file(filepath):
 
     return params
 
+
+
+def get_available_environments():
+    return " ".join(os.listdir(settings.environments_path))
+
+
+def get_components_for_environment(environment):
+    components_path = os.path.join(settings.environments_path, environment)
+    dir_contents = os.listdir(components_path)
+
+    # find all files matching '*.properties' in specified environment folder
+    available_components_pattern = re.compile(r'(^([a-zA-Z0-9-]+).properties$)')
+    components = [m.group(2) for m in [available_components_pattern.match(elem) for elem in dir_contents] if m]
+    return components
 
