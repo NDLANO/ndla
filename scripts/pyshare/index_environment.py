@@ -5,14 +5,14 @@ import deploy_settings as settings
 import os
 import fabric
 import requests
-from ndla_utils import autocomplete, get_available_environments, load_properties_file, get_components_for_environment
+from ndla_utils import autocomplete, get_available_environments, load_properties_file, get_components_for_environment, get_host_address
 
 
 def index(args):
     print "indexing %s in %s" % (args.component, args.environment)
     environment_dir = os.path.join(settings.environments_path, args.environment)
     properties = load_properties_file(os.path.join(environment_dir, "%s.properties" % args.component))
-    url = "http://%s:%s/admin/index" % (properties.HOST_ADDR, properties.HOST_BIND_PORT)
+    url = "http://%s:%s/admin/index" % (get_host_address(args.environment, properties), properties.HOST_BIND_PORT)
 
     if args.environment == "local":
         print requests.post(url).text

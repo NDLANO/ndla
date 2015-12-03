@@ -3,6 +3,8 @@ import argparse
 import re
 import os
 import deploy_settings as settings
+import fabric.api
+from sys import platform
 from bunch import bunchify
 
 def autocomplete(args=None, description="", arg_acquisition_methods=[]):
@@ -71,3 +73,18 @@ def get_components_for_environment(environment):
     components = [m.group(2) for m in [available_components_pattern.match(elem) for elem in dir_contents] if m]
     return components
 
+def get_host_address(environment, properties):
+    if environment == "local":
+        if platform.lower().startswith("linux"):
+            with fabric.api.hide('running', 'output'):
+                ip = fabric.api.local("ip -4 -o addr show docker0 | awk '{print $4}' | cut -d'/' -f1", capture=True)
+                return ip
+        else:
+            with fabric.api.hide('running', 'output'):
+                ip = fabric.api.local("docker-machine ip $(docker-machine active)", capture=True)
+                return ip
+    else:
+        host_addr = ""
+        with fabric.api.settings(use_ssh_config=True, host_string=properties.EC2_CONTAINER), fabric.api.hide('output','running'):
+            host_addr = fabric.api.run("ip -4 -o addr show eth0 | awk '{print $4}' | cut -d'/' -f1")
+        return host_addr

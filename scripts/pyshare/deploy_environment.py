@@ -14,7 +14,7 @@ import deploy_settings as settings
 
 from sys import platform, stdout
 from bunch import bunchify
-from ndla_utils import autocomplete, load_properties_file
+from ndla_utils import autocomplete, load_properties_file, get_host_address
 
 from termcolor import colored
 
@@ -127,19 +127,6 @@ def start_remote_component_container(environment, component, tag, properties):
                                         + "-e \"HOST_ADDR=%s\" %s ndla/%s:%s" % (get_host_address(environment, properties), log_volume, component, tag))
         milestone_message("new container id: %s" % new_container)
 
-def get_host_address(environment, properties):
-    if environment == "local":
-        if platform.lower().startswith("linux"):
-            return "127.0.0.1"
-        else:
-            with fabric.api.hide('running', 'output'):
-                ip = fabric.api.local("docker-machine ip $(docker-machine active)", capture=True)
-                return ip
-    else:
-        host_addr = ""
-        with fabric.api.settings(use_ssh_config=True, host_string=properties.EC2_CONTAINER), fabric.api.hide('output','running'):
-            host_addr = fabric.api.run("ip -4 -o addr show eth0 | awk '{print $4}' | cut -d'/' -f1")
-        return host_addr
 
 def push_image_to_dockerhub(component, tag):
     c = get_local_docker_connection()
