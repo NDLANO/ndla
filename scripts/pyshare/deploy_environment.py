@@ -65,20 +65,30 @@ def get_available_component_images(component):
     relevant_images = filter(lambda x: component_match_pattern.match(x), all_images)
     return relevant_images
 
-def stop_local_component_containers(environment, component, properties):
-    c = get_local_docker_connection()
 
-    containers = filter(lambda x: x['Image'].startswith('ndla/%s' % component), c.containers())
+def get_image_name(organization, component):
+    image_name = component
+    if organization != "":
+        image_name = "%s/%s" % (organization, image_name)
+
+    return image_name
+
+def stop_local_component_containers(organization, component):
+    c = get_local_docker_connection()
+    image_to_stop = get_image_name(organization, component)
+
+    containers = filter(lambda x: x['Image'].startswith(image_to_stop), c.containers())
     if(len(containers) == 0):
-        milestone_message("No containers found for ndla/%s" % component)
+        milestone_message("No containers found for %s" % image_to_stop)
         return
     container_ids = map(lambda x: x['Id'], containers)
     for id in container_ids:
-        milestone_message("Stopping container %s for component %s" % (id, component))
+        milestone_message("Stopping container %s for component %s" % (id, image_to_stop))
         c.stop(id)
 
-def stop_remote_component_containers(environment, component, properties):
-    matching_components_pattern = re.compile("^([0-9a-f]+)\s+(ndla/%s.*)\s+.*$" % component)
+def stop_remote_component_containers(organization, component, properties):
+    component_to_stop = get_image_name(organization, component)
+    matching_components_pattern = re.compile("^([0-9a-f]+)\s+(%s.*)\s+.*$" % component_to_stop)
     with fabric.api.settings(use_ssh_config=True, host_string=properties.EC2_CONTAINER), fabric.api.hide('output','running'):
         running_containers_str = fabric.api.run("docker ps")
         matching_containers = filter(matching_components_pattern.match, running_containers_str.splitlines())
@@ -91,12 +101,12 @@ def stop_remote_component_containers(environment, component, properties):
 
     return
 
-def start_local_component_container(environment, component, tag, properties):
+def start_local_component_container(environment, organization, component, tag, properties):
     c = get_local_docker_connection()
     env_vars = properties.copy()
     env_vars["HOST_ADDR"] = get_host_address(environment, properties)
     available_images = sum(map(lambda x: x[u'RepoTags'], c.images()), [])
-    image_id = "ndla/%s:%s" % (component, tag)
+    image_id = "%s:%s" % (get_image_name(organization, component), tag)
     log_volume = ""
     if "HOST_LOG_VOLUME" in properties and "DOCKER_LOG_VOLUME" in properties:
         log_volume = "%s:%s" % (properties.HOST_LOG_VOLUME, properties.DOCKER_LOG_VOLUME)
@@ -112,10 +122,11 @@ def start_local_component_container(environment, component, tag, properties):
             binds=[log_volume] if log_volume != "" else []
             ))
     c.start(container.get('Id'))
-    milestone_message("Started container %s for component %s" % (container.get('Id'), component))
+    milestone_message("Started container %s for component %s" % (container.get('Id'), image_id))
 
-def start_remote_component_container(environment, component, tag, properties):
+def start_remote_component_container(environment, organization, component, tag, properties):
     log_volume = ""
+    image_to_start = get_image_name(organization, component)
     try:
         if properties.HOST_LOG_VOLUME != None and properties.DOCKER_LOG_VOLUME != None:
             log_volume = "-v %s:%s" % (properties.HOST_LOG_VOLUME, properties.DOCKER_LOG_VOLUME)
@@ -124,7 +135,7 @@ def start_remote_component_container(environment, component, tag, properties):
     with fabric.api.settings(use_ssh_config=True, host_string=properties.EC2_CONTAINER), fabric.api.hide('output','running'):
         new_container = fabric.api.run("docker run -p %s:%s " % (properties.HOST_BIND_PORT, properties.APPLICATION_PORT)
                                         + "--env-file=%s.properties -d --restart=always -t " % (component)
-                                        + "-e \"HOST_ADDR=%s\" %s ndla/%s:%s" % (get_host_address(environment, properties), log_volume, component, tag))
+                                        + "-e \"HOST_ADDR=%s\" %s %s:%s" % (get_host_address(environment, properties), log_volume, image_to_start, tag))
         milestone_message("new container id: %s" % new_container)
 
 def get_host_address(environment, properties):
@@ -141,9 +152,9 @@ def get_host_address(environment, properties):
             host_addr = fabric.api.run("ip -4 -o addr show eth0 | awk '{print $4}' | cut -d'/' -f1")
         return host_addr
 
-def push_image_to_dockerhub(component, tag):
+def push_image_to_dockerhub(organization, component, tag):
     c = get_local_docker_connection()
-    project_name = "ndla/%s" % component
+    project_name = get_image_name(organization, component)
     milestone_message("pushing %s:%s to dockerhub (press Ctrl-C to cancel)" % (project_name, tag))
     status = {'abort': False}
     def abort_function(signal, frame):
@@ -177,12 +188,12 @@ def push_image_to_dockerhub(component, tag):
             except KeyError as e:
                 pass
 
-def pull_image_from_dockerhub(environment, component, tag, properties):
-    image_name = "ndla/%s:%s" % (component, tag)
-    milestone_message("pulling image '%s' from DockerHub..." % image_name)
+def pull_image_from_dockerhub(environment, organization, component, tag, properties):
+    image_name = get_image_name(organization, component)
+    milestone_message("pulling image '%s:%s' from DockerHub..." % (image_name, tag))
     if environment == "local":
         c = get_local_docker_connection()
-        for line in c.pull("ndla/%s" % component, tag=tag, stream=True):
+        for line in c.pull(image_name, tag=tag, stream=True):
             try:
                 report = json.loads(line)
                 if report["status"] == "Already exists":
@@ -195,7 +206,7 @@ def pull_image_from_dockerhub(environment, component, tag, properties):
                 pass
     else:
         with fabric.api.settings(use_ssh_config=True, host_string=properties.EC2_CONTAINER), fabric.api.hide('running'):
-            fabric.api.run("docker pull %s" % image_name)
+            fabric.api.run("docker pull %s:%s" % (image_name, tag))
 
 # Returns the same as $(git log --pretty=format:%h -n1)
 def get_current_component_hash(component):
@@ -225,43 +236,47 @@ def remove_env_file_from_server(environment, component, properties):
         fabric.api.run("rm %s.properties" % component)
     return
 
-def deploy_to_local(environment, component, tag, properties):
-    pull_image_from_dockerhub(environment, component, tag, properties)
-    stop_local_component_containers(environment, component, properties)
-    start_local_component_container(environment, component, tag, properties)
+def deploy_to_local(environment, organization, component, tag, properties):
+    pull_image_from_dockerhub(environment, organization, component, tag, properties)
+    stop_local_component_containers(organization, component)
+    start_local_component_container(environment, organization, component, tag, properties)
     return
 
-def deploy_to_server(environment, component, tag, properties):
-    push_image_to_dockerhub(component, tag)
-    pull_image_from_dockerhub(environment, component, tag, properties)
+def deploy_to_server(environment, organization, component, tag, properties):
+    push_image_to_dockerhub(organization, component, tag)
+    pull_image_from_dockerhub(environment, organization, component, tag, properties)
     upload_env_file_to_server(environment, component, properties)
-    stop_remote_component_containers(environment, component, properties)
-    start_remote_component_container(environment, component, tag, properties)
+    stop_remote_component_containers(organization, component, properties)
+    start_remote_component_container(environment, organization, component, tag, properties)
     remove_env_file_from_server(environment, component, properties)
     return
 
-def deploy(environment, component, tag):
+def deploy(environment, organization, component, tag):
     environment_dir = os.path.join(settings.environments_path, environment)
     component_dir = os.path.join(settings.ndla_home_path, component)
 
+    build_properties = {}
+    if os.path.isfile(os.path.join(component_dir, "build.properties")):
+        build_properties = load_properties_file(os.path.join(component_dir, "build.properties"))
+        organization = build_properties.NDLAOrganization
+
     # if tag to deploy has not been specified, find the current tag and use that for deployment
     if tag == None:
-        build_properties = load_properties_file(os.path.join(component_dir, "build.properties"))
         version = build_properties.NDLAComponentVersion
         current_hash =  get_current_component_hash(component)
         new_tag = "v%s_%s" % (version, current_hash)
-        deploy(environment, component, new_tag)
+        deploy(environment, organization, component, new_tag)
         return
 
     properties = load_properties_file(os.path.join(environment_dir, component + ".properties"))
     milestone_message("Deploying component %s with tag %s to environment %s." % (component, tag, environment))
 
     if environment == "local":
-        deploy_to_local(environment, component, tag, properties)
+        deploy_to_local(environment, organization, component, tag, properties)
     else:
         if has_uncommitted_changes(component):
             fail_with_message("Please commit all changes to %s before deploying." % component)
-        deploy_to_server(environment, component, tag, properties)
+        deploy_to_server(environment, organization, component, tag, properties)
 
 def get_available_environments(args):
     if settings.environments_path == None:
@@ -311,7 +326,7 @@ def main(main_args):
 
         # create a dot-indexable dictionary object from args
         args = bunchify(args)
-        deploy(args.environment, args.component, args.tag)
+        deploy(args.environment, "", args.component, args.tag)
     except git.InvalidGitRepositoryError as e:
         fail_with_message("path %s is not a git repository. Exiting." % e)
     except IOError as e:
