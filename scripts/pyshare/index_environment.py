@@ -12,7 +12,7 @@ def index(args):
     print "indexing %s in %s" % (args.component, args.environment)
     environment_dir = os.path.join(settings.environments_path, args.environment)
     properties = load_properties_file(os.path.join(environment_dir, "%s.properties" % args.component))
-    url = "http://localhost:%s/admin/index" % properties.HOST_BIND_PORT
+    url = "http://%s:%s/admin/index" % (properties.HOST_ADDR, properties.HOST_BIND_PORT)
 
     if args.environment == "local":
         print requests.post(url).text
