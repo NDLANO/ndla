@@ -3,7 +3,9 @@
 
 import argparse
 import os
+import random
 import shlex
+import string
 from subprocess import call
 
 import sys
@@ -35,6 +37,7 @@ def verify_environment(command, env_name):
     validate_environment()
 
     conf_dir = configuration_dir(env_name)
+    random_password = ''.join(random.choice(string.ascii_letters + string.digits) for _ in range(15))
     tfstate_path = "{}/terraform.tfstate".format(ndla_deploy_home())
     tfstate_backup_path = "{}/terraform.tfstate.backup".format(ndla_deploy_home())
     tfstate_paths = ["-state={}".format(tfstate_path), "-backup={}".format(tfstate_backup_path)]
@@ -42,11 +45,15 @@ def verify_environment(command, env_name):
                       "-var aws_secret_key={}".format(os.environ.get('AWS_SECRET_ACCESS_KEY'))]
     tf_subnet_cidrs = ["-var aws_public_subnet_cidr_block={}".format('10.0.200.0/26'),
                        "-var aws_private_subnet_cidr_block={}".format('10.0.200.64/26'),
-                       "-var aws_management_subnet_cidr_block={}".format('10.0.200.128/26')]
+                       "-var aws_management_subnet_cidr_block={}".format('10.0.200.128/26'),
+                       "-var aws_postgres-1_subnet_cidr_block={}".format('10.0.200.192/26'),
+                       "-var aws_postgres-2_subnet_cidr_block={}".format('10.0.201.0/26')]
     tf_userdata_path = ["-var userdata_path={}/scripts/pyshare/cloudinit.sh".format(ndla_deploy_home())]
+    tf_postgres_password = ["-var postgres_password={}".format(random_password)]
 
     command = " ".join(
-        ["terraform", command] + tf_access_vars + tf_subnet_cidrs + tf_userdata_path + tfstate_paths + [
+        ["terraform",
+         command] + tf_access_vars + tf_subnet_cidrs + tf_userdata_path + tfstate_paths + tf_postgres_password + [
             conf_dir])
     call(shlex.split(command))
 
