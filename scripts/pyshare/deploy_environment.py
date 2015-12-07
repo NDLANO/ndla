@@ -209,12 +209,14 @@ def has_uncommitted_changes(component):
     else:
         return False
 
+
 def upload_env_file_to_server(environment, component, properties):
     properties_path = os.path.join(settings.ndla_deploy_path, "environments", environment, component + ".properties")
     with fabric.api.settings(use_ssh_config=True, host_string=properties.EC2_CONTAINER), fabric.api.hide('running'):
         milestone_message("Uploading %s to server %s" % (properties_path, properties.EC2_CONTAINER))
         fabric.api.put(properties_path, component + ".properties")
     return
+
 
 def remove_env_file_from_server(environment, component, properties):
     properties_path = os.path.join(settings.ndla_deploy_path, "environments", environment, component + ".properties")
@@ -223,7 +225,8 @@ def remove_env_file_from_server(environment, component, properties):
         fabric.api.run("rm %s.properties" % component)
     return
 
-def image_exists_locally(environment, organization, component, tag, properties):
+
+def image_exists_locally(environment, organization, component, tag):
     image_name = get_image_name(organization, component)
     image_with_tag = "{}:{}".format(image_name, tag)
     if environment == "local":
@@ -236,8 +239,9 @@ def image_exists_locally(environment, organization, component, tag, properties):
 
     return False
 
+
 def deploy_to_local(environment, organization, component, tag, properties):
-    if not image_exists_locally(environment, organization, component, tag, properties):
+    if not image_exists_locally(environment, organization, component, tag):
         pull_image_from_dockerhub(environment, organization, component, tag, properties)
 
     stop_local_component_containers(organization, component)
@@ -261,6 +265,10 @@ def deploy(environment, organization, component, tag):
     if os.path.isfile(os.path.join(component_dir, "build.properties")):
         build_properties = load_properties_file(os.path.join(component_dir, "build.properties"))
         organization = build_properties.NDLAOrganization
+
+    if environment == "local" and tag == None and image_exists_locally(environment, organization, component, "snapshot"):
+        deploy(environment, organization, component, "snapshot")
+        return
 
     # if tag to deploy has not been specified, find the current tag and use that for deployment
     if tag == None:
