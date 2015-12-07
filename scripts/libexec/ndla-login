@@ -46,7 +46,7 @@ fi
 environment=$1
 component=$2
 
-EC2_PK="$NDLA_DEPLOY/environments/$environment/amazon/NDLA.pem"
+EC2_PK="$NDLA_DEPLOY/general_environment/NDLA.pem"
 source "$NDLA_DEPLOY/environments/$environment/$component.properties"
 
 # Check for required parameters

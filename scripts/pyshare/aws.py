@@ -20,7 +20,7 @@ def ndla_deploy_home():
 
 
 def configuration_dir(env_name):
-    return '{}/environments/{}/terraform/'.format(ndla_deploy_home(), env_name)
+    return '{}/environments/'.format(ndla_deploy_home())
 
 
 def env_folders():
@@ -48,14 +48,17 @@ def verify_environment(command, env_name):
                        "-var aws_management_subnet_cidr_block={}".format('10.0.200.128/26'),
                        "-var aws_postgres-1_subnet_cidr_block={}".format('10.0.200.192/26'),
                        "-var aws_postgres-2_subnet_cidr_block={}".format('10.0.201.0/26')]
-    tf_userdata_path = ["-var userdata_path={}/scripts/pyshare/cloudinit.sh".format(ndla_deploy_home())]
+    tf_userdata_path = ["-var userdata_path={}/general_environment/cloudinit.sh".format(ndla_deploy_home())]
     tf_postgres_password = ["-var postgres_password={}".format(random_password)]
 
-    command = " ".join(
+    os.chdir(conf_dir)
+    command_str = " ".join(["terraform", "get"] + [conf_dir])
+    call(shlex.split(command_str))
+    command_str = " ".join(
         ["terraform",
          command] + tf_access_vars + tf_subnet_cidrs + tf_userdata_path + tfstate_paths + tf_postgres_password + [
             conf_dir])
-    call(shlex.split(command))
+    call(shlex.split(command_str))
 
 
 def main(main_args):
