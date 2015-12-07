@@ -8,4 +8,4 @@ bunch
 fabric
 GitPython
 argparse
-
+requests
