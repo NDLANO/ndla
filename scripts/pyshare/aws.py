@@ -19,12 +19,16 @@ def ndla_deploy_home():
     return os.environ.get('NDLA_DEPLOY')
 
 
-def configuration_dir(env_name):
+def specification_dir():
     return '{}/environments/'.format(ndla_deploy_home())
 
 
 def env_folders():
     return os.listdir('{}/environments'.format(ndla_deploy_home()))
+
+
+def state_folder(env_name):
+    return '{}/environments/{}/terraform/'.format(ndla_deploy_home(), env_name)
 
 
 def verify_environment(command, env_name):
@@ -36,10 +40,10 @@ def verify_environment(command, env_name):
 
     validate_environment()
 
-    conf_dir = configuration_dir(env_name)
+    conf_dir = specification_dir()
     random_password = ''.join(random.choice(string.ascii_letters + string.digits) for _ in range(15))
-    tfstate_path = "{}/terraform.tfstate".format(ndla_deploy_home())
-    tfstate_backup_path = "{}/terraform.tfstate.backup".format(ndla_deploy_home())
+    tfstate_path = "{}/terraform.tfstate".format(state_folder(env_name))
+    tfstate_backup_path = "{}/terraform.tfstate.backup".format(state_folder(env_name))
     tfstate_paths = ["-state={}".format(tfstate_path), "-backup={}".format(tfstate_backup_path)]
     tf_access_vars = ["-var aws_access_key={}".format(os.environ.get('AWS_ACCESS_KEY_ID')),
                       "-var aws_secret_key={}".format(os.environ.get('AWS_SECRET_ACCESS_KEY'))]
@@ -52,8 +56,6 @@ def verify_environment(command, env_name):
     tf_postgres_password = ["-var postgres_password={}".format(random_password)]
 
     os.chdir(conf_dir)
-    command_str = " ".join(["terraform", "get"] + [conf_dir])
-    call(shlex.split(command_str))
     command_str = " ".join(
         ["terraform",
          command] + tf_access_vars + tf_subnet_cidrs + tf_userdata_path + tfstate_paths + tf_postgres_password + [
