@@ -223,8 +223,23 @@ def remove_env_file_from_server(environment, component, properties):
         fabric.api.run("rm %s.properties" % component)
     return
 
+def image_exists_locally(environment, organization, component, tag, properties):
+    image_name = get_image_name(organization, component)
+    image_with_tag = "{}:{}".format(image_name, tag)
+    if environment == "local":
+        c = get_local_docker_connection()
+        for image in c.images(name=image_name):
+            for tag in image["RepoTags"]:
+                if image_with_tag == tag:
+                    milestone_message("%s exists locally. NOT pulling dockerhub" % (image_with_tag))
+                    return True
+
+    return False
+
 def deploy_to_local(environment, organization, component, tag, properties):
-    pull_image_from_dockerhub(environment, organization, component, tag, properties)
+    if not image_exists_locally(environment, organization, component, tag, properties):
+        pull_image_from_dockerhub(environment, organization, component, tag, properties)
+
     stop_local_component_containers(organization, component)
     start_local_component_container(environment, organization, component, tag, properties)
     return
