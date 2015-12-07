@@ -269,7 +269,7 @@ def create_remote_data_volume_container_if_missing(environment, component, tag, 
 def deploy_to_local(environment, organization, component, tag, properties):
     pull_image_from_dockerhub(environment, organization, component, tag, properties)
     if "DATA_VOLUME_CONTAINER" in properties:
-      create_local_data_volume_container_if_missing(environment, component, tag, properties)
+        create_local_data_volume_container_if_missing(environment, component, tag, properties)
     stop_local_component_containers(organization, component)
     start_local_component_container(environment, organization, component, tag, properties)
     return
@@ -279,7 +279,7 @@ def deploy_to_server(environment, organization, component, tag, properties):
     pull_image_from_dockerhub(environment, organization, component, tag, properties)
     upload_env_file_to_server(environment, component, properties)
     if "DATA_VOLUME_CONTAINER" in properties:
-      create_remote_data_volume_container_if_missing(environment, component, tag, properties)
+        create_remote_data_volume_container_if_missing(environment, component, tag, properties)
     stop_remote_component_containers(organization, component, properties)
     start_remote_component_container(environment, organization, component, tag, properties)
     remove_env_file_from_server(environment, component, properties)
