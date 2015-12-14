@@ -6,17 +6,24 @@ import os
 import random
 import shlex
 import string
+import subprocess
 from subprocess import call
 
+import boto3
 import sys
+from netaddr import IPNetwork
 
 import ndla_utils
 
-default_subnet_cidr = '10.0.0.0/26'
+subnet_cidrs = ["public_subnet_cidr", "private_subnet_cidr", "postgres_1_subnet_cidr", "postgres_2_subnet_cidr"]
 
 
 def ndla_deploy_home():
     return os.environ.get('NDLA_DEPLOY')
+
+
+def general_state_path():
+    return "{}/general_environment/.terraform/terraform.tfstate".format(ndla_deploy_home())
 
 
 def specification_dir():
@@ -24,11 +31,63 @@ def specification_dir():
 
 
 def env_folders():
-    return os.listdir('{}/environments'.format(ndla_deploy_home()))
+    environments_folder = specification_dir()
+    return [name for name in os.listdir(environments_folder) if
+            os.path.isdir(os.path.join(environments_folder, name)) and not name == 'local']
 
 
-def state_folder(env_name):
-    return '{}/environments/{}/terraform/'.format(ndla_deploy_home(), env_name)
+def state_path(env_name):
+    return '{}/environments/{}/.terraform/terraform.tfstate'.format(ndla_deploy_home(), env_name)
+
+
+def state_backup_path(env_name):
+    return '{}/environments/{}/.terraform/terraform.tfstate.backup'.format(ndla_deploy_home(), env_name)
+
+
+def get_terraform_value(value, state_file):
+    #    os.chdir(general_terraform_dir())
+    try:
+        return subprocess.check_output(['terraform', 'output', "-state={}".format(state_file), value]).rstrip()
+    # return subprocess.check_output(['terraform', 'output', value]).rstrip()
+    except subprocess.CalledProcessError:
+        return ''
+
+
+def get_max_subnet_cidr():
+    ec2 = boto3.resource('ec2')
+    state_path = general_state_path()
+    vpc_id = get_terraform_value('vpc_id', state_path)
+    vpc = ec2.Vpc(vpc_id)
+    subnets = list(vpc.subnets.all())
+    ip_networks = [IPNetwork(subnet_inst.cidr_block) for subnet_inst in subnets]
+    return str(sorted(ip_networks, reverse=True)[0].cidr)
+
+
+def generate_next_cidrs(current_max_cidr, number_of_cidrs):
+    if number_of_cidrs == 0:
+        return []
+    else:
+        next_cidr = str(IPNetwork(current_max_cidr).next().cidr)
+        return [next_cidr] + generate_next_cidrs(next_cidr, number_of_cidrs - 1)
+
+
+def extract_cidrs(env_name):
+    cidrs = {}
+    for subnet in subnet_cidrs:
+        cidrs[subnet] = get_terraform_value(subnet, state_path(env_name))
+    if cidrs.values().count('') > 0:
+        new_subnets = generate_next_cidrs(get_max_subnet_cidr(), cidrs.values().count(''))
+        for subnet in subnet_cidrs:
+            if cidrs[subnet] == '':
+                cidrs[subnet] = new_subnets.pop()
+    return cidrs
+
+
+def terraform_subnet_cidr_variables(cidrs):
+    variable_strings = []
+    for subnet in subnet_cidrs:
+        variable_strings.append("-var {}={}".format(subnet, cidrs[subnet]))
+    return variable_strings
 
 
 def verify_environment(command, env_name):
@@ -42,24 +101,19 @@ def verify_environment(command, env_name):
 
     conf_dir = specification_dir()
     random_password = ''.join(random.choice(string.ascii_letters + string.digits) for _ in range(15))
-    tfstate_path = "{}/terraform.tfstate".format(state_folder(env_name))
-    tfstate_backup_path = "{}/terraform.tfstate.backup".format(state_folder(env_name))
-    tfstate_paths = ["-state={}".format(tfstate_path), "-backup={}".format(tfstate_backup_path)]
+    cidrs = extract_cidrs(env_name)
+
+    tfstate_paths = ["-state={}".format(state_path(env_name)), "-backup={}".format(state_backup_path(env_name))]
     tf_access_vars = ["-var aws_access_key={}".format(os.environ.get('AWS_ACCESS_KEY_ID')),
                       "-var aws_secret_key={}".format(os.environ.get('AWS_SECRET_ACCESS_KEY'))]
-    tf_subnet_cidrs = ["-var aws_public_subnet_cidr_block={}".format('10.0.200.0/26'),
-                       "-var aws_private_subnet_cidr_block={}".format('10.0.200.64/26'),
-                       "-var aws_management_subnet_cidr_block={}".format('10.0.200.128/26'),
-                       "-var aws_postgres-1_subnet_cidr_block={}".format('10.0.200.192/26'),
-                       "-var aws_postgres-2_subnet_cidr_block={}".format('10.0.201.0/26')]
+    tf_subnet_cidrs = terraform_subnet_cidr_variables(cidrs)
     tf_userdata_path = ["-var userdata_path={}/general_environment/cloudinit.sh".format(ndla_deploy_home())]
     tf_postgres_password = ["-var postgres_password={}".format(random_password)]
+    tf_env_name = ["-var env_name={}".format(env_name)]
 
     os.chdir(conf_dir)
-    command_str = " ".join(
-        ["terraform",
-         command] + tf_access_vars + tf_subnet_cidrs + tf_userdata_path + tfstate_paths + tf_postgres_password + [
-            conf_dir])
+    command_str = " ".join(["terraform", command] + tf_access_vars + tf_subnet_cidrs + tf_userdata_path +
+                           tfstate_paths + tf_postgres_password + tf_env_name + [conf_dir])
     call(shlex.split(command_str))
 
 
@@ -68,14 +122,14 @@ def main(main_args):
 
     def parse_args(args):
         parser = argparse.ArgumentParser(
-            prog="ndla aws",
-            description="Script for verifying an environment on amazon",
-            epilog="""Examples:
+                prog="ndla aws",
+                description="Script for verifying an environment on amazon",
+                epilog="""Examples:
             $ {prog} plan <env> # Verify that all services in the environment <env> are running.
             $ {prog} apply <env> # Verify that all service in the environment <env> are running, create non-existing services, and start non-running services.
             $ {prog} destroy <env> # Removes all services in the environment <env>. Has to be verified.
             """.format(prog="ndla aws-verify"),
-            formatter_class=argparse.RawDescriptionHelpFormatter
+                formatter_class=argparse.RawDescriptionHelpFormatter
         )
         parser.add_argument('command', help='|'.join(available_commands))
         parser.add_argument('env', help='environment')
