@@ -1,0 +1,20 @@
+#!/usr/bin/env python
+# Usage: ndla release component
+# Summary: Releases a component
+# Help: Release a component
+# Exmaple: Release image-api
+#    ndla release image-api
+
+# Provide ndla completions
+
+import sys
+from os import path
+
+me = path.abspath(__file__)
+script_directory = path.dirname(path.dirname(me))
+sys.path.insert(0, script_directory)
+
+import pyshare.release_component
+
+sys.exit(pyshare.release_component.main([path.basename(__file__).replace('-', ' ')] + sys.argv[1:]))
+
