@@ -61,7 +61,6 @@ class Deployment(object):
 
     @property
     def build_directory(self):
-        print "Build directory = {}".format(os.path.join(settings.ndla_home_path, self._component.replace("ndla/", "")))
         return os.path.join(settings.ndla_home_path, self._component.replace("ndla/", ""))
 
     @property
