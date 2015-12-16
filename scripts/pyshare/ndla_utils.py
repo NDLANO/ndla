@@ -6,6 +6,8 @@ import deploy_settings as settings
 import fabric.api
 from sys import platform
 from bunch import bunchify
+from termcolor import colored
+
 
 def autocomplete(args=None, description="", arg_acquisition_methods=[]):
     class NonterminatingArgumentParser(argparse.ArgumentParser):
@@ -38,6 +40,7 @@ def autocomplete(args=None, description="", arg_acquisition_methods=[]):
             break
     return completion_parse_result
 
+
 def load_properties_file(filepath):
     params = bunchify({})
 
@@ -59,8 +62,7 @@ def load_properties_file(filepath):
     return params
 
 
-
-def get_available_environments():
+def get_available_environments(args=[]):
     return " ".join(os.listdir(settings.environments_path))
 
 
@@ -72,6 +74,7 @@ def get_components_for_environment(environment):
     available_components_pattern = re.compile(r'(^([a-zA-Z0-9-]+).properties$)')
     components = [m.group(2) for m in [available_components_pattern.match(elem) for elem in dir_contents] if m]
     return components
+
 
 def get_host_address(environment, properties):
     if environment == "local":
@@ -88,3 +91,16 @@ def get_host_address(environment, properties):
         with fabric.api.settings(use_ssh_config=True, host_string=properties.EC2_CONTAINER), fabric.api.hide('output','running'):
             host_addr = fabric.api.run("ip -4 -o addr show eth0 | awk '{print $4}' | cut -d'/' -f1")
         return host_addr
+
+
+def fail_with_message(message):
+    print colored(">>> " + message, "red")
+    exit(1)
+
+
+def milestone_message(message):
+    print colored(">>> " + message, "green")
+
+
+def log_message(message):
+    print ">>> " + message

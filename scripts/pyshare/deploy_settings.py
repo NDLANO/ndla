@@ -5,10 +5,22 @@ General settings for the amazon-environment of NDLA
 """
 
 import os
+from ndla_utils import fail_with_message
 
 ndla_deploy_path = os.environ.get("NDLA_DEPLOY")
 ndla_home_path = os.environ.get("NDLA_HOME")
 
-environments_path = os.path.join(ndla_deploy_path, "environments") if ndla_deploy_path != None else None
+environments_path = os.path.join(ndla_deploy_path, "environments") if ndla_deploy_path is not None else None
+snapshot_tag = "SNAPSHOT"
+latest_tag = "latest"
+local_environment = "local"
+test_environment = "test"
+production_environment = "prod"
 
 
+def verify_environment_variables():
+    if ndla_home_path is None:
+        fail_with_message("Environment variable $NDLA_HOME not set. Exiting.")
+
+    if ndla_deploy_path is None:
+        fail_with_message("Environment variable $NDLA_DEPLOY not set. Exiting.")
