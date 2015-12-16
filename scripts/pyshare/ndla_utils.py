@@ -4,6 +4,7 @@ import re
 import os
 import deploy_settings as settings
 import fabric.api
+from fabric.context_managers import shell_env
 from sys import platform
 from bunch import bunchify
 from termcolor import colored
@@ -74,6 +75,32 @@ def get_components_for_environment(environment):
     available_components_pattern = re.compile(r'(^([a-zA-Z0-9-]+).properties$)')
     components = [m.group(2) for m in [available_components_pattern.match(elem) for elem in dir_contents] if m]
     return components
+
+
+# TODO: Refactor, so only one
+def get_host_address_for_deployment(deployment):
+    linux_command = "ip -4 -o addr show docker0 | awk '{print $4}' | cut -d'/' -f1"
+    osx_command = "docker-machine ip $(docker-machine active)"
+    remote_command = "ip -4 -o addr show eth0 | awk '{print $4}' | cut -d'/' -f1"
+
+    if deployment.is_local_deploy():
+        if platform.lower().startswith("linux"):
+            return api_run(deployment, linux_command)
+        return api_run(deployment, osx_command)
+
+    return api_run(deployment, remote_command)
+
+
+def api_run(deployment, command, env_vars=None):
+    if not env_vars:
+        env_vars = {}
+
+    if deployment.environment == "local":
+        with fabric.api.hide('running'), shell_env(**env_vars):
+            return fabric.api.local(command, capture=True)
+    else:
+        with fabric.api.settings(use_ssh_config=True, host_string=deployment.server), fabric.api.hide('running'), fabric.api.hide('output'), shell_env(**env_vars):
+            return fabric.api.run(command)
 
 
 def get_host_address(environment, properties):

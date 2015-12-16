@@ -9,7 +9,7 @@ import fabric.api
 import deploy_settings as settings
 
 from bunch import bunchify
-from ndla_utils import autocomplete, get_available_environments, milestone_message, fail_with_message
+from ndla_utils import autocomplete, get_available_environments, milestone_message, fail_with_message, api_run, get_host_address_for_deployment
 from fabric.context_managers import shell_env
 from deployment import Deployment
 
@@ -60,9 +60,9 @@ def deploy_to_server(deployment):
         pull_image_from_dockerhub(deployment)
 
     upload_compose_file(deployment)
-    # TODO: Finn host-addr og sett som env-variabel på samme måte som TAG
     api_run(deployment, "docker-compose -f %s stop" % deployment.compose_file_name)
-    api_run(deployment, "docker-compose -f %s up -d" % deployment.compose_file_name, {"TAG": deployment.tag})
+    api_run(deployment, "docker-compose -f %s up -d" % deployment.compose_file_name,
+            {"TAG": deployment.tag, "HOST_ADDR": get_host_address_for_deployment(deployment)})
     remove_compose_file(deployment)
 
 
@@ -90,18 +90,6 @@ def remove_compose_file(deployment):
 def build_snapshot_component(deployment):
     with fabric.api.hide('running'), fabric.api.lcd(deployment.build_directory):
         fabric.api.local(deployment.build_command)
-
-
-def api_run(deployment, command, env_vars=None):
-    if not env_vars:
-        env_vars = {}
-
-    if deployment.environment == "local":
-        with fabric.api.hide('running'), shell_env(**env_vars):
-            return fabric.api.local(command)
-    else:
-        with fabric.api.settings(use_ssh_config=True, host_string=deployment.server), fabric.api.hide('running'), fabric.api.hide('output'), shell_env(**env_vars):
-            return fabric.api.run(command)
 
 
 # TODO: Refactor to use the one in ndla_utils
