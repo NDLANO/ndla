@@ -2,44 +2,50 @@
 Scripts and environment setup for NDLA-components
 
 ## Scripts
-Contains scripts used for administrative tasks for the ndla components.  
-The scripts follows the [sub pattern from 37 signals](https://github.com/basecamp/sub) 
+Contains scripts used for administrative tasks for the ndla components.
+The scripts follows the [sub pattern from 37 signals](https://github.com/basecamp/sub)
 
-### Setup environment 
+### Setup environment
 The following needs to be added to your `~/.bash_profile`
 
     # Path to where NDLA-repos are located. E.g:
     export NDLA_HOME=/home/user/sandboxes/ndla
-    
+
     # Path to the deploy repo. E.g:
     export NDLA_DEPLOY=$NDLA_HOME/deploy
-    
+
     # Your AWS_ACCESS_KEY_ID
     export AWS_ACCESS_KEY_ID=<your aws key here>
-    
+
     # Your AWS_SECRET_ACCESS_KEY
     export AWS_SECRET_ACCESS_KEY=<your secret aws key here>
-    
+
     # Setup script tab-completion for ndla-scripts
     eval "$($NDLA_DEPLOY/scripts/bin/ndla init -)"
 
+    # Setup docker host address (Linux)
+    export DOCKER_ADDR=$(ip -4 -o addr show docker0 | awk '{print $4}' | cut -d'/' -f1)
+
+    # Setup docker host address (OSX)
+    export DOCKER_ADDR=$(docker-machine ip $(docker-machine active))
+
 ### Run a ndla-script
 
-    # Deploy image-api to the test environment 
+    # Deploy image-api to the test environment
     ndla deploy test image-api
-    
+
     # Log on to EC2-container where image-api is running
     ndla login test image-api
 
 ### Folder structure
-**bin/**  
-Contains the ndla executable. Is part of the sub-pattern. 
+**bin/**
+Contains the ndla executable. Is part of the sub-pattern.
 
-**completions/**  
+**completions/**
 Contains logic related to autocompleting and finding scripts. Is part of the sub-pattern.
 
-**libexec/**  
-The actual scripts. These scripts are maintained by the ndla-developers.  
+**libexec/**
+The actual scripts. These scripts are maintained by the ndla-developers.
 New scripts should be put here and should be name `ndla-<name-of-script>`
 For python scripts, only a wrapper is placed here, and the actual contents are placed in pyshare/ to have testability
 
@@ -64,7 +70,7 @@ Contains configuration files for each environment. One folder per environment.
 Each environment folder is expected to contain a folder called 'amazon/' containing a file called aws-information.yml.
 This file is maintained by the 'ndla-aws-verify' script and should normally not be edited manually.
 Additionaly each environment folder contains configurationfiles for components.
-It is expected that each component has exactly one configuration file.  
+It is expected that each component has exactly one configuration file.
 
 ### Example configuration for image-api.properties
 
