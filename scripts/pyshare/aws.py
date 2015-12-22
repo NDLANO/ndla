@@ -55,9 +55,7 @@ def get_terraform_value(value, state_file):
 
 def get_max_subnet_cidr():
     ec2 = boto3.resource('ec2')
-    state_path = general_state_path()
-    vpc_id = get_terraform_value('vpc_id', state_path)
-    vpc = ec2.Vpc(vpc_id)
+    vpc = ec2.Vpc(get_terraform_value('vpc_id', general_state_path()))
     subnets = list(vpc.subnets.all())
     ip_networks = [IPNetwork(subnet_inst.cidr_block) for subnet_inst in subnets]
     return str(sorted(ip_networks, reverse=True)[0].cidr)
