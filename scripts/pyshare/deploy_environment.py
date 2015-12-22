@@ -10,7 +10,7 @@ import json
 import fabric.api
 import signal
 
-import deploy_settings as settings
+import environment_settings as settings
 
 from sys import platform, stdout
 from bunch import bunchify

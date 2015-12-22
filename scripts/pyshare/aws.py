@@ -13,6 +13,7 @@ import boto3
 import sys
 from netaddr import IPNetwork
 
+import environment_settings as settings
 import ndla_utils
 
 subnet_cidrs = ["public_subnet_cidr", "private_subnet_cidr", "postgres_1_subnet_cidr", "postgres_2_subnet_cidr"]
@@ -26,16 +27,6 @@ def general_state_path():
     return "{}/general_environment/.terraform/terraform.tfstate".format(ndla_deploy_home())
 
 
-def specification_dir():
-    return '{}/environments/'.format(ndla_deploy_home())
-
-
-def env_folders():
-    environments_folder = specification_dir()
-    return [name for name in os.listdir(environments_folder) if
-            os.path.isdir(os.path.join(environments_folder, name)) and not name == 'local']
-
-
 def state_path(env_name):
     return '{}/environments/{}/.terraform/terraform.tfstate'.format(ndla_deploy_home(), env_name)
 
@@ -45,10 +36,8 @@ def state_backup_path(env_name):
 
 
 def get_terraform_value(value, state_file):
-    #    os.chdir(general_terraform_dir())
     try:
         return subprocess.check_output(['terraform', 'output', "-state={}".format(state_file), value]).rstrip()
-    # return subprocess.check_output(['terraform', 'output', value]).rstrip()
     except subprocess.CalledProcessError:
         return ''
 
@@ -97,7 +86,7 @@ def verify_environment(command, env_name):
 
     validate_environment()
 
-    conf_dir = specification_dir()
+    conf_dir = settings.environments_path
     random_password = ''.join(random.choice(string.ascii_letters + string.digits) for _ in range(15))
     cidrs = extract_cidrs(env_name)
 
@@ -117,6 +106,7 @@ def verify_environment(command, env_name):
 
 def main(main_args):
     available_commands = ['plan', 'apply', 'destroy']
+    env_folders = ndla_utils.remote_env_folders()
 
     def parse_args(args):
         parser = argparse.ArgumentParser(
@@ -134,13 +124,13 @@ def main(main_args):
         return parser.parse_args(args)
 
     if '--complete' in main_args:
-        print ' '.join(ndla_utils.autocomplete(main_args[1:], {1: available_commands, 2: env_folders()}))
+        print ' '.join(ndla_utils.autocomplete(main_args[1:], {1: available_commands, 2: env_folders}))
     else:
         args = parse_args(main_args[1:])
         if args.command not in available_commands:
             raise ValueError("Ugyldig command: {}, gyldige er: {}".format(args.command, available_commands))
-        if args.env not in env_folders():
-            raise ValueError("Ugyldig env: {}, gyldige er: {}".format(args.env, env_folders()))
+        if args.env not in env_folders:
+            raise ValueError("Ugyldig env: {}, gyldige er: {}".format(args.env, env_folders))
         verify_environment(args.command, args.env)
 
 

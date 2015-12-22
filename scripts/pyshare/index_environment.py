@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 # coding:utf-8
 
-import deploy_settings as settings
+import environment_settings as settings
 import os
 import fabric
 import requests

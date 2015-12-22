@@ -1,9 +1,11 @@
 import argparse
 import os
-import deploy_settings as settings
+
 import fabric.api
-from sys import platform
 from bunch import bunchify
+from sys import platform
+
+import environment_settings as settings
 
 
 def autocomplete2(args=None, description="", arg_acquisition_methods=[]):
@@ -66,8 +68,17 @@ def autocomplete(args, available_values):
     else:
         return available_values[len(args)]
 
+
 def get_available_environments():
-    return " ".join(os.listdir(settings.environments_path))
+    environments_folder = settings.environments_path
+    return " ".join([name for name in os.listdir(environments_folder) if
+                     os.path.isdir(os.path.join(environments_folder, name))])
+
+
+def remote_env_folders():
+    environments_folder = settings.environments_path
+    return [name for name in os.listdir(environments_folder) if
+            os.path.isdir(os.path.join(environments_folder, name)) and not name == 'local']
 
 
 def get_components_for_environment(environment):
@@ -78,6 +89,7 @@ def get_components_for_environment(environment):
     available_components_pattern = re.compile(r'(^([a-zA-Z0-9-]+).properties$)')
     components = [m.group(2) for m in [available_components_pattern.match(elem) for elem in dir_contents] if m]
     return components
+
 
 def get_host_address(environment, properties):
     if environment == "local":
@@ -91,6 +103,7 @@ def get_host_address(environment, properties):
                 return ip
     else:
         host_addr = ""
-        with fabric.api.settings(use_ssh_config=True, host_string=properties.EC2_CONTAINER), fabric.api.hide('output','running'):
+        with fabric.api.settings(use_ssh_config=True, host_string=properties.EC2_CONTAINER), fabric.api.hide('output',
+                                                                                                             'running'):
             host_addr = fabric.api.run("ip -4 -o addr show eth0 | awk '{print $4}' | cut -d'/' -f1")
         return host_addr
