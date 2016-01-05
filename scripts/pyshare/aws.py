@@ -45,10 +45,8 @@ def state_backup_path(env_name):
 
 
 def get_terraform_value(value, state_file):
-    #    os.chdir(general_terraform_dir())
     try:
         return subprocess.check_output(['terraform', 'output', "-state={}".format(state_file), value]).rstrip()
-    # return subprocess.check_output(['terraform', 'output', value]).rstrip()
     except subprocess.CalledProcessError:
         return ''
 
