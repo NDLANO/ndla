@@ -1,21 +1,21 @@
-
 import argparse
-import re
 import os
 import deploy_settings as settings
 import fabric.api
 from sys import platform
 from bunch import bunchify
 
-def autocomplete(args=None, description="", arg_acquisition_methods=[]):
+
+def autocomplete2(args=None, description="", arg_acquisition_methods=[]):
     class NonterminatingArgumentParser(argparse.ArgumentParser):
         def error(self, message):
             pass
+
     completion_parser = NonterminatingArgumentParser(description='parse for --complete flag', add_help=False)
     completion_parser.add_argument('--complete', action='store_true', help=argparse.SUPPRESS)
     deploy_parser = argparse.ArgumentParser(description=description)
     deploy_parser.add_argument('--complete', action='store_true', help=argparse.SUPPRESS)
-    for (name,method) in arg_acquisition_methods:
+    for (name, method) in arg_acquisition_methods:
         arg_name = name.replace("?", "")
         if arg_name != name:
             completion_parser.add_argument(arg_name, nargs='?', action='store')
@@ -31,12 +31,13 @@ def autocomplete(args=None, description="", arg_acquisition_methods=[]):
     result_dict = vars(completion_parse_result)
 
     # Call the function of the first argument containing None
-    for (name,method) in arg_acquisition_methods:
+    for (name, method) in arg_acquisition_methods:
         arg_name = name.replace("?", "")
         if result_dict[arg_name] == None:
             print method(completion_parse_result)
             break
     return completion_parse_result
+
 
 def load_properties_file(filepath):
     params = bunchify({})
@@ -59,6 +60,11 @@ def load_properties_file(filepath):
     return params
 
 
+def autocomplete(args, available_values):
+    if len(args) > len(available_values):
+        return []
+    else:
+        return available_values[len(args)]
 
 def get_available_environments():
     return " ".join(os.listdir(settings.environments_path))

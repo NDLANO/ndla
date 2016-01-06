@@ -2,7 +2,7 @@
 
 # Summary: Verify environment in aws
 # Usage: ndla aws-verify env
-# Provide completions
+# Provide ndla completions
 
 import sys
 from os import path
@@ -11,6 +11,6 @@ me = path.abspath(__file__)
 script_directory = path.dirname(path.dirname(me))
 sys.path.insert(0, script_directory)
 
-import pyshare.aws_verify_environment
+import pyshare.aws
 
-sys.exit(pyshare.aws_verify_environment.main([path.basename(__file__).replace('-', ' ')] + sys.argv[1:]))
+sys.exit(pyshare.aws.main([path.basename(__file__).replace('-', ' ')] + sys.argv[1:]))
