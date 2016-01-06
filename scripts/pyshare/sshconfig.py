@@ -8,6 +8,7 @@ import sys
 
 import ndla_utils
 import environment_settings as settings
+from termcolor import colored
 
 JUMPSERVER = "jumpserver_ip"
 NATSERVER = "natserver_ip"
@@ -16,15 +17,16 @@ APISERVER = "apiserver_ip"
 
 
 def get_ip(server_name, env_name):
-    state_path = '{}/environments/{}/.terraform/terraform.tfstate'.format(settings.environments_path, env_name)
+    state_path = '{}/{}/.terraform/terraform.tfstate'.format(settings.environments_path, env_name)
     try:
         return subprocess.check_output(['terraform', 'output', "-state={}".format(state_path), server_name]).rstrip()
     except subprocess.CalledProcessError:
-        return ''
+        return colored('ERROR - Could not read {} from environment {}. (statefile={})'.format(server_name, env_name, state_path), 'red')
 
 
 def generate_ssh_config(env_name):
     print """
+    Innholdet i blokkene kopieres inn i din lokale '.ssh/config'-fil
     Alt i første blokk er generell konfigurasjon for samtlige miljøer for ndla i aws.
     Alt i andre blokk er spesiell konfigurasjon for miljøet {env}
     #################################################################################
