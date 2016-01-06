@@ -77,6 +77,13 @@ def get_components_for_environment(environment):
     return components
 
 
+def get_component_in_current_dir():
+    curdir = os.getcwd()
+    containingdir = os.path.dirname(curdir)
+    component = os.path.relpath(curdir, containingdir)
+    return "ndla/{}".format(component)
+
+
 # TODO: Refactor, so only one
 def get_host_address_for_deployment(deployment):
     linux_command = "ip -4 -o addr show docker0 | awk '{print $4}' | cut -d'/' -f1"

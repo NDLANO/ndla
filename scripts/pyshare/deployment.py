@@ -50,6 +50,10 @@ class Deployment(object):
     def is_snapshot_deploy(self):
         return self.tag == settings.snapshot_tag
 
+    def verify(self):
+        if self.tag is None:
+            raise RuntimeError("Tag None is not valid for deploy to {}".format(self.environment))
+
     @property
     def compose_file(self):
         environment_dir = os.path.join(settings.environments_path, self._environment)

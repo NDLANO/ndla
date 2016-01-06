@@ -9,8 +9,9 @@ import fabric.api
 import deploy_settings as settings
 
 from bunch import bunchify
-from ndla_utils import autocomplete, get_available_environments, milestone_message, fail_with_message, api_run, get_host_address_for_deployment
+from ndla_utils import autocomplete, get_available_environments, milestone_message, fail_with_message, api_run, get_host_address_for_deployment, get_component_in_current_dir
 from fabric.context_managers import shell_env
+from fabric.contrib.console import confirm
 from deployment import Deployment
 
 
@@ -20,7 +21,7 @@ def main(main_args):
                             description="""Deploy a component to the specified environment. If no tag is specified,
                                            the latest tag for the specified component will be deployed.""",
                             arg_acquisition_methods=[("environment", get_available_environments),
-                                                     ("component", get_available_components),
+                                                     ("component?", get_available_components),
                                                      ("tag?", lambda x:"")])
 
         # if this program call was for auto-completion purposes, exit program now.
@@ -30,12 +31,15 @@ def main(main_args):
         settings.verify_environment_variables()
 
         args = bunchify(args)
+        args.component = get_component_in_current_dir() if args.component is None else args.component
+
         deploy(Deployment(args.environment, args.component, args.tag))
     except IOError as e:
         fail_with_message(str(e))
 
 
 def deploy(deployment):
+    deployment.verify()
     milestone_message("Deploying {}:{} to {} ({})".format(deployment.component, deployment.tag, deployment.environment, deployment.server))
     if deployment.is_local_deploy():
         deploy_to_local(deployment)
@@ -56,6 +60,11 @@ def deploy_to_local(deployment):
 
 
 def deploy_to_server(deployment):
+    if deployment.is_production_deploy():
+        if not confirm("Do you really want to deploy {}:{} to {}?".format(deployment.component, deployment.tag, deployment.environment), default=False):
+            milestone_message("Aborted deployment of {}:{} to {}".format(deployment.component, deployment.tag, deployment.environment))
+            return
+
     if not image_exists(deployment):
         pull_image_from_dockerhub(deployment)
 
