@@ -6,7 +6,7 @@ import git
 import ndla_settings as settings
 from fabric.api import local
 from fabric.context_managers import lcd
-from ndla_utils import autocomplete, get_components_for_environment
+from ndla_utils import autocomplete2, get_components_for_environment
 
 
 def get_available_components(args):
@@ -22,7 +22,7 @@ def verify_clean_git_repo(component_dir):
 
 def release(component):
     print "Releasing component {}".format(component)
-    component_dir = os.path.join(settings.ndla_home_path, component)
+    component_dir = os.path.join(settings.ndla_home_path, component.replace("ndla/", ""))
     verify_clean_git_repo(component_dir)
 
     if os.path.isfile(os.path.join(component_dir, "release.sh")):
@@ -31,7 +31,7 @@ def release(component):
 
 
 def main(main_args):
-    args = autocomplete(args=main_args[1:],
+    args = autocomplete2(args=main_args[1:],
                         description="Release a component.",
                         arg_acquisition_methods=[("component", get_available_components)])
 
