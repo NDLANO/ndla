@@ -9,7 +9,7 @@ import fabric.api
 import deploy_settings as settings
 
 from bunch import bunchify
-from ndla_utils import autocomplete, get_available_environments, milestone_message, fail_with_message, api_run, get_host_address_for_deployment, get_component_in_current_dir
+from ndla_utils import autocomplete2, get_available_environments, milestone_message, fail_with_message, api_run, get_host_address_for_deployment, get_component_in_current_dir
 from fabric.context_managers import shell_env
 from fabric.contrib.console import confirm
 from deployment import Deployment
@@ -17,7 +17,7 @@ from deployment import Deployment
 
 def main(main_args):
     try:
-        args = autocomplete(args=main_args[1:],
+        args = autocomplete2(args=main_args[1:],
                             description="""Deploy a component to the specified environment. If no tag is specified,
                                            the latest tag for the specified component will be deployed.""",
                             arg_acquisition_methods=[("environment", get_available_environments),
