@@ -5,7 +5,7 @@ General settings for the amazon-environment of NDLA
 """
 
 import os
-from ndla_utils import fail_with_message
+from termcolor import colored
 
 ndla_deploy_path = os.environ.get("NDLA_DEPLOY")
 ndla_home_path = os.environ.get("NDLA_HOME")
@@ -16,6 +16,11 @@ latest_tag = "latest"
 local_environment = "local"
 test_environment = "test"
 production_environment = "prod"
+
+
+def fail_with_message(message):
+    print colored(">>> " + message, "red")
+    exit(1)
 
 
 def verify_environment_variables():

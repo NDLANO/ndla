@@ -1,41 +1,15 @@
 #!/usr/bin/env python
 # coding:utf-8
-# TODO-KES: Data-volume-container
 
 import os
-import re
 import fabric.api
 
-import deploy_settings as settings
+import ndla_settings as settings
 
 from bunch import bunchify
-from ndla_utils import autocomplete2, get_available_environments, milestone_message, fail_with_message, api_run, get_host_address_for_deployment, get_component_in_current_dir
-from fabric.context_managers import shell_env
+from ndla_utils import autocomplete2, get_available_environments, get_available_components2, milestone_message, fail_with_message, api_run, get_host_address_for_deployment, get_component_in_current_dir
 from fabric.contrib.console import confirm
 from deployment import Deployment
-
-
-def main(main_args):
-    try:
-        args = autocomplete2(args=main_args[1:],
-                            description="""Deploy a component to the specified environment. If no tag is specified,
-                                           the latest tag for the specified component will be deployed.""",
-                            arg_acquisition_methods=[("environment", get_available_environments),
-                                                     ("component?", get_available_components),
-                                                     ("tag?", lambda x:"")])
-
-        # if this program call was for auto-completion purposes, exit program now.
-        if args.complete:
-            exit(0)
-
-        settings.verify_environment_variables()
-
-        args = bunchify(args)
-        args.component = get_component_in_current_dir() if args.component is None else args.component
-
-        deploy(Deployment(args.environment, args.component, args.tag))
-    except IOError as e:
-        fail_with_message(str(e))
 
 
 def deploy(deployment):
@@ -101,19 +75,28 @@ def build_snapshot_component(deployment):
         fabric.api.local(deployment.build_command)
 
 
-# TODO: Refactor to use the one in ndla_utils
-def get_available_components(args):
-    if settings.environments_path is None or "environment" not in args:
-        exit(1)
+def main(main_args):
+    try:
+        args = autocomplete2(args=main_args[1:],
+                             description="""Deploy a component to the specified environment. If no tag is specified,
+                                           the latest tag for the specified component will be deployed.""",
+                             arg_acquisition_methods=[("environment", get_available_environments),
+                                                      ("component?", get_available_components2),
+                                                      ("tag?", lambda x:"")])
 
-    components_path = os.path.join(settings.environments_path, args.environment)
+        # if this program call was for auto-completion purposes, exit program now.
+        if args.complete:
+            exit(0)
 
-    components = []
-    available_components_pattern = re.compile(r'(^([a-zA-Z0-9-]+).yml$)')
-    for root, dir, files in os.walk(components_path):
-        components.extend([os.path.join(root, m.group(2)).replace(components_path + '/', "") for m in [available_components_pattern.match(elem) for elem in files] if m])
+        settings.verify_environment_variables()
 
-    return " ".join(components)
+        args = bunchify(args)
+        args.component = get_component_in_current_dir() if args.component is None else args.component
+
+        deploy(Deployment(args.environment, args.component, args.tag))
+    except IOError as e:
+        fail_with_message(str(e))
+
 
 if __name__ == '__main__':
     main(sys.argv[1:])

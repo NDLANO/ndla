@@ -1,12 +1,13 @@
 import argparse
 import os
-import deploy_settings as settings
+import ndla_settings as settings
 import fabric.api
+import re
+import yaml
 from fabric.context_managers import shell_env
 from sys import platform
 from bunch import bunchify
 from termcolor import colored
-
 
 
 def autocomplete2(args=None, description="", arg_acquisition_methods=[]):
@@ -42,25 +43,25 @@ def autocomplete2(args=None, description="", arg_acquisition_methods=[]):
     return completion_parse_result
 
 
-def load_properties_file(filepath):
-    params = bunchify({})
+def load_yaml_file(filepath):
+    with open(filepath, 'r') as stream:
+        return yaml.load(stream)
 
-    # This regular expression matches a line containing a "key = value"-pair,
-    # with an arbitrary number of whitespace characters before and after
-    # the key, and before the value. Every character until newline is treated
-    # as part of the value. The key can be accessed as group 1 of the
-    # expression, and the value as group 2.
-    key_value_pattern = re.compile(r"^\s*([^=\s]+)\s*=\s*(.*)$")
-    with open(filepath) as f:
-        lines = f.readlines()
-        for line in lines:
-            match = key_value_pattern.match(line)
-            if match:
-                # .properties file may contain environment variables, which needs to be resolved
-                resolved_val = re.sub(r"\$([a-zA-Z0-9_]+)", lambda x: os.environ.get(x.group(1)), match.group(2))
-                params[match.group(1)] = resolved_val
 
-    return params
+def get_bind_port(component, environment):
+    environment_dir = os.path.join(settings.environments_path, environment)
+    with open(os.path.join(environment_dir, component + ".yml"), 'r') as stream:
+        yamlcontent = yaml.load(stream)
+        return yamlcontent[component.replace("ndla/", "")]["ports"][0].split(":")[0]
+
+
+def component_has_env_variable(component, environment, variable):
+    environment_dir = os.path.join(settings.environments_path, environment)
+    with open(os.path.join(environment_dir, component + ".yml"), 'r') as stream:
+        yamlcontent = yaml.load(stream)
+        env_variables = yamlcontent.get(component.replace("ndla/", ""), {}).get("environment", {})
+        return len(filter(lambda x: x.startswith(variable), env_variables)) > 0
+
 
 
 def autocomplete(args, available_values):
@@ -69,18 +70,31 @@ def autocomplete(args, available_values):
     else:
         return available_values[len(args)]
 
-        
+
+def env_folders():
+    return [name for name in os.listdir(settings.environments_path) if
+            os.path.isdir(os.path.join(settings.environments_path, name))]
+
+
 def get_available_environments(args=[]):
-    return " ".join(os.listdir(settings.environments_path))
+    return " ".join(env_folders())
+
+
+def get_available_components2(args):
+    if settings.environments_path is None or "environment" not in args:
+        exit(1)
+
+    return " ".join(get_components_for_environment(args.environment))
 
 
 def get_components_for_environment(environment):
     components_path = os.path.join(settings.environments_path, environment)
-    dir_contents = os.listdir(components_path)
 
-    # find all files matching '*.properties' in specified environment folder
-    available_components_pattern = re.compile(r'(^([a-zA-Z0-9-]+).properties$)')
-    components = [m.group(2) for m in [available_components_pattern.match(elem) for elem in dir_contents] if m]
+    components = []
+    available_components_pattern = re.compile(r'(^([a-zA-Z0-9-]+).yml$)')
+    for root, dir, files in os.walk(components_path):
+        components.extend([os.path.join(root, m.group(2)).replace(components_path + '/', "") for m in [available_components_pattern.match(elem) for elem in files] if m])
+
     return components
 
 

@@ -3,7 +3,7 @@
 
 import os
 import git
-import deploy_settings as settings
+import ndla_settings as settings
 from fabric.api import local
 from fabric.context_managers import lcd
 from ndla_utils import autocomplete, get_components_for_environment

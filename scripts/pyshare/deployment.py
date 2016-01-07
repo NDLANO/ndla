@@ -1,6 +1,6 @@
 # coding=utf-8
 import os
-import deploy_settings as settings
+import ndla_settings as settings
 
 
 class Deployment(object):
