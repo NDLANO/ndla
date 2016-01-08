@@ -1,4 +1,5 @@
 import argparse
+import re
 import os
 import ndla_settings as settings
 import fabric.api
