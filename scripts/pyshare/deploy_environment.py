@@ -14,7 +14,7 @@ import environment_settings as settings
 
 from sys import platform, stdout
 from bunch import bunchify
-from ndla_utils import autocomplete, load_properties_file, get_host_address
+from ndla_utils import autocomplete2, load_properties_file, get_host_address
 
 from termcolor import colored
 
