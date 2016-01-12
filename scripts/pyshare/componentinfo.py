@@ -3,7 +3,7 @@ import os
 import ndla_settings as settings
 
 
-class Deployment(object):
+class ComponentInfo(object):
     def __init__(self, environment, component, tag):
         self._environment = environment
         self._component = component
@@ -14,10 +14,10 @@ class Deployment(object):
         if self._tag is not None:
             return self._tag
         else:
-            if self.is_local_deploy():
+            if self.is_local_env():
                 return settings.snapshot_tag
 
-            elif not self.is_production_deploy():
+            elif not self.is_production_env():
                 return settings.latest_tag
 
     @property
@@ -38,29 +38,29 @@ class Deployment(object):
     def component(self):
         return self._component
 
-    def is_local_deploy(self):
+    def is_local_env(self):
         return self._environment == settings.local_environment
 
-    def is_production_deploy(self):
+    def is_production_env(self):
         return self._environment == settings.production_environment
 
     def is_ndla_component(self):
         return self._component.startswith("ndla/")
 
-    def is_snapshot_deploy(self):
+    def is_snapshot_tag(self):
         return self.tag == settings.snapshot_tag
 
-    def verify(self):
+    def verify_for_deployment(self):
         if self.tag is None:
             raise RuntimeError("Tag None is not valid for deploy to {}".format(self.environment))
 
     @property
-    def compose_file(self):
+    def docker_compose_file(self):
         environment_dir = os.path.join(settings.environments_path, self._environment)
         return os.path.join(environment_dir, "{}.yml".format(self._component))
 
     @property
-    def compose_file_name(self):
+    def docker_compose_file_name(self):
         return "{}.yml".format(self.component.replace("ndla/", ""))
 
     @property

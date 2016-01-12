@@ -1,7 +1,7 @@
 
 # coding=utf-8
 """
-General settings for the amazon-environment of NDLA
+General settings for use in NDLA-scripts
 """
 
 import os

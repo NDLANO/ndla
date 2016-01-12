@@ -7,72 +7,79 @@ import fabric.api
 import ndla_settings as settings
 
 from bunch import bunchify
-from ndla_utils import autocomplete2, get_available_environments, get_available_components2, milestone_message, fail_with_message, api_run, get_host_address_for_deployment, get_component_in_current_dir
+from ndla_utils import autocomplete2, get_available_environments, get_components_for_environment, milestone_message, fail_with_message, api_run, get_host_address, get_component_in_current_dir
 from fabric.contrib.console import confirm
-from deployment import Deployment
+from componentinfo import ComponentInfo
 
 
-def deploy(deployment):
-    deployment.verify()
-    milestone_message("Deploying {}:{} to {} ({})".format(deployment.component, deployment.tag, deployment.environment, deployment.server))
-    if deployment.is_local_deploy():
-        deploy_to_local(deployment)
+def deploy(component_info):
+    component_info.verify_for_deployment()
+    milestone_message("Deploying {}:{} to {} ({})".format(component_info.component, component_info.tag, component_info.environment, component_info.server))
+    if component_info.is_local_env():
+        deploy_to_local(component_info)
     else:
-        deploy_to_server(deployment)
+        deploy_to_server(component_info)
 
 
-def deploy_to_local(deployment):
+def deploy_to_local(component_info):
     env_vars = {}
 
-    if deployment.is_ndla_component():
-        if deployment.is_snapshot_deploy():
-            build_snapshot_component(deployment)
-        env_vars["TAG"] = deployment.tag
+    if component_info.is_ndla_component():
+        if component_info.is_snapshot_tag():
+            build_snapshot_component(component_info)
+        env_vars["TAG"] = component_info.tag
 
-    api_run(deployment, "docker-compose -f %s stop" % deployment.compose_file, env_vars)
-    api_run(deployment, "docker-compose -f %s up -d" % deployment.compose_file, env_vars)
+    api_run(component_info, "docker-compose -f %s stop" % component_info.docker_compose_file, env_vars)
+    api_run(component_info, "docker-compose -f %s up -d" % component_info.docker_compose_file, env_vars)
 
 
-def deploy_to_server(deployment):
-    if deployment.is_production_deploy():
-        if not confirm("Do you really want to deploy {}:{} to {}?".format(deployment.component, deployment.tag, deployment.environment), default=False):
-            milestone_message("Aborted deployment of {}:{} to {}".format(deployment.component, deployment.tag, deployment.environment))
+def deploy_to_server(component_info):
+    if component_info.is_production_env():
+        if not confirm("Do you really want to deploy {}:{} to {}?".format(component_info.component, component_info.tag, component_info.environment), default=False):
+            milestone_message("Aborted deployment of {}:{} to {}".format(component_info.component, component_info.tag, component_info.environment))
             return
 
-    if not image_exists(deployment):
-        pull_image_from_dockerhub(deployment)
+    if not image_exists(component_info):
+        pull_image_from_dockerhub(component_info)
 
-    upload_compose_file(deployment)
-    api_run(deployment, "docker-compose -f %s stop" % deployment.compose_file_name)
-    api_run(deployment, "docker-compose -f %s up -d" % deployment.compose_file_name,
-            {"TAG": deployment.tag, "HOST_ADDR": get_host_address_for_deployment(deployment)})
-    remove_compose_file(deployment)
+    upload_compose_file(component_info)
+    api_run(component_info, "docker-compose -f %s stop" % component_info.docker_compose_file_name)
+    api_run(component_info, "docker-compose -f %s up -d" % component_info.docker_compose_file_name,
+            {"TAG": component_info.tag, "HOST_ADDR": get_host_address(component_info)})
+    remove_compose_file(component_info)
 
 
-def image_exists(deployment):
-    count = api_run(deployment, "docker images {} | grep {} | wc -l".format(deployment.component, deployment.tag))
+def image_exists(component_info):
+    count = api_run(component_info, "docker images {} | grep {} | wc -l".format(component_info.component, component_info.tag))
     return count == "1"
 
 
-def pull_image_from_dockerhub(deployment):
-    milestone_message("Pulling image '%s:%s' from DockerHub..." % (deployment.component, deployment.tag))
-    api_run(deployment, "docker pull %s:%s" % (deployment.component, deployment.tag))
+def pull_image_from_dockerhub(component_info):
+    milestone_message("Pulling image '%s:%s' from DockerHub..." % (component_info.component, component_info.tag))
+    api_run(component_info, "docker pull %s:%s" % (component_info.component, component_info.tag))
 
 
-def upload_compose_file(deployment):
-    with fabric.api.settings(use_ssh_config=True, host_string=deployment.server), fabric.api.hide('running'):
-        milestone_message("Uploading %s to server %s" % (deployment.compose_file_name, deployment.server))
-        fabric.api.put(deployment.compose_file, deployment.compose_file_name)
+def upload_compose_file(component_info):
+    with fabric.api.settings(use_ssh_config=True, host_string=component_info.server), fabric.api.hide('running'):
+        milestone_message("Uploading %s to server %s" % (component_info.docker_compose_file_name, component_info.server))
+        fabric.api.put(component_info.docker_compose_file, component_info.docker_compose_file_name)
 
 
-def remove_compose_file(deployment):
-    milestone_message("Removing %s from server %s" % (deployment.compose_file_name, deployment.server))
-    api_run(deployment, "rm %s" % deployment.compose_file_name)
+def remove_compose_file(component_info):
+    milestone_message("Removing %s from server %s" % (component_info.docker_compose_file_name, component_info.server))
+    api_run(component_info, "rm %s" % component_info.docker_compose_file_name)
 
 
-def build_snapshot_component(deployment):
-    with fabric.api.hide('running'), fabric.api.lcd(deployment.build_directory):
-        fabric.api.local(deployment.build_command)
+def build_snapshot_component(component_info):
+    with fabric.api.hide('running'), fabric.api.lcd(component_info.build_directory):
+        fabric.api.local(component_info.build_command)
+
+
+def get_available_components(args):
+    if settings.environments_path is None or "environment" not in args:
+        exit(1)
+
+    return " ".join(get_components_for_environment(args.environment))
 
 
 def main(main_args):
@@ -81,7 +88,7 @@ def main(main_args):
                              description="""Deploy a component to the specified environment. If no tag is specified,
                                            the latest tag for the specified component will be deployed.""",
                              arg_acquisition_methods=[("environment", get_available_environments),
-                                                      ("component?", get_available_components2),
+                                                      ("component?", get_available_components),
                                                       ("tag?", lambda x:"")])
 
         # if this program call was for auto-completion purposes, exit program now.
@@ -93,7 +100,7 @@ def main(main_args):
         args = bunchify(args)
         args.component = get_component_in_current_dir() if args.component is None else args.component
 
-        deploy(Deployment(args.environment, args.component, args.tag))
+        deploy(ComponentInfo(args.environment, args.component, args.tag))
     except IOError as e:
         fail_with_message(str(e))
 

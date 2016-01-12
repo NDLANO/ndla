@@ -64,7 +64,6 @@ def component_has_env_variable(component, environment, variable):
         return len(filter(lambda x: x.startswith(variable), env_variables)) > 0
 
 
-
 def autocomplete(args, available_values):
     if len(args) > len(available_values):
         return []
@@ -79,13 +78,6 @@ def env_folders():
 
 def get_available_environments(args=[]):
     return " ".join(env_folders())
-
-
-def get_available_components2(args):
-    if settings.environments_path is None or "environment" not in args:
-        exit(1)
-
-    return " ".join(get_components_for_environment(args.environment))
 
 
 def get_components_for_environment(environment):
@@ -106,47 +98,29 @@ def get_component_in_current_dir():
     return "ndla/{}".format(component)
 
 
-# TODO: Refactor, so only one
-def get_host_address_for_deployment(deployment):
+def get_host_address(component_info):
     linux_command = "ip -4 -o addr show docker0 | awk '{print $4}' | cut -d'/' -f1"
     osx_command = "docker-machine ip $(docker-machine active)"
     remote_command = "ip -4 -o addr show eth0 | awk '{print $4}' | cut -d'/' -f1"
 
-    if deployment.is_local_deploy():
+    if component_info.is_local_env():
         if platform.lower().startswith("linux"):
-            return api_run(deployment, linux_command)
-        return api_run(deployment, osx_command)
+            return api_run(component_info, linux_command)
+        return api_run(component_info, osx_command)
 
-    return api_run(deployment, remote_command)
+    return api_run(component_info, remote_command)
 
 
-def api_run(deployment, command, env_vars=None):
+def api_run(component_info, command, env_vars=None):
     if not env_vars:
         env_vars = {}
 
-    if deployment.environment == "local":
+    if component_info.environment == "local":
         with fabric.api.hide('running'), shell_env(**env_vars):
             return fabric.api.local(command, capture=True)
     else:
-        with fabric.api.settings(use_ssh_config=True, host_string=deployment.server), fabric.api.hide('running'), fabric.api.hide('output'), shell_env(**env_vars):
+        with fabric.api.settings(use_ssh_config=True, host_string=component_info.server), fabric.api.hide('running'), fabric.api.hide('output'), shell_env(**env_vars):
             return fabric.api.run(command)
-
-
-def get_host_address(environment, properties):
-    if environment == "local":
-        if platform.lower().startswith("linux"):
-            with fabric.api.hide('running', 'output'):
-                ip = fabric.api.local("ip -4 -o addr show docker0 | awk '{print $4}' | cut -d'/' -f1", capture=True)
-                return ip
-        else:
-            with fabric.api.hide('running', 'output'):
-                ip = fabric.api.local("docker-machine ip $(docker-machine active)", capture=True)
-                return ip
-    else:
-        host_addr = ""
-        with fabric.api.settings(use_ssh_config=True, host_string=properties.EC2_CONTAINER), fabric.api.hide('output','running'):
-            host_addr = fabric.api.run("ip -4 -o addr show eth0 | awk '{print $4}' | cut -d'/' -f1")
-        return host_addr
 
 
 def fail_with_message(message):
