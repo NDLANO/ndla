@@ -1,5 +1,6 @@
 # coding=utf-8
 import os
+import yaml
 import ndla_settings as settings
 
 
@@ -24,15 +25,15 @@ class ComponentInfo(object):
     def environment(self):
         return self._environment
 
-    # TODO: Bytt ut med et oppslag til fil som holder rede på hvilken server hver komponent kjører på.
     @property
     def server(self):
-        if self.environment == settings.production_environment:
-            return "ubuntu@api-prod"
-        if self.environment == settings.test_environment:
-            return "ubuntu@api-test"
-        if self.environment == settings.local_environment:
-            return "localhost"
+        with open(os.path.join(settings.environments_path, settings.components_file), 'r') as stream:
+            yml = yaml.load(stream)
+            environment = yml.get(self.environment)
+            user = "{}@".format(environment.get("user")) if "user" in environment else ""
+            server = environment.get(self.component)
+            return "{}{}".format(user, server)
+
 
     @property
     def component(self):
