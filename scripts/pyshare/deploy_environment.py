@@ -39,7 +39,7 @@ def deploy_to_server(component_info):
             milestone_message("Aborted deployment of {}:{} to {}".format(component_info.component, component_info.tag, component_info.environment))
             return
 
-    if not image_exists(component_info):
+    if component_info.is_latest_tag() or not image_exists(component_info):
         pull_image_from_dockerhub(component_info)
 
     upload_compose_file(component_info)

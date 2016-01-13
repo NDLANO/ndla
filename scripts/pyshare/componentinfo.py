@@ -50,6 +50,9 @@ class ComponentInfo(object):
     def is_snapshot_tag(self):
         return self.tag == settings.snapshot_tag
 
+    def is_latest_tag(self):
+        return self.tag == settings.latest_tag
+
     def verify_for_deployment(self):
         if self.tag is None:
             raise RuntimeError("Tag None is not valid for deploy to {}".format(self.environment))
