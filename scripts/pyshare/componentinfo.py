@@ -34,6 +34,11 @@ class ComponentInfo(object):
             server = environment.get(self.component)
             return "{}{}".format(user, server)
 
+    @property
+    def group(self):
+        indexOfSep = self.component.find("/")
+        indexOfSep = 0 if indexOfSep == -1 else indexOfSep+1
+        return self.component[:indexOfSep]
 
     @property
     def component(self):
@@ -46,7 +51,7 @@ class ComponentInfo(object):
         return self._environment == settings.production_environment
 
     def is_ndla_component(self):
-        return self._component.startswith("ndla/")
+        return self.group == "ndla/"
 
     def is_snapshot_tag(self):
         return self.tag == settings.snapshot_tag
@@ -65,7 +70,7 @@ class ComponentInfo(object):
 
     @property
     def docker_compose_file_name(self):
-        return "{}.yml".format(self.component.replace("ndla/", ""))
+        return "{}.yml".format(self.component.replace(self.group, ""))
 
     @property
     def build_directory(self):
