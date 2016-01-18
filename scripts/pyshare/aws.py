@@ -106,7 +106,7 @@ def verify_environment(command, env_name):
 
 def main(main_args):
     available_commands = ['plan', 'apply', 'destroy']
-    env_folders = ndla_utils.remote_env_folders()
+    env = env_folders()
 
     def parse_args(args):
         parser = argparse.ArgumentParser(
@@ -124,13 +124,13 @@ def main(main_args):
         return parser.parse_args(args)
 
     if '--complete' in main_args:
-        print ' '.join(ndla_utils.autocomplete(main_args[1:], {1: available_commands, 2: env_folders}))
+        print ' '.join(ndla_utils.autocomplete(main_args[1:], {1: available_commands, 2: env}))
     else:
         args = parse_args(main_args[1:])
         if args.command not in available_commands:
             raise ValueError("Ugyldig command: {}, gyldige er: {}".format(args.command, available_commands))
-        if args.env not in env_folders:
-            raise ValueError("Ugyldig env: {}, gyldige er: {}".format(args.env, env_folders))
+        if args.env not in env:
+            raise ValueError("Ugyldig env: {}, gyldige er: {}".format(args.env, env))
         verify_environment(args.command, args.env)
 
 
