@@ -13,26 +13,26 @@ import boto3
 import sys
 from netaddr import IPNetwork
 
-import environment_settings as settings
 import ndla_utils
+import ndla_settings as settings
 
 subnet_cidrs = ["public_subnet_cidr", "private_subnet_cidr", "postgres_1_subnet_cidr", "postgres_2_subnet_cidr"]
 
 
-def ndla_deploy_home():
-    return os.environ.get('NDLA_DEPLOY')
-
-
 def general_state_path():
-    return "{}/general_environment/.terraform/terraform.tfstate".format(ndla_deploy_home())
+    return "{}/general_environment/.terraform/terraform.tfstate".format(settings.ndla_deploy_path)
+
+
+def env_folders():
+    return filter(lambda x: x != "local", ndla_utils.env_folders())
 
 
 def state_path(env_name):
-    return '{}/environments/{}/.terraform/terraform.tfstate'.format(ndla_deploy_home(), env_name)
+    return '{}/environments/{}/.terraform/terraform.tfstate'.format(settings.ndla_deploy_path, env_name)
 
 
 def state_backup_path(env_name):
-    return '{}/environments/{}/.terraform/terraform.tfstate.backup'.format(ndla_deploy_home(), env_name)
+    return '{}/environments/{}/.terraform/terraform.tfstate.backup'.format(settings.ndla_deploy_path, env_name)
 
 
 def get_terraform_value(value, state_file):
@@ -94,7 +94,7 @@ def verify_environment(command, env_name):
     tf_access_vars = ["-var aws_access_key={}".format(os.environ.get('AWS_ACCESS_KEY_ID')),
                       "-var aws_secret_key={}".format(os.environ.get('AWS_SECRET_ACCESS_KEY'))]
     tf_subnet_cidrs = terraform_subnet_cidr_variables(cidrs)
-    tf_userdata_path = ["-var userdata_path={}/general_environment/cloudinit.sh".format(ndla_deploy_home())]
+    tf_userdata_path = ["-var userdata_path={}/general_environment/cloudinit.sh".format(settings.ndla_deploy_path)]
     tf_postgres_password = ["-var postgres_password={}".format(random_password)]
     tf_env_name = ["-var env_name={}".format(env_name)]
 

@@ -19,6 +19,9 @@ The following needs to be added to your `~/.bash_profile`
 
     # Your AWS_SECRET_ACCESS_KEY
     export AWS_SECRET_ACCESS_KEY=<your secret aws key here>
+    
+    # The default region for amazone
+    export AWS_DEFAULT_REGION=eu-central-1
 
     # Setup script tab-completion for ndla-scripts
     eval "$($NDLA_DEPLOY/scripts/bin/ndla init -)"
@@ -28,6 +31,14 @@ The following needs to be added to your `~/.bash_profile`
 
     # Setup docker host address (OSX)
     export DOCKER_ADDR=$(docker-machine ip $(docker-machine active))
+    
+Install terraform
+    
+    # OSX
+    brew install terraform
+    
+    # Linux
+    # Don't know
 
 ### Run a ndla-script
 
