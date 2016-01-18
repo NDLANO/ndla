@@ -7,13 +7,17 @@ import subprocess
 import sys
 
 import ndla_utils
-import environment_settings as settings
+import ndla_settings as settings
 from termcolor import colored
 
 JUMPSERVER = "jumpserver_ip"
 NATSERVER = "natserver_ip"
 PROXYSERVER = "proxyserver_ip"
 APISERVER = "apiserver_ip"
+
+
+def env_folders():
+    return filter(lambda x: x != "local", ndla_utils.env_folders())
 
 
 def get_ip(server_name, env_name):
@@ -62,7 +66,8 @@ def generate_ssh_config(env_name):
 
 
 def main(main_args):
-    env_folders = ndla_utils.remote_env_folders()
+
+    env = env_folders()
 
     def parse_args(args):
         parser = argparse.ArgumentParser(
@@ -77,11 +82,11 @@ def main(main_args):
         return parser.parse_args(args)
 
     if '--complete' in main_args:
-        print ' '.join(ndla_utils.autocomplete(main_args[1:], {1: env_folders}))
+        print ' '.join(ndla_utils.autocomplete(main_args[1:], {1: env}))
     else:
         args = parse_args(main_args[1:])
-        if args.env not in env_folders:
-            raise ValueError("Ugyldig env: {}, gyldige er: {}".format(args.env, env_folders))
+        if args.env not in env:
+            raise ValueError("Ugyldig env: {}, gyldige er: {}".format(args.env, env))
         generate_ssh_config(args.env)
 
 
