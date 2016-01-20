@@ -47,6 +47,34 @@ Install terraform
 
     # Log on to EC2-container where image-api is running
     ndla login test image-api
+    
+### Release a component
+
+    # Release image api
+    ndla release ndla/image-api
+
+### Set up local database
+    ndla deploy local postgres
+    psql --host $(DOCKER_ADDR) --port 5432 --username "postgres" --password -d postgres -f <directory-for-component>/src/main/db/local_testdata.sql
+
+### Deploy a component
+
+    # Deploy to local
+    ndla deploy local postgres
+    ndla deploy local mashape/kong
+    ndla deploy local ndla/search-engine
+    ndla deploy local ndla/image-api
+    
+    # Deploy to test
+    ndla deploy test ndla/image-api
+    ndla deploy test ndla/image-api <version>
+    
+    # Deploy to production
+    ndla deploy prod ndla/image-api <version>
+    
+### Index the search-engine for a component
+    
+    ndla index <environment> ndla/<component>
 
 ### Folder structure
 **bin/**
