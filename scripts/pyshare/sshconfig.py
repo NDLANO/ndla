@@ -43,7 +43,8 @@ def generate_ssh_config(env_name):
 
     Host ndla-nat
     HostName {natserver_ip}
-    User ubuntu
+    User ec2-user
+    ProxyCommand ssh -W %h:%p ndla-jump
 
     #################################################################################
     #################################################################################
