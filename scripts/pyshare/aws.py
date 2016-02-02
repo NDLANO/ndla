@@ -12,9 +12,10 @@ from subprocess import call
 import boto3
 import sys
 from netaddr import IPNetwork
+from termcolor import colored
 
-import ndla_utils
 import ndla_settings as settings
+import ndla_utils
 
 subnet_cidrs = ["public_subnet_cidr", "private_subnet_cidr", "postgres_1_subnet_cidr", "postgres_2_subnet_cidr"]
 
@@ -77,13 +78,14 @@ def terraform_subnet_cidr_variables(cidrs):
     return variable_strings
 
 
-def verify_environment(command, env_name):
-    def validate_environment():
-        """Validates that necessary environment variables are set"""
-        for variable in ['AWS_ACCESS_KEY_ID', 'AWS_SECRET_ACCESS_KEY', 'NDLA_DEPLOY']:
-            if variable not in os.environ:
-                raise EnvironmentError('You have to set the environment variable: {}'.format(variable))
+def validate_environment():
+    """Validates that necessary environment variables are set"""
+    for variable in ['AWS_ACCESS_KEY_ID', 'AWS_SECRET_ACCESS_KEY', 'NDLA_DEPLOY']:
+        if variable not in os.environ:
+            raise EnvironmentError('You have to set the environment variable: {}'.format(variable))
 
+
+def verify_environment(command, env_name):
     validate_environment()
 
     conf_dir = settings.environments_path
@@ -104,8 +106,44 @@ def verify_environment(command, env_name):
     call(shlex.split(command_str))
 
 
+def get_output(variable, env_name):
+    state_path = '{}/{}/.terraform/terraform.tfstate'.format(settings.environments_path, env_name)
+    try:
+        return subprocess.check_output(['terraform', 'output', "-state={}".format(state_path), variable]).rstrip()
+    except subprocess.CalledProcessError:
+        return colored(
+            'ERROR - Could not read {} from environment {}. (statefile={})'.format(variable, env_name, state_path),
+            'red')
+
+
+def print_variables(env_name):
+    validate_environment()
+
+    print """
+    # S3
+    STORAGE_NAME={s3_bucketname}
+
+    # PostgreSQL
+    Databasenavn={postgres_identifier}
+    Database-endpoint={postgres_endpoint}
+    Database master user={postgres_user}
+    Database master password={postgres_password}
+
+    # IP-adresses
+    Exposed (proxy) server={proxyserver_ip}
+    DNS_SERVER=10.0.0.2
+    API-server={apiserver_ip}
+
+    """.format(s3_bucketname=get_output("s3_bucketname", env_name),
+               proxyserver_ip=get_output("proxyserver_ip", env_name), apiserver_ip=get_output("apiserver_ip", env_name),
+               postgres_identifier=get_output("postgres_identifier", env_name),
+               postgres_endpoint=get_output("postgres_endpoint", env_name),
+               postgres_user=get_output("postgres_user", env_name),
+               postgres_password=get_output("postgres_password", env_name))
+
+
 def main(main_args):
-    available_commands = ['plan', 'apply', 'destroy']
+    available_commands = ['plan', 'apply', 'destroy', 'print_variables']
     env = env_folders()
 
     def parse_args(args):
@@ -131,7 +169,11 @@ def main(main_args):
             raise ValueError("Ugyldig command: {}, gyldige er: {}".format(args.command, available_commands))
         if args.env not in env:
             raise ValueError("Ugyldig env: {}, gyldige er: {}".format(args.env, env))
-        verify_environment(args.command, args.env)
+
+        if args.command == 'print_variables':
+            print_variables(args.env)
+        else:
+            verify_environment(args.command, args.env)
 
 
 if __name__ == '__main__':
