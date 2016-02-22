@@ -107,13 +107,12 @@ def verify_environment(command, env_name):
 
 
 def get_output(variable, env_name):
-    state_path = '{}/{}/.terraform/terraform.tfstate'.format(settings.environments_path, env_name)
+    path = state_path(env_name)
     try:
-        return subprocess.check_output(['terraform', 'output', "-state={}".format(state_path), variable]).rstrip()
+        return subprocess.check_output(['terraform', 'output', "-state={}".format(path), variable]).rstrip()
     except subprocess.CalledProcessError:
-        return colored(
-            'ERROR - Could not read {} from environment {}. (statefile={})'.format(variable, env_name, state_path),
-            'red')
+        return colored('ERROR - Could not read {} from environment {}. (statefile={})'.format(variable, env_name, path),
+                       'red')
 
 
 def print_variables(env_name):
@@ -124,19 +123,21 @@ def print_variables(env_name):
     STORAGE_NAME={s3_bucketname}
 
     # PostgreSQL
-    Databasenavn={postgres_identifier}
+    Databasenavn={postgres_name}
     Database-endpoint={postgres_endpoint}
     Database master user={postgres_user}
     Database master password={postgres_password}
 
     # IP-adresses
-    Exposed (proxy) server={proxyserver_ip}
+    Exposed (proxy) server={proxyserver_ip_public}, (internal:{proxyserver_ip_internal})
     DNS_SERVER=10.0.0.2
     API-server={apiserver_ip}
 
     """.format(s3_bucketname=get_output("s3_bucketname", env_name),
-               proxyserver_ip=get_output("proxyserver_ip", env_name), apiserver_ip=get_output("apiserver_ip", env_name),
-               postgres_identifier=get_output("postgres_identifier", env_name),
+               proxyserver_ip_public=get_output("proxyserver_ip_public", env_name),
+               proxyserver_ip_internal=get_output("proxyserver_ip_internal", env_name),
+               apiserver_ip=get_output("apiserver_ip", env_name),
+               postgres_name=get_output("postgres_name", env_name),
                postgres_endpoint=get_output("postgres_endpoint", env_name),
                postgres_user=get_output("postgres_user", env_name),
                postgres_password=get_output("postgres_password", env_name))
