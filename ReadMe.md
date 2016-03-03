@@ -55,7 +55,7 @@ Install terraform
 
 ### Set up local database
     ndla deploy local postgres
-    psql --host $(DOCKER_ADDR) --port 5432 --username "postgres" --password -d postgres -f <directory-for-component>/src/main/db/local_testdata.sql
+    psql --host $(DOCKER_ADDR) --port 5432 --username "postgres" --password -d postgres -f <directory-for-component>/src/test/db/local_testdata.sql
 
 ### Deploy a component
 
