@@ -12,7 +12,7 @@ from termcolor import colored
 
 JUMPSERVER = "jumpserver_ip"
 NATSERVER = "natserver_ip"
-PROXYSERVER = "proxyserver_ip"
+PROXYSERVER = "proxyserver_ip_internal"
 APISERVER = "apiserver_ip"
 
 
@@ -51,7 +51,7 @@ def generate_ssh_config(env_name):
 
     # Servere i miljøet {env} for NDLA
     Host proxy-{env}
-    HostName {proxyserver_ip}
+    HostName {proxyserver_ip_internal}
     User ubuntu
     ProxyCommand ssh -W %h:%p ndla-jump
 
@@ -63,7 +63,7 @@ def generate_ssh_config(env_name):
     #################################################################################
     #################################################################################
     """.format(env=env_name, jumpserver_ip=get_ip(JUMPSERVER, env_name), natserver_ip=get_ip(NATSERVER, env_name),
-               proxyserver_ip=get_ip(PROXYSERVER, env_name), apiserver_ip=get_ip(APISERVER, env_name))
+               proxyserver_ip_internal=get_ip(PROXYSERVER, env_name), apiserver_ip=get_ip(APISERVER, env_name))
 
 
 def main(main_args):
