@@ -1,11 +1,13 @@
+Kjøres fra serveren som Kong kjører på (api-serveren):
+
 I Testmiljø:
-curl -i -X POST --url localhost:8001/apis/ --data 'name=auth' --data 'upstream_url=http://10.0.5.240:30006' --data 'request_path=/auth'
+curl -i -X POST --url localhost:8001/apis/ --data 'name=auth' --data 'upstream_url=http://10.0.8.83:30006' --data 'request_path=/auth'
 curl -i -X POST --url localhost:8001/apis/auth/plugins/ --data 'name=key-auth' --data 'config.key_names=apikey,app-key'
 
-curl -i -X POST --url localhost:8001/apis/ --data 'name=learningpaths' --data 'upstream_url=http://10.0.5.240:30008' --data 'preserve_host=true' --data 'request_path=/learningpaths'
+curl -i -X POST --url localhost:8001/apis/ --data 'name=learningpaths' --data 'upstream_url=http://10.0.8.83:30008' --data 'preserve_host=true' --data 'request_path=/learningpaths'
 curl -i -X POST --url localhost:8001/apis/learningpaths/plugins/ --data 'name=key-auth' --data 'config.key_names=apikey,app-key'
 
-curl -i -X POST --url localhost:8001/apis/ --data 'name=oembed-proxy' --data 'upstream_url=http://10.0.5.240:30009' --data 'preserve_host=true' --data 'request_path=/oembed'
+curl -i -X POST --url localhost:8001/apis/ --data 'name=oembed-proxy' --data 'upstream_url=http://10.0.8.83:30009' --data 'preserve_host=true' --data 'request_path=/oembed'
 curl -i -X POST --url localhost:8001/apis/oembed-proxy/plugins/ --data 'name=key-auth' --data 'config.key_names=apikey,app-key'
 
 Lokalt:
