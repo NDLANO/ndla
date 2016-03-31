@@ -117,3 +117,17 @@ It is expected that each component has exactly one configuration file.
     HOST_LOG_VOLUME=$NDLA_HOME/log
     DOCKER_LOG_VOLUME=/log
     HOST_BIND_PORT=5000
+
+###How to set up a new Amazon environment
+
+1. Make sure you have configured these environment variables `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` og `AWS_DEFAULT_REGION`
+2. Create a new directory in `deploy/environments` with the name of the new environment: `$ mkdir new_env`
+3. Set up the configuration files for the new environment. f.ex: `$ cp -r test/ndla new_env/`
+4. Create an entry for the new environment in `deploy/environments/komponenter.yml`
+5. `$ ndla aws plan new_env`
+6. `$ ndla aws apply new_env`
+7. Append output from `$ ndla sshconfig new_env` to `~/.ssh/config`
+8. Add the NDLA key if not already added: `$ ssh-add deploy/general_environment/NDLA.pem`. To add this permanently (in Linux)  `IdentityFile  ~/path/to/deploy/general_environment/NDLA.pem` can be added to `~/.ssh/config`
+9. Deploy something to the new Amazon environment: `$ ndla deploy new_env ndla/search-engine`
+
+To terminate the environment: `$ ndla aws destroy new_env`
