@@ -131,3 +131,9 @@ It is expected that each component has exactly one configuration file.
 9. Deploy something to the new Amazon environment: `$ ndla deploy new_env ndla/search-engine`
 
 To terminate the environment: `$ ndla aws destroy new_env`
+
+###Things to rememeber when re-establishing a new environment
+
+1. Make sure the correct IP-address to the API-server is set in `environments\{environment}\proxy.yml`
+2. Make sure the curl-commandoes in `kong.txt` are run
+3. Make sure the `..\authentication\db\cassandra.txt` are run
