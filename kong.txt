@@ -17,7 +17,7 @@ curl -i -X POST --url localhost:8001/apis/oembed-proxy/plugins/ --data 'name=key
 curl -i -X POST --url localhost:8001/consumers --data "custom_id=learningpath-frontend"
 
 # Lage api-nøkkel for learningpath-frontend --> Output er api-nøkkel.
-curl -i -X POST --url localhost:8001/consumers/<consumer-id>/key-auth
+curl -i -X POST --url localhost:8001/consumers/<consumer-id>/key-auth --data 'key=ndlalearningpathfrontend'
 
 #################
 ##   Lokalt    ##
@@ -36,4 +36,4 @@ curl -i -X POST --url 192.168.99.100:8001/apis/oembed-proxy/plugins/ --data 'nam
 curl -i -X POST --url 192.168.99.100:8001/consumers --data "custom_id=learningpath-frontend"
 
 # Lage api-nøkkel for learningpath-frontend --> Output er api-nøkkel.
-curl -i -X POST --url 192.168.99.100:8001/consumers/<consumer-id>/key-auth
+curl -i -X POST --url 192.168.99.100:8001/consumers/<consumer-id>/key-auth --data 'key=ndlalearningpathfrontend'
