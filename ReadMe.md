@@ -136,4 +136,3 @@ To terminate the environment: `$ ndla aws destroy new_env`
 
 1. Make sure the correct IP-address to the API-server is set in `environments\{environment}\proxy.yml`
 2. Make sure the curl-commandoes in `kong.txt` are run
-3. Make sure the `..\authentication\db\cassandra.txt` are run
