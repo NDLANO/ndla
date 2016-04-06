@@ -135,4 +135,4 @@ To terminate the environment: `$ ndla aws destroy new_env`
 ###Things to rememeber when re-establishing a new environment
 
 1. Make sure the correct IP-address to the API-server is set in `environments\{environment}\proxy.yml`
-2. Make sure the curl-commandoes in `kong.txt` are run
+2. Make sure the curl-commands in `kong.txt` are run
