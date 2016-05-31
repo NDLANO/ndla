@@ -44,9 +44,6 @@ Install terraform
 
     # Deploy image-api to the test environment
     ndla deploy test image-api
-
-    # Log on to EC2-container where image-api is running
-    ndla login test image-api
     
 ### Release a component
 
