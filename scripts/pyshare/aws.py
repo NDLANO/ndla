@@ -2,6 +2,7 @@
 # coding:utf-8
 
 import argparse
+import datetime
 import os
 import random
 import shlex
@@ -99,10 +100,11 @@ def verify_environment(command, env_name):
     tf_userdata_path = ["-var userdata_path={}/general_environment/cloudinit.sh".format(settings.ndla_deploy_path)]
     tf_postgres_password = ["-var postgres_password={}".format(random_password)]
     tf_env_name = ["-var env_name={}".format(env_name)]
+    tf_variables = ["-var timestamp={}".format(datetime.datetime.now().strftime("%Y%m%d-%H%M%S"))]
 
     os.chdir(conf_dir)
     command_str = " ".join(["terraform", command] + tf_access_vars + tf_subnet_cidrs + tf_userdata_path +
-                           tfstate_paths + tf_postgres_password + tf_env_name + [conf_dir])
+                           tfstate_paths + tf_postgres_password + tf_env_name + tf_variables + [conf_dir])
     call(shlex.split(command_str))
 
 
