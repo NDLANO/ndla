@@ -7,3 +7,8 @@
 **/*.pyc
 **/.cache
 **/*.tfstate.backup
+/keyrings/live/pubring.gpg~
+/keyrings/live/pubring.kbx~
+/keyrings/live/secring.gpg
+/general_environment/blackbox-test.txt
+/general_environment/NDLA_ROOT.pem
