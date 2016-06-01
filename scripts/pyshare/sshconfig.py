@@ -39,11 +39,11 @@ def generate_ssh_config(env_name):
     # Generelle servere for NDLA
     Host ndla-jump
     HostName {jumpserver_ip}
-    User ubuntu
+    User ndla
 
     Host ndla-nat
     HostName {natserver_ip}
-    User ec2-user
+    User ndla
     ProxyCommand ssh -W %h:%p ndla-jump
 
     #################################################################################
@@ -52,12 +52,12 @@ def generate_ssh_config(env_name):
     # Servere i miljøet {env} for NDLA
     Host proxy-{env}
     HostName {proxyserver_ip_internal}
-    User ubuntu
+    User ndla
     ProxyCommand ssh -W %h:%p ndla-jump
 
     Host api-{env}
     HostName {apiserver_ip}
-    User ubuntu
+    User ndla
     ProxyCommand ssh -W %h:%p ndla-jump
 
     #################################################################################
