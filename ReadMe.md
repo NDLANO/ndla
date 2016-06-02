@@ -132,9 +132,9 @@ To terminate the environment: `$ ndla aws destroy new_env`
 ###Things to rememeber when re-establishing a new environment
 
 1. Make sure the correct IP-address to the API-server is set in `environments/{environment}/proxy.yml`
-2. Make sure the curl-commands in `kong.txt` are run
-3. Make sure the frontend projects have a setup for the project. (In particular `learningpath-frontend/htdocs/index.XXX.html`, `learningpath-frontend/nginx-default.conf`)
-4. A proposed order of components to deploy are logged in `component_order_proposal.txt`
+2. A proposed order of components to deploy are logged in `component_order_proposal.txt`
+3. Make sure the curl-commands in `kong.txt` are run
+4. Make sure the frontend projects have a setup for the project. (In particular `learningpath-frontend/htdocs/index.XXX.html`, `learningpath-frontend/nginx-default.conf`)
 
 
 ###Secrets
