@@ -1,0 +1,16 @@
+An order for deploying components that work.
+
+cassandra
+kong
+proxy
+udir-proxy
+search-engine
+oembed-proxy
+api-documentation
+auth
+content-api
+h5p-api
+image-api
+learningpath-api
+learningpath-frontend
+ndla-styleguide
