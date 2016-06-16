@@ -11,7 +11,7 @@ def index(component_info):
     print "Indexing %s in %s" % (component_info.component, component_info.environment)
     host_address = get_host_address(component_info)
     bind_port = get_bind_port(component_info.component, component_info.environment)
-    print api_run(component_info, "curl -XPOST http://%s:%s/admin/index" % (host_address, bind_port))
+    print api_run(component_info, "curl -XPOST http://%s:%s/intern/index" % (host_address, bind_port))
 
 
 def get_available_components(args):
