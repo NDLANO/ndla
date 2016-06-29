@@ -119,7 +119,7 @@ def api_run(component_info, command, env_vars=None):
         with fabric.api.hide('running'), shell_env(**env_vars):
             output = fabric.api.local(command, capture=True)
     else:
-        with fabric.api.settings(use_ssh_config=True, host_string=component_info.server), fabric.api.hide('running', 'output'), shell_env(**env_vars):
+        with fabric.api.settings(use_ssh_config=True, host_string=component_info.userAtHost), fabric.api.hide('running', 'output'), shell_env(**env_vars):
             output = fabric.api.run(command)
 
     print output
