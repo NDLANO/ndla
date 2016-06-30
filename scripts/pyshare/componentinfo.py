@@ -26,13 +26,11 @@ class ComponentInfo(object):
         return self._environment
 
     @property
-    def server(self):
+    def userAtHost(self):
         with open(os.path.join(settings.environments_path, settings.components_file), 'r') as stream:
             yml = yaml.load(stream)
             environment = yml.get(self.environment)
-            user = "{}@".format(environment.get("user")) if "user" in environment else ""
-            server = environment.get(self.component)
-            return "{}{}".format(user, server)
+            return environment.get(self.component)
 
     @property
     def group(self):

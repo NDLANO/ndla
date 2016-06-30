@@ -14,7 +14,7 @@ from componentinfo import ComponentInfo
 
 def deploy(component_info):
     component_info.verify_for_deployment()
-    milestone_message("Deploying {}:{} to {} ({})".format(component_info.component, component_info.tag, component_info.environment, component_info.server))
+    milestone_message("Deploying {}:{} to {} ({})".format(component_info.component, component_info.tag, component_info.environment, component_info.userAtHost))
     if component_info.is_local_env():
         deploy_to_local(component_info)
     else:
@@ -43,9 +43,11 @@ def deploy_to_server(component_info):
         pull_image_from_dockerhub(component_info)
 
     upload_compose_file(component_info)
-    api_run(component_info, "docker-compose -f %s stop" % component_info.docker_compose_file_name)
-    api_run(component_info, "docker-compose -f %s up -d" % component_info.docker_compose_file_name,
-            {"TAG": component_info.tag, "HOST_ADDR": get_host_address(component_info)})
+
+    env_vars = {"TAG": component_info.tag, "HOST_ADDR": get_host_address(component_info)}
+
+    api_run(component_info, "docker-compose -f %s stop" % component_info.docker_compose_file_name, env_vars)
+    api_run(component_info, "docker-compose -f %s up -d" % component_info.docker_compose_file_name, env_vars)
     remove_compose_file(component_info)
 
 
@@ -60,13 +62,13 @@ def pull_image_from_dockerhub(component_info):
 
 
 def upload_compose_file(component_info):
-    with fabric.api.settings(use_ssh_config=True, host_string=component_info.server), fabric.api.hide('running'):
-        milestone_message("Uploading %s to server %s" % (component_info.docker_compose_file_name, component_info.server))
+    with fabric.api.settings(use_ssh_config=True, host_string=component_info.userAtHost), fabric.api.hide('running'):
+        milestone_message("Uploading %s to server %s" % (component_info.docker_compose_file_name, component_info.userAtHost))
         fabric.api.put(component_info.docker_compose_file, component_info.docker_compose_file_name)
 
 
 def remove_compose_file(component_info):
-    milestone_message("Removing %s from server %s" % (component_info.docker_compose_file_name, component_info.server))
+    milestone_message("Removing %s from server %s" % (component_info.docker_compose_file_name, component_info.userAtHost))
     api_run(component_info, "rm %s" % component_info.docker_compose_file_name)
 
 
