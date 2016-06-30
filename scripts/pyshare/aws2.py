@@ -30,11 +30,11 @@ def env_folders():
 
 
 def state_path(env_name):
-    return '{}/environments/{}/.terraform/terraform.tfstate'.format(settings.ndla_deploy_path, env_name)
+    return '{}/{}/.terraform/terraform.tfstate'.format(settings.environments2_path, env_name)
 
 
 def state_backup_path(env_name):
-    return '{}/environments/{}/.terraform/terraform.tfstate.backup'.format(settings.ndla_deploy_path, env_name)
+    return '{}/{}/.terraform/terraform.tfstate.backup'.format(settings.environments2_path, env_name)
 
 #
 # def get_terraform_value(value, state_file):

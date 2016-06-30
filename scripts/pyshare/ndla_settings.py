@@ -11,7 +11,7 @@ ndla_deploy_path = os.environ.get("NDLA_DEPLOY")
 ndla_home_path = os.environ.get("NDLA_HOME")
 
 environments_path = os.path.join(ndla_deploy_path, "environments") if ndla_deploy_path is not None else None
-environments2_path = os.path.join(ndla_deploy_path, "environments2") if ndla_deploy_path is not None else None
+environments2_path = os.path.join(ndla_deploy_path, "environments2/terraform") if ndla_deploy_path is not None else None
 components_file = "komponenter.yml"
 snapshot_tag = "SNAPSHOT"
 latest_tag = "latest"
