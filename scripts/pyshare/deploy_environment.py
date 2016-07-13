@@ -29,8 +29,13 @@ def deploy_to_local(component_info):
             build_snapshot_component(component_info)
         env_vars["TAG"] = component_info.tag
 
-    api_run(component_info, "docker-compose -f %s stop" % component_info.docker_compose_file, env_vars)
-    api_run(component_info, "docker-compose -f %s up -d" % component_info.docker_compose_file, env_vars)
+    if component_info.is_all_component():
+        env_vars["TAG"] = component_info.tag
+        api_run(component_info, "docker-compose -f {} stop".format(component_info.docker_compose_file), env_vars)
+        api_run(component_info, "docker-compose -f {} up -d".format(component_info.docker_compose_file), env_vars)
+    else:
+        api_run(component_info, "docker-compose -f {} stop {}".format(component_info.all_compose_file, component_info.componentWithoutGroup), env_vars)
+        api_run(component_info, "docker-compose -f {} up -d --no-deps {}".format(component_info.all_compose_file, component_info.componentWithoutGroup), env_vars)
 
 
 def deploy_to_server(component_info):
