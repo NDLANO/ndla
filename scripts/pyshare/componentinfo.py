@@ -16,7 +16,7 @@ class ComponentInfo(object):
             return self._tag
         else:
             if self.is_local_env():
-                if self.is_all_component():
+                if self.is_full_deployment():
                     return settings.latest_tag
                 else:
                     return settings.snapshot_tag
@@ -58,7 +58,7 @@ class ComponentInfo(object):
     def is_ndla_component(self):
         return self.group == "ndla/"
 
-    def is_all_component(self):
+    def is_full_deployment(self):
         return self.docker_compose_file == self.all_compose_file
 
     def is_snapshot_tag(self):
