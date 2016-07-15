@@ -40,6 +40,11 @@ Install terraform
     # Linux
     # Don't know
 
+Install packer
+
+    # OSX
+    brew install packer
+
 ### Run a ndla-script
 
     # Deploy image-api to the test environment

@@ -1,0 +1,183 @@
+#!/usr/bin/env python
+# coding:utf-8
+
+import argparse
+import datetime
+import os
+import random
+import shlex
+import string
+import subprocess
+from subprocess import call
+
+import boto3
+import sys
+from netaddr import IPNetwork
+from termcolor import colored
+
+import ndla_settings as settings
+import ndla_utils
+
+#subnet_cidrs = ["public_subnet_cidr", "private_subnet_cidr", "postgres_1_subnet_cidr", "postgres_2_subnet_cidr"]
+
+
+# def general_state_path():
+#     return "{}/general_environment/.terraform/terraform.tfstate".format(settings.ndla_deploy_path)
+#
+#
+def env_folders():
+    return filter(lambda x: x != "local", ndla_utils.env_folders())
+
+
+def state_path(env_name):
+    return '{}/{}/.terraform/terraform.tfstate'.format(settings.environments2_path, env_name)
+
+
+def state_backup_path(env_name):
+    return '{}/{}/.terraform/terraform.tfstate.backup'.format(settings.environments2_path, env_name)
+
+#
+# def get_terraform_value(value, state_file):
+#     try:
+#         return subprocess.check_output(['terraform', 'output', "-state={}".format(state_file), value]).rstrip()
+#     except subprocess.CalledProcessError:
+#         return ''
+#
+#
+# def get_max_subnet_cidr():
+#     ec2 = boto3.resource('ec2')
+#     vpc = ec2.Vpc(get_terraform_value('vpc_id', general_state_path()))
+#     subnets = list(vpc.subnets.all())
+#     ip_networks = [IPNetwork(subnet_inst.cidr_block) for subnet_inst in subnets]
+#     return str(sorted(ip_networks, reverse=True)[0].cidr)
+#
+#
+# def generate_next_cidrs(current_max_cidr, number_of_cidrs):
+#     if number_of_cidrs == 0:
+#         return []
+#     else:
+#         next_cidr = str(IPNetwork(current_max_cidr).next().cidr)
+#         return [next_cidr] + generate_next_cidrs(next_cidr, number_of_cidrs - 1)
+
+
+# def extract_cidrs(env_name):
+#     cidrs = {}
+#     for subnet in subnet_cidrs:
+#         cidrs[subnet] = get_terraform_value(subnet, state_path(env_name))
+#     if cidrs.values().count('') > 0:
+#         new_subnets = generate_next_cidrs(get_max_subnet_cidr(), cidrs.values().count(''))
+#         for subnet in subnet_cidrs:
+#             if cidrs[subnet] == '':
+#                 cidrs[subnet] = new_subnets.pop()
+#     return cidrs
+
+
+# def terraform_subnet_cidr_variables(cidrs):
+#     variable_strings = []
+#     for subnet in subnet_cidrs:
+#         variable_strings.append("-var {}={}".format(subnet, cidrs[subnet]))
+#     return variable_strings
+#
+#
+def validate_environment():
+    """Validates that necessary environment variables are set"""
+    for variable in ['AWS_ACCESS_KEY_ID', 'AWS_SECRET_ACCESS_KEY', 'NDLA_DEPLOY']:
+        if variable not in os.environ:
+            raise EnvironmentError('You have to set the environment variable: {}'.format(variable))
+
+
+def verify_environment(command, env_name):
+    validate_environment()
+
+    conf_dir = settings.environments2_path
+#    random_password = ''.join(random.choice(string.ascii_letters + string.digits) for _ in range(15))
+#    cidrs = extract_cidrs(env_name)
+
+    tfstate_paths = ["-state={}".format(state_path(env_name)), "-backup={}".format(state_backup_path(env_name))]
+    tf_access_vars = ["-var aws_access_key={}".format(os.environ.get('AWS_ACCESS_KEY_ID')),
+                      "-var aws_secret_key={}".format(os.environ.get('AWS_SECRET_ACCESS_KEY'))]
+#    tf_subnet_cidrs = terraform_subnet_cidr_variables(cidrs)
+#    tf_userdata_path = ["-var userdata_path={}/general_environment/cloudinit.sh".format(settings.ndla_deploy_path)]
+#    tf_postgres_password = ["-var postgres_password={}".format(random_password)]
+    tf_env_name = ["-var env_name={}".format(env_name)]
+#    tf_variables = ["-var timestamp={}".format(datetime.datetime.now().strftime("%Y%m%d-%H%M%S"))]
+
+    os.chdir(conf_dir)
+    command_str = " ".join(["terraform", command] + tf_access_vars + tfstate_paths + tf_env_name + [conf_dir])
+    print command_str
+    call(shlex.split(command_str))
+
+
+def get_output(variable, env_name):
+    path = state_path(env_name)
+    try:
+        return subprocess.check_output(['terraform', 'output', "-state={}".format(path), variable]).rstrip()
+    except subprocess.CalledProcessError:
+        return colored('ERROR - Could not read {} from environment {}. (statefile={})'.format(variable, env_name, path),
+                       'red')
+
+
+def print_variables(env_name):
+    validate_environment()
+
+    print """
+    # S3
+    STORAGE_NAME={s3_bucketname}
+
+    # PostgreSQL
+    Databasenavn={postgres_name}
+    Database-endpoint={postgres_endpoint}
+    Database master user={postgres_user}
+    Database master password={postgres_password}
+
+    # IP-adresses
+    Exposed (proxy) server={proxyserver_ip_public}, (internal:{proxyserver_ip_internal})
+    DNS_SERVER=10.0.0.2
+    API-server={apiserver_ip}
+
+    """.format(s3_bucketname=get_output("s3_bucketname", env_name),
+               proxyserver_ip_public=get_output("proxyserver_ip_public", env_name),
+               proxyserver_ip_internal=get_output("proxyserver_ip_internal", env_name),
+               apiserver_ip=get_output("apiserver_ip", env_name),
+               postgres_name=get_output("postgres_name", env_name),
+               postgres_endpoint=get_output("postgres_endpoint", env_name),
+               postgres_user=get_output("postgres_user", env_name),
+               postgres_password=get_output("postgres_password", env_name))
+
+
+def main(main_args):
+    available_commands = ['plan', 'apply', 'destroy', 'print_variables']
+    env = env_folders()
+
+    def parse_args(args):
+        parser = argparse.ArgumentParser(
+                prog="ndla aws",
+                description="Script for verifying an environment on amazon",
+                epilog="""Examples:
+            $ {prog} plan <env> # Verify that all services in the environment <env> are running.
+            $ {prog} apply <env> # Verify that all service in the environment <env> are running, create non-existing services, and start non-running services.
+            $ {prog} destroy <env> # Removes all services in the environment <env>. Has to be verified.
+            """.format(prog="ndla aws-verify"),
+                formatter_class=argparse.RawDescriptionHelpFormatter
+        )
+        parser.add_argument('command', help='|'.join(available_commands))
+        parser.add_argument('env', help='environment')
+        return parser.parse_args(args)
+
+    if '--complete' in main_args:
+        print ' '.join(ndla_utils.autocomplete(main_args[1:], {1: available_commands, 2: env}))
+    else:
+        args = parse_args(main_args[1:])
+        if args.command not in available_commands:
+            raise ValueError("Ugyldig command: {}, gyldige er: {}".format(args.command, available_commands))
+        if args.env not in env:
+            raise ValueError("Ugyldig env: {}, gyldige er: {}".format(args.env, env))
+
+        if args.command == 'print_variables':
+            print_variables(args.env)
+        else:
+            verify_environment(args.command, args.env)
+
+
+if __name__ == '__main__':
+    main(sys.argv[1:])
