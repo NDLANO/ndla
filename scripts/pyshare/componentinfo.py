@@ -16,7 +16,10 @@ class ComponentInfo(object):
             return self._tag
         else:
             if self.is_local_env():
-                return settings.snapshot_tag
+                if self.is_full_deployment():
+                    return settings.latest_tag
+                else:
+                    return settings.snapshot_tag
 
             elif not self.is_production_env():
                 return settings.latest_tag
@@ -42,6 +45,10 @@ class ComponentInfo(object):
     def component(self):
         return self._component
 
+    @property
+    def componentWithoutGroup(self):
+        return self.component.replace(self.group, "")
+
     def is_local_env(self):
         return self._environment == settings.local_environment
 
@@ -50,6 +57,9 @@ class ComponentInfo(object):
 
     def is_ndla_component(self):
         return self.group == "ndla/"
+
+    def is_full_deployment(self):
+        return self.docker_compose_file == self.all_compose_file
 
     def is_snapshot_tag(self):
         return self.tag == settings.snapshot_tag
@@ -65,6 +75,11 @@ class ComponentInfo(object):
     def docker_compose_file(self):
         environment_dir = os.path.join(settings.environments_path, self._environment)
         return os.path.join(environment_dir, "{}.yml".format(self._component))
+
+    @property
+    def all_compose_file(self):
+        environment_dir = os.path.join(settings.environments_path, self._environment)
+        return os.path.join(environment_dir, "{}".format(settings.all_compose_filename))
 
     @property
     def docker_compose_file_name(self):

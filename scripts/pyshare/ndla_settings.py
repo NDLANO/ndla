@@ -18,6 +18,7 @@ latest_tag = "latest"
 local_environment = "local"
 test_environment = "test"
 production_environment = "prod"
+all_compose_filename = "all.yml"
 
 
 def fail_with_message(message):
