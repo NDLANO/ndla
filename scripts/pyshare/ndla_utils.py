@@ -75,6 +75,10 @@ def env_folders():
     return [name for name in os.listdir(settings.environments_path) if
             os.path.isdir(os.path.join(settings.environments_path, name))]
 
+def env_folders2():
+    return [name for name in os.listdir(settings.environments2_path) if
+            os.path.isdir(os.path.join(settings.environments2_path, name))]
+
 
 def get_available_environments(args=[]):
     return " ".join(env_folders())

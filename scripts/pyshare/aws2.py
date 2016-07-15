@@ -26,7 +26,7 @@ import ndla_utils
 #
 #
 def env_folders():
-    return filter(lambda x: x != "local", ndla_utils.env_folders())
+    return filter(lambda x: x != "local", ndla_utils.env_folders2())
 
 
 def state_path(env_name):
