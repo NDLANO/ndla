@@ -31,6 +31,9 @@ The following needs to be added to your `~/.bash_profile`
 
     # Setup docker host address (OSX)
     export DOCKER_ADDR=$(docker-machine ip $(docker-machine active))
+    
+    # Set the url to artifact manager
+    export NEXUS_HOST=https://nexus.knowit.no/nexus/
    
 Create the sbt-repositories file
 
