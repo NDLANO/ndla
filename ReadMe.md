@@ -31,6 +31,24 @@ The following needs to be added to your `~/.bash_profile`
 
     # Setup docker host address (OSX)
     export DOCKER_ADDR=$(docker-machine ip $(docker-machine active))
+   
+Create the sbt-repositories file
+
+    # ~/.sbt/repositories
+       
+    [repositories]
+      local
+      ndla-snapshots: https://nexus.knowit.no/nexus/content/repositories/ndla-snapshots/
+      ndla-releases: https://nexus.knowit.no/nexus/content/repositories/ndla-releases/
+      other: https://nexus.knowit.no/nexus/content/groups/public/
+    
+Create the credentials file for sbt
+
+    # ~/.sbt/.credentials
+    realm=Sonatype Nexus Repository Manager
+    host=nexus.knowit.no
+    user=ndla
+    password=***REMOVED***
     
 Install terraform
     
