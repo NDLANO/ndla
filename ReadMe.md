@@ -53,6 +53,11 @@ Create the credentials file for sbt
     user=ndla
     password=***REMOVED***
     
+Tell sbt to use the credentials file
+
+    # ~/.sbt/0.13/plugins/credentials.sbt
+    credentials += Credentials(Path.userHome / ".sbt" / ".credentials")
+    
 Install terraform
     
     # OSX
