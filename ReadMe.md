@@ -35,9 +35,7 @@ The following needs to be added to your `~/.bash_profile`
     # Set the url to artifact manager
     export NEXUS_HOST=https://nexus.knowit.no/nexus/
    
-Create the sbt-repositories file
-
-    # ~/.sbt/repositories
+Create the sbt-repositories file: ~/.sbt/repositories
        
     [repositories]
       local
@@ -45,17 +43,15 @@ Create the sbt-repositories file
       ndla-releases: https://nexus.knowit.no/nexus/content/repositories/ndla-releases/
       other: https://nexus.knowit.no/nexus/content/groups/public/
     
-Create the credentials file for sbt
+Create the credentials file for sbt: ~/.sbt/.credentials
 
-    # ~/.sbt/.credentials
     realm=Sonatype Nexus Repository Manager
     host=nexus.knowit.no
     user=ndla
     password=***REMOVED***
     
-Tell sbt to use the credentials file
-
-    # ~/.sbt/0.13/plugins/credentials.sbt
+Tell sbt to use the credentials file: ~/.sbt/0.13/plugins/credentials.sbt
+    
     credentials += Credentials(Path.userHome / ".sbt" / ".credentials")
     
 Install terraform
