@@ -54,6 +54,15 @@ Tell sbt to use the credentials file: ~/.sbt/0.13/plugins/credentials.sbt
     
     credentials += Credentials(Path.userHome / ".sbt" / ".credentials")
     
+Remember to use correct License-header for every source file
+The following header should be present in the top of all source-code files: 
+(The snippet is a Copyright-profile for IntelliJ)
+
+    Part of NDLA $module.name.
+    Copyright (C) $today.year NDLA
+    
+    See LICENSE
+    
 Install terraform
     
     # OSX
