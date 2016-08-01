@@ -12,6 +12,7 @@ ndla_home_path = os.environ.get("NDLA_HOME")
 
 environments_path = os.path.join(ndla_deploy_path, "environments") if ndla_deploy_path is not None else None
 environments2_path = os.path.join(ndla_deploy_path, "environments2/terraform") if ndla_deploy_path is not None else None
+codedeploy_path = os.path.join(ndla_deploy_path, "environments2/codedeploy_app") if ndla_deploy_path is not None else None
 components_file = "komponenter.yml"
 snapshot_tag = "SNAPSHOT"
 latest_tag = "latest"
@@ -19,6 +20,9 @@ local_environment = "local"
 test_environment = "test"
 production_environment = "prod"
 all_compose_filename = "all.yml"
+
+aws_region = "eu-central-1"
+s3_bucket_codedeploy_name = "kes.codedeploy.ndla"
 
 
 def fail_with_message(message):

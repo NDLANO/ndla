@@ -29,6 +29,29 @@ def release(component):
         with lcd(component_dir):
             local("./release.sh")
 
+def new_release(component):
+    print "Releasing component {}".format(component)
+    component_name = component.replace("ndla/", "")
+    component_dir = os.path.join(settings.ndla_home_path, component_name)
+    codedeploy_path = settings.codedeploy_path
+    verify_clean_git_repo(component_dir)
+
+    if os.path.isfile(os.path.join(component_dir, "build.sh")):
+        with lcd(component_dir):
+            local("./build.sh latest")
+            local("docker save -o {}/image.tar {}:latest".format(codedeploy_path, component))
+            local("gzip -f {}/image.tar".format(codedeploy_path))
+
+            composefile_path = os.path.join(settings.environments_path, settings.test_environment, component)
+            local("cp {}.yml {}/docker-compose.yml".format(composefile_path, codedeploy_path))
+        with lcd(codedeploy_path):
+            s3_filename = "init.zip" # TODO: Should contain a unique ID
+            local("aws deploy push --region {} --application-name {} --s3-location s3://{}/{} --source .".format(settings.aws_region,
+                                                                                                                 component_name,
+                                                                                                                 settings.s3_bucket_codedeploy_name,
+                                                                                                                 s3_filename))
+            print("rm image.tar.gz")
+            print("rm docker-compose.yml")
 
 def main(main_args):
     args = autocomplete2(args=main_args[1:],
@@ -39,7 +62,8 @@ def main(main_args):
     if args.complete:
         exit(0)
 
-    release(args.component)
+    # release(args.component)
+    new_release(args.component)
 
 
 if __name__ == '__main__':

@@ -4,13 +4,55 @@
 import os
 import fabric.api
 
+import pprint
 import ndla_settings as settings
+import boto3
 
 from bunch import bunchify
 from ndla_utils import autocomplete2, get_available_environments, get_components_for_environment, milestone_message, fail_with_message, api_run, get_host_address, get_component_in_current_dir
 from fabric.contrib.console import confirm
 from componentinfo import ComponentInfo
 
+def s3_get_etag(bucket, object):
+    return boto3.client("s3").head_object(Bucket=bucket, Key=object)['ETag']
+
+def s3_list_objects(bucket):
+    return boto3.client("s3").list_objects(Bucket=bucket)
+
+def new_deploy_to_server(component_info):
+    component_name = component_info.component.replace("ndla/", "")
+    milestone_message("Deploying {}:{} to {} ({})".format(component_info.component, component_info.tag, component_info.environment, component_info.userAtHost))
+
+    if component_info.is_production_env():
+        if not confirm("Do you really want to deploy {}:{} to {}?".format(component_info.component, component_info.tag, component_info.environment), default=False):
+            milestone_message("Aborted deployment of {}:{} to {}".format(component_info.component, component_info.tag, component_info.environment))
+            return
+
+    etag = s3_get_etag(settings.s3_bucket_codedeploy_name, "init.zip").replace("\"", "")
+    print "deploying init.zip - %s " % etag
+
+    codedeploy = boto3.client("codedeploy")
+
+#    aws deploy create-deployment --application-name private-nginx --s3-location bucket=kes.codedeploy.ndla,key=init.zip,bundleType=zip,eTag=<tag fra release> --deployment-group-name private-nginx
+    revision = {
+        "revisionType": "S3",
+        "s3Location": {
+            "bucket": settings.s3_bucket_codedeploy_name,
+            "key": "init.zip",
+            "bundleType": "zip",
+            "eTag": etag
+        }
+    }
+    pp = pprint.PrettyPrinter(indent = 4)
+    # pp.pprint(revision)
+
+    pp.pprint(s3_list_objects(settings.s3_bucket_codedeploy_name))
+    print "deploying component_name = " + component_name
+    response = codedeploy.create_deployment(applicationName=component_name, deploymentGroupName=component_name, revision=revision)
+    pp.pprint(response)
+
+def new_deploy(component_info):
+    new_deploy_to_server(component_info)
 
 def deploy(component_info):
     component_info.verify_for_deployment()
@@ -19,7 +61,6 @@ def deploy(component_info):
         deploy_to_local(component_info)
     else:
         deploy_to_server(component_info)
-
 
 def deploy_to_local(component_info):
     env_vars = {"TAG": component_info.tag}
@@ -34,6 +75,7 @@ def deploy_to_local(component_info):
     else:
         api_run(component_info, "docker-compose -f {} stop {}".format(component_info.all_compose_file, component_info.componentWithoutGroup), env_vars)
         api_run(component_info, "docker-compose -f {} up -d --no-deps {}".format(component_info.all_compose_file, component_info.componentWithoutGroup), env_vars)
+
 
 
 def deploy_to_server(component_info):
@@ -105,7 +147,8 @@ def main(main_args):
         args = bunchify(args)
         args.component = get_component_in_current_dir() if args.component is None else args.component
 
-        deploy(ComponentInfo(args.environment, args.component, args.tag))
+        # deploy(ComponentInfo(args.environment, args.component, args.tag))
+        new_deploy(ComponentInfo(args.environment, args.component, args.tag))
     except IOError as e:
         fail_with_message(str(e))
 
