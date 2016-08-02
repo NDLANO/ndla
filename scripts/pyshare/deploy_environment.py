@@ -25,7 +25,6 @@ def s3_list_objects(bucket, prefix=""):
 
 def new_deploy_to_server(component_info):
     component_name = component_info.component.replace("ndla/", "")
-    milestone_message("Deploying {}:{} to {} ({})".format(component_info.component, component_info.tag, component_info.environment, component_info.userAtHost))
 
     if component_info.is_production_env():
         if not confirm("Do you really want to deploy {}:{} to {}?".format(component_info.component, component_info.tag, component_info.environment), default=False):
@@ -33,6 +32,7 @@ def new_deploy_to_server(component_info):
             return
 
     key = "{}/init-{}.zip".format(component_name, component_info.tag)
+    # retrieve the latest release from S3 if tag is "latest"
     if component_info.tag == settings.latest_tag:
         objects = s3_list_objects(settings.s3_bucket_codedeploy_name, component_name)
         key = objects[0]['Key']
@@ -50,53 +50,63 @@ def new_deploy_to_server(component_info):
             "eTag": etag
         }
     }
-
     response = codedeploy.create_deployment(applicationName=component_name, deploymentGroupName=component_name, revision=revision)
-    # TODO: check response to verify success
+
+    if response['ResponseMetadata']['HTTPStatusCode'] != 200:
+        milestone_message("Deployment failed!")
+        return
+
+    milestone_message("Deployment id: %s" % response['deploymentId'])
 
 def new_deploy(component_info):
-    new_deploy_to_server(component_info)
-
-def deploy(component_info):
     component_info.verify_for_deployment()
     milestone_message("Deploying {}:{} to {} ({})".format(component_info.component, component_info.tag, component_info.environment, component_info.userAtHost))
+
     if component_info.is_local_env():
-        deploy_to_local(component_info)
+        print "How to deploy to local?!"
     else:
-        deploy_to_server(component_info)
+        new_deploy_to_server(component_info)
 
-def deploy_to_local(component_info):
-    env_vars = {"TAG": component_info.tag}
-
-    if component_info.is_ndla_component():
-        if component_info.is_snapshot_tag():
-            build_snapshot_component(component_info)
-
-    if component_info.is_full_deployment():
-        api_run(component_info, "docker-compose -f {} stop".format(component_info.all_compose_file), env_vars)
-        api_run(component_info, "docker-compose -f {} up -d".format(component_info.all_compose_file), env_vars)
-    else:
-        api_run(component_info, "docker-compose -f {} stop {}".format(component_info.all_compose_file, component_info.componentWithoutGroup), env_vars)
-        api_run(component_info, "docker-compose -f {} up -d --no-deps {}".format(component_info.all_compose_file, component_info.componentWithoutGroup), env_vars)
-
-
-
-def deploy_to_server(component_info):
-    if component_info.is_production_env():
-        if not confirm("Do you really want to deploy {}:{} to {}?".format(component_info.component, component_info.tag, component_info.environment), default=False):
-            milestone_message("Aborted deployment of {}:{} to {}".format(component_info.component, component_info.tag, component_info.environment))
-            return
-
-    if component_info.is_latest_tag() or not image_exists(component_info):
-        pull_image_from_dockerhub(component_info)
-
-    upload_compose_file(component_info)
-
-    env_vars = {"TAG": component_info.tag, "HOST_ADDR": get_host_address(component_info)}
-
-    api_run(component_info, "docker-compose -f %s stop" % component_info.docker_compose_file_name, env_vars)
-    api_run(component_info, "docker-compose -f %s up -d" % component_info.docker_compose_file_name, env_vars)
-    remove_compose_file(component_info)
+# def deploy(component_info):
+#     component_info.verify_for_deployment()
+#     milestone_message("Deploying {}:{} to {} ({})".format(component_info.component, component_info.tag, component_info.environment, component_info.userAtHost))
+#     if component_info.is_local_env():
+#         deploy_to_local(component_info)
+#     else:
+#         deploy_to_server(component_info)
+#
+# def deploy_to_local(component_info):
+#     env_vars = {"TAG": component_info.tag}
+#
+#     if component_info.is_ndla_component():
+#         if component_info.is_snapshot_tag():
+#             build_snapshot_component(component_info)
+#
+#     if component_info.is_full_deployment():
+#         api_run(component_info, "docker-compose -f {} stop".format(component_info.all_compose_file), env_vars)
+#         api_run(component_info, "docker-compose -f {} up -d".format(component_info.all_compose_file), env_vars)
+#     else:
+#         api_run(component_info, "docker-compose -f {} stop {}".format(component_info.all_compose_file, component_info.componentWithoutGroup), env_vars)
+#         api_run(component_info, "docker-compose -f {} up -d --no-deps {}".format(component_info.all_compose_file, component_info.componentWithoutGroup), env_vars)
+#
+#
+#
+# def deploy_to_server(component_info):
+#     if component_info.is_production_env():
+#         if not confirm("Do you really want to deploy {}:{} to {}?".format(component_info.component, component_info.tag, component_info.environment), default=False):
+#             milestone_message("Aborted deployment of {}:{} to {}".format(component_info.component, component_info.tag, component_info.environment))
+#             return
+#
+#     if component_info.is_latest_tag() or not image_exists(component_info):
+#         pull_image_from_dockerhub(component_info)
+#
+#     upload_compose_file(component_info)
+#
+#     env_vars = {"TAG": component_info.tag, "HOST_ADDR": get_host_address(component_info)}
+#
+#     api_run(component_info, "docker-compose -f %s stop" % component_info.docker_compose_file_name, env_vars)
+#     api_run(component_info, "docker-compose -f %s up -d" % component_info.docker_compose_file_name, env_vars)
+#     remove_compose_file(component_info)
 
 
 def image_exists(component_info):
