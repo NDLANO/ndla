@@ -4,9 +4,9 @@
 import os
 import fabric.api
 
-import pprint
 import ndla_settings as settings
 import boto3
+import time
 
 from bunch import bunchify
 from ndla_utils import autocomplete2, get_available_environments, get_components_for_environment, milestone_message, fail_with_message, api_run, get_host_address, get_component_in_current_dir
@@ -16,8 +16,12 @@ from componentinfo import ComponentInfo
 def s3_get_etag(bucket, object):
     return boto3.client("s3").head_object(Bucket=bucket, Key=object)['ETag']
 
-def s3_list_objects(bucket):
-    return boto3.client("s3").list_objects(Bucket=bucket)
+
+def s3_list_objects(bucket, prefix=""):
+    def s3_objects_sort_by_date(lst, newest_first=True):
+        return sorted(lst['Contents'], key=lambda x: time.mktime(x['LastModified'].timetuple()), reverse=newest_first)
+
+    return s3_objects_sort_by_date(boto3.client("s3").list_objects_v2(Bucket=bucket, Prefix=prefix))
 
 def new_deploy_to_server(component_info):
     component_name = component_info.component.replace("ndla/", "")
@@ -28,28 +32,27 @@ def new_deploy_to_server(component_info):
             milestone_message("Aborted deployment of {}:{} to {}".format(component_info.component, component_info.tag, component_info.environment))
             return
 
-    etag = s3_get_etag(settings.s3_bucket_codedeploy_name, "init.zip").replace("\"", "")
-    print "deploying init.zip - %s " % etag
+    key = "{}/init-{}.zip".format(component_name, component_info.tag)
+    if component_info.tag == settings.latest_tag:
+        objects = s3_list_objects(settings.s3_bucket_codedeploy_name, component_name)
+        key = objects[0]['Key']
+    elif component_info.tag == settings.snapshot_tag:
+        raise RuntimeError("Refusing to deploy %s" % component_info.tag)
 
+    etag = s3_get_etag(settings.s3_bucket_codedeploy_name, key).replace("\"", "")
     codedeploy = boto3.client("codedeploy")
-
-#    aws deploy create-deployment --application-name private-nginx --s3-location bucket=kes.codedeploy.ndla,key=init.zip,bundleType=zip,eTag=<tag fra release> --deployment-group-name private-nginx
     revision = {
         "revisionType": "S3",
         "s3Location": {
             "bucket": settings.s3_bucket_codedeploy_name,
-            "key": "init.zip",
+            "key": key,
             "bundleType": "zip",
             "eTag": etag
         }
     }
-    pp = pprint.PrettyPrinter(indent = 4)
-    # pp.pprint(revision)
 
-    pp.pprint(s3_list_objects(settings.s3_bucket_codedeploy_name))
-    print "deploying component_name = " + component_name
     response = codedeploy.create_deployment(applicationName=component_name, deploymentGroupName=component_name, revision=revision)
-    pp.pprint(response)
+    # TODO: check response to verify success
 
 def new_deploy(component_info):
     new_deploy_to_server(component_info)
