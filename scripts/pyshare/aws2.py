@@ -93,7 +93,7 @@ def verify_environment(command, env_name):
 #    random_password = ''.join(random.choice(string.ascii_letters + string.digits) for _ in range(15))
 #    cidrs = extract_cidrs(env_name)
 
-    tfstate_paths = ["-state={}".format(state_path(env_name)), "-backup={}".format(state_backup_path(env_name))]
+    tfstate_paths = ["-state={}".format(state_path(env_name))]#, "-backup={}".format(state_backup_path(env_name))]
     tf_access_vars = ["-var aws_access_key={}".format(os.environ.get('AWS_ACCESS_KEY_ID')),
                       "-var aws_secret_key={}".format(os.environ.get('AWS_SECRET_ACCESS_KEY'))]
 #    tf_subnet_cidrs = terraform_subnet_cidr_variables(cidrs)
@@ -146,7 +146,7 @@ def print_variables(env_name):
 
 
 def main(main_args):
-    available_commands = ['plan', 'apply', 'destroy', 'print_variables']
+    available_commands = ['plan', 'refresh', 'apply', 'destroy', 'print_variables']
     env = env_folders()
 
     def parse_args(args):
