@@ -16,7 +16,6 @@ from componentinfo import ComponentInfo
 def s3_get_etag(bucket, object):
     return boto3.client("s3").head_object(Bucket=bucket, Key=object)['ETag']
 
-
 def s3_list_objects(bucket, prefix=""):
     def s3_objects_sort_by_date(lst, newest_first=True):
         return sorted(lst['Contents'], key=lambda x: time.mktime(x['LastModified'].timetuple()), reverse=newest_first)
@@ -66,48 +65,6 @@ def new_deploy(component_info):
         print "How to deploy to local?!"
     else:
         new_deploy_to_server(component_info)
-
-# def deploy(component_info):
-#     component_info.verify_for_deployment()
-#     milestone_message("Deploying {}:{} to {} ({})".format(component_info.component, component_info.tag, component_info.environment, component_info.userAtHost))
-#     if component_info.is_local_env():
-#         deploy_to_local(component_info)
-#     else:
-#         deploy_to_server(component_info)
-#
-# def deploy_to_local(component_info):
-#     env_vars = {"TAG": component_info.tag}
-#
-#     if component_info.is_ndla_component():
-#         if component_info.is_snapshot_tag():
-#             build_snapshot_component(component_info)
-#
-#     if component_info.is_full_deployment():
-#         api_run(component_info, "docker-compose -f {} stop".format(component_info.all_compose_file), env_vars)
-#         api_run(component_info, "docker-compose -f {} up -d".format(component_info.all_compose_file), env_vars)
-#     else:
-#         api_run(component_info, "docker-compose -f {} stop {}".format(component_info.all_compose_file, component_info.componentWithoutGroup), env_vars)
-#         api_run(component_info, "docker-compose -f {} up -d --no-deps {}".format(component_info.all_compose_file, component_info.componentWithoutGroup), env_vars)
-#
-#
-#
-# def deploy_to_server(component_info):
-#     if component_info.is_production_env():
-#         if not confirm("Do you really want to deploy {}:{} to {}?".format(component_info.component, component_info.tag, component_info.environment), default=False):
-#             milestone_message("Aborted deployment of {}:{} to {}".format(component_info.component, component_info.tag, component_info.environment))
-#             return
-#
-#     if component_info.is_latest_tag() or not image_exists(component_info):
-#         pull_image_from_dockerhub(component_info)
-#
-#     upload_compose_file(component_info)
-#
-#     env_vars = {"TAG": component_info.tag, "HOST_ADDR": get_host_address(component_info)}
-#
-#     api_run(component_info, "docker-compose -f %s stop" % component_info.docker_compose_file_name, env_vars)
-#     api_run(component_info, "docker-compose -f %s up -d" % component_info.docker_compose_file_name, env_vars)
-#     remove_compose_file(component_info)
-
 
 def image_exists(component_info):
     count = api_run(component_info, "docker images {} | grep {} | wc -l".format(component_info.component, component_info.tag))
@@ -160,7 +117,6 @@ def main(main_args):
         args = bunchify(args)
         args.component = get_component_in_current_dir() if args.component is None else args.component
 
-        # deploy(ComponentInfo(args.environment, args.component, args.tag))
         new_deploy(ComponentInfo(args.environment, args.component, args.tag))
     except IOError as e:
         fail_with_message(str(e))
