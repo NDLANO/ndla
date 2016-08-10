@@ -6,7 +6,7 @@ import git
 import ndla_settings as settings
 from fabric.api import local
 from fabric.context_managers import lcd
-from ndla_utils import autocomplete2, get_components_for_environment
+from ndla_utils import autocomplete2, get_components_for_environment, fail_with_message
 
 
 def get_available_components(args):
@@ -19,17 +19,7 @@ def verify_clean_git_repo(component_dir):
     if len(diff) > 0:
         raise RuntimeError("{} has uncommited changes. Aborting release.".format(component_dir))
 
-
 def release(component):
-    print "Releasing component {}".format(component)
-    component_dir = os.path.join(settings.ndla_home_path, component.replace("ndla/", ""))
-    verify_clean_git_repo(component_dir)
-
-    if os.path.isfile(os.path.join(component_dir, "release.sh")):
-        with lcd(component_dir):
-            local("./release.sh")
-
-def new_release(component):
     print "Releasing component {}".format(component)
     component_name = component.replace("ndla/", "")
     component_dir = os.path.join(settings.ndla_home_path, component_name)
@@ -44,7 +34,8 @@ def new_release(component):
             local("gzip -f {}/image.tar".format(codedeploy_path))
 
             with open("{}/deploy_environment.env".format(codedeploy_path), "w") as f:
-                f.write("TAG=%s" % head_commit_id)
+                f.write("TAG=%s\n" % head_commit_id)
+                f.write("COMPONENT_NAME=%s\n" % (component_name))
 
             composefile_path = os.path.join(settings.environments_path, settings.test_environment, component)
             local("cp {}.yml {}/docker-compose.yml".format(composefile_path, codedeploy_path))
@@ -54,8 +45,11 @@ def new_release(component):
                                                                                                                  component_name,
                                                                                                                  settings.s3_bucket_codedeploy_name,
                                                                                                                  s3_filename))
-            print("rm image.tar.gz")
-            print("rm docker-compose.yml")
+            os.unlink("image.tar.gz")
+            os.unlink("docker-compose.yml")
+            os.unlink("deploy_environment.env")
+    else:
+        fail_with_message("Could not find file %s!" % (os.path.join(component_dir, "build.sh")))
 
 def main(main_args):
     args = autocomplete2(args=main_args[1:],
@@ -66,8 +60,7 @@ def main(main_args):
     if args.complete:
         exit(0)
 
-    # release(args.component)
-    new_release(args.component)
+    release(args.component)
 
 
 if __name__ == '__main__':

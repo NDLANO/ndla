@@ -22,7 +22,7 @@ def s3_list_objects(bucket, prefix=""):
 
     return s3_objects_sort_by_date(boto3.client("s3").list_objects_v2(Bucket=bucket, Prefix=prefix))
 
-def new_deploy_to_server(component_info):
+def deploy_to_server(component_info):
     component_name = component_info.component.replace("ndla/", "")
 
     if component_info.is_production_env():
@@ -39,7 +39,6 @@ def new_deploy_to_server(component_info):
         raise RuntimeError("Refusing to deploy %s" % component_info.tag)
 
     etag = s3_get_etag(settings.s3_bucket_codedeploy_name, key).replace("\"", "")
-    codedeploy = boto3.client("codedeploy")
     revision = {
         "revisionType": "S3",
         "s3Location": {
@@ -49,7 +48,7 @@ def new_deploy_to_server(component_info):
             "eTag": etag
         }
     }
-    response = codedeploy.create_deployment(applicationName=component_name, deploymentGroupName=component_name, revision=revision)
+    response = boto3.client("codedeploy").create_deployment(applicationName=component_name, deploymentGroupName=component_name, revision=revision)
 
     if response['ResponseMetadata']['HTTPStatusCode'] != 200:
         milestone_message("Deployment failed!")
@@ -57,14 +56,14 @@ def new_deploy_to_server(component_info):
 
     milestone_message("Deployment id: %s" % response['deploymentId'])
 
-def new_deploy(component_info):
+def deploy(component_info):
     component_info.verify_for_deployment()
     milestone_message("Deploying {}:{} to {} ({})".format(component_info.component, component_info.tag, component_info.environment, component_info.userAtHost))
 
     if component_info.is_local_env():
         print "How to deploy to local?!"
     else:
-        new_deploy_to_server(component_info)
+        deploy_to_server(component_info)
 
 def image_exists(component_info):
     count = api_run(component_info, "docker images {} | grep {} | wc -l".format(component_info.component, component_info.tag))
@@ -117,7 +116,7 @@ def main(main_args):
         args = bunchify(args)
         args.component = get_component_in_current_dir() if args.component is None else args.component
 
-        new_deploy(ComponentInfo(args.environment, args.component, args.tag))
+        deploy(ComponentInfo(args.environment, args.component, args.tag))
     except IOError as e:
         fail_with_message(str(e))
 
