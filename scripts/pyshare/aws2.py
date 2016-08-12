@@ -146,7 +146,7 @@ def print_variables(env_name):
 
 
 def main(main_args):
-    available_commands = ['plan', 'refresh', 'apply', 'destroy', 'print_variables']
+    available_commands = ['plan', 'apply', 'destroy', 'print_variables']
     env = env_folders()
 
     def parse_args(args):
