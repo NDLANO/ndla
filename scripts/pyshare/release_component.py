@@ -42,8 +42,10 @@ def release(component):
         composefile_path = os.path.join(settings.environments_path, settings.test_environment, component)
         local("cp {}.yml {}/docker-compose.yml".format(composefile_path, codedeploy_path))
     with lcd(codedeploy_path):
-        s3_filename = "{}/init-{}.zip".format(component_name, head_commit_id)
+        s3_filename = "{}/{}.zip".format(component_name, head_commit_id)
         local("aws deploy push --region {} --application-name {} --s3-location s3://{}/{} --source .".format(settings.aws_region,
+                                                                                                             component_name,
+                                                                                                             settings.s3_bucket_codedeploy_name,
                                                                                                              s3_filename))
         os.unlink("image.tar.gz")
         os.unlink("docker-compose.yml")
