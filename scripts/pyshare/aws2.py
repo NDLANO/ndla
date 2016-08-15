@@ -82,7 +82,7 @@ def state_backup_path(env_name):
 #
 #
 
-def generate_zip_files():
+def generate_lambda_function_zip_files():
     old_cwd = os.getcwd()
 
     os.chdir(settings.environments2_path + "/scripts")
@@ -118,7 +118,8 @@ def verify_environment(command, env_name):
     tf_env_name = ["-var env_name={}".format(env_name)]
 #    tf_variables = ["-var timestamp={}".format(datetime.datetime.now().strftime("%Y%m%d-%H%M%S"))]
 
-    generate_zip_files()
+    if command in [ "plan", "apply" ]:
+        generate_lambda_function_zip_files()
 
     os.chdir(conf_dir)
     command_str = " ".join(["terraform", command] + tf_access_vars + tfstate_paths + tf_env_name + [conf_dir])
