@@ -1,7 +1,8 @@
 # Create new environment in separate account
 This guide is for creating a new environment in a separate account. Typically used for long-lived environments like production and staging. For more short-lived environments just run the NDLA-scripts in the existing test environment.
 ### Details
-...
+Create an environment using the management console of AWS. Use a an @ndla.no email address as the account id and make sure you can read the mailbox. (Forwarding the mail to ndla@knowit.no might be a good idea).
+
 ### Billing
 The production environment (***REMOVED***) should send an invitation to get the new environment into consolidated billing. This is done from this page in the `amazonprod` account: https://console.aws.amazon.com/billing/home?region=eu-central-1#/consolidatedbilling
 
@@ -19,14 +20,15 @@ Use the description in http://docs.aws.amazon.com/IAM/latest/UserGuide/tutorial_
 * Call the role `adminAccess` instead of for the role name, and then choose `Next Step`.
 * Note the field `Display Name` when switching roles in the GUI for the first time. You do want to set something more friendly than the default here.
 
+## Enable access to shared resources from the new environment
+### Insert accountId in settings for python scripts
+Locate the variable called `aws_accounts` in `ndla_settings.py`. Add the environment to the dict.
+
+### Insert accountId in Packer-script for generating AMI's
+Locate the json-templates for packer. _(At the time of writing is this `environments/packer/packer_instance-ami.json` and `environments/packer/packer_jumpserver-ami.json`)._ In the `builders` section locate the key `ami_users` and add the accountId for the created account to this list.
+
 # Using an environment someone else has created
 
 Use the same description as you do when creating a role above, but skip down to the section called `Switch Roles Using th AWS Management Console`. You need the accountID of the newly created environment.
 
 _Note: Switching roles using the CLI should already be taken care of using the scripts, as long as you know the name of the new environment_
-
-# Enable access to shared resources from the new environment
-## Insert accountId in settings for python scripts
-...
-## Insert accountId in Packer-script for generating AMI's
-...
