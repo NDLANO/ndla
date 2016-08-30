@@ -2,20 +2,20 @@
 # coding:utf-8
 
 import argparse
-import boto3
-import json
+import datetime
 import os
 import shlex
 import subprocess
 import sys
 from subprocess import call
 from termcolor import colored
+from fabric.context_managers import cd
+from zipfile import ZipFile
 
 import ndla_settings as settings
 import ndla_utils
 
-
-# subnet_cidrs = ["public_subnet_cidr", "private_subnet_cidr", "postgres_1_subnet_cidr", "postgres_2_subnet_cidr"]
+#subnet_cidrs = ["public_subnet_cidr", "private_subnet_cidr", "postgres_1_subnet_cidr", "postgres_2_subnet_cidr"]
 
 
 # def general_state_path():
@@ -73,6 +73,20 @@ def state_path(env_name):
 #     return variable_strings
 #
 #
+
+def generate_lambda_function_zip_files():
+    old_cwd = os.getcwd()
+
+    os.chdir(settings.environments2_path + "/scripts")
+    with ZipFile("autoscaling_lambda_function.zip", "w") as zip:
+        zip.write("autoscaling_lambda_function.py")
+        zip.write("settings.py")
+
+    with ZipFile("codedeploy_lambda_function.zip", "w") as zip:
+        zip.write("codedeploy_lambda_function.py")
+        zip.write("settings.py")
+    os.chdir(old_cwd)
+
 def validate_environment():
     """Validates that necessary environment variables are set"""
     for variable in ['AWS_ACCESS_KEY_ID', 'AWS_SECRET_ACCESS_KEY', 'NDLA_DEPLOY']:
@@ -110,7 +124,10 @@ def verify_environment(command, env_name):
     #    tf_userdata_path = ["-var userdata_path={}/general_environment/cloudinit.sh".format(settings.ndla_deploy_path)]
     #    tf_postgres_password = ["-var postgres_password={}".format(random_password)]
     tf_env_name = ["-var env_name={}".format(env_name)]
-    #    tf_variables = ["-var timestamp={}".format(datetime.datetime.now().strftime("%Y%m%d-%H%M%S"))]
+#    tf_variables = ["-var timestamp={}".format(datetime.datetime.now().strftime("%Y%m%d-%H%M%S"))]
+
+    if command in [ "plan", "apply" ]:
+        generate_lambda_function_zip_files()
 
     os.chdir(conf_dir)
     call(shlex.split("terraform get"))
