@@ -121,6 +121,10 @@ It is expected that each component has exactly one configuration file.
     HOST_BIND_PORT=5000
 
 ###How to set up a new Amazon environment
+1. If the environment is supposed to run in a separate account follow the steps specified in `CreateNewEnvironmentInSeparateAccoutnHowto.md`
+
+
+###How to set up a new Amazon environment (old version - keeping it until new version is up and running)
 
 1. Make sure you have configured these environment variables `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` og `AWS_DEFAULT_REGION`
 2. Create a new directory in `deploy/environments` with the name of the new environment: `$ mkdir new_env`

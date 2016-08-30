@@ -2,23 +2,20 @@
 # coding:utf-8
 
 import argparse
-import datetime
-import os
-import random
-import shlex
-import string
-import subprocess
-from subprocess import call
-
 import boto3
+import json
+import os
+import shlex
+import subprocess
 import sys
-from netaddr import IPNetwork
+from subprocess import call
 from termcolor import colored
 
 import ndla_settings as settings
 import ndla_utils
 
-#subnet_cidrs = ["public_subnet_cidr", "private_subnet_cidr", "postgres_1_subnet_cidr", "postgres_2_subnet_cidr"]
+
+# subnet_cidrs = ["public_subnet_cidr", "private_subnet_cidr", "postgres_1_subnet_cidr", "postgres_2_subnet_cidr"]
 
 
 # def general_state_path():
@@ -32,9 +29,6 @@ def env_folders():
 def state_path(env_name):
     return '{}/{}/.terraform/terraform.tfstate'.format(settings.environments2_path, env_name)
 
-
-def state_backup_path(env_name):
-    return '{}/{}/.terraform/terraform.tfstate.backup'.format(settings.environments2_path, env_name)
 
 #
 # def get_terraform_value(value, state_file):
@@ -86,26 +80,55 @@ def validate_environment():
             raise EnvironmentError('You have to set the environment variable: {}'.format(variable))
 
 
+def log_into_account(env_name):
+    if settings.aws_accounts.get(env_name):
+        role_arn = "arn:aws:iam::{}:role/adminAccess".format(settings.aws_accounts.get(env_name))
+        client = boto3.client('sts')
+        response = client.assume_role(RoleArn=role_arn, RoleSessionName=os.environ.get('AWS_ACCESS_KEY_ID'))
+        os.environ['AWS_ACCESS_KEY_ID'] = response.get('Credentials').get('AccessKeyId')
+        os.environ['AWS_SESSION_TOKEN'] = response.get('Credentials').get('SessionToken')
+        os.environ['AWS_SECRET_ACCESS_KEY'] = response.get('Credentials').get('SecretAccessKey')
+
+
+def getNameTag(tags):
+    tagdict = dict(map(lambda x: (x['Key'], x['Value']), tags or []))
+    return tagdict.get(u'Name')
+
+
 def verify_environment(command, env_name):
     validate_environment()
 
-    conf_dir = settings.environments2_path
-#    random_password = ''.join(random.choice(string.ascii_letters + string.digits) for _ in range(15))
-#    cidrs = extract_cidrs(env_name)
+    conf_dir = settings.environments2_path + "/terraform/environment"
 
-    tfstate_paths = ["-state={}".format(state_path(env_name))]
-    tf_access_vars = ["-var aws_access_key={}".format(os.environ.get('AWS_ACCESS_KEY_ID')),
-                      "-var aws_secret_key={}".format(os.environ.get('AWS_SECRET_ACCESS_KEY'))]
-#    tf_subnet_cidrs = terraform_subnet_cidr_variables(cidrs)
-#    tf_userdata_path = ["-var userdata_path={}/general_environment/cloudinit.sh".format(settings.ndla_deploy_path)]
-#    tf_postgres_password = ["-var postgres_password={}".format(random_password)]
+    log_into_account(env_name)
+
+    #    random_password = ''.join(random.choice(string.ascii_letters + string.digits) for _ in range(15))
+    #    cidrs = extract_cidrs(env_name)
+
+    tfstate_path = ["-state={}".format(state_path(env_name))]
+    #    tf_subnet_cidrs = terraform_subnet_cidr_variables(cidrs)
+    #    tf_userdata_path = ["-var userdata_path={}/general_environment/cloudinit.sh".format(settings.ndla_deploy_path)]
+    #    tf_postgres_password = ["-var postgres_password={}".format(random_password)]
     tf_env_name = ["-var env_name={}".format(env_name)]
-#    tf_variables = ["-var timestamp={}".format(datetime.datetime.now().strftime("%Y%m%d-%H%M%S"))]
+    #    tf_variables = ["-var timestamp={}".format(datetime.datetime.now().strftime("%Y%m%d-%H%M%S"))]
 
     os.chdir(conf_dir)
-    command_str = " ".join(["terraform", command] + tf_access_vars + tfstate_paths + tf_env_name + [conf_dir])
-    print command_str
+    call(shlex.split("terraform get"))
+    command_str = " ".join(["terraform", command] + tfstate_path + tf_env_name + [conf_dir])
     call(shlex.split(command_str))
+
+    account_id = boto3.client('sts',
+                          aws_access_key_id=os.environ.get('AWS_ACCESS_KEY_ID'),
+                          aws_secret_access_key=os.environ.get('AWS_SECRET_ACCESS_KEY'),
+                          aws_session_token=os.environ.get('AWS_SESSION_TOKEN')
+                          ).get_caller_identity().get('Account')
+    vpcs =  boto3.client('ec2',
+                              aws_access_key_id=os.environ.get('AWS_ACCESS_KEY_ID'),
+                              aws_secret_access_key=os.environ.get('AWS_SECRET_ACCESS_KEY'),
+                              aws_session_token=os.environ.get('AWS_SESSION_TOKEN')
+                              ).describe_vpcs()
+    print ("\nAccount used for env {}: {} containing the following vpc's:".format(colored(env_name, attrs=['bold']), colored(account_id, 'yellow')))
+    print ('\n'.join('{} - (id:{})'.format(colored(getNameTag(vpc.get(u'Tags')), 'cyan'), vpc.get(u'VpcId')) for vpc in vpcs.get(u'Vpcs')))
 
 
 def get_output(variable, env_name):
@@ -151,14 +174,14 @@ def main(main_args):
 
     def parse_args(args):
         parser = argparse.ArgumentParser(
-                prog="ndla aws",
-                description="Script for verifying an environment on amazon",
-                epilog="""Examples:
+            prog="ndla aws",
+            description="Script for verifying an environment on amazon",
+            epilog="""Examples:
             $ {prog} plan <env> # Verify that all services in the environment <env> are running.
             $ {prog} apply <env> # Verify that all service in the environment <env> are running, create non-existing services, and start non-running services.
             $ {prog} destroy <env> # Removes all services in the environment <env>. Has to be verified.
             """.format(prog="ndla aws-verify"),
-                formatter_class=argparse.RawDescriptionHelpFormatter
+            formatter_class=argparse.RawDescriptionHelpFormatter
         )
         parser.add_argument('command', help='|'.join(available_commands))
         parser.add_argument('env', help='environment')
