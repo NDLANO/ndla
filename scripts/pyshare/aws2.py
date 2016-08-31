@@ -14,6 +14,7 @@ from zipfile import ZipFile
 
 import ndla_settings as settings
 import ndla_utils
+from ndla_boto3 import AWSClient
 
 #subnet_cidrs = ["public_subnet_cidr", "private_subnet_cidr", "postgres_1_subnet_cidr", "postgres_2_subnet_cidr"]
 
@@ -22,6 +23,7 @@ import ndla_utils
 #     return "{}/general_environment/.terraform/terraform.tfstate".format(settings.ndla_deploy_path)
 #
 #
+
 def env_folders():
     return filter(lambda x: x != "local", ndla_utils.env_folders2())
 
@@ -77,7 +79,7 @@ def state_path(env_name):
 def generate_lambda_function_zip_files():
     old_cwd = os.getcwd()
 
-    os.chdir(settings.environments2_path + "/scripts")
+    os.chdir(settings.environments2_path + "/terraform/environment/scripts")
     with ZipFile("autoscaling_lambda_function.zip", "w") as zip:
         zip.write("autoscaling_lambda_function.py")
         zip.write("settings.py")
@@ -87,6 +89,7 @@ def generate_lambda_function_zip_files():
         zip.write("settings.py")
     os.chdir(old_cwd)
 
+
 def validate_environment():
     """Validates that necessary environment variables are set"""
     for variable in ['AWS_ACCESS_KEY_ID', 'AWS_SECRET_ACCESS_KEY', 'NDLA_DEPLOY']:
@@ -94,27 +97,16 @@ def validate_environment():
             raise EnvironmentError('You have to set the environment variable: {}'.format(variable))
 
 
-def log_into_account(env_name):
-    if settings.aws_accounts.get(env_name):
-        role_arn = "arn:aws:iam::{}:role/adminAccess".format(settings.aws_accounts.get(env_name))
-        client = boto3.client('sts')
-        response = client.assume_role(RoleArn=role_arn, RoleSessionName=os.environ.get('AWS_ACCESS_KEY_ID'))
-        os.environ['AWS_ACCESS_KEY_ID'] = response.get('Credentials').get('AccessKeyId')
-        os.environ['AWS_SESSION_TOKEN'] = response.get('Credentials').get('SessionToken')
-        os.environ['AWS_SECRET_ACCESS_KEY'] = response.get('Credentials').get('SecretAccessKey')
-
-
-def getNameTag(tags):
+def get_name_tag(tags):
     tagdict = dict(map(lambda x: (x['Key'], x['Value']), tags or []))
     return tagdict.get(u'Name')
 
 
 def verify_environment(command, env_name):
     validate_environment()
+    AWSClient().login(env_name)
 
     conf_dir = settings.environments2_path + "/terraform/environment"
-
-    log_into_account(env_name)
 
     #    random_password = ''.join(random.choice(string.ascii_letters + string.digits) for _ in range(15))
     #    cidrs = extract_cidrs(env_name)
@@ -134,18 +126,10 @@ def verify_environment(command, env_name):
     command_str = " ".join(["terraform", command] + tfstate_path + tf_env_name + [conf_dir])
     call(shlex.split(command_str))
 
-    account_id = boto3.client('sts',
-                          aws_access_key_id=os.environ.get('AWS_ACCESS_KEY_ID'),
-                          aws_secret_access_key=os.environ.get('AWS_SECRET_ACCESS_KEY'),
-                          aws_session_token=os.environ.get('AWS_SESSION_TOKEN')
-                          ).get_caller_identity().get('Account')
-    vpcs =  boto3.client('ec2',
-                              aws_access_key_id=os.environ.get('AWS_ACCESS_KEY_ID'),
-                              aws_secret_access_key=os.environ.get('AWS_SECRET_ACCESS_KEY'),
-                              aws_session_token=os.environ.get('AWS_SESSION_TOKEN')
-                              ).describe_vpcs()
+    account_id = AWSClient().sts.get_caller_identity().get('Account')
+    vpcs = AWSClient().ec2.describe_vpcs()
     print ("\nAccount used for env {}: {} containing the following vpc's:".format(colored(env_name, attrs=['bold']), colored(account_id, 'yellow')))
-    print ('\n'.join('{} - (id:{})'.format(colored(getNameTag(vpc.get(u'Tags')), 'cyan'), vpc.get(u'VpcId')) for vpc in vpcs.get(u'Vpcs')))
+    print ('\n'.join('{} - (id:{})'.format(colored(get_name_tag(vpc.get(u'Tags')), 'cyan'), vpc.get(u'VpcId')) for vpc in vpcs.get(u'Vpcs')))
 
 
 def get_output(variable, env_name):

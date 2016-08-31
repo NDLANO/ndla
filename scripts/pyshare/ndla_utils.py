@@ -1,14 +1,14 @@
 import argparse
-import re
-import os
-import ndla_settings as settings
+import boto3
 import fabric.api
+import os
 import re
 import yaml
 from fabric.context_managers import shell_env
 from sys import platform
-from bunch import bunchify
 from termcolor import colored
+
+import ndla_settings as settings
 
 
 def autocomplete2(args=None, description="", arg_acquisition_methods=[]):
@@ -91,7 +91,8 @@ def get_components_for_environment(environment):
     components = []
     available_components_pattern = re.compile(r'(^([a-zA-Z0-9-]+).yml$)')
     for root, dir, files in os.walk(components_path):
-        components.extend([os.path.join(root, m.group(2)).replace(components_path + '/', "") for m in [available_components_pattern.match(elem) for elem in files] if m])
+        components.extend([os.path.join(root, m.group(2)).replace(components_path + '/', "") for m in
+                           [available_components_pattern.match(elem) for elem in files] if m])
 
     return components
 
@@ -124,7 +125,9 @@ def api_run(component_info, command, env_vars=None):
         with shell_env(**env_vars):
             output = fabric.api.local(command)
     else:
-        with fabric.api.settings(use_ssh_config=True, host_string=component_info.userAtHost), fabric.api.hide('running', 'output'), shell_env(**env_vars):
+        with fabric.api.settings(use_ssh_config=True, host_string=component_info.userAtHost), fabric.api.hide('running',
+                                                                                                              'output'), shell_env(
+                **env_vars):
             output = fabric.api.run(command)
 
     print output
