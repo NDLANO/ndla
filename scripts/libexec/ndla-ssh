@@ -1,0 +1,16 @@
+#!/usr/bin/env python
+
+# Summary: ssh into an instance in a specified environment
+# Usage: ndla ssh env
+# Provide ndla completions
+
+import sys
+from os import path
+
+me = path.abspath(__file__)
+script_directory = path.dirname(path.dirname(me))
+sys.path.insert(0, script_directory)
+
+import pyshare.ssh
+
+sys.exit(pyshare.ssh.main([path.basename(__file__).replace('-', ' ')] + sys.argv[1:]))
