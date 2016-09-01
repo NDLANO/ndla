@@ -93,6 +93,9 @@ For python scripts, only a wrapper is placed here, and the actual contents are p
 **pyshare/**
 The actual python scripts, as well as shared data or script fragments.
 
+**pyshare/test**
+Tests for the python scripts in pyshare. Using the pytest framework (http://docs.pytest.org/en/latest/) and run by typing `py.test` in the terminal. _Note: It may be run from any folder as it will search for tests recursively in all subfolders and run the ones found)._
+
 ### How to tab-complete
 In order to get tab-completion for arguments in your script, handling of the parameter `--complete` is necessary.
 The following is an example for how this is done in the `ndla-deploy` script:

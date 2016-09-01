@@ -1,5 +1,4 @@
 import argparse
-import boto3
 import fabric.api
 import os
 import re
@@ -83,6 +82,10 @@ def env_folders2():
 
 def get_available_environments(args=[]):
     return " ".join(env_folders())
+
+
+def get_available_environments2(args=[]):
+    return " ".join(env_folders2())
 
 
 def get_components_for_environment(environment):
