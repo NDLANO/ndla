@@ -9,7 +9,7 @@ from fabric.contrib.console import confirm
 
 import ndla_settings as settings
 from componentinfo import ComponentInfo
-from ndla_utils import autocomplete2, get_available_environments2, get_components_for_environment, milestone_message, \
+from ndla_utils import autocomplete2, get_available_environments, get_components_for_environment, milestone_message, \
     fail_with_message, api_run, \
     get_component_in_current_dir
 
@@ -116,7 +116,7 @@ def main(main_args):
         args = autocomplete2(args=main_args[1:],
                              description="""Deploy a component to the specified environment. If no tag is specified,
                                            the latest tag for the specified component will be deployed.""",
-                             arg_acquisition_methods=[("environment", get_available_environments2),
+                             arg_acquisition_methods=[("environment", get_available_environments),
                                                       ("component?", get_available_components),
                                                       ("tag?", lambda x: "")])
 
