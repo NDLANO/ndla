@@ -48,7 +48,7 @@ def deploy_to_server(component_info):
             "eTag": etag
         }
     }
-    response = boto3.client("codedeploy").create_deployment(applicationName=component_name, deploymentGroupName="{}.{}".format(component_info.environment, component_name), revision=revision)
+    response = boto3.client("codedeploy").create_deployment(applicationName="%s.%s" % (component_info.environment, component_name), deploymentGroupName="{}.{}".format(component_info.environment, component_name), revision=revision)
 
     if response['ResponseMetadata']['HTTPStatusCode'] != 200:
         milestone_message("Deployment failed!")
