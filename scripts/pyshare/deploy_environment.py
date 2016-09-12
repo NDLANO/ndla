@@ -1,26 +1,27 @@
 #!/usr/bin/env python
 # coding:utf-8
 
-import os
 import fabric.api
 
 import ndla_settings as settings
-import boto3
 import time
 
 from bunch import bunchify
-from ndla_utils import autocomplete2, get_available_environments, get_components_for_environment, milestone_message, fail_with_message, api_run, get_host_address, get_component_in_current_dir
 from fabric.contrib.console import confirm
 from componentinfo import ComponentInfo
+from ndla_boto3 import AWSClient
+from ndla_utils import autocomplete2, get_available_environments, get_components_for_environment, milestone_message, \
+    fail_with_message, api_run, \
+    get_component_in_current_dir
 
-def s3_get_etag(bucket, object):
-    return boto3.client("s3").head_object(Bucket=bucket, Key=object)['ETag']
+def s3_get_etag(bucket, key):
+    return AWSClient().s3.head_object(Bucket=bucket, Key=key)['ETag']
 
 def s3_list_objects(bucket, prefix=""):
     def s3_objects_sort_by_date(lst, newest_first=True):
         return sorted(lst['Contents'], key=lambda x: time.mktime(x['LastModified'].timetuple()), reverse=newest_first)
 
-    return s3_objects_sort_by_date(boto3.client("s3").list_objects_v2(Bucket=bucket, Prefix=prefix))
+    return s3_objects_sort_by_date(AWSClient().s3.list_objects_v2(Bucket=bucket, Prefix=prefix))
 
 def deploy_to_server(component_info):
     component_name = component_info.component.replace("ndla/", "")
@@ -32,6 +33,7 @@ def deploy_to_server(component_info):
 
     key = "{}/init-{}.zip".format(component_name, component_info.tag)
     # retrieve the latest release from S3 if tag is "latest"
+    AWSClient().login(component_info.environment)
     if component_info.tag == settings.latest_tag:
         objects = s3_list_objects(settings.s3_bucket_codedeploy_name, component_name)
         key = objects[0]['Key']
@@ -48,7 +50,8 @@ def deploy_to_server(component_info):
             "eTag": etag
         }
     }
-    response = boto3.client("codedeploy").create_deployment(applicationName="%s.%s" % (component_info.environment, component_name), deploymentGroupName=component_name, revision=revision)
+    response = AWSClient().codedeploy.create_deployment(applicationName="%s.%s" % (component_info.environment, component_name),
+                                                            deploymentGroupName=component_name, revision=revision)
 
     if response['ResponseMetadata']['HTTPStatusCode'] != 200:
         milestone_message("Deployment failed!")

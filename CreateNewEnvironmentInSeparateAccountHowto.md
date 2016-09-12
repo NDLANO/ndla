@@ -27,6 +27,9 @@ Locate the variable called `aws_accounts` in `ndla_settings.py`. Add the environ
 ### Insert accountId in Packer-script for generating AMI's
 Locate the json-templates for packer. _(At the time of writing is this `environments/packer/packer_instance-ami.json` and `environments/packer/packer_jumpserver-ami.json`)._ In the `builders` section locate the key `ami_users` and add the accountId for the created account to this list.
 
+### Insert accountId in bucket policy for releases bucket
+Locate the terraform config for the bucket containing releases. _(At the time of writing is this `terraform/releases/releases_s3.tf`)._ In in the file . _(At the time of writing is this `environments/packer/packer_instance-ami.json` and `environments/packer/packer_jumpserver-ami.json`)._ In the `policy` section locate the key `Principal` and add the accountId for the created account to the list using the same format as for the rest of the accounts.
+
 # Using an environment someone else has created
 
 Use the same description as you do when creating a role above, but skip down to the section called `Switch Roles Using th AWS Management Console`. You need the accountID of the newly created environment.

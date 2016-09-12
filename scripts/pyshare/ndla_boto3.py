@@ -19,11 +19,13 @@ class AWSClient(object):
     __metaclass__ = Singleton
 
     def __init__(self):
+        self._codedeploy = None
+        self._s3 = None
         self._sts = None
         self._ec2 = None
         self._aws_creds = None
 
-    def login(self, env_name):
+    def login(self, env_name=None):
         """Called in order to login to separate AWS accounts.
         Necessary before applying terraform commands as well, and thus separated into an own function rather than including in __init__"""
         if settings.aws_accounts.get(env_name):
@@ -50,6 +52,18 @@ class AWSClient(object):
             self.sts_connect()
         return self._sts
 
+    @property
+    def s3(self):
+        if self._s3 is None:
+            self.s3_connect()
+        return self._s3
+
+    @property
+    def codedeploy(self):
+        if self._codedeploy is None:
+            self.codedeploy_connect()
+        return self._codedeploy
+
     def ec2_connect(self):
         self._ec2 = boto3.client('ec2', **self._aws_creds)
         return self._ec2
@@ -57,3 +71,11 @@ class AWSClient(object):
     def sts_connect(self):
         self._sts = boto3.client('sts', **self._aws_creds)
         return self._sts
+
+    def s3_connect(self):
+        self._s3 = boto3.client('s3', **self._aws_creds)
+        return self._s3
+
+    def codedeploy_connect(self):
+        self._codedeploy = boto3.client('codedeploy', **self._aws_creds)
+        return self._codedeploy
