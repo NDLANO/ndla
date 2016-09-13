@@ -116,13 +116,13 @@ def verify_environment(command, env_name):
 #    tf_userdata_path = ["-var userdata_path={}/general_environment/cloudinit.sh".format(settings.ndla_deploy_path)]
 #    tf_postgres_password = ["-var postgres_password={}".format(random_password)]
     tf_env_name = ["-var env_name={}".format(env_name)]
-#    tf_variables = ["-var timestamp={}".format(datetime.datetime.now().strftime("%Y%m%d-%H%M%S"))]
+    tf_variables = ["-var timestamp=ts{}".format(datetime.datetime.now().strftime("%Y%m%d-%H%M%S"))]
 
     if command in [ "plan", "apply" ]:
         generate_lambda_function_zip_files()
 
     os.chdir(conf_dir)
-    command_str = " ".join(["terraform", command] + tf_access_vars + tfstate_paths + tf_env_name + [conf_dir])
+    command_str = " ".join(["terraform", command] + tf_access_vars + tfstate_paths + tf_env_name + tf_variables + [conf_dir])
     call(shlex.split(command_str))
 
 
@@ -164,7 +164,7 @@ def print_variables(env_name):
 
 
 def main(main_args):
-    available_commands = ['plan', 'apply', 'destroy', 'print_variables']
+    available_commands = ['plan', 'apply', 'refresh', 'destroy', 'print_variables']
     env = env_folders()
 
     def parse_args(args):
