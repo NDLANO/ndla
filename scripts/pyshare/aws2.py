@@ -6,7 +6,6 @@ import os
 import shlex
 import subprocess
 import sys
-from base64 import b64encode
 from subprocess import call, check_output
 from termcolor import colored
 from zipfile import ZipFile
@@ -122,12 +121,14 @@ def verify_environment(command, env_name):
         generate_lambda_function_zip_files()
 
     # releases
+    release_result = ''
     if command in ["plan", "apply"]:
+        print(
+        "Handling terraform release_bucket... Output is saved and printed at the bottom. Keep calm for some 15 seconds...")
         os.chdir(terraform_releases_dir)
         command_str = " ".join(["terraform", command])
-        print (command_str)
-        result = check_output(shlex.split(command_str))
-        print(result)
+        release_result = check_output(shlex.split(command_str))  # Capturing output to print it in the end...
+        print("Finished handling release_bucket.")
 
     # environment
     AWSClient().login(env_name)  # Login after updating releases because the releases bucket is owned by main account
@@ -135,6 +136,8 @@ def verify_environment(command, env_name):
     call(shlex.split("terraform get"))
     command_str = " ".join(["terraform", command] + tfstate_path + tf_env_name + [terraform_env_dir])
     call(shlex.split(command_str))
+
+    print(release_result.split("is called, Terraform can't guarantee this is what will execute.")[1])
 
     account_id = AWSClient().sts.get_caller_identity().get('Account')
     vpcs = AWSClient().ec2.describe_vpcs()
