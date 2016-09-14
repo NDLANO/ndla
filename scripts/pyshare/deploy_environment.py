@@ -56,7 +56,8 @@ def deploy_to_server(component_info):
     }
     response = AWSClient().codedeploy.create_deployment(
         applicationName="%s.%s" % (component_info.environment, component_name),
-        deploymentGroupName=component_name, revision=revision)
+        deploymentGroupName="{}.{}".format(component_info.environment, component_name),
+        revision=revision)
 
     if response['ResponseMetadata']['HTTPStatusCode'] != 200:
         milestone_message("Deployment failed!")

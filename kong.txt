@@ -24,13 +24,13 @@ curl -i -X POST --url localhost:8001/consumers/79febc26-4515-4112-c1d5-54c61bfc9
 ##  Testmiljø  ##
 #################
 # Pass på at url er til riktig server (api-server)
-curl -i -X POST --url localhost:8001/apis/ --data 'name=auth' --data 'upstream_url=http://10.0.8.69:30006' --data 'request_path=/auth'
+curl -i -X POST --url localhost:8001/apis/ --data 'name=auth' --data 'upstream_url=http://auth.ndla-local' --data 'request_path=/auth'
 curl -i -X POST --url localhost:8001/apis/auth/plugins/ --data 'name=key-auth' --data 'config.key_names=apikey,app-key'
 
-curl -i -X POST --url localhost:8001/apis/ --data 'name=learningpaths' --data 'upstream_url=http://10.0.8.69:30008' --data 'preserve_host=true' --data 'request_path=/learningpaths'
+curl -i -X POST --url localhost:8001/apis/ --data 'name=learningpaths' --data 'upstream_url=http://learningpath-api.ndla-local' --data 'preserve_host=true' --data 'request_path=/learningpaths'
 curl -i -X POST --url localhost:8001/apis/learningpaths/plugins/ --data 'name=key-auth' --data 'config.key_names=apikey,app-key'
 
-curl -i -X POST --url localhost:8001/apis/ --data 'name=oembed-proxy' --data 'upstream_url=http://10.0.8.69:30009' --data 'preserve_host=true' --data 'request_path=/oembed'
+curl -i -X POST --url localhost:8001/apis/ --data 'name=oembed-proxy' --data 'upstream_url=http://oembed-proxy.ndla-local' --data 'preserve_host=true' --data 'request_path=/oembed'
 curl -i -X POST --url localhost:8001/apis/oembed-proxy/plugins/ --data 'name=key-auth' --data 'config.key_names=apikey,app-key'
 
 # Opprette systembruker for learningpath-frontend
