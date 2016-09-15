@@ -1,15 +1,18 @@
 #!/usr/bin/env python
 # coding:utf-8
 
-import os
 import git
-import ndla_settings as settings
+import os
 from fabric.api import local
 from fabric.context_managers import lcd
+
+import ndla_settings as settings
+from ndla_awscodedeploypush import Push
 from ndla_utils import autocomplete2, get_components_for_environment, fail_with_message
 
 
-def get_available_components(args):
+def get_available_components():
+    # TODO: Må fjerne denne harde avhengigheten på test. Sannsynligvis bør miljøene smeltes sammen til én liste...
     return " ".join(get_components_for_environment("test"))
 
 
@@ -18,6 +21,7 @@ def verify_clean_git_repo(component_dir):
     diff = repo.index.diff(None) + repo.index.diff('HEAD')
     if len(diff) > 0:
         raise RuntimeError("{} has uncommited changes. Aborting release.".format(component_dir))
+
 
 def release(component):
     print "Releasing component {}".format(component)
@@ -43,13 +47,11 @@ def release(component):
         local("cp {}.yml {}/docker-compose.yml".format(composefile_path, codedeploy_path))
     with lcd(codedeploy_path):
         s3_filename = "{}/{}.zip".format(component_name, head_commit_id)
-        local("aws deploy push --region {} --application-name {} --s3-location s3://{}/{} --source .".format(settings.aws_region,
-                                                                                                             component_name,
-                                                                                                             settings.s3_bucket_codedeploy_name,
-                                                                                                             s3_filename))
+        Push().push("{}/.".format(codedeploy_path), settings.s3_bucket_codedeploy_name, s3_filename)
         local("rm image.tar.gz")
         local("rm docker-compose.yml")
         local("rm deploy_environment.env")
+
 
 def main(main_args):
     args = autocomplete2(args=main_args[1:],

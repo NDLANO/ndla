@@ -93,6 +93,9 @@ For python scripts, only a wrapper is placed here, and the actual contents are p
 **pyshare/**
 The actual python scripts, as well as shared data or script fragments.
 
+**pyshare/test**
+Tests for the python scripts in pyshare. Using the pytest framework (http://docs.pytest.org/en/latest/) and run by typing `py.test` in the terminal. _Note: It may be run from any folder as it will search for tests recursively in all subfolders and run the ones found)._
+
 ### How to tab-complete
 In order to get tab-completion for arguments in your script, handling of the parameter `--complete` is necessary.
 The following is an example for how this is done in the `ndla-deploy` script:
@@ -121,6 +124,10 @@ It is expected that each component has exactly one configuration file.
     HOST_BIND_PORT=5000
 
 ###How to set up a new Amazon environment
+1. If the environment is supposed to run in a separate account follow the steps specified in `CreateNewEnvironmentInSeparateAccoutnHowto.md`
+
+
+###How to set up a new Amazon environment (old version - keeping it until new version is up and running)
 
 1. Make sure you have configured these environment variables `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` og `AWS_DEFAULT_REGION`
 2. Create a new directory in `deploy/environments` with the name of the new environment: `$ mkdir new_env`

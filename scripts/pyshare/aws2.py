@@ -4,29 +4,27 @@
 import argparse
 import datetime
 import os
-import random
 import shlex
-import string
 import subprocess
-from subprocess import call
 
-import boto3
 import sys
-from netaddr import IPNetwork
+from subprocess import call, check_output
 from termcolor import colored
-from fabric.context_managers import cd
 from zipfile import ZipFile
 
 import ndla_settings as settings
 import ndla_utils
+from ndla_boto3 import AWSClient
 
-#subnet_cidrs = ["public_subnet_cidr", "private_subnet_cidr", "postgres_1_subnet_cidr", "postgres_2_subnet_cidr"]
+
+# subnet_cidrs = ["public_subnet_cidr", "private_subnet_cidr", "postgres_1_subnet_cidr", "postgres_2_subnet_cidr"]
 
 
 # def general_state_path():
 #     return "{}/general_environment/.terraform/terraform.tfstate".format(settings.ndla_deploy_path)
 #
 #
+
 def env_folders():
     return filter(lambda x: x != "local", ndla_utils.env_folders2())
 
@@ -34,9 +32,6 @@ def env_folders():
 def state_path(env_name):
     return '{}/{}/.terraform/terraform.tfstate'.format(settings.environments2_path, env_name)
 
-
-def state_backup_path(env_name):
-    return '{}/{}/.terraform/terraform.tfstate.backup'.format(settings.environments2_path, env_name)
 
 #
 # def get_terraform_value(value, state_file):
@@ -85,7 +80,7 @@ def state_backup_path(env_name):
 def generate_lambda_function_zip_files():
     old_cwd = os.getcwd()
 
-    os.chdir(settings.environments2_path + "/scripts")
+    os.chdir(settings.environments2_path + "/terraform/environment/scripts")
     with ZipFile("autoscaling_lambda_function.zip", "w") as zip:
         zip.write("autoscaling_lambda_function.py")
         zip.write("settings.py")
@@ -95,6 +90,7 @@ def generate_lambda_function_zip_files():
         zip.write("settings.py")
     os.chdir(old_cwd)
 
+
 def validate_environment():
     """Validates that necessary environment variables are set"""
     for variable in ['AWS_ACCESS_KEY_ID', 'AWS_SECRET_ACCESS_KEY', 'NDLA_DEPLOY']:
@@ -102,28 +98,58 @@ def validate_environment():
             raise EnvironmentError('You have to set the environment variable: {}'.format(variable))
 
 
+def get_name_tag(tags):
+    tagdict = dict(map(lambda x: (x['Key'], x['Value']), tags or []))
+    return tagdict.get(u'Name')
+
+
 def verify_environment(command, env_name):
     validate_environment()
 
-    conf_dir = settings.environments2_path
-#    random_password = ''.join(random.choice(string.ascii_letters + string.digits) for _ in range(15))
-#    cidrs = extract_cidrs(env_name)
+    terraform_env_dir = settings.environments2_path + "/terraform/environment"
+    terraform_releases_dir = settings.environments2_path + "/terraform/releases"
 
-    tfstate_paths = ["-state={}".format(state_path(env_name))]#, "-backup={}".format(state_backup_path(env_name))]
-    tf_access_vars = ["-var aws_access_key={}".format(os.environ.get('AWS_ACCESS_KEY_ID')),
-                      "-var aws_secret_key={}".format(os.environ.get('AWS_SECRET_ACCESS_KEY'))]
-#    tf_subnet_cidrs = terraform_subnet_cidr_variables(cidrs)
-#    tf_userdata_path = ["-var userdata_path={}/general_environment/cloudinit.sh".format(settings.ndla_deploy_path)]
-#    tf_postgres_password = ["-var postgres_password={}".format(random_password)]
+    #    random_password = ''.join(random.choice(string.ascii_letters + string.digits) for _ in range(15))
+    #    cidrs = extract_cidrs(env_name)
+
+    tfstate_path = ["-state={}".format(state_path(env_name))]
+    #    tf_subnet_cidrs = terraform_subnet_cidr_variables(cidrs)
+    #    tf_userdata_path = ["-var userdata_path={}/general_environment/cloudinit.sh".format(settings.ndla_deploy_path)]
+    #    tf_postgres_password = ["-var postgres_password={}".format(random_password)]
     tf_env_name = ["-var env_name={}".format(env_name)]
     tf_variables = ["-var timestamp=ts{}".format(datetime.datetime.now().strftime("%Y%m%d-%H%M%S"))]
 
-    if command in [ "plan", "apply" ]:
+    if command in ["plan", "apply"]:
         generate_lambda_function_zip_files()
 
-    os.chdir(conf_dir)
-    command_str = " ".join(["terraform", command] + tf_access_vars + tfstate_paths + tf_env_name + tf_variables + [conf_dir])
+    # Håndtering av releases kommentert ut fordi det ikke fungerer å kombinere med allerede eksisterende bucket. Og hele rutinen må tenkes en gang til ift. hvordan vi skal håndtere remote state...
+    # releases
+    # release_result = ''
+    # if command in ["plan", "apply"]:
+    #     print(
+    #     "Handling terraform release_bucket... Output is saved and printed at the bottom. Keep calm for some 15 seconds...")
+    #     os.chdir(terraform_releases_dir)
+    #     command_str = " ".join(["terraform", command])
+    #     release_result = check_output(shlex.split(command_str))  # Capturing output to print it in the end...
+    #     print("Finished handling release_bucket.")
+
+    # environment
+    AWSClient().login(env_name)  # Login after updating releases because the releases bucket is owned by main account
+    os.chdir(terraform_env_dir)
+    call(shlex.split("terraform get"))
+    command_str = " ".join(["terraform", command] + tfstate_path + tf_env_name + tf_variables + [terraform_env_dir])
     call(shlex.split(command_str))
+
+    # if command in ["plan", "apply"]:
+    #     print(release_result.split("is called, Terraform can't guarantee this is what will execute.")[1])
+
+    account_id = AWSClient().sts.get_caller_identity().get('Account')
+    vpcs = AWSClient().ec2.describe_vpcs()
+    print ("\nAccount used for env {}: {} containing the following vpc's:".format(colored(env_name, attrs=['bold']),
+                                                                                  colored(account_id, 'yellow')))
+    print ('\n'.join(
+        '{} - (id:{})'.format(colored(get_name_tag(vpc.get(u'Tags')), 'cyan'), vpc.get(u'VpcId')) for vpc in
+        vpcs.get(u'Vpcs')))
 
 
 def get_output(variable, env_name):
@@ -169,14 +195,14 @@ def main(main_args):
 
     def parse_args(args):
         parser = argparse.ArgumentParser(
-                prog="ndla aws",
-                description="Script for verifying an environment on amazon",
-                epilog="""Examples:
+            prog="ndla aws",
+            description="Script for verifying an environment on amazon",
+            epilog="""Examples:
             $ {prog} plan <env> # Verify that all services in the environment <env> are running.
             $ {prog} apply <env> # Verify that all service in the environment <env> are running, create non-existing services, and start non-running services.
             $ {prog} destroy <env> # Removes all services in the environment <env>. Has to be verified.
             """.format(prog="ndla aws-verify"),
-                formatter_class=argparse.RawDescriptionHelpFormatter
+            formatter_class=argparse.RawDescriptionHelpFormatter
         )
         parser.add_argument('command', help='|'.join(available_commands))
         parser.add_argument('env', help='environment')
