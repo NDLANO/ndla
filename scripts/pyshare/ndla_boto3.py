@@ -19,6 +19,9 @@ class AWSClient(object):
     __metaclass__ = Singleton
 
     def __init__(self):
+        self._delete_values()
+
+    def _delete_values(self):
         self._codedeploy = None
         self._s3 = None
         self._sts = None
@@ -28,6 +31,7 @@ class AWSClient(object):
     def login(self, env_name=None):
         """Called in order to login to separate AWS accounts.
         Necessary before applying terraform commands as well, and thus separated into an own function rather than including in __init__"""
+        self._delete_values()  # If relogin, clients must be invalidated.
         if settings.aws_accounts.get(env_name):
             role_arn = "arn:aws:iam::{}:role/adminAccess".format(settings.aws_accounts.get(env_name))
             client = boto3.client('sts')
@@ -43,39 +47,39 @@ class AWSClient(object):
     @property
     def ec2(self):
         if self._ec2 is None:
-            self.ec2_connect()
+            self._ec2_connect()
         return self._ec2
 
     @property
     def sts(self):
         if self._sts is None:
-            self.sts_connect()
+            self._sts_connect()
         return self._sts
 
     @property
     def s3(self):
         if self._s3 is None:
-            self.s3_connect()
+            self._s3_connect()
         return self._s3
 
     @property
     def codedeploy(self):
         if self._codedeploy is None:
-            self.codedeploy_connect()
+            self._codedeploy_connect()
         return self._codedeploy
 
-    def ec2_connect(self):
+    def _ec2_connect(self):
         self._ec2 = boto3.client('ec2', **self._aws_creds)
         return self._ec2
 
-    def sts_connect(self):
+    def _sts_connect(self):
         self._sts = boto3.client('sts', **self._aws_creds)
         return self._sts
 
-    def s3_connect(self):
+    def _s3_connect(self):
         self._s3 = boto3.client('s3', **self._aws_creds)
         return self._s3
 
-    def codedeploy_connect(self):
+    def _codedeploy_connect(self):
         self._codedeploy = boto3.client('codedeploy', **self._aws_creds)
         return self._codedeploy
