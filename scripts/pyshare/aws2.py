@@ -122,15 +122,16 @@ def verify_environment(command, env_name):
     if command in ["plan", "apply"]:
         generate_lambda_function_zip_files()
 
+    # Håndtering av releases kommentert ut fordi det ikke fungerer å kombinere med allerede eksisterende bucket. Og hele rutinen må tenkes en gang til ift. hvordan vi skal håndtere remote state...
     # releases
-    release_result = ''
-    if command in ["plan", "apply"]:
-        print(
-        "Handling terraform release_bucket... Output is saved and printed at the bottom. Keep calm for some 15 seconds...")
-        os.chdir(terraform_releases_dir)
-        command_str = " ".join(["terraform", command])
-        release_result = check_output(shlex.split(command_str))  # Capturing output to print it in the end...
-        print("Finished handling release_bucket.")
+    # release_result = ''
+    # if command in ["plan", "apply"]:
+    #     print(
+    #     "Handling terraform release_bucket... Output is saved and printed at the bottom. Keep calm for some 15 seconds...")
+    #     os.chdir(terraform_releases_dir)
+    #     command_str = " ".join(["terraform", command])
+    #     release_result = check_output(shlex.split(command_str))  # Capturing output to print it in the end...
+    #     print("Finished handling release_bucket.")
 
     # environment
     AWSClient().login(env_name)  # Login after updating releases because the releases bucket is owned by main account
@@ -139,8 +140,8 @@ def verify_environment(command, env_name):
     command_str = " ".join(["terraform", command] + tfstate_path + tf_env_name + tf_variables + [terraform_env_dir])
     call(shlex.split(command_str))
 
-    if command in ["plan", "apply"]:
-        print(release_result.split("is called, Terraform can't guarantee this is what will execute.")[1])
+    # if command in ["plan", "apply"]:
+    #     print(release_result.split("is called, Terraform can't guarantee this is what will execute.")[1])
 
     account_id = AWSClient().sts.get_caller_identity().get('Account')
     vpcs = AWSClient().ec2.describe_vpcs()
