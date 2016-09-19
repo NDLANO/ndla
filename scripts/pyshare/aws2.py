@@ -174,6 +174,9 @@ def print_variables(env_name):
     Database master user={postgres_user}
     Database master password={postgres_password}
 
+    # Elasticsearch
+    Elasticsearch-endpoint={elastic_endpoint}
+
     # IP-adresses
     Exposed (proxy) server={proxyserver_ip_public}, (internal:{proxyserver_ip_internal})
     DNS_SERVER=10.0.0.2
@@ -186,7 +189,8 @@ def print_variables(env_name):
                postgres_name=get_output("postgres_name", env_name),
                postgres_endpoint=get_output("postgres_endpoint", env_name),
                postgres_user=get_output("postgres_user", env_name),
-               postgres_password=get_output("postgres_password", env_name))
+               postgres_password=get_output("postgres_password", env_name),
+               elastic_endpoint=get_output("elasticsearch_endpoint", env_name))
 
 
 def main(main_args):
