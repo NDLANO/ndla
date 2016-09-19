@@ -9,3 +9,4 @@ fabric
 GitPython
 argparse
 requests
+sshtunnel
