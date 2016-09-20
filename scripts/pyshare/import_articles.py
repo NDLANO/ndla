@@ -58,8 +58,11 @@ def stop_ssh_forwarding(forwarder):
 def get_host_and_port(env, ssh_forwarder=None):
     if env == ndla_settings.local_environment:
         return os.environ.get("DOCKER_ADDR"), "30002"
-    elif ssh_forwarder:
-        return ssh_forwarder.local_bind_host, ssh_forwarder.local_bind_port
+    else:
+        if ssh_forwarder:
+            return ssh_forwarder.local_bind_host, ssh_forwarder.local_bind_port
+        else:
+            print "SSH forwarding must be set up if importing an environment other than local"
 
 def import_node(node_id, host, port):
     url = "http://%s:%s/intern/import/%d" % (host, port, node_id)
@@ -114,7 +117,6 @@ def import_articles(main_args):
             print "Failed to set up ssh forwarding to %s" % (settings['env'])
 
     article_api_address, article_api_port = get_host_and_port(settings['env'], ssh_forwarder)
-    print article_api_address, article_api_port
     try:
         print "{"
         # Import loop
