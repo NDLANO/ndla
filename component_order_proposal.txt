@@ -13,7 +13,6 @@ image-api
 article-api
 learningpath-api
 learningpath-frontend
-ndla-styleguide
 ndla-frontend
 article-oembed
 audio-api
