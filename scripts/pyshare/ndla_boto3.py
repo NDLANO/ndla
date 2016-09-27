@@ -27,6 +27,7 @@ class AWSClient(object):
         self._sts = None
         self._ec2 = None
         self._aws_creds = None
+        self._ec2_resource = None
 
     def login(self, env_name=None):
         """Called in order to login to separate AWS accounts.
@@ -47,39 +48,49 @@ class AWSClient(object):
     @property
     def ec2(self):
         if self._ec2 is None:
-            self._ec2_connect()
+            self._ec2 = self._connect('ec2')
         return self._ec2
 
     @property
     def sts(self):
         if self._sts is None:
-            self._sts_connect()
+            self._sts = self._connect('sts')
         return self._sts
 
     @property
     def s3(self):
         if self._s3 is None:
-            self._s3_connect()
+            self._s3 = self._connect('s3')
         return self._s3
 
     @property
     def codedeploy(self):
         if self._codedeploy is None:
-            self._codedeploy_connect()
+            self._codedeploy = self._connect('codedeploy')
         return self._codedeploy
 
-    def _ec2_connect(self):
-        self._ec2 = boto3.client('ec2', **self._aws_creds)
-        return self._ec2
+    @property
+    def ec2_resource(self):
+        if self._ec2_resource is None:
+            self._ec2_resource = self._connect_resource('ec2')
+        return self._ec2_resource
 
-    def _sts_connect(self):
-        self._sts = boto3.client('sts', **self._aws_creds)
-        return self._sts
+    def _connect(self, service):
+        try:
+            client = boto3.client(service, **self._aws_creds)
+        except TypeError:
+            if self._aws_creds is None:
+                raise Exception("You have to login using AWSClient.login before referencing any of the clients.")
+            else:
+                raise
+        return client
 
-    def _s3_connect(self):
-        self._s3 = boto3.client('s3', **self._aws_creds)
-        return self._s3
-
-    def _codedeploy_connect(self):
-        self._codedeploy = boto3.client('codedeploy', **self._aws_creds)
-        return self._codedeploy
+    def _connect_resource(self, service):
+        try:
+            resource = boto3.resource(service, **self._aws_creds)
+        except TypeError:
+            if self._aws_creds is None:
+                raise Exception("You have to login using AWSClient.login before referencing any of the clients or resources.")
+            else:
+                raise
+        return resource
