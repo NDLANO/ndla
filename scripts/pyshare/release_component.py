@@ -41,7 +41,6 @@ def release(component):
         with open("{}/deploy_environment.env".format(codedeploy_path), "w") as f:
             f.write("TAG=%s\n" % head_commit_id)
             f.write("COMPONENT_NAME=%s\n" % (component_name))
-            f.write(open("{}/build.properties".format(component_dir)).read())
 
         composefile_path = os.path.join(settings.environments_path, settings.test_environment, component)
         local("cp {}.yml {}/docker-compose.yml".format(composefile_path, codedeploy_path))
