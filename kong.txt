@@ -4,13 +4,16 @@ Kjøres fra serveren som Kong kjører på (api-serveren):
 ##   Staging   ##
 #################
 # Pass på at url er til riktig server (api-server)
-curl -i -X POST --url localhost:8001/apis/ --data 'name=auth' --data 'upstream_url=http://10.0.7.102:30006' --data 'request_path=/auth'
+curl -i -X DELETE --url localhost:8001/apis/auth/
+curl -i -X POST --url localhost:8001/apis/ --data 'name=auth' --data 'upstream_url=http://10.0.7.72:30006' --data 'request_path=/auth'
 curl -i -X POST --url localhost:8001/apis/auth/plugins/ --data 'name=key-auth' --data 'config.key_names=apikey,app-key'
 
-curl -i -X POST --url localhost:8001/apis/ --data 'name=learningpaths' --data 'upstream_url=http://10.0.7.102:30008' --data 'preserve_host=true' --data 'request_path=/learningpaths'
+curl -i -X DELETE --url localhost:8001/apis/learningpaths/
+curl -i -X POST --url localhost:8001/apis/ --data 'name=learningpaths' --data 'upstream_url=http://10.0.7.72:30008' --data 'preserve_host=true' --data 'request_path=/learningpaths'
 curl -i -X POST --url localhost:8001/apis/learningpaths/plugins/ --data 'name=key-auth' --data 'config.key_names=apikey,app-key'
 
-curl -i -X POST --url localhost:8001/apis/ --data 'name=oembed-proxy' --data 'upstream_url=http://10.0.7.102:30009' --data 'preserve_host=true' --data 'request_path=/oembed'
+curl -i -X DELETE --url localhost:8001/apis/oembed-proxy/
+curl -i -X POST --url localhost:8001/apis/ --data 'name=oembed-proxy' --data 'upstream_url=http://10.0.7.72:30009' --data 'preserve_host=true' --data 'request_path=/oembed'
 curl -i -X POST --url localhost:8001/apis/oembed-proxy/plugins/ --data 'name=key-auth' --data 'config.key_names=apikey,app-key'
 
 # Opprette systembruker for learningpath-frontend
@@ -18,18 +21,21 @@ curl -i -X POST --url localhost:8001/apis/oembed-proxy/plugins/ --data 'name=key
 curl -i -X POST --url localhost:8001/consumers --data "custom_id=learningpath-frontend"
 
 # Lage api-nøkkel for learningpath-frontend --> Output er api-nøkkel.
-curl -i -X POST --url localhost:8001/consumers/79febc26-4515-4112-c1d5-54c61bfc91b3/key-auth --data 'key=ndlalearningpathfrontend'
+curl -i -X POST --url localhost:8001/consumers/3d9527fc-5fd0-46e6-89e7-d277ca6df1ff/key-auth --data 'key=ndlalearningpathfrontend'
 
 #################
 ##  Testmiljø  ##
 #################
 # Pass på at url er til riktig server (api-server)
+curl -i -X DELETE --url localhost:8001/apis/auth/
 curl -i -X POST --url localhost:8001/apis/ --data 'name=auth' --data 'upstream_url=http://10.0.8.125:30006' --data 'request_path=/auth'
 curl -i -X POST --url localhost:8001/apis/auth/plugins/ --data 'name=key-auth' --data 'config.key_names=apikey,app-key'
 
+curl -i -X DELETE --url localhost:8001/apis/learningpaths/
 curl -i -X POST --url localhost:8001/apis/ --data 'name=learningpaths' --data 'upstream_url=http://10.0.8.125:30008' --data 'preserve_host=true' --data 'request_path=/learningpaths'
 curl -i -X POST --url localhost:8001/apis/learningpaths/plugins/ --data 'name=key-auth' --data 'config.key_names=apikey,app-key'
 
+curl -i -X DELETE --url localhost:8001/apis/oembed-proxy/
 curl -i -X POST --url localhost:8001/apis/ --data 'name=oembed-proxy' --data 'upstream_url=http://10.0.8.125:30009' --data 'preserve_host=true' --data 'request_path=/oembed'
 curl -i -X POST --url localhost:8001/apis/oembed-proxy/plugins/ --data 'name=key-auth' --data 'config.key_names=apikey,app-key'
 
