@@ -6,14 +6,15 @@ import datetime
 import os
 import shlex
 import subprocess
-
 import sys
-from subprocess import call, check_output
-from termcolor import colored
+from subprocess import call
+from termcolor import colored, cprint
 from zipfile import ZipFile
 
 import ndla_settings as settings
 import ndla_utils
+from componentinfo import ComponentInfo
+from deploy_environment import deploy
 from ndla_boto3 import AWSClient
 
 
@@ -24,6 +25,7 @@ from ndla_boto3 import AWSClient
 #     return "{}/general_environment/.terraform/terraform.tfstate".format(settings.ndla_deploy_path)
 #
 #
+
 
 def env_folders():
     return filter(lambda x: x != "local", ndla_utils.env_folders2())
@@ -143,6 +145,30 @@ def verify_environment(command, env_name):
     # if command in ["plan", "apply"]:
     #     print(release_result.split("is called, Terraform can't guarantee this is what will execute.")[1])
 
+    if command in ["apply"]:
+        make_initial_deploys(env_name)
+
+    print_accountinfo(env_name)
+
+
+def make_initial_deploys(env_name):
+    cprint("\nChecking initial deployments:", attrs=['bold'])
+    for application_name in AWSClient().codedeploy.list_applications()[u'applications']:
+        dep_group = \
+            AWSClient().codedeploy.list_deployment_groups(applicationName=application_name)[u'deploymentGroups'][0]
+        component_name = application_name.split(".")[1]
+        if (application_name.startswith(env_name) and
+                    len(AWSClient().codedeploy.list_deployments(applicationName=application_name,
+                                                                deploymentGroupName=dep_group,
+                                                                includeOnlyStatuses=['Succeeded'])[
+                            u'deployments']) == 0):
+            print("No succeeded deployment found for {} in {}. Deploying it.".format(component_name, env_name))
+            deploy(ComponentInfo(env_name, component_name, 'latest'))
+        else:
+            print("Succeeded deployment found for {} in {}. Leaving it be".format(component_name, env_name))
+
+
+def print_accountinfo(env_name):
     account_id = AWSClient().sts.get_caller_identity().get('Account')
     vpcs = AWSClient().ec2.describe_vpcs()
     print ("\nAccount used for env {}: {} containing the following vpc's:".format(colored(env_name, attrs=['bold']),

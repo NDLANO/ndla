@@ -69,8 +69,7 @@ def deploy_to_server(component_info):
 def deploy(component_info):
     component_info.verify_for_deployment()
     milestone_message(
-        "Deploying {}:{} to {} ({})".format(component_info.component, component_info.tag, component_info.environment,
-                                            component_info.userAtHost))
+        "Deploying {}:{} to {}".format(component_info.component, component_info.tag, component_info.environment))
 
     if component_info.is_local_env():
         print "How to deploy to local?!"
