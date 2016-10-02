@@ -10,3 +10,4 @@ GitPython
 argparse
 requests
 awscli
+psycopg2

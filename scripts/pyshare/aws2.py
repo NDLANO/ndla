@@ -6,14 +6,20 @@ import datetime
 import os
 import shlex
 import subprocess
-
+import re
 import sys
+
 from subprocess import call, check_output
 from termcolor import colored
 from zipfile import ZipFile
+from sshtunnel import SSHTunnelForwarder
+from time import sleep
 
 import ndla_settings as settings
 import ndla_utils
+import ssh
+from database import Database
+
 from ndla_boto3 import AWSClient
 
 
@@ -109,7 +115,7 @@ def verify_environment(command, env_name):
     terraform_env_dir = settings.environments2_path + "/terraform/environment"
     terraform_releases_dir = settings.environments2_path + "/terraform/releases"
 
-    #    random_password = ''.join(random.choice(string.ascii_letters + string.digits) for _ in range(15))
+    random_password = ndla_utils.password_with_length(15)
     #    cidrs = extract_cidrs(env_name)
 
     tfstate_path = ["-state={}".format(state_path(env_name))]
@@ -118,6 +124,7 @@ def verify_environment(command, env_name):
     #    tf_postgres_password = ["-var postgres_password={}".format(random_password)]
     tf_env_name = ["-var env_name={}".format(env_name)]
     tf_variables = ["-var timestamp=ts{}".format(datetime.datetime.now().strftime("%Y%m%d-%H%M%S"))]
+    tf_postgres_password = ["-var postgres_password={}".format(random_password)]
 
     if command in ["plan", "apply"]:
         generate_lambda_function_zip_files()
@@ -137,11 +144,16 @@ def verify_environment(command, env_name):
     AWSClient().login(env_name)  # Login after updating releases because the releases bucket is owned by main account
     os.chdir(terraform_env_dir)
     call(shlex.split("terraform get"))
-    command_str = " ".join(["terraform", command] + tfstate_path + tf_env_name + tf_variables + [terraform_env_dir])
+    command_str = " ".join(["terraform", command] + tfstate_path + tf_env_name + tf_variables + tf_postgres_password + [terraform_env_dir])
+    print "Calling command %s" % command_str
     call(shlex.split(command_str))
 
     # if command in ["plan", "apply"]:
     #     print(release_result.split("is called, Terraform can't guarantee this is what will execute.")[1])
+
+    # Prepare all created databases
+    if command == "apply":
+        prepare_databases(env_name)
 
     account_id = AWSClient().sts.get_caller_identity().get('Account')
     vpcs = AWSClient().ec2.describe_vpcs()
@@ -150,6 +162,31 @@ def verify_environment(command, env_name):
     print ('\n'.join(
         '{} - (id:{})'.format(colored(get_name_tag(vpc.get(u'Tags')), 'cyan'), vpc.get(u'VpcId')) for vpc in
         vpcs.get(u'Vpcs')))
+
+
+def prepare_databases(env_name):
+    databases = [x for x in get_output_list(env_name) if "postgres" in x]
+    for database in databases:
+        db_details = extract_db_details(database)
+        user_password = ndla_utils.password_with_length(15)
+        jump_server = ssh.get_public_ip_for_component(env_name, "jumpserver")
+
+        with SSHTunnelForwarder(jump_server, ssh_username="ndla", remote_bind_address=(db_details["host"], db_details["port"])) as tunnel:
+            database = Database(tunnel.local_bind_host, tunnel.local_bind_port, db_details["database"], db_details["user"], db_details["password"])
+            database.create_schema_and_user_if_not_existing(db_details["schema"], user_password)
+
+
+def extract_db_details(line):
+    match = re.match("(.*)-postgres = (.*)/(.*)/(.*):(\d+)/(.*)", line)
+    if not match:
+        raise Exception("Not able to extract db-information from input")
+
+    return {"schema": match.group(1).replace("-", "_"),
+            "user": match.group(2),
+            "password": match.group(3),
+            "host": match.group(4),
+            "port": int(match.group(5)),
+            "database": match.group(6)}
 
 
 def get_output(variable, env_name):
@@ -161,36 +198,38 @@ def get_output(variable, env_name):
                        'red')
 
 
+def get_output_list(env_name):
+    path = state_path(env_name)
+    try:
+        output = subprocess.check_output(['terraform', 'output', "-state={}".format(path)]).rstrip()
+        return output.split('\n')
+    except subprocess.CalledProcessError:
+        return colored('ERROR - Could not read outputs from environment {}. (statefile={})'.format(env_name, path), 'red')
+
+
 def print_variables(env_name):
     validate_environment()
 
-    print """
-    # S3
-    STORAGE_NAME={s3_bucketname}
+    prepare_databases(env_name)
 
-    # PostgreSQL
-    Databasenavn={postgres_name}
-    Database-endpoint={postgres_endpoint}
-    Database master user={postgres_user}
-    Database master password={postgres_password}
-
-    # Elasticsearch
-    Elasticsearch-endpoint={elastic_endpoint}
-
-    # IP-adresses
-    Exposed (proxy) server={proxyserver_ip_public}, (internal:{proxyserver_ip_internal})
-    DNS_SERVER=10.0.0.2
-    API-server={apiserver_ip}
-
-    """.format(s3_bucketname=get_output("s3_bucketname", env_name),
-               proxyserver_ip_public=get_output("proxyserver_ip_public", env_name),
-               proxyserver_ip_internal=get_output("proxyserver_ip_internal", env_name),
-               apiserver_ip=get_output("apiserver_ip", env_name),
-               postgres_name=get_output("postgres_name", env_name),
-               postgres_endpoint=get_output("postgres_endpoint", env_name),
-               postgres_user=get_output("postgres_user", env_name),
-               postgres_password=get_output("postgres_password", env_name),
-               elastic_endpoint=get_output("elasticsearch_endpoint", env_name))
+    # print """
+    # # DB-Users
+    # DB-Users={}
+    #
+    # # IP-adresses
+    # Exposed (proxy) server={proxyserver_ip_public}, (internal:{proxyserver_ip_internal})
+    # DNS_SERVER=10.0.0.2
+    # API-server={apiserver_ip}
+    #
+    # """.format(s3_bucketname=get_output("s3_bucketname", env_name),
+    #            proxyserver_ip_public=get_output("proxyserver_ip_public", env_name),
+    #            proxyserver_ip_internal=get_output("proxyserver_ip_internal", env_name),
+    #            apiserver_ip=get_output("apiserver_ip", env_name),
+    #            postgres_name=get_output("postgres_name", env_name),
+    #            postgres_endpoint=get_output("postgres_endpoint", env_name),
+    #            postgres_user=get_output("postgres_user", env_name),
+    #            postgres_password=get_output("postgres_password", env_name),
+    #            elastic_endpoint=get_output("elasticsearch_endpoint", env_name))
 
 
 def main(main_args):

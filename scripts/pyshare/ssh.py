@@ -73,11 +73,28 @@ def get_selection(start, end, default=0):
 
     return selection
 
+
 def find_jumpserver(servers):
     index = [i for i, x in enumerate(servers) if "jumpserver" in x["name"]]
     if not index:
         return None
     return servers.pop(index[0])
+
+
+def get_public_ip_for_component(env, component_name):
+    servers = get_servers(env, False)
+    index = [i for i, x in enumerate(servers) if component_name in x["name"]]
+    if not index:
+        return None
+    return servers.pop(index[0]).get("public_ip")
+
+
+def get_private_ip_for_component(env, component_name):
+    servers = get_servers(env, False)
+    index = [i for i, x in enumerate(servers) if component_name in x["name"]]
+    if not index:
+        return None
+    return servers.pop(index[0]).get("private_ip")
 
 
 def main(args):
