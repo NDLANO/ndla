@@ -13,12 +13,12 @@ from subprocess import call, check_output
 from termcolor import colored
 from zipfile import ZipFile
 from sshtunnel import SSHTunnelForwarder
-from time import sleep
 
 import ndla_settings as settings
 import ndla_utils
 import ssh
 from database import Database
+from s3 import S3
 
 from ndla_boto3 import AWSClient
 
@@ -151,7 +151,7 @@ def verify_environment(command, env_name):
     # if command in ["plan", "apply"]:
     #     print(release_result.split("is called, Terraform can't guarantee this is what will execute.")[1])
 
-    # Prepare all created databases
+    # Prepare all databases
     if command == "apply":
         prepare_databases(env_name)
 
@@ -173,7 +173,12 @@ def prepare_databases(env_name):
 
         with SSHTunnelForwarder(jump_server, ssh_username="ndla", remote_bind_address=(db_details["host"], db_details["port"])) as tunnel:
             database = Database(tunnel.local_bind_host, tunnel.local_bind_port, db_details["database"], db_details["user"], db_details["password"])
-            database.create_schema_and_user_if_not_existing(db_details["schema"], user_password)
+            user_created = database.create_schema_and_user_if_not_existing(db_details["schema"], user_password)
+
+        if user_created:
+            db_details["user"] = db_details["schema"]
+            db_details["password"] = user_password
+            S3(env_name, "secrets.ndla").upload_as_json(db_details)
 
 
 def extract_db_details(line):
@@ -210,7 +215,6 @@ def get_output_list(env_name):
 def print_variables(env_name):
     validate_environment()
 
-    prepare_databases(env_name)
 
     # print """
     # # DB-Users

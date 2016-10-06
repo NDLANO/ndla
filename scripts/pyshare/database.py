@@ -19,6 +19,7 @@ class Database(object):
         connection_string = "host='{}' port='{}' dbname='{}' user='{}' password='{}'".format(self.host, self.port, self.db_name, self.user, self.password)
         conn = psycopg2.connect(connection_string)
         cur = conn.cursor()
+        user_created = False
 
         if not self.user_and_schema_exists(cur, user_schema):
             print "Creating SCHEMA={} for USER={} with PASSWORD={}".format(user_schema, user_schema, password)
@@ -30,9 +31,11 @@ class Database(object):
             cur.execute("GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA {} TO {};".format(user_schema, user_schema))
             cur.execute("GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA {} TO {};".format(user_schema, user_schema))
             conn.commit()
+            user_created = True
 
         cur.close()
         conn.close()
+        return user_created
 
     @staticmethod
     def user_and_schema_exists(cursor, user_name):
