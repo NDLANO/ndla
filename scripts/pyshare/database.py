@@ -22,7 +22,6 @@ class Database(object):
         user_created = False
 
         if not self.user_and_schema_exists(cur, user_schema):
-            print "Creating SCHEMA={} for USER={} with PASSWORD={}".format(user_schema, user_schema, password)
             cur.execute("CREATE SCHEMA {};".format(user_schema))
             cur.execute("CREATE USER {} with PASSWORD '{}';".format(user_schema, password))
             cur.execute("GRANT CONNECT ON DATABASE {} to {};".format(self.db_name, user_schema))
