@@ -15,7 +15,7 @@ serverlist_file = "/tmp/ndlaservers"
 local_file_update_interval = 60 * 30  # 30 minutes
 
 
-def store_local(servers, env):
+def _store_local(servers, env):
     obj = json.dumps({
         "updated": int(time()),
         "servers": servers
@@ -25,7 +25,7 @@ def store_local(servers, env):
         f.write(obj)
 
 
-def get_local(env):
+def _get_local(env):
     filename = "%s.%s" % (serverlist_file, env)
 
     if not os.path.isfile(filename):
@@ -38,7 +38,8 @@ def get_local(env):
 def retrieve_server_list(env):
     servers = []
     AWSClient().login(env)
-    instances = AWSClient().ec2_resource.instances.filter(Filters=[{"Name": "instance-state-name", "Values": ["running"]}])
+    instances = AWSClient().ec2_resource.instances.filter(
+        Filters=[{"Name": "instance-state-name", "Values": ["running"]}])
     for instance in instances:
         tags = {k: v for k, v in map(lambda x: (x["Key"].lower(), x["Value"]), instance.tags)}
 
@@ -46,19 +47,19 @@ def retrieve_server_list(env):
             continue
 
         entry = {"name": tags["name"], "public_ip": instance.public_ip_address,
-                 "private_ip": instance.private_ip_address}
+                 "private_ip": instance.private_ip_address, "instance_id": instance.instance_id}
         servers.append(entry)
 
     servers = sorted(servers, key=lambda x: x["name"])
-    store_local(servers, env)
+    _store_local(servers, env)
     return servers
 
 
-def get_servers(env, force_update):
+def _get_servers(env, force_update):
     if force_update:
         return retrieve_server_list(env)
 
-    obj = get_local(env)
+    obj = _get_local(env)
     if not obj:
         return retrieve_server_list(env)
 
@@ -68,7 +69,7 @@ def get_servers(env, force_update):
     return obj["servers"]
 
 
-def get_selection(start, end, default=0):
+def _get_selection(start, end, default=0):
     print "Select server (%d-%d)[%d]:" % (start, end, default),
     selection = raw_input()
     selection = default if len(selection) == 0 else int(selection)
@@ -80,7 +81,7 @@ def get_selection(start, end, default=0):
     return selection
 
 
-def find_jumpserver(servers):
+def _find_jumpserver(servers):
     index = [i for i, x in enumerate(servers) if "jumpserver" in x["name"]]
     if not index:
         return None
@@ -101,16 +102,16 @@ def main(args):
     parser.add_argument("-r", "--random", help="select a random instance", action="store_true")
     parser.add_argument("-j", "--jumpserver", help="select the jumpserver", action="store_true")
     parser.add_argument("-f", "--force-update",
-                        help="force update the local server list (%s.environment)" % (serverlist_file),
+                        help="force update the local server list (%s.environment)" % serverlist_file,
                         action="store_true")
     parser.add_argument("-L", "--listen", metavar="<local port>:<remote host>:<remote port>",
                         help="Specifies that the given port on the local (client) host is to be forwarded to the given host and port on the remote side (equivalent to ssh -L).")
     args = parser.parse_args()
 
-    servers = get_servers(args.environment, args.force_update)
+    servers = _get_servers(args.environment, args.force_update)
 
     # Find the jumpserver entry, exit if not found
-    jumpserver = find_jumpserver(servers)
+    jumpserver = _find_jumpserver(servers)
     if not jumpserver:
         print "Could not find jumpserver for environment %s" % (args.environment)
         return 1
@@ -127,7 +128,7 @@ def main(args):
     else:
         for i, r in enumerate(servers):
             print i, r
-        selection = get_selection(0, len(servers) - 1)
+        selection = _get_selection(0, len(servers) - 1)
 
     if not args.listen:
         extra_params = []
