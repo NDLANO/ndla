@@ -75,17 +75,8 @@ def env_folders():
             os.path.isdir(os.path.join(settings.environments_path, name))]
 
 
-def env_folders2():
-    return [name for name in os.listdir(settings.environments2_path) if
-            os.path.isdir(os.path.join(settings.environments2_path, name))]
-
-
 def get_available_environments(args=[]):
     return " ".join(env_folders())
-
-
-def get_available_environments2(args=[]):
-    return " ".join(env_folders2())
 
 
 def get_components_for_environment(environment):
@@ -143,6 +134,10 @@ def fail_with_message(message):
 
 def milestone_message(message):
     print colored(">>> " + message, "green")
+
+
+def warning_message(message):
+    print colored(">>> " + message, "yellow")
 
 
 def log_message(message):

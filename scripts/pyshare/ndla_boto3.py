@@ -22,12 +22,14 @@ class AWSClient(object):
         self._delete_values()
 
     def _delete_values(self):
+        self._elb = None
         self._codedeploy = None
         self._s3 = None
         self._sts = None
         self._ec2 = None
         self._aws_creds = None
         self._ec2_resource = None
+        self._autoscaling = None
 
     def login(self, env_name=None):
         """Called in order to login to separate AWS accounts.
@@ -75,6 +77,18 @@ class AWSClient(object):
             self._ec2_resource = self._connect_resource('ec2')
         return self._ec2_resource
 
+    @property
+    def autoscaling(self):
+        if self._autoscaling is None:
+            self._autoscaling = self._connect('autoscaling')
+        return self._autoscaling
+
+    @property
+    def elb(self):
+        if self._elb is None:
+            self._elb = self._connect('elb')
+        return self._elb
+
     def _connect(self, service):
         try:
             client = boto3.client(service, **self._aws_creds)
@@ -90,7 +104,8 @@ class AWSClient(object):
             resource = boto3.resource(service, **self._aws_creds)
         except TypeError:
             if self._aws_creds is None:
-                raise Exception("You have to login using AWSClient.login before referencing any of the clients or resources.")
+                raise Exception(
+                    "You have to login using AWSClient.login before referencing any of the clients or resources.")
             else:
                 raise
         return resource

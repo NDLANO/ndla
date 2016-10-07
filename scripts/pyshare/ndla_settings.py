@@ -1,4 +1,3 @@
-
 # coding=utf-8
 """
 General settings for use in NDLA-scripts
@@ -7,14 +6,15 @@ General settings for use in NDLA-scripts
 import os
 from termcolor import colored
 
-aws_accounts = {'prodrst': 950645517739}
+aws_accounts = {'prodrst2': 950645517739,
+                'prodrst': 950645517739}
 
 ndla_deploy_path = os.environ.get("NDLA_DEPLOY")
 ndla_home_path = os.environ.get("NDLA_HOME")
 
-environments_path = os.path.join(ndla_deploy_path, "environments") if ndla_deploy_path is not None else None
-environments2_path = os.path.join(ndla_deploy_path, "environments2") if ndla_deploy_path is not None else None
-codedeploy_path = os.path.join(ndla_deploy_path, "environments2/codedeploy_app") if ndla_deploy_path is not None else None
+environments_path = os.path.join(ndla_deploy_path, "environments2") if ndla_deploy_path is not None else None
+codedeploy_path = os.path.join(ndla_deploy_path,
+                               "environments2/codedeploy_app") if ndla_deploy_path is not None else None
 components_file = "komponenter.yml"
 snapshot_tag = "SNAPSHOT"
 latest_tag = "latest"
