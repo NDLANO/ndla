@@ -19,6 +19,7 @@ import ndla_utils
 import ssh
 from database import Database
 from s3 import S3
+from terraform_output import TerraformOutput
 
 from ndla_boto3 import AWSClient
 
@@ -165,51 +166,30 @@ def verify_environment(command, env_name):
 
 
 def prepare_databases(env_name):
-    databases = [x for x in get_output_list(env_name) if "postgres" in x]
-    for database in databases:
-        db_details = extract_db_details(database)
+    databases = TerraformOutput(state_path(env_name)).databases()
+    for database_name in databases.keys():
+        dbdetails = databases.get(database_name)
+
         user_password = ndla_utils.password_with_length(15)
         jump_server = ssh.get_public_ip_for_component(env_name, "jumpserver")
 
-        with SSHTunnelForwarder(jump_server, ssh_username="ndla", remote_bind_address=(db_details["host"], db_details["port"])) as tunnel:
-            database = Database(tunnel.local_bind_host, tunnel.local_bind_port, db_details["database"], db_details["user"], db_details["password"])
-            user_created = database.create_schema_and_user_if_not_existing(db_details["schema"], user_password)
+        with SSHTunnelForwarder(jump_server, ssh_username="ndla", remote_bind_address=(dbdetails["host"], int(dbdetails["port"]))) as tunnel:
+            database = Database(tunnel.local_bind_host, tunnel.local_bind_port, dbdetails["database"], dbdetails["user"], dbdetails["password"])
+            user_created = database.create_schema_and_user_if_not_existing(dbdetails["schema"], user_password)
 
         if user_created:
-            db_details["user"] = db_details["schema"]
-            db_details["password"] = user_password
-            S3(env_name, "secrets.ndla").upload_as_json(db_details)
+            dbdetails["user"] = dbdetails["schema"]
+            dbdetails["password"] = user_password
+            S3(env_name, "secrets.ndla").upload_as_json(dbdetails)
 
 
-def extract_db_details(line):
-    match = re.match("(.*)-postgres = (.*)/(.*)/(.*):(\d+)/(.*)", line)
-    if not match:
-        raise Exception("Not able to extract db-information from input")
-
-    return {"schema": match.group(1).replace("-", "_"),
-            "user": match.group(2),
-            "password": match.group(3),
-            "host": match.group(4),
-            "port": int(match.group(5)),
-            "database": match.group(6)}
-
-
-def get_output(variable, env_name):
+def get_output(output, env_name):
     path = state_path(env_name)
-    try:
-        return subprocess.check_output(['terraform', 'output', "-state={}".format(path), variable]).rstrip()
-    except subprocess.CalledProcessError:
-        return colored('ERROR - Could not read {} from environment {}. (statefile={})'.format(variable, env_name, path),
-                       'red')
+    output = TerraformOutput(path).get(output)
+    if not output:
+        return colored('ERROR - Could not read {} from environment {}. (statefile={})'.format(output, env_name, path), 'red')
 
-
-def get_output_list(env_name):
-    path = state_path(env_name)
-    try:
-        output = subprocess.check_output(['terraform', 'output', "-state={}".format(path)]).rstrip()
-        return output.split('\n')
-    except subprocess.CalledProcessError:
-        return colored('ERROR - Could not read outputs from environment {}. (statefile={})'.format(env_name, path), 'red')
+    return output
 
 
 def print_variables(env_name):
