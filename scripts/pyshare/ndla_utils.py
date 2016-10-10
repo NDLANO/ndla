@@ -3,6 +3,8 @@ import fabric.api
 import os
 import re
 import yaml
+import random
+import string
 from fabric.context_managers import shell_env
 from sys import platform
 from termcolor import colored
@@ -125,6 +127,10 @@ def api_run(component_info, command, env_vars=None):
 
     print output
     return output
+
+
+def password_with_length(length):
+    return ''.join(random.choice(string.ascii_letters + string.digits) for _ in range(length))
 
 
 def fail_with_message(message):
