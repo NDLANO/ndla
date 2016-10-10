@@ -40,6 +40,16 @@ Install terraform
     # Linux
     # Don't know
 
+Install postgresql
+
+Necessary in order for script to create db-user and db-schema.
+
+    # OSX
+    brew install postgresql
+    
+    # Linux
+    # Don't know
+
 Install packer
 
     # OSX
