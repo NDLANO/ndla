@@ -20,68 +20,15 @@ from ndla_utils import milestone_message, env_folders, autocomplete, fail_with_m
     warning_message
 
 
-# subnet_cidrs = ["public_subnet_cidr", "private_subnet_cidr", "postgres_1_subnet_cidr", "postgres_2_subnet_cidr"]
-
-
-# def general_state_path():
-#     return "{}/general_environment/.terraform/terraform.tfstate".format(settings.ndla_deploy_path)
-#
-#
-
-
-def remote_env_folders():
+def _remote_env_folders():
     return filter(lambda x: x != "local", env_folders())
 
 
-def state_path(env_name):
+def _state_path(env_name):
     return '{}/{}/.terraform/terraform.tfstate'.format(settings.environments_path, env_name)
 
 
-#
-# def get_terraform_value(value, state_file):
-#     try:
-#         return subprocess.check_output(['terraform', 'output', "-state={}".format(state_file), value]).rstrip()
-#     except subprocess.CalledProcessError:
-#         return ''
-#
-#
-# def get_max_subnet_cidr():
-#     ec2 = boto3.resource('ec2')
-#     vpc = ec2.Vpc(get_terraform_value('vpc_id', general_state_path()))
-#     subnets = list(vpc.subnets.all())
-#     ip_networks = [IPNetwork(subnet_inst.cidr_block) for subnet_inst in subnets]
-#     return str(sorted(ip_networks, reverse=True)[0].cidr)
-#
-#
-# def generate_next_cidrs(current_max_cidr, number_of_cidrs):
-#     if number_of_cidrs == 0:
-#         return []
-#     else:
-#         next_cidr = str(IPNetwork(current_max_cidr).next().cidr)
-#         return [next_cidr] + generate_next_cidrs(next_cidr, number_of_cidrs - 1)
-
-
-# def extract_cidrs(env_name):
-#     cidrs = {}
-#     for subnet in subnet_cidrs:
-#         cidrs[subnet] = get_terraform_value(subnet, state_path(env_name))
-#     if cidrs.values().count('') > 0:
-#         new_subnets = generate_next_cidrs(get_max_subnet_cidr(), cidrs.values().count(''))
-#         for subnet in subnet_cidrs:
-#             if cidrs[subnet] == '':
-#                 cidrs[subnet] = new_subnets.pop()
-#     return cidrs
-
-
-# def terraform_subnet_cidr_variables(cidrs):
-#     variable_strings = []
-#     for subnet in subnet_cidrs:
-#         variable_strings.append("-var {}={}".format(subnet, cidrs[subnet]))
-#     return variable_strings
-#
-#
-
-def generate_lambda_function_zip_files():
+def _generate_lambda_function_zip_files():
     old_cwd = os.getcwd()
 
     os.chdir(settings.environments_path + "/terraform/environment/scripts")
@@ -95,25 +42,25 @@ def generate_lambda_function_zip_files():
     os.chdir(old_cwd)
 
 
-def make_sure_env_variables_are_set():
+def _make_sure_env_variables_are_set():
     """Validates that necessary environment variables are set"""
     for variable in ['AWS_ACCESS_KEY_ID', 'AWS_SECRET_ACCESS_KEY', 'NDLA_DEPLOY']:
         if variable not in os.environ:
             raise EnvironmentError('You have to set the environment variable: {}'.format(variable))
 
 
-def get_name_tag(tags):
+def _get_name_tag(tags):
     tagdict = dict(map(lambda x: (x['Key'], x['Value']), tags or []))
     return tagdict.get(u'Name')
 
 
-def verify_environment(command, env_name, new_components):
+def _verify_environment(command, env_name, new_components):
     if env_name == settings.production_environment and command in ["apply"]:
         if not confirm("Do you really want to alter {}?".format(env_name), default=False):
             milestone_message("Aborted altering of {}".format(env_name))
             return
 
-    make_sure_env_variables_are_set()
+    _make_sure_env_variables_are_set()
 
     AWSClient().login(env_name)  # Login must be done after doing anything with releases...
 
@@ -123,7 +70,7 @@ def verify_environment(command, env_name, new_components):
 
     if 'all' in new_components:
         new_components = get_components_for_environment(env_name)
-    new_components = filter_component_list(new_components, env_name)
+    new_components = _filter_component_list(new_components, env_name)
     tfhealth_check_ovverides = []
     if new_components:
         tfhealth_check_ovverides = [
@@ -132,18 +79,12 @@ def verify_environment(command, env_name, new_components):
     terraform_env_dir = settings.environments_path + "/terraform/environment"
     # terraform_releases_dir = settings.environments_path + "/terraform/releases"
 
-    #    random_password = ''.join(random.choice(string.ascii_letters + string.digits) for _ in range(15))
-    #    cidrs = extract_cidrs(env_name)
-
-    tfstate_path = ["-state={}".format(state_path(env_name))]
-    #    tf_subnet_cidrs = terraform_subnet_cidr_variables(cidrs)
-    #    tf_userdata_path = ["-var userdata_path={}/general_environment/cloudinit.sh".format(settings.ndla_deploy_path)]
-    #    tf_postgres_password = ["-var postgres_password={}".format(random_password)]
+    tfstate_path = ["-state={}".format(_state_path(env_name))]
     tf_env_name = ["-var env_name={}".format(env_name)]
     tf_variables = ["-var timestamp=ts{}".format(datetime.datetime.now().strftime("%Y%m%d-%H%M%S"))]
 
     if command in ["plan", "apply"]:
-        generate_lambda_function_zip_files()
+        _generate_lambda_function_zip_files()
 
     # Håndtering av releases kommentert ut fordi det ikke fungerer å kombinere med allerede eksisterende bucket. Og hele rutinen må tenkes en gang til ift. hvordan vi skal håndtere remote state...
     # releases
@@ -162,7 +103,6 @@ def verify_environment(command, env_name, new_components):
     command_str = " ".join(
         ["terraform", command] + tfstate_path + tf_env_name + tf_variables + tfhealth_check_ovverides + [
             terraform_env_dir])
-    print command_str
     call(shlex.split(command_str))
 
     # if command in ["plan", "apply"]:
@@ -170,13 +110,13 @@ def verify_environment(command, env_name, new_components):
 
     if command in ["apply"]:
         if new_components:
-            make_initial_deploys(env_name, new_components)
-        verify_elb_healthchecks(env_name)
+            _make_initial_deploys(env_name, new_components)
+        _verify_elb_healthchecks(env_name)
 
-    print_accountinfo(env_name)
+    _print_accountinfo(env_name)
 
 
-def filter_component_list(components, env_name):
+def _filter_component_list(components, env_name):
     applications = AWSClient().codedeploy.list_applications()[u'applications']
     filtered_components = []
     for component in components:
@@ -202,10 +142,10 @@ def filter_component_list(components, env_name):
     return filtered_components
 
 
-def verify_elb_healthchecks(env_name):
+def _verify_elb_healthchecks(env_name):
     cprint("\nVerifying all components in environment {} have ELB health checks".format(env_name), attrs=['bold'])
     auto_scaling_data = AWSClient().autoscaling.describe_auto_scaling_groups()[u'AutoScalingGroups']
-    env_auto_scaling_data = filter(lambda x: env_tag(x[u'Tags'], env_name), auto_scaling_data)
+    env_auto_scaling_data = filter(lambda x: _env_tag(x[u'Tags'], env_name), auto_scaling_data)
     for auto_scaling_group in env_auto_scaling_data:
         if not auto_scaling_group[u'HealthCheckType'] == 'ELB':
             fail_with_message(
@@ -214,14 +154,14 @@ def verify_elb_healthchecks(env_name):
     milestone_message("All autoscaling groups in environment {} are set up with ELB health checks".format(env_name))
 
 
-def env_tag(tags, env_name):
+def _env_tag(tags, env_name):
     for tag in tags:
         if tag[u'Key'] == 'Environment' and tag[u'Value'] == env_name:
             return True
     return False
 
 
-def make_initial_deploys(env_name, components):
+def _make_initial_deploys(env_name, components):
     cprint("\nMaking initial deployments for {}".format(components), attrs=['bold'])
     applications = AWSClient().codedeploy.list_applications()[u'applications']
     for component in components:
@@ -253,20 +193,20 @@ def make_initial_deploys(env_name, components):
                         component_name, env_name, applications, application_name, elb_names))
 
 
-def print_accountinfo(env_name):
+def _print_accountinfo(env_name):
     account_id = AWSClient().sts.get_caller_identity().get('Account')
     vpcs = AWSClient().ec2.describe_vpcs()
     print ("\nAccount used for env {}: {} containing the following vpc's:".format(colored(env_name, attrs=['bold']),
                                                                                   colored(account_id, 'yellow')))
     print ('\n'.join(
-        '{} - (id:{})'.format(colored(get_name_tag(vpc.get(u'Tags')), 'cyan'), vpc.get(u'VpcId')) for vpc in
+        '{} - (id:{})'.format(colored(_get_name_tag(vpc.get(u'Tags')), 'cyan'), vpc.get(u'VpcId')) for vpc in
         vpcs.get(u'Vpcs')))
 
 
-def get_output(variable, env_name):
-    path = state_path(env_name)
+def _get_output(variable, env_name):
+    path = _state_path(env_name)
     try:
-        path = state_path(env_name)
+        path = _state_path(env_name)
         return subprocess.check_output(['terraform', 'output', "-state={}".format(path), variable]).rstrip()
     except subprocess.CalledProcessError:
         return colored(
@@ -274,8 +214,8 @@ def get_output(variable, env_name):
             'red')
 
 
-def print_variables(env_name):
-    make_sure_env_variables_are_set()
+def _print_variables(env_name):
+    _make_sure_env_variables_are_set()
 
     print """
     # S3
@@ -292,17 +232,17 @@ def print_variables(env_name):
     DNS_SERVER=10.0.0.2
     API-server={apiserver_ip}
 
-    """.format(s3_bucketname=get_output("s3_bucketname", env_name),
-               proxyserver_ip_public=get_output("proxyserver_ip_public", env_name),
-               proxyserver_ip_internal=get_output("proxyserver_ip_internal", env_name),
-               apiserver_ip=get_output("apiserver_ip", env_name),
-               postgres_name=get_output("postgres_name", env_name),
-               postgres_endpoint=get_output("postgres_endpoint", env_name),
-               postgres_user=get_output("postgres_user", env_name),
-               postgres_password=get_output("postgres_password", env_name))
+    """.format(s3_bucketname=_get_output("s3_bucketname", env_name),
+               proxyserver_ip_public=_get_output("proxyserver_ip_public", env_name),
+               proxyserver_ip_internal=_get_output("proxyserver_ip_internal", env_name),
+               apiserver_ip=_get_output("apiserver_ip", env_name),
+               postgres_name=_get_output("postgres_name", env_name),
+               postgres_endpoint=_get_output("postgres_endpoint", env_name),
+               postgres_user=_get_output("postgres_user", env_name),
+               postgres_password=_get_output("postgres_password", env_name))
 
 
-def validate_args(args, available_commands, available_envs):
+def _validate_args(args, available_commands, available_envs):
     if args.command not in available_commands:
         fail_with_message("Invalid command: {}, gyldige er: {}".format(args.command, available_commands))
     if args.env not in available_envs:
@@ -326,7 +266,7 @@ def validate_args(args, available_commands, available_envs):
 
 def main(main_args):
     available_commands = ['plan', 'apply', 'refresh', 'destroy', 'print_variables']
-    available_envs = remote_env_folders()
+    available_envs = _remote_env_folders()
     components = get_components_for_environment('test')
 
     def parse_args(args):
@@ -359,12 +299,12 @@ def main(main_args):
         print ' '.join(autocomplete(main_args[1:], available_values))
     else:
         args = parse_args(main_args[1:])
-        validate_args(args, available_commands, available_envs)
+        _validate_args(args, available_commands, available_envs)
 
         if args.command == 'print_variables':
-            print_variables(args.env)
+            _print_variables(args.env)
         else:
-            verify_environment(args.command, args.env, args.new_components)
+            _verify_environment(args.command, args.env, args.new_components)
 
 
 if __name__ == '__main__':
