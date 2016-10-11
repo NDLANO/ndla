@@ -153,7 +153,7 @@ def _filter_component_list(components, env_name):
                     deployments = AWSClient().codedeploy.batch_get_deployments(deploymentIds=deployment_ids)
                     dep_statuses = list(set(map(lambda x: x[u'status'], deployments[u'deploymentsInfo'])))
                     warning_message(
-                        "Deployment(s) with status(es) {} already found for {}. Not doing any initial deployments for it.".format(
+                        "Deployment(s) with status(es) {} found for {}. Not doing any initial deployments for it.".format(
                             dep_statuses, component))
                     continue
         filtered_components.append(component_name)
