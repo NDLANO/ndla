@@ -59,7 +59,7 @@ def _get_name_tag(tags):
     return tagdict.get(u'Name')
 
 
-def _verify_environment(command, env_name, new_components):
+def _call_terraform_on_env(command, env_name, new_components):
     if env_name == settings.production_environment and command in ["apply"]:
         if not confirm("Do you really want to alter {}?".format(env_name), default=False):
             milestone_message("Aborted altering of {}".format(env_name))
@@ -68,27 +68,8 @@ def _verify_environment(command, env_name, new_components):
     _make_sure_env_variables_are_set()
 
     AWSClient().login(env_name)  # Login must be done after doing anything with releases...
-    random_password = password_with_length(15)
 
-    if new_components and not command == 'apply':
-        warning_message("Component list {} only applicable when calling apply! Ignoring it...".format(new_components))
-        new_components = []
-
-    if 'all' in new_components:
-        new_components = get_components_for_environment(env_name)
-    new_components = _filter_component_list(new_components, env_name)
-    tfhealth_check_ovverides = []
-    if new_components:
-        tfhealth_check_ovverides = [
-            "-var health_check_override_map='{ " + ", ".join(map(lambda x: x + ' = "EC2"', new_components)) + " }'"]
-
-    terraform_env_dir = settings.environments_path + "/terraform/environment"
-    # terraform_releases_dir = settings.environments_path + "/terraform/releases"
-
-    tfstate_path = ["-state={}".format(_state_path(env_name))]
-    tf_env_name = ["-var env_name={}".format(env_name)]
-    tf_variables = ["-var timestamp=ts{}".format(datetime.datetime.now().strftime("%Y%m%d-%H%M%S"))]
-    tf_postgres_password = ["-var postgres_password={}".format(random_password)]
+    new_components = _massage_new_components_list(command, env_name, new_components)
 
     if command in ["plan", "apply"]:
         _generate_lambda_function_zip_files()
@@ -104,28 +85,53 @@ def _verify_environment(command, env_name, new_components):
     #     release_result = check_output(shlex.split(command_str))  # Capturing output to print it in the end...
     #     print("Finished handling release_bucket.")
 
-    # environment
+    terraform_variables = _generate_terraform_variables(env_name, new_components)
+
+    terraform_env_dir = settings.environments_path + "/terraform/environment"
     os.chdir(terraform_env_dir)
     call(shlex.split("terraform get"))
-    command_str = " ".join(
-        ["terraform",
-         command] + tfstate_path + tf_env_name + tf_variables + tf_postgres_password + tfhealth_check_ovverides + [
-            terraform_env_dir])
+    command_str = " ".join(["terraform", command] + terraform_variables + [terraform_env_dir])
     call(shlex.split(command_str))
 
     # if command in ["plan", "apply"]:
     #     print(release_result.split("is called, Terraform can't guarantee this is what will execute.")[1])
 
-    # Prepare all databases
     if command == "apply":
         _prepare_databases(env_name)
-
-    if command in ["apply"]:
         if new_components:
             _make_initial_deploys(env_name, new_components)
         _verify_elb_healthchecks(env_name)
 
     _print_accountinfo(env_name)
+
+
+def _generate_terraform_variables(env_name, new_components):
+    random_password = password_with_length(15)
+
+    tfhealth_check_ovverides = []
+    if new_components:
+        tfhealth_check_ovverides = [
+            "-var health_check_override_map='{ " + ", ".join(map(lambda x: x + ' = "EC2"', new_components)) + " }'"]
+    # terraform_releases_dir = settings.environments_path + "/terraform/releases"
+    tfstate_path = ["-state={}".format(_state_path(env_name))]
+    tf_env_name = ["-var env_name={}".format(env_name)]
+    tf_variables = ["-var timestamp=ts{}".format(datetime.datetime.now().strftime("%Y%m%d-%H%M%S"))]
+    tf_postgres_password = ["-var postgres_password={}".format(random_password)]
+    return [] + tf_env_name + tf_postgres_password + tf_variables + tfhealth_check_ovverides + tfstate_path
+
+
+def _massage_new_components_list(command, env_name, new_components):
+    calculated_new_components = new_components
+
+    if new_components and not command == 'apply':
+        warning_message("Component list {} only applicable when calling apply! Ignoring it...".format(new_components))
+        calculated_new_components = []
+
+    if 'all' in calculated_new_components:
+        calculated_new_components = get_components_for_environment(env_name)
+    calculated_new_components = _filter_component_list(calculated_new_components, env_name)
+
+    return calculated_new_components
 
 
 def _filter_component_list(components, env_name):
@@ -332,7 +338,7 @@ def main(main_args):
         if args.command == 'print_variables':
             _print_variables(args.env)
         else:
-            _verify_environment(args.command, args.env, args.new_components)
+            _call_terraform_on_env(args.command, args.env, args.new_components)
 
 
 if __name__ == '__main__':
