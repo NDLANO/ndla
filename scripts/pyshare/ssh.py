@@ -11,8 +11,8 @@ from time import time
 import ndla_utils
 from ndla_boto3 import AWSClient
 
-serverlist_file = "/tmp/ndlaservers"
-local_file_update_interval = 60 * 30  # 30 minutes
+_serverlist_file = "/tmp/ndlaservers"
+_local_file_update_interval = 60 * 30  # 30 minutes
 
 
 def _store_local(servers, env):
@@ -21,12 +21,12 @@ def _store_local(servers, env):
         "servers": servers
     }, indent=4)
 
-    with open("%s.%s" % (serverlist_file, env), "w") as f:
+    with open("%s.%s" % (_serverlist_file, env), "w") as f:
         f.write(obj)
 
 
 def _get_local(env):
-    filename = "%s.%s" % (serverlist_file, env)
+    filename = "%s.%s" % (_serverlist_file, env)
 
     if not os.path.isfile(filename):
         return None
@@ -63,7 +63,7 @@ def _get_servers(env, force_update):
     if not obj:
         return retrieve_server_list(env)
 
-    if int(time()) - obj["updated"] > local_file_update_interval:
+    if int(time()) - obj["updated"] > _local_file_update_interval:
         return retrieve_server_list(env)
 
     return obj["servers"]
@@ -102,7 +102,7 @@ def main(args):
     parser.add_argument("-r", "--random", help="select a random instance", action="store_true")
     parser.add_argument("-j", "--jumpserver", help="select the jumpserver", action="store_true")
     parser.add_argument("-f", "--force-update",
-                        help="force update the local server list (%s.environment)" % serverlist_file,
+                        help="force update the local server list (%s.environment)" % _serverlist_file,
                         action="store_true")
     parser.add_argument("-L", "--listen", metavar="<local port>:<remote host>:<remote port>",
                         help="Specifies that the given port on the local (client) host is to be forwarded to the given host and port on the remote side (equivalent to ssh -L).")
