@@ -1,16 +1,19 @@
 An order for deploying components that work.
 
-cassandra
-kong
+api-gateway
 proxy
-udir-proxy
+grep
 search-engine
 oembed-proxy
 api-documentation
 auth
-content-api
 h5p-api
+mapping-api
 image-api
+article-api
 learningpath-api
 learningpath-frontend
-ndla-styleguide
+ndla-frontend
+article-oembed
+audio-api
+test-clients

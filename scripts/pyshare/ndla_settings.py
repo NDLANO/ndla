@@ -20,6 +20,7 @@ snapshot_tag = "SNAPSHOT"
 latest_tag = "latest"
 local_environment = "local"
 test_environment = "test"
+staging_environment = "staging"
 production_environment = "prod"
 all_compose_filename = "all.yml"
 

@@ -153,7 +153,7 @@ def _filter_component_list(components, env_name):
                     deployments = AWSClient().codedeploy.batch_get_deployments(deploymentIds=deployment_ids)
                     dep_statuses = list(set(map(lambda x: x[u'status'], deployments[u'deploymentsInfo'])))
                     warning_message(
-                        "Deployment(s) with status(es) {} already found for {}. Not doing any initial deployments for it.".format(
+                        "Deployment(s) with status(es) {} found for {}. Not doing any initial deployments for it.".format(
                             dep_statuses, component))
                     continue
         filtered_components.append(component_name)
@@ -193,9 +193,8 @@ def _make_initial_deploys(env_name, components):
                 "Enabling ELB-healthcheck for component {} in environment {}".format(component, env_name))
             autoscaling_data = AWSClient().autoscaling.describe_auto_scaling_groups(
                 AutoScalingGroupNames=[autoscaling_group_name])
-            AWSClient().autoscaling.update_auto_scaling_group(AutoScalingGroupName=autoscaling_group_name,
-                                                              HealthCheckType='ELB', HealthCheckGracePeriod=
-                                                              autoscaling_data[u'AutoScalingGroups'][0][
+            AWSClient().autoscaling.update_auto_scaling_group(AutoScalingGroupName=autoscaling_group_name, HealthCheckType='ELB',
+                                                              HealthCheckGracePeriod=autoscaling_data[u'AutoScalingGroups'][0][
                                                                   u'HealthCheckGracePeriod'])
         else:
             elbs = AWSClient().elb.describe_load_balancers()[u'LoadBalancerDescriptions']
@@ -223,6 +222,7 @@ def _print_accountinfo(env_name):
 
 def _prepare_databases(env_name):
     databases = TerraformOutput(_state_path(env_name)).databases()
+    cprint("\nPreparing databases", attrs=['bold'])
     for database_name in databases.keys():
         dbdetails = databases.get(database_name)
 
@@ -239,6 +239,8 @@ def _prepare_databases(env_name):
             dbdetails["user"] = dbdetails["schema"]
             dbdetails["password"] = user_password
             S3(env_name, "secrets.ndla").upload_as_json(dbdetails)
+            milestone_message("Database initialized for {} and info posted to secrets file in s3.".format(database_name))
+    milestone_message("All databases confirmed initialized ({})".format(databases.keys()))
 
 
 def _get_output(output, env_name):
