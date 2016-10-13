@@ -9,5 +9,5 @@ fabric
 GitPython
 argparse
 requests
-awscli
+sshtunnel
 psycopg2

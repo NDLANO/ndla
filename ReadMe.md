@@ -32,6 +32,37 @@ The following needs to be added to your `~/.bash_profile`
     # Setup docker host address (OSX)
     export DOCKER_ADDR=$(docker-machine ip $(docker-machine active))
     
+    # Set the url to artifact manager
+    export NEXUS_HOST=https://nexus.knowit.no/nexus/
+   
+Create the sbt-repositories file: ~/.sbt/repositories
+       
+    [repositories]
+      local
+      ndla-snapshots: https://nexus.knowit.no/nexus/content/repositories/ndla-snapshots/
+      ndla-releases: https://nexus.knowit.no/nexus/content/repositories/ndla-releases/
+      other: https://nexus.knowit.no/nexus/content/groups/public/
+    
+Create the credentials file for sbt: ~/.sbt/.credentials
+
+    realm=Sonatype Nexus Repository Manager
+    host=nexus.knowit.no
+    user=ndla
+    password=***REMOVED***
+
+Tell sbt to use the credentials file: ~/.sbt/0.13/plugins/credentials.sbt
+    
+    credentials += Credentials(Path.userHome / ".sbt" / ".credentials")
+    
+Remember to use correct License-header for every source file
+The following header should be present in the top of all source-code files: 
+(The snippet is a Copyright-profile for IntelliJ)
+
+    Part of NDLA $module.name.
+    Copyright (C) $today.year NDLA
+    
+    See LICENSE
+    
 Install terraform
     
     # OSX
