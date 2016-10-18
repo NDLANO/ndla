@@ -17,7 +17,7 @@ import ndla_settings as settings
 import ssh
 from componentinfo import ComponentInfo
 from database import Database
-from deploy_environment import deploy
+from deploy import deploy
 from ndla_boto3 import AWSClient
 from ndla_utils import milestone_message, env_folders, autocomplete, fail_with_message, get_components_for_environment, \
     warning_message, password_with_length
