@@ -21,7 +21,7 @@ def env_folders():
 
 
 def get_ip(server_name, env_name):
-    state_path = '{}/{}/.terraform/terraform.tfstate'.format(settings.environments_path, env_name)
+    state_path = '{}/{}/.terraform/terraform.tfstate'.format(settings.environment_config_path, env_name)
     try:
         return subprocess.check_output(['terraform', 'output', "-state={}".format(state_path), server_name]).rstrip()
     except subprocess.CalledProcessError:
