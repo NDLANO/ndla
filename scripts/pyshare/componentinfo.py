@@ -1,6 +1,7 @@
 # coding=utf-8
 import os
 import yaml
+
 import ndla_settings as settings
 
 
@@ -29,7 +30,7 @@ class ComponentInfo(object):
         return self._environment
 
     @property
-    def userAtHost(self):
+    def user_at_host(self):
         with open(os.path.join(settings.environments_path, settings.components_file), 'r') as stream:
             yml = yaml.load(stream)
             environment = yml.get(self.environment)
@@ -37,16 +38,16 @@ class ComponentInfo(object):
 
     @property
     def group(self):
-        indexOfSep = self.component.find("/")
-        indexOfSep = 0 if indexOfSep == -1 else indexOfSep+1
-        return self.component[:indexOfSep]
+        index_of_sep = self.component.find("/")
+        index_of_sep = 0 if index_of_sep == -1 else index_of_sep + 1
+        return self.component[:index_of_sep]
 
     @property
     def component(self):
         return self._component
 
     @property
-    def componentWithoutGroup(self):
+    def component_without_group(self):
         return self.component.replace(self.group, "")
 
     def is_local_env(self):
