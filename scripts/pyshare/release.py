@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 # coding:utf-8
-
+import argparse
 import git
 import os
 from fabric.api import local
@@ -8,7 +8,7 @@ from fabric.context_managers import lcd
 
 import ndla_settings as settings
 from ndla_awscodedeploypush import Push
-from ndla_utils import autocomplete2, get_components_for_environment, fail_with_message, milestone_message
+from ndla_utils import autocomplete2, get_components_for_environment, fail_with_message, milestone_message, autocomplete
 
 
 def _get_available_components():
@@ -56,15 +56,26 @@ def _release(component):
 
 
 def main(main_args):
-    args = autocomplete2(args=main_args[1:],
-                         description="Release a component.",
-                         arg_acquisition_methods=[("component", _get_available_components)])
+    components = get_components_for_environment('test')
 
-    # if this program call was for auto-completion purposes, exit program now.
-    if args.complete:
-        exit(0)
+    def parse_args(args):
+        prog = "ndla release"
+        parser = argparse.ArgumentParser(
+            prog=prog,
+            description="Release a component",
+            epilog="""Example:
+        $ {prog} <component> # Release component and upload to artifact registry.
+        """.format(prog=prog),
+            formatter_class=argparse.RawDescriptionHelpFormatter
+        )
+        parser.add_argument('component', help="Component to release")
+        return parser.parse_args(args)
 
-    _release(args.component)
+    if '--complete' in main_args:
+        print ' '.join(autocomplete(main_args[1:], {1: components}))
+    else:
+        args = parse_args(main_args[1:])
+        _release(args.component)
 
 
 if __name__ == '__main__':
