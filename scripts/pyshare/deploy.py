@@ -2,14 +2,12 @@
 # coding:utf-8
 import argparse
 import time
-from bunch import bunchify
 from fabric.contrib.console import confirm
 
 import ndla_settings as settings
 from componentinfo import ComponentInfo
 from ndla_boto3 import AWSClient
-from ndla_utils import autocomplete2, get_available_environments, get_components_for_environment, milestone_message, \
-    fail_with_message, get_component_in_current_dir, env_folders, autocomplete
+from ndla_utils import get_components_for_environment, milestone_message, get_component_in_current_dir, env_folders, autocomplete
 
 
 def _s3_get_etag(bucket, key):

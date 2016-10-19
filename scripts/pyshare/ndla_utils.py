@@ -1,53 +1,15 @@
-import argparse
-import fabric.api
 import os
 import random
 import re
 import string
+from sys import platform
+
+import fabric.api
 import yaml
 from fabric.context_managers import shell_env
-from sys import platform
 from termcolor import colored
 
 import ndla_settings as settings
-
-
-def autocomplete2(args=None, description="", arg_acquisition_methods=[]):
-    class NonterminatingArgumentParser(argparse.ArgumentParser):
-        def error(self, message):
-            pass
-
-    completion_parser = NonterminatingArgumentParser(description='parse for --complete flag', add_help=False)
-    completion_parser.add_argument('--complete', action='store_true', help=argparse.SUPPRESS)
-    deploy_parser = argparse.ArgumentParser(description=description)
-    deploy_parser.add_argument('--complete', action='store_true', help=argparse.SUPPRESS)
-    for (name, method) in arg_acquisition_methods:
-        arg_name = name.replace("?", "")
-        if arg_name != name:
-            completion_parser.add_argument(arg_name, nargs='?', action='store')
-            deploy_parser.add_argument(arg_name, nargs='?', action='store')
-        else:
-            completion_parser.add_argument(arg_name, nargs='?', action='store')
-            deploy_parser.add_argument(arg_name, action='store')
-
-    completion_parse_result = completion_parser.parse_args(args)
-    if not completion_parse_result.complete:
-        return deploy_parser.parse_args(args)
-
-    result_dict = vars(completion_parse_result)
-
-    # Call the function of the first argument containing None
-    for (name, method) in arg_acquisition_methods:
-        arg_name = name.replace("?", "")
-        if result_dict[arg_name] == None:
-            print method(completion_parse_result)
-            break
-    return completion_parse_result
-
-
-def load_yaml_file(filepath):
-    with open(filepath, 'r') as stream:
-        return yaml.load(stream)
 
 
 def get_bind_port(component, environment):
@@ -75,10 +37,6 @@ def autocomplete(args, available_values):
 def env_folders():
     return [name for name in os.listdir(settings.environments_path) if not name == 'config' and
             os.path.isdir(os.path.join(settings.environments_path, name))]
-
-
-def get_available_environments(args=[]):
-    return " ".join(env_folders())
 
 
 def get_components_for_environment(environment):

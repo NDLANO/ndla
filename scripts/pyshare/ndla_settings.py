@@ -22,18 +22,4 @@ staging_environment = "staging"
 production_environment = "prod"
 all_compose_filename = "all.yml"
 
-aws_region = "eu-central-1"
 s3_bucket_codedeploy_name = "codedeploy.releases.ndla"
-
-
-def fail_with_message(message):
-    print colored(">>> " + message, "red")
-    exit(1)
-
-
-def verify_environment_variables():
-    if ndla_home_path is None:
-        fail_with_message("Environment variable $NDLA_HOME not set. Exiting.")
-
-    if ndla_deploy_path is None:
-        fail_with_message("Environment variable $NDLA_DEPLOY not set. Exiting.")
