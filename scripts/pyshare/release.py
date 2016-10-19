@@ -8,7 +8,7 @@ from fabric.context_managers import lcd
 
 import ndla_settings as settings
 from ndla_awscodedeploypush import Push
-from ndla_utils import autocomplete2, get_components_for_environment, fail_with_message, milestone_message, autocomplete
+from ndla_utils import get_components_for_environment, fail_with_message, milestone_message, autocomplete
 
 
 def _get_available_components():

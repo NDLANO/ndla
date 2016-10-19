@@ -1,10 +1,10 @@
 import argparse
 import fabric.api
 import os
-import re
-import yaml
 import random
+import re
 import string
+import yaml
 from fabric.context_managers import shell_env
 from sys import platform
 from termcolor import colored
@@ -73,7 +73,7 @@ def autocomplete(args, available_values):
 
 
 def env_folders():
-    return [name for name in os.listdir(settings.environments_path) if
+    return [name for name in os.listdir(settings.environments_path) if not name == 'config' and
             os.path.isdir(os.path.join(settings.environments_path, name))]
 
 
