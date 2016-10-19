@@ -33,8 +33,7 @@ def _deploy_to_server(component_info):
                                                                          component_info.environment))
             return
 
-    key = "{}/init-{}.zip".format(component_name, component_info.tag)
-    # retrieve the latest release from S3 if tag is "latest"
+    key = "{}/{}.zip".format(component_name, component_info.tag)
     AWSClient().login(component_info.environment)
     if component_info.tag == settings.latest_tag:
         objects = _s3_list_objects(settings.s3_bucket_codedeploy_name, component_name)
