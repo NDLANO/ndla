@@ -136,7 +136,7 @@ def flatten_list(lst):
 
 def list_embed_resources(main_args):
     def parse_arguments():
-        parser = argparse.ArgumentParser(description='List nodes containing resources that must be embedded')
+        parser = argparse.ArgumentParser(description='List nodes containing resources that must be embedded (the subject must be imported first)')
         parser.add_argument("environment", help="The target environment")
         parser.add_argument("subject_id", help="The subject id to import")
         args = parser.parse_args(main_args)
