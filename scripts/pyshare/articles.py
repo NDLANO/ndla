@@ -78,7 +78,7 @@ def import_articles(main_args):
     def parse_arguments():
         importable_types = ["fagstoff", "oppgave", "veiledning", "aktualitet"]
 
-        parser = argparse.ArgumentParser()
+        parser = argparse.ArgumentParser(description='Import all nodes in a subject')
         parser.add_argument("environment", help="The target environment")
         parser.add_argument("subject_id", help="The subject id to import")
         group = parser.add_mutually_exclusive_group()
@@ -129,8 +129,45 @@ def import_articles(main_args):
     if ssh_forwarder:
         ssh_forwarder.stop()
 
+# flatten a list of lists
+# e.g flatten_list([[1, 2], [3, 4]]) == [1, 2, 3, 4]
+def flatten_list(lst):
+    return [item for sublist in lst for item in sublist]
+
+def list_embed_resources(main_args):
+    def parse_arguments():
+        parser = argparse.ArgumentParser(description='List nodes containing resources that must be embedded')
+        parser.add_argument("environment", help="The target environment")
+        parser.add_argument("subject_id", help="The subject id to import")
+        args = parser.parse_args(main_args)
+
+        return {"env": args.environment, "subject_id": args.subject_id}
+
+    settings = parse_arguments()
+
+    # Set up ssh forwarding if not local import
+    ssh_forwarder = None
+    if settings['env'] != ndla_settings.local_environment:
+        ssh_forwarder = setup_ssh_forwarding(settings['env'])
+        if not ssh_forwarder:
+            print "Failed to set up ssh forwarding to %s" % (settings['env'])
+    article_api_address, article_api_port = get_host_and_port(settings['env'], ssh_forwarder)
+
+    api_url = "http://%s:%s/intern/embedurls/%s" % (article_api_address, article_api_port, settings["subject_id"])
+    embed_urls = requests.get(api_url).json()
+
+    for key in embed_urls:
+        for value in embed_urls[key]:
+            print "http://ndla.no/node/%s - %s" % (key, value)
+
+    if ssh_forwarder:
+        ssh_forwarder.stop()
+
 def main(main_args):
-    tasks = {"import": import_articles}
+    tasks = {
+                "import": import_articles,
+                "listembeds": list_embed_resources
+            }
 
     if '--complete' in main_args:
         print ' '.join(ndla_utils.autocomplete(main_args[1:], {1: tasks.keys()}))
