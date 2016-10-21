@@ -10,10 +10,10 @@ auth
 h5p-api
 mapping-api
 image-api
+audio-api
 article-api
 learningpath-api
 learningpath-frontend
 ndla-frontend
 article-oembed
-audio-api
 test-clients
