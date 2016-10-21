@@ -8,6 +8,6 @@ me = path.abspath(__file__)
 script_directory = path.dirname(path.dirname(me))
 sys.path.insert(0, script_directory)
 
-import pyshare.articles
+import pyshare.handle_nodes
 
-sys.exit(pyshare.articles.main([path.basename(__file__).replace('-', ' ')] + sys.argv[1:]))
+sys.exit(pyshare.handle_nodes.main([path.basename(__file__).replace('-', ' ')] + sys.argv[1:]))
