@@ -111,12 +111,13 @@ def main(main_args):
         importable_types = ["fagstoff", "oppgave", "veiledning", "aktualitet"]
 
         parser = argparse.ArgumentParser(description='Import all nodes in a subject')
+        parser.add_argument("task", help="The task to perform (%s)" % (" or ".join(tasks.keys())))
         parser.add_argument("environment", help="The target environment")
         parser.add_argument("subject_id", help="The subject id to import")
         group = parser.add_mutually_exclusive_group()
         group.add_argument("-t", "--type", help="The type of resources to import (fagstoff, oppgave, ...). Default is fagstoff")
         group.add_argument("-a", "--all", action="store_true", help="Import all node types (%s)" % (", ".join(importable_types)))
-        args = parser.parse_args(main_args[2:])
+        args = parser.parse_args(main_args[1:])
 
         if args.all:
             types_to_import = importable_types
@@ -128,10 +129,14 @@ def main(main_args):
         else:
             types_to_import = importable_types
 
-        return {"types_to_import": types_to_import, "env": args.environment, "subject_id": args.subject_id}
+        if args.task not in tasks.keys():
+            print "Unknown task. Must be one of", tasks.keys()
+            sys.exit(1)
+
+        return {"task": tasks[args.task], "types_to_import": types_to_import, "env": args.environment, "subject_id": args.subject_id}
 
     settings = parse_arguments()
-    tasks[main_args[1]](settings)
+    settings["task"](settings)
     sys.exit(0)
 
 if __name__ == "__main__":
