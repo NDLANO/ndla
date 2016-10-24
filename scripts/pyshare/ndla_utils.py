@@ -9,6 +9,7 @@ from fabric.context_managers import shell_env
 from sys import platform
 from bunch import bunchify
 from termcolor import colored
+from sshtunnel import SSHTunnelForwarder
 
 
 def autocomplete2(args=None, description="", arg_acquisition_methods=[]):
@@ -137,3 +138,34 @@ def milestone_message(message):
 
 def log_message(message):
     print ">>> " + message
+
+
+def setup_ssh_forwarding(environment, remote_host, remote_port):
+    class SSHForwarder:
+        def __init__(self, environment, remote_host, remote_port):
+            if environment == settings.local_environment:
+                self.host, self.port = remote_host, remote_port
+                self._forwarder = None
+            else:
+                self._forwarder = SSHTunnelForwarder('api-%s' % environment, ssh_username="ndla", remote_bind_address=(remote_host, remote_port))
+                if not self._forwarder:
+                    fail_with_message("Failed to set up ssh tunnel!")
+                self._forwarder.start()
+
+        def __del__(self):
+            if self._forwarder:
+                self._forwarder.stop()
+
+        @property
+        def host(self):
+            if not self._forwarder:
+                return self.host
+            return self._forwarder.local_bind_host
+
+        @property
+        def port(self):
+            if not self._forwarder:
+                return self.port
+            return self._forwarder.local_bind_port
+
+    return SSHForwarder(environment, remote_host, remote_port)
