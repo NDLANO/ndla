@@ -1,15 +1,13 @@
 #!/usr/bin/env python
 # coding:utf-8
-
+import argparse
 import time
-from bunch import bunchify
 from fabric.contrib.console import confirm
 
 import ndla_settings as settings
 from componentinfo import ComponentInfo
 from ndla_boto3 import AWSClient
-from ndla_utils import autocomplete2, get_available_environments, get_components_for_environment, milestone_message, \
-    fail_with_message, get_component_in_current_dir
+from ndla_utils import get_components_for_environment, milestone_message, get_component_in_current_dir, env_folders, autocomplete
 
 
 def _s3_get_etag(bucket, key):
@@ -33,8 +31,7 @@ def _deploy_to_server(component_info):
                                                                          component_info.environment))
             return
 
-    key = "{}/init-{}.zip".format(component_name, component_info.tag)
-    # retrieve the latest release from S3 if tag is "latest"
+    key = "{}/{}.zip".format(component_name, component_info.tag)
     AWSClient().login(component_info.environment)
     if component_info.tag == settings.latest_tag:
         objects = _s3_list_objects(settings.s3_bucket_codedeploy_name, component_name)
@@ -83,26 +80,32 @@ def _get_available_components(args):
 
 
 def main(main_args):
-    try:
-        args = autocomplete2(args=main_args[1:],
-                             description="""Deploy a component to the specified environment. If no tag is specified,
-                                           the latest tag for the specified component will be deployed.""",
-                             arg_acquisition_methods=[("environment", get_available_environments),
-                                                      ("component?", _get_available_components),
-                                                      ("tag?", lambda x: "")])
+    components = get_components_for_environment('test')
+    environments = env_folders()
 
-        # if this program call was for auto-completion purposes, exit program now.
-        if args.complete:
-            exit(0)
+    def parse_args(args):
+        prog = "ndla deploy"
+        parser = argparse.ArgumentParser(
+            prog=prog,
+            description="Deploy a component to specified environment",
+            epilog="""Example:
+        $ {prog} <environment> <component> <tag> # Deploys component with specified tag to specified environment.
+        $ {prog} <environment> <component> # Deploys the latest revision of the component to specified environment.
+        $ {prog} <environment> # Deploys the latest revision of the component in current directory to specified environment.
+        """.format(prog=prog),
+            formatter_class=argparse.RawDescriptionHelpFormatter
+        )
+        parser.add_argument('environment', help="Environment")
+        parser.add_argument('component', nargs='?', help="Component to deploy")
+        parser.add_argument('tag', nargs='?', help="Revision of component to deploy")
+        return parser.parse_args(args)
 
-        settings.verify_environment_variables()
-
-        args = bunchify(args)
+    if '--complete' in main_args:
+        print ' '.join(autocomplete(main_args[1:], {1: environments, 2: components}))
+    else:
+        args = parse_args(main_args[1:])
         args.component = get_component_in_current_dir() if args.component is None else args.component
-
         deploy(ComponentInfo(args.environment, args.component, args.tag))
-    except IOError as e:
-        fail_with_message(str(e))
 
 
 if __name__ == '__main__':
