@@ -86,8 +86,7 @@ def _find_jumpserver(servers):
     index = [i for i, x in enumerate(servers) if "jumpserver" in x["name"]]
     if not index:
         return None
-    return servers[index[0]]
-
+    return servers.pop(index[0])
 
 def get_public_ip_for_component(env, component_name):
     servers = _get_servers(env, True)
