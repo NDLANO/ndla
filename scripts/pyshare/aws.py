@@ -229,6 +229,10 @@ def _prepare_databases(env_name):
         user_password = password_with_length(15)
         jump_server = ssh.get_public_ip_for_component(env_name, "jumpserver")
 
+        print "JUMPSERVER={}".format(jump_server)
+        print "DB-HOST={}".format(dbdetails["host"])
+        print "DB-PORT={}".format(dbdetails["port"])
+
         with SSHTunnelForwarder(jump_server, ssh_username="ndla",
                                 remote_bind_address=(dbdetails["host"], int(dbdetails["port"]))) as tunnel:
             database = Database(tunnel.local_bind_host, tunnel.local_bind_port, dbdetails["database"],
@@ -256,6 +260,7 @@ def _get_output(output, env_name):
 def _print_variables(env_name):
     _make_sure_env_variables_are_set()
 
+    _prepare_databases(env_name)
 
     # print """
     # # DB-Users
