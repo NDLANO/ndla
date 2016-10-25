@@ -46,7 +46,8 @@ def retrieve_server_list(env):
         if tags["environment"] != env:
             continue
 
-        entry = {"name": tags["name"], "public_ip": instance.public_ip_address,
+        xstr = lambda s: s or ""
+        entry = {"name": tags["name"], "public_ip": xstr(instance.public_ip_address),
                  "private_ip": instance.private_ip_address, "instance_id": instance.instance_id}
         servers.append(entry)
 
@@ -87,13 +88,26 @@ def _find_jumpserver(servers):
         return None
     return servers.pop(index[0])
 
-
 def get_public_ip_for_component(env, component_name):
     servers = _get_servers(env, True)
     index = [i for i, x in enumerate(servers) if component_name in x["name"]]
     if not index:
         return None
     return servers.pop(index[0]).get("public_ip")
+
+def _format_server_list(servers):
+    if len(servers) < 1:
+        return None
+
+    try:
+        from prettytable import PrettyTable
+        headers = ["#"] + servers[0].keys()
+        t = PrettyTable(headers)
+        for num, server in enumerate(servers):
+            t.add_row([num] + server.values())
+        return t
+    except ImportError:
+        return "\n".join(["%d %s" % (num, str(server)) for num, server in enumerate(servers)])
 
 
 def main(args):
@@ -134,8 +148,7 @@ def main(args):
     if args.random:
         selection = randint(0, len(servers) - 1)
     else:
-        for i, r in enumerate(servers):
-            print i, r
+        print _format_server_list(servers)
         selection = _get_selection(0, len(servers) - 1)
 
     if not args.listen:
