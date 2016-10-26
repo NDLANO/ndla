@@ -56,7 +56,7 @@ def retrieve_server_list(env):
     return servers
 
 
-def _get_servers(env, force_update):
+def get_servers(env, force_update):
     if force_update:
         return retrieve_server_list(env)
 
@@ -89,7 +89,7 @@ def _find_jumpserver(servers):
     return servers.pop(index[0])
 
 def get_public_ip_for_component(env, component_name):
-    servers = _get_servers(env, True)
+    servers = get_servers(env, True)
     index = [i for i, x in enumerate(servers) if component_name in x["name"]]
     if not index:
         return None
@@ -130,7 +130,7 @@ def main(args):
                         help="Specifies that the given port on the local (client) host is to be forwarded to the given host and port on the remote side (equivalent to ssh -L).")
     args = parser.parse_args()
 
-    servers = _get_servers(args.environment, args.force_update)
+    servers = get_servers(args.environment, args.force_update)
 
     # Find the jumpserver entry, exit if not found
     jumpserver = _find_jumpserver(servers)
@@ -138,8 +138,13 @@ def main(args):
         print "Could not find jumpserver for environment %s" % (args.environment)
         return 1
 
+    if not args.listen:
+        extra_params = []
+    else:
+        extra_params = ["-L", args.listen]
+
     if args.jumpserver:
-        return call(["ssh", "ndla@{}".format(jumpserver["public_ip"])])
+        return call(["ssh"] + extra_params + ["ndla@{}".format(jumpserver["public_ip"])])
 
     # Only display relevant services (if service_name is set)
     if args.service_name:
@@ -151,10 +156,6 @@ def main(args):
         print _format_server_list(servers)
         selection = _get_selection(0, len(servers) - 1)
 
-    if not args.listen:
-        extra_params = []
-    else:
-        extra_params = ["-L", args.listen]
 
     print "Selected", servers[selection]
     return call(
