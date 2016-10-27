@@ -1,73 +1,12 @@
 #!/usr/bin/env python
 
 import argparse
-import json
-import os
 import sys
 from random import randint
 from subprocess import call
-from time import time
-
+from ssh_utils import get_servers
 import ndla_utils
-from ndla_boto3 import AWSClient
-
-_serverlist_file = "/tmp/ndlaservers"
-_local_file_update_interval = 60 * 30  # 30 minutes
-
-
-def _store_local(servers, env):
-    obj = json.dumps({
-        "updated": int(time()),
-        "servers": servers
-    }, indent=4)
-
-    with open("%s.%s" % (_serverlist_file, env), "w") as f:
-        f.write(obj)
-
-
-def _get_local(env):
-    filename = "%s.%s" % (_serverlist_file, env)
-
-    if not os.path.isfile(filename):
-        return None
-
-    f = open(filename, "r")
-    return json.loads(f.read())
-
-
-def retrieve_server_list(env):
-    servers = []
-    AWSClient().login(env)
-    instances = AWSClient().ec2_resource.instances.filter(
-        Filters=[{"Name": "instance-state-name", "Values": ["running"]}])
-    for instance in instances:
-        tags = {k: v for k, v in map(lambda x: (x["Key"].lower(), x["Value"]), instance.tags)}
-
-        if tags["environment"] != env:
-            continue
-
-        xstr = lambda s: s or ""
-        entry = {"name": tags["name"], "public_ip": xstr(instance.public_ip_address),
-                 "private_ip": instance.private_ip_address, "instance_id": instance.instance_id}
-        servers.append(entry)
-
-    servers = sorted(servers, key=lambda x: x["name"])
-    _store_local(servers, env)
-    return servers
-
-
-def get_servers(env, force_update):
-    if force_update:
-        return retrieve_server_list(env)
-
-    obj = _get_local(env)
-    if not obj:
-        return retrieve_server_list(env)
-
-    if int(time()) - obj["updated"] > _local_file_update_interval:
-        return retrieve_server_list(env)
-
-    return obj["servers"]
+from prettytable import PrettyTable
 
 
 def _get_selection(start, end, default=0):
@@ -88,26 +27,16 @@ def _find_jumpserver(servers):
         return None
     return servers.pop(index[0])
 
-def get_public_ip_for_component(env, component_name):
-    servers = get_servers(env, True)
-    index = [i for i, x in enumerate(servers) if component_name in x["name"]]
-    if not index:
-        return None
-    return servers.pop(index[0]).get("public_ip")
 
 def _format_server_list(servers):
     if len(servers) < 1:
         return None
 
-    try:
-        from prettytable import PrettyTable
-        headers = ["#"] + servers[0].keys()
-        t = PrettyTable(headers)
-        for num, server in enumerate(servers):
-            t.add_row([num] + server.values())
-        return t
-    except ImportError:
-        return "\n".join(["%d %s" % (num, str(server)) for num, server in enumerate(servers)])
+    headers = ["#"] + servers[0].keys()
+    t = PrettyTable(headers)
+    for num, server in enumerate(servers):
+        t.add_row([num] + server.values())
+    return t
 
 
 def main(args):
@@ -124,8 +53,7 @@ def main(args):
     parser.add_argument("-r", "--random", help="select a random instance", action="store_true")
     parser.add_argument("-j", "--jumpserver", help="select the jumpserver", action="store_true")
     parser.add_argument("-f", "--force-update",
-                        help="force update the local server list (%s.environment)" % _serverlist_file,
-                        action="store_true")
+                        help="force update the cached server list", action="store_true")
     parser.add_argument("-L", "--listen", metavar="<local port>:<remote host>:<remote port>",
                         help="Specifies that the given port on the local (client) host is to be forwarded to the given host and port on the remote side (equivalent to ssh -L).")
     args = parser.parse_args()

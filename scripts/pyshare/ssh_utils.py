@@ -1,0 +1,97 @@
+import json
+import signal
+import random
+import os
+from subprocess import Popen
+from time import sleep, time
+from ndla_boto3 import AWSClient
+_serverlist_file = "/tmp/ndlaservers"
+
+def get_public_ip_for_component(env, component_name):
+    servers = get_servers(env, True)
+    index = [i for i, x in enumerate(servers) if component_name in x["name"]]
+    if not index:
+        return None
+    return servers.pop(index[0]).get("public_ip")
+
+def get_servers_uncached(env):
+    def _store_local(servers, env):
+        obj = json.dumps({
+            "updated": int(time()),
+            "servers": servers
+        }, indent=4)
+
+        with open("%s.%s" % (_serverlist_file, env), "w") as f:
+            f.write(obj)
+
+    servers = []
+    AWSClient().login(env)
+    instances = AWSClient().ec2_resource.instances.filter(
+        Filters=[{"Name": "instance-state-name", "Values": ["running"]}])
+    for instance in instances:
+        tags = {k: v for k, v in map(lambda x: (x["Key"].lower(), x["Value"]), instance.tags)}
+
+        if tags["environment"] != env:
+            continue
+
+        xstr = lambda s: s or ""
+        entry = {"name": tags["name"], "public_ip": xstr(instance.public_ip_address),
+                 "private_ip": instance.private_ip_address, "instance_id": instance.instance_id}
+        servers.append(entry)
+
+    servers = sorted(servers, key=lambda x: x["name"])
+    _store_local(servers, env)
+    return servers
+
+
+def get_servers(env, force_update):
+    def _get_local(env):
+        filename = "%s.%s" % (_serverlist_file, env)
+
+        if not os.path.isfile(filename):
+            return None
+
+        f = open(filename, "r")
+        return json.loads(f.read())
+
+    local_file_update_interval = 60 * 30  # 30 minutes
+    if force_update:
+        return get_servers_uncached(env)
+
+    obj = _get_local(env)
+    if not obj:
+        return get_servers_uncached(env)
+
+    if int(time()) - obj["updated"] > local_file_update_interval:
+        return get_servers_uncached(env)
+
+    return obj["servers"]
+
+class NDLASSHTunnel:
+    def __init__(self, env, service_name, remote_bind_addres, remote_bind_port):
+        all_servers = get_servers(env, True)
+        servers = filter(lambda x: service_name.lower() in x["name"].lower(), all_servers)
+        jumpserver = filter(lambda x: "jumpserver" in x["name"].lower(), all_servers)
+
+        if len(servers) < 1 or len(jumpserver) < 1:
+            raise Exception("Could not find servers (%d) or jumpserver (%d)" % (len(servers), len(jumpserver)))
+
+        self.local_bind_address = "localhost"
+        self.local_bind_port = random.randint(20000, 40000)
+        jumpserver = jumpserver[0]
+
+        self.ssh_command = ["ssh", "-N"] + \
+                           ["-L", "%s:%d:%s:%d" % (self.local_bind_address, self.local_bind_port, remote_bind_addres, remote_bind_port)] + \
+                           ["-o", "ProxyCommand ssh ndla@{} nc -w 1 %h 22".format(jumpserver["public_ip"]),
+                            "ndla@{}".format(servers[0]["private_ip"])]
+
+    def _start(self):
+        self.proc = Popen(self.ssh_command, stdout=open(os.devnull, "w"), stderr=open(os.devnull, "w"))
+        sleep(1.0)
+        return self
+
+    def __enter__(self):
+        return self._start()
+
+    def __exit__(self, exc_type, exc_value, traceback):
+        os.kill(self.proc.pid, signal.SIGINT)
