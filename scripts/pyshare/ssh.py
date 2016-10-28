@@ -6,7 +6,7 @@ from random import randint
 from subprocess import call
 from ssh_utils import get_servers
 import ndla_utils
-from prettytable import PrettyTable
+from tabulate import tabulate
 
 
 def _get_selection(start, end, default=0):
@@ -29,15 +29,9 @@ def _find_jumpserver(servers):
 
 
 def _format_server_list(servers):
-    if len(servers) < 1:
-        return None
-
     headers = ["#"] + servers[0].keys()
-    t = PrettyTable(headers)
-    for num, server in enumerate(servers):
-        t.add_row([num] + server.values())
-    return t
-
+    rows = [[num] + server.values() for num, server in enumerate(servers)]
+    return tabulate(rows, headers, tablefmt="plain")
 
 def main(args):
     if '--complete' in args:
