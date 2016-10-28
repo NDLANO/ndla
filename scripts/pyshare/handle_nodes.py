@@ -8,6 +8,7 @@ import os
 import yaml
 import ndla_settings
 import ndla_utils
+from ssh_utils import NDLASSHTunnel
 
 def get_migration_api_credentials():
     migration_yaml_file = "%s/%s/ndla/migration-api.yml" % (ndla_settings.environments_path, ndla_settings.production_environment)
@@ -50,9 +51,14 @@ def import_node(node_id, host, port):
     return json.loads(response.text)
 
 def import_nodes(node_ids, host, port):
-    for node_id in node_ids:
-        import_status = import_node(int(node_id), host, port)
-        print "\"%s\": %s," % (node_id, import_status)
+    try:
+        print "{"
+        for node_id in node_ids:
+            import_status = import_node(int(node_id), host, port)
+            print "\"%s\": %s," % (node_id, import_status)
+        print "}"
+    except KeyboardInterrupt:
+        pass
 
 def import_articles(settings):
     # Retrieve a list of resources from the migration api
@@ -64,19 +70,12 @@ def import_articles(settings):
     num_nodes_to_import = sum(map(lambda type: num_resources[type], settings['types_to_import']))
     print "Importing %d nodes to environment %s" % (num_nodes_to_import, settings['env'])
 
-    # Set up ssh forwarding if not local import
-    target_addr = "localhost" if settings['env'] != ndla_settings.local_environment else os.environ["DOCKER_ADDR"]
-    forwarder = ndla_utils.setup_ssh_forwarding(settings['env'], target_addr, 30002)
-    article_api_address, article_api_port = forwarder.host, forwarder.port
-
-    try:
-        print "{"
-        # Import loop
-        for node_type in settings["types_to_import"]:
-            import_nodes(resources_by_type[node_type], article_api_address, article_api_port)
-        print "}"
-    except KeyboardInterrupt:
-        pass
+    nodes_to_import = flatten_list([resources_by_type[type] for type in settings["types_to_import"]])
+    if settings["env"] is "local":
+        import_nodes(nodes_to_import, os.environ["DOCKER_ADDR"], 30002)
+    else:
+        with NDLASSHTunnel(settings["env"], "article-api", "0", 80) as tunnel:
+            import_nodes(nodes_to_import, tunnel.local_bind_address, tunnel.local_bind_port)
 
 
 # flatten a list of lists
@@ -85,17 +84,18 @@ def flatten_list(lst):
     return [item for sublist in lst for item in sublist]
 
 def list_embed_resources(settings):
-    target_addr = "localhost" if settings['env'] != ndla_settings.local_environment else os.environ["DOCKER_ADDR"]
-    forwarder = ndla_utils.setup_ssh_forwarding(settings['env'], target_addr, 30002)
-    article_api_address, article_api_port = forwarder.host, forwarder.port
-
-    api_url = "http://%s:%s/intern/embedurls/%s" % (article_api_address, article_api_port, settings["subject_id"])
-    embed_urls = requests.get(api_url).json()
+    if settings["env"] is "local":
+        api_url = "http://%s:30002/intern/embedurls/%s" % (os.environ["DOCKER_ADDR"], settings["subject_id"])
+        embed_urls = requests.get(api_url).json()
+    else:
+        with NDLASSHTunnel(settings["env"], "article-api", "0", 80) as tunnel:
+            host, port = tunnel.local_bind_address, tunnel.local_bind_port
+            api_url = "http://%s:%d/intern/embedurls/%s" % (host, port, settings["subject_id"])
+            embed_urls = requests.get(api_url).json()
 
     for key in embed_urls:
         for value in embed_urls[key]:
             print "http://ndla.no/node/%s - %s" % (key, value)
-
 
 def main(main_args):
     tasks = {

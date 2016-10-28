@@ -14,7 +14,7 @@ from termcolor import cprint
 from zipfile import ZipFile
 
 import ndla_settings as settings
-import ssh
+from ssh_utils import get_public_ip_for_component
 from componentinfo import ComponentInfo
 from database import Database
 from deploy import deploy
@@ -227,7 +227,7 @@ def _prepare_databases(env_name):
         dbdetails = databases.get(database_name)
 
         user_password = password_with_length(15)
-        jump_server = ssh.get_public_ip_for_component(env_name, "jumpserver")
+        jump_server = get_public_ip_for_component(env_name, "jumpserver")
 
         with SSHTunnelForwarder(jump_server, ssh_username="ndla",
                                 remote_bind_address=(dbdetails["host"], int(dbdetails["port"]))) as tunnel:

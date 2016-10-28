@@ -11,3 +11,4 @@ argparse
 requests
 sshtunnel
 psycopg2
+prettytable
