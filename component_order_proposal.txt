@@ -1,7 +1,6 @@
 An order for deploying components that work.
 
 api-gateway
-proxy
 grep
 search-engine
 oembed-proxy
@@ -9,6 +8,7 @@ api-documentation
 auth
 h5p-api
 mapping-api
+migration-api
 image-api
 audio-api
 article-api
@@ -17,3 +17,4 @@ learningpath-frontend
 ndla-frontend
 article-oembed
 test-clients
+proxy
