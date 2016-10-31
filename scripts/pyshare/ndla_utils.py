@@ -8,7 +8,6 @@ import fabric.api
 import yaml
 from fabric.context_managers import shell_env
 from termcolor import colored
-from sshtunnel import SSHTunnelForwarder
 
 import ndla_settings as settings
 

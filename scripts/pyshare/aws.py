@@ -7,7 +7,6 @@ import os
 import shlex
 import sys
 from fabric.contrib.console import confirm
-from sshtunnel import SSHTunnelForwarder
 from subprocess import call
 from termcolor import colored
 from termcolor import cprint
@@ -23,6 +22,7 @@ from ndla_utils import milestone_message, env_folders, autocomplete, fail_with_m
     warning_message, password_with_length
 from s3 import S3
 from terraform_output import TerraformOutput
+from ssh_utils import NDLASSHTunnel
 
 
 def _remote_env_folders():
@@ -223,23 +223,20 @@ def _print_accountinfo(env_name):
 def _prepare_databases(env_name):
     databases = TerraformOutput(_state_path(env_name)).databases()
     cprint("\nPreparing databases", attrs=['bold'])
-    for database_name in databases.keys():
-        dbdetails = databases.get(database_name)
-
+    for db_name, db_details in databases.items():
         user_password = password_with_length(15)
-        jump_server = get_public_ip_for_component(env_name, "jumpserver")
+        component_name = db_name.replace("-postgres", "")
 
-        with SSHTunnelForwarder(jump_server, ssh_username="ndla",
-                                remote_bind_address=(dbdetails["host"], int(dbdetails["port"]))) as tunnel:
-            database = Database(tunnel.local_bind_host, tunnel.local_bind_port, dbdetails["database"],
-                                dbdetails["user"], dbdetails["password"])
-            user_created = database.create_schema_and_user_if_not_existing(dbdetails["schema"], user_password)
+        with NDLASSHTunnel(env_name, component_name, db_details["host"], int(db_details["port"])) as tunnel:
+            database = Database(tunnel.local_bind_address, tunnel.local_bind_port, db_details["database"],
+                                db_details["user"], db_details["password"])
+            user_created = database.create_schema_and_user_if_not_existing(db_details["schema"], user_password)
 
         if user_created:
-            dbdetails["user"] = dbdetails["schema"]
-            dbdetails["password"] = user_password
-            S3(env_name, "secrets.ndla").upload_as_json(dbdetails)
-            milestone_message("Database initialized for {} and info posted to secrets file in s3.".format(database_name))
+            db_details["user"] = db_details["schema"]
+            db_details["password"] = user_password
+            S3(env_name, "secrets.ndla").upload_as_json(db_details)
+            milestone_message("Database initialized for {} and info posted to secrets file in s3.".format(db_name))
     milestone_message("All databases confirmed initialized ({})".format(databases.keys()))
 
 
