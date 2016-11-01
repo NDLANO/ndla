@@ -10,4 +10,4 @@ GitPython
 argparse
 requests
 psycopg2
-prettytable
+tabulate
