@@ -65,8 +65,7 @@ def import_articles(settings):
     print "Importing %d nodes to environment %s" % (num_nodes_to_import, settings['env'])
 
     # Set up ssh forwarding if not local import
-    target_addr = "localhost" if settings['env'] != ndla_settings.local_environment else os.environ["DOCKER_ADDR"]
-    forwarder = ndla_utils.setup_ssh_forwarding(settings['env'], target_addr, 30002)
+    forwarder = ndla_utils.setup_ssh_forwarding(settings['env'], "localhost", 30002)
     article_api_address, article_api_port = forwarder.host, forwarder.port
 
     try:
@@ -85,8 +84,7 @@ def flatten_list(lst):
     return [item for sublist in lst for item in sublist]
 
 def list_embed_resources(settings):
-    target_addr = "localhost" if settings['env'] != ndla_settings.local_environment else os.environ["DOCKER_ADDR"]
-    forwarder = ndla_utils.setup_ssh_forwarding(settings['env'], target_addr, 30002)
+    forwarder = ndla_utils.setup_ssh_forwarding(settings['env'], "localhost", 30002)
     article_api_address, article_api_port = forwarder.host, forwarder.port
 
     api_url = "http://%s:%s/intern/embedurls/%s" % (article_api_address, article_api_port, settings["subject_id"])
