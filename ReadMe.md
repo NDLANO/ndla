@@ -26,15 +26,9 @@ The following needs to be added to your `~/.bash_profile`
     # Setup script tab-completion for ndla-scripts
     eval "$($NDLA_DEPLOY/scripts/bin/ndla init -)"
 
-    # Setup docker host address (Linux)
-    export DOCKER_ADDR=$(ip -4 -o addr show docker0 | awk '{print $4}' | cut -d'/' -f1)
-
-    # Setup docker host address (OSX)
-    export DOCKER_ADDR=$(docker-machine ip $(docker-machine active))
-    
     # Set the url to artifact manager
     export NEXUS_HOST=https://nexus.knowit.no/nexus/
-   
+
 Create the sbt-repositories file: ~/.sbt/repositories
        
     [repositories]
@@ -83,7 +77,7 @@ Install terraform
 
 ### Set up local database
     ndla deploy local postgres
-    psql --host $(DOCKER_ADDR) --port 5432 --username "postgres" --password -d postgres -f <directory-for-component>/src/test/db/local_testdata.sql
+    psql --host localhost --port 5432 --username "postgres" --password -d postgres -f <directory-for-component>/src/test/db/local_testdata.sql
 
 ### Deploy a component
 
