@@ -6,6 +6,7 @@ import datetime
 import os
 import shlex
 import sys
+import json
 from fabric.contrib.console import confirm
 from subprocess import call
 from termcolor import colored
@@ -23,6 +24,7 @@ from ndla_utils import milestone_message, env_folders, autocomplete, fail_with_m
 from s3 import S3
 from terraform_output import TerraformOutput
 from ssh_utils import NDLASSHTunnel
+from Secrets import Secrets
 
 
 def _remote_env_folders():
@@ -98,6 +100,7 @@ def _call_terraform_on_env(command, env_name, new_components):
 
     if command == "apply":
         _prepare_databases(env_name)
+        _prepare_api_secrets(env_name, new_components)
         if new_components:
             _make_initial_deploys(env_name, new_components)
         _verify_elb_healthchecks(env_name)
@@ -235,10 +238,27 @@ def _prepare_databases(env_name):
         if user_created:
             db_details["user"] = db_details["schema"]
             db_details["password"] = user_password
-            S3(env_name, "secrets.ndla").upload_as_json(db_details)
+            file_name = "{}.secrets".format(db_details["user"])
+            S3(env_name, "secrets.ndla").upload_as_json(file_name, db_details)
             milestone_message("Database initialized for {} and info posted to secrets file in s3.".format(db_name))
     milestone_message("All databases confirmed initialized ({})".format(databases.keys()))
 
+def _prepare_api_secrets(env_name, components):
+    print components
+
+    for component_name, component_secrets in Secrets().get_secrets():
+        # Skip secrets for components not being "applied"
+        if components and component_name not in components:
+            continue
+
+        try:
+            existing_secrets = S3(env_name, "secrets.ndla").download_as_json("%s.secrets" % component_name)
+        except:
+            existing_secrets = {}
+
+        env_key = env_name if env_name in component_secrets else "test"
+        updated_secrets = dict(existing_secrets.items() + component_secrets[env_key].items())
+        S3(env_name, "secrets.ndla").upload_as_json("%s.secrets" % component_name, updated_secrets)
 
 def _get_output(output, env_name):
     path = _state_path(env_name)
@@ -248,7 +268,6 @@ def _get_output(output, env_name):
                        'red')
 
     return output
-
 
 def _print_variables(env_name):
     _make_sure_env_variables_are_set()
