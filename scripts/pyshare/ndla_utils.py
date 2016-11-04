@@ -52,14 +52,16 @@ def load_yaml_file(filepath):
 
 def get_bind_port(component, environment):
     environment_dir = os.path.join(settings.environments_path, environment)
-    with open(os.path.join(environment_dir, component + ".yml"), 'r') as stream:
+    component_file = "all.yml" if environment == settings.local_environment else component + ".yml"
+    with open(os.path.join(environment_dir, component_file), 'r') as stream:
         yamlcontent = yaml.load(stream)
         return yamlcontent[component.replace("ndla/", "")]["ports"][0].split(":")[0]
 
 
 def component_has_env_variable(component, environment, variable):
     environment_dir = os.path.join(settings.environments_path, environment)
-    with open(os.path.join(environment_dir, component + ".yml"), 'r') as stream:
+    component_file = "all.yml" if environment == settings.local_environment else component + ".yml"
+    with open(os.path.join(environment_dir, component_file), 'r') as stream:
         yamlcontent = yaml.load(stream)
         env_variables = yamlcontent.get(component.replace("ndla/", ""), {}).get("environment", {})
         return len(filter(lambda x: x.startswith(variable), env_variables)) > 0
@@ -82,6 +84,8 @@ def get_available_environments(args=[]):
 
 
 def get_components_for_environment(environment):
+    if environment == settings.local_environment:
+        environment = settings.test_environment
     components_path = os.path.join(settings.environments_path, environment)
 
     components = []
@@ -100,14 +104,10 @@ def get_component_in_current_dir():
 
 
 def get_host_address(component_info):
-    linux_command = "ip -4 -o addr show docker0 | awk '{print $4}' | cut -d'/' -f1"
-    osx_command = "docker-machine ip $(docker-machine active)"
     remote_command = "ip -4 -o addr show eth0 | awk '{print $4}' | cut -d'/' -f1"
 
     if component_info.is_local_env():
-        if platform.lower().startswith("linux"):
-            return api_run(component_info, linux_command)
-        return api_run(component_info, osx_command)
+        return "localhost"
 
     return api_run(component_info, remote_command)
 

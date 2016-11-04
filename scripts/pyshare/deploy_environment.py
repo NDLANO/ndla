@@ -84,7 +84,8 @@ def get_available_components(args):
     if settings.environments_path is None or "environment" not in args:
         exit(1)
 
-    return " ".join(get_components_for_environment(args.environment))
+    environment = "test" if args.environment == "local" else args.environment
+    return " ".join(get_components_for_environment(environment))
 
 
 def main(main_args):
