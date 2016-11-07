@@ -15,10 +15,11 @@ def index(component_info):
 
 
 def get_available_components(args):
+    env = "test" if args.environment == "local" else args.environment
     return " ".join(filter(
         lambda x:
-        component_has_env_variable(x, args.environment, "SEARCH_INDEX"),
-        get_components_for_environment("test")))
+        component_has_env_variable(x, env, "SEARCH_INDEX"),
+        get_components_for_environment(env)))
 
 
 def main(main_args):

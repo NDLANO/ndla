@@ -66,8 +66,14 @@ def get_bind_port(component, environment):
 
 def component_has_env_variable(component, environment, variable):
     environment_dir = os.path.join(settings.environments_path, environment)
-    component_file = "all.yml" if environment == settings.local_environment else component + ".yml"
-    with open(os.path.join(environment_dir, component_file), 'r') as stream:
+
+    if environment == settings.local_environment:
+        with open(os.path.join(environment_dir, "all.yml"), 'r') as stream:
+            yamlcontent = yaml.load(stream)
+            env_variables = yamlcontent.get("services").get(component.replace("ndla/", ""), {}).get("environment", {})
+            return len(filter(lambda x: x.startswith(variable), env_variables)) > 0
+
+    with open(os.path.join(environment_dir, component + ".yml"), 'r') as stream:
         yamlcontent = yaml.load(stream)
         env_variables = yamlcontent.get(component.replace("ndla/", ""), {}).get("environment", {})
         return len(filter(lambda x: x.startswith(variable), env_variables)) > 0
