@@ -72,7 +72,7 @@ def import_articles(settings):
 
     nodes_to_import = flatten_list([resources_by_type[type] for type in settings["types_to_import"]])
     if settings["env"] is "local":
-        import_nodes(nodes_to_import, os.environ["DOCKER_ADDR"], 30002)
+        import_nodes(nodes_to_import, "localhost", 30002)
     else:
         with NDLASSHTunnel(settings["env"], "article-api", "0", 80) as tunnel:
             import_nodes(nodes_to_import, tunnel.local_bind_address, tunnel.local_bind_port)
@@ -85,7 +85,7 @@ def flatten_list(lst):
 
 def list_embed_resources(settings):
     if settings["env"] is "local":
-        api_url = "http://%s:30002/intern/embedurls/%s" % (os.environ["DOCKER_ADDR"], settings["subject_id"])
+        api_url = "http://localhost:30002/intern/embedurls/%s" % settings["subject_id"])
         embed_urls = requests.get(api_url).json()
     else:
         with NDLASSHTunnel(settings["env"], "article-api", "0", 80) as tunnel:
