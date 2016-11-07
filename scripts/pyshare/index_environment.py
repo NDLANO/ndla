@@ -18,7 +18,7 @@ def get_available_components(args):
     return " ".join(filter(
         lambda x:
         component_has_env_variable(x, args.environment, "SEARCH_INDEX"),
-        get_components_for_environment(args.environment)))
+        get_components_for_environment("test")))
 
 
 def main(main_args):

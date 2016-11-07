@@ -5,6 +5,7 @@ import ndla_settings as settings
 import fabric.api
 import re
 import yaml
+import sys
 from fabric.context_managers import shell_env
 from sys import platform
 from bunch import bunchify
@@ -52,8 +53,13 @@ def load_yaml_file(filepath):
 
 def get_bind_port(component, environment):
     environment_dir = os.path.join(settings.environments_path, environment)
-    component_file = "all.yml" if environment == settings.local_environment else component + ".yml"
-    with open(os.path.join(environment_dir, component_file), 'r') as stream:
+
+    if environment == settings.local_environment:
+        with open(os.path.join(environment_dir, "all.yml"), 'r') as stream:
+            yamlcontent = yaml.load(stream)
+            return yamlcontent["services"][component.replace("ndla/", "")]["ports"][0].split(":")[0]
+
+    with open(os.path.join(environment_dir, component + ".yml"), 'r') as stream:
         yamlcontent = yaml.load(stream)
         return yamlcontent[component.replace("ndla/", "")]["ports"][0].split(":")[0]
 
