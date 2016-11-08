@@ -43,14 +43,16 @@ def _release(component):
             f.write("TAG=%s\n" % head_commit_id)
             f.write("COMPONENT_NAME=%s\n" % (component_name))
 
-        composefile_path = os.path.join(settings.environments_path, settings.test_environment, component)
-        local("cp {}.yml {}/docker-compose.yml".format(composefile_path, codedeploy_path))
+        composefile_folder = os.path.join(settings.environments_path, settings.test_environment)
+        local("cp {}.yml {}/docker-compose.yml".format(os.path.join(composefile_folder, component), codedeploy_path))
+        local("cp {}/standard-component.yml {}/standard-component.yml".format(composefile_folder, codedeploy_path))
     with lcd(codedeploy_path):
         milestone_message("Uploading component to S3")
         s3_filename = "{}/{}.zip".format(component_name, head_commit_id)
         Push().push("{}/.".format(codedeploy_path), settings.s3_bucket_codedeploy_name, s3_filename)
         local("rm image.tar.gz")
         local("rm docker-compose.yml")
+        local("rm standard-component.yml")
         local("rm deploy_environment.env")
     milestone_message("Component released")
 
