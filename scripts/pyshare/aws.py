@@ -99,8 +99,7 @@ def _call_terraform_on_env(command, env_name, new_components):
     #     print(release_result.split("is called, Terraform can't guarantee this is what will execute.")[1])
 
     if command == "apply":
-        _prepare_databases(env_name)
-        _prepare_api_secrets(env_name, new_components)
+        _prepare_secrets(env_name)
         if new_components:
             _make_initial_deploys(env_name, new_components)
         _verify_elb_healthchecks(env_name)
@@ -223,9 +222,26 @@ def _print_accountinfo(env_name):
         vpcs.get(u'Vpcs')))
 
 
+def _prepare_secrets(env_name):
+    def _merge_dicts(dict_1, dict_2):
+        dict_1 = dict_1 if dict_1 else {}
+        dict_2 = dict_2 if dict_2 else {}
+        return dict(dict_1.items() + dict_2.items())
+
+    db_stuff = _prepare_databases(env_name)
+    api_key_stuff = _prepare_api_secrets(env_name)
+
+    secrets_files = set(db_stuff.keys() + api_key_stuff.keys())
+
+    for file_name in secrets_files:
+        secrets = _merge_dicts(db_stuff.get(file_name), api_key_stuff.get(file_name))
+        S3(env_name, "secrets.ndla").upload_as_json(file_name, secrets)
+
 def _prepare_databases(env_name):
+    db_properties = {}
     databases = TerraformOutput(_state_path(env_name)).databases()
     cprint("\nPreparing databases", attrs=['bold'])
+
     for db_name, db_details in databases.items():
         user_password = password_with_length(15)
         component_name = db_name.replace("-postgres", "")
@@ -236,29 +252,29 @@ def _prepare_databases(env_name):
             user_created = database.create_schema_and_user_if_not_existing(db_details["schema"], user_password)
 
         if user_created:
-            db_details["user"] = db_details["schema"]
-            db_details["password"] = user_password
-            file_name = "{}.secrets".format(db_details["user"])
-            S3(env_name, "secrets.ndla").upload_as_json(file_name, db_details)
             milestone_message("Database initialized for {} and info posted to secrets file in s3.".format(db_name))
-    milestone_message("All databases confirmed initialized ({})".format(databases.keys()))
+            file_name = "{}.secrets".format(db_details["schema"])
+            db_properties[file_name] = {
+                    "META_USER_NAME": db_details["schema"],
+                    "META_PASSWORD": user_password,
+                    "META_RESOURCE": db_details["database"],
+                    "META_SERVER": db_details["host"],
+                    "META_PORT": db_details["port"],
+                    "META_SCHEMA":  db_details["schema"],
+            }
 
-def _prepare_api_secrets(env_name, components):
-    print components
+    return db_properties
+
+def _prepare_api_secrets(env_name):
+    api_secrets_properties = {}
+    cprint("\nPreparing API secrets", attrs=["bold"])
 
     for component_name, component_secrets in Secrets().get_secrets():
-        # Skip secrets for components not being "applied"
-        if components and component_name not in components:
-            continue
-
-        try:
-            existing_secrets = S3(env_name, "secrets.ndla").download_as_json("%s.secrets" % component_name)
-        except:
-            existing_secrets = {}
-
         env_key = env_name if env_name in component_secrets else "test"
-        updated_secrets = dict(existing_secrets.items() + component_secrets[env_key].items())
-        S3(env_name, "secrets.ndla").upload_as_json("%s.secrets" % component_name, updated_secrets)
+        api_secrets_properties["%s.secrets" % component_name] = component_secrets[env_key]
+
+    return api_secrets_properties
+
 
 def _get_output(output, env_name):
     path = _state_path(env_name)
