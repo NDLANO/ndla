@@ -224,7 +224,7 @@ def _print_accountinfo(env_name):
 
 
 def _prepare_secrets(env_name, db_secrets):
-    component_secrets = _prepare_api_secrets(env_name)
+    component_secrets = _prepare_component_secrets(env_name)
     component_names = set(db_secrets.keys() + component_secrets.keys())
 
     bucket = "%s.secrets.ndla" % env_name
@@ -262,7 +262,7 @@ def _prepare_databases(env_name):
 
     return db_properties
 
-def _prepare_api_secrets(env_name):
+def _prepare_component_secrets(env_name):
     api_secrets_properties = {}
     cprint("\nPreparing API secrets", attrs=["bold"])
 
