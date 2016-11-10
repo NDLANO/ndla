@@ -1,5 +1,7 @@
 import json
 import StringIO
+import time
+
 from ndla_boto3 import AWSClient
 
 
@@ -7,20 +9,17 @@ class S3(object):
     env_name = None
     bucket_name = None
 
-    def __init__(self, env_name, bucket_name):
-        self.env_name = env_name
+    def __init__(self, bucket_name):
         self.bucket_name = bucket_name
 
-    def upload_as_json(self, remote_file_name, json_document, truncate_existing=False):
-        bucket = "{}.{}".format(self.env_name, self.bucket_name)
+    def upload_as_json(self, remote_file_name, json_document, keep_existing_values=True):
+        bucket = self.bucket_name
 
-        print "uploading to S3: bucket = %s, file name: %s:" % (bucket, remote_file_name)
+        if keep_existing_values and self._key_exists(remote_file_name):
+            existing_json_document = self.download_as_json(remote_file_name)
+            json_document = self._merge_with_existing_document(existing_json_document, json_document)
 
-        if not truncate_existing:
-            json_document = self._merge_with_existing_document(remote_file_name, json_document)
         file_content = StringIO.StringIO(json.dumps(json_document))
-
-        print json.dumps(json_document, indent=4)
 
         AWSClient().login(self.env_name)
         AWSClient().s3.upload_fileobj(
@@ -29,15 +28,11 @@ class S3(object):
             remote_file_name,
             ExtraArgs={"ServerSideEncryption": "AES256"})
 
-    def _merge_with_existing_document(self, remote_file_name, new_json_document):
-        try:
-            existing_secrets = self.download_as_json(remote_file_name)
-        except:
-            existing_secrets = {}
-        return dict(existing_secrets.items() + new_json_document.items())
+    def _merge_with_existing_document(self, existing_json_document, new_json_document):
+        return dict(existing_json_document.items() + new_json_document.items())
 
     def download_as_json(self, file_name):
-        bucket = "{}.{}".format(self.env_name, self.bucket_name)
+        bucket = self.bucket_name
         file_content = StringIO.StringIO()
 
         AWSClient().login(self.env_name)
@@ -45,3 +40,20 @@ class S3(object):
         json_doc = json.loads(file_content.getvalue())
         file_content.close()
         return json_doc
+
+    def _key_exists(self, key):
+        for object in self.list_objects():
+            if object["Key"] == key:
+                return True
+        return False
+
+    def get_etag(self, key):
+        AWSClient().login(self.env_name)
+        return AWSClient().s3.head_object(Bucket=self.bucket_name, Key=key)['ETag']
+
+    def list_objects(self, prefix=""):
+        def s3_objects_sort_by_date(lst, newest_first=True):
+            return sorted(lst['Contents'], key=lambda x: time.mktime(x['LastModified'].timetuple()), reverse=newest_first)
+
+        AWSClient().login(self.env_name)
+        return s3_objects_sort_by_date(AWSClient().s3.list_objects_v2(Bucket=self.bucket_name, Prefix=prefix))
