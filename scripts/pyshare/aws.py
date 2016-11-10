@@ -232,7 +232,7 @@ def _prepare_secrets(env_name, db_secrets):
         secrets = dict((db_secrets.get(component_name) or {}).items() + (component_secrets.get(component_name) or {}).items())
         file_name = "%s.secrets" % (component_name)
 
-        milestone_message("Uploading to S3: bucket = %s, file name=%s" % (bucket, file_name))
+        milestone_message("Uploading to S3: bucket = %s, file name = %s" % (bucket, file_name))
         S3(bucket).upload_as_json(file_name, secrets)
 
 def _prepare_databases(env_name):
@@ -263,14 +263,14 @@ def _prepare_databases(env_name):
     return db_properties
 
 def _prepare_component_secrets(env_name):
-    api_secrets_properties = {}
-    cprint("\nPreparing API secrets", attrs=["bold"])
+    component_secrets_properties = {}
+    cprint("\nPreparing component secrets", attrs=["bold"])
 
     for component_name, component_secrets in Secrets().get_secrets():
         env_key = env_name if env_name in component_secrets else "test"
-        api_secrets_properties[component_name] = component_secrets[env_key]
+        component_secrets_properties[component_name] = component_secrets[env_key]
 
-    return api_secrets_properties
+    return component_secrets_properties
 
 
 def _get_output(output, env_name):
