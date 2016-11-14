@@ -68,8 +68,9 @@ def _fetch_released_component(key):
     if not os.path.exists(destination_directory_path):
         os.makedirs(destination_directory_path)
 
-    milestone_message("Fetching release %s" % key)
-    S3("hen", settings.s3_bucket_codedeploy_name).download_file(key, destination_file_path)
+    if not os.path.isfile(destination_file_path):
+        milestone_message("Fetching release %s" % key)
+        S3("hen", settings.s3_bucket_codedeploy_name).download_file(key, destination_file_path)
 
     image_name = "image.tar.gz"
     with cd(destination_directory_path), ZipFile(destination_file_path) as zip:
