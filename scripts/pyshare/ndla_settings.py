@@ -13,6 +13,7 @@ ndla_home_path = os.environ.get("NDLA_HOME")
 
 environments_path = os.path.join(ndla_deploy_path, "environments") if ndla_deploy_path is not None else None
 environment_config_path = os.path.join(environments_path, "config") if environments_path is not None else None
+secrets_path = os.path.join(environments_path, "secrets") if environments_path is not None else None
 components_file = "komponenter.yml"
 snapshot_tag = "SNAPSHOT"
 latest_tag = "latest"
