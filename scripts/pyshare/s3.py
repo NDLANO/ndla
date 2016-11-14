@@ -9,7 +9,8 @@ class S3(object):
     env_name = None
     bucket_name = None
 
-    def __init__(self, bucket_name):
+    def __init__(self, env_name, bucket_name):
+        self.env_name = env_name
         self.bucket_name = bucket_name
 
     def upload_as_json(self, remote_file_name, json_document, keep_existing_values=True):

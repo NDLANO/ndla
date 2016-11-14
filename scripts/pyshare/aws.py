@@ -233,7 +233,7 @@ def _prepare_secrets(env_name, db_secrets):
         file_name = "%s.secrets" % (component_name)
 
         milestone_message("Uploading to S3: bucket = %s, file name = %s" % (bucket, file_name))
-        S3(bucket).upload_as_json(file_name, secrets)
+        S3(env_name, bucket).upload_as_json(file_name, secrets)
 
 def _prepare_databases(env_name):
     db_properties = {}

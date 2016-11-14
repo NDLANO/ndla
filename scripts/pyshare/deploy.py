@@ -24,12 +24,12 @@ def _deploy_to_server(component_info):
     key = "{}/{}.zip".format(component_name, component_info.tag)
     AWSClient().login(component_info.environment)
     if component_info.tag == settings.latest_tag:
-        objects = S3(settings.s3_bucket_codedeploy_name).list_objects(component_name)
+        objects = S3(component_info.environment, settings.s3_bucket_codedeploy_name).list_objects(component_name)
         key = objects[0]['Key']
     elif component_info.tag == settings.snapshot_tag:
         raise RuntimeError("Refusing to deploy %s" % component_info.tag)
 
-    etag = S3(settings.s3_bucket_codedeploy_name).get_etag(key).replace("\"", "")
+    etag = S3(component_info.environment, settings.s3_bucket_codedeploy_name).get_etag(key).replace("\"", "")
     revision = {
         "revisionType": "S3",
         "s3Location": {
