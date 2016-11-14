@@ -14,7 +14,6 @@ from termcolor import cprint
 from zipfile import ZipFile
 
 import ndla_settings as settings
-from ssh_utils import get_public_ip_for_component
 from componentinfo import ComponentInfo
 from database import Database
 from deploy import deploy

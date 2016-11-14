@@ -52,10 +52,16 @@ def env_folders():
     return [name for name in os.listdir(settings.environments_path) if not name == 'config' and
             os.path.isdir(os.path.join(settings.environments_path, name))]
 
+def _get_components_for_local_environment():
+    local_docker_compose_file = os.path.join(settings.environments_path, settings.local_environment, settings.all_compose_filename)
+    components_config = yaml.load(file(local_docker_compose_file, "r"))
+
+    components = components_config["services"].keys()
+    return filter(lambda x: x != "postgres", components)
 
 def get_components_for_environment(environment):
     if environment == settings.local_environment:
-        environment = settings.test_environment
+        return _get_components_for_local_environment()
     components_path = os.path.join(settings.environments_path, environment)
 
     components = []
@@ -119,3 +125,13 @@ def warning_message(message):
 def log_message(message):
     print ">>> " + message
 
+class cd:
+    def __init__(self, path):
+        self.path = os.path.expanduser(path)
+
+    def __exit__(self, etype, value, traceback):
+        os.chdir(self.old_path)
+
+    def __enter__(self):
+        self.old_path = os.getcwd()
+        os.chdir(self.path)

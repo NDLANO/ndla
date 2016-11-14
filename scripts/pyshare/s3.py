@@ -9,8 +9,9 @@ class S3(object):
     env_name = None
     bucket_name = None
 
-    def __init__(self, bucket_name):
+    def __init__(self, env_name, bucket_name):
         self.bucket_name = bucket_name
+        self.env_name = env_name
 
     def upload_as_json(self, remote_file_name, json_document, keep_existing_values=True):
         bucket = self.bucket_name
@@ -57,3 +58,7 @@ class S3(object):
 
         AWSClient().login(self.env_name)
         return s3_objects_sort_by_date(AWSClient().s3.list_objects_v2(Bucket=self.bucket_name, Prefix=prefix))
+
+    def download_file(self, filename, destination):
+        AWSClient().login(self.env_name)
+        AWSClient().s3.download_file(self.bucket_name, filename, destination)
