@@ -14,7 +14,6 @@ from ndla_utils import get_components_for_environment, milestone_message, get_co
 from s3 import S3
 
 def _get_latest_tag_for_component(environment, component_name):
-    print "_get_latest_tag_for_component(%s, %s)" % (environment, component_name)
     objects = S3(environment, settings.s3_bucket_codedeploy_name).list_objects(component_name)
     if not objects or len(objects) < 1:
         print "Failed to fetch information about component '%s'" % component_name
@@ -115,7 +114,7 @@ def _deploy_to_local(component_info):
             env_vars = _fetch_and_load_component(component_info)
         else:
             env_vars = _fetch_and_load_all_components()
-    print env_vars
+
     if component_info.is_full_deployment():
         api_run(component_info, "docker-compose -f {} stop".format(component_info.all_compose_file), env_vars)
         api_run(component_info, "docker-compose -f {} up -d".format(component_info.all_compose_file), env_vars)
