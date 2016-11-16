@@ -106,6 +106,7 @@ def _call_terraform_on_env(command, env_name, new_components):
         _verify_elb_healthchecks(env_name)
 
     _print_accountinfo(env_name)
+    milestone_message('Time: {}'.format(datetime.datetime.now().time().isoformat()))
 
 
 def _generate_terraform_variables(env_name, new_components):
