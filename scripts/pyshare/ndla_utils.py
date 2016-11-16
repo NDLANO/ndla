@@ -56,8 +56,8 @@ def _get_components_for_local_environment():
     local_docker_compose_file = os.path.join(settings.environments_path, settings.local_environment, settings.all_compose_filename)
     components_config = yaml.load(file(local_docker_compose_file, "r"))
 
-    components = components_config["services"].keys()
-    return filter(lambda x: x != "postgres", components)
+    component_names = components_config["services"].keys()
+    return filter(lambda component_name: component_name not in ["postgres", "search-engine"], component_names)
 
 def get_components_for_environment(environment):
     if environment == settings.local_environment:

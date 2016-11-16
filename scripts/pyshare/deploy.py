@@ -5,6 +5,7 @@ import os
 from fabric.contrib.console import confirm
 import fabric.api
 from zipfile import ZipFile
+import re
 
 import ndla_settings as settings
 from componentinfo import ComponentInfo
@@ -13,6 +14,7 @@ from ndla_utils import get_components_for_environment, milestone_message, get_co
 from s3 import S3
 
 def _get_latest_tag_for_component(environment, component_name):
+    print "_get_latest_tag_for_component(%s, %s)" % (environment, component_name)
     objects = S3(environment, settings.s3_bucket_codedeploy_name).list_objects(component_name)
     if not objects or len(objects) < 1:
         print "Failed to fetch information about component '%s'" % component_name
@@ -61,6 +63,9 @@ def _build_snapshot_component(component_info):
     with fabric.api.hide('running'), fabric.api.lcd(component_info.build_directory):
         fabric.api.local(component_info.build_command)
 
+    tag_key = "%s_TAG" % component_info.component_without_group.upper().replace("-", "_")
+    return { tag_key: component_info.tag }
+
 def _fetch_released_component(key):
     destination_file_path = "/tmp/%s" % key
     destination_directory_path = os.path.dirname(destination_file_path)
@@ -87,20 +92,30 @@ def _fetch_and_load_component(component_info):
     file_name = _fetch_released_component(key)
     api_run(component_info, "docker load -i %s" % file_name)
 
+    component_name, tag = re.search('^(.*)/(.*).zip$' , key).groups()
+    tag_key = "%s_TAG" % component_name.upper().replace("-", "_")
+    return { tag_key: tag }
+
+
 def _fetch_and_load_all_components():
+    component_tags = {}
     for component in get_components_for_environment(settings.local_environment):
-        _fetch_and_load_component(ComponentInfo(settings.local_environment, component, settings.latest_tag))
+        tag_key, tag = _fetch_and_load_component(ComponentInfo(settings.local_environment, component, settings.latest_tag)).items()[0]
+        component_tags[tag_key] = tag
+    return component_tags
+
 
 def _deploy_to_local(component_info):
+    env_vars = {"TAG": component_info.tag}
+
     if component_info.is_ndla_component() or component_info.is_full_deployment():
         if component_info.is_snapshot_tag():
-            _build_snapshot_component(component_info)
+            env_vars = _build_snapshot_component(component_info)
         elif not component_info.is_full_deployment():
-            _fetch_and_load_component(component_info)
+            env_vars = _fetch_and_load_component(component_info)
         else:
-            _fetch_and_load_all_components()
-
-    env_vars = {"TAG": component_info.tag}
+            env_vars = _fetch_and_load_all_components()
+    print env_vars
     if component_info.is_full_deployment():
         api_run(component_info, "docker-compose -f {} stop".format(component_info.all_compose_file), env_vars)
         api_run(component_info, "docker-compose -f {} up -d".format(component_info.all_compose_file), env_vars)
