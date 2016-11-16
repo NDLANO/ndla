@@ -105,6 +105,7 @@ def _call_terraform_on_env(command, env_name, new_components):
         _verify_elb_healthchecks(env_name)
 
     _print_accountinfo(env_name)
+    milestone_message('Time: {}'.format(datetime.datetime.now().time().isoformat()))
 
 
 def _generate_terraform_variables(env_name, new_components):
@@ -232,7 +233,7 @@ def _prepare_secrets(env_name, db_secrets):
         file_name = "%s.secrets" % (component_name)
 
         milestone_message("Uploading to S3: bucket = %s, file name = %s" % (bucket, file_name))
-        S3(bucket).upload_as_json(file_name, secrets)
+        S3(env_name, bucket).upload_as_json(file_name, secrets)
 
 def _prepare_databases(env_name):
     db_properties = {}
