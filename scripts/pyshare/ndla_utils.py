@@ -53,11 +53,16 @@ def env_folders():
             os.path.isdir(os.path.join(settings.environments_path, name))]
 
 def get_all_local_components():
+    def add_ndla_prefix_if_ndla_component(component_name):
+        if component_name in ["postgres", "search-engine"]:
+            return component_name
+        return "ndla/%s" % component_name
+
     local_docker_compose_file = os.path.join(settings.environments_path, settings.local_environment, settings.all_compose_filename)
     components_config = yaml.load(file(local_docker_compose_file, "r"))
 
     component_names = components_config["services"].keys()
-    return filter(lambda component_name: component_name not in ["postgres", "search-engine"], component_names)
+    return map(add_ndla_prefix_if_ndla_component, component_names)
 
 
 def get_component_in_current_dir():

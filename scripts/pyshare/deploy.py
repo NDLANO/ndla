@@ -10,13 +10,13 @@ import re
 import ndla_settings as settings
 from componentinfo import ComponentInfo
 from ndla_boto3 import AWSClient
-from ndla_utils import get_all_local_components, milestone_message, get_component_in_current_dir, env_folders, autocomplete, api_run, cd
+from ndla_utils import get_all_local_components, milestone_message, fail_with_message, get_component_in_current_dir, env_folders, autocomplete, api_run, cd
 from s3 import S3
 
 def _get_latest_tag_for_component(environment, component_name):
     objects = S3(settings.s3_bucket_codedeploy_name, environment).list_objects(component_name)
     if not objects or len(objects) < 1:
-        print "Failed to fetch information about component '%s'" % component_name
+        fail_with_message("Failed to fetch information about component '%s'" % component_name)
         return None
     return objects[0]['Key']
 
@@ -33,7 +33,7 @@ def _deploy_to_server(component_info):
     key = "{}/{}.zip".format(component_name, component_info.tag)
     if component_info.tag == settings.latest_tag:
         key = _get_latest_tag_for_component(component_info.environment, component_name)
-    elif component_info.tag == settings.snapshot_tag and not component_info.is_local_env():
+    elif component_info.tag == settings.snapshot_tag:
         raise RuntimeError("Refusing to deploy %s" % component_info.tag)
 
     etag = S3(settings.s3_bucket_codedeploy_name, component_info.environment).get_etag(key).replace("\"", "")
@@ -106,22 +106,20 @@ def _fetch_and_load_all_components():
 
 
 def _deploy_to_local(component_info):
-    env_vars = {"TAG": component_info.tag}
-
-    if component_info.is_ndla_component() or component_info.is_full_deployment():
-        if component_info.is_snapshot_tag():
-            env_vars = _build_snapshot_component(component_info)
-        elif not component_info.is_full_deployment():
-            env_vars = _fetch_and_load_component(component_info)
-        else:
-            env_vars = _fetch_and_load_all_components()
-
     if component_info.is_full_deployment():
+        env_vars = _fetch_and_load_all_components()
         api_run(component_info, "docker-compose -f {} stop".format(component_info.all_compose_file), env_vars)
         api_run(component_info, "docker-compose -f {} up -d".format(component_info.all_compose_file), env_vars)
-    else:
-        api_run(component_info, "docker-compose -f {} stop {}".format(component_info.all_compose_file, component_info.component_without_group), env_vars)
-        api_run(component_info, "docker-compose -f {} up -d --no-deps {}".format(component_info.all_compose_file, component_info.component_without_group), env_vars)
+        return
+
+    if component_info.is_ndla_component():
+        if component_info.is_snapshot_tag():
+            env_vars = _build_snapshot_component(component_info)
+        else:
+            env_vars = _fetch_and_load_component(component_info)
+
+    api_run(component_info, "docker-compose -f {} stop {}".format(component_info.all_compose_file, component_info.component_without_group), env_vars)
+    api_run(component_info, "docker-compose -f {} up -d --no-deps {}".format(component_info.all_compose_file, component_info.component_without_group), env_vars)
 
 
 def deploy(component_info):
@@ -158,7 +156,7 @@ def main(main_args):
             formatter_class=argparse.RawDescriptionHelpFormatter
         )
         parser.add_argument('environment', help="Environment")
-        parser.add_argument('component', nargs='?', help="Component to deploy")
+        parser.add_argument('component', nargs='?', help="Component to deploy. Pass 'all' to deploy all")
         parser.add_argument('tag', nargs='?', help="Revision of component to deploy")
         return parser.parse_args(args)
 
