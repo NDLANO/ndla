@@ -23,6 +23,7 @@ from ndla_utils import milestone_message, env_folders, autocomplete, fail_with_m
     warning_message, password_with_length
 from s3 import S3
 from terraform_output import TerraformOutput
+from api_gateway import ApiGateway
 from ssh_utils import NDLASSHTunnel
 from Secrets import Secrets
 
@@ -104,6 +105,7 @@ def _call_terraform_on_env(command, env_name, new_components):
         if new_components:
             _make_initial_deploys(env_name, new_components)
         _verify_elb_healthchecks(env_name)
+        _setup_api_gateway(env_name)
 
     _print_accountinfo(env_name)
 
@@ -271,6 +273,13 @@ def _prepare_component_secrets(env_name):
         component_secrets_properties[component_name] = component_secrets[env_key]
 
     return component_secrets_properties
+
+
+def _setup_api_gateway(env_name):
+    cprint("\nPreparing api-gateway", attrs=['bold'])
+    endpoints = TerraformOutput(_state_path(env_name)).endpoints()
+    with NDLASSHTunnel(env_name, "api-gateway", "localhost", 8001) as tunnel:
+        ApiGateway(env_name, tunnel, endpoints).setup_routing()
 
 
 def _get_output(output, env_name):

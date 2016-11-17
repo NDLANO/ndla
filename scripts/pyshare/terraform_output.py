@@ -26,6 +26,9 @@ class TerraformOutput(object):
     def databases(self):
         return {key: value for key, value in self.all().items() if "postgres" in key}
 
+    def endpoints(self):
+        return {key.replace("-endpoint", ""): "http://{}".format(value) for key, value in self.all().items() if "endpoint" in key}
+
     @staticmethod
     def is_root_module(module):
         path = module["path"]
