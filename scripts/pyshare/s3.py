@@ -1,5 +1,5 @@
-import json
 import StringIO
+import json
 import time
 
 from ndla_boto3 import AWSClient
@@ -54,7 +54,10 @@ class S3(object):
 
     def list_objects(self, prefix=""):
         def s3_objects_sort_by_date(lst, newest_first=True):
-            return sorted(lst['Contents'], key=lambda x: time.mktime(x['LastModified'].timetuple()), reverse=newest_first)
+            if not lst or 'Contents' not in lst.keys():
+                return []
+            else:
+                return sorted(lst['Contents'], key=lambda x: time.mktime(x['LastModified'].timetuple()), reverse=newest_first)
 
         AWSClient().login(self.env_name)
         return s3_objects_sort_by_date(AWSClient().s3.list_objects_v2(Bucket=self.bucket_name, Prefix=prefix))
