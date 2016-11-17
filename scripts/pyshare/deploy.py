@@ -14,7 +14,7 @@ from ndla_utils import get_components_for_environment, milestone_message, get_co
 from s3 import S3
 
 def _get_latest_tag_for_component(environment, component_name):
-    objects = S3(environment, settings.s3_bucket_codedeploy_name).list_objects(component_name)
+    objects = S3(settings.s3_bucket_codedeploy_name, environment).list_objects(component_name)
     if not objects or len(objects) < 1:
         print "Failed to fetch information about component '%s'" % component_name
         return None
@@ -36,7 +36,7 @@ def _deploy_to_server(component_info):
     elif component_info.tag == settings.snapshot_tag and not component_info.is_local_env():
         raise RuntimeError("Refusing to deploy %s" % component_info.tag)
 
-    etag = S3(component_info.environment, settings.s3_bucket_codedeploy_name).get_etag(key).replace("\"", "")
+    etag = S3(settings.s3_bucket_codedeploy_name, component_info.environment).get_etag(key).replace("\"", "")
     revision = {
         "revisionType": "S3",
         "s3Location": {
@@ -74,7 +74,7 @@ def _fetch_released_component(key):
 
     if not os.path.isfile(destination_file_path):
         milestone_message("Fetching release %s" % key)
-        S3("hen", settings.s3_bucket_codedeploy_name).download_file(key, destination_file_path)
+        S3(settings.s3_bucket_codedeploy_name).download_file(key, destination_file_path)
 
     image_name = "image.tar.gz"
     with cd(destination_directory_path), ZipFile(destination_file_path) as zip:

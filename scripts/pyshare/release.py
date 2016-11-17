@@ -60,7 +60,7 @@ def _release(component):
 
 def _list_releases(component):
     component = component.replace("ndla/", "")
-    objects = S3("hen", settings.s3_bucket_codedeploy_name).list_objects(component)
+    objects = S3(settings.s3_bucket_codedeploy_name).list_objects(component)
     releases = []
     for object in objects:
         name_matches = re.search(r"^.*/(.*).zip$", object["Key"])
