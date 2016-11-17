@@ -10,12 +10,11 @@ from tabulate import tabulate
 
 import ndla_settings as settings
 from ndla_awscodedeploypush import Push
-from ndla_utils import get_components_for_environment, fail_with_message, milestone_message, autocomplete
+from ndla_utils import get_all_local_components, fail_with_message, milestone_message, autocomplete
 from s3 import S3
 
 def _get_available_components():
-    # TODO: Må fjerne denne harde avhengigheten på test. Sannsynligvis bør miljøene smeltes sammen til én liste...
-    return " ".join(get_components_for_environment("test"))
+    return " ".join(get_all_local_components())
 
 
 def _verify_clean_git_repo(component_dir):
@@ -77,7 +76,7 @@ def _list_releases(component):
     print tabulate([latest] + releases, ["Name", "Release date","Size (MiB)", "ETag"], tablefmt="plain")
 
 def main(main_args):
-    components = get_components_for_environment('test')
+    components = get_all_local_components()
 
     def parse_args(args):
         prog = "ndla release"

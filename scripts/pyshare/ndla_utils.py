@@ -52,25 +52,12 @@ def env_folders():
     return [name for name in os.listdir(settings.environments_path) if not name == 'config' and
             os.path.isdir(os.path.join(settings.environments_path, name))]
 
-def _get_components_for_local_environment():
+def get_all_local_components():
     local_docker_compose_file = os.path.join(settings.environments_path, settings.local_environment, settings.all_compose_filename)
     components_config = yaml.load(file(local_docker_compose_file, "r"))
 
     component_names = components_config["services"].keys()
     return filter(lambda component_name: component_name not in ["postgres", "search-engine"], component_names)
-
-def get_components_for_environment(environment):
-    if environment == settings.local_environment:
-        return _get_components_for_local_environment()
-    components_path = os.path.join(settings.environments_path, environment)
-
-    components = []
-    available_components_pattern = re.compile(r'(^([a-zA-Z0-9-]+).yml$)')
-    for root, dir, files in os.walk(components_path):
-        components.extend([os.path.join(root, m.group(2)).replace(components_path + '/', "") for m in
-                           [available_components_pattern.match(elem) for elem in files] if m])
-
-    return components
 
 
 def get_component_in_current_dir():

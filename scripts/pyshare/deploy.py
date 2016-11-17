@@ -10,7 +10,7 @@ import re
 import ndla_settings as settings
 from componentinfo import ComponentInfo
 from ndla_boto3 import AWSClient
-from ndla_utils import get_components_for_environment, milestone_message, get_component_in_current_dir, env_folders, autocomplete, api_run, cd
+from ndla_utils import get_all_local_components, milestone_message, get_component_in_current_dir, env_folders, autocomplete, api_run, cd
 from s3 import S3
 
 def _get_latest_tag_for_component(environment, component_name):
@@ -98,7 +98,8 @@ def _fetch_and_load_component(component_info):
 
 def _fetch_and_load_all_components():
     component_tags = {}
-    for component in get_components_for_environment(settings.local_environment):
+    all_components = filter(lambda component_name: component_name not in ["postgres", "search-engine"], get_all_local_components())
+    for component in all_components:
         tag_key, tag = _fetch_and_load_component(ComponentInfo(settings.local_environment, component, settings.latest_tag)).items()[0]
         component_tags[tag_key] = tag
     return component_tags
@@ -137,11 +138,11 @@ def _get_available_components(args):
     if settings.environments_path is None or "environment" not in args:
         exit(1)
 
-    return " ".join(get_components_for_environment(args.environment))
+    return " ".join(get_all_local_components())
 
 
 def main(main_args):
-    components = get_components_for_environment('test')
+    components = get_all_local_components()
     environments = env_folders()
 
     def parse_args(args):

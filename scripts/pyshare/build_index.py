@@ -3,7 +3,7 @@
 import argparse
 
 from componentinfo import ComponentInfo
-from ndla_utils import get_components_for_environment, component_has_env_variable, get_host_address, get_bind_port, api_run, env_folders, autocomplete
+from ndla_utils import get_all_local_components, component_has_env_variable, get_host_address, get_bind_port, api_run, env_folders, autocomplete
 
 
 def _index(component_info):
@@ -14,7 +14,7 @@ def _index(component_info):
 
 
 def _get_available_components():
-    return filter(lambda x: component_has_env_variable(x, 'test', "SEARCH_INDEX"), get_components_for_environment('test'))
+    return filter(lambda x: component_has_env_variable(x, 'test', "SEARCH_INDEX"), get_all_local_components())
 
 
 def main(main_args):
