@@ -1,14 +1,28 @@
 #!/usr/bin/env python
 # coding:utf-8
 import argparse
-import time
 from fabric.contrib.console import confirm
+import fabric.api
 
 import ndla_settings as settings
 from componentinfo import ComponentInfo
 from ndla_boto3 import AWSClient
 from ndla_utils import get_components_for_environment, milestone_message, get_component_in_current_dir, env_folders, autocomplete
 from s3 import S3
+
+def _deploy_migration_api(component_info):
+    user_at_host = "%s@%s" % (settings.migration_user, settings.migration_host)
+    remote_release_path = "%s/%s" % (settings.migration_releases_directory, component_info.tag)
+
+    with fabric.api.settings(use_ssh_config=False, host_string=user_at_host), \
+         fabric.api.hide('running', 'output'), fabric.api.cd(remote_release_path):
+
+        release_id = fabric.api.run("basename $(pwd -P)")
+        fabric.api.run("docker load -i %s" % ("image.tar.gz",))
+        fabric.api.run("docker rm -f migration-api")
+        fabric.api.run("TAG=%s docker-compose -f ./docker-compose.yml up -d" % release_id)
+
+        milestone_message("Successfully deployed migration-api:%s" % release_id)
 
 
 def _deploy_to_server(component_info):
@@ -58,6 +72,8 @@ def deploy(component_info):
 
     if component_info.is_local_env():
         print "How to deploy to local?!"
+    elif component_info.component_without_group == "migration-api":
+        _deploy_migration_api(component_info)
     else:
         _deploy_to_server(component_info)
 
