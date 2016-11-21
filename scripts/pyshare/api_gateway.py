@@ -42,7 +42,7 @@ class ApiGateway(object):
         self.components = {}
 
     def setup_routing(self):
-        self.wait_for_component()
+        self.wait_for_api_gateway_to_become_available()
         self.read_component_list()
         self.kill_list = [x["name"] for x in requests.get(self.api_gateway_url("/apis")).json()["data"]]
 
@@ -69,10 +69,17 @@ class ApiGateway(object):
                         item.get("upstream-url"),
                         item.get("prod-enabled"))
 
-    def wait_for_component(self):
+    def wait_for_api_gateway_to_become_available(self):
         sleep_between_tries = 2
         number_of_tries = 150
         attempt = 1
+
+        def wait_and_show_progress():
+            sys.stdout.write(".")
+            sys.stdout.flush()
+            time.sleep(sleep_between_tries)
+            return 1
+
         sys.stdout.write("Waiting for api-gateway to become available ")
         sys.stdout.flush()
         while attempt <= number_of_tries:
@@ -80,11 +87,10 @@ class ApiGateway(object):
                 if requests.get(self.api_gateway_url("/status")).status_code == 200:
                     print ""
                     return
-            finally:
-                sys.stdout.write(".")
-                sys.stdout.flush()
-                attempt += 1
-                time.sleep(sleep_between_tries)
+                else:
+                    attempt += wait_and_show_progress()
+            except requests.exceptions.ConnectionError:
+                attempt += wait_and_show_progress()
 
         warning_message("Not able to contact api-gateway after {} seconds. Aborting".format(sleep_between_tries * number_of_tries))
 
