@@ -9,12 +9,14 @@ from ndla_utils import milestone_message, warning_message
 
 class ComponentRouting(object):
     request_path = None
+    strip_request_path = False
     key_auth = None
     enabled = False
     upstream_url = None
 
-    def __init__(self, request_path, key_auth, upstream_url, enabled):
+    def __init__(self, request_path, strip_request_path, key_auth, upstream_url, enabled):
         self.request_path = request_path
+        self.strip_request_path = strip_request_path
         self.key_auth = key_auth
         self.upstream_url = upstream_url
         self.enabled = enabled
@@ -65,6 +67,7 @@ class ApiGateway(object):
                     item = dict(yml[component_name])
                     self.components[component_name] = ComponentRouting(
                         item.get("request-path"),
+                        item.get("strip-request-path", False),
                         item.get("key-auth"),
                         item.get("upstream-url"),
                         item.get("prod-enabled"))
@@ -103,7 +106,8 @@ class ApiGateway(object):
             registered_data = response.json()
             request_path_matches = registered_data["request_path"] == desired_data.request_path
             upstream_url_matches = registered_data["upstream_url"] == self.endpoint(component_name)
-            if not (request_path_matches and upstream_url_matches):
+            strip_request_path_matches = registered_data["strip_request_path"] == desired_data.strip_request_path
+            if not (request_path_matches and upstream_url_matches and strip_request_path_matches):
                 return False
             else:
                 if desired_data.key_auth:
@@ -127,7 +131,11 @@ class ApiGateway(object):
         if endpoint:
             create_response = requests.post(
                 self.api_gateway_url("/apis"),
-                data={"name": component_name,"upstream_url": endpoint,"request_path": routing_details.request_path})
+                data={
+                    "name": component_name,
+                    "upstream_url": endpoint,
+                    "request_path": routing_details.request_path,
+                    "strip_request_path": routing_details.strip_request_path})
 
             if not create_response.status_code == 201:
                 raise Exception("Error creating component {}. Received status {} and response {}".format(
