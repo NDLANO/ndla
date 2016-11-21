@@ -1,5 +1,5 @@
-import json
 import StringIO
+import json
 import time
 
 from ndla_boto3 import AWSClient
