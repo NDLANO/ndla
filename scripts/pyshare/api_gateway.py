@@ -1,6 +1,8 @@
 import os
 import yaml
 import requests
+import time
+import sys
 import ndla_settings as settings
 from ndla_utils import milestone_message, warning_message
 
@@ -38,6 +40,24 @@ class ApiGateway(object):
         self.tunnel = tunnel
         self.endpoints = endpoints
         self.components = {}
+
+    def setup_routing(self):
+        self.wait_for_component()
+        self.read_component_list()
+        self.kill_list = [x["name"] for x in requests.get(self.api_gateway_url("/apis")).json()["data"]]
+
+        for component in self.for_environment():
+            self.remove_from_kill_list(component)
+            if not self.component_registered_correctly(component):
+                milestone_message("Recreating routing for component {} due to either missing or incorrect configuration.".format(component))
+                self.delete_component(component)
+                self.create_component(component)
+
+        for component in self.kill_list:
+            warning_message("Removing routing for component {}.".format(component))
+            self.delete_component(component)
+
+    def read_component_list(self):
         with open(os.path.join(settings.environments_path, settings.routing_file), 'r') as stream:
             yml = yaml.load(stream)
             if yml:
@@ -49,19 +69,24 @@ class ApiGateway(object):
                         item.get("upstream-url"),
                         item.get("prod-enabled"))
 
-        self.kill_list = [x["name"] for x in requests.get(self.api_gateway_url("/apis")).json()["data"]]
+    def wait_for_component(self):
+        sleep_between_tries = 2
+        number_of_tries = 150
+        attempt = 1
+        sys.stdout.write("Waiting for api-gateway to become available ")
+        sys.stdout.flush()
+        while attempt <= number_of_tries:
+            try:
+                if requests.get(self.api_gateway_url("/status")).status_code == 200:
+                    print ""
+                    return
+            finally:
+                sys.stdout.write(".")
+                sys.stdout.flush()
+                attempt += 1
+                time.sleep(sleep_between_tries)
 
-    def setup_routing(self):
-        for component in self.for_environment():
-            self.remove_from_kill_list(component)
-            if not self.component_registered_correctly(component):
-                milestone_message("Recreating routing for component {} due to either missing or incorrect configuration.".format(component))
-                self.delete_component(component)
-                self.create_component(component)
-
-        for component in self.kill_list:
-            warning_message("Removing routing for component {}.".format(component))
-            self.delete_component(component)
+        warning_message("Not able to contact api-gateway after {} seconds. Aborting".format(sleep_between_tries * number_of_tries))
 
     def component_registered_correctly(self, component_name):
         response = requests.get(self.api_gateway_url("/apis/{}".format(component_name)))
@@ -86,7 +111,6 @@ class ApiGateway(object):
                     desired_key_names = ",".join(sorted(desired_data.key_auth.split(",")))
 
                     if registered_key_names != desired_key_names:
-                        print "Keys didn't match for {} => {} vs {}".format(component_name, registered_key_names, desired_key_names)
                         return False
 
         return True

@@ -9,5 +9,6 @@ fabric
 GitPython
 argparse
 requests
+requests_mock
 psycopg2
 tabulate
