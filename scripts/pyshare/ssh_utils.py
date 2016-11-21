@@ -5,6 +5,9 @@ import os
 from subprocess import Popen
 from time import sleep, time
 from ndla_boto3 import AWSClient
+import paramiko
+import getpass
+
 _serverlist_file = "/tmp/ndlaservers"
 
 def get_public_ip_for_component(env, component_name):
@@ -95,3 +98,24 @@ class NDLASSHTunnel:
 
     def __exit__(self, exc_type, exc_value, traceback):
         os.kill(self.proc.pid, signal.SIGINT)
+
+class SFTPClient:
+    """Returns an instance of paramiko SFTPClient: http://docs.paramiko.org/en/2.0/api/sftp.html#paramiko.sftp_client.SFTPClient"""
+    def __init__(self, hostname, username):
+        self.hostname = hostname
+        self.username = username
+        self.host_key = None
+
+        host_keys = paramiko.util.load_host_keys(os.path.expanduser('~/.ssh/known_hosts'))
+        if self.hostname in host_keys:
+            hostkeytype = host_keys[self.hostname].keys()[0]
+            self.host_key  = host_keys[self.hostname][hostkeytype]
+
+    def __enter__(self):
+        password = getpass.getpass('Password for %s@%s: ' % (self.username, self.hostname))
+        self.transport = paramiko.Transport((self.hostname, 22))
+        self.transport.connect(self.host_key, self.username, password)
+        return paramiko.SFTPClient.from_transport(self.transport)
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        self.transport.close()

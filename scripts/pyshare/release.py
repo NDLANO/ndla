@@ -9,7 +9,7 @@ from fabric.context_managers import lcd
 import ndla_settings as settings
 from ndla_awscodedeploypush import Push
 from ndla_utils import get_components_for_environment, fail_with_message, milestone_message, autocomplete
-
+from ssh_utils import SFTPClient
 
 def _get_available_components():
     # TODO: Må fjerne denne harde avhengigheten på test. Sannsynligvis bør miljøene smeltes sammen til én liste...
@@ -22,6 +22,22 @@ def _verify_clean_git_repo(component_dir):
     if len(diff) > 0:
         raise RuntimeError("{} has uncommited changes. Aborting release.".format(component_dir))
 
+def _release_migration_api(codedeploy_path, head_commit_id):
+    oldcwd = os.getcwd()
+    os.chdir(codedeploy_path)
+
+    with SFTPClient(settings.migration_host, settings.migration_user) as sftp:
+        sftp.chdir(settings.migration_releases_directory)
+
+        current_release_destination_dir = "%s" % (head_commit_id,)
+        sftp.mkdir(current_release_destination_dir)
+        sftp.chdir(current_release_destination_dir)
+
+        milestone_message("Uploading...")
+        sftp.put("./docker-compose.yml", "./docker-compose.yml")
+        sftp.put("./image.tar.gz", "./image.tar.gz")
+
+    os.chdir(oldcwd)
 
 def _release(component):
     milestone_message("Releasing component {}".format(component))
@@ -46,14 +62,18 @@ def _release(component):
         composefile_folder = os.path.join(settings.environments_path, settings.test_environment)
         local("cp {}.yml {}/docker-compose.yml".format(os.path.join(composefile_folder, component), codedeploy_path))
         local("cp {}/standard-component.yml {}/standard-component.yml".format(composefile_folder, codedeploy_path))
-    with lcd(codedeploy_path):
-        milestone_message("Uploading component to S3")
-        s3_filename = "{}/{}.zip".format(component_name, head_commit_id)
-        Push().push("{}/.".format(codedeploy_path), settings.s3_bucket_codedeploy_name, s3_filename)
-        local("rm image.tar.gz")
-        local("rm docker-compose.yml")
-        local("rm standard-component.yml")
-        local("rm deploy_environment.env")
+
+    if component == "ndla/migration-api":
+        _release_migration_api(codedeploy_path, head_commit_id)
+    else:
+        with lcd(codedeploy_path):
+            milestone_message("Uploading component to S3")
+            s3_filename = "{}/{}.zip".format(component_name, head_commit_id)
+            Push().push("{}/.".format(codedeploy_path), settings.s3_bucket_codedeploy_name, s3_filename)
+            local("rm image.tar.gz")
+            local("rm docker-compose.yml")
+            local("rm standard-component.yml")
+            local("rm deploy_environment.env")
     milestone_message("Component released")
 
 
