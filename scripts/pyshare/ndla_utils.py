@@ -52,19 +52,17 @@ def env_folders():
     return [name for name in os.listdir(settings.environments_path) if not name == 'config' and
             os.path.isdir(os.path.join(settings.environments_path, name))]
 
+def get_all_local_components():
+    def add_ndla_prefix_if_ndla_component(component_name):
+        if component_name in ["postgres", "search-engine"]:
+            return component_name
+        return "ndla/%s" % component_name
 
-def get_components_for_environment(environment):
-    if environment == settings.local_environment:
-        environment = settings.test_environment
-    components_path = os.path.join(settings.environments_path, environment)
+    local_docker_compose_file = os.path.join(settings.environments_path, settings.local_environment, settings.all_compose_filename)
+    components_config = yaml.load(file(local_docker_compose_file, "r"))
 
-    components = []
-    available_components_pattern = re.compile(r'(^([a-zA-Z0-9-]+).yml$)')
-    for root, dir, files in os.walk(components_path):
-        components.extend([os.path.join(root, m.group(2)).replace(components_path + '/', "") for m in
-                           [available_components_pattern.match(elem) for elem in files] if m])
-
-    return components
+    component_names = components_config["services"].keys()
+    return map(add_ndla_prefix_if_ndla_component, component_names)
 
 
 def get_component_in_current_dir():
@@ -119,3 +117,13 @@ def warning_message(message):
 def log_message(message):
     print ">>> " + message
 
+class cd:
+    def __init__(self, path):
+        self.path = os.path.expanduser(path)
+
+    def __exit__(self, etype, value, traceback):
+        os.chdir(self.old_path)
+
+    def __enter__(self):
+        self.old_path = os.getcwd()
+        os.chdir(self.path)
