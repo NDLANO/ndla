@@ -37,6 +37,10 @@ def _release_migration_api(codedeploy_path, head_commit_id):
         sftp.put("./docker-compose.yml", "./docker-compose.yml")
         sftp.put("./image.tar.gz", "./image.tar.gz")
 
+        sftp.chdir("..")
+        sftp.remove("latest")
+        sftp.symlink(current_release_destination_dir, "latest")
+
     os.chdir(oldcwd)
 
 def _release(component):
