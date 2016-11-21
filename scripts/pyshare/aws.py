@@ -17,7 +17,7 @@ from componentinfo import ComponentInfo
 from database import Database
 from deploy import deploy
 from ndla_boto3 import AWSClient
-from ndla_utils import milestone_message, env_folders, autocomplete, fail_with_message, get_components_for_environment, \
+from ndla_utils import milestone_message, env_folders, autocomplete, fail_with_message, get_all_local_components, \
     warning_message, password_with_length
 from s3 import S3
 from terraform_output import TerraformOutput
@@ -130,7 +130,7 @@ def _massage_new_components_list(command, env_name, new_components):
         calculated_new_components = []
 
     if 'all' in calculated_new_components:
-        calculated_new_components = get_components_for_environment(env_name)
+        calculated_new_components = get_all_local_components()
     calculated_new_components = _filter_component_list(calculated_new_components, env_name)
 
     return calculated_new_components
@@ -232,7 +232,7 @@ def _prepare_secrets(env_name, db_secrets):
         file_name = "%s.secrets" % (component_name)
 
         milestone_message("Uploading to S3: bucket = %s, file name = %s" % (bucket, file_name))
-        S3(env_name, bucket).upload_as_json(file_name, secrets)
+        S3(bucket, env_name).upload_as_json(file_name, secrets)
 
 def _prepare_databases(env_name):
     db_properties = {}
@@ -319,7 +319,7 @@ def _validate_args(args, available_commands, available_envs):
             fail_with_message(
                 "Invalid component list: {}. If using 'all' it must be the only item.".format(args.new_components))
     else:
-        available_components = get_components_for_environment(args.env)
+        available_components = get_all_local_components()
         for component in args.new_components:
             if component not in available_components:
                 fail_with_message(
@@ -330,7 +330,7 @@ def _validate_args(args, available_commands, available_envs):
 def main(main_args):
     available_commands = ['plan', 'apply', 'refresh', 'destroy', 'print_variables']
     available_envs = _remote_env_folders()
-    components = get_components_for_environment('test')
+    components = get_all_local_components()
 
     def parse_args(args):
         prog = "ndla aws"
