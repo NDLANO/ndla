@@ -18,15 +18,13 @@ def _deploy_migration_api(component_info):
     user_at_host = "%s@%s" % (settings.migration_user, settings.migration_host)
     remote_release_path = "%s/%s" % (settings.migration_releases_directory, component_info.tag)
 
-    with fabric.api.settings(use_ssh_config=False, host_string=user_at_host), \
-         fabric.api.hide('running', 'output'), fabric.api.cd(remote_release_path):
-
+    with fabric.api.settings(use_ssh_config=False, host_string=user_at_host), fabric.api.hide('running', 'output'), fabric.api.cd(remote_release_path):
         release_id = fabric.api.run("basename $(pwd -P)")
         fabric.api.run("docker load -i %s" % ("image.tar.gz",))
         fabric.api.run("docker rm -f migration-api")
         fabric.api.run("TAG=%s docker-compose -f ./docker-compose.yml up -d" % release_id)
 
-        milestone_message("Successfully deployed migration-api:%s" % release_id)
+    milestone_message("Successfully deployed migration-api:%s" % release_id)
 
 
 def _get_latest_tag_for_component(environment, component_name):
