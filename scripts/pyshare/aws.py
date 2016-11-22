@@ -6,7 +6,6 @@ import datetime
 import os
 import shlex
 import sys
-import json
 from fabric.contrib.console import confirm
 from subprocess import call
 from termcolor import colored

@@ -6,6 +6,7 @@ from fabric.contrib.console import confirm
 import fabric.api
 from zipfile import ZipFile
 import re
+import fabric.api
 
 import ndla_settings as settings
 from componentinfo import ComponentInfo
@@ -13,12 +14,26 @@ from ndla_boto3 import AWSClient
 from ndla_utils import get_all_local_components, milestone_message, fail_with_message, get_component_in_current_dir, env_folders, autocomplete, api_run, cd
 from s3 import S3
 
+def _deploy_migration_api(component_info):
+    user_at_host = "%s@%s" % (settings.migration_user, settings.migration_host)
+    remote_release_path = "%s/%s" % (settings.migration_releases_directory, component_info.tag)
+
+    with fabric.api.settings(use_ssh_config=False, host_string=user_at_host), fabric.api.hide('running', 'output'), fabric.api.cd(remote_release_path):
+        release_id = fabric.api.run("basename $(pwd -P)")
+        fabric.api.run("docker load -i %s" % ("image.tar.gz",))
+        fabric.api.run("docker rm -f migration-api")
+        fabric.api.run("TAG=%s docker-compose -f ./docker-compose.yml up -d" % release_id)
+
+    milestone_message("Successfully deployed migration-api:%s" % release_id)
+
+
 def _get_latest_tag_for_component(environment, component_name):
     objects = S3(settings.s3_bucket_codedeploy_name, environment).list_objects(component_name)
     if not objects or len(objects) < 1:
         fail_with_message("Failed to fetch information about component '%s'" % component_name)
         return None
     return objects[0]['Key']
+
 
 def _deploy_to_server(component_info):
     component_name = component_info.component_without_group
@@ -128,6 +143,8 @@ def deploy(component_info):
 
     if component_info.is_local_env():
         _deploy_to_local(component_info)
+    elif component_info.component_without_group == "migration-api":
+        _deploy_migration_api(component_info)
     else:
         _deploy_to_server(component_info)
 
