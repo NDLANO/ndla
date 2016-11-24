@@ -141,14 +141,13 @@ class ApiGateway(object):
                 raise Exception("Error creating component {}. Received status {} and response {}".format(
                     component_name, create_response.status_code, create_response.json()))
 
-            if routing_details.key_auth:
-                auth_response = requests.post(
-                    self.api_gateway_url("/apis/{}/plugins/".format(component_name)),
-                    data={"name": "key-auth", "config.key_names": routing_details.key_auth})
+            auth_response = requests.post(
+                self.api_gateway_url("/apis/{}/plugins/".format(component_name)),
+                data={"name": "key-auth", "config.key_names": "apikey,app-key"})
 
-                if not auth_response.status_code == 201:
-                    raise Exception("Error adding key-auth to {}. Received status {} and response {}".format(
-                        component_name, auth_response.status_code, auth_response.json()))
+            if not auth_response.status_code == 201:
+                raise Exception("Error adding key-auth to {}. Received status {} and response {}".format(
+                    component_name, auth_response.status_code, auth_response.json()))
 
     def endpoint(self, component_name):
         return self.endpoints.get(component_name) or self.components[component_name].upstream_url
