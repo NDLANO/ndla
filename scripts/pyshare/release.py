@@ -3,17 +3,19 @@
 import argparse
 import git
 import os
+import re
 from fabric.api import local
 from fabric.context_managers import lcd
+from tabulate import tabulate
 
 import ndla_settings as settings
 from ndla_awscodedeploypush import Push
-from ndla_utils import get_components_for_environment, fail_with_message, milestone_message, autocomplete
-
+from ndla_utils import get_all_local_components, fail_with_message, milestone_message, autocomplete
+from s3 import S3
+from ssh_utils import SFTPClient
 
 def _get_available_components():
-    # TODO: Må fjerne denne harde avhengigheten på test. Sannsynligvis bør miljøene smeltes sammen til én liste...
-    return " ".join(get_components_for_environment("test"))
+    return " ".join(get_all_local_components())
 
 
 def _verify_clean_git_repo(component_dir):
@@ -22,6 +24,26 @@ def _verify_clean_git_repo(component_dir):
     if len(diff) > 0:
         raise RuntimeError("{} has uncommited changes. Aborting release.".format(component_dir))
 
+def _release_migration_api(codedeploy_path, head_commit_id):
+    oldcwd = os.getcwd()
+    os.chdir(codedeploy_path)
+
+    with SFTPClient(settings.migration_host, settings.migration_user) as sftp:
+        sftp.chdir(settings.migration_releases_directory)
+
+        current_release_destination_dir = head_commit_id
+        sftp.mkdir(current_release_destination_dir)
+        sftp.chdir(current_release_destination_dir)
+
+        milestone_message("Uploading...")
+        sftp.put("./docker-compose.yml", "./docker-compose.yml")
+        sftp.put("./image.tar.gz", "./image.tar.gz")
+
+        sftp.chdir("..")
+        sftp.remove("latest")
+        sftp.symlink(current_release_destination_dir, "latest")
+
+    os.chdir(oldcwd)
 
 def _release(component):
     milestone_message("Releasing component {}".format(component))
@@ -46,19 +68,40 @@ def _release(component):
         composefile_folder = os.path.join(settings.environments_path, settings.test_environment)
         local("cp {}.yml {}/docker-compose.yml".format(os.path.join(composefile_folder, component), codedeploy_path))
         local("cp {}/standard-component.yml {}/standard-component.yml".format(composefile_folder, codedeploy_path))
-    with lcd(codedeploy_path):
-        milestone_message("Uploading component to S3")
-        s3_filename = "{}/{}.zip".format(component_name, head_commit_id)
-        Push().push("{}/.".format(codedeploy_path), settings.s3_bucket_codedeploy_name, s3_filename)
-        local("rm image.tar.gz")
-        local("rm docker-compose.yml")
-        local("rm standard-component.yml")
-        local("rm deploy_environment.env")
+
+    if component == "ndla/migration-api":
+        _release_migration_api(codedeploy_path, head_commit_id)
+    else:
+        with lcd(codedeploy_path):
+            milestone_message("Uploading component to S3")
+            s3_filename = "{}/{}.zip".format(component_name, head_commit_id)
+            Push().push("{}/.".format(codedeploy_path), settings.s3_bucket_codedeploy_name, s3_filename)
+            local("rm image.tar.gz")
+            local("rm docker-compose.yml")
+            local("rm standard-component.yml")
+            local("rm deploy_environment.env")
     milestone_message("Component released")
 
+def _list_releases(component):
+    component = component.replace("ndla/", "")
+    objects = S3(settings.s3_bucket_codedeploy_name).list_objects(component)
+    releases = []
+    for object in objects:
+        name_matches = re.search(r"^.*/(.*).zip$", object["Key"])
+        if not name_matches:
+            continue
+        name = name_matches.group(1)
+        release_date = object["LastModified"].strftime("%c")
+        size_mib = "%.2f" % (object["Size"] / 1024. / 1024.)
+        etag = object["ETag"]
+        releases.append([name, release_date, size_mib, etag])
+
+    latest = releases[0][:]
+    latest[0] = "latest"
+    print tabulate([latest] + releases, ["Name", "Release date","Size (MiB)", "ETag"], tablefmt="plain")
 
 def main(main_args):
-    components = get_components_for_environment('test')
+    components = get_all_local_components()
 
     def parse_args(args):
         prog = "ndla release"
@@ -71,13 +114,17 @@ def main(main_args):
             formatter_class=argparse.RawDescriptionHelpFormatter
         )
         parser.add_argument('component', help="Component to release")
+        parser.add_argument('-l', '--list', action="store_true", help="List releases for a component")
         return parser.parse_args(args)
 
     if '--complete' in main_args:
-        print ' '.join(autocomplete(main_args[1:], {1: components}))
+        print ' '.join(autocomplete(main_args[1:], {i: components for i in range(1, len(main_args))}))
     else:
         args = parse_args(main_args[1:])
-        _release(args.component)
+        if args.list:
+            _list_releases(args.component)
+        else:
+            _release(args.component)
 
 
 if __name__ == '__main__':

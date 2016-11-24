@@ -25,3 +25,7 @@ all_compose_filename = "all.yml"
 routing_file = "routing.yml"
 
 s3_bucket_codedeploy_name = "codedeploy.releases.ndla"
+
+migration_user = "knowit"
+migration_host = "ndlap4knowit01v.ndlap4.ndla.no"
+migration_releases_directory = "/home/%s/migration-api_releases" % migration_user
