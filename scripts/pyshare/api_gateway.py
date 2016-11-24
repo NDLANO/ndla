@@ -37,7 +37,7 @@ class ApiGateway(object):
     components = None
     kill_list = None
 
-    def __init__(self, env_name, tunnel, endpoints):
+    def __init__(self, env_name, tunnel, endpoints={}):
         self.env_name = env_name
         self.tunnel = tunnel
         self.endpoints = endpoints
@@ -165,3 +165,21 @@ class ApiGateway(object):
     def components_in_environment(self):
         for_environment = {k: v for k, v in self.components.iteritems() if v.enabled_for_environment(self.env_name)}.keys()
         return [x for x in for_environment if self.endpoint(x)]
+
+    def generate_consumer_and_api_key(self, consumer_custom_id, api_key=None):
+        create_consumer_response = requests.post(self.api_gateway_url("/consumers"),
+                                                 data={"custom_id": consumer_custom_id})
+
+        if not create_consumer_response.status_code == 201:
+            raise Exception("Error creating consumer {}. Received status {} and response {}".format(
+                consumer_custom_id, create_consumer_response.status_code, create_consumer_response.json()))
+
+        consumer_id = create_consumer_response.json()["id"]
+        generate_api_key_response = requests.post(self.api_gateway_url("/consumers/{}/key-auth".format(consumer_id)),
+                                                  data={"key": api_key})
+
+        if not generate_api_key_response.status_code == 201:
+            raise Exception("Error creating api key {}. Received status {} and response {}".format(
+                api_key, generate_api_key_response.status_code, generate_api_key_response.text))
+
+        return generate_api_key_response.json()["key"]
