@@ -48,7 +48,7 @@ class ApiGateway(object):
         self.read_component_list()
         self.kill_list = [x["name"] for x in requests.get(self.api_gateway_url("/apis")).json()["data"]]
 
-        for component in self.for_environment():
+        for component in self.components_in_environment():
             self.remove_from_kill_list(component)
             if not self.component_registered_correctly(component):
                 milestone_message("Recreating routing for component {} due to either missing or incorrect configuration.".format(component))
@@ -83,7 +83,7 @@ class ApiGateway(object):
             time.sleep(sleep_between_tries)
             return 1
 
-        sys.stdout.write("Waiting for api-gateway to become available ")
+        sys.stdout.write("Waiting (max {} seconds) for api-gateway to become available ".format(sleep_between_tries * number_of_tries))
         sys.stdout.flush()
         while attempt <= number_of_tries:
             try:
@@ -163,6 +163,6 @@ class ApiGateway(object):
     def api_gateway_url(self, context_path):
         return "http://{}:{}{}".format(self.tunnel.local_bind_address, self.tunnel.local_bind_port, context_path)
 
-    def for_environment(self):
+    def components_in_environment(self):
         for_environment = {k: v for k, v in self.components.iteritems() if v.enabled_for_environment(self.env_name)}.keys()
         return [x for x in for_environment if self.endpoint(x)]

@@ -53,13 +53,13 @@ def test_endpoint_returned_is_correct():
     assert api_gateway.endpoint("c4") is None
 
 
-def test_for_environment():
+def test__components_in_environment():
     api_gateway = ApiGateway("prod", tunnel, None)
     api_gateway.endpoints = {}
     api_gateway.components["c1"] = ComponentRouting("/c1", False, None, "http://www.c1.no", False)
     api_gateway.components["c2"] = ComponentRouting("/c2", False, None, "http://www.c2.no", True)
 
-    components_for_env = api_gateway.for_environment()
+    components_for_env = api_gateway.components_in_environment()
     assert len(components_for_env) == 1
     assert components_for_env[0] == "c2"
 
