@@ -13,6 +13,7 @@ from termcolor import cprint
 from zipfile import ZipFile
 
 import ndla_settings as settings
+from Secrets import Secrets
 from componentinfo import ComponentInfo
 from database import Database
 from deploy import deploy
@@ -20,9 +21,8 @@ from ndla_boto3 import AWSClient
 from ndla_utils import milestone_message, env_folders, autocomplete, fail_with_message, get_all_local_components, \
     warning_message, password_with_length
 from s3 import S3
-from terraform_output import TerraformOutput
 from ssh_utils import NDLASSHTunnel
-from Secrets import Secrets
+from terraform_output import TerraformOutput
 
 
 def _remote_env_folders():
@@ -74,17 +74,6 @@ def _call_terraform_on_env(command, env_name, new_components):
     if command in ["plan", "apply"]:
         _generate_lambda_function_zip_files()
 
-    # Håndtering av releases kommentert ut fordi det ikke fungerer å kombinere med allerede eksisterende bucket. Og hele rutinen må tenkes en gang til ift. hvordan vi skal håndtere remote state...
-    # releases
-    # release_result = ''
-    # if command in ["plan", "apply"]:
-    #     print(
-    #     "Handling terraform release_bucket... Output is saved and printed at the bottom. Keep calm for some 15 seconds...")
-    #     os.chdir(terraform_releases_dir)
-    #     command_str = " ".join(["terraform", command])
-    #     release_result = check_output(shlex.split(command_str))  # Capturing output to print it in the end...
-    #     print("Finished handling release_bucket.")
-
     terraform_variables = _generate_terraform_variables(env_name, new_components)
 
     terraform_env_dir = settings.environment_config_path + "/terraform/environment"
@@ -92,9 +81,6 @@ def _call_terraform_on_env(command, env_name, new_components):
     call(shlex.split("terraform get"))
     command_str = " ".join(["terraform", command] + terraform_variables + [terraform_env_dir])
     call(shlex.split(command_str))
-
-    # if command in ["plan", "apply"]:
-    #     print(release_result.split("is called, Terraform can't guarantee this is what will execute.")[1])
 
     if command == "apply":
         db_secrets = _prepare_databases(env_name)
@@ -234,6 +220,7 @@ def _prepare_secrets(env_name, db_secrets):
         milestone_message("Uploading to S3: bucket = %s, file name = %s" % (bucket, file_name))
         S3(bucket, env_name).upload_as_json(file_name, secrets)
 
+
 def _prepare_databases(env_name):
     db_properties = {}
     cprint("\nPreparing databases", attrs=['bold'])
@@ -251,15 +238,16 @@ def _prepare_databases(env_name):
         if user_created:
             milestone_message("Database initialized for {} and info posted to secrets file in s3.".format(db_name))
             db_properties[component_name] = {
-                    "META_USER_NAME": db_details["schema"],
-                    "META_PASSWORD": user_password,
-                    "META_RESOURCE": db_details["database"],
-                    "META_SERVER": db_details["host"],
-                    "META_PORT": db_details["port"],
-                    "META_SCHEMA":  db_details["schema"],
+                "META_USER_NAME": db_details["schema"],
+                "META_PASSWORD": user_password,
+                "META_RESOURCE": db_details["database"],
+                "META_SERVER": db_details["host"],
+                "META_PORT": db_details["port"],
+                "META_SCHEMA": db_details["schema"],
             }
 
     return db_properties
+
 
 def _prepare_component_secrets(env_name):
     component_secrets_properties = {}
@@ -278,31 +266,7 @@ def _get_output(output, env_name):
     if not output:
         return colored('ERROR - Could not read {} from environment {}. (statefile={})'.format(output, env_name, path),
                        'red')
-
     return output
-
-def _print_variables(env_name):
-    _make_sure_env_variables_are_set()
-
-    # print """
-    # # DB-Users
-    # DB-Users={}
-    #
-    # # IP-adresses
-    # Exposed (proxy) server={proxyserver_ip_public}, (internal:{proxyserver_ip_internal})
-    # DNS_SERVER=10.0.0.2
-    # API-server={apiserver_ip}
-    #
-    # """.format(s3_bucketname=get_output("s3_bucketname", env_name),
-    #            proxyserver_ip_public=get_output("proxyserver_ip_public", env_name),
-    #            proxyserver_ip_internal=get_output("proxyserver_ip_internal", env_name),
-    #            apiserver_ip=get_output("apiserver_ip", env_name),
-    #            postgres_name=get_output("postgres_name", env_name),
-    #            postgres_endpoint=get_output("postgres_endpoint", env_name),
-    #            postgres_user=get_output("postgres_user", env_name),
-    #            postgres_password=get_output("postgres_password", env_name),
-    #            elastic_endpoint=get_output("elasticsearch_endpoint", env_name))
-    # PostgreSQL
 
 
 def _validate_args(args, available_commands, available_envs):
@@ -328,7 +292,7 @@ def _validate_args(args, available_commands, available_envs):
 
 
 def main(main_args):
-    available_commands = ['plan', 'apply', 'refresh', 'destroy', 'print_variables']
+    available_commands = ['plan', 'apply', 'refresh', 'destroy']
     available_envs = _remote_env_folders()
     components = get_all_local_components()
 
@@ -341,7 +305,6 @@ def main(main_args):
         $ {prog} plan <env> # Check inconsistensies between environment-description and running environment <env>.
         $ {prog} destroy <env> # Removes all services in the environment <env>. Needs an additional yes-answer.
         $ {prog} refresh <env> # Updates local cache of the running state in <env>.
-        $ {prog} print_variables <env> # Prints defined variables regarding the environment <env>.
         $ {prog} apply <env> # Make environment <env> apply the description. Verify that all services are running, create non-existing services, and start non-running services.
         $ {prog} apply <env> <comp_a> <comp_b> # In addition to apply, make sure an initial deployment of <comp_a> and <comp_b> are done.
         $ {prog} apply <env> all # In addition to apply, make sure an initial deployment of all compontents are done.
@@ -363,11 +326,7 @@ def main(main_args):
     else:
         args = parse_args(main_args[1:])
         _validate_args(args, available_commands, available_envs)
-
-        if args.command == 'print_variables':
-            _print_variables(args.env)
-        else:
-            _call_terraform_on_env(args.command, args.env, args.new_components)
+        _call_terraform_on_env(args.command, args.env, args.new_components)
 
 
 if __name__ == '__main__':
