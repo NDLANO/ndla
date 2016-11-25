@@ -43,12 +43,13 @@ def main(main_args):
         return parser.parse_args(args)
 
     if '--complete' in main_args:
-        available_values = {1: available_commands, 2: available_envs}
+        available_values = {1: available_commands.keys(), 2: available_envs}
         print ' '.join(autocomplete(main_args[1:], available_values))
         return
 
     args = parse_args(main_args[1:])
-    available_commands[args.command](args)
+    chosen_command = available_commands[args.command]
+    chosen_command(args)
 
 if __name__ == '__main__':
     main(sys.argv[1:])
