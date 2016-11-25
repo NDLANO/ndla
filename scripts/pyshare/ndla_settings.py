@@ -6,7 +6,9 @@ General settings for use in NDLA-scripts
 import os
 from termcolor import colored
 
-aws_accounts = {}
+aws_accounts = {'prod': 950645517739,
+                'staging': 360689109834,
+                'test': 784120951859}
 
 ndla_deploy_path = os.environ.get("NDLA_DEPLOY")
 ndla_home_path = os.environ.get("NDLA_HOME")

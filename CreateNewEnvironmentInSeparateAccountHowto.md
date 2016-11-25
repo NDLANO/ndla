@@ -17,7 +17,7 @@ Use the description in http://docs.aws.amazon.com/IAM/latest/UserGuide/tutorial_
 * The account ID referred to as the `Development account` is the accountID for the existing account where the users are already defined.
 * The account ID referred to as the `Production account` is the accountID for the newly created account.
 * **Don't** create a special policy. We're using the existing `AdministratorAccess`.
-* Call the role `adminAccess` instead of for the role name, and then choose `Next Step`.
+* Call the role `adminAccess` instead of for the role name.
 * Note the field `Display Name` when switching roles in the GUI for the first time. You do want to set something more friendly than the default here.
 
 ## Enable access to shared resources from the new environment
@@ -25,7 +25,7 @@ Use the description in http://docs.aws.amazon.com/IAM/latest/UserGuide/tutorial_
 Locate the variable called `aws_accounts` in `ndla_settings.py`. Add the environment to the dict.
 
 ### Insert accountId in Packer-script for generating AMI's
-Locate the json-templates for packer. _(At the time of writing is this `environments/packer/packer_instance-ami.json` and `environments/packer/packer_jumpserver-ami.json`)._ In the `builders` section locate the key `ami_users` and add the accountId for the created account to this list.
+Locate the json-templates for packer. (At the time of writing is this `environments/packer/packer_instance-ami.json` and `environments/packer/packer_jumpserver-ami.json`)._ In the `builders` section locate the key `ami_users` and add the accountId for the created account to this list.
 
 ### Insert accountId in bucket policy for releases bucket
 Locate the terraform config for the bucket containing releases. _(At the time of writing is this `terraform/releases/releases_s3.tf`)._ In in the file . _(At the time of writing is this `environments/packer/packer_instance-ami.json` and `environments/packer/packer_jumpserver-ami.json`)._ In the `policy` section locate the key `Principal` and add the accountId for the created account to the list using the same format as for the rest of the accounts.
