@@ -45,9 +45,13 @@ def stop_ssh_forwarding(forwarder):
         forwarder.stop()
 
 def import_node(node_id, host, port):
-    url = "http://%s:%s/intern/import/%d" % (host, port, node_id)
+    url = "http://{}:{}/intern/import/{}".format(host, port, node_id)
     response = requests.post(url)
-    return json.loads(response.text)
+    if response.status_code != 200:
+        raise Exception("Failed to import node {}: HTTP status code={}, message from server={}".format(
+            node_id, response.status_code, response.text))
+
+    return response.json()
 
 def import_nodes(node_ids, host, port):
     for node_id in node_ids:
