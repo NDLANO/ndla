@@ -26,20 +26,20 @@ def main(main_args):
     available_envs = _remote_env_folders()
 
     def parse_args(args):
-        prog = "ndla aws"
+        prog = "ndla auth"
         parser = argparse.ArgumentParser(
             prog=prog,
             description="Script performing authentication related tasks",
             epilog="""Examples:
-        $ {prog} register-key <env> <consumer id> <key> # Generate a the consumer <consumer id> with the key <key> in the environment <env>.
-        $ {prog} register-key <env> <consumer id># Generate a the consumer <consumer id> with a randomly generated key in the environment <env>.
+        $ {prog} generate-key <env> <consumer id> <key> # Generate the consumer <consumer id> with the key <key> in the environment <env>.
+        $ {prog} generate-key <env> <consumer id># Generate the consumer <consumer id> with a randomly generated key in the environment <env>.
         """.format(prog=prog),
             formatter_class=argparse.RawDescriptionHelpFormatter
         )
         parser.add_argument('command', help='|'.join(available_commands.keys()))
         parser.add_argument('env', help='environment')
-        parser.add_argument('consumer_id', help='An ID to identify the key')
-        parser.add_argument('-k', '--key', help='The key to register. A key will be generated if key is not specified')
+        parser.add_argument('consumer_id', help='an ID to identify the key')
+        parser.add_argument('-k', '--key', help='the key to register. A key will be generated if key is not specified')
         return parser.parse_args(args)
 
     if '--complete' in main_args:
