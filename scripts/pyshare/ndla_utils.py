@@ -1,12 +1,8 @@
+import fabric.api
 import os
 import random
-import re
 import string
-from sys import platform
-
-import fabric.api
 import yaml
-import sys
 from fabric.context_managers import shell_env
 from termcolor import colored
 
@@ -51,6 +47,7 @@ def autocomplete(args, available_values):
 def env_folders():
     return [name for name in os.listdir(settings.environments_path) if not name == 'config' and
             os.path.isdir(os.path.join(settings.environments_path, name))]
+
 
 def get_all_local_components():
     def add_ndla_prefix_if_ndla_component(component_name):
@@ -106,6 +103,10 @@ def fail_with_message(message):
     exit(1)
 
 
+def error_message(message):
+    print colored(">>> " + message, "red")
+
+
 def milestone_message(message):
     print colored(">>> " + message, "green")
 
@@ -116,6 +117,7 @@ def warning_message(message):
 
 def log_message(message):
     print ">>> " + message
+
 
 class cd:
     def __init__(self, path):

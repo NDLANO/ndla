@@ -20,7 +20,7 @@ from database import Database
 from deploy import deploy
 from ndla_boto3 import AWSClient
 from ndla_utils import milestone_message, env_folders, autocomplete, fail_with_message, get_all_local_components, \
-    warning_message, password_with_length
+    warning_message, password_with_length, error_message
 from s3 import S3
 from ssh_utils import NDLASSHTunnel
 from terraform_output import TerraformOutput
@@ -278,8 +278,12 @@ def _prepare_component_secrets(env_name):
 def _setup_api_gateway(env_name):
     cprint("\nPreparing api-gateway", attrs=['bold'])
     endpoints = TerraformOutput(_state_path(env_name)).endpoints()
-    with NDLASSHTunnel(env_name, "api-gateway", "localhost", 8001) as tunnel:
-        ApiGateway(env_name, tunnel, endpoints).setup_routing()
+    try:
+        with NDLASSHTunnel(env_name, "api-gateway", "localhost", 8001) as tunnel:
+            ApiGateway(env_name, tunnel, endpoints).setup_routing()
+    except:
+        error_message('Could not set up api-gateway correctly. This means the env will not work properly. Aborting...')
+        raise
 
 
 def _get_output(output, env_name):
