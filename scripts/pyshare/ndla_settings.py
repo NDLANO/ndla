@@ -24,6 +24,7 @@ test_environment = "test"
 staging_environment = "staging"
 production_environment = "prod"
 all_compose_filename = "all.yml"
+routing_file = "routing.yml"
 
 s3_bucket_codedeploy_name = "codedeploy.releases.ndla"
 

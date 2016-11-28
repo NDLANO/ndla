@@ -32,8 +32,7 @@ def get_servers_uncached(env):
     instances = AWSClient().ec2_resource.instances.filter(
         Filters=[{"Name": "instance-state-name", "Values": ["running"]}])
     for instance in instances:
-        tags = {k: v for k, v in map(lambda x: (x["Key"].lower(), x["Value"]), instance.tags)}
-
+        tags = {k: v for k, v in map(lambda x: (x["Key"].lower(), x["Value"]), getattr(instance, "tags", []))}
         if tags["environment"] != env:
             continue
 

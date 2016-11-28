@@ -88,6 +88,7 @@ def _call_terraform_on_env(command, env_name, new_components):
         if new_components:
             _make_initial_deploys(env_name, new_components)
         _verify_elb_healthchecks(env_name)
+        _setup_api_gateway(env_name)
 
     _print_accountinfo(env_name)
     milestone_message('Time: {}'.format(datetime.datetime.now().time().isoformat()))
@@ -258,6 +259,13 @@ def _prepare_component_secrets(env_name):
         component_secrets_properties[component_name] = component_secrets[env_key]
 
     return component_secrets_properties
+
+
+def _setup_api_gateway(env_name):
+    cprint("\nPreparing api-gateway", attrs=['bold'])
+    endpoints = TerraformOutput(_state_path(env_name)).endpoints()
+    with NDLASSHTunnel(env_name, "api-gateway", "localhost", 8001) as tunnel:
+        ApiGateway(env_name, tunnel, endpoints).setup_routing()
 
 
 def _get_output(output, env_name):
