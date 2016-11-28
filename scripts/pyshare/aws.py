@@ -325,7 +325,7 @@ def main(main_args):
         )
         parser.add_argument('command', help='|'.join(available_commands))
         parser.add_argument('env', help='environment')
-        parser.add_argument('new_components', nargs='*',
+        parser.add_argument('new_components', default=['all'], nargs='*',
                             help="List of one or more components which haven't been been deployed before in this "
                                  "environment and thus should have an initial deployment. Default is deploy of all components. Use --no-deploy to omit deployment.")
         parser.add_argument("-n", "--no-deploy", help="Don't deploy new components in environment", action="store_true")
@@ -342,8 +342,6 @@ def main(main_args):
 
         if args.no_deploy:
             args.new_components = []
-        elif not args.new_components:
-            args.new_components = ['all']
 
         _call_terraform_on_env(args.command, args.env, args.new_components)
 
