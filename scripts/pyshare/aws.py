@@ -13,13 +13,14 @@ from termcolor import cprint
 from zipfile import ZipFile
 
 import ndla_settings as settings
+from api_gateway import ApiGateway
 from Secrets import Secrets
 from componentinfo import ComponentInfo
 from database import Database
 from deploy import deploy
 from ndla_boto3 import AWSClient
 from ndla_utils import milestone_message, env_folders, autocomplete, fail_with_message, get_all_local_components, \
-    warning_message, password_with_length
+    warning_message, password_with_length, error_message
 from s3 import S3
 from ssh_utils import NDLASSHTunnel
 from terraform_output import TerraformOutput
@@ -69,7 +70,10 @@ def _call_terraform_on_env(command, env_name, new_components):
 
     AWSClient().login(env_name)  # Login must be done after doing anything with releases...
 
-    new_components = _massage_new_components_list(command, env_name, new_components)
+    if command != 'apply':
+        new_components = []
+    else:
+        new_components = _massage_new_components_list(env_name, new_components)
 
     if command in ["plan", "apply"]:
         _generate_lambda_function_zip_files()
@@ -109,12 +113,8 @@ def _generate_terraform_variables(env_name, new_components):
     return [] + tf_env_name + tf_postgres_password + tf_variables + tfhealth_check_ovverides + tfstate_path
 
 
-def _massage_new_components_list(command, env_name, new_components):
+def _massage_new_components_list(env_name, new_components):
     calculated_new_components = new_components
-
-    if new_components and not command == 'apply':
-        warning_message("Component list {} only applicable when calling apply! Ignoring it...".format(new_components))
-        calculated_new_components = []
 
     if 'all' in calculated_new_components:
         calculated_new_components = get_all_local_components()
@@ -264,8 +264,12 @@ def _prepare_component_secrets(env_name):
 def _setup_api_gateway(env_name):
     cprint("\nPreparing api-gateway", attrs=['bold'])
     endpoints = TerraformOutput(_state_path(env_name)).endpoints()
-    with NDLASSHTunnel(env_name, "api-gateway", "localhost", 8001) as tunnel:
-        ApiGateway(env_name, tunnel, endpoints).setup_routing()
+    try:
+        with NDLASSHTunnel(env_name, "api-gateway", "localhost", 8001) as tunnel:
+            ApiGateway(env_name, tunnel, endpoints).setup_routing()
+    except:
+        error_message('Could not set up api-gateway correctly. This means the env will not work properly. Aborting...')
+        raise
 
 
 def _get_output(output, env_name):
@@ -315,7 +319,7 @@ def main(main_args):
         $ {prog} refresh <env> # Updates local cache of the running state in <env>.
         $ {prog} apply <env> # Make environment <env> apply the description. Verify that all services are running, create non-existing services, and start non-running services.
         $ {prog} apply <env> <comp_a> <comp_b> # In addition to apply, make sure an initial deployment of <comp_a> and <comp_b> are done.
-        $ {prog} apply <env> all # In addition to apply, make sure an initial deployment of all compontents are done.
+        $ {prog} apply <env> -n # Don't do any deploys of new components.
         """.format(prog=prog),
             formatter_class=argparse.RawDescriptionHelpFormatter
         )
@@ -323,7 +327,8 @@ def main(main_args):
         parser.add_argument('env', help='environment')
         parser.add_argument('new_components', nargs='*',
                             help="List of one or more components which haven't been been deployed before in this "
-                                 "environment and thus should have an initial deployment. Use 'all' if every component is new.")
+                                 "environment and thus should have an initial deployment. Default is deploy of all components. Use --no-deploy to omit deployment.")
+        parser.add_argument("-n", "--no-deploy", help="Don't deploy new components in environment", action="store_true")
         return parser.parse_args(args)
 
     if '--complete' in main_args:
@@ -334,8 +339,13 @@ def main(main_args):
     else:
         args = parse_args(main_args[1:])
         _validate_args(args, available_commands, available_envs)
-        _call_terraform_on_env(args.command, args.env, args.new_components)
 
+        if args.no_deploy:
+            args.new_components = []
+        elif not args.new_components:
+            args.new_components = ['all']
+
+        _call_terraform_on_env(args.command, args.env, args.new_components)
 
 if __name__ == '__main__':
     main(sys.argv[1:])

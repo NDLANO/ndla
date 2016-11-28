@@ -76,7 +76,7 @@ class NDLASSHTunnel:
         jumpserver = filter(lambda x: "jumpserver" in x["name"].lower(), all_servers)
 
         if len(servers) < 1 or len(jumpserver) < 1:
-            raise Exception("Could not find servers (%d) or jumpserver (%d)" % (len(servers), len(jumpserver)))
+            raise Exception("Missing servers for component %s (found %d) or jumpserver (found %d)" % (service_name, len(servers), len(jumpserver)))
 
         self.local_bind_address = "localhost"
         self.local_bind_port = random.randint(20000, 40000)
