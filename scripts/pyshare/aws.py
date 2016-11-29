@@ -98,7 +98,10 @@ def _call_terraform_on_env(command, env_name, new_components):
         new_components = []
     else:
         new_components = _massage_new_components_list(env_name, new_components)
-    old_dns_name = TerraformOutput(_state_path(env_name)).get('public_dns_name')
+
+    old_dns_name = ''
+    if command == 'destroy':
+        old_dns_name = TerraformOutput(_state_path(env_name)).get('public_dns_name')
 
     if command in ["plan", "apply"]:
         _generate_lambda_function_zip_files()
