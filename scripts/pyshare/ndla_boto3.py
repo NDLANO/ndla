@@ -22,6 +22,7 @@ class AWSClient(object):
         self._delete_values()
 
     def _delete_values(self):
+        self._route53 = None
         self._elb = None
         self._codedeploy = None
         self._s3 = None
@@ -88,6 +89,12 @@ class AWSClient(object):
         if self._elb is None:
             self._elb = self._connect('elb')
         return self._elb
+
+    @property
+    def route53(self):
+        if self._route53 is None:
+            self._route53 = self._connect('route53')
+        return self._route53
 
     def _connect(self, service):
         try:

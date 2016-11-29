@@ -13,8 +13,8 @@ from termcolor import cprint
 from zipfile import ZipFile
 
 import ndla_settings as settings
-from api_gateway import ApiGateway
 from Secrets import Secrets
+from api_gateway import ApiGateway
 from componentinfo import ComponentInfo
 from database import Database
 from deploy import deploy
@@ -60,6 +60,30 @@ def _get_name_tag(tags):
     return tagdict.get(u'Name')
 
 
+def _handle_domain(env_name, action, dns_name=None):
+    cprint("\nEditing main DNS", attrs=['bold'])
+    AWSClient().login('prod')
+    # Lener oss på at det bare er én public zone i prod-kontoen
+    if dns_name is None:
+        dns_name = TerraformOutput(_state_path(env_name)).get('public_dns_name')
+    prod_zone_id = [zones for zones in AWSClient().route53.list_hosted_zones()['HostedZones'] if zones['Config']['PrivateZone'] is False][0]['Id']
+    change_batch = {'Changes': [{'Action': action, 'ResourceRecordSet': {'Name': dns_name, 'Type': 'NS', 'TTL': 60}}]}
+    if action == 'DELETE':
+        nameservers = AWSClient().route53.list_resource_record_sets(HostedZoneId=prod_zone_id, StartRecordName=dns_name, StartRecordType='NS')[
+            'ResourceRecordSets'][0]['ResourceRecords']
+        change_batch['Changes'][0]['ResourceRecordSet']['ResourceRecords'] = nameservers
+    else:
+        nameservers = TerraformOutput(_state_path(env_name)).get('public_nameservers')
+        change_batch['Changes'][0]['ResourceRecordSet']['ResourceRecords'] = [{'Value': nameservers[0]},
+                                                                              {'Value': nameservers[1]},
+                                                                              {'Value': nameservers[2]},
+                                                                              {'Value': nameservers[3]}]
+
+    AWSClient().route53.change_resource_record_sets(HostedZoneId=prod_zone_id, ChangeBatch=change_batch)
+    AWSClient().login(env_name)
+    milestone_message('Did {} the dns-name {} in prod-dns'.format(action, dns_name))
+
+
 def _call_terraform_on_env(command, env_name, new_components):
     if env_name == settings.production_environment and command in ["apply"]:
         if not confirm("Do you really want to alter {}?".format(env_name), default=False):
@@ -68,12 +92,13 @@ def _call_terraform_on_env(command, env_name, new_components):
 
     _make_sure_env_variables_are_set()
 
-    AWSClient().login(env_name)  # Login must be done after doing anything with releases...
+    AWSClient().login(env_name)
 
     if command != 'apply':
         new_components = []
     else:
         new_components = _massage_new_components_list(env_name, new_components)
+    old_dns_name = TerraformOutput(_state_path(env_name)).get('public_dns_name')
 
     if command in ["plan", "apply"]:
         _generate_lambda_function_zip_files()
@@ -93,6 +118,9 @@ def _call_terraform_on_env(command, env_name, new_components):
             _make_initial_deploys(env_name, new_components)
         _verify_elb_healthchecks(env_name)
         _setup_api_gateway(env_name)
+        _handle_domain(env_name, 'UPSERT')
+    elif command == "destroy":
+        _handle_domain(env_name, 'DELETE', old_dns_name)
 
     _print_accountinfo(env_name)
     milestone_message('Time: {}'.format(datetime.datetime.now().time().isoformat()))
@@ -105,7 +133,6 @@ def _generate_terraform_variables(env_name, new_components):
     if new_components:
         tfhealth_check_ovverides = [
             "-var health_check_override_map='{ " + ", ".join(map(lambda x: x + ' = "EC2"', new_components)) + " }'"]
-    # terraform_releases_dir = settings.environments_path + "/terraform/releases"
     tfstate_path = ["-state={}".format(_state_path(env_name))]
     tf_env_name = ["-var env_name={}".format(env_name)]
     tf_variables = ["-var timestamp=ts{}".format(datetime.datetime.now().strftime("%Y%m%d-%H%M%S"))]
@@ -272,15 +299,6 @@ def _setup_api_gateway(env_name):
         raise
 
 
-def _get_output(output, env_name):
-    path = _state_path(env_name)
-    output = TerraformOutput(path).get(output)
-    if not output:
-        return colored('ERROR - Could not read {} from environment {}. (statefile={})'.format(output, env_name, path),
-                       'red')
-    return output
-
-
 def _validate_args(args, available_commands, available_envs):
     if args.command not in available_commands:
         fail_with_message("Invalid command: {}, gyldige er: {}".format(args.command, available_commands))
@@ -344,6 +362,7 @@ def main(main_args):
             args.new_components = []
 
         _call_terraform_on_env(args.command, args.env, args.new_components)
+
 
 if __name__ == '__main__':
     main(sys.argv[1:])

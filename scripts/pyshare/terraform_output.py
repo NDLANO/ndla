@@ -21,7 +21,7 @@ class TerraformOutput(object):
         return output_dict
 
     def get(self, variable):
-        self.all().get(variable, default=None)
+        return self.all().get(variable)
 
     def databases(self):
         return {key: value for key, value in self.all().items() if "postgres" in key}
