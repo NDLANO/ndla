@@ -4,7 +4,6 @@ import argparse
 import json
 import requests
 import sys
-import os
 import yaml
 import ndla_settings
 import ndla_utils
@@ -51,10 +50,8 @@ def import_node(node_id, host, port, num_retries=1):
         response = requests.post(url)
         if response.status_code == 200:
             return response.json()
-
-        if i == num_retries:
-            raise Exception("Failed to import node {}: HTTP status code={}, message from server={}".format(
-                node_id, response.status_code, response.text))
+    raise Exception("Failed to import node {}: HTTP status code={}, message from server={}".format(
+        node_id, response.status_code, response.text))
 
 def import_nodes(node_ids, host, port):
     for node_id in node_ids:
