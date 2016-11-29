@@ -4,7 +4,6 @@ import argparse
 import json
 import requests
 import sys
-import os
 import yaml
 import ndla_settings
 import ndla_utils
@@ -44,14 +43,15 @@ def stop_ssh_forwarding(forwarder):
     if forwarder:
         forwarder.stop()
 
-def import_node(node_id, host, port):
+def import_node(node_id, host, port, num_retries=1):
     url = "http://{}:{}/intern/import/{}".format(host, port, node_id)
-    response = requests.post(url)
-    if response.status_code != 200:
-        raise Exception("Failed to import node {}: HTTP status code={}, message from server={}".format(
-            node_id, response.status_code, response.text))
 
-    return response.json()
+    for i in range(0, num_retries + 1):
+        response = requests.post(url)
+        if response.status_code == 200:
+            return response.json()
+    raise Exception("Failed to import node {}: HTTP status code={}, message from server={}".format(
+        node_id, response.status_code, response.text))
 
 def import_nodes(node_ids, host, port):
     for node_id in node_ids:
