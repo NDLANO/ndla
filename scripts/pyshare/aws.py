@@ -62,10 +62,11 @@ def _get_name_tag(tags):
 
 def _handle_domain(env_name, action, dns_name=None):
     cprint("\nEditing main DNS", attrs=['bold'])
-    AWSClient().login('prod')
-    # Lener oss på at det bare er én public zone i prod-kontoen
     if dns_name is None:
         dns_name = TerraformOutput(_state_path(env_name)).get('public_dns_name')
+
+    AWSClient().login('prod') # Endringer i prod-DNS, må logge inn på den kontoen
+    # Lener oss på at det bare er én public zone i prod-kontoen
     prod_zone_id = [zones for zones in AWSClient().route53.list_hosted_zones()['HostedZones'] if zones['Config']['PrivateZone'] is False][0]['Id']
     change_batch = {'Changes': [{'Action': action, 'ResourceRecordSet': {'Name': dns_name, 'Type': 'NS', 'TTL': 60}}]}
     if action == 'DELETE':
@@ -74,13 +75,11 @@ def _handle_domain(env_name, action, dns_name=None):
         change_batch['Changes'][0]['ResourceRecordSet']['ResourceRecords'] = nameservers
     else:
         nameservers = TerraformOutput(_state_path(env_name)).get('public_nameservers')
-        change_batch['Changes'][0]['ResourceRecordSet']['ResourceRecords'] = [{'Value': nameservers[0]},
-                                                                              {'Value': nameservers[1]},
-                                                                              {'Value': nameservers[2]},
-                                                                              {'Value': nameservers[3]}]
+        resource_records = map(lambda x: {'Value': x}, nameservers)
+        change_batch['Changes'][0]['ResourceRecordSet']['ResourceRecords'] = resource_records
 
     AWSClient().route53.change_resource_record_sets(HostedZoneId=prod_zone_id, ChangeBatch=change_batch)
-    AWSClient().login(env_name)
+    AWSClient().login(env_name) # Ferdig med endringer i prod, logger tilbake inn i miljø-konto
     milestone_message('Did {} the dns-name {} in prod-dns'.format(action, dns_name))
 
 
@@ -120,8 +119,8 @@ def _call_terraform_on_env(command, env_name, new_components):
         if new_components:
             _make_initial_deploys(env_name, new_components)
         _verify_elb_healthchecks(env_name)
-        _setup_api_gateway(env_name)
         _handle_domain(env_name, 'UPSERT')
+        _setup_api_gateway(env_name)
     elif command == "destroy":
         _handle_domain(env_name, 'DELETE', old_dns_name)
 
