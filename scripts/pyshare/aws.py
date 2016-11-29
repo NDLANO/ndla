@@ -60,6 +60,29 @@ def _get_name_tag(tags):
     return tagdict.get(u'Name')
 
 
+def _handle_domain(env_name, action, dns_name=None):
+    cprint("\nEditing main DNS", attrs=['bold'])
+    if dns_name is None:
+        dns_name = TerraformOutput(_state_path(env_name)).get('public_dns_name')
+
+    AWSClient().login('prod') # Endringer i prod-DNS, må logge inn på den kontoen
+    # Lener oss på at det bare er én public zone i prod-kontoen
+    prod_zone_id = [zones for zones in AWSClient().route53.list_hosted_zones()['HostedZones'] if zones['Config']['PrivateZone'] is False][0]['Id']
+    change_batch = {'Changes': [{'Action': action, 'ResourceRecordSet': {'Name': dns_name, 'Type': 'NS', 'TTL': 60}}]}
+    if action == 'DELETE':
+        nameservers = AWSClient().route53.list_resource_record_sets(HostedZoneId=prod_zone_id, StartRecordName=dns_name, StartRecordType='NS')[
+            'ResourceRecordSets'][0]['ResourceRecords']
+        change_batch['Changes'][0]['ResourceRecordSet']['ResourceRecords'] = nameservers
+    else:
+        nameservers = TerraformOutput(_state_path(env_name)).get('public_nameservers')
+        resource_records = map(lambda x: {'Value': x}, nameservers)
+        change_batch['Changes'][0]['ResourceRecordSet']['ResourceRecords'] = resource_records
+
+    AWSClient().route53.change_resource_record_sets(HostedZoneId=prod_zone_id, ChangeBatch=change_batch)
+    AWSClient().login(env_name) # Ferdig med endringer i prod, logger tilbake inn i miljø-konto
+    milestone_message('Did {} the dns-name {} in prod-dns'.format(action, dns_name))
+
+
 def _call_terraform_on_env(command, env_name, new_components):
     if env_name == settings.production_environment and command in ["apply"]:
         if not confirm("Do you really want to alter {}?".format(env_name), default=False):
@@ -68,26 +91,19 @@ def _call_terraform_on_env(command, env_name, new_components):
 
     _make_sure_env_variables_are_set()
 
-    AWSClient().login(env_name)  # Login must be done after doing anything with releases...
+    AWSClient().login(env_name)
 
     if command != 'apply':
         new_components = []
     else:
         new_components = _massage_new_components_list(env_name, new_components)
 
+    old_dns_name = ''
+    if command == 'destroy':
+        old_dns_name = TerraformOutput(_state_path(env_name)).get('public_dns_name')
+
     if command in ["plan", "apply"]:
         _generate_lambda_function_zip_files()
-
-    # Håndtering av releases kommentert ut fordi det ikke fungerer å kombinere med allerede eksisterende bucket. Og hele rutinen må tenkes en gang til ift. hvordan vi skal håndtere remote state...
-    # releases
-    # release_result = ''
-    # if command in ["plan", "apply"]:
-    #     print(
-    #     "Handling terraform release_bucket... Output is saved and printed at the bottom. Keep calm for some 15 seconds...")
-    #     os.chdir(terraform_releases_dir)
-    #     command_str = " ".join(["terraform", command])
-    #     release_result = check_output(shlex.split(command_str))  # Capturing output to print it in the end...
-    #     print("Finished handling release_bucket.")
 
     terraform_variables = _generate_terraform_variables(env_name, new_components)
 
@@ -97,16 +113,16 @@ def _call_terraform_on_env(command, env_name, new_components):
     command_str = " ".join(["terraform", command] + terraform_variables + [terraform_env_dir])
     call(shlex.split(command_str))
 
-    # if command in ["plan", "apply"]:
-    #     print(release_result.split("is called, Terraform can't guarantee this is what will execute.")[1])
-
     if command == "apply":
         db_secrets = _prepare_databases(env_name)
         _prepare_secrets(env_name, db_secrets)
         if new_components:
             _make_initial_deploys(env_name, new_components)
         _verify_elb_healthchecks(env_name)
+        _handle_domain(env_name, 'UPSERT')
         _setup_api_gateway(env_name)
+    elif command == "destroy":
+        _handle_domain(env_name, 'DELETE', old_dns_name)
 
     _print_accountinfo(env_name)
     milestone_message('Time: {}'.format(datetime.datetime.now().time().isoformat()))
@@ -119,7 +135,6 @@ def _generate_terraform_variables(env_name, new_components):
     if new_components:
         tfhealth_check_ovverides = [
             "-var health_check_override_map='{ " + ", ".join(map(lambda x: x + ' = "EC2"', new_components)) + " }'"]
-    # terraform_releases_dir = settings.environments_path + "/terraform/releases"
     tfstate_path = ["-state={}".format(_state_path(env_name))]
     tf_env_name = ["-var env_name={}".format(env_name)]
     tf_variables = ["-var timestamp=ts{}".format(datetime.datetime.now().strftime("%Y%m%d-%H%M%S"))]
@@ -286,40 +301,6 @@ def _setup_api_gateway(env_name):
         raise
 
 
-def _get_output(output, env_name):
-    path = _state_path(env_name)
-    output = TerraformOutput(path).get(output)
-    if not output:
-        return colored('ERROR - Could not read {} from environment {}. (statefile={})'.format(output, env_name, path),
-                       'red')
-
-    return output
-
-
-def _print_variables(env_name):
-    _make_sure_env_variables_are_set()
-
-    # print """
-    # # DB-Users
-    # DB-Users={}
-    #
-    # # IP-adresses
-    # Exposed (proxy) server={proxyserver_ip_public}, (internal:{proxyserver_ip_internal})
-    # DNS_SERVER=10.0.0.2
-    # API-server={apiserver_ip}
-    #
-    # """.format(s3_bucketname=get_output("s3_bucketname", env_name),
-    #            proxyserver_ip_public=get_output("proxyserver_ip_public", env_name),
-    #            proxyserver_ip_internal=get_output("proxyserver_ip_internal", env_name),
-    #            apiserver_ip=get_output("apiserver_ip", env_name),
-    #            postgres_name=get_output("postgres_name", env_name),
-    #            postgres_endpoint=get_output("postgres_endpoint", env_name),
-    #            postgres_user=get_output("postgres_user", env_name),
-    #            postgres_password=get_output("postgres_password", env_name),
-    #            elastic_endpoint=get_output("elasticsearch_endpoint", env_name))
-    # PostgreSQL
-
-
 def _validate_args(args, available_commands, available_envs):
     if args.command not in available_commands:
         fail_with_message("Invalid command: {}, gyldige er: {}".format(args.command, available_commands))
@@ -343,7 +324,7 @@ def _validate_args(args, available_commands, available_envs):
 
 
 def main(main_args):
-    available_commands = ['plan', 'apply', 'refresh', 'destroy', 'print_variables']
+    available_commands = ['plan', 'apply', 'refresh', 'destroy']
     available_envs = _remote_env_folders()
     components = get_all_local_components()
 
@@ -356,8 +337,7 @@ def main(main_args):
         $ {prog} plan <env> # Check inconsistensies between environment-description and running environment <env>.
         $ {prog} destroy <env> # Removes all services in the environment <env>. Needs an additional yes-answer.
         $ {prog} refresh <env> # Updates local cache of the running state in <env>.
-        $ {prog} print_variables <env> # Prints defined variables regarding the environment <env>.
-        $ {prog} apply <env> # Make environment <env> apply the description. Verify that all services are running, create non-existing services, deploy new components and start non-running services.
+        $ {prog} apply <env> # Make environment <env> apply the description. Verify that all services are running, create non-existing services, and start non-running services.
         $ {prog} apply <env> <comp_a> <comp_b> # In addition to apply, make sure an initial deployment of <comp_a> and <comp_b> are done.
         $ {prog} apply <env> -n # Don't do any deploys of new components.
         """.format(prog=prog),
@@ -383,10 +363,7 @@ def main(main_args):
         if args.no_deploy:
             args.new_components = []
 
-        if args.command == 'print_variables':
-            _print_variables(args.env)
-        else:
-            _call_terraform_on_env(args.command, args.env, args.new_components)
+        _call_terraform_on_env(args.command, args.env, args.new_components)
 
 
 if __name__ == '__main__':
