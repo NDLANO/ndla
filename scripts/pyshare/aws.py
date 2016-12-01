@@ -87,7 +87,7 @@ def _tfstate_exists_remote(env_name):
     object_names = map(lambda x: x["Key"], S3(settings.s3_terraform_state_files_name).list_objects())
     return "{}.terraform.tfstate".format(env_name) in object_names
 
-def _make_sure_remote_config_is_enabled(env_name):
+def _make_sure_remote_config_is_downloaded(env_name):
     env_path = os.path.join(settings.environments_path, env_name)
 
     if not os.path.isdir(env_path):
@@ -116,7 +116,7 @@ def _call_terraform_on_env(command, env_name, new_components):
             return
 
     _make_sure_env_variables_are_set()
-    _make_sure_remote_config_is_enabled(env_name)
+    _make_sure_remote_config_is_downloaded(env_name)
 
     AWSClient().login(env_name)
 
@@ -329,7 +329,7 @@ def _setup_api_gateway(env_name):
         raise
 
 
-def _validate_args(args, available_commands, available_envs):
+def _validate_args(args, available_commands):
     if args.command not in available_commands:
         fail_with_message("Invalid command: {}, gyldige er: {}".format(args.command, available_commands))
 
@@ -384,7 +384,7 @@ def main(main_args):
         print ' '.join(autocomplete(main_args[1:], available_values))
     else:
         args = parse_args(main_args[1:])
-        _validate_args(args, available_commands, available_envs)
+        _validate_args(args, available_commands)
 
         if args.no_deploy:
             args.new_components = []
