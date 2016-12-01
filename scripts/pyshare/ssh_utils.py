@@ -37,8 +37,10 @@ def get_servers_uncached(env):
             continue
 
         xstr = lambda s: s or ""
-        entry = {"name": tags["name"], "public_ip": xstr(instance.public_ip_address),
-                 "private_ip": instance.private_ip_address, "instance_id": instance.instance_id}
+        entry = {"name": tags["name"],
+                 "public_ip": xstr(instance.public_ip_address),
+                 "private_ip": instance.private_ip_address,
+                 "instance_id": instance.instance_id}
         servers.append(entry)
 
     servers = sorted(servers, key=lambda x: x["name"])
@@ -82,11 +84,10 @@ class NDLASSHTunnel:
         self.local_bind_port = random.randint(20000, 40000)
         jumpserver = jumpserver[0]
 
-        self.ssh_command = ["ssh", "-o StrictHostKeyChecking=no", "-N"] + \
+        self.ssh_command = ["ssh", "-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/null", "-N"] + \
                            ["-L", "%s:%d:%s:%d" % (self.local_bind_address, self.local_bind_port, remote_bind_addres, remote_bind_port)] + \
-                           ["-o", "ProxyCommand ssh -o StrictHostKeyChecking=no ndla@{} nc -w 1 %h 22".format(jumpserver["public_ip"]),
+                           ["-o", "ProxyCommand ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null ndla@{} nc -w 1 %h 22".format(jumpserver["public_ip"]),
                             "ndla@{}".format(servers[0]["private_ip"])]
-
     def _start(self):
         self.proc = Popen(self.ssh_command, stdout=open(os.devnull, "w"), stderr=open(os.devnull, "w"))
         sleep(1.0)

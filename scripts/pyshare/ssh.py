@@ -81,8 +81,9 @@ def main(args):
 
     print "Selected", servers[selection]
     return call(
-        ["ssh"] + extra_params + ["-o", "ProxyCommand ssh ndla@{} nc -w 1 %h 22".format(jumpserver["public_ip"]),
-                                  "ndla@{}".format(servers[selection]["private_ip"])])
+        ["ssh", "-o StrictHostKeyChecking=no", "-o UserKnownHostsFile=/dev/null"] + extra_params
+        + ["-o", "ProxyCommand ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null ndla@{} nc -w 1 %h 22"
+           .format(jumpserver["public_ip"]), "ndla@{}".format(servers[selection]["private_ip"])])
 
 
 if __name__ == "__main__":
