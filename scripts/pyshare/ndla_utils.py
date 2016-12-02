@@ -50,16 +50,10 @@ def env_folders():
 
 
 def get_all_local_components():
-    def add_ndla_prefix_if_ndla_component(component_name):
-        if component_name in ["postgres", "search-engine"]:
-            return component_name
-        return "ndla/%s" % component_name
-
     local_docker_compose_file = os.path.join(settings.environments_path, settings.local_environment, settings.all_compose_filename)
     components_config = yaml.load(file(local_docker_compose_file, "r"))
 
-    component_names = components_config["services"].keys()
-    return map(add_ndla_prefix_if_ndla_component, component_names)
+    return components_config["services"].keys()
 
 
 def get_component_in_current_dir():
@@ -69,26 +63,12 @@ def get_component_in_current_dir():
     return "ndla/{}".format(component)
 
 
-def get_host_address(component_info):
-    remote_command = "ip -4 -o addr show eth0 | awk '{print $4}' | cut -d'/' -f1"
-
-    if component_info.is_local_env():
-        return "localhost"
-
-    return api_run(component_info, remote_command)
-
-
-def api_run(component_info, command, env_vars=None):
+def run_local(command, env_vars=None):
     if not env_vars:
         env_vars = {}
 
-    if component_info.environment == "local":
-        with shell_env(**env_vars):
-            output = fabric.api.local(command, capture=True)
-    else:
-        with fabric.api.settings(use_ssh_config=True, host_string=component_info.user_at_host), \
-             fabric.api.hide('running', 'output'), shell_env(**env_vars):
-            output = fabric.api.run(command)
+    with shell_env(**env_vars):
+        output = fabric.api.local(command, capture=True)
 
     print output
     return output

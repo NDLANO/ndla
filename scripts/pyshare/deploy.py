@@ -11,7 +11,7 @@ import fabric.api
 import ndla_settings as settings
 from componentinfo import ComponentInfo
 from ndla_boto3 import AWSClient
-from ndla_utils import get_all_local_components, milestone_message, fail_with_message, get_component_in_current_dir, env_folders, autocomplete, api_run, cd
+from ndla_utils import get_all_local_components, milestone_message, fail_with_message, get_component_in_current_dir, env_folders, autocomplete, run_local, cd
 from s3 import S3
 
 def _deploy_migration_api(component_info):
@@ -36,12 +36,12 @@ def _get_latest_tag_for_component(environment, component_name):
 
 
 def _deploy_to_server(component_info):
-    component_name = component_info.component_without_group
+    component_name = component_info.component_name
 
     if component_info.is_production_env():
-        if not confirm("Do you really want to deploy {}:{} to {}?".format(component_info.component, component_info.tag,
+        if not confirm("Do you really want to deploy {}:{} to {}?".format(component_info.component_name, component_info.tag,
                                                                           component_info.environment), default=False):
-            milestone_message("Aborted deployment of {}:{} to {}".format(component_info.component, component_info.tag,
+            milestone_message("Aborted deployment of {}:{} to {}".format(component_info.component_name, component_info.tag,
                                                                          component_info.environment))
             return
 
@@ -77,7 +77,7 @@ def _build_snapshot_component(component_info):
     with fabric.api.hide('running'), fabric.api.lcd(component_info.build_directory):
         fabric.api.local(component_info.build_command)
 
-    tag_key = "%s_TAG" % component_info.component_without_group.upper().replace("-", "_")
+    tag_key = "%s_TAG" % component_info.component_name.upper().replace("-", "_")
     return { tag_key: component_info.tag }
 
 def _fetch_released_component(key):
@@ -99,12 +99,12 @@ def _fetch_released_component(key):
 
 
 def _fetch_and_load_component(component_info):
-    key = "{}/{}.zip".format(component_info.component_without_group, component_info.tag)
+    key = "{}/{}.zip".format(component_info.component_name, component_info.tag)
     if component_info.tag == settings.latest_tag:
-        key = _get_latest_tag_for_component(component_info.environment, component_info.component_without_group)
+        key = _get_latest_tag_for_component(component_info.environment, component_info.component_name)
 
     file_name = _fetch_released_component(key)
-    api_run(component_info, "docker load -i %s" % file_name)
+    run_local("docker load -i %s" % file_name)
 
     component_name, tag = re.search('^(.*)/(.*).zip$' , key).groups()
     tag_key = "%s_TAG" % component_name.upper().replace("-", "_")
@@ -123,8 +123,8 @@ def _fetch_and_load_all_components():
 def _deploy_to_local(component_info):
     if component_info.is_full_deployment():
         env_vars = _fetch_and_load_all_components()
-        api_run(component_info, "docker-compose -f {} stop".format(component_info.all_compose_file), env_vars)
-        api_run(component_info, "docker-compose -f {} up -d".format(component_info.all_compose_file), env_vars)
+        run_local("docker-compose -f {} stop".format(component_info.all_compose_file), env_vars)
+        run_local("docker-compose -f {} up -d".format(component_info.all_compose_file), env_vars)
         return
 
     if component_info.is_ndla_component():
@@ -133,17 +133,17 @@ def _deploy_to_local(component_info):
         else:
             env_vars = _fetch_and_load_component(component_info)
 
-    api_run(component_info, "docker-compose -f {} stop {}".format(component_info.all_compose_file, component_info.component_without_group), env_vars)
-    api_run(component_info, "docker-compose -f {} up -d --no-deps {}".format(component_info.all_compose_file, component_info.component_without_group), env_vars)
+    run_local("docker-compose -f {} stop {}".format(component_info.all_compose_file, component_info.component_name), env_vars)
+    run_local("docker-compose -f {} up -d --no-deps {}".format(component_info.all_compose_file, component_info.component_name), env_vars)
 
 
 def deploy(component_info):
     component_info.verify_for_deployment()
-    milestone_message("Deploying {}:{} to {}".format(component_info.component, component_info.tag, component_info.environment))
+    milestone_message("Deploying {}:{} to {}".format(component_info.component_name, component_info.tag, component_info.environment))
 
     if component_info.is_local_env():
         _deploy_to_local(component_info)
-    elif component_info.component_without_group == "migration-api":
+    elif component_info.component_name == "migration-api":
         _deploy_migration_api(component_info)
     else:
         _deploy_to_server(component_info)
