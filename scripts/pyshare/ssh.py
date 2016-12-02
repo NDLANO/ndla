@@ -4,7 +4,7 @@ import argparse
 import sys
 from random import randint
 from subprocess import call
-from ssh_utils import get_servers
+from ssh_utils import get_servers, find_jumpserver, build_ssh_into_component_server_command
 import ndla_utils
 from tabulate import tabulate
 
@@ -21,17 +21,11 @@ def _get_selection(start, end, default=0):
     return selection
 
 
-def _find_jumpserver(servers):
-    index = [i for i, x in enumerate(servers) if "jumpserver" in x["name"]]
-    if not index:
-        return None
-    return servers.pop(index[0])
-
-
 def _format_server_list(servers):
     headers = ["#"] + servers[0].keys()
     rows = [[num] + server.values() for num, server in enumerate(servers)]
     return tabulate(rows, headers, tablefmt="plain")
+
 
 def main(args):
     if '--complete' in args:
@@ -55,7 +49,7 @@ def main(args):
     servers = get_servers(args.environment, args.force_update)
 
     # Find the jumpserver entry, exit if not found
-    jumpserver = _find_jumpserver(servers)
+    jumpserver = find_jumpserver(servers)
     if not jumpserver:
         print "Could not find jumpserver for environment %s" % (args.environment)
         return 1
@@ -80,10 +74,7 @@ def main(args):
 
 
     print "Selected", servers[selection]
-    return call(
-        ["ssh", "-o StrictHostKeyChecking=no", "-o UserKnownHostsFile=/dev/null"] + extra_params
-        + ["-o", "ProxyCommand ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null ndla@{} nc -w 1 %h 22"
-           .format(jumpserver["public_ip"]), "ndla@{}".format(servers[selection]["private_ip"])])
+    return call(build_ssh_into_component_server_command(jumpserver["public_ip"], servers[selection]["private_ip"], extra_params))
 
 
 if __name__ == "__main__":

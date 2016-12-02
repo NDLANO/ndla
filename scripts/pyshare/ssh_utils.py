@@ -10,12 +10,14 @@ import getpass
 
 _serverlist_file = "/tmp/ndlaservers"
 
+
 def get_public_ip_for_component(env, component_name):
     servers = get_servers(env, True)
     index = [i for i, x in enumerate(servers) if component_name in x["name"]]
     if not index:
         return None
     return servers.pop(index[0]).get("public_ip")
+
 
 def get_servers_uncached(env):
     def _store_local(servers, env):
@@ -71,23 +73,35 @@ def get_servers(env, force_update):
 
     return obj["servers"]
 
+
+def build_ssh_into_component_server_command(jumpserver_ip, target_host_private_ip, extra_arguments=None):
+    return ["ssh", "-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/null"] + (extra_arguments or []) + \
+           ["-o", "ProxyCommand ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null ndla@{} nc -w 1 %h 22".format(jumpserver_ip),
+            "ndla@{}".format(target_host_private_ip)]
+
+
+def find_jumpserver(servers):
+    index = [i for i, x in enumerate(servers) if "jumpserver" in x["name"]]
+    if not index:
+        return None
+    return servers.pop(index[0])
+
+
 class NDLASSHTunnel:
     def __init__(self, env, service_name, remote_bind_addres, remote_bind_port):
         all_servers = get_servers(env, True)
         servers = filter(lambda x: service_name.lower() in x["name"].lower(), all_servers)
-        jumpserver = filter(lambda x: "jumpserver" in x["name"].lower(), all_servers)
+        jumpserver = find_jumpserver(all_servers)
 
-        if len(servers) < 1 or len(jumpserver) < 1:
+        if len(servers) < 1 or not jumpserver:
             raise Exception("Missing servers for component %s (found %d) or jumpserver (found %d)" % (service_name, len(servers), len(jumpserver)))
 
         self.local_bind_address = "localhost"
         self.local_bind_port = random.randint(20000, 40000)
-        jumpserver = jumpserver[0]
 
-        self.ssh_command = ["ssh", "-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/null", "-N"] + \
-                           ["-L", "%s:%d:%s:%d" % (self.local_bind_address, self.local_bind_port, remote_bind_addres, remote_bind_port)] + \
-                           ["-o", "ProxyCommand ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null ndla@{} nc -w 1 %h 22".format(jumpserver["public_ip"]),
-                            "ndla@{}".format(servers[0]["private_ip"])]
+        ssh_forwarding_option = ["-L", "%s:%d:%s:%d" % (self.local_bind_address, self.local_bind_port, remote_bind_addres, remote_bind_port)]
+        self.ssh_command = build_ssh_into_component_server_command(jumpserver["public_ip"], servers[0]["private_ip"], ["-N"] + ssh_forwarding_option)
+
     def _start(self):
         self.proc = Popen(self.ssh_command, stdout=open(os.devnull, "w"), stderr=open(os.devnull, "w"))
         sleep(1.0)
@@ -98,6 +112,7 @@ class NDLASSHTunnel:
 
     def __exit__(self, exc_type, exc_value, traceback):
         os.kill(self.proc.pid, signal.SIGINT)
+
 
 class SFTPClient:
     """Returns an instance of paramiko SFTPClient: http://docs.paramiko.org/en/2.0/api/sftp.html#paramiko.sftp_client.SFTPClient"""
