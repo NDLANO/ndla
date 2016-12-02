@@ -20,7 +20,7 @@ from database import Database
 from deploy import deploy
 from ndla_boto3 import AWSClient
 from ndla_utils import milestone_message, env_folders, autocomplete, fail_with_message, get_all_local_components, \
-    warning_message, password_with_length, error_message
+    warning_message, password_with_length, error_message, cd
 from s3 import S3
 from ssh_utils import NDLASSHTunnel
 from terraform_output import TerraformOutput
@@ -83,6 +83,32 @@ def _handle_domain(env_name, action, dns_name=None):
     milestone_message('Did {} the dns-name {} in prod-dns'.format(action, dns_name))
 
 
+def _tfstate_exists_remote(env_name):
+    object_names = map(lambda x: x["Key"], S3(settings.s3_terraform_state_files_name).list_objects())
+    return "{}.terraform.tfstate".format(env_name) in object_names
+
+def _make_sure_remote_config_is_downloaded(env_name):
+    env_path = os.path.join(settings.environments_path, env_name)
+
+    if not os.path.isdir(env_path):
+        if not _tfstate_exists_remote(env_name):
+            if not confirm("The environment {} does not exist. Do you wish to create it?".format(env_name), default=False):
+                fail_with_message("Aborting..")
+
+        os.mkdir(env_path)
+
+    with cd(env_path):
+        if os.path.isfile(".terraform/terraform.tfstate"):
+            return
+
+        call(["terraform", "remote", "config",
+              "-backend=s3",
+              "-backend-config=bucket={}".format(settings.s3_terraform_state_files_name),
+              "-backend-config=key={}".format("{}.terraform.tfstate".format(env_name)),
+              "-backend-config=region=eu-central-1",
+              "-backend-config=encrypt=true"])
+
+
 def _call_terraform_on_env(command, env_name, new_components):
     if env_name == settings.production_environment and command in ["apply"]:
         if not confirm("Do you really want to alter {}?".format(env_name), default=False):
@@ -90,6 +116,7 @@ def _call_terraform_on_env(command, env_name, new_components):
             return
 
     _make_sure_env_variables_are_set()
+    _make_sure_remote_config_is_downloaded(env_name)
 
     AWSClient().login(env_name)
 
@@ -136,10 +163,11 @@ def _generate_terraform_variables(env_name, new_components):
         tfhealth_check_ovverides = [
             "-var health_check_override_map='{ " + ", ".join(map(lambda x: x + ' = "EC2"', new_components)) + " }'"]
     tfstate_path = ["-state={}".format(_state_path(env_name))]
+    tfstate_refresh = ["-refresh=true"]
     tf_env_name = ["-var env_name={}".format(env_name)]
     tf_variables = ["-var timestamp=ts{}".format(datetime.datetime.now().strftime("%Y%m%d-%H%M%S"))]
     tf_postgres_password = ["-var postgres_password={}".format(random_password)]
-    return [] + tf_env_name + tf_postgres_password + tf_variables + tfhealth_check_ovverides + tfstate_path
+    return tf_env_name + tf_postgres_password + tf_variables + tfhealth_check_ovverides + tfstate_path + tfstate_refresh
 
 
 def _massage_new_components_list(env_name, new_components):
@@ -301,11 +329,9 @@ def _setup_api_gateway(env_name):
         raise
 
 
-def _validate_args(args, available_commands, available_envs):
+def _validate_args(args, available_commands):
     if args.command not in available_commands:
         fail_with_message("Invalid command: {}, gyldige er: {}".format(args.command, available_commands))
-    if args.env not in available_envs:
-        fail_with_message("Invalid env: {}, gyldige er: {}".format(args.env, available_envs))
 
     if args.new_components and len(args.new_components) != len(set(args.new_components)):
         fail_with_message("Invalid component list: {}. Each component must be unique.".format(args.new_components))
@@ -358,7 +384,7 @@ def main(main_args):
         print ' '.join(autocomplete(main_args[1:], available_values))
     else:
         args = parse_args(main_args[1:])
-        _validate_args(args, available_commands, available_envs)
+        _validate_args(args, available_commands)
 
         if args.no_deploy:
             args.new_components = []
