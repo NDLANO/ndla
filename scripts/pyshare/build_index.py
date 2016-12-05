@@ -3,14 +3,14 @@
 import argparse
 
 from componentinfo import ComponentInfo
-from ndla_utils import get_all_local_components, component_has_env_variable, get_host_address, get_bind_port, api_run, env_folders, autocomplete
+from ndla_utils import get_all_local_components, component_has_env_variable, get_bind_port, run_local, env_folders, autocomplete
 
 
 def _index(component_info):
-    print "Indexing %s in %s" % (component_info.component, component_info.environment)
-    host_address = get_host_address(component_info)
-    bind_port = get_bind_port(component_info.component, component_info.environment)
-    print api_run(component_info, "curl -XPOST http://%s:%s/intern/index" % (host_address, bind_port))
+    print "Indexing %s in %s" % (component_info.component_name, component_info.environment)
+    host_address = "localhost" # TODO fix indexing for new architecture
+    bind_port = get_bind_port(component_info.component_name, component_info.environment)
+    print run_local(component_info, "curl -XPOST http://%s:%s/intern/index" % (host_address, bind_port))
 
 
 def _get_available_components():

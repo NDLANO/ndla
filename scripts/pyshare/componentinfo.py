@@ -30,25 +30,8 @@ class ComponentInfo(object):
         return self._environment
 
     @property
-    def user_at_host(self):
-        with open(os.path.join(settings.environments_path, settings.components_file), 'r') as stream:
-            yml = yaml.load(stream)
-            environment = yml.get(self.environment)
-            return environment.get(self.component)
-
-    @property
-    def group(self):
-        index_of_sep = self.component.find("/")
-        index_of_sep = 0 if index_of_sep == -1 else index_of_sep + 1
-        return self.component[:index_of_sep]
-
-    @property
-    def component(self):
+    def component_name(self):
         return self._component
-
-    @property
-    def component_without_group(self):
-        return self.component.replace(self.group, "")
 
     def is_local_env(self):
         return self._environment == settings.local_environment
@@ -57,7 +40,7 @@ class ComponentInfo(object):
         return self._environment == settings.production_environment
 
     def is_ndla_component(self):
-        return self.group == "ndla/"
+        return self.component_name not in ["postgres", "search-engine", "migration-api"]
 
     def is_full_deployment(self):
         return self.docker_compose_file == self.all_compose_file
@@ -81,10 +64,6 @@ class ComponentInfo(object):
     def all_compose_file(self):
         environment_dir = os.path.join(settings.environments_path, self._environment)
         return os.path.join(environment_dir, "{}".format(settings.all_compose_filename))
-
-    @property
-    def docker_compose_file_name(self):
-        return "{}.yml".format(self.component.replace(self.group, ""))
 
     @property
     def build_directory(self):

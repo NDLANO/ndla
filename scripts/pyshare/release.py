@@ -56,9 +56,9 @@ def _release(component):
         fail_with_message("Could not find file %s!" % (os.path.join(component_dir, "build.sh")))
     head_commit_id = git.Repo(component_dir).head.commit.hexsha[:7]
     with lcd(component_dir):
-        milestone_message("Building component")
+        milestone_message("Building component {}".format(component))
         local("./build.sh {}".format(head_commit_id))  # Commit id of HEAD as tag
-        local("docker save -o {}/image.tar {}:{}".format(codedeploy_path, component, head_commit_id))
+        local("docker save -o {}/image.tar ndla/{}:{}".format(codedeploy_path, component, head_commit_id))
         local("gzip -f {}/image.tar".format(codedeploy_path))
 
         with open("{}/deploy_environment.env".format(codedeploy_path), "w") as f:
