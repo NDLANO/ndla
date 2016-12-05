@@ -30,3 +30,6 @@ s3_terraform_state_files_name = "terraform-state-files.ndla"
 migration_user = "knowit"
 migration_host = "ndlap4knowit01v.ndlap4.ndla.no"
 migration_releases_directory = "/home/%s/migration-api_releases" % migration_user
+
+def component_environment_path(environment):
+    return os.path.join(environments_path, environment)
