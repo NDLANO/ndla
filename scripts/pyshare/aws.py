@@ -100,7 +100,11 @@ def _make_sure_remote_config_is_downloaded(env_name):
     with cd(env_path):
         if os.path.isfile(".terraform/terraform.tfstate"):
             return
-
+        warning_message("""You may see an error message below, complaining about access denied when reloading remote state.
+This is expected, and everything should work despite the error.
+The error is likely related to these issues and might be fixed in later terraform versions:
+https://github.com/hashicorp/terraform/pull/10067
+https://github.com/hashicorp/terraform/issues/8739""")
         call(["terraform", "remote", "config",
               "-backend=s3",
               "-backend-config=bucket={}".format(settings.s3_terraform_state_files_name),
