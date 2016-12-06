@@ -49,7 +49,7 @@ def _release(component):
     milestone_message("Releasing component {}".format(component))
     component_name = component.replace("ndla/", "")
     component_dir = os.path.join(settings.ndla_home_path, component_name)
-    codedeploy_path = os.path.join(settings.config_path, "codedeploy_app")
+    codedeploy_path = os.path.join(settings.config_path, "codedeploy")
     _verify_clean_git_repo(component_dir)
 
     if not os.path.isfile(os.path.join(component_dir, "build.sh")):
