@@ -13,7 +13,7 @@ def get_bind_port(component, environment):
     environment_dir = os.path.join(settings.environments_path, environment)
 
     if environment == settings.local_environment:
-        with open(os.path.join(environment_dir, "all.yml"), 'r') as stream:
+        with open(settings.local_docker_config_file, 'r') as stream:
             yamlcontent = yaml.load(stream)
             return yamlcontent["services"][component.replace("ndla/", "")]["ports"][0].split(":")[0]
 
@@ -26,7 +26,7 @@ def component_has_env_variable(component, environment, variable):
     environment_dir = os.path.join(settings.environments_path, environment)
 
     if environment == settings.local_environment:
-        with open(os.path.join(environment_dir, "all.yml"), 'r') as stream:
+        with open(settings.local_docker_config_file, 'r') as stream:
             yamlcontent = yaml.load(stream)
             env_variables = yamlcontent.get("services").get(component.replace("ndla/", ""), {}).get("environment", {})
             return len(filter(lambda x: x.startswith(variable), env_variables)) > 0
@@ -50,9 +50,7 @@ def env_folders():
 
 
 def get_all_local_components():
-    local_docker_compose_file = os.path.join(settings.environments_path, settings.local_environment, settings.all_compose_filename)
-    components_config = yaml.load(file(local_docker_compose_file, "r"))
-
+    components_config = yaml.load(file(settings.local_docker_config_file, "r"))
     return components_config["services"].keys()
 
 
