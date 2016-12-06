@@ -46,9 +46,9 @@ def _deploy_to_server(component_info):
             return
 
     key = "{}/{}.zip".format(component_name, component_info.tag)
-    if component_info.tag == settings.latest_tag:
+    if component_info.is_latest_tag():
         key = _get_latest_tag_for_component(component_info.environment, component_name)
-    elif component_info.tag == settings.snapshot_tag:
+    elif component_info.is_snapshot_tag():
         raise RuntimeError("Refusing to deploy %s" % component_info.tag)
 
     etag = S3(settings.s3_bucket_codedeploy_name, component_info.environment).get_etag(key).replace("\"", "")
@@ -100,7 +100,7 @@ def _fetch_released_component(key):
 
 def _fetch_and_load_component(component_info):
     key = "{}/{}.zip".format(component_info.component_name, component_info.tag)
-    if component_info.tag == settings.latest_tag:
+    if component_info.is_latest_tag():
         key = _get_latest_tag_for_component(component_info.environment, component_info.component_name)
 
     file_name = _fetch_released_component(key)
