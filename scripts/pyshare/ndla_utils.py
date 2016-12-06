@@ -9,32 +9,11 @@ from termcolor import colored
 import ndla_settings as settings
 
 
-def get_bind_port(component, environment):
-    environment_dir = os.path.join(settings.environments_path, environment)
-
-    if environment == settings.local_environment:
-        with open(os.path.join(environment_dir, "all.yml"), 'r') as stream:
-            yamlcontent = yaml.load(stream)
-            return yamlcontent["services"][component.replace("ndla/", "")]["ports"][0].split(":")[0]
-
-    with open(os.path.join(environment_dir, component + ".yml"), 'r') as stream:
+def get_local_bind_port(component):
+    environment_dir = component_environment_path(settings.local_environment)
+    with open(os.path.join(environment_dir, settings.all_compose_filename), 'r') as stream:
         yamlcontent = yaml.load(stream)
-        return yamlcontent[component.replace("ndla/", "")]["ports"][0].split(":")[0]
-
-
-def component_has_env_variable(component, environment, variable):
-    environment_dir = os.path.join(settings.environments_path, environment)
-
-    if environment == settings.local_environment:
-        with open(os.path.join(environment_dir, "all.yml"), 'r') as stream:
-            yamlcontent = yaml.load(stream)
-            env_variables = yamlcontent.get("services").get(component.replace("ndla/", ""), {}).get("environment", {})
-            return len(filter(lambda x: x.startswith(variable), env_variables)) > 0
-
-    with open(os.path.join(environment_dir, component + ".yml"), 'r') as stream:
-        yamlcontent = yaml.load(stream)
-        env_variables = yamlcontent.get(component.replace("ndla/", ""), {}).get("environment", {})
-        return len(filter(lambda x: x.startswith(variable), env_variables)) > 0
+        return yamlcontent["services"][component.component_name]["ports"][0].split(":")[0]
 
 
 def autocomplete(args, available_values):
@@ -47,6 +26,10 @@ def autocomplete(args, available_values):
 def env_folders():
     return [name for name in os.listdir(settings.environments_path) if not name == 'config' and
             os.path.isdir(os.path.join(settings.environments_path, name))]
+
+
+def component_environment_path(environment):
+    return os.path.join(settings.environments_path, environment)
 
 
 def get_all_local_components():
