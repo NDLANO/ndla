@@ -167,7 +167,8 @@ def _generate_terraform_variables(env_name, new_components):
     tf_env_name = ["-var env_name={}".format(env_name)]
     tf_variables = ["-var timestamp=ts{}".format(datetime.datetime.now().strftime("%Y%m%d-%H%M%S"))]
     tf_postgres_password = ["-var postgres_password={}".format(random_password)]
-    return tf_env_name + tf_postgres_password + tf_variables + tfhealth_check_ovverides
+    tfstate_refresh = ["-refresh=true"]
+    return tf_env_name + tf_postgres_password + tf_variables + tfhealth_check_ovverides + tfstate_refresh
 
 
 def _massage_new_components_list(env_name, new_components):
