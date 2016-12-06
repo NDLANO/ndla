@@ -10,7 +10,7 @@ import ndla_settings as settings
 
 
 def get_local_bind_port(component):
-    environment_dir = settings.component_environment_path(settings.local_environment)
+    environment_dir = component_environment_path(settings.local_environment)
     with open(os.path.join(environment_dir, settings.all_compose_filename), 'r') as stream:
         yamlcontent = yaml.load(stream)
         return yamlcontent["services"][component.component_name]["ports"][0].split(":")[0]
@@ -26,6 +26,10 @@ def autocomplete(args, available_values):
 def env_folders():
     return [name for name in os.listdir(settings.environments_path) if not name == 'config' and
             os.path.isdir(os.path.join(settings.environments_path, name))]
+
+
+def component_environment_path(environment):
+    return os.path.join(settings.environments_path, environment)
 
 
 def get_all_local_components():

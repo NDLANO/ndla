@@ -7,7 +7,7 @@ from os import path
 
 import ndla_settings as settings
 from componentinfo import ComponentInfo
-from ndla_utils import get_all_local_components, get_local_bind_port, env_folders, autocomplete, error_message, milestone_message
+from ndla_utils import get_all_local_components, get_local_bind_port, env_folders, autocomplete, error_message, milestone_message, component_environment_path
 from ssh_utils import NDLASSHTunnel
 
 def _index_component(host, port):
@@ -33,7 +33,7 @@ def _index(component_info):
 
 
 def _get_available_components():
-    environment_dir = settings.component_environment_path(settings.local_environment)
+    environment_dir = component_environment_path(settings.local_environment)
     with open(path.join(environment_dir, settings.all_compose_filename)) as stream:
         yamlcontent = yaml.load(stream)
 
