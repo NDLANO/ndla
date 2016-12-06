@@ -60,7 +60,7 @@ class ApiGateway(object):
             self.delete_component(component)
 
     def read_component_list(self):
-        with open(os.path.join(settings.environments_path, settings.routing_file), 'r') as stream:
+        with open(settings.kong_config_file, 'r') as stream:
             yml = yaml.load(stream)
             if yml:
                 for component_name in yml.keys():

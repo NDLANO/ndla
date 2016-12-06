@@ -17,12 +17,11 @@ config_path = os.path.join(ndla_deploy_path, "config") if ndla_deploy_path is no
 secrets_path = os.path.join(config_path, "secrets") if config_path is not None else None
 local_docker_config_file = os.path.join(config_path, "docker/local/all.yml")
 remote_docker_config_folder = os.path.join(config_path, "docker/remote")
+kong_config_file = os.path.join(config_path, "routing.yml")
 snapshot_tag = "SNAPSHOT"
 latest_tag = "latest"
 local_environment = "local"
-staging_environment = "staging"
 production_environment = "prod"
-routing_file = "routing.yml"
 
 s3_bucket_codedeploy_name = "codedeploy.releases.ndla"
 s3_terraform_state_files_name = "terraform-state-files.ndla"
