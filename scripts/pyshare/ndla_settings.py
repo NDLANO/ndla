@@ -13,8 +13,8 @@ ndla_deploy_path = os.environ.get("NDLA_DEPLOY")
 ndla_home_path = os.environ.get("NDLA_HOME")
 
 environments_path = os.path.join(ndla_deploy_path, "environments") if ndla_deploy_path is not None else None
-config_path = os.path.join(ndla_deploy_path, "config") if environments_path is not None else None
-secrets_path = os.path.join(environments_path, "secrets") if environments_path is not None else None
+config_path = os.path.join(ndla_deploy_path, "config") if ndla_deploy_path is not None else None
+secrets_path = os.path.join(ndla_deploy_path, "secrets") if ndla_deploy_path is not None else None
 snapshot_tag = "SNAPSHOT"
 latest_tag = "latest"
 local_environment = "local"
