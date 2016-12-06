@@ -49,7 +49,7 @@ def _release(component):
     milestone_message("Releasing component {}".format(component))
     component_name = component.replace("ndla/", "")
     component_dir = os.path.join(settings.ndla_home_path, component_name)
-    codedeploy_path = os.path.join(settings.environment_config_path, "codedeploy_app")
+    codedeploy_path = os.path.join(settings.config_path, "codedeploy")
     _verify_clean_git_repo(component_dir)
 
     if not os.path.isfile(os.path.join(component_dir, "build.sh")):
@@ -65,9 +65,8 @@ def _release(component):
             f.write("TAG=%s\n" % head_commit_id)
             f.write("COMPONENT_NAME=%s\n" % (component_name))
 
-        composefile_folder = os.path.join(settings.environments_path, settings.test_environment)
-        local("cp {}.yml {}/docker-compose.yml".format(os.path.join(composefile_folder, component), codedeploy_path))
-        local("cp {}/standard-component.yml {}/standard-component.yml".format(composefile_folder, codedeploy_path))
+        local("cp {}.yml {}/docker-compose.yml".format(os.path.join(settings.remote_docker_config_folder, component), codedeploy_path))
+        local("cp {}/standard-component.yml {}/standard-component.yml".format(settings.remote_docker_config_folder, codedeploy_path))
 
     if component == "ndla/migration-api":
         _release_migration_api(codedeploy_path, head_commit_id)

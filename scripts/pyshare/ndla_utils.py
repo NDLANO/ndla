@@ -10,8 +10,7 @@ import ndla_settings as settings
 
 
 def get_local_bind_port(component):
-    environment_dir = component_environment_path(settings.local_environment)
-    with open(os.path.join(environment_dir, settings.all_compose_filename), 'r') as stream:
+    with open(settings.local_docker_config_file, 'r') as stream:
         yamlcontent = yaml.load(stream)
         return yamlcontent["services"][component.component_name]["ports"][0].split(":")[0]
 
@@ -33,9 +32,7 @@ def component_environment_path(environment):
 
 
 def get_all_local_components():
-    local_docker_compose_file = os.path.join(settings.environments_path, settings.local_environment, settings.all_compose_filename)
-    components_config = yaml.load(file(local_docker_compose_file, "r"))
-
+    components_config = yaml.load(file(settings.local_docker_config_file, "r"))
     return components_config["services"].keys()
 
 

@@ -37,7 +37,7 @@ def _state_path(env_name):
 def _generate_lambda_function_zip_files():
     old_cwd = os.getcwd()
 
-    os.chdir(settings.environment_config_path + "/terraform/environment/scripts")
+    os.chdir(settings.config_path + "/terraform/environment/scripts")
     with ZipFile("autoscaling_lambda_function.zip", "w") as zip:
         zip.write("autoscaling_lambda_function.py")
         zip.write("settings.py")
@@ -136,10 +136,9 @@ def _call_terraform_on_env(command, env_name, new_components):
     if command in ["plan", "apply"]:
         _generate_lambda_function_zip_files()
 
-
     env_path = os.path.join(settings.environments_path, env_name)
     with cd(env_path):
-        terraform_env_dir = os.path.join(settings.environment_config_path, "terraform/environment")
+        terraform_env_dir = os.path.join(settings.config_path, "/terraform/environment")
         call(shlex.split("terraform get") + [terraform_env_dir])
 
         terraform_variables = _generate_terraform_variables(env_name, new_components)
