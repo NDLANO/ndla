@@ -13,16 +13,15 @@ ndla_deploy_path = os.environ.get("NDLA_DEPLOY")
 ndla_home_path = os.environ.get("NDLA_HOME")
 
 environments_path = os.path.join(ndla_deploy_path, "environments") if ndla_deploy_path is not None else None
-environment_config_path = os.path.join(environments_path, "config") if environments_path is not None else None
-secrets_path = os.path.join(environments_path, "secrets") if environments_path is not None else None
+config_path = os.path.join(ndla_deploy_path, "config") if ndla_deploy_path is not None else None
+secrets_path = os.path.join(config_path, "secrets") if config_path is not None else None
+local_docker_config_file = os.path.join(config_path, "docker/local/all.yml")
+remote_docker_config_folder = os.path.join(config_path, "docker/remote")
+kong_config_file = os.path.join(config_path, "routing.yml")
 snapshot_tag = "SNAPSHOT"
 latest_tag = "latest"
 local_environment = "local"
-test_environment = "test"
-staging_environment = "staging"
 production_environment = "prod"
-all_compose_filename = "all.yml"
-routing_file = "routing.yml"
 
 s3_bucket_codedeploy_name = "codedeploy.releases.ndla"
 s3_terraform_state_files_name = "terraform-state-files.ndla"

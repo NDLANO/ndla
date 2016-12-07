@@ -62,8 +62,7 @@ class ComponentInfo(object):
 
     @property
     def all_compose_file(self):
-        environment_dir = os.path.join(settings.environments_path, self._environment)
-        return os.path.join(environment_dir, "{}".format(settings.all_compose_filename))
+        return settings.local_docker_config_file
 
     @property
     def build_directory(self):

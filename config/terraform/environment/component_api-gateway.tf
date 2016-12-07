@@ -1,0 +1,94 @@
+module "api-gateway-component" {
+  source = "./component"
+
+  env_name = "${var.env_name}"
+  component_name = "api-gateway"
+  health_check_type = "${lookup(var.health_check_override_map, "api-gateway", "ELB")}" # Opportunity to override when deploying for the first time
+  ami_id = "${var.aws_ubuntu_ami}"
+  userdata_instance_path = "${var.cloudinit_path}"
+
+  accesslogs_bucketname = "${var.env_name}${var.elb_accesslogs_bucketname}"
+
+  vpc_id = "${aws_vpc.vpc.id}"
+  subnets = "${aws_subnet.private_a.id},${aws_subnet.private_b.id}"
+  elb_subnets = "${aws_subnet.private_a.id},${aws_subnet.private_b.id}"
+  route53_id = "${aws_route53_zone.private.id}"
+  route53_name = "${aws_route53_zone.private.name}"
+
+  management_cidr = "${var.management_cidr}"
+  elb_ingress_cidr = "${var.vpc_cidr}"
+
+  health_port_and_endpoint = "8001/status"
+
+  deployment_sns_arn = "${aws_sns_topic.codedeploy_messages.arn}"
+  autoscaling_sns_arn = "${aws_sns_topic.autoscaling.arn}"
+
+  instance_profile_id = "${aws_iam_instance_profile.nonsearch_component_instance_profile.id}"
+  codedeploy_service_role = "${aws_iam_role.codedeploy_service_role.arn}"
+}
+
+# Allow ELB to access Kong admin API
+resource "aws_security_group_rule" "api-gateway-instance-kong-admin-port" {
+  type = "ingress"
+  from_port = 8001
+  to_port = 8001
+  protocol = "tcp"
+
+  security_group_id = "${module.api-gateway-component.instance_security_group_id}"
+  source_security_group_id = "${module.api-gateway-component.elb_security_group_id}"
+}
+
+resource "aws_security_group_rule" "api-gateway-elb-kong-admin-port" {
+  type = "ingress"
+  from_port = 8001
+  to_port = 8001
+  protocol = "tcp"
+
+  security_group_id = "${module.api-gateway-component.elb_security_group_id}"
+  cidr_blocks = [ "${var.private_cidr_a}", "${var.private_cidr_b}" ]
+}
+
+resource "aws_security_group_rule" "api-gateway-cluster-comm-port-tcp" {
+  type = "ingress"
+  from_port = 7946
+  to_port = 7946
+  protocol = "tcp"
+
+  security_group_id = "${module.api-gateway-component.instance_security_group_id}"
+  source_security_group_id = "${module.api-gateway-component.instance_security_group_id}"
+}
+
+resource "aws_security_group_rule" "api-gateway-cluster-comm-port-udp" {
+  type = "ingress"
+  from_port = 7946
+  to_port = 7946
+  protocol = "udp"
+
+  security_group_id = "${module.api-gateway-component.instance_security_group_id}"
+  source_security_group_id = "${module.api-gateway-component.instance_security_group_id}"
+}
+
+module "api-gateway-postgres" {
+  source = "./postgres"
+
+  env_name = "${var.env_name}"
+  component_name = "api-gateway"
+  timestamp = "${var.timestamp}"
+
+  postgres_password = "${var.postgres_password}"
+
+  vpc_id = "${aws_vpc.vpc.id}"
+  subnets = "${aws_subnet.private_a.id},${aws_subnet.private_b.id}"
+
+  source_security_group_id = "${module.api-gateway-component.instance_security_group_id}"
+  route53_id = "${aws_route53_zone.private.id}"
+  route53_zone_name = "${aws_route53_zone.private.name}"
+}
+
+output "api-gateway-postgres" {
+  value = "${module.api-gateway-postgres.database-details}"
+}
+
+output "api-gateway-endpoint" {
+  value = "${module.api-gateway-component.endpoint}"
+}
