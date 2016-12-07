@@ -139,7 +139,7 @@ def _call_terraform_on_env(command, env_name, new_components):
 
     env_path = os.path.join(settings.environments_path, env_name)
     with cd(env_path):
-        terraform_env_dir = os.path.join(settings.config_path, "/terraform/environment")
+        terraform_env_dir = os.path.join(settings.config_path, "terraform/environment")
         call(shlex.split("terraform get") + [terraform_env_dir])
 
         terraform_variables = _generate_terraform_variables(env_name, new_components)
