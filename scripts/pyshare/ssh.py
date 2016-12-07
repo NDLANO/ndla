@@ -4,9 +4,10 @@ import argparse
 import sys
 from random import randint
 from subprocess import call
-from ssh_utils import get_servers, find_jumpserver, build_ssh_into_component_server_command
-import ndla_utils
 from tabulate import tabulate
+
+import ndla_utils
+from ssh_utils import get_servers, find_jumpserver, build_ssh_into_component_server_command
 
 
 def _get_selection(start, end, default=0):
@@ -71,7 +72,6 @@ def main(args):
     else:
         print _format_server_list(servers)
         selection = _get_selection(0, len(servers) - 1)
-
 
     print "Selected", servers[selection]
     return call(build_ssh_into_component_server_command(jumpserver["public_ip"], servers[selection]["private_ip"], extra_params))

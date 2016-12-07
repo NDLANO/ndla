@@ -14,15 +14,13 @@ from ndla_utils import get_all_local_components, fail_with_message, milestone_me
 from s3 import S3
 from ssh_utils import SFTPClient
 
-def _get_available_components():
-    return " ".join(get_all_local_components())
-
 
 def _verify_clean_git_repo(component_dir):
     repo = git.Repo(component_dir)
     diff = repo.index.diff(None) + repo.index.diff('HEAD')
     if len(diff) > 0:
         raise RuntimeError("{} has uncommited changes. Aborting release.".format(component_dir))
+
 
 def _release_migration_api(codedeploy_path, head_commit_id):
     oldcwd = os.getcwd()
@@ -44,6 +42,7 @@ def _release_migration_api(codedeploy_path, head_commit_id):
         sftp.symlink(current_release_destination_dir, "latest")
 
     os.chdir(oldcwd)
+
 
 def _release(component):
     milestone_message("Releasing component {}".format(component))
@@ -81,6 +80,7 @@ def _release(component):
             local("rm deploy_environment.env")
     milestone_message("Component released")
 
+
 def _list_releases(component):
     component = component.replace("ndla/", "")
     objects = S3(settings.s3_bucket_codedeploy_name).list_objects(component)
@@ -97,7 +97,8 @@ def _list_releases(component):
 
     latest = releases[0][:]
     latest[0] = "latest"
-    print tabulate([latest] + releases, ["Name", "Release date","Size (MiB)", "ETag"], tablefmt="plain")
+    print tabulate([latest] + releases, ["Name", "Release date", "Size (MiB)", "ETag"], tablefmt="plain")
+
 
 def main(main_args):
     components = get_all_local_components()

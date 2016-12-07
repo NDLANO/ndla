@@ -4,11 +4,12 @@ import argparse
 import json
 import requests
 import sys
-import os
 import yaml
+
 import ndla_settings
 import ndla_utils
 from ssh_utils import NDLASSHTunnel
+
 
 def get_migration_api_credentials():
     migration_yaml_file = "%s/%s/ndla/migration-api.yml" % (ndla_settings.environments_path, ndla_settings.production_environment)
@@ -16,6 +17,7 @@ def get_migration_api_credentials():
         config = yaml.load(f)
         environment = {key: value for key, value in map(lambda x: x.split("="), config["migration-api"]["environment"])}
         return environment["USER"], environment["PASSWORD"]
+
 
 def get_resources_from_migration_api(subject_id):
     user, password = get_migration_api_credentials()
@@ -26,6 +28,7 @@ def get_resources_from_migration_api(subject_id):
         print json_response
         sys.exit(1)
     return json_response
+
 
 def group_resources_by_type(resources):
     res_type = "resourceType"
@@ -38,17 +41,16 @@ def group_resources_by_type(resources):
 
     return ret
 
+
 def count_resources(resources):
     return {x: len(resources[x]) for x in resources.keys()}
 
-def stop_ssh_forwarding(forwarder):
-    if forwarder:
-        forwarder.stop()
 
 def import_node(node_id, host, port):
     url = "http://%s:%s/intern/import/%d" % (host, port, node_id)
     response = requests.post(url)
     return json.loads(response.text)
+
 
 def import_nodes(node_ids, host, port):
     try:
@@ -60,9 +62,10 @@ def import_nodes(node_ids, host, port):
     except KeyboardInterrupt:
         pass
 
+
 def import_articles(settings):
     # Retrieve a list of resources from the migration api
-    resources =  get_resources_from_migration_api(settings['subject_id'])
+    resources = get_resources_from_migration_api(settings['subject_id'])
     resources_by_type = group_resources_by_type(resources)
     num_resources = count_resources(resources_by_type)
 
@@ -83,9 +86,10 @@ def import_articles(settings):
 def flatten_list(lst):
     return [item for sublist in lst for item in sublist]
 
+
 def list_embed_resources(settings):
     if settings["env"] is "local":
-        api_url = "http://localhost:30002/intern/embedurls/%s" % settings["subject_id"])
+        api_url = "http://localhost:30002/intern/embedurls/%s" % settings["subject_id"]
         embed_urls = requests.get(api_url).json()
     else:
         with NDLASSHTunnel(settings["env"], "article-api", "0", 80) as tunnel:
@@ -97,11 +101,12 @@ def list_embed_resources(settings):
         for value in embed_urls[key]:
             print "http://ndla.no/node/%s - %s" % (key, value)
 
+
 def main(main_args):
     tasks = {
-                "import": import_articles,
-                "listembeds": list_embed_resources
-            }
+        "import": import_articles,
+        "listembeds": list_embed_resources
+    }
 
     if '--complete' in main_args:
         print ' '.join(ndla_utils.autocomplete(main_args[1:], {1: tasks.keys()}))
@@ -138,6 +143,7 @@ def main(main_args):
     settings = parse_arguments()
     settings["task"](settings)
     sys.exit(0)
+
 
 if __name__ == "__main__":
     main(sys.argv[1:])

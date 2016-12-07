@@ -1,7 +1,9 @@
 import yaml
 from os import listdir
 from os.path import isfile, join
+
 from ndla_settings import secrets_path
+
 
 class Secrets:
     def __init__(self):
