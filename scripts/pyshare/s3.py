@@ -29,7 +29,8 @@ class S3(object):
             remote_file_name,
             ExtraArgs={"ServerSideEncryption": "AES256"})
 
-    def _merge_with_existing_document(self, existing_json_document, new_json_document):
+    @staticmethod
+    def _merge_with_existing_document(existing_json_document, new_json_document):
         return dict(existing_json_document.items() + new_json_document.items())
 
     def download_as_json(self, file_name):

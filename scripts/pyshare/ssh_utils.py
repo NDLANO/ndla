@@ -11,14 +11,6 @@ import getpass
 _serverlist_file = "/tmp/ndlaservers"
 
 
-def get_public_ip_for_component(env, component_name):
-    servers = get_servers(env, True)
-    index = [i for i, x in enumerate(servers) if component_name in x["name"]]
-    if not index:
-        return None
-    return servers.pop(index[0]).get("public_ip")
-
-
 def get_servers_uncached(env):
     def _store_local(servers, env):
         obj = json.dumps({

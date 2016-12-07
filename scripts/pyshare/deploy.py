@@ -1,24 +1,26 @@
 #!/usr/bin/env python
 # coding:utf-8
 import argparse
+import fabric.api
 import os
-from fabric.contrib.console import confirm
-import fabric.api
-from zipfile import ZipFile
 import re
-import fabric.api
+from fabric.contrib.console import confirm
+from zipfile import ZipFile
 
 import ndla_settings as settings
 from componentinfo import ComponentInfo
 from ndla_boto3 import AWSClient
-from ndla_utils import get_all_local_components, milestone_message, fail_with_message, get_component_in_current_dir, env_folders, autocomplete, run_local, cd
+from ndla_utils import get_all_local_components, milestone_message, fail_with_message, get_component_in_current_dir, env_folders, autocomplete, \
+    run_local, cd
 from s3 import S3
+
 
 def _deploy_migration_api(component_info):
     user_at_host = "%s@%s" % (settings.migration_user, settings.migration_host)
     remote_release_path = "%s/%s" % (settings.migration_releases_directory, component_info.tag)
 
-    with fabric.api.settings(use_ssh_config=False, host_string=user_at_host), fabric.api.hide('running', 'output'), fabric.api.cd(remote_release_path):
+    with fabric.api.settings(use_ssh_config=False, host_string=user_at_host), fabric.api.hide('running', 'output'), fabric.api.cd(
+            remote_release_path):
         release_id = fabric.api.run("basename $(pwd -P)")
         fabric.api.run("docker load -i %s" % ("image.tar.gz",))
         fabric.api.run("docker rm -f migration-api")
@@ -73,12 +75,14 @@ def _deploy_to_server(component_info):
 
     milestone_message("Deployment id: %s" % response['deploymentId'])
 
+
 def _build_snapshot_component(component_info):
     with fabric.api.hide('running'), fabric.api.lcd(component_info.build_directory):
         fabric.api.local(component_info.build_command)
 
     tag_key = "%s_TAG" % component_info.component_name.upper().replace("-", "_")
-    return { tag_key: component_info.tag }
+    return {tag_key: component_info.tag}
+
 
 def _fetch_released_component(key):
     destination_file_path = "/tmp/%s" % key
@@ -106,9 +110,9 @@ def _fetch_and_load_component(component_info):
     file_name = _fetch_released_component(key)
     run_local("docker load -i %s" % file_name)
 
-    component_name, tag = re.search('^(.*)/(.*).zip$' , key).groups()
+    component_name, tag = re.search('^(.*)/(.*).zip$', key).groups()
     tag_key = "%s_TAG" % component_name.upper().replace("-", "_")
-    return { tag_key: tag }
+    return {tag_key: tag}
 
 
 def _fetch_and_load_all_components():
@@ -147,13 +151,6 @@ def deploy(component_info):
         _deploy_migration_api(component_info)
     else:
         _deploy_to_server(component_info)
-
-
-def _get_available_components(args):
-    if settings.environments_path is None or "environment" not in args:
-        exit(1)
-
-    return " ".join(get_all_local_components())
 
 
 def main(main_args):

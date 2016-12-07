@@ -1,8 +1,8 @@
-import os
-import yaml
 import requests
-import time
 import sys
+import time
+import yaml
+
 import ndla_settings as settings
 from ndla_utils import milestone_message, warning_message
 
@@ -20,9 +20,6 @@ class ComponentRouting(object):
         self.key_auth = key_auth
         self.upstream_url = upstream_url
         self.enabled = enabled
-
-    def has_upstream_url(self):
-        return self.upstream_url is not None
 
     def enabled_for_environment(self, env_name):
         if env_name == settings.production_environment:

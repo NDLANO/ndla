@@ -75,10 +75,6 @@ def warning_message(message):
     print colored(">>> " + message, "yellow")
 
 
-def log_message(message):
-    print ">>> " + message
-
-
 class cd:
     def __init__(self, path):
         self.path = os.path.expanduser(path)
