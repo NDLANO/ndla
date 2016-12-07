@@ -7,11 +7,14 @@ from os import path
 
 import ndla_settings as settings
 from componentinfo import ComponentInfo
-from ndla_utils import get_all_local_components, get_local_bind_port, env_folders, autocomplete, error_message, milestone_message, component_environment_path
+from ndla_utils import get_all_local_components, get_local_bind_port, env_folders, autocomplete, error_message, milestone_message, \
+    component_environment_path
 from ssh_utils import NDLASSHTunnel
+
 
 def _index_component(host, port):
     return requests.post("http://{}:{}/intern/index".format(host, port))
+
 
 def _index_remote(component_info):
     with NDLASSHTunnel(component_info.environment, component_info.component_name, "localhost", 80) as tunnel:

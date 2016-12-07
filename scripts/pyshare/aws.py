@@ -65,7 +65,7 @@ def _handle_domain(env_name, action, dns_name=None):
     if dns_name is None:
         dns_name = TerraformOutput(_state_path(env_name)).get('public_dns_name')
 
-    AWSClient().login('prod') # Endringer i prod-DNS, må logge inn på den kontoen
+    AWSClient().login('prod')  # Endringer i prod-DNS, må logge inn på den kontoen
     # Lener oss på at det bare er én public zone i prod-kontoen
     prod_zone_id = [zones for zones in AWSClient().route53.list_hosted_zones()['HostedZones'] if zones['Config']['PrivateZone'] is False][0]['Id']
     change_batch = {'Changes': [{'Action': action, 'ResourceRecordSet': {'Name': dns_name, 'Type': 'NS', 'TTL': 60}}]}
@@ -79,13 +79,14 @@ def _handle_domain(env_name, action, dns_name=None):
         change_batch['Changes'][0]['ResourceRecordSet']['ResourceRecords'] = resource_records
 
     AWSClient().route53.change_resource_record_sets(HostedZoneId=prod_zone_id, ChangeBatch=change_batch)
-    AWSClient().login(env_name) # Ferdig med endringer i prod, logger tilbake inn i miljø-konto
+    AWSClient().login(env_name)  # Ferdig med endringer i prod, logger tilbake inn i miljø-konto
     milestone_message('Did {} the dns-name {} in prod-dns'.format(action, dns_name))
 
 
 def _tfstate_exists_remote(env_name):
     object_names = map(lambda x: x["Key"], S3(settings.s3_terraform_state_files_name).list_objects())
     return "{}.terraform.tfstate".format(env_name) in object_names
+
 
 def _make_sure_remote_config_is_downloaded(env_name):
     env_path = os.path.join(settings.environments_path, env_name)

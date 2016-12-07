@@ -1,15 +1,18 @@
 #!/usr/bin/env python
 # coding:utf-8
 
-import sys
 import argparse
+import sys
 from termcolor import cprint
-from ndla_utils import env_folders, autocomplete
+
 from api_gateway import ApiGateway
+from ndla_utils import env_folders, autocomplete
 from ssh_utils import NDLASSHTunnel
+
 
 def _remote_env_folders():
     return filter(lambda x: x != "local", env_folders())
+
 
 def generate_key(args):
     environment = args.env
@@ -21,8 +24,9 @@ def generate_key(args):
 
     cprint("Successfully generated key: {}".format(key))
 
+
 def main(main_args):
-    available_commands = { 'generate-key': generate_key }
+    available_commands = {'generate-key': generate_key}
     available_envs = _remote_env_folders()
 
     def parse_args(args):
@@ -50,6 +54,7 @@ def main(main_args):
     args = parse_args(main_args[1:])
     chosen_command = available_commands[args.command]
     chosen_command(args)
+
 
 if __name__ == '__main__':
     main(sys.argv[1:])
