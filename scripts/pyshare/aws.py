@@ -100,7 +100,11 @@ def _make_sure_remote_config_is_downloaded(env_name):
     with cd(env_path):
         if os.path.isfile(".terraform/terraform.tfstate"):
             return
-
+        warning_message("""You may see an error message below, complaining about access denied when reloading remote state.
+This is expected, and everything should work despite the error.
+The error is likely related to these issues and might be fixed in later terraform versions:
+https://github.com/hashicorp/terraform/pull/10067
+https://github.com/hashicorp/terraform/issues/8739""")
         call(["terraform", "remote", "config",
               "-backend=s3",
               "-backend-config=bucket={}".format(settings.s3_terraform_state_files_name),
@@ -132,13 +136,14 @@ def _call_terraform_on_env(command, env_name, new_components):
     if command in ["plan", "apply"]:
         _generate_lambda_function_zip_files()
 
-    terraform_variables = _generate_terraform_variables(env_name, new_components)
+    env_path = os.path.join(settings.environments_path, env_name)
+    with cd(env_path):
+        terraform_env_dir = os.path.join(settings.config_path, "terraform/environment")
+        call(shlex.split("terraform get") + [terraform_env_dir])
 
-    terraform_env_dir = settings.config_path + "/terraform/environment"
-    os.chdir(terraform_env_dir)
-    call(shlex.split("terraform get"))
-    command_str = " ".join(["terraform", command] + terraform_variables + [terraform_env_dir])
-    call(shlex.split(command_str))
+        terraform_variables = _generate_terraform_variables(env_name, new_components)
+        command_str = " ".join(["terraform", command] + terraform_variables + [terraform_env_dir])
+        call(shlex.split(command_str))
 
     if command == "apply":
         db_secrets = _prepare_databases(env_name)
@@ -162,12 +167,11 @@ def _generate_terraform_variables(env_name, new_components):
     if new_components:
         tfhealth_check_ovverides = [
             "-var health_check_override_map='{ " + ", ".join(map(lambda x: x + ' = "EC2"', new_components)) + " }'"]
-    tfstate_path = ["-state={}".format(_state_path(env_name))]
-    tfstate_refresh = ["-refresh=true"]
     tf_env_name = ["-var env_name={}".format(env_name)]
     tf_variables = ["-var timestamp=ts{}".format(datetime.datetime.now().strftime("%Y%m%d-%H%M%S"))]
     tf_postgres_password = ["-var postgres_password={}".format(random_password)]
-    return tf_env_name + tf_postgres_password + tf_variables + tfhealth_check_ovverides + tfstate_path + tfstate_refresh
+    tfstate_refresh = ["-refresh=true"]
+    return tf_env_name + tf_postgres_password + tf_variables + tfhealth_check_ovverides + tfstate_refresh
 
 
 def _massage_new_components_list(env_name, new_components):

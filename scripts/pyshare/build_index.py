@@ -1,20 +1,47 @@
 #!/usr/bin/env python
 # coding:utf-8
 import argparse
+import requests
+import yaml
+from os import path
 
+import ndla_settings as settings
 from componentinfo import ComponentInfo
-from ndla_utils import get_all_local_components, component_has_env_variable, get_bind_port, run_local, env_folders, autocomplete
+from ndla_utils import get_all_local_components, get_local_bind_port, env_folders, autocomplete, error_message, milestone_message, component_environment_path
+from ssh_utils import NDLASSHTunnel
+
+def _index_component(host, port):
+    return requests.post("http://{}:{}/intern/index".format(host, port))
+
+def _index_remote(component_info):
+    with NDLASSHTunnel(component_info.environment, component_info.component_name, "localhost", 80) as tunnel:
+        return _index_component(tunnel.local_bind_address, tunnel.local_bind_port)
 
 
 def _index(component_info):
-    print "Indexing %s in %s" % (component_info.component_name, component_info.environment)
-    host_address = "localhost" # TODO fix indexing for new architecture
-    bind_port = get_bind_port(component_info.component_name, component_info.environment)
-    print run_local(component_info, "curl -XPOST http://%s:%s/intern/index" % (host_address, bind_port))
+    milestone_message("Indexing %s in %s" % (component_info.component_name, component_info.environment))
+
+    if component_info.is_local_env():
+        response = _index_component("localhost", get_local_bind_port(component_info))
+    else:
+        response = _index_remote(component_info)
+
+    if response.status_code != 200:
+        error_message("Failed to index {}. Status code = {}, message = {}".format(component_info.component_name, response.status_code, response.text))
+    else:
+        milestone_message(response.text)
 
 
 def _get_available_components():
-    return filter(lambda x: component_has_env_variable(x, 'test', "SEARCH_INDEX"), get_all_local_components())
+    environment_dir = component_environment_path(settings.local_environment)
+    with open(path.join(environment_dir, settings.all_compose_filename)) as stream:
+        yamlcontent = yaml.load(stream)
+
+    def component_depends_on(component_name, dependency_component):
+        component_config = yamlcontent["services"][component_name]
+        return "links" in component_config and dependency_component in component_config["links"]
+
+    return filter(lambda x: component_depends_on(x, "search-engine"), get_all_local_components())
 
 
 def main(main_args):

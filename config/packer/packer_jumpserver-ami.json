@@ -6,16 +6,12 @@
       "instance_type": "t2.nano",
       "region": "eu-central-1",
       "secret_key": "{{user `aws_secret_key`}}",
-      "source_ami": "ami-ccc021a3",
+      "source_ami": "ami-cc8441a3",
       "ssh_username": "admin",
       "type": "amazon-ebs",
       "ami_users": ["950645517739", "360689109834", "784120951859"]
   }],
   "provisioners": [{
-      "type": "file",
-      "destination": "/tmp/cloudinit_functions.sh",
-      "source": "scripts/cloudinit_functions.sh"
-    }, {
       "type": "shell",
       "execute_command": "chmod +x {{ .Path }}; {{ .Vars }} sudo -E sh '{{ .Path }}'",
       "script": "scripts/jumpserver_cloudinit.sh"
