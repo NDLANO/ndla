@@ -65,7 +65,7 @@ def import_articles(settings):
     num_resources = count_resources(resources_by_type)
 
     print json.dumps(num_resources, indent=2)
-    num_nodes_to_import = sum(map(lambda type: num_resources[type], settings['types_to_import']))
+    num_nodes_to_import = sum(map(lambda type: num_resources.get(type, 0), settings['types_to_import']))
     print "Importing %d nodes to environment %s" % (num_nodes_to_import, settings['env'])
 
     # Set up ssh forwarding if not local import
@@ -76,7 +76,7 @@ def import_articles(settings):
         print "{"
         # Import loop
         for node_type in settings["types_to_import"]:
-            import_nodes(resources_by_type[node_type], article_api_address, article_api_port)
+            import_nodes(resources_by_type.get(node_type, []), article_api_address, article_api_port)
         print "}"
     except KeyboardInterrupt:
         pass
@@ -110,7 +110,7 @@ def main(main_args):
         return
 
     def parse_arguments():
-        importable_types = ["fagstoff", "oppgave", "veiledning", "aktualitet"]
+        importable_types = ["fagstoff", "oppgave", "veiledning", "aktualitet", "emneartikkel"]
 
         parser = argparse.ArgumentParser(description='Import all nodes in a subject')
         parser.add_argument("task", help="The task to perform (%s)" % (" or ".join(tasks.keys())))
