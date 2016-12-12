@@ -17,7 +17,7 @@ def get_migration_api_credentials():
 
 def get_resources_from_migration_api(subject_id):
     user, password = get_migration_api_credentials()
-    response = requests.post("http://knowitapi.ndla.no/contents/fagresources/{}".format(subject_id), auth=(user, password))
+    response = requests.get("http://knowitapi.ndla.no/contents/fagresources/{}".format(subject_id), auth=(user, password))
     json_response = response.json()
 
     if response.status_code != 200:
