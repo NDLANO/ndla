@@ -39,8 +39,7 @@ def get_all_local_components():
 def get_component_in_current_dir():
     curdir = os.getcwd()
     containingdir = os.path.dirname(curdir)
-    component = os.path.relpath(curdir, containingdir)
-    return "ndla/{}".format(component)
+    return os.path.relpath(curdir, containingdir)
 
 
 def run_local(command, env_vars=None):
