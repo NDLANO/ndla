@@ -1,17 +1,13 @@
 import argparse
-import re
 import os
 import ndla_settings as settings
 import fabric.api
 import re
 import yaml
-import sys
 from fabric.context_managers import shell_env
-from sys import platform
-from bunch import bunchify
 from termcolor import colored
 from sshtunnel import SSHTunnelForwarder
-
+import ndla_settings
 
 def autocomplete2(args=None, description="", arg_acquisition_methods=[]):
     class NonterminatingArgumentParser(argparse.ArgumentParser):
@@ -165,8 +161,12 @@ def setup_ssh_forwarding(environment, remote_host, remote_port):
                 self._forwarder.start()
 
         def __del__(self):
+            self.stop()
+
+        def stop(self):
             if self._forwarder:
                 self._forwarder.stop()
+                self._forwarder = None
 
         @property
         def host(self):
@@ -181,3 +181,21 @@ def setup_ssh_forwarding(environment, remote_host, remote_port):
             return self._forwarder.local_bind_port
 
     return SSHForwarder(environment, remote_host, remote_port)
+
+# return a callback-function which executes target_function in a specified environment.
+# the function must accept at least a host and a port argument.
+# the host and port parameter must be the two last arguments.
+# ex: def function(settings, host, port)
+def run_function_in_environment(environment, target_host, target_port, target_function):
+    def functionrunner(*args):
+        if environment == ndla_settings.local_environment:
+            return target_function(*args, host=target_host, port=target_port)
+
+        forwarder = setup_ssh_forwarding(environment, target_host, target_port)
+        article_api_address, article_api_port = forwarder.host, forwarder.port
+
+        ret_value = target_function(*args, host=article_api_address, port=article_api_port)
+        forwarder.stop()
+        return ret_value
+
+    return functionrunner
