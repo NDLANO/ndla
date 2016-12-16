@@ -120,10 +120,10 @@ def _call_terraform_on_env(command, env_name, new_components):
             milestone_message("Aborted altering of {}".format(env_name))
             return
 
+    AWSClient().login(env_name)
+
     _make_sure_env_variables_are_set()
     _make_sure_remote_config_is_downloaded(env_name)
-
-    AWSClient().login(env_name)
 
     if command != 'apply':
         new_components = []
