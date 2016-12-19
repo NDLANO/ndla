@@ -21,8 +21,7 @@ def get_resources_from_migration_api(subject_id):
     json_response = response.json()
 
     if response.status_code != 200:
-        print json_response
-        sys.exit(1)
+        ndla_utils.fail_with_message("Failed to retrieve node ids from migration api. The error was: {}".format(str(json_response)))
     return json_response
 
 def group_resources_by_type(resources):
@@ -39,9 +38,10 @@ def group_resources_by_type(resources):
 def count_resources(resources):
     return {x: len(resources[x]) for x in resources.keys()}
 
-def stop_ssh_forwarding(forwarder):
-    if forwarder:
-        forwarder.stop()
+# flatten a list of lists
+# e.g flatten_list([[1, 2], [3, 4]]) == [1, 2, 3, 4]
+def flatten_list(lst):
+    return [item for sublist in lst for item in sublist]
 
 def import_node(node_id, host, port, num_retries=1):
     url = "http://{}:{}/intern/import/{}".format(host, port, node_id)
@@ -53,57 +53,31 @@ def import_node(node_id, host, port, num_retries=1):
     raise Exception("Failed to import node {}: HTTP status code={}, message from server={}".format(
         node_id, response.status_code, response.text))
 
-def import_nodes(node_ids, host, port):
-    for node_id in node_ids:
-        import_status = import_node(int(node_id), host, port)
-        print "\"%s\": %s," % (node_id, import_status)
-
-def import_articles(settings):
+def import_nodes(settings, host, port):
     # Retrieve a list of resources from the migration api
     resources =  get_resources_from_migration_api(settings['subject_id'])
     resources_by_type = group_resources_by_type(resources)
     num_resources = count_resources(resources_by_type)
 
-    print json.dumps(num_resources, indent=2)
     num_nodes_to_import = sum(map(lambda type: num_resources.get(type, 0), settings['types_to_import']))
-    print "Importing %d nodes to environment %s" % (num_nodes_to_import, settings['env'])
+    ndla_utils.milestone_message("Importing %d nodes to environment %s" % (num_nodes_to_import, settings['env']))
 
-    # Set up ssh forwarding if not local import
-    forwarder = ndla_utils.setup_ssh_forwarding(settings['env'], "localhost", 30002)
-    article_api_address, article_api_port = forwarder.host, forwarder.port
-
+    print json.dumps(num_resources, indent=2)
+    nodes_to_import = flatten_list([resources_by_type.get(node_type, []) for node_type in settings["types_to_import"]])
     try:
         print "{"
         # Import loop
-        for node_type in settings["types_to_import"]:
-            import_nodes(resources_by_type.get(node_type, []), article_api_address, article_api_port)
+        for node_id in nodes_to_import:
+            import_status = import_node(int(node_id), host, port)
+            print "\"%s\": %s," % (node_id, import_status)
         print "}"
     except KeyboardInterrupt:
         pass
 
-
-# flatten a list of lists
-# e.g flatten_list([[1, 2], [3, 4]]) == [1, 2, 3, 4]
-def flatten_list(lst):
-    return [item for sublist in lst for item in sublist]
-
-def list_embed_resources(settings):
-    forwarder = ndla_utils.setup_ssh_forwarding(settings['env'], "localhost", 30002)
-    article_api_address, article_api_port = forwarder.host, forwarder.port
-
-    api_url = "http://%s:%s/intern/embedurls/%s" % (article_api_address, article_api_port, settings["subject_id"])
-    embed_urls = requests.get(api_url).json()
-
-    for key in embed_urls:
-        for value in embed_urls[key]:
-            print "http://ndla.no/node/%s - %s" % (key, value)
-
-
 def main(main_args):
     tasks = {
-                "import": import_articles,
-                "listembeds": list_embed_resources
-            }
+        "import": import_nodes,
+    }
 
     if '--complete' in main_args:
         print ' '.join(ndla_utils.autocomplete(main_args[1:], {1: tasks.keys()}))
@@ -138,7 +112,8 @@ def main(main_args):
         return {"task": tasks[args.task], "types_to_import": types_to_import, "env": args.environment, "subject_id": args.subject_id}
 
     settings = parse_arguments()
-    settings["task"](settings)
+    function_cb = ndla_utils.run_function_in_environment(settings["env"], "localhost", 30002, settings["task"])
+    function_cb(settings)
     sys.exit(0)
 
 if __name__ == "__main__":

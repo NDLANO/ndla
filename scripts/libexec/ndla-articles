@@ -1,0 +1,13 @@
+#!/usr/bin/env python
+# Provide ndla completions
+
+import sys
+from os import path
+
+me = path.abspath(__file__)
+script_directory = path.dirname(path.dirname(me))
+sys.path.insert(0, script_directory)
+
+import pyshare.articles
+
+sys.exit(pyshare.articles.main([path.basename(__file__).replace('-', ' ')] + sys.argv[1:]))
