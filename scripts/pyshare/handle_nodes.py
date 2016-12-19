@@ -21,8 +21,7 @@ def get_resources_from_migration_api(subject_id):
     json_response = response.json()
 
     if response.status_code != 200:
-        print json_response
-        sys.exit(1)
+        ndla_utils.fail_with_message("Failed to retrieve node ids from migration api. The error was: {}".format(str(json_response)))
     return json_response
 
 def group_resources_by_type(resources):
@@ -39,9 +38,10 @@ def group_resources_by_type(resources):
 def count_resources(resources):
     return {x: len(resources[x]) for x in resources.keys()}
 
-def stop_ssh_forwarding(forwarder):
-    if forwarder:
-        forwarder.stop()
+# flatten a list of lists
+# e.g flatten_list([[1, 2], [3, 4]]) == [1, 2, 3, 4]
+def flatten_list(lst):
+    return [item for sublist in lst for item in sublist]
 
 def import_node(node_id, host, port, num_retries=1):
     url = "http://{}:{}/intern/import/{}".format(host, port, node_id)
@@ -53,77 +53,30 @@ def import_node(node_id, host, port, num_retries=1):
     raise Exception("Failed to import node {}: HTTP status code={}, message from server={}".format(
         node_id, response.status_code, response.text))
 
-def import_nodes(node_ids, host, port):
-    for node_id in node_ids:
-        import_status = import_node(int(node_id), host, port)
-        print "\"%s\": %s," % (node_id, import_status)
-
-def import_articles(settings, host, port):
+def import_nodes(settings, host, port):
     # Retrieve a list of resources from the migration api
     resources =  get_resources_from_migration_api(settings['subject_id'])
     resources_by_type = group_resources_by_type(resources)
     num_resources = count_resources(resources_by_type)
 
-    print json.dumps(num_resources, indent=2)
     num_nodes_to_import = sum(map(lambda type: num_resources.get(type, 0), settings['types_to_import']))
-    print "Importing %d nodes to environment %s" % (num_nodes_to_import, settings['env'])
+    ndla_utils.milestone_message("Importing %d nodes to environment %s" % (num_nodes_to_import, settings['env']))
 
+    print json.dumps(num_resources, indent=2)
+    nodes_to_import = flatten_list([resources_by_type.get(node_type, []) for node_type in settings["types_to_import"]])
     try:
         print "{"
         # Import loop
-        for node_type in settings["types_to_import"]:
-            import_nodes(resources_by_type.get(node_type, []), host, port)
+        for node_id in nodes_to_import:
+            import_status = import_node(int(node_id), host, port)
+            print "\"%s\": %s," % (node_id, import_status)
         print "}"
     except KeyboardInterrupt:
         pass
 
-# flatten a list of lists
-# e.g flatten_list([[1, 2], [3, 4]]) == [1, 2, 3, 4]
-def flatten_list(lst):
-    return [item for sublist in lst for item in sublist]
-
-def list_embed_resources(settings, host, port):
-    api_url = "http://%s:%s/intern/embedurls/%s" % (host, port, settings["subject_id"])
-    embed_urls = requests.get(api_url).json()
-
-    for key in embed_urls:
-        for value in embed_urls[key]:
-            print "http://ndla.no/node/%s - %s" % (key, value)
-
-def get_article_ids(host, port):
-    metadata = requests.get("http://{}:{}/articles".format(host, port)).json()
-    import math
-    num_pages = math.ceil(float(metadata["totalCount"]) / float(metadata["pageSize"]))
-
-    article_ids = []
-    for page_num in range(1, int(num_pages) + 1):
-        metadata = requests.get("http://{}:{}/articles?page={}".format(host, port, page_num)).json()
-        ids = [result["id"] for result in metadata["results"]]
-        article_ids += ids
-
-    return sorted(map(int, article_ids))
-
-def list_images_in_articles(settings, host, port):
-    article_ids = get_article_ids(host, port)
-
-    for article_id in article_ids:
-        images = requests.get("http://{}:{}/intern/imagesinarticle/{}".format(host, port, article_id)).json()
-        title = requests.get("http://{}:{}/articles/{}".format(host, port, article_id)).json()["title"][0]["title"]
-        if not images:
-            continue
-
-        from HTMLParser import HTMLParser
-        fixUnicodeAndHtmlString = lambda target: HTMLParser().unescape(target).encode("utf-8")
-        print json.dumps({
-            "title": fixUnicodeAndHtmlString(title),
-            "images": map(fixUnicodeAndHtmlString, images)
-        }, indent=2, encoding="utf-8", ensure_ascii=False)
-
 def main(main_args):
     tasks = {
-        "import": import_articles,
-        "listembeds": list_embed_resources,
-        "listimages": list_images_in_articles,
+        "import": import_nodes,
     }
 
     if '--complete' in main_args:
