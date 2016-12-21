@@ -1,4 +1,3 @@
-# Bucket for codedeploy revisions only created if env_name=test (inspired by https://blog.gruntwork.io/terraform-tips-tricks-loops-if-statements-and-gotchas-f739bbae55f9#.nx713vro8)
 resource "aws_s3_bucket" "codedeploy" {
   count = "${var.env_name == "test" ? 1 : 0}"
   bucket = "codedeploy.releases.ndla"
