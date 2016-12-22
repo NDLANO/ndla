@@ -31,3 +31,25 @@ module "grafana-component" {
   autoscaling_max_size = 1
   autoscaling_min_size = 1
 }
+
+module "grafana-postgres" {
+  source = "./postgres"
+
+  env_name = "${var.env_name}"
+  component_name = "grafana"
+  timestamp = "${var.timestamp}"
+
+  postgres_password = "${var.postgres_password}"
+
+  vpc_id = "${aws_vpc.vpc.id}"
+  subnets = "${aws_subnet.private_a.id},${aws_subnet.private_b.id}"
+
+  source_security_group_id = "${module.grafana-component.instance_security_group_id}"
+
+  route53_id = "${aws_route53_zone.private.id}"
+  route53_zone_name = "${aws_route53_zone.private.name}"
+}
+
+output "grafana-postgres" {
+  value = "${module.grafana-postgres.database-details}"
+}
