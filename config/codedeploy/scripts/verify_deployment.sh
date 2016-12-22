@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-urls=( "http://localhost:80/health" "http://localhost:8001/status" )
+urls=( "http://localhost:80/health" "http://localhost:8001/status" "http://localhost:80/login")
 
 function check_url {
     status=$(curl -s -o /dev/null -w "%{http_code}" $1)

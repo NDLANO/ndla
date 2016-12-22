@@ -25,4 +25,9 @@ module "grafana-component" {
 
   instance_profile_id = "${aws_iam_instance_profile.nonsearch_component_instance_profile.id}"
   codedeploy_service_role = "${aws_iam_role.codedeploy_service_role.arn}"
+
+  health_port_and_endpoint= "80/login"
+
+  autoscaling_max_size = 1
+  autoscaling_min_size = 1
 }
