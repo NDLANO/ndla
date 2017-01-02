@@ -30,6 +30,8 @@ module "grafana-component" {
 
   autoscaling_max_size = 1
   autoscaling_min_size = 1
+
+  resource_count = "${var.env_name == "test" ? 1 : 0}"
 }
 
 module "grafana-postgres" {
@@ -48,6 +50,8 @@ module "grafana-postgres" {
 
   route53_id = "${aws_route53_zone.private.id}"
   route53_zone_name = "${aws_route53_zone.private.name}"
+
+  resource_count = "${var.env_name == "test" ? 1 : 0}"
 }
 
 output "grafana-postgres" {

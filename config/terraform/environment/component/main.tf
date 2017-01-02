@@ -2,6 +2,7 @@
 # Configuration for instances created by autoscaling
 #
 resource "aws_launch_configuration" "instance" {
+  count = "${var.resource_count}"
   name_prefix                 = "${var.env_name}-${var.component_name}-"
   image_id                    = "${var.ami_id}"
   instance_type               = "${var.instance_type}"
@@ -25,6 +26,7 @@ data "template_file" "instance-init" {
 }
 
 resource "aws_autoscaling_group" "instance" {
+  count = "${var.resource_count}"
   name                      = "${var.env_name}-${var.component_name}"
   launch_configuration      = "${aws_launch_configuration.instance.name}"
 
@@ -60,6 +62,7 @@ resource "aws_autoscaling_group" "instance" {
 }
 
 resource "aws_autoscaling_notification" "slack_autoscaling_notifier" {
+  count = "${var.resource_count}"
   group_names   = [ "${aws_autoscaling_group.instance.name}" ]
 
   notifications = [
@@ -76,6 +79,7 @@ resource "aws_autoscaling_notification" "slack_autoscaling_notifier" {
 # ELB for autoscaling group
 #
 resource "aws_elb" "instance" {
+  count = "${var.resource_count}"
   name                        = "${var.env_name}-${var.component_name}"
 
   access_logs {
@@ -125,10 +129,12 @@ resource "aws_elb" "instance" {
 # Codedeploy configuration for all instances inn autoscaling group
 #
 resource "aws_codedeploy_app" "instance" {
+  count = "${var.resource_count}"
   name = "${var.env_name}.${var.component_name}"
 }
 
 resource "aws_codedeploy_deployment_group" "instance" {
+  count = "${var.resource_count}"
   deployment_group_name  = "${var.env_name}.${var.component_name}"
   app_name               = "${aws_codedeploy_app.instance.name}"
   service_role_arn       = "${var.codedeploy_service_role}"
@@ -148,6 +154,7 @@ resource "aws_codedeploy_deployment_group" "instance" {
 # Route 53 record
 #
 resource "aws_route53_record" "instance" {
+  count = "${var.resource_count}"
   zone_id = "${var.route53_id}"
   name    = "${var.component_name}"
   type    = "A"
