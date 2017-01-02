@@ -29,6 +29,9 @@ class TerraformOutput(object):
     def endpoints(self):
         return {key.replace("-endpoint", ""): "http://{}".format(value) for key, value in self.all().items() if "endpoint" in key}
 
+    def grafana(self):
+        return {key: value for key, value in self.all().items() if "grafana_access" in key}
+
     @staticmethod
     def is_root_module(module):
         path = module["path"]
