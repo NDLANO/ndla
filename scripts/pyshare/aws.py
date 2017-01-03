@@ -24,6 +24,7 @@ from ndla_utils import milestone_message, env_folders, autocomplete, fail_with_m
 from s3 import S3
 from ssh_utils import NDLASSHTunnel
 from terraform_output import TerraformOutput
+import grafana
 
 
 def _remote_env_folders():
@@ -155,6 +156,7 @@ def _call_terraform_on_env(command, env_name, new_components):
         _verify_elb_healthchecks(env_name)
         _setup_api_gateway(env_name)
         _handle_domain(env_name, 'UPSERT')
+        grafana.add_data_source(env_name)
     elif command == "destroy":
         _handle_domain(env_name, 'DELETE', old_dns_name)
 
