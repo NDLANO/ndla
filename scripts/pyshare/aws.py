@@ -148,12 +148,13 @@ def _call_terraform_on_env(command, env_name, new_components):
 
     if command == "apply":
         db_secrets = _prepare_databases(env_name)
-        _prepare_secrets(env_name, db_secrets)
+        grafana_secrets = _prepare_grafana(env_name)
+        _prepare_secrets(env_name, db_secrets, grafana_secrets)
         if new_components:
             _make_initial_deploys(env_name, new_components)
         _verify_elb_healthchecks(env_name)
-        _handle_domain(env_name, 'UPSERT')
         _setup_api_gateway(env_name)
+        _handle_domain(env_name, 'UPSERT')
     elif command == "destroy":
         _handle_domain(env_name, 'DELETE', old_dns_name)
 
@@ -270,14 +271,30 @@ def _print_accountinfo(env_name):
         '{} - (id:{})'.format(colored(_get_name_tag(vpc.get(u'Tags')), 'cyan'), vpc.get(u'VpcId')) for vpc in
         vpcs.get(u'Vpcs')))
 
+def _prepare_grafana(env_name):
+    if env_name != "test":
+        return {}
 
-def _prepare_secrets(env_name, db_secrets):
+    grafana_access_keys = TerraformOutput(_state_path(env_name)).grafana()
+    if not grafana_access_keys:
+        return {}
+
+    return {
+        "grafana": {
+            "AWS_ACCESS_KEY_ID": grafana_access_keys["grafana_access_key_id"],
+            "AWS_SECRET_ACCESS_KEY": grafana_access_keys["grafana_access_key_secret"],
+        }
+    }
+
+def _prepare_secrets(env_name, db_secrets, grafana_secrets):
     component_secrets = _prepare_component_secrets(env_name)
-    component_names = set(db_secrets.keys() + component_secrets.keys())
+    component_names = set(db_secrets.keys() + component_secrets.keys() + grafana_secrets.keys())
 
     bucket = "%s.secrets.ndla" % env_name
     for component_name in component_names:
-        secrets = dict((db_secrets.get(component_name) or {}).items() + (component_secrets.get(component_name) or {}).items())
+        secrets = dict(db_secrets.get(component_name, {}).items() +
+                       component_secrets.get(component_name, {}).items() +
+                       grafana_secrets.get(component_name, {}).items())
         file_name = "%s.secrets" % (component_name)
 
         milestone_message("Uploading to S3: bucket = %s, file name = %s" % (bucket, file_name))

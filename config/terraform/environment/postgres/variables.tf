@@ -17,3 +17,5 @@ variable "instance_class" { default = "db.t2.micro" }
 
 variable "allocated_storage" { default = 8 } # Initially allocated storage size specified in GBs
 variable "backup_retention_period" { default = 7 } # The number of days that automated backups are retained before deletion
+
+variable "resource_count" { default = 1 }

@@ -30,3 +30,12 @@ data "terraform_remote_state" "tfstate_files" {
     region = "eu-central-1"
   }
 }
+
+
+output "grafana_access_key_id" {
+  value = "${aws_iam_access_key.grafana_access_keys.id}"
+}
+
+output "grafana_access_key_secret" {
+  value = "${aws_iam_access_key.grafana_access_keys.secret}"
+}

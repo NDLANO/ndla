@@ -1,5 +1,6 @@
 # Component security group
 resource "aws_security_group" "component" {
+  count = "${var.resource_count}"
   name        = "${var.component_name}-security_group"
   description = "Security rules for ${var.component_name} instances"
   vpc_id      = "${var.vpc_id}"
@@ -12,6 +13,7 @@ resource "aws_security_group" "component" {
 }
 
 resource "aws_security_group_rule" "component-outbound" {
+  count = "${var.resource_count}"
   type = "egress"
   from_port = 0
   to_port = 0
@@ -21,8 +23,8 @@ resource "aws_security_group_rule" "component-outbound" {
   cidr_blocks = ["0.0.0.0/0"]
 }
 
-
 resource "aws_security_group_rule" "ssh-component" {
+  count = "${var.resource_count}"
   type = "ingress"
   from_port = 22
   to_port = 22
@@ -32,9 +34,9 @@ resource "aws_security_group_rule" "ssh-component" {
   cidr_blocks = [ "${var.management_cidr}" ]
 }
 
-
 # Instances can only accept traffic on port 80 from the ELB
 resource "aws_security_group_rule" "elb-component" {
+  count = "${var.resource_count}"
   type = "ingress"
   from_port = 80
   to_port = 80
@@ -46,6 +48,7 @@ resource "aws_security_group_rule" "elb-component" {
 
 # ELB security group
 resource "aws_security_group" "elb" {
+  count = "${var.resource_count}"
   name = "${var.component_name}-elb-security_group"
   description = "Security rules for ${var.component_name} ELB"
   vpc_id = "${var.vpc_id}"
@@ -58,6 +61,7 @@ resource "aws_security_group" "elb" {
 }
 
 resource "aws_security_group_rule" "world-elb" {
+  count = "${var.resource_count}"
   type = "ingress"
   from_port = 80
   to_port = 80
@@ -68,6 +72,7 @@ resource "aws_security_group_rule" "world-elb" {
 }
 
 resource "aws_security_group_rule" "elb-outbound" {
+  count = "${var.resource_count}"
   type = "egress"
   from_port = 0
   to_port = 0
