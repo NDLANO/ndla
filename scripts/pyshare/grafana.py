@@ -19,6 +19,7 @@ def _get_grafana_data_sources():
     if response.status_code == 200:
         return response.json()
     error_message("Failed to retrieve grafana data sources. The status code is {}, message {}".format(response.status_code, response.text))
+    return None
 
 def _build_data_source_for(env_name):
     jsonData = { "defaultRegion": "eu-central-1" }
@@ -39,7 +40,7 @@ def add_data_source(env_name):
         return
 
     existing_data_sources = _get_grafana_data_sources()
-    if not existing_data_sources:
+    if existing_data_sources is None:
         return
 
     existing_data_source_names = map(lambda data_source: data_source["name"], existing_data_sources)
