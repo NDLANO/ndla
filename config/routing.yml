@@ -26,6 +26,12 @@ oembed-proxy:
   request-path: /oembed
   prod-enabled: false
 
+monitoring:
+  request-path: /monitoring
+  prod-enabled: false
+  disable-auth: true
+  strip-request-path: true
+
 taksonomi:
   request-path: /taksonomi
   strip-request-path: true
