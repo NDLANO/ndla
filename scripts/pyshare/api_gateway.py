@@ -14,12 +14,13 @@ class ComponentRouting(object):
     enabled = False
     upstream_url = None
 
-    def __init__(self, request_path, strip_request_path, key_auth, upstream_url, enabled):
+    def __init__(self, request_path, strip_request_path, key_auth, upstream_url, enabled, disable_auth):
         self.request_path = request_path
         self.strip_request_path = strip_request_path
         self.key_auth = key_auth
         self.upstream_url = upstream_url
         self.enabled = enabled
+        self.disable_auth = disable_auth
 
     def enabled_for_environment(self, env_name):
         if env_name == settings.production_environment:
@@ -67,7 +68,8 @@ class ApiGateway(object):
                         item.get("strip-request-path", False),
                         item.get("key-auth"),
                         item.get("upstream-url"),
-                        item.get("prod-enabled"))
+                        item.get("prod-enabled"),
+                        item.get("disable-auth", False))
 
     def wait_for_api_gateway_to_become_available(self):
         sleep_between_tries = 2
@@ -137,6 +139,9 @@ class ApiGateway(object):
             if not create_response.status_code == 201:
                 raise Exception("Error creating component {}. Received status {} and response {}".format(
                     component_name, create_response.status_code, create_response.json()))
+
+            if routing_details.disable_auth:
+                return
 
             auth_response = requests.post(
                 self.api_gateway_url("/apis/{}/plugins/".format(component_name)),
