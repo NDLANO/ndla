@@ -37,7 +37,7 @@ def _index(component_info):
 
 def _get_available_components():
     environment_dir = component_environment_path(settings.local_environment)
-    with open(path.join(environment_dir, settings.all_compose_filename)) as stream:
+    with open(path.join(environment_dir, settings.local_docker_config_file)) as stream:
         yamlcontent = yaml.load(stream)
 
     def component_depends_on(component_name, dependency_component):
