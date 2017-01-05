@@ -64,6 +64,17 @@ module "image-api-s3" {
   force_destroy = false
 }
 
+resource "aws_s3_bucket" "s3_bucket" {
+  count = "${var.env_name == "test" ? 1 : 0}"
+  bucket = "local.images.ndla"
+  tags {
+    Customer = "NDLA"
+    Environment = "local"
+    Name = "local.images.ndla"
+  }
+}
+
+
 output "image-api-s3" {
   value = "${module.image-api-s3.bucket-name}"
 }
