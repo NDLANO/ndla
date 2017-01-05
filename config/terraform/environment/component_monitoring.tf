@@ -1,9 +1,9 @@
-module "grafana-component" {
+module "monitoring-component" {
   source = "./component"
 
   env_name = "${var.env_name}"
-  component_name = "grafana"
-  health_check_type = "${lookup(var.health_check_override_map, "grafana", "ELB")}" # Opportunity to override when deploying for the first time
+  component_name = "monitoring"
+  health_check_type = "${lookup(var.health_check_override_map, "monitoring", "ELB")}" # Opportunity to override when deploying for the first time
   ami_id = "${var.aws_ubuntu_ami}"
   userdata_instance_path = "${var.cloudinit_path}"
 
@@ -34,11 +34,11 @@ module "grafana-component" {
   resource_count = "${var.env_name == "test" ? 1 : 0}"
 }
 
-module "grafana-postgres" {
+module "monitoring-postgres" {
   source = "./postgres"
 
   env_name = "${var.env_name}"
-  component_name = "grafana"
+  component_name = "monitoring"
   timestamp = "${var.timestamp}"
 
   postgres_password = "${var.postgres_password}"
@@ -46,7 +46,7 @@ module "grafana-postgres" {
   vpc_id = "${aws_vpc.vpc.id}"
   subnets = "${aws_subnet.private_a.id},${aws_subnet.private_b.id}"
 
-  source_security_group_id = "${module.grafana-component.instance_security_group_id}"
+  source_security_group_id = "${module.monitoring-component.instance_security_group_id}"
 
   route53_id = "${aws_route53_zone.private.id}"
   route53_zone_name = "${aws_route53_zone.private.name}"
@@ -54,6 +54,6 @@ module "grafana-postgres" {
   resource_count = "${var.env_name == "test" ? 1 : 0}"
 }
 
-output "grafana-postgres" {
-  value = "${module.grafana-postgres.database-details}"
+output "monitoring-postgres" {
+  value = "${module.monitoring-postgres.database-details}"
 }
