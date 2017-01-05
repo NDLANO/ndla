@@ -1,0 +1,57 @@
+#!/usr/bin/env python
+# coding:utf-8
+
+import requests
+
+import ndla_settings as settings
+from ndla_utils import milestone_message, warning_message, error_message
+
+_username, _password = "admin", "***REMOVED***"
+
+def _api_get(resource):
+    return requests.get("http://{}{}".format(settings.grafana_host, resource), auth=(_username, _password))
+
+def _api_post(resource, data):
+    return requests.post("http://{}{}".format(settings.grafana_host, resource), auth=(_username, _password), json=data)
+
+def _get_grafana_data_sources():
+    response = _api_get("/api/datasources")
+    if response.status_code == 200:
+        return response.json()
+    error_message("Failed to retrieve grafana data sources. The status code is {}, message {}".format(response.status_code, response.text))
+    return None
+
+def _build_data_source_for(env_name):
+    jsonData = { "defaultRegion": "eu-central-1" }
+    if env_name is not "test":
+        jsonData["assumeRoleArn"] = "arn:aws:iam::{}:role/cloudwatchAccess".format(settings.aws_accounts.get(env_name))
+
+    return {
+        "name": env_name,
+        "type": "cloudwatch",
+        "access": "proxy",
+        "jsonData": jsonData,
+    }
+
+def add_data_source(env_name):
+    valid_accounts = ["test"] + settings.aws_accounts.keys()
+    if env_name not in valid_accounts:
+        warning_message("{} is not a valid account, data source will not be added".format(env_name))
+        return
+
+    existing_data_sources = _get_grafana_data_sources()
+    if existing_data_sources is None:
+        return
+
+    existing_data_source_names = map(lambda data_source: data_source["name"], existing_data_sources)
+    if env_name in existing_data_source_names:
+        warning_message("{} is already a registered data source".format(env_name))
+        return
+
+    response = _api_post("/api/datasources", _build_data_source_for(env_name))
+    if not response.status_code == 200:
+        error_message("Failed to add data source for {}".format(env_name))
+        return
+
+    milestone_message("Successfully added grafana data source for {}".format(env_name))
+

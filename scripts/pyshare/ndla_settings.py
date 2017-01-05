@@ -6,8 +6,7 @@ General settings for use in NDLA-scripts
 import os
 
 aws_accounts = {'prod': 950645517739,
-                'staging': 360689109834,
-                'test': 784120951859}
+                'staging': 360689109834}
 
 ndla_deploy_path = os.environ.get("NDLA_DEPLOY")
 ndla_home_path = os.environ.get("NDLA_HOME")
@@ -29,3 +28,5 @@ s3_terraform_state_files_name = "terraform-state-files.ndla"
 migration_user = "knowit"
 migration_host = "ndlap4knowit01v.ndlap4.ndla.no"
 migration_releases_directory = "/home/%s/migration-api_releases" % migration_user
+
+grafana_host = "test-monitoring-1424900876.eu-central-1.elb.amazonaws.com"

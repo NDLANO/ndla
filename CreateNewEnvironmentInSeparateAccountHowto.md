@@ -35,3 +35,8 @@ Locate the terraform config for the bucket containing releases. _(At the time of
 Use the same description as you do when creating a role above, but skip down to the section called `Switch Roles Using th AWS Management Console`. You need the accountID of the newly created environment.
 
 _Note: Switching roles using the CLI should already be taken care of using the scripts, as long as you know the name of the new environment_
+
+## Enable monitoring component to access Cloudwatch in other accounts
+The monitoring component is deployed in the test account and monitors all environments, including test, staging, and prod.
+In order for the monitoring component to monitor services in another account, read-access needs to be enabled for the test account to the new account.
+This is done by creating an IAM policy and attaching it to the grafana user; see how this is done for staging and prod in `grafana.tf`.

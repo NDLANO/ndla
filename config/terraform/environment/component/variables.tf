@@ -36,3 +36,5 @@ variable "instance_profile_id" {}
 
 # CodeDeploy
 variable "codedeploy_service_role" {}
+
+variable "resource_count" { default = 1 }
