@@ -8,13 +8,15 @@ from ndla_utils import milestone_message, warning_message
 
 
 class ComponentRouting(object):
+    component_name = None
     request_path = None
     strip_request_path = False
     key_auth = None
     enabled = False
     upstream_url = None
 
-    def __init__(self, request_path, strip_request_path, key_auth, upstream_url, enabled):
+    def __init__(self, component_name, request_path, strip_request_path, key_auth, upstream_url, enabled):
+        self.component_name = component_name
         self.request_path = request_path
         self.strip_request_path = strip_request_path
         self.key_auth = key_auth
@@ -45,16 +47,18 @@ class ApiGateway(object):
         self.read_component_list()
         self.kill_list = [x["name"] for x in requests.get(self.api_gateway_url("/apis")).json()["data"]]
 
-        for component in self.components_in_environment():
-            self.remove_from_kill_list(component)
-            if not self.component_registered_correctly(component):
-                milestone_message("Recreating routing for component {} due to either missing or incorrect configuration.".format(component))
-                self.delete_component(component)
-                self.create_component(component)
+        for component_key in self.components_in_environment():
+            self.remove_from_kill_list(component_key)
 
-        for component in self.kill_list:
-            warning_message("Removing routing for component {}.".format(component))
-            self.delete_component(component)
+        for component_key in self.kill_list:
+            warning_message("Removing routing for component {}.".format(component_key))
+            self.delete_component(component_key)
+
+        for component_key in self.components_in_environment():
+            if not self.component_registered_correctly(component_key):
+                milestone_message("Recreating routing for component {} due to either missing or incorrect configuration.".format(component_key))
+                self.delete_component(component_key)
+                self.create_component(component_key)
 
     def read_component_list(self):
         with open(settings.kong_config_file, 'r') as stream:
@@ -62,7 +66,9 @@ class ApiGateway(object):
             if yml:
                 for component_name in yml.keys():
                     item = dict(yml[component_name])
-                    self.components[component_name] = ComponentRouting(
+                    component_key = item.get("name", component_name)
+                    self.components[component_key] = ComponentRouting(
+                        component_name,
                         item.get("request-path"),
                         item.get("strip-request-path", False),
                         item.get("key-auth"),
@@ -94,21 +100,21 @@ class ApiGateway(object):
 
         warning_message("Not able to contact api-gateway after {} seconds. Aborting".format(sleep_between_tries * number_of_tries))
 
-    def component_registered_correctly(self, component_name):
-        response = requests.get(self.api_gateway_url("/apis/{}".format(component_name)))
+    def component_registered_correctly(self, component_key):
+        response = requests.get(self.api_gateway_url("/apis/{}".format(component_key)))
         if response.status_code != 200:
             return False
         else:
-            desired_data = self.components[component_name]
+            desired_data = self.components[component_key]
             registered_data = response.json()
             request_path_matches = registered_data["request_path"] == desired_data.request_path
-            upstream_url_matches = registered_data["upstream_url"] == self.endpoint(component_name)
+            upstream_url_matches = registered_data["upstream_url"] == self.endpoint(component_key)
             strip_request_path_matches = registered_data["strip_request_path"] == desired_data.strip_request_path
             if not (request_path_matches and upstream_url_matches and strip_request_path_matches):
                 return False
             else:
                 if desired_data.key_auth:
-                    plugin_response = requests.get(self.api_gateway_url("/apis/{}/plugins?name=key-auth".format(component_name)))
+                    plugin_response = requests.get(self.api_gateway_url("/apis/{}/plugins?name=key-auth".format(component_key)))
                     plugins = plugin_response.json()["data"]
                     if len(plugins) == 0:
                         return False
@@ -122,35 +128,39 @@ class ApiGateway(object):
 
         return True
 
-    def create_component(self, component_name):
-        routing_details = self.components[component_name]
-        endpoint = self.endpoint(component_name)
+    def create_component(self, component_key):
+        routing_details = self.components[component_key]
+        endpoint = self.endpoint(component_key)
         if endpoint:
             create_response = requests.post(
                 self.api_gateway_url("/apis"),
                 data={
-                    "name": component_name,
+                    "name": component_key,
                     "upstream_url": endpoint,
                     "request_path": routing_details.request_path,
                     "strip_request_path": routing_details.strip_request_path})
 
             if not create_response.status_code == 201:
                 raise Exception("Error creating component {}. Received status {} and response {}".format(
-                    component_name, create_response.status_code, create_response.json()))
+                    component_key, create_response.status_code, create_response.json()))
 
             auth_response = requests.post(
-                self.api_gateway_url("/apis/{}/plugins/".format(component_name)),
+                self.api_gateway_url("/apis/{}/plugins/".format(component_key)),
                 data={"name": "key-auth", "config.key_names": "apikey,app-key"})
 
             if not auth_response.status_code == 201:
                 raise Exception("Error adding key-auth to {}. Received status {} and response {}".format(
-                    component_name, auth_response.status_code, auth_response.json()))
+                    component_key, auth_response.status_code, auth_response.json()))
 
-    def endpoint(self, component_name):
-        return self.endpoints.get(component_name) or self.components[component_name].upstream_url
+    def endpoint(self, component_key):
+        if component_key in self.components:
+            component_data = self.components[component_key]
+            return self.endpoints.get(component_data.component_name) or component_data.upstream_url
+        else:
+            return None
 
-    def delete_component(self, component_name):
-        requests.delete(self.api_gateway_url("/apis/{}".format(component_name)))
+    def delete_component(self, component_key):
+        requests.delete(self.api_gateway_url("/apis/{}".format(component_key)))
 
     def remove_from_kill_list(self, component):
         if component in self.kill_list:

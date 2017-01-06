@@ -136,6 +136,8 @@ def _deploy_to_local(component_info):
             env_vars = _build_snapshot_component(component_info)
         else:
             env_vars = _fetch_and_load_component(component_info)
+    else:
+        env_vars = {}
 
     run_local("docker-compose -f {} stop {}".format(component_info.all_compose_file, component_info.component_name), env_vars)
     run_local("docker-compose -f {} up -d --no-deps {}".format(component_info.all_compose_file, component_info.component_name), env_vars)

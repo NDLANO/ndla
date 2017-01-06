@@ -1,32 +1,35 @@
 article-api:
-  request-path: /articles
+  request-path: /article-api
   prod-enabled: false
 
 audio-api:
-  request-path: /audio
+  request-path: /audio-api
   prod-enabled: false
 
 auth:
+  name: auth-nodoc
   request-path: /auth
   prod-enabled: true
 
 grep:
+  name: grep-nodoc
   request-path: /grep
   prod-enabled: false
 
 image-api:
-  request-path: /images
+  request-path: /image-api
   prod-enabled: true
 
 learningpath-api:
-  request-path: /learningpaths
+  request-path: /learningpath-api
   prod-enabled: false
 
 oembed-proxy:
-  request-path: /oembed
+  request-path: /oembed-proxy
   prod-enabled: false
 
 taksonomi:
+  name: taksonomi-nodoc
   request-path: /taksonomi
   strip-request-path: true
   upstream-url: http://ndla-taxonomy-dev.eu-central-1.elasticbeanstalk.com/
