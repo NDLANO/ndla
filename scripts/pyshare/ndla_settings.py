@@ -29,4 +29,4 @@ migration_user = "knowit"
 migration_host = "ndlap4knowit01v.ndlap4.ndla.no"
 migration_releases_directory = "/home/%s/migration-api_releases" % migration_user
 
-grafana_host = "http://test-proxy-2029834714.eu-central-1.elb.amazonaws.com/monitoring"
+grafana_host = "test-proxy-2029834714.eu-central-1.elb.amazonaws.com/monitoring"
