@@ -28,9 +28,8 @@ oembed-proxy:
   request-path: /oembed-proxy
   prod-enabled: false
 
-taksonomi:
-  name: taksonomi-nodoc
-  request-path: /taksonomi
+taxonomy:
+  request-path: /taxonomy
   strip-request-path: true
-  upstream-url: http://ndla-taxonomy-dev.eu-central-1.elasticbeanstalk.com/
+  upstream-url: http://ndla-taxonomy-test.uarauzeick.eu-central-1.elasticbeanstalk.com
   prod-enabled: false

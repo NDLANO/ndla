@@ -64,7 +64,7 @@ module "image-api-s3" {
   force_destroy = false
 }
 
-resource "aws_s3_bucket" "s3_bucket" {
+resource "aws_s3_bucket" "local_images_s3_bucket" {
   count = "${var.env_name == "test" ? 1 : 0}"
   bucket = "local.images.ndla"
   tags {
