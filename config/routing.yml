@@ -27,9 +27,10 @@ oembed-proxy:
   prod-enabled: false
 
 monitoring:
+  name: monitoring-nodoc
   request-path: /monitoring
   prod-enabled: false
-  disable-auth: true
+  add_key_auth: false
   strip-request-path: true
 
 taksonomi:

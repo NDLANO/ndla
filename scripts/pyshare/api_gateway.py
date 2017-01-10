@@ -14,13 +14,13 @@ class ComponentRouting(object):
     enabled = False
     upstream_url = None
 
-    def __init__(self, request_path, strip_request_path, key_auth, upstream_url, enabled, disable_auth):
+    def __init__(self, request_path, strip_request_path, key_auth, upstream_url, enabled, add_key_auth):
         self.request_path = request_path
         self.strip_request_path = strip_request_path
         self.key_auth = key_auth
         self.upstream_url = upstream_url
         self.enabled = enabled
-        self.disable_auth = disable_auth
+        self.add_key_auth = add_key_auth
 
     def enabled_for_environment(self, env_name):
         if env_name == settings.production_environment:
@@ -69,7 +69,7 @@ class ApiGateway(object):
                         item.get("key-auth"),
                         item.get("upstream-url"),
                         item.get("prod-enabled"),
-                        item.get("disable-auth", False))
+                        item.get("add_key_auth", True))
 
     def wait_for_api_gateway_to_become_available(self):
         sleep_between_tries = 2
@@ -140,16 +140,14 @@ class ApiGateway(object):
                 raise Exception("Error creating component {}. Received status {} and response {}".format(
                     component_name, create_response.status_code, create_response.json()))
 
-            if routing_details.disable_auth:
-                return
+            if routing_details.add_key_auth:
+                auth_response = requests.post(
+                    self.api_gateway_url("/apis/{}/plugins/".format(component_name)),
+                    data={"name": "key-auth", "config.key_names": "apikey,app-key"})
 
-            auth_response = requests.post(
-                self.api_gateway_url("/apis/{}/plugins/".format(component_name)),
-                data={"name": "key-auth", "config.key_names": "apikey,app-key"})
-
-            if not auth_response.status_code == 201:
-                raise Exception("Error adding key-auth to {}. Received status {} and response {}".format(
-                    component_name, auth_response.status_code, auth_response.json()))
+                if not auth_response.status_code == 201:
+                    raise Exception("Error adding key-auth to {}. Received status {} and response {}".format(
+                        component_name, auth_response.status_code, auth_response.json()))
 
     def endpoint(self, component_name):
         return self.endpoints.get(component_name) or self.components[component_name].upstream_url
