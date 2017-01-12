@@ -43,9 +43,10 @@ def test_endpoint_returned_is_correct():
         "c1": "http://www.c1.no",
         "c2": "http://www.c2.no"}
 
-    api_gateway.components["c2"] = ComponentRouting("/c2", False, None, "http://www.c2-not-used.no", True)
-    api_gateway.components["c3"] = ComponentRouting("/c3", False, None, "http://www.c3.no", True)
-    api_gateway.components["c4"] = ComponentRouting("/c4", False, None, None, True)
+    api_gateway.components["c1"] = ComponentRouting("c1", "/c1", False, None, None, True)
+    api_gateway.components["c2"] = ComponentRouting("c2", "/c2", False, None, "http://www.c2-not-used.no", True)
+    api_gateway.components["c3"] = ComponentRouting("c3", "/c3", False, None, "http://www.c3.no", True)
+    api_gateway.components["c4"] = ComponentRouting("c4", "/c4", False, None, None, True)
 
     assert api_gateway.endpoint("c1") == "http://www.c1.no"
     assert api_gateway.endpoint("c2") == "http://www.c2.no"
@@ -56,8 +57,8 @@ def test_endpoint_returned_is_correct():
 def test__components_in_environment():
     api_gateway = ApiGateway("prod", tunnel, None)
     api_gateway.endpoints = {}
-    api_gateway.components["c1"] = ComponentRouting("/c1", False, None, "http://www.c1.no", False)
-    api_gateway.components["c2"] = ComponentRouting("/c2", False, None, "http://www.c2.no", True)
+    api_gateway.components["c1"] = ComponentRouting("c1", "/c1", False, None, "http://www.c1.no", False)
+    api_gateway.components["c2"] = ComponentRouting("c2", "/c2", False, None, "http://www.c2.no", True)
 
     components_for_env = api_gateway.components_in_environment()
     assert len(components_for_env) == 1
@@ -78,7 +79,7 @@ def test_that_component_registered_correctly_returns_false_when_request_path_is_
     endpoints = {"c1": "http://www.c1.no"}
 
     api_gateway = ApiGateway("local", tunnel, endpoints)
-    api_gateway.components["c1"] = ComponentRouting("/c1", False, None, None, True)
+    api_gateway.components["c1"] = ComponentRouting("c1", "/c1", False, None, None, True)
 
     m.get("http://{}:{}/apis/{}".format(BIND_ADDRESS, BIND_PORT, component_name), text=json_response)
     assert api_gateway.component_registered_correctly(component_name) is False
@@ -91,7 +92,7 @@ def test_that_component_registered_correctly_returns_false_when_upstream_url_is_
     endpoints = {"c1": "http://www.c1-endret.no"}
 
     api_gateway = ApiGateway("local", tunnel, endpoints)
-    api_gateway.components["c1"] = ComponentRouting("/c1", None, None, None, True)
+    api_gateway.components["c1"] = ComponentRouting("c1", "/c1", None, None, None, True)
 
     m.get("http://{}:{}/apis/{}".format(BIND_ADDRESS, BIND_PORT, component_name), text=json_response)
     assert api_gateway.component_registered_correctly(component_name) is False
@@ -104,7 +105,7 @@ def test_that_component_registered_correctly_returns_false_when_strip_request_pa
     endpoints = {"c1": "http://www.c1-endret.no"}
 
     api_gateway = ApiGateway("local", tunnel, endpoints)
-    api_gateway.components["c1"] = ComponentRouting("/c1", False, None, None, True)
+    api_gateway.components["c1"] = ComponentRouting("c1", "/c1", False, None, None, True)
 
     m.get("http://{}:{}/apis/{}".format(BIND_ADDRESS, BIND_PORT, component_name), text=json_response)
     assert api_gateway.component_registered_correctly(component_name) is False
@@ -118,7 +119,7 @@ def test_that_component_registered_correctly_returns_false_when_auth_is_missing(
     endpoints = {"c1": "http://www.c1.no"}
 
     api_gateway = ApiGateway("local", tunnel, endpoints)
-    api_gateway.components["c1"] = ComponentRouting("/c1", False, "app-key", None, True)
+    api_gateway.components["c1"] = ComponentRouting("c1", "/c1", False, "app-key", None, True)
 
     m.get("http://{}:{}/apis/{}".format(BIND_ADDRESS, BIND_PORT, component_name), text=comp_response)
     m.get("http://{}:{}/apis/{}/plugins?name=key-auth".format(BIND_ADDRESS, BIND_PORT, component_name), text=plugin_response)
@@ -133,7 +134,7 @@ def test_that_component_registered_correctly_returns_false_when_auth_is_configur
     endpoints = {"c1": "http://www.c1.no"}
 
     api_gateway = ApiGateway("local", tunnel, endpoints)
-    api_gateway.components["c1"] = ComponentRouting("/c1", False, "app-key", None, True)
+    api_gateway.components["c1"] = ComponentRouting("c1", "/c1", False, "app-key", None, True)
 
     m.get("http://{}:{}/apis/{}".format(BIND_ADDRESS, BIND_PORT, component_name), text=comp_response)
     m.get("http://{}:{}/apis/{}/plugins?name=key-auth".format(BIND_ADDRESS, BIND_PORT, component_name), text=plugin_response)
@@ -147,7 +148,7 @@ def test_that_component_registered_correctly_returns_true_when_no_auth(m):
     endpoints = {"c1": "http://www.c1.no"}
 
     api_gateway = ApiGateway("local", tunnel, endpoints)
-    api_gateway.components["c1"] = ComponentRouting("/c1", False, None, None, True)
+    api_gateway.components["c1"] = ComponentRouting("c1", "/c1", False, None, None, True)
 
     m.get("http://{}:{}/apis/{}".format(BIND_ADDRESS, BIND_PORT, component_name), text=json_response)
     assert api_gateway.component_registered_correctly(component_name) is True
@@ -161,7 +162,7 @@ def test_that_component_registered_correctly_returns_true_when_all_correct(m):
     endpoints = {"c1": "http://www.c1.no"}
 
     api_gateway = ApiGateway("local", tunnel, endpoints)
-    api_gateway.components["c1"] = ComponentRouting("/c1", True, "app-key", None, True)
+    api_gateway.components["c1"] = ComponentRouting("c1", "/c1", True, "app-key", None, True)
 
     m.get("http://{}:{}/apis/{}".format(BIND_ADDRESS, BIND_PORT, component_name), text=comp_response)
     m.get("http://{}:{}/apis/{}/plugins?name=key-auth".format(BIND_ADDRESS, BIND_PORT, component_name), text=plugin_response)
