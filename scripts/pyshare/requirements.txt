@@ -12,3 +12,4 @@ requests
 requests_mock
 psycopg2
 tabulate
+awscli
