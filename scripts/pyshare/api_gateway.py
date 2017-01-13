@@ -15,7 +15,7 @@ class ComponentRouting(object):
     enabled = False
     upstream_url = None
 
-    def __init__(self, request_path, strip_request_path, key_auth, upstream_url, enabled, add_key_auth):
+    def __init__(self, component_name, request_path, strip_request_path, key_auth, upstream_url, enabled, add_key_auth):
         self.component_name = component_name
         self.request_path = request_path
         self.strip_request_path = strip_request_path
