@@ -12,6 +12,9 @@ ndla_deploy_path = os.environ.get("NDLA_DEPLOY")
 ndla_home_path = os.environ.get("NDLA_HOME")
 
 environments_path = os.path.join(ndla_deploy_path, "environments") if ndla_deploy_path is not None else None
+if environments_path is not None and not os.path.exists(environments_path):
+    os.makedirs(environments_path)
+
 config_path = os.path.join(ndla_deploy_path, "config") if ndla_deploy_path is not None else None
 secrets_path = os.path.join(config_path, "secrets") if config_path is not None else None
 local_docker_config_file = os.path.join(config_path, "docker/local/all.yml")

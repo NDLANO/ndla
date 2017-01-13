@@ -51,7 +51,7 @@ resource "aws_iam_role" "cloudwatch" {
 EOF
 }
 
-resource "aws_iam_role_policy_attachment" "test-attach" {
+resource "aws_iam_role_policy_attachment" "cloudwatch_readonly_access" {
   count = "${var.env_name != "test" ? 1 : 0}"
   role = "${aws_iam_role.cloudwatch.name}"
   policy_arn = "arn:aws:iam::aws:policy/CloudWatchReadOnlyAccess"

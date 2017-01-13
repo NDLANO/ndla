@@ -42,7 +42,7 @@ class ComponentInfo(object):
         return self.component_name not in ["postgres", "search-engine", "migration-api"]
 
     def is_full_deployment(self):
-        return self.docker_compose_file == self.all_compose_file
+        return self.component_name == "all"
 
     def is_snapshot_tag(self):
         return self.tag == settings.snapshot_tag

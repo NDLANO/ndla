@@ -40,54 +40,6 @@ setup_codedeploy() {
     sudo service codedeploy-agent stop
 }
 
-setup_datadog() {
-    DD_API_KEY=***REMOVED*** bash -c "$(curl -L https://raw.githubusercontent.com/DataDog/dd-agent/master/packaging/datadog-agent/source/install_agent.sh)"
-
-    cat <<EOF > /etc/dd-agent/conf.d/docker_daemon.yaml
-init_config:
-
-instances:
-    - url: "unix://var/run/docker.sock"
-      performance_tags: ["image_name", "image_tag"]
-      container_tags: ["image_name", "image_tag"]
-EOF
-
-#cat <<EOF > /etc/dd-agent/conf.d/kong.yaml
-#init_config:
-#
-#instances:
-## For every instance, you have an `kong_status_url` and (optionally)
-## a list of tags.
-#  -   kong_status_url: http://localhost:8001/status/
-#      tags:
-#          -   instance:${env}
-#EOF
-
-    cat <<EOF > /etc/dd-agent/datadog.conf
-[Main]
-
-# The host of the Datadog intake server to send Agent data to
-dd_url: https://app.datadoghq.com
-
-# The Datadog api key to associate your Agent's data with your organization.
-# Can be found here:
-# https://app.datadoghq.com/account/settings
-api_key: ***REMOVED***
-
-# Force the hostname to whatever you want.
-#hostname: mymachine.mydomain
-
-# Set the host's tags
-tags: env:${env}, role:${role}
-
-# use unique hostname for GCE hosts, see http://dtdg.co/1eAynZk
-gce_updated_hostname: yes
-EOF
-
-    usermod -a -G docker dd-agent
-    sudo service datadog-agent restart
-}
-
 # Assumes username passed as the first argument
 setup_docker() {
     username=$1
@@ -174,9 +126,8 @@ setup_users() {
     echo "$username:***REMOVED***" | chpasswd
     mkdir /home/$username/.ssh
     cat <<EOF > /home/$username/.ssh/authorized_keys
-ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBCh/ojGc/5mX9iN4mVe84k6zAsZUSn2Mv0R2dOiDo7+i+dqyqcrxEe1J6pH/2Cdzhv/NyLddAVsxDFXE39SoJ3I= rst@rune-storlpas-macbook-pro.local
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKz6/wnea6NgwhrlAnxBfbHNiFh9fBI+WuVOMxphl2Ur rst@Runes-MacBook-Pro.local
 ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBElWGWKA9/FGK1QsmSgviQS4Trq94rkPNfv81/ZNleaGV9EwqaLcb/6zhlEhvkGgR+c5BFO79O3S0yN5zV13PfA= henrik@Henriks-MacBook-Pro-2.local
-ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBD/Su0yXn7SgrZj/OMWQHBEQqTyScQyj/AcvJqJaVws7eS6vQVnLrA7XpQHzkybSt3heu6IDA1Y4J8U7Sw7N6co= Remi@Remis-MacBook-Pro.local
 ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBO2qrNxGYTckF/rDpmhuJByvhDNI9MAAJ+naFz9EOORog9NLb/cJDPz4CWDrLOn2SrGuMuG2vCAqH6e0xlqSIAQ= oma@oma-mac.local
 ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBIjMmHc3Z8PgJmDI1/2/B+76rTJn0A33RyCP9UMtrgyAjAvmblcs0USs31dc529W1uRSg4odi5+orUQmqbsdobc= kes@localhost
 ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBA7kTK8ZlWxuCYOyR38ouNdig5NNWH/UoGTsu78rJR46LBkIlns9yrp0duQ1zJg36OKiIdPsU8rRb1VG7sF+dMA= chrpeter@Christians-MacBook-Pro.local
