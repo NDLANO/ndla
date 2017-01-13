@@ -5,7 +5,6 @@ import string
 import yaml
 from fabric.context_managers import shell_env
 from termcolor import colored
-from sshtunnel import SSHTunnelForwarder
 
 import ndla_settings as settings
 
@@ -72,59 +71,6 @@ def milestone_message(message):
 
 def warning_message(message):
     print colored(">>> " + message, "yellow")
-
-
-def setup_ssh_forwarding(environment, remote_host, remote_port):
-    class SSHForwarder:
-        def __init__(self, environment, remote_host, remote_port):
-            if environment == settings.local_environment:
-                self.host, self.port = remote_host, remote_port
-                self._forwarder = None
-            else:
-                self._forwarder = SSHTunnelForwarder('api-%s' % environment, ssh_username="ndla", remote_bind_address=(remote_host, remote_port))
-                if not self._forwarder:
-                    fail_with_message("Failed to set up ssh tunnel!")
-                self._forwarder.start()
-
-        def __del__(self):
-            self.stop()
-
-        def stop(self):
-            if self._forwarder:
-                self._forwarder.stop()
-                self._forwarder = None
-
-        @property
-        def host(self):
-            if not self._forwarder:
-                return self.host
-            return self._forwarder.local_bind_host
-
-        @property
-        def port(self):
-            if not self._forwarder:
-                return self.port
-            return self._forwarder.local_bind_port
-
-    return SSHForwarder(environment, remote_host, remote_port)
-
-# return a callback-function which executes target_function in a specified environment.
-# the function must accept at least a host and a port argument.
-# the host and port parameter must be the two last arguments.
-# ex: def function(settings, host, port)
-def run_function_in_environment(environment, target_host, target_port, target_function):
-    def functionrunner(*args):
-        if environment == ndla_settings.local_environment:
-            return target_function(*args, host=target_host, port=target_port)
-
-        forwarder = setup_ssh_forwarding(environment, target_host, target_port)
-        article_api_address, article_api_port = forwarder.host, forwarder.port
-
-        ret_value = target_function(*args, host=article_api_address, port=article_api_port)
-        forwarder.stop()
-        return ret_value
-
-    return functionrunner
 
 
 class cd:
