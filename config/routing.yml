@@ -37,6 +37,7 @@ taxonomy:
   strip-request-path: true
   upstream-url: http://ndla-taxonomy-test.uarauzeick.eu-central-1.elasticbeanstalk.com
   prod-enabled: false
+  add_key_auth: false
 
 monitoring:
   name: monitoring-nodoc

@@ -15,8 +15,10 @@ resource "aws_s3_bucket" "codedeploy" {
 			"Sid": "AccountAllow",
 			"Effect": "Allow",
 			"Principal": {
-				"AWS": "arn:aws:iam::950645517739:root",
-				"AWS": "arn:aws:iam::360689109834:root"
+				"AWS": [
+					"arn:aws:iam::360689109834:root",
+					"arn:aws:iam::950645517739:root"
+				]
 			},
 			"Action": "s3:*",
 			"Resource": [
@@ -28,8 +30,10 @@ resource "aws_s3_bucket" "codedeploy" {
 			"Sid": "AccountDeny",
 			"Effect": "Deny",
 			"Principal": {
-				"AWS": "arn:aws:iam::950645517739:root",
-				"AWS": "arn:aws:iam::360689109834:root"
+				"AWS": [
+					"arn:aws:iam::360689109834:root",
+					"arn:aws:iam::950645517739:root"
+				]
 			},
 			"Action": "s3:PutObject",
 			"Resource": [
