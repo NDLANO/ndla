@@ -1,0 +1,83 @@
+# Component security group
+resource "aws_security_group" "component" {
+  count = "${var.resource_count}"
+  name        = "${var.component_name}-security_group"
+  description = "Security rules for ${var.component_name} instances"
+  vpc_id      = "${var.vpc_id}"
+
+  tags {
+    Customer    = "NDLA"
+    Environment = "${var.env_name}"
+    Name        = "${var.env_name}.component_security_group.ndla"
+  }
+}
+
+resource "aws_security_group_rule" "component-outbound" {
+  count = "${var.resource_count}"
+  type = "egress"
+  from_port = 0
+  to_port = 0
+  protocol = "-1"
+
+  security_group_id = "${aws_security_group.component.id}"
+  cidr_blocks = ["0.0.0.0/0"]
+}
+
+resource "aws_security_group_rule" "ssh-component" {
+  count = "${var.resource_count}"
+  type = "ingress"
+  from_port = 22
+  to_port = 22
+  protocol = "tcp"
+
+  security_group_id = "${aws_security_group.component.id}"
+  cidr_blocks = [ "${var.management_cidr}" ]
+}
+
+# Instances can only accept traffic on port 80 from the ELB
+resource "aws_security_group_rule" "elb-component" {
+  count = "${var.resource_count}"
+  type = "ingress"
+  from_port = 80
+  to_port = 80
+  protocol = "tcp"
+
+  security_group_id = "${aws_security_group.component.id}"
+  source_security_group_id = "${aws_security_group.elb.id}"
+}
+
+# ELB security group
+resource "aws_security_group" "elb" {
+  count = "${var.resource_count}"
+  name = "${var.component_name}-elb-security_group"
+  description = "Security rules for ${var.component_name} ELB"
+  vpc_id = "${var.vpc_id}"
+
+  tags {
+    Customer = "NDLA"
+    Environment = "${var.env_name}"
+    Name = "${var.env_name}.elb_component_security_group.ndla"
+  }
+}
+
+resource "aws_security_group_rule" "world-elb" {
+  count = "${var.resource_count}"
+  type = "ingress"
+  from_port = 80
+  to_port = 80
+  protocol = "tcp"
+
+  security_group_id = "${aws_security_group.elb.id}"
+  cidr_blocks = [ "${var.elb_ingress_cidr}" ]
+}
+
+resource "aws_security_group_rule" "elb-outbound" {
+  count = "${var.resource_count}"
+  type = "egress"
+  from_port = 0
+  to_port = 0
+  protocol = "-1"
+
+  security_group_id = "${aws_security_group.elb.id}"
+  cidr_blocks = ["0.0.0.0/0"]
+}

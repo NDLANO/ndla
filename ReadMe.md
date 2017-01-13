@@ -65,6 +65,21 @@ Install terraform
     # Linux
     # Don't know
 
+Install postgresql
+
+Necessary in order for script to create db-user and db-schema.
+
+    # OSX
+    brew install postgresql
+    
+    # Linux
+    # Don't know
+
+Install packer
+
+    # OSX
+    brew install packer
+
 ### Run a ndla-script
 
     # Deploy image-api to the test environment
@@ -113,6 +128,9 @@ For python scripts, only a wrapper is placed here, and the actual contents are p
 **pyshare/**
 The actual python scripts, as well as shared data or script fragments.
 
+**pyshare/test**
+Tests for the python scripts in pyshare. Using the pytest framework (http://docs.pytest.org/en/latest/) and run by typing `py.test` in the terminal. _Note: It may be run from any folder as it will search for tests recursively in all subfolders and run the ones found)._
+
 ### How to tab-complete
 In order to get tab-completion for arguments in your script, handling of the parameter `--complete` is necessary.
 The following is an example for how this is done in the `ndla-deploy` script:
@@ -141,6 +159,10 @@ It is expected that each component has exactly one configuration file.
     HOST_BIND_PORT=5000
 
 ###How to set up a new Amazon environment
+1. If the environment is supposed to run in a separate account follow the steps specified in `CreateNewEnvironmentInSeparateAccoutnHowto.md`
+
+
+###How to set up a new Amazon environment (old version - keeping it until new version is up and running)
 
 1. Make sure you have configured these environment variables `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` og `AWS_DEFAULT_REGION`
 2. Create a new directory in `deploy/environments` with the name of the new environment: `$ mkdir new_env`
@@ -174,3 +196,26 @@ The first time you use blackbox, you need to be enrolled as a user:
     * On mac install gpg (`brew cask install gpgtools`, `brew install gpg`), run `gpg --gen-key`
 3. Follow the rest of the steps in the documentation: (https://github.com/StackExchange/blackbox#how-to-indoctrinate-a-new-user-into-the-system)
 4. To test the installation you can decrypt the file `general_environment\blackbox-test.txt.gpg`
+
+###API Gateway
+The system uses Kong as an API Gateway.
+The file routing.yml defines which APIs that are accessible through the gateway.
+An example configuration is the following:
+
+    taksonomi:
+      name: taksonomi-nodoc
+      request-path: /taksonomi
+      strip-request-path: true
+      upstream-url: http://ndla-taxonomy-dev.eu-central-1.elasticbeanstalk.com/
+      prod-enabled: false
+
+    article-api:
+      request-path: /article-api
+      prod-enabled: false
+
+The outer level names the component. This name must match the component name in terraform.
+* name (optional): This can be used to override the component name. If this ends with -nodoc, the component will not be listed at the documentation page.
+* request-path (required): The path that is used to identify which component the request should be routed to
+* strip-request-path (optional): If the request-path should be removed from the url before proxying the request to the upstream. Default = false
+* upstream-url (optional): The upstream to proxy to. If not set, it is assumed that the upstream can be found in the terraform output (e.g: article-api.endpoint)
+* prod-enabled (optional): Indicates if the component is enabled in the production environment. Default = true 

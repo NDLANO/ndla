@@ -9,4 +9,7 @@ fabric
 GitPython
 argparse
 requests
-sshtunnel
+requests_mock
+psycopg2
+tabulate
+awscli

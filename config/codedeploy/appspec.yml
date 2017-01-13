@@ -1,0 +1,41 @@
+version: 0.0
+os: linux
+files:
+  - source: image.tar.gz
+    destination: /tmp
+  - source: docker-compose.yml
+    destination: /tmp
+  - source: standard-component.yml
+    destination: /tmp
+  - source: deploy_environment.env
+    destination: /tmp
+permissions:
+  - object: /tmp/image.tar.gz
+    owner: ndla
+    mode: 400
+  - object: /tmp/docker-compose.yml
+    owner: ndla
+    mode: 400
+  - object: /tmp/standard-component.yml
+    owner: ndla
+    mode: 400
+  - object: /tmp/deploy_environment.env
+    owner: ndla
+    mode: 400
+hooks:
+  ApplicationStop:
+    - location: scripts/kill_container.sh
+      timeout: 180
+      runas: ndla
+  AfterInstall:
+    - location: scripts/load_image.sh
+      timeout: 300
+      runas: ndla
+  ApplicationStart:
+    - location: scripts/start_container.sh
+      timeout: 180
+      runas: ndla
+  ValidateService:
+    - location: scripts/verify_deployment.sh
+      timeout: 180
+      runas: ndla

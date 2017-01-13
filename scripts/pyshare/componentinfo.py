@@ -1,6 +1,6 @@
 # coding=utf-8
 import os
-import yaml
+
 import ndla_settings as settings
 
 
@@ -29,25 +29,8 @@ class ComponentInfo(object):
         return self._environment
 
     @property
-    def userAtHost(self):
-        with open(os.path.join(settings.environments_path, settings.components_file), 'r') as stream:
-            yml = yaml.load(stream)
-            environment = yml.get(self.environment)
-            return environment.get(self.component)
-
-    @property
-    def group(self):
-        indexOfSep = self.component.find("/")
-        indexOfSep = 0 if indexOfSep == -1 else indexOfSep+1
-        return self.component[:indexOfSep]
-
-    @property
-    def component(self):
+    def component_name(self):
         return self._component
-
-    @property
-    def componentWithoutGroup(self):
-        return self.component.replace(self.group, "")
 
     def is_local_env(self):
         return self._environment == settings.local_environment
@@ -56,10 +39,10 @@ class ComponentInfo(object):
         return self._environment == settings.production_environment
 
     def is_ndla_component(self):
-        return self.group == "ndla/"
+        return self.component_name not in ["postgres", "search-engine", "migration-api"]
 
     def is_full_deployment(self):
-        return self.docker_compose_file == self.all_compose_file
+        return self.component_name == "all"
 
     def is_snapshot_tag(self):
         return self.tag == settings.snapshot_tag
@@ -78,12 +61,7 @@ class ComponentInfo(object):
 
     @property
     def all_compose_file(self):
-        environment_dir = os.path.join(settings.environments_path, self._environment)
-        return os.path.join(environment_dir, "{}".format(settings.all_compose_filename))
-
-    @property
-    def docker_compose_file_name(self):
-        return "{}.yml".format(self.component.replace(self.group, ""))
+        return settings.local_docker_config_file
 
     @property
     def build_directory(self):

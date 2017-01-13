@@ -1,0 +1,46 @@
+article-api:
+  request-path: /article-api
+  prod-enabled: false
+  add_key_auth: false
+
+audio-api:
+  request-path: /audio-api
+  prod-enabled: false
+  add_key_auth: false
+
+auth:
+  name: auth-nodoc
+  request-path: /auth
+  prod-enabled: true
+
+grep:
+  name: grep-nodoc
+  request-path: /grep
+  prod-enabled: false
+  add_key_auth: false
+
+image-api:
+  request-path: /image-api
+  prod-enabled: true
+  add_key_auth: false
+
+learningpath-api:
+  request-path: /learningpath-api
+  prod-enabled: false
+
+oembed-proxy:
+  request-path: /oembed-proxy
+  prod-enabled: false
+
+taxonomy:
+  request-path: /taxonomy
+  strip-request-path: true
+  upstream-url: http://ndla-taxonomy-test.uarauzeick.eu-central-1.elasticbeanstalk.com
+  prod-enabled: false
+
+monitoring:
+  name: monitoring-nodoc
+  request-path: /monitoring
+  prod-enabled: false
+  add_key_auth: false
+  strip-request-path: true

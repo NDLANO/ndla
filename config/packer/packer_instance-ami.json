@@ -1,0 +1,27 @@
+{
+  "variables": {
+    "aws_access_key": "{{env `AWS_ACCESS_KEY_ID`}}",
+    "aws_secret_key": "{{env `AWS_SECRET_ACCESS_KEY`}}"
+  },
+  "builders": [{
+    "type": "amazon-ebs",
+    "access_key": "{{user `aws_access_key`}}",
+    "secret_key": "{{user `aws_secret_key`}}",
+    "region": "eu-central-1",
+    "source_ami": "ami-99ca30f6",
+    "instance_type": "t2.nano",
+    "ssh_username": "ubuntu",
+    "ami_name": "ubuntu-ndla-server {{timestamp}}",
+    "ami_users": ["950645517739", "360689109834", "784120951859"]
+  }],
+  "provisioners": [{
+    "type": "shell",
+    "script": "scripts/cloudinit.sh",
+    "execute_command" : "chmod +x {{ .Path }}; {{ .Vars }} sudo -E sh '{{ .Path }}'"
+  }, {
+    "type": "shell",
+    "inline": [
+      "while [ ! -f /var/lib/cloud/instance/boot-finished ]; do echo 'Waiting for cloud-init...'; sleep 1; done"
+    ]
+  }]
+}

@@ -1,0 +1,65 @@
+import StringIO
+import json
+import time
+
+from ndla_boto3 import AWSClient
+
+
+class S3(object):
+    env_name = None
+    bucket_name = None
+
+    def __init__(self, bucket_name, env_name=None):
+        self.env_name = env_name
+        self.bucket_name = bucket_name
+
+    def upload_as_json(self, remote_file_name, json_document, keep_existing_values=True):
+        bucket = self.bucket_name
+
+        if keep_existing_values and self._key_exists(remote_file_name):
+            existing_json_document = self.download_as_json(remote_file_name)
+            json_document = self._merge_with_existing_document(existing_json_document, json_document)
+
+        file_content = StringIO.StringIO(json.dumps(json_document))
+
+        AWSClient().login(self.env_name)
+        AWSClient().s3.upload_fileobj(
+            file_content,
+            bucket,
+            remote_file_name,
+            ExtraArgs={"ServerSideEncryption": "AES256"})
+
+    @staticmethod
+    def _merge_with_existing_document(existing_json_document, new_json_document):
+        return dict(existing_json_document.items() + new_json_document.items())
+
+    def download_as_json(self, file_name):
+        bucket = self.bucket_name
+        file_content = StringIO.StringIO()
+
+        AWSClient().login(self.env_name)
+        AWSClient().s3.download_fileobj(bucket, file_name, file_content)
+        json_doc = json.loads(file_content.getvalue())
+        file_content.close()
+        return json_doc
+
+    def _key_exists(self, key):
+        for object in self.list_objects():
+            if object["Key"] == key:
+                return True
+        return False
+
+    def get_etag(self, key):
+        AWSClient().login(self.env_name)
+        return AWSClient().s3.head_object(Bucket=self.bucket_name, Key=key)['ETag']
+
+    def list_objects(self, prefix=""):
+        def s3_objects_sort_by_date(lst, newest_first=True):
+            return sorted(lst.get("Contents", []), key=lambda x: time.mktime(x['LastModified'].timetuple()), reverse=newest_first)
+
+        AWSClient().login(self.env_name)
+        return s3_objects_sort_by_date(AWSClient().s3.list_objects_v2(Bucket=self.bucket_name, Prefix=prefix))
+
+    def download_file(self, filename, destination):
+        AWSClient().login(self.env_name)
+        AWSClient().s3.download_file(self.bucket_name, filename, destination)

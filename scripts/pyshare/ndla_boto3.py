@@ -1,0 +1,118 @@
+import boto3
+import os
+
+import ndla_settings as settings
+
+__all__ = ['AWSClient']
+
+
+class Singleton(type):
+    _instances = {}
+
+    def __call__(cls, *args, **kwargs):
+        if cls not in cls._instances:
+            cls._instances[cls] = super(Singleton, cls).__call__(*args, **kwargs)
+        return cls._instances[cls]
+
+
+class AWSClient(object):
+    __metaclass__ = Singleton
+
+    def __init__(self):
+        self._delete_values()
+
+    def _delete_values(self):
+        self._route53 = None
+        self._elb = None
+        self._codedeploy = None
+        self._s3 = None
+        self._sts = None
+        self._ec2 = None
+        self._aws_creds = None
+        self._ec2_resource = None
+        self._autoscaling = None
+
+    def login(self, env_name=None):
+        """Called in order to login to separate AWS accounts.
+        Necessary before applying terraform commands as well, and thus separated into an own function rather than including in __init__"""
+        self._delete_values()  # If relogin, clients must be invalidated.
+        if settings.aws_accounts.get(env_name):
+            role_arn = "arn:aws:iam::{}:role/adminAccess".format(settings.aws_accounts.get(env_name))
+            client = boto3.client('sts')
+            response = client.assume_role(RoleArn=role_arn, RoleSessionName=os.environ.get('AWS_ACCESS_KEY_ID'))
+            os.environ['AWS_ACCESS_KEY_ID'] = response.get('Credentials').get('AccessKeyId')
+            os.environ['AWS_SESSION_TOKEN'] = response.get('Credentials').get('SessionToken')
+            os.environ['AWS_SECRET_ACCESS_KEY'] = response.get('Credentials').get('SecretAccessKey')
+
+        self._aws_creds = dict(aws_access_key_id=os.environ.get('AWS_ACCESS_KEY_ID'),
+                               aws_secret_access_key=os.environ.get('AWS_SECRET_ACCESS_KEY'),
+                               aws_session_token=os.environ.get('AWS_SESSION_TOKEN'))
+
+    @property
+    def ec2(self):
+        if self._ec2 is None:
+            self._ec2 = self._connect('ec2')
+        return self._ec2
+
+    @property
+    def sts(self):
+        if self._sts is None:
+            self._sts = self._connect('sts')
+        return self._sts
+
+    @property
+    def s3(self):
+        if self._s3 is None:
+            self._s3 = self._connect('s3')
+        return self._s3
+
+    @property
+    def codedeploy(self):
+        if self._codedeploy is None:
+            self._codedeploy = self._connect('codedeploy')
+        return self._codedeploy
+
+    @property
+    def ec2_resource(self):
+        if self._ec2_resource is None:
+            self._ec2_resource = self._connect_resource('ec2')
+        return self._ec2_resource
+
+    @property
+    def autoscaling(self):
+        if self._autoscaling is None:
+            self._autoscaling = self._connect('autoscaling')
+        return self._autoscaling
+
+    @property
+    def elb(self):
+        if self._elb is None:
+            self._elb = self._connect('elb')
+        return self._elb
+
+    @property
+    def route53(self):
+        if self._route53 is None:
+            self._route53 = self._connect('route53')
+        return self._route53
+
+    def _connect(self, service):
+        try:
+            client = boto3.client(service, **self._aws_creds)
+        except TypeError:
+            if self._aws_creds is None:
+                raise Exception("You have to login using AWSClient.login before referencing any of the clients.")
+            else:
+                raise
+        return client
+
+    def _connect_resource(self, service):
+        try:
+            resource = boto3.resource(service, **self._aws_creds)
+        except TypeError:
+            if self._aws_creds is None:
+                raise Exception(
+                    "You have to login using AWSClient.login before referencing any of the clients or resources.")
+            else:
+                raise
+        return resource

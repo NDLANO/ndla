@@ -4,179 +4,416 @@
 import argparse
 import datetime
 import os
-import random
 import shlex
-import string
-import subprocess
-from subprocess import call
-
-import boto3
 import sys
-from netaddr import IPNetwork
+from fabric.contrib.console import confirm
+from subprocess import call
 from termcolor import colored
+from termcolor import cprint
+from zipfile import ZipFile
 
 import ndla_settings as settings
-import ndla_utils
-
-subnet_cidrs = ["public_subnet_cidr", "private_subnet_cidr", "postgres_1_subnet_cidr", "postgres_2_subnet_cidr"]
-
-
-def general_state_path():
-    return "{}/general_environment/.terraform/terraform.tfstate".format(settings.ndla_deploy_path)
-
-
-def env_folders():
-    return filter(lambda x: x != "local", ndla_utils.env_folders())
-
-
-def state_path(env_name):
-    return '{}/environments/{}/.terraform/terraform.tfstate'.format(settings.ndla_deploy_path, env_name)
+from Secrets import Secrets
+from api_gateway import ApiGateway
+from componentinfo import ComponentInfo
+from database import Database
+from deploy import deploy
+from ndla_boto3 import AWSClient
+from ndla_utils import milestone_message, env_folders, autocomplete, fail_with_message, get_all_local_components, \
+    warning_message, password_with_length, error_message, cd
+from s3 import S3
+from ssh_utils import NDLASSHTunnel
+from terraform_output import TerraformOutput
+import grafana
 
 
-def state_backup_path(env_name):
-    return '{}/environments/{}/.terraform/terraform.tfstate.backup'.format(settings.ndla_deploy_path, env_name)
+def _remote_env_folders():
+    return filter(lambda x: x != "local", env_folders())
 
 
-def get_terraform_value(value, state_file):
-    try:
-        return subprocess.check_output(['terraform', 'output', "-state={}".format(state_file), value]).rstrip()
-    except subprocess.CalledProcessError:
-        return ''
+def _state_path(env_name):
+    return '{}/{}/.terraform/terraform.tfstate'.format(settings.environments_path, env_name)
 
 
-def get_max_subnet_cidr():
-    ec2 = boto3.resource('ec2')
-    vpc = ec2.Vpc(get_terraform_value('vpc_id', general_state_path()))
-    subnets = list(vpc.subnets.all())
-    ip_networks = [IPNetwork(subnet_inst.cidr_block) for subnet_inst in subnets]
-    return str(sorted(ip_networks, reverse=True)[0].cidr)
+def _generate_lambda_function_zip_files():
+    old_cwd = os.getcwd()
+
+    os.chdir(settings.config_path + "/terraform/environment/scripts")
+    with ZipFile("autoscaling_lambda_function.zip", "w") as zip:
+        zip.write("autoscaling_lambda_function.py")
+        zip.write("settings.py")
+
+    with ZipFile("codedeploy_lambda_function.zip", "w") as zip:
+        zip.write("codedeploy_lambda_function.py")
+        zip.write("settings.py")
+    os.chdir(old_cwd)
 
 
-def generate_next_cidrs(current_max_cidr, number_of_cidrs):
-    if number_of_cidrs == 0:
-        return []
-    else:
-        next_cidr = str(IPNetwork(current_max_cidr).next().cidr)
-        return [next_cidr] + generate_next_cidrs(next_cidr, number_of_cidrs - 1)
-
-
-def extract_cidrs(env_name):
-    cidrs = {}
-    for subnet in subnet_cidrs:
-        cidrs[subnet] = get_terraform_value(subnet, state_path(env_name))
-    if cidrs.values().count('') > 0:
-        new_subnets = generate_next_cidrs(get_max_subnet_cidr(), cidrs.values().count(''))
-        for subnet in subnet_cidrs:
-            if cidrs[subnet] == '':
-                cidrs[subnet] = new_subnets.pop()
-    return cidrs
-
-
-def terraform_subnet_cidr_variables(cidrs):
-    variable_strings = []
-    for subnet in subnet_cidrs:
-        variable_strings.append("-var {}={}".format(subnet, cidrs[subnet]))
-    return variable_strings
-
-
-def validate_environment():
+def _make_sure_env_variables_are_set():
     """Validates that necessary environment variables are set"""
     for variable in ['AWS_ACCESS_KEY_ID', 'AWS_SECRET_ACCESS_KEY', 'NDLA_DEPLOY']:
         if variable not in os.environ:
             raise EnvironmentError('You have to set the environment variable: {}'.format(variable))
 
 
-def verify_environment(command, env_name):
-    validate_environment()
+def _get_name_tag(tags):
+    tagdict = dict(map(lambda x: (x['Key'], x['Value']), tags or []))
+    return tagdict.get(u'Name')
 
-    conf_dir = settings.environments_path
-    random_password = ''.join(random.choice(string.ascii_letters + string.digits) for _ in range(15))
-    cidrs = extract_cidrs(env_name)
 
-    tfstate_paths = ["-state={}".format(state_path(env_name))]#, "-backup={}".format(state_backup_path(env_name))]
-    tf_access_vars = ["-var aws_access_key={}".format(os.environ.get('AWS_ACCESS_KEY_ID')),
-                      "-var aws_secret_key={}".format(os.environ.get('AWS_SECRET_ACCESS_KEY'))]
-    tf_subnet_cidrs = terraform_subnet_cidr_variables(cidrs)
-    tf_userdata_path = ["-var userdata_path={}/general_environment/cloudinit.sh".format(settings.ndla_deploy_path)]
-    tf_postgres_password = ["-var postgres_password={}".format(random_password)]
+def _handle_domain(env_name, action, dns_name=None):
+    cprint("\nEditing main DNS", attrs=['bold'])
+    if dns_name is None:
+        dns_name = TerraformOutput(_state_path(env_name)).get('public_dns_name')
+
+    AWSClient().login('prod')  # Endringer i prod-DNS, må logge inn på den kontoen
+    # Lener oss på at det bare er én public zone i prod-kontoen
+    prod_zone_id = [zones for zones in AWSClient().route53.list_hosted_zones()['HostedZones'] if zones['Config']['PrivateZone'] is False][0]['Id']
+    change_batch = {'Changes': [{'Action': action, 'ResourceRecordSet': {'Name': dns_name, 'Type': 'NS', 'TTL': 60}}]}
+    if action == 'DELETE':
+        nameservers = AWSClient().route53.list_resource_record_sets(HostedZoneId=prod_zone_id, StartRecordName=dns_name, StartRecordType='NS')[
+            'ResourceRecordSets'][0]['ResourceRecords']
+        change_batch['Changes'][0]['ResourceRecordSet']['ResourceRecords'] = nameservers
+    else:
+        nameservers = TerraformOutput(_state_path(env_name)).get('public_nameservers')
+        resource_records = map(lambda x: {'Value': x}, nameservers)
+        change_batch['Changes'][0]['ResourceRecordSet']['ResourceRecords'] = resource_records
+
+    AWSClient().route53.change_resource_record_sets(HostedZoneId=prod_zone_id, ChangeBatch=change_batch)
+    AWSClient().login(env_name)  # Ferdig med endringer i prod, logger tilbake inn i miljø-konto
+    milestone_message('Did {} the dns-name {} in prod-dns'.format(action, dns_name))
+
+
+def _tfstate_exists_remote(env_name):
+    object_names = map(lambda x: x["Key"], S3(settings.s3_terraform_state_files_name).list_objects())
+    return "{}.terraform.tfstate".format(env_name) in object_names
+
+
+def _make_sure_remote_config_is_downloaded(env_name):
+    env_path = os.path.join(settings.environments_path, env_name)
+
+    if not os.path.isdir(env_path):
+        if not _tfstate_exists_remote(env_name):
+            if not confirm("The environment {} does not exist. Do you wish to create it?".format(env_name), default=False):
+                fail_with_message("Aborting..")
+
+        os.mkdir(env_path)
+
+    with cd(env_path):
+        if os.path.isfile(".terraform/terraform.tfstate"):
+            return
+        warning_message("""You may see an error message below, complaining about access denied when reloading remote state.
+This is expected, and everything should work despite the error.
+The error is likely related to these issues and might be fixed in later terraform versions:
+https://github.com/hashicorp/terraform/pull/10067
+https://github.com/hashicorp/terraform/issues/8739""")
+        call(["terraform", "remote", "config",
+              "-backend=s3",
+              "-backend-config=bucket={}".format(settings.s3_terraform_state_files_name),
+              "-backend-config=key={}".format("{}.terraform.tfstate".format(env_name)),
+              "-backend-config=region=eu-central-1",
+              "-backend-config=encrypt=true"])
+
+
+def _call_terraform_on_env(command, env_name, new_components):
+    if env_name == settings.production_environment and command in ["apply"]:
+        if not confirm("Do you really want to alter {}?".format(env_name), default=False):
+            milestone_message("Aborted altering of {}".format(env_name))
+            return
+
+    AWSClient().login(env_name)
+
+    _make_sure_env_variables_are_set()
+    _make_sure_remote_config_is_downloaded(env_name)
+
+    if command != 'apply':
+        new_components = []
+    else:
+        new_components = _massage_new_components_list(env_name, new_components)
+
+    old_dns_name = ''
+    if command == 'destroy':
+        old_dns_name = TerraformOutput(_state_path(env_name)).get('public_dns_name')
+
+    if command in ["plan", "apply"]:
+        _generate_lambda_function_zip_files()
+
+    env_path = os.path.join(settings.environments_path, env_name)
+    with cd(env_path):
+        terraform_env_dir = os.path.join(settings.config_path, "terraform/environment")
+        call(shlex.split("terraform get") + [terraform_env_dir])
+
+        terraform_variables = _generate_terraform_variables(env_name, new_components)
+        command_str = " ".join(["terraform", command] + terraform_variables + [terraform_env_dir])
+        call(shlex.split(command_str))
+
+    if command == "apply":
+        db_secrets = _prepare_databases(env_name)
+        monitoring_secrets = _prepare_monitoring(env_name)
+        _prepare_secrets(env_name, db_secrets, monitoring_secrets)
+        if new_components:
+            _make_initial_deploys(env_name, new_components)
+        _verify_elb_healthchecks(env_name)
+        _setup_api_gateway(env_name)
+        _handle_domain(env_name, 'UPSERT')
+        grafana.add_data_source(env_name)
+    elif command == "destroy":
+        _handle_domain(env_name, 'DELETE', old_dns_name)
+
+    _print_accountinfo(env_name)
+    milestone_message('Time: {}'.format(datetime.datetime.now().time().isoformat()))
+
+
+def _generate_terraform_variables(env_name, new_components):
+    random_password = password_with_length(15)
+
+    tfhealth_check_ovverides = []
+    if new_components:
+        tfhealth_check_ovverides = [
+            "-var health_check_override_map='{ " + ", ".join(map(lambda x: x + ' = "EC2"', new_components)) + " }'"]
     tf_env_name = ["-var env_name={}".format(env_name)]
-    tf_variables = ["-var timestamp={}".format(datetime.datetime.now().strftime("%Y%m%d-%H%M%S"))]
-
-    os.chdir(conf_dir)
-    command_str = " ".join(["terraform", command] + tf_access_vars + tf_subnet_cidrs + tf_userdata_path +
-                           tfstate_paths + tf_postgres_password + tf_env_name + tf_variables + [conf_dir])
-    call(shlex.split(command_str))
+    tf_variables = ["-var timestamp=ts{}".format(datetime.datetime.now().strftime("%Y%m%d-%H%M%S"))]
+    tf_postgres_password = ["-var postgres_password={}".format(random_password)]
+    tfstate_refresh = ["-refresh=true"]
+    return tf_env_name + tf_postgres_password + tf_variables + tfhealth_check_ovverides + tfstate_refresh
 
 
-def get_output(variable, env_name):
-    path = state_path(env_name)
+def _massage_new_components_list(env_name, new_components):
+    calculated_new_components = new_components
+
+    if 'all' in calculated_new_components:
+        calculated_new_components = get_all_local_components()
+    calculated_new_components = _filter_component_list(calculated_new_components, env_name)
+
+    return calculated_new_components
+
+
+def _filter_component_list(components, env_name):
+    applications = AWSClient().codedeploy.list_applications()[u'applications']
+    filtered_components = []
+    for component in components:
+        component_name = component.replace("ndla/", "")
+        application_name = env_name + '.' + component_name
+        if application_name in applications:
+            dep_groups = AWSClient().codedeploy.list_deployment_groups(
+                applicationName=application_name)[u'deploymentGroups']
+            if dep_groups:
+                deployment_ids = \
+                    AWSClient().codedeploy.list_deployments(applicationName=application_name,
+                                                            deploymentGroupName=dep_groups[0],
+                                                            includeOnlyStatuses=['Created', 'Queued', 'InProgress',
+                                                                                 'Succeeded'])[u'deployments']
+                if deployment_ids:
+                    deployments = AWSClient().codedeploy.batch_get_deployments(deploymentIds=deployment_ids)
+                    dep_statuses = list(set(map(lambda x: x[u'status'], deployments[u'deploymentsInfo'])))
+                    warning_message(
+                        "Deployment(s) with status(es) {} found for {}. Not doing any initial deployments for it.".format(
+                            dep_statuses, component))
+                    continue
+        filtered_components.append(component_name)
+    return filtered_components
+
+
+def _verify_elb_healthchecks(env_name):
+    cprint("\nVerifying all components in environment {} have ELB health checks".format(env_name), attrs=['bold'])
+    auto_scaling_data = AWSClient().autoscaling.describe_auto_scaling_groups()[u'AutoScalingGroups']
+    env_auto_scaling_data = filter(lambda x: _env_tag(x[u'Tags'], env_name), auto_scaling_data)
+    for auto_scaling_group in env_auto_scaling_data:
+        if not auto_scaling_group[u'HealthCheckType'] == 'ELB':
+            fail_with_message(
+                "Autoscaling group with name {} doesn't have ELB health check (it has {}). Can't handle that.\nAborting...".format(
+                    auto_scaling_group[u'AutoScalingGroupName'], auto_scaling_group[u'HealthCheckType']))
+    milestone_message("All autoscaling groups in environment {} are set up with ELB health checks".format(env_name))
+
+
+def _env_tag(tags, env_name):
+    for tag in tags:
+        if tag[u'Key'] == 'Environment' and tag[u'Value'] == env_name:
+            return True
+    return False
+
+
+def _make_initial_deploys(env_name, components):
+    cprint("\nMaking initial deployments for {}".format(components), attrs=['bold'])
+    applications = AWSClient().codedeploy.list_applications()[u'applications']
+    for component in components:
+        component_name = component.replace("ndla/", "")
+        application_name = env_name + '.' + component_name
+        autoscaling_group_name = env_name + "-" + component_name
+        if application_name in applications:
+            milestone_message("Deploying component {} in environment {}".format(component, env_name))
+            deploy(ComponentInfo(env_name, component, 'latest'))
+            milestone_message(
+                "Enabling ELB-healthcheck for component {} in environment {}".format(component, env_name))
+            autoscaling_data = AWSClient().autoscaling.describe_auto_scaling_groups(
+                AutoScalingGroupNames=[autoscaling_group_name])
+            AWSClient().autoscaling.update_auto_scaling_group(AutoScalingGroupName=autoscaling_group_name, HealthCheckType='ELB',
+                                                              HealthCheckGracePeriod=autoscaling_data[u'AutoScalingGroups'][0][
+                                                                  u'HealthCheckGracePeriod'])
+        else:
+            elbs = AWSClient().elb.describe_load_balancers()[u'LoadBalancerDescriptions']
+            elb_names = map(lambda x: x[u'LoadBalancerName'], elbs)
+            if application_name in elb_names:
+                fail_with_message(
+                    "Could not find described component {} in application list for environment {} {}."
+                    "\nBut ELB named {} is found... Something is wrong."
+                    "\nAborting...".format(component_name, env_name, applications, application_name))
+            else:
+                warning_message(
+                    "Could not find described component {} in application list for environment {} {}. No ELB named {} found in list of ELB's either {}... Continuing...".format(
+                        component_name, env_name, applications, application_name, elb_names))
+
+
+def _print_accountinfo(env_name):
+    account_id = AWSClient().sts.get_caller_identity().get('Account')
+    vpcs = AWSClient().ec2.describe_vpcs()
+    print ("\nAccount used for env {}: {} containing the following vpc's:".format(colored(env_name, attrs=['bold']),
+                                                                                  colored(account_id, 'yellow')))
+    print ('\n'.join(
+        '{} - (id:{})'.format(colored(_get_name_tag(vpc.get(u'Tags')), 'cyan'), vpc.get(u'VpcId')) for vpc in
+        vpcs.get(u'Vpcs')))
+
+def _prepare_monitoring(env_name):
+    if env_name != "test":
+        return {}
+
+    grafana_access_keys = TerraformOutput(_state_path(env_name)).grafana()
+    if not grafana_access_keys:
+        return {}
+
+    return {
+        "monitoring": {
+            "AWS_ACCESS_KEY_ID": grafana_access_keys["grafana_access_key_id"],
+            "AWS_SECRET_ACCESS_KEY": grafana_access_keys["grafana_access_key_secret"],
+        }
+    }
+
+def _prepare_secrets(env_name, db_secrets, monitoring_secrets):
+    component_secrets = _prepare_component_secrets(env_name)
+    component_names = set(db_secrets.keys() + component_secrets.keys() + monitoring_secrets.keys())
+
+    bucket = "%s.secrets.ndla" % env_name
+    for component_name in component_names:
+        secrets = dict(db_secrets.get(component_name, {}).items() +
+                       component_secrets.get(component_name, {}).items() +
+                       monitoring_secrets.get(component_name, {}).items())
+        file_name = "{}.secrets".format(component_name)
+
+        milestone_message("Uploading to S3: bucket = {}, file name = {}".format(bucket, file_name))
+        S3(bucket, env_name).upload_as_json(file_name, secrets)
+
+
+def _prepare_databases(env_name):
+    db_properties = {}
+    cprint("\nPreparing databases", attrs=['bold'])
+    databases = TerraformOutput(_state_path(env_name)).databases()
+
+    for db_name, db_details in databases.items():
+        user_password = password_with_length(15)
+        component_name = db_name.replace("-postgres", "")
+
+        with NDLASSHTunnel(env_name, component_name, db_details["host"], int(db_details["port"])) as tunnel:
+            database = Database(tunnel.local_bind_address, tunnel.local_bind_port, db_details["database"],
+                                db_details["user"], db_details["password"])
+            user_created = database.create_schema_and_user_if_not_existing(db_details["schema"], user_password)
+
+        if user_created:
+            milestone_message("Database initialized for {} and info posted to secrets file in s3.".format(db_name))
+            db_properties[component_name] = {
+                "META_USER_NAME": db_details["schema"],
+                "META_PASSWORD": user_password,
+                "META_RESOURCE": db_details["database"],
+                "META_SERVER": db_details["host"],
+                "META_PORT": db_details["port"],
+                "META_SCHEMA": db_details["schema"],
+            }
+
+    return db_properties
+
+
+def _prepare_component_secrets(env_name):
+    component_secrets_properties = {}
+    cprint("\nPreparing component secrets", attrs=["bold"])
+
+    for component_name, component_secrets in Secrets().get_secrets():
+        env_key = env_name if env_name in component_secrets else "test"
+        component_secrets_properties[component_name] = component_secrets[env_key]
+
+    return component_secrets_properties
+
+
+def _setup_api_gateway(env_name):
+    cprint("\nPreparing api-gateway", attrs=['bold'])
+    endpoints = TerraformOutput(_state_path(env_name)).endpoints()
     try:
-        return subprocess.check_output(['terraform', 'output', "-state={}".format(path), variable]).rstrip()
-    except subprocess.CalledProcessError:
-        return colored('ERROR - Could not read {} from environment {}. (statefile={})'.format(variable, env_name, path),
-                       'red')
+        with NDLASSHTunnel(env_name, "api-gateway", "localhost", 8001) as tunnel:
+            ApiGateway(env_name, tunnel, endpoints).setup_routing()
+    except:
+        error_message('Could not set up api-gateway correctly. This means the env will not work properly. Aborting...')
+        raise
 
 
-def print_variables(env_name):
-    validate_environment()
+def _validate_args(args, available_commands):
+    if args.command not in available_commands:
+        fail_with_message("Invalid command: {}, gyldige er: {}".format(args.command, available_commands))
 
-    print """
-    # S3
-    STORAGE_NAME={s3_bucketname}
+    if args.new_components and len(args.new_components) != len(set(args.new_components)):
+        fail_with_message("Invalid component list: {}. Each component must be unique.".format(args.new_components))
 
-    # PostgreSQL
-    Databasenavn={postgres_name}
-    Database-endpoint={postgres_endpoint}
-    Database master user={postgres_user}
-    Database master password={postgres_password}
-
-    # IP-adresses
-    Exposed (proxy) server={proxyserver_ip_public}, (internal:{proxyserver_ip_internal})
-    DNS_SERVER=10.0.0.2
-    API-server={apiserver_ip}
-
-    """.format(s3_bucketname=get_output("s3_bucketname", env_name),
-               proxyserver_ip_public=get_output("proxyserver_ip_public", env_name),
-               proxyserver_ip_internal=get_output("proxyserver_ip_internal", env_name),
-               apiserver_ip=get_output("apiserver_ip", env_name),
-               postgres_name=get_output("postgres_name", env_name),
-               postgres_endpoint=get_output("postgres_endpoint", env_name),
-               postgres_user=get_output("postgres_user", env_name),
-               postgres_password=get_output("postgres_password", env_name))
+    if 'all' in args.new_components:
+        if len(args.new_components) > 1:
+            fail_with_message(
+                "Invalid component list: {}. If using 'all' it must be the only item.".format(args.new_components))
+    else:
+        available_components = get_all_local_components()
+        for component in args.new_components:
+            if component not in available_components:
+                fail_with_message(
+                    "Invalid component list: {}. Component {} is not applicable for environment {}.".format(
+                        args.new_components, component, args.env))
 
 
 def main(main_args):
-    available_commands = ['plan', 'apply', 'destroy', 'print_variables']
-    env = env_folders()
+    available_commands = ['plan', 'apply', 'refresh', 'destroy']
+    available_envs = _remote_env_folders()
+    components = get_all_local_components()
 
     def parse_args(args):
+        prog = "ndla aws"
         parser = argparse.ArgumentParser(
-                prog="ndla aws",
-                description="Script for verifying an environment on amazon",
-                epilog="""Examples:
-            $ {prog} plan <env> # Verify that all services in the environment <env> are running.
-            $ {prog} apply <env> # Verify that all service in the environment <env> are running, create non-existing services, and start non-running services.
-            $ {prog} destroy <env> # Removes all services in the environment <env>. Has to be verified.
-            """.format(prog="ndla aws-verify"),
-                formatter_class=argparse.RawDescriptionHelpFormatter
+            prog=prog,
+            description="Script for verifying an environment on amazon",
+            epilog="""Examples:
+        $ {prog} plan <env> # Check inconsistensies between environment-description and running environment <env>.
+        $ {prog} destroy <env> # Removes all services in the environment <env>. Needs an additional yes-answer.
+        $ {prog} refresh <env> # Updates local cache of the running state in <env>.
+        $ {prog} apply <env> # Make environment <env> apply the description. Verify that all services are running, create non-existing services, and start non-running services.
+        $ {prog} apply <env> <comp_a> <comp_b> # In addition to apply, make sure an initial deployment of <comp_a> and <comp_b> are done.
+        $ {prog} apply <env> -n # Don't do any deploys of new components.
+        """.format(prog=prog),
+            formatter_class=argparse.RawDescriptionHelpFormatter
         )
         parser.add_argument('command', help='|'.join(available_commands))
         parser.add_argument('env', help='environment')
+        parser.add_argument('new_components', default=['all'], nargs='*',
+                            help="List of one or more components which haven't been been deployed before in this "
+                                 "environment and thus should have an initial deployment. Default is deploy of all components. Use --no-deploy to omit deployment.")
+        parser.add_argument("-n", "--no-deploy", help="Don't deploy new components in environment", action="store_true")
         return parser.parse_args(args)
 
     if '--complete' in main_args:
-        print ' '.join(ndla_utils.autocomplete(main_args[1:], {1: available_commands, 2: env}))
+        available_values = {1: available_commands, 2: available_envs}
+        if len(main_args) > 2:
+            available_values.update(dict.fromkeys(range(3, len(main_args)), components + ['all']))
+        print ' '.join(autocomplete(main_args[1:], available_values))
     else:
         args = parse_args(main_args[1:])
-        if args.command not in available_commands:
-            raise ValueError("Ugyldig command: {}, gyldige er: {}".format(args.command, available_commands))
-        if args.env not in env:
-            raise ValueError("Ugyldig env: {}, gyldige er: {}".format(args.env, env))
+        _validate_args(args, available_commands)
 
-        if args.command == 'print_variables':
-            print_variables(args.env)
-        else:
-            verify_environment(args.command, args.env)
+        if args.no_deploy:
+            args.new_components = []
+
+        _call_terraform_on_env(args.command, args.env, args.new_components)
 
 
 if __name__ == '__main__':

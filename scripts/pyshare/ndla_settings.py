@@ -1,34 +1,35 @@
-
 # coding=utf-8
 """
 General settings for use in NDLA-scripts
 """
 
 import os
-from termcolor import colored
+
+aws_accounts = {'prod': 950645517739,
+                'staging': 360689109834}
 
 ndla_deploy_path = os.environ.get("NDLA_DEPLOY")
 ndla_home_path = os.environ.get("NDLA_HOME")
 
 environments_path = os.path.join(ndla_deploy_path, "environments") if ndla_deploy_path is not None else None
-components_file = "komponenter.yml"
+if environments_path is not None and not os.path.exists(environments_path):
+    os.makedirs(environments_path)
+
+config_path = os.path.join(ndla_deploy_path, "config") if ndla_deploy_path is not None else None
+secrets_path = os.path.join(config_path, "secrets") if config_path is not None else None
+local_docker_config_file = os.path.join(config_path, "docker/local/all.yml")
+remote_docker_config_folder = os.path.join(config_path, "docker/remote")
+kong_config_file = os.path.join(config_path, "routing.yml")
 snapshot_tag = "SNAPSHOT"
 latest_tag = "latest"
 local_environment = "local"
-test_environment = "test"
-staging_environment = "staging"
 production_environment = "prod"
-all_compose_filename = "all.yml"
 
+s3_bucket_codedeploy_name = "codedeploy.releases.ndla"
+s3_terraform_state_files_name = "terraform-state-files.ndla"
 
-def fail_with_message(message):
-    print colored(">>> " + message, "red")
-    exit(1)
+migration_user = "knowit"
+migration_host = "ndlap4knowit01v.ndlap4.ndla.no"
+migration_releases_directory = "/home/%s/migration-api_releases" % migration_user
 
-
-def verify_environment_variables():
-    if ndla_home_path is None:
-        fail_with_message("Environment variable $NDLA_HOME not set. Exiting.")
-
-    if ndla_deploy_path is None:
-        fail_with_message("Environment variable $NDLA_DEPLOY not set. Exiting.")
+grafana_host = "test-proxy-2029834714.eu-central-1.elb.amazonaws.com/monitoring"

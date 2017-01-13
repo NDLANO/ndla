@@ -14,7 +14,7 @@ me = path.abspath(__file__)
 script_directory = path.dirname(path.dirname(me))
 sys.path.insert(0, script_directory)
 
-import pyshare.release_component
+import pyshare.release
 
-sys.exit(pyshare.release_component.main([path.basename(__file__).replace('-', ' ')] + sys.argv[1:]))
+sys.exit(pyshare.release.main([path.basename(__file__).replace('-', ' ')] + sys.argv[1:]))
 

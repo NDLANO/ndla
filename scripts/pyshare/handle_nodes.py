@@ -5,8 +5,11 @@ import json
 import requests
 import sys
 import yaml
+
 import ndla_settings
 import ndla_utils
+from ssh_utils import NDLASSHTunnel
+
 
 def get_migration_api_credentials():
     migration_yaml_file = "%s/%s/ndla/migration-api.yml" % (ndla_settings.environments_path, ndla_settings.production_environment)
@@ -14,6 +17,7 @@ def get_migration_api_credentials():
         config = yaml.load(f)
         environment = {key: value for key, value in map(lambda x: x.split("="), config["migration-api"]["environment"])}
         return environment["USER"], environment["PASSWORD"]
+
 
 def get_resources_from_migration_api(subject_id):
     user, password = get_migration_api_credentials()
@@ -23,6 +27,7 @@ def get_resources_from_migration_api(subject_id):
     if response.status_code != 200:
         ndla_utils.fail_with_message("Failed to retrieve node ids from migration api. The error was: {}".format(str(json_response)))
     return json_response
+
 
 def group_resources_by_type(resources):
     res_type = "resourceType"
@@ -34,6 +39,7 @@ def group_resources_by_type(resources):
             ret[entry[res_type]] += [entry["nodeId"]]
 
     return ret
+
 
 def count_resources(resources):
     return {x: len(resources[x]) for x in resources.keys()}
@@ -55,7 +61,7 @@ def import_node(node_id, host, port, num_retries=1):
 
 def import_nodes(settings, host, port):
     # Retrieve a list of resources from the migration api
-    resources =  get_resources_from_migration_api(settings['subject_id'])
+    resources = get_resources_from_migration_api(settings['subject_id'])
     resources_by_type = group_resources_by_type(resources)
     num_resources = count_resources(resources_by_type)
 
@@ -115,6 +121,7 @@ def main(main_args):
     function_cb = ndla_utils.run_function_in_environment(settings["env"], "localhost", 30002, settings["task"])
     function_cb(settings)
     sys.exit(0)
+
 
 if __name__ == "__main__":
     main(sys.argv[1:])

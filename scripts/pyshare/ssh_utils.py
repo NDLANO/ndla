@@ -1,0 +1,128 @@
+import json
+import signal
+import random
+import os
+from subprocess import Popen
+from time import sleep, time
+from ndla_boto3 import AWSClient
+import paramiko
+import getpass
+
+_serverlist_file = "/tmp/ndlaservers"
+
+
+def get_servers_uncached(env):
+    def _store_local(servers, env):
+        obj = json.dumps({
+            "updated": int(time()),
+            "servers": servers
+        }, indent=4)
+
+        with open("%s.%s" % (_serverlist_file, env), "w") as f:
+            f.write(obj)
+
+    servers = []
+    AWSClient().login(env)
+    instances = AWSClient().ec2_resource.instances.filter(
+        Filters=[{"Name": "instance-state-name", "Values": ["running"]}])
+    for instance in instances:
+        tags = {k: v for k, v in map(lambda x: (x["Key"].lower(), x["Value"]), getattr(instance, "tags", []))}
+        if tags["environment"] != env:
+            continue
+
+        xstr = lambda s: s or ""
+        entry = {"name": tags["name"],
+                 "public_ip": xstr(instance.public_ip_address),
+                 "private_ip": instance.private_ip_address,
+                 "instance_id": instance.instance_id}
+        servers.append(entry)
+
+    servers = sorted(servers, key=lambda x: x["name"])
+    _store_local(servers, env)
+    return servers
+
+
+def get_servers(env, force_update):
+    def _get_local(env):
+        filename = "%s.%s" % (_serverlist_file, env)
+
+        if not os.path.isfile(filename):
+            return None
+
+        f = open(filename, "r")
+        return json.loads(f.read())
+
+    local_file_update_interval = 60 * 30  # 30 minutes
+    if force_update:
+        return get_servers_uncached(env)
+
+    obj = _get_local(env)
+    if not obj:
+        return get_servers_uncached(env)
+
+    if int(time()) - obj["updated"] > local_file_update_interval:
+        return get_servers_uncached(env)
+
+    return obj["servers"]
+
+
+def build_ssh_into_component_server_command(jumpserver_ip, target_host_private_ip, extra_arguments=None):
+    return ["ssh", "-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/null"] + (extra_arguments or []) + \
+           ["-o", "ProxyCommand ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null ndla@{} nc -w 1 %h 22".format(jumpserver_ip),
+            "ndla@{}".format(target_host_private_ip)]
+
+
+def find_jumpserver(servers):
+    index = [i for i, x in enumerate(servers) if "jumpserver" in x["name"]]
+    if not index:
+        return None
+    return servers.pop(index[0])
+
+
+class NDLASSHTunnel:
+    def __init__(self, env, service_name, remote_bind_addres, remote_bind_port):
+        all_servers = get_servers(env, True)
+        servers = filter(lambda x: service_name.lower() in x["name"].lower(), all_servers)
+        jumpserver = find_jumpserver(all_servers)
+
+        if len(servers) < 1 or not jumpserver:
+            raise Exception("Missing servers for component %s (found %d) or jumpserver (found %d)" % (service_name, len(servers), len(jumpserver)))
+
+        self.local_bind_address = "localhost"
+        self.local_bind_port = random.randint(20000, 40000)
+
+        ssh_forwarding_option = ["-L", "%s:%d:%s:%d" % (self.local_bind_address, self.local_bind_port, remote_bind_addres, remote_bind_port)]
+        self.ssh_command = build_ssh_into_component_server_command(jumpserver["public_ip"], servers[0]["private_ip"], ["-N"] + ssh_forwarding_option)
+
+    def _start(self):
+        self.proc = Popen(self.ssh_command, stdout=open(os.devnull, "w"), stderr=open(os.devnull, "w"))
+        sleep(1.0)
+        return self
+
+    def __enter__(self):
+        return self._start()
+
+    def __exit__(self, exc_type, exc_value, traceback):
+        os.kill(self.proc.pid, signal.SIGINT)
+
+
+class SFTPClient:
+    """Returns an instance of paramiko SFTPClient: http://docs.paramiko.org/en/2.0/api/sftp.html#paramiko.sftp_client.SFTPClient"""
+    def __init__(self, hostname, username):
+        self.hostname = hostname
+        self.username = username
+        self.host_key = None
+
+        host_keys = paramiko.util.load_host_keys(os.path.expanduser('~/.ssh/known_hosts'))
+        if self.hostname in host_keys:
+            hostkeytype = host_keys[self.hostname].keys()[0]
+            self.host_key  = host_keys[self.hostname][hostkeytype]
+
+    def __enter__(self):
+        password = getpass.getpass('Password for %s@%s: ' % (self.username, self.hostname))
+        self.transport = paramiko.Transport((self.hostname, 22))
+        self.transport.connect(self.host_key, self.username, password)
+        return paramiko.SFTPClient.from_transport(self.transport)
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        self.transport.close()
