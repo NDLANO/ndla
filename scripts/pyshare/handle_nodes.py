@@ -21,12 +21,11 @@ def get_migration_api_credentials():
 
 def get_resources_from_migration_api(subject_id):
     user, password = get_migration_api_credentials()
-    response = requests.post("http://knowitapi.ndla.no/contents/fagresources/{}".format(subject_id), auth=(user, password))
+    response = requests.get("http://knowitapi.ndla.no/contents/fagresources/{}".format(subject_id), auth=(user, password))
     json_response = response.json()
 
     if response.status_code != 200:
-        print json_response
-        sys.exit(1)
+        ndla_utils.fail_with_message("Failed to retrieve node ids from migration api. The error was: {}".format(str(json_response)))
     return json_response
 
 
@@ -45,6 +44,10 @@ def group_resources_by_type(resources):
 def count_resources(resources):
     return {x: len(resources[x]) for x in resources.keys()}
 
+# flatten a list of lists
+# e.g flatten_list([[1, 2], [3, 4]]) == [1, 2, 3, 4]
+def flatten_list(lst):
+    return [item for sublist in lst for item in sublist]
 
 def import_node(node_id, host, port, num_retries=1):
     url = "http://{}:{}/intern/import/{}".format(host, port, node_id)
@@ -56,61 +59,30 @@ def import_node(node_id, host, port, num_retries=1):
     raise Exception("Failed to import node {}: HTTP status code={}, message from server={}".format(
         node_id, response.status_code, response.text))
 
+def import_nodes(settings, host, port):
+    # Retrieve a list of resources from the migration api
+    resources = get_resources_from_migration_api(settings['subject_id'])
+    resources_by_type = group_resources_by_type(resources)
+    num_resources = count_resources(resources_by_type)
 
-def import_nodes(node_ids, host, port):
+    num_nodes_to_import = sum(map(lambda type: num_resources.get(type, 0), settings['types_to_import']))
+    ndla_utils.milestone_message("Importing %d nodes to environment %s" % (num_nodes_to_import, settings['env']))
+
+    print json.dumps(num_resources, indent=2)
+    nodes_to_import = flatten_list([resources_by_type.get(node_type, []) for node_type in settings["types_to_import"]])
     try:
         print "{"
-        for node_id in node_ids:
+        # Import loop
+        for node_id in nodes_to_import:
             import_status = import_node(int(node_id), host, port)
             print "\"%s\": %s," % (node_id, import_status)
         print "}"
     except KeyboardInterrupt:
         pass
 
-
-def import_articles(settings):
-    # Retrieve a list of resources from the migration api
-    resources = get_resources_from_migration_api(settings['subject_id'])
-    resources_by_type = group_resources_by_type(resources)
-    num_resources = count_resources(resources_by_type)
-
-    print json.dumps(num_resources, indent=2)
-    num_nodes_to_import = sum(map(lambda type: num_resources[type], settings['types_to_import']))
-    print "Importing %d nodes to environment %s" % (num_nodes_to_import, settings['env'])
-
-    nodes_to_import = flatten_list([resources_by_type[type] for type in settings["types_to_import"]])
-    if settings["env"] is "local":
-        import_nodes(nodes_to_import, "localhost", 30002)
-    else:
-        with NDLASSHTunnel(settings["env"], "article-api", "0", 80) as tunnel:
-            import_nodes(nodes_to_import, tunnel.local_bind_address, tunnel.local_bind_port)
-
-
-# flatten a list of lists
-# e.g flatten_list([[1, 2], [3, 4]]) == [1, 2, 3, 4]
-def flatten_list(lst):
-    return [item for sublist in lst for item in sublist]
-
-
-def list_embed_resources(settings):
-    if settings["env"] is "local":
-        api_url = "http://localhost:30002/intern/embedurls/%s" % settings["subject_id"]
-        embed_urls = requests.get(api_url).json()
-    else:
-        with NDLASSHTunnel(settings["env"], "article-api", "0", 80) as tunnel:
-            host, port = tunnel.local_bind_address, tunnel.local_bind_port
-            api_url = "http://%s:%d/intern/embedurls/%s" % (host, port, settings["subject_id"])
-            embed_urls = requests.get(api_url).json()
-
-    for key in embed_urls:
-        for value in embed_urls[key]:
-            print "http://ndla.no/node/%s - %s" % (key, value)
-
-
 def main(main_args):
     tasks = {
-        "import": import_articles,
-        "listembeds": list_embed_resources
+        "import": import_nodes,
     }
 
     if '--complete' in main_args:
@@ -118,7 +90,7 @@ def main(main_args):
         return
 
     def parse_arguments():
-        importable_types = ["fagstoff", "oppgave", "veiledning", "aktualitet"]
+        importable_types = ["fagstoff", "oppgave", "veiledning", "aktualitet", "emneartikkel"]
 
         parser = argparse.ArgumentParser(description='Import all nodes in a subject')
         parser.add_argument("task", help="The task to perform (%s)" % (" or ".join(tasks.keys())))
@@ -146,7 +118,8 @@ def main(main_args):
         return {"task": tasks[args.task], "types_to_import": types_to_import, "env": args.environment, "subject_id": args.subject_id}
 
     settings = parse_arguments()
-    settings["task"](settings)
+    function_cb = ndla_utils.run_function_in_environment(settings["env"], "localhost", 30002, settings["task"])
+    function_cb(settings)
     sys.exit(0)
 
 
