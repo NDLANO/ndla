@@ -1,10 +1,12 @@
 article-api:
   request-path: /article-api
   prod-enabled: false
+  add_key_auth: false
 
 audio-api:
   request-path: /audio-api
   prod-enabled: false
+  add_key_auth: false
 
 auth:
   name: auth-nodoc
@@ -15,10 +17,12 @@ grep:
   name: grep-nodoc
   request-path: /grep
   prod-enabled: false
+  add_key_auth: false
 
 image-api:
   request-path: /image-api
   prod-enabled: true
+  add_key_auth: false
 
 learningpath-api:
   request-path: /learningpath-api
@@ -33,3 +37,10 @@ taxonomy:
   strip-request-path: true
   upstream-url: http://ndla-taxonomy-test.uarauzeick.eu-central-1.elasticbeanstalk.com
   prod-enabled: false
+
+monitoring:
+  name: monitoring-nodoc
+  request-path: /monitoring
+  prod-enabled: false
+  add_key_auth: false
+  strip-request-path: true

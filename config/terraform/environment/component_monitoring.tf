@@ -57,3 +57,7 @@ module "monitoring-postgres" {
 output "monitoring-postgres" {
   value = "${module.monitoring-postgres.database-details}"
 }
+
+output "monitoring-endpoint" {
+  value = "${module.monitoring-component.endpoint}"
+}
