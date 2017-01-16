@@ -140,7 +140,8 @@ class ApiGateway(object):
                     "name": component_key,
                     "upstream_url": endpoint,
                     "request_path": routing_details.request_path,
-                    "strip_request_path": routing_details.strip_request_path})
+                    "strip_request_path": routing_details.strip_request_path,
+                    "preserve_host": True})
 
             if not create_response.status_code == 201:
                 raise Exception("Error creating component {}. Received status {} and response {}".format(
