@@ -7,6 +7,7 @@ from fabric.context_managers import shell_env
 from termcolor import colored
 
 import ndla_settings as settings
+from ssh_utils import NDLASSHTunnel
 
 def get_local_bind_port(component):
     with open(settings.local_docker_config_file, 'r') as stream:
@@ -83,3 +84,20 @@ class cd:
     def __enter__(self):
         self.old_path = os.getcwd()
         os.chdir(self.path)
+
+# return a callback-function which executes target_function in a specified environment.
+# the function must accept at least a host and a port argument.
+# the host and port parameter must be the two last arguments.
+# ex: def function(settings, host, port)
+def run_function_in_environment(environment, component_name, target_host, target_port, target_function):
+    def functionrunner(*args):
+        if environment == "local":
+            return target_function(*args, host=target_host, port=target_port)
+
+        with NDLASSHTunnel(environment, component_name, target_host, target_port) as tunnel:
+            article_api_address, article_api_port = tunnel.local_bind_address, tunnel.local_bind_port
+
+            ret_value = target_function(*args, host=article_api_address, port=article_api_port)
+            return ret_value
+
+    return functionrunner
