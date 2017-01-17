@@ -12,7 +12,7 @@ from ssh_utils import NDLASSHTunnel
 
 
 def get_migration_api_credentials():
-    migration_yaml_file = "%s/%s/ndla/migration-api.yml" % (ndla_settings.environments_path, ndla_settings.production_environment)
+    migration_yaml_file = "{}/migration-api.yml".format(ndla_settings.remote_docker_config_folder)
     with open(migration_yaml_file, "r") as f:
         config = yaml.load(f)
         environment = {key: value for key, value in map(lambda x: x.split("="), config["migration-api"]["environment"])}
@@ -23,7 +23,6 @@ def get_resources_from_migration_api(subject_id):
     user, password = get_migration_api_credentials()
     response = requests.get("http://knowitapi.ndla.no/contents/fagresources/{}".format(subject_id), auth=(user, password))
     json_response = response.json()
-
     if response.status_code != 200:
         ndla_utils.fail_with_message("Failed to retrieve node ids from migration api. The error was: {}".format(str(json_response)))
     return json_response
@@ -118,7 +117,7 @@ def main(main_args):
         return {"task": tasks[args.task], "types_to_import": types_to_import, "env": args.environment, "subject_id": args.subject_id}
 
     settings = parse_arguments()
-    function_cb = ndla_utils.run_function_in_environment(settings["env"], "localhost", 30002, settings["task"])
+    function_cb = ndla_utils.run_function_in_environment(settings["env"], "article-api", "localhost", 80, settings["task"])
     function_cb(settings)
     sys.exit(0)
 
