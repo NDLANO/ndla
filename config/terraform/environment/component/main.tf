@@ -78,6 +78,11 @@ resource "aws_autoscaling_notification" "slack_autoscaling_notifier" {
 #
 # ELB for autoscaling group
 #
+data "aws_acm_certificate" "ndlano" {
+  domain = "*.ndla.no"
+  statuses = ["ISSUED"]
+}
+
 resource "aws_elb" "instance" {
   count = "${var.resource_count}"
   name                        = "${var.env_name}-${var.component_name}"
@@ -100,6 +105,14 @@ resource "aws_elb" "instance" {
     instance_protocol = "http"
     lb_port           = 8001
     lb_protocol       = "http"
+  }
+
+  listener {
+    instance_port     = 80
+    instance_protocol = "http"
+    lb_port           = 443
+    lb_protocol       = "https"
+    ssl_certificate_id = "${data.aws_acm_certificate.ndlano.arn}"
   }
 
   health_check {
