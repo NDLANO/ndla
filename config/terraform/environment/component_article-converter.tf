@@ -1,9 +1,9 @@
-module "article-oembed-component" {
+module "article-converter-component" {
   source = "./component"
 
   env_name = "${var.env_name}"
-  component_name = "article-oembed"
-  health_check_type = "${lookup(var.health_check_override_map, "article-oembed", "ELB")}" # Opportunity to override when deploying for the first time
+  component_name = "article-converter"
+  health_check_type = "${lookup(var.health_check_override_map, "article-converter", "ELB")}" # Opportunity to override when deploying for the first time
   ami_id = "${var.aws_ubuntu_ami}"
   userdata_instance_path = "${var.cloudinit_path}"
 
