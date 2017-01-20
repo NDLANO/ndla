@@ -45,6 +45,8 @@ def _release_migration_api(codedeploy_path, head_commit_id):
 
 
 def _release(component):
+    if not component in _get_releasable_components():
+        fail_with_message("Component name {} is not releasable. Component has to be one of these: {}".format(component, _get_releasable_components()))
     milestone_message("Releasing component {}".format(component))
     component_name = component.replace("ndla/", "")
     component_dir = os.path.join(settings.ndla_home_path, component_name)
@@ -64,8 +66,10 @@ def _release(component):
             f.write("TAG=%s\n" % head_commit_id)
             f.write("COMPONENT_NAME=%s\n" % (component_name))
 
-        local("cp {}.yml {}/docker-compose.yml".format(os.path.join(settings.remote_docker_config_folder, component), codedeploy_path))
-        local("cp {}/standard-component.yml {}/standard-component.yml".format(settings.remote_docker_config_folder, codedeploy_path))
+        local("cp {}.yml {}/docker-compose.yml".format(os.path.join(settings.remote_docker_config_folder, component),
+                                                       codedeploy_path))
+        local("cp {}/standard-component.yml {}/standard-component.yml".format(settings.remote_docker_config_folder,
+                                                                              codedeploy_path))
 
     if component == "ndla/migration-api":
         _release_migration_api(codedeploy_path, head_commit_id)
@@ -100,8 +104,12 @@ def _list_releases(component):
     print tabulate([latest] + releases, ["Name", "Release date", "Size (MiB)", "ETag"], tablefmt="plain")
 
 
+def _get_releasable_components():
+    return [name for name in get_all_local_components() if not name in ['postgres', 'search-engine']]
+
+
 def main(main_args):
-    components = get_all_local_components()
+    components = _get_releasable_components()
 
     def parse_args(args):
         prog = "ndla release"
