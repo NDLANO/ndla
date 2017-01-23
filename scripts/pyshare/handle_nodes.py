@@ -117,7 +117,7 @@ def _import_images(env, host, port):
     teller = 1
     start = time()
     exceptions = []
-    for image_id in image_ids[:100]:
+    for image_id in image_ids:
         try:
             _import_image(image_id, host, port)
         except Exception as e:
