@@ -19,8 +19,8 @@ from componentinfo import ComponentInfo
 from database import Database
 from deploy import deploy
 from ndla_boto3 import AWSClient
-from ndla_utils import milestone_message, env_folders, autocomplete, fail_with_message, get_all_local_components, \
-    warning_message, password_with_length, error_message, cd
+from ndla_utils import milestone_message, env_folders, autocomplete, fail_with_message, \
+    warning_message, password_with_length, error_message, cd, get_all_aws_components
 from s3 import S3
 from ssh_utils import NDLASSHTunnel
 from terraform_output import TerraformOutput
@@ -68,10 +68,12 @@ def _handle_domain(env_name, action, dns_name=None):
 
     AWSClient().login('prod')  # Endringer i prod-DNS, må logge inn på den kontoen
     # Lener oss på at det bare er én public zone i prod-kontoen
-    prod_zone_id = [zones for zones in AWSClient().route53.list_hosted_zones()['HostedZones'] if zones['Config']['PrivateZone'] is False][0]['Id']
+    prod_zone_id = [zones for zones in AWSClient().route53.list_hosted_zones()['HostedZones'] if
+                    zones['Config']['PrivateZone'] is False][0]['Id']
     change_batch = {'Changes': [{'Action': action, 'ResourceRecordSet': {'Name': dns_name, 'Type': 'NS', 'TTL': 60}}]}
     if action == 'DELETE':
-        nameservers = AWSClient().route53.list_resource_record_sets(HostedZoneId=prod_zone_id, StartRecordName=dns_name, StartRecordType='NS')[
+        nameservers = AWSClient().route53.list_resource_record_sets(HostedZoneId=prod_zone_id, StartRecordName=dns_name,
+                                                                    StartRecordType='NS')[
             'ResourceRecordSets'][0]['ResourceRecords']
         change_batch['Changes'][0]['ResourceRecordSet']['ResourceRecords'] = nameservers
     else:
@@ -94,7 +96,8 @@ def _make_sure_remote_config_is_downloaded(env_name):
 
     if not os.path.isdir(env_path):
         if not _tfstate_exists_remote(env_name):
-            if not confirm("The environment {} does not exist. Do you wish to create it?".format(env_name), default=False):
+            if not confirm("The environment {} does not exist. Do you wish to create it?".format(env_name),
+                           default=False):
                 fail_with_message("Aborting..")
 
         os.mkdir(env_path)
@@ -182,7 +185,7 @@ def _massage_new_components_list(env_name, new_components):
     calculated_new_components = new_components
 
     if 'all' in calculated_new_components:
-        calculated_new_components = get_all_local_components()
+        calculated_new_components = get_all_aws_components()
     calculated_new_components = _filter_component_list(calculated_new_components, env_name)
 
     return calculated_new_components
@@ -247,8 +250,10 @@ def _make_initial_deploys(env_name, components):
                 "Enabling ELB-healthcheck for component {} in environment {}".format(component, env_name))
             autoscaling_data = AWSClient().autoscaling.describe_auto_scaling_groups(
                 AutoScalingGroupNames=[autoscaling_group_name])
-            AWSClient().autoscaling.update_auto_scaling_group(AutoScalingGroupName=autoscaling_group_name, HealthCheckType='ELB',
-                                                              HealthCheckGracePeriod=autoscaling_data[u'AutoScalingGroups'][0][
+            AWSClient().autoscaling.update_auto_scaling_group(AutoScalingGroupName=autoscaling_group_name,
+                                                              HealthCheckType='ELB',
+                                                              HealthCheckGracePeriod=
+                                                              autoscaling_data[u'AutoScalingGroups'][0][
                                                                   u'HealthCheckGracePeriod'])
         else:
             elbs = AWSClient().elb.describe_load_balancers()[u'LoadBalancerDescriptions']
@@ -273,6 +278,7 @@ def _print_accountinfo(env_name):
         '{} - (id:{})'.format(colored(_get_name_tag(vpc.get(u'Tags')), 'cyan'), vpc.get(u'VpcId')) for vpc in
         vpcs.get(u'Vpcs')))
 
+
 def _prepare_monitoring(env_name):
     if env_name != "test":
         return {}
@@ -287,6 +293,7 @@ def _prepare_monitoring(env_name):
             "AWS_SECRET_ACCESS_KEY": grafana_access_keys["grafana_access_key_secret"],
         }
     }
+
 
 def _prepare_secrets(env_name, db_secrets, monitoring_secrets):
     component_secrets = _prepare_component_secrets(env_name)
@@ -365,7 +372,7 @@ def _validate_args(args, available_commands):
             fail_with_message(
                 "Invalid component list: {}. If using 'all' it must be the only item.".format(args.new_components))
     else:
-        available_components = get_all_local_components()
+        available_components = get_all_aws_components()
         for component in args.new_components:
             if component not in available_components:
                 fail_with_message(
@@ -376,7 +383,7 @@ def _validate_args(args, available_commands):
 def main(main_args):
     available_commands = ['plan', 'apply', 'refresh', 'destroy']
     available_envs = _remote_env_folders()
-    components = get_all_local_components()
+    components = get_all_aws_components()
 
     def parse_args(args):
         prog = "ndla aws"

@@ -9,6 +9,7 @@ from termcolor import colored
 import ndla_settings as settings
 from ssh_utils import NDLASSHTunnel
 
+
 def get_local_bind_port(component):
     with open(settings.local_docker_config_file, 'r') as stream:
         yamlcontent = yaml.load(stream)
@@ -34,6 +35,11 @@ def component_environment_path(environment):
 def get_all_local_components():
     components_config = yaml.load(file(settings.local_docker_config_file, "r"))
     return components_config["services"].keys()
+
+
+def get_all_aws_components():
+    return [name.partition(".")[0] for name in os.listdir(settings.remote_docker_config_folder) if
+            not name in ['standard-component.yml', 'migration-api.yml']]
 
 
 def get_component_in_current_dir():

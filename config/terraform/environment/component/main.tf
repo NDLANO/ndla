@@ -78,6 +78,14 @@ resource "aws_autoscaling_notification" "slack_autoscaling_notifier" {
 #
 # ELB for autoscaling group
 #
+# Merk at pt må sertifikater importeres manuelt i hvert miljø (typisk test, prod og staging) hvor de skal brukes.
+# Dette gjøres her: https://eu-central-1.console.aws.amazon.com/acm/home
+#
+data "aws_acm_certificate" "ndlano" {
+  domain = "*.ndla.no"
+  statuses = ["ISSUED"]
+}
+
 resource "aws_elb" "instance" {
   count = "${var.resource_count}"
   name                        = "${var.env_name}-${var.component_name}"
@@ -100,6 +108,14 @@ resource "aws_elb" "instance" {
     instance_protocol = "http"
     lb_port           = 8001
     lb_protocol       = "http"
+  }
+
+  listener {
+    instance_port     = 80
+    instance_protocol = "http"
+    lb_port           = 443
+    lb_protocol       = "https"
+    ssl_certificate_id = "${data.aws_acm_certificate.ndlano.arn}"
   }
 
   health_check {
