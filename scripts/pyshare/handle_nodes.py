@@ -122,6 +122,9 @@ def _import_images(env, host, port):
             _import_image(image_id, host, port)
         except Exception as e:
             exceptions += e
+        except KeyboardInterrupt:
+            break
+
         if teller % 10 == 0:
             duration = time() - start
             tempo = teller / duration
@@ -133,9 +136,11 @@ def _import_images(env, host, port):
                                                                                                                estimate))
         sleep(sleep_value)
         teller += 1
-    milestone_message("Imported {} images. Got the following exceptions".format(len(image_ids)))
-    for exception in exceptions:
-        print exception
+    milestone_message("Imported {} images.".format(len(image_ids)))
+    with open('output.tmp', 'w') as outfile:
+        for exception in exceptions:
+            outfile.write(exception)
+        milestone_message("Wrote {} exceptions to {}".format(len(exceptions), outfile.name))
 
 
 def _setup_image_import(settings):
