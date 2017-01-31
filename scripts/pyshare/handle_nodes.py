@@ -1,4 +1,4 @@
-#!/usr/bin/python
+#!/usr/bin/env python
 
 import argparse
 import json
@@ -9,9 +9,10 @@ import requests
 import sys
 import yaml
 
-from ndla_utils import fail_with_message, milestone_message, autocomplete
+from ndla_utils import fail_with_message, milestone_message
 from ndla_settings import remote_docker_config_folder
 from ssh_utils import NDLASSHTunnel
+import csv
 
 
 def _get_migration_api_credentials():
@@ -142,6 +143,37 @@ def _import_images(env, host, port):
             outfile.write(exception)
         milestone_message("Wrote {} exceptions to {}".format(len(exceptions), outfile.name))
 
+# read csv file and create a list of dictionaries.
+def _read_csv_file(filename):
+    with open(filename) as f:
+        reader = csv.reader(f)
+        quotes = [map(lambda x: x.decode("utf-8").strip(), row) for row in reader]
+        headers = quotes.pop(0)
+
+        def row_to_dict(row, headers):
+            return {headers[i]: row[i] for i in range(0, len(headers))}
+
+        return [row_to_dict(row, headers) for row in quotes]
+
+def _import_articles_from_csv_file(settings, host, port):
+    nodes_to_import = _read_csv_file(settings["file"])
+    output_file_name = "{}.import_results.txt".format(settings["file"])
+
+    milestone_message("Importing {} articles to {}".format(len(nodes_to_import), settings["env"]))
+    milestone_message("Writing list with links to old and new article to file {}".format(output_file_name))
+
+    with open(output_file_name, "w") as output:
+        for row in nodes_to_import:
+            import_status = _import_node(row["nid"], host, port)
+            # Look for the message in the response containing new node id; Success_messages looks like: "Successfully imported node node_id: new_id"
+            success_message = [x for x in import_status["messages"] if "Successfully imported node {}:".format(row["nid"]) in x][0].split()
+
+            node_id, new_id = success_message[-2].replace(":", ""), success_message[-1]
+            if node_id != row["nid"]:
+                fail_with_message("BUG: {} does not equal".format(node_id, row["nid"]))
+
+            print "\"%s\": %s," % (node_id, import_status)
+            print >>output, "http://ndla.no/node/{} - http://ndla-frontend.{}.api.ndla.no/article/{}".format(node_id, settings["env"], new_id)
 
 def _setup_image_import(settings):
     if settings['env'] == "local":
@@ -152,12 +184,16 @@ def _setup_image_import(settings):
 
 
 def _setup_article_import(settings):
+    if settings["file"]:
+        import_function = _import_articles_from_csv_file
+    else:
+        import_function = _import_articles
+
     if settings['env'] == "local":
-        _import_articles(settings, 'localhost', 30002)
+        import_function(settings, 'localhost', 30002)
     else:
         with NDLASSHTunnel(settings['env'], 'article-api', 'localhost', 80) as tunnel:
-            _import_articles(settings, tunnel.local_bind_address, tunnel.local_bind_port)
-
+            import_function(settings, tunnel.local_bind_address, tunnel.local_bind_port)
 
 def main(main_args):
     tasks = {
@@ -175,12 +211,14 @@ def main(main_args):
         parser = argparse.ArgumentParser(description='Import all nodes in a subject')
         parser.add_argument("task", help="The task to perform (%s)" % (" or ".join(tasks.keys())))
         parser.add_argument("environment", help="The target environment")
-        parser.add_argument("subject_id", help="The subject id to import", nargs='?')
         group = parser.add_mutually_exclusive_group()
         group.add_argument("-t", "--type",
                            help="The type of resources to import (fagstoff, oppgave, ...). Default is fagstoff")
         group.add_argument("-a", "--all", action="store_true",
                            help="Import all node types (%s)" % (", ".join(importable_types)))
+        subject_or_file = parser.add_mutually_exclusive_group()
+        subject_or_file.add_argument("-s", "--subject_id", help="The subject id to import")
+        subject_or_file.add_argument("-f", "--file", help="Import nodes where IDS are located in a CSV file")
         args = parser.parse_args(main_args[1:])
 
         if args.all:
@@ -197,13 +235,13 @@ def main(main_args):
             print "Unknown task. Must be one of", tasks.keys()
             sys.exit(1)
 
-        if args.task == 'import_articles' and args.subject_id is None:
-            print "The task import_articles need the argument subject_id to be set"
+        if args.task == 'import_articles' and args.subject_id is None and args.file is None:
+            print "The task import_articles need the argument subject_id or file to be set"
             parser.print_usage()
             sys.exit(1)
 
         return {"task": tasks[args.task], "types_to_import": types_to_import, "env": args.environment,
-                "subject_id": args.subject_id}
+                "subject_id": args.subject_id, "file": args.file}
 
     settings = parse_arguments()
     settings["task"](settings)

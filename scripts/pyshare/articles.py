@@ -34,7 +34,7 @@ def main(main_args):
         return {"task": tasks[args.task], "env": args.environment, "subject_id": args.external_subject_id}
 
     settings = parse_arguments()
-    function_cb = ndla_utils.run_function_in_environment(settings["env"], "localhost", 30002, settings["task"])
+    function_cb = ndla_utils.run_function_in_environment(settings["env"], "article-api", "localhost", 80, settings["task"])
     function_cb(settings)
     sys.exit(0)
 
