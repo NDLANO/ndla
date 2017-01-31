@@ -9,10 +9,9 @@ import requests
 import sys
 import yaml
 
-from ndla_utils import fail_with_message, milestone_message, autocomplete
+from ndla_utils import fail_with_message, milestone_message
 from ndla_settings import remote_docker_config_folder
 from ssh_utils import NDLASSHTunnel
-import ndla_utils
 import csv
 
 
@@ -160,8 +159,8 @@ def _import_articles_from_csv_file(settings, host, port):
     nodes_to_import = _read_csv_file(settings["file"])
     output_file_name = "{}.import_results.txt".format(settings["file"])
 
-    ndla_utils.milestone_message("Importing {} articles to {}".format(len(nodes_to_import), settings["env"]))
-    ndla_utils.milestone_message("Writing list with links to old and new article to file {}".format(output_file_name))
+    milestone_message("Importing {} articles to {}".format(len(nodes_to_import), settings["env"]))
+    milestone_message("Writing list with links to old and new article to file {}".format(output_file_name))
 
     with open(output_file_name, "w") as output:
         for row in nodes_to_import:
@@ -171,7 +170,7 @@ def _import_articles_from_csv_file(settings, host, port):
 
             node_id, new_id = success_message[-2].replace(":", ""), success_message[-1]
             if node_id != row["nid"]:
-                ndla_utils.fail_with_message("BUG: {} does not equal".format(node_id, row["nid"]))
+                fail_with_message("BUG: {} does not equal".format(node_id, row["nid"]))
 
             print "\"%s\": %s," % (node_id, import_status)
             print >>output, "http://ndla.no/node/{} - http://ndla-frontend.{}.api.ndla.no/article/{}".format(node_id, settings["env"], new_id)
