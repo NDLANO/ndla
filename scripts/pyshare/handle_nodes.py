@@ -9,7 +9,7 @@ import requests
 import sys
 import yaml
 
-from ndla_utils import fail_with_message, milestone_message
+from ndla_utils import fail_with_message, milestone_message, autocomplete
 from ndla_settings import remote_docker_config_folder
 from ssh_utils import NDLASSHTunnel
 import csv
