@@ -3,6 +3,8 @@ import os
 import random
 import string
 import yaml
+import datetime
+from time import time
 from fabric.context_managers import shell_env
 from termcolor import colored
 
@@ -64,20 +66,20 @@ def password_with_length(length):
 
 
 def fail_with_message(message):
-    print colored(">>> " + message, "red")
+    print colored(">>> {}".format(message), "red")
     exit(1)
 
 
 def error_message(message):
-    print colored(">>> " + message, "red")
+    print colored(">>> {}".format(message), "red")
 
 
 def milestone_message(message):
-    print colored(">>> " + message, "green")
+    print colored(">>> {}".format(message), "green")
 
 
 def warning_message(message):
-    print colored(">>> " + message, "yellow")
+    print colored(">>> {}".format(message), "yellow")
 
 
 class cd:
@@ -90,3 +92,41 @@ class cd:
     def __enter__(self):
         self.old_path = os.getcwd()
         os.chdir(self.path)
+
+
+class ProgressReport:
+    def __init__(self, num_items, print_progress_for_every_n_item = 10):
+        self._start = time()
+        self._total_num_items = num_items
+        self._items_processed = 0
+
+        self.print_progress_for_every_n_item = print_progress_for_every_n_item
+        self._last_status_print = 0
+
+    def finished(self):
+        return self._items_processed >= self._total_num_items
+
+    def update_progress(self, items_processed):
+        self._items_processed += items_processed
+
+        self._last_status_print += items_processed
+        if self._last_status_print >= self.print_progress_for_every_n_item or self.finished():
+            self._last_status_print = 0
+            milestone_message(self)
+
+    def processed_one(self):
+        self.update_progress(1)
+
+    def __str__(self):
+        duration = time() - self._start
+        tempo = self._items_processed / duration
+        estimate = datetime.datetime.now() + datetime.timedelta(seconds=((self._total_num_items-self._items_processed)/tempo))
+
+        if self.finished():
+            return "Imported {} items in {} seconds. Finished on {}".format(self._total_num_items, duration, datetime.datetime.now())
+
+        return "Imported {}/{} items in {:.1f} seconds. {:.2f} items per second. Estimated end time is {}".format(self._items_processed,
+                                                                                                                  self._total_num_items,
+                                                                                                                  duration,
+                                                                                                                  tempo,
+                                                                                                                  estimate)

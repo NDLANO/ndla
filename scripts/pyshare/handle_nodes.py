@@ -2,17 +2,17 @@
 
 import argparse
 import json
-from time import sleep, time
+from time import sleep
 
 import datetime
 import requests
 import sys
 import yaml
+import csv
 
-from ndla_utils import fail_with_message, milestone_message, autocomplete
+from ndla_utils import fail_with_message, milestone_message, autocomplete, ProgressReport
 from ndla_settings import remote_docker_config_folder
 from ssh_utils import NDLASSHTunnel
-import csv
 
 
 def _get_migration_api_credentials():
@@ -67,26 +67,71 @@ def _import_node(node_id, host, port, num_retries=1):
         node_id, response.status_code, response.text))
 
 
+# read csv file and create a list of dictionaries.
+def _read_csv_file(filename):
+    with open(filename) as f:
+        reader = csv.reader(f)
+        quotes = [map(lambda x: x.decode("utf-8").strip(), row) for row in reader]
+        headers = quotes.pop(0)
+
+        def row_to_dict(row, headers):
+            return {headers[i]: row[i] for i in range(0, len(headers))}
+
+        return [row_to_dict(row, headers) for row in quotes]
+
+
+def _import_articles_from_csv_file(settings, host, port):
+    nodes_to_import = _read_csv_file(settings["file"])
+    links_file_name = "{}.import_results.txt".format(settings["file"])
+    log_file_name = "{}-article-import.log".format(datetime.datetime.now())
+
+    milestone_message("Importing {} articles to {}".format(len(nodes_to_import), settings["env"]))
+    milestone_message("Writing list with links to old and new article to file {}".format(links_file_name))
+    milestone_message("Writing import log to {}".format(log_file_name))
+
+    progress = ProgressReport(len(nodes_to_import))
+
+    with open(links_file_name, "w") as links_ouput, open(log_file_name, "w") as log_ouput:
+        for row in nodes_to_import:
+            import_status = _import_node(row["nid"], host, port)
+            # Look for the message in the response containing new node id; Success_messages looks like: "Successfully imported node node_id: new_id"
+            success_message = [x for x in import_status["messages"] if "Successfully imported node {}:".format(row["nid"]) in x][0].split()
+
+            node_id, new_id = success_message[-2].replace(":", ""), success_message[-1]
+            if node_id != row["nid"]:
+                fail_with_message("BUG: {} does not equal".format(node_id, row["nid"]))
+
+            print >>log_ouput, "\"%s\": %s," % (node_id, import_status)
+            print >>links_ouput, "http://ndla.no/node/{} - http://ndla-frontend.{}.api.ndla.no/article/{}".format(node_id, settings["env"], new_id)
+            progress.processed_one()
+
+
 def _import_articles(settings, host, port):
     # Retrieve a list of resources from the migration api
     resources = _get_resources_from_migration_api(settings['subject_id'])
     resources_by_type = _group_resources_by_type(resources)
     num_resources = _count_resources(resources_by_type)
+    log_file_name = "{}-article-import.log".format(datetime.datetime.now())
 
     num_nodes_to_import = sum(map(lambda type: num_resources.get(type, 0), settings['types_to_import']))
     milestone_message("Importing %d nodes to environment %s" % (num_nodes_to_import, settings['env']))
+    milestone_message("Writing import log to {}".format(log_file_name))
+    progress = ProgressReport(num_nodes_to_import)
 
     print json.dumps(num_resources, indent=2)
     nodes_to_import = _flatten_list([resources_by_type.get(node_type, []) for node_type in settings["types_to_import"]])
-    try:
-        print "{"
-        # Import loop
-        for node_id in nodes_to_import:
-            import_status = _import_node(int(node_id), host, port)
-            print "\"%s\": %s," % (node_id, import_status)
-        print "}"
-    except KeyboardInterrupt:
-        pass
+    with open(log_file_name, "w") as log_output:
+        try:
+            print >>log_output, "{"
+            # Import loop
+            for node_id in nodes_to_import:
+                import_status = _import_node(int(node_id), host, port)
+                print >>log_output, "\"%s\": %s," % (node_id, import_status)
+                progress.processed_one()
+
+            print >>log_output, "}"
+        except KeyboardInterrupt:
+            pass
 
 
 def _get_all_images_from_migration_api():
@@ -115,65 +160,25 @@ def _import_images(env, host, port):
     image_ids = _get_all_images_from_migration_api()
     milestone_message("Importing {} images to {}. ({}:{})".format(len(image_ids), env, host, port))
     milestone_message("Sleeping {} seconds between each import".format(sleep_value))
-    teller = 1
-    start = time()
+    progress = ProgressReport(len(image_ids))
+
     exceptions = []
     for image_id in image_ids:
         try:
             _import_image(image_id, host, port)
+            progress.processed_one()
         except Exception as e:
             exceptions += e
         except KeyboardInterrupt:
             break
 
-        if teller % 10 == 0:
-            duration = time() - start
-            tempo = teller / duration
-            estimate = datetime.datetime.now() + datetime.timedelta(seconds=((len(image_ids)-teller)/tempo))
-            milestone_message(
-                "Have imported {} images in {} seconds. {} images per second. Estimated end time is {}".format(teller,
-                                                                                                               duration,
-                                                                                                               tempo,
-                                                                                                               estimate))
         sleep(sleep_value)
-        teller += 1
-    milestone_message("Imported {} images.".format(len(image_ids)))
+
     with open('output.tmp', 'w') as outfile:
         for exception in exceptions:
             outfile.write(exception)
         milestone_message("Wrote {} exceptions to {}".format(len(exceptions), outfile.name))
 
-# read csv file and create a list of dictionaries.
-def _read_csv_file(filename):
-    with open(filename) as f:
-        reader = csv.reader(f)
-        quotes = [map(lambda x: x.decode("utf-8").strip(), row) for row in reader]
-        headers = quotes.pop(0)
-
-        def row_to_dict(row, headers):
-            return {headers[i]: row[i] for i in range(0, len(headers))}
-
-        return [row_to_dict(row, headers) for row in quotes]
-
-def _import_articles_from_csv_file(settings, host, port):
-    nodes_to_import = _read_csv_file(settings["file"])
-    output_file_name = "{}.import_results.txt".format(settings["file"])
-
-    milestone_message("Importing {} articles to {}".format(len(nodes_to_import), settings["env"]))
-    milestone_message("Writing list with links to old and new article to file {}".format(output_file_name))
-
-    with open(output_file_name, "w") as output:
-        for row in nodes_to_import:
-            import_status = _import_node(row["nid"], host, port)
-            # Look for the message in the response containing new node id; Success_messages looks like: "Successfully imported node node_id: new_id"
-            success_message = [x for x in import_status["messages"] if "Successfully imported node {}:".format(row["nid"]) in x][0].split()
-
-            node_id, new_id = success_message[-2].replace(":", ""), success_message[-1]
-            if node_id != row["nid"]:
-                fail_with_message("BUG: {} does not equal".format(node_id, row["nid"]))
-
-            print "\"%s\": %s," % (node_id, import_status)
-            print >>output, "http://ndla.no/node/{} - http://ndla-frontend.{}.api.ndla.no/article/{}".format(node_id, settings["env"], new_id)
 
 def _setup_image_import(settings):
     if settings['env'] == "local":
