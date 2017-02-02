@@ -108,11 +108,11 @@ def _import_articles_from_csv_file(settings, host, port):
 
                 print >>log_ouput, "\"%s\": %s," % (node_id, import_status)
                 print >>links_ouput, "http://ndla.no/node/{} - http://ndla-frontend.{}.api.ndla.no/article/{}".format(node_id, settings["env"], new_id)
-                progress.processed_one()
             except Exception as e:
                 exceptions += e
             except KeyboardInterrupt:
                 break
+            progress.processed_one()
 
     with open(exceptions_file_name, "w") as outfile:
         outfile.write(json.dumps(exceptions, indent=2))
@@ -142,11 +142,11 @@ def _import_articles(settings, host, port):
             try:
                 import_status = _import_node(int(node_id), host, port)
                 print >>log_output, "\"%s\": %s," % (node_id, import_status)
-                progress.processed_one()
             except Exception as e:
                 exceptions += e
             except KeyboardInterrupt:
                 break
+            progress.processed_one()
         print >>log_output, "}"
 
     with open(exceptions_file_name, "w") as outfile:
