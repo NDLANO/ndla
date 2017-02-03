@@ -14,6 +14,7 @@ from ndla_utils import fail_with_message, milestone_message, autocomplete, Progr
 from ndla_settings import remote_docker_config_folder
 from ssh_utils import NDLASSHTunnel
 
+_importable_article_types = ["fagstoff", "oppgave", "veiledning", "aktualitet", "emneartikkel"]
 
 def _get_migration_api_credentials():
     migration_yaml_file = "{}/migration-api.yml".format(remote_docker_config_folder)
@@ -81,29 +82,40 @@ def _read_csv_file(filename):
 
 
 def _import_articles_from_csv_file(settings, host, port):
-    nodes_to_import = _read_csv_file(settings["file"])
+    nodes_to_import = filter(lambda x: x["type"] in _importable_article_types, _read_csv_file(settings["file"]))
     links_file_name = "{}.import_results.txt".format(settings["file"])
     log_file_name = "{}-article-import.log".format(datetime.datetime.now())
+    exceptions_file_name = "{}-article-import_exceptions.log".format(datetime.datetime.now())
 
     milestone_message("Importing {} articles to {}".format(len(nodes_to_import), settings["env"]))
     milestone_message("Writing list with links to old and new article to file {}".format(links_file_name))
     milestone_message("Writing import log to {}".format(log_file_name))
+    milestone_message("Writing exceptions log to {}".format(exceptions_file_name))
 
     progress = ProgressReport(len(nodes_to_import))
+    exceptions = []
 
     with open(links_file_name, "w") as links_ouput, open(log_file_name, "w") as log_ouput:
         for row in nodes_to_import:
-            import_status = _import_node(row["nid"], host, port)
-            # Look for the message in the response containing new node id; Success_messages looks like: "Successfully imported node node_id: new_id"
-            success_message = [x for x in import_status["messages"] if "Successfully imported node {}:".format(row["nid"]) in x][0].split()
+            try:
+                import_status = _import_node(row["nid"], host, port)
+                # Look for the message in the response containing new node id; Success_messages looks like: "Successfully imported node node_id: new_id"
+                success_message = [x for x in import_status["messages"] if "Successfully imported node {}:".format(row["nid"]) in x][0].split()
 
-            node_id, new_id = success_message[-2].replace(":", ""), success_message[-1]
-            if node_id != row["nid"]:
-                fail_with_message("BUG: {} does not equal".format(node_id, row["nid"]))
+                node_id, new_id = success_message[-2].replace(":", ""), success_message[-1]
+                if node_id != row["nid"]:
+                    fail_with_message("BUG: {} does not equal".format(node_id, row["nid"]))
 
-            print >>log_ouput, "\"%s\": %s," % (node_id, import_status)
-            print >>links_ouput, "http://ndla.no/node/{} - http://ndla-frontend.{}.api.ndla.no/article/{}".format(node_id, settings["env"], new_id)
+                print >>log_ouput, "\"%s\": %s," % (node_id, import_status)
+                print >>links_ouput, "http://ndla.no/node/{} - http://ndla-frontend.{}.api.ndla.no/article/{}".format(node_id, settings["env"], new_id)
+            except Exception as e:
+                exceptions += e
+            except KeyboardInterrupt:
+                break
             progress.processed_one()
+
+    with open(exceptions_file_name, "w") as outfile:
+        outfile.write(json.dumps(exceptions, indent=2))
 
 
 def _import_articles(settings, host, port):
@@ -112,27 +124,33 @@ def _import_articles(settings, host, port):
     resources_by_type = _group_resources_by_type(resources)
     num_resources = _count_resources(resources_by_type)
     log_file_name = "{}-article-import.log".format(datetime.datetime.now())
+    exceptions_file_name = "{}-article-import_exceptions.log".format(datetime.datetime.now())
 
     num_nodes_to_import = sum(map(lambda type: num_resources.get(type, 0), settings['types_to_import']))
     milestone_message("Importing %d nodes to environment %s" % (num_nodes_to_import, settings['env']))
     milestone_message("Writing import log to {}".format(log_file_name))
+    milestone_message("Writing exceptions log to {}".format(exceptions_file_name))
     progress = ProgressReport(num_nodes_to_import)
 
     print json.dumps(num_resources, indent=2)
+    exceptions = []
     nodes_to_import = _flatten_list([resources_by_type.get(node_type, []) for node_type in settings["types_to_import"]])
     with open(log_file_name, "w") as log_output:
-        try:
-            print >>log_output, "{"
-            # Import loop
-            for node_id in nodes_to_import:
+        print >>log_output, "{"
+        # Import loop
+        for node_id in nodes_to_import:
+            try:
                 import_status = _import_node(int(node_id), host, port)
                 print >>log_output, "\"%s\": %s," % (node_id, import_status)
-                progress.processed_one()
+            except Exception as e:
+                exceptions += e
+            except KeyboardInterrupt:
+                break
+            progress.processed_one()
+        print >>log_output, "}"
 
-            print >>log_output, "}"
-        except KeyboardInterrupt:
-            pass
-
+    with open(exceptions_file_name, "w") as outfile:
+        outfile.write(json.dumps(exceptions, indent=2))
 
 def _get_all_images_from_migration_api():
     user, password = _get_migration_api_credentials()
@@ -211,8 +229,6 @@ def main(main_args):
         return
 
     def parse_arguments():
-        importable_types = ["fagstoff", "oppgave", "veiledning", "aktualitet", "emneartikkel"]
-
         parser = argparse.ArgumentParser(description='Import all nodes in a subject')
         parser.add_argument("task", help="The task to perform (%s)" % (" or ".join(tasks.keys())))
         parser.add_argument("environment", help="The target environment")
@@ -220,21 +236,21 @@ def main(main_args):
         group.add_argument("-t", "--type",
                            help="The type of resources to import (fagstoff, oppgave, ...). Default is fagstoff")
         group.add_argument("-a", "--all", action="store_true",
-                           help="Import all node types (%s)" % (", ".join(importable_types)))
+                           help="Import all node types (%s)" % (", ".join(_importable_article_types)))
         subject_or_file = parser.add_mutually_exclusive_group()
         subject_or_file.add_argument("-s", "--subject_id", help="The subject id to import")
         subject_or_file.add_argument("-f", "--file", help="Import nodes where IDS are located in a CSV file")
         args = parser.parse_args(main_args[1:])
 
         if args.all:
-            types_to_import = importable_types
+            types_to_import = _importable_article_types
         elif args.type:
-            if args.type not in importable_types:
-                print "Unknown node type %s. Valid types are '%s'" % (args.type, ", ".join(importable_types))
+            if args.type not in _importable_article_types:
+                print "Unknown node type %s. Valid types are '%s'" % (args.type, ", ".join(_importable_article_types))
                 sys.exit(1)
             types_to_import = [args.type]
         else:
-            types_to_import = importable_types
+            types_to_import = _importable_article_types
 
         if args.task not in tasks.keys():
             print "Unknown task. Must be one of", tasks.keys()
