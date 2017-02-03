@@ -96,8 +96,9 @@ resource "aws_elb" "instance" {
     interval      = 60
   }
 
+  # Http-trafikk rutes til port 79 for å redirigeres til https
   listener {
-    instance_port     = 80
+    instance_port     = 79
     instance_protocol = "http"
     lb_port           = 80
     lb_protocol       = "http"
@@ -110,6 +111,7 @@ resource "aws_elb" "instance" {
     lb_protocol       = "http"
   }
 
+  # Https-trafikk rutes til port 80
   listener {
     instance_port     = 80
     instance_protocol = "http"
