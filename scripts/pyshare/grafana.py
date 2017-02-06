@@ -5,7 +5,7 @@ import requests
 from termcolor import cprint
 
 import ndla_settings as settings
-from ndla_utils import milestone_message, warning_message, error_message
+from ndla_utils import milestone_message, error_message
 
 _username, _password = "admin", "***REMOVED***"
 

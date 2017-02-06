@@ -19,6 +19,7 @@ class AWSClient(object):
     __metaclass__ = Singleton
 
     def __init__(self):
+        self._aws_origcreds = None
         self._delete_values()
 
     def _delete_values(self):
@@ -36,6 +37,10 @@ class AWSClient(object):
         """Called in order to login to separate AWS accounts.
         Necessary before applying terraform commands as well, and thus separated into an own function rather than including in __init__"""
         self._delete_values()  # If relogin, clients must be invalidated.
+        if not self._aws_origcreds:
+            self._aws_origcreds = dict(aws_access_key_id=os.environ.get('AWS_ACCESS_KEY_ID'),
+                                       aws_secret_access_key=os.environ.get('AWS_SECRET_ACCESS_KEY'),
+                                       aws_session_token=os.environ.get('AWS_SESSION_TOKEN'))
         if settings.aws_accounts.get(env_name):
             role_arn = "arn:aws:iam::{}:role/adminAccess".format(settings.aws_accounts.get(env_name))
             client = boto3.client('sts')
@@ -43,6 +48,10 @@ class AWSClient(object):
             os.environ['AWS_ACCESS_KEY_ID'] = response.get('Credentials').get('AccessKeyId')
             os.environ['AWS_SESSION_TOKEN'] = response.get('Credentials').get('SessionToken')
             os.environ['AWS_SECRET_ACCESS_KEY'] = response.get('Credentials').get('SecretAccessKey')
+        else:
+            os.environ['AWS_ACCESS_KEY_ID'] = self._aws_origcreds['aws_access_key_id']
+            os.environ['AWS_SESSION_TOKEN'] = self._aws_origcreds['aws_session_token'] or ""
+            os.environ['AWS_SECRET_ACCESS_KEY'] = self._aws_origcreds['aws_secret_access_key']
 
         self._aws_creds = dict(aws_access_key_id=os.environ.get('AWS_ACCESS_KEY_ID'),
                                aws_secret_access_key=os.environ.get('AWS_SECRET_ACCESS_KEY'),
