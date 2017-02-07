@@ -46,7 +46,7 @@ def add_data_source(env_name):
     valid_accounts = ["test"] + settings.aws_accounts.keys()
     if env_name not in valid_accounts:
         milestone_message(
-            "Environment {} is not a separate account ({}). Data source will not be added".format(env_name,
+            "Environment {} is not a separate account (these are: {}). Data source will not be added".format(env_name,
                                                                                                   valid_accounts))
         return
 
