@@ -1,6 +1,6 @@
 # Component security group
 resource "aws_security_group" "component" {
-  count = "${var.resource_count}"
+  count = "${var.poor_mans_module_count}"
   name        = "${var.component_name}-security_group"
   description = "Security rules for ${var.component_name} instances"
   vpc_id      = "${var.vpc_id}"
@@ -13,7 +13,7 @@ resource "aws_security_group" "component" {
 }
 
 resource "aws_security_group_rule" "component-outbound" {
-  count = "${var.resource_count}"
+  count = "${var.poor_mans_module_count}"
   type = "egress"
   from_port = 0
   to_port = 0
@@ -24,7 +24,7 @@ resource "aws_security_group_rule" "component-outbound" {
 }
 
 resource "aws_security_group_rule" "ssh-component" {
-  count = "${var.resource_count}"
+  count = "${var.poor_mans_module_count}"
   type = "ingress"
   from_port = 22
   to_port = 22
@@ -36,7 +36,7 @@ resource "aws_security_group_rule" "ssh-component" {
 
 # Instances can only accept traffic on port 79 (for redirection) and port 80 from the ELB
 resource "aws_security_group_rule" "elb-component" {
-  count = "${var.resource_count}"
+  count = "${var.poor_mans_module_count}"
   type = "ingress"
   from_port = 79
   to_port = 80
@@ -48,7 +48,7 @@ resource "aws_security_group_rule" "elb-component" {
 
 # ELB security group
 resource "aws_security_group" "elb" {
-  count = "${var.resource_count}"
+  count = "${var.poor_mans_module_count}"
   name = "${var.component_name}-elb-security_group"
   description = "Security rules for ${var.component_name} ELB"
   vpc_id = "${var.vpc_id}"
@@ -61,29 +61,29 @@ resource "aws_security_group" "elb" {
 }
 
 resource "aws_security_group_rule" "world-elb-http" {
-  count = "${var.resource_count}"
+  count = "${var.poor_mans_module_count}"
   type = "ingress"
   from_port = 80
   to_port = 80
   protocol = "tcp"
 
   security_group_id = "${aws_security_group.elb.id}"
-  cidr_blocks = [ "${var.elb_ingress_cidr}" ]
+  cidr_blocks = ["0.0.0.0/0"]
 }
 
 resource "aws_security_group_rule" "world-elb-https" {
-  count = "${var.resource_count}"
+  count = "${var.poor_mans_module_count}"
   type = "ingress"
   from_port = 443
   to_port = 443
   protocol = "tcp"
 
   security_group_id = "${aws_security_group.elb.id}"
-  cidr_blocks = [ "${var.elb_ingress_cidr}" ]
+  cidr_blocks = ["0.0.0.0/0"]
 }
 
 resource "aws_security_group_rule" "elb-outbound" {
-  count = "${var.resource_count}"
+  count = "${var.poor_mans_module_count}"
   type = "egress"
   from_port = 0
   to_port = 0

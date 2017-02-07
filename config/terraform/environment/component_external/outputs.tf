@@ -3,7 +3,7 @@ output "host_name" {
 }
 
 output "endpoint" {
-  value = "${aws_route53_record.instance.name}.${var.route53_name}"
+  value = "${aws_route53_record.instance.name}.${var.route53_public_zone_name}"
 }
 
 output "instance_security_group_id" {

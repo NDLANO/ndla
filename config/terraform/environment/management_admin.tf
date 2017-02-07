@@ -33,7 +33,7 @@ resource "aws_security_group" "jumpserver_security" {
     from_port   = 0
     to_port     = 0
     protocol    = "-1"
-    cidr_blocks = [ "${var.global_cidr}" ]
+    cidr_blocks = ["0.0.0.0/0"]
   }
 
   tags {

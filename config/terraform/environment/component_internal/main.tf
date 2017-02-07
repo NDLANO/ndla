@@ -2,13 +2,13 @@
 # Configuration for instances created by autoscaling
 #
 resource "aws_launch_configuration" "instance" {
-  count = "${var.resource_count}"
+  count = "${var.poor_mans_module_count}"
   name_prefix                 = "${var.env_name}-${var.component_name}-"
   image_id                    = "${var.ami_id}"
   instance_type               = "${var.instance_type}"
   enable_monitoring           = false
-  associate_public_ip_address = "${var.associate_public_ip_address}"
-  iam_instance_profile        = "${var.instance_profile_id}"
+  associate_public_ip_address = false
+  iam_instance_profile        = "${var.system_auth_instance_profile_id}"
   security_groups             = [ "${aws_security_group.component.id}" ]
 
   lifecycle {
@@ -26,7 +26,7 @@ data "template_file" "instance-init" {
 }
 
 resource "aws_autoscaling_group" "instance" {
-  count = "${var.resource_count}"
+  count = "${var.poor_mans_module_count}"
   name                      = "${var.env_name}-${var.component_name}"
   launch_configuration      = "${aws_launch_configuration.instance.name}"
 
@@ -37,9 +37,9 @@ resource "aws_autoscaling_group" "instance" {
   max_size                  = "${var.autoscaling_max_size}"
   min_size                  = "${var.autoscaling_min_size}"
   health_check_grace_period = "${var.autoscaling_grace_period}"
-  health_check_type         = "${var.health_check_type}"
+  health_check_type         = "${var.autoscaling_health_check_function}"
   load_balancers            = [ "${aws_elb.instance.name}" ]
-  vpc_zone_identifier       = [ "${split(",", var.subnets)}" ]
+  vpc_zone_identifier       = [ "${split(",", var.private_subnets)}" ]
 
   tag {
     key                 = "Customer"
@@ -62,7 +62,7 @@ resource "aws_autoscaling_group" "instance" {
 }
 
 resource "aws_autoscaling_notification" "slack_autoscaling_notifier" {
-  count = "${var.resource_count}"
+  count = "${var.poor_mans_module_count}"
   group_names   = [ "${aws_autoscaling_group.instance.name}" ]
 
   notifications = [
@@ -72,7 +72,7 @@ resource "aws_autoscaling_notification" "slack_autoscaling_notifier" {
     "autoscaling:EC2_INSTANCE_TERMINATE_ERROR",
     "autoscaling:TEST_NOTIFICATION" ]
 
-  topic_arn     = "${var.autoscaling_sns_arn}"
+  topic_arn     = "${var.autoscaling_notification_arn}"
 }
 
 #
@@ -87,7 +87,7 @@ data "aws_acm_certificate" "ndlano" {
 }
 
 resource "aws_elb" "instance" {
-  count = "${var.resource_count}"
+  count = "${var.poor_mans_module_count}"
   name                        = "${var.env_name}-${var.component_name}"
 
   access_logs {
@@ -96,9 +96,9 @@ resource "aws_elb" "instance" {
     interval      = 60
   }
 
-  # Http-trafikk rutes til port 79 for å redirigeres til https
+  # Intern http-trafikk rutes tvers igjennom
   listener {
-    instance_port     = 79
+    instance_port     = 80
     instance_protocol = "http"
     lb_port           = 80
     lb_protocol       = "http"
@@ -111,15 +111,6 @@ resource "aws_elb" "instance" {
     lb_protocol       = "http"
   }
 
-  # Https-trafikk rutes til port 80
-  listener {
-    instance_port     = 80
-    instance_protocol = "http"
-    lb_port           = 443
-    lb_protocol       = "https"
-    ssl_certificate_id = "${data.aws_acm_certificate.ndlano.arn}"
-  }
-
   health_check {
     healthy_threshold   = 2
     unhealthy_threshold = 2
@@ -129,12 +120,12 @@ resource "aws_elb" "instance" {
   }
 
   security_groups             = [ "${aws_security_group.elb.id}" ]
-  subnets                     = [ "${split(",", var.elb_subnets)}" ]
+  subnets                     = [ "${split(",", var.private_subnets)}" ]
   cross_zone_load_balancing   = true
   idle_timeout                = 400
   connection_draining         = true
   connection_draining_timeout = 400
-  internal                    = "${var.internal_elb}"
+  internal                    = true
 
   tags {
     Customer    = "NDLA"
@@ -147,15 +138,15 @@ resource "aws_elb" "instance" {
 # Codedeploy configuration for all instances inn autoscaling group
 #
 resource "aws_codedeploy_app" "instance" {
-  count = "${var.resource_count}"
+  count = "${var.poor_mans_module_count}"
   name = "${var.env_name}.${var.component_name}"
 }
 
 resource "aws_codedeploy_deployment_group" "instance" {
-  count = "${var.resource_count}"
+  count = "${var.poor_mans_module_count}"
   deployment_group_name  = "${var.env_name}.${var.component_name}"
   app_name               = "${aws_codedeploy_app.instance.name}"
-  service_role_arn       = "${var.codedeploy_service_role}"
+  service_role_arn       = "${var.codedeploy_auth_role}"
 
   deployment_config_name = "CodeDeployDefault.OneAtATime"
   autoscaling_groups     = [ "${aws_autoscaling_group.instance.name}" ]
@@ -164,7 +155,7 @@ resource "aws_codedeploy_deployment_group" "instance" {
     trigger_events     = [ "DeploymentStart", "DeploymentSuccess", "DeploymentFailure", "DeploymentStop",
       "InstanceStart", "InstanceSuccess", "InstanceFailure" ]
     trigger_name       = "${var.component_name}-deployment"
-    trigger_target_arn = "${var.deployment_sns_arn}"
+    trigger_target_arn = "${var.deployment_notification_arn}"
   }
 }
 
@@ -172,22 +163,9 @@ resource "aws_codedeploy_deployment_group" "instance" {
 # Route 53 record
 #
 resource "aws_route53_record" "instance" {
-  count = "${var.resource_count}"
-  zone_id = "${var.route53_id}"
+  count = "${var.poor_mans_module_count}"
+  zone_id = "${var.route53_private_zone_id}"
   name    = "${var.component_name}"
-  type    = "A"
-
-  alias {
-    name                   = "${aws_elb.instance.dns_name}"
-    zone_id                = "${aws_elb.instance.zone_id}"
-    evaluate_target_health = true
-  }
-}
-# If proxy component, maps it to root of domain as well (inspired by https://blog.gruntwork.io/terraform-tips-tricks-loops-if-statements-and-gotchas-f739bbae55f9#.nx713vro8)
-resource "aws_route53_record" "root_record" {
-  count = "${replace(replace(var.component_name, "proxy", "1"), "/^[^1].*/", "0")}"
-  zone_id = "${var.route53_id}"
-  name    = ""
   type    = "A"
 
   alias {
