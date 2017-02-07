@@ -1,4 +1,4 @@
-module "article-oembed-component" {
+module "article-converter-component" {
   source = "./component_internal"
 
   env_name = "${var.env_name}"
@@ -13,7 +13,7 @@ module "article-oembed-component" {
   autoscaling_notification_arn = "${aws_sns_topic.autoscaling.arn}"
   codedeploy_auth_role = "${aws_iam_role.codedeploy_service_role.arn}"
 
-  component_name = "article-oembed"
-  autoscaling_health_check_function = "${lookup(var.health_check_override_map, "article-oembed", "ELB")}" # Opportunity to override when deploying for the first time
+  component_name = "article-converter"
+  autoscaling_health_check_function = "${lookup(var.health_check_override_map, "article-converter", "ELB")}" # Opportunity to override when deploying for the first time
   system_auth_instance_profile_id = "${aws_iam_instance_profile.nonsearch_component_instance_profile.id}"
 }

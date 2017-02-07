@@ -11,11 +11,11 @@ _username, _password = "admin", "***REMOVED***"
 
 
 def _api_get(resource):
-    return requests.get("http://{}/{}".format(settings.grafana_host, resource), auth=(_username, _password))
+    return requests.get("https://{}/{}".format(settings.grafana_host, resource), auth=(_username, _password))
 
 
 def _api_post(resource, data):
-    return requests.post("http://{}/{}".format(settings.grafana_host, resource), auth=(_username, _password), json=data)
+    return requests.post("https://{}/{}".format(settings.grafana_host, resource), auth=(_username, _password), json=data)
 
 
 def _get_grafana_data_sources():
