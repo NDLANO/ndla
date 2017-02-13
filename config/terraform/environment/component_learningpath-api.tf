@@ -1,5 +1,5 @@
 module "learningpath-api-component" {
-  source = "./component_internal"
+  source = "./component_private"
 
   env_name = "${var.env_name}"
   accesslogs_bucketname = "${var.env_name}${var.elb_accesslogs_bucketname_suffix}"

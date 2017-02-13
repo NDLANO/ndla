@@ -1,5 +1,5 @@
 module "learningpath-frontend-component" {
-  source = "./component_external"
+  source = "./component_public"
 
   env_name = "${var.env_name}"
   accesslogs_bucketname = "${var.env_name}${var.elb_accesslogs_bucketname_suffix}"
