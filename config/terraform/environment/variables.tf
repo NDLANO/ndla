@@ -2,8 +2,8 @@ variable "env_name" {}
 
 variable "aws_availability_zone_a" { default = "eu-central-1a" }
 variable "aws_availability_zone_b" { default = "eu-central-1b" }
-variable "aws_ubuntu_ami" { default = "ami-0aa96465" } // Generelt for alle servere pt.
-variable "aws_jumpserver_ami" { default = "ami-3caf6253" }
+variable "aws_ubuntu_ami" { default = "ami-9031faff" } // Generelt for alle servere pt.
+variable "aws_jumpserver_ami" { default = "ami-9631faf9" }
 
 variable "vpc_cidr" { default = "10.0.0.0/16" }
 variable "management_cidr" { default = "10.0.0.0/24" }
