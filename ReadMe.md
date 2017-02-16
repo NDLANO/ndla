@@ -6,6 +6,9 @@ Contains scripts used for administrative tasks for the ndla components.
 The scripts follows the [sub pattern from 37 signals](https://github.com/basecamp/sub)
 
 ### Setup environment
+
+For sbt to work as expected with nexus etc. use Java 8.
+
 The following needs to be added to your `~/.bash_profile`
 
     # Path to where NDLA-repos are located. E.g:
