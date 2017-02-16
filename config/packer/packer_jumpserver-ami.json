@@ -6,7 +6,7 @@
       "instance_type": "t2.nano",
       "region": "eu-central-1",
       "secret_key": "{{user `aws_secret_key`}}",
-      "source_ami": "ami-cc8441a3",
+      "source_ami": "ami-b3ac65dc",
       "ssh_username": "admin",
       "type": "amazon-ebs",
       "ami_users": ["950645517739", "360689109834", "784120951859"]

@@ -8,7 +8,7 @@
     "access_key": "{{user `aws_access_key`}}",
     "secret_key": "{{user `aws_secret_key`}}",
     "region": "eu-central-1",
-    "source_ami": "ami-99ca30f6",
+    "source_ami": "ami-d93cf5b6",
     "instance_type": "t2.nano",
     "ssh_username": "ubuntu",
     "ami_name": "ubuntu-ndla-server {{timestamp}}",
