@@ -34,11 +34,11 @@ resource "aws_security_group_rule" "ssh-component" {
   cidr_blocks = [ "${var.management_cidr}" ]
 }
 
-# Instances can only accept traffic on port 80 from the ELB
+# Instances accepts traffic on ports 79 and 80 from the ELB, for http and https respectively
 resource "aws_security_group_rule" "elb-component" {
   count = "${var.poor_mans_module_count}"
   type = "ingress"
-  from_port = 80
+  from_port = 79
   to_port = 80
   protocol = "tcp"
 
