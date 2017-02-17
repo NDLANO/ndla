@@ -25,28 +25,6 @@ module "auth-component" {
   codedeploy_service_role = "${aws_iam_role.codedeploy_service_role.arn}"
 }
 
-module "auth-postgres" {
-  source = "./postgres"
-
-  env_name = "${var.env_name}"
-  component_name = "auth"
-  timestamp = "${var.timestamp}"
-
-  postgres_password = "${var.postgres_password}"
-
-  vpc_id = "${aws_vpc.vpc.id}"
-  subnets = "${aws_subnet.private_a.id},${aws_subnet.private_b.id}"
-
-  source_security_group_id = "${module.auth-component.instance_security_group_id}"
-
-  route53_id = "${aws_route53_zone.private.id}"
-  route53_zone_name = "${aws_route53_zone.private.name}"
-}
-
-output "auth-postgres" {
-  value = "${module.auth-postgres.database-details}"
-}
-
 output "auth-endpoint" {
   value = "${module.auth-component.endpoint}"
 }
