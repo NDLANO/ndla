@@ -56,6 +56,7 @@ setup_docker() {
     apt-get install linux-image-extra-$(uname -r) linux-image-extra-virtual
     apt-get -y install docker-engine
     apt-get -y install python-pip
+    sudo pip install --upgrade pip
     pip install -U docker-compose
 
     usermod -aG docker $username
