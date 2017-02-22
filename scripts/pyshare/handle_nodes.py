@@ -61,7 +61,7 @@ def _import_node(node_id, host, port, num_retries=1):
     url = "http://{}:{}/intern/import/{}".format(host, port, node_id)
 
     for i in range(0, num_retries + 1):
-        response = requests.post(url)
+        response = requests.post(url, timeout=30)
         if response.status_code == 200:
             return response.json()
     raise Exception("Failed to import node {}: HTTP status code={}, message from server={}".format(
@@ -93,11 +93,11 @@ def _import_articles_from_csv_file(settings, host, port):
     milestone_message("Writing exceptions log to {}".format(exceptions_file_name))
 
     progress = ProgressReport(len(nodes_to_import))
-    exceptions = []
 
-    with open(links_file_name, "w") as links_ouput, open(log_file_name, "w") as log_ouput:
+    with open(links_file_name, "a") as links_ouput, open(log_file_name, "a") as log_ouput, open(exceptions_file_name, "a") as exceptions_output:
         for row in nodes_to_import:
             try:
+                print row["nid"]
                 import_status = _import_node(row["nid"], host, port)
                 # Look for the message in the response containing new node id; Success_messages looks like: "Successfully imported node node_id: new_id"
                 success_message = [x for x in import_status["messages"] if "Successfully imported node {}:".format(row["nid"]) in x][0].split()
@@ -109,14 +109,10 @@ def _import_articles_from_csv_file(settings, host, port):
                 print >>log_ouput, "\"%s\": %s," % (node_id, import_status)
                 print >>links_ouput, "http://ndla.no/node/{} - http://ndla-frontend.{}.api.ndla.no/article/{}".format(node_id, settings["env"], new_id)
             except Exception as e:
-                exceptions += e
+                exceptions_output.write(json.dumps({row["nid"]: "{}".format(e)}, indent=2))
             except KeyboardInterrupt:
                 break
             progress.processed_one()
-
-    with open(exceptions_file_name, "w") as outfile:
-        outfile.write(json.dumps(exceptions, indent=2))
-
 
 def _import_articles(settings, host, port):
     # Retrieve a list of resources from the migration api
@@ -133,9 +129,8 @@ def _import_articles(settings, host, port):
     progress = ProgressReport(num_nodes_to_import)
 
     print json.dumps(num_resources, indent=2)
-    exceptions = []
     nodes_to_import = _flatten_list([resources_by_type.get(node_type, []) for node_type in settings["types_to_import"]])
-    with open(log_file_name, "w") as log_output:
+    with open(log_file_name, "a") as log_output, open(exceptions_file_name, "a") as exceptions_output:
         print >>log_output, "{"
         # Import loop
         for node_id in nodes_to_import:
@@ -143,14 +138,11 @@ def _import_articles(settings, host, port):
                 import_status = _import_node(int(node_id), host, port)
                 print >>log_output, "\"%s\": %s," % (node_id, import_status)
             except Exception as e:
-                exceptions += e
+                exceptions_output.write("{}\n".format(e))
             except KeyboardInterrupt:
                 break
             progress.processed_one()
         print >>log_output, "}"
-
-    with open(exceptions_file_name, "w") as outfile:
-        outfile.write(json.dumps(exceptions, indent=2))
 
 def _get_all_images_from_migration_api():
     user, password = _get_migration_api_credentials()
