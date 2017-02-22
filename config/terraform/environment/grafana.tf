@@ -98,3 +98,11 @@ resource "aws_iam_user_policy_attachment" "cloudwatch_staging_access" {
   user = "${aws_iam_user.grafana.name}"
   policy_arn = "${aws_iam_policy.cloudwatch_staging_access_policy.arn}"
 }
+
+output "grafana_access_key_id" {
+  value = "${aws_iam_access_key.grafana_access_keys.id}"
+}
+
+output "grafana_access_key_secret" {
+  value = "${aws_iam_access_key.grafana_access_keys.secret}"
+}
