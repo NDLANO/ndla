@@ -31,6 +31,7 @@ module "audio-api-elasticsearch" {
   env_name = "${var.env_name}"
   component_name = "audio-api"
   route53_id = "${aws_route53_zone.private.id}"
+  elasticsearch_version = "2.3"
 }
 
 module "audio-api-postgres" {

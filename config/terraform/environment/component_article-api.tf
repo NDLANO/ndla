@@ -31,6 +31,7 @@ module "article-api-elasticsearch" {
   env_name = "${var.env_name}"
   component_name = "article-api"
   route53_id = "${aws_route53_zone.private.id}"
+  elasticsearch_version = "5.1"
 }
 
 module "article-api-postgres" {
