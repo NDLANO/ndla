@@ -39,6 +39,7 @@ Create the sbt-repositories file: ~/.sbt/repositories
       ndla-snapshots: https://nexus.knowit.no/nexus/content/repositories/ndla-snapshots/
       ndla-releases: https://nexus.knowit.no/nexus/content/repositories/ndla-releases/
       other: https://nexus.knowit.no/nexus/content/groups/public/
+      sbt: https://repo.typesafe.com/typesafe/ivy-releases/, [organization]/[module]/(scala_[scalaVersion]/)(sbt_[sbtVersion]/)[revision]/[type]s/[artifact](-[classifier]).[ext]
     
 Create the credentials file for sbt: ~/.sbt/.credentials
 
