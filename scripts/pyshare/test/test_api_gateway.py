@@ -173,8 +173,8 @@ def test_that_component_registered_correctly_returns_true_when_all_correct(m):
 def test_that_endpoints_from_components_returns_all_components_with_no_upstream_url(m):
     api_gateway = ApiGateway("local", tunnel)
     api_gateway.components["c1"] = ComponentRouting("c1", "/c1", True, "app-key", None, True, False)
-    api_gateway.components["c2"] = ComponentRouting("c1", "/c1", True, "app-key", None, True, False)
-    api_gateway.components["c3"] = ComponentRouting("c1", "/c1", True, "app-key", "http://upstream.url", True, False)
+    api_gateway.components["c2"] = ComponentRouting("c2", "/c1", True, "app-key", None, True, False)
+    api_gateway.components["c3"] = ComponentRouting("c3", "/c1", True, "app-key", "http://upstream.url", True, False)
 
     endpoints = api_gateway.endpoints_from_components()
     assert len(endpoints) == 2

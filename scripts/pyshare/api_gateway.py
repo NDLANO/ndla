@@ -84,7 +84,7 @@ class ApiGateway(object):
                         item.get("add_key_auth", True))
 
     def endpoints_from_components(self):
-        return {name: "http://{}.ndla-local".format(name) for name in self.components if self.components[name].upstream_url is None}
+        return {comp.component_name: "http://{}.ndla-local".format(comp.component_name) for comp in self.components.values() if comp.upstream_url is None}
 
     def wait_for_api_gateway_to_become_available(self):
         sleep_between_tries = 2
