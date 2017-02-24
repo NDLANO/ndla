@@ -223,3 +223,5 @@ The outer level names the component. This name must match the component name in 
 * strip-request-path (optional): If the request-path should be removed from the url before proxying the request to the upstream. Default = false
 * upstream-url (optional): The upstream to proxy to. If not set, it is assumed that the upstream can be found in the terraform output (e.g: article-api.endpoint)
 * prod-enabled (optional): Indicates if the component is enabled in the production environment. Default = true 
+
+To set up the API Gateway locally run the following command `ndla gateway routing local`

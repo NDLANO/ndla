@@ -2,10 +2,13 @@ import requests
 import sys
 import time
 import yaml
+import argparse
+from termcolor import cprint
 
 import ndla_settings as settings
-from ndla_utils import milestone_message, warning_message
-
+from ndla_utils import milestone_message, warning_message, error_message, env_folders, autocomplete, state_path
+from ssh_utils import NDLASSHTunnel
+from terraform_output import TerraformOutput
 
 class ComponentRouting(object):
     component_name = None
@@ -48,6 +51,9 @@ class ApiGateway(object):
         self.read_component_list()
         self.kill_list = [x["name"] for x in requests.get(self.api_gateway_url("/apis")).json()["data"]]
 
+        if self.env_name == settings.local_environment:
+            self.endpoints = self.endpoints_from_components()
+
         for component_key in self.components_in_environment():
             self.remove_from_kill_list(component_key)
 
@@ -76,6 +82,9 @@ class ApiGateway(object):
                         item.get("upstream-url"),
                         item.get("prod-enabled"),
                         item.get("add_key_auth", True))
+
+    def endpoints_from_components(self):
+        return {comp.component_name: "http://{}.ndla-local".format(comp.component_name) for comp in self.components.values() if comp.upstream_url is None}
 
     def wait_for_api_gateway_to_become_available(self):
         sleep_between_tries = 2
@@ -194,3 +203,56 @@ class ApiGateway(object):
                 api_key, generate_api_key_response.status_code, generate_api_key_response.text))
 
         return generate_api_key_response.json()["key"]
+
+
+def routing(args):
+    class Mocktunnel:
+        def __init__(self):
+            self.local_bind_address = "localhost"
+            self.local_bind_port = 8001
+
+    env_name = args.env
+    milestone_message("Setting up routing for environment {}".format(env_name))
+
+    if env_name == settings.local_environment:
+        ApiGateway(args.env, Mocktunnel()).setup_routing()
+    else:
+        endpoints = TerraformOutput(state_path(env_name)).endpoints()
+        try:
+            with NDLASSHTunnel(env_name, "api-gateway", "localhost", 8001) as tunnel:
+                ApiGateway(env_name, tunnel, endpoints).setup_routing()
+        except:
+            error_message('Could not set up api-gateway correctly. This means the env will not work properly. Aborting...')
+            raise
+
+
+def main(main_args):
+    available_commands = {'routing': routing}
+    available_envs = env_folders()
+
+    def parse_args(args):
+        prog = "ndla auth"
+        parser = argparse.ArgumentParser(
+            prog=prog,
+            description="Script performing api-gateway related tasks",
+            epilog="""Examples:
+        $ {prog} routing <env> # Setup routing in the environment <env>.
+        """.format(prog=prog),
+            formatter_class=argparse.RawDescriptionHelpFormatter
+        )
+        parser.add_argument('command', help='|'.join(available_commands.keys()))
+        parser.add_argument('env', help='environment')
+        return parser.parse_args(args)
+
+    if '--complete' in main_args:
+        available_values = {1: available_commands.keys(), 2: available_envs}
+        print ' '.join(autocomplete(main_args[1:], available_values))
+        return
+
+    args = parse_args(main_args[1:])
+    chosen_command = available_commands[args.command]
+    chosen_command(args)
+
+
+if __name__ == '__main__':
+    main(sys.argv[1:])
