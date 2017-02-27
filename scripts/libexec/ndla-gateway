@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 
-# Summary: Generate ssh config from terraform config
-# Usage: ndla sshconfig env
+# Summary: Perform api-gateway related tasks
+# Usage: ndla gateway env
 # Provide ndla completions
 
 import sys
@@ -11,6 +11,6 @@ me = path.abspath(__file__)
 script_directory = path.dirname(path.dirname(me))
 sys.path.insert(0, script_directory)
 
-import pyshare.sshconfig
+import pyshare.api_gateway
 
-sys.exit(pyshare.sshconfig.main([path.basename(__file__).replace('-', ' ')] + sys.argv[1:]))
+sys.exit(pyshare.api_gateway.main([path.basename(__file__).replace('-', ' ')] + sys.argv[1:]))

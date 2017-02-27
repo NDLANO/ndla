@@ -50,6 +50,9 @@ def get_component_in_current_dir():
     return os.path.relpath(curdir, containingdir)
 
 
+def state_path(env_name):
+    return '{}/{}/.terraform/terraform.tfstate'.format(settings.environments_path, env_name)
+
 def run_local(command, env_vars=None):
     if not env_vars:
         env_vars = {}

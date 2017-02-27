@@ -20,7 +20,7 @@ from database import Database
 from deploy import deploy
 from ndla_boto3 import AWSClient
 from ndla_utils import milestone_message, env_folders, autocomplete, fail_with_message, \
-    warning_message, password_with_length, error_message, cd, get_all_aws_components
+    warning_message, password_with_length, error_message, cd, get_all_aws_components, state_path
 from s3 import S3
 from ssh_utils import NDLASSHTunnel
 from terraform_output import TerraformOutput
@@ -29,10 +29,6 @@ import grafana
 
 def _remote_env_folders():
     return filter(lambda x: x != "local", env_folders())
-
-
-def _state_path(env_name):
-    return '{}/{}/.terraform/terraform.tfstate'.format(settings.environments_path, env_name)
 
 
 def _generate_lambda_function_zip_files():
@@ -64,7 +60,7 @@ def _get_name_tag(tags):
 def _handle_domain(env_name, action, dns_name=None):
     cprint("\nEditing main DNS", attrs=['bold'])
     if dns_name is None:
-        dns_name = TerraformOutput(_state_path(env_name)).get('public_dns_name')
+        dns_name = TerraformOutput(state_path(env_name)).get('public_dns_name')
 
     AWSClient().login('prod')  # Endringer i prod-DNS, må logge inn på den kontoen
     # Lener oss på at det bare er én public zone i prod-kontoen
@@ -77,7 +73,7 @@ def _handle_domain(env_name, action, dns_name=None):
             'ResourceRecordSets'][0]['ResourceRecords']
         change_batch['Changes'][0]['ResourceRecordSet']['ResourceRecords'] = nameservers
     else:
-        nameservers = TerraformOutput(_state_path(env_name)).get('public_nameservers')
+        nameservers = TerraformOutput(state_path(env_name)).get('public_nameservers')
         resource_records = map(lambda x: {'Value': x}, nameservers)
         change_batch['Changes'][0]['ResourceRecordSet']['ResourceRecords'] = resource_records
 
@@ -136,7 +132,7 @@ def _call_terraform_on_env(command, env_name, new_components):
 
     old_dns_name = ''
     if command == 'destroy':
-        old_dns_name = TerraformOutput(_state_path(env_name)).get('public_dns_name')
+        old_dns_name = TerraformOutput(state_path(env_name)).get('public_dns_name')
 
     if command in ["plan", "apply"]:
         _generate_lambda_function_zip_files()
@@ -283,7 +279,7 @@ def _prepare_monitoring(env_name):
     if env_name != "test":
         return {}
 
-    grafana_access_keys = TerraformOutput(_state_path(env_name)).grafana()
+    grafana_access_keys = TerraformOutput(state_path(env_name)).grafana()
     if not grafana_access_keys:
         return {}
 
@@ -313,7 +309,7 @@ def _prepare_secrets(env_name, db_secrets, monitoring_secrets):
 def _prepare_databases(env_name):
     db_properties = {}
     cprint("\nPreparing databases", attrs=['bold'])
-    databases = TerraformOutput(_state_path(env_name)).databases()
+    databases = TerraformOutput(state_path(env_name)).databases()
 
     for db_name, db_details in databases.items():
         user_password = password_with_length(15)
@@ -351,7 +347,7 @@ def _prepare_component_secrets(env_name):
 
 def _setup_api_gateway(env_name):
     cprint("\nPreparing api-gateway", attrs=['bold'])
-    endpoints = TerraformOutput(_state_path(env_name)).endpoints()
+    endpoints = TerraformOutput(state_path(env_name)).endpoints()
     try:
         with NDLASSHTunnel(env_name, "api-gateway", "localhost", 8001) as tunnel:
             ApiGateway(env_name, tunnel, endpoints).setup_routing()

@@ -1,12 +1,10 @@
 # Bucket for ELB access logs
 variable "elb_account_id_eu-central-1" { default = "054676820928" }
-variable "elb_accesslogs_bucketname" { default = ".elb-access-logs.ndla"}
+variable "elb_accesslogs_bucketname_suffix" { default = ".elb-access-logs.ndla"}
 resource "aws_s3_bucket" "elb-accesslogs" {
-  bucket = "${var.env_name}${var.elb_accesslogs_bucketname}"
+  bucket = "${var.env_name}${var.elb_accesslogs_bucketname_suffix}"
   acl = "private"
 
-  ### Remove before prod
-  force_destroy = true
   policy = <<POLICY
 {
   "Version": "2012-10-17",
@@ -17,7 +15,7 @@ resource "aws_s3_bucket" "elb-accesslogs" {
           "Effect": "Allow",
           "Principal": "*",
           "Action": "s3:*",
-          "Resource": "arn:aws:s3:::${var.env_name}${var.elb_accesslogs_bucketname}/*",
+          "Resource": "arn:aws:s3:::${var.env_name}${var.elb_accesslogs_bucketname_suffix}/*",
           "Condition": {
               "IpAddress": {"aws:SourceIp": [ "${join("\", \"", var.knowit_cidr)}" ]}
           }
@@ -29,7 +27,7 @@ resource "aws_s3_bucket" "elb-accesslogs" {
 				"AWS": "arn:aws:iam::${var.elb_account_id_eu-central-1}:root"
 			},
           "Action": "s3:PutObject",
-          "Resource": "arn:aws:s3:::${var.env_name}${var.elb_accesslogs_bucketname}/*"
+          "Resource": "arn:aws:s3:::${var.env_name}${var.elb_accesslogs_bucketname_suffix}/*"
       }
   ]
 }
