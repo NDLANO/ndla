@@ -14,7 +14,9 @@ from zipfile import ZipFile
 
 import ndla_settings as settings
 from Secrets import Secrets
-from api_gateway import ApiGateway
+from gateway.ApiGateway import ApiGateway
+from gateway.Routing import Routing
+from gateway.Consumers import Consumers
 from componentinfo import ComponentInfo
 from database import Database
 from deploy import deploy
@@ -350,7 +352,9 @@ def _setup_api_gateway(env_name):
     endpoints = TerraformOutput(state_path(env_name)).endpoints()
     try:
         with NDLASSHTunnel(env_name, "api-gateway", "localhost", 8001) as tunnel:
-            ApiGateway(env_name, tunnel, endpoints).setup_routing()
+            api_gateway = ApiGateway(env_name, tunnel)
+            Routing(env_name, api_gateway, endpoints).setup_routing()
+            Consumers(api_gateway).setup_consumers()
     except:
         error_message('Could not set up api-gateway correctly. This means the env will not work properly. Aborting...')
         raise

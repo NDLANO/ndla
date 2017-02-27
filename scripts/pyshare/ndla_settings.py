@@ -20,6 +20,7 @@ secrets_path = os.path.join(config_path, "secrets") if config_path is not None e
 local_docker_config_file = os.path.join(config_path, "docker/local/all.yml")
 remote_docker_config_folder = os.path.join(config_path, "docker/remote")
 kong_config_file = os.path.join(config_path, "routing.yml")
+kong_consumer_file = os.path.join(config_path, "consumers.yml")
 snapshot_tag = "SNAPSHOT"
 latest_tag = "latest"
 local_environment = "local"
