@@ -84,8 +84,9 @@ def _read_csv_file(filename):
 def _import_articles_from_csv_file(settings, host, port):
     nodes_to_import = filter(lambda x: x["type"] in _importable_article_types, _read_csv_file(settings["file"]))
     links_file_name = "{}.import_results.txt".format(settings["file"])
-    log_file_name = "{}-article-import.log".format(datetime.datetime.now())
-    exceptions_file_name = "{}-article-import_exceptions.log".format(datetime.datetime.now())
+    timestamp = datetime.datetime.now().strftime("%d%m%Y-%H%M")
+    log_file_name = "{}-article-import.log".format(timestamp)
+    exceptions_file_name = "{}-article-import_exceptions.log".format(timestamp)
 
     milestone_message("Importing {} articles to {}".format(len(nodes_to_import), settings["env"]))
     milestone_message("Writing list with links to old and new article to file {}".format(links_file_name))
@@ -97,7 +98,6 @@ def _import_articles_from_csv_file(settings, host, port):
     with open(links_file_name, "a") as links_ouput, open(log_file_name, "a") as log_ouput, open(exceptions_file_name, "a") as exceptions_output:
         for row in nodes_to_import:
             try:
-                print row["nid"]
                 import_status = _import_node(row["nid"], host, port)
                 # Look for the message in the response containing new node id; Success_messages looks like: "Successfully imported node node_id: new_id"
                 success_message = [x for x in import_status["messages"] if "Successfully imported node {}:".format(row["nid"]) in x][0].split()
@@ -119,8 +119,9 @@ def _import_articles(settings, host, port):
     resources = _get_resources_from_migration_api(settings['subject_id'])
     resources_by_type = _group_resources_by_type(resources)
     num_resources = _count_resources(resources_by_type)
-    log_file_name = "{}-article-import.log".format(datetime.datetime.now())
-    exceptions_file_name = "{}-article-import_exceptions.log".format(datetime.datetime.now())
+    timestamp = datetime.datetime.now().strftime("%d%m%Y-%H%M")
+    log_file_name = "{}-article-import.log".format(timestamp)
+    exceptions_file_name = "{}-article-import_exceptions.log".format(timestamp)
 
     num_nodes_to_import = sum(map(lambda type: num_resources.get(type, 0), settings['types_to_import']))
     milestone_message("Importing %d nodes to environment %s" % (num_nodes_to_import, settings['env']))
