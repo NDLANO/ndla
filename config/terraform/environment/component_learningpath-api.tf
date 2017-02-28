@@ -24,6 +24,7 @@ module "learningpath-api-elasticsearch" {
   env_name = "${var.env_name}"
   component_name = "learningpath-api"
   route53_id = "${aws_route53_zone.private.id}"
+  elasticsearch_version = "2.3"
 }
 
 module "learningpath-api-postgres" {
