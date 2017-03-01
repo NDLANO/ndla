@@ -2,6 +2,7 @@ import sys
 import requests
 import argparse
 import ndla_utils
+from ssh_utils import NDLASSHTunnel
 
 def list_embed_resources(settings, host, port):
     api_url = "http://%s:%s/intern/embedurls/%s" % (host, port, settings["subject_id"])
@@ -11,9 +12,16 @@ def list_embed_resources(settings, host, port):
         for value in embed_urls[key]:
             print "http://ndla.no/node/%s - %s" % (key, value)
 
+def setup_list_embeds(settings):
+    if settings["env"] == "local":
+        return list_embed_resources(settings, "localhost", 30002)
+    else:
+        with NDLASSHTunnel(settings["env"], "article-api", "localhost", 80) as tunnel:
+            list_embed_resources(settings, tunnel.local_bind_address, tunnel.local_bind_port)
+
 def main(main_args):
     tasks = {
-        "listembeds": list_embed_resources,
+        "listembeds": setup_list_embeds
     }
 
     if '--complete' in main_args:
@@ -34,8 +42,8 @@ def main(main_args):
         return {"task": tasks[args.task], "env": args.environment, "subject_id": args.external_subject_id}
 
     settings = parse_arguments()
-    function_cb = ndla_utils.run_function_in_environment(settings["env"], "article-api", "localhost", 80, settings["task"])
-    function_cb(settings)
+    function_to_run = settings["task"]
+    function_to_run(settings)
     sys.exit(0)
 
 if __name__ == "__main__":
