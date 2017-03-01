@@ -25,6 +25,7 @@ module "article-api-elasticsearch" {
   component_name = "article-api"
   route53_id = "${aws_route53_zone.private.id}"
   elasticsearch_version = "5.1"
+  instance_type = "t2.small.elasticsearch"
 }
 
 module "article-api-postgres" {
