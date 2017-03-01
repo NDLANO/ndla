@@ -18,8 +18,8 @@ setup_ssh()
 
 setup_time()
 {
-    locale-gen "en_GB.UTF-8"
-    timedatectl set-timezone Europe/Oslo
+    sudo locale-gen "en_GB.UTF-8"
+    sudo timedatectl set-timezone Europe/Oslo
     sudo apt-get -y install ntp
 }
 
@@ -28,10 +28,10 @@ setup_users()
 {
     username="${1:-ndla}"
 
-    adduser --disabled-password --ingroup sudo --gecos "" $username
-    echo "$username:***REMOVED***" | chpasswd
-    mkdir /home/$username/.ssh
-    cat <<EOF > /home/$username/.ssh/authorized_keys
+    sudo useradd -m -G sudo -s /bin/bash $username
+    echo "$username:***REMOVED***" | sudo chpasswd
+    sudo mkdir /home/$username/.ssh
+    sudo cat > /home/$username/.ssh/authorized_keys <<EOF
 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKz6/wnea6NgwhrlAnxBfbHNiFh9fBI+WuVOMxphl2Ur rst@Runes-MacBook-Pro.local
 ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBElWGWKA9/FGK1QsmSgviQS4Trq94rkPNfv81/ZNleaGV9EwqaLcb/6zhlEhvkGgR+c5BFO79O3S0yN5zV13PfA= henrik@Henriks-MacBook-Pro-2.local
 ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBO2qrNxGYTckF/rDpmhuJByvhDNI9MAAJ+naFz9EOORog9NLb/cJDPz4CWDrLOn2SrGuMuG2vCAqH6e0xlqSIAQ= oma@oma-mac.local
@@ -39,6 +39,7 @@ ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBIjMmHc3
 ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBA7kTK8ZlWxuCYOyR38ouNdig5NNWH/UoGTsu78rJR46LBkIlns9yrp0duQ1zJg36OKiIdPsU8rRb1VG7sF+dMA= chrpeter@Christians-MacBook-Pro.local
 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEF7//5gjRVuqEVxkHixiD391xtRX5Iwqy31BHLoNTUQ knowITbrain@tmg.local
 EOF
+    sudo chown -R $username.$username /home/$username
 }
 
 setup_fail2ban()

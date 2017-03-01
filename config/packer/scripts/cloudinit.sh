@@ -3,9 +3,9 @@
 # Script used to initialize a component AMI
 
 setup_autoupgrades() {
-    apt-get -y install unattended-upgrades
+    sudo apt-get -y install unattended-upgrades
 
-    cat <<EOF > /etc/apt/apt.conf.d/50unattended-upgrades
+    sudo cat <<EOF > /etc/apt/apt.conf.d/50unattended-upgrades
 Unattended-Upgrade::Allowed-Origins {
         "Ubuntu trusty-security";
 //      "Ubuntu trusty-updates";
@@ -21,7 +21,7 @@ Unattended-Upgrade::Automatic-Reboot "true";
 Unattended-Upgrade::Automatic-Reboot-Time "02:00";
 EOF
 
-    cat <<EOF > /etc/apt/apt.conf.d/20auto-upgrades
+    sudo cat <<EOF > /etc/apt/apt.conf.d/20auto-upgrades
 APT::Periodic::Update-Package-Lists "1";
 APT::Periodic::Unattended-Upgrade "1";
 EOF
@@ -30,11 +30,11 @@ EOF
 }
 
 setup_codedeploy() {
-    apt-get -y update
-    apt-get -y install python-pip
-    apt-get -y install ruby2.0
-    apt-get -y install wget
-    sudo wget https://aws-codedeploy-eu-central-1.s3.amazonaws.com/latest/install
+    sudo apt-get -y update
+    sudo apt-get -y install python-pip
+    sudo apt-get -y install ruby2.3
+    sudo apt-get -y install wget
+    sudo sudo wget https://aws-codedeploy-eu-central-1.s3.amazonaws.com/latest/install
     sudo chmod +x ./install
     sudo ./install auto
     sudo service codedeploy-agent stop
@@ -44,28 +44,28 @@ setup_codedeploy() {
 setup_docker() {
     username=$1
 
-    apt-get install apt-transport-https ca-certificates
+    sudo apt-get install apt-transport-https ca-certificates
 
     # Legg inn ekstra docker-repo i apt
-    apt-key adv --keyserver hkp://p80.pool.sks-keyservers.net:80 --recv-keys 58118E89F3A912897C070ADBF76221572C52609D
+    sudo apt-key adv --keyserver hkp://p80.pool.sks-keyservers.net:80 --recv-keys 58118E89F3A912897C070ADBF76221572C52609D
     sh -c "echo deb https://apt.dockerproject.org/repo ubuntu-trusty main > /etc/apt/sources.list.d/docker.list"
 
-    apt-get -y update
+    sudo apt-get -y update
 
     # Driver-pakke anbefalt for docker
-    apt-get install linux-image-extra-$(uname -r) linux-image-extra-virtual
-    apt-get -y install docker-engine
-    apt-get -y install python-pip
+    sudo apt-get install linux-image-extra-$(uname -r) linux-image-extra-virtual
+    sudo apt-get -y install docker-engine
+    sudo apt-get -y install python-pip
     sudo pip install --upgrade pip
-    pip install -U docker-compose
+    sudo pip install -U docker-compose
 
-    usermod -aG docker $username
+    sudo usermod -aG docker $username
 
     # Credentials til dockerhub
-    mkdir /home/$username/.docker
-    chmod -R 700 /home/$username/.docker
-    chown -R $username /home/$username/.docker
-    chgrp -R $username /home/$username/.docker
+    sudo mkdir /home/$username/.docker
+    sudo chmod -R 700 /home/$username/.docker
+    sudo chown -R $username /home/$username/.docker
+    sudo chgrp -R $username /home/$username/.docker
     sudo -u $username cat <<EOF > /home/$username/.docker/config.json
 {
 	"auths": {
@@ -79,7 +79,7 @@ EOF
 }
 
 setup_loggly() {
-    cat <<'EOF' > /etc/rsyslog.d/22-loggly.conf
+    sudo cat <<'EOF' > /etc/rsyslog.d/22-loggly.conf
 # Setup disk assisted queues
 $WorkDirectory /var/spool/rsyslog # where to place spool files
 $ActionQueueFileName fwdRule1     # unique name prefix for spool files
@@ -114,19 +114,19 @@ setup_ssh() {
 }
 
 setup_time() {
-    locale-gen "en_GB.UTF-8"
-    timedatectl set-timezone Europe/Oslo
-    apt-get -y install ntp
+    sudo locale-gen "en_GB.UTF-8"
+    sudo timedatectl set-timezone Europe/Oslo
+    sudo apt-get -y install ntp
 }
 
 # Assumes username passed as the first argument
 setup_users() {
     username="${1:-ndla}"
 
-    adduser --disabled-password --ingroup sudo --gecos "" $username
-    echo "$username:***REMOVED***" | chpasswd
+    sudo adduser --disabled-password --ingroup sudo --gecos "" $username
+    echo "$username:***REMOVED***" | sudo chpasswd
     mkdir /home/$username/.ssh
-    cat <<EOF > /home/$username/.ssh/authorized_keys
+    sudo cat <<EOF > /home/$username/.ssh/authorized_keys
 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKz6/wnea6NgwhrlAnxBfbHNiFh9fBI+WuVOMxphl2Ur rst@Runes-MacBook-Pro.local
 ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBElWGWKA9/FGK1QsmSgviQS4Trq94rkPNfv81/ZNleaGV9EwqaLcb/6zhlEhvkGgR+c5BFO79O3S0yN5zV13PfA= henrik@Henriks-MacBook-Pro-2.local
 ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBO2qrNxGYTckF/rDpmhuJByvhDNI9MAAJ+naFz9EOORog9NLb/cJDPz4CWDrLOn2SrGuMuG2vCAqH6e0xlqSIAQ= oma@oma-mac.local

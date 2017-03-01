@@ -74,7 +74,9 @@ def main(args):
         selection = _get_selection(0, len(servers) - 1)
 
     print "Selected", servers[selection]
-    return call(build_ssh_into_component_server_command(jumpserver["public_ip"], servers[selection]["private_ip"], extra_params))
+    cmd = build_ssh_into_component_server_command(jumpserver["public_ip"], servers[selection]["private_ip"], extra_params)
+    print "running '{}'".format(cmd)
+    return call(cmd)
 
 
 if __name__ == "__main__":
