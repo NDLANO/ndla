@@ -83,10 +83,10 @@ resource "aws_autoscaling_notification" "slack_autoscaling_notifier" {
 #
 # Om plan eller apply gir feilmeldingen "data.aws_acm_certificate.ndlano: Error describing certificates: SerializationError: 400 Bad Request"
 # kan man prøve å kommentere ut blokken under, og finne arn til sertifikatet i aws-consolet, og hardkode det i http-listener-blokken sin ssl_certificate_id
-//data "aws_acm_certificate" "ndlano" {
-//  domain = "*.ndla.no"
-//  statuses = ["ISSUED"]
-//}
+data "aws_acm_certificate" "ndlano" {
+  domain = "*.ndla.no"
+  statuses = ["ISSUED"]
+}
 
 resource "aws_elb" "instance" {
   count = "${var.poor_mans_module_count}"
@@ -112,7 +112,7 @@ resource "aws_elb" "instance" {
     instance_protocol = "http"
     lb_port           = 443
     lb_protocol       = "https"
-    ssl_certificate_id = "arn:aws:acm:eu-central-1:784120951859:certificate/0c6ab054-ae5c-4b81-b433-9bdc23900bc5"
+    ssl_certificate_id = "${data.aws_acm_certificate.ndlano.arn}"
   }
 
   health_check {
