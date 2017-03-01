@@ -33,7 +33,6 @@ def main(args):
         def env_folders():
             return filter(lambda x: x != "local", ndla_utils.env_folders())
 
-        print ' '.join(ndla_utils.autocomplete(args[1:], {1: env_folders()}))
         return 0
 
     parser = argparse.ArgumentParser()
@@ -74,9 +73,7 @@ def main(args):
         selection = _get_selection(0, len(servers) - 1)
 
     print "Selected", servers[selection]
-    cmd = build_ssh_into_component_server_command(jumpserver["public_ip"], servers[selection]["private_ip"], extra_params)
-    print "running '{}'".format(cmd)
-    return call(cmd)
+    return call(build_ssh_into_component_server_command(jumpserver["public_ip"], servers[selection]["private_ip"], extra_params))
 
 
 if __name__ == "__main__":
