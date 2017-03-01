@@ -44,38 +44,19 @@ setup_codedeploy() {
 setup_docker() {
     username=$1
 
-    sudo apt-get install apt-transport-https ca-certificates
+    sudo apt-get install -y --no-install-recommends apt-transport-https ca-certificates curl software-properties-common
 
-    # Legg inn ekstra docker-repo i apt
-    sudo apt-key adv --keyserver hkp://p80.pool.sks-keyservers.net:80 --recv-keys 58118E89F3A912897C070ADBF76221572C52609D
-    sh -c "echo deb https://apt.dockerproject.org/repo ubuntu-trusty main > /etc/apt/sources.list.d/docker.list"
+    curl -fsSL https://apt.dockerproject.org/gpg | sudo apt-key add -
+    sudo add-apt-repository "deb https://apt.dockerproject.org/repo/ ubuntu-$(lsb_release -cs) main"
 
     sudo apt-get -y update
-
-    # Driver-pakke anbefalt for docker
-    sudo apt-get install linux-image-extra-$(uname -r) linux-image-extra-virtual
     sudo apt-get -y install docker-engine
     sudo apt-get -y install python-pip
     sudo pip install --upgrade pip
     sudo pip install -U docker-compose
+    sudo pip install awscli
 
     sudo usermod -aG docker $username
-
-    # Credentials til dockerhub
-    sudo mkdir /home/$username/.docker
-    sudo chmod -R 700 /home/$username/.docker
-    sudo chown -R $username /home/$username/.docker
-    sudo chgrp -R $username /home/$username/.docker
-    sudo -u $username cat <<EOF > /home/$username/.docker/config.json
-{
-	"auths": {
-		"https://index.docker.io/v1/": {
-			"auth": "***REMOVED***",
-			"email": "ndla@knowit.no"
-		}
-	}
-}
-EOF
 }
 
 setup_loggly() {
