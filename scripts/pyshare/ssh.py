@@ -33,6 +33,7 @@ def main(args):
         def env_folders():
             return filter(lambda x: x != "local", ndla_utils.env_folders())
 
+        print ' '.join(ndla_utils.autocomplete(args[1:], {1: env_folders()}))
         return 0
 
     parser = argparse.ArgumentParser()
