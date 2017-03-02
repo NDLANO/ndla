@@ -1,7 +1,7 @@
 # Elasticsearch service
 resource "aws_elasticsearch_domain" "es" {
   domain_name = "${var.env_name}-${var.component_name}"
-  elasticsearch_version = "2.3"
+  elasticsearch_version = "${var.elasticsearch_version}"
 
   cluster_config {
     instance_type = "${var.instance_type}"
