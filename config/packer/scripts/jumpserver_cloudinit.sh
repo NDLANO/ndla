@@ -2,7 +2,8 @@
 #
 # Script used to initialize a jumpserver AMI
 
-knowit_ip_address="***REMOVED***"
+knowit_ip_address1="***REMOVED***"
+knowit_ip_address2="***REMOVED***"
 
 $SHELL --version
 
@@ -20,7 +21,7 @@ setup_time()
 {
     locale-gen "en_GB.UTF-8"
     timedatectl set-timezone Europe/Oslo
-    sudo apt-get -y install ntp
+    apt-get -y install ntp
 }
 
 # Assumes username passed as the first argument
@@ -31,7 +32,7 @@ setup_users()
     adduser --disabled-password --ingroup sudo --gecos "" $username
     echo "$username:***REMOVED***" | chpasswd
     mkdir /home/$username/.ssh
-    cat <<EOF > /home/$username/.ssh/authorized_keys
+    cat > /home/$username/.ssh/authorized_keys <<EOF
 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKz6/wnea6NgwhrlAnxBfbHNiFh9fBI+WuVOMxphl2Ur rst@Runes-MacBook-Pro.local
 ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBElWGWKA9/FGK1QsmSgviQS4Trq94rkPNfv81/ZNleaGV9EwqaLcb/6zhlEhvkGgR+c5BFO79O3S0yN5zV13PfA= henrik@Henriks-MacBook-Pro-2.local
 ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBO2qrNxGYTckF/rDpmhuJByvhDNI9MAAJ+naFz9EOORog9NLb/cJDPz4CWDrLOn2SrGuMuG2vCAqH6e0xlqSIAQ= oma@oma-mac.local
@@ -39,20 +40,21 @@ ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBIjMmHc3
 ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBA7kTK8ZlWxuCYOyR38ouNdig5NNWH/UoGTsu78rJR46LBkIlns9yrp0duQ1zJg36OKiIdPsU8rRb1VG7sF+dMA= chrpeter@Christians-MacBook-Pro.local
 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEF7//5gjRVuqEVxkHixiD391xtRX5Iwqy31BHLoNTUQ knowITbrain@tmg.local
 EOF
+    chown -R $username /home/$username
 }
 
 setup_fail2ban()
 {
     sudo apt-get -y install fail2ban
-    sudo sed -e "/^ignoreip =/s/ .*$/ = $knowit_ip_address\/32/" -i /etc/fail2ban/jail.conf # Prevent Knowit IP from being blocked
-    sudo service fail2ban restart
+    sed -e "/^ignoreip =/s/ .*$/ = $knowit_ip_address1\/32 $knowit_ip_address2\/32/" -i /etc/fail2ban/jail.conf # Prevent Knowit IP from being blocked
+    service fail2ban restart
 }
 
 main()
 {
     username="${1:-ndla}"
 
-    sudo apt-get update
+    apt-get -y update
 
     setup_time
     setup_users $username
