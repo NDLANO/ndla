@@ -3,9 +3,9 @@
 # Script used to initialize a component AMI
 
 setup_autoupgrades() {
-    sudo apt-get -y install unattended-upgrades
+    apt-get -y install unattended-upgrades
 
-    sudo cat <<EOF > /etc/apt/apt.conf.d/50unattended-upgrades
+    cat <<EOF > /etc/apt/apt.conf.d/50unattended-upgrades
 Unattended-Upgrade::Allowed-Origins {
         "Ubuntu trusty-security";
 //      "Ubuntu trusty-updates";
@@ -21,20 +21,20 @@ Unattended-Upgrade::Automatic-Reboot "true";
 Unattended-Upgrade::Automatic-Reboot-Time "02:00";
 EOF
 
-    sudo cat <<EOF > /etc/apt/apt.conf.d/20auto-upgrades
+    cat <<EOF > /etc/apt/apt.conf.d/20auto-upgrades
 APT::Periodic::Update-Package-Lists "1";
 APT::Periodic::Unattended-Upgrade "1";
 EOF
 
-    sudo service unattended-upgrades restart
+    service unattended-upgrades restart
 }
 
 setup_codedeploy() {
-    sudo apt-get -y update
-    sudo apt-get -y install python-pip
-    sudo apt-get -y install ruby2.3
-    sudo apt-get -y install wget
-    sudo sudo wget https://aws-codedeploy-eu-central-1.s3.amazonaws.com/latest/install
+    apt-get -y update
+    apt-get -y install python-pip
+    apt-get -y install ruby2.3
+    apt-get -y install wget
+    sudo wget https://aws-codedeploy-eu-central-1.s3.amazonaws.com/latest/install
     sudo chmod +x ./install
     sudo ./install auto
     sudo service codedeploy-agent stop
@@ -44,23 +44,23 @@ setup_codedeploy() {
 setup_docker() {
     username=$1
 
-    sudo apt-get install -y --no-install-recommends apt-transport-https ca-certificates curl software-properties-common
+    apt-get install -y --no-install-recommends apt-transport-https ca-certificates curl software-properties-common
 
     curl -fsSL https://apt.dockerproject.org/gpg | sudo apt-key add -
-    sudo add-apt-repository "deb https://apt.dockerproject.org/repo/ ubuntu-$(lsb_release -cs) main"
+    add-apt-repository "deb https://apt.dockerproject.org/repo/ ubuntu-$(lsb_release -cs) main"
 
-    sudo apt-get -y update
-    sudo apt-get -y install docker-engine
-    sudo apt-get -y install python-pip
+    apt-get -y update
+    apt-get -y install docker-engine
+    apt-get -y install python-pip
     sudo pip install --upgrade pip
-    sudo pip install -U docker-compose
-    sudo pip install awscli
+    pip install -U docker-compose
+    pip install awscli
 
-    sudo usermod -aG docker $username
+    usermod -aG docker $username
 }
 
 setup_loggly() {
-    sudo cat <<'EOF' > /etc/rsyslog.d/22-loggly.conf
+    cat <<'EOF' > /etc/rsyslog.d/22-loggly.conf
 # Setup disk assisted queues
 $WorkDirectory /var/spool/rsyslog # where to place spool files
 $ActionQueueFileName fwdRule1     # unique name prefix for spool files
@@ -95,19 +95,19 @@ setup_ssh() {
 }
 
 setup_time() {
-    sudo locale-gen "en_GB.UTF-8"
-    sudo timedatectl set-timezone Europe/Oslo
-    sudo apt-get -y install ntp
+    locale-gen "en_GB.UTF-8"
+    timedatectl set-timezone Europe/Oslo
+    apt-get -y install ntp
 }
 
 # Assumes username passed as the first argument
 setup_users() {
     username="${1:-ndla}"
 
-    sudo adduser --disabled-password --ingroup sudo --gecos "" $username
-    echo "$username:***REMOVED***" | sudo chpasswd
+    adduser --disabled-password --ingroup sudo --gecos "" $username
+    echo "$username:***REMOVED***" | chpasswd
     mkdir /home/$username/.ssh
-    sudo cat <<EOF > /home/$username/.ssh/authorized_keys
+    cat <<EOF > /home/$username/.ssh/authorized_keys
 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKz6/wnea6NgwhrlAnxBfbHNiFh9fBI+WuVOMxphl2Ur rst@Runes-MacBook-Pro.local
 ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBElWGWKA9/FGK1QsmSgviQS4Trq94rkPNfv81/ZNleaGV9EwqaLcb/6zhlEhvkGgR+c5BFO79O3S0yN5zV13PfA= henrik@Henriks-MacBook-Pro-2.local
 ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBO2qrNxGYTckF/rDpmhuJByvhDNI9MAAJ+naFz9EOORog9NLb/cJDPz4CWDrLOn2SrGuMuG2vCAqH6e0xlqSIAQ= oma@oma-mac.local
