@@ -59,7 +59,7 @@ def _release(component):
     release_file_name = "{}/{}.zip".format(component_name, head_commit_id)
 
     if S3(settings.s3_bucket_codedeploy_name).file_exists(release_file_name):
-        fail_with_message("Refusing to update already released version '{}'.".format(release_file_name))
+        fail_with_message("A version with the same git hash has already been released. In order to avoid rollback-collisions every release has to have a unique name and thus only one release pr. git-hash")
 
     with lcd(component_dir):
         milestone_message("Building component {}".format(component))
