@@ -42,11 +42,12 @@ class Consumers:
                 self.create_consumer(consumer)
 
     def read_consumers(self):
-        with open(settings.kong_consumer_file, 'r') as stream:
+        with open(settings.kong_config_file, 'r') as stream:
             yml = yaml.load(stream)
-            if yml:
-                for consumer_name in yml.keys():
-                    item = dict(yml[consumer_name])
+            if yml and yml["consumers"]:
+                consumers = dict(yml["consumers"])
+                for consumer_name in consumers.keys():
+                    item = consumers[consumer_name]
                     client_id = item.get("client_id")
                     client_secret = item.get("client_secret")
                     self.consumer_list.append(ConsumerDetail(consumer_name, client_id, client_secret))

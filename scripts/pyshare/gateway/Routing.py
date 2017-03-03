@@ -69,9 +69,10 @@ class Routing(object):
     def read_component_list(self):
         with open(settings.kong_config_file, 'r') as stream:
             yml = yaml.load(stream)
-            if yml:
-                for component_name in yml.keys():
-                    item = dict(yml[component_name])
+            if yml and yml["routes"]:
+                routes = dict(yml["routes"])
+                for component_name in routes.keys():
+                    item = routes[component_name]
                     component_key = item.get("name", component_name)
                     self.components[component_key] = ComponentRouting(
                         component_name,
