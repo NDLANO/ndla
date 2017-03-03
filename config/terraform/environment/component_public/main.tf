@@ -83,6 +83,7 @@ resource "aws_autoscaling_notification" "slack_autoscaling_notifier" {
 #
 # Om plan eller apply gir feilmeldingen "data.aws_acm_certificate.ndlano: Error describing certificates: SerializationError: 400 Bad Request"
 # kan man prøve å kommentere ut blokken under, og finne arn til sertifikatet i aws-consolet, og hardkode det i http-listener-blokken sin ssl_certificate_id
+# https://github.com/hashicorp/terraform/issues/12160
 data "aws_acm_certificate" "ndlano" {
   domain = "*.ndla.no"
   statuses = ["ISSUED"]

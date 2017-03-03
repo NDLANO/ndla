@@ -80,7 +80,7 @@ resource "aws_autoscaling_notification" "slack_autoscaling_notifier" {
 #
 # Merk at pt må sertifikater importeres manuelt i hvert miljø (typisk test, prod og staging) hvor de skal brukes.
 # Dette gjøres her: https://eu-central-1.console.aws.amazon.com/acm/home
-#
+# NB, ved feilende plan og apply https://github.com/hashicorp/terraform/issues/12160
 data "aws_acm_certificate" "ndlano" {
   domain = "*.ndla.no"
   statuses = ["ISSUED"]
