@@ -16,7 +16,7 @@ class S3(object):
     def upload_as_json(self, remote_file_name, json_document, keep_existing_values=True):
         bucket = self.bucket_name
 
-        if keep_existing_values and self._key_exists(remote_file_name):
+        if keep_existing_values and self.file_exists(remote_file_name):
             existing_json_document = self.download_as_json(remote_file_name)
             json_document = self._merge_with_existing_document(existing_json_document, json_document)
 
@@ -43,7 +43,7 @@ class S3(object):
         file_content.close()
         return json_doc
 
-    def _key_exists(self, key):
+    def file_exists(self, key):
         for object in self.list_objects():
             if object["Key"] == key:
                 return True

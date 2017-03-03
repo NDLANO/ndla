@@ -56,6 +56,11 @@ def _release(component):
     if not os.path.isfile(os.path.join(component_dir, "build.sh")):
         fail_with_message("Could not find file %s!" % (os.path.join(component_dir, "build.sh")))
     head_commit_id = git.Repo(component_dir).head.commit.hexsha[:7]
+    release_file_name = "{}/{}.zip".format(component_name, head_commit_id)
+
+    if S3(settings.s3_bucket_codedeploy_name).file_exists(release_file_name):
+        fail_with_message("A version with the same git hash has already been released. In order to avoid rollback-collisions every release has to have a unique name and thus only one release pr. git-hash")
+
     with lcd(component_dir):
         milestone_message("Building component {}".format(component))
         local("./build.sh {}".format(head_commit_id))  # Commit id of HEAD as tag
@@ -76,8 +81,7 @@ def _release(component):
     else:
         with lcd(codedeploy_path):
             milestone_message("Uploading component to S3")
-            s3_filename = "{}/{}.zip".format(component_name, head_commit_id)
-            Push().push("{}/.".format(codedeploy_path), settings.s3_bucket_codedeploy_name, s3_filename)
+            Push().push("{}/.".format(codedeploy_path), settings.s3_bucket_codedeploy_name, release_file_name)
             local("rm image.tar.gz")
             local("rm docker-compose.yml")
             local("rm standard-component.yml")
