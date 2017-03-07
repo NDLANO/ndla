@@ -26,13 +26,13 @@ APT::Periodic::Update-Package-Lists "1";
 APT::Periodic::Unattended-Upgrade "1";
 EOF
 
-    sudo service unattended-upgrades restart
+    service unattended-upgrades restart
 }
 
 setup_codedeploy() {
     apt-get -y update
     apt-get -y install python-pip
-    apt-get -y install ruby2.0
+    apt-get -y install ruby2.3
     apt-get -y install wget
     sudo wget https://aws-codedeploy-eu-central-1.s3.amazonaws.com/latest/install
     sudo chmod +x ./install
@@ -44,38 +44,19 @@ setup_codedeploy() {
 setup_docker() {
     username=$1
 
-    apt-get install apt-transport-https ca-certificates
+    apt-get install -y --no-install-recommends apt-transport-https ca-certificates curl software-properties-common
 
-    # Legg inn ekstra docker-repo i apt
-    apt-key adv --keyserver hkp://p80.pool.sks-keyservers.net:80 --recv-keys 58118E89F3A912897C070ADBF76221572C52609D
-    sh -c "echo deb https://apt.dockerproject.org/repo ubuntu-trusty main > /etc/apt/sources.list.d/docker.list"
+    curl -fsSL https://apt.dockerproject.org/gpg | sudo apt-key add -
+    add-apt-repository "deb https://apt.dockerproject.org/repo/ ubuntu-$(lsb_release -cs) main"
 
     apt-get -y update
-
-    # Driver-pakke anbefalt for docker
-    apt-get install linux-image-extra-$(uname -r) linux-image-extra-virtual
     apt-get -y install docker-engine
     apt-get -y install python-pip
     sudo pip install --upgrade pip
     pip install -U docker-compose
+    pip install awscli
 
     usermod -aG docker $username
-
-    # Credentials til dockerhub
-    mkdir /home/$username/.docker
-    chmod -R 700 /home/$username/.docker
-    chown -R $username /home/$username/.docker
-    chgrp -R $username /home/$username/.docker
-    sudo -u $username cat <<EOF > /home/$username/.docker/config.json
-{
-	"auths": {
-		"https://index.docker.io/v1/": {
-			"auth": "***REMOVED***",
-			"email": "ndla@knowit.no"
-		}
-	}
-}
-EOF
 }
 
 setup_loggly() {

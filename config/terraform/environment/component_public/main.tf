@@ -81,6 +81,9 @@ resource "aws_autoscaling_notification" "slack_autoscaling_notifier" {
 # Merk at pt må sertifikater importeres manuelt i hvert miljø (typisk test, prod og staging) hvor de skal brukes.
 # Dette gjøres her: https://eu-central-1.console.aws.amazon.com/acm/home
 #
+# Om plan eller apply gir feilmeldingen "data.aws_acm_certificate.ndlano: Error describing certificates: SerializationError: 400 Bad Request"
+# kan man prøve å kommentere ut blokken under, og finne arn til sertifikatet i aws-consolet, og hardkode det i http-listener-blokken sin ssl_certificate_id
+# https://github.com/hashicorp/terraform/issues/12160
 data "aws_acm_certificate" "ndlano" {
   domain = "*.ndla.no"
   statuses = ["ISSUED"]
@@ -98,7 +101,7 @@ resource "aws_elb" "instance" {
 
   # Http-trafikk rutes til port 79 for å redirigeres til https
   listener {
-    instance_port     = 80
+    instance_port     = 79
     instance_protocol = "http"
     lb_port           = 80
     lb_protocol       = "http"

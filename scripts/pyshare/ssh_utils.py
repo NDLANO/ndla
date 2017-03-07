@@ -27,7 +27,7 @@ def get_servers_uncached(env):
         Filters=[{"Name": "instance-state-name", "Values": ["running"]}])
     for instance in instances:
         tags = {k: v for k, v in map(lambda x: (x["Key"].lower(), x["Value"]), getattr(instance, "tags", []))}
-        if tags["environment"] != env:
+        if tags.get("environment", "unknown") != env:
             continue
 
         xstr = lambda s: s or ""
@@ -68,7 +68,7 @@ def get_servers(env, force_update):
 
 def build_ssh_into_component_server_command(jumpserver_ip, target_host_private_ip, extra_arguments=None):
     return ["ssh", "-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/null"] + (extra_arguments or []) + \
-           ["-o", "ProxyCommand ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null ndla@{} nc -w 1 %h 22".format(jumpserver_ip),
+           ["-o", "ProxyCommand ssh -W %h:%p -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null ndla@{}".format(jumpserver_ip),
             "ndla@{}".format(target_host_private_ip)]
 
 

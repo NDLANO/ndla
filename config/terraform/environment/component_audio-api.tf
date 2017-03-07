@@ -24,6 +24,8 @@ module "audio-api-elasticsearch" {
   env_name = "${var.env_name}"
   component_name = "audio-api"
   route53_id = "${aws_route53_zone.private.id}"
+  elasticsearch_version = "5.1"
+  instance_type = "t2.small.elasticsearch"
 }
 
 module "audio-api-postgres" {
