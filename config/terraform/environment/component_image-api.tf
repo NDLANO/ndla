@@ -24,7 +24,8 @@ module "image-api-elasticsearch" {
   env_name = "${var.env_name}"
   component_name = "image-api"
   route53_id = "${aws_route53_zone.private.id}"
-  elasticsearch_version = "2.3"
+  elasticsearch_version = "5.1"
+  instance_type = "t2.small.elasticsearch"
 }
 
 module "image-api-postgres" {
