@@ -45,3 +45,8 @@ monitoring:
   prod-enabled: false
   add_key_auth: false
   strip-request-path: true
+
+listing-api:
+  request-path: /listing-api
+  prod-enabled: false
+  add_key_auth: false
