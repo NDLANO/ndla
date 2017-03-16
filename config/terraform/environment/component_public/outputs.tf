@@ -17,3 +17,11 @@ output "elb_security_group_id" {
 output "autoscaling_group_name" {
   value = "${aws_autoscaling_group.instance.name}"
 }
+
+output "aws_acm_certificate_ndlano" {
+  value = "${data.aws_acm_certificate.ndlano.arn}"
+}
+
+output "aws_acm_certificate_listing" {
+  value = "${data.aws_acm_certificate.listing.arn}"
+}

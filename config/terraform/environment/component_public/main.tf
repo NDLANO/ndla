@@ -89,6 +89,11 @@ data "aws_acm_certificate" "ndlano" {
   statuses = ["ISSUED"]
 }
 
+data "aws_acm_certificate" "listing" {
+  domain = "listing.ndla.no"
+  statuses = ["ISSUED"]
+}
+
 resource "aws_elb" "instance" {
   count = "${var.poor_mans_module_count}"
   name                        = "${var.env_name}-${var.component_name}"
