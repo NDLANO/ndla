@@ -17,4 +17,5 @@ module "proxy-component" {
   component_name = "proxy"
   autoscaling_health_check_function = "${lookup(var.health_check_override_map, "proxy", "ELB")}" # Opportunity to override when deploying for the first time
   system_auth_instance_profile_id = "${aws_iam_instance_profile.nonsearch_component_instance_profile.id}"
+  certificate_name_prefix = "${aws_iam_server_certificate.main.name_prefix}"
 }

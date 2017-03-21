@@ -78,20 +78,9 @@ resource "aws_autoscaling_notification" "slack_autoscaling_notifier" {
 #
 # ELB for autoscaling group
 #
-# Merk at pt må sertifikater importeres manuelt i hvert miljø (typisk test, prod og staging) hvor de skal brukes.
-# Dette gjøres her: https://eu-central-1.console.aws.amazon.com/acm/home
-#
-# Om plan eller apply gir feilmeldingen "data.aws_acm_certificate.ndlano: Error describing certificates: SerializationError: 400 Bad Request"
-# kan man prøve å kommentere ut blokken under, og finne arn til sertifikatet i aws-consolet, og hardkode det i http-listener-blokken sin ssl_certificate_id
-# https://github.com/hashicorp/terraform/issues/12160
-data "aws_acm_certificate" "ndlano" {
-  domain = "*.ndla.no"
-  statuses = ["ISSUED"]
-}
-
-data "aws_acm_certificate" "listing" {
-  domain = "listing.ndla.no"
-  statuses = ["ISSUED"]
+data "aws_iam_server_certificate" "cert" {
+  name_prefix = "${var.certificate_name_prefix}"
+  latest = true
 }
 
 resource "aws_elb" "instance" {
@@ -118,7 +107,7 @@ resource "aws_elb" "instance" {
     instance_protocol = "http"
     lb_port           = 443
     lb_protocol       = "https"
-    ssl_certificate_id = "${data.aws_acm_certificate.ndlano.arn}"
+    ssl_certificate_id = "${data.aws_iam_server_certificate.cert.arn}"
   }
 
   health_check {
