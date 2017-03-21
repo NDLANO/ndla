@@ -27,6 +27,7 @@ variable "autoscaling_notification_arn" {} # ARN for the SNS queue used for auto
 # IAM
 variable "system_auth_instance_profile_id" {}
 variable "codedeploy_auth_role" {}
+variable "certificate_name_prefix" {}
 
 # In lack of support for count on the module
 variable "poor_mans_module_count" { default = 1 }
