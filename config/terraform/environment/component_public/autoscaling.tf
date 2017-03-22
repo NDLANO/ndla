@@ -66,7 +66,7 @@ resource "aws_cloudwatch_metric_alarm" "cpu_high_alarm" {
   evaluation_periods  = "1"
   metric_name         = "CPUUtilization"
   namespace           = "AWS/EC2"
-  period              = "120"
+  period              = "300" # Has to be at least the same period as monitoring in order to get correct results. Currently 300s
   statistic           = "Average"
   threshold           = "60"
 
@@ -94,7 +94,7 @@ resource "aws_cloudwatch_metric_alarm" "cpu_low_alarm" {
   evaluation_periods  = "1"
   metric_name         = "CPUUtilization"
   namespace           = "AWS/EC2"
-  period              = "120"
+  period              = "300" # Has to be at least the same period as monitoring in order to get correct results. Currently 300s
   statistic           = "Average"
   threshold           = "20"
 
