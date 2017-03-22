@@ -1,3 +1,11 @@
+module "component_autoscaling" {
+  source = "../autoscaling_scaling_rules"
+
+  autoscaling_group_instance_name = "${aws_autoscaling_group.instance.name}"
+  env_name = "${var.env_name}"
+  component_name = "${var.component_name}"
+}
+
 #
 # Configuration for instances created by autoscaling
 #
@@ -23,6 +31,56 @@ data "template_file" "instance-init" {
   vars {
     env = "${var.env_name}"
   }
+}
+
+resource "aws_autoscaling_group" "instance" {
+  count = "${var.poor_mans_module_count}"
+  name                      = "${var.env_name}-${var.component_name}"
+  launch_configuration      = "${aws_launch_configuration.instance.name}"
+
+  lifecycle {
+    create_before_destroy = true
+  }
+
+  max_size                  = "${var.autoscaling_max_size}"
+  min_size                  = "${var.autoscaling_min_size}"
+  health_check_grace_period = "${var.autoscaling_grace_period}"
+  health_check_type         = "${var.autoscaling_health_check_function}"
+  load_balancers            = [ "${aws_elb.instance.name}" ]
+  vpc_zone_identifier       = [ "${split(",", var.private_subnets)}" ]
+
+  tag {
+    key                 = "Customer"
+    value               = "NDLA"
+    propagate_at_launch = true
+  }
+
+  tag {
+    key                 = "Environment"
+    value               = "${var.env_name}"
+    propagate_at_launch = true
+  }
+
+  tag {
+    key                 = "Name"
+    value               = "${var.env_name}.${var.component_name}.ndla"
+    propagate_at_launch = true
+  }
+
+}
+
+resource "aws_autoscaling_notification" "slack_autoscaling_notifier" {
+  count = "${var.poor_mans_module_count}"
+  group_names   = [ "${aws_autoscaling_group.instance.name}" ]
+
+  notifications = [
+    "autoscaling:EC2_INSTANCE_LAUNCH",
+    "autoscaling:EC2_INSTANCE_TERMINATE",
+    "autoscaling:EC2_INSTANCE_LAUNCH_ERROR",
+    "autoscaling:EC2_INSTANCE_TERMINATE_ERROR",
+    "autoscaling:TEST_NOTIFICATION" ]
+
+  topic_arn     = "${var.autoscaling_notification_arn}"
 }
 
 #
