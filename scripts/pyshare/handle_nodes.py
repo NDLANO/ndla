@@ -158,6 +158,14 @@ def _import_image(node_id, host, port, num_retries=1):
     raise Exception("Failed to import node {}: HTTP status code={}, message from server={}".format(
         node_id, response.status_code, response.text))
 
+def _import_learningpaths(env, host, port):
+    milestone_message("Importing learningpaths to {}. This may take a few minutes".format(env, host, port))
+    response = requests.post("http://{}:{}/intern/import".format(host, port))
+
+    if response.status_code != 200:
+        print "Failed to import learningpaths ({})".format(response.status_code)
+    else:
+        milestone_message("Successfully imported {} learningpaths".format(len(response.json())))
 
 def _import_images(env, host, port):
     sleep_value = 0.1
@@ -191,6 +199,12 @@ def _setup_image_import(settings):
         with NDLASSHTunnel(settings['env'], 'image-api', 'localhost', 80) as tunnel:
             _import_images(settings['env'], tunnel.local_bind_address, tunnel.local_bind_port)
 
+def _setup_learningpath_import(settings):
+    if settings['env'] == "local":
+        _import_learningpaths(settings['env'], 'localhost', 30008)
+    else:
+        with NDLASSHTunnel(settings['env'], 'learningpath-api', 'localhost', 80) as tunnel:
+            _import_learningpaths(settings['env'], tunnel.local_bind_address, tunnel.local_bind_port)
 
 def _setup_article_import(settings):
     if settings["file"]:
@@ -210,6 +224,7 @@ def main(main_args):
     tasks = {
         "import_articles": _setup_article_import,
         "import_images": _setup_image_import,
+        "import_learningpaths": _setup_learningpath_import,
     }
 
     if '--complete' in main_args:
