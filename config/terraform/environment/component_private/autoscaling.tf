@@ -129,7 +129,7 @@ resource "aws_cloudwatch_metric_alarm" "network_in_high_alarm" {
 resource "aws_cloudwatch_metric_alarm" "network_in_low_alarm" {
   count = "${var.poor_mans_module_count && (var.component_name == "proxy" || var.component_name == "api-gateway") ? 1 : 0}"
   alarm_name          = "${var.env_name}.${var.component_name}.network_in_low_alarm"
-  comparison_operator = "LowerThanThreshold"
+  comparison_operator = "LessThanThreshold"
   evaluation_periods  = "1"
   metric_name         = "NetworkIn"
   namespace           = "AWS/EC2"
