@@ -18,7 +18,7 @@ resource "aws_autoscaling_policy" "capacity_down1" {
 }
 
 resource "aws_cloudwatch_metric_alarm" "cpu_high_alarm" {
-  count = "${var.poor_mans_module_count}"
+  count = "${var.poor_mans_module_count && (var.component_name != "proxy" && var.component_name != "api-gateway") ? 1 : 0}"
   alarm_name          = "${var.env_name}.${var.component_name}.cpu_high_alarm"
   comparison_operator = "GreaterThanThreshold"
   evaluation_periods  = "1"
@@ -37,10 +37,10 @@ resource "aws_cloudwatch_metric_alarm" "cpu_high_alarm" {
 }
 
 resource "aws_cloudwatch_metric_alarm" "cpu_low_alarm" {
-  count = "${var.poor_mans_module_count}"
+  count = "${var.poor_mans_module_count && (var.component_name != "proxy" && var.component_name != "api-gateway") ? 1 : 0}"
   alarm_name          = "${var.env_name}.${var.component_name}.cpu_low_alarm"
   comparison_operator = "LessThanThreshold"
-  evaluation_periods  = "1"
+  evaluation_periods  = "3"
   metric_name         = "CPUUtilization"
   namespace           = "AWS/EC2"
   period              = "300" # Has to be at least the same period as monitoring in order to get correct results. Currently 300s
@@ -79,7 +79,7 @@ resource "aws_cloudwatch_metric_alarm" "network_in_low_alarm" {
   count = "${var.poor_mans_module_count && (var.component_name == "proxy" || var.component_name == "api-gateway") ? 1 : 0}"
   alarm_name          = "${var.env_name}.${var.component_name}.network_in_low_alarm"
   comparison_operator = "LessThanThreshold"
-  evaluation_periods  = "1"
+  evaluation_periods  = "3"
   metric_name         = "NetworkIn"
   namespace           = "AWS/EC2"
   period              = "300" # Has to be at least the same period as monitoring in order to get correct results. Currently 300s
