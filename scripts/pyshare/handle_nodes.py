@@ -46,6 +46,14 @@ def _group_resources_by_type(resources):
 
     return ret
 
+def _get_all_imported_article_nodes(host, port):
+    url = "http://{}:{}/intern/ids".format(host, port)
+    response = requests.get(url)
+    json_response = response.json()
+    if response.status_code != 200:
+        fail_with_message(
+            "Failed to retrieve node ids from article api. The error was: {}".format(str(json_response)))
+    return json_response
 
 def _count_resources(resources):
     return {x: len(resources[x]) for x in resources.keys()}
@@ -80,70 +88,55 @@ def _read_csv_file(filename):
 
         return [row_to_dict(row, headers) for row in quotes]
 
-
-def _import_articles_from_csv_file(settings, host, port):
-    nodes_to_import = filter(lambda x: x["type"] in _importable_article_types, _read_csv_file(settings["file"]))
-    links_file_name = "{}.import_results.txt".format(settings["file"])
+def _import_articles_from_node_id_list(node_ids, env, host, port):
     timestamp = datetime.datetime.now().strftime("%d%m%Y-%H%M")
+    links_file_name = "{}.import_results.txt".format(timestamp)
     log_file_name = "{}-article-import.log".format(timestamp)
     exceptions_file_name = "{}-article-import_exceptions.log".format(timestamp)
 
-    milestone_message("Importing {} articles to {}".format(len(nodes_to_import), settings["env"]))
+    milestone_message("Importing {} articles to {}".format(len(node_ids), env))
     milestone_message("Writing list with links to old and new article to file {}".format(links_file_name))
     milestone_message("Writing import log to {}".format(log_file_name))
     milestone_message("Writing exceptions log to {}".format(exceptions_file_name))
 
-    progress = ProgressReport(len(nodes_to_import))
+    progress = ProgressReport(len(node_ids))
 
     with open(links_file_name, "a") as links_ouput, open(log_file_name, "a") as log_ouput, open(exceptions_file_name, "a") as exceptions_output:
-        for row in nodes_to_import:
+        for nid in node_ids:
             try:
-                import_status = _import_node(row["nid"], host, port)
+                import_status = _import_node(nid, host, port)
                 # Look for the message in the response containing new node id; Success_messages looks like: "Successfully imported node node_id: new_id"
-                success_message = [x for x in import_status["messages"] if "Successfully imported node {}:".format(row["nid"]) in x][0].split()
+                success_message = [x for x in import_status["messages"] if "Successfully imported node {}:".format(nid) in x][0].split()
 
                 node_id, new_id = success_message[-2].replace(":", ""), success_message[-1]
-                if node_id != row["nid"]:
-                    fail_with_message("BUG: {} does not equal".format(node_id, row["nid"]))
+                if node_id != nid:
+                    fail_with_message("BUG: {} does not equal".format(node_id, nid))
 
                 print >>log_ouput, "\"%s\": %s," % (node_id, import_status)
-                print >>links_ouput, "http://ndla.no/node/{} - http://ndla-frontend.{}.api.ndla.no/article/{}".format(node_id, settings["env"], new_id)
+                print >>links_ouput, "http://ndla.no/node/{} - http://ndla-frontend.{}.api.ndla.no/article/{}".format(node_id, env, new_id)
             except Exception as e:
-                exceptions_output.write(json.dumps({row["nid"]: "{}".format(e)}, indent=2))
+                exceptions_output.write(json.dumps({nid: "{}".format(e)}, indent=2))
             except KeyboardInterrupt:
                 break
             progress.processed_one()
 
+def _reimport_articles(settings, host, port):
+    ids = _get_all_imported_article_nodes(host, port)
+    exteral_ids = [x["externalId"] for x in ids if "externalId" in x]
+    _import_articles_from_node_id_list(exteral_ids, settings["env"], host, port)
+
+def _import_articles_from_csv_file(settings, host, port):
+    nodes_to_import = filter(lambda x: x["type"] in _importable_article_types, _read_csv_file(settings["file"]))
+    _import_articles_from_node_id_list(map(lambda n: n["nid"], nodes_to_import), settings["env"], host, port)
+
 def _import_articles(settings, host, port):
-    # Retrieve a list of resources from the migration api
     resources = _get_resources_from_migration_api(settings['subject_id'])
     resources_by_type = _group_resources_by_type(resources)
     num_resources = _count_resources(resources_by_type)
-    timestamp = datetime.datetime.now().strftime("%d%m%Y-%H%M")
-    log_file_name = "{}-article-import.log".format(timestamp)
-    exceptions_file_name = "{}-article-import_exceptions.log".format(timestamp)
-
-    num_nodes_to_import = sum(map(lambda type: num_resources.get(type, 0), settings['types_to_import']))
-    milestone_message("Importing %d nodes to environment %s" % (num_nodes_to_import, settings['env']))
-    milestone_message("Writing import log to {}".format(log_file_name))
-    milestone_message("Writing exceptions log to {}".format(exceptions_file_name))
-    progress = ProgressReport(num_nodes_to_import)
+    nodes_to_import = _flatten_list([resources_by_type.get(node_type, []) for node_type in settings["types_to_import"]])
 
     print json.dumps(num_resources, indent=2)
-    nodes_to_import = _flatten_list([resources_by_type.get(node_type, []) for node_type in settings["types_to_import"]])
-    with open(log_file_name, "a") as log_output, open(exceptions_file_name, "a") as exceptions_output:
-        print >>log_output, "{"
-        # Import loop
-        for node_id in nodes_to_import:
-            try:
-                import_status = _import_node(int(node_id), host, port)
-                print >>log_output, "\"%s\": %s," % (node_id, import_status)
-            except Exception as e:
-                exceptions_output.write("{}\n".format(e))
-            except KeyboardInterrupt:
-                break
-            progress.processed_one()
-        print >>log_output, "}"
+    _import_articles_from_node_id_list(nodes_to_import, settings["env"], host, port)
 
 def _get_all_images_from_migration_api():
     user, password = _get_migration_api_credentials()
@@ -165,6 +158,14 @@ def _import_image(node_id, host, port, num_retries=1):
     raise Exception("Failed to import node {}: HTTP status code={}, message from server={}".format(
         node_id, response.status_code, response.text))
 
+def _import_learningpaths(env, host, port):
+    milestone_message("Importing learningpaths to {}. This may take a few minutes".format(env, host, port))
+    response = requests.post("http://{}:{}/intern/import".format(host, port))
+
+    if response.status_code != 200:
+        print "Failed to import learningpaths ({})".format(response.status_code)
+    else:
+        milestone_message("Successfully imported {} learningpaths".format(len(response.json())))
 
 def _import_images(env, host, port):
     sleep_value = 0.1
@@ -198,10 +199,18 @@ def _setup_image_import(settings):
         with NDLASSHTunnel(settings['env'], 'image-api', 'localhost', 80) as tunnel:
             _import_images(settings['env'], tunnel.local_bind_address, tunnel.local_bind_port)
 
+def _setup_learningpath_import(settings):
+    if settings['env'] == "local":
+        _import_learningpaths(settings['env'], 'localhost', 30008)
+    else:
+        with NDLASSHTunnel(settings['env'], 'learningpath-api', 'localhost', 80) as tunnel:
+            _import_learningpaths(settings['env'], tunnel.local_bind_address, tunnel.local_bind_port)
 
 def _setup_article_import(settings):
     if settings["file"]:
         import_function = _import_articles_from_csv_file
+    elif settings["reimport_all"]:
+        import_function = _reimport_articles
     else:
         import_function = _import_articles
 
@@ -215,6 +224,7 @@ def main(main_args):
     tasks = {
         "import_articles": _setup_article_import,
         "import_images": _setup_image_import,
+        "import_learningpaths": _setup_learningpath_import,
     }
 
     if '--complete' in main_args:
@@ -233,6 +243,7 @@ def main(main_args):
         subject_or_file = parser.add_mutually_exclusive_group()
         subject_or_file.add_argument("-s", "--subject_id", help="The subject id to import")
         subject_or_file.add_argument("-f", "--file", help="Import nodes where IDS are located in a CSV file")
+        subject_or_file.add_argument("-r", "--reimport-all", action="store_true", help="Re-import all nodes already imported")
         args = parser.parse_args(main_args[1:])
 
         if args.all:
@@ -249,13 +260,13 @@ def main(main_args):
             print "Unknown task. Must be one of", tasks.keys()
             sys.exit(1)
 
-        if args.task == 'import_articles' and args.subject_id is None and args.file is None:
+        if args.task == 'import_articles' and args.subject_id is None and args.file is None and not args.reimport_all:
             print "The task import_articles need the argument subject_id or file to be set"
             parser.print_usage()
             sys.exit(1)
 
         return {"task": tasks[args.task], "types_to_import": types_to_import, "env": args.environment,
-                "subject_id": args.subject_id, "file": args.file}
+                "subject_id": args.subject_id, "file": args.file, "reimport_all": args.reimport_all}
 
     settings = parse_arguments()
     settings["task"](settings)
