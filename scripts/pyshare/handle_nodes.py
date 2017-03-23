@@ -35,6 +35,16 @@ def _get_resources_from_migration_api(subject_id):
     return json_response
 
 
+def _get_all_subject_from_migration_api():
+    user, password = _get_migration_api_credentials()
+    response = requests.get("http://knowitapi.ndla.no/contents/subjects", auth=(user, password))
+    json_response = response.json()
+    if response.status_code != 200:
+        fail_with_message(
+            "Failed to retrieve node ids from migration api. The error was: {}".format(str(json_response)))
+    return json_response
+
+
 def _group_resources_by_type(resources):
     res_type = "resourceType"
     ret = {}
@@ -88,11 +98,12 @@ def _read_csv_file(filename):
 
         return [row_to_dict(row, headers) for row in quotes]
 
-def _import_articles_from_node_id_list(node_ids, env, host, port):
+
+def _import_articles_from_node_id_list(node_ids, env, host, port, filename_prefix=""):
     timestamp = datetime.datetime.now().strftime("%d%m%Y-%H%M")
-    links_file_name = "{}.import_results.txt".format(timestamp)
-    log_file_name = "{}-article-import.log".format(timestamp)
-    exceptions_file_name = "{}-article-import_exceptions.log".format(timestamp)
+    links_file_name = "{}{}.import_results.txt".format(filename_prefix, timestamp)
+    log_file_name = "{}{}-article-import.log".format(filename_prefix, timestamp)
+    exceptions_file_name = "{}{}-article-import_exceptions.log".format(filename_prefix, timestamp)
 
     milestone_message("Importing {} articles to {}".format(len(node_ids), env))
     milestone_message("Writing list with links to old and new article to file {}".format(links_file_name))
@@ -120,23 +131,45 @@ def _import_articles_from_node_id_list(node_ids, env, host, port):
                 break
             progress.processed_one()
 
+
 def _reimport_articles(settings, host, port):
     ids = _get_all_imported_article_nodes(host, port)
     exteral_ids = [x["externalId"] for x in ids if "externalId" in x]
     _import_articles_from_node_id_list(exteral_ids, settings["env"], host, port)
 
+
 def _import_articles_from_csv_file(settings, host, port):
     nodes_to_import = filter(lambda x: x["type"] in _importable_article_types, _read_csv_file(settings["file"]))
     _import_articles_from_node_id_list(map(lambda n: n["nid"], nodes_to_import), settings["env"], host, port)
 
-def _import_articles(settings, host, port):
-    resources = _get_resources_from_migration_api(settings['subject_id'])
-    resources_by_type = _group_resources_by_type(resources)
-    num_resources = _count_resources(resources_by_type)
-    nodes_to_import = _flatten_list([resources_by_type.get(node_type, []) for node_type in settings["types_to_import"]])
 
-    print json.dumps(num_resources, indent=2)
-    _import_articles_from_node_id_list(nodes_to_import, settings["env"], host, port)
+def _import_all_articles_by_subject(settings, host, port):
+    subjects = _get_all_subject_from_migration_api()
+    subject_count = len(subjects)
+    finished_subjects = 0
+    for subject in subjects:
+        filename_prefix = "{}-{}-".format(subject["nid"], subject["title"].encode("utf-8"))
+        resources = _get_resources_from_migration_api(subject["nid"])
+        resources_by_type = _group_resources_by_type(resources)
+        nodes_to_import = _flatten_list([resources_by_type.get(node_type, []) for node_type in settings["types_to_import"]])
+
+        _import_articles_from_node_id_list(nodes_to_import[:2], settings["env"], host, port, filename_prefix)
+        finished_subjects += 1
+        milestone_message("------- Finished with {}/{} subjects -------".format(finished_subjects, subject_count))
+
+
+def _import_articles(settings, host, port):
+    if settings['subject_id'] == "all":
+        _import_all_articles_by_subject(settings, host, port)
+    else:
+        resources = _get_resources_from_migration_api(settings['subject_id'])
+        resources_by_type = _group_resources_by_type(resources)
+        num_resources = _count_resources(resources_by_type)
+        nodes_to_import = _flatten_list([resources_by_type.get(node_type, []) for node_type in settings["types_to_import"]])
+
+        print json.dumps(num_resources, indent=2)
+        _import_articles_from_node_id_list(nodes_to_import, settings["env"], host, port)
+
 
 def _get_all_images_from_migration_api():
     user, password = _get_migration_api_credentials()
@@ -158,6 +191,7 @@ def _import_image(node_id, host, port, num_retries=1):
     raise Exception("Failed to import node {}: HTTP status code={}, message from server={}".format(
         node_id, response.status_code, response.text))
 
+
 def _import_learningpaths(env, host, port):
     milestone_message("Importing learningpaths to {}. This may take a few minutes".format(env, host, port))
     response = requests.post("http://{}:{}/intern/import".format(host, port))
@@ -166,6 +200,7 @@ def _import_learningpaths(env, host, port):
         print "Failed to import learningpaths ({})".format(response.status_code)
     else:
         milestone_message("Successfully imported {} learningpaths".format(len(response.json())))
+
 
 def _import_images(env, host, port):
     sleep_value = 0.1
