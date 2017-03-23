@@ -25,7 +25,7 @@ resource "aws_cloudwatch_metric_alarm" "cpu_high_alarm" {
   metric_name         = "CPUUtilization"
   namespace           = "AWS/EC2"
   period              = "300" # Has to be at least the same period as monitoring in order to get correct results. Currently 300s
-  statistic           = "Average"
+  statistic           = "Maximum"
   threshold           = "60"
 
   dimensions {
@@ -64,7 +64,7 @@ resource "aws_cloudwatch_metric_alarm" "network_in_high_alarm" {
   metric_name         = "NetworkIn"
   namespace           = "AWS/EC2"
   period              = "300" # Has to be at least the same period as monitoring in order to get correct results. Currently 300s
-  statistic           = "Average"
+  statistic           = "Maximum"
   threshold           = "100000000"
 
   dimensions {
