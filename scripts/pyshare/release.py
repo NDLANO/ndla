@@ -76,7 +76,7 @@ def _release(component):
         local("cp {}/standard-component.yml {}/standard-component.yml".format(settings.remote_docker_config_folder,
                                                                               codedeploy_path))
 
-    if component == "ndla/migration-api":
+    if component == "migration-api":
         _release_migration_api(codedeploy_path, head_commit_id)
     else:
         with lcd(codedeploy_path):
