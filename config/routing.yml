@@ -35,7 +35,11 @@ oembed-proxy:
 taxonomy:
   request-path: /taxonomy
   strip-request-path: true
-  upstream-url: http://ndla-taxonomy-test.uarauzeick.eu-central-1.elasticbeanstalk.com
+  upstream-url:
+    local: http://ndla-taxonomy-test.uarauzeick.eu-central-1.elasticbeanstalk.com
+    test: http://ndla-taxonomy-test.uarauzeick.eu-central-1.elasticbeanstalk.com
+    staging: http://ndla-taxonomy-staging.uarauzeick.eu-central-1.elasticbeanstalk.com
+    prod: http://ndla-taxonomy-prod.uarauzeick.eu-central-1.elasticbeanstalk.com
   prod-enabled: false
   add_key_auth: false
 
