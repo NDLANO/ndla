@@ -153,7 +153,7 @@ def _import_all_articles_by_subject(settings, host, port):
         resources_by_type = _group_resources_by_type(resources)
         nodes_to_import = _flatten_list([resources_by_type.get(node_type, []) for node_type in settings["types_to_import"]])
 
-        _import_articles_from_node_id_list(nodes_to_import[:2], settings["env"], host, port, filename_prefix)
+        _import_articles_from_node_id_list(nodes_to_import, settings["env"], host, port, filename_prefix)
         finished_subjects += 1
         milestone_message("------- Finished with {}/{} subjects -------".format(finished_subjects, subject_count))
 
