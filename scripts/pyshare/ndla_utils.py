@@ -133,3 +133,15 @@ class ProgressReport:
                                                                                                                   duration,
                                                                                                                   tempo,
                                                                                                                   estimate)
+# Make the user select a numer in the range start-end.
+# If the user passes an empty line, default is returned
+def get_selection(message, start, end, default=0):
+    print "{} ({}-{})[{}]:".format(message, start, end, default),
+    selection = raw_input()
+    selection = default if len(selection) == 0 else int(selection)
+
+    if selection > end or selection < start:
+        print "Enter a number between %d and %d" % (start, end)
+        sys.exit(1)
+
+    return selection

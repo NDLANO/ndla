@@ -4,28 +4,9 @@ import argparse
 import sys
 from random import randint
 from subprocess import call
-from tabulate import tabulate
 
 import ndla_utils
-from ssh_utils import get_servers, find_jumpserver, build_ssh_into_component_server_command
-
-
-def _get_selection(start, end, default=0):
-    print "Select server (%d-%d)[%d]:" % (start, end, default),
-    selection = raw_input()
-    selection = default if len(selection) == 0 else int(selection)
-
-    if selection > end or selection < start:
-        print "Enter a number between %d and %d" % (start, end)
-        sys.exit(1)
-
-    return selection
-
-
-def _format_server_list(servers):
-    headers = ["#"] + servers[0].keys()
-    rows = [[num] + server.values() for num, server in enumerate(servers)]
-    return tabulate(rows, headers, tablefmt="plain")
+from ssh_utils import get_servers, find_jumpserver, build_ssh_into_component_server_command, format_server_list
 
 
 def main(args):
@@ -70,8 +51,8 @@ def main(args):
     if args.random:
         selection = randint(0, len(servers) - 1)
     else:
-        print _format_server_list(servers)
-        selection = _get_selection(0, len(servers) - 1)
+        print format_server_list(servers)
+        selection = ndla_utils.get_selection("Select server", 0, len(servers) - 1)
 
     print "Selected", servers[selection]
     return call(build_ssh_into_component_server_command(jumpserver["public_ip"], servers[selection]["private_ip"], extra_params))
