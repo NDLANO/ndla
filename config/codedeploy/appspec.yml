@@ -24,6 +24,7 @@ permissions:
     mode: 400
 hooks:
   ApplicationStop:
+    - location: scripts/deregister_from_elb.sh
     - location: scripts/kill_container.sh
       timeout: 180
       runas: ndla
@@ -33,6 +34,7 @@ hooks:
       runas: ndla
   ApplicationStart:
     - location: scripts/start_container.sh
+    - location: scripts/register_with_elb.sh
       timeout: 180
       runas: ndla
   ValidateService:
