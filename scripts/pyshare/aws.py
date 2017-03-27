@@ -381,7 +381,12 @@ def _kill_server(env):
     meta = []
     for server in instances:
         instance = server["instance"]
-        meta.append({"name": server["name"], "ami id": instance.image_id, "instance": instance})
+        meta.append({
+            "name": server["name"],
+            "ami id": instance.image_id,
+            "created": instance.launch_time,
+            "instance": instance
+        })
 
     meta = sorted(meta, key=lambda x: x["name"])
 

@@ -133,7 +133,7 @@ class ProgressReport:
                                                                                                                   duration,
                                                                                                                   tempo,
                                                                                                                   estimate)
-# Make the user select a numer in the range start-end.
+# Make the user select a number in the range start-end.
 # If the user passes an empty line, default is returned
 def get_selection(message, start, end, default=0):
     print "{} ({}-{})[{}]:".format(message, start, end, default),
