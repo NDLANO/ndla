@@ -34,6 +34,8 @@ hooks:
       runas: ndla
   ApplicationStart:
     - location: scripts/start_container.sh
+      timeout: 180
+      runas: ndla
     - location: scripts/register_with_elb.sh
       timeout: 180
       runas: ndla
