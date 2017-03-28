@@ -36,6 +36,14 @@ module "listing-api-postgres" {
   route53_zone_name = "${aws_route53_zone.private.name}"
 }
 
+module "listing-api-elasticsearch" {
+  source = "./elasticsearch"
+
+  env_name = "${var.env_name}"
+  component_name = "listing-api"
+  route53_id = "${aws_route53_zone.private.id}"
+}
+
 output "listing-api-postgres" {
   value = "${module.listing-api-postgres.database-details}"
 }
