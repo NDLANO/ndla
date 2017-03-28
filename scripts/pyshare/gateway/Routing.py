@@ -74,11 +74,16 @@ class Routing(object):
                 for component_name in routes.keys():
                     item = routes[component_name]
                     component_key = item.get("name", component_name)
+
+                    upstream_url = None
+                    if "upstream-url" in item.keys():
+                        upstream_url = item["upstream-url"].get(self.env_name)
+
                     self.components[component_key] = ComponentRouting(
                         component_name,
                         item.get("request-path"),
                         item.get("strip-request-path", False),
-                        item.get("upstream-url"),
+                        upstream_url,
                         item.get("prod-enabled"),
                         item.get("add_jwt", True))
 

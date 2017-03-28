@@ -75,17 +75,6 @@ resource "aws_autoscaling_notification" "slack_autoscaling_notifier" {
   topic_arn     = "${var.autoscaling_notification_arn}"
 }
 
-#
-# ELB for autoscaling group
-#
-# Merk at pt må sertifikater importeres manuelt i hvert miljø (typisk test, prod og staging) hvor de skal brukes.
-# Dette gjøres her: https://eu-central-1.console.aws.amazon.com/acm/home
-# NB, ved feilende plan og apply https://github.com/hashicorp/terraform/issues/12160
-data "aws_acm_certificate" "ndlano" {
-  domain = "*.ndla.no"
-  statuses = ["ISSUED"]
-}
-
 resource "aws_elb" "instance" {
   count = "${var.poor_mans_module_count}"
   name                        = "${var.env_name}-${var.component_name}"

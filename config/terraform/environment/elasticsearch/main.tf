@@ -1,10 +1,11 @@
 # Elasticsearch service
 resource "aws_elasticsearch_domain" "es" {
   domain_name = "${var.env_name}-${var.component_name}"
-  elasticsearch_version = "${var.elasticsearch_version}"
+  elasticsearch_version = "5.1"
 
   cluster_config {
-    instance_type = "${var.instance_type}"
+    #Elasticsearch 5.1 demands t2.small as minimum requirements, 2.3 need only t2.nano
+    instance_type = "t2.small.elasticsearch"
     instance_count = "${var.instance_count}"
   }
 
