@@ -6,12 +6,12 @@ import datetime
 import os
 import shlex
 import sys
+import json
 from fabric.contrib.console import confirm
 from subprocess import call
 from termcolor import colored
 from termcolor import cprint
 from zipfile import ZipFile
-
 import ndla_settings as settings
 from Secrets import Secrets
 from gateway.ApiGateway import ApiGateway
@@ -22,9 +22,9 @@ from database import Database
 from deploy import deploy
 from ndla_boto3 import AWSClient
 from ndla_utils import milestone_message, env_folders, autocomplete, fail_with_message, \
-    warning_message, password_with_length, error_message, cd, get_all_aws_components, state_path
+    warning_message, password_with_length, error_message, cd, get_all_aws_components, state_path, get_selection
 from s3 import S3
-from ssh_utils import NDLASSHTunnel
+from ssh_utils import NDLASSHTunnel, get_running_ec2_instances, format_server_list
 from terraform_output import TerraformOutput
 import grafana
 
@@ -362,7 +362,7 @@ def _setup_api_gateway(env_name):
 
 def _validate_args(args, available_commands):
     if args.command not in available_commands:
-        fail_with_message("Invalid command: {}, gyldige er: {}".format(args.command, available_commands))
+        fail_with_message("Invalid command: {}, valid commands are: {}".format(args.command, available_commands))
 
     if args.new_components and len(args.new_components) != len(set(args.new_components)):
         fail_with_message("Invalid component list: {}. Each component must be unique.".format(args.new_components))
@@ -380,8 +380,37 @@ def _validate_args(args, available_commands):
                         args.new_components, component, args.env))
 
 
+def _kill_server(env):
+    instances = get_running_ec2_instances(env)
+    meta = []
+    for server in instances:
+        instance = server["instance"]
+        meta.append({
+            "name": server["name"],
+            "ami id": instance.image_id,
+            "created": instance.launch_time,
+            "instance": instance
+        })
+
+    meta = sorted(meta, key=lambda x: x["name"])
+
+    print format_server_list(meta)
+    selection = get_selection("Select server to kill", 0, len(meta))
+
+    instance_to_kill = meta[selection]
+    warning_message("Are you sure you would like to kill {}? (yes/no): ".format(instance_to_kill.values()))
+    choice = raw_input().strip()
+
+    if choice != "yes":
+        milestone_message("Ok, I will not kill it")
+        return
+    milestone_message("Killing server")
+    kill_status = instance_to_kill["instance"].terminate()
+    print json.dumps(kill_status, indent=4)
+
+
 def main(main_args):
-    available_commands = ['plan', 'apply', 'refresh', 'destroy']
+    available_commands = ['plan', 'apply', 'refresh', 'destroy', 'killserver']
     available_envs = _remote_env_folders()
     components = get_all_aws_components()
 
@@ -413,13 +442,17 @@ def main(main_args):
         if len(main_args) > 2:
             available_values.update(dict.fromkeys(range(3, len(main_args)), components + ['all']))
         print ' '.join(autocomplete(main_args[1:], available_values))
+        return
+
+    args = parse_args(main_args[1:])
+    _validate_args(args, available_commands)
+
+    if args.no_deploy:
+        args.new_components = []
+
+    if args.command == "killserver":
+        _kill_server(args.env)
     else:
-        args = parse_args(main_args[1:])
-        _validate_args(args, available_commands)
-
-        if args.no_deploy:
-            args.new_components = []
-
         _call_terraform_on_env(args.command, args.env, args.new_components)
 
 
