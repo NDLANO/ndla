@@ -41,3 +41,4 @@ hooks:
     - location: scripts/verify_deployment.sh
       timeout: 180
       runas: ndla
+    - location: scripts/restart_codedeploy.sh
