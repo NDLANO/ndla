@@ -37,9 +37,8 @@ hooks:
       timeout: 180
       runas: ndla
     - location: scripts/register_with_elb.sh
-      timeout: 180
-      runas: ndla
   ValidateService:
     - location: scripts/verify_deployment.sh
       timeout: 180
       runas: ndla
+    - location: scripts/restart_codedeploy.sh
