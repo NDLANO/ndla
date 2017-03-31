@@ -3,6 +3,7 @@ import signal
 import random
 import os
 from subprocess import Popen
+from tabulate import tabulate
 from time import sleep, time
 from ndla_boto3 import AWSClient
 import paramiko
@@ -10,6 +11,25 @@ import getpass
 
 _serverlist_file = "/tmp/ndlaservers"
 
+def get_running_ec2_instances(env):
+    servers = []
+    AWSClient().login(env)
+    instances = AWSClient().ec2_resource.instances.filter(Filters=[{"Name": "instance-state-name", "Values": ["running"]}])
+    for instance in instances:
+        tags = {k: v for k, v in map(lambda x: (x["Key"].lower(), x["Value"]), getattr(instance, "tags", []))}
+        if tags.get("environment", "unknown") != env:
+            continue
+        servers.append({
+            "name": tags["name"],
+            "instance": instance
+        })
+
+    return servers
+
+def format_server_list(servers):
+    headers = ["#"] + servers[0].keys()
+    rows = [[num] + server.values() for num, server in enumerate(servers)]
+    return tabulate(rows, headers, tablefmt="plain")
 
 def get_servers_uncached(env):
     def _store_local(servers, env):
@@ -22,19 +42,15 @@ def get_servers_uncached(env):
             f.write(obj)
 
     servers = []
-    AWSClient().login(env)
-    instances = AWSClient().ec2_resource.instances.filter(
-        Filters=[{"Name": "instance-state-name", "Values": ["running"]}])
-    for instance in instances:
-        tags = {k: v for k, v in map(lambda x: (x["Key"].lower(), x["Value"]), getattr(instance, "tags", []))}
-        if tags.get("environment", "unknown") != env:
-            continue
-
+    for server in get_running_ec2_instances(env):
         xstr = lambda s: s or ""
-        entry = {"name": tags["name"],
+        instance = server["instance"]
+        entry = {"name": server["name"],
                  "public_ip": xstr(instance.public_ip_address),
                  "private_ip": instance.private_ip_address,
-                 "instance_id": instance.instance_id}
+                 "instance_id": instance.instance_id,
+                 "ami": instance.image_id
+                 }
         servers.append(entry)
 
     servers = sorted(servers, key=lambda x: x["name"])
