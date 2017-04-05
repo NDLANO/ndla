@@ -12,6 +12,7 @@ def main(main_args):
         "import_articles": ArticleImporter,
         "import_images": ImageImporter,
         "import_learningpaths": LearningpathImporter,
+        "import_covers": ListingImporter,
     }
 
     if '--complete' in main_args:

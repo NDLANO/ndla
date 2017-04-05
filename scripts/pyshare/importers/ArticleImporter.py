@@ -76,10 +76,9 @@ class ArticleImporter:
         milestone_message("Writing import log to {}".format(log_file_name))
         milestone_message("Writing exceptions log to {}".format(exceptions_file_name))
 
-        progress = ProgressReport(len(node_ids)) # TODO
-
+        progress = ProgressReport()
         with open(links_file_name, "a") as links_ouput, open(log_file_name, "a") as log_ouput, open(exceptions_file_name, "a") as exceptions_output:
-            for nid in node_ids:
+            for nid in progress(node_ids):
                 try:
                     import_status = self.__import_node(nid, host, port)
                     new_id = self.__get_article_id_from_import_status(nid, import_status)
@@ -90,7 +89,6 @@ class ArticleImporter:
                     exceptions_output.write(json.dumps({nid: "{}".format(e)}, indent=2))
                 except KeyboardInterrupt:
                     break
-                progress.processed_one()
 
 
     def __reimport_articles(self, host, port):

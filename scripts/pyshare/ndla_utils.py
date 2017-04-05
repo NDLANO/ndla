@@ -99,38 +99,44 @@ class cd:
 
 
 class ProgressReport:
-    def __init__(self, num_items, print_progress_for_every_n_item = 10):
-        self._start = time()
-        self._total_num_items = num_items
-        self._items_processed = 0
+    def __init__(self, print_progress_for_every_n_item = 10):
+        self.__items_processed = 0
 
-        self.print_progress_for_every_n_item = print_progress_for_every_n_item
-        self._last_status_print = 0
+        self.__print_progress_for_every_n_item = print_progress_for_every_n_item
+        self.__last_status_print = 0
 
-    def finished(self):
-        return self._items_processed >= self._total_num_items
+    def __finished(self):
+        return self.__items_processed >= self.__total_num_items
 
-    def update_progress(self, items_processed):
-        self._items_processed += items_processed
+    def __update_progress(self, items_processed):
+        self.__items_processed += items_processed
 
-        self._last_status_print += items_processed
-        if self._last_status_print >= self.print_progress_for_every_n_item or self.finished():
-            self._last_status_print = 0
+        self.__last_status_print += items_processed
+        if self.__last_status_print >= self.__print_progress_for_every_n_item or self.__finished():
+            self.__last_status_print = 0
             milestone_message(self)
 
-    def processed_one(self):
-        self.update_progress(1)
+    def __processed_one(self):
+        self.__update_progress(1)
+
+    def __call__(self, items):
+        self.__total_num_items = len(items)
+
+        self.__start = time()
+        for item in items:
+            yield item
+            self.__processed_one()
 
     def __str__(self):
-        duration = time() - self._start
-        tempo = self._items_processed / duration
-        estimate = datetime.datetime.now() + datetime.timedelta(seconds=((self._total_num_items-self._items_processed)/tempo))
+        duration = time() - self.__start
+        tempo = self.__items_processed / duration
+        estimate = datetime.datetime.now() + datetime.timedelta(seconds=((self.__total_num_items - self.__items_processed) / tempo))
 
-        if self.finished():
-            return "Imported {} items in {} seconds. Finished on {}".format(self._total_num_items, duration, datetime.datetime.now())
+        if self.__finished():
+            return "Imported {} items in {} seconds. Finished on {}".format(self.__total_num_items, duration, datetime.datetime.now())
 
-        return "Imported {}/{} items in {:.1f} seconds. {:.2f} items per second. Estimated end time is {}".format(self._items_processed,
-                                                                                                                  self._total_num_items,
+        return "Imported {}/{} items in {:.1f} seconds. {:.2f} items per second. Estimated end time is {}".format(self.__items_processed,
+                                                                                                                  self.__total_num_items,
                                                                                                                   duration,
                                                                                                                   tempo,
                                                                                                                   estimate)

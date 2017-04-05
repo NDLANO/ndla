@@ -34,13 +34,12 @@ class ImageImporter:
         image_ids = self.__migration_cli.get_all_images()
         milestone_message("Importing {} images to {}. ({}:{})".format(len(image_ids), self.__env, host, port))
         milestone_message("Sleeping {} seconds between each import".format(sleep_value))
-        progress = ProgressReport(len(image_ids))
 
         exceptions = []
-        for image_id in image_ids:
+        progress = ProgressReport()
+        for image_id in progress(image_ids):
             try:
                 self.__import_image(image_id, host, port)
-                progress.processed_one()
             except Exception as e:
                 exceptions += e
             except KeyboardInterrupt:
