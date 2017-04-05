@@ -7,6 +7,7 @@ import datetime
 from time import time
 from fabric.context_managers import shell_env
 from termcolor import colored
+import csv
 
 import ndla_settings as settings
 from ssh_utils import NDLASSHTunnel
@@ -145,3 +146,40 @@ def get_selection(message, start, end, default=0):
         sys.exit(1)
 
     return selection
+
+
+def __row_to_dict(row, headers):
+    header_indexes = {}
+    for idx, h in enumerate(headers):
+        if not h in header_indexes:
+            header_indexes[h] = [idx]
+        else:
+            header_indexes[h] += [idx]
+
+    result = {}
+    for header in header_indexes.keys():
+        if len(header_indexes[header]) > 1:
+            result[header] = [row[idx] for idx in header_indexes[header]]
+        else:
+            result[header] = row[header_indexes[header][0]]
+
+    return result
+
+
+# read csv file and create a list of dictionaries.
+# f.ex, the csv file:
+# title,description,type,label,type,label
+# hammer,bang,tool,hammer,subject,build
+# flower,sunny,weather,nice,subject,build
+#
+# will be transformed into:
+# [{"title": "hammer", "description": "bang", "type": ["tool", "subject"], "label": ["hammer", "build"]},
+#  {"title": "flower", "description": "sunny", "type": ["weather", "subject"], "label": ["nice", "build"]}]
+def read_csv_file(filename):
+    with open(filename) as f:
+        reader = csv.reader(f)
+        rows = [map(lambda x: x.decode("utf-8").strip(), row) for row in reader]
+        headers = rows.pop(0)
+
+        return [__row_to_dict(row, headers) for row in rows]
+
