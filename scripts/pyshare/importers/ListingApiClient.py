@@ -8,7 +8,7 @@ class ListingApiClient(ApiClientBase):
 
     def new_cover(self, cover):
         req = self.post("/listing-api/v1/listing", cover)
-        return req.json()["id"]
+        return req.json()
 
     def update_cover(self, id, cover):
         req = self.put("/listing-api/v1/listing/{}".format(id), cover)

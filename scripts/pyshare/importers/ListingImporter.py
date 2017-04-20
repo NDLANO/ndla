@@ -21,7 +21,7 @@ class ListingImporter:
 
     def start(self):
         covers = self.__read_csv()
-        for cover in covers:
+        for cover in covers[:1]:
             self.__import_cover(cover)
 
     def __import_article(self, node_id):
@@ -103,8 +103,14 @@ class ListingImporter:
 
         cover_with_langs = self.__csv_cover_to_api_cover_with_langs(covers, article_id)
         first_cover = cover_with_langs.pop(0)
-        cover_id = self.__listing_api_cli.new_cover(first_cover)
-        for cover in cover_with_langs:
-            self.__listing_api_cli.update_cover(cover_id, cover)
+        main_cover = self.__listing_api_cli.new_cover(first_cover)
+        cover_id = main_cover["id"]
+        current_revision = main_cover["revision"]
         milestone_message(u"created cover {} with id {}".format(first_cover["title"], cover_id))
+
+        for cover in cover_with_langs:
+            cover["revision"] = current_revision
+            current_revision += 1
+            if not self.__listing_api_cli.update_cover(cover_id, cover):
+                warning_message("Failed to add language {} to cover with id".format(cover["language"], cover_id))
 
