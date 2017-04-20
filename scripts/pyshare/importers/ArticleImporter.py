@@ -43,7 +43,7 @@ class ArticleImporter:
         return json_response
 
 
-    def __import_node(self, node_id, host, port, num_retries=1):
+    def import_node(self, node_id, host, port, num_retries=1):
         url = "http://{}:{}/intern/import/{}".format(host, port, node_id)
 
         for i in range(0, num_retries + 1):
@@ -55,7 +55,7 @@ class ArticleImporter:
 
 
     # Look for the message in the response containing new node id; Success_messages looks like: "Successfully imported node node_id: new_id"
-    def __get_article_id_from_import_status(self, node_id, import_status):
+    def get_article_id_from_import_status(self, node_id, import_status):
         success_message = [x for x in import_status["messages"] if "Successfully imported node {}:".format(node_id) in x][0].split()
         node_id, new_id = success_message[-2].replace(":", ""), success_message[-1]
 
@@ -80,8 +80,8 @@ class ArticleImporter:
         with open(links_file_name, "a") as links_ouput, open(log_file_name, "a") as log_ouput, open(exceptions_file_name, "a") as exceptions_output:
             for nid in progress(node_ids):
                 try:
-                    import_status = self.__import_node(nid, host, port)
-                    new_id = self.__get_article_id_from_import_status(nid, import_status)
+                    import_status = self.import_node(nid, host, port)
+                    new_id = self.get_article_id_from_import_status(nid, import_status)
 
                     print >>log_ouput, "\"%s\": %s," % (node_id, import_status)
                     print >>links_ouput, "http://ndla.no/node/{} - http://ndla-frontend.{}.api.ndla.no/article/{}".format(nid, self.__env, new_id)

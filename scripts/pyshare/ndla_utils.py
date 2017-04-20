@@ -70,20 +70,20 @@ def password_with_length(length):
 
 
 def fail_with_message(message):
-    print colored(">>> {}".format(message), "red")
+    print colored(u">>> {}".format(message), "red")
     exit(1)
 
 
 def error_message(message):
-    print colored(">>> {}".format(message), "red")
+    print colored(u">>> {}".format(message), "red")
 
 
 def milestone_message(message):
-    print colored(">>> {}".format(message), "green")
+    print colored(u">>> {}".format(message), "green")
 
 
 def warning_message(message):
-    print colored(">>> {}".format(message), "yellow")
+    print colored(u">>> {}".format(message), "yellow")
 
 
 class cd:
