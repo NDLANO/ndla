@@ -37,8 +37,3 @@ class ArticleApiClient(ApiClientBase):
         c = self.__get_content(article_id)
         return [content["language"] for content in c["content"]]
 
-if __name__ == "__main__":
-    env = argv[1]
-    print env
-    c = ArticleApiClient(env).get_content(5074, "nb")
-    print BeautifulSoup(c)#.prettify()

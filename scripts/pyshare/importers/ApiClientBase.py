@@ -1,9 +1,13 @@
-from IPython import embed
-from sanction import Client, transport_headers
 import requests
+import yaml
+from sanction import Client, transport_headers
+
+from ..ndla_settings import kong_config_file
 
 class ApiClientBase:
-    def __init__(self, env):
+    def __init__(self, env, consumer="import"):
+        self.__client_secret = None
+        self.__client_id = None
         self.__env = env
         if env == "local":
             self.__base_url = "http://proxy.ndla-local"
@@ -12,17 +16,25 @@ class ApiClientBase:
         else:
             self.__base_url = "https://api.ndla.no"
 
+        self.__get_client_secrets(consumer)
         self.__auth()
+
+    def __get_client_secrets(self, consumer_name):
+        with open(kong_config_file) as stream:
+            yml = yaml.load(stream)
+            consumer = yml["consumers"].get(consumer_name, None)
+            if not consumer:
+                raise ValueError("Failed to read consumer {}".format(consumer_name))
+
+            self.__client_secret = consumer["client_secret"]
+            self.__client_id = consumer["client_id"]
 
     def __auth(self):
         token_request_url = "{}/auth/tokens".format(self.__base_url)
-        client_id = "swagger-client"
-        client_secret = "swagger-public-client-secret"
-
         self.client = Client(token_endpoint = token_request_url,
                              resource_endpoint = self.__base_url,
-                             client_id = client_id,
-                             client_secret = client_secret,
+                             client_id = self.__client_id,
+                             client_secret = self.__client_secret,
                              token_transport = transport_headers)
         self.client.request_token(grant_type = 'client_credentials')
 
