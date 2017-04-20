@@ -21,7 +21,7 @@ class ListingImporter:
 
     def start(self):
         covers = self.__read_csv()
-        for cover in covers[:1]:
+        for cover in covers:
             self.__import_cover(cover)
 
     def __import_article(self, node_id):
@@ -42,21 +42,21 @@ class ListingImporter:
     def __read_csv(self):
         return read_csv_file(self.__file)
 
-    def get_description(self, article_id, lang):
+    def __get_description(self, article_id, lang):
         d = self.__article_api_cli.get_introduction(article_id, lang) or self.__article_api_cli.get_content(article_id, lang)
         text = BeautifulSoup(d).text
         first_sentence = text[:text.find(".")]
 
         return first_sentence
 
-    def get_cover_photo(self, article_id, lang):
+    def __get_cover_photo(self, article_id, lang):
         content = self.__article_converter_cli.get_content(article_id, lang)
         image = BeautifulSoup(content).find("img")
         if not image:
             return "https://test.api.ndla.no/image-api/v1/raw/ndla%20logo.jpg"
         return image["src"]
 
-    def get_labels(self, cover):
+    def __get_labels(self, cover):
         label_keys = [label_key for label_key in cover.keys() if label_key.startswith("Labels for \"")]
         label_keys = [label_key for label_key in label_keys if not "fyll inn selv" in label_key]
 
@@ -81,15 +81,15 @@ class ListingImporter:
         for language in langs:
             cover_photo = cover[u"bilde url hvis ikke f\u00f8rste fra artikkel brukes, evt. nytt utsnitt"].strip()
             if not cover_photo:
-                cover_photo = self.get_cover_photo(article_id, language)
+                cover_photo = self.__get_cover_photo(article_id, language)
 
             covers += [{
                 "language": language,
-                "description": self.get_description(article_id, language),
+                "description": self.__get_description(article_id, language),
                 "title": cover["Tittel"],
                 "coverPhotoUrl": cover_photo,
                 "articleApiId": int(article_id),
-                "labels": self.get_labels(cover)
+                "labels": self.__get_labels(cover)
             }]
 
         return covers
