@@ -10,10 +10,14 @@ from ..ssh_utils import NDLASSHTunnel
 from ..ndla_utils import read_csv_file, warning_message, milestone_message
 
 class ListingImporter:
-    def __init__(self, settings):
+    def __init__(self, settings, init_clis=True):
         self.__env = settings["env"]
         self.__file = settings["file"]
 
+        if init_clis:
+            self.__init_clients(settings)
+
+    def __init_clients(self, settings):
         self.__article_importer = ArticleImporter(settings)
         self.__article_api_cli = ArticleApiClient(self.__env)
         self.__article_converter_cli = ArticleConverterClient(self.__env)
@@ -65,7 +69,7 @@ class ListingImporter:
 
         labels = []
         for label_key in label_keys:
-            entry = {"labels": cover[label_key].split(",")}
+            entry = {"labels": map(lambda x: x.strip(), cover[label_key].split(","))}
             label_type = extract_label_type(label_key)
             if label_type:
                 entry["type"] = label_type
