@@ -10,7 +10,7 @@ variable "private_cidr_b" { default = "10.0.129.0/24" }
 variable "knowit_cidr" { type="list", default = [ "***REMOVED***/32", "***REMOVED***/32" ] }
 
 
-variable "aws_jumpserver_ami" { default = "ami-db2bfbb4" }
+variable "aws_jumpserver_ami" { default = "ami-44c9142b" }
 
 
 data "terraform_remote_state" "tfstate_files" {
