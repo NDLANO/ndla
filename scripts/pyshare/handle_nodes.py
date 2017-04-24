@@ -14,6 +14,8 @@ from ndla_utils import fail_with_message, milestone_message, autocomplete, Progr
 from ndla_settings import remote_docker_config_folder
 from ssh_utils import NDLASSHTunnel
 
+from mapping import TaxonomyMapping
+
 _importable_article_types = ["fagstoff", "oppgave", "veiledning", "aktualitet", "emneartikkel"]
 
 def _get_migration_api_credentials():
@@ -260,6 +262,7 @@ def main(main_args):
         "import_articles": _setup_article_import,
         "import_images": _setup_image_import,
         "import_learningpaths": _setup_learningpath_import,
+        "mapping": TaxonomyMapping().start
     }
 
     if '--complete' in main_args:
