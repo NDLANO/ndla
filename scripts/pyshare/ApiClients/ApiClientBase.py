@@ -16,9 +16,7 @@ class ApiClientBase:
         else:
             self.__base_url = "https://api.ndla.no"
 
-        #self.__get_client_secrets(consumer)
-        self.__client_id = "swagger-client"
-        self.__client_secret = "swagger-public-client-secret"
+        self.__get_client_secrets(consumer)
         self.__auth()
 
     def __get_client_secrets(self, consumer_name):
