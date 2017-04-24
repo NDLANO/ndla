@@ -1,7 +1,7 @@
 from time import sleep
 import requests
 
-from .MigrationApiClient import MigrationApiClient
+from ..ApiClients import MigrationApiClient
 from ..ssh_utils import NDLASSHTunnel
 from ..ndla_utils import milestone_message, ProgressReport
 

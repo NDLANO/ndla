@@ -3,9 +3,7 @@ import json
 from BeautifulSoup import BeautifulSoup
 
 from . import ArticleImporter
-from ArticleApiClient import ArticleApiClient
-from ArticleConverterClient import ArticleConverterClient
-from ListingApiClient import ListingApiClient
+from ..ApiClients import ArticleApiClient, ArticleConverterClient, ListingApiClient
 from ..ssh_utils import NDLASSHTunnel
 from ..ndla_utils import read_csv_file, warning_message, milestone_message
 

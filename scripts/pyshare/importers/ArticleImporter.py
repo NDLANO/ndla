@@ -2,7 +2,7 @@ import requests
 import datetime
 import json
 
-from .MigrationApiClient import MigrationApiClient
+from ..ApiClients import MigrationApiClient
 from ..ssh_utils import NDLASSHTunnel
 from ..ndla_utils import milestone_message, fail_with_message, read_csv_file, ProgressReport
 
@@ -83,7 +83,7 @@ class ArticleImporter:
                     import_status = self.import_node(nid, host, port)
                     new_id = self.get_article_id_from_import_status(nid, import_status)
 
-                    print >>log_ouput, "\"%s\": %s," % (node_id, import_status)
+                    print >>log_ouput, "\"%s\": %s," % (nid, import_status)
                     print >>links_ouput, "http://ndla.no/node/{} - http://ndla-frontend.{}.api.ndla.no/article/{}".format(nid, self.__env, new_id)
                 except Exception as e:
                     exceptions_output.write(json.dumps({nid: "{}".format(e)}, indent=2))
