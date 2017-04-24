@@ -1,3 +1,6 @@
+"""
+Inneholder importeringskode for forskjellige komponenter
+"""
 from .LearningpathImporter import LearningpathImporter
 from .ArticleImporter import ArticleImporter
 from .ImageImporter import ImageImporter
