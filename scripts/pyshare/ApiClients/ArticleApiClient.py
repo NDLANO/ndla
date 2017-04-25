@@ -44,7 +44,7 @@ class ArticleApiInternClient(InternApiClientBase):
         InternApiClientBase.__init__(self, env, "article-api", 80, 30002)
 
     def get_new_id_from_old(self, old_id):
-        return self.get("/intern/externalidtonewid/{}".format(old_id))
+        return self.get("/intern/id/{}".format(old_id))
 
     def import_node(self, node_id):
         return self.post("/intern/import/{}".format(node_id), None)
