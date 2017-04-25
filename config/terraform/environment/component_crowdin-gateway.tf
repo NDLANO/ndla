@@ -16,6 +16,7 @@ module "crowdin-gateway-component" {
   component_name = "crowdin-gateway"
   autoscaling_health_check_function = "${lookup(var.health_check_override_map, "crowdin-gateway", "ELB")}" # Opportunity to override when deploying for the first time
   system_auth_instance_profile_id = "${aws_iam_instance_profile.nonsearch_component_instance_profile.id}"
+  instance_type = "t2.micro"
 }
 
 output "crowdin-gateway-endpoint" {

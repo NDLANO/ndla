@@ -16,6 +16,7 @@ module "oembed-proxy-component" {
   component_name = "oembed-proxy"
   autoscaling_health_check_function = "${lookup(var.health_check_override_map, "oembed-proxy", "ELB")}" # Opportunity to override when deploying for the first time
   system_auth_instance_profile_id = "${aws_iam_instance_profile.nonsearch_component_instance_profile.id}"
+  instance_type = "t2.micro"
 }
 
 output "oembed-proxy-endpoint" {
