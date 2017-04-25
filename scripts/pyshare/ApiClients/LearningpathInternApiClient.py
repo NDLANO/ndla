@@ -8,3 +8,5 @@ class LearningpathInternApiClient(InternApiClientBase):
     def get_new_id_from_old(self, old_id):
         return self.get("/intern/id/{}".format(old_id))
 
+    def import_learningpaths(self):
+        return self.post("/intern/import", None)
