@@ -19,7 +19,7 @@ class ApiGateway(object):
         return requests.delete(self.api_gateway_url(path))
 
     def post(self, path, data):
-        return requests.post(self.api_gateway_url(path), data=data)
+        return requests.post(self.api_gateway_url(path), json=data)
 
     def wait_for_api_gateway_to_become_available(self):
         sleep_between_tries = 2
