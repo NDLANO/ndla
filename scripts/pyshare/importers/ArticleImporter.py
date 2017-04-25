@@ -55,6 +55,7 @@ class ArticleImporter:
 
 
     # Look for the message in the response containing new node id; Success_messages looks like: "Successfully imported node node_id: new_id"
+    # TODO rewrite to use ArticleApiInternClient
     def get_article_id_from_import_status(self, node_id, import_status):
         success_message = [x for x in import_status["messages"] if "Successfully imported node {}:".format(node_id) in x][0].split()
         node_id, new_id = success_message[-2].replace(":", ""), success_message[-1]

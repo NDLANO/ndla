@@ -3,6 +3,7 @@ import yaml
 from sanction import Client, transport_headers
 
 from ..ndla_settings import kong_config_file
+from ..ssh_utils import NDLASSHTunnel
 
 class ApiClientBase:
     def __init__(self, env, consumer="import"):
@@ -49,3 +50,39 @@ class ApiClientBase:
 
     def put(self, path, data):
         return requests.put(self.url(path), json=data, headers={'Authorization': 'Bearer {}'.format(self.client.access_token)})
+
+
+class InternApiClientBase:
+    def __init__(self, env, component_name, dest_port=80, local_port=30002):
+        self.__env = env
+        self.__port = dest_port if env != "local" else local_port
+
+        if env != "local":
+            self.__tunnel = NDLASSHTunnel(env, component_name, "localhost", self.__port)
+            self.__tunnel_started = False
+        else:
+            self.__tunnel = None
+
+    def __start_tunnel(self):
+        self.__tunnel_started = True
+        self.__tunnel.start()
+        self.__port = self.__tunnel.local_bind_port
+
+    def __enter__(self):
+        if self.__tunnel:
+            self.__start_tunnel()
+        return self
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        if self.__tunnel:
+            self.__tunnel.finish()
+
+    def post(self, path, data):
+        if self.__tunnel and not self.__tunnel_started:
+            self.__start_tunnel()
+        return requests.post("http://localhost:{}{}".format(self.__port, path), json=data)
+
+    def get(self, path):
+        if self.__tunnel and not self.__tunnel_started:
+            self.__start_tunnel()
+        return requests.get("http://localhost:{}{}".format(self.__port, path))
