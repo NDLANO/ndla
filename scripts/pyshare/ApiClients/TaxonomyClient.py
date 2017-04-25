@@ -17,6 +17,4 @@ class TaxonomyApiClient(ApiClientBase):
     def update_resource(self, id, resource):
         return self.put("/taxonomy/v1/resources/{}".format(id), resource)
 
-if __name__ == "__main__":
-    cli = TaxonomyApiClient("test")
-    cli.get_resources()
+

@@ -77,10 +77,10 @@ class InternApiClientBase:
         if self.__tunnel:
             self.__tunnel.finish()
 
-    def post(self, path, data):
+    def post(self, path, data, timeout=None):
         if self.__tunnel and not self.__tunnel_started:
             self.__start_tunnel()
-        return requests.post("http://localhost:{}{}".format(self.__port, path), json=data)
+        return requests.post("http://localhost:{}{}".format(self.__port, path), json=data, timeout=timeout)
 
     def get(self, path):
         if self.__tunnel and not self.__tunnel_started:
