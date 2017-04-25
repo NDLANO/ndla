@@ -173,7 +173,7 @@ class Routing(object):
     def endpoint(self, component_key):
         if component_key in self.components:
             component_data = self.components[component_key]
-            return self.endpoints.get(component_data.api_name) or component_data.upstream_url
+            return self.endpoints.get(component_data.component_name) or component_data.upstream_url
         else:
             return None
 
