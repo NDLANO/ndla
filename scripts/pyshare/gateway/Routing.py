@@ -5,21 +5,25 @@ from .. ndla_utils import milestone_message, warning_message
 
 
 class ComponentRouting(object):
+    api_name = None
     component_name = None
-    request_path = None
-    strip_request_path = False
+    uris = None
+    strip_uri = False
     key_auth = None
     enabled = False
     upstream_url = None
     add_jwt = None
+    allow_cors = None
 
-    def __init__(self, component_name, request_path, strip_request_path, upstream_url, enabled, add_jwt):
+    def __init__(self, api_name, component_name, uris, strip_uri, upstream_url, enabled, add_jwt, allow_cors):
+        self.api_name = api_name
         self.component_name = component_name
-        self.request_path = request_path
-        self.strip_request_path = strip_request_path
+        self.uris = uris
+        self.strip_uri = strip_uri
         self.upstream_url = upstream_url
         self.enabled = enabled
         self.add_jwt = add_jwt
+        self.allow_cors = allow_cors
 
     def enabled_for_environment(self, env_name):
         if env_name == settings.production_environment:
@@ -40,6 +44,7 @@ class Routing(object):
         self.api_gateway = api_gateway
         self.endpoints = endpoints
         self.components = {}
+        self.hosts = settings.ndla_allowed_hosts
 
     def setup_routing(self):
         self.api_gateway.wait_for_api_gateway_to_become_available()
@@ -48,6 +53,7 @@ class Routing(object):
 
         if self.env_name == settings.local_environment:
             self.endpoints = self.endpoints_from_components()
+            self.hosts = settings.local_allowed_hosts
 
         for component_key in self.components_in_environment():
             if component_key in self.kill_list:
@@ -64,7 +70,7 @@ class Routing(object):
                 self.create_component(component_key)
 
     def endpoints_from_components(self):
-        return {comp.component_name: "http://{}.ndla-local".format(comp.component_name) for comp in self.components.values() if comp.upstream_url is None}
+        return {comp.api_name: "http://{}.ndla-local".format(comp.component_name) for comp in self.components.values() if comp.upstream_url is None}
 
     def read_component_list(self):
         with open(settings.kong_config_file, 'r') as stream:
@@ -73,19 +79,28 @@ class Routing(object):
                 routes = dict(yml["routes"])
                 for component_name in routes.keys():
                     item = routes[component_name]
-                    component_key = item.get("name", component_name)
+                    prod_enabled = item.get("prod-enabled")
+                    cors_allowed = item.get("allow-cors", True)
 
-                    upstream_url = None
-                    if "upstream-url" in item.keys():
-                        upstream_url = item["upstream-url"].get(self.env_name)
+                    if "secured" in item.keys():
+                        secure_api = "{}-secured".format(component_name)
+                        secured_uris = item["secured"]["uris"]
+                        strip_uri = item["secured"].get("strip-uri", False)
+                        upstream_url = None
+                        if "upstream-url" in item["secured"].keys():
+                            upstream_url = item["secured"]["upstream-url"].get(self.env_name)
 
-                    self.components[component_key] = ComponentRouting(
-                        component_name,
-                        item.get("request-path"),
-                        item.get("strip-request-path", False),
-                        upstream_url,
-                        item.get("prod-enabled"),
-                        item.get("add_jwt", True))
+                        self.components[secure_api] = ComponentRouting(secure_api, component_name, secured_uris, strip_uri, upstream_url, prod_enabled, True, cors_allowed)
+
+                    if "open" in item.keys():
+                        open_api = "{}-open".format(component_name)
+                        open_uris = item["open"]["uris"]
+                        strip_uri = item["open"].get("strip-uri", False)
+                        upstream_url = None
+                        if "upstream-url" in item["open"].keys():
+                            upstream_url = item["open"]["upstream-url"].get(self.env_name)
+
+                        self.components[open_api] = ComponentRouting(open_api, component_name, open_uris, strip_uri, upstream_url, prod_enabled, False, cors_allowed)
 
     def component_registered_correctly(self, component_key):
         response = self.api_gateway.get("/apis/{}".format(component_key))
@@ -94,10 +109,11 @@ class Routing(object):
         else:
             desired_data = self.components[component_key]
             registered_data = response.json()
-            request_path_matches = registered_data["request_path"] == desired_data.request_path
+            uris_matches = registered_data["uris"] == desired_data.uris
             upstream_url_matches = registered_data["upstream_url"] == self.endpoint(component_key)
-            strip_request_path_matches = registered_data["strip_request_path"] == desired_data.strip_request_path
-            if not (request_path_matches and upstream_url_matches and strip_request_path_matches):
+            strip_uri_matches = registered_data["strip_uri"] == desired_data.strip_uri
+            hosts_matches = registered_data["hosts"] == self.hosts
+            if not (uris_matches and upstream_url_matches and strip_uri_matches and hosts_matches):
                 return False
             else:
                 plugin_response = self.api_gateway.get("/apis/{}/plugins?name=jwt".format(component_key))
@@ -109,6 +125,15 @@ class Routing(object):
                     if len(plugins) > 0:
                         return False
 
+                cors_response = self.api_gateway.get("/apis/{}/plugins?name=cors".format(component_key))
+                cors_plugins = cors_response.json()["data"]
+                if desired_data.allow_cors:
+                    if len(cors_plugins) == 0:
+                        return False
+                else:
+                    if len(cors_plugins) > 0:
+                        return False
+
         return True
 
     def create_component(self, component_key):
@@ -116,11 +141,12 @@ class Routing(object):
         endpoint = self.endpoint(component_key)
         if endpoint:
             create_response = self.api_gateway.post("/apis", {
-                    "name": component_key,
-                    "upstream_url": endpoint,
-                    "request_path": routing_details.request_path,
-                    "strip_request_path": routing_details.strip_request_path,
-                    "preserve_host": True})
+                "name": component_key,
+                "upstream_url": endpoint,
+                "uris": routing_details.uris,
+                "strip_uri": routing_details.strip_uri,
+                "hosts": self.hosts,
+                "preserve_host": True})
 
             if not create_response.status_code == 201:
                 raise Exception("Error creating component {}. Received status {} and response {}".format(
@@ -128,15 +154,26 @@ class Routing(object):
 
             if routing_details.add_jwt:
                 auth_response = self.api_gateway.post("/apis/{}/plugins/".format(component_key), {"name": "jwt", "config.claims_to_verify": "exp"})
-
                 if not auth_response.status_code == 201:
                     raise Exception("Error adding JWT to {}. Received status {} and response {}".format(
                         component_key, auth_response.status_code, auth_response.json()))
 
+            if routing_details.allow_cors:
+                cors_response = self.api_gateway.post("/apis/{}/plugins/".format(component_key),{
+                    "name": "cors",
+                    "config.origins": "*",
+                    "config.credentials": True,
+                    "config.headers": "DNT,X-CustomHeader,Keep-Alive,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Authorization",
+                    "config.methods": "GET, POST, PUT, PATCH, DELETE, HEAD"
+                })
+                if not cors_response.status_code == 201:
+                    raise Exception("Error adding CORS to {}. Received status {} and response {}".format(
+                        component_key, cors_response.status_code, cors_response.json()))
+
     def endpoint(self, component_key):
         if component_key in self.components:
             component_data = self.components[component_key]
-            return self.endpoints.get(component_data.component_name) or component_data.upstream_url
+            return self.endpoints.get(component_data.api_name) or component_data.upstream_url
         else:
             return None
 
