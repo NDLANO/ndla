@@ -1,6 +1,5 @@
-from sys import argv
-from ApiClientBase import ApiClientBase
-from BeautifulSoup import BeautifulSoup
+from ApiClientBase import ApiClientBase, InternApiClientBase
+from ..ndla_utils import fail_with_message
 
 class ArticleApiClient(ApiClientBase):
     def __init__(self, env):
@@ -37,3 +36,38 @@ class ArticleApiClient(ApiClientBase):
         c = self.__get_content(article_id)
         return [content["language"] for content in c["content"]]
 
+    def get_new_id_from_old_id(self, old_ndla_id):
+        return self.get("/intern/externalidtonewid/{}".format(old_ndla_id)).text
+
+class ArticleApiInternClient(InternApiClientBase):
+    def __init__(self, env):
+        InternApiClientBase.__init__(self, env, "article-api", 80, 30002)
+
+    def get_new_id_from_old(self, old_id):
+        return self.get("/intern/id/{}".format(old_id))
+
+    def import_node(self, node_id, num_retries=1):
+        for i in range(0, num_retries + 1):
+            response = self.post("/intern/import/{}".format(node_id), None, timeout=30)
+            if response.status_code == 200:
+                return response.json()
+        raise Exception("Failed to import node {}: HTTP status code={}, message from server={}".format(
+            node_id, response.status_code, response.text))
+
+    # Look for the message in the response containing new node id; Success_messages looks like: "Successfully imported node node_id: new_id"
+    def get_article_id_from_import_status(self, node_id, import_status):
+        success_message = [x for x in import_status["messages"] if "Successfully imported node {}:".format(node_id) in x][0].split()
+        node_id, new_id = success_message[-2].replace(":", ""), success_message[-1]
+
+        if node_id != node_id:
+            fail_with_message("BUG: {} does not equal".format(node_id, node_id))
+
+        return new_id
+
+    def get_all_imported_article_nodes(self):
+        response = self.get("/intern/ids")
+        json_response = response.json()
+        if response.status_code != 200:
+            fail_with_message(
+                "Failed to retrieve node ids from article api. The error was: {}".format(str(json_response)))
+        return json_response

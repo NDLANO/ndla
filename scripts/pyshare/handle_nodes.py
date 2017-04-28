@@ -4,6 +4,7 @@ import argparse
 import sys
 
 from importers import *
+from mapping import *
 from ndla_utils import autocomplete
 
 def main(main_args):
@@ -13,6 +14,7 @@ def main(main_args):
         "import_images": ImageImporter,
         "import_learningpaths": LearningpathImporter,
         "import_covers": ListingImporter,
+        "taxonomy_mapping": TaxonomyMapping,
     }
 
     if '--complete' in main_args:
