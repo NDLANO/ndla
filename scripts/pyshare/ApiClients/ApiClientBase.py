@@ -46,3 +46,6 @@ class ApiClientBase:
 
     def put(self, path, data):
         return requests.put(self.url(path), json=data, headers={'Authorization': 'Bearer {}'.format(self.client.access_token)})
+
+    def get(self, path):
+        return requests.get(self.url(path), headers={'Authorization': 'Bearer {}'.format(self.client.access_token)})
