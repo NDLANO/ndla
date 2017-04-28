@@ -3,6 +3,7 @@ import yaml
 from sanction import Client, transport_headers
 
 from ..ndla_settings import kong_config_file
+from ..ssh_utils import NDLASSHTunnel
 
 class ApiClientBase:
     def __init__(self, env, consumer="import"):
@@ -38,14 +39,53 @@ class ApiClientBase:
                              token_transport = transport_headers)
         self.client.request_token(grant_type = 'client_credentials')
 
-    def url(self, path):
+    def __url(self, path):
         return "{}{}".format(self.__base_url, path)
 
+    def get(self, path):
+        return requests.get(self.__url(path), headers={'Authorization': 'Bearer {}'.format(self.client.access_token)})
+
     def post(self, path, data):
-        return requests.post(self.url(path), json=data, headers={'Authorization': 'Bearer {}'.format(self.client.access_token)})
+        return requests.post(self.__url(path), json=data, headers={'Authorization': 'Bearer {}'.format(self.client.access_token)})
 
     def put(self, path, data):
-        return requests.put(self.url(path), json=data, headers={'Authorization': 'Bearer {}'.format(self.client.access_token)})
+        return requests.put(self.__url(path), json=data, headers={'Authorization': 'Bearer {}'.format(self.client.access_token)})
+
+
+class InternApiClientBase:
+    def __init__(self, env, component_name, dest_port=80, local_port=30002):
+        self.__env = env
+        self.__port = dest_port if env != "local" else local_port
+
+        if env != "local":
+            self.__tunnel = NDLASSHTunnel(env, component_name, "localhost", self.__port)
+            self.__tunnel_started = False
+        else:
+            self.__tunnel = None
+
+    def __start_tunnel(self):
+        self.__tunnel_started = True
+        self.__tunnel.start()
+        self.__port = self.__tunnel.local_bind_port
+
+    def __enter__(self):
+        if self.__tunnel:
+            self.__start_tunnel()
+        return self
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        if self.__tunnel:
+            self.__tunnel.finish()
+
+    def __url(self, path):
+        return "http://localhost:{}{}".format(self.__port, path)
+
+    def post(self, path, data, timeout=None):
+        if self.__tunnel and not self.__tunnel_started:
+            self.__start_tunnel()
+        return requests.post(self.__url(path), json=data, timeout=timeout)
 
     def get(self, path):
-        return requests.get(self.url(path), headers={'Authorization': 'Bearer {}'.format(self.client.access_token)})
+        if self.__tunnel and not self.__tunnel_started:
+            self.__start_tunnel()
+        return requests.get(self.__url(path))

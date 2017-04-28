@@ -110,16 +110,23 @@ class NDLASSHTunnel:
         ssh_forwarding_option = ["-L", "%s:%d:%s:%d" % (self.local_bind_address, self.local_bind_port, remote_bind_addres, remote_bind_port)]
         self.ssh_command = build_ssh_into_component_server_command(jumpserver["public_ip"], servers[0]["private_ip"], ["-N"] + ssh_forwarding_option)
 
-    def _start(self):
+    def start(self):
         self.proc = Popen(self.ssh_command, stdout=open(os.devnull, "w"), stderr=open(os.devnull, "w"))
         sleep(1.0)
         return self
 
+    def finish(self):
+        os.kill(self.proc.pid, signal.SIGINT)
+
     def __enter__(self):
-        return self._start()
+        return self.start()
 
     def __exit__(self, exc_type, exc_value, traceback):
-        os.kill(self.proc.pid, signal.SIGINT)
+        self.finish()
+
+    def __del__(self):
+        if getattr(self, "proc", None):
+            self.finish()
 
 
 class SFTPClient:

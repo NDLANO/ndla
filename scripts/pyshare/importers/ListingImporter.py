@@ -1,9 +1,7 @@
 from BeautifulSoup import BeautifulSoup
 
-from . import ArticleImporter
-from ..ApiClients import ArticleApiClient, ArticleConverterClient, ListingApiClient
-from ..ssh_utils import NDLASSHTunnel
-from ..ndla_utils import read_csv_file, warning_message, milestone_message, fail_with_message
+from ..ApiClients import ArticleApiClient, ArticleApiInternClient, ArticleConverterClient, ListingApiClient
+from ..ndla_utils import read_csv_file, warning_message, milestone_message,fail_with_message
 
 class ListingImporter:
     def __init__(self, settings, init_clis=True):
@@ -11,10 +9,10 @@ class ListingImporter:
         self.__file = settings["file"]
 
         if init_clis:
-            self.__init_clients(settings)
+            self.__init_clients()
 
-    def __init_clients(self, settings):
-        self.__article_importer = ArticleImporter(settings)
+    def __init_clients(self):
+        self.__article_intern_cli = ArticleApiInternClient(self.__env)
         self.__article_api_cli = ArticleApiClient(self.__env)
         self.__article_converter_cli = ArticleConverterClient(self.__env)
         self.__listing_api_cli = ListingApiClient(self.__env)
@@ -25,19 +23,12 @@ class ListingImporter:
             self.__import_cover(cover)
 
     def __import_article(self, node_id):
-        if self.__env == "local":
-            try:
-                import_status = self.__article_importer.import_node(node_id, "localhost", 30002)
-            except:
-                return None
-        else:
-            with NDLASSHTunnel(self.__env, 'article-api', 'localhost', 80) as tunnel:
-                try:
-                    import_status = self.__article_importer.import_node(node_id, tunnel.local_bind_address, tunnel.local_bind_port)
-                except:
-                    return None
+        try:
+            import_status = self.__article_intern_cli.import_node(node_id)
+        except:
+            return None
 
-        return self.__article_importer.get_article_id_from_import_status(node_id, import_status)
+        return self.__article_intern_cli.get_article_id_from_import_status(node_id, import_status)
 
     def __read_csv(self):
         return read_csv_file(self.__file)
