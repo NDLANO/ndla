@@ -1,7 +1,7 @@
 from BeautifulSoup import BeautifulSoup
 
 from ..ApiClients import ArticleApiClient, ArticleApiInternClient, ArticleConverterClient, ListingApiClient
-from ..ndla_utils import read_csv_file, warning_message, milestone_message
+from ..ndla_utils import read_csv_file, warning_message, milestone_message,fail_with_message
 
 class ListingImporter:
     def __init__(self, settings, init_clis=True):
@@ -85,6 +85,23 @@ class ListingImporter:
 
         return covers
 
+    def __add_first_cover(self, first_cover, node_id):
+        first_cover["oldNodeId"] = int(node_id)
+        main_cover = self.__listing_api_cli.new_cover(first_cover)
+        cover_id = main_cover["id"]
+
+        if "ALREADY_EXISTS" in main_cover.get("code", ""):
+            current_revision = self.__listing_api_cli.get_cover(cover_id)["revision"]
+            first_cover["revision"] = current_revision
+            if not self.__listing_api_cli.update_cover(cover_id, first_cover):
+                fail_with_message("Something is not right with the backend server, and i can't continue")
+
+            milestone_message(u"updated cover {} with id {}".format(first_cover["title"], cover_id))
+            return cover_id, current_revision + 1
+        else:
+            milestone_message(u"created cover {} with id {}".format(first_cover["title"], cover_id))
+            return cover_id, main_cover["revision"]
+
     def __import_cover(self, covers):
         node_id = covers["NDLA node id"]
         article_id = self.__import_article(node_id)
@@ -94,10 +111,7 @@ class ListingImporter:
 
         cover_with_langs = self.__csv_cover_to_api_cover_with_langs(covers, article_id)
         first_cover = cover_with_langs.pop(0)
-        main_cover = self.__listing_api_cli.new_cover(first_cover)
-        cover_id = main_cover["id"]
-        current_revision = main_cover["revision"]
-        milestone_message(u"created cover {} with id {}".format(first_cover["title"], cover_id))
+        cover_id, current_revision = self.__add_first_cover(first_cover, node_id)
 
         for cover in cover_with_langs:
             cover["revision"] = current_revision

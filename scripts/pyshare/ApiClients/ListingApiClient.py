@@ -6,6 +6,9 @@ class ListingApiClient(ApiClientBase):
 
         self.__content = {}
 
+    def get_cover(self, cover_id):
+        return self.get("/listing-api/v1/listing/{}".format(cover_id)).json()
+
     def new_cover(self, cover):
         req = self.post("/listing-api/v1/listing", cover)
         return req.json()
