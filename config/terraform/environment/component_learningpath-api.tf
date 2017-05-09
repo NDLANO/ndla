@@ -16,6 +16,7 @@ module "learningpath-api-component" {
   component_name = "learningpath-api"
   autoscaling_health_check_function = "${lookup(var.health_check_override_map, "learningpath-api", "ELB")}" # Opportunity to override when deploying for the first time
   system_auth_instance_profile_id = "${aws_iam_instance_profile.searchcomponent_without_s3_instance_profile.id}"
+  instance_type = "t2.micro"
 }
 
 module "learningpath-api-elasticsearch" {

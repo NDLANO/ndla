@@ -23,22 +23,18 @@ permissions:
     owner: ndla
     mode: 400
 hooks:
-  ApplicationStop:
-    - location: scripts/deregister_from_elb.sh
-    - location: scripts/kill_container.sh
-      timeout: 180
-      runas: ndla
   AfterInstall:
     - location: scripts/load_image.sh
       timeout: 300
       runas: ndla
   ApplicationStart:
+    - location: scripts/kill_container.sh
+      runas: ndla
+      timeout: 180
     - location: scripts/start_container.sh
       timeout: 180
       runas: ndla
-    - location: scripts/register_with_elb.sh
   ValidateService:
     - location: scripts/verify_deployment.sh
       timeout: 180
       runas: ndla
-    - location: scripts/restart_codedeploy.sh
