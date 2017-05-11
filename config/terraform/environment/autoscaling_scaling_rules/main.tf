@@ -1,9 +1,18 @@
 # Scaling policies
 resource "aws_autoscaling_policy" "capacity_up1" {
-  count = "${var.poor_mans_module_count}"
+  count = "${var.poor_mans_module_count && (var.component_name == "proxy" || var.component_name == "api-gateway") ? 1 : 0}"
   name                   = "${var.env_name}.${var.component_name}.capacity_up1"
   scaling_adjustment     = 1
   adjustment_type        = "ChangeInCapacity"
+  cooldown               = 300
+  autoscaling_group_name = "${var.autoscaling_group_instance_name}"
+}
+
+resource "aws_autoscaling_policy" "capacity_up_double" {
+  count = "${var.poor_mans_module_count && (var.component_name != "proxy" && var.component_name != "api-gateway") ? 1 : 0}"
+  name                   = "${var.env_name}.${var.component_name}.capacity_up_double"
+  scaling_adjustment     = 100
+  adjustment_type        = "PercentChangeInCapacity"
   cooldown               = 300
   autoscaling_group_name = "${var.autoscaling_group_instance_name}"
 }
@@ -33,7 +42,7 @@ resource "aws_cloudwatch_metric_alarm" "cpu_high_alarm" {
   }
 
   alarm_description = "${var.env_name}.${var.component_name}.cpu_high_alarm"
-  alarm_actions     = ["${aws_autoscaling_policy.capacity_up1.arn}"]
+  alarm_actions     = ["${aws_autoscaling_policy.capacity_up_double.arn}"]
 }
 
 resource "aws_cloudwatch_metric_alarm" "cpu_low_alarm" {
