@@ -70,7 +70,7 @@ class Routing(object):
                 self.create_component(component_key)
 
     def endpoints_from_components(self):
-        return {comp.api_name: "http://{}.ndla-local".format(comp.component_name) for comp in self.components.values() if comp.upstream_url is None}
+        return {comp.component_name: "http://{}.ndla-local".format(comp.component_name) for comp in self.components.values() if comp.upstream_url is None}
 
     def read_component_list(self):
         with open(settings.kong_config_file, 'r') as stream:
