@@ -1,3 +1,11 @@
+module "component_autoscaling" {
+  source = "../autoscaling_scaling_rules"
+
+  autoscaling_group_instance_name = "${aws_autoscaling_group.instance.name}"
+  env_name = "${var.env_name}"
+  component_name = "${var.component_name}"
+}
+
 #
 # Configuration for instances created by autoscaling
 #
