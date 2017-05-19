@@ -19,6 +19,14 @@ module "crowdin-gateway-component" {
   instance_type = "t2.micro"
 }
 
+module "crowdin-gateway-autoscaling" {
+  source = "./autoscaling_scaling_rules"
+  env_name = "${var.env_name}"
+
+  component_name = "crowdin-gateway"
+  autoscaling_group_instance_name = "${module.crowdin-gateway-component.autoscaling_group_name}"
+}
+
 output "crowdin-gateway-endpoint" {
   value = "${module.crowdin-gateway-component.endpoint}"
 }

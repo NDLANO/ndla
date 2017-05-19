@@ -19,6 +19,14 @@ module "audio-api-component" {
   instance_type = "t2.micro"
 }
 
+module "audio-api-autoscaling" {
+  source = "./autoscaling_scaling_rules"
+  env_name = "${var.env_name}"
+
+  component_name = "audio-api"
+  autoscaling_group_instance_name = "${module.audio-api-component.autoscaling_group_name}"
+}
+
 module "audio-api-elasticsearch" {
   source = "./elasticsearch"
 

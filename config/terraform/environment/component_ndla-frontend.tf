@@ -19,3 +19,11 @@ module "ndla-frontend-component" {
   system_auth_instance_profile_id = "${aws_iam_instance_profile.nonsearch_component_instance_profile.id}"
   certificate_name_prefix = "${aws_iam_server_certificate.main.name_prefix}"
 }
+
+module "ndla-frontend-autoscaling" {
+  source = "./autoscaling_scaling_rules"
+  env_name = "${var.env_name}"
+
+  component_name = "ndla-frontend"
+  autoscaling_group_instance_name = "${module.ndla-frontend-component.autoscaling_group_name}"
+}

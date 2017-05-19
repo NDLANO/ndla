@@ -19,6 +19,14 @@ module "image-api-component" {
   instance_type = "t2.micro"
 }
 
+module "image-api-autoscaling" {
+  source = "./autoscaling_scaling_rules"
+  env_name = "${var.env_name}"
+
+  component_name = "image-api"
+  autoscaling_group_instance_name = "${module.image-api-component.autoscaling_group_name}"
+}
+
 module "image-api-elasticsearch" {
   source = "./elasticsearch"
 

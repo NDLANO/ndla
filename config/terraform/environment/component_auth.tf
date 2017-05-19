@@ -19,6 +19,14 @@ module "auth-component" {
   instance_type = "t2.micro"
 }
 
+module "auth-autoscaling" {
+  source = "./autoscaling_scaling_rules"
+  env_name = "${var.env_name}"
+
+  component_name = "auth"
+  autoscaling_group_instance_name = "${module.auth-component.autoscaling_group_name}"
+}
+
 output "auth-endpoint" {
   value = "${module.auth-component.endpoint}"
 }

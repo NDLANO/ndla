@@ -19,6 +19,14 @@ module "learningpath-api-component" {
   instance_type = "t2.micro"
 }
 
+module "learningpath-api-autoscaling" {
+  source = "./autoscaling_scaling_rules"
+  env_name = "${var.env_name}"
+
+  component_name = "learningpath-api"
+  autoscaling_group_instance_name = "${module.learningpath-api-component.autoscaling_group_name}"
+}
+
 module "learningpath-api-elasticsearch" {
   source = "./elasticsearch"
 
