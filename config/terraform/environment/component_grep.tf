@@ -18,6 +18,14 @@ module "grep-component" {
   system_auth_instance_profile_id = "${aws_iam_instance_profile.nonsearch_component_instance_profile.id}"
 }
 
+module "grep-autoscaling" {
+  source = "./autoscaling_scaling_rules"
+  env_name = "${var.env_name}"
+
+  component_name = "grep"
+  autoscaling_group_instance_name = "${module.grep-component.autoscaling_group_name}"
+}
+
 output "grep-endpoint" {
   value = "${module.grep-component.endpoint}"
 }

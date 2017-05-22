@@ -19,3 +19,13 @@ module "proxy-component" {
   system_auth_instance_profile_id = "${aws_iam_instance_profile.nonsearch_component_instance_profile.id}"
   certificate_name_prefix = "${aws_iam_server_certificate.main.name_prefix}"
 }
+
+
+module "proxy-autoscaling" {
+  source = "./autoscaling_scaling_rules"
+  env_name = "${var.env_name}"
+
+  component_name = "proxy"
+  autoscaling_group_instance_name = "${module.proxy-component.autoscaling_group_name}"
+  scaling_type = "network_in"
+}

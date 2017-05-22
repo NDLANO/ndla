@@ -20,3 +20,11 @@ module "learningpath-frontend-component" {
   certificate_name_prefix = "${aws_iam_server_certificate.main.name_prefix}"
   instance_type = "t2.micro"
 }
+
+module "learningpath-frontend-autoscaling" {
+  source = "./autoscaling_scaling_rules"
+  env_name = "${var.env_name}"
+
+  component_name = "learningpath-frontend"
+  autoscaling_group_instance_name = "${module.learningpath-frontend-component.autoscaling_group_name}"
+}

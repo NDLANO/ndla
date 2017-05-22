@@ -18,6 +18,14 @@ module "article-converter-component" {
   system_auth_instance_profile_id = "${aws_iam_instance_profile.nonsearch_component_instance_profile.id}"
 }
 
+module "article-converter-autoscaling" {
+  source = "./autoscaling_scaling_rules"
+  env_name = "${var.env_name}"
+
+  component_name = "article-converter"
+  autoscaling_group_instance_name = "${module.article-converter-component.autoscaling_group_name}"
+}
+
 output "article-converter-endpoint" {
   value = "${module.article-converter-component.endpoint}"
 }

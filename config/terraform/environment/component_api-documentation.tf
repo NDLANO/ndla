@@ -18,6 +18,14 @@ module "api-documentation-component" {
   system_auth_instance_profile_id = "${aws_iam_instance_profile.nonsearch_component_instance_profile.id}"
 }
 
+module "api-documentation-autoscaling" {
+  source = "./autoscaling_scaling_rules"
+  env_name = "${var.env_name}"
+
+  component_name = "api-documentation"
+  autoscaling_group_instance_name = "${module.api-documentation-component.autoscaling_group_name}"
+}
+
 output "api-documentation-endpoint" {
   value = "${module.api-documentation-component.endpoint}"
 }

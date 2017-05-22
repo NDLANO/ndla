@@ -19,3 +19,11 @@ module "editorial-frontend-component" {
   system_auth_instance_profile_id = "${aws_iam_instance_profile.nonsearch_component_instance_profile.id}"
   certificate_name_prefix = "${aws_iam_server_certificate.editorial.name_prefix}"
 }
+
+module "editorial-frontend-autoscaling" {
+  source = "./autoscaling_scaling_rules"
+  env_name = "${var.env_name}"
+
+  component_name = "editorial-frontend"
+  autoscaling_group_instance_name = "${module.editorial-frontend-component.autoscaling_group_name}"
+}

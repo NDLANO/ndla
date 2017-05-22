@@ -18,6 +18,14 @@ module "test-clients-component" {
   system_auth_instance_profile_id = "${aws_iam_instance_profile.nonsearch_component_instance_profile.id}"
 }
 
+module "test-clients-autoscaling" {
+  source = "./autoscaling_scaling_rules"
+  env_name = "${var.env_name}"
+
+  component_name = "test-clients"
+  autoscaling_group_instance_name = "${module.test-clients-component.autoscaling_group_name}"
+}
+
 output "test-clients-endpoint" {
   value = "${module.test-clients-component.endpoint}"
 }
