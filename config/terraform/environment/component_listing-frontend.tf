@@ -19,3 +19,11 @@ module "listing-frontend-component" {
   system_auth_instance_profile_id = "${aws_iam_instance_profile.nonsearch_component_instance_profile.id}"
   certificate_name_prefix = "${aws_iam_server_certificate.listing.name_prefix}"
 }
+
+module "listing-frontend-autoscaling" {
+  source = "./autoscaling_scaling_rules"
+  env_name = "${var.env_name}"
+
+  component_name = "listing-frontend"
+  autoscaling_group_instance_name = "${module.listing-frontend-component.autoscaling_group_name}"
+}

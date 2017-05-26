@@ -19,6 +19,14 @@ module "article-api-component" {
   instance_type = "t2.micro"
 }
 
+module "article-api-autoscaling" {
+  source = "./autoscaling_scaling_rules"
+  env_name = "${var.env_name}"
+
+  component_name = "article-api"
+  autoscaling_group_instance_name = "${module.article-api-component.autoscaling_group_name}"
+}
+
 module "article-api-elasticsearch" {
   source = "./elasticsearch"
 

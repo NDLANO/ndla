@@ -19,6 +19,15 @@ module "api-gateway-component" {
   system_auth_instance_profile_id = "${aws_iam_instance_profile.nonsearch_component_instance_profile.id}"
 }
 
+module "api-gateway-autoscaling" {
+  source = "./autoscaling_scaling_rules"
+  env_name = "${var.env_name}"
+
+  component_name = "api-gateway"
+  autoscaling_group_instance_name = "${module.api-gateway-component.autoscaling_group_name}"
+  scaling_type = "network_in"
+}
+
 # Allow ELB to access Kong admin API
 resource "aws_security_group_rule" "api-gateway-instance-kong-admin-port" {
   type = "ingress"

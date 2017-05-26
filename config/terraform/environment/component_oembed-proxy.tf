@@ -19,6 +19,14 @@ module "oembed-proxy-component" {
   instance_type = "t2.micro"
 }
 
+module "oembed-proxy-autoscaling" {
+  source = "./autoscaling_scaling_rules"
+  env_name = "${var.env_name}"
+
+  component_name = "oembed-proxy"
+  autoscaling_group_instance_name = "${module.oembed-proxy-component.autoscaling_group_name}"
+}
+
 output "oembed-proxy-endpoint" {
   value = "${module.oembed-proxy-component.endpoint}"
 }
