@@ -22,3 +22,7 @@ data "terraform_remote_state" "tfstate_files" {
     region = "eu-central-1"
   }
 }
+
+terraform {
+  backend "s3" {}
+}

@@ -22,7 +22,7 @@ from database import Database
 from deploy import deploy
 from ndla_boto3 import AWSClient
 from ndla_utils import milestone_message, env_folders, autocomplete, fail_with_message, \
-    warning_message, password_with_length, error_message, cd, get_all_aws_components, state_path, get_selection
+    warning_message, password_with_length, error_message, cd, get_all_aws_components, environment_state_path, get_selection
 from s3 import S3
 from ssh_utils import NDLASSHTunnel, get_running_ec2_instances, format_server_list
 from terraform_output import TerraformOutput
@@ -62,7 +62,7 @@ def _get_name_tag(tags):
 def _handle_domain(env_name, action, dns_name=None):
     cprint("\nEditing main DNS", attrs=['bold'])
     if dns_name is None:
-        dns_name = TerraformOutput(state_path(env_name)).get('public_dns_name')
+        dns_name = TerraformOutput(environment_state_path(env_name)).get('public_dns_name')
 
     AWSClient().login('prod')  # Endringer i prod-DNS, må logge inn på den kontoen
     # Lener oss på at det bare er én public zone i prod-kontoen
@@ -75,7 +75,7 @@ def _handle_domain(env_name, action, dns_name=None):
             'ResourceRecordSets'][0]['ResourceRecords']
         change_batch['Changes'][0]['ResourceRecordSet']['ResourceRecords'] = nameservers
     else:
-        nameservers = TerraformOutput(state_path(env_name)).get('public_nameservers')
+        nameservers = TerraformOutput(environment_state_path(env_name)).get('public_nameservers')
         resource_records = map(lambda x: {'Value': x}, nameservers)
         change_batch['Changes'][0]['ResourceRecordSet']['ResourceRecords'] = resource_records
 
@@ -85,12 +85,12 @@ def _handle_domain(env_name, action, dns_name=None):
 
 
 def _tfstate_exists_remote(env_name):
-    object_names = map(lambda x: x["Key"], S3(settings.s3_terraform_state_files_name).list_objects())
+    object_names = map(lambda x: x["Key"], S3(settings.s3_bucket_terraform_state_files_name).list_objects())
     return "{}.terraform.tfstate".format(env_name) in object_names
 
 
 def _make_sure_remote_config_is_downloaded(env_name):
-    env_path = os.path.join(settings.environments_path, env_name)
+    env_path = environment_state_path(env_name)
 
     if not os.path.isdir(env_path):
         if not _tfstate_exists_remote(env_name):
@@ -103,17 +103,12 @@ def _make_sure_remote_config_is_downloaded(env_name):
     with cd(env_path):
         if os.path.isfile(".terraform/terraform.tfstate"):
             return
-        warning_message("""You may see an error message below, complaining about access denied when reloading remote state.
-This is expected, and everything should work despite the error.
-The error is likely related to these issues and might be fixed in later terraform versions:
-https://github.com/hashicorp/terraform/pull/10067
-https://github.com/hashicorp/terraform/issues/8739""")
-        call(["terraform", "remote", "config",
-              "-backend=s3",
-              "-backend-config=bucket={}".format(settings.s3_terraform_state_files_name),
-              "-backend-config=key={}".format("{}.terraform.tfstate".format(env_name)),
+        call(["terraform", "init",
+              "-backend-config=bucket={}".format(settings.s3_bucket_terraform_state_files_name),
+              "-backend-config=key={}.terraform.tfstate".format(env_name),
               "-backend-config=region=eu-central-1",
-              "-backend-config=encrypt=true"])
+              "-backend-config=encrypt=true",
+              settings.terraform_env_dir])
 
 
 def _call_terraform_on_env(command, env_name, new_components):
@@ -134,18 +129,17 @@ def _call_terraform_on_env(command, env_name, new_components):
 
     old_dns_name = ''
     if command == 'destroy':
-        old_dns_name = TerraformOutput(state_path(env_name)).get('public_dns_name')
+        old_dns_name = TerraformOutput(environment_state_path(env_name)).get('public_dns_name')
 
     if command in ["plan", "apply"]:
         _generate_lambda_function_zip_files()
 
     env_path = os.path.join(settings.environments_path, env_name)
     with cd(env_path):
-        terraform_env_dir = os.path.join(settings.config_path, "terraform/environment")
-        call(shlex.split("terraform get") + [terraform_env_dir])
+        call(shlex.split("terraform get") + [settings.terraform_env_dir])
 
         terraform_variables = _generate_terraform_variables(env_name, new_components)
-        command_str = " ".join(["terraform", command] + terraform_variables + [terraform_env_dir])
+        command_str = " ".join(["terraform", command] + terraform_variables + [settings.terraform_env_dir])
         call(shlex.split(command_str))
 
     if command == "apply":
@@ -281,7 +275,7 @@ def _prepare_monitoring(env_name):
     if env_name != "test":
         return {}
 
-    grafana_access_keys = TerraformOutput(state_path(env_name)).grafana()
+    grafana_access_keys = TerraformOutput(environment_state_path(env_name)).grafana()
     if not grafana_access_keys:
         return {}
 
@@ -311,7 +305,7 @@ def _prepare_secrets(env_name, db_secrets, monitoring_secrets):
 def _prepare_databases(env_name):
     db_properties = {}
     cprint("\nPreparing databases", attrs=['bold'])
-    databases = TerraformOutput(state_path(env_name)).databases()
+    databases = TerraformOutput(environment_state_path(env_name)).databases()
 
     for db_name, db_details in databases.items():
         user_password = password_with_length(15)
@@ -349,7 +343,7 @@ def _prepare_component_secrets(env_name):
 
 def _setup_api_gateway(env_name):
     cprint("\nPreparing api-gateway", attrs=['bold'])
-    endpoints = TerraformOutput(state_path(env_name)).endpoints()
+    endpoints = TerraformOutput(environment_state_path(env_name)).endpoints()
     try:
         with NDLASSHTunnel(env_name, "api-gateway", "localhost", 8001) as tunnel:
             api_gateway = ApiGateway(env_name, tunnel)

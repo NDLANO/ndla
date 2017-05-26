@@ -1,4 +1,7 @@
 import json
+import subprocess
+
+from ndla_utils import cd
 
 
 class TerraformOutput(object):
@@ -8,8 +11,9 @@ class TerraformOutput(object):
         self.state_file_path = state_file_path
 
     def all(self):
-        with open(self.state_file_path, 'r') as state_file:
-            state = json.load(state_file)
+        with cd(self.state_file_path):
+            cmd = subprocess.Popen("terraform state pull", shell=True, stdout=subprocess.PIPE)
+            state = json.load(cmd.stdout)
 
         output_dict = {}
         output_list = map(self.outputs_from_module, filter(self.is_root_module, state["modules"]))
