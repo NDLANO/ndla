@@ -27,13 +27,13 @@ EOF
 }
 
 resource "aws_iam_access_key" "grafana_access_keys" {
-  count = "${var.env_name == "test" ? 1 : 0}"
+  count = "${var.env_name == "prod" || var.env_name == "staging" ? 1 : 0}"
   user = "${aws_iam_user.grafana.name}"
 }
 
 # Grant test account read-access to cloudwatch
 resource "aws_iam_role" "cloudwatch" {
-  count = "${var.env_name != "test" ? 1 : 0}"
+  count = "${var.env_name == "prod" || var.env_name == "staging" ? 1 : 0}"
   name = "cloudwatchAccess"
   assume_role_policy = <<EOF
 {
@@ -52,7 +52,7 @@ EOF
 }
 
 resource "aws_iam_role_policy_attachment" "cloudwatch_readonly_access" {
-  count = "${var.env_name != "test" ? 1 : 0}"
+  count = "${var.env_name == "prod" || var.env_name == "staging" ? 1 : 0}"
   role = "${aws_iam_role.cloudwatch.name}"
   policy_arn = "arn:aws:iam::aws:policy/CloudWatchReadOnlyAccess"
 }
