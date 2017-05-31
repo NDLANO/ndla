@@ -27,7 +27,7 @@ EOF
 }
 
 resource "aws_iam_access_key" "grafana_access_keys" {
-  count = "${var.env_name == "prod" || var.env_name == "staging" ? 1 : 0}"
+  count = "${var.env_name == "test" ? 1 : 0}"
   user = "${aws_iam_user.grafana.name}"
 }
 
