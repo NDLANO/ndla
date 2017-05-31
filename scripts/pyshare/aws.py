@@ -64,20 +64,24 @@ def _handle_domain(env_name, action, dns_name=None):
     if dns_name is None:
         dns_name = TerraformOutput(environment_state_path(env_name)).get('public_dns_name')
 
+    change_batch = {'Changes': [{'Action': action, 'ResourceRecordSet': {'Name': dns_name, 'Type': 'NS', 'TTL': 60}}]}
+
+    if action != 'DELETE':
+        # Gets nameservers from current env before logging into prod
+        nameservers = TerraformOutput(environment_state_path(env_name)).get('public_nameservers')
+        resource_records = map(lambda x: {'Value': x}, nameservers)
+        change_batch['Changes'][0]['ResourceRecordSet']['ResourceRecords'] = resource_records
+
+
     AWSClient().login('prod')  # Endringer i prod-DNS, må logge inn på den kontoen
     # Lener oss på at det bare er én public zone i prod-kontoen
     prod_zone_id = [zones for zones in AWSClient().route53.list_hosted_zones()['HostedZones'] if
                     zones['Config']['PrivateZone'] is False][0]['Id']
-    change_batch = {'Changes': [{'Action': action, 'ResourceRecordSet': {'Name': dns_name, 'Type': 'NS', 'TTL': 60}}]}
     if action == 'DELETE':
         nameservers = AWSClient().route53.list_resource_record_sets(HostedZoneId=prod_zone_id, StartRecordName=dns_name,
                                                                     StartRecordType='NS')[
             'ResourceRecordSets'][0]['ResourceRecords']
         change_batch['Changes'][0]['ResourceRecordSet']['ResourceRecords'] = nameservers
-    else:
-        nameservers = TerraformOutput(environment_state_path(env_name)).get('public_nameservers')
-        resource_records = map(lambda x: {'Value': x}, nameservers)
-        change_batch['Changes'][0]['ResourceRecordSet']['ResourceRecords'] = resource_records
 
     AWSClient().route53.change_resource_record_sets(HostedZoneId=prod_zone_id, ChangeBatch=change_batch)
     AWSClient().login(env_name)  # Ferdig med endringer i prod, logger tilbake inn i miljø-konto
