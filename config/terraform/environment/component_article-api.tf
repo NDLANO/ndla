@@ -72,3 +72,14 @@ module "article-api-attachments-s3" {
 output "article-api-attachments-s3" {
   value = "${module.article-api-attachments-s3.bucket-name}"
 }
+
+resource "aws_s3_bucket" "local_article_attachments_bucket" {
+  count = "${var.env_name == "test" ? 1 : 0}"
+  bucket = "local.article-attachments.ndla"
+
+  tags {
+    Customer = "NDLA"
+    Environment = "local"
+    Name = "local.article-attachments.ndla"
+  }
+}
