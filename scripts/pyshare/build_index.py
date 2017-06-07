@@ -8,7 +8,7 @@ from os import path
 import ndla_settings as settings
 from componentinfo import ComponentInfo
 from ndla_utils import get_all_local_components, get_local_bind_port, env_folders, autocomplete, error_message, milestone_message, \
-    component_environment_path
+    environment_state_path
 from ssh_utils import NDLASSHTunnel
 
 
@@ -36,8 +36,8 @@ def _index(component_info):
 
 
 def _get_available_components():
-    environment_dir = component_environment_path(settings.local_environment)
-    with open(path.join(environment_dir, settings.local_docker_config_file)) as stream:
+    local_environment_dir = environment_state_path(settings.local_environment)
+    with open(path.join(local_environment_dir, settings.local_docker_config_file)) as stream:
         yamlcontent = yaml.load(stream)
 
     def component_depends_on(component_name, dependency_component):

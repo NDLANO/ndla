@@ -20,6 +20,7 @@ secrets_path = os.path.join(config_path, "secrets") if config_path is not None e
 local_docker_config_file = os.path.join(config_path, "docker/local/all.yml")
 remote_docker_config_folder = os.path.join(config_path, "docker/remote")
 kong_config_file = os.path.join(config_path, "api-gateway-config.yml")
+terraform_env_dir = os.path.join(config_path, "terraform/environment")
 snapshot_tag = "SNAPSHOT"
 latest_tag = "latest"
 local_environment = "local"
@@ -28,7 +29,7 @@ ndla_allowed_hosts = ["*.ndla.no"]
 local_allowed_hosts = ["localhost", "local.ndla.no"]
 
 s3_bucket_codedeploy_name = "codedeploy.releases.ndla"
-s3_terraform_state_files_name = "terraform-state-files.ndla"
+s3_bucket_terraform_state_files_name = "terraform-state-files.ndla"
 
 migration_user = "knowit"
 migration_host = "ndlap4knowit01v.ndlap4.ndla.no"
