@@ -1,6 +1,7 @@
 import requests
 import datetime
 import json
+from urlparse import urlparse
 
 from ..ApiClients import MigrationApiClient, ArticleApiInternClient
 from ..ssh_utils import NDLASSHTunnel
@@ -51,7 +52,7 @@ class ArticleImporter:
                     print >>log_ouput, "\"%s\": %s," % (nid, import_status)
                     print >>links_ouput, "http://ndla.no/node/{} - http://ndla-frontend.{}.api.ndla.no/article/{}".format(nid, self.__env, new_id)
                 except Exception as e:
-                    exceptions_output.write(json.dumps({nid: "{}".format(e)}, indent=2))
+                    exceptions_output.write(json.dumps({"http://red.ndla.no/node/{}".format(nid): "{}".format(e)}, indent=2))
                 except KeyboardInterrupt:
                     break
 
@@ -61,9 +62,31 @@ class ArticleImporter:
         exteral_ids = [x["externalId"] for x in ids if "externalId" in x]
         self.__import_articles_from_node_id_list(exteral_ids, cli)
 
+    def __get_node_ids_from_file(self):
+        csv = read_csv_file(self.__file)
+
+        for entry in csv:
+            if "Lenke til gammelt system" in entry:
+                link = urlparse(entry["Lenke til gammelt system"])
+                res_type = entry["Ressurstype"]
+                del entry["Lenke til gammelt system"]
+                del entry["Ressurstype"]
+
+                entry["nid"] = link.path.split("/")[-1]
+                entry["type"] = res_type.lower()
+
+        def is_int(s):
+            try:
+                int(s)
+                return True
+            except:
+                return False
+
+        return filter(lambda x: (x["type"] in self.importable_article_types or x["type"] == "") and is_int(x["nid"]), csv)
+
 
     def __import_articles_from_csv_file(self, cli):
-        nodes_to_import = filter(lambda x: x["type"] in self.importable_article_types, read_csv_file(self.__file))
+        nodes_to_import = self.__get_node_ids_from_file()
         self.__import_articles_from_node_id_list(map(lambda n: n["nid"], nodes_to_import), cli)
 
 
