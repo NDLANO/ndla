@@ -60,15 +60,15 @@ output "article-api-endpoint" {
   value = "${module.article-api-component.endpoint}"
 }
 
-module "article-api-s3" {
+module "article-api-attachments-s3" {
   source = "./s3_comp"
 
   env_name = "${var.env_name}"
-  bucket_name = "attachments.ndla"
+  bucket_name = "article-attachments.ndla"
 
   force_destroy = false
 }
 
-output "article-api-s3" {
-  value = "${module.article-api-s3.bucket-name}"
+output "article-api-attachments-s3" {
+  value = "${module.article-api-attachments-s3.bucket-name}"
 }
