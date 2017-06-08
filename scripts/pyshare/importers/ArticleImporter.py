@@ -4,7 +4,7 @@ import json
 
 from ..ApiClients import MigrationApiClient, ArticleApiInternClient
 from ..ssh_utils import NDLASSHTunnel
-from ..ndla_utils import milestone_message, fail_with_message, read_csv_file, ProgressReport
+from ..ndla_utils import milestone_message, info_message, read_csv_file, ProgressReport
 
 class ArticleImporter:
     importable_article_types = ["fagstoff", "oppgave", "veiledning", "aktualitet", "emneartikkel"]
@@ -29,6 +29,7 @@ class ArticleImporter:
         with ArticleApiInternClient(self.__env) as cli:
             import_function(cli)
 
+        info_message("Psst - now would be a good time to update taxonomy mappings (ndla nodes taxonomy_mapping {})".format(self.__env))
 
     def __import_articles_from_node_id_list(self, node_ids, cli, filename_prefix=""):
         timestamp = datetime.datetime.now().strftime("%d%m%Y-%H%M")
