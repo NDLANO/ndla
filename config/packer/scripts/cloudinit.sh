@@ -57,6 +57,23 @@ setup_docker() {
     pip install awscli
 
     usermod -aG docker $username
+
+    # Add a new config file for Docker
+    sudo sh -c 'cat <<EOF > /etc/docker/daemon.json
+{
+    "hosts": [
+        "fd://",
+        "tcp://127.0.0.1:4243",
+        "unix:///var/run/docker.sock"
+    ]
+}
+
+EOF'
+
+    # Remove '-H' (host) flag from the Docker daemon service file,
+    # so that it doesn't collide with the above config file.
+    sudo sed -i "/ExecStart=\/usr\/bin\/dockerd -H fd:/c\ExecStart=\/usr\/bin\/dockerd" /lib/systemd/system/docker.service
+    sudo systemctl daemon-reload
 }
 
 setup_loggly() {
