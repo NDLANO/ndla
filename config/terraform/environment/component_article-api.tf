@@ -15,7 +15,7 @@ module "article-api-component" {
 
   component_name = "article-api"
   autoscaling_health_check_function = "${lookup(var.health_check_override_map, "article-api", "ELB")}" # Opportunity to override when deploying for the first time
-  system_auth_instance_profile_id = "${aws_iam_instance_profile.searchcomponent_without_s3_instance_profile.id}"
+  system_auth_instance_profile_id = "${aws_iam_instance_profile.searchcomponent_with_s3_instance_profile.id}"
   instance_type = "t2.micro"
 }
 
@@ -58,4 +58,28 @@ output "article-api-postgres" {
 
 output "article-api-endpoint" {
   value = "${module.article-api-component.endpoint}"
+}
+
+module "article-api-attachments-s3" {
+  source = "./s3_comp"
+
+  env_name = "${var.env_name}"
+  bucket_name = "article-attachments.ndla"
+
+  force_destroy = false
+}
+
+output "article-api-attachments-s3" {
+  value = "${module.article-api-attachments-s3.bucket-name}"
+}
+
+resource "aws_s3_bucket" "local_article_attachments_bucket" {
+  count = "${var.env_name == "test" ? 1 : 0}"
+  bucket = "local.article-attachments.ndla"
+
+  tags {
+    Customer = "NDLA"
+    Environment = "local"
+    Name = "local.article-attachments.ndla"
+  }
 }
