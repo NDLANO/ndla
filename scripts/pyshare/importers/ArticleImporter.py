@@ -1,3 +1,5 @@
+# coding:utf-8
+
 import requests
 import datetime
 import json
@@ -33,9 +35,9 @@ class ArticleImporter:
 
     def __import_articles_from_node_id_list(self, node_ids, cli, filename_prefix=""):
         timestamp = datetime.datetime.now().strftime("%d%m%Y-%H%M")
-        links_file_name = "{}{}.import_results.txt".format(filename_prefix, timestamp)
+        links_file_name = "{}{}-article-import-results.txt".format(filename_prefix, timestamp)
         log_file_name = "{}{}-article-import.log".format(filename_prefix, timestamp)
-        exceptions_file_name = "{}{}-article-import_exceptions.log".format(filename_prefix, timestamp)
+        exceptions_file_name = "{}{}-article-import-exceptions.log".format(filename_prefix, timestamp)
 
         milestone_message("Importing {} articles to {}".format(len(node_ids), self.__env))
         milestone_message("Writing list with links to old and new article to file {}".format(links_file_name))
@@ -50,7 +52,7 @@ class ArticleImporter:
                     new_id = cli.get_article_id_from_import_status(nid, import_status)
 
                     print >>log_ouput, "\"%s\": %s," % (nid, import_status)
-                    print >>links_ouput, "http://ndla.no/node/{} - http://ndla-frontend.{}.api.ndla.no/article/{}".format(nid, self.__env, new_id)
+                    print >>links_ouput, "http://red.ndla.no/node/{} - http://ndla-frontend.{}.api.ndla.no/article/{}".format(nid, self.__env, new_id)
                 except Exception as e:
                     exceptions_output.write(json.dumps({"http://red.ndla.no/node/{}".format(nid): "{}".format(e)}, indent=2))
                 except KeyboardInterrupt:
@@ -82,7 +84,10 @@ class ArticleImporter:
             except:
                 return False
 
-        return filter(lambda x: (x["type"] in self.importable_article_types or x["type"] == "") and is_int(x["nid"]), csv)
+        def entry_is_valid(e):
+            return is_int(e["nid"]) and e["type"] != u"læringssti"
+
+        return filter(entry_is_valid, csv)
 
 
     def __import_articles_from_csv_file(self, cli):
