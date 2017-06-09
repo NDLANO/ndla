@@ -52,6 +52,13 @@ setup_fail2ban()
     service fail2ban restart
 }
 
+setup_docker()
+{
+    sudo apt-get -y install python-pip
+    sudo -H pip install --upgrade pip
+    sudo -H pip install docker
+}
+
 main()
 {
     username="${1:-ndla}"

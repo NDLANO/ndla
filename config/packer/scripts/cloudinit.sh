@@ -63,7 +63,7 @@ setup_docker() {
 {
     "hosts": [
         "fd://",
-        "tcp://127.0.0.1:4243",
+        "tcp://0.0.0.0:4243",
         "unix:///var/run/docker.sock"
     ]
 }
