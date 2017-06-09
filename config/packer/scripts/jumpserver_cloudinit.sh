@@ -69,6 +69,7 @@ main()
     setup_users $username
     setup_ssh $username
     setup_fail2ban
+    setup_docker
 }
 
 main
