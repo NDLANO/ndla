@@ -27,6 +27,7 @@ from s3 import S3
 from ssh_utils import NDLASSHTunnel, get_running_ec2_instances, format_server_list
 from terraform_output import TerraformOutput
 import grafana
+import docker_version
 
 
 def _remote_env_folders():
@@ -408,7 +409,7 @@ def _kill_server(env):
 
 
 def main(main_args):
-    available_commands = ['plan', 'apply', 'refresh', 'destroy', 'killserver']
+    available_commands = ['plan', 'apply', 'refresh', 'destroy', 'killserver', 'versions']
     available_envs = _remote_env_folders()
     components = get_all_aws_components()
 
@@ -424,6 +425,7 @@ def main(main_args):
         $ {prog} apply <env> # Make environment <env> apply the description. Verify that all services are running, create non-existing services, and start non-running services.
         $ {prog} apply <env> <comp_a> <comp_b> # In addition to apply, make sure an initial deployment of <comp_a> and <comp_b> are done.
         $ {prog} apply <env> -n # Don't do any deploys of new components.
+        $ {prog} versions <env> # List the container versions for all servers.
         """.format(prog=prog),
             formatter_class=argparse.RawDescriptionHelpFormatter
         )
@@ -450,6 +452,10 @@ def main(main_args):
 
     if args.command == "killserver":
         _kill_server(args.env)
+
+    elif args.command == "versions":
+        docker_version.get_container_versions(args.env)
+
     else:
         _call_terraform_on_env(args.command, args.env, args.new_components)
 

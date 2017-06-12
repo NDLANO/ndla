@@ -5,19 +5,19 @@ import fabric.network
 import ssh_utils
 import sys
 
+__USER = "ndla"
+__SCRIPT_FILE = "jumpserver_docker_version.py"
 
-def main():
-    env = "test"
-    user = "ndla"
-    script_file = "jumpserver_docker_version.py"
-    jumpserver_script_location = "/home/{}/{}".format(user, script_file)
 
-    servers = ssh_utils.get_servers_uncached(env)
+def get_container_versions(env_name):
+    servers = ssh_utils.get_servers_uncached(env_name)
     jumpserver = ssh_utils.find_jumpserver(servers)
-    host_string = "{}@{}".format(user, jumpserver["public_ip"])
 
     server_d = {x["private_ip"]: x for x in servers}
     ip_args = ' '.join(server_d.keys())
+
+    jumpserver_script_location = "/home/{}/{}".format(__USER, __SCRIPT_FILE)
+    host_string = "{}@{}".format(__USER, jumpserver["public_ip"])
 
     # Connect to the jumpserver, and call the script with all current private IPs as arguments.
     # The result is a string containing the container version for all IPs.
@@ -58,4 +58,4 @@ def main():
 
 
 if __name__ == '__main__':
-    sys.exit(main())
+    sys.exit(get_container_versions(sys.argv[1:]))
