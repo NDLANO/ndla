@@ -82,6 +82,8 @@ def milestone_message(message):
 def warning_message(message):
     print colored(u">>> {}".format(message), "yellow")
 
+def info_message(message):
+    print colored(u">>> {}".format(message), "white", attrs=["bold"])
 
 class cd:
     def __init__(self, path):

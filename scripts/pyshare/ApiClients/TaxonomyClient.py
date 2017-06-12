@@ -18,3 +18,9 @@ class TaxonomyApiClient(ApiClientBase):
         return self.put("/taxonomy/v1/resources/{}".format(id), resource)
 
 
+    def get_topics(self):
+        return self.get("/taxonomy/v1/topics").json()
+
+    def update_topic(self, id, topic):
+        return self.put("/taxonomy/v1/topics/{}".format(id), topic)
+
