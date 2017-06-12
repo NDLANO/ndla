@@ -55,6 +55,7 @@ setup_fail2ban()
 setup_docker()
 {
     sudo apt-get -y install python-pip
+    export LC_ALL=C
     sudo -H pip install --upgrade pip
     sudo -H pip install docker
 }
