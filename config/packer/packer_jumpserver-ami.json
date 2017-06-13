@@ -19,6 +19,18 @@
       "inline": [
         "while [ ! -f /var/lib/cloud/instance/boot-finished ]; do echo 'Waiting for cloud-init...'; sleep 1; done"
       ]
+    }, {
+      "type": "file",
+      "source": "scripts/jumpserver_docker_version.py",
+      "destination": "/tmp/jumpserver_docker_version.py"
+    }, {
+      "type": "shell",
+      "execute_command": "chmod +x {{ .Path }}; {{ .Vars }} sudo -E sh '{{ .Path }}'",
+      "inline": [
+        "sudo mv /tmp/jumpserver_docker_version.py /home/ndla/jumpserver_docker_version.py",
+        "sudo chmod 644 /home/ndla/jumpserver_docker_version.py",
+        "sudo chown root:root /home/ndla/jumpserver_docker_version.py"
+      ]
   }],
   "variables": {
     "aws_access_key": "{{env `AWS_ACCESS_KEY_ID`}}",
