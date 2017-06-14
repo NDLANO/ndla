@@ -1,14 +1,18 @@
 #!/usr/bin/env python
 
 import fabric.api
+import ndla_settings as settings
+from ndla_utils import warning_message
 import os
+import re
 import requests
+from s3 import S3
 import ssh_utils
 import sys
 import tabulate
+from termcolor import colored
 from threading import Thread
 import Queue
-from ndla_utils import warning_message
 
 __USER = "ndla"
 __SCRIPT_FILE = "jumpserver_docker_version.py"
@@ -42,16 +46,21 @@ def __construct_output_string_list(container_info_string, server_dict):
     return sorted(container_string_list, key=(lambda x: x[0]))
 
 
-def __format_output_string(container_string_list, with_commit_message):
+def __format_output_string(container_string_list, extra_headers):
     rows = [[num] + vals for num, vals in enumerate(container_string_list)]
-    headers = ["#", "NAME", "INSTANCE_ID", "IP", "IMAGE_VERSION"]
-
-    if with_commit_message and __GITHUB_TOKEN != "":
-        headers += ["COMMIT_MESSAGE", "COMMIT_DATE"]
+    headers = ["#", "NAME", "INSTANCE_ID", "IP", "IMAGE_VERSION"] + extra_headers
 
     return tabulate.tabulate(rows, headers, tablefmt="plain")
 
 
+# Do a lookup to the GitHub API and retrieve a JSON object with commit information.
+# Return (put in queue) the commit message and date.
+#
+# NOTE: The GitHub API only allows ~60 calls within a certain timeframe (an hour?),
+#       which will be reached with 2 function calls.
+#       By creating Personal Access Token, and adding this to an environment variable
+#       (specified at the top of this file as '__GITHUB_TOKEN_NAME'),
+#       this limit is raised to 5000 API calls per hour.
 def __get_commit_message(i, long_name, sha, queue):
     repo = long_name.split('.')[1]
     base_url = "https://api.github.com/repos/{owner}/{repo}/commits/{sha1}"
@@ -60,13 +69,15 @@ def __get_commit_message(i, long_name, sha, queue):
 
     rjson = request.json()
     if "commit" in rjson:
-        commit = request.json()["commit"]
+        commit = rjson["commit"]
         message = commit["message"].split('\n')[0]
         date = commit["committer"]["date"].split('T')[0]
     else:
         message = "<<COMMIT NOT ON MASTER>>"
         date = '-'*10
+
     queue.put((i, message, date))
+    queue.task_done()
 
 
 def __append_all_commit_messages(string_list):
@@ -85,7 +96,48 @@ def __append_all_commit_messages(string_list):
         string_list[i] += [message, date]
 
 
-def get_container_versions(env_name, with_commit_message=False):
+# Based on the '_list_releases' function in 'release.py'
+def __get_release_date(i, long_name, env_name, sha, queue):
+    component = long_name.split('.')[1]
+    objects = S3(settings.s3_bucket_codedeploy_name, env_name=env_name).list_objects(component)
+    release_date = ""
+
+    latest = True
+    for obj in objects:
+        name_matches = re.search(r"^.*/(.*).zip$", obj["Key"])
+        if not name_matches:
+            continue
+        name = name_matches.group(1)
+        release_date = obj["LastModified"].isoformat().split('T')[0]
+
+        if name == sha:
+            if latest:
+                release_date = colored(release_date, color="green")
+            break
+
+        latest = False
+
+    queue.put((i, release_date))
+    queue.task_done()
+
+
+def __append_all_release_dates(string_list, env_name):
+    threads = []
+    queue = Queue.Queue()
+
+    for i, (name, i_id, ip, version) in enumerate(string_list):
+        t = Thread(target=__get_release_date, args=(i, name, env_name, version, queue))
+        threads.append(t)
+        t.start()
+
+    for t in threads:
+        t.join()
+
+    for i, release_date in list(queue.queue):
+        string_list[i] += [release_date]
+
+
+def get_container_versions(env_name, with_commit_message=False, release_date=False):
     servers = ssh_utils.get_servers_uncached(env_name)
     jumpserver = ssh_utils.find_jumpserver(servers)
 
@@ -103,14 +155,20 @@ def get_container_versions(env_name, with_commit_message=False):
         container_info_string = fabric.api.run("python {} {}".format(jumpserver_script_location, ip_args))
 
     output_string_list = __construct_output_string_list(container_info_string, server_dict)
+    extra_headers = []
 
-    if with_commit_message and __GITHUB_TOKEN == "":
+    if release_date:
+        __append_all_release_dates(output_string_list, env_name)
+        extra_headers = ["RELEASE_DATE (green = latest)"]
+
+    elif with_commit_message and __GITHUB_TOKEN == "":
         warning_message("Flag ignored. The environment variable {} must be set.".format(__GITHUB_TOKEN_NAME))
 
     elif with_commit_message:
         __append_all_commit_messages(output_string_list)
-    formatted_output_string = __format_output_string(output_string_list, with_commit_message)
+        extra_headers = ["COMMIT_MESSAGE", "COMMIT_DATE"]
 
+    formatted_output_string = __format_output_string(output_string_list, extra_headers)
     print formatted_output_string
 
 
