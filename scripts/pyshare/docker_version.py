@@ -58,7 +58,7 @@ def __format_output_string(container_string_list, extra_headers):
 #
 # NOTE: The GitHub API only allows ~60 calls within a certain timeframe (an hour?),
 #       which will be reached with 2 function calls.
-#       By creating Personal Access Token, and adding this to an environment variable
+#       By creating a Personal Access Token, and adding this to an environment variable
 #       (specified at the top of this file as '__GITHUB_TOKEN_NAME'),
 #       this limit is raised to 5000 API calls per hour.
 def __get_commit_message(i, long_name, sha, queue):
@@ -67,13 +67,22 @@ def __get_commit_message(i, long_name, sha, queue):
     headers = {"Authorization": "token %s" % __GITHUB_TOKEN}
     request = requests.get(base_url.format(owner=__GITHUB_OWNER, repo=repo, sha1=sha), headers=headers)
 
+    api_limit = "API rate limit exceeded"
+    commit_error = "<<COMMIT NOT ON MASTER>>"
+
     rjson = request.json()
+
     if "commit" in rjson:
         commit = rjson["commit"]
         message = commit["message"].split('\n')[0]
         date = commit["committer"]["date"].split('T')[0]
+
+    elif "message" in rjson and str(rjson["message"]).startswith(api_limit):
+        message = colored(api_limit, color="red")
+        date = '-'*10
+
     else:
-        message = "<<COMMIT NOT ON MASTER>>"
+        message = colored(commit_error, color="red")
         date = '-'*10
 
     queue.put((i, message, date))
@@ -163,6 +172,9 @@ def get_container_versions(env_name, with_commit_message=False, release_date=Fal
 
     elif with_commit_message and __GITHUB_TOKEN == "":
         warning_message("Flag ignored. The environment variable {} must be set.".format(__GITHUB_TOKEN_NAME))
+        warning_message("To be able to use this flag, a Personal Access Token must be created on GitHub.")
+        warning_message("Copy this token, and save it as {} in your .bash_profile (or similar file).".format(__GITHUB_TOKEN_NAME))
+        warning_message("This is to increase the limit of API calls that can be made.")
 
     elif with_commit_message:
         __append_all_commit_messages(output_string_list)
