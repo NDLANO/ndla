@@ -40,6 +40,7 @@ Create the sbt-repositories file: ~/.sbt/repositories
       ndla-releases: https://nexus.knowit.no/nexus/content/repositories/ndla-releases/
       other: https://nexus.knowit.no/nexus/content/groups/public/
       sbt: https://repo.typesafe.com/typesafe/ivy-releases/, [organization]/[module]/(scala_[scalaVersion]/)(sbt_[sbtVersion]/)[revision]/[type]s/[artifact](-[classifier]).[ext]
+      maven-central: http://repo1.maven.org/maven2/
     
 Create the credentials file for sbt: ~/.sbt/.credentials
 
