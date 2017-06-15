@@ -82,7 +82,7 @@ def __get_commit_message(i, long_name, sha, queue):
         date = '-'*10
 
     else:
-        message = colored(commit_error, color="red")
+        message = colored(commit_error, color="yellow")
         date = '-'*10
 
     queue.put((i, message, date))
