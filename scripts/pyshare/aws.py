@@ -426,8 +426,8 @@ def main(main_args):
         $ {prog} apply <env> <comp_a> <comp_b> # In addition to apply, make sure an initial deployment of <comp_a> and <comp_b> are done.
         $ {prog} apply <env> -n # Don't do any deploys of new components.
         $ {prog} versions <env> # List the container versions for all servers.
-        $ {prog} versions <env> --with-commit-message # Add the latest commit message and date to the list.
-        $ {prog} versions <env> --release-date # Show the date of the current release for each server.
+        $ {prog} versions <env> -w # Add the latest commit message and date to the list.
+        $ {prog} versions <env> -r # Show the date of the current release for each server.
         """.format(prog=prog),
             formatter_class=argparse.RawDescriptionHelpFormatter
         )
