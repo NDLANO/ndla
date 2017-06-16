@@ -9,7 +9,9 @@ The scripts follows the [sub pattern from 37 signals](https://github.com/basecam
 
 For sbt to work as expected with nexus etc. use Java 8.
 
-The following needs to be added to your `~/.bash_profile`
+The following needs to be added to your `~/.bash_profile`.  
+IDs and keys must be generated / obtained by someone with access.  
+(*Note: For some set-ups (e.g. `bash` in `gnome-terminal`), `.bash_profile` isn't automatically read. For cases like this, add `. ~/.bash_profile` at the bottom of your `~/.bashrc`*)
 
     # Path to where NDLA-repos are located. E.g:
     export NDLA_HOME=/home/user/sandboxes/ndla
@@ -22,7 +24,7 @@ The following needs to be added to your `~/.bash_profile`
 
     # Your AWS_SECRET_ACCESS_KEY
     export AWS_SECRET_ACCESS_KEY=<your secret aws key here>
-    
+
     # The default region for amazone
     export AWS_DEFAULT_REGION=eu-central-1
 
@@ -32,8 +34,26 @@ The following needs to be added to your `~/.bash_profile`
     # Set the url to artifact manager
     export NEXUS_HOST=https://nexus.knowit.no/nexus/
 
+    export NDLA_LISTING_CLIENT_ID=<your id here>
+    export NDLA_LISTING_CLIENT_SECRET=<your secret here>
+
+    export AUTH0_DOMAIN=ndla.eu.auth0.com
+    export AUTH0_CLIENT_ID=<your id here>
+
+    export NDLA_ENVIRONMENT=test
+
+Some functionality depends on a Personal Access Token from GitHub. You can create one [here](https://github.com/settings/tokens).  
+Copy the new token, and add it to your `~./bash_profile`
+
+    export GITHUB_NDLANO_TOKEN=<your token here>
+
+Download and install sbt
+
+    # http://www.scala-sbt.org/download.html
+
+
 Create the sbt-repositories file: ~/.sbt/repositories
-       
+
     [repositories]
       local
       ndla-snapshots: https://nexus.knowit.no/nexus/content/repositories/ndla-snapshots/
@@ -41,7 +61,7 @@ Create the sbt-repositories file: ~/.sbt/repositories
       other: https://nexus.knowit.no/nexus/content/groups/public/
       sbt: https://repo.typesafe.com/typesafe/ivy-releases/, [organization]/[module]/(scala_[scalaVersion]/)(sbt_[sbtVersion]/)[revision]/[type]s/[artifact](-[classifier]).[ext]
       maven-central: http://repo1.maven.org/maven2/
-    
+
 Create the credentials file for sbt: ~/.sbt/.credentials
 
     realm=Sonatype Nexus Repository Manager
@@ -50,46 +70,43 @@ Create the credentials file for sbt: ~/.sbt/.credentials
     password=***REMOVED***
 
 Tell sbt to use the credentials file: ~/.sbt/0.13/plugins/credentials.sbt
-    
+
     credentials += Credentials(Path.userHome / ".sbt" / ".credentials")
-    
+
 Remember to use correct License-header for every source file
-The following header should be present in the top of all source-code files: 
+The following header should be present in the top of all source-code files:
 (The snippet is a Copyright-profile for IntelliJ)
 
     Part of NDLA $module.name.
     Copyright (C) $today.year NDLA
-    
+
     See LICENSE
-    
+
 Install terraform
-    
+
     # OSX
     brew install terraform
-    
+
     # Linux
-    # Don't know
-
-Install postgresql
-
-Necessary in order for script to create db-user and db-schema.
-
-    # OSX
-    brew install postgresql
-    
-    # Linux
-    # Don't know
+    # Download .zip file from https://www.terraform.io/downloads.html
+    # Unpack and install (/usr/local/, maybe?)
+    # Update PATH    
 
 Install packer
 
     # OSX
     brew install packer
 
+    # Linux
+    # Download .zip file from https://www.packer.io/downloads.html
+    # Unpack and install (/usr/local/, maybe?)
+    # Update PATH
+
 ### Run a ndla-script
 
     # Deploy image-api to the test environment
     ndla deploy test image-api
-    
+
 ### Release a component
 
     # Release image api
@@ -106,16 +123,16 @@ Install packer
     ndla deploy local mashape/kong
     ndla deploy local ndla/search-engine
     ndla deploy local ndla/image-api
-    
+
     # Deploy to test
     ndla deploy test ndla/image-api
     ndla deploy test ndla/image-api <version>
-    
+
     # Deploy to production
     ndla deploy prod ndla/image-api <version>
-    
+
 ### Index the search-engine for a component
-    
+
     ndla index <environment> ndla/<component>
 
 ### Folder structure
@@ -134,7 +151,8 @@ For python scripts, only a wrapper is placed here, and the actual contents are p
 The actual python scripts, as well as shared data or script fragments.
 
 **pyshare/test**
-Tests for the python scripts in pyshare. Using the pytest framework (http://docs.pytest.org/en/latest/) and run by typing `py.test` in the terminal. _Note: It may be run from any folder as it will search for tests recursively in all subfolders and run the ones found)._
+Tests for the python scripts in pyshare. Using the pytest framework (http://docs.pytest.org/en/latest/) and run by typing `py.test` in the terminal.  
+_Note: It may be run from any folder as it will search for tests recursively in all subfolders and run the ones found)._
 
 ### How to tab-complete
 In order to get tab-completion for arguments in your script, handling of the parameter `--complete` is necessary.
@@ -163,11 +181,11 @@ It is expected that each component has exactly one configuration file.
     DOCKER_LOG_VOLUME=/log
     HOST_BIND_PORT=5000
 
-###How to set up a new Amazon environment
+### How to set up a new Amazon environment
 1. If the environment is supposed to run in a separate account follow the steps specified in `CreateNewEnvironmentInSeparateAccoutnHowto.md`
 
 
-###How to set up a new Amazon environment (old version - keeping it until new version is up and running)
+### How to set up a new Amazon environment (old version - keeping it until new version is up and running)
 
 1. Make sure you have configured these environment variables `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` og `AWS_DEFAULT_REGION`
 2. Create a new directory in `deploy/environments` with the name of the new environment: `$ mkdir new_env`
@@ -181,7 +199,7 @@ It is expected that each component has exactly one configuration file.
 
 To terminate the environment: `$ ndla aws destroy new_env`
 
-###Things to rememeber when re-establishing a new environment
+### Things to rememeber when re-establishing a new environment
 
 1. Make sure the correct IP-address to the API-server is set in `environments/{environment}/proxy.yml`
 2. A proposed order of components to deploy are logged in `component_order_proposal.txt`
@@ -189,7 +207,7 @@ To terminate the environment: `$ ndla aws destroy new_env`
 4. Make sure the frontend projects have a setup for the project. (In particular `learningpath-frontend/htdocs/index.XXX.html`, `learningpath-frontend/nginx-default.conf`)
 
 
-###Secrets
+### Secrets
 Some secrets like global access keys are encrypted in this repo using blackbox (https://github.com/StackExchange/blackbox). These files normally ends in .gpg.
 
 In order to decrypt these you need to run `blackbox_edit FILENAME`. If you make any changes, you need to commit the reencrypted file. (See https://github.com/StackExchange/blackbox#what-does-this-look-like-to-the-typical-user for more details).
@@ -202,7 +220,7 @@ The first time you use blackbox, you need to be enrolled as a user:
 3. Follow the rest of the steps in the documentation: (https://github.com/StackExchange/blackbox#how-to-indoctrinate-a-new-user-into-the-system)
 4. To test the installation you can decrypt the file `general_environment\blackbox-test.txt.gpg`
 
-###API Gateway
+### API Gateway
 The system uses Kong as an API Gateway.
 The file routing.yml defines which APIs that are accessible through the gateway.
 An example configuration is the following:
@@ -223,6 +241,6 @@ The outer level names the component. This name must match the component name in 
 * request-path (required): The path that is used to identify which component the request should be routed to
 * strip-request-path (optional): If the request-path should be removed from the url before proxying the request to the upstream. Default = false
 * upstream-url (optional): The upstream to proxy to. If not set, it is assumed that the upstream can be found in the terraform output (e.g: article-api.endpoint)
-* prod-enabled (optional): Indicates if the component is enabled in the production environment. Default = true 
+* prod-enabled (optional): Indicates if the component is enabled in the production environment. Default = true
 
 To set up the API Gateway locally run the following command `ndla gateway routing local`
