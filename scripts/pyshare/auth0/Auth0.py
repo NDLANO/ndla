@@ -1,34 +1,32 @@
-import json
-
 import requests
-import yaml
 
 
-class Auth0(object):
-    auth0_url = "https://ndla.eu.auth0.com/oauth/token"
+class Auth0:
     auth0_management_client_id = "EZoD4U2hXvBu5ckM20Cbw86AaTJSrROh"
     auth0_management_client_secret = "***REMOVED***"
     auth0_token = None
 
-    def post(self, data):
-        return requests.post(self.auth0_url, json=data)
+    def __init__(self):
+        self.__get_token()
 
-    def get(self, url):
-        return requests.get(url, headers={'Authorization': 'Bearer ' + self.auth0_token})
-
-    def listconfig(self):
-        token_response = self.post({"grant_type": "client_credentials",
-                                    "client_id": self.auth0_management_client_id,
-                                    "client_secret": self.auth0_management_client_secret,
-                                    "audience": "https://ndla.eu.auth0.com/api/v2/"})
-
+    def __get_token(self):
+        token_response = self.post("oauth/token", {"grant_type": "client_credentials",
+                                                   "client_id": self.auth0_management_client_id,
+                                                   "client_secret": self.auth0_management_client_secret,
+                                                   "audience": "https://ndla.eu.auth0.com/api/v2/"})
         if not token_response.status_code == 200:
             raise Exception("Error retrieving token from management API")
-
         self.auth0_token = token_response.json()["access_token"]
 
-        clients_response = self.get("https://ndla.eu.auth0.com/api/v2/clients")
+    def post(self, path, data):
+        return requests.post(self.__auth0_url(path), json=data)
 
-        x = clients_response.json()
-        print json.dumps(x)
+    def get(self, path):
+        return requests.get(self.__auth0_url(path), headers={'Authorization': 'Bearer {}'.format(self.auth0_token)})
 
+    def delete(self, path):
+        return requests.delete(self.__auth0_url(path), headers={'Authorization': 'Bearer {}'.format(self.auth0_token)})
+
+    @staticmethod
+    def __auth0_url(url):
+        return "https://ndla.eu.auth0.com/{}".format(url)

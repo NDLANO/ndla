@@ -1,17 +1,25 @@
 import argparse
+
 import sys
 
-from ndla_utils import autocomplete, milestone_message
 from auth0.Auth0 import Auth0
+from auth0.Clients import Clients
+from ndla_utils import autocomplete, milestone_message
 
 
-def listconfig():
-    milestone_message("Listing configuration from auth0")
-    Auth0().listconfig()
+def print_config(dry_run):
+    milestone_message("Outputting auth0 configuration")
+    Clients(Auth0()).print_config()
+
+
+def config(dry_run):
+    milestone_message("Configuring auth0 according to specification")
+    Clients(Auth0()).config(dry_run)
 
 
 def main(main_args):
-    available_commands = {'listconfig': listconfig}
+    available_commands = {'print_config': print_config,
+                          'config': config}
 
     def parse_args(args):
         prog = "ndla auth"
@@ -19,11 +27,14 @@ def main(main_args):
             prog=prog,
             description="Script performing auth0 related tasks",
             epilog="""Examples:
-        $ {prog} listconfig # List current config of auth0.
+        $ {prog} config # Configuring auth0 according to specification
+        $ {prog} config -d # Configuring auth0 according to specification without actually altering anything
+        $ {prog} print_config # Outputting auth0 configuration.
         """.format(prog=prog),
             formatter_class=argparse.RawDescriptionHelpFormatter
         )
         parser.add_argument('command', help='|'.join(available_commands.keys()))
+        parser.add_argument("-d", "--dry-run", action="store_true", help="Don't actually alter Auth0")
         return parser.parse_args(args)
 
     if '--complete' in main_args:
@@ -33,7 +44,7 @@ def main(main_args):
 
     args = parse_args(main_args[1:])
     chosen_command = available_commands[args.command]
-    chosen_command()
+    chosen_command(args.dry_run)
 
 
 if __name__ == '__main__':
