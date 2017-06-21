@@ -52,7 +52,7 @@ class ArticleApiInternClient(InternApiClientBase):
             if response.status_code == 200:
                 return response.json()
         raise Exception("Failed to import node {}: HTTP status code={}, message from server={}".format(
-            node_id, response.status_code, response.text))
+            node_id, response.status_code, response.text.encode("utf-8")))
 
     # Look for the message in the response containing new node id; Success_messages looks like: "Successfully imported node node_id: new_id"
     def get_article_id_from_import_status(self, node_id, import_status):

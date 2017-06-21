@@ -52,7 +52,7 @@ class ArticleImporter:
                     new_id = cli.get_article_id_from_import_status(nid, import_status)
 
                     print >>log_ouput, "\"%s\": %s," % (nid, import_status)
-                    print >>links_ouput, "http://red.ndla.no/node/{} - http://ndla-frontend.{}.api.ndla.no/article/{}".format(nid, self.__env, new_id)
+                    print >>links_ouput, "http://red.ndla.no/node/{} - https://ndla-frontend.{}.api.ndla.no/article/{}".format(nid, self.__env, new_id)
                 except Exception as e:
                     exceptions_output.write(json.dumps({"http://red.ndla.no/node/{}".format(nid): "{}".format(e)}, indent=2))
                 except KeyboardInterrupt:
