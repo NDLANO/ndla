@@ -426,7 +426,8 @@ def main(main_args):
         $ {prog} apply <env> <comp_a> <comp_b> # In addition to apply, make sure an initial deployment of <comp_a> and <comp_b> are done.
         $ {prog} apply <env> -n # Don't do any deploys of new components.
         $ {prog} versions <env> # List the container versions for all servers.
-        $ {prog} versions <env> --with-commit-message # Add the latest commit message and date to the list.
+        $ {prog} versions <env> -w # Add the latest commit message and date to the list.
+        $ {prog} versions <env> -r # Show the date of the current release for each server.
         """.format(prog=prog),
             formatter_class=argparse.RawDescriptionHelpFormatter
         )
@@ -436,7 +437,8 @@ def main(main_args):
                             help="List of one or more components which haven't been been deployed before in this "
                                  "environment and thus should have an initial deployment. Default is deploy of all components. Use --no-deploy to omit deployment.")
         parser.add_argument("-n", "--no-deploy", help="Don't deploy new components in environment", action="store_true"),
-        parser.add_argument("-w", "--with-commit-message", help="Only used for {prog} versions <env>.".format(prog=prog), action="store_true")
+        parser.add_argument("-w", "--with-commit-message", help="Only used for {prog} versions <env>.".format(prog=prog), action="store_true"),
+        parser.add_argument("-r", "--release-date", help="Only used for {prog} versions <env>. This takes precedence over '-w'.".format(prog=prog), action="store_true")
         return parser.parse_args(args)
 
     if '--complete' in main_args:
@@ -456,7 +458,8 @@ def main(main_args):
         _kill_server(args.env)
 
     elif args.command == "versions":
-        docker_version.get_container_versions(args.env, args.with_commit_message)
+        kwargs = {"with_commit_message": args.with_commit_message, "release_date": args.release_date}
+        docker_version.get_container_versions(args.env, **kwargs)
 
     else:
         _call_terraform_on_env(args.command, args.env, args.new_components)
