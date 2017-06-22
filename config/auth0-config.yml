@@ -1,1 +1,36 @@
 client_name: RST Default Client
+
+app_type: spa
+jwt_lifetime_seconds: 600
+jwt_alg: RS256
+
+callbacks:
+  - http://localhost/
+  - http://localhost:3000/login/success
+  - http://localhost:3000/login/silent-callback
+  - https://learningpath-frontend.test.api.ndla.no/login/success
+  - https://learningpath-frontend.test.api.ndla.no/login/silent-callback
+  - https://learningpath-frontend.staging.api.ndla.no/login/success
+  - https://learningpath-frontend.staging.api.ndla.no/login/silent-callback
+  - http://10.0.2.2:3000/login/success
+  - http://10.0.2.2:3000/login/silent-callback
+  - http://10.170.19.207:3000/login/success
+  - http://10.170.19.207:3000/login/silent-callback
+  - https://editorial-frontend.test.api.ndla.no/login/success
+  - https://editorial-frontend.test.api.ndla.no/login/silent-callback
+  - https://editorial-frontend.staging.api.ndla.no/login/success
+  - https://editorial-frontend.staging.api.ndla.no/login/silent-callback
+
+allowed_logout_urls:
+  - http://localhost:3000/login
+  - http://localhost:3000/
+  - http://localhost:3000
+  - https://learningpath-frontend.test.api.ndla.no/login
+  - https://learningpath-frontend.test.api.ndla.no/
+  - https://learningpath-frontend.staging.api.ndla.no/login
+  - https://learningpath-frontend.staging.api.ndla.no/
+  - http://10.0.2.2:3000/
+  - http://10.170.19.207:3000/
+  - https://editorial-frontend.test.api.ndla.no/
+  - https://editorial-frontend.staging.api.ndla.no/
+  - https://editorial-frontend.api.ndla.no/
