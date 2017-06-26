@@ -34,14 +34,6 @@ IDs and keys must be generated / obtained by someone with access.
     # Set the url to artifact manager
     export NEXUS_HOST=https://nexus.knowit.no/nexus/
 
-    export NDLA_LISTING_CLIENT_ID=<your id here>
-    export NDLA_LISTING_CLIENT_SECRET=<your secret here>
-
-    export AUTH0_DOMAIN=ndla.eu.auth0.com
-    export AUTH0_CLIENT_ID=<your id here>
-
-    export NDLA_ENVIRONMENT=test
-
 Some functionality depends on a Personal Access Token from GitHub. You can create one [here](https://github.com/settings/tokens).  
 Copy the new token, and add it to your `~./bash_profile`
 
