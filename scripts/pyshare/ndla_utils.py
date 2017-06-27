@@ -25,6 +25,33 @@ def autocomplete(args, available_values):
     else:
         return available_values[len(args)]
 
+def check_deploy_branch():
+    # Note the '||'s on the fifth line; these are there to help with string formatting.
+    command = ' '.join([
+        'check_if_current_deploy_repo_is_up_to_date() { git -C "$NDLA_HOME/deploy" remote update > /dev/null;',
+        'local current_branch="$(git branch | grep \* | cut -d \' \' -f2)";',
+        'local commits_behind="$(git -C "$NDLA_HOME/deploy" rev-list --left-right --count origin/master...@ | grep -o -E \'^[0-9\S]*\')";',
+        'if [ $commits_behind -gt 0 ];',
+        'then echo "WARNING: Your current||deploy||branch \'$current_branch\' is||$commits_behind||commits behind \'master\'.";',
+        'fi };',
+        'check_if_current_deploy_repo_is_up_to_date'
+    ])
+
+    output = ""
+    with shell_env(**os.environ), fabric.api.hide("running", "output"):
+        output = fabric.api.local(command, capture=True)
+
+    if output != "":
+        output_split = output.split('||')
+        formatted_output = ' '.join([
+            colored(output_split[0], 'yellow'),
+            colored(output_split[1], 'yellow', attrs=["bold"]),
+            colored(output_split[2], 'yellow'),
+            colored(output_split[3], 'yellow', attrs=["bold"]),
+            colored(output_split[4], 'yellow')
+        ])
+        print formatted_output
+
 
 def env_folders():
     return [name for name in os.listdir(settings.environments_path) if not name == 'config' and

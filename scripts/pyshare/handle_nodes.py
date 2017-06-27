@@ -5,7 +5,7 @@ import sys
 
 from importers import *
 from mapping import *
-from ndla_utils import autocomplete
+from ndla_utils import autocomplete, check_deploy_branch
 
 def main(main_args):
     importable_article_types = ArticleImporter.importable_article_types
@@ -20,6 +20,9 @@ def main(main_args):
     if '--complete' in main_args:
         print ' '.join(autocomplete(main_args[1:], {1: tasks.keys()}))
         return
+
+    else:
+        check_deploy_branch()
 
     def parse_arguments():
         parser = argparse.ArgumentParser(description='Import all nodes in a subject')
