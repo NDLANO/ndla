@@ -19,6 +19,16 @@ abs_dirname() {
   cd "$cwd"
 }
 
+check_if_current_deploy_repo_is_up_to_date() {
+  git -C "$NDLA_HOME/deploy" remote update > /dev/null
+  local current_branch="$(git branch | grep \* | cut -d ' ' -f2)"
+  local commits_behind="$(git -C "$NDLA_HOME/deploy" rev-list --left-right --count origin/master...@ | grep -o -E '^[0-9\S]*')"
+
+  if [ $commits_behind -gt 0 ]; then
+    echo -e "\e[33mWARNING: Your current \e[1mdeploy \e[21mbranch '$current_branch' is \e[1m$commits_behind commits behind \e[21m'master'.\e[39m"
+  fi
+}
+
 libexec_path="$(abs_dirname "$0")"
 export _NDLA_ROOT="$(abs_dirname "$libexec_path")"
 export PATH="${libexec_path}:$PATH"
@@ -35,6 +45,7 @@ case "$command" in
     exit 1
   fi
 
+  check_if_current_deploy_repo_is_up_to_date
   shift
   exec "$command_path" "$@"
   ;;
