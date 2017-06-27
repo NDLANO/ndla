@@ -8,7 +8,7 @@ from time import time
 from fabric.context_managers import shell_env
 from termcolor import colored
 import csv
-
+from git import Repo
 import ndla_settings as settings
 from ssh_utils import NDLASSHTunnel
 
@@ -25,32 +25,26 @@ def autocomplete(args, available_values):
     else:
         return available_values[len(args)]
 
+
 def check_deploy_branch():
-    # Note the '||'s on the fifth line; these are there to help with string formatting.
-    command = ' '.join([
-        'check_if_current_deploy_repo_is_up_to_date() { git -C "$NDLA_HOME/deploy" remote update > /dev/null;',
-        'local current_branch="$(git branch | grep \* | cut -d \' \' -f2)";',
-        'local commits_behind="$(git -C "$NDLA_HOME/deploy" rev-list --left-right --count origin/master...@ | grep -o -E \'^[0-9\S]*\')";',
-        'if [ $commits_behind -gt 0 ];',
-        'then echo "WARNING: Your current||deploy||branch \'$current_branch\' is||$commits_behind||commits behind \'master\'.";',
-        'fi };',
-        'check_if_current_deploy_repo_is_up_to_date'
-    ])
+    deploy_repo_path = "{}/deploy".format(os.environ["NDLA_HOME"])
+    repo = Repo(path=deploy_repo_path)
+    git = repo.git
 
-    output = ""
-    with shell_env(**os.environ), fabric.api.hide("running", "output"):
-        output = fabric.api.local(command, capture=True)
+    git.remote("update")
+    branches = git.branch().split('\n')
+    current_branch = [x for x in branches if '*' in x][0].strip('*').strip()
+    commits_behind = int(git.rev_list("--left-right", "--count", "origin/master...@").split('\t')[0])
 
-    if output != "":
-        output_split = output.split('||')
-        formatted_output = ' '.join([
-            colored(output_split[0], 'yellow'),
-            colored(output_split[1], 'yellow', attrs=["bold"]),
-            colored(output_split[2], 'yellow'),
-            colored(output_split[3], 'yellow', attrs=["bold"]),
-            colored(output_split[4], 'yellow')
+    if commits_behind > 0:
+        output = ' '.join([
+            colored("WARNING: Your current", 'yellow'),
+            colored("deploy", 'yellow', attrs=["bold"]),
+            colored("branch '{}' is".format(current_branch), 'yellow'),
+            colored("{}".format(commits_behind), 'yellow', attrs=["bold"]),
+            colored("commits behind 'master'.", 'yellow')
         ])
-        print formatted_output
+        print output
 
 
 def env_folders():
