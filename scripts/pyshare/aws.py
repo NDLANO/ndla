@@ -22,7 +22,8 @@ from database import Database
 from deploy import deploy
 from ndla_boto3 import AWSClient
 from ndla_utils import milestone_message, env_folders, autocomplete, fail_with_message, \
-    warning_message, password_with_length, error_message, cd, get_all_aws_components, environment_state_path, get_selection
+    warning_message, password_with_length, error_message, cd, get_all_aws_components, environment_state_path,\
+    get_selection, check_deploy_branch
 from s3 import S3
 from ssh_utils import NDLASSHTunnel, get_running_ec2_instances, format_server_list
 from terraform_output import TerraformOutput
@@ -447,6 +448,9 @@ def main(main_args):
             available_values.update(dict.fromkeys(range(3, len(main_args)), components + ['all']))
         print ' '.join(autocomplete(main_args[1:], available_values))
         return
+
+    else:
+        check_deploy_branch()
 
     args = parse_args(main_args[1:])
     _validate_args(args, available_commands)

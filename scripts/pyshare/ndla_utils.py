@@ -1,14 +1,16 @@
 import fabric.api
 import os
+import sys
 import random
 import string
 import yaml
 import datetime
 from time import time
 from fabric.context_managers import shell_env
+from fabric.contrib.console import confirm
 from termcolor import colored
 import csv
-
+from git import Repo
 import ndla_settings as settings
 from ssh_utils import NDLASSHTunnel
 
@@ -24,6 +26,30 @@ def autocomplete(args, available_values):
         return []
     else:
         return available_values[len(args)]
+
+
+def check_deploy_branch():
+    deploy_repo_path = "{}/deploy".format(os.environ["NDLA_HOME"])
+    repo = Repo(path=deploy_repo_path)
+    git = repo.git
+
+    git.remote("update")
+    branches = git.branch().split('\n')
+    current_branch = [x for x in branches if '*' in x][0].strip('*').strip()
+    commits_behind = int(git.rev_list("--left-right", "--count", "origin/master...@").split('\t')[0])
+
+    if commits_behind > 0:
+        output = ' '.join([
+            colored("WARNING: Your current", 'yellow'),
+            colored("deploy", 'yellow', attrs=["bold"]),
+            colored("branch '{}' is".format(current_branch), 'yellow'),
+            colored("{}".format(commits_behind), 'yellow', attrs=["bold"]),
+            colored("commits behind 'master'.", 'yellow')
+        ])
+        print output
+
+        if not confirm("Do you want to continue?", default=False):
+            sys.exit(1)
 
 
 def env_folders():
