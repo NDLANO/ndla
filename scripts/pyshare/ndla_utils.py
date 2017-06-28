@@ -48,8 +48,8 @@ def check_deploy_branch():
         ])
         print output
 
-    if not confirm("Do you want to continue?", default=False):
-        sys.exit(1)
+        if not confirm("Do you want to continue?", default=False):
+            sys.exit(1)
 
 
 def env_folders():
