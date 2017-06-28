@@ -1,11 +1,13 @@
 import fabric.api
 import os
+import sys
 import random
 import string
 import yaml
 import datetime
 from time import time
 from fabric.context_managers import shell_env
+from fabric.contrib.console import confirm
 from termcolor import colored
 import csv
 from git import Repo
@@ -45,6 +47,9 @@ def check_deploy_branch():
             colored("commits behind 'master'.", 'yellow')
         ])
         print output
+
+    if not confirm("Do you want to continue?", default=False):
+        sys.exit(1)
 
 
 def env_folders():
