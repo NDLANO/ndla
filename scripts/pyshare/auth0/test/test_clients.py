@@ -6,23 +6,43 @@ from mock import Mock
 from ..Clients import Clients, ClientDetail
 
 
+def setup_response_mock():
+    response_mock = Mock()
+    response_mock.status_code = 200
+    response_mock.json.return_value = [{"client_id": "***REMOVED***", "name": "Default App", "tenant": "ndla"},
+                                       {"client_id": "BImmnt65uVg9g12mL6cwbgVdKhpessJ8", "name": "Annen App", "tenant": "ndla"},
+                                       {"client_id": "7yUVDWtueScG9DB6Fmwyr7uoFuce0rRP", "name": "EtSpekketNavn", "tenant": "ndla"}]
+    return response_mock
+
+
+def setup_client_specs():
+    return ClientDetail("EtSpekketNavn",
+                        "spa",
+                        None,
+                        600,
+                        "RS256",
+                        ["https://editorial-frontend.test.api.ndla.no/login/success",
+                         "https://editorial-frontend.test.api.ndla.no/login/silent-callback"],
+                        ["https://editorial-frontend.test.api.ndla.no/",
+                         "https://editorial-frontend.staging.api.ndla.no/",
+                         "https://editorial-frontend.api.ndla.no/"],
+                        ["implicit",
+                         "refresh_token"]
+                        )
+
+
 class CreateKillListTest(unittest.TestCase):
     response_mock = None
     auth0_mock = None
     clients = None
 
     def setup_method(self, method):
-        self.response_mock = Mock()
-        self.response_mock.status_code = 200
-
-        self.response_mock.json.return_value = [{"client_id": "***REMOVED***", "name": "Default App", "tenant": "ndla"},
-                                                {"client_id": "BImmnt65uVg9g12mL6cwbgVdKhpessJ8", "name": "Annen App", "tenant": "ndla"},
-                                                {"client_id": "7yUVDWtueScG9DB6Fmwyr7uoFuce0rRP", "name": "EtSpekketNavn", "tenant": "ndla"}]
+        self.response_mock = setup_response_mock()
         self.auth0_mock = Mock()
         self.auth0_mock.get.return_value = self.response_mock
 
         self.clients = Clients(self.auth0_mock)
-        self.clients.client_specification = ClientDetail("EtSpekketNavn", "spa", 600, "RS256")
+        self.clients.client_specs = setup_client_specs()
 
     def test_remove_default_clients(self):
         default_clients = ['All Applications', 'NDLA Management Client', 'Default App']
@@ -54,37 +74,139 @@ class ClientCorrectTest(unittest.TestCase):
     response_mock = None
     auth0_mock = None
     clients = None
+    client_spec = setup_client_specs()
 
     def setup_method(self, method):
-        self.response_mock = Mock()
-        self.response_mock.status_code = 200
-
-        self.response_mock.json.return_value = [{"client_id": "***REMOVED***", "name": "Default App", "tenant": "ndla"},
-                                                {"client_id": "BImmnt65uVg9g12mL6cwbgVdKhpessJ8", "name": "Annen App", "tenant": "ndla"},
-                                                {"client_id": "7yUVDWtueScG9DB6Fmwyr7uoFuce0rRP", "name": "EtSpekketNavn", "tenant": "ndla"}]
+        self.response_mock = setup_response_mock()
         self.auth0_mock = Mock()
         self.auth0_mock.get.return_value = self.response_mock
 
         self.clients = Clients(self.auth0_mock)
-        self.clients.client_specification = ClientDetail("EtSpekketNavn", "spa", 600, "RS256")
-        self.clients.registered_client = {"name": "EtSpekketNavn", "jwt_configuration": {"lifetime_in_seconds": 600, "alg": "RS256"}, "app_type": "spa"}
+        self.clients.registered_client = {"name": "EtSpekketNavn",
+                                          "jwt_configuration": {
+                                              "lifetime_in_seconds": 600,
+                                              "alg": "RS256"},
+                                          "app_type": "spa",
+                                          "callbacks": [
+                                              "https://editorial-frontend.test.api.ndla.no/login/success",
+                                              "https://editorial-frontend.test.api.ndla.no/login/silent-callback"
+                                          ],
+                                          "allowed_logout_urls": [
+                                              "https://editorial-frontend.test.api.ndla.no/",
+                                              "https://editorial-frontend.staging.api.ndla.no/",
+                                              "https://editorial-frontend.api.ndla.no/"
+                                          ],
+                                          "grant_types": [
+                                              "implicit",
+                                              "refresh_token"
+                                          ]
+                                          }
 
     def test_missing_client(self):
         self.clients.registered_client = None
-
-        assert not self.clients._Clients__client_correct()
+        assert not self.clients._Clients__client_correct(self.client_spec)
 
     def test_wrong_jwt_lifetime(self):
-        self.clients.registered_client = {"name": "EtSpekketNavn", "jwt_configuration": {"lifetime_in_seconds": 234600, "alg": "RS256"}, "app_type": "spa"}
-
-        assert not self.clients._Clients__client_correct()
+        self.clients.registered_client['jwt_configuration']['lifetime_in_seconds'] = 234600
+        assert not self.clients._Clients__client_correct(self.client_spec)
 
     def test_wrong_jwt_alg(self):
-        self.clients.registered_client = {"name": "EtSpekketNavn", "jwt_configuration": {"lifetime_in_seconds": 600, "alg": "tull"}, "app_type": "spa"}
-
-        assert not self.clients._Clients__client_correct()
+        self.clients.registered_client['jwt_configuration']['alg'] = "tull"
+        assert not self.clients._Clients__client_correct(self.client_spec)
 
     def test_wrong_app_type(self):
-        self.clients.registered_client = {"name": "EtSpekketNavn", "jwt_configuration": {"lifetime_in_seconds": 600, "alg": "RS256"}, "app_type": "tull"}
+        self.clients.registered_client['app_type'] = "tull"
+        assert not self.clients._Clients__client_correct(self.client_spec)
 
-        assert not self.clients._Clients__client_correct()
+    def test_wrong_callbacks(self):
+        self.clients.registered_client['callbacks'] = ["tull1", "https://editorial-frontend.test.api.ndla.no/login/success"]
+        assert not self.clients._Clients__client_correct(self.client_spec)
+
+    def test_no_registered_callbacks(self):
+        self.clients.registered_client['callbacks'] = None
+        assert not self.clients._Clients__client_correct(self.client_spec)
+
+    def test_no_specified_callbacks(self):
+        client_spec = ClientDetail("EtSpekketNavn",
+                                   "spa",
+                                   None,
+                                   600,
+                                   "RS256",
+                                   None,
+                                   ["https://editorial-frontend.test.api.ndla.no/",
+                                    "https://editorial-frontend.staging.api.ndla.no/",
+                                    "https://editorial-frontend.api.ndla.no/"],
+                                   ["implicit",
+                                    "refresh_token"]
+                                   )
+        assert not self.clients._Clients__client_correct(client_spec)
+
+    def test_wrong_allowed_logout_urls(self):
+        self.clients.registered_client['allowed_logout_urls'] = ["tull1", "https://editorial-frontend.test.api.ndla.no/"]
+        assert not self.clients._Clients__client_correct(self.client_spec)
+
+    def test_no_registered_logout_urls(self):
+        self.clients.registered_client['allowed_logout_urls'] = None
+        assert not self.clients._Clients__client_correct(self.client_spec)
+
+    def test_no_specified_logout_urls(self):
+        client_spec = ClientDetail("EtSpekketNavn",
+                                   "spa",
+                                   None,
+                                   600,
+                                   "RS256",
+                                   ["https://editorial-frontend.test.api.ndla.no/login/success",
+                                    "https://editorial-frontend.test.api.ndla.no/login/silent-callback"],
+                                   None,
+                                   ["implicit",
+                                    "refresh_token"]
+                                   )
+        assert not self.clients._Clients__client_correct(client_spec)
+
+    def test_multiple_equal_callbacks_ok(self):
+        self.clients.registered_client['callbacks'] = [
+            "https://editorial-frontend.test.api.ndla.no/login/success",
+            "https://editorial-frontend.test.api.ndla.no/login/success",
+            "https://editorial-frontend.test.api.ndla.no/login/silent-callback"]
+        assert self.clients._Clients__client_correct(self.client_spec)
+
+    def test_multiple_equal_logout_urls_ok(self):
+        self.clients.registered_client['allowed_logout_urls'] = [
+            "https://editorial-frontend.test.api.ndla.no/",
+            "https://editorial-frontend.staging.api.ndla.no/",
+            "https://editorial-frontend.api.ndla.no/",
+            "https://editorial-frontend.api.ndla.no/"
+        ]
+        assert self.clients._Clients__client_correct(self.client_spec)
+
+    def test_wrong_grant_types(self):
+        self.clients.registered_client['grant_types'] = ["tull1", "implicit"]
+        assert not self.clients._Clients__client_correct(self.client_spec)
+
+    def test_no_registered_grant_types(self):
+        self.clients.registered_client['grant_types'] = None
+        assert not self.clients._Clients__client_correct(self.client_spec)
+
+    def test_no_specified_grant_types(self):
+        client_spec = ClientDetail("EtSpekketNavn",
+                                   "spa",
+                                   None,
+                                   600,
+                                   "RS256",
+                                   [
+                                       "https://editorial-frontend.test.api.ndla.no/login/success",
+                                       "https://editorial-frontend.test.api.ndla.no/login/silent-callback"
+                                   ],
+                                   ["https://editorial-frontend.test.api.ndla.no/",
+                                    "https://editorial-frontend.staging.api.ndla.no/",
+                                    "https://editorial-frontend.api.ndla.no/"],
+                                   None
+                                   )
+        assert not self.clients._Clients__client_correct(client_spec)
+
+    def test_multiple_equal_grant_types_ok(self):
+        self.clients.registered_client['grant_types'] = [
+            "implicit",
+            "implicit",
+            "refresh_token"]
+        assert self.clients._Clients__client_correct(self.client_spec)
