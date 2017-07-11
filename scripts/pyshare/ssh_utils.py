@@ -45,7 +45,7 @@ def get_servers_uncached(env):
     for server in get_running_ec2_instances(env):
         xstr = lambda s: s or ""
         instance = server["instance"]
-        entry = {"name": server["name"],
+        entry = {"name": server["name"].split(".")[1],
                  "public_ip": xstr(instance.public_ip_address),
                  "private_ip": instance.private_ip_address,
                  "instance_id": instance.instance_id,

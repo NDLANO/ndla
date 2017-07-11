@@ -364,20 +364,20 @@ def _validate_args(args, available_commands):
     if args.command not in available_commands:
         fail_with_message("Invalid command: {}, valid commands are: {}".format(args.command, available_commands))
 
-    if args.new_components and len(args.new_components) != len(set(args.new_components)):
-        fail_with_message("Invalid component list: {}. Each component must be unique.".format(args.new_components))
+    if args.components and len(args.components) != len(set(args.components)):
+        fail_with_message("Invalid component list: {}. Each component must be unique.".format(args.components))
 
-    if 'all' in args.new_components:
-        if len(args.new_components) > 1:
+    if 'all' in args.components:
+        if len(args.components) > 1:
             fail_with_message(
-                "Invalid component list: {}. If using 'all' it must be the only item.".format(args.new_components))
+                "Invalid component list: {}. If using 'all' it must be the only item.".format(args.components))
     else:
         available_components = get_all_aws_components()
-        for component in args.new_components:
+        for component in args.components:
             if component not in available_components:
                 fail_with_message(
                     "Invalid component list: {}. Component {} is not applicable for environment {}.".format(
-                        args.new_components, component, args.env))
+                        args.components, component, args.env))
 
 
 def _kill_server(env):
@@ -434,12 +434,12 @@ def main(main_args):
         )
         parser.add_argument('command', help='|'.join(available_commands))
         parser.add_argument('env', help='environment')
-        parser.add_argument('new_components', default=['all'], nargs='*',
+        parser.add_argument('components', default=['all'], nargs='*',
                             help="List of one or more components which haven't been been deployed before in this "
                                  "environment and thus should have an initial deployment. Default is deploy of all components. Use --no-deploy to omit deployment.")
         parser.add_argument("-n", "--no-deploy", help="Don't deploy new components in environment", action="store_true"),
         parser.add_argument("-w", "--with-commit-message", help="Only used for {prog} versions <env>.".format(prog=prog), action="store_true"),
-        parser.add_argument("-r", "--release-date", help="Only used for {prog} versions <env>. This takes precedence over '-w'.".format(prog=prog), action="store_true")
+        parser.add_argument("-r", "--release-date", help="Only used for {prog} versions <env>. This takes precedence over '-w'.".format(prog=prog), action="store_false")
         return parser.parse_args(args)
 
     if '--complete' in main_args:
@@ -456,17 +456,16 @@ def main(main_args):
     _validate_args(args, available_commands)
 
     if args.no_deploy:
-        args.new_components = []
+        args.components = []
 
     if args.command == "killserver":
         _kill_server(args.env)
 
     elif args.command == "versions":
-        kwargs = {"with_commit_message": args.with_commit_message, "release_date": args.release_date}
-        docker_version.get_container_versions(args.env, **kwargs)
+        docker_version.get_container_versions(args.env, args.with_commit_message, args.release_date, args.components)
 
     else:
-        _call_terraform_on_env(args.command, args.env, args.new_components)
+        _call_terraform_on_env(args.command, args.env, args.components)
 
 
 if __name__ == '__main__':
