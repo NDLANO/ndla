@@ -2,7 +2,9 @@ import requests
 
 
 class Auth0:
-    auth0_management_client_id = "EZoD4U2hXvBu5ckM20Cbw86AaTJSrROh"
+#    auth0_management_client_id = "EZoD4U2hXvBu5ckM20Cbw86AaTJSrROh"
+#    auth0_management_client_secret = "***REMOVED***"
+    auth0_management_client_id = "xBGWVPwuWKo9U33FqsiswaB6XitQXc8P"
     auth0_management_client_secret = "***REMOVED***"
     auth0_token = None
 
@@ -11,11 +13,11 @@ class Auth0:
 
     def __get_token(self):
         token_response = self.post_without_auth("oauth/token", {"grant_type": "client_credentials",
-                                                   "client_id": self.auth0_management_client_id,
-                                                   "client_secret": self.auth0_management_client_secret,
-                                                   "audience": "https://ndla.eu.auth0.com/api/v2/"})
+                                                                "client_id": self.auth0_management_client_id,
+                                                                "client_secret": self.auth0_management_client_secret,
+                                                                "audience": "https://ndla.eu.auth0.com/api/v2/"})
         if not token_response.status_code == 200:
-            raise Exception("Error retrieving token from management API")
+            raise Exception("Error retrieving token from management API. Received status {} and response {}".format(token_response.status_code, token_response.json()))
         self.auth0_token = token_response.json()["access_token"]
 
     def post_without_auth(self, path, data):

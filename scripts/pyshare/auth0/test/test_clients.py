@@ -19,6 +19,7 @@ def setup_response_mock():
 
 def setup_client_specs():
     return [ClientDetail("EtSpekketNavn",
+                         "EnSpekketBeskrivelse",
                          "spa",
                          None,
                          600,
@@ -85,6 +86,7 @@ class ClientCorrectTest(unittest.TestCase):
 
         self.clients = Clients(self.auth0_mock)
         self.clients.registered_clients = [{"name": "EtSpekketNavn",
+                                            "description": "EnSpekketBeskrivelse",
                                             "jwt_configuration": {
                                                 "lifetime_in_seconds": 600,
                                                 "alg": "RS256"},
@@ -120,6 +122,10 @@ class ClientCorrectTest(unittest.TestCase):
         self.clients.registered_clients[0]['app_type'] = "tull"
         assert not self.clients._Clients__client_correct(self.client_specs[0])
 
+    def test_wrong_description(self):
+        self.clients.registered_clients[0]['description'] = "tull"
+        assert not self.clients._Clients__client_correct(self.client_specs[0])
+
     def test_wrong_callbacks(self):
         self.clients.registered_clients[0]['callbacks'] = ["tull1", "https://editorial-frontend.test.api.ndla.no/login/success"]
         assert not self.clients._Clients__client_correct(self.client_specs[0])
@@ -130,6 +136,7 @@ class ClientCorrectTest(unittest.TestCase):
 
     def test_no_specified_callbacks(self):
         client_specs = [ClientDetail("EtSpekketNavn",
+                                     "EnSpekketBeskrivelse",
                                      "spa",
                                      None,
                                      600,
@@ -153,6 +160,7 @@ class ClientCorrectTest(unittest.TestCase):
 
     def test_no_specified_logout_urls(self):
         client_specs = [ClientDetail("EtSpekketNavn",
+                                     "EnSpekketBeskrivelse",
                                      "spa",
                                      None,
                                      600,
@@ -191,6 +199,7 @@ class ClientCorrectTest(unittest.TestCase):
 
     def test_no_specified_grant_types(self):
         client_specs = [ClientDetail("EtSpekketNavn",
+                                     "EnSpekketBeskrivelse",
                                      "spa",
                                      None,
                                      600,

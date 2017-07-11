@@ -1,5 +1,6 @@
 default_client:
   name: RST Default Client
+  description: Personal authentication
   app_type: spa
   token_endpoint_auth_method: none
   jwt_lifetime_seconds: 600
@@ -39,10 +40,26 @@ default_client:
     - https://editorial-frontend.api.ndla.no/
 
 management_client:
+# If this client gets deleted your in for a catch22, since it's this client the script is using to gain access, and it cannot create it's own client.
+# Thus, in that case you have to create it manually with the correct grants, and update the client_id and secret in the appropriate place.
   name: RST Management Client
+  description: Admin access
   app_type: non_interactive
   token_endpoint_auth_method: client_secret_post
   jwt_lifetime_seconds: 36000
   jwt_alg: HS256
   grant_types:
     - client_credentials
+  grants:
+    - read:client_grants
+    - create:client_grants
+    - delete:client_grants
+    - update:client_grants
+    - read:clients
+    - update:clients
+    - delete:clients
+    - create:clients
+    - read:rules
+    - update:rules
+    - delete:rules
+    - create:rules
