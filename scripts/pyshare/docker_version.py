@@ -106,8 +106,7 @@ def __append_all_commit_messages(string_list):
 
 
 # Based on the '_list_releases' function in 'release.py'
-def __get_release_date(i, long_name, env_name, sha, queue):
-    component = long_name.split('.')[1]
+def __get_release_date(i, component, env_name, sha, queue):
     objects = S3(settings.s3_bucket_codedeploy_name, env_name=env_name).list_objects(component)
     release_date = ""
 
@@ -146,9 +145,12 @@ def __append_all_release_dates(string_list, env_name):
         string_list[i] += [release_date]
 
 
-def get_container_versions(env_name, with_commit_message=False, release_date=False):
+def get_container_versions(env_name, with_commit_message, release_date, components):
     servers = ssh_utils.get_servers_uncached(env_name)
     jumpserver = ssh_utils.find_jumpserver(servers)
+
+    if components and not "all" in components:
+        servers = filter(lambda x: x["name"] in components, servers)
 
     server_dict = {x["private_ip"]: x for x in servers}
     ip_args = ' '.join(server_dict.keys())
