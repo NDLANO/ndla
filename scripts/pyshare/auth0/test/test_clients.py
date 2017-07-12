@@ -3,9 +3,9 @@ import unittest
 
 import pytest
 from mock import Mock
-from ....pyshare import ndla_settings as settings
 
 from ..Clients import Clients, ClientDetail
+from ....pyshare import ndla_settings as settings
 
 
 def setup_response_mock():
@@ -30,7 +30,9 @@ def setup_client_specs():
                           "https://editorial-frontend.staging.api.ndla.no/",
                           "https://editorial-frontend.api.ndla.no/"],
                          ["implicit",
-                          "refresh_token"]
+                          "refresh_token"],
+                         ["read:rules",
+                          "delete:rules"]
                          )]
 
 
@@ -103,8 +105,16 @@ class ClientCorrectTest(unittest.TestCase):
                                             "grant_types": [
                                                 "implicit",
                                                 "refresh_token"
-                                            ]
+                                            ],
+                                            "client_id": "EnClientId"
                                             }]
+
+        self.clients.registered_client_grants = [{"scope": [
+            "read:rules",
+            "delete:rules"
+        ],
+            "client_id": "EnClientId"
+        }]
 
     def test_missing_client(self):
         self.clients.registered_clients = []
@@ -146,7 +156,9 @@ class ClientCorrectTest(unittest.TestCase):
                                       "https://editorial-frontend.staging.api.ndla.no/",
                                       "https://editorial-frontend.api.ndla.no/"],
                                      ["implicit",
-                                      "refresh_token"]
+                                      "refresh_token"],
+                                     ["read:rules",
+                                      "delete:rules"]
                                      )]
         assert not self.clients._Clients__client_correct(client_specs[0])
 
@@ -169,7 +181,9 @@ class ClientCorrectTest(unittest.TestCase):
                                       "https://editorial-frontend.test.api.ndla.no/login/silent-callback"],
                                      None,
                                      ["implicit",
-                                      "refresh_token"]
+                                      "refresh_token"],
+                                     ["read:rules",
+                                      "delete:rules"]
                                      )]
         assert not self.clients._Clients__client_correct(client_specs[0])
 
@@ -211,7 +225,9 @@ class ClientCorrectTest(unittest.TestCase):
                                      ["https://editorial-frontend.test.api.ndla.no/",
                                       "https://editorial-frontend.staging.api.ndla.no/",
                                       "https://editorial-frontend.api.ndla.no/"],
-                                     None
+                                     None,
+                                     ["read:rules",
+                                      "delete:rules"]
                                      )]
         assert not self.clients._Clients__client_correct(client_specs[0])
 
@@ -221,6 +237,34 @@ class ClientCorrectTest(unittest.TestCase):
             "implicit",
             "refresh_token"]
         assert self.clients._Clients__client_correct(self.client_specs[0])
+
+    def test_wrong_grants(self):
+        self.clients.registered_client_grants[0]['scope'] = ["tull1", "implicit"]
+        assert not self.clients._Clients__client_correct(self.client_specs[0])
+
+    def test_no_registered_grants(self):
+        self.clients.registered_client_grants[0]['scope'] = None
+        assert not self.clients._Clients__client_correct(self.client_specs[0])
+
+    def test_no_specified_grants(self):
+        client_specs = [ClientDetail("EtSpekketNavn",
+                                     "EnSpekketBeskrivelse",
+                                     "spa",
+                                     None,
+                                     600,
+                                     "RS256",
+                                     [
+                                         "https://editorial-frontend.test.api.ndla.no/login/success",
+                                         "https://editorial-frontend.test.api.ndla.no/login/silent-callback"
+                                     ],
+                                     ["https://editorial-frontend.test.api.ndla.no/",
+                                      "https://editorial-frontend.staging.api.ndla.no/",
+                                      "https://editorial-frontend.api.ndla.no/"],
+                                     ["implicit",
+                                      "refresh_token"],
+                                     None
+                                     )]
+        assert not self.clients._Clients__client_correct(client_specs[0])
 
 
 class ReadClientsFromSpecTest(unittest.TestCase):

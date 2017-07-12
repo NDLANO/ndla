@@ -207,7 +207,7 @@ class Clients:
         print "Clients:"
         print json.dumps(clients_response)
 
-        grants_response = self.auth0.get("api/v2/client-grants").json()
+        grants_response = self.auth0.get(self.client_grants_url).json()
         print
         print "Client grants:"
         print json.dumps(grants_response)
