@@ -1,23 +1,41 @@
-default_client:
-  name: Test Default Client
-  app_type: spa
-  token_endpoint_auth_method: none
-  jwt_lifetime_seconds: 600
-  jwt_alg: RS256
-  grant_types:
-    - implicit
+clients:
+  default_client:
+    name: Test Default Client
+    app_type: spa
+    token_endpoint_auth_method: none
+    jwt_lifetime_seconds: 600
+    jwt_alg: RS256
+    grant_types:
+      - implicit
 
-  callbacks:
-    - http://localhost/
-    - http://localhost:3000/login/success
+    callbacks:
+      - http://localhost/
+      - http://localhost:3000/login/success
 
-  allowed_logout_urls:
-    - http://localhost:3000/login
-    - http://localhost:3000/
+    allowed_logout_urls:
+      - http://localhost:3000/login
+      - http://localhost:3000/
 
-management_client:
-  name: Test Management Client
-  app_type: non_interactive
-  token_endpoint_auth_method: client_secret_post
-  grant_types:
-    - client_credentials
+  management_client:
+    name: Test Management Client
+    app_type: non_interactive
+    token_endpoint_auth_method: client_secret_post
+    grant_types:
+      - client_credentials
+
+rules:
+  1:
+    name: Test rule 1
+    script: |+
+      function (user, context, callback) {
+        user.app_metadata = user.app_metadata || {};
+        user.app_metadata.ndla_id = user.app_metadata.ndla_id || require('uid-safe').sync(18);
+
+        auth0.users.updateAppMetadata(user.user_id, user.app_metadata)
+          .then(function(){
+              callback(null, user, context);
+          })
+          .catch(function(err){
+              callback(err);
+          });
+      }

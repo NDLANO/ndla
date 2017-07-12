@@ -4,17 +4,20 @@ import sys
 
 from auth0.Auth0 import Auth0
 from auth0.Clients import Clients
+from auth0.Rules import Rules
 from ndla_utils import autocomplete, milestone_message
 
 
 def print_config(dry_run):
     milestone_message("Outputting auth0 configuration")
     Clients(Auth0()).print_config()
+    Rules(Auth0()).print_config()
 
 
 def config(dry_run):
     milestone_message("Configuring auth0 according to specification")
     Clients(Auth0()).config(dry_run)
+    Rules(Auth0()).config(dry_run)
 
 
 def main(main_args):

@@ -1,0 +1,121 @@
+import json
+
+import yaml
+
+from .. import ndla_settings as settings
+from ..ndla_utils import warning_message, info_message, milestone_message
+
+
+class RuleDetail:
+    def __init__(self, name, order, script):
+        self.name = name
+        self.script = script
+        self.order = order
+
+    def __str__(self):
+        return "{}, {}, {}".format(self.name, self.order, self.script)
+
+
+class Rules:
+    rules_url = "api/v2/rules"
+    auth0 = None
+    rule_specs = []
+    registered_rules = []
+    kill_list = []
+
+    def __init__(self, auth0):
+        self.auth0 = auth0
+
+    def config(self, dry_run):
+        self.__read_rules_from_spec(settings.auth0_config_file)
+        self.__validate_order_of_rule_specs()
+        self.__get_registered_rules()
+        self.__create_kill_list()
+
+        for unwanted_rule in self.kill_list:
+            warning_message("Deleting rule {}".format(unwanted_rule.get('name')))
+            if dry_run:
+                info_message("--- Dry run, not doing anything ---")
+            else:
+                self.auth0.delete("{}/{}".format(self.rules_url, unwanted_rule.get('id')))
+
+        self.__get_registered_rules()
+
+        for rule in self.rule_specs:
+            if not self.__rule_correct(rule):
+                milestone_message("Rule {} is misconfigured. Reconfiguring it.".format(rule.name))
+                if dry_run:
+                    info_message("--- Dry run, not doing anything ---")
+                else:
+                    if self.__corresponding_registered_rule(rule):
+                        self.auth0.delete("{}/{}".format(self.rules_url, self.__corresponding_registered_rule(rule).get('id')))
+                    self.__create_rule(rule)
+
+    def __get_registered_rules(self):
+        response = self.auth0.get("{}".format(self.rules_url))
+        if not response.status_code == 200:
+            raise Exception("Error getting registered rules. Received status {} and response {}".format(response.status_code, response.json()))
+        self.registered_rules = response.json()
+
+    def __read_rules_from_spec(self, file):
+        with open(file, 'r') as stream:
+            yml = yaml.load(stream)
+            if yml and yml["rules"]:
+                rules = dict(yml["rules"])
+                for rule_no in rules.keys():
+                    item = rules[rule_no]
+                    name = item.get("name")
+                    script = item.get("script")
+                    self.rule_specs.append(RuleDetail(name, rule_no, script))
+
+    def __validate_order_of_rule_specs(self):
+        orders = sorted([rule.order for rule in self.rule_specs])
+        if not len(orders) == len(set(orders)):
+            raise Exception("List of rules includes duplicates. ({})".format(orders))
+        if not orders[0] == 1:
+            raise Exception("First rule has to have no 1. ({})".format(orders))
+        if not orders[-1] == len(orders):
+            raise Exception("Rules have to be ordered strictly increasing. ({})".format(orders))
+
+    def __create_kill_list(self):
+        default_rules = ['Link Accounts with Same Email Address', 'Add NDLA-ID to user']  # Temporary list of rules not to be killed
+        rules_spec_names = [rule.name for rule in self.rule_specs]
+
+        deletable_rules = [rule for rule in self.registered_rules if
+                           not rule.get('name') in default_rules and not rule.get('name') in rules_spec_names]
+
+        self.kill_list = deletable_rules
+
+    def __rule_correct(self, rule):
+        registered_rule = self.__corresponding_registered_rule(rule)
+        if not registered_rule:
+            return False
+
+        order_matches = registered_rule.get("order") == rule.order
+        script_matches = registered_rule.get("script") == rule.script
+
+        return order_matches and script_matches
+
+    def __corresponding_registered_rule(self, rule):
+        registered_rule = [reg_rule for reg_rule in self.registered_rules if reg_rule.get("name") == rule.name]
+        if not registered_rule:
+            return None
+        else:
+            return registered_rule[0]
+
+    def __create_rule(self, rule):
+        response = self.auth0.post("{}".format(self.rules_url), {
+            "name": rule.name,
+            "script": rule.script,
+            "order": rule.order,
+            "enabled": True
+        })
+        if not response.status_code == 201:
+            raise Exception("Error creating rule {}. Received status {} and response {}".format(
+                rule.name, response.status_code, response.json()))
+
+    def print_config(self):
+        rules_response = self.auth0.get(self.rules_url).json()
+        print
+        print "Rules:"
+        print json.dumps(rules_response)

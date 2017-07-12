@@ -169,8 +169,8 @@ class Clients:
     def __read_clients_from_spec(self, file):
         with open(file, 'r') as stream:
             yml = yaml.load(stream)
-            if yml:
-                clients = dict(yml)
+            if yml and yml["clients"]:
+                clients = dict(yml["clients"])
                 for client_name in clients.keys():
                     item = clients[client_name]
                     name = item.get("name")
