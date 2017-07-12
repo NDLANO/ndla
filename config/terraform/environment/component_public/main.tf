@@ -38,7 +38,6 @@ resource "aws_autoscaling_group" "instance" {
   min_size                  = "${var.autoscaling_min_size}"
   health_check_grace_period = "${var.autoscaling_grace_period}"
   health_check_type         = "${var.autoscaling_health_check_function}"
-  load_balancers            = [ "${aws_elb.instance.name}" ]
   vpc_zone_identifier       = [ "${split(",", var.private_subnets)}" ]
 
   tag {
@@ -59,6 +58,16 @@ resource "aws_autoscaling_group" "instance" {
     propagate_at_launch = true
   }
 
+}
+resource "aws_autoscaling_attachment" "asg_public_elb" {
+  autoscaling_group_name = "${aws_autoscaling_group.instance.id}"
+  elb                    = "${aws_elb.instance.id}"
+}
+
+resource "aws_autoscaling_attachment" "asg_internal_elb" {
+  count = "${var.component_name == "api-gateway" ? 1 : 0}"
+  autoscaling_group_name = "${aws_autoscaling_group.instance.id}"
+  elb                    = "${aws_elb.api-gateway-internal.id}"
 }
 
 resource "aws_autoscaling_notification" "slack_autoscaling_notifier" {
@@ -133,6 +142,47 @@ resource "aws_elb" "instance" {
   }
 }
 
+resource "aws_elb" "api-gateway-internal" {
+  count = "${var.component_name == "api-gateway" ? 1 : 0}"
+  name = "${var.env_name}-${var.component_name}-internal"
+
+  access_logs {
+    bucket        = "${var.accesslogs_bucketname}"
+    bucket_prefix = "${var.component_name}.internal"
+    interval      = 60
+  }
+
+  # Kong admin port
+  listener {
+    instance_port     = 8001
+    instance_protocol = "http"
+    lb_port           = 8001
+    lb_protocol       = "http"
+  }
+
+  health_check {
+    healthy_threshold   = 2
+    unhealthy_threshold = 2
+    timeout             = 3
+    target              = "HTTP:${var.health_port_and_endpoint}"
+    interval            = 30
+  }
+
+  security_groups             = [ "${aws_security_group.elb.id}" ]
+  subnets                     = [ "${split(",", var.private_subnets)}" ]
+  cross_zone_load_balancing   = true
+  idle_timeout                = 400
+  connection_draining         = true
+  connection_draining_timeout = 400
+  internal                    = true
+
+  tags {
+    Customer    = "NDLA"
+    Environment = "${var.env_name}"
+    Name        = "${var.env_name}.${var.component_name}.internal.ndla"
+  }
+}
+
 #
 # Codedeploy configuration for all instances inn autoscaling group
 #
@@ -159,8 +209,20 @@ resource "aws_codedeploy_deployment_group" "instance" {
 }
 
 #
-# Route 53 record
+# Route 53 records
 #
+resource "aws_route53_record" "instance-internal" {
+  count = "${var.component_name == "api-gateway" ? 1 : 0}"
+  zone_id = "${var.route53_private_zone_id}"
+  name    = "${var.component_name}"
+  type    = "A"
+
+  alias {
+    name                   = "${aws_elb.api-gateway-internal.dns_name}"
+    zone_id                = "${aws_elb.api-gateway-internal.zone_id}"
+    evaluate_target_health = true
+  }
+}
 resource "aws_route53_record" "instance" {
   count = "${var.poor_mans_module_count}"
   zone_id = "${var.route53_public_zone_id}"
@@ -175,7 +237,7 @@ resource "aws_route53_record" "instance" {
 }
 # If proxy component, maps it to root of domain as well
 resource "aws_route53_record" "root_record" {
-  count = "${var.component_name == "proxy" ? 1 : 0}"
+  count = "${var.component_name == "api-gateway" ? 1 : 0}"
   zone_id = "${var.route53_public_zone_id}"
   name    = ""
   type    = "A"
