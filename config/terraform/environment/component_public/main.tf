@@ -142,6 +142,10 @@ resource "aws_elb" "instance" {
   }
 }
 
+# api-documentation komponenten vår bygger dynamisk opp en liste over APIer.
+# Denne listen hentes fra api-gateway sitt admin grensesnitt.  api-gateway sin ELB
+# står i public subnettet og siden vi ikke har lyst til å eksponere admin-grenseenittet public har vi en
+# egen intern ELB som api-documentation kan bruke
 resource "aws_elb" "api-gateway-internal" {
   count = "${var.component_name == "api-gateway" ? 1 : 0}"
   name = "${var.env_name}-${var.component_name}-internal"
@@ -211,6 +215,10 @@ resource "aws_codedeploy_deployment_group" "instance" {
 #
 # Route 53 records
 #
+
+# api-documentation komponenten vår bygger dynamisk opp en liste over APIer.
+# Den kontakter api-gateway basert på et internt domenenavn.
+# Denne setter opp et internt domene som peker på den interne ELBen til api-gateway
 resource "aws_route53_record" "instance-internal" {
   count = "${var.component_name == "api-gateway" ? 1 : 0}"
   zone_id = "${var.route53_private_zone_id}"
