@@ -202,7 +202,7 @@ To terminate the environment: `$ ndla aws destroy new_env`
 ### Secrets
 Some secrets like global access keys are encrypted in this repo using blackbox (https://github.com/StackExchange/blackbox). These files normally ends in .gpg.
 
-In order to decrypt these you need to run `blackbox_edit FILENAME`. If you make any changes, you need to commit the reencrypted file. (See https://github.com/StackExchange/blackbox#what-does-this-look-like-to-the-typical-user for more details).
+In order to encrypt a new file you need to run `blackbox_register_new_file FILENAME`. (See https://github.com/StackExchange/blackbox#overview for more details).
 
 The first time you use blackbox, you need to be enrolled as a user:
 
@@ -210,7 +210,6 @@ The first time you use blackbox, you need to be enrolled as a user:
 2. Generate a gpg-key if you don't have any.
     * On mac install gpg (`brew cask install gpgtools`, `brew install gpg`), run `gpg --gen-key`
 3. Follow the rest of the steps in the documentation: (https://github.com/StackExchange/blackbox#how-to-indoctrinate-a-new-user-into-the-system)
-4. To test the installation you can decrypt the file `general_environment\blackbox-test.txt.gpg`
 
 ### API Gateway
 The system uses Kong as an API Gateway.
