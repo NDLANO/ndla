@@ -58,6 +58,7 @@ def main(main_args):
             description="Script performing api-gateway related tasks",
             epilog="""Examples:
         $ {prog} routing <env> # Setup routing in the environment <env>.
+        $ {prog} consumers <env> # Setup consumers in the environment <env>.
         """.format(prog=prog),
             formatter_class=argparse.RawDescriptionHelpFormatter
         )
