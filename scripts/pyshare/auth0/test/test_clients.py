@@ -50,7 +50,7 @@ class CreateKillListTest(unittest.TestCase):
         self.clients.client_specs = setup_client_specs()
 
     def test_remove_default_clients(self):
-        default_clients = ['All Applications', 'NDLA Management Client', 'Default App']
+        default_clients = ['All Applications', 'Default App']
 
         self.response_mock.json.return_value = [{"client_id": "***REMOVED***", "name": "Default App", "tenant": "ndla"},
                                                 {"client_id": "***REMOVED***", "name": "Annen Client", "tenant": "ndla"},
