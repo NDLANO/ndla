@@ -27,7 +27,7 @@ latest_tag = "latest"
 local_environment = "local"
 production_environment = "prod"
 ndla_allowed_hosts = ["*.ndla.no"]
-local_allowed_hosts = ["localhost", "local.ndla.no"]
+local_allowed_hosts = ["localhost", "local.ndla.no", "proxy.ndla-local"]
 
 s3_bucket_codedeploy_name = "codedeploy.releases.ndla"
 s3_bucket_terraform_state_files_name = "terraform-state-files.ndla"
