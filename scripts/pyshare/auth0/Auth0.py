@@ -2,9 +2,8 @@ import requests
 
 
 class Auth0:
-#    auth0_management_client_id = "EZoD4U2hXvBu5ckM20Cbw86AaTJSrROh"
-#    auth0_management_client_secret = "***REMOVED***"
-    auth0_management_client_id = "xBGWVPwuWKo9U33FqsiswaB6XitQXc8P"
+    # TODO: Move id and secret to separate encrypted file
+    auth0_management_client_id = "EZoD4U2hXvBu5ckM20Cbw86AaTJSrROh"
     auth0_management_client_secret = "***REMOVED***"
     auth0_token = None
 
