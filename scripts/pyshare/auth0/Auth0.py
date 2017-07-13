@@ -3,7 +3,7 @@ import subprocess
 
 import requests
 
-from ..ndla_utils import cd
+from ..ndla_utils import cd, error_message
 from .. import ndla_settings as settings
 
 
@@ -27,7 +27,11 @@ class Auth0:
     def __read_secrets(self):
         filepath = "scripts/pyshare/auth0/auth0_management_secrets.env"
         with cd(settings.ndla_deploy_path):
-            content = subprocess.check_output("blackbox_cat {}".format(filepath), shell=True, stderr=open(os.devnull, 'w'), close_fds=True)
+            try:
+                content = subprocess.check_output("blackbox_cat {}".format(filepath), shell=True, stderr=open(os.devnull, 'w'), close_fds=True)
+            except subprocess.CalledProcessError as e:
+                error_message("Got error when trying to access blackbox. You have it installed? (see the Secrets section of ReadMe.md for details)")
+                raise e
         self.secrets = dict(item.split("=") for item in content.splitlines())
 
     def post_without_auth(self, path, data):
