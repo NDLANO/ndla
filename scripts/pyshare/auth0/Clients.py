@@ -63,12 +63,16 @@ class Clients:
         self.__get_registered_info()
 
         for client in self.client_specs:
-            if not self.__client_correct(client):
+            if not self.__client_exists(client) or not self.__client_correct(client):
                 milestone_message("Client {} is misconfigured. Reconfiguring it.".format(client.name))
                 if dry_run:
                     info_message("--- Dry run, not doing anything ---")
                 else:
                     self.__update_info_from_specification(client)
+
+    def __client_exists(self, client):
+        if not self.__corresponding_registered_client(client):
+            return False
 
     def __update_info_from_specification(self, client):
         registered_client = self.__corresponding_registered_client(client)
@@ -119,9 +123,9 @@ class Clients:
         milestone_message("(Re)created client grants for {}".format(client.name))
 
     def __client_correct(self, client):
-        registered_client = self.__corresponding_registered_client(client)
-        if not registered_client:
+        if not self.__client_exists(client):
             return False
+        registered_client = self.__corresponding_registered_client(client)
 
         app_type_matches = registered_client.get("app_type") == client.app_type
         description_matches = registered_client.get("description") == client.description
