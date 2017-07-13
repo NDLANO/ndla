@@ -1,6 +1,6 @@
 clients:
   default_client:
-    name: RST Default Client
+    name: NDLA Default Client
     description: Personal authentication
     app_type: spa
     token_endpoint_auth_method: none
@@ -43,7 +43,7 @@ clients:
   management_client:
   # If this client gets deleted your in for a catch22, since it's this client the script is using to gain access, and it cannot create it's own client.
   # Thus, in that case you have to create it manually with the correct grants, and update the client_id and secret in the appropriate place.
-    name: RST Management Client
+    name: NDLA Management Client
     description: Admin access
     app_type: non_interactive
     token_endpoint_auth_method: client_secret_post
@@ -68,7 +68,7 @@ clients:
 rules:
 # Rule keys must be numerical ordered from 1 upwards, and represents the order in which they are evaluated
   1:
-    name: RST Link Accounts with Same Email Address
+    name: Link Accounts with Same Email Address
     script: |+
       function (user, context, callback) {
         var request = require('request@2.56.0');
@@ -125,7 +125,7 @@ rules:
       }
 
   2:
-    name: RST Add NDLA-ID to user
+    name: Add NDLA-ID to user
     script: |+
       function (user, context, callback) {
         user.app_metadata = user.app_metadata || {};

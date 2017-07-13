@@ -188,7 +188,7 @@ class Clients:
                                      client_grants))
 
     def __create_kill_list(self):
-        default_clients = ['All Applications', 'NDLA Management Client', 'Default App', 'NDLA Default Client']  # Should not be killed
+        default_clients = ['All Applications', 'Default App']  # Should not be killed
         client_spec_names = [client.name for client in self.client_specs]
 
         registered_clients_response = self.auth0.get("{}?fields=name,client_id".format(self.clients_url))

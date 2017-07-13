@@ -78,12 +78,8 @@ class Rules:
             raise Exception("Rules have to be ordered strictly increasing. ({})".format(orders))
 
     def __create_kill_list(self):
-        default_rules = ['Link Accounts with Same Email Address', 'Add NDLA-ID to user']  # Temporary list of rules not to be killed
         rules_spec_names = [rule.name for rule in self.rule_specs]
-
-        deletable_rules = [rule for rule in self.registered_rules if
-                           not rule.get('name') in default_rules and not rule.get('name') in rules_spec_names]
-
+        deletable_rules = [rule for rule in self.registered_rules if not rule.get('name') in rules_spec_names]
         self.kill_list = deletable_rules
 
     def __rule_correct(self, rule):
