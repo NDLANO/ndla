@@ -17,15 +17,15 @@ class ReadRulesFromSpecTest(unittest.TestCase):
     def test_read_rules_from_spec(self):
         self.rules._Rules__read_rules_from_spec(os.path.join(settings.ndla_deploy_path, "scripts/pyshare/auth0/test/auth0-config-testfile.yml"))
         specs = self.rules.rule_specs
-        assert len(specs) == 1
+        assert len(specs) == 2
         assert specs[0].name == "Test rule 1"
         assert specs[0].order == 1
         assert specs[
-                   0].script == "function (user, context, callback) {\n  user.app_metadata = user.app_metadata || {};\n  user.app_metadata.ndla_id = user.app_metadata.ndla_id || require('uid-safe').sync(18);\n\n  auth0.users.updateAppMetadata(user.user_id, user.app_metadata)\n    .then(function(){\n        callback(null, user, context);\n    })\n    .catch(function(err){\n        callback(err);\n    });\n}"
+                   0].script == "function (user, context, callback) {\n  user.app_metadata = user.app_metadata || {};\n  user.app_metadata.ndla_id = user.app_metadata.ndla_id || require('uid-safe').sync(18);\n\n  auth0.users.updateAppMetadata(user.user_id, user.app_metadata)\n    .then(function(){\n        callback(null, user, context);\n    })\n    .catch(function(err){\n        callback(err);\n    });\n}\n\n"
 
 
 def setup_rule_specs():
-    return [RuleDetail("ForsteNavn", 1, "ForsteScript"), RuleDetail("AndreNavn", 2, "AndreScript"), RuleDetail("TredjeNavn", 3, "TredjeScript")]
+    return [RuleDetail("ForsteNavn", 1, "ForsteScript", None), RuleDetail("AndreNavn", 2, "AndreScript", None), RuleDetail("TredjeNavn", 3, "TredjeScript", None)]
 
 
 def setup_response_mock():
@@ -138,3 +138,14 @@ class RuleCorrectTest(unittest.TestCase):
         assert not self.rules._Rules__rule_correct(self.rules.rule_specs[0])
 
 
+class InsertRolesInRuleTest(unittest.TestCase):
+    rules = Rules(Mock())
+    correct_script = "function (user, context, callback) {\n  user.app_metadata = user.app_metadata || {};\n\n  var addRolesToUser = function (user, cb) {\n    var userRoles = [\n      {email: '***REMOVED***', roles: ['articles:publish']},\n      {email: '***REMOVED***', roles: ['images:write', 'articles:write', 'articles:publish']},\n      {email: '***REMOVED***', roles: ['images:write', 'articles:write']}\n    ]\n\n    var userRole = userRoles.find(function (key) {\n      return key.email.toLowerCase() === user.email.toLowerCase()\n    })\n\n    if (userRole) {\n      cb(null, userRole.roles);\n    } else {\n      cb(null, []);\n    }\n  };\n\n  addRolesToUser(user, function (err, roles) {\n    if (err) {\n      callback(err);\n    } else {\n      user.app_metadata.roles = roles;\n      auth0.users.updateAppMetadata(user.user_id, user.app_metadata)\n        .then(function () {\n          callback(null, user, context);\n        })\n        .catch(function (err) {\n          callback(err);\n        });\n    }\n  });\n}"
+
+    def setup_method(self, method):
+        self.rules._Rules__read_rules_from_spec(os.path.join(settings.ndla_deploy_path, "scripts/pyshare/auth0/test/auth0-config-testfile.yml"))
+        self.rules._Rules__read_roles_from_spec(os.path.join(settings.ndla_deploy_path, "scripts/pyshare/auth0/test/auth0-config-testfile.yml"))
+
+    def test_replace_info_in_script(self):
+        self.rules._Rules__replace_info_in_script()
+        assert self.correct_script == self.rules.rule_specs[1].script

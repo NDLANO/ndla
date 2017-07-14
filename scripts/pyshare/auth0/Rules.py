@@ -7,19 +7,30 @@ from ..ndla_utils import warning_message, info_message, milestone_message
 
 
 class RuleDetail:
-    def __init__(self, name, order, script):
+    def __init__(self, name, order, script, script_override_roles):
         self.name = name
         self.script = script
         self.order = order
+        self.script_override_roles = script_override_roles
 
     def __str__(self):
-        return "{}, {}, {}".format(self.name, self.order, self.script)
+        return "{}, {}, {}, {}".format(self.name, self.order, self.script_override_roles, self.script)
+
+
+class UserRoleDetail:
+    def __init__(self, roles, emails):
+        self.roles = roles
+        self.emails = emails
+
+    def __str__(self):
+        return "{}, {}, {}".format(self.roles, self.emails)
 
 
 class Rules:
     rules_url = "api/v2/rules"
     auth0 = None
     rule_specs = []
+    role_specs = []
     registered_rules = []
     kill_list = []
 
@@ -28,7 +39,9 @@ class Rules:
 
     def config(self, dry_run):
         self.__read_rules_from_spec(settings.auth0_config_file)
+        self.__read_roles_from_spec(settings.auth0_config_file)
         self.__validate_order_of_rule_specs()
+        self.__replace_info_in_script()
         self.__get_registered_rules()
         self.__create_kill_list()
 
@@ -57,6 +70,17 @@ class Rules:
             raise Exception("Error getting registered rules. Received status {} and response {}".format(response.status_code, response.json()))
         self.registered_rules = response.json()
 
+    def __read_roles_from_spec(self, file):
+        with open(file, 'r') as stream:
+            yml = yaml.load(stream)
+            if yml and yml["roles"]:
+                roles = dict(yml["roles"])
+                for key in roles.keys():
+                    item = roles[key]
+                    user_roles = item.get("roles")
+                    users = item.get("emails")
+                    self.role_specs.append(UserRoleDetail(user_roles, users))
+
     def __read_rules_from_spec(self, file):
         with open(file, 'r') as stream:
             yml = yaml.load(stream)
@@ -66,7 +90,30 @@ class Rules:
                     item = rules[rule_no]
                     name = item.get("name")
                     script = item.get("script")
-                    self.rule_specs.append(RuleDetail(name, rule_no, script))
+                    script_override_roles = item.get("script_override_roles")
+
+                    self.rule_specs.append(RuleDetail(name, rule_no, script, script_override_roles))
+
+    def __replace_info_in_script(self):
+        rules = [rule for rule in self.rule_specs if rule.script_override_roles]
+        if rules:
+            rule = rules[0]
+
+            user_structure = dict()
+            for role_spec in self.role_specs:
+                for email in role_spec.emails:
+                    user_roles = user_structure.get(email)
+                    if not user_roles:
+                        user_roles = []
+                    for role_spec_role in role_spec.roles:
+                        user_roles.append(role_spec_role)
+                    user_structure[email] = list(set(user_roles))
+
+            role_list = []
+            for user in user_structure.keys():
+                role_list.append("{email: '" + user + "', roles: " + str(user_structure[user]) + "}")
+
+            rule.script = rule.script.replace("// Inserting generated list from role definitions here", ',\n      '.join(role_list))
 
     def __validate_order_of_rule_specs(self):
         orders = sorted([rule.order for rule in self.rule_specs])
