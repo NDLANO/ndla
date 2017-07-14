@@ -73,6 +73,8 @@ class Clients:
     def __client_exists(self, client):
         if not self.__corresponding_registered_client(client):
             return False
+        else:
+            return True
 
     def __update_info_from_specification(self, client):
         registered_client = self.__corresponding_registered_client(client)
