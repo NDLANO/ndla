@@ -2,6 +2,7 @@ from BeautifulSoup import BeautifulSoup
 
 from ..ApiClients import ArticleApiClient, ArticleApiInternClient, ArticleConverterClient, ListingApiClient
 from ..ndla_utils import read_csv_file, warning_message, milestone_message,fail_with_message
+from sys import argv
 
 class ListingImporter:
     def __init__(self, settings, init_clis=True):
@@ -18,6 +19,10 @@ class ListingImporter:
         self.__listing_api_cli = ListingApiClient(self.__env)
 
     def start(self):
+        print("Start to import covers. What is the theme?")
+        prompt = '> '
+        self.__theme = raw_input(prompt)
+        print("Importing covers into theme:" + self.__theme)
         covers = self.__read_csv()
         for cover in covers:
             self.__import_cover(cover)
@@ -44,7 +49,7 @@ class ListingImporter:
         content = self.__article_converter_cli.get_content(article_id, lang)
         image = BeautifulSoup(content).find("img")
         if not image:
-            return "https://test.api.ndla.no/image-api/v1/raw/ndla%20logo.jpg"
+            return "https://test.api.ndla.no/image-api/raw/ndla%20logo.jpg"
         return image["src"]
 
     def __get_labels(self, cover):
@@ -67,7 +72,6 @@ class ListingImporter:
 
     def __csv_cover_to_api_cover_with_langs(self, cover, article_id):
         langs = self.__article_api_cli.get_languages(article_id)
-
         covers = []
         for language in langs:
             cover_photo = cover[u"bilde url hvis ikke f\u00f8rste fra artikkel brukes, evt. nytt utsnitt"].strip()
@@ -80,7 +84,8 @@ class ListingImporter:
                 "title": cover["Tittel"],
                 "coverPhotoUrl": cover_photo,
                 "articleApiId": int(article_id),
-                "labels": self.__get_labels(cover)
+                "labels": self.__get_labels(cover),
+                "theme": self.__theme
             }]
 
         return covers
@@ -96,10 +101,10 @@ class ListingImporter:
             if not self.__listing_api_cli.update_cover(cover_id, first_cover):
                 fail_with_message("Something is not right with the backend server, and i can't continue")
 
-            milestone_message(u"updated cover {} with id {}".format(first_cover["title"], cover_id))
+            milestone_message(u"updated cover {} with id {} for ndla node id {}".format(first_cover["title"], cover_id, node_id))
             return cover_id, current_revision + 1
         else:
-            milestone_message(u"created cover {} with id {}".format(first_cover["title"], cover_id))
+            milestone_message(u"created cover {} with id {} for ndla node id {}".format(first_cover["title"], cover_id, node_id))
             return cover_id, main_cover["revision"]
 
     def __import_cover(self, covers):
