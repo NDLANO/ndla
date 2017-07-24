@@ -20,6 +20,7 @@ secrets_path = os.path.join(config_path, "secrets") if config_path is not None e
 local_docker_config_file = os.path.join(config_path, "docker/local/all.yml")
 remote_docker_config_folder = os.path.join(config_path, "docker/remote")
 kong_config_file = os.path.join(config_path, "api-gateway-config.yml")
+auth0_config_file = os.path.join(config_path, "auth0-config.yml")
 terraform_env_dir = os.path.join(config_path, "terraform/environment")
 snapshot_tag = "SNAPSHOT"
 latest_tag = "latest"
