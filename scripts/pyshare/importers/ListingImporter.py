@@ -2,12 +2,12 @@ from BeautifulSoup import BeautifulSoup
 
 from ..ApiClients import ArticleApiClient, ArticleApiInternClient, ArticleConverterClient, ListingApiClient
 from ..ndla_utils import read_csv_file, warning_message, milestone_message,fail_with_message
-from sys import argv
 
 class ListingImporter:
     def __init__(self, settings, init_clis=True):
         self.__env = settings["env"]
         self.__file = settings["file"]
+        self.__theme = settings["theme"]
 
         if init_clis:
             self.__init_clients()
@@ -19,9 +19,6 @@ class ListingImporter:
         self.__listing_api_cli = ListingApiClient(self.__env)
 
     def start(self):
-        print("Start to import covers. What is the theme?")
-        prompt = '> '
-        self.__theme = raw_input(prompt)
         print("Importing covers into theme:" + self.__theme)
         covers = self.__read_csv()
         for cover in covers:
