@@ -72,25 +72,6 @@ def build_slack_attachment(json_message):
     return attachment
 
 
-def send_slack(attachment):
-    """
-    Receive attachment and send message to the correct Slack channel
-
-    :param attachment:
-    A Python dictionary containing title, color, timestamp and text
-    """
-
-    payload = {
-        'token': slack_token,
-        'channel': slack_channel,
-        'username': slack_user,
-        'attachments': attachment
-    }
-    query_string = urllib.urlencode(payload)
-    # Send message
-    urllib2.urlopen(slack_url, data=query_string)
-
-
 def convert_message_to_json(message):
     """
     :param message:
@@ -102,14 +83,39 @@ def convert_message_to_json(message):
     """
 
     json_message = json.loads(message)
-    json_message['deploymentOverview'] = json.loads(json_message['deploymentOverview'])
-    json_message['errorInformation'] = json.loads(json_message['errorInformation'])
+
+    if 'deploymentOverview' in json_message:
+        json_message['deploymentOverview'] = json.loads(json_message['deploymentOverview'])
+
+    if 'errorInformation' in json_message:
+        json_message['errorInformation'] = json.loads(json_message['errorInformation'])
+
     return json_message
+
+
+def send_slack(attachment):
+    """
+    Receive attachment and send message to the correct Slack channel
+
+    :param attachment:
+    A Python dictionary containing title, color, timestamp and text
+    """
+
+    payload_attachment = json.dumps([attachment])
+    payload = {
+        'token': slack_token,
+        'channel': slack_channel,
+        'username': slack_user,
+        'attachments': payload_attachment
+    }
+    query_string = urllib.urlencode(payload)
+    # Send message
+    urllib2.urlopen(slack_url, data=query_string).read()
 
 
 def lambda_handler(event, _):
     """
-    Function called by AWS Lambda
+    This function is called by AWS Lambda
 
     :param event:
     An event message from AWS
