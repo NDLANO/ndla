@@ -167,11 +167,11 @@ rules:
         var addRolesToUser = function (user, cb) {
           var userRoles = [
             // Inserting generated list from role definitions here
-          ]
+          ];
 
           var userRole = userRoles.find(function (key) {
-            return key.email.toLowerCase() === user.email.toLowerCase()
-          })
+            return key.email.toLowerCase() === user.email.toLowerCase();
+          });
 
           if (userRole) {
             cb(null, userRole.roles);
