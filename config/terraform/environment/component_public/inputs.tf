@@ -11,6 +11,7 @@ variable "management_cidr" {}
 variable "vpc_cidr" {}
 variable "private_subnets" {} // Must be a comma-separated string
 variable "public_subnets" {}
+variable "route53_private_zone_id" {}
 variable "route53_public_zone_id" {}
 variable "route53_public_zone_name" {}
 

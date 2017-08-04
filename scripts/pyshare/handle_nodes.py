@@ -34,6 +34,7 @@ def main(main_args):
         group.add_argument("-a", "--all", action="store_true", help="Import all node types (%s)" % (", ".join(importable_article_types)))
 
         parser.add_argument("-d", "--disable-mapping", action="store_true", help="Disable taxonomy mapping after article import")
+        parser.add_argument("-T", "--theme", help="For importing a named theme")
 
         subject_or_file = parser.add_mutually_exclusive_group()
         subject_or_file.add_argument("-s", "--subject_id", help="The subject id to import")
@@ -63,7 +64,7 @@ def main(main_args):
 
         return {"task": tasks[args.task], "types_to_import": types_to_import, "env": args.environment,
                 "subject_id": args.subject_id, "file": args.file, "reimport_all": args.reimport_all,
-                "disable-mapping": args.disable_mapping}
+                "disable-mapping": args.disable_mapping, "theme": args.theme}
 
     settings = parse_arguments()
     settings["task"](settings).start()
