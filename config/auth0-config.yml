@@ -65,6 +65,22 @@ clients:
       - delete:rules
       - create:rules
 
+roles:
+  admins:
+    roles:
+      - images:write
+      - articles:write
+    emails:
+      - ***REMOVED***
+      - ***REMOVED***
+  publishers:
+    roles:
+      - articles:publish
+    emails:
+      - ***REMOVED***
+      - ***REMOVED***
+
+
 rules:
 # Rule keys must be numerical ordered from 1 upwards, and represents the order in which they are evaluated
   1:
@@ -138,4 +154,44 @@ rules:
           .catch(function(err){
               callback(err);
           });
+      }
+
+  3:
+    name: Add roles to user
+    # Content of userRoles is generated when script is uploaded, filling in information from roles-section
+    script_override_roles: true
+    script: |+
+      function (user, context, callback) {
+        user.app_metadata = user.app_metadata || {};
+
+        var addRolesToUser = function (user, cb) {
+          var userRoles = [
+            // Inserting generated list from role definitions here
+          ];
+
+          var userRole = userRoles.find(function (key) {
+            return key.email.toLowerCase() === user.email.toLowerCase();
+          });
+
+          if (userRole) {
+            cb(null, userRole.roles);
+          } else {
+            cb(null, []);
+          }
+        };
+
+        addRolesToUser(user, function (err, roles) {
+          if (err) {
+            callback(err);
+          } else {
+            user.app_metadata.roles = roles;
+            auth0.users.updateAppMetadata(user.user_id, user.app_metadata)
+              .then(function () {
+                callback(null, user, context);
+              })
+              .catch(function (err) {
+                callback(err);
+              });
+          }
+        });
       }
