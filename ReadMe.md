@@ -213,25 +213,12 @@ The first time you use blackbox, you need to be enrolled as a user:
 
 ### API Gateway
 The system uses Kong as an API Gateway.
-The file routing.yml defines which APIs that are accessible through the gateway.
-An example configuration is the following:
+The file `config/api-gateway-config.yml` defines the configuration of the gateway.
 
-    taksonomi:
-      name: taksonomi-nodoc
-      request-path: /taksonomi
-      strip-request-path: true
-      upstream-url: http://ndla-taxonomy-dev.eu-central-1.elasticbeanstalk.com/
-      prod-enabled: false
+To configure the API Gateway run the following command `ndla gateway -h` to see available commands.
 
-    article-api:
-      request-path: /article-api
-      prod-enabled: false
+### Auth0
+The system uses Auth0 as an authentication service (online).
+The file `config/auth0-config.yml` defines the configuration of the authentication service.
 
-The outer level names the component. This name must match the component name in terraform.
-* name (optional): This can be used to override the component name. If this ends with -nodoc, the component will not be listed at the documentation page.
-* request-path (required): The path that is used to identify which component the request should be routed to
-* strip-request-path (optional): If the request-path should be removed from the url before proxying the request to the upstream. Default = false
-* upstream-url (optional): The upstream to proxy to. If not set, it is assumed that the upstream can be found in the terraform output (e.g: article-api.endpoint)
-* prod-enabled (optional): Indicates if the component is enabled in the production environment. Default = true
-
-To set up the API Gateway locally run the following command `ndla gateway routing local`
+To configure Auth= run the following command `ndla auth -h` to see available commands.
