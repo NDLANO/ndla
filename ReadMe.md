@@ -222,3 +222,8 @@ The system uses Auth0 as an authentication service (online).
 The file `config/auth0-config.yml` defines the configuration of the authentication service.
 
 To configure Auth= run the following command `ndla auth -h` to see available commands.
+
+###  Database restore - Amazone RDS
+
+http://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_PIT.html
+
