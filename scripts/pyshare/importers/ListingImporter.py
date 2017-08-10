@@ -44,14 +44,20 @@ class ListingImporter:
 
     def __get_cover_photo(self, article_id, lang):
         content = self.__article_converter_cli.get_content(article_id, lang)
+        # print('article content', content)
         image = BeautifulSoup(content).find("img")
+        print('get cover photo for article id: ', article_id)
+        print(image["src"])
         if not image:
             return "https://test.api.ndla.no/image-api/raw/ndla%20logo.jpg"
         return image["src"]
 
     def __get_labels(self, cover):
+        # print('get labels cover', cover)
         label_keys = [label_key for label_key in cover.keys() if label_key.startswith("Labels for \"")]
         label_keys = [label_key for label_key in label_keys if not "fyll inn selv" in label_key]
+
+        # print('label_keys',label_keys)
 
         def extract_label_type(label):
             return label.split("\"")[1::2][0]
@@ -59,12 +65,15 @@ class ListingImporter:
         labels = []
         for label_key in label_keys:
             entry = {"labels": map(lambda x: x.strip(), cover[label_key].split(","))}
+            # print('entry', entry)
             label_type = extract_label_type(label_key)
+            # print('label_type', label_type)
             if label_type:
                 entry["type"] = label_type
 
             labels += [entry]
 
+        # print('labels:', labels)
         return labels
 
     def __csv_cover_to_api_cover_with_langs(self, cover, article_id):
