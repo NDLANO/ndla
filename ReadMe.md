@@ -239,6 +239,8 @@ http://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/MySQL.Procedural.Importing
 
 Go to the RDS console: https://eu-central-1.console.aws.amazon.com/rds/home?region=eu-central-1
 
+**Be patient, let every operation finish before you start doing other operations especially renaming instances.**
+
 1. Find the wanted backup either by snapshot or point in time:
 
 ###### Snapshot: 
