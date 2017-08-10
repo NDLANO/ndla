@@ -265,5 +265,4 @@ Choose it in the instance list. `Instance Actions` > `Modify`. Change the `DB In
 3. Modify the restored db instance. Change to the [currentname], so that the original endpoint is the same. 
 Check the Security Group setting, restored instances get the default choice here. If not set to a non-default
 security group the db instance will not be connectable. 
-4. Now your db connection pool is probably connecting if you did not stop the application first, so either 
-reboot the entire instance or redeploy/restart the application as is fitting for the current circumstances.
+4. Reboot the entire instance or redeploy/restart the application that uses the db instance as is fitting for the current circumstances.
