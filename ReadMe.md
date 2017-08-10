@@ -249,7 +249,8 @@ Go to the `snapshot` menu https://eu-central-1.console.aws.amazon.com/rds/home?r
 2. `Snapshot Actions` > `Restore snapshot`
 3. Give it a unique `DB Instance Identifier*` name e.g. [currentname]-restore
 4. Check the Subnet Group is correct for this db
-5. Click `Restore DB Instance`
+5. Check `Apply Immediately`
+6. Click `Restore DB Instance`
 
 ###### Point in time: 
 Got to the `Instances` menu https://eu-central-1.console.aws.amazon.com/rds/home?region=eu-central-1#dbinstances:
@@ -258,7 +259,8 @@ Got to the `Instances` menu https://eu-central-1.console.aws.amazon.com/rds/home
 3. Choose restore time. 
 4. Give it a unique `DB Instance Identifier*` name e.g. [currentname]-restore
 5. Check the Subnet Group is correct for this db
-6. Click `Launch DB Instance`
+6. Check `Apply Immediately`
+7. Click `Launch DB Instance`
 
 You now should have a new DB Instance in the list of instances. 
 
