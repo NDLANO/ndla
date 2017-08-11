@@ -269,4 +269,4 @@ Choose it in the instance list. `Instance Actions` > `Modify`. Change the `DB In
 3. Modify the restored db instance. Change to the [currentname], so that the original endpoint is the same. 
 Check the Security Group setting, restored instances get the default choice here. If not set to a non-default
 security group the db instance will not be connectable. 
-4. Reboot the entire instance or redeploy/restart the application that uses the db instance as is fitting for the current circumstances.
+4. Reboot the entire instance or redeploy/restart the application that uses the db instance as is fitting for the current circumstances. *Be mindfull of db changes that trigger Flyway migration. The restored db and the code may not match, and a earlier version of the application may need to be deployed, or the db schema_version table needs adjustments so that det state of the db and the flyway migration scripts match. 
