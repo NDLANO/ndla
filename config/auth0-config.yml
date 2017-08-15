@@ -146,6 +146,8 @@ rules:
       function (user, context, callback) {
         user.app_metadata = user.app_metadata || {};
         user.app_metadata.ndla_id = user.app_metadata.ndla_id || require('uid-safe').sync(18);
+        context.accessToken = context.accessToken || {};
+        context.accessToken['https://ndla.no/ndla_id'] = user.app_metadata.ndla_id;
 
         auth0.users.updateAppMetadata(user.user_id, user.app_metadata)
           .then(function(){
@@ -163,6 +165,8 @@ rules:
     script: |+
       function (user, context, callback) {
         user.app_metadata = user.app_metadata || {};
+        context.accessToken = context.accessToken || {};
+        context.accessToken.scope = context.accessToken.scope || [];
 
         var addRolesToUser = function (user, cb) {
           var userRoles = [
@@ -185,6 +189,7 @@ rules:
             callback(err);
           } else {
             user.app_metadata.roles = roles;
+            context.accessToken.scope.push(roles);
             auth0.users.updateAppMetadata(user.user_id, user.app_metadata)
               .then(function () {
                 callback(null, user, context);
