@@ -222,3 +222,51 @@ The system uses Auth0 as an authentication service (online).
 The file `config/auth0-config.yml` defines the configuration of the authentication service.
 
 To configure Auth= run the following command `ndla auth -h` to see available commands.
+
+
+###  Database restore - Amazone RDS
+How to restore db from point in time backup or from snapshot in the RDS (Amazone Relational Database Service) console. 
+
+*tl;dr; 
+Make a restore. Rename the original. Rename the restore to the original name. Reboot instance or restart/redeploy 
+application that uses the db.*
+
+
+Link to Amazon's user guide:
+http://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithAutomatedBackups.html
+http://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_PIT.html
+http://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/MySQL.Procedural.Importing.html
+
+Go to the RDS console: https://eu-central-1.console.aws.amazon.com/rds/home?region=eu-central-1
+
+**Be patient, let every operation finish before you start doing other operations especially renaming instances.**
+
+1. Find the wanted backup either by snapshot or point in time:
+
+###### Snapshot: 
+Go to the `snapshot` menu https://eu-central-1.console.aws.amazon.com/rds/home?region=eu-central-1#db-snapshots:
+1. Find the wanted snapshot, and choose it. 
+2. `Snapshot Actions` > `Restore snapshot`
+3. Give it a unique `DB Instance Identifier*` name e.g. [currentname]-restore
+4. Check the Subnet Group is correct for this db
+5. Check `Apply Immediately`
+6. Click `Restore DB Instance`
+
+###### Point in time: 
+Got to the `Instances` menu https://eu-central-1.console.aws.amazon.com/rds/home?region=eu-central-1#dbinstances:
+1. Choose the DB Instance to be restored
+2. `Instance Actions` > `Restore to point in time`
+3. Choose restore time. 
+4. Give it a unique `DB Instance Identifier*` name e.g. [currentname]-restore
+5. Check the Subnet Group is correct for this db
+6. Check `Apply Immediately`
+7. Click `Launch DB Instance`
+
+You now should have a new DB Instance in the list of instances. 
+
+2. Rename the original db instance, aka the db that needs the restore. 
+Choose it in the instance list. `Instance Actions` > `Modify`. Change the `DB Instance Identifier` to e.g. [currentname]-original
+3. Modify the restored db instance. Change to the [currentname], so that the original endpoint is the same. 
+Check the Security Group setting, restored instances get the default choice here. If not set to a non-default
+security group the db instance will not be connectable. 
+4. Reboot the entire instance or redeploy/restart the application that uses the db instance as is fitting for the current circumstances. *Be mindfull of db changes that trigger Flyway migration. The restored db and the code may not match, and a earlier version of the application may need to be deployed, or the db schema_version table needs adjustments so that det state of the db and the flyway migration scripts match. 
