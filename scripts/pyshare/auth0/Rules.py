@@ -37,7 +37,7 @@ class Rules:
     def __init__(self, auth0):
         self.auth0 = auth0
 
-    def config(self, dry_run):
+    def config(self, dry_run, verbose):
         self.__read_rules_from_spec(settings.auth0_config_file)
         self.__read_roles_from_spec(settings.auth0_config_file)
         self.__validate_order_of_rule_specs()
@@ -55,7 +55,7 @@ class Rules:
         self.__get_registered_rules()
 
         for rule in self.rule_specs:
-            if not self.__rule_correct(rule):
+            if not self.__rule_correct(rule, verbose):
                 milestone_message("Rule {} is misconfigured. Reconfiguring it.".format(rule.name))
                 if dry_run:
                     info_message("--- Dry run, not doing anything ---")
@@ -129,7 +129,7 @@ class Rules:
         deletable_rules = [rule for rule in self.registered_rules if not rule.get('name') in rules_spec_names]
         self.kill_list = deletable_rules
 
-    def __rule_correct(self, rule):
+    def __rule_correct(self, rule, verbose=False):
         registered_rule = self.__corresponding_registered_rule(rule)
         if not registered_rule:
             return False
@@ -137,7 +137,18 @@ class Rules:
         order_matches = registered_rule.get("order") == rule.order
         script_matches = registered_rule.get("script") == rule.script
 
-        return order_matches and script_matches
+        all_match = order_matches and script_matches
+
+        if verbose and not all_match:
+            if not order_matches:
+                self.__print_discrepancy("Order", rule.order, registered_rule.get("order"))
+            if not script_matches:
+                self.__print_discrepancy("Script", rule.script, registered_rule.get("script"))
+
+        return all_match
+
+    def __print_discrepancy(self, value, registered, specified):
+        print("{} misconfigured.\nRegistered value: \n{}\nSpecified value: \n{}".format(value, registered, specified))
 
     def __corresponding_registered_rule(self, rule):
         registered_rule = [reg_rule for reg_rule in self.registered_rules if reg_rule.get("name") == rule.name]

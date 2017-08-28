@@ -44,7 +44,7 @@ class Clients:
     def __init__(self, auth0):
         self.auth0 = auth0
 
-    def config(self, dry_run):
+    def config(self, dry_run, verbose):
         self.__read_clients_from_spec(settings.auth0_config_file)
         self.__get_registered_info()
         self.kill_list = self.__create_kill_list()
@@ -63,7 +63,7 @@ class Clients:
         self.__get_registered_info()
 
         for client in self.client_specs:
-            if not self.__client_exists(client) or not self.__client_correct(client):
+            if not self.__client_exists(client) or not self.__client_correct(client, verbose):
                 milestone_message("Client {} is misconfigured. Reconfiguring it.".format(client.name))
                 if dry_run:
                     info_message("--- Dry run, not doing anything ---")
@@ -124,7 +124,7 @@ class Clients:
             raise Exception("Error creating client_grants for {}. Received status {} and response {}".format(client.name, response.status_code, response.json()))
         milestone_message("(Re)created client grants for {}".format(client.name))
 
-    def __client_correct(self, client):
+    def __client_correct(self, client, verbose=False):
         if not self.__client_exists(client):
             return False
         registered_client = self.__corresponding_registered_client(client)
@@ -143,7 +143,32 @@ class Clients:
             registered_client_grants = registered_client_grants.get("scope")
         client_grants_matches = noneable_set(registered_client_grants) == noneable_set(client.client_grants)
 
-        return description_matches and client_grants_matches and jwt_lifetime_matches and jwt_alg_matches and app_type_matches and callbacks_matches and allowed_logout_urls_matches and grant_types_matches and token_endpoint_auth_method_matches
+        all_match = description_matches and client_grants_matches and jwt_lifetime_matches and jwt_alg_matches and app_type_matches and callbacks_matches and allowed_logout_urls_matches and grant_types_matches and token_endpoint_auth_method_matches
+
+        if verbose and not all_match:
+            if not app_type_matches:
+                self.__print_discrepancy("App_type", client.app_type, registered_client.get("app_type"))
+            if not description_matches:
+                self.__print_discrepancy("Description", client.description, registered_client.get("description"))
+            if not jwt_lifetime_matches:
+                self.__print_discrepancy("Jwt_lifetime_seconds", client.jwt_lifetime_seconds, registered_client.get("jwt_configuration").get("lifetime_in_seconds"))
+            if not jwt_alg_matches:
+                self.__print_discrepancy("Jwt_alg", client.jwt_alg, registered_client.get("jwt_configuration").get("alg"))
+            if not callbacks_matches:
+                self.__print_discrepancy("Callbacks", client.callbacks, registered_client.get("callbacks"))
+            if not allowed_logout_urls_matches:
+                self.__print_discrepancy("Allowed_logout_urls", client.allowed_logout_urls, registered_client.get("allowed_logout_urls"))
+            if not grant_types_matches:
+                self.__print_discrepancy("Grant_types", client.grant_types, registered_client.get("grant_types"))
+            if not token_endpoint_auth_method_matches:
+                self.__print_discrepancy("Token_endpoint_auth_method", client.token_endpoint_auth_method, registered_client.get("token_endpoint_auth_method"))
+            if not client_grants_matches:
+                self.__print_discrepancy("Client_grants", client.client_grants, registered_client_grants)
+
+        return all_match
+
+    def __print_discrepancy(self, value, registered, specified):
+        print("{} misconfigured.\nRegistered value: \n{}\nSpecified value: \n{}".format(value, registered, specified))
 
     def __corresponding_registered_client(self, client):
         registered_client = [reg_client for reg_client in self.registered_clients if reg_client.get("name") == client.name]
