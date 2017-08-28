@@ -161,5 +161,6 @@ class APIs:
 
     def print_config(self):
         apis_response = self.auth0.get(self.apis_url).json()
+        print
         print "Apis:"
         print json.dumps(apis_response)
