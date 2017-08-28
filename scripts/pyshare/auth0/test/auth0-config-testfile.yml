@@ -93,3 +93,7 @@ rules:
           }
         });
       }
+
+api:
+  name: EtSpekketNavn
+  identifier: EnSpekketIdentifier

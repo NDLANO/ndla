@@ -200,3 +200,8 @@ rules:
           }
         });
       }
+
+api:
+  # Api is used for creating an "audience" for clients to query in order to get an access token with applicable grants (coded as scopes using hook and rules above)
+  name: NDLA system auth
+  identifier: ndla_system

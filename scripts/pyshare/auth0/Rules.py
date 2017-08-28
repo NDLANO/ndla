@@ -23,7 +23,7 @@ class UserRoleDetail:
         self.emails = emails
 
     def __str__(self):
-        return "{}, {}, {}".format(self.roles, self.emails)
+        return "{}, {}".format(self.roles, self.emails)
 
 
 class Rules:
