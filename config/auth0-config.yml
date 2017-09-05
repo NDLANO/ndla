@@ -60,6 +60,10 @@ clients:
       - update:clients
       - delete:clients
       - create:clients
+      - read:resource_servers
+      - update:resource_servers
+      - delete:resource_servers
+      - create:resource_servers
       - read:rules
       - update:rules
       - delete:rules
