@@ -79,7 +79,8 @@ class Rules:
                     item = roles[key]
                     user_roles = item.get("roles")
                     users = item.get("emails")
-                    self.role_specs.append(UserRoleDetail(user_roles, users))
+                    if user_roles and users:
+                        self.role_specs.append(UserRoleDetail(user_roles, users))
 
     def __read_rules_from_spec(self, file):
         with open(file, 'r') as stream:
@@ -96,9 +97,7 @@ class Rules:
 
     def __replace_info_in_script(self):
         rules = [rule for rule in self.rule_specs if rule.script_override_roles]
-        if rules:
-            rule = rules[0]
-
+        for rule in rules:
             user_structure = dict()
             for role_spec in self.role_specs:
                 for email in role_spec.emails:

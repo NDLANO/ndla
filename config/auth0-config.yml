@@ -66,6 +66,7 @@ clients:
       - create:rules
 
 roles:
+  # Roles without environment suffix, gives access in all environments
   admins:
     roles:
       - images:write
@@ -79,6 +80,14 @@ roles:
     emails:
       - ***REMOVED***
       - ***REMOVED***
+  swagger:
+    roles:
+      - images-test:write
+      - audio-test:write
+      - articles-test:write
+      - listing-test:write
+    client_names:
+      - swagger
 
 
 rules:
@@ -200,6 +209,54 @@ rules:
           }
         });
       }
+
+hook:
+  # Hook is used to alter access token when logging in interactive (ie. system authentication)
+  name: Add roles to system
+  # Content of systemRoles is generated when script is uploaded, filling in information from roles-section
+  script_override_roles: true
+  script: |+
+    /**
+    @param {object} client - information about the client
+    @param {string} client.name - name of client
+    @param {string} client.id - client id
+    @param {string} client.tenant - Auth0 tenant name
+    @param {object} client.metadata - client metadata
+    @param {array|undefined} scope - array of strings representing the scope claim or undefined
+    @param {string} audience - token's audience claim
+    @param {object} context - additional authorization context
+    @param {object} context.webtask - webtask context
+    @param {function} cb - function (error, accessTokenClaims)
+    */
+    module.exports = function(client, scope, audience, context, cb) {
+      var access_token = {};
+      access_token.scope = scope;
+
+      var addSystemRolesToUser = function (client, cb) {
+        var systemRoles = [
+          // Inserting generated list from role definitions here
+        ];
+
+        var systemRole = systemRoles.find(function (key) {
+          return key.client_name.toLowerCase() === client.name.toLowerCase();
+        });
+
+        if (systemRole) {
+          cb(null, systemRole.roles);
+        } else {
+          cb(null, []);
+        }
+      };
+
+      addSystemRolesToUser(client, function (err, roles) {
+        if (err) {
+          cb(err);
+        } else {
+          access_token.scope.push(roles);
+          cb(null, access_token);
+        }
+      });
+    };
 
 api:
   # Api is used for creating an "audience" for clients to query in order to get an access token with applicable grants (coded as scopes using hook and rules above)

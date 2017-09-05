@@ -7,6 +7,8 @@ from auth0.Clients import Clients
 from auth0.Rules import Rules
 from auth0.APIs import APIs
 from ndla_utils import autocomplete, milestone_message
+from auth0.Hooks import Hooks
+from auth0.Wt import Wt
 
 
 def print_config(dry_run, verbose):
@@ -14,6 +16,7 @@ def print_config(dry_run, verbose):
     Clients(Auth0()).print_config()
     Rules(Auth0()).print_config()
     APIs(Auth0()).print_config()
+    Hooks(Wt()).print_config()
 
 
 def config(dry_run, verbose):
@@ -21,6 +24,7 @@ def config(dry_run, verbose):
     Clients(Auth0()).config(dry_run, verbose)
     Rules(Auth0()).config(dry_run, verbose)
     APIs(Auth0()).config(dry_run, verbose)
+    Hooks(Wt()).config(dry_run, verbose)
 
 
 def main(main_args):
