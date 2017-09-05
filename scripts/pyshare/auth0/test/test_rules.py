@@ -123,19 +123,19 @@ class RuleCorrectTest(unittest.TestCase):
         self.rules._Rules__get_registered_rules()
 
     def test_normal_ok(self):
-        assert self.rules._Rules__rule_correct(self.rules.rule_specs[0])
+        assert self.rules._Rules__rule_correct(self.rules.rule_specs[0], True)
 
     def test_missing_rule(self):
         self.rules.registered_rules = []
-        assert not self.rules._Rules__rule_correct(self.rules.rule_specs[0])
+        assert not self.rules._Rules__rule_correct(self.rules.rule_specs[0], True)
 
     def test_wrong_order(self):
         self.rules.registered_rules[0]['order'] = 5
-        assert not self.rules._Rules__rule_correct(self.rules.rule_specs[0])
+        assert not self.rules._Rules__rule_correct(self.rules.rule_specs[0], True)
 
     def test_wrong_script(self):
         self.rules.registered_rules[0]['script'] = "Tullescript"
-        assert not self.rules._Rules__rule_correct(self.rules.rule_specs[0])
+        assert not self.rules._Rules__rule_correct(self.rules.rule_specs[0], True)
 
 
 class InsertRolesInRuleTest(unittest.TestCase):

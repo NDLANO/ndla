@@ -37,13 +37,13 @@ class APIs:
         self.kill_list = self.__create_kill_list()
 
         for unwanted_api in self.kill_list:
-            warning_message("Deleting api {}".format(unwanted_api.get('name')))
+            warning_message("Deleting api '{}'".format(unwanted_api.get('name')))
             if dry_run:
                 info_message("--- Dry run, not doing anything ---")
             else:
-                if not confirm("This will destroy {} and anyone dependent on it will have to alter their configuration. Be sure you know what you're doing. Continue?".format(
+                if not confirm("This will destroy '{}' and anyone dependent on it will have to alter their configuration. Be sure you know what you're doing. Continue?".format(
                         unwanted_api.get('name')), default=False):
-                    milestone_message("Aborted deletion of {}".format(unwanted_api))
+                    milestone_message("Aborted deletion of '{}'".format(unwanted_api))
                     continue
                 self.auth0.delete("{}/{}".format(self.apis_url, unwanted_api.get('id')))
 
@@ -51,7 +51,7 @@ class APIs:
 
         for api in self.api_specs:
             if not self.__api_exists(api) or not self.__api_correct(api, verbose):
-                milestone_message("API {} is misconfigured. Reconfiguring it.".format(api.name))
+                milestone_message("API '{}' is misconfigured. Reconfiguring it.".format(api.name))
                 if dry_run:
                     info_message("--- Dry run, not doing anything ---")
                 else:
@@ -70,10 +70,10 @@ class APIs:
         self.__update_api_from_specification(api, registered_api.get('identifier'))
 
     def __create_api(self, api):
-        milestone_message("API {} not found. Creating it.".format(api.name))
+        milestone_message("API '{}' not found. Creating it.".format(api.name))
         create_response = self.auth0.post("{}".format(self.apis_url), {"identifier": api.identifier})
         if not create_response.status_code == 201:
-            raise Exception("Error creating api {}. Received status {} and response {}".format(
+            raise Exception("Error creating api '{}'. Received status {} and response {}".format(
                 api.name, create_response.status_code, create_response.json()))
         self.__get_registered_info()
         return self.__corresponding_registered_api(api)
@@ -88,9 +88,9 @@ class APIs:
                                                    "token_lifetime": api.token_lifetime
                                                })
         if not update_api_response.status_code == 200:
-            raise Exception("Error updating API {}. Received status {} and response {}".format(
+            raise Exception("Error updating API '{}'. Received status {} and response {}".format(
                 api.name, update_api_response.status_code, update_api_response.json()))
-        milestone_message("Updated API {}".format(api.name))
+        milestone_message("Updated API '{}'".format(api.name))
 
     def __api_correct(self, api, verbose=False):
         if not self.__api_exists(api):
@@ -119,7 +119,7 @@ class APIs:
 
         return all_match
 
-    def __print_discrepancy(self, value, registered, specified):
+    def __print_discrepancy(self, value, specified, registered):
         print("{} misconfigured.\nRegistered value: \n{}\nSpecified value: \n{}".format(value, registered, specified))
 
     def __corresponding_registered_api(self, api):

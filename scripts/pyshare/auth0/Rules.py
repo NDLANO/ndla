@@ -46,7 +46,7 @@ class Rules:
         self.__create_kill_list()
 
         for unwanted_rule in self.kill_list:
-            warning_message("Deleting rule {}".format(unwanted_rule.get('name')))
+            warning_message("Deleting rule '{}'".format(unwanted_rule.get('name')))
             if dry_run:
                 info_message("--- Dry run, not doing anything ---")
             else:
@@ -56,7 +56,7 @@ class Rules:
 
         for rule in self.rule_specs:
             if not self.__rule_correct(rule, verbose):
-                milestone_message("Rule {} is misconfigured. Reconfiguring it.".format(rule.name))
+                milestone_message("Rule '{}' is misconfigured. Reconfiguring it.".format(rule.name))
                 if dry_run:
                     info_message("--- Dry run, not doing anything ---")
                 else:
@@ -147,7 +147,7 @@ class Rules:
 
         return all_match
 
-    def __print_discrepancy(self, value, registered, specified):
+    def __print_discrepancy(self, value, specified, registered):
         print("{} misconfigured.\nRegistered value: \n{}\nSpecified value: \n{}".format(value, registered, specified))
 
     def __corresponding_registered_rule(self, rule):
@@ -165,7 +165,7 @@ class Rules:
             "enabled": True
         })
         if not response.status_code == 201:
-            raise Exception("Error creating rule {}. Received status {} and response {}".format(
+            raise Exception("Error creating rule '{}'. Received status {} and response {}".format(
                 rule.name, response.status_code, response.json()))
 
     def print_config(self):

@@ -50,13 +50,13 @@ class Clients:
         self.kill_list = self.__create_kill_list()
 
         for unwanted_client in self.kill_list:
-            warning_message("Deleting client {}".format(unwanted_client.get('name')))
+            warning_message("Deleting client '{}'".format(unwanted_client.get('name')))
             if dry_run:
                 info_message("--- Dry run, not doing anything ---")
             else:
-                if not confirm("This will destroy {} and anyone dependent on it will have to alter their configuration. Be sure you know what you're doing. Continue?".format(
+                if not confirm("This will destroy '{}' and anyone dependent on it will have to alter their configuration. Be sure you know what you're doing. Continue?".format(
                         unwanted_client.get('name')), default=False):
-                    milestone_message("Aborted deletion of {}".format(unwanted_client))
+                    milestone_message("Aborted deletion of '{}'".format(unwanted_client))
                     continue
                 self.auth0.delete("{}/{}".format(self.clients_url, unwanted_client.get('client_id')))
 
@@ -64,7 +64,7 @@ class Clients:
 
         for client in self.client_specs:
             if not self.__client_exists(client) or not self.__client_correct(client, verbose):
-                milestone_message("Client {} is misconfigured. Reconfiguring it.".format(client.name))
+                milestone_message("Client '{}' is misconfigured. Reconfiguring it.".format(client.name))
                 if dry_run:
                     info_message("--- Dry run, not doing anything ---")
                 else:
@@ -84,10 +84,10 @@ class Clients:
         self.__update_client_grants_from_specification(client, registered_client.get('client_id'))
 
     def __create_client(self, client):
-        milestone_message("Client {} not found. Creating it.".format(client.name))
+        milestone_message("Client '{}' not found. Creating it.".format(client.name))
         create_response = self.auth0.post("{}".format(self.clients_url), {"name": client.name})
         if not create_response.status_code == 201:
-            raise Exception("Error creating client {}. Received status {} and response {}".format(
+            raise Exception("Error creating client '{}'. Received status {} and response {}".format(
                 client.name, create_response.status_code, create_response.json()))
         self.__get_registered_info()
         return self.__corresponding_registered_client(client)
@@ -106,9 +106,9 @@ class Clients:
                                                       "grant_types": client.grant_types
                                                   })
         if not update_client_response.status_code == 200:
-            raise Exception("Error updating client {}. Received status {} and response {}".format(
+            raise Exception("Error updating client '{}'. Received status {} and response {}".format(
                 client.name, update_client_response.status_code, update_client_response.json()))
-        milestone_message("Updated client {}".format(client.name))
+        milestone_message("Updated client '{}'".format(client.name))
 
     def __update_client_grants_from_specification(self, client, client_id):
         registered_client_grants = self.__corresponding_registered_client_grants(client_id)
@@ -121,8 +121,8 @@ class Clients:
                                        "scope": client.client_grants
                                    })
         if not response.status_code == 201:
-            raise Exception("Error creating client_grants for {}. Received status {} and response {}".format(client.name, response.status_code, response.json()))
-        milestone_message("(Re)created client grants for {}".format(client.name))
+            raise Exception("Error creating client_grants for '{}'. Received status {} and response {}".format(client.name, response.status_code, response.json()))
+        milestone_message("(Re)created client grants for '{}'".format(client.name))
 
     def __client_correct(self, client, verbose=False):
         if not self.__client_exists(client):
@@ -167,7 +167,7 @@ class Clients:
 
         return all_match
 
-    def __print_discrepancy(self, value, registered, specified):
+    def __print_discrepancy(self, value, specified, registered):
         print("{} misconfigured.\nRegistered value: \n{}\nSpecified value: \n{}".format(value, registered, specified))
 
     def __corresponding_registered_client(self, client):

@@ -71,27 +71,27 @@ class APICorrectTest(unittest.TestCase):
 
     def test_missing_api(self):
         self.apis.registered_apis = []
-        assert not self.apis._APIs__api_correct(self.api_specs[0])
+        assert not self.apis._APIs__api_correct(self.api_specs[0], True)
 
     def test_wrong_name(self):
         self.apis.registered_apis[0]['name'] = "FeilNavn"
-        assert not self.apis._APIs__api_correct(self.api_specs[0])
+        assert not self.apis._APIs__api_correct(self.api_specs[0], True)
 
     def test_wrong_signing_alg(self):
         self.apis.registered_apis[0]['signing_alg'] = "tull"
-        assert not self.apis._APIs__api_correct(self.api_specs[0])
+        assert not self.apis._APIs__api_correct(self.api_specs[0], True)
 
     def test_wrong_skip_consent_value(self):
         self.apis.registered_apis[0]['skip_consent_for_verifiable_first_party_clients'] = False
-        assert not self.apis._APIs__api_correct(self.api_specs[0])
+        assert not self.apis._APIs__api_correct(self.api_specs[0], True)
 
     def test_wrong_allow_offline_access(self):
         self.apis.registered_apis[0]['allow_offline_access'] = True
-        assert not self.apis._APIs__api_correct(self.api_specs[0])
+        assert not self.apis._APIs__api_correct(self.api_specs[0], True)
 
     def test_wrong_token_lifetime(self):
         self.apis.registered_apis[0]['token_lifetime'] = 123445
-        assert not self.apis._APIs__api_correct(self.api_specs[0])
+        assert not self.apis._APIs__api_correct(self.api_specs[0], True)
 
 
 class ReadApisFromSpecTest(unittest.TestCase):
