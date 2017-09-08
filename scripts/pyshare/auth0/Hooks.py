@@ -41,6 +41,7 @@ class Hooks:
     def config(self, dry_run, verbose):
         self.__read_hooks_from_spec(settings.auth0_config_file)
         self.__read_roles_from_spec(settings.auth0_config_file)
+        self.__validate_hook_name()
         self.__replace_info_in_script()
         self.__get_registered_hooks()
         self.__create_kill_list()
@@ -92,6 +93,13 @@ class Hooks:
                 script_override_roles = item.get("script_override_roles")
 
                 self.hook_specs.append(HookDetail(name, script, script_override_roles))
+
+    def __validate_hook_name(self):
+        for hook in self.hook_specs:
+            if ' ' in hook.name:
+                raise Exception("Hook name is not allowed to contain blanks. ({})".format(hook.name))
+            if not hook.name.islower():
+                raise Exception("Hook name must only contain lowercase letters. ({})".format(hook.name))
 
     def __replace_info_in_script(self):
         hooks = [hook for hook in self.hook_specs if hook.script_override_roles]

@@ -1,6 +1,6 @@
 clients:
   default_client:
-    name: Test Default Client
+    name: test_default_client
     app_type: spa
     token_endpoint_auth_method: none
     jwt_lifetime_seconds: 600
@@ -17,7 +17,7 @@ clients:
       - http://localhost:3000/
 
   management_client:
-    name: Test Management Client
+    name: test_management_client
     app_type: non_interactive
     token_endpoint_auth_method: client_secret_post
     grant_types:
@@ -104,7 +104,7 @@ rules:
 
 hook:
   # Hook is used to alter access token when logging in interactive (ie. system authentication)
-  name: Test hook 1
+  name: test_hook_1
   # Content of systemRoles is generated when script is uploaded, filling in information from roles-section
   script_override_roles: true
   script: |+

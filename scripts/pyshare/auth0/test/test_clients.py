@@ -13,12 +13,12 @@ def setup_response_mock():
     response_mock.status_code = 200
     response_mock.json.return_value = [{"client_id": "***REMOVED***", "name": "Default App", "tenant": "ndla"},
                                        {"client_id": "BImmnt65uVg9g12mL6cwbgVdKhpessJ8", "name": "Annen App", "tenant": "ndla"},
-                                       {"client_id": "7yUVDWtueScG9DB6Fmwyr7uoFuce0rRP", "name": "EtSpekketNavn", "tenant": "ndla"}]
+                                       {"client_id": "7yUVDWtueScG9DB6Fmwyr7uoFuce0rRP", "name": "et_spekket_navn", "tenant": "ndla"}]
     return response_mock
 
 
 def setup_client_specs():
-    return [ClientDetail("EtSpekketNavn",
+    return [ClientDetail("et_spekket_navn",
                          "EnSpekketBeskrivelse",
                          "spa",
                          None,
@@ -75,6 +75,28 @@ class CreateKillListTest(unittest.TestCase):
             self.clients._Clients__create_kill_list()
 
 
+class ValidateClientNameTest(unittest.TestCase):
+    clients = None
+
+    def setup_method(self, method):
+        self.clients = Clients(Mock())
+        self.clients.client_specs = setup_client_specs()
+
+    def test_correct_name(self):
+        # Tests that no exception is raised
+        self.clients._Clients__validate_client_names()
+
+    def test_no_blanks(self):
+        self.clients.client_specs[0].name = "forste navn"
+        with pytest.raises(Exception):
+            self.clients._Clients__validate_client_names()
+
+    def test_no_uppercase_letters(self):
+        self.clients.client_specs[0].name = "ForsteNavn"
+        with pytest.raises(Exception):
+            self.clients._Clients__validate_client_names()
+
+
 class ClientCorrectTest(unittest.TestCase):
     response_mock = None
     auth0_mock = None
@@ -87,7 +109,7 @@ class ClientCorrectTest(unittest.TestCase):
         self.auth0_mock.get.return_value = self.response_mock
 
         self.clients = Clients(self.auth0_mock)
-        self.clients.registered_clients = [{"name": "EtSpekketNavn",
+        self.clients.registered_clients = [{"name": "et_spekket_navn",
                                             "description": "EnSpekketBeskrivelse",
                                             "jwt_configuration": {
                                                 "lifetime_in_seconds": 600,
@@ -277,7 +299,7 @@ class ReadClientsFromSpecTest(unittest.TestCase):
         self.clients._Clients__read_clients_from_spec(os.path.join(settings.ndla_deploy_path, "scripts/pyshare/auth0/test/auth0-config-testfile.yml"))
         specs = self.clients.client_specs
         assert len(specs) == 2
-        assert specs[0].name == "Test Management Client"
+        assert specs[0].name == "test_management_client"
         assert specs[0].app_type == "non_interactive"
-        assert specs[1].name == "Test Default Client"
+        assert specs[1].name == "test_default_client"
         assert specs[1].app_type == "spa"
