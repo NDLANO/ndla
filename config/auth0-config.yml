@@ -179,7 +179,6 @@ rules:
       function (user, context, callback) {
         user.app_metadata = user.app_metadata || {};
         context.accessToken = context.accessToken || {};
-        context.accessToken.scope = context.accessToken.scope || [];
 
         var addRolesToUser = function (user, cb) {
           var userRoles = [
@@ -201,8 +200,9 @@ rules:
           if (err) {
             callback(err);
           } else {
+            context.accessToken.scope = context.accessToken.scope || [];
+            context.accessToken.scope = context.accessToken.scope.concat(roles);
             user.app_metadata.roles = roles;
-            context.accessToken.scope.push(roles);
             auth0.users.updateAppMetadata(user.user_id, user.app_metadata)
               .then(function () {
                 callback(null, user, context);
@@ -234,7 +234,6 @@ hook:
     */
     module.exports = function(client, scope, audience, context, cb) {
       var access_token = {};
-      access_token.scope = scope;
 
       var addSystemRolesToUser = function (client, cb) {
         var systemRoles = [
@@ -248,7 +247,7 @@ hook:
         if (systemRole) {
           cb(null, systemRole.roles);
         } else {
-          cb(null, []);
+          cb(null, null);
         }
       };
 
@@ -256,7 +255,10 @@ hook:
         if (err) {
           cb(err);
         } else {
-          access_token.scope.push(roles);
+          if (roles) {
+            access_token.scope = scope || [];
+            access_token.scope = access_token.scope.concat(roles);
+          }
           cb(null, access_token);
         }
       });
