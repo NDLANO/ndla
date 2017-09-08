@@ -1,6 +1,7 @@
 clients:
   default_client:
-    name: default_personal_client
+  # Beware. This client name will be visible to end user when approving using his/her data from associated authentication provider
+    name: NDLA
     description: Personal authentication
     app_type: spa
     token_endpoint_auth_method: none

@@ -1,6 +1,6 @@
 clients:
   default_client:
-    name: test_default_client
+    name: NDLA
     app_type: spa
     token_endpoint_auth_method: none
     jwt_lifetime_seconds: 600

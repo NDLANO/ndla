@@ -91,11 +91,6 @@ class ValidateClientNameTest(unittest.TestCase):
         with pytest.raises(Exception):
             self.clients._Clients__validate_client_names()
 
-    def test_no_uppercase_letters(self):
-        self.clients.client_specs[0].name = "ForsteNavn"
-        with pytest.raises(Exception):
-            self.clients._Clients__validate_client_names()
-
 
 class ClientCorrectTest(unittest.TestCase):
     response_mock = None
@@ -301,5 +296,5 @@ class ReadClientsFromSpecTest(unittest.TestCase):
         assert len(specs) == 2
         assert specs[0].name == "test_management_client"
         assert specs[0].app_type == "non_interactive"
-        assert specs[1].name == "test_default_client"
+        assert specs[1].name == "NDLA"
         assert specs[1].app_type == "spa"

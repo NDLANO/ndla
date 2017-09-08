@@ -223,8 +223,6 @@ class Clients:
         for client in self.client_specs:
             if ' ' in client.name:
                 raise Exception("Client name is not allowed to contain blanks. ({})".format(client.name))
-            if not client.name.islower():
-                raise Exception("Client name must only contain lowercase letters. ({})".format(client.name))
 
     def __create_kill_list(self):
         default_clients = ['All Applications', 'Default App']  # Should not be killed
