@@ -84,6 +84,7 @@ roles:
     emails:
       - ***REMOVED***
       - ***REMOVED***
+
   swagger:
     roles:
       - images-test:write
@@ -255,8 +256,9 @@ hook:
         if (err) {
           cb(err);
         } else {
+          var access_token = {};
+          access_token.scope = scope || [];
           if (roles) {
-            access_token.scope = scope || [];
             access_token.scope = access_token.scope.concat(roles);
           }
           cb(null, access_token);
