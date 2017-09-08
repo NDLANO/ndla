@@ -65,6 +65,7 @@ class Hooks:
                     self.__create_hook(hook)
 
     def __get_registered_hooks(self):
+        self.registered_hooks = []
         hook_names = self.wt.get_hook_names()
         for hook_name in hook_names:
             self.registered_hooks.append(self.wt.get_hook_info(hook_name))
@@ -121,9 +122,6 @@ class Hooks:
         if not registered_hook:
             return False
 
-        print hook
-        print registered_hook
-
         script_matches = registered_hook.get("code") == hook.script
         wt_compiler_matches = registered_hook.get("meta").get("wt-compiler") == hook.wt_compiler
         auth0_extension_matches = registered_hook.get("meta").get("auth0-extension") == hook.auth0_extension
@@ -159,6 +157,7 @@ class Hooks:
     def __create_hook(self, hook):
         self.wt.create_hook(hook.name, hook.script, hook.wt_compiler, hook.auth0_extension, hook.auth0_extension_name)
 
+        self.__get_registered_hooks()
         if not self.__hook_correct(hook, True):
             raise Exception("Error creating hook '{}'. See discrepancies in output above".format(hook.name))
 

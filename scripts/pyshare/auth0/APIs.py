@@ -71,7 +71,7 @@ class APIs:
 
     def __create_api(self, api):
         milestone_message("API '{}' not found. Creating it.".format(api.name))
-        create_response = self.auth0.post("{}".format(self.apis_url), {"identifier": api.identifier})
+        create_response = self.auth0.post("{}".format(self.apis_url), {"identifier": api.identifier, "name": api.name})
         if not create_response.status_code == 201:
             raise Exception("Error creating api '{}'. Received status {} and response {}".format(
                 api.name, create_response.status_code, create_response.json()))
