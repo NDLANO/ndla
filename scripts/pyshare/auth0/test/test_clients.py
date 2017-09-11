@@ -13,12 +13,12 @@ def setup_response_mock():
     response_mock.status_code = 200
     response_mock.json.return_value = [{"client_id": "***REMOVED***", "name": "Default App", "tenant": "ndla"},
                                        {"client_id": "BImmnt65uVg9g12mL6cwbgVdKhpessJ8", "name": "Annen App", "tenant": "ndla"},
-                                       {"client_id": "7yUVDWtueScG9DB6Fmwyr7uoFuce0rRP", "name": "EtSpekketNavn", "tenant": "ndla"}]
+                                       {"client_id": "7yUVDWtueScG9DB6Fmwyr7uoFuce0rRP", "name": "et_spekket_navn", "tenant": "ndla"}]
     return response_mock
 
 
 def setup_client_specs():
-    return [ClientDetail("EtSpekketNavn",
+    return [ClientDetail("et_spekket_navn",
                          "EnSpekketBeskrivelse",
                          "spa",
                          None,
@@ -75,6 +75,23 @@ class CreateKillListTest(unittest.TestCase):
             self.clients._Clients__create_kill_list()
 
 
+class ValidateClientNameTest(unittest.TestCase):
+    clients = None
+
+    def setup_method(self, method):
+        self.clients = Clients(Mock())
+        self.clients.client_specs = setup_client_specs()
+
+    def test_correct_name(self):
+        # Tests that no exception is raised
+        self.clients._Clients__validate_client_names()
+
+    def test_no_blanks(self):
+        self.clients.client_specs[0].name = "forste navn"
+        with pytest.raises(Exception):
+            self.clients._Clients__validate_client_names()
+
+
 class ClientCorrectTest(unittest.TestCase):
     response_mock = None
     auth0_mock = None
@@ -87,7 +104,7 @@ class ClientCorrectTest(unittest.TestCase):
         self.auth0_mock.get.return_value = self.response_mock
 
         self.clients = Clients(self.auth0_mock)
-        self.clients.registered_clients = [{"name": "EtSpekketNavn",
+        self.clients.registered_clients = [{"name": "et_spekket_navn",
                                             "description": "EnSpekketBeskrivelse",
                                             "jwt_configuration": {
                                                 "lifetime_in_seconds": 600,
@@ -118,31 +135,31 @@ class ClientCorrectTest(unittest.TestCase):
 
     def test_missing_client(self):
         self.clients.registered_clients = []
-        assert not self.clients._Clients__client_correct(self.client_specs[0])
+        assert not self.clients._Clients__client_correct(self.client_specs[0], True)
 
     def test_wrong_jwt_lifetime(self):
         self.clients.registered_clients[0]['jwt_configuration']['lifetime_in_seconds'] = 234600
-        assert not self.clients._Clients__client_correct(self.client_specs[0])
+        assert not self.clients._Clients__client_correct(self.client_specs[0], True)
 
     def test_wrong_jwt_alg(self):
         self.clients.registered_clients[0]['jwt_configuration']['alg'] = "tull"
-        assert not self.clients._Clients__client_correct(self.client_specs[0])
+        assert not self.clients._Clients__client_correct(self.client_specs[0], True)
 
     def test_wrong_app_type(self):
         self.clients.registered_clients[0]['app_type'] = "tull"
-        assert not self.clients._Clients__client_correct(self.client_specs[0])
+        assert not self.clients._Clients__client_correct(self.client_specs[0], True)
 
     def test_wrong_description(self):
         self.clients.registered_clients[0]['description'] = "tull"
-        assert not self.clients._Clients__client_correct(self.client_specs[0])
+        assert not self.clients._Clients__client_correct(self.client_specs[0], True)
 
     def test_wrong_callbacks(self):
         self.clients.registered_clients[0]['callbacks'] = ["tull1", "https://editorial-frontend.test.api.ndla.no/login/success"]
-        assert not self.clients._Clients__client_correct(self.client_specs[0])
+        assert not self.clients._Clients__client_correct(self.client_specs[0], True)
 
     def test_no_registered_callbacks(self):
         self.clients.registered_clients[0]['callbacks'] = None
-        assert not self.clients._Clients__client_correct(self.client_specs[0])
+        assert not self.clients._Clients__client_correct(self.client_specs[0], True)
 
     def test_no_specified_callbacks(self):
         client_specs = [ClientDetail("EtSpekketNavn",
@@ -160,15 +177,15 @@ class ClientCorrectTest(unittest.TestCase):
                                      ["read:rules",
                                       "delete:rules"]
                                      )]
-        assert not self.clients._Clients__client_correct(client_specs[0])
+        assert not self.clients._Clients__client_correct(client_specs[0], True)
 
     def test_wrong_allowed_logout_urls(self):
         self.clients.registered_clients[0]['allowed_logout_urls'] = ["tull1", "https://editorial-frontend.test.api.ndla.no/"]
-        assert not self.clients._Clients__client_correct(self.client_specs[0])
+        assert not self.clients._Clients__client_correct(self.client_specs[0], True)
 
     def test_no_registered_logout_urls(self):
         self.clients.registered_clients[0]['allowed_logout_urls'] = None
-        assert not self.clients._Clients__client_correct(self.client_specs[0])
+        assert not self.clients._Clients__client_correct(self.client_specs[0], True)
 
     def test_no_specified_logout_urls(self):
         client_specs = [ClientDetail("EtSpekketNavn",
@@ -185,14 +202,14 @@ class ClientCorrectTest(unittest.TestCase):
                                      ["read:rules",
                                       "delete:rules"]
                                      )]
-        assert not self.clients._Clients__client_correct(client_specs[0])
+        assert not self.clients._Clients__client_correct(client_specs[0], True)
 
     def test_multiple_equal_callbacks_ok(self):
         self.clients.registered_clients[0]['callbacks'] = [
             "https://editorial-frontend.test.api.ndla.no/login/success",
             "https://editorial-frontend.test.api.ndla.no/login/success",
             "https://editorial-frontend.test.api.ndla.no/login/silent-callback"]
-        assert self.clients._Clients__client_correct(self.client_specs[0])
+        assert self.clients._Clients__client_correct(self.client_specs[0], True)
 
     def test_multiple_equal_logout_urls_ok(self):
         self.clients.registered_clients[0]['allowed_logout_urls'] = [
@@ -201,15 +218,15 @@ class ClientCorrectTest(unittest.TestCase):
             "https://editorial-frontend.api.ndla.no/",
             "https://editorial-frontend.api.ndla.no/"
         ]
-        assert self.clients._Clients__client_correct(self.client_specs[0])
+        assert self.clients._Clients__client_correct(self.client_specs[0], True)
 
     def test_wrong_grant_types(self):
         self.clients.registered_clients[0]['grant_types'] = ["tull1", "implicit"]
-        assert not self.clients._Clients__client_correct(self.client_specs[0])
+        assert not self.clients._Clients__client_correct(self.client_specs[0], True)
 
     def test_no_registered_grant_types(self):
         self.clients.registered_clients[0]['grant_types'] = None
-        assert not self.clients._Clients__client_correct(self.client_specs[0])
+        assert not self.clients._Clients__client_correct(self.client_specs[0], True)
 
     def test_no_specified_grant_types(self):
         client_specs = [ClientDetail("EtSpekketNavn",
@@ -229,22 +246,22 @@ class ClientCorrectTest(unittest.TestCase):
                                      ["read:rules",
                                       "delete:rules"]
                                      )]
-        assert not self.clients._Clients__client_correct(client_specs[0])
+        assert not self.clients._Clients__client_correct(client_specs[0], True)
 
     def test_multiple_equal_grant_types_ok(self):
         self.clients.registered_clients[0]['grant_types'] = [
             "implicit",
             "implicit",
             "refresh_token"]
-        assert self.clients._Clients__client_correct(self.client_specs[0])
+        assert self.clients._Clients__client_correct(self.client_specs[0], True)
 
     def test_wrong_grants(self):
         self.clients.registered_client_grants[0]['scope'] = ["tull1", "implicit"]
-        assert not self.clients._Clients__client_correct(self.client_specs[0])
+        assert not self.clients._Clients__client_correct(self.client_specs[0], True)
 
     def test_no_registered_grants(self):
         self.clients.registered_client_grants[0]['scope'] = None
-        assert not self.clients._Clients__client_correct(self.client_specs[0])
+        assert not self.clients._Clients__client_correct(self.client_specs[0], True)
 
     def test_no_specified_grants(self):
         client_specs = [ClientDetail("EtSpekketNavn",
@@ -264,7 +281,7 @@ class ClientCorrectTest(unittest.TestCase):
                                       "refresh_token"],
                                      None
                                      )]
-        assert not self.clients._Clients__client_correct(client_specs[0])
+        assert not self.clients._Clients__client_correct(client_specs[0], True)
 
 
 class ReadClientsFromSpecTest(unittest.TestCase):
@@ -277,7 +294,7 @@ class ReadClientsFromSpecTest(unittest.TestCase):
         self.clients._Clients__read_clients_from_spec(os.path.join(settings.ndla_deploy_path, "scripts/pyshare/auth0/test/auth0-config-testfile.yml"))
         specs = self.clients.client_specs
         assert len(specs) == 2
-        assert specs[0].name == "Test Management Client"
+        assert specs[0].name == "test_management_client"
         assert specs[0].app_type == "non_interactive"
-        assert specs[1].name == "Test Default Client"
+        assert specs[1].name == "NDLA"
         assert specs[1].app_type == "spa"
