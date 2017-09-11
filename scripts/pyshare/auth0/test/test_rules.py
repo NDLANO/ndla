@@ -123,24 +123,24 @@ class RuleCorrectTest(unittest.TestCase):
         self.rules._Rules__get_registered_rules()
 
     def test_normal_ok(self):
-        assert self.rules._Rules__rule_correct(self.rules.rule_specs[0])
+        assert self.rules._Rules__rule_correct(self.rules.rule_specs[0], True)
 
     def test_missing_rule(self):
         self.rules.registered_rules = []
-        assert not self.rules._Rules__rule_correct(self.rules.rule_specs[0])
+        assert not self.rules._Rules__rule_correct(self.rules.rule_specs[0], True)
 
     def test_wrong_order(self):
         self.rules.registered_rules[0]['order'] = 5
-        assert not self.rules._Rules__rule_correct(self.rules.rule_specs[0])
+        assert not self.rules._Rules__rule_correct(self.rules.rule_specs[0], True)
 
     def test_wrong_script(self):
         self.rules.registered_rules[0]['script'] = "Tullescript"
-        assert not self.rules._Rules__rule_correct(self.rules.rule_specs[0])
+        assert not self.rules._Rules__rule_correct(self.rules.rule_specs[0], True)
 
 
 class InsertRolesInRuleTest(unittest.TestCase):
     rules = Rules(Mock())
-    correct_script = "function (user, context, callback) {\n  user.app_metadata = user.app_metadata || {};\n\n  var addRolesToUser = function (user, cb) {\n    var userRoles = [\n      {email: '***REMOVED***', roles: ['articles:publish']},\n      {email: '***REMOVED***', roles: ['images:write', 'articles:write', 'articles:publish']},\n      {email: '***REMOVED***', roles: ['images:write', 'articles:write']}\n    ]\n\n    var userRole = userRoles.find(function (key) {\n      return key.email.toLowerCase() === user.email.toLowerCase()\n    })\n\n    if (userRole) {\n      cb(null, userRole.roles);\n    } else {\n      cb(null, []);\n    }\n  };\n\n  addRolesToUser(user, function (err, roles) {\n    if (err) {\n      callback(err);\n    } else {\n      user.app_metadata.roles = roles;\n      auth0.users.updateAppMetadata(user.user_id, user.app_metadata)\n        .then(function () {\n          callback(null, user, context);\n        })\n        .catch(function (err) {\n          callback(err);\n        });\n    }\n  });\n}"
+    correct_script = "function (user, context, callback) {\n  user.app_metadata = user.app_metadata || {};\n\n  var addRolesToUser = function (user, cb) {\n    var userRoles = [\n      {email: '***REMOVED***', roles: ['articles:publish']},\n      {email: '***REMOVED***', roles: ['images:write', 'articles:write', 'articles:publish']},\n      {email: '***REMOVED***', roles: ['images:write', 'articles:write']}\n    ]\n\n    var userRole = userRoles.find(function (key) {\n      return key.email.toLowerCase() === user.email.toLowerCase()\n    })\n\n    if (userRole) {\n      cb(null, userRole.roles);\n    } else {\n      cb(null, []);\n    }\n  };\n\n  addRolesToUser(user, function (err, roles) {\n    if (err) {\n      callback(err);\n    } else {\n      user.app_metadata.roles = roles;\n      auth0.users.updateAppMetadata(user.user_id, user.app_metadata)\n        .then(function () {\n          callback(null, user, context);\n        })\n        .catch(function (err) {\n          callback(err);\n        });\n    }\n  });\n}\n\n"
 
     def setup_method(self, method):
         self.rules._Rules__read_rules_from_spec(os.path.join(settings.ndla_deploy_path, "scripts/pyshare/auth0/test/auth0-config-testfile.yml"))

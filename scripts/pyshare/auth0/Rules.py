@@ -23,7 +23,7 @@ class UserRoleDetail:
         self.emails = emails
 
     def __str__(self):
-        return "{}, {}, {}".format(self.roles, self.emails)
+        return "{}, {}".format(self.roles, self.emails)
 
 
 class Rules:
@@ -37,7 +37,7 @@ class Rules:
     def __init__(self, auth0):
         self.auth0 = auth0
 
-    def config(self, dry_run):
+    def config(self, dry_run, verbose):
         self.__read_rules_from_spec(settings.auth0_config_file)
         self.__read_roles_from_spec(settings.auth0_config_file)
         self.__validate_order_of_rule_specs()
@@ -46,7 +46,7 @@ class Rules:
         self.__create_kill_list()
 
         for unwanted_rule in self.kill_list:
-            warning_message("Deleting rule {}".format(unwanted_rule.get('name')))
+            warning_message("Deleting rule '{}'".format(unwanted_rule.get('name')))
             if dry_run:
                 info_message("--- Dry run, not doing anything ---")
             else:
@@ -55,8 +55,8 @@ class Rules:
         self.__get_registered_rules()
 
         for rule in self.rule_specs:
-            if not self.__rule_correct(rule):
-                milestone_message("Rule {} is misconfigured. Reconfiguring it.".format(rule.name))
+            if not self.__rule_correct(rule, verbose):
+                milestone_message("Rule '{}' is misconfigured. Reconfiguring it.".format(rule.name))
                 if dry_run:
                     info_message("--- Dry run, not doing anything ---")
                 else:
@@ -79,7 +79,8 @@ class Rules:
                     item = roles[key]
                     user_roles = item.get("roles")
                     users = item.get("emails")
-                    self.role_specs.append(UserRoleDetail(user_roles, users))
+                    if user_roles and users:
+                        self.role_specs.append(UserRoleDetail(user_roles, users))
 
     def __read_rules_from_spec(self, file):
         with open(file, 'r') as stream:
@@ -96,9 +97,7 @@ class Rules:
 
     def __replace_info_in_script(self):
         rules = [rule for rule in self.rule_specs if rule.script_override_roles]
-        if rules:
-            rule = rules[0]
-
+        for rule in rules:
             user_structure = dict()
             for role_spec in self.role_specs:
                 for email in role_spec.emails:
@@ -129,7 +128,7 @@ class Rules:
         deletable_rules = [rule for rule in self.registered_rules if not rule.get('name') in rules_spec_names]
         self.kill_list = deletable_rules
 
-    def __rule_correct(self, rule):
+    def __rule_correct(self, rule, verbose=False):
         registered_rule = self.__corresponding_registered_rule(rule)
         if not registered_rule:
             return False
@@ -137,7 +136,18 @@ class Rules:
         order_matches = registered_rule.get("order") == rule.order
         script_matches = registered_rule.get("script") == rule.script
 
-        return order_matches and script_matches
+        all_match = order_matches and script_matches
+
+        if verbose and not all_match:
+            if not order_matches:
+                self.__print_discrepancy("Order", rule.order, registered_rule.get("order"))
+            if not script_matches:
+                self.__print_discrepancy("Script", rule.script, registered_rule.get("script"))
+
+        return all_match
+
+    def __print_discrepancy(self, value, specified, registered):
+        print("{} misconfigured.\nRegistered value: \n{}\nSpecified value: \n{}".format(value, registered, specified))
 
     def __corresponding_registered_rule(self, rule):
         registered_rule = [reg_rule for reg_rule in self.registered_rules if reg_rule.get("name") == rule.name]
@@ -154,7 +164,7 @@ class Rules:
             "enabled": True
         })
         if not response.status_code == 201:
-            raise Exception("Error creating rule {}. Received status {} and response {}".format(
+            raise Exception("Error creating rule '{}'. Received status {} and response {}".format(
                 rule.name, response.status_code, response.json()))
 
     def print_config(self):
