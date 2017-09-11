@@ -209,6 +209,7 @@ The first time you use blackbox, you need to be enrolled as a user:
 1. Install blackbox (https://github.com/StackExchange/blackbox#installation-instructions)
 2. Generate a gpg-key if you don't have any.
     * On mac install gpg (`brew cask install gpgtools`, `brew install gpg`), run `gpg --gen-key`
+    * Note. Be sure to use gpg version 2.1.21 or newer...
 3. Follow the rest of the steps in the documentation: (https://github.com/StackExchange/blackbox#how-to-indoctrinate-a-new-user-into-the-system)
 
 ### API Gateway
