@@ -33,7 +33,10 @@ class ArticleApiClient(ApiClientBase):
         return self.__get_by_language(c["content"], lang).get("content", None)
 
     def get_languages(self, article_id):
-        c = self.__get_content(article_id)
+        try:
+            c = self.__get_content(article_id)
+        except:
+            return None
         return [content["language"] for content in c["content"]]
 
     def get_new_id_from_old_id(self, old_ndla_id):
@@ -71,3 +74,21 @@ class ArticleApiInternClient(InternApiClientBase):
             fail_with_message(
                 "Failed to retrieve node ids from article api. The error was: {}".format(str(json_response)))
         return json_response
+
+    def get_introduction(self, id, lang):
+        c = self.get("/article-api/v2/articles/{}?language={}".format(id, lang))
+        if c.status_code == 200:
+            return c.json().get("introduction", {}).get("introduction", None)
+        return None
+
+    def get_content(self, id, lang):
+        c = self.get("/article-api/v2/articles/{}?language={}".format(id, lang))
+        if c.status_code == 200:
+            return c.json()["content"]["content"]
+        return None
+
+    def get_languages(self, id):
+        c = self.get("/article-api/v2/articles/{}".format(id))
+        if c.status_code == 200:
+            return c.json()["supportedLanguages"]
+        return None
