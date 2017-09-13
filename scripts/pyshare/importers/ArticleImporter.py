@@ -7,7 +7,8 @@ from urlparse import urlparse
 
 from ..ApiClients import MigrationApiClient, ArticleApiInternClient
 from ..ssh_utils import NDLASSHTunnel
-from ..ndla_utils import milestone_message, fail_with_message, read_csv_file, ProgressReport
+from ..ndla_utils import milestone_message, info_message, read_csv_file, ProgressReport
+from ..mapping import TaxonomyMapping
 
 class ArticleImporter:
     importable_article_types = ["fagstoff", "oppgave", "veiledning", "aktualitet", "emneartikkel"]
@@ -19,7 +20,7 @@ class ArticleImporter:
         self.__subject_id = settings["subject_id"]
         self.__types_to_import = settings["types_to_import"]
         self.__migration_cli = MigrationApiClient()
-
+        self.__disable_mapping = settings["disable-mapping"]
 
     def start(self):
         if self.__file:
@@ -32,6 +33,9 @@ class ArticleImporter:
         with ArticleApiInternClient(self.__env) as cli:
             import_function(cli)
 
+        info_message("Article import finished")
+        if not self.__disable_mapping:
+            TaxonomyMapping({"env": self.__env}).start()
 
     def __import_articles_from_node_id_list(self, node_ids, cli, filename_prefix=""):
         timestamp = datetime.datetime.now().strftime("%d%m%Y-%H%M")

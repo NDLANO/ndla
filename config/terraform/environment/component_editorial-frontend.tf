@@ -8,6 +8,7 @@ module "editorial-frontend-component" {
   vpc_cidr = "${var.vpc_cidr}"
   private_subnets = "${aws_subnet.private_a.id},${aws_subnet.private_b.id}"
   public_subnets = "${aws_subnet.public_a.id},${aws_subnet.public_b.id}"
+  route53_private_zone_id = "${aws_route53_zone.private.id}"
   route53_public_zone_id = "${aws_route53_zone.public.id}"
   route53_public_zone_name = "${aws_route53_zone.public.name}"
   deployment_notification_arn = "${aws_sns_topic.codedeploy_messages.arn}"

@@ -57,6 +57,23 @@ setup_docker() {
     pip install awscli
 
     usermod -aG docker $username
+
+    # Add a new config file for Docker
+    sudo sh -c 'cat <<EOF > /etc/docker/daemon.json
+{
+    "hosts": [
+        "fd://",
+        "tcp://0.0.0.0:4243",
+        "unix:///var/run/docker.sock"
+    ]
+}
+
+EOF'
+
+    # Remove '-H' (host) flag from the Docker daemon service file,
+    # so that it doesn't collide with the above config file.
+    sudo sed -i "/ExecStart=\/usr\/bin\/dockerd -H fd:/c\ExecStart=\/usr\/bin\/dockerd" /lib/systemd/system/docker.service
+    sudo systemctl daemon-reload
 }
 
 setup_loggly() {
@@ -115,6 +132,7 @@ ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBIjMmHc3
 ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBA7kTK8ZlWxuCYOyR38ouNdig5NNWH/UoGTsu78rJR46LBkIlns9yrp0duQ1zJg36OKiIdPsU8rRb1VG7sF+dMA= chrpeter@Christians-MacBook-Pro.local
 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBo4ZRe2emW8pd1nOm1iG69MMK/jWn7cc5JQygKu7T2L tmg@tmg.local
 ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAAB/RdLxpzjHeHVR3xs+Q+UWc3PRrijHTRgBFTU2gKYKcE6WpMvvgB4arGLtKAR9HKxVXH6GmjGhmfTF4JQXMaSo/IogXS8w8w2DArvF8iW8Xu0oZUuNbT5Y7ZGm2QD7HLALw0XjhMCDkmjQUDFPvAvhcvskDy7boK8f2HVWJZ23cmkcocN9jvZAD4fAJ+FBsOYFv2SB4WmW0xuD/hatSP1HfnjIKBTd1DOtu45tM59gopAOM74wq6f7VMV4VeNTYDmpx6E8A7z4GytQoWKoEpLrhG2rsGG3BTvJqWgBce6oqmj7JnnBLG5x4ktRCnH+jjwZ1Yuot73t/t2BcE4fY+n64DGnxB2ED0BPgWox6rgNMVSIVXnJjHQx6JsbCTwg+tjYobdmg5kTiVeH7lEGMx1i/X44/+jkr7DO+MglT9dtAw4ZmfRWTO65eBp6AIrbhKy0dwBOexMK0tx0P6FXQHX2ZNN0ahEjDtWElzYDkmulNc6CFQDRQz5q3L+my3BfFz1AYdXAvx2sawgTRyZEZt6dAJ7tWXW1/WGDobEEI0ghGdtl0Rfz3vKWzcI17JThMqfXvyZW8+K3CIteJ1+qsB8hukEIcoYYet+Mm5KCiN/d8IztUf4JxCcbKQvlLen5rszLpA9vvkHxHbE1u7Ox2ZWAVikxJ+ra+l/OF0NpooX ***REMOVED***
+ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDJrV7GZt68aDJnDc8C2HegWjzw+pcJtB++UnnRob3gBJmRlXvrL1GVCrGoTTKItG0Ldurqbu/ZtKdk68zrRkCu7zWaJocQHa+V++zGCHBcSL+FfZjatmNA9RsxEROS3rLKZu8jcoMW9x1o20YICT+CaT+DFvRRzkF7qYCccTOfRQrjX0TqeoZC+9Kfzu9V08TZPdVX/3s+PxpcHWFFUkp67mzMcrwF6Xo2m9lUNCQOWQK6TETU+QukJIRI1AifpNDiA4SUVXAwkHVFxPt23s3L/mtEKM8Iubf6gBCeCKrTjwkxB8XBU3yChmZX6C3g01vAv/MkVbS32mym376+ga41 jonas@nattenxps
 EOF
 }
 
@@ -123,6 +141,8 @@ main()
 {
     username="ndla"
     sudo apt-get -y update
+
+    sudo apt-get install -y htop jq
 
     setup_time
     setup_users $username

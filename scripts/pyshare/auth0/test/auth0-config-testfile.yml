@@ -1,0 +1,155 @@
+clients:
+  default_client:
+    name: NDLA
+    app_type: spa
+    token_endpoint_auth_method: none
+    jwt_lifetime_seconds: 600
+    jwt_alg: RS256
+    grant_types:
+      - implicit
+
+    callbacks:
+      - http://localhost/
+      - http://localhost:3000/login/success
+
+    allowed_logout_urls:
+      - http://localhost:3000/login
+      - http://localhost:3000/
+
+  management_client:
+    name: test_management_client
+    app_type: non_interactive
+    token_endpoint_auth_method: client_secret_post
+    grant_types:
+      - client_credentials
+
+roles:
+  admins:
+    roles:
+      - images:write
+      - articles:write
+    emails:
+      - ***REMOVED***
+      - ***REMOVED***
+  publishers:
+    roles:
+      - articles:publish
+    emails:
+      - ***REMOVED***
+      - ***REMOVED***
+  swagger:
+    roles:
+      - images-test:write
+      - audio-test:write
+      - articles-test:write
+      - listing-test:write
+    client_names:
+      - swagger
+
+rules:
+  1:
+    name: Test rule 1
+    script: |+
+      function (user, context, callback) {
+        user.app_metadata = user.app_metadata || {};
+        user.app_metadata.ndla_id = user.app_metadata.ndla_id || require('uid-safe').sync(18);
+
+        auth0.users.updateAppMetadata(user.user_id, user.app_metadata)
+          .then(function(){
+              callback(null, user, context);
+          })
+          .catch(function(err){
+              callback(err);
+          });
+      }
+
+  2:
+    name: Test rule 2
+    script_override_roles: true
+    script: |+
+      function (user, context, callback) {
+        user.app_metadata = user.app_metadata || {};
+
+        var addRolesToUser = function (user, cb) {
+          var userRoles = [
+            // Inserting generated list from role definitions here
+          ]
+
+          var userRole = userRoles.find(function (key) {
+            return key.email.toLowerCase() === user.email.toLowerCase()
+          })
+
+          if (userRole) {
+            cb(null, userRole.roles);
+          } else {
+            cb(null, []);
+          }
+        };
+
+        addRolesToUser(user, function (err, roles) {
+          if (err) {
+            callback(err);
+          } else {
+            user.app_metadata.roles = roles;
+            auth0.users.updateAppMetadata(user.user_id, user.app_metadata)
+              .then(function () {
+                callback(null, user, context);
+              })
+              .catch(function (err) {
+                callback(err);
+              });
+          }
+        });
+      }
+
+hook:
+  # Hook is used to alter access token when logging in interactive (ie. system authentication)
+  name: test_hook_1
+  # Content of systemRoles is generated when script is uploaded, filling in information from roles-section
+  script_override_roles: true
+  script: |+
+    /**
+    @param {object} client - information about the client
+    @param {string} client.name - name of client
+    @param {string} client.id - client id
+    @param {string} client.tenant - Auth0 tenant name
+    @param {object} client.metadata - client metadata
+    @param {array|undefined} scope - array of strings representing the scope claim or undefined
+    @param {string} audience - token's audience claim
+    @param {object} context - additional authorization context
+    @param {object} context.webtask - webtask context
+    @param {function} cb - function (error, accessTokenClaims)
+    */
+    module.exports = function(client, scope, audience, context, cb) {
+      var access_token = {};
+      access_token.scope = scope;
+
+      var addSystemRolesToUser = function (client, cb) {
+        var systemRoles = [
+          // Inserting generated list from role definitions here
+        ];
+
+        var systemRole = systemRoles.find(function (key) {
+          return key.client_name.toLowerCase() === client.name.toLowerCase();
+        });
+
+        if (systemRole) {
+          cb(null, systemRole.roles);
+        } else {
+          cb(null, []);
+        }
+      };
+
+      addSystemRolesToUser(client, function (err, roles) {
+        if (err) {
+          cb(err);
+        } else {
+          access_token.scope.push(roles);
+          cb(null, access_token);
+        }
+      });
+    };
+
+api:
+  name: EtSpekketNavn
+  identifier: EnSpekketIdentifier

@@ -5,7 +5,7 @@ termcolor
 pytest
 docker-py
 bunch
-fabric
+fabric>=1.13.2
 GitPython
 argparse
 requests
@@ -15,3 +15,4 @@ tabulate
 awscli
 sanction
 beautifulsoup
+mock

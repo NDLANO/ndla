@@ -11,7 +11,7 @@ import ndla_settings as settings
 from componentinfo import ComponentInfo
 from ndla_boto3 import AWSClient
 from ndla_utils import get_all_local_components, milestone_message, fail_with_message, get_component_in_current_dir, env_folders, autocomplete, \
-    run_local, cd
+    run_local, cd, check_deploy_branch
 from s3 import S3
 
 
@@ -179,6 +179,7 @@ def main(main_args):
     if '--complete' in main_args:
         print ' '.join(autocomplete(main_args[1:], {1: environments, 2: components}))
     else:
+        check_deploy_branch()
         args = parse_args(main_args[1:])
         args.component = get_component_in_current_dir() if args.component is None else args.component
         deploy(ComponentInfo(args.environment, args.component, args.tag))

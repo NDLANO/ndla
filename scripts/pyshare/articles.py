@@ -28,6 +28,9 @@ def main(main_args):
         print ' '.join(ndla_utils.autocomplete(main_args[1:], {1: tasks.keys()}))
         return
 
+    else:
+        ndla_utils.check_deploy_branch()
+
     def parse_arguments():
         parser = argparse.ArgumentParser(description='Import all nodes in a subject')
         parser.add_argument("task", help="The task to perform (%s)" % (" or ".join(tasks.keys())))

@@ -1,5 +1,5 @@
 module "api-gateway-component" {
-  source = "./component_private"
+  source = "./component_public"
 
   env_name = "${var.env_name}"
   accesslogs_bucketname = "${var.env_name}${var.elb_accesslogs_bucketname_suffix}"
@@ -7,8 +7,10 @@ module "api-gateway-component" {
   management_cidr = "${var.management_cidr}"
   vpc_cidr = "${var.vpc_cidr}"
   private_subnets = "${aws_subnet.private_a.id},${aws_subnet.private_b.id}"
+  public_subnets = "${aws_subnet.public_a.id},${aws_subnet.public_b.id}"
   route53_private_zone_id = "${aws_route53_zone.private.id}"
-  route53_private_zone_name = "${aws_route53_zone.private.name}"
+  route53_public_zone_id = "${aws_route53_zone.public.id}"
+  route53_public_zone_name = "${aws_route53_zone.public.name}"
   deployment_notification_arn = "${aws_sns_topic.codedeploy_messages.arn}"
   autoscaling_notification_arn = "${aws_sns_topic.autoscaling.arn}"
   codedeploy_auth_role = "${aws_iam_role.codedeploy_service_role.arn}"
@@ -17,6 +19,7 @@ module "api-gateway-component" {
   autoscaling_health_check_function = "${lookup(var.health_check_override_map, "api-gateway", "ELB")}" # Opportunity to override when deploying for the first time
   health_port_and_endpoint = "8001/status"
   system_auth_instance_profile_id = "${aws_iam_instance_profile.nonsearch_component_instance_profile.id}"
+  certificate_name_prefix = "${aws_iam_server_certificate.main.name_prefix}"
 }
 
 module "api-gateway-autoscaling" {

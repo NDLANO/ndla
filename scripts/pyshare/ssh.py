@@ -5,7 +5,7 @@ import sys
 from random import randint
 from subprocess import call
 
-from ndla_utils import env_folders, autocomplete, get_selection
+from ndla_utils import env_folders, autocomplete, get_selection, check_deploy_branch
 from ssh_utils import get_servers, find_jumpserver, build_ssh_into_component_server_command, format_server_list
 
 
@@ -16,6 +16,9 @@ def main(args):
 
         print ' '.join(autocomplete(args[1:], {1: _env_folders()}))
         return 0
+
+    else:
+        check_deploy_branch()
 
     parser = argparse.ArgumentParser()
     parser.add_argument("environment", help="the target environment")

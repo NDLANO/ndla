@@ -5,7 +5,7 @@ import sys
 
 from importers import *
 from mapping import *
-from ndla_utils import autocomplete
+from ndla_utils import autocomplete, check_deploy_branch
 
 def main(main_args):
     importable_article_types = ArticleImporter.importable_article_types
@@ -21,19 +21,26 @@ def main(main_args):
         print ' '.join(autocomplete(main_args[1:], {1: tasks.keys()}))
         return
 
+    else:
+        check_deploy_branch()
+
     def parse_arguments():
         parser = argparse.ArgumentParser(description='Import all nodes in a subject')
         parser.add_argument("task", help="The task to perform (%s)" % (" or ".join(tasks.keys())))
         parser.add_argument("environment", help="The target environment")
+
         group = parser.add_mutually_exclusive_group()
-        group.add_argument("-t", "--type",
-                           help="The type of resources to import (fagstoff, oppgave, ...). Default is fagstoff")
-        group.add_argument("-a", "--all", action="store_true",
-                           help="Import all node types (%s)" % (", ".join(importable_article_types)))
+        group.add_argument("-t", "--type", help="The type of resources to import (fagstoff, oppgave, ...). Default is fagstoff")
+        group.add_argument("-a", "--all", action="store_true", help="Import all node types (%s)" % (", ".join(importable_article_types)))
+
+        parser.add_argument("-d", "--disable-mapping", action="store_true", help="Disable taxonomy mapping after article import")
+        parser.add_argument("-T", "--theme", help="For importing a named theme")
+
         subject_or_file = parser.add_mutually_exclusive_group()
         subject_or_file.add_argument("-s", "--subject_id", help="The subject id to import")
         subject_or_file.add_argument("-f", "--file", help="Import nodes where IDS are located in a CSV file")
         subject_or_file.add_argument("-r", "--reimport-all", action="store_true", help="Re-import all nodes already imported")
+
         args = parser.parse_args(main_args[1:])
 
         if args.all:
@@ -56,7 +63,8 @@ def main(main_args):
             sys.exit(1)
 
         return {"task": tasks[args.task], "types_to_import": types_to_import, "env": args.environment,
-                "subject_id": args.subject_id, "file": args.file, "reimport_all": args.reimport_all}
+                "subject_id": args.subject_id, "file": args.file, "reimport_all": args.reimport_all,
+                "disable-mapping": args.disable_mapping, "theme": args.theme}
 
     settings = parse_arguments()
     settings["task"](settings).start()

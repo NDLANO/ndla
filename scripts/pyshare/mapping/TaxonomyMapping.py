@@ -1,6 +1,6 @@
 from json import dumps, loads
 from ..ApiClients import TaxonomyApiClient, ArticleApiInternClient, LearningpathInternApiClient
-from ..ndla_utils import warning_message, milestone_message
+from ..ndla_utils import warning_message, milestone_message, info_message
 
 class TaxonomyMapping:
     def __init__(self, settings):
@@ -31,29 +31,58 @@ class TaxonomyMapping:
         else:
             return self.__get_article_id(resource_id)
 
-    def start(self):
-        mappings = self.__cli.get_resource_resourcetypes()
+    class ResourceUrn:
+        def __init__(self, urn):
+            self.__urn = urn
 
-        for res_type in mappings:
-            type_id = res_type["resourceTypeId"].split(":")[-1]
-            resource_id = res_type["resourceId"]
+        def __str__(self):
+            return self.urn
+
+        @property
+        def urn(self):
+            return self.__urn
+
+        @property
+        def id(self):
+            return self.__urn.split(":")[-1]
+
+    def __update_resources(self):
+        info_message("Updating taxonomy mapping for resources")
+
+        resource_types = self.__cli.get_resource_resourcetypes()
+        for resource_type in resource_types:
+            type_id = resource_type["resourceTypeId"].split(":")[-1]
+            resource_id = resource_type["resourceId"]
             resource = self.__cli.get_resource(resource_id)
 
-            if resource["contentUri"]:
-                milestone_message("content uri for resource {} is already set - skipping".format(resource_id))
-                continue
+            self.__update_mapping(type_id, self.ResourceUrn(resource_id), resource, self.__cli.update_resource)
 
-            api_id = self.__get_api_id(type_id, resource_id.split(":")[-1])
-            if not api_id:
-                warning_message("Failed to update content uri for resource {} because api id can not be found (article could not be imported, or learningpath is not yet imported)".format(resource_id))
-                continue
+    def __update_topics(self):
+        info_message("Updating taxonomy mapping for topics")
 
-            new_content_uri = "urn:{}:{}".format("learningpath" if type_id == "learning-path" else "article", api_id)
-            resource["contentUri"] = new_content_uri
+        topics = self.__cli.get_topics()
+        for topic in topics:
+            self.__update_mapping("topic_article", self.ResourceUrn(topic["id"]), topic, self.__cli.update_topic)
 
-            update_status = self.__cli.update_resource(resource_id, resource)
-            if update_status.status_code != 204:
-                warning_message("Failed to update resource - {}: {}".format(update_status.status_code, update_status.text))
-            else:
-                milestone_message("Updated contentId in resource {} to {}".format(resource_id, new_content_uri))
+    def __update_mapping(self, resource_type, resource_urn, resource, update_resource_cb):
+        if resource["contentUri"]:
+            milestone_message("content uri for {} {} is already set - skipping".format(resource_type, resource_urn))
+            return
 
+        api_id = self.__get_api_id(resource_type, resource_urn.id)
+        if not api_id:
+            warning_message("Failed to update content uri for {} {} because api id can not be found (article could not be imported, or learningpath is not yet imported)".format(resource_type, resource_urn))
+            return
+
+        new_content_uri = "urn:{}:{}".format("learningpath" if resource_type == "learning-path" else "article", api_id)
+        resource["contentUri"] = new_content_uri
+
+        update_status = update_resource_cb(resource_urn.urn, resource)
+        if update_status.status_code != 204:
+            warning_message("Failed to update {} - {}: {}".format(resource_type, update_status.status_code, update_status.text))
+        else:
+            milestone_message("Updated contentId in {} {} to {}".format(resource_type, resource_urn, new_content_uri))
+
+    def start(self):
+        self.__update_resources()
+        self.__update_topics()

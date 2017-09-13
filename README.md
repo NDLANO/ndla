@@ -9,7 +9,9 @@ The scripts follows the [sub pattern from 37 signals](https://github.com/basecam
 
 For sbt to work as expected with nexus etc. use Java 8.
 
-The following needs to be added to your `~/.bash_profile`
+The following needs to be added to your `~/.bash_profile`.  
+IDs and keys must be generated / obtained by someone with access.  
+(*Note: For some set-ups (e.g. `bash` in `gnome-terminal`), `.bash_profile` isn't automatically read. For cases like this, add `. ~/.bash_profile` at the bottom of your `~/.bashrc`*)
 
     # Path to where NDLA-repos are located. E.g:
     export NDLA_HOME=/home/user/sandboxes/ndla
@@ -22,7 +24,7 @@ The following needs to be added to your `~/.bash_profile`
 
     # Your AWS_SECRET_ACCESS_KEY
     export AWS_SECRET_ACCESS_KEY=<your secret aws key here>
-    
+
     # The default region for amazone
     export AWS_DEFAULT_REGION=eu-central-1
 
@@ -32,15 +34,26 @@ The following needs to be added to your `~/.bash_profile`
     # Set the url to artifact manager
     export NEXUS_HOST=https://nexus.knowit.no/nexus/
 
+Some functionality depends on a Personal Access Token from GitHub. You can create one [here](https://github.com/settings/tokens).  
+Copy the new token, and add it to your `~./bash_profile`
+
+    export GITHUB_NDLANO_TOKEN=<your token here>
+
+Download and install sbt
+
+    # http://www.scala-sbt.org/download.html
+
+
 Create the sbt-repositories file: ~/.sbt/repositories
-       
+
     [repositories]
       local
       ndla-snapshots: https://nexus.knowit.no/nexus/content/repositories/ndla-snapshots/
       ndla-releases: https://nexus.knowit.no/nexus/content/repositories/ndla-releases/
       other: https://nexus.knowit.no/nexus/content/groups/public/
       sbt: https://repo.typesafe.com/typesafe/ivy-releases/, [organization]/[module]/(scala_[scalaVersion]/)(sbt_[sbtVersion]/)[revision]/[type]s/[artifact](-[classifier]).[ext]
-    
+      maven-central: http://repo1.maven.org/maven2/
+
 Create the credentials file for sbt: ~/.sbt/.credentials
 
     realm=Sonatype Nexus Repository Manager
@@ -49,46 +62,43 @@ Create the credentials file for sbt: ~/.sbt/.credentials
     password=***REMOVED***
 
 Tell sbt to use the credentials file: ~/.sbt/0.13/plugins/credentials.sbt
-    
+
     credentials += Credentials(Path.userHome / ".sbt" / ".credentials")
-    
+
 Remember to use correct License-header for every source file
-The following header should be present in the top of all source-code files: 
+The following header should be present in the top of all source-code files:
 (The snippet is a Copyright-profile for IntelliJ)
 
     Part of NDLA $module.name.
     Copyright (C) $today.year NDLA
-    
+
     See LICENSE
-    
+
 Install terraform
-    
+
     # OSX
     brew install terraform
-    
+
     # Linux
-    # Don't know
-
-Install postgresql
-
-Necessary in order for script to create db-user and db-schema.
-
-    # OSX
-    brew install postgresql
-    
-    # Linux
-    # Don't know
+    # Download .zip file from https://www.terraform.io/downloads.html
+    # Unpack and install (/usr/local/, maybe?)
+    # Update PATH    
 
 Install packer
 
     # OSX
     brew install packer
 
+    # Linux
+    # Download .zip file from https://www.packer.io/downloads.html
+    # Unpack and install (/usr/local/, maybe?)
+    # Update PATH
+
 ### Run a ndla-script
 
     # Deploy image-api to the test environment
     ndla deploy test image-api
-    
+
 ### Release a component
 
     # Release image api
@@ -105,16 +115,16 @@ Install packer
     ndla deploy local mashape/kong
     ndla deploy local ndla/search-engine
     ndla deploy local ndla/image-api
-    
+
     # Deploy to test
     ndla deploy test ndla/image-api
     ndla deploy test ndla/image-api <version>
-    
+
     # Deploy to production
     ndla deploy prod ndla/image-api <version>
-    
+
 ### Index the search-engine for a component
-    
+
     ndla index <environment> ndla/<component>
 
 ### Folder structure
@@ -133,7 +143,8 @@ For python scripts, only a wrapper is placed here, and the actual contents are p
 The actual python scripts, as well as shared data or script fragments.
 
 **pyshare/test**
-Tests for the python scripts in pyshare. Using the pytest framework (http://docs.pytest.org/en/latest/) and run by typing `py.test` in the terminal. _Note: It may be run from any folder as it will search for tests recursively in all subfolders and run the ones found)._
+Tests for the python scripts in pyshare. Using the pytest framework (http://docs.pytest.org/en/latest/) and run by typing `py.test` in the terminal.  
+_Note: It may be run from any folder as it will search for tests recursively in all subfolders and run the ones found)._
 
 ### How to tab-complete
 In order to get tab-completion for arguments in your script, handling of the parameter `--complete` is necessary.
@@ -162,11 +173,11 @@ It is expected that each component has exactly one configuration file.
     DOCKER_LOG_VOLUME=/log
     HOST_BIND_PORT=5000
 
-###How to set up a new Amazon environment
+### How to set up a new Amazon environment
 1. If the environment is supposed to run in a separate account follow the steps specified in `CreateNewEnvironmentInSeparateAccoutnHowto.md`
 
 
-###How to set up a new Amazon environment (old version - keeping it until new version is up and running)
+### How to set up a new Amazon environment (old version - keeping it until new version is up and running)
 
 1. Make sure you have configured these environment variables `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` og `AWS_DEFAULT_REGION`
 2. Create a new directory in `deploy/environments` with the name of the new environment: `$ mkdir new_env`
@@ -180,7 +191,7 @@ It is expected that each component has exactly one configuration file.
 
 To terminate the environment: `$ ndla aws destroy new_env`
 
-###Things to rememeber when re-establishing a new environment
+### Things to rememeber when re-establishing a new environment
 
 1. Make sure the correct IP-address to the API-server is set in `environments/{environment}/proxy.yml`
 2. A proposed order of components to deploy are logged in `component_order_proposal.txt`
@@ -188,40 +199,77 @@ To terminate the environment: `$ ndla aws destroy new_env`
 4. Make sure the frontend projects have a setup for the project. (In particular `learningpath-frontend/htdocs/index.XXX.html`, `learningpath-frontend/nginx-default.conf`)
 
 
-###Secrets
+### Secrets
 Some secrets like global access keys are encrypted in this repo using blackbox (https://github.com/StackExchange/blackbox). These files normally ends in .gpg.
 
-In order to decrypt these you need to run `blackbox_edit FILENAME`. If you make any changes, you need to commit the reencrypted file. (See https://github.com/StackExchange/blackbox#what-does-this-look-like-to-the-typical-user for more details).
+In order to encrypt a new file you need to run `blackbox_register_new_file FILENAME`. (See https://github.com/StackExchange/blackbox#overview for more details).
 
 The first time you use blackbox, you need to be enrolled as a user:
 
 1. Install blackbox (https://github.com/StackExchange/blackbox#installation-instructions)
 2. Generate a gpg-key if you don't have any.
     * On mac install gpg (`brew cask install gpgtools`, `brew install gpg`), run `gpg --gen-key`
-3. Follow the rest of the steps in the documentation: (https://github.com/StackExchange/blackbox#how-to-indoctrinate-a-new-user-into-the-system)
-4. To test the installation you can decrypt the file `general_environment\blackbox-test.txt.gpg`
+    * Note. Be sure to use gpg version 2.1.21 or newer...
+3. Follow the rest of the steps in the documentation: (https://github.com/StackExchange/blackbox#how-to-indoctrinate-a-new-user-into-the-system) WITH THE FOLLOWING CHANGE:
+    * In GPG ver.2.1 the `pubring.gpg` file format was abandoned in favor of `pubring.kbx` (https://www.gnupg.org/faq/whats-new-in-2.1.html)
+    Because gpg doesn't import the `kbx` format natively, you have to use this combination in order to import the keys: `gpg --keyring keyrings/live/pubring.kbx  --export | gpg --import` (ref. https://github.com/StackExchange/blackbox/issues/184#issuecomment-286592059)
 
-###API Gateway
+### API Gateway
 The system uses Kong as an API Gateway.
-The file routing.yml defines which APIs that are accessible through the gateway.
-An example configuration is the following:
+The file `config/api-gateway-config.yml` defines the configuration of the gateway.
 
-    taksonomi:
-      name: taksonomi-nodoc
-      request-path: /taksonomi
-      strip-request-path: true
-      upstream-url: http://ndla-taxonomy-dev.eu-central-1.elasticbeanstalk.com/
-      prod-enabled: false
+To configure the API Gateway run the following command `ndla gateway -h` to see available commands.
 
-    article-api:
-      request-path: /article-api
-      prod-enabled: false
+### Auth0
+The system uses Auth0 as an authentication service (online).
+The file `config/auth0-config.yml` defines the configuration of the authentication service.
 
-The outer level names the component. This name must match the component name in terraform.
-* name (optional): This can be used to override the component name. If this ends with -nodoc, the component will not be listed at the documentation page.
-* request-path (required): The path that is used to identify which component the request should be routed to
-* strip-request-path (optional): If the request-path should be removed from the url before proxying the request to the upstream. Default = false
-* upstream-url (optional): The upstream to proxy to. If not set, it is assumed that the upstream can be found in the terraform output (e.g: article-api.endpoint)
-* prod-enabled (optional): Indicates if the component is enabled in the production environment. Default = true 
+To configure Auth= run the following command `ndla auth -h` to see available commands.
 
-To set up the API Gateway locally run the following command `ndla gateway routing local`
+
+###  Database restore - Amazone RDS
+How to restore db from point in time backup or from snapshot in the RDS (Amazone Relational Database Service) console. 
+
+*tl;dr; 
+Make a restore. Rename the original. Rename the restore to the original name. Reboot instance or restart/redeploy 
+application that uses the db.*
+
+
+Link to Amazon's user guide:
+http://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithAutomatedBackups.html
+http://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_PIT.html
+http://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/MySQL.Procedural.Importing.html
+
+Go to the RDS console: https://eu-central-1.console.aws.amazon.com/rds/home?region=eu-central-1
+
+**Be patient, let every operation finish before you start doing other operations especially renaming instances.**
+
+1. Find the wanted backup either by snapshot or point in time:
+
+###### Snapshot: 
+Go to the `snapshot` menu https://eu-central-1.console.aws.amazon.com/rds/home?region=eu-central-1#db-snapshots:
+1. Find the wanted snapshot, and choose it. 
+2. `Snapshot Actions` > `Restore snapshot`
+3. Give it a unique `DB Instance Identifier*` name e.g. [currentname]-restore
+4. Check the Subnet Group is correct for this db
+5. Check `Apply Immediately`
+6. Click `Restore DB Instance`
+
+###### Point in time: 
+Got to the `Instances` menu https://eu-central-1.console.aws.amazon.com/rds/home?region=eu-central-1#dbinstances:
+1. Choose the DB Instance to be restored
+2. `Instance Actions` > `Restore to point in time`
+3. Choose restore time. 
+4. Give it a unique `DB Instance Identifier*` name e.g. [currentname]-restore
+5. Check the Subnet Group is correct for this db
+6. Check `Apply Immediately`
+7. Click `Launch DB Instance`
+
+You now should have a new DB Instance in the list of instances. 
+
+2. Rename the original db instance, aka the db that needs the restore. 
+Choose it in the instance list. `Instance Actions` > `Modify`. Change the `DB Instance Identifier` to e.g. [currentname]-original
+3. Modify the restored db instance. Change to the [currentname], so that the original endpoint is the same. 
+Check the Security Group setting, restored instances get the default choice here. If not set to a non-default
+security group the db instance will not be connectable. 
+4. Reboot the entire instance or redeploy/restart the application that uses the db instance as is fitting for the current circumstances. *Be mindfull of db changes that trigger Flyway migration. The restored db and the code may not match, and a earlier version of the application may need to be deployed, or the db schema_version table needs adjustments so that det state of the db and the flyway migration scripts match. 

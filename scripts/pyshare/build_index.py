@@ -8,7 +8,7 @@ from os import path
 import ndla_settings as settings
 from componentinfo import ComponentInfo
 from ndla_utils import get_all_local_components, get_local_bind_port, env_folders, autocomplete, error_message, milestone_message, \
-    environment_state_path
+    environment_state_path, check_deploy_branch
 from ssh_utils import NDLASSHTunnel
 
 
@@ -68,6 +68,7 @@ def main(main_args):
     if '--complete' in main_args:
         print ' '.join(autocomplete(main_args[1:], {1: environments, 2: components}))
     else:
+        check_deploy_branch()
         args = parse_args(main_args[1:])
         _index(ComponentInfo(args.environment, args.component, None))
 

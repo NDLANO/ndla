@@ -10,7 +10,7 @@ from tabulate import tabulate
 
 import ndla_settings as settings
 from ndla_awscodedeploypush import Push
-from ndla_utils import get_all_local_components, fail_with_message, milestone_message, autocomplete
+from ndla_utils import get_all_local_components, fail_with_message, milestone_message, autocomplete, check_deploy_branch
 from s3 import S3
 from ssh_utils import SFTPClient
 
@@ -132,6 +132,7 @@ def main(main_args):
     if '--complete' in main_args:
         print ' '.join(autocomplete(main_args[1:], {i: components for i in range(1, len(main_args))}))
     else:
+        check_deploy_branch()
         args = parse_args(main_args[1:])
         if args.list:
             _list_releases(args.component)

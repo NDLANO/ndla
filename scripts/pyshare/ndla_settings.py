@@ -20,13 +20,14 @@ secrets_path = os.path.join(config_path, "secrets") if config_path is not None e
 local_docker_config_file = os.path.join(config_path, "docker/local/all.yml")
 remote_docker_config_folder = os.path.join(config_path, "docker/remote")
 kong_config_file = os.path.join(config_path, "api-gateway-config.yml")
+auth0_config_file = os.path.join(config_path, "auth0-config.yml")
 terraform_env_dir = os.path.join(config_path, "terraform/environment")
 snapshot_tag = "SNAPSHOT"
 latest_tag = "latest"
 local_environment = "local"
 production_environment = "prod"
 ndla_allowed_hosts = ["*.ndla.no"]
-local_allowed_hosts = ["localhost", "local.ndla.no"]
+local_allowed_hosts = ["localhost", "local.ndla.no", "api-gateway.ndla-local"]
 
 s3_bucket_codedeploy_name = "codedeploy.releases.ndla"
 s3_bucket_terraform_state_files_name = "terraform-state-files.ndla"

@@ -22,11 +22,13 @@ from database import Database
 from deploy import deploy
 from ndla_boto3 import AWSClient
 from ndla_utils import milestone_message, env_folders, autocomplete, fail_with_message, \
-    warning_message, password_with_length, error_message, cd, get_all_aws_components, environment_state_path, get_selection
+    warning_message, password_with_length, error_message, cd, get_all_aws_components, environment_state_path,\
+    get_selection, check_deploy_branch
 from s3 import S3
 from ssh_utils import NDLASSHTunnel, get_running_ec2_instances, format_server_list
 from terraform_output import TerraformOutput
 import grafana
+import docker_version
 
 
 def _remote_env_folders():
@@ -93,7 +95,7 @@ def _tfstate_exists_remote(env_name):
     return "{}.terraform.tfstate".format(env_name) in object_names
 
 
-def _make_sure_remote_config_is_downloaded(env_name):
+def _initlalize_local_state(env_name):
     env_path = environment_state_path(env_name)
 
     if not os.path.isdir(env_path):
@@ -105,8 +107,6 @@ def _make_sure_remote_config_is_downloaded(env_name):
         os.mkdir(env_path)
 
     with cd(env_path):
-        if os.path.isfile(".terraform/terraform.tfstate"):
-            return
         call(["terraform", "init",
               "-backend-config=bucket={}".format(settings.s3_bucket_terraform_state_files_name),
               "-backend-config=key={}.terraform.tfstate".format(env_name),
@@ -124,7 +124,7 @@ def _call_terraform_on_env(command, env_name, new_components):
     AWSClient().login(env_name)
 
     _make_sure_env_variables_are_set()
-    _make_sure_remote_config_is_downloaded(env_name)
+    _initlalize_local_state(env_name)
 
     if command != 'apply':
         new_components = []
@@ -362,20 +362,20 @@ def _validate_args(args, available_commands):
     if args.command not in available_commands:
         fail_with_message("Invalid command: {}, valid commands are: {}".format(args.command, available_commands))
 
-    if args.new_components and len(args.new_components) != len(set(args.new_components)):
-        fail_with_message("Invalid component list: {}. Each component must be unique.".format(args.new_components))
+    if args.components and len(args.components) != len(set(args.components)):
+        fail_with_message("Invalid component list: {}. Each component must be unique.".format(args.components))
 
-    if 'all' in args.new_components:
-        if len(args.new_components) > 1:
+    if 'all' in args.components:
+        if len(args.components) > 1:
             fail_with_message(
-                "Invalid component list: {}. If using 'all' it must be the only item.".format(args.new_components))
+                "Invalid component list: {}. If using 'all' it must be the only item.".format(args.components))
     else:
         available_components = get_all_aws_components()
-        for component in args.new_components:
+        for component in args.components:
             if component not in available_components:
                 fail_with_message(
                     "Invalid component list: {}. Component {} is not applicable for environment {}.".format(
-                        args.new_components, component, args.env))
+                        args.components, component, args.env))
 
 
 def _kill_server(env):
@@ -408,7 +408,7 @@ def _kill_server(env):
 
 
 def main(main_args):
-    available_commands = ['plan', 'apply', 'refresh', 'destroy', 'killserver']
+    available_commands = ['plan', 'apply', 'refresh', 'destroy', 'killserver', 'versions']
     available_envs = _remote_env_folders()
     components = get_all_aws_components()
 
@@ -424,15 +424,20 @@ def main(main_args):
         $ {prog} apply <env> # Make environment <env> apply the description. Verify that all services are running, create non-existing services, and start non-running services.
         $ {prog} apply <env> <comp_a> <comp_b> # In addition to apply, make sure an initial deployment of <comp_a> and <comp_b> are done.
         $ {prog} apply <env> -n # Don't do any deploys of new components.
+        $ {prog} versions <env> # List the container versions for all servers.
+        $ {prog} versions <env> -w # Add the latest commit message and date to the list.
+        $ {prog} versions <env> -r # Show the date of the current release for each server.
         """.format(prog=prog),
             formatter_class=argparse.RawDescriptionHelpFormatter
         )
         parser.add_argument('command', help='|'.join(available_commands))
         parser.add_argument('env', help='environment')
-        parser.add_argument('new_components', default=['all'], nargs='*',
+        parser.add_argument('components', default=['all'], nargs='*',
                             help="List of one or more components which haven't been been deployed before in this "
                                  "environment and thus should have an initial deployment. Default is deploy of all components. Use --no-deploy to omit deployment.")
-        parser.add_argument("-n", "--no-deploy", help="Don't deploy new components in environment", action="store_true")
+        parser.add_argument("-n", "--no-deploy", help="Don't deploy new components in environment", action="store_true"),
+        parser.add_argument("-w", "--with-commit-message", help="Only used for {prog} versions <env>.".format(prog=prog), action="store_true"),
+        parser.add_argument("-r", "--release-date", help="Only used for {prog} versions <env>. This takes precedence over '-w'.".format(prog=prog), action="store_false")
         return parser.parse_args(args)
 
     if '--complete' in main_args:
@@ -442,16 +447,23 @@ def main(main_args):
         print ' '.join(autocomplete(main_args[1:], available_values))
         return
 
+    else:
+        check_deploy_branch()
+
     args = parse_args(main_args[1:])
     _validate_args(args, available_commands)
 
     if args.no_deploy:
-        args.new_components = []
+        args.components = []
 
     if args.command == "killserver":
         _kill_server(args.env)
+
+    elif args.command == "versions":
+        docker_version.get_container_versions(args.env, args.with_commit_message, args.release_date, args.components)
+
     else:
-        _call_terraform_on_env(args.command, args.env, args.new_components)
+        _call_terraform_on_env(args.command, args.env, args.components)
 
 
 if __name__ == '__main__':

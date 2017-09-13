@@ -34,6 +34,17 @@ resource "aws_security_group_rule" "ssh-component" {
   cidr_blocks = [ "${var.management_cidr}" ]
 }
 
+resource "aws_security_group_rule" "docker-api-component" {
+  count = "${var.poor_mans_module_count}"
+  type = "ingress"
+  from_port = 4243
+  to_port = 4243
+  protocol = "tcp"
+
+  security_group_id = "${aws_security_group.component.id}"
+  cidr_blocks = [ "${var.management_cidr}" ]
+}
+
 resource "aws_security_group_rule" "elb-component" {
   count = "${var.poor_mans_module_count}"
   type = "ingress"
