@@ -3,6 +3,7 @@ import argparse
 
 import ndla_settings as settings
 from ndla_utils import milestone_message, error_message, env_folders, autocomplete, environment_state_path, check_deploy_branch
+from ndla_boto3 import AWSClient
 from ssh_utils import NDLASSHTunnel
 from terraform_output import TerraformOutput
 from gateway.Consumers import Consumers
@@ -23,6 +24,7 @@ def routing(args):
     if env_name == settings.local_environment:
         Routing(args.env, ApiGateway(args.env, Mocktunnel())).setup_routing()
     else:
+        AWSClient().login(env_name)
         endpoints = TerraformOutput(environment_state_path(env_name)).endpoints()
         try:
             with NDLASSHTunnel(env_name, "api-gateway", "localhost", 8001) as tunnel:
