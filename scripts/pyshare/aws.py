@@ -95,7 +95,7 @@ def _tfstate_exists_remote(env_name):
     return "{}.terraform.tfstate".format(env_name) in object_names
 
 
-def _make_sure_remote_config_is_downloaded(env_name):
+def _initlalize_local_state(env_name):
     env_path = environment_state_path(env_name)
 
     if not os.path.isdir(env_path):
@@ -107,8 +107,6 @@ def _make_sure_remote_config_is_downloaded(env_name):
         os.mkdir(env_path)
 
     with cd(env_path):
-        if os.path.isfile(".terraform/terraform.tfstate"):
-            return
         call(["terraform", "init",
               "-backend-config=bucket={}".format(settings.s3_bucket_terraform_state_files_name),
               "-backend-config=key={}.terraform.tfstate".format(env_name),
@@ -126,7 +124,7 @@ def _call_terraform_on_env(command, env_name, new_components):
     AWSClient().login(env_name)
 
     _make_sure_env_variables_are_set()
-    _make_sure_remote_config_is_downloaded(env_name)
+    _initlalize_local_state(env_name)
 
     if command != 'apply':
         new_components = []

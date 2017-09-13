@@ -210,7 +210,9 @@ The first time you use blackbox, you need to be enrolled as a user:
 2. Generate a gpg-key if you don't have any.
     * On mac install gpg (`brew cask install gpgtools`, `brew install gpg`), run `gpg --gen-key`
     * Note. Be sure to use gpg version 2.1.21 or newer...
-3. Follow the rest of the steps in the documentation: (https://github.com/StackExchange/blackbox#how-to-indoctrinate-a-new-user-into-the-system)
+3. Follow the rest of the steps in the documentation: (https://github.com/StackExchange/blackbox#how-to-indoctrinate-a-new-user-into-the-system) WITH THE FOLLOWING CHANGE:
+    * In GPG ver.2.1 the `pubring.gpg` file format was abandoned in favor of `pubring.kbx` (https://www.gnupg.org/faq/whats-new-in-2.1.html)
+    Because gpg doesn't import the `kbx` format natively, you have to use this combination in order to import the keys: `gpg --keyring keyrings/live/pubring.kbx  --export | gpg --import` (ref. https://github.com/StackExchange/blackbox/issues/184#issuecomment-286592059)
 
 ### API Gateway
 The system uses Kong as an API Gateway.
