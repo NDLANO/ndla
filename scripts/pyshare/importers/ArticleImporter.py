@@ -72,10 +72,12 @@ class ArticleImporter:
         csv = read_csv_file(self.__file)
 
         for entry in csv:
-            if "Lenke til gammelt system" in entry:
-                link = urlparse(entry["Lenke til gammelt system"])
+            url_fields = ["red-adresse (url)", "Lenke til gammelt system"]
+            url_field = url_fields[0] if url_fields[0] in entry else  url_fields[1]
+            if url_field in entry:
+                link = urlparse(entry[url_field])
                 res_type = entry["Ressurstype"]
-                del entry["Lenke til gammelt system"]
+                del entry[url_field]
                 del entry["Ressurstype"]
 
                 entry["nid"] = link.path.split("/")[-1]
