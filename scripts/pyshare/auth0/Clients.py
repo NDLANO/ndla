@@ -151,6 +151,8 @@ class Clients:
         token_endpoint_auth_method_matches = registered_client.get("token_endpoint_auth_method") == client.token_endpoint_auth_method
 
         registered_client_grant = self.__corresponding_registered_client_grants(registered_client.get("client_id"))
+        registered_grant_scopes = None
+        registered_grant_api = None
         if registered_client_grant:
             registered_grant_scopes = registered_client_grant.get("scope")
             registered_grant_api = registered_client_grant.get("audience")
