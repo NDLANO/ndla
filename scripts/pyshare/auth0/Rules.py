@@ -73,14 +73,13 @@ class Rules:
     def __read_roles_from_spec(self, file):
         with open(file, 'r') as stream:
             yml = yaml.load(stream)
-            if yml and yml["roles"]:
-                roles = dict(yml["roles"])
+            if yml and yml["personal_roles"]:
+                roles = dict(yml["personal_roles"])
                 for key in roles.keys():
                     item = roles[key]
                     user_roles = item.get("roles")
                     users = item.get("emails")
-                    if user_roles and users:
-                        self.role_specs.append(UserRoleDetail(user_roles, users))
+                    self.role_specs.append(UserRoleDetail(user_roles, users))
 
     def __read_rules_from_spec(self, file):
         with open(file, 'r') as stream:

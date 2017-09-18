@@ -31,9 +31,20 @@ def setup_client_specs():
                           "https://editorial-frontend.api.ndla.no/"],
                          ["implicit",
                           "refresh_token"],
+                        "ndla_system",
                          ["read:rules",
                           "delete:rules"]
                          )]
+
+
+def setup_registered_client_grants():
+    return [{"scope": [
+        "read:rules",
+        "delete:rules"
+    ],
+        "client_id": "EnClientId",
+        "audience": "ndla_system"
+    }]
 
 
 class CreateKillListTest(unittest.TestCase):
@@ -58,21 +69,21 @@ class CreateKillListTest(unittest.TestCase):
                                                 {"client_id": "EZoD4U2hXvBu5ckM20Cbw86AaTJSrROh", "name": "NDLA Management Client", "tenant": "ndla"},
                                                 {"client_id": "7yUVDWtueScG9DB6Fmwyr7uoFuce0rRP", "name": "All Applications", "tenant": "ndla"}]
 
-        kill_list_names = [client.get('name') for client in self.clients._Clients__create_kill_list()]
+        kill_list_names = [client.get('name') for client in self.clients._Clients__create_kill_list_clients()]
         assert 'Annen App' in kill_list_names
         assert 'Annen Client' in kill_list_names
         for name in default_clients:
             assert not name in kill_list_names
 
     def test_remove_spec_client(self):
-        kill_list_names = [client.get('name') for client in self.clients._Clients__create_kill_list()]
+        kill_list_names = [client.get('name') for client in self.clients._Clients__create_kill_list_clients()]
         assert 'Annen App' in kill_list_names
         assert not 'EtSpekketNavn' in kill_list_names
 
     def test_404_result_triggers_exception(self):
         self.response_mock.status_code = 404
         with pytest.raises(Exception):
-            self.clients._Clients__create_kill_list()
+            self.clients._Clients__create_kill_list_clients()
 
 
 class ValidateClientNameTest(unittest.TestCase):
@@ -126,12 +137,7 @@ class ClientCorrectTest(unittest.TestCase):
                                             "client_id": "EnClientId"
                                             }]
 
-        self.clients.registered_client_grants = [{"scope": [
-            "read:rules",
-            "delete:rules"
-        ],
-            "client_id": "EnClientId"
-        }]
+        self.clients.registered_client_grants = setup_registered_client_grants()
 
     def test_missing_client(self):
         self.clients.registered_clients = []
@@ -174,6 +180,7 @@ class ClientCorrectTest(unittest.TestCase):
                                       "https://editorial-frontend.api.ndla.no/"],
                                      ["implicit",
                                       "refresh_token"],
+                                     "ndla_system",
                                      ["read:rules",
                                       "delete:rules"]
                                      )]
@@ -199,6 +206,7 @@ class ClientCorrectTest(unittest.TestCase):
                                      None,
                                      ["implicit",
                                       "refresh_token"],
+                                     "ndla_system",
                                      ["read:rules",
                                       "delete:rules"]
                                      )]
@@ -243,6 +251,7 @@ class ClientCorrectTest(unittest.TestCase):
                                       "https://editorial-frontend.staging.api.ndla.no/",
                                       "https://editorial-frontend.api.ndla.no/"],
                                      None,
+                                     "ndla_system",
                                      ["read:rules",
                                       "delete:rules"]
                                      )]
@@ -254,6 +263,35 @@ class ClientCorrectTest(unittest.TestCase):
             "implicit",
             "refresh_token"]
         assert self.clients._Clients__client_correct(self.client_specs[0], True)
+
+    def test_wrong_grant_api(self):
+        self.clients.registered_client_grants[0]['audience'] = "tull1"
+        assert not self.clients._Clients__client_correct(self.client_specs[0], True)
+
+    def test_no_registered_grant_api(self):
+        self.clients.registered_client_grants[0]['audience'] = None
+        assert not self.clients._Clients__client_correct(self.client_specs[0], True)
+
+    def test_no_specified_grant_api(self):
+        client_specs = [ClientDetail("EtSpekketNavn",
+                                     "EnSpekketBeskrivelse",
+                                     "spa",
+                                     None,
+                                     600,
+                                     "RS256",
+                                     [
+                                         "https://editorial-frontend.test.api.ndla.no/login/success",
+                                         "https://editorial-frontend.test.api.ndla.no/login/silent-callback"
+                                     ],
+                                     ["https://editorial-frontend.test.api.ndla.no/",
+                                      "https://editorial-frontend.staging.api.ndla.no/",
+                                      "https://editorial-frontend.api.ndla.no/"],
+                                     ["implicit",
+                                      "refresh_token"],
+                                     "ndla_system",
+                                     None
+                                     )]
+        assert not self.clients._Clients__client_correct(client_specs[0], True)
 
     def test_wrong_grants(self):
         self.clients.registered_client_grants[0]['scope'] = ["tull1", "implicit"]
@@ -279,6 +317,7 @@ class ClientCorrectTest(unittest.TestCase):
                                       "https://editorial-frontend.api.ndla.no/"],
                                      ["implicit",
                                       "refresh_token"],
+                                     "ndla_system",
                                      None
                                      )]
         assert not self.clients._Clients__client_correct(client_specs[0], True)

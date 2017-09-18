@@ -52,6 +52,7 @@ clients:
     jwt_alg: HS256
     grant_types:
       - client_credentials
+    grant_api: https://ndla.eu.auth0.com/api/v2/
     grants:
       - read:client_grants
       - create:client_grants
@@ -70,7 +71,7 @@ clients:
       - delete:rules
       - create:rules
 
-roles:
+personal_roles:
   # Roles without environment suffix, gives access in all environments
   admins:
     roles:
@@ -86,6 +87,8 @@ roles:
       - ***REMOVED***
       - ***REMOVED***
 
+system_roles:
+  # Roles without environment suffix, gives access in all environments
   swagger:
     roles:
       - images-test:write
@@ -95,6 +98,30 @@ roles:
     client_names:
       - swagger
 
+  content-import:
+    roles:
+      - images:write
+      - audio:write
+      - articles:write
+      - listing:write
+    client_names:
+      - content-import
+
+  editorial-frontend:
+    roles:
+      - articles:write
+    client_names:
+      - editorial-frontend
+
+  netlife:
+    roles:
+      - images-staging:write
+      - audio-staging:write
+      - articles-staging:write
+      - listing-staging:write
+      - taxonomy-staging:write
+    client_names:
+      - netlife
 
 rules:
 # Rule keys must be numerical ordered from 1 upwards, and represents the order in which they are evaluated
