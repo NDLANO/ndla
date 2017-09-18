@@ -18,7 +18,7 @@ module "api-gateway-component" {
   component_name = "api-gateway"
   autoscaling_health_check_function = "${lookup(var.health_check_override_map, "api-gateway", "ELB")}" # Opportunity to override when deploying for the first time
   health_port_and_endpoint = "8001/status"
-  system_auth_instance_profile_id = "${aws_iam_instance_profile.nonsearch_component_instance_profile.id}"
+  system_auth_instance_profile_id = "${aws_iam_instance_profile.searchcomponent_with_s3_instance_profile.id}"
   certificate_name_prefix = "${aws_iam_server_certificate.main.name_prefix}"
 }
 
@@ -92,6 +92,30 @@ module "api-gateway-postgres" {
 output "api-gateway-postgres" {
   value = "${module.api-gateway-postgres.database-details}"
 }
+
+module "api-gateway-s3" {
+  source = "./s3_comp"
+
+  env_name = "${var.env_name}"
+  bucket_name = "acme-challenges.ndla"
+
+  force_destroy = false
+}
+
+resource "aws_s3_bucket" "local_acme-challenges_s3_bucket" {
+  count = "${var.env_name == "test" ? 1 : 0}"
+  bucket = "local.acme-challenges.ndla"
+  tags {
+    Customer = "NDLA"
+    Enviroment = "local"
+    Name = "local.acme-challenges.ndla"
+  }
+}
+
+output "api-gateway-s3" {
+  value = "${module.api-gateway-s3.bucket-name}"
+}
+
 
 output "api-gateway-endpoint" {
   value = "${module.api-gateway-component.endpoint}"
