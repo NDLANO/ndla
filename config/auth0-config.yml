@@ -71,6 +71,50 @@ clients:
       - delete:rules
       - create:rules
 
+  swagger:
+    name: swagger
+    description: Client for swagger doc
+    app_type: non_interactive
+    token_endpoint_auth_method: client_secret_post
+    jwt_lifetime_seconds: 36000
+    jwt_alg: HS256
+    grant_types:
+      - client_credentials
+    grant_api: ndla_system
+
+  content-import:
+    name: content-import
+    description: Client for importing content from existing environment
+    app_type: non_interactive
+    token_endpoint_auth_method: client_secret_post
+    jwt_lifetime_seconds: 36000
+    jwt_alg: HS256
+    grant_types:
+      - client_credentials
+    grant_api: ndla_system
+
+  editorial-frontend:
+    name: editorial-frontend
+    description: Client for editorial-frontend without auth
+    app_type: non_interactive
+    token_endpoint_auth_method: client_secret_post
+    jwt_lifetime_seconds: 36000
+    jwt_alg: HS256
+    grant_types:
+      - client_credentials
+    grant_api: ndla_system
+
+  netlife:
+    name: netlife
+    description: Client for netlife
+    app_type: non_interactive
+    token_endpoint_auth_method: client_secret_post
+    jwt_lifetime_seconds: 36000
+    jwt_alg: HS256
+    grant_types:
+      - client_credentials
+    grant_api: ndla_system
+
 personal_roles:
   # Roles without environment suffix, gives access in all environments
   admins:
@@ -79,11 +123,25 @@ personal_roles:
       - articles:write
     emails:
       - ***REMOVED***
-      - ***REMOVED***
+
   publishers:
     roles:
       - articles:publish
     emails:
+      - ***REMOVED***
+      - ***REMOVED***
+
+  knowit:
+    roles:
+      - images:write
+      - audio:write
+      - articles:write
+      - listing:write
+    emails:
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
       - ***REMOVED***
       - ***REMOVED***
 
