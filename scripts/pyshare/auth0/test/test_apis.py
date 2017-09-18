@@ -93,6 +93,10 @@ class APICorrectTest(unittest.TestCase):
         self.apis.registered_apis[0]['token_lifetime'] = 123445
         assert not self.apis._APIs__api_correct(self.api_specs[0], True)
 
+    def test_wrong_token_scopes(self):
+        self.apis.registered_apis[0]['scopes'] = ['Tullball']
+        assert not self.apis._APIs__api_correct(self.api_specs[0], True)
+
 
 class ReadApisFromSpecTest(unittest.TestCase):
     apis = None
