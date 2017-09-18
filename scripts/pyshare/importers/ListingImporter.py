@@ -1,6 +1,9 @@
 from BeautifulSoup import BeautifulSoup
+from json import dumps
+from urlparse import urlparse
+from IPython import embed
 
-from ..ApiClients import ArticleApiClient, ArticleApiInternClient, ArticleConverterClient, ListingApiClient
+from ..ApiClients import ArticleApiClient, ArticleApiInternClient, ArticleConverterInternClient, ListingApiClient, ImageApiInternClient
 from ..ndla_utils import read_csv_file, warning_message, milestone_message,fail_with_message
 
 class ListingImporter:
@@ -14,9 +17,9 @@ class ListingImporter:
 
     def __init_clients(self):
         self.__article_intern_cli = ArticleApiInternClient(self.__env)
-        self.__article_api_cli = ArticleApiClient(self.__env)
-        self.__article_converter_cli = ArticleConverterClient(self.__env)
+        self.__article_converter_cli = ArticleConverterInternClient(self.__env)
         self.__listing_api_cli = ListingApiClient(self.__env)
+        self.__image_api_cli = ImageApiInternClient(self.__env)
 
     def start(self):
         print("Importing covers into theme:" + self.__theme)
@@ -36,18 +39,34 @@ class ListingImporter:
         return read_csv_file(self.__file)
 
     def __get_description(self, article_id, lang):
-        d = self.__article_api_cli.get_introduction(article_id, lang) or self.__article_api_cli.get_content(article_id, lang)
+        d = self.__article_intern_cli.get_introduction(article_id, lang) or self.__article_intern_cli.get_content(article_id, lang)
         text = BeautifulSoup(d).text
         first_sentence = text[:text.find(".")]
 
         return first_sentence
 
-    def __get_cover_photo(self, article_id, lang):
-        content = self.__article_converter_cli.get_content(article_id, lang)
-        image = BeautifulSoup(content).find("img")
+    def __get_default_image(self):
+        host = "{}api.ndla.no".format(self.__env + "." if self.__env != "prod" else "")
+        return "https://{}/image-api/raw/ndla%20logo.jpg".format(host)
+
+    def __get_cover_photo_by_node_id(self, node_id):
+        try:
+            image = self.__image_api_cli.import_node(node_id)
+            return image["imageUrl"]
+        except Exception, e:
+            warning_message("Failed to import image with id {} ({}). Using default image".format(node_id, e))
+            return self.__get_default_image()
+
+    def __get_cover_photo_from_article(self, article_id, lang):
+        content = self.__article_intern_cli.get_content(article_id, lang)
+        if not content:
+            return ""
+        image = BeautifulSoup(content).find("embed", {"data-resource": "image"})
         if not image:
-            return "https://test.api.ndla.no/image-api/raw/ndla%20logo.jpg"
-        return image["src"]
+            return self.__get_default_image()
+
+        url = urlparse(image["data-url"])
+        return "{}://{}/image-api/raw/id/{}".format(url.scheme, url.netloc, image["data-resource_id"])
 
     def __get_labels(self, cover):
         label_keys = [label_key for label_key in cover.keys() if label_key.startswith("Labels for \"")]
@@ -67,42 +86,48 @@ class ListingImporter:
 
         return labels
 
-    def __csv_cover_to_api_cover_with_langs(self, cover, article_id):
-        langs = self.__article_api_cli.get_languages(article_id)
+    def __csv_cover_to_api_cover_with_langs(self, cover, article_id, node_id):
+        langs = self.__article_intern_cli.get_languages(article_id)
         covers = []
         for language in langs:
-            cover_photo = cover[u"bilde url hvis ikke f\u00f8rste fra artikkel brukes, evt. nytt utsnitt"].strip()
-            if not cover_photo:
-                cover_photo = self.__get_cover_photo(article_id, language)
+            cover_photo_node_id = cover[u"bilde url hvis ikke f\u00f8rste fra artikkel brukes, evt. nytt utsnitt"].strip()
+            if not cover_photo_node_id:
+                cover_photo_node_id = self.__get_cover_photo_from_article(article_id, language)
+            else:
+                cover_photo_node_id = self.__get_cover_photo_by_node_id(cover_photo_node_id)
 
             covers += [{
                 "language": language,
                 "description": self.__get_description(article_id, language),
                 "title": cover["Tittel"],
-                "coverPhotoUrl": cover_photo,
+                "coverPhotoUrl": cover_photo_node_id,
                 "articleApiId": int(article_id),
                 "labels": self.__get_labels(cover),
-                "theme": self.__theme
+                "theme": self.__theme,
+                "oldNodeId": int(node_id),
             }]
 
         return covers
 
     def __add_first_cover(self, first_cover, node_id):
-        first_cover["oldNodeId"] = int(node_id)
         main_cover = self.__listing_api_cli.new_cover(first_cover)
-        cover_id = main_cover["id"]
 
-        if "ALREADY_EXISTS" in main_cover.get("code", ""):
-            current_revision = self.__listing_api_cli.get_cover(cover_id)["revision"]
+        if "ACCESS DENIED" in main_cover.get("code", ""):
+            fail_with_message(main_cover["description"])
+        elif "VALIDATION" in main_cover.get("code", ""):
+            message = map(lambda x: u"{}: {}".format(x["field"], x["message"]), main_cover["messages"])
+            fail_with_message(", ".join(message))
+        elif "ALREADY_EXISTS" in main_cover.get("code", ""):
+            current_revision = self.__listing_api_cli.get_cover(main_cover["id"])["revision"]
             first_cover["revision"] = current_revision
-            if not self.__listing_api_cli.update_cover(cover_id, first_cover):
+            if not self.__listing_api_cli.update_cover(main_cover["id"], first_cover):
                 fail_with_message("Something is not right with the backend server, and i can't continue")
 
-            milestone_message(u"updated cover {} with id {} for ndla node id {}".format(first_cover["title"], cover_id, node_id))
-            return cover_id, current_revision + 1
+            milestone_message(u"updated cover {} with id {} for ndla node id {}".format(first_cover["title"], main_cover["id"], node_id))
+            return main_cover["id"], current_revision + 1
         else:
-            milestone_message(u"created cover {} with id {} for ndla node id {}".format(first_cover["title"], cover_id, node_id))
-            return cover_id, main_cover["revision"]
+            milestone_message(u"created cover {} with id {} for ndla node id {}".format(first_cover["title"], main_cover["id"], node_id))
+            return main_cover["id"], main_cover["revision"]
 
     def __import_cover(self, covers):
         node_id = covers["NDLA node id"]
@@ -111,7 +136,7 @@ class ListingImporter:
             warning_message("Failed to import article with node id {}. Can't continue to import cover..".format(node_id))
             return
 
-        cover_with_langs = self.__csv_cover_to_api_cover_with_langs(covers, article_id)
+        cover_with_langs = self.__csv_cover_to_api_cover_with_langs(covers, article_id, node_id)
         first_cover = cover_with_langs.pop(0)
         cover_id, current_revision = self.__add_first_cover(first_cover, node_id)
 
