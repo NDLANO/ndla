@@ -102,16 +102,6 @@ module "api-gateway-s3" {
   force_destroy = false
 }
 
-resource "aws_s3_bucket" "local_acme-challenges_s3_bucket" {
-  count = "${var.env_name == "test" ? 1 : 0}"
-  bucket = "local.acme-challenges.ndla"
-  tags {
-    Customer = "NDLA"
-    Enviroment = "local"
-    Name = "local.acme-challenges.ndla"
-  }
-}
-
 output "api-gateway-s3" {
   value = "${module.api-gateway-s3.bucket-name}"
 }
