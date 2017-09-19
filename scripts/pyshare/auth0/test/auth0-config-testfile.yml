@@ -22,8 +22,12 @@ clients:
     token_endpoint_auth_method: client_secret_post
     grant_types:
       - client_credentials
+    grant_api: https://ndla.eu.auth0.com/api/v2/
+    grants:
+      - read:client_grants
+      - create:client_grants
 
-roles:
+personal_roles:
   admins:
     roles:
       - images:write
@@ -37,6 +41,7 @@ roles:
     emails:
       - ***REMOVED***
       - ***REMOVED***
+system_roles:
   swagger:
     roles:
       - images-test:write
