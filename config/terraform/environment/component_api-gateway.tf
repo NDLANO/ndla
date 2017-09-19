@@ -18,7 +18,7 @@ module "api-gateway-component" {
   component_name = "api-gateway"
   autoscaling_health_check_function = "${lookup(var.health_check_override_map, "api-gateway", "ELB")}" # Opportunity to override when deploying for the first time
   health_port_and_endpoint = "8001/status"
-  system_auth_instance_profile_id = "${aws_iam_instance_profile.elb_certificatemanagement_instance_profile.id}"
+  system_auth_instance_profile_id = "${aws_iam_instance_profile.elb_certificatemanagement_with_s3_instance_profile.id}"
   certificate_name_prefix = "${aws_iam_server_certificate.main.name_prefix}"
 }
 
