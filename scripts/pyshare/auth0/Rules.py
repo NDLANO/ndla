@@ -147,7 +147,15 @@ class Rules:
     def __validate_role_specs(self):
         for role_spec in self.role_specs:
             for role in role_spec.roles:
-                env_match = re.search('.*-(.+?):.*', role)
+                if not role.count(':') == 1:
+                    raise Exception("Misconfigured role_specification: {}. Role value should only have one ':'".format(role_spec))
+                if role.count('-') > 1:
+                    raise Exception("Misconfigured role_specification: {}. Role value should have at most one '-'".format(role_spec))
+                if role.index(':') == 0:
+                    raise Exception("Misconfigured role_specification: {}. Role value must have a client name before ':'".format(role_spec))
+                if role.index(':') == len(role) - 1:
+                    raise Exception("Misconfigured role_specification: {}. Role value must have a role name after ':'".format(role_spec))
+                env_match = re.search('.*-(.+):.*', role)
                 if env_match:
                     env = env_match.group(1)
                     if not env in self.available_environments:

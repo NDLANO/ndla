@@ -206,3 +206,28 @@ class ValidateRolesSpecificationTest(unittest.TestCase):
         self.rules.role_specs[0].roles = ['images:write']
         # Tests that noe exception is raised
         self.rules._Rules__validate_role_specs()
+
+    def test_missing_delimiter(self):
+        self.rules.role_specs[0].roles = ['tull']
+        with pytest.raises(Exception):
+            self.rules._Rules__validate_role_specs()
+
+    def test_multiple_delimiters(self):
+        self.rules.role_specs[0].roles = ['tull1:tull2:tull3']
+        with pytest.raises(Exception):
+            self.rules._Rules__validate_role_specs()
+
+    def test_multiple_env_delimiters(self):
+        self.rules.role_specs[0].roles = ['tull1-tull2-tull3:write']
+        with pytest.raises(Exception):
+            self.rules._Rules__validate_role_specs()
+
+    def test_missing_role_name(self):
+        self.rules.role_specs[0].roles = ['tull1-test:']
+        with pytest.raises(Exception):
+            self.rules._Rules__validate_role_specs()
+
+    def test_missing_client_name(self):
+        self.rules.role_specs[0].roles = [':tull']
+        with pytest.raises(Exception):
+            self.rules._Rules__validate_role_specs()
