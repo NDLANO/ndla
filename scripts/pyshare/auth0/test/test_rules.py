@@ -139,13 +139,70 @@ class RuleCorrectTest(unittest.TestCase):
 
 
 class InsertRolesInRuleTest(unittest.TestCase):
-    rules = Rules(Mock())
-    correct_script = "function (user, context, callback) {\n  user.app_metadata = user.app_metadata || {};\n\n  var addRolesToUser = function (user, cb) {\n    var userRoles = [\n      {email: '***REMOVED***', roles: ['articles:publish']},\n      {email: '***REMOVED***', roles: ['images:write', 'articles:write', 'articles:publish']},\n      {email: '***REMOVED***', roles: ['images:write', 'articles:write']}\n    ]\n\n    var userRole = userRoles.find(function (key) {\n      return key.email.toLowerCase() === user.email.toLowerCase()\n    })\n\n    if (userRole) {\n      cb(null, userRole.roles);\n    } else {\n      cb(null, []);\n    }\n  };\n\n  addRolesToUser(user, function (err, roles) {\n    if (err) {\n      callback(err);\n    } else {\n      user.app_metadata.roles = roles;\n      auth0.users.updateAppMetadata(user.user_id, user.app_metadata)\n        .then(function () {\n          callback(null, user, context);\n        })\n        .catch(function (err) {\n          callback(err);\n        });\n    }\n  });\n}\n\n"
+    rules = None
+    correct_script_first_part = "function (user, context, callback) {\n  user.app_metadata = user.app_metadata || {};\n\n  var addRolesToUser = function (user, cb) {\n    var userRoles = [\n      "
+    correct_script_role_part = None
+    correct_script_last_part = "    ]\n\n    var userRole = userRoles.find(function (key) {\n      return key.email.toLowerCase() === user.email.toLowerCase()\n    })\n\n    if (userRole) {\n      cb(null, userRole.roles);\n    } else {\n      cb(null, []);\n    }\n  };\n\n  addRolesToUser(user, function (err, roles) {\n    if (err) {\n      callback(err);\n    } else {\n      user.app_metadata.roles = roles;\n      auth0.users.updateAppMetadata(user.user_id, user.app_metadata)\n        .then(function () {\n          callback(null, user, context);\n        })\n        .catch(function (err) {\n          callback(err);\n        });\n    }\n  });\n}\n\n"
+    correct_script = None
 
     def setup_method(self, method):
+        self.rules = Rules(Mock())
+        self.rules.rule_specs = []
+        self.rules.role_specs = []
         self.rules._Rules__read_rules_from_spec(os.path.join(settings.ndla_deploy_path, "scripts/pyshare/auth0/test/auth0-config-testfile.yml"))
         self.rules._Rules__read_roles_from_spec(os.path.join(settings.ndla_deploy_path, "scripts/pyshare/auth0/test/auth0-config-testfile.yml"))
+        self.rules._Rules__read_available_environments_from_spec(os.path.join(settings.ndla_deploy_path, "scripts/pyshare/auth0/test/auth0-config-testfile.yml"))
+        self.correct_script_role_part = "{email: '***REMOVED***', roles: ['articles-staging:publish', 'articles-test:publish', 'articles-prod:publish']},\n      " \
+                                        "{email: '***REMOVED***', roles: ['articles-staging:write', 'articles-staging:publish', 'articles-test:publish', 'images-staging:write', 'articles-prod:publish']},\n      " \
+                                        "{email: '***REMOVED***', roles: ['articles-staging:write', 'images-staging:write']}\n"
+        self.correct_script = self.correct_script_first_part + self.correct_script_role_part + self.correct_script_last_part
 
     def test_replace_info_in_script(self):
         self.rules._Rules__replace_info_in_script()
         assert self.correct_script == self.rules.rule_specs[1].script
+
+    def test_add_exploding_correct(self):
+        self.rules.role_specs[1].roles = ['images:write']
+        self.rules._Rules__replace_info_in_script()
+        self.correct_script_role_part = "{email: '***REMOVED***', roles: ['articles-staging:publish', 'articles-test:publish', 'articles-prod:publish']},\n      " \
+                                        "{email: '***REMOVED***', roles: ['articles-test:publish', 'images-prod:write', 'articles-staging:publish', 'images-staging:write', 'images-test:write', 'articles-prod:publish']},\n      " \
+                                        "{email: '***REMOVED***', roles: ['images-test:write', 'images-prod:write', 'images-staging:write']}\n"
+        self.correct_script = self.correct_script_first_part + self.correct_script_role_part + self.correct_script_last_part
+        assert self.correct_script == self.rules.rule_specs[1].script
+
+    def test_remove_exploding_correct(self):
+        self.rules.role_specs[0].roles = ['articles-test:publish']
+        self.rules._Rules__replace_info_in_script()
+        self.correct_script_role_part = "{email: '***REMOVED***', roles: ['articles-test:publish']},\n      " \
+                                        "{email: '***REMOVED***', roles: ['articles-staging:write', 'articles-test:publish', 'images-staging:write']},\n      " \
+                                        "{email: '***REMOVED***', roles: ['articles-staging:write', 'images-staging:write']}\n"
+        self.correct_script = self.correct_script_first_part + self.correct_script_role_part + self.correct_script_last_part
+        assert self.correct_script == self.rules.rule_specs[1].script
+
+
+class ValidateRolesSpecificationTest(unittest.TestCase):
+    rules = None
+
+    def setup_method(self, method):
+        self.rules = Rules(Mock())
+        self.rules._Rules__read_roles_from_spec(os.path.join(settings.ndla_deploy_path, "scripts/pyshare/auth0/test/auth0-config-testfile.yml"))
+        self.rules._Rules__read_available_environments_from_spec(os.path.join(settings.ndla_deploy_path, "scripts/pyshare/auth0/test/auth0-config-testfile.yml"))
+
+    def test_normal_ok(self):
+        # Tests that noe exception is raised
+        self.rules._Rules__validate_role_specs()
+
+    def test_wrong_environment_suffix(self):
+        self.rules.role_specs[0].roles = ['images-tull:write']
+        with pytest.raises(Exception):
+            self.rules._Rules__validate_role_specs()
+
+    def test_environment_suffix_ok(self):
+        self.rules.role_specs[0].roles = ['images-test:write']
+        # Tests that noe exception is raised
+        self.rules._Rules__validate_role_specs()
+
+    def test_no_environment_suffix(self):
+        self.rules.role_specs[0].roles = ['images:write']
+        # Tests that noe exception is raised
+        self.rules._Rules__validate_role_specs()

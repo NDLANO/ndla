@@ -1,4 +1,5 @@
 import json
+import re
 
 import yaml
 
@@ -13,7 +14,7 @@ class RuleDetail:
         self.order = order
         self.script_override_roles = script_override_roles
 
-    def __str__(self):
+    def __repr__(self):
         return "{}, {}, {}, {}".format(self.name, self.order, self.script_override_roles, self.script)
 
 
@@ -22,7 +23,7 @@ class UserRoleDetail:
         self.roles = roles
         self.emails = emails
 
-    def __str__(self):
+    def __repr__(self):
         return "{}, {}".format(self.roles, self.emails)
 
 
@@ -33,6 +34,7 @@ class Rules:
     role_specs = []
     registered_rules = []
     kill_list = []
+    available_environments = []
 
     def __init__(self, auth0):
         self.auth0 = auth0
@@ -40,7 +42,9 @@ class Rules:
     def config(self, dry_run, verbose):
         self.__read_rules_from_spec(settings.auth0_config_file)
         self.__read_roles_from_spec(settings.auth0_config_file)
+        self.__read_available_environments_from_spec(settings.auth0_config_file)
         self.__validate_order_of_rule_specs()
+        self.__validate_role_specs()
         self.__replace_info_in_script()
         self.__get_registered_rules()
         self.__create_kill_list()
@@ -94,6 +98,12 @@ class Rules:
 
                     self.rule_specs.append(RuleDetail(name, rule_no, script, script_override_roles))
 
+    def __read_available_environments_from_spec(self, file):
+        with open(file, 'r') as stream:
+            yml = yaml.load(stream)
+            if yml and yml["available_environments"]:
+                self.available_environments = yml["available_environments"]
+
     def __replace_info_in_script(self):
         rules = [rule for rule in self.rule_specs if rule.script_override_roles]
         for rule in rules:
@@ -103,7 +113,7 @@ class Rules:
                     user_roles = user_structure.get(email)
                     if not user_roles:
                         user_roles = []
-                    for role_spec_role in role_spec.roles:
+                    for role_spec_role in self.__explode_roles(role_spec.roles):
                         user_roles.append(role_spec_role)
                     user_structure[email] = list(set(user_roles))
 
@@ -113,6 +123,18 @@ class Rules:
 
             rule.script = rule.script.replace("// Inserting generated list from role definitions here", ',\n      '.join(role_list))
 
+    def __explode_roles(self, roles):
+        exploded_roles = []
+        for role in roles:
+            env_separator_match = re.search('.*-.*', role)
+            if env_separator_match:
+                exploded_roles.append(role)
+            else:
+                role_match = re.search('(.+?):(.+?)$', role)
+                for available_env in self.available_environments:
+                    exploded_roles.append(role_match.group(1) + "-" + available_env + ":" + role_match.group(2))
+        return exploded_roles
+
     def __validate_order_of_rule_specs(self):
         orders = sorted([rule.order for rule in self.rule_specs])
         if not len(orders) == len(set(orders)):
@@ -121,6 +143,15 @@ class Rules:
             raise Exception("First rule has to have no 1. ({})".format(orders))
         if not orders[-1] == len(orders):
             raise Exception("Rules have to be ordered strictly increasing. ({})".format(orders))
+
+    def __validate_role_specs(self):
+        for role_spec in self.role_specs:
+            for role in role_spec.roles:
+                env_match = re.search('.*-(.+?):.*', role)
+                if env_match:
+                    env = env_match.group(1)
+                    if not env in self.available_environments:
+                        raise Exception("Found unknown environment {} in role_specification: {}".format(env, role_spec))
 
     def __create_kill_list(self):
         rules_spec_names = [rule.name for rule in self.rule_specs]
