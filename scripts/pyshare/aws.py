@@ -22,11 +22,11 @@ from database import Database
 from deploy import deploy
 from ndla_boto3 import AWSClient
 from ndla_utils import milestone_message, env_folders, autocomplete, fail_with_message, \
-    warning_message, password_with_length, error_message, cd, get_all_aws_components, environment_state_path,\
-    get_selection, check_deploy_branch
+    warning_message, password_with_length, error_message, cd, get_all_aws_components, \
+    get_selection, check_deploy_branch, info_message
 from s3 import S3
 from ssh_utils import NDLASSHTunnel, get_running_ec2_instances, format_server_list
-from terraform_output import TerraformOutput
+from Terraform import TerraformOutput, TerraformWorkspace
 import grafana
 import docker_version
 
@@ -64,13 +64,13 @@ def _get_name_tag(tags):
 def _handle_domain(env_name, action, dns_name=None):
     cprint("\nEditing main DNS", attrs=['bold'])
     if dns_name is None:
-        dns_name = TerraformOutput(environment_state_path(env_name)).get('public_dns_name')
+        dns_name = TerraformOutput(env_name).get('public_dns_name')
 
     change_batch = {'Changes': [{'Action': action, 'ResourceRecordSet': {'Name': dns_name, 'Type': 'NS', 'TTL': 60}}]}
 
     if action != 'DELETE':
         # Gets nameservers from current env before logging into prod
-        nameservers = TerraformOutput(environment_state_path(env_name)).get('public_nameservers')
+        nameservers = TerraformOutput(env_name).get('public_nameservers')
         resource_records = map(lambda x: {'Value': x}, nameservers)
         change_batch['Changes'][0]['ResourceRecordSet']['ResourceRecords'] = resource_records
 
@@ -96,24 +96,18 @@ def _tfstate_exists_remote(env_name):
 
 
 def _initlalize_local_state(env_name):
-    env_path = environment_state_path(env_name)
+    if env_name not in TerraformWorkspace.workspaces(settings.terraform_env_dir):
+        if not confirm("Workspace '{}' does not exist. Would you like to create it?".format(env_name), default=False):
+            sys.exit(1)
+        TerraformWorkspace.new_workspace(settings.terraform_env_dir, env_name)
 
-    if not os.path.isdir(env_path):
-        if not _tfstate_exists_remote(env_name):
-            if not confirm("The environment {} does not exist. Do you wish to create it?".format(env_name),
-                           default=False):
-                fail_with_message("Aborting..")
-
-        os.mkdir(env_path)
-
-    with cd(env_path):
+    with TerraformWorkspace.in_workspace(settings.terraform_env_dir, env_name):
         call(["terraform", "init",
               "-backend-config=bucket={}".format(settings.s3_bucket_terraform_state_files_name),
-              "-backend-config=key={}.terraform.tfstate".format(env_name),
+              "-backend-config=key=terraform.tfstate",
               "-backend-config=region=eu-central-1",
               "-backend-config=encrypt=true",
-              settings.terraform_env_dir])
-
+             ])
 
 def _call_terraform_on_env(command, env_name, new_components):
     if env_name == settings.production_environment and command in ["apply"]:
@@ -133,17 +127,17 @@ def _call_terraform_on_env(command, env_name, new_components):
 
     old_dns_name = ''
     if command == 'destroy':
-        old_dns_name = TerraformOutput(environment_state_path(env_name)).get('public_dns_name')
+        old_dns_name = TerraformOutput(env_name).get('public_dns_name')
 
     if command in ["plan", "apply"]:
         _generate_lambda_function_zip_files()
 
-    env_path = os.path.join(settings.environments_path, env_name)
-    with cd(env_path):
-        call(shlex.split("terraform get") + [settings.terraform_env_dir])
+    with TerraformWorkspace.in_workspace(settings.terraform_env_dir, env_name):
+        info_message("Current workspace: {}".format(TerraformWorkspace.current_workspace()))
+        call(shlex.split("terraform get"))
 
         terraform_variables = _generate_terraform_variables(env_name, new_components)
-        command_str = " ".join(["terraform", command] + terraform_variables + [settings.terraform_env_dir])
+        command_str = " ".join(["terraform", command] + terraform_variables)
         call(shlex.split(command_str))
 
     if command == "apply":
@@ -279,7 +273,7 @@ def _prepare_monitoring(env_name):
     if env_name != "test":
         return {}
 
-    grafana_access_keys = TerraformOutput(environment_state_path(env_name)).grafana()
+    grafana_access_keys = TerraformOutput(env_name).grafana()
     if not grafana_access_keys:
         return {}
 
@@ -309,7 +303,7 @@ def _prepare_secrets(env_name, db_secrets, monitoring_secrets):
 def _prepare_databases(env_name):
     db_properties = {}
     cprint("\nPreparing databases", attrs=['bold'])
-    databases = TerraformOutput(environment_state_path(env_name)).databases()
+    databases = TerraformOutput(env_name).databases()
 
     for db_name, db_details in databases.items():
         user_password = password_with_length(15)
@@ -347,7 +341,7 @@ def _prepare_component_secrets(env_name):
 
 def _setup_api_gateway(env_name):
     cprint("\nPreparing api-gateway", attrs=['bold'])
-    endpoints = TerraformOutput(environment_state_path(env_name)).endpoints()
+    endpoints = TerraformOutput(env_name).endpoints()
     try:
         with NDLASSHTunnel(env_name, "api-gateway", "localhost", 8001) as tunnel:
             api_gateway = ApiGateway(env_name, tunnel)
