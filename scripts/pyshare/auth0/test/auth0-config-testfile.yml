@@ -57,6 +57,12 @@ system_roles:
     client_names:
       - swagger
 
+  content-import:
+    roles:
+      - images:write
+    client_names:
+      - content-import
+
 rules:
   1:
     name: Test rule 1
