@@ -6,21 +6,44 @@ from ..ndla_utils import warning_message, milestone_message, error_message
 
 
 class Wt:
-    last_verified_wt_version = '6.2.1'
+    last_verified_wt_version = '6.5.1'
 
     def __init__(self):
         try:
-            response = check_output(shlex.split("wt -v")).strip()
+            installed_version = check_output(shlex.split("wt -v")).strip()
         except OSError as e:
             error_message("You don't seem to have WT installed. Please run the commands specified in the auth0 doc for the ndla account here:\n"
                           "https://manage.auth0.com/#/tenant/webtasks\n\n"
-                          "It should look something like this:"
+                          "It should look something like this:\n"
                           "npm install -g wt-cli\n"
                           "wt init --container \"ndla\" --url \"https://sandbox-eu.it.auth0.com\" --token \"A_VALID_TOKEN_FROM_THE_SITE_DOC\" -p \"ndla-eu\"")
             raise e
-        if not response == self.last_verified_wt_version:
+
+        wt_conf = {}
+        profile_output = check_output(shlex.split("wt profile ls")).splitlines()
+
+        if len(profile_output) > 4:
+            error_message("You seem to have more than one profile configured for wt. The script doesn't support that. Please make sure you only have the right one configured\n"
+                          "Profile output:\n{}".format(check_output(shlex.split("wt profile ls"))))
+            raise Exception
+
+        for line in profile_output:
+            if not line[0] == '*':
+                values = line.split(': ')
+                wt_conf[values[0].strip()] = values[1].strip()
+        if not wt_conf['URL'] == 'https://sandbox-eu.it.auth0.com' or not wt_conf['Container'] == 'ndla':
+            error_message("Your wt-cli seems to be configured wrong. Outputted profile data:\n"
+                          "{}\n"
+                          "Please delete all your profiles using 'wt profile nuke', and reconfigure using the commands specified in the auth0 doc for the ndla account here:\n"
+                          "https://manage.auth0.com/#/tenant/webtasks\n\n"
+                          "It should look something like this:\n"
+                          "wt init --container \"ndla\" --url \"https://sandbox-eu.it.auth0.com\" --token \"A_VALID_TOKEN_FROM_THE_SITE_DOC\" -p \"ndla-eu\"".format(
+                            check_output(shlex.split("wt profile ls"))))
+            raise Exception
+
+        if not installed_version == self.last_verified_wt_version:
             warning_message("You have WT version {} installed. The script is verified with version {}. If any trouble, please synchronize these...".format(
-                response, self.last_verified_wt_version))
+                installed_version, self.last_verified_wt_version))
         else:
             milestone_message("WT checked ok")
 
