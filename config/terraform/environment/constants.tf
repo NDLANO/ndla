@@ -18,7 +18,7 @@ data "terraform_remote_state" "tfstate_files" {
   config {
     bucket = "terraform-state-files.ndla"
     encrypt = true
-    key = "${var.env_name}.terraform.tfstate"
+    key = "terraform.tfstate"
     region = "eu-central-1"
   }
 }
