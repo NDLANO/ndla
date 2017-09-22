@@ -96,18 +96,18 @@ def _tfstate_exists_remote(env_name):
 
 
 def _initlalize_local_state(env_name):
-    if env_name not in TerraformWorkspace.workspaces(settings.terraform_env_dir):
-        if not confirm("Workspace '{}' does not exist. Would you like to create it?".format(env_name), default=False):
-            sys.exit(1)
-        TerraformWorkspace.new_workspace(settings.terraform_env_dir, env_name)
-
-    with TerraformWorkspace.in_workspace(settings.terraform_env_dir, env_name):
+    with cd(settings.terraform_env_dir):
         call(["terraform", "init",
               "-backend-config=bucket={}".format(settings.s3_bucket_terraform_state_files_name),
               "-backend-config=key=terraform.tfstate",
               "-backend-config=region=eu-central-1",
               "-backend-config=encrypt=true",
              ])
+
+    if env_name not in TerraformWorkspace.workspaces(settings.terraform_env_dir):
+        if not confirm("Workspace '{}' does not exist. Would you like to create it?".format(env_name), default=False):
+            sys.exit(1)
+        TerraformWorkspace.new_workspace(settings.terraform_env_dir, env_name)
 
 def _call_terraform_on_env(command, env_name, new_components):
     if env_name == settings.production_environment and command in ["apply"]:
