@@ -123,6 +123,12 @@ clients:
       - client_credentials
     grant_api: ndla_system
 
+available_environments:
+  # The environments which are allowed in roles, and thus the list of environments a role without environment suffix are "exploded" to
+  - test
+  - staging
+  - prod
+
 personal_roles:
   # Roles without environment suffix, gives access in all environments
   admins:

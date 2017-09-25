@@ -27,11 +27,17 @@ clients:
       - read:client_grants
       - create:client_grants
 
+available_environments:
+  # The environments which are allowed in roles, and thus the list of environments a role without environment suffix are "exploded" to
+  - test
+  - staging
+  - prod
+
 personal_roles:
   admins:
     roles:
-      - images:write
-      - articles:write
+      - images-staging:write
+      - articles-staging:write
     emails:
       - ***REMOVED***
       - ***REMOVED***
@@ -50,6 +56,12 @@ system_roles:
       - listing-test:write
     client_names:
       - swagger
+
+  content-import:
+    roles:
+      - images:write
+    client_names:
+      - content-import
 
 rules:
   1:
