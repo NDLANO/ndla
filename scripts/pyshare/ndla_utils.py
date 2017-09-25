@@ -1,18 +1,19 @@
-import fabric.api
+import csv
 import os
-import sys
 import random
 import string
-import yaml
+
 import datetime
-from time import time
+import fabric.api
+import sys
+import yaml
 from fabric.context_managers import shell_env
 from fabric.contrib.console import confirm
-from termcolor import colored
-import csv
 from git import Repo
+from termcolor import colored
+from time import time
+
 import ndla_settings as settings
-from ssh_utils import NDLASSHTunnel
 
 
 def get_local_bind_port(component):
@@ -108,8 +109,10 @@ def milestone_message(message):
 def warning_message(message):
     print colored(u">>> {}".format(message), "yellow")
 
+
 def info_message(message):
     print colored(u">>> {}".format(message), "white", attrs=["bold"])
+
 
 class cd:
     def __init__(self, path):
@@ -124,7 +127,7 @@ class cd:
 
 
 class ProgressReport:
-    def __init__(self, print_progress_for_every_n_item = 10):
+    def __init__(self, print_progress_for_every_n_item=10):
         self.__items_processed = 0
 
         self.__print_progress_for_every_n_item = print_progress_for_every_n_item
@@ -165,6 +168,8 @@ class ProgressReport:
                                                                                                                   duration,
                                                                                                                   tempo,
                                                                                                                   estimate)
+
+
 # Make the user select a number in the range start-end.
 # If the user passes an empty line, default is returned
 def get_selection(message, start, end, default=0):
@@ -213,4 +218,3 @@ def read_csv_file(filename):
         headers = rows.pop(0)
 
         return [__row_to_dict(row, headers) for row in rows]
-

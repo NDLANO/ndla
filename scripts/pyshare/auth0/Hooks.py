@@ -1,9 +1,10 @@
 import json
 
+import re
 import yaml
 
 from .. import ndla_settings as settings
-from ..ndla_utils import warning_message, info_message, milestone_message, error_message
+from ..ndla_utils import warning_message, info_message, milestone_message
 
 
 class HookDetail:
@@ -41,7 +42,10 @@ class Hooks:
     def config(self, dry_run, verbose):
         self.__read_hooks_from_spec(settings.auth0_config_file)
         self.__read_roles_from_spec(settings.auth0_config_file)
+        self.__read_available_environments_from_spec(settings.auth0_config_file)
         self.__validate_hook_name()
+        self.__validate_client_names(settings.auth0_config_file)
+        self.__validate_role_specs()
         self.__replace_info_in_script()
         self.__get_registered_hooks()
         self.__create_kill_list()
@@ -74,14 +78,13 @@ class Hooks:
     def __read_roles_from_spec(self, file):
         with open(file, 'r') as stream:
             yml = yaml.load(stream)
-            if yml and yml["roles"]:
-                roles = dict(yml["roles"])
+            if yml and yml["system_roles"]:
+                roles = dict(yml["system_roles"])
                 for key in roles.keys():
                     item = roles[key]
                     client_roles = item.get("roles")
                     clients = item.get("client_names")
-                    if clients and client_roles:
-                        self.role_specs.append(ClientRoleDetail(client_roles, clients))
+                    self.role_specs.append(ClientRoleDetail(client_roles, clients))
 
     def __read_hooks_from_spec(self, file):
         with open(file, 'r') as stream:
@@ -94,12 +97,36 @@ class Hooks:
 
                 self.hook_specs.append(HookDetail(name, script, script_override_roles))
 
+    def __read_available_environments_from_spec(self, file):
+        with open(file, 'r') as stream:
+            yml = yaml.load(stream)
+            if yml and yml["available_environments"]:
+                self.available_environments = yml["available_environments"]
+
     def __validate_hook_name(self):
         for hook in self.hook_specs:
             if ' ' in hook.name:
                 raise Exception("Hook name is not allowed to contain blanks. ({})".format(hook.name))
             if not hook.name.islower():
                 raise Exception("Hook name must only contain lowercase letters. ({})".format(hook.name))
+
+    def __validate_client_names(self, file):
+        specified_client_names = self.__get_client_names_from_spec(file)
+        for role_spec in self.role_specs:
+            for client_name in role_spec.client_names:
+                if client_name not in specified_client_names:
+                    raise Exception("Client name {} in system_role is not among the specified clients. (Specified client names {})".format(client_name, specified_client_names))
+
+    def __get_client_names_from_spec(self, file):
+        names = []
+        with open(file, 'r') as stream:
+            yml = yaml.load(stream)
+            if yml and yml["clients"]:
+                clients = dict(yml["clients"])
+                for client_name in clients.keys():
+                    item = clients[client_name]
+                    names.append(item.get("name"))
+        return names
 
     def __replace_info_in_script(self):
         hooks = [hook for hook in self.hook_specs if hook.script_override_roles]
@@ -110,7 +137,7 @@ class Hooks:
                     client_roles = client_structure.get(client_name)
                     if not client_roles:
                         client_roles = []
-                    for role_spec_role in role_spec.roles:
+                    for role_spec_role in self.__explode_roles(role_spec.roles):
                         client_roles.append(role_spec_role)
                     client_structure[client_name] = list(set(client_roles))
 
@@ -119,6 +146,35 @@ class Hooks:
                 role_list.append("{client_name: '" + client_name + "', roles: " + str(client_structure[client_name]) + "}")
 
             hook.script = hook.script.replace("// Inserting generated list from role definitions here", ',\n      '.join(role_list))
+
+    def __explode_roles(self, roles):
+        exploded_roles = []
+        for role in roles:
+            env_separator_match = re.search('.*-.*', role)
+            if env_separator_match:
+                exploded_roles.append(role)
+            else:
+                role_match = re.search('(.+?):(.+?)$', role)
+                for available_env in self.available_environments:
+                    exploded_roles.append(role_match.group(1) + "-" + available_env + ":" + role_match.group(2))
+        return exploded_roles
+
+    def __validate_role_specs(self):
+        for role_spec in self.role_specs:
+            for role in role_spec.roles:
+                if not role.count(':') == 1:
+                    raise Exception("Misconfigured role_specification: {}. Role value should only have one ':'".format(role_spec))
+                if role.count('-') > 1:
+                    raise Exception("Misconfigured role_specification: {}. Role value should have at most one '-'".format(role_spec))
+                if role.index(':') == 0:
+                    raise Exception("Misconfigured role_specification: {}. Role value must have a client name before ':'".format(role_spec))
+                if role.index(':') == len(role) - 1:
+                    raise Exception("Misconfigured role_specification: {}. Role value must have a role name after ':'".format(role_spec))
+                env_match = re.search('.*-(.+):.*', role)
+                if env_match:
+                    env = env_match.group(1)
+                    if not env in self.available_environments:
+                        raise Exception("Found unknown environment {} in role_specification: {}".format(env, role_spec))
 
     def __create_kill_list(self):
         hook_spec_names = [hook.name for hook in self.hook_specs]

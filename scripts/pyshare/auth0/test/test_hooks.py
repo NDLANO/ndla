@@ -143,13 +143,92 @@ class HookCorrectTest(unittest.TestCase):
 
 
 class InsertRolesInHookTest(unittest.TestCase):
-    hooks = Hooks(Mock())
-    correct_script = "/**\n@param {object} client - information about the client\n@param {string} client.name - name of client\n@param {string} client.id - client id\n@param {string} client.tenant - Auth0 tenant name\n@param {object} client.metadata - client metadata\n@param {array|undefined} scope - array of strings representing the scope claim or undefined\n@param {string} audience - token's audience claim\n@param {object} context - additional authorization context\n@param {object} context.webtask - webtask context\n@param {function} cb - function (error, accessTokenClaims)\n*/\nmodule.exports = function(client, scope, audience, context, cb) {\n  var access_token = {};\n  access_token.scope = scope;\n\n  var addSystemRolesToUser = function (client, cb) {\n    var systemRoles = [\n      {client_name: 'swagger', roles: ['listing-test:write', 'audio-test:write', 'images-test:write', 'articles-test:write']}\n    ];\n\n    var systemRole = systemRoles.find(function (key) {\n      return key.client_name.toLowerCase() === client.name.toLowerCase();\n    });\n\n    if (systemRole) {\n      cb(null, systemRole.roles);\n    } else {\n      cb(null, []);\n    }\n  };\n\n  addSystemRolesToUser(client, function (err, roles) {\n    if (err) {\n      cb(err);\n    } else {\n      access_token.scope.push(roles);\n      cb(null, access_token);\n    }\n  });\n};\n\n"
+    hooks = None
+    correct_script_first_part = "/**\n@param {object} client - information about the client\n@param {string} client.name - name of client\n@param {string} client.id - client id\n@param {string} client.tenant - Auth0 tenant name\n@param {object} client.metadata - client metadata\n@param {array|undefined} scope - array of strings representing the scope claim or undefined\n@param {string} audience - token's audience claim\n@param {object} context - additional authorization context\n@param {object} context.webtask - webtask context\n@param {function} cb - function (error, accessTokenClaims)\n*/\nmodule.exports = function(client, scope, audience, context, cb) {\n  var access_token = {};\n  access_token.scope = scope;\n\n  var addSystemRolesToUser = function (client, cb) {\n    var systemRoles = [\n      "
+    correct_script_role_part = None
+    correct_script_last_part = "    ];\n\n    var systemRole = systemRoles.find(function (key) {\n      return key.client_name.toLowerCase() === client.name.toLowerCase();\n    });\n\n    if (systemRole) {\n      cb(null, systemRole.roles);\n    } else {\n      cb(null, []);\n    }\n  };\n\n  addSystemRolesToUser(client, function (err, roles) {\n    if (err) {\n      cb(err);\n    } else {\n      access_token.scope.push(roles);\n      cb(null, access_token);\n    }\n  });\n};\n\n"
+    correct_script = None
 
     def setup_method(self, method):
+        self.hooks = Hooks(Mock())
+        self.hooks.hook_specs = []
+        self.hooks.role_specs = []
         self.hooks._Hooks__read_hooks_from_spec(os.path.join(settings.ndla_deploy_path, "scripts/pyshare/auth0/test/auth0-config-testfile.yml"))
         self.hooks._Hooks__read_roles_from_spec(os.path.join(settings.ndla_deploy_path, "scripts/pyshare/auth0/test/auth0-config-testfile.yml"))
+        self.hooks._Hooks__read_available_environments_from_spec(os.path.join(settings.ndla_deploy_path, "scripts/pyshare/auth0/test/auth0-config-testfile.yml"))
+        self.correct_script_role_part = "{client_name: 'content-import', roles: ['images-test:write', 'images-prod:write', 'images-staging:write']},\n      " \
+                                        "{client_name: 'swagger', roles: ['listing-test:write', 'audio-test:write', 'images-test:write', 'articles-test:write']}\n"
+        self.correct_script = self.correct_script_first_part + self.correct_script_role_part + self.correct_script_last_part
 
     def test_replace_info_in_script(self):
         self.hooks._Hooks__replace_info_in_script()
         assert self.correct_script == self.hooks.hook_specs[0].script
+
+    def test_add_exploding_correct(self):
+        self.hooks.role_specs[1].roles = ['listing:write']
+        self.hooks._Hooks__replace_info_in_script()
+        self.correct_script_role_part = "{client_name: 'content-import', roles: ['images-test:write', 'images-prod:write', 'images-staging:write']},\n      " \
+                                        "{client_name: 'swagger', roles: ['listing-test:write', 'listing-staging:write', 'listing-prod:write']}\n"
+        self.correct_script = self.correct_script_first_part + self.correct_script_role_part + self.correct_script_last_part
+        assert self.correct_script == self.hooks.hook_specs[0].script
+
+    def test_remove_exploding_correct(self):
+        self.hooks.role_specs[0].roles = ['articles-test:publish']
+        self.hooks._Hooks__replace_info_in_script()
+        self.correct_script_role_part = "{client_name: 'content-import', roles: ['articles-test:publish']},\n      " \
+                                        "{client_name: 'swagger', roles: ['listing-test:write', 'audio-test:write', 'images-test:write', 'articles-test:write']}\n"
+        self.correct_script = self.correct_script_first_part + self.correct_script_role_part + self.correct_script_last_part
+        assert self.correct_script == self.hooks.hook_specs[0].script
+
+
+class ValidateRolesSpecificationTest(unittest.TestCase):
+    hooks = None
+
+    def setup_method(self, method):
+        self.hooks = Hooks(Mock())
+        self.hooks._Hooks__read_roles_from_spec(os.path.join(settings.ndla_deploy_path, "scripts/pyshare/auth0/test/auth0-config-testfile.yml"))
+        self.hooks._Hooks__read_available_environments_from_spec(os.path.join(settings.ndla_deploy_path, "scripts/pyshare/auth0/test/auth0-config-testfile.yml"))
+
+    def test_normal_ok(self):
+        # Tests that noe exception is raised
+        self.hooks._Hooks__validate_role_specs()
+
+    def test_wrong_environment_suffix(self):
+        self.hooks.role_specs[0].roles = ['images-tull:write']
+        with pytest.raises(Exception):
+            self.hooks._Hooks__validate_role_specs()
+
+    def test_environment_suffix_ok(self):
+        self.hooks.role_specs[0].roles = ['images-test:write']
+        # Tests that noe exception is raised
+        self.hooks._Hooks__validate_role_specs()
+
+    def test_no_environment_suffix(self):
+        self.hooks.role_specs[0].roles = ['images:write']
+        # Tests that noe exception is raised
+        self.hooks._Hooks__validate_role_specs()
+
+    def test_missing_delimiter(self):
+        self.hooks.role_specs[0].roles = ['tull']
+        with pytest.raises(Exception):
+            self.hooks._Hooks__validate_role_specs()
+
+    def test_multiple_delimiters(self):
+        self.hooks.role_specs[0].roles = ['tull1:tull2:tull3']
+        with pytest.raises(Exception):
+            self.hooks._Hooks__validate_role_specs()
+
+    def test_multiple_env_delimiters(self):
+        self.hooks.role_specs[0].roles = ['tull1-tull2-tull3:write']
+        with pytest.raises(Exception):
+            self.hooks._Hooks__validate_role_specs()
+
+    def test_missing_role_name(self):
+        self.hooks.role_specs[0].roles = ['tull1-test:']
+        with pytest.raises(Exception):
+            self.hooks._Hooks__validate_role_specs()
+
+    def test_missing_client_name(self):
+        self.hooks.role_specs[0].roles = [':tull']
+        with pytest.raises(Exception):
+            self.hooks._Hooks__validate_role_specs()

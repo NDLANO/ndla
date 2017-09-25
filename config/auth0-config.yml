@@ -20,6 +20,8 @@ clients:
       - https://learningpath-frontend.staging.api.ndla.no/login/silent-callback
       - https://learningpath-frontend.api.ndla.no/login/success
       - https://learningpath-frontend.api.ndla.no/login/silent-callback
+      - https://beta.sti.ndla.no/login/success
+      - https://beta.sti.ndla.no/login/silent-callback
       - http://10.0.2.2:3000/login/success
       - http://10.0.2.2:3000/login/silent-callback
       - http://10.170.19.207:3000/login/success
@@ -39,6 +41,8 @@ clients:
       - https://learningpath-frontend.staging.api.ndla.no/
       - https://learningpath-frontend.api.ndla.no/login
       - https://learningpath-frontend.api.ndla.no/
+      - https://beta.sti.ndla.no/login
+      - https://beta.sti.ndla.no/
       - http://10.0.2.2:3000/
       - http://10.170.19.207:3000/
       - https://editorial-frontend.test.api.ndla.no/
@@ -56,6 +60,7 @@ clients:
     jwt_alg: HS256
     grant_types:
       - client_credentials
+    grant_api: https://ndla.eu.auth0.com/api/v2/
     grants:
       - read:client_grants
       - create:client_grants
@@ -74,7 +79,57 @@ clients:
       - delete:rules
       - create:rules
 
-roles:
+  swagger:
+    name: swagger
+    description: Client for swagger doc
+    app_type: non_interactive
+    token_endpoint_auth_method: client_secret_post
+    jwt_lifetime_seconds: 36000
+    jwt_alg: HS256
+    grant_types:
+      - client_credentials
+    grant_api: ndla_system
+
+  content-import:
+    name: content-import
+    description: Client for importing content from existing environment
+    app_type: non_interactive
+    token_endpoint_auth_method: client_secret_post
+    jwt_lifetime_seconds: 36000
+    jwt_alg: HS256
+    grant_types:
+      - client_credentials
+    grant_api: ndla_system
+
+  editorial-frontend:
+    name: editorial-frontend
+    description: Client for editorial-frontend without auth
+    app_type: non_interactive
+    token_endpoint_auth_method: client_secret_post
+    jwt_lifetime_seconds: 36000
+    jwt_alg: HS256
+    grant_types:
+      - client_credentials
+    grant_api: ndla_system
+
+  netlife:
+    name: netlife
+    description: Client for netlife
+    app_type: non_interactive
+    token_endpoint_auth_method: client_secret_post
+    jwt_lifetime_seconds: 36000
+    jwt_alg: HS256
+    grant_types:
+      - client_credentials
+    grant_api: ndla_system
+
+available_environments:
+  # The environments which are allowed in roles, and thus the list of environments a role without environment suffix are "exploded" to
+  - test
+  - staging
+  - prod
+
+personal_roles:
   # Roles without environment suffix, gives access in all environments
   admins:
     roles:
@@ -82,7 +137,7 @@ roles:
       - articles:write
     emails:
       - ***REMOVED***
-      - ***REMOVED***
+
   publishers:
     roles:
       - articles:publish
@@ -90,6 +145,22 @@ roles:
       - ***REMOVED***
       - ***REMOVED***
 
+  knowit:
+    roles:
+      - images:write
+      - audio:write
+      - articles:write
+      - listing:write
+    emails:
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+
+system_roles:
+  # Roles without environment suffix, gives access in all environments
   swagger:
     roles:
       - images-test:write
@@ -99,6 +170,30 @@ roles:
     client_names:
       - swagger
 
+  content-import:
+    roles:
+      - images:write
+      - audio:write
+      - articles:write
+      - listing:write
+    client_names:
+      - content-import
+
+  editorial-frontend:
+    roles:
+      - articles:write
+    client_names:
+      - editorial-frontend
+
+  netlife:
+    roles:
+      - images-staging:write
+      - audio-staging:write
+      - articles-staging:write
+      - listing-staging:write
+      - taxonomy-staging:write
+    client_names:
+      - netlife
 
 rules:
 # Rule keys must be numerical ordered from 1 upwards, and represents the order in which they are evaluated
