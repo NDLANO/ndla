@@ -4,6 +4,7 @@ import argparse
 import git
 import os
 import re
+import tempfile
 from fabric.api import local
 from fabric.context_managers import lcd
 from tabulate import tabulate
@@ -22,9 +23,9 @@ def _verify_clean_git_repo(component_dir):
         raise RuntimeError("{} has uncommited changes. Aborting release.".format(component_dir))
 
 
-def _release_migration_api(codedeploy_path, head_commit_id):
+def _release_migration_api(release_dir, head_commit_id):
     oldcwd = os.getcwd()
-    os.chdir(codedeploy_path)
+    os.chdir(release_dir)
 
     with SFTPClient(settings.migration_host, settings.migration_user) as sftp:
         sftp.chdir(settings.migration_releases_directory)
@@ -43,6 +44,10 @@ def _release_migration_api(codedeploy_path, head_commit_id):
 
     os.chdir(oldcwd)
 
+def _create_new_release_directory():
+    release_dir = tempfile.mkdtemp()
+    local("cp -r {}/* {}/".format(os.path.join(settings.config_path, "codedeploy"), release_dir))
+    return release_dir
 
 def _release(component):
     if not component in _get_releasable_components():
@@ -50,7 +55,6 @@ def _release(component):
     milestone_message("Releasing component {}".format(component))
     component_name = component.replace("ndla/", "")
     component_dir = os.path.join(settings.ndla_home_path, component_name)
-    codedeploy_path = os.path.join(settings.config_path, "codedeploy")
     _verify_clean_git_repo(component_dir)
 
     if not os.path.isfile(os.path.join(component_dir, "build.sh")):
@@ -61,31 +65,27 @@ def _release(component):
     if S3(settings.s3_bucket_codedeploy_name).file_exists(release_file_name):
         fail_with_message("A version with the same git hash has already been released. In order to avoid rollback-collisions every release has to have a unique name and thus only one release pr. git-hash")
 
+    release_dir = _create_new_release_directory()
     with lcd(component_dir):
         milestone_message("Building component {}".format(component))
         local("./build.sh {}".format(head_commit_id))  # Commit id of HEAD as tag
-        local("docker save -o {}/image.tar ndla/{}:{}".format(codedeploy_path, component, head_commit_id))
-        local("gzip -f {}/image.tar".format(codedeploy_path))
+        local("docker save -o {}/image.tar ndla/{}:{}".format(release_dir, component, head_commit_id))
+        local("gzip -f {}/image.tar".format(release_dir))
 
-        with open("{}/deploy_environment.env".format(codedeploy_path), "w") as f:
+        with open("{}/deploy_environment.env".format(release_dir), "w") as f:
             f.write("TAG=%s\n" % head_commit_id)
             f.write("COMPONENT_NAME=%s\n" % (component_name))
 
-        local("cp {}.yml {}/docker-compose.yml".format(os.path.join(settings.remote_docker_config_folder, component),
-                                                       codedeploy_path))
-        local("cp {}/standard-component.yml {}/standard-component.yml".format(settings.remote_docker_config_folder,
-                                                                              codedeploy_path))
+        local("cp {}.yml {}/docker-compose.yml".format(os.path.join(settings.remote_docker_config_folder, component), release_dir))
+        local("cp {}/standard-component.yml {}/standard-component.yml".format(settings.remote_docker_config_folder, release_dir))
 
     if component == "migration-api":
-        _release_migration_api(codedeploy_path, head_commit_id)
+        _release_migration_api(release_dir, head_commit_id)
     else:
-        with lcd(codedeploy_path):
+        with lcd(release_dir):
             milestone_message("Uploading component to S3")
-            Push().push("{}/.".format(codedeploy_path), settings.s3_bucket_codedeploy_name, release_file_name)
-            local("rm image.tar.gz")
-            local("rm docker-compose.yml")
-            local("rm standard-component.yml")
-            local("rm deploy_environment.env")
+            Push().push("{}/.".format(release_dir), settings.s3_bucket_codedeploy_name, release_file_name)
+            local("rm -rf {}".format(release_dir))
     milestone_message("Component released")
 
 
