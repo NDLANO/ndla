@@ -273,13 +273,22 @@ rules:
       }
 
   3:
+    name: Add user name to access token
+    script: |+
+      function (user, context, callback) {
+        context.accessToken = context.accessToken || {};
+        context.accessToken['https://ndla.no/user_name'] = user.name;
+        callback(null, user, context);
+      }
+
+  4:
     name: Add roles to user
     # Content of userRoles is generated when script is uploaded, filling in information from roles-section
     script_override_roles: true
     script: |+
       function (user, context, callback) {
         user.app_metadata = user.app_metadata || {};
-        context.accessToken = context.accessToken || {};
+      //  context.accessToken = context.accessToken || {};
 
         var addRolesToUser = function (user, cb) {
           var userRoles = [
@@ -301,8 +310,8 @@ rules:
           if (err) {
             callback(err);
           } else {
-            context.accessToken.scope = context.accessToken.scope || [];
-            context.accessToken.scope = context.accessToken.scope.concat(roles);
+      //      context.accessToken.scope = context.accessToken.scope || [];
+      //      context.accessToken.scope = context.accessToken.scope.concat(roles);
             user.app_metadata.roles = roles;
             auth0.users.updateAppMetadata(user.user_id, user.app_metadata)
               .then(function () {
