@@ -17,6 +17,7 @@ if environments_path is not None and not os.path.exists(environments_path):
 
 config_path = os.path.join(ndla_deploy_path, "config") if ndla_deploy_path is not None else None
 secrets_path = os.path.join(config_path, "secrets") if config_path is not None else None
+codedeploy_path = os.path.join(config_path, "codedeploy")
 local_docker_config_file = os.path.join(config_path, "docker/local/all.yml")
 remote_docker_config_folder = os.path.join(config_path, "docker/remote")
 kong_config_file = os.path.join(config_path, "api-gateway-config.yml")
