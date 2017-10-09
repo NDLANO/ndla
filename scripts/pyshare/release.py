@@ -46,7 +46,7 @@ def _release_migration_api(release_dir, head_commit_id):
 
 def _create_new_release_directory():
     release_dir = tempfile.mkdtemp()
-    local("cp -r {}/* {}/".format(os.path.join(settings.config_path, "codedeploy"), release_dir))
+    local("cp -r {}/* {}/".format(settings.codedeploy_path, release_dir))
     return release_dir
 
 def _release(component):
