@@ -1,4 +1,5 @@
 from json import dumps, loads
+from fabric.contrib.console import confirm
 from ..ApiClients import TaxonomyApiClient, ArticleApiInternClient, LearningpathInternApiClient
 from ..ndla_utils import warning_message, milestone_message, info_message
 
@@ -7,6 +8,7 @@ class TaxonomyMapping:
         self.__cli = TaxonomyApiClient(settings["env"])
         self.__article_cli = ArticleApiInternClient(settings["env"])
         self.__learningpath_cli = LearningpathInternApiClient(settings["env"])
+        self.force_overwrite_content_uri = settings["force-overwrite"]
 
     def __get_article_id(self, external_id):
         ret = self.__article_cli.get_new_id_from_old(external_id)
@@ -65,16 +67,20 @@ class TaxonomyMapping:
             self.__update_mapping("topic_article", self.ResourceUrn(topic["id"]), topic, self.__cli.update_topic)
 
     def __update_mapping(self, resource_type, resource_urn, resource, update_resource_cb):
-        if resource["contentUri"]:
-            milestone_message("content uri for {} {} is already set - skipping".format(resource_type, resource_urn))
-            return
-
         api_id = self.__get_api_id(resource_type, resource_urn.id)
         if not api_id:
             warning_message("Failed to update content uri for {} {} because api id can not be found (article could not be imported, or learningpath is not yet imported)".format(resource_type, resource_urn))
             return
 
         new_content_uri = "urn:{}:{}".format("learningpath" if resource_type == "learning-path" else "article", api_id)
+        old_content_uri = resource.get("contentUri", None)
+        if old_content_uri and not self.force_overwrite_content_uri:
+            milestone_message("content uri for {} {} is already set to '{}' - skipping".format(resource_type, resource_urn, old_content_uri))
+            return
+        elif old_content_uri == new_content_uri:
+            milestone_message("content uri for {} {} is already set to correct value".format(resource_type, resource_urn))
+            return
+
         resource["contentUri"] = new_content_uri
 
         update_status = update_resource_cb(resource_urn.urn, resource)
