@@ -88,7 +88,7 @@ resource "aws_autoscaling_notification" "slack_autoscaling_notifier" {
 # ELB for autoscaling group
 #
 data "aws_iam_server_certificate" "cert" {
-  name = "${var.certificate_name}"
+  name_prefix = "${var.certificate_name_prefix}"
   latest = true
 }
 
