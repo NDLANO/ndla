@@ -35,6 +35,7 @@ def main(main_args):
 
         parser.add_argument("-d", "--disable-mapping", action="store_true", help="Disable taxonomy mapping after article import")
         parser.add_argument("-T", "--theme", help="For importing a named theme")
+        parser.add_argument("-F", "--force-overwrite", action="store_true", help="Force overwrite content URIs in taxonomy mapping")
 
         subject_or_file = parser.add_mutually_exclusive_group()
         subject_or_file.add_argument("-s", "--subject_id", help="The subject id to import")
@@ -64,7 +65,7 @@ def main(main_args):
 
         return {"task": tasks[args.task], "types_to_import": types_to_import, "env": args.environment,
                 "subject_id": args.subject_id, "file": args.file, "reimport_all": args.reimport_all,
-                "disable-mapping": args.disable_mapping, "theme": args.theme}
+                "disable-mapping": args.disable_mapping, "theme": args.theme, "force-overwrite": args.force_overwrite}
 
     settings = parse_arguments()
     settings["task"](settings).start()
