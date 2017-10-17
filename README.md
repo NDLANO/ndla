@@ -198,7 +198,6 @@ To terminate the environment: `$ ndla aws destroy new_env`
 3. Make sure the curl-commands in `kong.txt` are run
 4. Make sure the frontend projects have a setup for the project. (In particular `learningpath-frontend/htdocs/index.XXX.html`, `learningpath-frontend/nginx-default.conf`)
 
-
 ### Secrets
 Some secrets like global access keys are encrypted in this repo using blackbox (https://github.com/StackExchange/blackbox). These files normally ends in .gpg.
 
