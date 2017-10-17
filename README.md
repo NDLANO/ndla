@@ -198,13 +198,6 @@ To terminate the environment: `$ ndla aws destroy new_env`
 3. Make sure the curl-commands in `kong.txt` are run
 4. Make sure the frontend projects have a setup for the project. (In particular `learningpath-frontend/htdocs/index.XXX.html`, `learningpath-frontend/nginx-default.conf`)
 
-### Updating certificates
-Due to a bug in terraform certificates are not updated on the ELBs automatically.
-When attempting to destroy the old certificates terraform is unable to continue because they are still in use.
-
-To workaround this simply replace the old certificate with a new one on the ELB's in the aws console.
-
-
 ### Secrets
 Some secrets like global access keys are encrypted in this repo using blackbox (https://github.com/StackExchange/blackbox). These files normally ends in .gpg.
 
