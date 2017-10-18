@@ -5,6 +5,7 @@ import sys
 
 from importers import *
 from mapping import *
+from .ArticleApiMetaInfo import ArticleApiMetaInfo
 from ndla_utils import autocomplete, check_deploy_branch
 
 def main(main_args):
@@ -15,6 +16,7 @@ def main(main_args):
         "import_learningpaths": LearningpathImporter,
         "import_covers": ListingImporter,
         "taxonomy_mapping": TaxonomyMapping,
+        "embedurls": ArticleApiMetaInfo.get_meta_info_class("embedurls")
     }
 
     if '--complete' in main_args:

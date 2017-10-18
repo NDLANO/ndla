@@ -1,4 +1,5 @@
 from ApiClientBase import ApiClientBase
+from ..ndla_utils import fail_with_message
 
 class TaxonomyApiClient(ApiClientBase):
     def __init__(self, env):
@@ -6,7 +7,11 @@ class TaxonomyApiClient(ApiClientBase):
         self.__env = env
 
     def get_resource(self, id):
-        return self.get("/taxonomy/v1/resources/{}".format(id)).json()
+        resp = self.get("/taxonomy/v1/resources/{}".format(id))
+        if resp.status_code != 200:
+            fail_with_message("GET /taxonomy/v1/resources/{} - {} {}".format(id, resp.status_code, resp.text))
+
+        return resp.json()
 
     def get_resources(self):
         return self.get("/taxonomy/v1/resources").json()
