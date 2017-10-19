@@ -91,7 +91,7 @@ class ArticleImporter:
                 return False
 
         def entry_is_valid(e):
-            return is_int(e["nid"]) and e["type"] != u"læringssti"
+            return is_int(e["nid"]) and e["type"] != u"læringssti" and e["Import"].lower() == "x"
 
         return filter(entry_is_valid, csv)
 
