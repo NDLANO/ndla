@@ -92,3 +92,9 @@ class ArticleApiInternClient(InternApiClientBase):
         if c.status_code == 200:
             return c.json()["supportedLanguages"]
         return None
+
+    def get_embed_urls_by_subject(self, external_subject_id):
+        c = self.get("/intern/embedurls/{}".format(external_subject_id))
+        if c.status_code == 200:
+            return c.json()
+        return None
