@@ -1,0 +1,56 @@
+from ..ApiClients import ArticleApiInternClient
+from ..ndla_utils import get_ndla_source_host, fail_with_message
+from bs4 import BeautifulSoup
+from tabulate import tabulate
+
+class ArticlesInfo:
+    @staticmethod
+    def tasks():
+        return {
+            "listembeds": ArticlesInfo.list_embed_resources,
+            "querysearch": ArticlesInfo.query_search_all_articles,
+        }
+
+    def __init__(self, settings):
+        self.task_name = settings["task"]
+        if self.task_name not in self.tasks():
+            raise Exception("No task called '{}'. Must be one of {}".format(settings["task"], self.tasks().keys()))
+
+        self.env = settings["env"]
+        self.subject_id = settings["subject_id"]
+        self.query_string = settings.get("query-string", None)
+        self.cli = ArticleApiInternClient(self.env)
+
+    def __call__(self):
+        return self.tasks()[self.task_name](self)
+
+    def list_embed_resources(self):
+        res = self.cli.get_embed_urls_by_subject(self.subject_id)
+        if not res:
+            fail_with_message("Failed to retrieve embed urls")
+
+        print "Embed urls for fag med node id {}:".format(self.subject_id)
+
+        rows = []
+        for nid in res.keys():
+            rows.append([nid, ", ".join(res[nid])])
+
+        headers = ["Node id", "Embed Urls"]
+        print tabulate(rows, headers, tablefmt="plain")
+
+    def _query_string_content(self, content, query):
+        return BeautifulSoup(content, "html.parser").select(query)
+
+    def _print_query_match(self, res, article):
+        if len(res) <= 0:
+            return
+
+        print "Found {} matche(s) in article with id {}".format(len(res), article["id"])
+
+    def query_search_all_articles(self):
+        articles = self.cli.get_article_dumps(1, 2)
+        for article in articles["results"]:
+            res = self._query_string_content(article["content"]["content"], self.query_string)
+            self._print_query_match(res, article)
+
+

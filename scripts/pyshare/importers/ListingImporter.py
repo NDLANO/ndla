@@ -1,4 +1,4 @@
-from BeautifulSoup import BeautifulSoup
+from bs4 import BeautifulSoup
 from json import dumps
 from urlparse import urlparse
 from IPython import embed
