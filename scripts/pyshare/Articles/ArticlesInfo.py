@@ -1,8 +1,10 @@
-from ..ApiClients import ArticleApiInternClient
-from ..ndla_utils import get_ndla_source_host, fail_with_message
 from bs4 import BeautifulSoup
 from tabulate import tabulate
 from threading import Thread
+
+from ..ApiClients import ArticleApiInternClient
+from ..ndla_utils import fail_with_message, error_message
+
 
 class ArticlesInfo:
     @staticmethod
@@ -17,10 +19,25 @@ class ArticlesInfo:
         if self.task_name not in self.tasks():
             raise Exception("No task called '{}'. Must be one of {}".format(settings["task"], self.tasks().keys()))
 
+        if self._verify_settings(settings) > 0:
+            raise Exception("Too many missing arguments")
+
         self.env = settings["env"]
-        self.subject_id = settings["subject_id"]
-        self.query_string = settings.get("query-string", None)
+        self.subject_id = settings.get("subject_id")
+        self.query_string = settings.get("query-string")
         self.cli = ArticleApiInternClient(self.env)
+
+    def _verify_settings(self, settings):
+        required_task_params = {
+            "listembeds": ["subject_id"],
+            "querysearch": ["query-string"]
+        }
+        num_errors = 0
+        for required in required_task_params[self.task_name]:
+            if not settings.get(required):
+                error_message("Missing parameter {} for task {}".format(required, self.task_name))
+                num_errors += 1
+        return num_errors
 
     def __call__(self):
         return self.tasks()[self.task_name](self)
@@ -41,12 +58,6 @@ class ArticlesInfo:
 
     def _query_string_content(self, content, query):
         return BeautifulSoup(content, "html.parser").select(query)
-
-    def _print_query_match(self, res, article):
-        if len(res) <= 0:
-            return
-
-        print "Found {} matche(s) in article with id {}".format(len(res), article["id"])
 
     def query_search_articles_range(self, page, page_size, results, thread_id):
         articles = self.cli.get_article_dumps(page, page_size)
@@ -70,4 +81,5 @@ class ArticlesInfo:
         for thread_nr, t in enumerate(threads):
             t.join()
             for res, article in results[thread_nr]:
-                self._print_query_match(res, article)
+                if len(res) > 0:
+                    print "Found {} match(es) in article with id {}".format(len(res), article["id"])

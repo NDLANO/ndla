@@ -35,7 +35,7 @@ def main(main_args):
         parser.add_argument("task", help="The task to perform (%s)" % (" or ".join(tasks)))
         parser.add_argument("environment", help="The target environment")
         parser.add_argument("-s", "--subject_id", help="A subject id to use. May or may not be used")
-        parser.add_argument("-q", "--query-string", help="A beautifulsoup query string. For documentation, see: https://www.crummy.com/software/BeautifulSoup/bs4/doc/#css-selectors")
+        parser.add_argument("-q", "--query-string", help="A beautifulsoup query string. F.ex: \"embed[data-resource='footnote']\". For documentation, see: https://www.crummy.com/software/BeautifulSoup/bs4/doc/#css-selectors")
         args = parser.parse_args(main_args[1:])
 
         return {"task": args.task, "env": args.environment, "subject_id": args.subject_id, "query-string": args.query_string}
