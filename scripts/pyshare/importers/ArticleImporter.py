@@ -42,6 +42,7 @@ class ArticleImporter:
         links_file_name = "{}{}-article-import-results.txt".format(filename_prefix, timestamp)
         log_file_name = "{}{}-article-import.log".format(filename_prefix, timestamp)
         exceptions_file_name = "{}{}-article-import-exceptions.log".format(filename_prefix, timestamp)
+        source_host = "https://{}ndla.no".format("red." if self.__env != "prod" else "")
 
         milestone_message("Importing {} articles to {}".format(len(node_ids), self.__env))
         milestone_message("Writing list with links to old and new article to file {}".format(links_file_name))
@@ -56,7 +57,7 @@ class ArticleImporter:
                     new_id = cli.get_article_id_from_import_status(nid, import_status)
 
                     print >>log_ouput, "\"%s\": %s," % (nid, import_status)
-                    print >>links_ouput, "http://red.ndla.no/node/{} - https://ndla-frontend.{}.api.ndla.no/article/{}".format(nid, self.__env, new_id)
+                    print >>links_ouput, "https://{}/node/{} - https://ndla-frontend.{}.api.ndla.no/article/{}".format(source_host, nid, self.__env, new_id)
                 except Exception as e:
                     exceptions_output.write(json.dumps({"http://red.ndla.no/node/{}".format(nid): "{}".format(e)}, indent=2))
                 except KeyboardInterrupt:
