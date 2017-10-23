@@ -2,13 +2,14 @@ from ..ApiClients import ArticleApiInternClient
 from ..ndla_utils import get_ndla_source_host, fail_with_message
 from bs4 import BeautifulSoup
 from tabulate import tabulate
+from threading import Thread
 
 class ArticlesInfo:
     @staticmethod
     def tasks():
         return {
             "listembeds": ArticlesInfo.list_embed_resources,
-            "querysearch": ArticlesInfo.query_search_all_articles,
+            "querysearch": ArticlesInfo.querysearch,
         }
 
     def __init__(self, settings):
@@ -47,10 +48,26 @@ class ArticlesInfo:
 
         print "Found {} matche(s) in article with id {}".format(len(res), article["id"])
 
-    def query_search_all_articles(self):
-        articles = self.cli.get_article_dumps(1, 2)
+    def query_search_articles_range(self, page, page_size, results, thread_id):
+        articles = self.cli.get_article_dumps(page, page_size)
+        query_results = []
         for article in articles["results"]:
             res = self._query_string_content(article["content"]["content"], self.query_string)
-            self._print_query_match(res, article)
+            query_results += [(res, article)]
 
+        results[thread_id] = query_results
 
+    def querysearch(self):
+        total_articles = self.cli.get_article_dumps(0, 0)["totalCount"]
+        page_size = 50
+        num_threads = (total_articles / page_size) + 1
+
+        results = [None]*num_threads
+        threads = [Thread(target=self.query_search_articles_range, args=(page, page_size, results, page - 1)) for page in range(1, num_threads + 1)]
+        for t in threads:
+            t.start()
+
+        for thread_nr, t in enumerate(threads):
+            t.join()
+            for res, article in results[thread_nr]:
+                self._print_query_match(res, article)
