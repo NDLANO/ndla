@@ -30,7 +30,7 @@ def get_container_image_versions(containers):
 
     for host, container in containers:
         if type(container) is docker.errors.DockerException:
-            result += base_string.format(host, "ERROR:Could not connect to docker API (Likely no access to EC2 instance due to old AMI)")
+            result += base_string.format(host, "ERROR:Could not connect to docker API")
         else:
             result += base_string.format(host, container.image.attrs["RepoTags"][0])
 
