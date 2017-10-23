@@ -1,6 +1,9 @@
+# coding:utf-8
+
 import requests
 import datetime
 import json
+from urlparse import urlparse
 
 from ..ApiClients import MigrationApiClient, ArticleApiInternClient
 from ..ssh_utils import NDLASSHTunnel
@@ -36,9 +39,10 @@ class ArticleImporter:
 
     def __import_articles_from_node_id_list(self, node_ids, cli, filename_prefix=""):
         timestamp = datetime.datetime.now().strftime("%d%m%Y-%H%M")
-        links_file_name = "{}{}.import_results.txt".format(filename_prefix, timestamp)
+        links_file_name = "{}{}-article-import-results.txt".format(filename_prefix, timestamp)
         log_file_name = "{}{}-article-import.log".format(filename_prefix, timestamp)
-        exceptions_file_name = "{}{}-article-import_exceptions.log".format(filename_prefix, timestamp)
+        exceptions_file_name = "{}{}-article-import-exceptions.log".format(filename_prefix, timestamp)
+        source_host = "https://{}ndla.no".format("red." if self.__env != "prod" else "")
 
         milestone_message("Importing {} articles to {}".format(len(node_ids), self.__env))
         milestone_message("Writing list with links to old and new article to file {}".format(links_file_name))
@@ -53,9 +57,9 @@ class ArticleImporter:
                     new_id = cli.get_article_id_from_import_status(nid, import_status)
 
                     print >>log_ouput, "\"%s\": %s," % (nid, import_status)
-                    print >>links_ouput, "http://ndla.no/node/{} - http://ndla-frontend.{}.api.ndla.no/article/{}".format(nid, self.__env, new_id)
+                    print >>links_ouput, "https://{}/node/{} - https://ndla-frontend.{}.api.ndla.no/article/{}".format(source_host, nid, self.__env, new_id)
                 except Exception as e:
-                    exceptions_output.write(json.dumps({nid: "{}".format(e)}, indent=2))
+                    exceptions_output.write(json.dumps({"http://red.ndla.no/node/{}".format(nid): "{}".format(e)}, indent=2))
                 except KeyboardInterrupt:
                     break
 
@@ -65,9 +69,36 @@ class ArticleImporter:
         exteral_ids = [x["externalId"] for x in ids if "externalId" in x]
         self.__import_articles_from_node_id_list(exteral_ids, cli)
 
+    def __get_node_ids_from_file(self):
+        csv = read_csv_file(self.__file)
+
+        for entry in csv:
+            url_fields = ["red-adresse (url)", "Lenke til gammelt system"]
+            url_field = url_fields[0] if url_fields[0] in entry else  url_fields[1]
+            if url_field in entry:
+                link = urlparse(entry[url_field])
+                res_type = entry["Ressurstype"]
+                del entry[url_field]
+                del entry["Ressurstype"]
+
+                entry["nid"] = link.path.split("/")[-1]
+                entry["type"] = res_type.lower()
+
+        def is_int(s):
+            try:
+                int(s)
+                return True
+            except:
+                return False
+
+        def entry_is_valid(e):
+            return is_int(e["nid"]) and e["type"] != u"læringssti" and e["Import"].lower() == "x"
+
+        return filter(entry_is_valid, csv)
+
 
     def __import_articles_from_csv_file(self, cli):
-        nodes_to_import = filter(lambda x: x["type"] in self.importable_article_types, read_csv_file(self.__file))
+        nodes_to_import = self.__get_node_ids_from_file()
         self.__import_articles_from_node_id_list(map(lambda n: n["nid"], nodes_to_import), cli)
 
 
