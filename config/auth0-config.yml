@@ -282,6 +282,15 @@ rules:
       }
 
   4:
+    name: Add client id to access token
+    script: |+
+      function (user, context, callback) {
+        context.accessToken = context.accessToken || {};
+        context.accessToken['https://ndla.no/client_id'] = context.clientID;
+        callback(null, user, context);
+      }
+
+  5:
     name: Add roles to user
     # Content of userRoles is generated when script is uploaded, filling in information from roles-section
     script_override_roles: true
@@ -370,6 +379,7 @@ hook:
           if (roles) {
             access_token.scope = access_token.scope.concat(roles);
           }
+          access_token['https://ndla.no/client_id'] = client.id;
           cb(null, access_token);
         }
       });
