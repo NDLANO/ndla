@@ -1,24 +1,7 @@
 import sys
-import requests
 import argparse
 import ndla_utils
-from ssh_utils import NDLASSHTunnel
 from Articles import ArticlesInfo
-
-def list_embed_resources(settings, host, port):
-    api_url = "http://%s:%s/intern/embedurls/%s" % (host, port, settings["subject_id"])
-    embed_urls = requests.get(api_url, ).json()
-
-    for key in embed_urls:
-        for value in embed_urls[key]:
-            print "http://ndla.no/node/%s - %s" % (key, value)
-
-def setup_list_embeds(settings):
-    if settings["env"] == "local":
-        return list_embed_resources(settings, "localhost", 30002)
-    else:
-        with NDLASSHTunnel(settings["env"], "article-api", "localhost", 80) as tunnel:
-            list_embed_resources(settings, tunnel.local_bind_address, tunnel.local_bind_port)
 
 def main(main_args):
     tasks = ArticlesInfo.tasks()
