@@ -144,6 +144,10 @@ clients:
     grant_types:
       - client_credentials
     grant_api: ndla_system
+    allowed_cors_origins:
+      - http://localhost:6006
+      - https://*.now.sh
+      - https://ndlano.github.io/frontend-packages
 
 available_environments:
   # The environments which are allowed in roles, and thus the list of environments a role without environment suffix are "exploded" to
