@@ -1,7 +1,7 @@
 import yaml
 
 from .. import ndla_settings as settings
-from .. ndla_utils import milestone_message, warning_message
+from ..ndla_utils import milestone_message, warning_message
 
 
 class ComponentRouting(object):
@@ -153,13 +153,14 @@ class Routing(object):
                     component_key, create_response.status_code, create_response.json()))
 
             if routing_details.add_jwt:
-                auth_response = self.api_gateway.post("/apis/{}/plugins/".format(component_key), {"name": "jwt", "config.claims_to_verify": "exp"})
+                auth_response = self.api_gateway.post("/apis/{}/plugins/".format(component_key),
+                                                      {"name": "jwt", "config.claims_to_verify": "exp", "config.key_claim_name": "https://ndla.no/client_id"})
                 if not auth_response.status_code == 201:
                     raise Exception("Error adding JWT to {}. Received status {} and response {}".format(
                         component_key, auth_response.status_code, auth_response.json()))
 
             if routing_details.allow_cors:
-                cors_response = self.api_gateway.post("/apis/{}/plugins/".format(component_key),{
+                cors_response = self.api_gateway.post("/apis/{}/plugins/".format(component_key), {
                     "name": "cors",
                     "config.origins": "*",
                     "config.credentials": True,
