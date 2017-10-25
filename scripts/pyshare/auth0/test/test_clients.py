@@ -29,11 +29,10 @@ def setup_client_specs():
                          ["https://editorial-frontend.test.api.ndla.no/",
                           "https://editorial-frontend.staging.api.ndla.no/",
                           "https://editorial-frontend.api.ndla.no/"],
-                         ["implicit",
-                          "refresh_token"],
-                        "ndla_system",
-                         ["read:rules",
-                          "delete:rules"]
+                         ["https://*.now.sh", "https://ndlano.github.io/frontend-packages"],
+                         ["implicit", "refresh_token"],
+                         "ndla_system",
+                         ["read:rules", "delete:rules"]
                          )]
 
 
@@ -130,10 +129,8 @@ class ClientCorrectTest(unittest.TestCase):
                                                 "https://editorial-frontend.staging.api.ndla.no/",
                                                 "https://editorial-frontend.api.ndla.no/"
                                             ],
-                                            "grant_types": [
-                                                "implicit",
-                                                "refresh_token"
-                                            ],
+                                            "allowed_cors_origins": ["https://*.now.sh", "https://ndlano.github.io/frontend-packages"],
+                                            "grant_types": ["implicit", "refresh_token"],
                                             "client_id": "EnClientId"
                                             }]
 
@@ -178,6 +175,7 @@ class ClientCorrectTest(unittest.TestCase):
                                      ["https://editorial-frontend.test.api.ndla.no/",
                                       "https://editorial-frontend.staging.api.ndla.no/",
                                       "https://editorial-frontend.api.ndla.no/"],
+                                     ["https://*.now.sh", "https://ndlano.github.io/frontend-packages"],
                                      ["implicit",
                                       "refresh_token"],
                                      "ndla_system",
@@ -203,6 +201,36 @@ class ClientCorrectTest(unittest.TestCase):
                                      "RS256",
                                      ["https://editorial-frontend.test.api.ndla.no/login/success",
                                       "https://editorial-frontend.test.api.ndla.no/login/silent-callback"],
+                                     None,
+                                     ["https://*.now.sh", "https://ndlano.github.io/frontend-packages"],
+                                     ["implicit",
+                                      "refresh_token"],
+                                     "ndla_system",
+                                     ["read:rules",
+                                      "delete:rules"]
+                                     )]
+        assert not self.clients._Clients__client_correct(client_specs[0], True)
+
+    def test_wrong_allowed_cors_origins(self):
+        self.clients.registered_clients[0]['allowed_cors_origins'] = ["tull1", "https://ndlano.github.io/frontend-packages"]
+        assert not self.clients._Clients__client_correct(self.client_specs[0], True)
+
+    def test_no_registered_cors_origins(self):
+        self.clients.registered_clients[0]['allowed_cors_origins'] = None
+        assert not self.clients._Clients__client_correct(self.client_specs[0], True)
+
+    def test_no_specified_cors_origins(self):
+        client_specs = [ClientDetail("EtSpekketNavn",
+                                     "EnSpekketBeskrivelse",
+                                     "spa",
+                                     None,
+                                     600,
+                                     "RS256",
+                                     ["https://editorial-frontend.test.api.ndla.no/login/success",
+                                      "https://editorial-frontend.test.api.ndla.no/login/silent-callback"],
+                                     ["https://editorial-frontend.test.api.ndla.no/",
+                                      "https://editorial-frontend.staging.api.ndla.no/",
+                                      "https://editorial-frontend.api.ndla.no/"],
                                      None,
                                      ["implicit",
                                       "refresh_token"],
@@ -250,6 +278,7 @@ class ClientCorrectTest(unittest.TestCase):
                                      ["https://editorial-frontend.test.api.ndla.no/",
                                       "https://editorial-frontend.staging.api.ndla.no/",
                                       "https://editorial-frontend.api.ndla.no/"],
+                                     ["https://*.now.sh", "https://ndlano.github.io/frontend-packages"],
                                      None,
                                      "ndla_system",
                                      ["read:rules",
@@ -286,6 +315,7 @@ class ClientCorrectTest(unittest.TestCase):
                                      ["https://editorial-frontend.test.api.ndla.no/",
                                       "https://editorial-frontend.staging.api.ndla.no/",
                                       "https://editorial-frontend.api.ndla.no/"],
+                                     ["https://*.now.sh", "https://ndlano.github.io/frontend-packages"],
                                      ["implicit",
                                       "refresh_token"],
                                      "ndla_system",
@@ -315,6 +345,7 @@ class ClientCorrectTest(unittest.TestCase):
                                      ["https://editorial-frontend.test.api.ndla.no/",
                                       "https://editorial-frontend.staging.api.ndla.no/",
                                       "https://editorial-frontend.api.ndla.no/"],
+                                     ["https://*.now.sh", "https://ndlano.github.io/frontend-packages"],
                                      ["implicit",
                                       "refresh_token"],
                                      "ndla_system",
