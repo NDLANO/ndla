@@ -149,6 +149,17 @@ clients:
       - https://*.now.sh
       - https://ndlano.github.io/frontend-packages
 
+  ndla-frontend:
+    name: ndla-frontend
+    description: Client for ndla-frontend without personal auth
+    app_type: non_interactive
+    token_endpoint_auth_method: client_secret_post
+    jwt_lifetime_seconds: 36000
+    jwt_alg: HS256
+    grant_types:
+      - client_credentials
+    grant_api: ndla_system
+
 available_environments:
   # The environments which are allowed in roles, and thus the list of environments a role without environment suffix are "exploded" to
   - test
