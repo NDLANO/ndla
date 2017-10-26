@@ -1,14 +1,13 @@
 # coding:utf-8
 
-import requests
 import datetime
 import json
 from urlparse import urlparse
 
 from ..ApiClients import MigrationApiClient, ArticleApiInternClient
-from ..ssh_utils import NDLASSHTunnel
-from ..ndla_utils import milestone_message, info_message, read_csv_file, ProgressReport
 from ..mapping import TaxonomyMapping
+from ..ndla_utils import milestone_message, info_message, read_csv_file, ProgressReport, get_ndla_source_host
+
 
 class ArticleImporter:
     importable_article_types = ["fagstoff", "oppgave", "veiledning", "aktualitet", "emneartikkel"]
@@ -42,7 +41,7 @@ class ArticleImporter:
         links_file_name = "{}{}-article-import-results.txt".format(filename_prefix, timestamp)
         log_file_name = "{}{}-article-import.log".format(filename_prefix, timestamp)
         exceptions_file_name = "{}{}-article-import-exceptions.log".format(filename_prefix, timestamp)
-        source_host = "https://{}ndla.no".format("red." if self.__env != "prod" else "")
+        source_host = get_ndla_source_host(self.__env)
 
         milestone_message("Importing {} articles to {}".format(len(node_ids), self.__env))
         milestone_message("Writing list with links to old and new article to file {}".format(links_file_name))

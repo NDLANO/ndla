@@ -11,7 +11,7 @@ class ApiClientBase:
         self.__client_id = None
         self.__env = env
         if env == "local":
-            self.__base_url = "http://proxy.ndla-local"
+            self.__base_url = "http://api-gateway.ndla-local"
         elif env != "prod":
             self.__base_url = "https://{}.api.ndla.no".format(self.__env)
         else:
@@ -85,7 +85,7 @@ class InternApiClientBase:
             self.__start_tunnel()
         return requests.post(self.__url(path), json=data, timeout=timeout)
 
-    def get(self, path):
+    def get(self, path, params=None):
         if self.__tunnel and not self.__tunnel_started:
             self.__start_tunnel()
-        return requests.get(self.__url(path))
+        return requests.get(self.__url(path), params=params)
