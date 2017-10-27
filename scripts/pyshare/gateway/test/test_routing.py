@@ -118,16 +118,28 @@ class ComponentRegisteredCorrectlyTest(unittest.TestCase):
         routing.components["c1"] = ComponentRouting("c1", "c1", ["/c1"], False, None, True, False, True, True)
         assert routing.component_registered_correctly("c1") is False
 
-    def test_that_component_registered_correctly_returns_true_when_no_jwt_and_no_cors(self):
+    def test_that_component_registered_correctly_returns_true_when_no_jwt_and_no_cors_no_correlation(self):
         comp_response = {"uris": ["/c1"], "upstream_url": "http://www.c1.no", "strip_uri": False, "hosts": ["*.ndla.no"]}
         jwt_response = {"data": [], "total": 0}
         cors_response = {"data": [], "total": 0}
-        correlation_response = {"data": [{"name": "correlation-id"}]}
+        correlation_response = {"data": [], "total": 0}
 
         self.response_mock.status_code = 200
         self.response_mock.json.side_effect = [comp_response, jwt_response, cors_response, correlation_response]
         routing = Routing("prod", self.api_gateway_mock, {"c1": "http://www.c1.no"})
-        routing.components["c1"] = ComponentRouting("c1", "c1", ["/c1"], False, None, True, False, False, True)
+        routing.components["c1"] = ComponentRouting("c1", "c1", ["/c1"], False, None, True, False, False, False)
+        assert routing.component_registered_correctly("c1") is True
+
+    def test_that_component_registered_correctly_returns_true_when_no_correlation_id(self):
+        comp_response = {"uris": ["/c1"], "upstream_url": "http://www.c1.no", "strip_uri": False, "hosts": ["*.ndla.no"]}
+        jwt_response = {"data": [{"name": "jwt"}]}
+        cors_response = {"data": [{"name": "cors"}]}
+        correlation_response = {"data": [], "total": 0}
+
+        self.response_mock.status_code = 200
+        self.response_mock.json.side_effect = [comp_response, jwt_response, cors_response, correlation_response]
+        routing = Routing("prod", self.api_gateway_mock, {"c1": "http://www.c1.no"})
+        routing.components["c1"] = ComponentRouting("c1", "c1", ["/c1"], False, None, True, True, True, False)
         assert routing.component_registered_correctly("c1") is True
 
     def test_that_component_registered_correctly_returns_true_when_all_correct(self):
