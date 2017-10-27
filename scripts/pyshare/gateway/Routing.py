@@ -186,7 +186,8 @@ class Routing(object):
             if routing_details.add_correlation_id:
                 correlation_response = self.api_gateway.post("/apis/{}/plugins/".format(component_key), {
                     "name": "correlation-id",
-                    "config.header_name": "X-Correlation-ID"
+                    "config.header_name": "X-Correlation-ID",
+                    "config.generator": "uuid"
                 })
 
                 if not correlation_response.status_code == 201:
