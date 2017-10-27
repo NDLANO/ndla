@@ -14,8 +14,9 @@ class ComponentRouting(object):
     upstream_url = None
     add_jwt = None
     allow_cors = None
+    add_correlation_id = None
 
-    def __init__(self, api_name, component_name, uris, strip_uri, upstream_url, enabled, add_jwt, allow_cors):
+    def __init__(self, api_name, component_name, uris, strip_uri, upstream_url, enabled, add_jwt, allow_cors, add_correlation_id):
         self.api_name = api_name
         self.component_name = component_name
         self.uris = uris
@@ -24,6 +25,7 @@ class ComponentRouting(object):
         self.enabled = enabled
         self.add_jwt = add_jwt
         self.allow_cors = allow_cors
+        self.add_correlation_id = add_correlation_id
 
     def enabled_for_environment(self, env_name):
         if env_name == settings.production_environment:
@@ -81,6 +83,7 @@ class Routing(object):
                     item = routes[component_name]
                     prod_enabled = item.get("prod-enabled")
                     cors_allowed = item.get("allow-cors", True)
+                    correlation_id_enabled = item.get("correlation-id", True)
 
                     if "secured" in item.keys():
                         secure_api = "{}-secured".format(component_name)
@@ -90,7 +93,7 @@ class Routing(object):
                         if "upstream-url" in item["secured"].keys():
                             upstream_url = item["secured"]["upstream-url"].get(self.env_name)
 
-                        self.components[secure_api] = ComponentRouting(secure_api, component_name, secured_uris, strip_uri, upstream_url, prod_enabled, True, cors_allowed)
+                        self.components[secure_api] = ComponentRouting(secure_api, component_name, secured_uris, strip_uri, upstream_url, prod_enabled, True, cors_allowed, correlation_id_enabled)
 
                     if "open" in item.keys():
                         open_api = "{}-open".format(component_name)
@@ -100,7 +103,7 @@ class Routing(object):
                         if "upstream-url" in item["open"].keys():
                             upstream_url = item["open"]["upstream-url"].get(self.env_name)
 
-                        self.components[open_api] = ComponentRouting(open_api, component_name, open_uris, strip_uri, upstream_url, prod_enabled, False, cors_allowed)
+                        self.components[open_api] = ComponentRouting(open_api, component_name, open_uris, strip_uri, upstream_url, prod_enabled, False, cors_allowed, correlation_id_enabled)
 
     def component_registered_correctly(self, component_key):
         response = self.api_gateway.get("/apis/{}".format(component_key))
@@ -134,6 +137,15 @@ class Routing(object):
                     if len(cors_plugins) > 0:
                         return False
 
+                correlation_id_response = self.api_gateway.get("/apis/{}/plugins?name=correlation-id".format(component_key))
+                correlation_id_plugins = correlation_id_response.json()["data"]
+                if desired_data.add_correlation_id:
+                    if len(correlation_id_plugins) == 0:
+                        return False
+                else:
+                    if len(correlation_id_plugins) > 0:
+                        return False
+
         return True
 
     def create_component(self, component_key):
@@ -159,7 +171,7 @@ class Routing(object):
                         component_key, auth_response.status_code, auth_response.json()))
 
             if routing_details.allow_cors:
-                cors_response = self.api_gateway.post("/apis/{}/plugins/".format(component_key),{
+                cors_response = self.api_gateway.post("/apis/{}/plugins/".format(component_key), {
                     "name": "cors",
                     "config.origins": "*",
                     "config.credentials": True,
@@ -170,6 +182,17 @@ class Routing(object):
                 if not cors_response.status_code == 201:
                     raise Exception("Error adding CORS to {}. Received status {} and response {}".format(
                         component_key, cors_response.status_code, cors_response.json()))
+
+            if routing_details.add_correlation_id:
+                correlation_response = self.api_gateway.post("/apis/{}/plugins/".format(component_key), {
+                    "name": "correlation-id",
+                    "config.header_name": "X-Correlation-ID",
+                    "config.generator": "uuid"
+                })
+
+                if not correlation_response.status_code == 201:
+                    raise Exception("Error adding Correlation-ID to {}. Received status {} and response {}".format(
+                        component_key, correlation_response.status_code, correlation_response.json()))
 
     def endpoint(self, component_key):
         if component_key in self.components:
