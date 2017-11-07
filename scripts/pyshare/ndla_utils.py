@@ -220,4 +220,4 @@ def read_csv_file(filename):
         return [__row_to_dict(row, headers) for row in rows]
 
 def get_ndla_source_host(env):
-    return "https://{}ndla.no".format("red." if env != "prod" else "")
+    return "{}ndla.no".format("red." if env != "prod" else "")
