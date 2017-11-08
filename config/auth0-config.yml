@@ -112,6 +112,17 @@ clients:
       - client_credentials
     grant_api: ndla_system
 
+  learningpath-frontend:
+    name: learningpath-frontend
+    description: Client for learningpath-frontend without personal auth
+    app_type: non_interactive
+    token_endpoint_auth_method: client_secret_post
+    jwt_lifetime_seconds: 36000
+    jwt_alg: HS256
+    grant_types:
+      - client_credentials
+    grant_api: ndla_system
+
   listing-frontend:
     name: listing-frontend
     description: Client for listing-frontend
