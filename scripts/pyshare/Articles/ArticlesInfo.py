@@ -95,4 +95,4 @@ class ArticlesInfo:
                     print "Matched in article with id {}: {}".format(article["id"], res)
                 else:
                     paths = ", ".join(map(self.get_html_path_to_tag, res))
-                    print u"Found {} match(es) in article with id {}: {}".format(len(res), article["id"], paths)
+                    print u"Found {} match(es) in {} article with id {}: {}".format(len(res), article["articleType"], article["id"], paths)
