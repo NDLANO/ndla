@@ -73,7 +73,7 @@ class ArticleImporter:
     def __parse_import_sheet_file(self):
         _, file_type = os.path.splitext(self.__file)
         if file_type not in [".csv", ".tsv"]:
-            raise Exception("Unsupported file type {}".format(file_type))
+            raise Exception("Unsupported file type".format(file_type))
         dialect = "excel" if file_type.lower() == ".csv" else "excel-tab"
 
         with open(self.__file) as fp:
@@ -103,7 +103,7 @@ class ArticleImporter:
                 return False
 
         def entry_is_valid(e):
-            return is_int(e["nid"]) and e["type"] != u"læringssti" and e["Import"].lower() == "x"
+            return is_int(e["nid"]) and e["type"].decode("utf-8") != u"læringssti" and e["Import"].lower() == "x"
 
         return filter(entry_is_valid, csv)
 
