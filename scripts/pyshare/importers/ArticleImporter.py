@@ -2,7 +2,9 @@
 
 import datetime
 import json
+import os
 from urlparse import urlparse
+import csv
 
 from ..ApiClients import MigrationApiClient, ArticleApiInternClient
 from ..mapping import TaxonomyMapping
@@ -68,8 +70,18 @@ class ArticleImporter:
         exteral_ids = [x["externalId"] for x in ids if "externalId" in x]
         self.__import_articles_from_node_id_list(exteral_ids, cli)
 
+    def __parse_import_sheet_file(self):
+        _, file_type = os.path.splitext(self.__file)
+        if file_type not in [".csv", ".tsv"]:
+            raise Exception("Unsupported file type".format(file_type))
+        dialect = "excel" if file_type.lower() == ".csv" else "excel-tab"
+
+        with open(self.__file) as fp:
+            reader = csv.DictReader(fp, dialect=dialect)
+            return [row for row in reader]
+
     def __get_node_ids_from_file(self):
-        csv = read_csv_file(self.__file)
+        csv = self.__parse_import_sheet_file()
 
         for entry in csv:
             url_fields = ["red-adresse (url)", "Lenke til gammelt system"]
@@ -91,7 +103,7 @@ class ArticleImporter:
                 return False
 
         def entry_is_valid(e):
-            return is_int(e["nid"]) and e["type"] != u"læringssti" and e["Import"].lower() == "x"
+            return is_int(e["nid"]) and e["type"].decode("utf-8") != u"læringssti" and e["Import"].lower() == "x"
 
         return filter(entry_is_valid, csv)
 
