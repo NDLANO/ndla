@@ -162,3 +162,59 @@ class ArticleImporter:
             print json.dumps(num_resources, indent=2)
             self.__import_articles_from_node_id_list(nodes_to_import, cli)
 
+
+class ArticleImportErrorReport:
+    def __init__(self, settings):
+        self.__file = settings["file"]
+
+    def start(self):
+        for line in open(self.__file, "r"):
+            line = line.rstrip().strip()
+            if line in ["{", "}", "}{"]:
+                continue
+            old_url, error_msg = line.split("\": ")
+            old_url = old_url[1:]
+            print "{} - {}".format(old_url, self.get_error_msg(error_msg))
+
+    def get_error_msg(self, msg):
+        dict_msg = None
+        if "server={" in msg:
+            js = msg[msg.index("server={") + 7:-1].decode("string-escape")
+            dict_msg = json.loads(js)
+
+        if not dict_msg:
+            return msg
+
+        def get_error(err_msg):
+            field = ""
+            if isinstance(err_msg, dict):
+                field = err_msg.get("field", "")
+                field = field[field.index(".") + 1:]
+                err_msg = err_msg["message"]
+
+            if "unsupported type" in err_msg:
+                s = err_msg.index("'")
+                return "Støtter ikke importere noder av typen {}".format(err_msg[s:])
+            elif "Ooops. Something we didn't anticipate occured" in err_msg:
+                return "Import error. Undersøkes"
+            elif "contains illegal tags and/or attributes" in err_msg:
+                return "Import error. Undersøkes"
+            elif "Failed to retrieve" in err_msg and "with language" in err_msg:
+                return "Feilet pga. node referert til via contentbrowser ikke kunne importeres med samme språk {}".format(err_msg[err_msg.rfind("("):])
+            elif "Error importing node(s)" in err_msg:
+                return "Kunne ikke importere noder med ider {}. Undersøkes".format(err_msg[err_msg.rfind(" ") + 1:])
+            elif "Required field is empty" in err_msg:
+                return "Noden har ikke innhold"
+            elif "contains illegal html-characters" in err_msg:
+                return "{} inneholder ulovlige html tags. Undersøkes. ".format(field)
+            elif "Unsupported content" in err_msg:
+                ws = err_msg.split(" ")
+                typ, id = ws[-6], ws[-1]
+                return "Innhold av type {} ({}) er ikke støttet".format(typ, id)
+            else:
+                return err_msg
+
+        # print dict_msg
+        if "messages" not in dict_msg.keys():
+            return get_error(dict_msg["description"])
+        return ", ".join(map(get_error, dict_msg["messages"]))

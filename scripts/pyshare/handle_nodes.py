@@ -11,6 +11,7 @@ def main(main_args):
     importable_article_types = ArticleImporter.importable_article_types
     tasks = {
         "import_articles": ArticleImporter,
+        "generate_error_report": ArticleImportErrorReport,
         "import_images": ImageImporter,
         "import_learningpaths": LearningpathImporter,
         "import_covers": ListingImporter,
