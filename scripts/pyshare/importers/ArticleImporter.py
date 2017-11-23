@@ -2,7 +2,9 @@
 
 import datetime
 import json
+import os
 from urlparse import urlparse
+import csv
 
 from ..ApiClients import MigrationApiClient, ArticleApiInternClient
 from ..mapping import TaxonomyMapping
@@ -68,8 +70,18 @@ class ArticleImporter:
         exteral_ids = [x["externalId"] for x in ids if "externalId" in x]
         self.__import_articles_from_node_id_list(exteral_ids, cli)
 
+    def __parse_import_sheet_file(self):
+        _, file_type = os.path.splitext(self.__file)
+        if file_type not in [".csv", ".tsv"]:
+            raise Exception("Unsupported file type".format(file_type))
+        dialect = "excel" if file_type.lower() == ".csv" else "excel-tab"
+
+        with open(self.__file) as fp:
+            reader = csv.DictReader(fp, dialect=dialect)
+            return [row for row in reader]
+
     def __get_node_ids_from_file(self):
-        csv = read_csv_file(self.__file)
+        csv = self.__parse_import_sheet_file()
 
         for entry in csv:
             url_fields = ["red-adresse (url)", "Lenke til gammelt system"]
@@ -91,7 +103,7 @@ class ArticleImporter:
                 return False
 
         def entry_is_valid(e):
-            return is_int(e["nid"]) and e["type"] != u"læringssti" and e["Import"].lower() == "x"
+            return is_int(e["nid"]) and e["type"].decode("utf-8") != u"læringssti" and e["Import"].lower() == "x"
 
         return filter(entry_is_valid, csv)
 
@@ -150,3 +162,59 @@ class ArticleImporter:
             print json.dumps(num_resources, indent=2)
             self.__import_articles_from_node_id_list(nodes_to_import, cli)
 
+
+class ArticleImportErrorReport:
+    def __init__(self, settings):
+        self.__file = settings["file"]
+
+    def start(self):
+        for line in open(self.__file, "r"):
+            line = line.rstrip().strip()
+            if line in ["{", "}", "}{"]:
+                continue
+            old_url, error_msg = line.split("\": ")
+            old_url = old_url[1:]
+            print "{} - {}".format(old_url, self.get_error_msg(error_msg))
+
+    def get_error_msg(self, msg):
+        dict_msg = None
+        if "server={" in msg:
+            js = msg[msg.index("server={") + 7:-1].decode("string-escape")
+            dict_msg = json.loads(js)
+
+        if not dict_msg:
+            return msg
+
+        def get_error(err_msg):
+            field = ""
+            if isinstance(err_msg, dict):
+                field = err_msg.get("field", "")
+                field = field[field.index(".") + 1:]
+                err_msg = err_msg["message"]
+
+            if "unsupported type" in err_msg:
+                s = err_msg.index("'")
+                return "Støtter ikke importere noder av typen {}".format(err_msg[s:])
+            elif "Ooops. Something we didn't anticipate occured" in err_msg:
+                return "Import error. Undersøkes"
+            elif "contains illegal tags and/or attributes" in err_msg:
+                return "Import error. Undersøkes"
+            elif "Failed to retrieve" in err_msg and "with language" in err_msg:
+                return "Feilet pga. node referert til via contentbrowser ikke kunne importeres med samme språk {}".format(err_msg[err_msg.rfind("("):])
+            elif "Error importing node(s)" in err_msg:
+                return "Kunne ikke importere noder med ider {}. Undersøkes".format(err_msg[err_msg.rfind(" ") + 1:])
+            elif "Required field is empty" in err_msg:
+                return "Noden har ikke innhold"
+            elif "contains illegal html-characters" in err_msg:
+                return "{} inneholder ulovlige html tags. Undersøkes. ".format(field)
+            elif "Unsupported content" in err_msg:
+                ws = err_msg.split(" ")
+                typ, id = ws[-6], ws[-1]
+                return "Innhold av type {} ({}) er ikke støttet".format(typ, id)
+            else:
+                return err_msg
+
+        # print dict_msg
+        if "messages" not in dict_msg.keys():
+            return get_error(dict_msg["description"])
+        return ", ".join(map(get_error, dict_msg["messages"]))

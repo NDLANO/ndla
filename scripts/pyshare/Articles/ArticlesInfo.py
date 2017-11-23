@@ -26,6 +26,7 @@ class ArticlesInfo:
         self.subject_id = settings.get("subject_id")
         self.query_string = settings.get("query-string")
         self.cli = ArticleApiInternClient(self.env)
+        self.verbose = settings["verbose"]
 
     def _verify_settings(self, settings):
         required_task_params = {
@@ -68,6 +69,12 @@ class ArticlesInfo:
 
         results[thread_id] = query_results
 
+    @staticmethod
+    def get_html_path_to_tag(match):
+        res = [match.name] + [parent.name for parent in match.parents]
+        string_path = ".".join(reversed(res[:-1])) # exclude the top "[document]" tag
+        return "'{}'".format(string_path)
+
     def querysearch(self):
         total_articles = self.cli.get_article_dumps(0, 0)["totalCount"]
         page_size = 50
@@ -81,5 +88,11 @@ class ArticlesInfo:
         for thread_nr, t in enumerate(threads):
             t.join()
             for res, article in results[thread_nr]:
-                if len(res) > 0:
-                    print "Found {} match(es) in article with id {}".format(len(res), article["id"])
+                if len(res) < 1:
+                    continue
+
+                if self.verbose:
+                    print "Matched in article with id {}: {}".format(article["id"], res)
+                else:
+                    paths = ", ".join(map(self.get_html_path_to_tag, res))
+                    print u"Found {} match(es) in {} article with id {}: {}".format(len(res), article["articleType"], article["id"], paths)
