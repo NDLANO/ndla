@@ -195,6 +195,8 @@ class ArticleImportErrorReport:
             if "unsupported type" in err_msg:
                 s = err_msg.index("'")
                 return "Støtter ikke importere noder av typen {}".format(err_msg[s:])
+            elif "ContentBrowserConverter: Failed to import file with node id" in err_msg:
+                return "Lenkes til fil-node bestående av flere enn 1 fil. Vi støtter å lenke til en enkeltfil, men ikke en node bestående av flere. Foreslår å bygge om artiklen til å lenke til en node med en enkelt fil"
             elif "Ooops. Something we didn't anticipate occured" in err_msg:
                 return "Import error. Undersøkes"
             elif "contains illegal tags and/or attributes" in err_msg:
