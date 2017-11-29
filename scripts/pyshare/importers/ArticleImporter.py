@@ -21,7 +21,8 @@ class ArticleImporter:
         self.__subject_id = settings["subject_id"]
         self.__types_to_import = settings["types_to_import"]
         self.__migration_cli = MigrationApiClient()
-        self.__disable_mapping = settings["disable-mapping"]
+        self.__disable_mapping = settings["disable-mapping"] or self.__env == "local"
+        self.__force_overwrite_taxonomy = settings["force-overwrite"]
 
     def start(self):
         if self.__file:
@@ -36,7 +37,7 @@ class ArticleImporter:
 
         info_message("Article import finished")
         if not self.__disable_mapping:
-            TaxonomyMapping({"env": self.__env}).start()
+            TaxonomyMapping({"env": self.__env, "force-overwrite": self.__force_overwrite_taxonomy}).start()
 
     def __import_articles_from_node_id_list(self, node_ids, cli, filename_prefix=""):
         timestamp = datetime.datetime.now().strftime("%d%m%Y-%H%M")
