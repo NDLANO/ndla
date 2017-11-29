@@ -135,12 +135,15 @@ personal_roles:
     roles:
       - images:write
       - articles:write
+      - drafts:write
+      - drafts:set_to_publish
     emails:
       - ***REMOVED***
 
   publishers:
     roles:
-      - articles:publish
+      - drafts:write
+      - drafts:set_to_publish
     emails:
       - ***REMOVED***
       - ***REMOVED***
@@ -151,6 +154,7 @@ personal_roles:
       - audio:write
       - articles:write
       - drafts:write
+      - drafts:set_to_publish
       - listing:write
     emails:
       - ***REMOVED***
@@ -169,6 +173,7 @@ system_roles:
       - articles-test:write
       - articles-test:publish
       - drafts-test:write
+      - drafts-test:set_to_publish
       - listing-test:write
     client_names:
       - swagger
@@ -180,6 +185,7 @@ system_roles:
       - articles:write
       - articles:publish
       - drafts:write
+      - drafts:set_to_publish
       - listing:write
     client_names:
       - content-import
@@ -196,6 +202,7 @@ system_roles:
       - audio-staging:write
       - articles-staging:write
       - drafts-staging:write
+      - drafts-staging:set_to_publish
       - listing-staging:write
       - taxonomy-staging:write
     client_names:
