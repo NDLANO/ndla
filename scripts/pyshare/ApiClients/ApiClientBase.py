@@ -26,7 +26,6 @@ class InternApiClientBase(ApiClientWithAuth):
             self.__tunnel = None
 
         ApiClientWithAuth.__init__(self, settings.import_client_id, settings.import_client_secret, "ndla_system", None)
-        self.__start_tunnel()
 
     def __start_tunnel(self):
         self.__tunnel_started = True
