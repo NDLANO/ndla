@@ -8,8 +8,8 @@ from ..ndla_utils import warning_message, info_message, milestone_message
 
 
 class ClientDetail:
-    def __init__(self, client_name, description, app_type, token_endpoint_auth_method, jwt_lifetime_seconds, jwt_alg, callbacks, allowed_logout_urls, grant_types, grant_api,
-                 client_grants):
+    def __init__(self, client_name, description, app_type, token_endpoint_auth_method, jwt_lifetime_seconds, jwt_alg, callbacks, allowed_logout_urls, allowed_cors_origins,
+                 grant_types, grant_api, client_grants):
         self.name = client_name
         self.description = description
         self.app_type = app_type
@@ -19,13 +19,14 @@ class ClientDetail:
         self.grant_types = grant_types or []
         self.allowed_logout_urls = allowed_logout_urls or []
         self.callbacks = callbacks or []
+        self.allowed_cors_origins = allowed_cors_origins or []
         self.grant_api = grant_api
         self.client_grants = client_grants or []
 
     def __repr__(self):
-        return "{}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}".format(self.name, self.description, self.app_type, self.jwt_alg, self.jwt_lifetime_seconds,
-                                                                   self.token_endpoint_auth_method,
-                                                                   self.grant_types, self.allowed_logout_urls, self.callbacks, self.grant_api, self.client_grants)
+        return "{}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}".format(self.name, self.description, self.app_type, self.jwt_alg, self.jwt_lifetime_seconds,
+                                                                       self.token_endpoint_auth_method, self.grant_types, self.allowed_logout_urls, self.callbacks,
+                                                                       self.allowed_cors_origins, self.grant_api, self.client_grants)
 
 
 def noneable_set(noneable_list):
@@ -115,6 +116,7 @@ class Clients:
                                                       "token_endpoint_auth_method": client.token_endpoint_auth_method,
                                                       "callbacks": client.callbacks,
                                                       "allowed_logout_urls": client.allowed_logout_urls,
+                                                      "allowed_origins": client.allowed_cors_origins,
                                                       "grant_types": client.grant_types
                                                   })
         if not update_client_response.status_code == 200:
@@ -147,6 +149,7 @@ class Clients:
         jwt_alg_matches = registered_client.get("jwt_configuration").get("alg") == client.jwt_alg
         callbacks_matches = noneable_set(registered_client.get("callbacks")) == noneable_set(client.callbacks)
         allowed_logout_urls_matches = noneable_set(registered_client.get("allowed_logout_urls")) == noneable_set(client.allowed_logout_urls)
+        allowed_cors_origins_matches = noneable_set(registered_client.get("allowed_origins")) == noneable_set(client.allowed_cors_origins)
         grant_types_matches = noneable_set(registered_client.get("grant_types")) == noneable_set(client.grant_types)
         token_endpoint_auth_method_matches = registered_client.get("token_endpoint_auth_method") == client.token_endpoint_auth_method
 
@@ -159,7 +162,7 @@ class Clients:
         client_grants_matches = noneable_set(registered_grant_scopes) == noneable_set(client.client_grants)
         grant_api_matches = registered_grant_api == client.grant_api
 
-        all_match = description_matches and client_grants_matches and jwt_lifetime_matches and jwt_alg_matches and app_type_matches and callbacks_matches and allowed_logout_urls_matches and grant_types_matches and token_endpoint_auth_method_matches and grant_api_matches
+        all_match = description_matches and client_grants_matches and jwt_lifetime_matches and jwt_alg_matches and app_type_matches and callbacks_matches and allowed_logout_urls_matches and grant_types_matches and token_endpoint_auth_method_matches and grant_api_matches and allowed_cors_origins_matches
 
         if verbose and not all_match:
             if not app_type_matches:
@@ -174,6 +177,8 @@ class Clients:
                 self.__print_discrepancy("Callbacks", client.callbacks, registered_client.get("callbacks"))
             if not allowed_logout_urls_matches:
                 self.__print_discrepancy("Allowed_logout_urls", client.allowed_logout_urls, registered_client.get("allowed_logout_urls"))
+            if not allowed_cors_origins_matches:
+                self.__print_discrepancy("Allowed_cors_origins", client.allowed_cors_origins, registered_client.get("allowed_origins"))
             if not grant_types_matches:
                 self.__print_discrepancy("Grant_types", client.grant_types, registered_client.get("grant_types"))
             if not token_endpoint_auth_method_matches:
@@ -231,11 +236,12 @@ class Clients:
                     callbacks = item.get("callbacks")
                     allowed_logout_urls = item.get("allowed_logout_urls")
                     grant_types = item.get("grant_types")
+                    allowed_cors_origins = item.get("allowed_cors_origins")
                     grant_api = item.get("grant_api")
                     client_grants = item.get("grants")
                     self.client_specs.append(
-                        ClientDetail(name, description, app_type, token_endpoint_auth_method, jwt_lifetime_seconds, jwt_alg, callbacks, allowed_logout_urls, grant_types, grant_api,
-                                     client_grants))
+                        ClientDetail(name, description, app_type, token_endpoint_auth_method, jwt_lifetime_seconds, jwt_alg, callbacks, allowed_logout_urls, allowed_cors_origins,
+                                     grant_types, grant_api, client_grants))
 
     def __validate_client_names(self):
         for client in self.client_specs:

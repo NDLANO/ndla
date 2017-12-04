@@ -1,14 +1,15 @@
 # coding:utf-8
 
-import datetime
+import csv
 import json
 import os
 from urlparse import urlparse
-import csv
+
+import datetime
 
 from ..ApiClients import MigrationApiClient, ArticleApiInternClient
 from ..mapping import TaxonomyMapping
-from ..ndla_utils import milestone_message, info_message, read_csv_file, ProgressReport, get_ndla_source_host
+from ..ndla_utils import milestone_message, info_message, ProgressReport, get_ndla_source_host
 
 
 class ArticleImporter:
@@ -58,13 +59,12 @@ class ArticleImporter:
                     import_status = cli.import_node(nid)
                     new_id = cli.get_article_id_from_import_status(nid, import_status)
 
-                    print >>log_ouput, "\"%s\": %s," % (nid, import_status)
-                    print >>links_ouput, "https://{}/node/{} - https://ndla-frontend.{}.api.ndla.no/article/{}".format(source_host, nid, self.__env, new_id)
+                    print >> log_ouput, "\"%s\": %s," % (nid, import_status)
+                    print >> links_ouput, "https://{}/node/{} - https://ndla-frontend.{}.api.ndla.no/article/{}".format(source_host, nid, self.__env, new_id)
                 except Exception as e:
                     exceptions_output.write(json.dumps({"http://red.ndla.no/node/{}".format(nid): "{}".format(e)}, indent=2))
                 except KeyboardInterrupt:
                     break
-
 
     def __reimport_articles(self, cli):
         ids = cli.get_all_imported_article_nodes()
@@ -108,11 +108,9 @@ class ArticleImporter:
 
         return filter(entry_is_valid, csv)
 
-
     def __import_articles_from_csv_file(self, cli):
         nodes_to_import = self.__get_node_ids_from_file()
         self.__import_articles_from_node_id_list(map(lambda n: n["nid"], nodes_to_import), cli)
-
 
     def __group_resources_by_type(self, resources):
         res_type = "resourceType"
@@ -125,12 +123,10 @@ class ArticleImporter:
 
         return ret
 
-
     # flatten a list of lists
     # e.g flatten_list([[1, 2], [3, 4]]) == [1, 2, 3, 4]
     def __flatten_list(self, lst):
         return [item for sublist in lst for item in sublist]
-
 
     def __import_all_articles_by_subject(self, cli):
         subjects = self.__migration_cli.get_all_subjects()
@@ -146,10 +142,8 @@ class ArticleImporter:
             finished_subjects += 1
             milestone_message("------- Finished with {}/{} subjects -------".format(finished_subjects, subject_count))
 
-
     def __count_resources(self, resources):
         return {x: len(resources[x]) for x in resources.keys()}
-
 
     def _import_articles(self, cli):
         if self.__subject_id == "all":

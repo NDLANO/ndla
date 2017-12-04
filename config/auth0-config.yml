@@ -103,7 +103,29 @@ clients:
 
   editorial-frontend:
     name: editorial-frontend
-    description: Client for editorial-frontend without auth
+    description: Client for editorial-frontend without personal auth
+    app_type: non_interactive
+    token_endpoint_auth_method: client_secret_post
+    jwt_lifetime_seconds: 36000
+    jwt_alg: HS256
+    grant_types:
+      - client_credentials
+    grant_api: ndla_system
+
+  learningpath-frontend:
+    name: learningpath-frontend
+    description: Client for learningpath-frontend without personal auth
+    app_type: non_interactive
+    token_endpoint_auth_method: client_secret_post
+    jwt_lifetime_seconds: 36000
+    jwt_alg: HS256
+    grant_types:
+      - client_credentials
+    grant_api: ndla_system
+
+  listing-frontend:
+    name: listing-frontend
+    description: Client for listing-frontend
     app_type: non_interactive
     token_endpoint_auth_method: client_secret_post
     jwt_lifetime_seconds: 36000
@@ -115,6 +137,32 @@ clients:
   netlife:
     name: netlife
     description: Client for netlife
+    app_type: non_interactive
+    token_endpoint_auth_method: client_secret_post
+    jwt_lifetime_seconds: 36000
+    jwt_alg: HS256
+    grant_types:
+      - client_credentials
+    grant_api: ndla_system
+
+  frontend-packages:
+    name: frontend_packages
+    description: Design-guide
+    app_type: non_interactive
+    token_endpoint_auth_method: client_secret_post
+    jwt_lifetime_seconds: 36000
+    jwt_alg: HS256
+    grant_types:
+      - client_credentials
+    grant_api: ndla_system
+    allowed_cors_origins:
+      - http://localhost:6006
+      - https://*.now.sh
+      - https://ndlano.github.io/frontend-packages
+
+  ndla-frontend:
+    name: ndla-frontend
+    description: Client for ndla-frontend without personal auth
     app_type: non_interactive
     token_endpoint_auth_method: client_secret_post
     jwt_lifetime_seconds: 36000
@@ -295,6 +343,15 @@ rules:
       }
 
   4:
+    name: Add client id to access token
+    script: |+
+      function (user, context, callback) {
+        context.accessToken = context.accessToken || {};
+        context.accessToken['https://ndla.no/client_id'] = context.clientID;
+        callback(null, user, context);
+      }
+
+  5:
     name: Add roles to user
     # Content of userRoles is generated when script is uploaded, filling in information from roles-section
     script_override_roles: true
@@ -383,6 +440,7 @@ hook:
           if (roles) {
             access_token.scope = access_token.scope.concat(roles);
           }
+          access_token['https://ndla.no/client_id'] = client.id;
           cb(null, access_token);
         }
       });
