@@ -1,11 +1,13 @@
 #!/usr/bin/env python
 
 import argparse
+
 import sys
 
 from importers import *
 from mapping import *
 from ndla_utils import autocomplete, check_deploy_branch
+
 
 def main(main_args):
     importable_article_types = ArticleImporter.importable_article_types
@@ -13,6 +15,7 @@ def main(main_args):
         "import_articles": ArticleImporter,
         "generate_error_report": ArticleImportErrorReport,
         "import_images": ImageImporter,
+        "import_audio": AudioImporter,
         "import_learningpaths": LearningpathImporter,
         "import_covers": ListingImporter,
         "taxonomy_mapping": TaxonomyMapping,

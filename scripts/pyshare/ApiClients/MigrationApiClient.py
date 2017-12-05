@@ -43,3 +43,6 @@ class MigrationApiClient:
                 "Failed to retrieve images ids from migration api. The error was: {}".format(str(json_response)))
         return json_response
 
+
+    def get_all_audios(self):
+        raise Exception("Not implemented!")
