@@ -2,7 +2,7 @@ from ApiClientBase import InternApiClientBase
 
 class AudioApiInternClient(InternApiClientBase):
     def __init__(self, env):
-        InternApiClientBase.__init__(self, env, "audio-api", 80, 30001)
+        InternApiClientBase.__init__(self, env, "audio-api", 80, 30014)
 
     def import_audio(self, node_id, num_retries=1):
         for i in range(0, num_retries + 1):
