@@ -1,5 +1,5 @@
-from ApiClientBase import ApiClientBase, InternApiClientBase
-from ..ndla_utils import fail_with_message
+from ApiClientBase import InternApiClientBase
+
 
 class LearningpathInternApiClient(InternApiClientBase):
     def __init__(self, env):
@@ -10,3 +10,10 @@ class LearningpathInternApiClient(InternApiClientBase):
 
     def import_learningpaths(self):
         return self.post("/intern/import", None)
+
+    def import_learningpath(self, node_id):
+        response = self.post("/intern/import/{}".format(node_id), None)
+        if response.status_code == 200:
+            return response.json()
+        raise Exception("Failed to import node {}: HTTP status code={}, message from server={}".format(
+            node_id, response.status_code, response.text))

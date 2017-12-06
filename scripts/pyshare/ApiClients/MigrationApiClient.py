@@ -43,3 +43,11 @@ class MigrationApiClient:
                 "Failed to retrieve images ids from migration api. The error was: {}".format(str(json_response)))
         return json_response
 
+    def get_all_learningpathIds(self):
+        user, password = self.get_migration_api_credentials()
+        response = requests.get("http://knowitapi.ndla.no/learningpaths", auth=(user, password))
+        json_response = response.json()
+        if response.status_code != 200:
+            fail_with_message(
+                "Failed to retrieve learningpath ids from migration api. The error was: {}".format(str(json_response)))
+        return json_response
