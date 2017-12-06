@@ -51,3 +51,6 @@ class MigrationApiClient:
             fail_with_message(
                 "Failed to retrieve learningpath ids from migration api. The error was: {}".format(str(json_response)))
         return json_response
+
+    def get_all_audios(self):
+        raise Exception("Not implemented!")

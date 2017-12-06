@@ -24,6 +24,7 @@ class ArticleImporter:
         self.__migration_cli = MigrationApiClient()
         self.__disable_mapping = settings["disable-mapping"] or self.__env == "local"
         self.__force_overwrite_taxonomy = settings["force-overwrite"]
+        self.__node_id = settings["node_id"]
 
     def start(self):
         if self.__file:
@@ -56,7 +57,7 @@ class ArticleImporter:
         with open(links_file_name, "a") as links_ouput, open(log_file_name, "a") as log_ouput, open(exceptions_file_name, "a") as exceptions_output:
             for nid in progress(node_ids):
                 try:
-                    import_status = cli.import_node(nid)
+                    import_status = cli.import_image(nid)
                     new_id = cli.get_article_id_from_import_status(nid, import_status)
 
                     print >> log_ouput, "\"%s\": %s," % (nid, import_status)
@@ -148,6 +149,8 @@ class ArticleImporter:
     def _import_articles(self, cli):
         if self.__subject_id == "all":
             self.__import_all_articles_by_subject(cli)
+        elif self.__node_id is not None:
+            self.__import_articles_from_node_id_list([self.__node_id], cli)
         else:
             resources = self.__migration_cli.get_resources_for_subject(self.__subject_id)
             resources_by_type = self.__group_resources_by_type(resources)

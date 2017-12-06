@@ -8,6 +8,7 @@ from .MigrationApiClient import MigrationApiClient
 from .TaxonomyClient import TaxonomyApiClient
 from .LearningpathInternApiClient import LearningpathInternApiClient
 from .ImageApiInternClient import ImageApiInternClient
+from .AudioApiInternClient import AudioApiInternClient
 
 __all__ = ["ListingApiClient",
            "ArticleApiClient",
@@ -17,4 +18,5 @@ __all__ = ["ListingApiClient",
            "MigrationApiClient",
            "TaxonomyApiClient",
            "LearningpathInternApiClient",
-           "ImageApiInternClient"]
+           "ImageApiInternClient",
+           "AudioApiInternClient"]
