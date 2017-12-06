@@ -57,7 +57,7 @@ class ArticleImporter:
         with open(links_file_name, "a") as links_ouput, open(log_file_name, "a") as log_ouput, open(exceptions_file_name, "a") as exceptions_output:
             for nid in progress(node_ids):
                 try:
-                    import_status = cli.import_image(nid)
+                    import_status = cli.import_node(nid)
                     new_id = cli.get_article_id_from_import_status(nid, import_status)
 
                     print >> log_ouput, "\"%s\": %s," % (nid, import_status)
