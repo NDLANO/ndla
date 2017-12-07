@@ -1,11 +1,13 @@
 #!/usr/bin/env python
 
 import argparse
+
 import sys
 
 from importers import *
 from mapping import *
 from ndla_utils import autocomplete, check_deploy_branch
+
 
 def main(main_args):
     importable_article_types = ArticleImporter.importable_article_types
@@ -13,6 +15,7 @@ def main(main_args):
         "import_articles": ArticleImporter,
         "generate_error_report": ArticleImportErrorReport,
         "import_images": ImageImporter,
+        "import_audio": AudioImporter,
         "import_learningpaths": LearningpathImporter,
         "import_covers": ListingImporter,
         "taxonomy_mapping": TaxonomyMapping,
@@ -38,10 +41,11 @@ def main(main_args):
         parser.add_argument("-T", "--theme", help="For importing a named theme")
         parser.add_argument("-F", "--force-overwrite", action="store_true", help="Force overwrite content URIs in taxonomy mapping")
 
-        subject_or_file = parser.add_mutually_exclusive_group()
-        subject_or_file.add_argument("-s", "--subject_id", help="The subject id to import")
-        subject_or_file.add_argument("-f", "--file", help="Import nodes where IDS are located in a CSV file")
-        subject_or_file.add_argument("-r", "--reimport-all", action="store_true", help="Re-import all nodes already imported")
+        subject_or_file_or_id = parser.add_mutually_exclusive_group()
+        subject_or_file_or_id.add_argument("-s", "--subject_id", help="The subject id to import")
+        subject_or_file_or_id.add_argument("-f", "--file", help="Import nodes where IDS are located in a CSV file")
+        subject_or_file_or_id.add_argument("-r", "--reimport-all", action="store_true", help="Re-import all nodes already imported")
+        subject_or_file_or_id.add_argument("-n", "--node_id", help="The node id to import")
 
         args = parser.parse_args(main_args[1:])
 
@@ -59,14 +63,14 @@ def main(main_args):
             print "Unknown task. Must be one of", tasks.keys()
             sys.exit(1)
 
-        if args.task == 'import_articles' and args.subject_id is None and args.file is None and not args.reimport_all:
-            print "The task import_articles need the argument subject_id or file to be set"
+        if args.task == 'import_articles' and args.subject_id is None and args.file is None and args.node_id is None and not args.reimport_all:
+            print "The task import_articles need the argument subject_id, file or node_id to be set"
             parser.print_usage()
             sys.exit(1)
 
         return {"task": tasks[args.task], "types_to_import": types_to_import, "env": args.environment,
                 "subject_id": args.subject_id, "file": args.file, "reimport_all": args.reimport_all,
-                "disable-mapping": args.disable_mapping, "theme": args.theme, "force-overwrite": args.force_overwrite}
+                "disable-mapping": args.disable_mapping, "theme": args.theme, "force-overwrite": args.force_overwrite, "node_id": args.node_id}
 
     settings = parse_arguments()
     settings["task"](settings).start()

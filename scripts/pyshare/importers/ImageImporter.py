@@ -1,45 +1,33 @@
 from time import sleep
-import requests
 
-from ..ApiClients import MigrationApiClient
-from ..ssh_utils import NDLASSHTunnel
+from ..ApiClients import MigrationApiClient, ImageApiInternClient
 from ..ndla_utils import milestone_message, ProgressReport
+
 
 class ImageImporter:
     def __init__(self, settings):
         self.__env = settings["env"]
         self.__migration_cli = MigrationApiClient()
+        self.__node_id = settings["node_id"]
 
     def start(self):
-        if self.__env == "local":
-            self.__import_images('localhost', 30001)
-        else:
-            with NDLASSHTunnel(self.__env, 'image-api', 'localhost', 80) as tunnel:
-                self.__import_images(tunnel.local_bind_address, tunnel.local_bind_port)
+        with ImageApiInternClient(self.__env) as cli:
+            self.__import_images(cli)
 
-
-    def __import_image(self, node_id, host, port, num_retries=1):
-        url = "http://{}:{}/intern/import/{}".format(host, port, node_id)
-
-        for i in range(0, num_retries + 1):
-            response = requests.post(url)
-            if response.status_code == 200:
-                return response.json()
-        raise Exception("Failed to import node {}: HTTP status code={}, message from server={}".format(
-            node_id, response.status_code, response.text))
-
-
-    def __import_images(self, host, port):
+    def __import_images(self, cli):
         sleep_value = 0.1
-        image_ids = self.__migration_cli.get_all_images()
-        milestone_message("Importing {} images to {}. ({}:{})".format(len(image_ids), self.__env, host, port))
+        if self.__node_id is None:
+            image_ids = self.__migration_cli.get_all_images()
+        else:
+            image_ids = [self.__node_id]
+        milestone_message("Importing {} images to {}.".format(len(image_ids), self.__env))
         milestone_message("Sleeping {} seconds between each import".format(sleep_value))
 
         exceptions = []
         progress = ProgressReport()
         for image_id in progress(image_ids):
             try:
-                self.__import_image(image_id, host, port)
+                cli.import_image(image_id)
             except Exception as e:
                 exceptions += e
             except KeyboardInterrupt:

@@ -50,7 +50,7 @@ class ListingImporter:
 
     def __get_cover_photo_by_node_id(self, node_id):
         try:
-            image = self.__image_api_cli.import_node(node_id)
+            image = self.__image_api_cli.import_image(node_id)
             return image["imageUrl"]
         except Exception, e:
             warning_message("Failed to import image with id {} ({}). Using default image".format(node_id, e))
