@@ -115,13 +115,18 @@ def info_message(message):
 
 
 class cd:
-    def __init__(self, path):
+    def __init__(self, path, verbose=False):
+        self.verbose = verbose
         self.path = os.path.expanduser(path)
 
     def __exit__(self, etype, value, traceback):
+        if self.verbose:
+            info_message(u"Leaving directory {}".format(self.path))
         os.chdir(self.old_path)
 
     def __enter__(self):
+        if self.verbose:
+            info_message(u"Entering directory {}".format(self.path))
         self.old_path = os.getcwd()
         os.chdir(self.path)
 

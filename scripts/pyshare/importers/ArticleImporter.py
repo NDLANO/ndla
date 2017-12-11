@@ -2,14 +2,17 @@
 
 import csv
 import json
+import sys
 import os
 from urlparse import urlparse
+import csv
+import shutil
 
 import datetime
 
 from ..ApiClients import MigrationApiClient, ArticleApiInternClient
 from ..mapping import TaxonomyMapping
-from ..ndla_utils import milestone_message, info_message, ProgressReport, get_ndla_source_host
+from ..ndla_utils import milestone_message, info_message, ProgressReport, get_ndla_source_host, cd
 
 
 class ArticleImporter:
@@ -18,6 +21,7 @@ class ArticleImporter:
     def __init__(self, settings):
         self.__env = settings["env"]
         self.__file = settings["file"]
+        self.__files = settings["files"]
         self.__reimport_all = settings["reimport_all"]
         self.__subject_id = settings["subject_id"]
         self.__types_to_import = settings["types_to_import"]
@@ -31,6 +35,8 @@ class ArticleImporter:
             import_function = self.__import_articles_from_csv_file
         elif self.__reimport_all:
             import_function = self.__reimport_articles
+        elif self.__files:
+            import_function = self.__import_articles_from_file_list
         else:
             import_function = self._import_articles
 
@@ -60,30 +66,33 @@ class ArticleImporter:
                     import_status = cli.import_node(nid)
                     new_id = cli.get_article_id_from_import_status(nid, import_status)
 
-                    print >> log_ouput, "\"%s\": %s," % (nid, import_status)
-                    print >> links_ouput, "https://{}/node/{} - https://ndla-frontend.{}.api.ndla.no/article/{}".format(source_host, nid, self.__env, new_id)
+                    print >>log_ouput, "\"%s\": %s," % (nid, import_status)
+                    print >>links_ouput, "https://{}/node/{} - https://ndla-frontend.{}.api.ndla.no/article/{}".format(source_host, nid, self.__env, new_id)
                 except Exception as e:
                     exceptions_output.write(json.dumps({"http://red.ndla.no/node/{}".format(nid): "{}".format(e)}, indent=2))
                 except KeyboardInterrupt:
                     break
+
+        return links_file_name, exceptions_file_name
+
 
     def __reimport_articles(self, cli):
         ids = cli.get_all_imported_article_nodes()
         exteral_ids = [x["externalId"] for x in ids if "externalId" in x]
         self.__import_articles_from_node_id_list(exteral_ids, cli)
 
-    def __parse_import_sheet_file(self):
-        _, file_type = os.path.splitext(self.__file)
+    def __parse_import_sheet_file(self, file):
+        _, file_type = os.path.splitext(file)
         if file_type not in [".csv", ".tsv"]:
             raise Exception("Unsupported file type".format(file_type))
         dialect = "excel" if file_type.lower() == ".csv" else "excel-tab"
 
-        with open(self.__file) as fp:
+        with open(file) as fp:
             reader = csv.DictReader(fp, dialect=dialect)
             return [row for row in reader]
 
-    def __get_node_ids_from_file(self):
-        csv = self.__parse_import_sheet_file()
+    def __get_node_ids_from_file(self, file):
+        csv = self.__parse_import_sheet_file(file)
 
         for entry in csv:
             url_fields = ["red-adresse (url)", "Lenke til gammelt system"]
@@ -109,9 +118,24 @@ class ArticleImporter:
 
         return filter(entry_is_valid, csv)
 
-    def __import_articles_from_csv_file(self, cli):
-        nodes_to_import = self.__get_node_ids_from_file()
-        self.__import_articles_from_node_id_list(map(lambda n: n["nid"], nodes_to_import), cli)
+    def __import_articles_from_file_list(self, cli):
+        info_message(u"Importing articles from files {}".format(self.__files))
+        for file in self.__files:
+            subject_name = file.split("-")[0]
+            if not os.path.exists(subject_name):
+                os.mkdir(subject_name)
+
+            with cd(subject_name.decode("utf-8"), verbose=True):
+                shutil.move("../{}".format(file), "./{}".format(file))
+                result_fname, exceptions_fname = self.__import_articles_from_csv_file(cli, file)
+                shutil.copyfile(result_fname, "importerte-artikler-{}.txt".format(subject_name))
+
+                out_file = "ikke-importerte-artikler-{}.txt".format(subject_name)
+                ArticleImportErrorReport({"file": exceptions_fname, "output-file": out_file}).start()
+
+    def __import_articles_from_csv_file(self, cli, file=None):
+        nodes_to_import = self.__get_node_ids_from_file(file or self.__file)
+        return self.__import_articles_from_node_id_list(map(lambda n: n["nid"], nodes_to_import), cli)
 
     def __group_resources_by_type(self, resources):
         res_type = "resourceType"
@@ -164,6 +188,11 @@ class ArticleImporter:
 class ArticleImportErrorReport:
     def __init__(self, settings):
         self.__file = settings["file"]
+        output_filename = settings.get("output-file", None)
+        if output_filename:
+            self.output = open(output_filename, "rw")
+        else:
+            self.output = sys.stdout
 
     def start(self):
         for line in open(self.__file, "r"):
@@ -172,7 +201,7 @@ class ArticleImportErrorReport:
                 continue
             old_url, error_msg = line.split("\": ")
             old_url = old_url[1:]
-            print "{} - {}".format(old_url, self.get_error_msg(error_msg))
+            print >>self.output, "{} - {}".format(old_url, self.get_error_msg(error_msg))
 
     def get_error_msg(self, msg):
         dict_msg = None
