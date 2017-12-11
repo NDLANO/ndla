@@ -29,6 +29,7 @@ from ssh_utils import NDLASSHTunnel, get_running_ec2_instances, format_server_li
 from Terraform import TerraformOutput, TerraformWorkspace
 import grafana
 import docker_version
+from shutil import make_archive
 
 
 def _remote_env_folders():
@@ -38,15 +39,22 @@ def _remote_env_folders():
 def _generate_lambda_function_zip_files():
     old_cwd = os.getcwd()
 
-    os.chdir(settings.config_path + "/terraform/environment/scripts")
-    with ZipFile("autoscaling_lambda_function.zip", "w") as zip:
-        zip.write("autoscaling_lambda_function.py")
-        zip.write("settings.py")
+    with cd(settings.config_path + "/terraform/environment/scripts"):
+        with ZipFile("autoscaling_lambda_function.zip", "w") as zip:
+            zip.write("autoscaling_lambda_function.py")
+            zip.write("settings.py")
 
-    with ZipFile("codedeploy_lambda_function.zip", "w") as zip:
-        zip.write("codedeploy_lambda_function.py")
-        zip.write("settings.py")
-    os.chdir(old_cwd)
+        with ZipFile("codedeploy_lambda_function.zip", "w") as zip:
+            zip.write("codedeploy_lambda_function.py")
+            zip.write("settings.py")
+        os.chdir(old_cwd)
+
+    with cd(settings.config_path + "/terraform/environment/scripts"):
+        publish_articles_path = "publish_articles"
+        with cd(publish_articles_path):
+            call("pip install -r requirements.txt -t .".split(" "))
+
+        make_archive("{}.zip".format(publish_articles_path), "zip", publish_articles_path)
 
 
 def _make_sure_env_variables_are_set():
