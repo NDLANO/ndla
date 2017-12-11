@@ -4,7 +4,7 @@ class ImageApiInternClient(InternApiClientBase):
     def __init__(self, env):
         InternApiClientBase.__init__(self, env, "image-api", 80, 30001)
 
-    def import_node(self, node_id, num_retries=1):
+    def import_image(self, node_id, num_retries=1):
         for i in range(0, num_retries + 1):
             response = self.post("/intern/import/{}".format(node_id), None, timeout=60*3)
             if response.status_code == 200:
