@@ -54,7 +54,7 @@ def _generate_lambda_function_zip_files():
         with cd(publish_articles_path):
             call("pip install -r requirements.txt -t .".split(" "))
 
-        make_archive("{}.zip".format(publish_articles_path), "zip", publish_articles_path)
+        make_archive("{}".format(publish_articles_path), "zip", publish_articles_path)
 
 
 def _make_sure_env_variables_are_set():

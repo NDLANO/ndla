@@ -1,10 +1,19 @@
 module "publish_articles_function" {
-  source = "./lambda_function"
+  source = "./scheduled_lambda_function"
 
-  name = "SlackCodeDeployNotifier"
+  name = "ArticlePublishFunction"
   env_name = "${var.env_name}"
   description = "Publishes articles and sends a report to slack"
   filepath = "scripts/publish_articles.zip"
   entry_point = "publish_articles.lambda_handler"
-}
+  timeout = 300
+  environemnt_vars = {
+    SLACK_TOKEN = "***REMOVED***"
+    NDLA_CLIENT_ID = "***REMOVED***"
+    NDLA_CLIENT_SECRET = "***REMOVED***"
+  }
+  subnet_ids = ["${aws_subnet.private_a.id}", "${aws_subnet.private_b.id}"]
+  security_group_ids = ["${module.draft-api-component.instance_security_group_id}"]
 
+  schedule_expression = "cron(00 06 ? * MON *)" // 06:00 on monday every week every month every year
+}
