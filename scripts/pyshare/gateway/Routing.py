@@ -166,7 +166,7 @@ class Routing(object):
 
             if routing_details.add_jwt:
                 auth_response = self.api_gateway.post("/apis/{}/plugins/".format(component_key),
-                                                      {"name": "jwt", "config.claims_to_verify": "exp", "config.key_claim_name": "https://ndla.no/client_id"})
+                                                      {"name": "jwt", "config.claims_to_verify": "exp"})
                 if not auth_response.status_code == 201:
                     raise Exception("Error adding JWT to {}. Received status {} and response {}".format(
                         component_key, auth_response.status_code, auth_response.json()))

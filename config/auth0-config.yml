@@ -101,6 +101,17 @@ clients:
       - client_credentials
     grant_api: ndla_system
 
+  article-publish:
+    name: article-publish
+    description: Client for publishing articles from draft-api to article-api
+    app_type: non_interactive
+    token_endpoint_auth_method: client_secret_post
+    jwt_lifetime_seconds: 36000
+    jwt_alg: HS256
+    grant_types:
+      - client_credentials
+    grant_api: ndla_system
+
   editorial-frontend:
     name: editorial-frontend
     description: Client for editorial-frontend without personal auth
@@ -237,6 +248,15 @@ system_roles:
       - listing:write
     client_names:
       - content-import
+
+  article-publish:
+    roles:
+      - articles:write
+      - articles:publish
+      - drafts:write
+      - drafts:set_to_publish
+    client_names:
+      - article-publish
 
   editorial-frontend:
     roles:
