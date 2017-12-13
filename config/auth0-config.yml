@@ -378,7 +378,6 @@ rules:
     script: |+
       function (user, context, callback) {
         user.app_metadata = user.app_metadata || {};
-      //  context.accessToken = context.accessToken || {};
 
         var addRolesToUser = function (user, cb) {
           var userRoles = [
@@ -400,8 +399,8 @@ rules:
           if (err) {
             callback(err);
           } else {
-      //      context.accessToken.scope = context.accessToken.scope || [];
-      //      context.accessToken.scope = context.accessToken.scope.concat(roles);
+            var scope = context.request.query.scope || "";
+            context.accessToken.scope = roles.join(' ').concat(' ' + scope);
             user.app_metadata.roles = roles;
             auth0.users.updateAppMetadata(user.user_id, user.app_metadata)
               .then(function () {
