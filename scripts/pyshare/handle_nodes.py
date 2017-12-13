@@ -84,7 +84,7 @@ def main(main_args):
             "reimport_all": args.reimport_all,
             "disable-mapping": args.disable_mapping,
             "theme": args.theme,
-            "force-overwrite": args.foorce_overwrite,
+            "force-overwrite": args.force_overwrite,
             "node_id": args.node_id,
             "files": files
         }
