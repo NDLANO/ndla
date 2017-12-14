@@ -33,7 +33,7 @@ def get_ndla_access_token():
 
 def publish_articles():
     access_token = get_ndla_access_token()
-    resp = requests.post("http://draft-api.ndla-local/articles/publish", headers={"Authorization": "Bearer {}".format(access_token)})
+    resp = requests.post("http://draft-api.ndla-local/intern/articles/publish", headers={"Authorization": "Bearer {}".format(access_token)})
     if resp.status_code != 200:
         return {
             "code": "error",
@@ -51,7 +51,7 @@ ERROR - failed to publish articles
 
 def send_publish_status(status):
     published = [str(id) for id in status.get("succeeded", [])]
-    non_published = ["{} - {}".format(err["id"], err["msg"]) for err in status.get("failed", [])]
+    non_published = ["{} - {}".format(err["id"], err["message"]) for err in status.get("failed", [])]
     content = """
 Published articles ({})
 -----------------------
