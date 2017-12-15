@@ -1,12 +1,14 @@
 from uuid import UUID
-from ..ApiClients import TaxonomyApiClient, ArticleApiInternClient, LearningpathInternApiClient
+from ..ApiClients import TaxonomyApiClient, ArticleApiInternClient, LearningpathInternApiClient, MigrationApiClient
 from ..ndla_utils import warning_message, milestone_message, info_message, error_message
+from multiprocessing.dummy import Pool
 
 class TaxonomyMapping:
     def __init__(self, settings):
         self.__cli = TaxonomyApiClient(settings["env"])
         self.__article_cli = ArticleApiInternClient(settings["env"])
         self.__learningpath_cli = LearningpathInternApiClient(settings["env"])
+        self.__migration_cli = MigrationApiClient()
         self.force_overwrite_content_uri = settings["force-overwrite"]
 
     def __get_article_id(self, external_id):
@@ -27,7 +29,7 @@ class TaxonomyMapping:
         return self.__learningpath_cli.get_new_id_from_old(external_id)
 
     def __get_api_id(self, type_id, resource_id):
-        if type_id == "learning-path":
+        if type_id == "package":
             return self.__get_learningpath_id(resource_id)
         else:
             return self.__get_article_id(resource_id)
@@ -47,23 +49,32 @@ class TaxonomyMapping:
         def id(self):
             return self.__urn.split(":")[-1]
 
+    def __update_resource(self, resource):
+        resource_id = self.ResourceUrn(resource["id"])
+        type_id = self.__migration_cli.get_node_type(resource_id.id)
+        if not type_id:
+            warning_message("Node with id {} does not exists. Skipping".format(resource_id))
+        else:
+            self.__update_mapping(type_id, resource_id, resource, self.__cli.update_resource)
+
     def __update_resources(self):
-        info_message("Updating taxonomy mapping for resources")
+        resources = self.__cli.get_resources()
+        info_message("Updating taxonomy mapping for {} resources".format(len(resources)))
 
-        resource_types = self.__cli.get_resource_resourcetypes()
-        for resource_type in resource_types:
-            type_id = resource_type["resourceTypeId"].split(":")[-1]
-            resource_id = resource_type["resourceId"]
-            resource = self.__cli.get_resource(resource_id)
+        p = Pool(processes=20)
+        p.map(self.__update_resource, resources)
+        p.join()
 
-            self.__update_mapping(type_id, self.ResourceUrn(resource_id), resource, self.__cli.update_resource)
+    def __update_topic(self, topic):
+        self.__update_mapping("topic_article", self.ResourceUrn(topic["id"]), topic, self.__cli.update_topic)
 
     def __update_topics(self):
-        info_message("Updating taxonomy mapping for topics")
-
         topics = self.__cli.get_topics()
-        for topic in topics:
-            self.__update_mapping("topic_article", self.ResourceUrn(topic["id"]), topic, self.__cli.update_topic)
+        info_message("Updating taxonomy mapping for {} topics".format(len(topics)))
+
+        p = Pool(processes=20)
+        p.map(self.__update_topic, topics)
+        p.join()
 
     def is_imported_node_resource(self, resource_urn):
         try:
