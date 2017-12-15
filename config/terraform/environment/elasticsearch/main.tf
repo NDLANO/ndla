@@ -1,7 +1,7 @@
 # Elasticsearch service
 resource "aws_elasticsearch_domain" "es" {
   domain_name = "${var.env_name}-${var.component_name}"
-  elasticsearch_version = "5.1"
+  elasticsearch_version = "${var.elasticsearch_version}"
 
   cluster_config {
     #Elasticsearch 5.1 demands t2.small as minimum requirements, 2.3 need only t2.nano
