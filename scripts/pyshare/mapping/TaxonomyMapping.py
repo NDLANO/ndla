@@ -53,7 +53,7 @@ class TaxonomyMapping:
         resource_id = self.ResourceUrn(resource["id"])
         type_id = self.__migration_cli.get_node_type(resource_id.id)
         if not type_id:
-            warning_message("Node with id {} does not exists. Skipping".format(resource_id))
+            warning_message(u"Node with id {} does not exist. Skipping".format(resource_id))
         else:
             self.__update_mapping(type_id, resource_id, resource, self.__cli.update_resource)
 
@@ -63,7 +63,6 @@ class TaxonomyMapping:
 
         p = Pool(processes=20)
         p.map(self.__update_resource, resources)
-        p.join()
 
     def __update_topic(self, topic):
         self.__update_mapping("topic_article", self.ResourceUrn(topic["id"]), topic, self.__cli.update_topic)
@@ -74,7 +73,6 @@ class TaxonomyMapping:
 
         p = Pool(processes=20)
         p.map(self.__update_topic, topics)
-        p.join()
 
     def is_imported_node_resource(self, resource_urn):
         try:
@@ -86,33 +84,33 @@ class TaxonomyMapping:
     def __update_mapping(self, resource_type, resource_urn, resource, update_resource_cb):
         old_content_uri = resource.get("contentUri", None)
         if not self.is_imported_node_resource(resource_urn):
-            info_message("The resource {} is not an imported mapping. Ignoring...".format(resource_urn.urn))
+            info_message(u"The resource {} is not an imported mapping. Ignoring...".format(resource_urn.urn))
             return
 
         api_id = self.__get_api_id(resource_type, resource_urn.id)
         if not api_id and old_content_uri:
-            warning_message("The article/learningpath for {} {} was not found. Setting contentUri to None".format(resource_type, resource_urn))
+            warning_message(u"The article/learningpath for {} {} was not found. Setting contentUri to None".format(resource_type, resource_urn))
             new_content_uri = None
         elif not api_id and not old_content_uri:
-            warning_message("Failed to update content uri for {} {} because api id can not be found (article could not be imported, or learningpath is not yet imported)".format(resource_type, resource_urn))
+            warning_message(u"Failed to update content uri for {} {} because api id can not be found (article could not be imported, or learningpath is not yet imported)".format(resource_type, resource_urn))
             return
         else:
-            new_content_uri = "urn:{}:{}".format("learningpath" if resource_type == "learning-path" else "article", api_id)
+            new_content_uri = u"urn:{}:{}".format("learningpath" if resource_type == "learning-path" else "article", api_id)
 
         if old_content_uri and not self.force_overwrite_content_uri:
-            milestone_message("content uri for {} {} is already set to '{}' - skipping".format(resource_type, resource_urn, old_content_uri))
+            milestone_message(u"content uri for {} {} is already set to '{}' - skipping".format(resource_type, resource_urn, old_content_uri))
             return
         elif old_content_uri == new_content_uri:
-            milestone_message("content uri for {} {} is already set to correct value".format(resource_type, resource_urn))
+            milestone_message(u"content uri for {} {} is already set to correct value".format(resource_type, resource_urn))
             return
 
         resource["contentUri"] = new_content_uri
 
         update_status = update_resource_cb(resource_urn.urn, resource)
         if update_status.status_code != 204:
-            error_message("Failed to update {} - {}: {}".format(resource_type, update_status.status_code, update_status.text))
+            error_message(u"Failed to update {} - {}: {}".format(resource_type, update_status.status_code, update_status.text))
         else:
-            milestone_message("Updated contentId in {} {} to {}".format(resource_type, resource_urn, new_content_uri))
+            milestone_message(u"Updated contentId in {} {} to {}".format(resource_type, resource_urn, new_content_uri))
 
     def start(self):
         self.__update_resources()

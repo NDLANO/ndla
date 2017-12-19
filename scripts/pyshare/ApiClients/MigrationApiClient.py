@@ -53,6 +53,9 @@ class MigrationApiClient:
         raise Exception("Not implemented!")
 
     def get_node_type(self, node_id):
+        if not node_id.isdigit():
+            return None
+
         response = self.get("/contents/type/{}".format(node_id))
         if response.status_code == 404:
             return None
