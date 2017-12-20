@@ -49,24 +49,6 @@ class ArticleApiInternClient(InternApiClientBase):
     def get_new_id_from_old(self, old_id):
         return self.get("/intern/id/{}".format(old_id))
 
-    def import_node(self, node_id, num_retries=1):
-        for i in range(0, num_retries + 1):
-            response = self.post("/intern/import/{}".format(node_id), None, timeout=60*3)
-            if response.status_code == 200:
-                return response.json()
-        raise Exception("Failed to import node {}: HTTP status code={}, message from server={}".format(
-            node_id, response.status_code, response.text.encode("utf-8")))
-
-    # Look for the message in the response containing new node id; Success_messages looks like: "Successfully imported node node_id: new_id"
-    def get_article_id_from_import_status(self, node_id, import_status):
-        success_message = [x for x in import_status["messages"] if "Successfully imported node {}:".format(node_id) in x][0].split()
-        node_id, new_id = success_message[-2].replace(":", ""), success_message[-1]
-
-        if node_id != node_id:
-            fail_with_message("BUG: {} does not equal".format(node_id, node_id))
-
-        return new_id
-
     def get_all_imported_article_nodes(self):
         response = self.get("/intern/ids")
         json_response = response.json()

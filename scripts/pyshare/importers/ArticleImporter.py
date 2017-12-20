@@ -10,7 +10,7 @@ import shutil
 
 import datetime
 
-from ..ApiClients import MigrationApiClient, ArticleApiInternClient
+from ..ApiClients import MigrationApiClient, ArticleImportInternClient, DraftApiInternClient
 from ..mapping import TaxonomyMapping
 from ..ndla_utils import milestone_message, info_message, ProgressReport, get_ndla_source_host, cd
 
@@ -40,7 +40,7 @@ class ArticleImporter:
         else:
             import_function = self._import_articles
 
-        with ArticleApiInternClient(self.__env) as cli:
+        with ArticleImportInternClient(self.__env) as cli:
             import_status = import_function(cli)
 
         info_message("Article import finished")
@@ -92,7 +92,9 @@ class ArticleImporter:
         }
 
     def __reimport_articles(self, cli):
-        ids = cli.get_all_imported_article_nodes()
+        with DraftApiInternClient(self.__env) as dc:
+            ids = dc.get_all_imported_article_nodes()
+
         exteral_ids = [x["externalId"] for x in ids if "externalId" in x]
         status = self.__import_articles_from_node_id_list(exteral_ids, cli)
         return { "reimport": status }
