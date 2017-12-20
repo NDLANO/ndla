@@ -22,10 +22,6 @@ clients:
       - https://learningpath-frontend.api.ndla.no/login/silent-callback
       - https://beta.sti.ndla.no/login/success
       - https://beta.sti.ndla.no/login/silent-callback
-      - http://10.0.2.2:3000/login/success
-      - http://10.0.2.2:3000/login/silent-callback
-      - http://10.170.19.207:3000/login/success
-      - http://10.170.19.207:3000/login/silent-callback
       - https://editorial-frontend.test.api.ndla.no/login/success
       - https://editorial-frontend.test.api.ndla.no/login/silent-callback
       - https://editorial-frontend.staging.api.ndla.no/login/success
@@ -43,8 +39,6 @@ clients:
       - https://learningpath-frontend.api.ndla.no/
       - https://beta.sti.ndla.no/login
       - https://beta.sti.ndla.no/
-      - http://10.0.2.2:3000/
-      - http://10.170.19.207:3000/
       - https://editorial-frontend.test.api.ndla.no/
       - https://editorial-frontend.staging.api.ndla.no/
       - https://editorial-frontend.api.ndla.no/
