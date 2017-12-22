@@ -183,6 +183,7 @@ clients:
 available_environments:
   # The environments which are allowed in roles, and thus the list of environments a role without environment suffix are "exploded" to
   - test
+  - brukertest
   - staging
   - prod
 
