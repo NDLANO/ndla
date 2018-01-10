@@ -229,7 +229,8 @@ class ArticleImportErrorReport:
                 continue
             old_url, error_msg = line.split("\": ")
             old_url = old_url[1:]
-            print >>self.output, "{} - {}".format(old_url, self.get_error_msg(error_msg))
+            out = u"{} - {}".format(old_url, self.get_error_msg(error_msg))
+            print >>self.output, out.encode("utf-8")
 
     def get_error_msg(self, msg):
         dict_msg = None
@@ -238,7 +239,7 @@ class ArticleImportErrorReport:
             dict_msg = json.loads(js)
 
         if not dict_msg:
-            return msg
+            return msg.decode("utf-8")
 
         def get_error(err_msg):
             field = ""
@@ -249,27 +250,29 @@ class ArticleImportErrorReport:
 
             if "unsupported type" in err_msg:
                 s = err_msg.index("'")
-                return "Støtter ikke importere noder av typen {}".format(err_msg[s:])
+                ret = "Støtter ikke importere noder av typen {}".format(err_msg[s:].encode("utf-8"))
             elif "ContentBrowserConverter: Failed to import file with node id" in err_msg:
-                return "Lenkes til fil-node bestående av flere enn 1 fil. Vi støtter å lenke til en enkeltfil, men ikke en node bestående av flere. Foreslår å bygge om artiklen til å lenke til en node med en enkelt fil"
+                ret = "Lenkes til fil-node bestående av flere enn 1 fil. Vi støtter å lenke til en enkeltfil, men ikke en node bestående av flere. Foreslår å bygge om artiklen til å lenke til en node med en enkelt fil"
             elif "Ooops. Something we didn't anticipate occured" in err_msg:
-                return "Import error. Undersøkes"
+                ret = "Import error. Undersøkes"
             elif "contains illegal tags and/or attributes" in err_msg:
-                return "Import error. Undersøkes"
-            elif "Failed to retrieve" in err_msg and "with language" in err_msg:
-                return "Feilet pga. node referert til via contentbrowser ikke kunne importeres med samme språk {}".format(err_msg[err_msg.rfind("("):])
+                ret = "Import error. Undersøkes"
+            elif "Failed to retrieve" in err_msg and u"with language" in err_msg:
+                ret = "Feilet pga. node referert til via contentbrowser ikke kunne importeres med samme språk {}".format(err_msg[err_msg.rfind("("):])
             elif "Error importing node(s)" in err_msg:
-                return "Kunne ikke importere noder med ider {}. Undersøkes".format(err_msg[err_msg.rfind(" ") + 1:])
+                ret = "Kunne ikke importere noder med ider {}. Undersøkes".format(err_msg[err_msg.rfind(" ") + 1:])
             elif "Required field is empty" in err_msg:
-                return "Noden har ikke innhold"
+                ret = "Noden har ikke innhold"
             elif "contains illegal html-characters" in err_msg:
-                return "{} inneholder ulovlige html tags. Undersøkes. ".format(field)
+                ret = "{} inneholder ulovlige html tags. Undersøkes. ".format(field)
             elif "Unsupported content" in err_msg:
                 ws = err_msg.split(" ")
                 typ, id = ws[-6], ws[-1]
-                return "Innhold av type {} ({}) er ikke støttet".format(typ, id)
+                ret = "Innhold av type {} ({}) er ikke støttet".format(typ, id)
             else:
-                return err_msg
+                ret = err_msg
+
+            return ret.decode("utf-8")
 
         # print dict_msg
         if "messages" not in dict_msg.keys():
