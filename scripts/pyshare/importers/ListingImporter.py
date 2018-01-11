@@ -1,7 +1,6 @@
-from BeautifulSoup import BeautifulSoup
+from bs4 import BeautifulSoup
 from json import dumps
 from urlparse import urlparse
-from IPython import embed
 
 from ..ApiClients import ArticleApiClient, ArticleApiInternClient, ArticleConverterInternClient, ListingApiClient, ImageApiInternClient
 from ..ndla_utils import read_csv_file, warning_message, milestone_message,fail_with_message
@@ -51,7 +50,7 @@ class ListingImporter:
 
     def __get_cover_photo_by_node_id(self, node_id):
         try:
-            image = self.__image_api_cli.import_node(node_id)
+            image = self.__image_api_cli.import_image(node_id)
             return image["imageUrl"]
         except Exception, e:
             warning_message("Failed to import image with id {} ({}). Using default image".format(node_id, e))
@@ -77,7 +76,7 @@ class ListingImporter:
 
         labels = []
         for label_key in label_keys:
-            entry = {"labels": map(lambda x: x.strip(), cover[label_key].split(","))}
+            entry = {"labels": map(lambda x: x.strip(), cover[label_key].split(";"))}
             label_type = extract_label_type(label_key)
             if label_type:
                 entry["type"] = label_type
@@ -86,21 +85,27 @@ class ListingImporter:
 
         return labels
 
+    # Expects an url like this: http://red.ndla.no/nb/node/145175?fag=137415
+    # (it may or may not contain query params)
+    def __get_ndla_nid_by_ndla_url(self, ndla_url):
+        return urlparse(ndla_url).path.split("/")[-1]
+
     def __csv_cover_to_api_cover_with_langs(self, cover, article_id, node_id):
         langs = self.__article_intern_cli.get_languages(article_id)
         covers = []
         for language in langs:
-            cover_photo_node_id = cover[u"bilde url hvis ikke f\u00f8rste fra artikkel brukes, evt. nytt utsnitt"].strip()
-            if not cover_photo_node_id:
-                cover_photo_node_id = self.__get_cover_photo_from_article(article_id, language)
+            ndla_cover_photo_node_url = cover[u"bilde url hvis ikke f\u00f8rste fra artikkel brukes, evt. nytt utsnitt"].strip()
+            if not ndla_cover_photo_node_url:
+                cover_photo_url = self.__get_cover_photo_from_article(article_id, language)
             else:
-                cover_photo_node_id = self.__get_cover_photo_by_node_id(cover_photo_node_id)
+                ndla_cover_photo_nid = self.__get_ndla_nid_by_ndla_url(ndla_cover_photo_node_url)
+                cover_photo_url = self.__get_cover_photo_by_node_id(ndla_cover_photo_nid)
 
             covers += [{
                 "language": language,
                 "description": self.__get_description(article_id, language),
                 "title": cover["Tittel"],
-                "coverPhotoUrl": cover_photo_node_id,
+                "coverPhotoUrl": cover_photo_url,
                 "articleApiId": int(article_id),
                 "labels": self.__get_labels(cover),
                 "theme": self.__theme,
@@ -130,7 +135,7 @@ class ListingImporter:
             return main_cover["id"], main_cover["revision"]
 
     def __import_cover(self, covers):
-        node_id = covers["NDLA node id"]
+        node_id = self.__get_ndla_nid_by_ndla_url(covers["NDLA node id"])
         article_id = self.__import_article(node_id)
         if not article_id:
             warning_message("Failed to import article with node id {}. Can't continue to import cover..".format(node_id))

@@ -13,6 +13,5 @@ requests_mock
 psycopg2
 tabulate
 awscli
-sanction
-beautifulsoup
+beautifulsoup4
 mock

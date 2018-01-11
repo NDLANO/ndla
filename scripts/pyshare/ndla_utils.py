@@ -115,13 +115,26 @@ def info_message(message):
 
 
 class cd:
-    def __init__(self, path):
+    def __init__(self, path, verbose=False, create_if_not_exists=False):
+        self.verbose = verbose
+        self.create_if_not_exists = create_if_not_exists
         self.path = os.path.expanduser(path)
 
     def __exit__(self, etype, value, traceback):
+        if self.verbose:
+            info_message(u"Leaving directory {}".format(self.path))
         os.chdir(self.old_path)
 
+    def __create_if_not_exists(self):
+        if not os.path.exists(self.path):
+            os.makedirs(self.path)
+
     def __enter__(self):
+        if self.verbose:
+            info_message(u"Entering directory {}".format(self.path))
+        if self.create_if_not_exists:
+            self.__create_if_not_exists()
+
         self.old_path = os.getcwd()
         os.chdir(self.path)
 
@@ -218,3 +231,6 @@ def read_csv_file(filename):
         headers = rows.pop(0)
 
         return [__row_to_dict(row, headers) for row in rows]
+
+def get_ndla_source_host(env):
+    return "{}ndla.no".format("red." if env != "prod" else "")

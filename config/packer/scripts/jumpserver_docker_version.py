@@ -9,13 +9,18 @@ from Queue import Queue
 # To be called by its own thread
 def get_container(host, q):
     host_string = "tcp://{}:4243".format(host)
-    client = docker.DockerClient(base_url=host_string, version="auto")
 
-    containers = client.containers.list(filters={"status": "running"})
-    # If no containers can be found, don't do anything
-    if len(containers) > 0:
-        # Assume only one container
-        q.put((host, containers[0]), True)
+    try:
+        client = docker.DockerClient(base_url=host_string, version="auto")
+        containers = client.containers.list(filters={"status": "running"})
+
+        # If no containers can be found, don't do anything
+        if len(containers) > 0:
+            # Assume only one container
+            q.put((host, containers[0]), True)
+            q.task_done()
+    except docker.errors.DockerException as de:
+        q.put((host, de), True)
         q.task_done()
 
 
@@ -24,7 +29,10 @@ def get_container_image_versions(containers):
     result = ""
 
     for host, container in containers:
-        result += base_string.format(host, container.image.attrs["RepoTags"][0])
+        if type(container) is docker.errors.DockerException:
+            result += base_string.format(host, "ERROR:Could not connect to docker API")
+        else:
+            result += base_string.format(host, container.image.attrs["RepoTags"][0])
 
     return result
 

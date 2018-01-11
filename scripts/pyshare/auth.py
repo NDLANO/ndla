@@ -21,9 +21,9 @@ def print_config(dry_run, verbose):
 
 def config(dry_run, verbose):
     milestone_message("Configuring auth0 according to specification")
+    APIs(Auth0()).config(dry_run, verbose)
     Clients(Auth0()).config(dry_run, verbose)
     Rules(Auth0()).config(dry_run, verbose)
-    APIs(Auth0()).config(dry_run, verbose)
     Hooks(Wt()).config(dry_run, verbose)
 
 

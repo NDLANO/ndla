@@ -38,3 +38,6 @@ migration_host = "ndlap4knowit01v.ndlap4.ndla.no"
 migration_releases_directory = "/home/%s/migration-api_releases" % migration_user
 
 grafana_host = "test.api.ndla.no/monitoring"
+
+import_client_id = "***REMOVED***"
+import_client_secret = "***REMOVED***"
