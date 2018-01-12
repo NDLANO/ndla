@@ -48,6 +48,7 @@ module "listing-api-postgres" {
 module "listing-api-elasticsearch" {
   source = "./elasticsearch"
 
+  elasticsearch_version = "6.0"
   env_name = "${var.env_name}"
   component_name = "listing-api"
   route53_id = "${aws_route53_zone.private.id}"
