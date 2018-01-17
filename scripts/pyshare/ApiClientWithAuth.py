@@ -1,34 +1,66 @@
 import requests
+import datetime as dt
 
 
 class ApiClientWithAuth(object):
-    access_token = None
+    __access_token = None
     base_url = None
 
     def __init__(self, client_id, client_secret, audience, base_url):
-        token_response = requests.post("https://ndla.eu.auth0.com/oauth/token", json={"grant_type": "client_credentials",
-                                                                                      "client_id": client_id,
-                                                                                      "client_secret": client_secret,
-                                                                                      "audience": audience})
-        if not token_response.status_code == 200:
-            raise Exception("Error retrieving authentication token. Received status {} and response {}".format(token_response.status_code, token_response.json()))
-        self.access_token = token_response.json()["access_token"]
+        self.client_id = client_id
+        self.client_secret = client_secret
+        self.audience = audience
         self.base_url = base_url
 
+        self.refresh_access_token()
+
+    def refresh_access_token(self):
+        token_response = requests.post("https://ndla.eu.auth0.com/oauth/token",
+                                       json={"grant_type": "client_credentials",
+                                             "client_id": self.client_id,
+                                             "client_secret": self.client_secret,
+                                             "audience": self.audience})
+
+        if not token_response.status_code == 200:
+            raise Exception("Error retrieving authentication token. Received status {} and response {}"
+                            .format(token_response.status_code, token_response.json()))
+
+        self.__access_token = {
+            "token": token_response.json()["access_token"],
+            "expiration_date": dt.datetime.now() + dt.timedelta(seconds=int(token_response.json()["expires_in"])),
+            "expires_after": token_response.json()["expires_in"]
+        }
+
+    def access_token(self):
+        seconds_left = (self.__access_token['expiration_date'] - dt.datetime.now()).total_seconds()
+        if seconds_left < self.__access_token['expires_after'] / 2:
+            self.refresh_access_token()
+        return self.__access_token['token']
+
     def post(self, path, data, timeout=None):
-        return requests.post(self.__url(path), headers={'Authorization': 'Bearer {}'.format(self.access_token)}, json=data, timeout=timeout)
+        return requests.post(self.__url(path),
+                             headers={'Authorization': 'Bearer {}'.format(self.access_token())},
+                             json=data,
+                             timeout=timeout)
 
     def patch(self, path, data):
-        return requests.patch(self.__url(path), headers={'Authorization': 'Bearer {}'.format(self.access_token)}, json=data)
+        return requests.patch(self.__url(path),
+                              headers={'Authorization': 'Bearer {}'.format(self.access_token())},
+                              json=data)
 
     def get(self, path, params=None):
-        return requests.get(self.__url(path), headers={'Authorization': 'Bearer {}'.format(self.access_token)}, params=params)
+        return requests.get(self.__url(path),
+                            headers={'Authorization': 'Bearer {}'.format(self.access_token())},
+                            params=params)
 
     def delete(self, path):
-        return requests.delete(self.__url(path), headers={'Authorization': 'Bearer {}'.format(self.access_token)})
+        return requests.delete(self.__url(path),
+                               headers={'Authorization': 'Bearer {}'.format(self.access_token())})
 
     def put(self, path, data):
-        return requests.put(self.__url(path), headers={'Authorization': 'Bearer {}'.format(self.access_token)}, json=data)
+        return requests.put(self.__url(path),
+                            headers={'Authorization': 'Bearer {}'.format(self.access_token())},
+                            json=data)
 
     def __url(self, url):
         return "{}{}".format(self.base_url, url)
