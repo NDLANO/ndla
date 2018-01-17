@@ -42,7 +42,7 @@ class ArticleImporter:
         if not self.__disable_mapping:
             TaxonomyMapping({"env": self.__env, "force-overwrite": self.__force_overwrite_taxonomy}).start()
 
-        print import_status
+        milestone_message(import_status)
 
     def import_articles_from_node_id_list(self, node_ids, cli, name, links_file=None, log_file=None, exceptions_file=None):
         timestamp = datetime.datetime.now().strftime("%d%m%Y-%H%M")
