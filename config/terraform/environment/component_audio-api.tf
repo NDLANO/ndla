@@ -30,6 +30,7 @@ module "audio-api-autoscaling" {
 module "audio-api-elasticsearch" {
   source = "./elasticsearch"
 
+  elasticsearch_version = "6.0"
   env_name = "${var.env_name}"
   component_name = "audio-api"
   route53_id = "${aws_route53_zone.private.id}"

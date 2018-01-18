@@ -30,6 +30,7 @@ module "draft-api-autoscaling" {
 module "draft-api-elasticsearch" {
   source = "./elasticsearch"
 
+  elasticsearch_version = "6.0"
   env_name = "${var.env_name}"
   component_name = "draft-api"
   route53_id = "${aws_route53_zone.private.id}"

@@ -1,0 +1,16 @@
+from ApiClientBase import InternApiClientBase
+from ..ndla_utils import fail_with_message
+
+class DraftApiInternClient(InternApiClientBase):
+    def __init__(self, env):
+        InternApiClientBase.__init__(self, env, "draft-api", 80, 30022)
+
+    def get_all_imported_article_nodes(self):
+        response = self.get("/intern/ids")
+        json_response = response.json()
+        if response.status_code != 200:
+            fail_with_message(
+                "Failed to retrieve node ids from article api. The error was: {}".format(str(json_response)))
+        return json_response
+
+

@@ -1,9 +1,9 @@
 #!/usr/bin/env python
 
 import argparse
-
 import sys
-
+import glob
+from os import path
 from importers import *
 from mapping import *
 from ndla_utils import autocomplete, check_deploy_branch
@@ -43,7 +43,8 @@ def main(main_args):
 
         subject_or_file_or_id = parser.add_mutually_exclusive_group()
         subject_or_file_or_id.add_argument("-s", "--subject_id", help="The subject id to import")
-        subject_or_file_or_id.add_argument("-f", "--file", help="Import nodes where IDS are located in a CSV file")
+        subject_or_file_or_id.add_argument("-f", "--file", help="Import nodes where IDS are located in a {C,T}SV file")
+        subject_or_file_or_id.add_argument("-D", "--directory", help="Import articles from import schemas (*.tsv, *.csv) from a given directory")
         subject_or_file_or_id.add_argument("-r", "--reimport-all", action="store_true", help="Re-import all nodes already imported")
         subject_or_file_or_id.add_argument("-n", "--node_id", help="The node id to import")
 
@@ -63,14 +64,30 @@ def main(main_args):
             print "Unknown task. Must be one of", tasks.keys()
             sys.exit(1)
 
-        if args.task == 'import_articles' and args.subject_id is None and args.file is None and args.node_id is None and not args.reimport_all:
+        if args.task == 'import_articles' and args.subject_id is None and args.file is None and args.node_id is None and not args.reimport_all and not args.directory:
             print "The task import_articles need the argument subject_id, file or node_id to be set"
             parser.print_usage()
             sys.exit(1)
 
-        return {"task": tasks[args.task], "types_to_import": types_to_import, "env": args.environment,
-                "subject_id": args.subject_id, "file": args.file, "reimport_all": args.reimport_all,
-                "disable-mapping": args.disable_mapping, "theme": args.theme, "force-overwrite": args.force_overwrite, "node_id": args.node_id}
+        files = []
+        if args.directory:
+            if not path.isdir(args.directory):
+                raise Exception("'{}' is not a directory".format(args.directory))
+            files = glob.glob("{}/*.[tc]sv".format(args.directory))
+
+        return {
+            "task": tasks[args.task],
+            "types_to_import": types_to_import,
+            "env": args.environment,
+            "subject_id": args.subject_id,
+            "file": args.file,
+            "reimport_all": args.reimport_all,
+            "disable-mapping": args.disable_mapping,
+            "theme": args.theme,
+            "force-overwrite": args.force_overwrite,
+            "node_id": args.node_id,
+            "files": files
+        }
 
     settings = parse_arguments()
     settings["task"](settings).start()

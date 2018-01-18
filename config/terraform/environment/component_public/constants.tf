@@ -1,6 +1,6 @@
 # General
 variable "userdata_instance_path" { default = "scripts/cloudinit_instance.sh" }
-variable "ami_id" { default = "ami-4e8e3921" }
+variable "ami_id" { default = "ami-9ef76af1" }
 variable "instance_type" { default = "t2.nano" }
 
 # Autoscaling
