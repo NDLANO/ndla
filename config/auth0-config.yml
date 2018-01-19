@@ -169,7 +169,6 @@ clients:
     grant_api: ndla_system
     allowed_cors_origins:
       - http://localhost:6006
-      - https://*.now.sh
       - https://*.ndla.sh
       - https://ndlano.github.io/frontend-packages
 
