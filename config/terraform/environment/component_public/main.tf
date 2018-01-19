@@ -247,7 +247,7 @@ resource "aws_route53_record" "instance" {
 resource "aws_route53_record" "root_record" {
   count = "${var.component_name == "api-gateway" ? 1 : 0}"
   zone_id = "${var.route53_public_zone_id}"
-  name    = ""
+  name    = "${replace("${var.env_name}.api.ndla.no", "prod.", "")}"
   type    = "A"
 
   alias {
