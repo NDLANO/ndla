@@ -19,16 +19,17 @@ class Mocktunnel:
 
 def routing(args):
     env_name = args.env
+    force_recreate = True if args.force_recreate else False
     milestone_message("Setting up routing for environment {}".format(env_name))
 
     if env_name == settings.local_environment:
-        Routing(args.env, ApiGateway(args.env, Mocktunnel())).setup_routing()
+        Routing(args.env, ApiGateway(args.env, Mocktunnel()), force_recreate=force_recreate).setup_routing()
     else:
         AWSClient().login(env_name)
         endpoints = TerraformOutput(env_name).endpoints()
         try:
             with NDLASSHTunnel(env_name, "api-gateway", "localhost", 8001) as tunnel:
-                Routing(env_name, ApiGateway(env_name, tunnel), endpoints).setup_routing()
+                Routing(env_name, ApiGateway(env_name, tunnel), force_recreate=force_recreate, endpoints=endpoints).setup_routing()
         except:
             error_message('Could not set up api-gateway correctly. This means the env will not work properly. Aborting...')
             raise
@@ -36,14 +37,15 @@ def routing(args):
 
 def consumers(args):
     env_name = args.env
+    force_recreate = True if args.force_recreate else False
     milestone_message("Setting up consumers for environment {}".format(env_name))
 
     if env_name == settings.local_environment:
-        Consumers(ApiGateway(args.env, Mocktunnel())).setup_consumers()
+        Consumers(ApiGateway(args.env, Mocktunnel()), force_recreate=force_recreate).setup_consumers()
     else:
         try:
             with NDLASSHTunnel(env_name, "api-gateway", "localhost", 8001) as tunnel:
-                Consumers(ApiGateway(env_name, tunnel)).setup_consumers()
+                Consumers(ApiGateway(env_name, tunnel), force_recreate=force_recreate).setup_consumers()
         except:
             error_message('Could not set up api-gateway consumers correctly. This means the env will not work properly. Aborting...')
             raise
@@ -66,6 +68,7 @@ def main(main_args):
         )
         parser.add_argument('command', help='|'.join(available_commands.keys()))
         parser.add_argument('env', help='environment')
+        parser.add_argument('-f', '--force-recreate', action="store_true", help='Force recreation')
         return parser.parse_args(args)
 
     if '--complete' in main_args:

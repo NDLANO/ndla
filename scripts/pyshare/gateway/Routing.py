@@ -39,14 +39,16 @@ class Routing(object):
     endpoints = None
     components = {}
     kill_list = None
+    force_recreate = None
 
-    def __init__(self, env_name, api_gateway, endpoints=None):
+    def __init__(self, env_name, api_gateway, force_recreate, endpoints=None):
         self.endpoints = endpoints
         self.env_name = env_name
         self.api_gateway = api_gateway
         self.endpoints = endpoints
         self.components = {}
         self.hosts = settings.ndla_allowed_hosts
+        self.force_recreate = force_recreate
 
     def setup_routing(self):
         self.api_gateway.wait_for_api_gateway_to_become_available()
@@ -66,7 +68,7 @@ class Routing(object):
             self.delete_component(component_key)
 
         for component_key in self.components_in_environment():
-            if not self.component_registered_correctly(component_key):
+            if not self.component_registered_correctly(component_key) or self.force_recreate:
                 milestone_message("Recreating routing for component {} due to either missing or incorrect configuration.".format(component_key))
                 self.delete_component(component_key)
                 self.create_component(component_key)
@@ -177,6 +179,7 @@ class Routing(object):
                     "config.origins": "*",
                     "config.credentials": True,
                     "config.headers": "DNT,X-CustomHeader,Keep-Alive,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Authorization",
+                    "config.exposed_headers": "*",
                     "config.methods": "GET, POST, PUT, PATCH, DELETE, HEAD",
                     "config.max_age": 1728000
                 })
