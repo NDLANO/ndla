@@ -29,3 +29,11 @@ module "learningpath-frontend-autoscaling" {
   component_name = "learningpath-frontend"
   autoscaling_group_instance_name = "${module.learningpath-frontend-component.autoscaling_group_name}"
 }
+
+resource "aws_route53_record" "beta-sti" {
+  count = "${var.env_name == "prod" ? 1 : 0}"
+  zone_id = "${aws_route53_zone.beta-sti.id}"
+  name    = "${aws_route53_zone.beta-sti.name}"
+  type    = "CNAME"
+  records = ["learningpath-frontend.api.ndla.no"]
+}

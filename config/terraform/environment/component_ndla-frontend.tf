@@ -28,3 +28,11 @@ module "ndla-frontend-autoscaling" {
   component_name = "ndla-frontend"
   autoscaling_group_instance_name = "${module.ndla-frontend-component.autoscaling_group_name}"
 }
+
+resource "aws_route53_record" "beta" {
+  count = "${var.env_name == "prod" ? 1 : 0}"
+  zone_id = "${aws_route53_zone.beta.id}"
+  name    = "${aws_route53_zone.beta.name}"
+  type    = "CNAME"
+  records = ["ndla-frontend.api.ndla.no"]
+}
