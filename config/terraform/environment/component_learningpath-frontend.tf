@@ -30,10 +30,16 @@ module "learningpath-frontend-autoscaling" {
   autoscaling_group_instance_name = "${module.learningpath-frontend-component.autoscaling_group_name}"
 }
 
-resource "aws_route53_record" "beta-sti" {
+resource "aws_route53_record" "sti" {
   count = "${var.env_name == "prod" ? 1 : 0}"
-  zone_id = "${aws_route53_zone.beta-sti.id}"
-  name    = "${aws_route53_zone.beta-sti.name}"
-  type    = "CNAME"
-  records = ["learningpath-frontend.api.ndla.no"]
+  zone_id = "${aws_route53_zone.beta_sti.id}"
+  name    = "beta.sti.ndla.no"
+  type    = "A"
+
+  alias {
+    name                   = "${module.learningpath-frontend-component.elb_dns_name}"
+    zone_id                = "${module.learningpath-frontend-component.elb_dns_zone_id}"
+    evaluate_target_health = true
+  }
 }
+
