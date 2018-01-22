@@ -1,7 +1,7 @@
 import yaml
 
 from .. import ndla_settings as settings
-from .. ndla_utils import milestone_message, warning_message
+from ..ndla_utils import milestone_message, warning_message
 
 
 class ConsumerDetail:
@@ -120,6 +120,7 @@ class Consumers:
             raise Exception("Error creating consumer {}. Received status {} and response {}".format(
                 consumer.username, create_consumer_response.status_code, create_consumer_response.json()))
 
+        # Add JWT-config
         consumer_id = create_consumer_response.json()["id"]
         if consumer.client_secret:
             generate_jwt_response = self.api_gateway.post("/consumers/{}/jwt".format(consumer_id),
