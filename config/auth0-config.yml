@@ -248,6 +248,7 @@ system_roles:
       - drafts:write
       - drafts:set_to_publish
       - listing:write
+      - taxonomy:write
     client_names:
       - content-import
 
