@@ -25,5 +25,5 @@ class ImportResult:
         self._no_failed += no
 
     def __str__(self):
-        return "Importerte noder i {}: {}/{}".format("asdf", self.no_imported, self.no_imported + self.no_failed)
+        return "Importerte noder i {}: {}/{}".format(self.name, self.no_imported, self.no_imported + self.no_failed)
 
