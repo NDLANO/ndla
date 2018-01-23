@@ -19,7 +19,7 @@ output "autoscaling_group_name" {
 }
 
 output "elb_dns_name" {
-  value = "${aws_elb.instance.name}"
+  value = "${aws_elb.instance.dns_name}"
 }
 
 output "elb_dns_zone_id" {
