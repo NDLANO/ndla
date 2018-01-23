@@ -17,3 +17,11 @@ output "elb_security_group_id" {
 output "autoscaling_group_name" {
   value = "${aws_autoscaling_group.instance.name}"
 }
+
+output "elb_dns_name" {
+  value = "${aws_elb.instance.name}"
+}
+
+output "elb_dns_zone_id" {
+  value = "${aws_elb.instance.zone_id}"
+}

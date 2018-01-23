@@ -1,6 +1,6 @@
 resource "aws_route53_delegation_set" "main" {}
 
-resource "aws_route53_zone" "beta-sti" {
+resource "aws_route53_zone" "beta_sti" {
   count = "${var.env_name == "prod" ? 1 : 0}"
   name = "beta.sti.ndla.no"
   delegation_set_id = "${aws_route53_delegation_set.main.id}"
