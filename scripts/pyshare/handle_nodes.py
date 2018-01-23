@@ -19,6 +19,7 @@ def main(main_args):
         "import_learningpaths": LearningpathImporter,
         "import_covers": ListingImporter,
         "taxonomy_mapping": TaxonomyMapping,
+        "schema_import": SchemaImporter
     }
 
     if '--complete' in main_args:

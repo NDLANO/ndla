@@ -3,8 +3,8 @@ import json
 import datetime
 
 from ..ApiClients import LearningpathInternApiClient, MigrationApiClient
-from ..ndla_utils import milestone_message, ProgressReport
-
+from ..ndla_utils import info_message, ProgressReport, get_ndla_source_host
+from .ImportResult import ImportResult
 
 class LearningpathImporter:
     def __init__(self, settings):
@@ -13,22 +13,33 @@ class LearningpathImporter:
 
     def start(self):
         with LearningpathInternApiClient(self.__env) as cli:
-            self.__import_learningpaths(cli)
+            milestone_message(self.__import_learningpaths(cli))
 
     def __import_learningpaths(self, cli):
         timestamp = datetime.datetime.now().strftime("%d%m%Y-%H%M")
         exceptions_file_name = "{}-learningpath-import-exceptions.log".format(timestamp)
 
         node_ids = self.__migration_cli.get_all_learningpathIds()
-        milestone_message("Importing {} learningpaths to {}".format(len(node_ids), self.__env))
-        milestone_message("Writing exceptions log to {}".format(exceptions_file_name))
+        return self.import_learningpaths_from_nid_list(node_ids, cli, exceptions_file_name)
 
+    def import_learningpaths_from_nid_list(self, node_ids, cli, links_file_name, exceptions_file_name):
+        info_message("Importing {} learningpaths to {}".format(len(node_ids), self.__env))
+        info_message("Writing exceptions log to {}".format(exceptions_file_name))
+        info_message("Writing links to {}".format(links_file_name))
+        source_host = get_ndla_source_host(self.__env)
+
+        import_result = ImportResult(links_file_name, exceptions_file_name, "learningpaths")
         progress = ProgressReport()
-        with open(exceptions_file_name, "a") as exceptions_output:
+        with open(exceptions_file_name, "a") as exceptions_output, open(links_file_name, "a") as links_otput:
             for nid in progress(node_ids):
                 try:
-                    cli.import_learningpath(nid)
+                    res = cli.import_learningpath(nid)
+                    print >>links_otput, "https://{}/node/{} - https://learningpath-frontend.{}.api.ndla.no/learningpaths/{}".format(source_host, nid, self.__env, res["id"])
+                    import_result.update_imported(1)
                 except Exception as e:
                     exceptions_output.write(json.dumps({"http://red.ndla.no/node/{}".format(nid): "{}".format(e)}, indent=2))
+                    import_result.update_failed(1)
                 except KeyboardInterrupt:
                     break
+
+        return import_result
