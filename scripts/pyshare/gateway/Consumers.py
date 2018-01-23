@@ -31,7 +31,7 @@ class Consumers:
 
     def __init__(self, api_gateway, force_recreate):
         self.api_gateway = api_gateway
-        self.force_recreate
+        self.force_recreate = force_recreate
 
     def setup_consumers(self):
         self.api_gateway.wait_for_api_gateway_to_become_available()
