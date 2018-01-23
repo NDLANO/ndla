@@ -21,6 +21,7 @@ class SchemaImporter:
         self.__migration_cli = MigrationApiClient()
         self.__disable_mapping = settings["disable-mapping"] or self.__env == "local"
         self.__force_overwrite_taxonomy = settings["force-overwrite"]
+        self.__only_map_imported = settings["only-map-imported"]
 
     def start(self):
         with ArticleImportInternClient(self.__env) as article_cli, LearningpathInternApiClient(self.__env) as lp_cli:
@@ -37,10 +38,13 @@ class SchemaImporter:
                 fail_with_message("A path to a file or a directory containing imoprt schemas must be specified")
                 return
 
+        nodes_to_map = [id_ for status in statuses for id_ in status.get_imported()] if self.__only_map_imported else []
 
         milestone_message("Import finished")
         if not self.__disable_mapping:
-            TaxonomyMapping({"env": self.__env, "force-overwrite": self.__force_overwrite_taxonomy}).start()
+            TaxonomyMapping({"env": self.__env,
+                             "force-overwrite": self.__force_overwrite_taxonomy,
+                             "nodes-to-map": nodes_to_map}).start()
 
         for status in statuses:
             milestone_message(status)
@@ -125,9 +129,9 @@ class SchemaImporter:
         a_status = article_importer.import_articles_from_node_id_list(articles, article_cli, subject_name, links_file=links_file, log_file=logs_file, exceptions_file=exceptions_file)
         l_status = lp_importer.import_learningpaths_from_nid_list(learningpaths, learningpath_cli, links_file, exceptions_file)
 
-        tot_imported = a_status.no_imported + l_status.no_imported
-        tot_failed = a_status.no_failed + l_status.no_failed
+        tot_imported = a_status.get_imported() + l_status.get_imported()
+        tot_failed = a_status.get_failed() + l_status.get_failed()
 
-        return ImportResult(links_file, exceptions_file, subject_name, no_imported=tot_imported, no_failed=tot_failed)
+        return ImportResult(links_file, exceptions_file, subject_name, imported=tot_imported, failed=tot_failed)
 
 

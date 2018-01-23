@@ -10,6 +10,7 @@ class TaxonomyMapping:
         self.__learningpath_cli = LearningpathInternApiClient(settings["env"])
         self.__migration_cli = MigrationApiClient()
         self.force_overwrite_content_uri = settings["force-overwrite"]
+        self.__nodes_to_import = settings["nodes-to-map"] # TODO: <- make use of this and only map these
 
     def __get_article_id(self, external_id):
         ret = self.__article_cli.get_new_id_from_old(external_id)
@@ -82,6 +83,7 @@ class TaxonomyMapping:
         return False
 
     def __update_mapping(self, resource_type, resource_urn, resource, update_resource_cb):
+        import pdb;pdb.set_trace()
         old_content_uri = resource.get("contentUri", None)
         if not self.is_imported_node_resource(resource_urn):
             info_message(u"The resource {} is not an imported mapping. Ignoring...".format(resource_urn.urn))
