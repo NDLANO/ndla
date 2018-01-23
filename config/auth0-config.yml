@@ -30,6 +30,8 @@ clients:
       - https://test.api.ndla.no/swagger/o2c.html
       - https://staging.api.ndla.no/swagger/o2c.html
       - https://api.ndla.no/swagger/o2c.html
+      - https://*.ndla.sh/login/success
+      - https://*.ndla.sh/login/silent-callback
 
     allowed_logout_urls:
       - http://localhost:3000/login
@@ -46,6 +48,7 @@ clients:
       - https://editorial-frontend.test.api.ndla.no/
       - https://editorial-frontend.staging.api.ndla.no/
       - https://editorial-frontend.api.ndla.no/
+      - https://*.ndla.sh/
 
   management_client:
   # If this client gets deleted your in for a catch22, since it's this client the script is using to gain access, and it cannot create it's own client.
@@ -166,7 +169,7 @@ clients:
     grant_api: ndla_system
     allowed_cors_origins:
       - http://localhost:6006
-      - https://*.now.sh
+      - https://*.ndla.sh
       - https://ndlano.github.io/frontend-packages
 
   ndla-frontend:

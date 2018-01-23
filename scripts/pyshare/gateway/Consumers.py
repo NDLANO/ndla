@@ -27,9 +27,11 @@ class Consumers:
     api_gateway = None
     consumer_list = []
     kill_list = None
+    force_recreate = None
 
-    def __init__(self, api_gateway):
+    def __init__(self, api_gateway, force_recreate):
         self.api_gateway = api_gateway
+        self.force_recreate
 
     def setup_consumers(self):
         self.api_gateway.wait_for_api_gateway_to_become_available()
@@ -45,7 +47,7 @@ class Consumers:
             self.__delete_consumer(target)
 
         for consumer in self.consumer_list:
-            if not self.consumer_correct(consumer):
+            if not self.consumer_correct(consumer) or self.force_recreate:
                 milestone_message("Recreating consumer {} due to either missing or incorrect configuration.".format(consumer.username))
                 self.__delete_consumer(consumer.username)
                 self.__create_consumer(consumer)

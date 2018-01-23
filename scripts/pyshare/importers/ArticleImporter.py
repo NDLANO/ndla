@@ -14,29 +14,24 @@ from ..ApiClients import MigrationApiClient, ArticleImportInternClient, DraftApi
 from ..mapping import TaxonomyMapping
 from ..ndla_utils import milestone_message, info_message, ProgressReport, get_ndla_source_host, cd
 
+from .ImportResult import ImportResult
 
 class ArticleImporter:
     importable_article_types = ["fagstoff", "oppgave", "veiledning", "aktualitet", "emneartikkel"]
 
     def __init__(self, settings):
         self.__env = settings["env"]
-        self.__file = settings["file"]
-        self.__files = settings["files"]
-        self.__reimport_all = settings["reimport_all"]
-        self.__subject_id = settings["subject_id"]
-        self.__types_to_import = settings["types_to_import"]
+        self.__reimport_all = settings.get("reimport_all")
+        self.__subject_id = settings.get("subject_id")
+        self.__types_to_import = settings.get("types_to_import")
         self.__migration_cli = MigrationApiClient()
-        self.__disable_mapping = settings["disable-mapping"] or self.__env == "local"
-        self.__force_overwrite_taxonomy = settings["force-overwrite"]
-        self.__node_id = settings["node_id"]
+        self.__disable_mapping = settings.get("disable-mapping") or self.__env == "local"
+        self.__force_overwrite_taxonomy = settings.get("force-overwrite")
+        self.__node_id = settings.get("node_id")
 
     def start(self):
-        if self.__file:
-            import_function = self.__import_articles_from_csv_file
-        elif self.__reimport_all:
+        if self.__reimport_all:
             import_function = self.__reimport_articles
-        elif self.__files:
-            import_function = self.__import_articles_from_file_list
         else:
             import_function = self._import_articles
 
@@ -47,27 +42,21 @@ class ArticleImporter:
         if not self.__disable_mapping:
             TaxonomyMapping({"env": self.__env, "force-overwrite": self.__force_overwrite_taxonomy}).start()
 
-        if import_status:
-            for subject_name in import_status.keys():
-                imported, not_imported = (import_status[subject_name]["num_imported"], import_status[subject_name]["num_failed"])
-                if imported:
-                    print "Importerte noder fra {}: {}".format(subject_name, imported)
-                if not_imported:
-                    print "Ikke-importerte noder fra {}: {}".format(subject_name, not_imported)
+        milestone_message(import_status)
 
-    def __import_articles_from_node_id_list(self, node_ids, cli, filename_prefix=""):
+    def import_articles_from_node_id_list(self, node_ids, cli, name, links_file=None, log_file=None, exceptions_file=None):
         timestamp = datetime.datetime.now().strftime("%d%m%Y-%H%M")
-        links_file_name = "{}{}-article-import-results.txt".format(filename_prefix, timestamp)
-        log_file_name = "{}{}-article-import.log".format(filename_prefix, timestamp)
-        exceptions_file_name = "{}{}-article-import-exceptions.log".format(filename_prefix, timestamp)
+        links_file_name = links_file or "{}-article-import-results.txt".format(timestamp)
+        log_file_name = log_file or "{}-article-import.log".format(timestamp)
+        exceptions_file_name = exceptions_file or "{}-article-import-exceptions.log".format(timestamp)
         source_host = get_ndla_source_host(self.__env)
 
-        milestone_message("Importing {} articles to {}".format(len(node_ids), self.__env))
-        milestone_message("Writing list with links to old and new article to file {}".format(links_file_name))
-        milestone_message("Writing import log to {}".format(log_file_name))
-        milestone_message("Writing exceptions log to {}".format(exceptions_file_name))
+        info_message("Importing {} articles to {}".format(len(node_ids), self.__env))
+        info_message("Writing list with links to old and new article to file {}".format(links_file_name))
+        info_message("Writing import log to {}".format(log_file_name))
+        info_message("Writing exceptions log to {}".format(exceptions_file_name))
 
-        no_imported, no_failed = 0, 0
+        import_result = ImportResult(links_file_name, exceptions_file, name)
         progress = ProgressReport()
         with open(links_file_name, "a") as links_ouput, open(log_file_name, "a") as log_ouput, open(exceptions_file_name, "a") as exceptions_output:
             for nid in progress(node_ids):
@@ -77,90 +66,21 @@ class ArticleImporter:
 
                     print >>log_ouput, "\"%s\": %s," % (nid, import_status)
                     print >>links_ouput, "https://{}/node/{} - https://ndla-frontend.{}.api.ndla.no/article/{}".format(source_host, nid, self.__env, new_id)
-                    no_imported += 1
+                    import_result.update_imported(1)
                 except Exception as e:
                     exceptions_output.write(json.dumps({"http://red.ndla.no/node/{}".format(nid): "{}".format(e)}, indent=2))
-                    no_failed += 1
+                    import_result.update_failed(1)
                 except KeyboardInterrupt:
                     break
 
-        return {
-            "result_file": links_file_name,
-            "failed_file": exceptions_file_name,
-            "num_imported": no_imported,
-            "num_failed": no_failed
-        }
+        return import_result
 
     def __reimport_articles(self, cli):
         with DraftApiInternClient(self.__env) as dc:
             ids = dc.get_all_imported_article_nodes()
 
         exteral_ids = [x["externalId"] for x in ids if "externalId" in x]
-        status = self.__import_articles_from_node_id_list(exteral_ids, cli)
-        return { "reimport": status }
-
-    def __parse_import_sheet_file(self, file):
-        _, file_type = os.path.splitext(file)
-        if file_type not in [".csv", ".tsv"]:
-            raise Exception("Unsupported file type".format(file_type))
-        dialect = "excel" if file_type.lower() == ".csv" else "excel-tab"
-
-        with open(file) as fp:
-            reader = csv.DictReader(fp, dialect=dialect)
-            return [row for row in reader]
-
-    def __get_node_ids_from_file(self, file):
-        csv = self.__parse_import_sheet_file(file)
-
-        for entry in csv:
-            url_fields = ["red-adresse (url)", "Lenke til gammelt system"]
-            url_field = url_fields[0] if url_fields[0] in entry else  url_fields[1]
-            if url_field in entry:
-                link = urlparse(entry[url_field])
-                res_type = entry["Ressurstype"]
-                del entry[url_field]
-                del entry["Ressurstype"]
-
-                entry["nid"] = link.path.split("/")[-1]
-                entry["type"] = res_type.lower()
-
-        def is_int(s):
-            try:
-                int(s)
-                return True
-            except:
-                return False
-
-        def entry_is_valid(e):
-            return is_int(e["nid"]) and e["type"].decode("utf-8") != u"læringssti" and e["Import"].lower() == "x"
-
-        return filter(entry_is_valid, csv)
-
-    def __import_articles_from_file_list(self, cli):
-        info_message(u"Importing articles from files {}".format(self.__files))
-        files = map(os.path.abspath, self.__files) # get absolute path of the files
-        import_status = {}
-
-        with cd(self.__env, verbose=True, create_if_not_exists=True):
-            for file in files:
-                subject_name = os.path.basename(file).split("-")[0]
-                if not os.path.exists(subject_name):
-                    os.mkdir(subject_name)
-
-                with cd(subject_name.decode("utf-8"), verbose=True):
-                    status = self.__import_articles_from_csv_file(cli, file)[file]
-                    import_status[subject_name] = status
-                    destfile = "importerte-artikler-{}.txt".format(subject_name)
-                    shutil.copyfile(status["result_file"], destfile)
-
-                    out_file = "ikke-importerte-artikler-{}.txt".format(subject_name)
-                    ArticleImportErrorReport({"file": status["failed_file"], "output-file": out_file}).start()
-
-        return import_status
-
-    def __import_articles_from_csv_file(self, cli, file=None):
-        nodes_to_import = self.__get_node_ids_from_file(file or self.__file)
-        return {file or self.__file: self.__import_articles_from_node_id_list(map(lambda n: n["nid"], nodes_to_import), cli)}
+        return self.import_articles_from_node_id_list(exteral_ids, cli, "reimport")
 
     def __group_resources_by_type(self, resources):
         res_type = "resourceType"
@@ -178,31 +98,12 @@ class ArticleImporter:
     def __flatten_list(self, lst):
         return [item for sublist in lst for item in sublist]
 
-    def __import_all_articles_by_subject(self, cli):
-        subjects = self.__migration_cli.get_all_subjects()
-        subject_count = len(subjects)
-        finished_subjects = 0
-        import_status = {}
-        for subject in subjects:
-            filename_prefix = "{}-{}-".format(subject["nid"], subject["title"].encode("utf-8"))
-            resources = self.__migration_cli.get_resources_for_subject(subject["nid"])
-            resources_by_type = self.__group_resources_by_type(resources)
-            nodes_to_import = self.__flatten_list([resources_by_type.get(node_type, []) for node_type in self.__types_to_import])
-
-            status = self.__import_articles_from_node_id_list(nodes_to_import, cli, filename_prefix)
-            import_status[subject] = status
-            finished_subjects += 1
-            milestone_message("------- Finished with {}/{} subjects -------".format(finished_subjects, subject_count))
-        return import_status
-
     def __count_resources(self, resources):
         return {x: len(resources[x]) for x in resources.keys()}
 
     def _import_articles(self, cli):
-        if self.__subject_id == "all":
-            return self.__import_all_articles_by_subject(cli)
-        elif self.__node_id is not None:
-            return { self.__node_id: self.__import_articles_from_node_id_list([self.__node_id], cli) }
+        if self.__node_id is not None:
+            return self.import_articles_from_node_id_list([self.__node_id], cli, "node-id")
         else:
             resources = self.__migration_cli.get_resources_for_subject(self.__subject_id)
             resources_by_type = self.__group_resources_by_type(resources)
@@ -210,8 +111,7 @@ class ArticleImporter:
             nodes_to_import = self.__flatten_list([resources_by_type.get(node_type, []) for node_type in self.__types_to_import])
 
             print json.dumps(num_resources, indent=2)
-            return { self.__subject_id: self.__import_articles_from_node_id_list(nodes_to_import, cli) }
-
+            return self.import_articles_from_node_id_list(nodes_to_import, cli, "subject id")
 
 class ArticleImportErrorReport:
     def __init__(self, settings):

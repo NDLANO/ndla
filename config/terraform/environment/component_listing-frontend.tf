@@ -27,3 +27,16 @@ module "listing-frontend-autoscaling" {
   component_name = "listing-frontend"
   autoscaling_group_instance_name = "${module.listing-frontend-component.autoscaling_group_name}"
 }
+
+resource "aws_route53_record" "liste" {
+  count = "${var.env_name == "prod" ? 1 : 0}"
+  zone_id = "${aws_route53_zone.liste.id}"
+  name    = "liste.ndla.no"
+  type    = "A"
+
+  alias {
+    name                   = "${module.listing-frontend-component.elb_dns_name}"
+    zone_id                = "${module.listing-frontend-component.elb_dns_zone_id}"
+    evaluate_target_health = true
+  }
+}

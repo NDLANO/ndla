@@ -27,3 +27,16 @@ module "ndla-frontend-autoscaling" {
   component_name = "ndla-frontend"
   autoscaling_group_instance_name = "${module.ndla-frontend-component.autoscaling_group_name}"
 }
+
+resource "aws_route53_record" "beta" {
+  count = "${var.env_name == "prod" ? 1 : 0}"
+  zone_id = "${aws_route53_zone.beta.id}"
+  name    = "beta.ndla.no"
+  type    = "A"
+
+  alias {
+    name                   = "${module.ndla-frontend-component.elb_dns_name}"
+    zone_id                = "${module.ndla-frontend-component.elb_dns_zone_id}"
+    evaluate_target_health = true
+  }
+}

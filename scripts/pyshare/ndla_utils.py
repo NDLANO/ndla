@@ -111,7 +111,7 @@ def warning_message(message):
 
 
 def info_message(message):
-    print colored(u">>> {}".format(message), "white", attrs=["bold"])
+    print colored(u">>> {}".format(message), "white")
 
 
 class cd:
@@ -174,7 +174,7 @@ class ProgressReport:
         estimate = datetime.datetime.now() + datetime.timedelta(seconds=((self.__total_num_items - self.__items_processed) / tempo))
 
         if self.__finished():
-            return "Imported {} items in {} seconds. Finished on {}".format(self.__total_num_items, duration, datetime.datetime.now())
+            return "Imported {} items in {:.1f} seconds. Finished on {}".format(self.__total_num_items, duration, datetime.datetime.now())
 
         return "Imported {}/{} items in {:.1f} seconds. {:.2f} items per second. Estimated end time is {}".format(self.__items_processed,
                                                                                                                   self.__total_num_items,
