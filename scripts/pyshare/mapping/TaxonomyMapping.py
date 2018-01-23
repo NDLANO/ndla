@@ -10,7 +10,7 @@ class TaxonomyMapping:
         self.__learningpath_cli = LearningpathInternApiClient(settings["env"])
         self.__migration_cli = MigrationApiClient()
         self.force_overwrite_content_uri = settings["force-overwrite"]
-        self.__nodes_to_import = settings["nodes-to-map"] # TODO: <- make use of this and only map these
+        self.__nodes_to_map = settings["nodes-to-map"]
 
     def __get_article_id(self, external_id):
         ret = self.__article_cli.get_new_id_from_old(external_id)
@@ -52,6 +52,10 @@ class TaxonomyMapping:
 
     def __update_resource(self, resource):
         resource_id = self.ResourceUrn(resource["id"])
+
+        if resource_id.id not in self.__nodes_to_map and self.__nodes_to_map:
+            return
+
         type_id = self.__migration_cli.get_node_type(resource_id.id)
         if not type_id:
             warning_message(u"Node with id {} does not exist. Skipping".format(resource_id))
@@ -60,17 +64,22 @@ class TaxonomyMapping:
 
     def __update_resources(self):
         resources = self.__cli.get_resources()
-        info_message("Updating taxonomy mapping for {} resources".format(len(resources)))
+        info_message("Updating taxonomy mapping for {} resources".format(len(resources))) # TODO: maybe fix this by comparing with self.__nodes_to_map?
 
         p = Pool(processes=20)
         p.map(self.__update_resource, resources)
 
     def __update_topic(self, topic):
-        self.__update_mapping("topic_article", self.ResourceUrn(topic["id"]), topic, self.__cli.update_topic)
+        topic_urn = self.ResourceUrn(topic["id"])
+
+        if topic_urn.id not in self.__nodes_to_map and self.__nodes_to_map:
+            return
+
+        self.__update_mapping("topic_article", topic_urn, topic, self.__cli.update_topic)
 
     def __update_topics(self):
         topics = self.__cli.get_topics()
-        info_message("Updating taxonomy mapping for {} topics".format(len(topics)))
+        info_message("Updating taxonomy mapping for {} topics".format(len(topics))) # TODO: maybe fix this by comparing with self.__nodes_to_map?
 
         p = Pool(processes=20)
         p.map(self.__update_topic, topics)
