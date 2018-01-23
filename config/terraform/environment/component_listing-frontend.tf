@@ -32,7 +32,12 @@ module "listing-frontend-autoscaling" {
 resource "aws_route53_record" "liste" {
   count = "${var.env_name == "prod" ? 1 : 0}"
   zone_id = "${aws_route53_zone.liste.id}"
-  name    = "${aws_route53_zone.liste.name}"
-  type    = "CNAME"
-  records = ["listing-frontend.api.ndla.no"]
+  name    = "liste.ndla.no"
+  type    = "A"
+
+  alias {
+    name                   = "${module.listing-frontend-component.elb_dns_name}"
+    zone_id                = "${module.listing-frontend-component.elb_dns_zone_id}"
+    evaluate_target_health = true
+  }
 }

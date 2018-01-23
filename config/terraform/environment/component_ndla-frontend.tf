@@ -32,7 +32,12 @@ module "ndla-frontend-autoscaling" {
 resource "aws_route53_record" "beta" {
   count = "${var.env_name == "prod" ? 1 : 0}"
   zone_id = "${aws_route53_zone.beta.id}"
-  name    = "${aws_route53_zone.beta.name}"
-  type    = "CNAME"
-  records = ["ndla-frontend.api.ndla.no"]
+  name    = "beta.ndla.no"
+  type    = "A"
+
+  alias {
+    name                   = "${module.ndla-frontend-component.elb_dns_name}"
+    zone_id                = "${module.ndla-frontend-component.elb_dns_zone_id}"
+    evaluate_target_health = true
+  }
 }
