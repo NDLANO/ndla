@@ -39,8 +39,8 @@ class SchemaImporter:
 
 
         milestone_message("Import finished")
-        # if not self.__disable_mapping:
-        #     TaxonomyMapping({"env": self.__env, "force-overwrite": self.__force_overwrite_taxonomy}).start()
+        if not self.__disable_mapping:
+            TaxonomyMapping({"env": self.__env, "force-overwrite": self.__force_overwrite_taxonomy}).start()
 
         for status in statuses:
             milestone_message(status)
@@ -91,7 +91,7 @@ class SchemaImporter:
         import_status = []
 
         with cd(self.__env, verbose=True, create_if_not_exists=True):
-            for file in files[:1]:
+            for file in files:
                 subject_name = os.path.basename(file).split("-")[0]
                 if not os.path.exists(subject_name):
                     os.mkdir(subject_name)
@@ -122,8 +122,8 @@ class SchemaImporter:
         info_message("Importing {} learningpaths and {} aricles".format(len(learningpaths), len(articles)))
 
         subject_name = os.path.basename(file).split("-")[0]
-        a_status = article_importer.import_articles_from_node_id_list(articles[:1], article_cli, subject_name, links_file=links_file, log_file=logs_file, exceptions_file=exceptions_file)
-        l_status = lp_importer.import_learningpaths_from_nid_list(learningpaths[:1], learningpath_cli, links_file, exceptions_file)
+        a_status = article_importer.import_articles_from_node_id_list(articles, article_cli, subject_name, links_file=links_file, log_file=logs_file, exceptions_file=exceptions_file)
+        l_status = lp_importer.import_learningpaths_from_nid_list(learningpaths, learningpath_cli, links_file, exceptions_file)
 
         tot_imported = a_status.no_imported + l_status.no_imported
         tot_failed = a_status.no_failed + l_status.no_failed
