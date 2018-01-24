@@ -40,8 +40,9 @@ class Routing(object):
     components = {}
     kill_list = None
     force_recreate = None
+    verbose = False
 
-    def __init__(self, env_name, api_gateway, force_recreate, endpoints=None):
+    def __init__(self, env_name, api_gateway, force_recreate, verbose = False, endpoints=None):
         self.endpoints = endpoints
         self.env_name = env_name
         self.api_gateway = api_gateway
@@ -49,6 +50,7 @@ class Routing(object):
         self.components = {}
         self.hosts = settings.ndla_allowed_hosts
         self.force_recreate = force_recreate
+        self.verbose = verbose
 
     def setup_routing(self):
         self.api_gateway.wait_for_api_gateway_to_become_available()
@@ -107,9 +109,14 @@ class Routing(object):
 
                         self.components[open_api] = ComponentRouting(open_api, component_name, open_uris, strip_uri, upstream_url, prod_enabled, False, cors_allowed, correlation_id_enabled)
 
+    def __print_discrepancy(self, value, specified, registered):
+        print("{} misconfigured.\nRegistered value: \n{}\nSpecified value: \n{}".format(value, registered, specified))
+
     def component_registered_correctly(self, component_key):
         response = self.api_gateway.get("/apis/{}".format(component_key))
         if response.status_code != 200:
+            if self.verbose:
+                print("Got wrong status for api with name {}. Expected value: 200. Got value: {}", component_key, response.status_code)
             return False
         else:
             desired_data = self.components[component_key]
@@ -119,8 +126,18 @@ class Routing(object):
             strip_uri_matches = registered_data["strip_uri"] == desired_data.strip_uri
             hosts_matches = registered_data["hosts"] == self.hosts
             if not (uris_matches and upstream_url_matches and strip_uri_matches and hosts_matches):
+                if self.verbose:
+                    if not uris_matches:
+                        self.__print_discrepancy("Uri's for api with name {}".format(component_key), desired_data.uris, registered_data["uris"])
+                    if not upstream_url_matches:
+                        self.__print_discrepancy("Upstream url for api with name {}".format(component_key), self.endpoint(component_key), registered_data["upstream_url"])
+                    if not strip_uri_matches:
+                        self.__print_discrepancy("Upstream url for api with name {}".format(component_key), desired_data.strip_uri, registered_data["strip_uri"])
+                    if not hosts_matches:
+                        self.__print_discrepancy("Upstream url for api with name {}".format(component_key), self.hosts, registered_data["hosts"])
                 return False
             else:
+                HIT!
                 plugin_response = self.api_gateway.get("/apis/{}/plugins?name=jwt".format(component_key))
                 plugins = plugin_response.json()["data"]
                 if desired_data.add_jwt:
