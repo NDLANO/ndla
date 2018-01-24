@@ -17,3 +17,9 @@ class LearningpathInternApiClient(InternApiClientBase):
             return response.json()
         raise Exception("Failed to import node {}: HTTP status code={}, message from server={}".format(
             node_id, response.status_code, response.text))
+
+    def get_title(self, id, lang):
+        c = self.get("/learningpath-api/v2/learningpaths/{}?language={}".format(id, lang))
+        if c.status_code == 200:
+            return c.json().get("title", {}).get("title", None)
+        return None
