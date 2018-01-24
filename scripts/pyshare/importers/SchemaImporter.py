@@ -44,7 +44,8 @@ class SchemaImporter:
         if not self.__disable_mapping:
             TaxonomyMapping({"env": self.__env,
                              "force-overwrite": self.__force_overwrite_taxonomy,
-                             "nodes-to-map": nodes_to_map}).start()
+                             "nodes-to-map": nodes_to_map,
+                             "only-map-imported": self.__only_map_imported}).start()
 
         for status in statuses:
             milestone_message(status)

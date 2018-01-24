@@ -1,5 +1,5 @@
 from uuid import UUID
-from ..ApiClients import TaxonomyApiClient, ArticleApiInternClient, LearningpathInternApiClient, MigrationApiClient
+from ..ApiClients import TaxonomyApiClient, ArticleApiInternClient, LearningpathInternApiClient, MigrationApiClient, ArticleImportInternClient
 from ..ndla_utils import warning_message, milestone_message, info_message, error_message
 from multiprocessing.dummy import Pool
 
@@ -7,10 +7,12 @@ class TaxonomyMapping:
     def __init__(self, settings):
         self.__cli = TaxonomyApiClient(settings["env"])
         self.__article_cli = ArticleApiInternClient(settings["env"])
+        self.__article_imp_cli = ArticleImportInternClient(settings["env"])
         self.__learningpath_cli = LearningpathInternApiClient(settings["env"])
         self.__migration_cli = MigrationApiClient()
         self.force_overwrite_content_uri = settings["force-overwrite"]
         self.__nodes_to_map = settings["nodes-to-map"]
+        self.__only_map_imported = settings.get("only-map-imported", False)
 
     def __get_article_id(self, external_id):
         ret = self.__article_cli.get_new_id_from_old(external_id)
@@ -18,9 +20,9 @@ class TaxonomyMapping:
             return ret.json()
 
         try:
-            import_resp = self.__article_cli.import_node(external_id)
+            import_resp = self.__article_imp_cli.import_node(external_id)
             if import_resp.status_code == 200:
-                return self.__article_cli.get_article_id_from_import_status(external_id, import_resp.json())
+                return self.__article_imp_cli.get_article_id_from_import_status(external_id, import_resp.json())
         except:
             pass
 
@@ -52,10 +54,6 @@ class TaxonomyMapping:
 
     def __update_resource(self, resource):
         resource_id = self.ResourceUrn(resource["id"])
-
-        if resource_id.id not in self.__nodes_to_map and self.__nodes_to_map:
-            return
-
         type_id = self.__migration_cli.get_node_type(resource_id.id)
         if not type_id:
             warning_message(u"Node with id {} does not exist. Skipping".format(resource_id))
@@ -64,25 +62,27 @@ class TaxonomyMapping:
 
     def __update_resources(self):
         resources = self.__cli.get_resources()
-        info_message("Updating taxonomy mapping for {} resources".format(len(resources))) # TODO: maybe fix this by comparing with self.__nodes_to_map?
+        resources_to_map = [res for res in resources if self.ResourceUrn(res["id"]).id in self.__nodes_to_map] \
+            if self.__only_map_imported else resources
+
+        info_message("Updating taxonomy mapping for {} resources".format(len(resources_to_map)))
 
         p = Pool(processes=20)
-        p.map(self.__update_resource, resources)
+        p.map(self.__update_resource, resources_to_map)
 
     def __update_topic(self, topic):
         topic_urn = self.ResourceUrn(topic["id"])
-
-        if topic_urn.id not in self.__nodes_to_map and self.__nodes_to_map:
-            return
-
         self.__update_mapping("topic_article", topic_urn, topic, self.__cli.update_topic)
 
     def __update_topics(self):
         topics = self.__cli.get_topics()
-        info_message("Updating taxonomy mapping for {} topics".format(len(topics))) # TODO: maybe fix this by comparing with self.__nodes_to_map?
+        topics_to_map = [top for top in topics if self.ResourceUrn(top["id"]).id in self.__nodes_to_map] \
+            if self.__only_map_imported else topics
+        info_message("Updating taxonomy mapping for {} topics".format(len(topics_to_map)))
 
         p = Pool(processes=20)
-        p.map(self.__update_topic, topics)
+        p.map(self.__update_topic, topics_to_map)
+
 
     def is_imported_node_resource(self, resource_urn):
         try:
@@ -92,7 +92,6 @@ class TaxonomyMapping:
         return False
 
     def __update_mapping(self, resource_type, resource_urn, resource, update_resource_cb):
-        import pdb;pdb.set_trace()
         old_content_uri = resource.get("contentUri", None)
         if not self.is_imported_node_resource(resource_urn):
             info_message(u"The resource {} is not an imported mapping. Ignoring...".format(resource_urn.urn))

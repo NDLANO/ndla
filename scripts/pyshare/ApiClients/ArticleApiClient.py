@@ -63,7 +63,6 @@ class ArticleApiInternClient(InternApiClientBase):
             return c.json().get("title", {}).get("title", None)
         return None
 
-
     def get_introduction(self, id, lang):
         c = self.get("/article-api/v2/articles/{}?language={}".format(id, lang))
         if c.status_code == 200:
