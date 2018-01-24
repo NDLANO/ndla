@@ -18,7 +18,7 @@ def get_running_ec2_instances(env):
         Filters=[{"Name": "instance-state-name", "Values": ["running"]}])
 
     for instance in instances:
-        instance_tags = getattr(instance, "tags") if getattr(instance, "tags") is not None else []
+        instance_tags = getattr(instance, "tags") or []
         tags = {k: v for k, v in map(lambda x: (x["Key"].lower(), x["Value"]), instance_tags)}
         if tags.get("environment", "unknown") != env:
             continue

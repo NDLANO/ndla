@@ -84,10 +84,9 @@ def _handle_domain(env_name, action, dns_name=None):
 
 
     AWSClient().login('prod')  # Endringer i prod-DNS, må logge inn på den kontoen
-    # Lener oss på at det bare er én public zone i prod-kontoen
     prod_zone_id = [zones for zones in AWSClient().route53.list_hosted_zones()['HostedZones'] if
                     zones['Config']['PrivateZone'] is False
-                    and zones['Name'] == 'api.ndla.no.'][0]['Id']
+                    and zones['Name'] == settings.route53_top_domain][0]['Id']
     if action == 'DELETE':
         record_sets = AWSClient().route53.list_resource_record_sets(HostedZoneId=prod_zone_id,
                                                                     StartRecordName=dns_name,
