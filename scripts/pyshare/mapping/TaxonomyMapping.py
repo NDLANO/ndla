@@ -13,7 +13,7 @@ class TaxonomyMapping:
         self.__learningpath_cli = LearningpathInternApiClient(settings["env"])
         self.__migration_cli = MigrationApiClient()
         self.force_overwrite_content_uri = settings["force-overwrite"]
-        self.__nodes_to_map = settings["nodes-to-map"]
+        self.__nodes_to_map = settings.get("nodes-to-map", [])
         self.__only_map_imported = settings.get("only-map-imported", False)
 
     def __get_article_id(self, external_id):

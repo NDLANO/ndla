@@ -2,16 +2,11 @@
 
 class ImportResult:
     def __init__(self, result_file, exceptions_file, import_name, imported=None, failed=None):
-        if failed is None:
-            failed = []
-        if imported is None:
-            imported = []
-
         self._result_file = result_file
         self._exceptions_file = exceptions_file
 
-        self._imported = imported
-        self._failed = failed
+        self._imported = imported or []
+        self._failed = failed or []
 
         self.name = import_name
 
