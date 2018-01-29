@@ -28,6 +28,7 @@ class ArticleImporter:
         self.__disable_mapping = settings.get("disable-mapping") or self.__env == "local"
         self.__force_overwrite_taxonomy = settings.get("force-overwrite")
         self.__node_id = settings.get("node_id")
+        self.__only_map_imported = settings.get("only-map-imported")
 
     def start(self):
         if self.__reimport_all:
@@ -38,9 +39,14 @@ class ArticleImporter:
         with ArticleImportInternClient(self.__env) as cli:
             import_status = import_function(cli)
 
+        nodes_to_map = import_status.get_imported() if self.__only_map_imported else []
+
         info_message("Article import finished")
         if not self.__disable_mapping:
-            TaxonomyMapping({"env": self.__env, "force-overwrite": self.__force_overwrite_taxonomy}).start()
+            TaxonomyMapping({"env": self.__env,
+                             "force-overwrite": self.__force_overwrite_taxonomy,
+                             "nodes-to-map": nodes_to_map,
+                             "only-map-imported": self.__only_map_imported}).start()
 
         milestone_message(import_status)
 
@@ -66,10 +72,10 @@ class ArticleImporter:
 
                     print >>log_ouput, "\"%s\": %s," % (nid, import_status)
                     print >>links_ouput, "https://{}/node/{} - https://ndla-frontend.{}.api.ndla.no/article/{}".format(source_host, nid, self.__env, new_id)
-                    import_result.update_imported(1)
+                    import_result.update_imported(nid)
                 except Exception as e:
                     exceptions_output.write(json.dumps({"http://red.ndla.no/node/{}".format(nid): "{}".format(e)}, indent=2))
-                    import_result.update_failed(1)
+                    import_result.update_failed(nid)
                 except KeyboardInterrupt:
                     break
 
