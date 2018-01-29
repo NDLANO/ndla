@@ -132,7 +132,8 @@ class TaxonomyMapping:
             new_name = resource_name
         else:
             new_name = resource["name"]
-            milestone_message(u"Name not found in api, using name from taxonomy: '{}'".format(old_name))
+            warning_message(u"Name for {} {} not found in api at id '{}', using name from taxonomy: '{}'"
+                            .format(resource_type, resource_urn, api_id, old_name))
 
         if old_content_uri and not self.force_overwrite_content_uri and old_content_uri != new_content_uri:
             milestone_message(
