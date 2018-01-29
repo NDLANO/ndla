@@ -84,13 +84,14 @@ def _handle_domain(env_name, action, dns_name=None):
 
 
     AWSClient().login('prod')  # Endringer i prod-DNS, må logge inn på den kontoen
-    # Lener oss på at det bare er én public zone i prod-kontoen
     prod_zone_id = [zones for zones in AWSClient().route53.list_hosted_zones()['HostedZones'] if
-                    zones['Config']['PrivateZone'] is False][0]['Id']
+                    zones['Config']['PrivateZone'] is False
+                    and zones['Name'] == settings.route53_top_domain][0]['Id']
     if action == 'DELETE':
-        nameservers = AWSClient().route53.list_resource_record_sets(HostedZoneId=prod_zone_id, StartRecordName=dns_name,
-                                                                    StartRecordType='NS')[
-            'ResourceRecordSets'][0]['ResourceRecords']
+        record_sets = AWSClient().route53.list_resource_record_sets(HostedZoneId=prod_zone_id,
+                                                                    StartRecordName=dns_name,
+                                                                    StartRecordType='NS')
+        nameservers = record_sets['ResourceRecordSets'][0]['ResourceRecords']
         change_batch['Changes'][0]['ResourceRecordSet']['ResourceRecords'] = nameservers
 
     AWSClient().route53.change_resource_record_sets(HostedZoneId=prod_zone_id, ChangeBatch=change_batch)
@@ -103,7 +104,7 @@ def _tfstate_exists_remote(env_name):
     return "{}.terraform.tfstate".format(env_name) in object_names
 
 
-def _initlalize_local_state(env_name):
+def _initialize_local_state(env_name):
     with cd(settings.terraform_env_dir):
         call(["terraform", "init",
               "-backend-config=bucket={}".format(settings.s3_bucket_terraform_state_files_name),
@@ -126,7 +127,7 @@ def _call_terraform_on_env(command, env_name, new_components):
     AWSClient().login(env_name)
 
     _make_sure_env_variables_are_set()
-    _initlalize_local_state(env_name)
+    _initialize_local_state(env_name)
 
     if command != 'apply':
         new_components = []
@@ -353,8 +354,8 @@ def _setup_api_gateway(env_name):
     try:
         with NDLASSHTunnel(env_name, "api-gateway", "localhost", 8001) as tunnel:
             api_gateway = ApiGateway(env_name, tunnel)
-            Routing(env_name, api_gateway, endpoints).setup_routing()
-            Consumers(api_gateway).setup_consumers()
+            Routing(env_name, api_gateway, force_recreate=False, endpoints=endpoints).setup_routing()
+            Consumers(api_gateway, force_recreate=False).setup_consumers()
     except:
         error_message('Could not set up api-gateway correctly. This means the env will not work properly. Aborting...')
         raise
