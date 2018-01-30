@@ -2,7 +2,7 @@ import requests
 import yaml
 
 from ..ndla_utils import fail_with_message, error_message
-from ..ndla_settings import remote_docker_config_folder
+from ..ndla_settings import remote_docker_config_folder, migration_db_source
 
 
 class MigrationApiClient:
@@ -10,7 +10,7 @@ class MigrationApiClient:
         self.credentials = self.get_migration_api_credentials()
 
     def get(self, path):
-        return requests.get("http://knowitapi.ndla.no{}".format(path), auth=self.credentials)
+        return requests.get("http://knowitapi.ndla.no{}".format(path), params={'db-source':migration_db_source}, auth=self.credentials)
 
     def get_migration_api_credentials(self):
         migration_yaml_file = "{}/migration-api.yml".format(remote_docker_config_folder)
@@ -66,11 +66,11 @@ class MigrationApiClient:
 
     def get_node_type_and_id(self, node_id):
         if not node_id.isdigit():
-            return None
+            return None, None
 
         response = self.get("/contents/{}".format(node_id))
         if response.status_code == 404:
-            return None
+            return None, None
         elif response.status_code != 200:
             fail_with_message("Failed to retrieve node with id: '{}'content from migration-api. The error was: {}"
                               .format(str(node_id), str(response.json())))
