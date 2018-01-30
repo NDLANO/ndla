@@ -26,7 +26,6 @@ class ArticleImporter:
         self.__types_to_import = settings.get("types_to_import")
         self.__migration_cli = MigrationApiClient()
         self.__disable_mapping = settings.get("disable-mapping") or self.__env == "local"
-        self.__force_overwrite_taxonomy = settings.get("force-overwrite")
         self.__node_id = settings.get("node_id")
         self.__only_map_imported = settings.get("only-map-imported")
 
@@ -44,7 +43,6 @@ class ArticleImporter:
         info_message("Article import finished")
         if not self.__disable_mapping:
             TaxonomyMapping({"env": self.__env,
-                             "force-overwrite": self.__force_overwrite_taxonomy,
                              "nodes-to-map": nodes_to_map,
                              "only-map-imported": self.__only_map_imported}).start()
 
