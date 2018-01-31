@@ -137,32 +137,43 @@ class Routing(object):
                         self.__print_discrepancy("Upstream url for api with name {}".format(component_key), self.hosts, registered_data["hosts"])
                 return False
             else:
-                HIT!
                 plugin_response = self.api_gateway.get("/apis/{}/plugins?name=jwt".format(component_key))
                 plugins = plugin_response.json()["data"]
                 if desired_data.add_jwt:
                     if len(plugins) == 0:
+                        if self.verbose:
+                            self.__print_discrepancy("JWT plugin for api with name {}".format(component_key), "True", "False")
                         return False
                 else:
                     if len(plugins) > 0:
+                        if self.verbose:
+                            self.__print_discrepancy("JWT plugin for api with name {}".format(component_key), "False", "True")
                         return False
 
                 cors_response = self.api_gateway.get("/apis/{}/plugins?name=cors".format(component_key))
                 cors_plugins = cors_response.json()["data"]
                 if desired_data.allow_cors:
                     if len(cors_plugins) == 0:
+                        if self.verbose:
+                            self.__print_discrepancy("CORS enabled for api with name {}".format(component_key), "True", "False")
                         return False
                 else:
                     if len(cors_plugins) > 0:
+                        if self.verbose:
+                            self.__print_discrepancy("CORS enabled for api with name {}".format(component_key), "False", "True")
                         return False
 
                 correlation_id_response = self.api_gateway.get("/apis/{}/plugins?name=correlation-id".format(component_key))
                 correlation_id_plugins = correlation_id_response.json()["data"]
                 if desired_data.add_correlation_id:
                     if len(correlation_id_plugins) == 0:
+                        if self.verbose:
+                            self.__print_discrepancy("CorrelationID enabled for api with name {}".format(component_key), "True", "False")
                         return False
                 else:
                     if len(correlation_id_plugins) > 0:
+                        if self.verbose:
+                            self.__print_discrepancy("CorrelationID enabled for api with name {}".format(component_key), "False", "True")
                         return False
 
         return True
