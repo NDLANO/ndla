@@ -1,5 +1,5 @@
 clients:
-  default_client:
+  personal_client:
   # Beware. This client name will be visible to end user when approving using his/her data from associated authentication provider
     name: NDLA
     description: Personal authentication
