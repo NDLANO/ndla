@@ -28,10 +28,12 @@ class Consumers:
     consumer_list = []
     kill_list = None
     force_recreate = None
+    verbose = None
 
-    def __init__(self, api_gateway, force_recreate):
+    def __init__(self, api_gateway, force_recreate, verbose):
         self.api_gateway = api_gateway
         self.force_recreate = force_recreate
+        self.verbose = verbose
 
     def setup_consumers(self):
         self.api_gateway.wait_for_api_gateway_to_become_available()
@@ -76,6 +78,8 @@ class Consumers:
     def __jwt_correct(self, consumer):
         response = self.api_gateway.get("/consumers/{}/jwt/".format(consumer.username))
         if response.status_code != 200:
+            if self.verbose:
+                print("Got wrong status when querying jwt for consumer with name {}. Expected value: 200. Got value: {}", consumer.username, response.status_code)
             return False
         else:
             json = response.json()
@@ -87,29 +91,51 @@ class Consumers:
             client_secret_matches = (jwt_list[0]["algorithm"] == "HS256" and jwt_list[0]["secret"] == consumer.client_secret)
             client_pub_key_matches = (jwt_list[0]["algorithm"] == "RS256" and jwt_list[0]["rsa_public_key"] == consumer.client_public_key)
             if not client_id_matches:
+                if self.verbose:
+                    self.__print_discrepancy("Client_id", consumer.client_id, jwt_list[0]["key"])
                 return False
             if client_secret_matches or client_pub_key_matches:
                 return True
             else:
+                if self.verbose:
+                    if jwt_list[0]["algorithm"] == "RS256":
+                        self.__print_discrepancy("RS256 public key", consumer.client_public_key, jwt_list[0]["rsa_public_key"])
+                    else:
+                        self.__print_discrepancy("HS256 secret", consumer.client_secret, jwt_list[0]["secret"])
                 return False
+
+    def __print_discrepancy(self, value, specified, registered):
+        print("{} misconfigured.\nRegistered value: \n{}\nSpecified value: \n{}".format(value, registered, specified))
 
     def __rate_limit_correct(self, consumer):
         consumer_response = self.api_gateway.get("/consumers/{}".format(consumer.username))
         if consumer_response.status_code != 200:
+            if self.verbose:
+                print("Got wrong status for consumer with name {}. Expected value: 200. Got value: {}", consumer.username, consumer_response.status_code)
             return False
 
         consumer_id = consumer_response.json()["id"]
         rate_limit_response = self.api_gateway.get("/plugins?name=rate-limiting&consumer_id={}".format(consumer_id))
         if rate_limit_response.status_code != 200:
+            if self.verbose:
+                print("Got wrong status when querying rate_limit for consumer with name {}. Expected value: 200. Got value: {}", consumer.username, rate_limit_response.status_code)
             return False
 
         plugin_list = rate_limit_response.json()["data"]
         if len(plugin_list) == 0:
+            if self.verbose:
+                print("Missing configuration of rate_limit pluging for consumer with name {}. Expected value: 1. Got value: 0", consumer.username)
             return False
 
         second_matches = plugin_list[0]["config"]["second"] == consumer.rate_second
         minute_matches = plugin_list[0]["config"]["minute"] == consumer.rate_minute
         hour_matches = plugin_list[0]["config"]["hour"] == consumer.rate_hour
+        if self.verbose and not hour_matches:
+            self.__print_discrepancy("Rate_limit hour for consumer with name: {}".format(consumer.username), consumer.rate_hour, plugin_list[0]["config"]["hour"])
+        if self.verbose and not minute_matches:
+            self.__print_discrepancy("Rate_limit minute for consumer with name: {}".format(consumer.username), consumer.rate_minute, plugin_list[0]["config"]["minute"])
+        if self.verbose and not second_matches:
+            self.__print_discrepancy("Rate_limit second for consumer with name: {}".format(consumer.username), consumer.rate_second, plugin_list[0]["config"]["second"])
         return second_matches and minute_matches and hour_matches
 
     def __delete_consumer(self, consumer_name):
