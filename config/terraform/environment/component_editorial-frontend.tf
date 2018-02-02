@@ -18,6 +18,7 @@ module "editorial-frontend-component" {
   component_name = "editorial-frontend"
   autoscaling_health_check_function = "${lookup(var.health_check_override_map, "editorial-frontend", "ELB")}" # Opportunity to override when deploying for the first time
   system_auth_instance_profile_id = "${aws_iam_instance_profile.nonsearch_component_instance_profile.id}"
+  certificate_name = "editorial-frontend.${local.domain_with_env}api.ndla.no"
 }
 
 module "editorial-frontend-autoscaling" {

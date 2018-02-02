@@ -31,3 +31,6 @@ variable "codedeploy_auth_role" {}
 
 # In lack of support for count on the module
 variable "poor_mans_module_count" { default = 1 }
+
+# Certificate info
+variable "certificate_name" {}

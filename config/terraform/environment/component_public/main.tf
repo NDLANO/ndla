@@ -84,22 +84,8 @@ resource "aws_autoscaling_notification" "slack_autoscaling_notifier" {
   topic_arn     = "${var.autoscaling_notification_arn}"
 }
 
-
-# Variables for which ACM certificate to use
-locals {
-  envdot = "${var.env_name}."
-  domain_env = "${var.env_name == "prod" ? "" : local.envdot }"
-  cert_map = {
-    "api-gateway" = "${local.domain_env}api.ndla.no"
-    "listing-frontend" = "listing-frontend.${local.domain_env}api.ndla.no"
-    "ndla-frontend" = "ndla-frontend.${local.domain_env}api.ndla.no"
-    "editorial-frontend" = "editorial-frontend.${local.domain_env}api.ndla.no"
-    "learningpath-frontend" = "learningpath-frontend.${local.domain_env}api.ndla.no"
-  }
-}
-
 data "aws_acm_certificate" "acm_certificate" {
-  domain = "${lookup(local.cert_map, var.component_name)}"
+  domain = "${var.certificate_name}"
 }
 
 #
