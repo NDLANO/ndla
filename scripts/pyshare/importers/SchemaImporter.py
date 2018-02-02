@@ -20,7 +20,6 @@ class SchemaImporter:
         self.__files = settings["files"]
         self.__migration_cli = MigrationApiClient()
         self.__disable_mapping = settings["disable-mapping"] or self.__env == "local"
-        self.__force_overwrite_taxonomy = settings["force-overwrite"]
         self.__only_map_imported = settings["only-map-imported"]
 
     def start(self):
@@ -43,7 +42,6 @@ class SchemaImporter:
         milestone_message("Import finished")
         if not self.__disable_mapping:
             TaxonomyMapping({"env": self.__env,
-                             "force-overwrite": self.__force_overwrite_taxonomy,
                              "nodes-to-map": nodes_to_map,
                              "only-map-imported": self.__only_map_imported}).start()
 

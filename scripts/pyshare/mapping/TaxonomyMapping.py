@@ -12,26 +12,29 @@ class TaxonomyMapping:
         self.__article_imp_cli = ArticleImportInternClient(settings["env"])
         self.__learningpath_cli = LearningpathInternApiClient(settings["env"])
         self.__migration_cli = MigrationApiClient()
-        self.force_overwrite_content_uri = settings["force-overwrite"]
         self.__nodes_to_map = settings.get("nodes-to-map", [])
         self.__only_map_imported = settings.get("only-map-imported", False)
 
-    def __get_article_id(self, external_id):
-        ret = self.__article_cli.get_new_id_from_old(external_id)
+    def __get_article_id(self, main_nid):
+        ret = self.__article_cli.get_new_id_from_old(main_nid)
         if ret.status_code == 200:
             return ret.json()
 
         try:
-            import_resp = self.__article_imp_cli.import_node(external_id)
+            import_resp = self.__article_imp_cli.import_node(main_nid)
             if import_resp.status_code == 200:
-                return self.__article_imp_cli.get_article_id_from_import_status(external_id, import_resp.json())
+                return self.__article_imp_cli.get_article_id_from_import_status(main_nid, import_resp.json())
         except:
             pass
 
         return None
 
     def __get_learningpath_id(self, external_id):
-        return self.__learningpath_cli.get_new_id_from_old(external_id)
+        package_id = self.__migration_cli.get_package_id(external_id)
+        ret = self.__learningpath_cli.get_new_id_from_old(package_id)
+        if ret.status_code == 200:
+            return ret.json()
+        return None
 
     def __get_learningpath_name(self, internal_id, lang):
         return self.__learningpath_cli.get_title(internal_id, lang)
@@ -67,12 +70,12 @@ class TaxonomyMapping:
             return self.__urn.split(":")[-1]
 
     def __update_resource(self, resource):
-        resource_id = self.ResourceUrn(resource["id"])
-        type_id = self.__migration_cli.get_node_type(resource_id.id)
-        if not type_id:
-            warning_message(u"Node with id {} does not exist. Skipping".format(resource_id))
+        resource_urn = self.ResourceUrn(resource["id"])
+        type_id, main_nid = self.__migration_cli.get_node_type_and_id(resource_urn.id)
+        if not type_id or not main_nid:
+            warning_message(u"Node with id {} does not exist. Skipping".format(resource_urn))
         else:
-            self.__update_mapping(type_id, resource_id, resource, self.__cli.update_resource)
+            self.__update_mapping(type_id, resource_urn, resource, main_nid, self.__cli.update_resource)
 
     def __update_resources(self):
         resources = self.__cli.get_resources()
@@ -86,7 +89,11 @@ class TaxonomyMapping:
 
     def __update_topic(self, topic):
         topic_urn = self.ResourceUrn(topic["id"])
-        self.__update_mapping("topic_article", topic_urn, topic, self.__cli.update_topic)
+        type_id, main_nid = self.__migration_cli.get_node_type_and_id(topic_urn.id)
+        if not type_id or not main_nid:
+            warning_message(u"Node with id {} does not exist. Skipping".format(topic_urn))
+        else:
+            self.__update_mapping(type_id, topic_urn, topic, main_nid, self.__cli.update_topic)
 
     def __update_topics(self):
         topics = self.__cli.get_topics()
@@ -104,14 +111,14 @@ class TaxonomyMapping:
             return True
         return False
 
-    def __update_mapping(self, resource_type, resource_urn, resource, update_resource_cb):
+    def __update_mapping(self, resource_type, resource_urn, resource, main_nid, update_resource_cb):
         old_content_uri = resource.get("contentUri", None)
         old_name = resource.get("name", None)
         if not self.is_imported_node_resource(resource_urn):
             info_message(u"The resource {} is not an imported mapping. Ignoring...".format(resource_urn.urn))
             return
 
-        api_id = self.__get_api_id(resource_type, resource_urn.id)
+        api_id = self.__get_api_id(resource_type, main_nid)
         if not api_id and old_content_uri:
             warning_message(
                 u"The article/learningpath for {} {} was not found. Setting contentUri to None".format(resource_type,
@@ -132,15 +139,11 @@ class TaxonomyMapping:
             new_name = resource_name
         else:
             new_name = resource["name"]
-            warning_message(u"Name for {} {} not found in api at id '{}', using name from taxonomy: '{}'"
+            new_content_uri = None
+            warning_message(u"Name for {} {} not found in api at id '{}', setting contentUri to None"
                             .format(resource_type, resource_urn, api_id, old_name))
 
-        if old_content_uri and not self.force_overwrite_content_uri and old_content_uri != new_content_uri:
-            milestone_message(
-                u"content uri for {} {} is already set to '{}' - skipping".format(resource_type, resource_urn,
-                                                                                  old_content_uri))
-            return
-        elif old_content_uri == new_content_uri and old_name == new_name:
+        if old_content_uri == new_content_uri and old_name == new_name:
             milestone_message(
                 u"content uri and name for {} {} is already set to correct values".format(resource_type, resource_urn))
             return
