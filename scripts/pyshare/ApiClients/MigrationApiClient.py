@@ -1,7 +1,7 @@
 import requests
 import yaml
 
-from ..ndla_utils import fail_with_message, error_message
+from ..ndla_utils import fail_with_message
 from ..ndla_settings import remote_docker_config_folder, migration_db_source
 
 
@@ -92,3 +92,15 @@ class MigrationApiClient:
         package_id = response.json()["mainPackage"]["packageId"]
         return package_id
 
+    def get_subjects_for_node(self, node_id):
+        if not node_id.isdigit():
+            return None
+
+        response = self.get("/contents/subjectfornode/{}".format(node_id))
+        if response.status_code == 404:
+            return None
+        elif response.status_code != 200:
+            fail_with_message("Failed to retrieve subjects for node with id: '{}' content from migration-api. "
+                              "The error was: {}".format(str(node_id), str(response.json())))
+
+        return response.json()
