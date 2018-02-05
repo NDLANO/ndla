@@ -46,11 +46,11 @@ class ArticlesInfo:
         return self.tasks()[self.task_name](self)
 
     def _get_embeds(self, article, embeds):
-        def omg(x):
+        def not_h5p_or_empty(x):
             host = urlparse(x).netloc
-            return host not in ["h5p-test.ndla.no", None, ""]#, "www.youtube.com", "youtube.com", "youtu.be", None, ""]
+            return host not in ["h5p-test.ndla.no", None, ""]
 
-        urls = filter(omg, map(lambda x: x.attrs["data-url"], embeds))
+        urls = filter(not_h5p_or_empty, map(lambda x: x.attrs["data-url"], embeds))
         if not urls:
             return
 
@@ -70,7 +70,7 @@ class ArticlesInfo:
         return [dict(d.items() + [(key, v)]) for v in d[key]]
 
     def get_embed_list(self):
-        results = self._querysearch("embed[data-resource='external']")
+        results = self._querysearch("embed[data-resource='external'],embed[data-resource='iframe']")
         urls = []
         for article, embeds in results:
             embeds = self._get_embeds(article, embeds)
