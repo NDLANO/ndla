@@ -132,7 +132,7 @@ class TaxonomyMapping:
             return
         else:
             new_content_uri = u"urn:{}:{}"\
-                .format("learningpath" if resource_type == "learning-path" else "article", api_id)
+                .format("learningpath" if resource_type == "package" else "article", api_id)
 
         resource_name = self.__get_api_name(resource_type, api_id)
         if resource_name:
