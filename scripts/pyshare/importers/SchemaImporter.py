@@ -95,11 +95,8 @@ class SchemaImporter:
 
         with cd(self.__env, verbose=True, create_if_not_exists=True):
             for file in files:
-                subject_name = os.path.basename(file).split("-")[0]
-                if not os.path.exists(subject_name):
-                    os.mkdir(subject_name)
-
-                with cd(subject_name.decode("utf-8"), verbose=True):
+                subject_name = os.path.basename(file)
+                with cd(subject_name.decode("utf-8"), verbose=True, create_if_not_exists=True):
                     timestamp = datetime.datetime.now().strftime("%d%m%Y-%H%M")
                     links_file = "{}-schema-import-results.txt".format(timestamp)
                     logs_file = "{}-schema-import-logs.txt".format(timestamp)
@@ -124,7 +121,7 @@ class SchemaImporter:
 
         info_message("Importing {} learningpaths and {} aricles".format(len(learningpaths), len(articles)))
 
-        subject_name = os.path.basename(file).split("-")[0]
+        subject_name = os.path.basename(file)
         a_status = article_importer.import_articles_from_node_id_list(articles, article_cli, subject_name, links_file=links_file, log_file=logs_file, exceptions_file=exceptions_file)
         l_status = lp_importer.import_learningpaths_from_nid_list(learningpaths, learningpath_cli, links_file, exceptions_file)
 
