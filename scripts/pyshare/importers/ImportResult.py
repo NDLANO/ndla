@@ -1,7 +1,7 @@
 # coding:utf-8
 
 class ImportResult:
-    def __init__(self, result_file, exceptions_file, import_name, imported=None, failed=None):
+    def __init__(self, result_file, exceptions_file, import_name, total_no, imported=None, failed=None):
         self._result_file = result_file
         self._exceptions_file = exceptions_file
 
@@ -9,6 +9,7 @@ class ImportResult:
         self._failed = failed or []
 
         self.name = import_name
+        self.total_nodes = total_no
 
     @property
     def no_imported(self):
@@ -31,5 +32,5 @@ class ImportResult:
         self._failed.append(id)
 
     def __str__(self):
-        return "Importerte noder i {}: {}/{}".format(self.name, self.no_imported, self.no_imported + self.no_failed)
+        return "Importerte noder i {}: {}/{}".format(self.name, self.no_imported, self.total_nodes)
 

@@ -60,7 +60,7 @@ class ArticleImporter:
         info_message("Writing import log to {}".format(log_file_name))
         info_message("Writing exceptions log to {}".format(exceptions_file_name))
 
-        import_result = ImportResult(links_file_name, exceptions_file, name)
+        import_result = ImportResult(links_file_name, exceptions_file, name, len(node_ids))
         progress = ProgressReport()
         with open(links_file_name, "a") as links_ouput, open(log_file_name, "a") as log_ouput, open(exceptions_file_name, "a") as exceptions_output:
             for nid in progress(node_ids):

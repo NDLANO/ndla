@@ -131,6 +131,5 @@ class SchemaImporter:
         tot_imported = a_status.get_imported() + l_status.get_imported()
         tot_failed = a_status.get_failed() + l_status.get_failed()
 
-        return ImportResult(links_file, exceptions_file, subject_name, imported=tot_imported, failed=tot_failed)
-
+        return ImportResult(links_file, exceptions_file, subject_name, len(articles) + len(learningpaths), imported=tot_imported, failed=tot_failed)
 
