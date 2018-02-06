@@ -26,3 +26,9 @@ data "terraform_remote_state" "tfstate_files" {
 terraform {
   backend "s3" {}
 }
+
+# Variables for which ACM certificate to use
+locals {
+  envdot = "${var.env_name}."
+  domain_with_env = "${var.env_name == "prod" ? "" : local.envdot }"
+}
