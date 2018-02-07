@@ -83,11 +83,9 @@ class ArticlesInfo:
         grouped_by_subject = groupby(sorted_urls, lambda x: x["subjects"])
 
         for subject, urls in grouped_by_subject:
-            print subject
+            print subject.encode("utf-8")
             for url in urls:
-                print "    {}: {}".format(url["old_ndla_url"], url["embed_urls"])
-
-        milestone_message("{} results".format(len(results)))
+                print u"    {}: {}".format(url["old_ndla_url"], url["embed_urls"])
 
     def _query_string_content(self, content, query):
         return BeautifulSoup(content, "html.parser").select(query)
