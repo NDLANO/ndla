@@ -7,6 +7,8 @@ function check_url {
     echo "$1: $status" | tee -a $logfile
 
     if [[ ${status} =~ ^200$ ]]; then
+        echo "Deployment seems successful, deleting docker images." | tee -a $logfile
+        echo 'docker rmi $(docker images -q)' | at now + 1 minute
         echo "Exiting with code: 0" | tee -a $logfile
         exit 0
     fi
