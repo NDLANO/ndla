@@ -57,11 +57,14 @@ class ArticlesInfo:
         nid = urlparse(article["oldNdlaUrl"]).path.split("/")[-1]
         subject_names = set(map(lambda x: x["title"], self.migration_cli.get_subjects_for_node(nid)))
 
+        supported_lang = article["supportedLanguages"][0]
+        supported_lang = supported_lang if supported_lang != "unknown" else "nb"
         return {
             "embed_urls": ", ".join(urls),
             "old_ndla_url": "https:{}".format(article["oldNdlaUrl"]),
-            "new_name_url": "https://ndla-frontend.{}api.ndla.no/articles/{}".format(self.env + "." if self.env != "prod" else "", article["id"]),
-            "subjects": subject_names
+            "new_name_url": "https://ndla-frontend.{}api.ndla.no/{}/article/{}".format(self.env + "." if self.env != "prod" else "", supported_lang, article["id"]),
+            "subjects": subject_names,
+            "nid": nid
         }
 
     # input = {"key": [1, 2], "url": "https://url.no"}
@@ -70,7 +73,7 @@ class ArticlesInfo:
         return [dict(d.items() + [(key, v)]) for v in d[key]]
 
     def get_embed_list(self):
-        results = self._querysearch("embed[data-resource='external'],embed[data-resource='iframe']")
+        results = self._querysearch("embed[data-resource='external'],embed[data-resource='iframe'],embed[data-resource='nrk']")
         urls = []
         for article, embeds in results:
             embeds = self._get_embeds(article, embeds)
@@ -85,7 +88,7 @@ class ArticlesInfo:
         for subject, urls in grouped_by_subject:
             print subject.encode("utf-8")
             for url in urls:
-                print u"    {}: {}".format(url["old_ndla_url"], url["embed_urls"])
+                print u"    {}, {}, {}".format(url["new_name_url"], url["nid"], url["embed_urls"])
 
     def _query_string_content(self, content, query):
         return BeautifulSoup(content, "html.parser").select(query)

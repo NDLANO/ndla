@@ -9,7 +9,7 @@ class TaxonomyMapping:
     def __init__(self, settings):
         self.__cli = TaxonomyApiClient(settings["env"])
         self.__article_cli = ArticleApiInternClient(settings["env"])
-        self.__article_imp_cli = ArticleImportInternClient(settings["env"])
+        self.__article_imp_cli = ArticleImportInternClient(settings["env"], force_update_articles=False)
         self.__learningpath_cli = LearningpathInternApiClient(settings["env"])
         self.__migration_cli = MigrationApiClient()
         self.__nodes_to_map = settings.get("nodes-to-map", [])
