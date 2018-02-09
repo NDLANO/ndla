@@ -28,6 +28,7 @@ class ArticleImporter:
         self.__disable_mapping = settings.get("disable-mapping") or self.__env == "local"
         self.__node_id = settings.get("node_id")
         self.__only_map_imported = settings.get("only-map-imported")
+        self.__force_update_articles = settings.get("force-update-articles", False)
 
     def start(self):
         if self.__reimport_all:
@@ -35,7 +36,7 @@ class ArticleImporter:
         else:
             import_function = self._import_articles
 
-        with ArticleImportInternClient(self.__env) as cli:
+        with ArticleImportInternClient(self.__env, self.__force_update_articles) as cli:
             import_status = import_function(cli)
 
         nodes_to_map = import_status.get_imported() if self.__only_map_imported else []

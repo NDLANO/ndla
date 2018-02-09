@@ -21,9 +21,11 @@ class SchemaImporter:
         self.__migration_cli = MigrationApiClient()
         self.__disable_mapping = settings["disable-mapping"] or self.__env == "local"
         self.__only_map_imported = settings["only-map-imported"]
+        self.__force_update_articles = settings.get("force-update-articles", False)
+        milestone_message("Force update articles = {}".format(self.__force_update_articles))
 
     def start(self):
-        with ArticleImportInternClient(self.__env) as article_cli, LearningpathInternApiClient(self.__env) as lp_cli:
+        with ArticleImportInternClient(self.__env, self.__force_update_articles) as article_cli, LearningpathInternApiClient(self.__env) as lp_cli:
             if self.__file:
                 timestamp = datetime.datetime.now().strftime("%d%m%Y-%H%M") + "-"
                 links_file_name = "{}schema-import-results.txt".format(timestamp)

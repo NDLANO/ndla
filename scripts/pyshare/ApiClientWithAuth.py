@@ -37,11 +37,12 @@ class ApiClientWithAuth(object):
             self.refresh_access_token()
         return self.__access_token['token']
 
-    def post(self, path, data, timeout=None):
+    def post(self, path, data, timeout=None, params=None):
         return requests.post(self.__url(path),
                              headers={'Authorization': 'Bearer {}'.format(self.access_token())},
                              json=data,
-                             timeout=timeout)
+                             timeout=timeout,
+                             params=params)
 
     def patch(self, path, data):
         return requests.patch(self.__url(path),

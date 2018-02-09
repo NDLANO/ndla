@@ -41,6 +41,7 @@ def main(main_args):
         parser.add_argument("-d", "--disable-mapping", action="store_true", help="Disable taxonomy mapping after article import")
         parser.add_argument("-T", "--theme", help="For importing a named theme")
         parser.add_argument("-o", "--only-map-imported", action="store_true", help="Only map taxonomy for imported nodes")
+        parser.add_argument("-F", "--force-update-articles", action="store_true", help="Force update update articles")
 
         subject_or_file_or_id = parser.add_mutually_exclusive_group()
         subject_or_file_or_id.add_argument("-s", "--subject_id", help="The subject id to import")
@@ -87,7 +88,8 @@ def main(main_args):
             "only-map-imported": args.only_map_imported,
             "theme": args.theme,
             "node_id": args.node_id,
-            "files": files
+            "files": files,
+            "force-update-articles": args.force_update_articles
         }
 
     settings = parse_arguments()
