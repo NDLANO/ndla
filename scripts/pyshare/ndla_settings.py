@@ -27,7 +27,7 @@ snapshot_tag = "SNAPSHOT"
 latest_tag = "latest"
 local_environment = "local"
 production_environment = "prod"
-ndla_allowed_hosts = ["*.ndla.no"]
+ndla_allowed_hosts = ["*.ndla.no", "api-gateway.ndla-local"]
 local_allowed_hosts = ["localhost", "local.ndla.no", "api-gateway.ndla-local"]
 route53_top_domain = "api.ndla.no."
 
