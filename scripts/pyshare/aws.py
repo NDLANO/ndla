@@ -147,7 +147,10 @@ def _call_terraform_on_env(command, env_name, new_components):
 
         terraform_variables = _generate_terraform_variables(env_name, new_components)
         command_str = " ".join(["terraform", command] + terraform_variables)
-        call(shlex.split(command_str))
+        return_code = call(shlex.split(command_str))
+
+    if return_code != 0:
+        fail_with_message("Terraform terminated with non-zero exit-code.")
 
     if command == "apply":
         db_secrets = _prepare_databases(env_name)
