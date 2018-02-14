@@ -192,6 +192,9 @@ class ArticleImportErrorReport:
             elif "Failed to import H5P with id" in err_msg and "not yet exported to new H5P service":
                 ret = err_msg.replace("Failed to import H5P with id", "Kunne ikke importere artikkel: H5P med node id").replace(": Not yet exported to new H5P service", " er ikke eksportert til ny H5P tjeneste")
                 ret = ret.replace("Error(s) in ContentBrowserConverter:", "")
+            elif "Failed to import image with node id" in err_msg:
+                ret = err_msg.replace("Failed to import image with node id", "Kunne ikke importere bilde med node id")
+                ret = ret.replace("Error(s) in ContentBrowserConverter:", "")
             else:
                 ret = err_msg
 
