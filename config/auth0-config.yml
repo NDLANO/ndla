@@ -27,9 +27,13 @@ clients:
       - https://editorial-frontend.staging.api.ndla.no/login/success
       - https://editorial-frontend.staging.api.ndla.no/login/silent-callback
       - http://localhost/swagger/o2c.html
+      - http://localhost/advanced/swagger/o2c.html
       - https://test.api.ndla.no/swagger/o2c.html
+      - https://test.api.ndla.no/advanced/swagger/o2c.html
       - https://staging.api.ndla.no/swagger/o2c.html
+      - https://staging.api.ndla.no/advanced/swagger/o2c.html
       - https://api.ndla.no/swagger/o2c.html
+      - https://api.ndla.no/advanced/swagger/o2c.html
       - https://*.ndla.sh/login/success
       - https://*.ndla.sh/login/silent-callback
 
