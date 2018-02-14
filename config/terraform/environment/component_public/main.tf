@@ -100,7 +100,7 @@ resource "aws_acm_certificate" "cert" {
 }
 
 resource "aws_route53_record" "cert_validation" {
-  count = "${length(local.certificate_additional_domains) + 1}" // One record for each additional domain + one for the main domain
+  count = "${length(local.certificate_additional_domains) + 1}" # One record for each additional domain + one for the main domain
   name = "${lookup(aws_acm_certificate.cert.domain_validation_options[count.index], "resource_record_name")}"
   type = "${lookup(aws_acm_certificate.cert.domain_validation_options[count.index], "resource_record_type")}"
   zone_id = "${var.route53_public_zone_id}"

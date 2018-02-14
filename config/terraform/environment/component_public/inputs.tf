@@ -35,7 +35,7 @@ variable "poor_mans_module_count" { default = 1 }
 # Certificate info
 variable "certificate_name" {}
 
-// Because terraform does not support nested maps, we simulate one by naming the keys <component>.<environment>
+# Because terraform does not support nested maps, we simulate one by naming the keys <component>.<environment>
 variable "additional_domains_map" {
   type = "map"
   default = {
