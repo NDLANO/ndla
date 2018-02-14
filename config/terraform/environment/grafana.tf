@@ -100,9 +100,9 @@ resource "aws_iam_user_policy_attachment" "cloudwatch_staging_access" {
 }
 
 output "grafana_access_key_id" {
-  value = "${aws_iam_access_key.grafana_access_keys.id}"
+  value = "${element(concat(aws_iam_access_key.grafana_access_keys.*.id, list("")), 0)}"
 }
 
 output "grafana_access_key_secret" {
-  value = "${aws_iam_access_key.grafana_access_keys.secret}"
+  value = "${element(concat(aws_iam_access_key.grafana_access_keys.*.secret, list("")), 0)}"
 }
