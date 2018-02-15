@@ -84,8 +84,32 @@ resource "aws_autoscaling_notification" "slack_autoscaling_notifier" {
   topic_arn     = "${var.autoscaling_notification_arn}"
 }
 
-data "aws_acm_certificate" "acm_certificate" {
-  domain = "${var.certificate_name}"
+#
+# DNS validation of ACM certificates.
+#
+
+locals {
+  domain_list_string = "${lookup(var.additional_domains_map, format("%s.%s", var.component_name, var.env_name), "")}"
+  certificate_additional_domains = "${compact(split(",", local.domain_list_string))}"
+}
+
+resource "aws_acm_certificate" "cert" {
+  domain_name = "${var.certificate_name}"
+  subject_alternative_names = "${local.certificate_additional_domains}"
+  validation_method = "DNS"
+}
+
+resource "aws_route53_record" "cert_validation" {
+  count = "${length(local.certificate_additional_domains) + 1}" # One record for each additional domain + one for the main domain
+  name = "${lookup(aws_acm_certificate.cert.domain_validation_options[count.index], "resource_record_name")}"
+  type = "${lookup(aws_acm_certificate.cert.domain_validation_options[count.index], "resource_record_type")}"
+  zone_id = "${var.route53_public_zone_id}"
+  records = ["${lookup(aws_acm_certificate.cert.domain_validation_options[count.index], "resource_record_value")}"]
+  ttl = 60
+}
+
+resource "aws_acm_certificate_validation" "cert_validation" {
+  certificate_arn = "${aws_acm_certificate.cert.arn}"
 }
 
 #
@@ -116,7 +140,7 @@ resource "aws_elb" "instance" {
     instance_protocol = "http"
     lb_port           = 443
     lb_protocol       = "https"
-    ssl_certificate_id = "${data.aws_acm_certificate.acm_certificate.arn}"
+    ssl_certificate_id = "${aws_acm_certificate_validation.cert_validation.certificate_arn}"
   }
 
   health_check {
