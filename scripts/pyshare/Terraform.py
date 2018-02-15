@@ -29,13 +29,15 @@ class TerraformOutput(object):
         return self._all().get(variable)
 
     def databases(self):
-        return {key: value for key, value in self._all().items() if "postgres" in key}
+        return {key: value for key, value in self._all().items() if
+                "postgres" in key and len(value.get('database', "")) > 0}
 
     def endpoints(self):
-        return {key.replace("-endpoint", ""): "http://{}".format(value) for key, value in self._all().items() if "endpoint" in key}
+        return {key.replace("-endpoint", ""): "http://{}".format(value) for key, value in self._all().items() if
+                "endpoint" in key and len(value) > 0}
 
     def grafana(self):
-        return {key: value for key, value in self._all().items() if "grafana_access" in key}
+        return {key: value for key, value in self._all().items() if "grafana_access" in key and len(value) > 0}
 
     @staticmethod
     def is_root_module(module):
