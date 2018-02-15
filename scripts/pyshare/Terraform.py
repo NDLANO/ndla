@@ -37,7 +37,7 @@ class TerraformOutput(object):
                 "endpoint" in key and len(value) > 0}
 
     def grafana(self):
-        return {key: value for key, value in self._all().items() if "grafana_access" in key}
+        return {key: value for key, value in self._all().items() if "grafana_access" in key and len(value) > 0}
 
     @staticmethod
     def is_root_module(module):
