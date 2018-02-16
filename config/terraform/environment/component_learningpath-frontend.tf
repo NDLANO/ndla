@@ -20,6 +20,8 @@ module "learningpath-frontend-component" {
   system_auth_instance_profile_id = "${aws_iam_instance_profile.nonsearch_component_instance_profile.id}"
   instance_type = "t2.micro"
   certificate_name = "learningpath-frontend.${local.domain_with_env}api.ndla.no"
+  additional_domains = "${local.additional_domains}"
+  additional_zoneids = "${local.additional_zoneids}"
 }
 
 module "learningpath-frontend-autoscaling" {

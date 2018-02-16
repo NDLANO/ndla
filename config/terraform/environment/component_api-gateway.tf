@@ -20,6 +20,8 @@ module "api-gateway-component" {
   health_port_and_endpoint = "8001/status"
   system_auth_instance_profile_id = "${aws_iam_instance_profile.elb_certificatemanagement_with_s3_instance_profile.id}"
   certificate_name = "${local.domain_with_env}api.ndla.no"
+  additional_domains = "${local.additional_domains}"
+  additional_zoneids = "${local.additional_zoneids}"
 }
 
 module "api-gateway-autoscaling" {
