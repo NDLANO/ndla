@@ -89,21 +89,25 @@ resource "aws_autoscaling_notification" "slack_autoscaling_notifier" {
 #
 
 locals {
-  domain_list_string = "${lookup(var.additional_domains_map, format("%s.%s", var.component_name, var.env_name), "")}"
-  certificate_additional_domains = "${compact(split(",", local.domain_list_string))}"
+  lookup_variable = "${format("%s.%s", var.component_name, var.env_name)}"
+  domain_list = "${compact(split(",",lookup(var.additional_domains, local.lookup_variable, "")))}" # List of additional domains
+  zoneid_list = "${compact(split(",",lookup(var.additional_zoneids, local.lookup_variable, "")))}" # List of zoneids for the additional domains
+  domain_to_zoneid = "${zipmap(local.domain_list, local.zoneid_list)}"
 }
 
 resource "aws_acm_certificate" "cert" {
   domain_name = "${var.certificate_name}"
-  subject_alternative_names = "${local.certificate_additional_domains}"
+  subject_alternative_names = "${local.domain_list}"
   validation_method = "DNS"
 }
 
 resource "aws_route53_record" "cert_validation" {
-  count = "${length(local.certificate_additional_domains) + 1}" # One record for each additional domain + one for the main domain
+  count = "${length(local.domain_list) + 1}" # One record for each additional domain + one for the main domain
   name = "${lookup(aws_acm_certificate.cert.domain_validation_options[count.index], "resource_record_name")}"
   type = "${lookup(aws_acm_certificate.cert.domain_validation_options[count.index], "resource_record_type")}"
-  zone_id = "${var.route53_public_zone_id}"
+
+  # Look up zone_id for the domain. Default to var.route53_public_zone_id
+  zone_id = "${lookup(local.domain_to_zoneid, lookup(aws_acm_certificate.cert.domain_validation_options[count.index], "domain_name"), var.route53_public_zone_id)}"
   records = ["${lookup(aws_acm_certificate.cert.domain_validation_options[count.index], "resource_record_value")}"]
   ttl = 60
 }
