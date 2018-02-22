@@ -4,16 +4,15 @@ import csv
 import json
 import sys
 import os
-from urlparse import urlparse
 import csv
 import shutil
-
 import datetime
+import re
+from urlparse import urlparse
 
 from ..ApiClients import MigrationApiClient, ArticleImportInternClient, DraftApiInternClient
 from ..mapping import TaxonomyMapping
 from ..ndla_utils import milestone_message, info_message, ProgressReport, get_ndla_source_host, cd
-
 from .ImportResult import ImportResult
 
 class ArticleImporter:
@@ -142,6 +141,9 @@ class ArticleImportErrorReport:
         if "server={" in msg:
             js = msg[msg.index("server={") + 7:-1].decode("string-escape")
             dict_msg = json.loads(js)
+        elif "Body was {" in msg:
+            js = msg[msg.index("Body was {") + 9:]
+            dict_msg = json.loads(js)
 
         if not dict_msg:
             return msg.decode("utf-8")
@@ -150,36 +152,54 @@ class ArticleImportErrorReport:
             field = ""
             if isinstance(err_msg, dict):
                 field = err_msg.get("field", "")
-                field = field[field.index(".") + 1:]
+                field = field[field.find(".") + 1:]
                 err_msg = err_msg["message"]
 
-            if "unsupported type" in err_msg:
+            if "Body was {\"" in err_msg:
+                url = err_msg[re.search("https?://", err_msg).start():]
+                url = url[:url.index(". Body was")]
+                url = urlparse(url)
+
+                if "intern/import/" in url.path:
+                    node_id = url.path.split("/")[-1]
+                    prefix = "artikkel-import error (nid {}): ".format(node_id)
+                else:
+                    prefix = ""
+                ret = prefix + self.get_error_msg(err_msg)
+            elif "unsupported type" in err_msg:
                 s = err_msg.index("'")
-                ret = "Støtter ikke importere noder av typen {}".format(err_msg[s:].encode("utf-8"))
+                ret = u"Støtter ikke importere noder av typen {}".format(err_msg[s:])
             elif "ContentBrowserConverter: Failed to import file with node id" in err_msg:
-                ret = "Lenkes til fil-node bestående av flere enn 1 fil. Vi støtter å lenke til en enkeltfil, men ikke en node bestående av flere. Foreslår å bygge om artiklen til å lenke til en node med en enkelt fil"
+                ret = u"Lenkes til fil-node bestående av flere enn 1 fil. Vi støtter å lenke til en enkeltfil, men ikke en node bestående av flere. Foreslår å bygge om artiklen til å lenke til en node med en enkelt fil"
             elif "Ooops. Something we didn't anticipate occured" in err_msg:
-                ret = "Import error. Undersøkes"
+                ret = u"Import error. Undersøkes"
             elif "contains illegal tags and/or attributes" in err_msg:
-                ret = "Import error. Undersøkes"
+                ret = u"Import error. Undersøkes"
             elif "Failed to retrieve" in err_msg and u"with language" in err_msg:
-                ret = "Feilet pga. node referert til via contentbrowser ikke kunne importeres med samme språk {}".format(err_msg[err_msg.rfind("("):])
+                ret = u"Feilet pga. node referert til via contentbrowser ikke kunne importeres med samme språk {}".format(err_msg[err_msg.rfind("("):])
             elif "Error importing node(s)" in err_msg:
-                ret = "Kunne ikke importere noder med ider {}. Undersøkes".format(err_msg[err_msg.rfind(" ") + 1:])
+                ret = u"Kunne ikke importere noder med ider {}. Undersøkes".format(err_msg[err_msg.rfind(" ") + 1:])
             elif "Required field is empty" in err_msg:
-                ret = "Noden har ikke innhold"
+                ret = u"Noden har ikke innhold"
             elif "contains illegal html-characters" in err_msg:
-                ret = "{} inneholder ulovlige html tags. Undersøkes. ".format(field)
+                ret = u"{} inneholder ulovlige html tags. Undersøkes. ".format(field)
             elif "Unsupported content" in err_msg:
                 ws = err_msg.split(" ")
                 typ, id = ws[-6], ws[-1]
-                ret = "Innhold av type {} ({}) er ikke støttet".format(typ, id)
+                ret = u"Innhold av type {} ({}) er ikke støttet".format(typ, id)
+            elif "Resource with node id(s)" in err_msg:
+                ret = err_msg.replace("Resource with node id(s)", "Ressurs med node id").replace("does not exist in taxonomy", "finnes ikke i taksonomi")
+            elif "Failed to import H5P with id" in err_msg and "not yet exported to new H5P service":
+                ret = err_msg.replace("Failed to import H5P with id", "Kunne ikke importere artikkel: H5P med node id").replace(": Not yet exported to new H5P service", " er ikke eksportert til ny H5P tjeneste")
+                ret = ret.replace("Error(s) in ContentBrowserConverter:", "")
+            elif "Failed to import image with node id" in err_msg:
+                ret = err_msg.replace("Failed to import image with node id", "Kunne ikke importere bilde med node id")
+                ret = ret.replace("Error(s) in ContentBrowserConverter:", "")
             else:
                 ret = err_msg
 
-            return ret.decode("utf-8")
+            return ret
 
-        # print dict_msg
         if "messages" not in dict_msg.keys():
             return get_error(dict_msg["description"])
         return ", ".join(map(get_error, dict_msg["messages"]))

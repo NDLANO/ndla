@@ -114,9 +114,6 @@ class SchemaImporter:
         return import_status
 
     def __import_from_csv_file(self, file, article_cli, learningpath_cli, links_file, logs_file, exceptions_file):
-        article_importer = ArticleImporter({"env": self.__env})
-        lp_importer = LearningpathImporter({"env": self.__env})
-
         nodes_to_import = self.__get_node_ids_from_file(file)
         articles = map(lambda x: x["nid"], nodes_to_import["articles"])
         learningpaths = map(lambda x: x["nid"], nodes_to_import["learningpaths"])
@@ -124,7 +121,10 @@ class SchemaImporter:
         info_message("Importing {} learningpaths and {} aricles".format(len(learningpaths), len(articles)))
 
         subject_name = os.path.basename(file)
+        article_importer = ArticleImporter({"env": self.__env})
         a_status = article_importer.import_articles_from_node_id_list(articles, article_cli, subject_name, links_file=links_file, log_file=logs_file, exceptions_file=exceptions_file)
+
+        lp_importer = LearningpathImporter({"env": self.__env})
         l_status = lp_importer.import_learningpaths_from_nid_list(learningpaths, learningpath_cli, links_file, exceptions_file)
 
         tot_imported = a_status.get_imported() + l_status.get_imported()
