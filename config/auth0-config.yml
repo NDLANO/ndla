@@ -150,6 +150,17 @@ clients:
       - client_credentials
     grant_api: ndla_system
 
+  bouvet:
+    name: bouvet
+    description: Client for Bouvet
+    app_type: non_interactive
+    token_endpoint_auth_method: client_secret_post
+    jwt_lifetime_seconds: 36000
+    jwt_alg: HS256
+    grant_types:
+      - client_credentials
+    grant_api: ndla_system
+
   open-public-test:
     name: open-public-test
     description: Open test client. Secret publicly available in repos, and shouldn't be used for "real" traffic.
@@ -260,6 +271,14 @@ system_roles:
       - taxonomy-staging:write
     client_names:
       - netlife
+
+  bouvet:
+    roles:
+      - taxonomy-test:write
+      - taxonomy-staging:write
+      - taxonomy-brukertest:write
+    client_names:
+      - bouvet
 
 rules:
 # Rule keys must be numerical ordered from 1 upwards, and represents the order in which they are evaluated
