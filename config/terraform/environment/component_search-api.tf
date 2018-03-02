@@ -19,6 +19,15 @@ module "search-api-component" {
   instance_type = "t2.micro"
 }
 
+module "multisearch-elasticsearch" {
+  source = "./elasticsearch"
+
+  elasticsearch_version = "6.0"
+  env_name = "${var.env_name}"
+  component_name = "multi"
+  route53_id = "${aws_route53_zone.private.id}"
+}
+
 module "search-api-autoscaling" {
   source = "./autoscaling_scaling_rules"
   env_name = "${var.env_name}"
