@@ -39,9 +39,6 @@ class ArticleApiClient(ApiClientBase):
             return None
         return [content["language"] for content in c["content"]]
 
-    def get_new_id_from_old_id(self, old_ndla_id):
-        return self.get("/intern/externalidtonewid/{}".format(old_ndla_id)).text
-
 class ArticleApiInternClient(InternApiClientBase):
     def __init__(self, env):
         InternApiClientBase.__init__(self, env, "article-api", 80, 30002)

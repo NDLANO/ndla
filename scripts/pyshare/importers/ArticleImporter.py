@@ -126,6 +126,25 @@ class ArticleImportErrorReport:
         else:
             self.output = sys.stdout
 
+    def print_bullet_list(self, lst, depth=0, stream=None):
+        stream = stream or self.output
+        for ent in lst:
+            if isinstance(ent, list):
+                self.print_bullet_list(ent, depth + 1)
+            else:
+                print >>stream, "{indent}* {data}".format(indent=" "*(depth * 4), data=ent)
+
+    def format_error_report(self, errors):
+        formatted = []
+        for ent in errors:
+            if isinstance(ent, list):
+                formatted += [self.format_error_report(ent)]
+            elif isinstance(ent, dict):
+                formatted += ["/".join(ent["nids"]), ent["messages"]]
+            else:
+                formatted += [ent]
+        return formatted
+
     def start(self):
         num_errors = 0
         for line in open(self.__file, "r"):
@@ -136,16 +155,12 @@ class ArticleImportErrorReport:
             old_url = old_url[1:]
 
             error_messages = self.get_error_msg(error_msg)
-            msgs = ""
-            for err in reversed(error_messages):
-                msgs += "    * {}\n".format("/".join(err["nids"]))
-                msgs += "        * {}\n".format("\n        * ".join(err["messages"]))
+            formatted = self.format_error_report(error_messages)
+            self.print_bullet_list([old_url, formatted])
 
-            out = u"""* {}:\n{}""".format(old_url, msgs)
-            print >>self.output, out.encode("utf-8")
             num_errors += 1
 
-            print >>sys.stderr, "Total {} errors".format(num_errors)
+        print >>sys.stderr, "Total {} errors".format(num_errors)
 
     def get_error_msg(self, msg):
         dict_msg = None
@@ -213,6 +228,9 @@ class ArticleImportErrorReport:
 
         errors = []
         for msg in dict_msg["messages"]:
-            msg["messages"] = map(get_error, msg["messages"])
+            if isinstance(msg, dict):
+                msg["messages"] = map(get_error, msg["messages"])
+            else:
+                msg = self.get_error_msg(msg)
             errors += [msg]
         return errors

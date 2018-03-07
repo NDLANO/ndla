@@ -4,7 +4,7 @@ from urlparse import urlparse
 from itertools import groupby
 
 from ..ApiClients import ArticleApiInternClient, MigrationApiClient
-from ..ndla_utils import error_message, milestone_message
+from ..ndla_utils import error_message, generate_ndla_frontend_url
 
 
 class ArticlesInfo:
@@ -102,12 +102,6 @@ class ArticlesInfo:
 
         results[thread_id] = query_results
 
-    @staticmethod
-    def get_html_path_to_tag(match):
-        res = [match.name] + [parent.name for parent in match.parents]
-        string_path = ".".join(reversed(res[:-1])) # exclude the top "[document]" tag
-        return "'{}'".format(string_path)
-
     def _querysearch(self, query_string, cb=None):
         total_articles = self.cli.get_article_dumps(0, 0)["totalCount"]
         page_size = 50
@@ -130,11 +124,19 @@ class ArticlesInfo:
                     cb(article, res)
         return result
 
+    @staticmethod
+    def get_html_path_to_tag(match):
+        res = [match.name] + [parent.name for parent in match.parents]
+        string_path = ".".join(reversed(res[:-1])) # exclude the top "[document]" tag
+        return "'{}'".format(string_path)
+
     def querysearch(self):
         def print_cb(article, res):
             if self.verbose:
                 print "Matched in article with id {}: {}".format(article["id"], res)
             else:
                 paths = ", ".join(map(self.get_html_path_to_tag, res))
-                print u"Found {} match(es) in {} article with id {}: {}".format(len(res), article["articleType"], article["id"], paths)
+                url = "{}/article/{}".format(generate_ndla_frontend_url(self.env), "{id}")
+
+                print u"{} - {}".format(article["oldNdlaUrl"], url.format(id=article["id"]), paths)
         self._querysearch(self.query_string, print_cb)

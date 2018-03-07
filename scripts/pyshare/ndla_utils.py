@@ -233,4 +233,10 @@ def read_csv_file(filename):
         return [__row_to_dict(row, headers) for row in rows]
 
 def get_ndla_source_host(env):
-    return "{}ndla.no".format("red." if env != "prod" else "")
+    return "red.ndla.no" # all environments uses red as source
+
+def generate_ndla_frontend_url(env):
+    if env == "prod":
+        return "https://beta.ndla.no"
+    else:
+        return "https://ndla-frontend.{}.api.ndla.no".format(env)
