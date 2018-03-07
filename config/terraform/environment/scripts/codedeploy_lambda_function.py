@@ -24,7 +24,7 @@ def list_releases(s3_bucket, component):
     def s3_objects_sort_by_date(lst, newest_first=True):
         return sorted(lst.get("Contents", []), key=lambda x: time.mktime(x['LastModified'].timetuple()), reverse=newest_first)
     client = boto3.client('s3')
-    return s3_objects_sort_by_date(client.list_objects(Bucket=s3_bucket, Prefix=component))
+    return s3_objects_sort_by_date(client.list_objects_v2(Bucket=s3_bucket, Prefix=component))
 
 def is_latest(bucket, component, release_id):
     releases = list_releases(bucket, component)
