@@ -117,7 +117,7 @@ class ArticleImporter:
             print json.dumps(num_resources, indent=2)
             return self.import_articles_from_node_id_list(nodes_to_import, cli, "subject id")
 
-class ArticleImportErrorReport:
+class ImportErrorReportGenerator:
     def __init__(self, settings):
         self.__file = settings["file"]
         output_filename = settings.get("output-file", None)

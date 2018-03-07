@@ -8,8 +8,8 @@ import datetime
 
 from ..ApiClients import MigrationApiClient, ArticleImportInternClient, LearningpathInternApiClient
 from ..mapping import TaxonomyMapping
-from ..ndla_utils import info_message, milestone_message, fail_with_message, cd
-from . import ArticleImporter, LearningpathImporter, ArticleImportErrorReport
+from ..ndla_utils import info_message, milestone_message, fail_with_message, cd, error_message
+from . import ArticleImporter, LearningpathImporter, ImportErrorReportGenerator
 from .ImportResult import ImportResult
 
 
@@ -108,8 +108,11 @@ class SchemaImporter:
                     destfile = "importerte-artikler-{}.txt".format(subject_name)
                     shutil.copyfile(links_file, destfile)
 
-                    out_file = "ikke-importerte-artikler-{}.txt".format(subject_name)
-                    ArticleImportErrorReport({"file": exceptions_file, "output-file": out_file}).start()
+                    try:
+                        out_file = "ikke-importerte-artikler-{}.txt".format(subject_name)
+                        ImportErrorReportGenerator({"file": exceptions_file, "output-file": out_file}).start()
+                    except Exception, e:
+                        error_message("Failed to generate error report: {}".format(e))
 
         return import_status
 

@@ -13,7 +13,7 @@ def main(main_args):
     importable_article_types = ArticleImporter.importable_article_types
     tasks = {
         "import_articles": ArticleImporter,
-        "generate_error_report": ArticleImportErrorReport,
+        "generate_error_report": ImportErrorReportGenerator,
         "import_images": ImageImporter,
         "import_audio": AudioImporter,
         "import_learningpaths": LearningpathImporter,
