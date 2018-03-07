@@ -88,6 +88,7 @@ def main(main_args):
             "only-map-imported": args.only_map_imported,
             "theme": args.theme,
             "node_id": args.node_id,
+            "node-id-list": [args.node_id] if args.node_id else [],
             "files": files,
             "force-update-articles": args.force_update_articles
         }
