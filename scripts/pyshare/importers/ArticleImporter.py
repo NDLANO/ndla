@@ -127,14 +127,25 @@ class ArticleImportErrorReport:
             self.output = sys.stdout
 
     def start(self):
+        num_errors = 0
         for line in open(self.__file, "r"):
             line = line.rstrip().strip()
             if line in ["{", "}", "}{"]:
                 continue
             old_url, error_msg = line.split("\": ")
             old_url = old_url[1:]
-            out = u"{} - {}".format(old_url, self.get_error_msg(error_msg))
+
+            error_messages = self.get_error_msg(error_msg)
+            msgs = ""
+            for err in reversed(error_messages):
+                msgs += "    * {}\n".format("/".join(err["nids"]))
+                msgs += "        * {}\n".format("\n        * ".join(err["messages"]))
+
+            out = u"""* {}:\n{}""".format(old_url, msgs)
             print >>self.output, out.encode("utf-8")
+            num_errors += 1
+
+            print >>sys.stderr, "Total {} errors".format(num_errors)
 
     def get_error_msg(self, msg):
         dict_msg = None
@@ -200,6 +211,8 @@ class ArticleImportErrorReport:
 
             return ret
 
-        if "messages" not in dict_msg.keys():
-            return get_error(dict_msg["description"])
-        return ", ".join(map(get_error, dict_msg["messages"]))
+        errors = []
+        for msg in dict_msg["messages"]:
+            msg["messages"] = map(get_error, msg["messages"])
+            errors += [msg]
+        return errors
