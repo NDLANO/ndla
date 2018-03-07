@@ -4,7 +4,7 @@ from urlparse import urlparse
 from itertools import groupby
 
 from ..ApiClients import ArticleApiInternClient, MigrationApiClient
-from ..ndla_utils import error_message, generate_ndla_frontend_url
+from ..ndla_utils import error_message
 
 
 class ArticlesInfo:
@@ -136,7 +136,5 @@ class ArticlesInfo:
                 print "Matched in article with id {}: {}".format(article["id"], res)
             else:
                 paths = ", ".join(map(self.get_html_path_to_tag, res))
-                url = "{}/article/{}".format(generate_ndla_frontend_url(self.env), "{id}")
-
-                print u"{} - {}".format(article["oldNdlaUrl"], url.format(id=article["id"]), paths)
+                print u"Found {} match(es) in {} article with id {}: {}".format(len(res), article["articleType"], article["id"], paths)
         self._querysearch(self.query_string, print_cb)
