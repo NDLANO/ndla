@@ -12,7 +12,7 @@ variable "source_security_group_id" {}
 variable "route53_id" {}
 variable "route53_zone_name" {}
 
-variable "engine_version" { default = "9.5.9" }
+variable "engine_version" { default = "9.5.10" }
 variable "instance_class" { default = "db.t2.micro" }
 
 variable "allocated_storage" { default = 8 } # Initially allocated storage size specified in GBs

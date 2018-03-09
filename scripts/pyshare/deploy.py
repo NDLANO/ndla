@@ -53,7 +53,8 @@ def _deploy_to_server(component_info):
     elif component_info.is_snapshot_tag():
         raise RuntimeError("Refusing to deploy %s" % component_info.tag)
 
-    etag = S3(settings.s3_bucket_codedeploy_name, component_info.environment).get_etag(key).replace("\"", "")
+    s3_object = S3(settings.s3_bucket_codedeploy_name, component_info.environment).get_object_meta(key)
+    etag = s3_object["ETag"].replace("\"", "")
     revision = {
         "revisionType": "S3",
         "s3Location": {
@@ -64,10 +65,12 @@ def _deploy_to_server(component_info):
         }
     }
 
+    aws_username = AWSClient().get_current_user().get("User", {}).get("UserName", "unknown")
     response = AWSClient().codedeploy.create_deployment(
         applicationName="%s.%s" % (component_info.environment, component_name),
         deploymentGroupName="{}.{}".format(component_info.environment, component_name),
-        revision=revision)
+        revision=revision,
+        description=aws_username)
 
     if response['ResponseMetadata']['HTTPStatusCode'] != 200:
         milestone_message("Deployment failed!")

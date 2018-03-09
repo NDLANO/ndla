@@ -32,6 +32,9 @@ class AWSClient(object):
         self._aws_creds = None
         self._ec2_resource = None
         self._autoscaling = None
+        self._iam = None
+
+        self.current_env = None
 
     def login(self, env_name=None):
         """Called in order to login to separate AWS accounts.
@@ -56,6 +59,15 @@ class AWSClient(object):
         self._aws_creds = dict(aws_access_key_id=os.environ.get('AWS_ACCESS_KEY_ID'),
                                aws_secret_access_key=os.environ.get('AWS_SECRET_ACCESS_KEY'),
                                aws_session_token=os.environ.get('AWS_SESSION_TOKEN'))
+
+        self.current_env = env_name
+
+    def get_current_user(self):
+        old_env = self.current_env
+        self.login()
+        user_info = self.iam.get_user()
+        self.login(old_env)
+        return user_info
 
     @property
     def ec2(self):
@@ -104,6 +116,12 @@ class AWSClient(object):
         if self._route53 is None:
             self._route53 = self._connect('route53')
         return self._route53
+
+    @property
+    def iam(self):
+        if self._iam is None:
+            self._iam = self._connect('iam')
+        return self._iam
 
     def _connect(self, service):
         try:
