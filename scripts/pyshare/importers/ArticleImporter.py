@@ -192,7 +192,11 @@ class ImportErrorReportGenerator:
                     prefix = "artikkel-import error (nid {}): ".format(node_id)
                 else:
                     prefix = ""
-                ret = prefix + self.get_error_msg(err_msg)
+                m = self.get_error_msg(err_msg)
+                if isinstance(m, list):
+                    ret = m
+                else:
+                    ret = prefix + m
             elif "unsupported type" in err_msg:
                 s = err_msg.index("'")
                 ret = u"Støtter ikke importere noder av typen {}".format(err_msg[s:])
@@ -228,10 +232,14 @@ class ImportErrorReportGenerator:
             return ret
 
         errors = []
-        for msg in dict_msg["messages"]:
-            if isinstance(msg, dict):
-                msg["messages"] = map(get_error, msg["messages"])
-            else:
-                msg = self.get_error_msg(msg)
-            errors += [msg]
+        if "messages" in dict_msg:
+            for msg in dict_msg["messages"]:
+                if isinstance(msg, dict):
+                    messages = msg.get("messages", []) or [msg["message"]]
+                    msg["messages"] = map(get_error, messages)
+                else:
+                    msg = self.get_error_msg(msg)
+                errors += [msg]
+        else:
+            errors = [get_error([dict_msg["description"]])]
         return errors
