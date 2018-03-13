@@ -4,7 +4,7 @@ from urlparse import urlparse
 from itertools import groupby
 
 from ..ApiClients import ArticleApiInternClient, MigrationApiClient
-from ..ndla_utils import error_message, milestone_message
+from ..ndla_utils import error_message
 
 
 class ArticlesInfo:
@@ -102,12 +102,6 @@ class ArticlesInfo:
 
         results[thread_id] = query_results
 
-    @staticmethod
-    def get_html_path_to_tag(match):
-        res = [match.name] + [parent.name for parent in match.parents]
-        string_path = ".".join(reversed(res[:-1])) # exclude the top "[document]" tag
-        return "'{}'".format(string_path)
-
     def _querysearch(self, query_string, cb=None):
         total_articles = self.cli.get_article_dumps(0, 0)["totalCount"]
         page_size = 50
@@ -129,6 +123,12 @@ class ArticlesInfo:
                 if cb:
                     cb(article, res)
         return result
+
+    @staticmethod
+    def get_html_path_to_tag(match):
+        res = [match.name] + [parent.name for parent in match.parents]
+        string_path = ".".join(reversed(res[:-1])) # exclude the top "[document]" tag
+        return "'{}'".format(string_path)
 
     def querysearch(self):
         def print_cb(article, res):

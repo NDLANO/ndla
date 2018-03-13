@@ -49,9 +49,9 @@ class S3(object):
                 return True
         return False
 
-    def get_etag(self, key):
+    def get_object_meta(self, key):
         AWSClient().login(self.env_name)
-        return AWSClient().s3.head_object(Bucket=self.bucket_name, Key=key)['ETag']
+        return AWSClient().s3.head_object(Bucket=self.bucket_name, Key=key)
 
     def list_objects(self, prefix=""):
         def s3_objects_sort_by_date(lst, newest_first=True):

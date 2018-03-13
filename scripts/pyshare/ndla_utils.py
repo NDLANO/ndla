@@ -232,5 +232,25 @@ def read_csv_file(filename):
 
         return [__row_to_dict(row, headers) for row in rows]
 
+
 def get_ndla_source_host(env):
-    return "{}ndla.no".format("red." if env != "prod" else "")
+    return "red.ndla.no" # all environments uses red as source
+
+
+# prints a bullet list to stream from a list.
+# The list can contain other lists. These will be printed as nested bullet lists
+#
+# f.ex print_bullet_list(["hi", ["hello", "bye", ["still there?"]], "hello?"]) will print
+# * hi
+#     * hello
+#     * bye
+#         * still there?
+# * hello?
+def print_bullet_list(lst, stream=sys.stdout, bullet_string="* ", depth=0):
+    for ent in lst:
+        if isinstance(ent, list):
+            print_bullet_list(ent, stream=stream, bullet_string=bullet_string, depth=depth + 1)
+            continue
+
+        print >>stream, u"{indent}{bullet}{data}".format(indent=" "*(depth * 4), bullet=bullet_string, data=ent)
+

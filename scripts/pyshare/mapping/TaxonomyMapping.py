@@ -12,8 +12,8 @@ class TaxonomyMapping:
         self.__article_imp_cli = ArticleImportInternClient(settings["env"], force_update_articles=False)
         self.__learningpath_cli = LearningpathInternApiClient(settings["env"])
         self.__migration_cli = MigrationApiClient()
-        self.__nodes_to_map = settings.get("nodes-to-map", [])
-        self.__only_map_imported = settings.get("only-map-imported", False)
+        self.__nodes_to_map = settings.get("nodes-to-map", []) or ([settings["node_id"]] if settings.get("node_id") else [])
+        self.__only_map_nodes_in_list = settings.get("only-map-imported", False) or bool(self.__nodes_to_map)
 
     def __get_article_id(self, main_nid):
         ret = self.__article_cli.get_new_id_from_old(main_nid)
@@ -80,7 +80,7 @@ class TaxonomyMapping:
     def __update_resources(self):
         resources = self.__cli.get_resources()
         resources_to_map = [res for res in resources if self.ResourceUrn(res["id"]).id in self.__nodes_to_map] \
-            if self.__only_map_imported else resources
+            if self.__only_map_nodes_in_list else resources
 
         info_message("Updating taxonomy mapping for {} resources".format(len(resources_to_map)))
 
@@ -98,7 +98,7 @@ class TaxonomyMapping:
     def __update_topics(self):
         topics = self.__cli.get_topics()
         topics_to_map = [top for top in topics if self.ResourceUrn(top["id"]).id in self.__nodes_to_map] \
-            if self.__only_map_imported else topics
+            if self.__only_map_nodes_in_list else topics
         info_message("Updating taxonomy mapping for {} topics".format(len(topics_to_map)))
 
         p = Pool(processes=20)

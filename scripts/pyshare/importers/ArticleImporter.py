@@ -12,7 +12,7 @@ from urlparse import urlparse
 
 from ..ApiClients import MigrationApiClient, ArticleImportInternClient, DraftApiInternClient
 from ..mapping import TaxonomyMapping
-from ..ndla_utils import milestone_message, info_message, ProgressReport, get_ndla_source_host, cd
+from ..ndla_utils import milestone_message, info_message, ProgressReport, get_ndla_source_host, print_bullet_list
 from .ImportResult import ImportResult
 
 class ArticleImporter:
@@ -48,6 +48,13 @@ class ArticleImporter:
 
         milestone_message(import_status)
 
+    def format_successful_import(self, source_host, nid, import_status):
+        new_id = import_status["articleId"]
+        urls = "https://{}/node/{} - https://ndla-frontend.{}.api.ndla.no/article/{}".format(source_host, nid, self.__env, new_id)
+
+        messages = filter(lambda msg: msg.lower().startswith("related content"), import_status["messages"])
+        return [urls, messages]
+
     def import_articles_from_node_id_list(self, node_ids, cli, name, links_file=None, log_file=None, exceptions_file=None):
         timestamp = datetime.datetime.now().strftime("%d%m%Y-%H%M")
         links_file_name = links_file or "{}-article-import-results.txt".format(timestamp)
@@ -66,10 +73,12 @@ class ArticleImporter:
             for nid in progress(node_ids):
                 try:
                     import_status = cli.import_node(nid)
-                    new_id = cli.get_article_id_from_import_status(nid, import_status)
 
                     print >>log_ouput, "\"%s\": %s," % (nid, import_status)
-                    print >>links_ouput, "https://{}/node/{} - https://ndla-frontend.{}.api.ndla.no/article/{}".format(source_host, nid, self.__env, new_id)
+
+                    link = self.format_successful_import(source_host, nid, import_status)
+                    print_bullet_list(link, links_ouput, bullet_string="")
+
                     import_result.update_imported(nid)
                 except Exception as e:
                     exceptions_output.write(json.dumps({"http://red.ndla.no/node/{}".format(nid): "{}".format(e)}, indent=2))
@@ -117,7 +126,7 @@ class ArticleImporter:
             print json.dumps(num_resources, indent=2)
             return self.import_articles_from_node_id_list(nodes_to_import, cli, "subject id")
 
-class ArticleImportErrorReport:
+class ImportErrorReportGenerator:
     def __init__(self, settings):
         self.__file = settings["file"]
         output_filename = settings.get("output-file", None)
@@ -126,15 +135,33 @@ class ArticleImportErrorReport:
         else:
             self.output = sys.stdout
 
+    def format_error_report(self, errors):
+        formatted = []
+        for ent in errors:
+            if isinstance(ent, list):
+                formatted += [self.format_error_report(ent)]
+            elif isinstance(ent, dict):
+                formatted += ["/".join(ent["nids"]), ent["messages"]]
+            else:
+                formatted += [ent]
+        return formatted
+
     def start(self):
+        num_errors = 0
         for line in open(self.__file, "r"):
             line = line.rstrip().strip()
             if line in ["{", "}", "}{"]:
                 continue
             old_url, error_msg = line.split("\": ")
             old_url = old_url[1:]
-            out = u"{} - {}".format(old_url, self.get_error_msg(error_msg))
-            print >>self.output, out.encode("utf-8")
+
+            error_messages = self.get_error_msg(error_msg)
+            formatted = self.format_error_report(error_messages)
+            print_bullet_list([old_url, formatted], self.output)
+
+            num_errors += 1
+
+        print >>sys.stderr, "Total {} errors".format(num_errors)
 
     def get_error_msg(self, msg):
         dict_msg = None
@@ -200,6 +227,11 @@ class ArticleImportErrorReport:
 
             return ret
 
-        if "messages" not in dict_msg.keys():
-            return get_error(dict_msg["description"])
-        return ", ".join(map(get_error, dict_msg["messages"]))
+        errors = []
+        for msg in dict_msg["messages"]:
+            if isinstance(msg, dict):
+                msg["messages"] = map(get_error, msg["messages"])
+            else:
+                msg = self.get_error_msg(msg)
+            errors += [msg]
+        return errors
