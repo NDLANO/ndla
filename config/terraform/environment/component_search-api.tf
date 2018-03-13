@@ -24,7 +24,7 @@ module "multisearch-elasticsearch" {
 
   elasticsearch_version = "6.0"
   env_name = "${var.env_name}"
-  component_name = "multi"
+  component_name = "search-api"
   route53_id = "${aws_route53_zone.private.id}"
 }
 
