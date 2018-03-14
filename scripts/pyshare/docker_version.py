@@ -108,22 +108,14 @@ def __append_all_commit_messages(string_list):
 # Based on the '_list_releases' function in 'release.py'
 def __get_release_date(i, component, env_name, sha, queue):
     objects = S3(settings.s3_bucket_codedeploy_name, env_name=env_name).list_objects(component)
-    release_date = ""
+    release_name = "{}/{}.zip".format(component, sha)
+    object = S3(settings.s3_bucket_codedeploy_name, env_name=env_name).get_object_meta(release_name)
+    latest = objects[0]
 
-    latest = True
-    for obj in objects:
-        name_matches = re.search(r"^.*/(.*).zip$", obj["Key"])
-        if not name_matches:
-            continue
-        name = name_matches.group(1)
-        release_date = obj["LastModified"].isoformat().split('T')[0]
-
-        if name == sha:
-            if latest:
-                release_date = colored(release_date, color="green")
-            break
-
-        latest = False
+    is_latest = release_name == latest["Key"]
+    release_date = object["LastModified"].date().isoformat()
+    if is_latest:
+        release_date = colored(release_date, color="green")
 
     queue.put((i, release_date))
     queue.task_done()
