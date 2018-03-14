@@ -84,6 +84,17 @@ clients:
       - delete:rules
       - create:rules
 
+  test-client:
+    name: test-client
+    description: Client with full access to the test environment
+    app_type: non_interactive
+    token_endpoint_auth_method: client_secret_post
+    jwt_lifetime_seconds: 36000
+    jwt_alg: HS256
+    grant_types:
+      - client_credentials
+    grant_api: ndla_system
+
   content-import:
     name: content-import
     description: Client for importing content from existing environment
@@ -232,6 +243,19 @@ personal_roles:
 
 system_roles:
   # Roles without environment suffix, gives access in all environments
+  test-client:
+    roles:
+      - images-test:write
+      - audio-test:write
+      - articles-test:write
+      - articles-test:publish
+      - drafts-test:write
+      - drafts-test:set_to_publish
+      - listing-test:write
+      - taxonomy-test:write
+    client_names:
+      - test-client
+
   content-import:
     roles:
       - images:write
