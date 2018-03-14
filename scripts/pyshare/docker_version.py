@@ -1,18 +1,17 @@
 #!/usr/bin/env python
 
+import Queue
 import fabric.api
-import ndla_settings as settings
-from ndla_utils import warning_message
 import os
-import re
 import requests
-from s3 import S3
-import ssh_utils
 import sys
 import tabulate
 from termcolor import colored
 from threading import Thread
-import Queue
+import ndla_settings as settings
+import ssh_utils
+from ndla_utils import warning_message
+from s3 import S3
 
 __USER = "ndla"
 __SCRIPT_FILE = "jumpserver_docker_version.py"
@@ -117,7 +116,8 @@ def __get_release_date(i, component, env_name, sha, queue):
     if is_latest:
         release_date = colored(release_date, color="green")
 
-    queue.put((i, release_date))
+    branch_name = object.get("Metadata", {}).get("branch", "")
+    queue.put((i, branch_name, release_date))
     queue.task_done()
 
 
@@ -133,8 +133,8 @@ def __append_all_release_dates(string_list, env_name):
     for t in threads:
         t.join()
 
-    for i, release_date in list(queue.queue):
-        string_list[i] += [release_date]
+    for i, branch_name, release_date in list(queue.queue):
+        string_list[i] += [release_date, branch_name]
 
 
 def get_container_versions(env_name, with_commit_message, release_date, components):
@@ -162,7 +162,7 @@ def get_container_versions(env_name, with_commit_message, release_date, componen
 
     if release_date:
         __append_all_release_dates(output_string_list, env_name)
-        extra_headers = ["RELEASE_DATE (green = latest)"]
+        extra_headers = ["RELEASE_DATE (green = latest)", "Branch"]
 
     elif with_commit_message and __GITHUB_TOKEN == "":
         warning_message("Flag ignored. The environment variable {} must be set.".format(__GITHUB_TOKEN_NAME))

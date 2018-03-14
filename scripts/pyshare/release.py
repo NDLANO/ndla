@@ -52,8 +52,8 @@ def _create_new_release_directory():
 def _prepare_release(component, component_dir, release_name):
     release_file_name = "{}/{}.zip".format(component, release_name)
 
-    if S3(settings.s3_bucket_codedeploy_name).file_exists(release_file_name):
-        fail_with_message("A version with the same git hash has already been released. In order to avoid rollback-collisions every release has to have a unique name and thus only one release pr. git-hash")
+    # if S3(settings.s3_bucket_codedeploy_name).file_exists(release_file_name):
+    #     fail_with_message("A version with the same git hash has already been released. In order to avoid rollback-collisions every release has to have a unique name and thus only one release pr. git-hash")
 
     release_dir = _create_new_release_directory()
     with cd(component_dir):
@@ -105,7 +105,7 @@ def _release(component):
         _release_migration_api(release_dir, release_name)
     else:
         milestone_message("Uploading component to S3")
-        s3_key = "{component}/{release_name}-test2.zip".format(component=component, release_name=release_name)
+        s3_key = "{component}/{release_name}.zip".format(component=component, release_name=release_name)
         _upload_release_to_s3(release_dir, s3_key, release_branch)
         local("rm -rf {}".format(release_dir))
     milestone_message("Component released")
