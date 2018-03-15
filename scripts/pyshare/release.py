@@ -52,8 +52,8 @@ def _create_new_release_directory():
 def _prepare_release(component, component_dir, release_name):
     release_file_name = "{}/{}.zip".format(component, release_name)
 
-    # if S3(settings.s3_bucket_codedeploy_name).file_exists(release_file_name):
-    #     fail_with_message("A version with the same git hash has already been released. In order to avoid rollback-collisions every release has to have a unique name and thus only one release pr. git-hash")
+    if S3(settings.s3_bucket_codedeploy_name).file_exists(release_file_name):
+        fail_with_message("A version with the same git hash has already been released. In order to avoid rollback-collisions every release has to have a unique name and thus only one release pr. git-hash")
 
     release_dir = _create_new_release_directory()
     with cd(component_dir):
