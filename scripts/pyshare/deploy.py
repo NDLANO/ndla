@@ -11,7 +11,7 @@ import ndla_settings as settings
 from componentinfo import ComponentInfo
 from ndla_boto3 import AWSClient
 from ndla_utils import get_all_local_components, milestone_message, fail_with_message, get_component_in_current_dir, env_folders, autocomplete, \
-    run_local, cd, check_deploy_branch
+    run_local, cd, check_deploy_branch, info_message
 from s3 import S3
 
 
@@ -40,6 +40,12 @@ def _get_latest_tag_for_component(environment, component_name):
 def _deploy_to_server(component_info):
     component_name = component_info.component_name
 
+    key = "{}/{}.zip".format(component_name, component_info.tag)
+    if component_info.is_latest_tag():
+        key = _get_latest_tag_for_component(component_info.environment, component_name)
+    elif component_info.is_snapshot_tag():
+        raise RuntimeError("Refusing to deploy %s" % component_info.tag)
+
     if component_info.is_production_env():
         if not confirm("Do you really want to deploy {}:{} to {}?".format(component_info.component_name, component_info.tag,
                                                                           component_info.environment), default=False):
@@ -47,13 +53,12 @@ def _deploy_to_server(component_info):
                                                                          component_info.environment))
             return
 
-    key = "{}/{}.zip".format(component_name, component_info.tag)
-    if component_info.is_latest_tag():
-        key = _get_latest_tag_for_component(component_info.environment, component_name)
-    elif component_info.is_snapshot_tag():
-        raise RuntimeError("Refusing to deploy %s" % component_info.tag)
-
     s3_object = S3(settings.s3_bucket_codedeploy_name, component_info.environment).get_object_meta(key)
+    branch_name = s3_object.get("Metadata", {}).get("branch", "master") # Only new releases contains branch name. Assume all older releases are from master
+    if branch_name != "master" and not confirm("Warning: This release is not from master ({}). Are you sure you know what you are doing?".format(branch_name), default=False):
+        info_message("Aborting deployment..")
+        return
+
     etag = s3_object["ETag"].replace("\"", "")
     revision = {
         "revisionType": "S3",

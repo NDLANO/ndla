@@ -99,10 +99,6 @@ def _handle_domain(env_name, action, dns_name=None):
     milestone_message('Did {} the dns-name {} in prod-dns'.format(action, dns_name))
 
 
-def _tfstate_exists_remote(env_name):
-    object_names = map(lambda x: x["Key"], S3(settings.s3_bucket_terraform_state_files_name).list_objects())
-    return "{}.terraform.tfstate".format(env_name) in object_names
-
 
 def _initialize_local_state(env_name):
     with cd(settings.terraform_env_dir):

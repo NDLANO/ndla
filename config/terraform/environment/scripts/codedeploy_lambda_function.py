@@ -73,7 +73,7 @@ def build_slack_attachment(json_message):
     release_object_meta = get_release_info(release_bucket, release_key)
 
     creator = deployment_info["creator"]
-    creator_username = deployment_info.get("description")
+    creator_username = deployment_info.get("description") if creator.lower() != "autoscaling" else ""
 
     username = " " + creator_username if creator_username else ""
     release_date = release_object_meta["LastModified"].strftime("%c")

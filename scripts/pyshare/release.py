@@ -6,12 +6,12 @@ import os
 import re
 import tempfile
 from fabric.api import local
-from fabric.context_managers import lcd
 from tabulate import tabulate
+from zipfile import ZipFile
 
 import ndla_settings as settings
-from ndla_awscodedeploypush import Push
-from ndla_utils import get_all_local_components, fail_with_message, milestone_message, autocomplete, check_deploy_branch
+from ndla_boto3 import AWSClient
+from ndla_utils import get_all_local_components, fail_with_message, milestone_message, autocomplete, check_deploy_branch, cd
 from s3 import S3
 from ssh_utils import SFTPClient
 
@@ -49,43 +49,65 @@ def _create_new_release_directory():
     local("cp -r {}/* {}/".format(settings.codedeploy_path, release_dir))
     return release_dir
 
-def _release(component):
-    if not component in _get_releasable_components():
-        fail_with_message("Component name {} is not releasable. Component has to be one of these: {}".format(component, _get_releasable_components()))
-    milestone_message("Releasing component {}".format(component))
-    component_name = component.replace("ndla/", "")
-    component_dir = os.path.join(settings.ndla_home_path, component_name)
-    _verify_clean_git_repo(component_dir)
-
-    if not os.path.isfile(os.path.join(component_dir, "build.sh")):
-        fail_with_message("Could not find file %s!" % (os.path.join(component_dir, "build.sh")))
-    head_commit_id = git.Repo(component_dir).head.commit.hexsha[:7]
-    release_file_name = "{}/{}.zip".format(component_name, head_commit_id)
+def _prepare_release(component, component_dir, release_name):
+    release_file_name = "{}/{}.zip".format(component, release_name)
 
     if S3(settings.s3_bucket_codedeploy_name).file_exists(release_file_name):
         fail_with_message("A version with the same git hash has already been released. In order to avoid rollback-collisions every release has to have a unique name and thus only one release pr. git-hash")
 
     release_dir = _create_new_release_directory()
-    with lcd(component_dir):
+    with cd(component_dir):
         milestone_message("Building component {}".format(component))
-        local("./build.sh {}".format(head_commit_id))  # Commit id of HEAD as tag
-        local("docker save -o {}/image.tar ndla/{}:{}".format(release_dir, component, head_commit_id))
+        local("./build.sh {}".format(release_name))  # Commit id of HEAD as tag
+        local("docker save -o {}/image.tar ndla/{}:{}".format(release_dir, component, release_name))
         local("gzip -f {}/image.tar".format(release_dir))
 
         with open("{}/deploy_environment.env".format(release_dir), "w") as f:
-            f.write("TAG=%s\n" % head_commit_id)
-            f.write("COMPONENT_NAME=%s\n" % (component_name))
+            f.write("TAG=%s\n" % release_name)
+            f.write("COMPONENT_NAME=%s\n" % (component))
 
         local("cp {}.yml {}/docker-compose.yml".format(os.path.join(settings.remote_docker_config_folder, component), release_dir))
         local("cp {}/standard-component.yml {}/standard-component.yml".format(settings.remote_docker_config_folder, release_dir))
 
+    return release_dir
+
+def _upload_release_to_s3(release_dir, release_name, branch_name):
+    tf = tempfile.TemporaryFile("w+b")
+
+    with ZipFile(tf, "w", allowZip64=True) as zf, cd(release_dir):
+        for dirname, subdirs, files in os.walk("./"):
+            zf.write(dirname)
+            for filename in files:
+                zf.write(os.path.join(dirname, filename))
+
+    tf.seek(0)
+
+    AWSClient().login()
+    AWSClient().s3.put_object(Bucket=settings.s3_bucket_codedeploy_name, Key=release_name, Body=tf, Metadata={"branch": branch_name})
+
+
+def _release(component):
+    if not component in _get_releasable_components():
+        fail_with_message("Component name {} is not releasable. Component has to be one of these: {}".format(component, _get_releasable_components()))
+
+    milestone_message("Releasing component {}".format(component))
+    component_dir = os.path.join(settings.ndla_home_path, component)
+    _verify_clean_git_repo(component_dir)
+
+    if not os.path.isfile(os.path.join(component_dir, "build.sh")):
+        fail_with_message("Could not find file %s!" % (os.path.join(component_dir, "build.sh")))
+
+    release_name = git.Repo(component_dir).head.commit.hexsha[:7]
+    release_branch = git.Repo(component_dir).active_branch.name
+    release_dir = _prepare_release(component, component_dir, release_name)
+
     if component == "migration-api":
-        _release_migration_api(release_dir, head_commit_id)
+        _release_migration_api(release_dir, release_name)
     else:
-        with lcd(release_dir):
-            milestone_message("Uploading component to S3")
-            Push().push("{}/.".format(release_dir), settings.s3_bucket_codedeploy_name, release_file_name)
-            local("rm -rf {}".format(release_dir))
+        milestone_message("Uploading component to S3")
+        s3_key = "{component}/{release_name}.zip".format(component=component, release_name=release_name)
+        _upload_release_to_s3(release_dir, s3_key, release_branch)
+        local("rm -rf {}".format(release_dir))
     milestone_message("Component released")
 
 
