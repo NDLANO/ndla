@@ -1,3 +1,6 @@
+# -*- coding: UTF-8 -*-
+from __future__ import print_function
+
 import csv
 import os
 import random
@@ -47,7 +50,7 @@ def check_deploy_branch():
             colored("{}".format(commits_behind), 'yellow', attrs=["bold"]),
             colored("commits behind 'master'.", 'yellow')
         ])
-        print output
+        print(output)
 
         if not confirm("Do you want to continue?", default=False):
             sys.exit(1)
@@ -85,7 +88,7 @@ def run_local(command, env_vars=None):
     with shell_env(**env_vars):
         output = fabric.api.local(command, capture=True)
 
-    print output
+    print(output)
     return output
 
 
@@ -94,24 +97,24 @@ def password_with_length(length):
 
 
 def fail_with_message(message):
-    print colored(u">>> {}".format(message), "red")
+    print(colored(u">>> {}".format(message), "red"))
     exit(1)
 
 
 def error_message(message):
-    print colored(u">>> {}".format(message), "red")
+    print(colored(u">>> {}".format(message), "red"))
 
 
 def milestone_message(message):
-    print colored(u">>> {}".format(message), "green")
+    print(colored(u">>> {}".format(message), "green"))
 
 
 def warning_message(message):
-    print colored(u">>> {}".format(message), "yellow")
+    print(colored(u">>> {}".format(message), "yellow"))
 
 
 def info_message(message):
-    print colored(u">>> {}".format(message), "white")
+    print(colored(u">>> {}".format(message), "white"))
 
 
 class cd:
@@ -186,12 +189,12 @@ class ProgressReport:
 # Make the user select a number in the range start-end.
 # If the user passes an empty line, default is returned
 def get_selection(message, start, end, default=0):
-    print "{} ({}-{})[{}]:".format(message, start, end, default),
+    print("{} ({}-{})[{}]:".format(message, start, end, default), end=' ')
     selection = raw_input()
     selection = default if len(selection) == 0 else int(selection)
 
     if selection > end or selection < start:
-        print "Enter a number between %d and %d" % (start, end)
+        print("Enter a number between %d and %d" % (start, end))
         sys.exit(1)
 
     return selection
@@ -246,11 +249,12 @@ def get_ndla_source_host(env):
 #     * bye
 #         * still there?
 # * hello?
-def print_bullet_list(lst, stream=sys.stdout, bullet_string="* ", depth=0):
-    for ent in lst:
+def print_bullet_list(lst, stream=sys.stdout, bullet_string=u"* ", depth=0):
+    for idx, ent in enumerate(lst):
         if isinstance(ent, list):
             print_bullet_list(ent, stream=stream, bullet_string=bullet_string, depth=depth + 1)
             continue
 
-        print >>stream, u"{indent}{bullet}{data}".format(indent=" "*(depth * 4), bullet=bullet_string, data=ent)
+        bullet_point = u"{indent}{bullet}{data}".format(indent=u" " * (depth * 4), bullet=bullet_string, data=ent)
+        print(bullet_point.encode("utf-8"), file=stream)
 

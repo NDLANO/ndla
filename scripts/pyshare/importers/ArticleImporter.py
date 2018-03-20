@@ -1,13 +1,13 @@
 # coding:utf-8
 
 import csv
-import json
-import sys
-import os
-import csv
-import shutil
 import datetime
+import io
+import json
+import os
 import re
+import shutil
+import sys
 from urlparse import urlparse
 
 from ..ApiClients import MigrationApiClient, ArticleImportInternClient, DraftApiInternClient
@@ -148,7 +148,7 @@ class ImportErrorReportGenerator:
 
     def start(self):
         num_errors = 0
-        for line in open(self.__file, "r"):
+        for line in io.open(self.__file, "r", encoding="utf-8"):
             line = line.rstrip().strip()
             if line in ["{", "}", "}{"]:
                 continue
@@ -189,9 +189,9 @@ class ImportErrorReportGenerator:
 
                 if "intern/import/" in url.path:
                     node_id = url.path.split("/")[-1]
-                    prefix = "artikkel-import error (nid {}): ".format(node_id)
+                    prefix = u"artikkel-import error (nid {}): ".format(node_id)
                 else:
-                    prefix = ""
+                    prefix = u""
                 m = self.get_error_msg(err_msg)
                 if isinstance(m, list):
                     ret = m
@@ -219,13 +219,13 @@ class ImportErrorReportGenerator:
                 typ, id = ws[-6], ws[-1]
                 ret = u"Innhold av type {} ({}) er ikke støttet".format(typ, id)
             elif "Resource with node id(s)" in err_msg:
-                ret = err_msg.replace("Resource with node id(s)", "Ressurs med node id").replace("does not exist in taxonomy", "finnes ikke i taksonomi")
+                ret = err_msg.replace("Resource with node id(s)", u"Ressurs med node id").replace("does not exist in taxonomy", u"finnes ikke i taksonomi")
             elif "Failed to import H5P with id" in err_msg and "not yet exported to new H5P service":
-                ret = err_msg.replace("Failed to import H5P with id", "Kunne ikke importere artikkel: H5P med node id").replace(": Not yet exported to new H5P service", " er ikke eksportert til ny H5P tjeneste")
-                ret = ret.replace("Error(s) in ContentBrowserConverter:", "")
+                ret = err_msg.replace("Failed to import H5P with id", u"Kunne ikke importere artikkel: H5P med node id").replace(": Not yet exported to new H5P service", u" er ikke eksportert til ny H5P tjeneste")
+                ret = ret.replace("Error(s) in ContentBrowserConverter:", u"")
             elif "Failed to import image with node id" in err_msg:
-                ret = err_msg.replace("Failed to import image with node id", "Kunne ikke importere bilde med node id")
-                ret = ret.replace("Error(s) in ContentBrowserConverter:", "")
+                ret = err_msg.replace("Failed to import image with node id", u"Kunne ikke importere bilde med node id")
+                ret = ret.replace("Error(s) in ContentBrowserConverter:", u"")
             else:
                 ret = err_msg
 
