@@ -1,5 +1,6 @@
 # coding:utf-8
 
+from __future__ import print_function
 import csv
 import datetime
 import io
@@ -74,7 +75,7 @@ class ArticleImporter:
                 try:
                     import_status = cli.import_node(nid)
 
-                    print >>log_ouput, "\"%s\": %s," % (nid, import_status)
+                    print("\"%s\": %s," % (nid, import_status), file=log_ouput)
 
                     link = self.format_successful_import(source_host, nid, import_status)
                     print_bullet_list(link, links_ouput, bullet_string="")
@@ -123,7 +124,7 @@ class ArticleImporter:
             num_resources = self.__count_resources(resources_by_type)
             nodes_to_import = self.__flatten_list([resources_by_type.get(node_type, []) for node_type in self.__types_to_import])
 
-            print json.dumps(num_resources, indent=2)
+            print(json.dumps(num_resources, indent=2))
             return self.import_articles_from_node_id_list(nodes_to_import, cli, "subject id")
 
 class ImportErrorReportGenerator:
@@ -161,7 +162,7 @@ class ImportErrorReportGenerator:
 
             num_errors += 1
 
-        print >>sys.stderr, "Total {} errors".format(num_errors)
+        print("Total {} errors".format(num_errors), file=sys.stderr)
 
     def get_error_msg(self, msg):
         dict_msg = None
