@@ -1,13 +1,14 @@
 # coding:utf-8
 
+from __future__ import print_function
 import csv
-import json
-import sys
-import os
-import csv
-import shutil
 import datetime
+import io
+import json
+import os
 import re
+import shutil
+import sys
 from urlparse import urlparse
 
 from ..ApiClients import MigrationApiClient, ArticleImportInternClient, DraftApiInternClient
@@ -74,7 +75,7 @@ class ArticleImporter:
                 try:
                     import_status = cli.import_node(nid)
 
-                    print >>log_ouput, "\"%s\": %s," % (nid, import_status)
+                    print("\"%s\": %s," % (nid, import_status), file=log_ouput)
 
                     link = self.format_successful_import(source_host, nid, import_status)
                     print_bullet_list(link, links_ouput, bullet_string="")
@@ -123,7 +124,7 @@ class ArticleImporter:
             num_resources = self.__count_resources(resources_by_type)
             nodes_to_import = self.__flatten_list([resources_by_type.get(node_type, []) for node_type in self.__types_to_import])
 
-            print json.dumps(num_resources, indent=2)
+            print(json.dumps(num_resources, indent=2))
             return self.import_articles_from_node_id_list(nodes_to_import, cli, "subject id")
 
 class ImportErrorReportGenerator:
@@ -148,7 +149,7 @@ class ImportErrorReportGenerator:
 
     def start(self):
         num_errors = 0
-        for line in open(self.__file, "r"):
+        for line in io.open(self.__file, "r", encoding="utf-8"):
             line = line.rstrip().strip()
             if line in ["{", "}", "}{"]:
                 continue
@@ -161,7 +162,7 @@ class ImportErrorReportGenerator:
 
             num_errors += 1
 
-        print >>sys.stderr, "Total {} errors".format(num_errors)
+        print("Total {} errors".format(num_errors), file=sys.stderr)
 
     def get_error_msg(self, msg):
         dict_msg = None
@@ -189,9 +190,9 @@ class ImportErrorReportGenerator:
 
                 if "intern/import/" in url.path:
                     node_id = url.path.split("/")[-1]
-                    prefix = "artikkel-import error (nid {}): ".format(node_id)
+                    prefix = u"artikkel-import error (nid {}): ".format(node_id)
                 else:
-                    prefix = ""
+                    prefix = u""
                 m = self.get_error_msg(err_msg)
                 if isinstance(m, list):
                     ret = m
@@ -219,13 +220,13 @@ class ImportErrorReportGenerator:
                 typ, id = ws[-6], ws[-1]
                 ret = u"Innhold av type {} ({}) er ikke støttet".format(typ, id)
             elif "Resource with node id(s)" in err_msg:
-                ret = err_msg.replace("Resource with node id(s)", "Ressurs med node id").replace("does not exist in taxonomy", "finnes ikke i taksonomi")
+                ret = err_msg.replace("Resource with node id(s)", u"Ressurs med node id").replace("does not exist in taxonomy", u"finnes ikke i taksonomi")
             elif "Failed to import H5P with id" in err_msg and "not yet exported to new H5P service":
-                ret = err_msg.replace("Failed to import H5P with id", "Kunne ikke importere artikkel: H5P med node id").replace(": Not yet exported to new H5P service", " er ikke eksportert til ny H5P tjeneste")
-                ret = ret.replace("Error(s) in ContentBrowserConverter:", "")
+                ret = err_msg.replace("Failed to import H5P with id", u"Kunne ikke importere artikkel: H5P med node id").replace(": Not yet exported to new H5P service", u" er ikke eksportert til ny H5P tjeneste")
+                ret = ret.replace("Error(s) in ContentBrowserConverter:", u"")
             elif "Failed to import image with node id" in err_msg:
-                ret = err_msg.replace("Failed to import image with node id", "Kunne ikke importere bilde med node id")
-                ret = ret.replace("Error(s) in ContentBrowserConverter:", "")
+                ret = err_msg.replace("Failed to import image with node id", u"Kunne ikke importere bilde med node id")
+                ret = ret.replace("Error(s) in ContentBrowserConverter:", u"")
             else:
                 ret = err_msg
 
