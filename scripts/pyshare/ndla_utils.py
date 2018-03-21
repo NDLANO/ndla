@@ -250,7 +250,7 @@ def get_ndla_source_host(env):
 #         * still there?
 # * hello?
 def print_bullet_list(lst, stream=sys.stdout, bullet_string=u"* ", depth=0):
-    for idx, ent in enumerate(lst):
+    for ent in lst:
         if isinstance(ent, list):
             print_bullet_list(ent, stream=stream, bullet_string=bullet_string, depth=depth + 1)
             continue
