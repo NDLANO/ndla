@@ -119,7 +119,7 @@ class SchemaImporter:
     def __import_from_csv_file(self, file, article_cli, learningpath_cli, links_file, logs_file, exceptions_file):
         nodes_to_import = self.__get_node_ids_from_file(file)
         articles = map(lambda x: x["nid"], nodes_to_import["articles"])
-        learningpaths = map(lambda x: x["nid"], nodes_to_import["learningpaths"])
+        learningpaths = []#map(lambda x: x["nid"], nodes_to_import["learningpaths"])
 
         info_message("Importing {} learningpaths and {} aricles".format(len(learningpaths), len(articles)))
 

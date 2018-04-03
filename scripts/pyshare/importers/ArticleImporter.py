@@ -132,7 +132,7 @@ class ImportErrorReportGenerator:
         self.__file = settings["file"]
         output_filename = settings.get("output-file", None)
         if output_filename:
-            self.output = open(output_filename, "w")
+            self.output = open(output_filename, "w", encoding="utf-8")
         else:
             self.output = sys.stdout
 

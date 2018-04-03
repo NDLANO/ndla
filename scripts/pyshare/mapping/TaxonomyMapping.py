@@ -1,14 +1,16 @@
+from __future__ import print_function
+import datetime
 from uuid import UUID
 from ..ApiClients import TaxonomyApiClient, ArticleApiInternClient, LearningpathInternApiClient, MigrationApiClient, \
-    ArticleImportInternClient
-from ..ndla_utils import warning_message, milestone_message, info_message, error_message
+    ArticleImportInternClient, ArticleApiClient
+from ..ndla_utils import warning_message, milestone_message, info_message, error_message, print_bullet_list
 from multiprocessing.dummy import Pool
-
 
 class TaxonomyMapping:
     def __init__(self, settings):
+        self.env = settings["env"]
         self.__cli = TaxonomyApiClient(settings["env"])
-        self.__article_cli = ArticleApiInternClient(settings["env"])
+        self.__article_cli = ArticleApiClient(settings["env"])
         self.__article_imp_cli = ArticleImportInternClient(settings["env"], force_update_articles=False)
         self.__learningpath_cli = LearningpathInternApiClient(settings["env"])
         self.__migration_cli = MigrationApiClient()
@@ -16,9 +18,9 @@ class TaxonomyMapping:
         self.__only_map_nodes_in_list = settings.get("only-map-imported", False) or bool(self.__nodes_to_map)
 
     def __get_article_id(self, main_nid):
-        ret = self.__article_cli.get_new_id_from_old(main_nid)
-        if ret.status_code == 200:
-            return ret.json()
+        article_id = self.__article_cli.get_new_id_from_old(main_nid)
+        if article_id:
+            return article_id
 
         try:
             import_resp = self.__article_imp_cli.import_node(main_nid)
@@ -56,7 +58,7 @@ class TaxonomyMapping:
 
     class ResourceUrn:
         def __init__(self, urn):
-            self.__urn = urn
+            self.__urn = unicode(urn)
 
         def __str__(self):
             return self.urn
@@ -69,40 +71,100 @@ class TaxonomyMapping:
         def id(self):
             return self.__urn.split(":")[-1]
 
+    @staticmethod
+    def __print_status(statuses):
+        if not isinstance(statuses, list):
+            statuses = [statuses]
+
+        for status in statuses:
+            if status["error"]:
+                error_message(status["message"])
+            else:
+                milestone_message(status["message"])
+
+    def __write_error_status_to_file(self, statuses, file):
+        for status in statuses:
+            if not status["error"]:
+                continue
+
+            messages = []
+            resource_path = status["resource"].get("path")
+            if not resource_path:
+                messages += [u"Feltet 'path' er ikke satt"]
+
+            host = u"beta.ndla.no" if self.env == "prod" else u"ndla-frontend.{}.api.ndla.no".format(self.env)
+            url = u"http://{}/subjects{}".format(host, resource_path or "")
+            messages += [u"Kunne ikke sette contentUri for ressurs {}\n".format(url)]
+            print_bullet_list([status["resource"]["id"], messages], stream=file)
+
+
     def __update_resource(self, resource):
         resource_urn = self.ResourceUrn(resource["id"])
         type_id, main_nid = self.__migration_cli.get_node_type_and_id(resource_urn.id)
         if not type_id or not main_nid:
-            warning_message(u"Node with id {} does not exist. Skipping".format(resource_urn))
+            return {
+                "error": True,
+                "message": u"Node with id {} does not exist. Skipping".format(resource_urn),
+                "resource": resource,
+            }
         else:
-            self.__update_mapping(type_id, resource_urn, resource, main_nid, self.__cli.update_resource)
+            try:
+                status = self.__update_mapping(type_id, resource_urn, resource, main_nid, self.__cli.update_resource)
+                status["resource"] = resource
+                status["error"] = resource.get("path", False) == False
+                return status
+            except Exception as ex:
+                return {
+                    "error": True,
+                    "message": u"Failed to update taxonomy resource for id {}: {}".format(resource_urn, ex),
+                    "resource": resource
+                }
 
-    def __update_resources(self):
+
+    def __update_resources(self, error_file):
         resources = self.__cli.get_resources()
         resources_to_map = [res for res in resources if self.ResourceUrn(res["id"]).id in self.__nodes_to_map] \
             if self.__only_map_nodes_in_list else resources
 
-        info_message("Updating taxonomy mapping for {} resources".format(len(resources_to_map)))
+        info_message(u"Updating taxonomy mapping for {} resources".format(len(resources_to_map)))
 
         p = Pool(processes=20)
-        p.map(self.__update_resource, resources_to_map)
+        result = p.map_async(self.__update_resource, resources_to_map, callback=self.__print_status)
+        result.wait()
+        self.__write_error_status_to_file(result.get(), error_file)
 
     def __update_topic(self, topic):
         topic_urn = self.ResourceUrn(topic["id"])
         type_id, main_nid = self.__migration_cli.get_node_type_and_id(topic_urn.id)
         if not type_id or not main_nid:
-            warning_message(u"Node with id {} does not exist. Skipping".format(topic_urn))
+            return {
+                "error": True,
+                "message": u"Node with id {} does not exist. Skipping".format(topic_urn),
+                "resource": topic
+            }
         else:
-            self.__update_mapping(type_id, topic_urn, topic, main_nid, self.__cli.update_topic)
+            try:
+                status = self.__update_mapping(type_id, topic_urn, topic, main_nid, self.__cli.update_topic)
+                status["resource"] = topic
+                status["error"] = topic.get("path", False) == False
+                return status
+            except Exception as ex:
+                return {
+                    "error": True,
+                    "message": u"Failed to update taxonomy resource for id {}: {}".format(topic_urn, ex),
+                    "resource": topic
+                }
 
-    def __update_topics(self):
+    def __update_topics(self, error_file):
         topics = self.__cli.get_topics()
         topics_to_map = [top for top in topics if self.ResourceUrn(top["id"]).id in self.__nodes_to_map] \
             if self.__only_map_nodes_in_list else topics
-        info_message("Updating taxonomy mapping for {} topics".format(len(topics_to_map)))
+        info_message(u"Updating taxonomy mapping for {} topics".format(len(topics_to_map)))
 
         p = Pool(processes=20)
-        p.map(self.__update_topic, topics_to_map)
+        result = p.map_async(self.__update_topic, topics_to_map, callback=self.__print_status)
+        result.wait()
+        self.__write_error_status_to_file(result.get(), error_file)
 
     def is_imported_node_resource(self, resource_urn):
         try:
@@ -125,11 +187,12 @@ class TaxonomyMapping:
                                                                                                        resource_urn))
             new_content_uri = None
         elif not api_id and not old_content_uri:
-            warning_message(
-                u"Failed to update content uri for {} {} because api id can not be found "
+            return {
+                "error": True,
+                "message": u"Failed to update content uri for {} {} because api id can not be found "
                 u"(article could not be imported, or learningpath is not yet imported)"
-                .format(resource_type, resource_urn))
-            return
+                .format(resource_type, resource_urn)
+            }
         else:
             new_content_uri = u"urn:{}:{}"\
                 .format("learningpath" if resource_type == "package" else "article", api_id)
@@ -144,21 +207,32 @@ class TaxonomyMapping:
                             .format(resource_type, resource_urn, api_id, old_name))
 
         if old_content_uri == new_content_uri and old_name == new_name:
-            milestone_message(
-                u"content uri and name for {} {} is already set to correct values".format(resource_type, resource_urn))
-            return
+            return {
+                "error": False,
+                "message": u"content uri and name for {} {} is already set to correct values".format(resource_type, resource_urn)
+            }
 
         resource["name"] = new_name
         resource["contentUri"] = new_content_uri
 
         update_status = update_resource_cb(resource_urn.urn, resource)
         if update_status.status_code != 204:
-            error_message(
-                u"Failed to update {} - {}: {}".format(resource_type, update_status.status_code, update_status.text))
+            return {
+                "error": True,
+                "message": error_message(
+                    u"Failed to update {} - {}: {}".format(resource_type, update_status.status_code, update_status.text))
+            }
         else:
-            milestone_message(u"Updated contentUri in {} {} to {}, and updated name to {}"
+            return {
+                "error": True,
+                "message": milestone_message(u"Updated contentUri in {} {} to {}, and updated name to {}"
                               .format(resource_type, resource_urn, new_content_uri, new_name))
+            }
 
     def start(self):
-        self.__update_resources()
-        self.__update_topics()
+        timestamp = datetime.datetime.now().strftime("%d%m%Y-%H%M")
+        filename = "taxonomy-mapping-errors-{}.txt".format(timestamp)
+        with open(filename, "w") as f:
+            info_message("Writing taxonomy-mapping errors to {}".format(filename))
+            self.__update_resources(f)
+            self.__update_topics(f)

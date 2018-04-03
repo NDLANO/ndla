@@ -7,12 +7,11 @@ class ArticleApiClient(ApiClientBase):
 
         self.__content = {}
 
-    def __get_content(self, article_id):
+    def __get_content(self, article_id, lang):
         if article_id in self.__content:
             return self.__content[article_id]
 
-
-        c = self.__content[article_id] = self.client.request("/article-api/v1/articles/{}".format(article_id))
+        c = self.__content[article_id] = self.get("/article-api/v2/articles/{}".format(article_id), {"language": lang})
         return c
 
     def __get_by_language(self, lst, lang):
@@ -20,14 +19,14 @@ class ArticleApiClient(ApiClientBase):
 
     def get_introduction(self, article_id, lang):
         try:
-            c = self.__get_content(article_id)
+            c = self.__get_content(article_id, lang)
         except:
             return None
         return (self.__get_by_language(c["introduction"], lang) or {}).get("introduction", None)
 
     def get_content(self, article_id, lang):
         try:
-            c = self.__get_content(article_id)
+            c = self.__get_content(article_id, lang)
         except:
             return None
         return self.__get_by_language(c["content"], lang).get("content", None)
@@ -38,6 +37,18 @@ class ArticleApiClient(ApiClientBase):
         except:
             return None
         return [content["language"] for content in c["content"]]
+
+    def get_new_id_from_old(self, old_id):
+        c = self.get("/article-api/v2/articles/external_id/{}".format(old_id))
+        if c.status_code == 200:
+            return c.json().get("id")
+        return None
+
+    def get_title(self, id, lang):
+        c = self.__get_content(id, lang)
+        if c.status_code == 200:
+            return c.json().get("title").get("title")
+        return None
 
 class ArticleApiInternClient(InternApiClientBase):
     def __init__(self, env):
