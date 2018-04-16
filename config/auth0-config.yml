@@ -210,17 +210,79 @@ personal_roles:
   admins:
     roles:
       - images:write
-      - articles:write
+      - audio:write
       - drafts:write
       - drafts:set_to_publish
     emails:
       - ***REMOVED***
+      - ***REMOVED***
 
   publishers:
     roles:
+      - images:write
+      - audio:write
       - drafts:write
       - drafts:set_to_publish
     emails:
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+
+  editors:
+    roles:
+      - images:write
+      - audio:write
+      - drafts:write
+    emails:
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
       - ***REMOVED***
       - ***REMOVED***
 
