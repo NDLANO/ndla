@@ -1,13 +1,10 @@
 # coding:utf-8
 
 from __future__ import print_function
-import csv
 import datetime
 import io
 import json
-import os
 import re
-import shutil
 import sys
 from urlparse import urlparse
 

@@ -25,19 +25,17 @@ class SchemaImporter:
         milestone_message("Force update articles = {}".format(self.__force_update_articles))
 
     def start(self):
-        with ArticleImportInternClient(self.__env, self.__force_update_articles) as article_cli, LearningpathInternApiClient(self.__env) as lp_cli:
-            if self.__file:
-                timestamp = datetime.datetime.now().strftime("%d%m%Y-%H%M") + "-"
-                links_file_name = "{}schema-import-results.txt".format(timestamp)
-                log_file_name = "{}schema-import-logs.txt".format(timestamp)
-                exceptions_file_name = "{}schema-import-exceptions.txt".format(timestamp)
-
-                statuses = [self.__import_from_csv_file(self.__file, article_cli, lp_cli, links_file_name, log_file_name, exceptions_file_name)]
-            elif self.__files:
-                statuses = self.__import_from_file_list(article_cli, lp_cli)
-            else:
-                fail_with_message("A path to a file or a directory containing imoprt schemas must be specified")
-                return
+        timestamp = datetime.datetime.now().strftime("%d%m%Y-%H%M") + "-"
+        links_file_name = "{}schema-import-results.txt".format(timestamp)
+        log_file_name = "{}schema-import-logs.txt".format(timestamp)
+        exceptions_file_name = "{}schema-import-exceptions.txt".format(timestamp)
+        if self.__file:
+            statuses = [self.__import_from_csv_file(self.__file, links_file_name, log_file_name, exceptions_file_name)]
+        elif self.__files:
+            statuses = self.__import_from_file_list(map(os.path.abspath, self.__files)) # get absolute path of the files
+        else:
+            fail_with_message("A path to a file or a directory containing imoprt schemas must be specified")
+            return
 
         nodes_to_map = [id_ for status in statuses for id_ in status.get_imported()] if self.__only_map_imported else []
 
@@ -90,9 +88,8 @@ class SchemaImporter:
         arts = [a for a in valid_entries if a["type"] != "læringssti"]
         return {"learningpaths": lps, "articles": arts}
 
-    def __import_from_file_list(self, article_cli, learningpath_cli):
+    def __import_from_file_list(self, files):
         info_message(u"Importing articles from files {}".format(self.__files))
-        files = map(os.path.abspath, self.__files) # get absolute path of the files
         import_status = []
 
         with cd(self.__env, verbose=True, create_if_not_exists=True):
@@ -104,7 +101,7 @@ class SchemaImporter:
                     logs_file = "{}-schema-import-logs.txt".format(timestamp)
                     exceptions_file = "{}-schema-import-exceptions.txt".format(timestamp)
 
-                    import_status += [self.__import_from_csv_file(file, article_cli, learningpath_cli, links_file, logs_file, exceptions_file)]
+                    import_status += [self.__import_from_csv_file(file, links_file, logs_file, exceptions_file)]
                     destfile = "importerte-artikler-{}.txt".format(subject_name)
                     shutil.copyfile(links_file, destfile)
 
@@ -116,7 +113,7 @@ class SchemaImporter:
 
         return import_status
 
-    def __import_from_csv_file(self, file, article_cli, learningpath_cli, links_file, logs_file, exceptions_file):
+    def __import_from_csv_file(self, file, links_file, logs_file, exceptions_file):
         nodes_to_import = self.__get_node_ids_from_file(file)
         articles = map(lambda x: x["nid"], nodes_to_import["articles"])
         learningpaths = map(lambda x: x["nid"], nodes_to_import["learningpaths"])
@@ -125,10 +122,12 @@ class SchemaImporter:
 
         subject_name = os.path.basename(file)
         article_importer = ArticleImporter({"env": self.__env})
-        a_status = article_importer.import_articles_from_node_id_list(articles, article_cli, subject_name, links_file=links_file, log_file=logs_file, exceptions_file=exceptions_file)
+        with ArticleImportInternClient(self.__env, self.__force_update_articles) as article_cli:
+            a_status = article_importer.import_articles_from_node_id_list(articles, article_cli, subject_name, links_file=links_file, log_file=logs_file, exceptions_file=exceptions_file)
 
         lp_importer = LearningpathImporter({"env": self.__env})
-        l_status = lp_importer.import_learningpaths_from_nid_list(learningpaths, learningpath_cli, links_file, exceptions_file)
+        with LearningpathInternApiClient(self.__env) as learningpath_cli:
+            l_status = lp_importer.import_learningpaths_from_nid_list(learningpaths, learningpath_cli, links_file, exceptions_file)
 
         tot_imported = a_status.get_imported() + l_status.get_imported()
         tot_failed = a_status.get_failed() + l_status.get_failed()
