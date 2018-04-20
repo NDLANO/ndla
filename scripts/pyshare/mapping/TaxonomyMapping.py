@@ -220,7 +220,7 @@ class TaxonomyMapping:
             return {
                 "error": True,
                 "message": error_message(
-                    u"Failed to update {} - {}: {}".format(resource_type, update_status.status_code, update_status.text))
+                    u"Failed to update {} - {} ({}): {}".format(resource_type, update_status.status_code, update_status.url, update_status.text))
             }
         else:
             return {
