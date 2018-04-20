@@ -1,7 +1,7 @@
 from __future__ import print_function
 import datetime
 from uuid import UUID
-from ..ApiClients import TaxonomyApiClient, ArticleApiInternClient, LearningpathInternApiClient, MigrationApiClient, \
+from ..ApiClients import TaxonomyApiClient, LearningpathInternApiClient, MigrationApiClient, \
     ArticleImportInternClient, ArticleApiClient
 from ..ndla_utils import warning_message, milestone_message, info_message, error_message, print_bullet_list
 from multiprocessing.dummy import Pool
@@ -224,9 +224,9 @@ class TaxonomyMapping:
             }
         else:
             return {
-                "error": True,
-                "message": milestone_message(u"Updated contentUri in {} {} to {}, and updated name to {}"
-                              .format(resource_type, resource_urn, new_content_uri, new_name))
+                "error": False,
+                "message": u"Updated contentUri in {} {} to {}, and updated name to {}"
+                              .format(resource_type, resource_urn, new_content_uri, new_name)
             }
 
     def start(self):
