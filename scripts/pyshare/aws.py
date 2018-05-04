@@ -37,8 +37,6 @@ def _remote_env_folders():
 
 
 def _generate_lambda_function_zip_files():
-    old_cwd = os.getcwd()
-
     with cd(settings.config_path + "/terraform/environment/scripts"):
         with ZipFile("autoscaling_lambda_function.zip", "w") as zip:
             zip.write("autoscaling_lambda_function.py")
@@ -47,14 +45,18 @@ def _generate_lambda_function_zip_files():
         with ZipFile("codedeploy_lambda_function.zip", "w") as zip:
             zip.write("codedeploy_lambda_function.py")
             zip.write("settings.py")
-        os.chdir(old_cwd)
 
     with cd(settings.config_path + "/terraform/environment/scripts"):
         publish_articles_path = "publish_articles"
+        index_searchapi_path = "index_searchapi"
         with cd(publish_articles_path):
             call("pip install -r requirements.txt -t .".split(" "))
 
+        with cd(index_searchapi_path):
+            call("pip install -r requirements.txt -t .".split(" "))
+
         make_archive("{}".format(publish_articles_path), "zip", publish_articles_path)
+        make_archive("{}".format(index_searchapi_path), "zip", index_searchapi_path)
 
 
 def _make_sure_env_variables_are_set():
