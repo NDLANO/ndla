@@ -69,7 +69,7 @@ resource "aws_lambda_function" "lambda_function" {
 }
 
 resource "aws_cloudwatch_event_rule" "event_rule" {
-  name = "publishing-function-trigger"
+  name = "${var.name}-trigger"
   schedule_expression = "${var.schedule_expression}"
 }
 
