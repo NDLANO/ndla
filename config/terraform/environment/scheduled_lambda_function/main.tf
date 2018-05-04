@@ -56,6 +56,7 @@ resource "aws_lambda_function" "lambda_function" {
   handler = "${var.entry_point}"
   source_code_hash = "${base64sha256(file("${path.root}/${var.filepath}"))}"
   runtime = "${var.runtime}"
+  timeout = "${var.timeout}"
 
   environment {
     variables = "${var.environemnt_vars}"

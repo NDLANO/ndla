@@ -216,6 +216,17 @@ clients:
       - client_credentials
     grant_api: ndla_system
 
+  searchapi-indexing:
+    name: searchapi-indexing
+    description: Client for searchapi-indexing lambda function
+    app_type: non_interactive
+    token_endpoint_auth_method: client_secret_post
+    jwt_lifetime_seconds: 36000
+    jwt_alg: HS256
+    grant_types:
+      - client_credentials
+    grant_api: ndla_system
+
 available_environments:
   # The environments which are allowed in roles, and thus the list of environments a role without environment suffix are "exploded" to
   - test
