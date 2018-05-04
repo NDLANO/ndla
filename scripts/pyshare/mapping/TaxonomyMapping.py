@@ -94,7 +94,7 @@ class TaxonomyMapping:
 
             host = u"beta.ndla.no" if self.env == "prod" else u"ndla-frontend.{}.api.ndla.no".format(self.env)
             url = u"http://{}/subjects{}".format(host, resource_path or "")
-            messages += [u"Kunne ikke sette contentUri for ressurs {}\n".format(url)]
+            messages += [u"Kunne ikke sette contentUri for ressurs {}: {}\n".format(url, status.get("message"))]
             print_bullet_list([status["resource"]["id"], messages], stream=file)
 
 
