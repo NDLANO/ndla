@@ -28,9 +28,10 @@ def get_ndla_access_token():
 def index_search_api():
     access_token = get_ndla_access_token()
     response = requests.post("http://search-api.ndla-local:80/intern/index",
+                             params={"run-in-background": True},
                              headers={"Authorization": "Bearer {}".format(access_token)})
 
-    if response.status_code != 200:
+    if response.status_code not in range(200, 300):
         return {
             "code": "error",
             "message": "Failed to index search-api. Response from server was '{}".format(response.text)
