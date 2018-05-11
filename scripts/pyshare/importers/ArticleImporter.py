@@ -168,7 +168,10 @@ class ImportErrorReportGenerator:
             dict_msg = json.loads(js)
         elif "Body was {" in msg:
             js = msg[msg.index("Body was {") + 9:]
-            dict_msg = json.loads(js)
+            try:
+                dict_msg = json.loads(js)
+            except Exception:
+                pass
 
         if not dict_msg:
             return msg.decode("utf-8")
