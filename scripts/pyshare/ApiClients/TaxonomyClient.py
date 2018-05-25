@@ -7,11 +7,7 @@ class TaxonomyApiClient(ApiClientBase):
         self.__env = env
 
     def get_resource(self, id):
-        resp = self.get("/taxonomy/v1/resources/{}".format(id))
-        if resp.status_code != 200:
-            fail_with_message("GET /taxonomy/v1/resources/{} - {} {}".format(id, resp.status_code, resp.text))
-
-        return resp.json()
+        return self.get("/taxonomy/v1/resources/{}".format(id))
 
     def get_resources(self):
         return self.get("/taxonomy/v1/resources").json()
@@ -25,6 +21,9 @@ class TaxonomyApiClient(ApiClientBase):
 
     def get_topics(self):
         return self.get("/taxonomy/v1/topics").json()
+
+    def get_topic(self, id):
+        return self.get("/taxonomy/v1/topics/{}".format(id))
 
     def update_topic(self, id, topic):
         return self.put("/taxonomy/v1/topics/{}".format(id), topic)

@@ -11,6 +11,7 @@ from .ImageApiInternClient import ImageApiInternClient
 from .AudioApiInternClient import AudioApiInternClient
 from .DraftApiClient import DraftApiInternClient
 from .ArticleImportClient import ArticleImportInternClient
+from .FrontpageInternApiClient import FrontpageInternApiClient
 
 __all__ = ["ListingApiClient",
            "ArticleApiClient",
@@ -23,4 +24,5 @@ __all__ = ["ListingApiClient",
            "ImageApiInternClient",
            "AudioApiInternClient",
            "DraftApiInternClient",
-           "ArticleImportInternClient"]
+           "ArticleImportInternClient",
+           "FrontpageInternApiClient"]

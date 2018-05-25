@@ -11,3 +11,9 @@ class ImageApiInternClient(InternApiClientBase):
                 return response.json()
         raise Exception("Failed to import node {}: HTTP status code={}, message from server={}".format(
             node_id, response.status_code, response.text))
+
+    def get_id_from_external_id(self, node_id):
+        resp = self.get("/intern/extern/{}".format(node_id))
+        if resp.status_code != 200:
+            return None
+        return resp.json()["id"]
