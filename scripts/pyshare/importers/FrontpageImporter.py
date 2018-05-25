@@ -41,7 +41,7 @@ class FrontpageImporter:
         about_title = schema_data["Om faget: overskrift"][0]
         about_description = schema_data["Om faget: tekst"][0]
         about_visual_element = schema_data["Om faget: bilde eller brightcove video"][0]
-        banner_image_nid = schema_data["Banner bilde"][0]
+        banner_image_nid = schema_data["Banner bilde node id"][0]
         latest_content = schema_data["Nytt innhold"]
         latest_content_location = schema_data["Nytt innhold plassering"][0]
 
