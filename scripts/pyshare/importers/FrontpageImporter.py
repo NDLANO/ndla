@@ -1,0 +1,131 @@
+import csv
+from ..ApiClients import FrontpageInternApiClient, TaxonomyApiClient, ImageApiInternClient, MigrationApiClient
+from ..ndla_settings import ndla_brightcove_account_id, ndla_brightcove_player_id
+from ..ndla_utils import info_message, milestone_message, fail_with_message
+
+
+class FrontpageImporter:
+    def __init__(self, settings):
+        self.__env = settings["env"]
+        self.__file = settings["file"]
+        self.client = FrontpageInternApiClient(self.__env)
+        self.tax_client = TaxonomyApiClient(self.__env)
+        self.image_client = ImageApiInternClient(self.__env)
+        self.mig_client = MigrationApiClient()
+
+    def start(self):
+        self.__import_subject(self.__file)
+
+    def get_columns(self, rows):
+        headers = rows[0].keys()
+        return {header: [row[header] for row in rows if row[header]] for header in headers}
+
+    def __read_csv_file(self, csv_file):
+        with open(csv_file, "r") as f:
+            return self.get_columns(list(csv.DictReader(f)))
+
+    def __convert_to_api_model(self, schema_data):
+        subject_node_id = schema_data["Node id til faget"][0]
+        name = schema_data["Navn"][0]
+        topical = schema_data["Aktuelt"][0]
+        topical_location = schema_data["Aktuelt plassering"][0]
+        display_in_two_columns = schema_data["Dobbel kolonne i visning"][0]
+        most_read = schema_data["Mest lest"]
+        most_read_location = schema_data["Mest lest plassering"][0]
+        facebook = schema_data["Facebook"][0]
+        editors_choices = schema_data["Litt forskjellig fra faget"]
+        editors_choices_location = schema_data["Litt forskjellig fra faget plassering"][0]
+        subject_list_location = schema_data["Fagliste plassering"][0]
+        twitter = schema_data["Twitter"][0]
+        about_location = schema_data["Om faget plassering"][0]
+        about_title = schema_data["Om faget: overskrift"][0]
+        about_description = schema_data["Om faget: tekst"][0]
+        about_visual_element = schema_data["Om faget: bilde eller brightcove video"][0]
+        banner_image_nid = schema_data["Banner bilde node id"][0]
+        latest_content = schema_data["Nytt innhold"]
+        latest_content_location = schema_data["Nytt innhold plassering"][0]
+
+        return {
+            "externalId": subject_node_id,
+            "name": name,
+            "topical": {
+                "id": self.__to_taxonomy_id(topical),
+                "location": int(topical_location)
+            },
+            "displayInTwoColumns": display_in_two_columns.lower() == "ja",
+            "mostRead": {
+                "location": int(most_read_location),
+                "articleIds": map(self.__to_taxonomy_id, most_read)
+            },
+            "facebook": facebook,
+            "editorsChoices": {
+                "location": int(editors_choices_location),
+                "articleIds": map(self.__to_taxonomy_id, editors_choices)
+            },
+            "subjectListLocation": int(subject_list_location),
+            "twitter": twitter,
+            "about": {
+                "location": int(about_location),
+                "title": about_title,
+                "description": about_description,
+                "visualElement": self.__to_visual_element(about_visual_element)
+            },
+            "bannerImageId": self.__to_image_id(banner_image_nid),
+            "latestContent": {
+                "location": int(latest_content_location),
+                "articleIds": map(self.__to_taxonomy_id, latest_content)
+            }
+        }
+
+    def __import_subject(self, csv_file):
+        data = self.__read_csv_file(csv_file)
+        api_data = self.__convert_to_api_model(data)
+
+        api_id = self.client.get_subject_page_id_from_external(api_data["externalId"])
+        if api_id.status_code == 200:
+            info_message("{} has been imported before ({}). Updating".format(api_data["name"], api_id.json()["id"]))
+            resp = self.client.update_subject_page(api_id.json()["id"], api_data)
+        else:
+            info_message("Creating new subject page for {}".format(api_data["name"]))
+            resp = self.client.create_subject_page(api_data)
+
+        if resp.status_code != 200:
+            fail_with_message("Failed to import from schema {} ({}): {}".format(csv_file, resp.status_code, resp.text))
+        else:
+            milestone_message("Successfully imported subject from schema {}: {}".format(csv_file, resp.json()["id"]))
+
+    def __to_taxonomy_id(self, nid):
+        resource_urn = "urn:resource:1:{nid}".format(nid=nid)
+        topic_urn = "urn:topic:1:{nid}".format(nid=nid)
+
+        if self.tax_client.get_resource(resource_urn).status_code == 200:
+            return resource_urn
+        elif self.tax_client.get_topic(topic_urn).status_code == 200:
+            return topic_urn
+        else:
+            raise Exception("resource/topic med node id {} finnes ikke i taksonomi!".format(nid))
+
+    def __to_image_id(self, banner_image_nid):
+        image_id = self.image_client.get_id_from_external_id(banner_image_nid)
+        if not image_id:
+            try:
+                image_id = self.image_client.import_image(image_nid)
+                image_id = image_id["id"]
+            except:
+                pass
+
+            if not image_id:
+                raise Exception("Kunne ikke importere banner bilde med node id {}".format(banner_image_nid))
+
+        return int(image_id)
+
+    def __to_visual_element(self, schema_visual_element):
+        node_type = self.mig_client.get_node_type(schema_visual_element)
+        if node_type == "image":
+            image_id = self.__to_image_id(schema_visual_element)
+            return "<embed data-resource='image' data-resource_id='{}' data-size='full' data-align='' data-caption='' data-alt=''>".format(image_id)
+        else: # assume this is a brightcove video
+            return "<embed data-resource='brightcove' data-caption='' data-videoid:'ref:{}' data-account='{}' data-player='{}'>".format(
+                schema_visual_element, ndla_brightcove_account_id, ndla_brightcove_player_id
+            )
+

@@ -8,6 +8,14 @@ from .ImageImporter import ImageImporter
 from .ListingImporter import ListingImporter
 from .AudioImporter import AudioImporter
 from .SchemaImporter import SchemaImporter
+from .FrontpageImporter import FrontpageImporter
 
-__all__ = ["LearningpathImporter", "ArticleImporter", "ImageImporter", "ListingImporter", "ImportErrorReportGenerator", "AudioImporter", "SchemaImporter"]
+__all__ = ["LearningpathImporter",
+           "ArticleImporter",
+           "ImageImporter",
+           "ListingImporter",
+           "ImportErrorReportGenerator",
+           "AudioImporter",
+           "SchemaImporter",
+           "FrontpageImporter"]
 

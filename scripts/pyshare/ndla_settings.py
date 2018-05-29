@@ -43,3 +43,6 @@ grafana_host = "test.api.ndla.no/monitoring"
 
 import_client_id = "***REMOVED***"
 import_client_secret = "***REMOVED***"
+
+ndla_brightcove_account_id = 4806596774001
+ndla_brightcove_player_id = "BkLm8fT"
