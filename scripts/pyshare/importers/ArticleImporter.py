@@ -183,6 +183,9 @@ class ImportErrorReportGenerator:
                 field = field[field.find(".") + 1:]
                 err_msg = err_msg["message"]
 
+            if err_msg == None:
+                return ""
+
             if "Body was {\"" in err_msg:
                 url = err_msg[re.search("https?://", err_msg).start():]
                 url = url[:url.index(". Body was")]

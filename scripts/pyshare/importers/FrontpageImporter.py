@@ -35,7 +35,7 @@ class FrontpageImporter:
         facebook = schema_data["Facebook"][0]
         editors_choices = schema_data["Litt forskjellig fra faget"]
         editors_choices_location = schema_data["Litt forskjellig fra faget plassering"][0]
-        subject_list_location = schema_data["Fagliste plassering"][0]
+        subject_list_location = schema_data["Emneliste plassering"][0]
         twitter = schema_data["Twitter"][0]
         about_location = schema_data["Om faget plassering"][0]
         about_title = schema_data["Om faget: overskrift"][0]

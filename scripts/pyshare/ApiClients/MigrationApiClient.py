@@ -23,7 +23,7 @@ class MigrationApiClient:
         response = self.get("/contents/fagresources/{}".format(subject_id))
         if response.status_code != 200:
             fail_with_message(
-                "Failed to retrieve node ids from migration api. The error was: {}".format(str(response.json())))
+                "Failed to retrieve node ids for sunject {} from migration api. The error was: {}".format(subject_id, response.text))
         return response.json()
 
     def get_all_subjects(self):
