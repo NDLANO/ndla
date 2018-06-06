@@ -19,7 +19,7 @@ variable "route53_public_zone_name" {}
 variable "autoscaling_max_size" { default = 4 }
 variable "autoscaling_min_size" { default = 2 }
 variable "autoscaling_health_check_function" { } # No default set. Use lookup-method when setting from component in order to enable initial deployment overrides.
-variable "health_port_and_endpoint" { default = "80/health" }
+variable "health_port_and_endpoint" { default = "HTTP:80/health" }
 
 # SNS
 variable "deployment_notification_arn" {} # ARN for the SNS queue used for codedeploy messages
@@ -37,3 +37,4 @@ variable "certificate_name" {}
 variable "additional_domains" { type = "map" }
 variable "additional_zoneids" { type = "map" }
 
+variable "forward_https" { default = false }

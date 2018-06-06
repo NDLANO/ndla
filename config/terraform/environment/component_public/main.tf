@@ -141,7 +141,7 @@ resource "aws_elb" "instance" {
   # Https-trafikk rutes til port 80
   listener {
     instance_port     = 80
-    instance_protocol = "http"
+    instance_protocol = "${var.forward_https == "true" ? "https" : "http" }"
     lb_port           = 443
     lb_protocol       = "https"
     ssl_certificate_id = "${aws_acm_certificate_validation.cert_validation.certificate_arn}"
@@ -151,7 +151,7 @@ resource "aws_elb" "instance" {
     healthy_threshold   = 2
     unhealthy_threshold = 2
     timeout             = 3
-    target              = "HTTP:${var.health_port_and_endpoint}"
+    target              = "${var.health_port_and_endpoint}"
     interval            = 30
   }
 
@@ -203,7 +203,7 @@ resource "aws_elb" "api-gateway-internal" {
     healthy_threshold   = 2
     unhealthy_threshold = 2
     timeout             = 3
-    target              = "HTTP:${var.health_port_and_endpoint}"
+    target              = "${var.health_port_and_endpoint}"
     interval            = 30
   }
 
