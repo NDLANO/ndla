@@ -11,7 +11,7 @@ class FrontpageImporter:
     def __init__(self, settings):
         self.__env = settings["env"]
         self.__file = settings["file"]
-        self.client = FrontpageInternApiClient("local" or self.__env)
+        self.client = FrontpageInternApiClient(self.__env)
         self.tax_client = TaxonomyApiClient(self.__env)
         self.image_client = ImageApiInternClient(self.__env)
         self.mig_client = MigrationApiClient()
@@ -89,8 +89,6 @@ class FrontpageImporter:
     def __import_subject(self, csv_file):
         data = self.__read_csv_file(csv_file)
         api_data = self.__convert_to_api_model(data)
-
-        print json.dumps(api_data, indent=2)
 
         api_id = self.client.get_subject_page_id_from_external(api_data["externalId"])
         if api_id.status_code == 200:
