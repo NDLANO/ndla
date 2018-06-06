@@ -1,4 +1,7 @@
+# -*- coding: utf-8 -*-
+
 import csv
+import json
 from ..ApiClients import FrontpageInternApiClient, TaxonomyApiClient, ImageApiInternClient, MigrationApiClient
 from ..ndla_settings import ndla_brightcove_account_id, ndla_brightcove_player_id
 from ..ndla_utils import info_message, milestone_message, fail_with_message
@@ -8,7 +11,7 @@ class FrontpageImporter:
     def __init__(self, settings):
         self.__env = settings["env"]
         self.__file = settings["file"]
-        self.client = FrontpageInternApiClient(self.__env)
+        self.client = FrontpageInternApiClient("local" or self.__env)
         self.tax_client = TaxonomyApiClient(self.__env)
         self.image_client = ImageApiInternClient(self.__env)
         self.mig_client = MigrationApiClient()
@@ -44,6 +47,8 @@ class FrontpageImporter:
         banner_image_nid = schema_data["Banner bilde node id"][0]
         latest_content = schema_data["Nytt innhold"]
         latest_content_location = schema_data["Nytt innhold plassering"][0]
+        go_to = schema_data["Gå direkte til"]
+        go_to_location = schema_data["Gå direkte til plassering"][0]
 
         return {
             "externalId": subject_node_id,
@@ -74,12 +79,18 @@ class FrontpageImporter:
             "latestContent": {
                 "location": int(latest_content_location),
                 "articleIds": map(self.__to_taxonomy_id, latest_content)
+            },
+            "goTo": {
+                "location": int(go_to_location),
+                "resourceTypeIds": [id for id in set(map(self.__to_resource_type_id, go_to)) if id is not None]
             }
         }
 
     def __import_subject(self, csv_file):
         data = self.__read_csv_file(csv_file)
         api_data = self.__convert_to_api_model(data)
+
+        print json.dumps(api_data, indent=2)
 
         api_id = self.client.get_subject_page_id_from_external(api_data["externalId"])
         if api_id.status_code == 200:
@@ -128,4 +139,20 @@ class FrontpageImporter:
             return "<embed data-resource='brightcove' data-caption='' data-videoid:'ref:{}' data-account='{}' data-player='{}'>".format(
                 schema_visual_element, ndla_brightcove_account_id, ndla_brightcove_player_id
             )
+
+    def __to_resource_type_id(self, resourceTypeName):
+        name_to_id_map = {
+            "Fagartikkel": "urn:resourcetype:academicArticle",
+            "Film og filmklipp": "urn:resourcetype:movieAndClip",
+            "Forelesning og presentasjon": "urn:resourcetype:lectureAndPresentation",
+            "Oppslagsverk og ordliste": "urn:resourcetype:dictionary",
+            "Veiledning": "urn:resourcetype:guidance ",
+            "Verktøy og mal": "urn:resourcetype:toolAndTemplate",
+            "Tegning og illustrasjon": "urn:resourcetype:drawingAndIllustration",
+            "Simulering": "urn:resourcetype:simulation",
+            "Lydopptak": "urn:resourcetype:soundRecording"
+        }
+        if resourceTypeName and resourceTypeName not in name_to_id_map:
+            raise Exception("Ressurs type navn er ugyldig. Må være en av '{}'".format(", ".join(name_to_id_map.keys())))
+        return name_to_id_map.get(resourceTypeName, None)
 
