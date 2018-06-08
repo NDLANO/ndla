@@ -7,11 +7,13 @@ from .ArticleConverterClient import ArticleConverterClient, ArticleConverterInte
 from .MigrationApiClient import MigrationApiClient
 from .TaxonomyClient import TaxonomyApiClient
 from .LearningpathInternApiClient import LearningpathInternApiClient
+from .ImageApiClient import ImageApiClient
 from .ImageApiInternClient import ImageApiInternClient
 from .AudioApiInternClient import AudioApiInternClient
 from .DraftApiClient import DraftApiInternClient
 from .ArticleImportClient import ArticleImportInternClient
 from .FrontpageInternApiClient import FrontpageInternApiClient
+from .BrightcoveApiClient import BrightcoveApiClient
 
 __all__ = ["ListingApiClient",
            "ArticleApiClient",
@@ -22,7 +24,9 @@ __all__ = ["ListingApiClient",
            "TaxonomyApiClient",
            "LearningpathInternApiClient",
            "ImageApiInternClient",
+           "ImageApiClient",
            "AudioApiInternClient",
            "DraftApiInternClient",
            "ArticleImportInternClient",
-           "FrontpageInternApiClient"]
+           "FrontpageInternApiClient",
+           "BrightcoveApiClient"]

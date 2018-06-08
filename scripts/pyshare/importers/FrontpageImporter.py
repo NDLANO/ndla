@@ -2,7 +2,7 @@
 
 import csv
 import json
-from ..ApiClients import FrontpageInternApiClient, TaxonomyApiClient, ImageApiInternClient, MigrationApiClient
+from ..ApiClients import FrontpageInternApiClient, TaxonomyApiClient, ImageApiInternClient, MigrationApiClient, ImageApiClient, BrightcoveApiClient
 from ..ndla_settings import ndla_brightcove_account_id, ndla_brightcove_player_id
 from ..ndla_utils import info_message, milestone_message, fail_with_message
 
@@ -13,8 +13,10 @@ class FrontpageImporter:
         self.__file = settings["file"]
         self.client = FrontpageInternApiClient(self.__env)
         self.tax_client = TaxonomyApiClient(self.__env)
-        self.image_client = ImageApiInternClient(self.__env)
+        self.image_intern_client = ImageApiInternClient(self.__env)
+        self.image_client = ImageApiClient(self.__env)
         self.mig_client = MigrationApiClient()
+        self.brightcove_client = BrightcoveApiClient()
 
     def start(self):
         self.__import_subject(self.__file)
@@ -75,7 +77,7 @@ class FrontpageImporter:
                 "description": about_description,
                 "visualElement": self.__to_visual_element(about_visual_element)
             },
-            "bannerImageId": self.__to_image_id(banner_image_nid),
+            "bannerImageId": int(self.__get_image_meta_from_nid(banner_image_nid).get("id")),
             "latestContent": {
                 "location": int(latest_content_location),
                 "articleIds": map(self.__to_taxonomy_id, latest_content)
@@ -114,11 +116,11 @@ class FrontpageImporter:
         else:
             raise Exception("resource/topic med node id {} finnes ikke i taksonomi!".format(nid))
 
-    def __to_image_id(self, banner_image_nid):
-        image_id = self.image_client.get_id_from_external_id(banner_image_nid)
+    def __get_image_meta_from_nid(self, banner_image_nid):
+        image_id = self.image_intern_client.get_id_from_external_id(banner_image_nid)
         if not image_id:
             try:
-                image_id = self.image_client.import_image(image_nid)
+                image_id = self.image_intern_client.import_image(image_nid)
                 image_id = image_id["id"]
             except:
                 pass
@@ -126,17 +128,32 @@ class FrontpageImporter:
             if not image_id:
                 raise Exception("Kunne ikke importere banner bilde med node id {}".format(banner_image_nid))
 
-        return int(image_id)
+        return self.image_client.get_image(image_id)
 
     def __to_visual_element(self, schema_visual_element):
         node_type = self.mig_client.get_node_type(schema_visual_element)
         if node_type == "image":
-            image_id = self.__to_image_id(schema_visual_element)
-            return "<embed data-resource='image' data-resource_id='{}' data-size='full' data-align='' data-caption='' data-alt=''>".format(image_id)
-        else: # assume this is a brightcove video
-            return "<embed data-resource='brightcove' data-caption='' data-videoid:'ref:{}' data-account='{}' data-player='{}'>".format(
-                schema_visual_element, ndla_brightcove_account_id, ndla_brightcove_player_id
-            )
+            image_meta = self.__get_image_meta_from_nid(schema_visual_element)
+            if not image_meta:
+                raise Exception("Kunne ikke finne eller importere bilde med node id {}".format(schema_visual_element))
+            image_id = int(image_meta["id"])
+            return {
+                "type": "image",
+                "id": str(image_id),
+                "alt": image_meta["alttext"]["alttext"]
+            }
+        elif node_type.lower() == "video":
+            video_meta = self.brightcove_client.get_video_meta("ref:{}".format(schema_visual_element))
+            if not video_meta:
+                raise Exception("Video med id ref:{} finnes ikke i Brightcove!".format(schema_visual_element))
+
+            return {
+                "type": "brightcove",
+                "alt": video_meta.get("description"),
+                "id": schema_visual_element
+            }
+        else:
+            raise Exception("Visuelt element av typen '{}' er ikke støttet!".format(node_type))
 
     def __to_resource_type_id(self, resourceTypeName):
         name_to_id_map = {
