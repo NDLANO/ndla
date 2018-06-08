@@ -140,6 +140,7 @@ class FrontpageImporter:
 
     def __to_resource_type_id(self, resourceTypeName):
         name_to_id_map = {
+            "Fagstoff": "urn:resourcetype:subjectMaterial",
             "Fagartikkel": "urn:resourcetype:academicArticle",
             "Film og filmklipp": "urn:resourcetype:movieAndClip",
             "Forelesning og presentasjon": "urn:resourcetype:lectureAndPresentation",
