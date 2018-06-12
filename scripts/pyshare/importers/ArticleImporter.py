@@ -13,6 +13,28 @@ from ..mapping import TaxonomyMapping
 from ..ndla_utils import milestone_message, info_message, ProgressReport, get_ndla_source_host, print_bullet_list
 from .ImportResult import ImportResult
 
+
+def format_error(error_dict):
+    error = []
+    failed_node_ids = ", ".join(error_dict.get("failedNodeIds", []))
+    nid = error_dict.get("nid", None) or failed_node_ids
+
+    msg = "{}: {}".format(nid, error_dict.get("message", ""))
+    error.append(msg)
+
+    # Handle regular ImportException
+    if "exception" in error_dict:
+        ex = error_dict["exception"]
+        error.append(format_error(ex))
+
+    # Handle when ImportException.exception is ImportExceptions
+    if "errors" in error_dict:
+        for err in error_dict["errors"]:
+            error.append(format_error(err))
+
+    return error
+
+
 class ArticleImporter:
     importable_article_types = ["fagstoff", "oppgave", "veiledning", "aktualitet", "emneartikkel"]
 
@@ -50,8 +72,13 @@ class ArticleImporter:
         new_id = import_status["articleId"]
         urls = "https://{}/node/{} - https://ndla-frontend.{}.api.ndla.no/article/{}".format(source_host, nid, self.__env, new_id)
 
-        messages = filter(lambda msg: msg.lower().startswith("related content"), import_status["messages"])
-        return [urls, messages]
+        errors = import_status["errors"]
+        formatted_errors = []
+
+        for error in errors:
+            formatted_errors.append(format_error(error))
+
+        return [urls, formatted_errors]
 
     def import_articles_from_node_id_list(self, node_ids, cli, name, links_file=None, log_file=None, exceptions_file=None):
         timestamp = datetime.datetime.now().strftime("%d%m%Y-%H%M")
