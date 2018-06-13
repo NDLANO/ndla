@@ -11,7 +11,7 @@ class FrontpageImporter:
     def __init__(self, settings):
         self.__env = settings["env"]
         self.__file = settings["file"]
-        self.client = FrontpageInternApiClient(self.__env)
+        self.client = FrontpageInternApiClient("local" or self.__env)
         self.tax_client = TaxonomyApiClient(self.__env)
         self.image_intern_client = ImageApiInternClient(self.__env)
         self.image_client = ImageApiClient(self.__env)
@@ -33,59 +33,39 @@ class FrontpageImporter:
         subject_node_id = schema_data["Node id til faget"][0]
         name = schema_data["Navn"][0]
         topical = schema_data["Aktuelt"][0]
-        topical_location = schema_data["Aktuelt plassering"][0]
         display_in_two_columns = schema_data["Dobbel kolonne i visning"][0]
-        most_read = schema_data["Mest lest"]
-        most_read_location = schema_data["Mest lest plassering"][0]
+        most_read = schema_data["Mest brukt"]
         facebook = schema_data["Facebook"][0]
         editors_choices = schema_data["Litt forskjellig fra faget"]
-        editors_choices_location = schema_data["Litt forskjellig fra faget plassering"][0]
-        subject_list_location = schema_data["Emneliste plassering"][0]
         twitter = schema_data["Twitter"][0]
-        about_location = schema_data["Om faget plassering"][0]
         about_title = schema_data["Om faget: overskrift"][0]
         about_description = schema_data["Om faget: tekst"][0]
         about_visual_element = schema_data["Om faget: bilde eller brightcove video"][0]
-        banner_image_nid = schema_data["Banner bilde node id"][0]
+        desktop_banner_image_nid = schema_data["Banner bilde node id (desktop)"][0]
+        mobile_banner_image_nid = schema_data["Banner bilde node id (mobil)"][0]
         latest_content = schema_data["Nytt innhold"]
-        latest_content_location = schema_data["Nytt innhold plassering"][0]
         go_to = schema_data["Gå direkte til"]
-        go_to_location = schema_data["Gå direkte til plassering"][0]
 
         return {
             "externalId": subject_node_id,
             "name": name,
-            "topical": {
-                "id": self.__to_taxonomy_id(topical),
-                "location": int(topical_location)
-            },
+            "topical": self.__to_taxonomy_id(topical),
             "displayInTwoColumns": display_in_two_columns.lower() == "ja",
-            "mostRead": {
-                "location": int(most_read_location),
-                "articleIds": map(self.__to_taxonomy_id, most_read)
-            },
+            "mostRead": map(self.__to_taxonomy_id, most_read),
             "facebook": facebook,
-            "editorsChoices": {
-                "location": int(editors_choices_location),
-                "articleIds": map(self.__to_taxonomy_id, editors_choices)
-            },
-            "subjectListLocation": int(subject_list_location),
+            "editorsChoices": map(self.__to_taxonomy_id, editors_choices),
             "twitter": twitter,
             "about": {
-                "location": int(about_location),
                 "title": about_title,
                 "description": about_description,
                 "visualElement": self.__to_visual_element(about_visual_element)
             },
-            "bannerImageId": int(self.__get_image_meta_from_nid(banner_image_nid).get("id")),
-            "latestContent": {
-                "location": int(latest_content_location),
-                "articleIds": map(self.__to_taxonomy_id, latest_content)
+            "bannerImage": {
+                "mobileImageId": int(self.__get_image_meta_from_nid(mobile_banner_image_nid).get("id")),
+                "desktopImageId": int(self.__get_image_meta_from_nid(desktop_banner_image_nid).get("id")),
             },
-            "goTo": {
-                "location": int(go_to_location),
-                "resourceTypeIds": [id for id in set(map(self.__to_resource_type_id, go_to)) if id is not None]
-            }
+            "latestContent": map(self.__to_taxonomy_id, latest_content),
+            "goTo": [id for id in set(map(self.__to_resource_type_id, go_to)) if id is not None]
         }
 
     def __import_subject(self, csv_file):
