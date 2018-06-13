@@ -11,12 +11,11 @@ class FrontpageImporter:
     def __init__(self, settings):
         self.__env = settings["env"]
         self.__file = settings["file"]
-        self.client = FrontpageInternApiClient("local" or self.__env)
+        self.client = FrontpageInternApiClient(self.__env)
         self.tax_client = TaxonomyApiClient(self.__env)
         self.image_intern_client = ImageApiInternClient(self.__env)
         self.image_client = ImageApiClient(self.__env)
         self.mig_client = MigrationApiClient()
-        self.brightcove_client = BrightcoveApiClient()
 
     def start(self):
         self.__import_subject(self.__file)
@@ -123,13 +122,8 @@ class FrontpageImporter:
                 "alt": image_meta["alttext"]["alttext"]
             }
         elif node_type.lower() == "video":
-            video_meta = self.brightcove_client.get_video_meta("ref:{}".format(schema_visual_element))
-            if not video_meta:
-                raise Exception("Video med id ref:{} finnes ikke i Brightcove!".format(schema_visual_element))
-
             return {
                 "type": "brightcove",
-                "alt": video_meta.get("description"),
                 "id": schema_visual_element
             }
         else:
