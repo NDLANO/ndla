@@ -46,3 +46,5 @@ import_client_secret = "***REMOVED***"
 
 ndla_brightcove_account_id = 4806596774001
 ndla_brightcove_player_id = "BkLm8fT"
+brightcove_api_client_id = "***REMOVED***"
+brightcove_api_client_secret = "***REMOVED***"
