@@ -13,3 +13,5 @@ class FrontpageInternApiClient(InternApiClientBase):
     def get_subject_page_id_from_external(self, nid):
         return self.get("/intern/subjectpage/external/{}".format(nid))
 
+    def get_subject_page(self, id):
+        return self.get("/frontpage-api/v1/subjectpage/{}".format(id))
