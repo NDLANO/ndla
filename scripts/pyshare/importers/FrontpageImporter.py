@@ -90,7 +90,7 @@ class FrontpageImporter:
         api_data = self.__convert_to_api_model(data)
         existing_subject_id = self.client.get_subject_page_id_from_external(api_data["externalId"])
 
-        existing_subject_id = existing_subject_id.json() if existing_subject_id.status_code else {}
+        existing_subject_id = existing_subject_id.json() if existing_subject_id.status_code == 200 else {}
         existing_subject_meta = self.client.get_subject_page(existing_subject_id.get("id"))
         existing_subject_meta = existing_subject_meta.json() if existing_subject_meta.status_code == 200 else {}
 
