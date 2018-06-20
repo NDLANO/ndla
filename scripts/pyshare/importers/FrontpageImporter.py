@@ -2,6 +2,13 @@
 
 import csv
 import json
+import requests
+import shutil
+import sys
+import os
+import shlex
+import hashlib
+from subprocess import Popen, PIPE
 from ..ApiClients import FrontpageInternApiClient, TaxonomyApiClient, ImageApiInternClient, MigrationApiClient, ImageApiClient, BrightcoveApiClient
 from ..ndla_settings import ndla_brightcove_account_id, ndla_brightcove_player_id
 from ..ndla_utils import info_message, milestone_message, fail_with_message
@@ -16,7 +23,6 @@ class FrontpageImporter:
         self.image_intern_client = ImageApiInternClient(self.__env)
         self.image_client = ImageApiClient(self.__env)
         self.mig_client = MigrationApiClient()
-        self.brightcove_client = BrightcoveApiClient()
 
     def start(self):
         self.__import_subject(self.__file)
@@ -33,69 +39,66 @@ class FrontpageImporter:
         subject_node_id = schema_data["Node id til faget"][0]
         name = schema_data["Navn"][0]
         topical = schema_data["Aktuelt"][0]
-        topical_location = schema_data["Aktuelt plassering"][0]
         display_in_two_columns = schema_data["Dobbel kolonne i visning"][0]
-        most_read = schema_data["Mest lest"]
-        most_read_location = schema_data["Mest lest plassering"][0]
+        most_read = schema_data["Mest brukt"]
         facebook = schema_data["Facebook"][0]
         editors_choices = schema_data["Litt forskjellig fra faget"]
-        editors_choices_location = schema_data["Litt forskjellig fra faget plassering"][0]
-        subject_list_location = schema_data["Emneliste plassering"][0]
         twitter = schema_data["Twitter"][0]
-        about_location = schema_data["Om faget plassering"][0]
         about_title = schema_data["Om faget: overskrift"][0]
         about_description = schema_data["Om faget: tekst"][0]
         about_visual_element = schema_data["Om faget: bilde eller brightcove video"][0]
-        banner_image_nid = schema_data["Banner bilde node id"][0]
         latest_content = schema_data["Nytt innhold"]
-        latest_content_location = schema_data["Nytt innhold plassering"][0]
         go_to = schema_data["Gå direkte til"]
-        go_to_location = schema_data["Gå direkte til plassering"][0]
 
         return {
             "externalId": subject_node_id,
             "name": name,
-            "topical": {
-                "id": self.__to_taxonomy_id(topical),
-                "location": int(topical_location)
-            },
+            "topical": self.__to_taxonomy_id(topical),
             "displayInTwoColumns": display_in_two_columns.lower() == "ja",
-            "mostRead": {
-                "location": int(most_read_location),
-                "articleIds": map(self.__to_taxonomy_id, most_read)
-            },
+            "mostRead": map(self.__to_taxonomy_id, most_read),
             "facebook": facebook,
-            "editorsChoices": {
-                "location": int(editors_choices_location),
-                "articleIds": map(self.__to_taxonomy_id, editors_choices)
-            },
-            "subjectListLocation": int(subject_list_location),
+            "editorsChoices": map(self.__to_taxonomy_id, editors_choices),
             "twitter": twitter,
             "about": {
-                "location": int(about_location),
                 "title": about_title,
                 "description": about_description,
                 "visualElement": self.__to_visual_element(about_visual_element)
             },
-            "bannerImageId": int(self.__get_image_meta_from_nid(banner_image_nid).get("id")),
-            "latestContent": {
-                "location": int(latest_content_location),
-                "articleIds": map(self.__to_taxonomy_id, latest_content)
-            },
-            "goTo": {
-                "location": int(go_to_location),
-                "resourceTypeIds": [id for id in set(map(self.__to_resource_type_id, go_to)) if id is not None]
-            }
+            "latestContent": map(self.__to_taxonomy_id, latest_content),
+            "goTo": [id for id in set(map(self.__to_resource_type_id, go_to)) if id is not None]
         }
+
+    def __add_banner_image(self, api_model, schema_data, existing_data):
+        desktop_banner_image_url = schema_data["Banner bilde lenke (desktop)"][0]
+        mobile_banner_image_url = schema_data["Banner bilde lenke (mobil)"][0]
+        existing_banner = existing_data["banner"] if existing_data else {}
+
+        old_desktop_id, old_desktop_url = existing_banner.get("desktopId"), existing_banner.get("desktopUrl")
+        desktop_banner_id = self.__prepare_banner_image(desktop_banner_image_url, old_desktop_id, old_desktop_url, api_model)
+
+        old_mobile_id, old_mobile_url = existing_banner.get("mobileId"), existing_banner.get("mobileUrl")
+        mobile_banner_id = self.__prepare_banner_image(mobile_banner_image_url, old_mobile_id, old_mobile_url, api_model)
+
+        api_model["bannerImage"] = {
+            "desktopImageId": desktop_banner_id,
+            "mobileImageId": mobile_banner_id
+        }
+
 
     def __import_subject(self, csv_file):
         data = self.__read_csv_file(csv_file)
         api_data = self.__convert_to_api_model(data)
+        existing_subject_id = self.client.get_subject_page_id_from_external(api_data["externalId"])
 
-        api_id = self.client.get_subject_page_id_from_external(api_data["externalId"])
-        if api_id.status_code == 200:
-            info_message("{} has been imported before ({}). Updating".format(api_data["name"], api_id.json()["id"]))
-            resp = self.client.update_subject_page(api_id.json()["id"], api_data)
+        existing_subject_id = existing_subject_id.json() if existing_subject_id.status_code == 200 else {}
+        existing_subject_meta = self.client.get_subject_page(existing_subject_id.get("id"))
+        existing_subject_meta = existing_subject_meta.json() if existing_subject_meta.status_code == 200 else {}
+
+        self.__add_banner_image(api_data, data, existing_subject_meta)
+
+        if existing_subject_id:
+            info_message("{} has been imported before ({}). Updating".format(api_data["name"], existing_subject_id["id"]))
+            resp = self.client.update_subject_page(existing_subject_id["id"], api_data)
         else:
             info_message("Creating new subject page for {}".format(api_data["name"]))
             resp = self.client.create_subject_page(api_data)
@@ -116,11 +119,48 @@ class FrontpageImporter:
         else:
             raise Exception("resource/topic med node id {} finnes ikke i taksonomi!".format(nid))
 
+    def __is_same_image(self, img1_path, img2_path):
+        img1_hash = hashlib.sha1()
+        with open(img1_path, "rb") as f:
+            img1_hash.update(f.read())
+
+        img2_hash = hashlib.sha1()
+        with open(img2_path, "rb") as f:
+            img2_hash.update(f.read())
+
+        return img1_hash.hexdigest() == img2_hash.hexdigest()
+
+    def __download_image(self, image_url, dest_path):
+        p = Popen(shlex.split("wget -O {} {}".format(dest_path, image_url)), stdout=PIPE, stderr=PIPE)
+        p.wait()
+        return dest_path
+
+    def __prepare_banner_image(self, image_url, existing_id, existing_url, api_data):
+        old_img_path = "/tmp/old".format(os.path.basename(existing_url))
+        self.__download_image(existing_url, old_img_path)
+
+        new_img_name = "/tmp/{}".format(os.path.basename(image_url))
+        self.__download_image(image_url, new_img_name)
+
+        if self.__is_same_image(old_img_path, new_img_name):
+            return existing_id
+
+        title = api_data.get("name")
+        alt_text = "banner bilde for {}".format(title)
+        tags = []
+        caption = alt_text
+        language = "nb"
+        license = "copyrighted"
+        origin = image_url
+        rightsholders = []
+        resp = self.image_client.upload_image(new_img_name, title, alt_text, tags, caption, language, license, origin, rightsholders)
+        return resp.get("id")
+
     def __get_image_meta_from_nid(self, banner_image_nid):
         image_id = self.image_intern_client.get_id_from_external_id(banner_image_nid)
         if not image_id:
             try:
-                image_id = self.image_intern_client.import_image(image_nid)
+                image_id = self.image_intern_client.import_image(banner_image_nid)
                 image_id = image_id["id"]
             except:
                 pass
@@ -143,13 +183,8 @@ class FrontpageImporter:
                 "alt": image_meta["alttext"]["alttext"]
             }
         elif node_type.lower() == "video":
-            video_meta = self.brightcove_client.get_video_meta("ref:{}".format(schema_visual_element))
-            if not video_meta:
-                raise Exception("Video med id ref:{} finnes ikke i Brightcove!".format(schema_visual_element))
-
             return {
                 "type": "brightcove",
-                "alt": video_meta.get("description"),
                 "id": schema_visual_element
             }
         else:
