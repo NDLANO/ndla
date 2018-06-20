@@ -60,6 +60,7 @@ resource "aws_autoscaling_group" "instance" {
 
 }
 resource "aws_autoscaling_attachment" "asg_public_elb" {
+  count = "${var.poor_mans_module_count}"
   autoscaling_group_name = "${aws_autoscaling_group.instance.id}"
   elb                    = "${aws_elb.instance.id}"
 }
@@ -96,13 +97,14 @@ locals {
 }
 
 resource "aws_acm_certificate" "cert" {
+  count = "${var.poor_mans_module_count}"
   domain_name = "${var.certificate_name}"
   subject_alternative_names = "${local.domain_list}"
   validation_method = "DNS"
 }
 
 resource "aws_route53_record" "cert_validation" {
-  count = "${length(local.domain_list) + 1}" # One record for each additional domain + one for the main domain
+  count = "${var.poor_mans_module_count == 0 ? 0 : length(local.domain_list) + 1}" # One record for each additional domain + one for the main domain
   name = "${lookup(aws_acm_certificate.cert.domain_validation_options[count.index], "resource_record_name")}"
   type = "${lookup(aws_acm_certificate.cert.domain_validation_options[count.index], "resource_record_type")}"
 
@@ -113,6 +115,7 @@ resource "aws_route53_record" "cert_validation" {
 }
 
 resource "aws_acm_certificate_validation" "cert_validation" {
+  count = "${var.poor_mans_module_count}"
   certificate_arn = "${aws_acm_certificate.cert.arn}"
 }
 
