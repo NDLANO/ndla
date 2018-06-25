@@ -11,7 +11,7 @@ import hashlib
 from subprocess import Popen, PIPE
 from ..ApiClients import FrontpageInternApiClient, TaxonomyApiClient, ImageApiInternClient, MigrationApiClient, ImageApiClient, BrightcoveApiClient
 from ..ndla_settings import ndla_brightcove_account_id, ndla_brightcove_player_id
-from ..ndla_utils import info_message, milestone_message, fail_with_message
+from ..ndla_utils import info_message, warning_message, milestone_message, fail_with_message
 
 
 class FrontpageImporter:
@@ -38,15 +38,15 @@ class FrontpageImporter:
     def __convert_to_api_model(self, schema_data):
         subject_node_id = schema_data["Node id til faget"][0]
         name = schema_data["Navn"][0]
-        topical = schema_data["Aktuelt"][0]
+        topical = next(iter(schema_data["Aktuelt"]), None)
         display_in_two_columns = schema_data["Dobbel kolonne i visning"][0]
         most_read = schema_data["Mest brukt"]
-        facebook = schema_data["Facebook"][0]
+        facebook = next(iter(schema_data["Facebook"]), None)
         editors_choices = schema_data["Litt forskjellig fra faget"]
-        twitter = schema_data["Twitter"][0]
-        about_title = schema_data["Om faget: overskrift"][0]
-        about_description = schema_data["Om faget: tekst"][0]
-        about_visual_element = schema_data["Om faget: bilde eller brightcove video"][0]
+        twitter = next(iter(schema_data["Twitter"]), None)
+        about_title = next(iter(schema_data["Om faget: overskrift"]), None)
+        about_description = next(iter(schema_data["Om faget: tekst"]), None)
+        about_visual_element = next(iter(schema_data["Om faget: bilde eller brightcove video"]), None)
         latest_content = schema_data["Nytt innhold"]
         go_to = schema_data["Gå direkte til"]
 
@@ -55,16 +55,12 @@ class FrontpageImporter:
             "name": name,
             "topical": self.__to_taxonomy_id(topical),
             "displayInTwoColumns": display_in_two_columns.lower() == "ja",
-            "mostRead": map(self.__to_taxonomy_id, most_read),
+            "mostRead": self.__list_of_nids_to_taxonomy_id(most_read),
             "facebook": facebook,
-            "editorsChoices": map(self.__to_taxonomy_id, editors_choices),
+            "editorsChoices": self.__list_of_nids_to_taxonomy_id(editors_choices),
             "twitter": twitter,
-            "about": {
-                "title": about_title,
-                "description": about_description,
-                "visualElement": self.__to_visual_element(about_visual_element)
-            },
-            "latestContent": map(self.__to_taxonomy_id, latest_content),
+            "about": self.__to_about(about_title, about_description, about_visual_element),
+            "latestContent": self.__list_of_nids_to_taxonomy_id(latest_content),
             "goTo": [id for id in set(map(self.__to_resource_type_id, go_to)) if id is not None]
         }
 
@@ -84,6 +80,46 @@ class FrontpageImporter:
             "mobileImageId": mobile_banner_id
         }
 
+    @staticmethod
+    def __get_category(schema_data):
+        return schema_data["Kategori for faget"][0]
+
+    def __update_frontpage_links(self, subject_name, subject_id, subject_category):
+        frontpage = self.client.get_frontpage_data().json()
+        subjects = self.tax_client.get_subjects().json()
+        taxonomy_subject = []
+        for subject in subjects:
+            if subject_name.lower() in subject["name"].encode("utf-8").lower():
+                taxonomy_subject += [subject]
+
+        if len(taxonomy_subject) > 1:
+            fail_with_message(u"Found more than one matching subject for '{}'. Bailing out".format(subject_name.decode("utf-8")))
+        elif len(taxonomy_subject) == 0:
+            warning_message(u"Couldn't find subject '{}' in taxonomy".format(subject_name.decode("utf-8")))
+            return
+
+        taxonomy_subject = taxonomy_subject[0]
+        taxonomy_subject["contentUri"] = "urn:frontpage:{}".format(subject_id)
+        resp = self.tax_client.update_subject(taxonomy_subject["id"], taxonomy_subject)
+        if resp.status_code < 200 or resp.status_code >= 300:
+            warning_message("Failed to update subject contentUri for subject '{}'".format(taxonomy_subject["id"]))
+
+        fp_categories = map(lambda x: x["name"], frontpage["categories"])
+        if not subject_category.lower() in fp_categories:
+            fail_with_message("'{}' is not a valid frontpage category. Must be one of '{}'".format(subject_category, ", ".join(fp_categories)))
+
+        category = next(iter([cat for cat in frontpage["categories"] if cat["name"] == subject_category.lower()]), None)
+        if not category:
+            fail_with_message(u"Couldnt find subject category '{}'. This is a bug".format(subject_category.decode("utf-u")))
+
+        category["subjects"] += [taxonomy_subject["id"]]
+        category["subjects"] = list(set(category["subjects"]))
+
+        resp = self.client.update_frontpage_data(frontpage)
+        if resp.status_code < 200 or resp.status_code >= 300:
+            fail_with_message("Failed to update frontpage-api frontpage ({}) message was: '{}'".format(resp.status_code, resp.text))
+        milestone_message("Successfully updated frontpage-api frontpage")
+
 
     def __import_subject(self, csv_file):
         data = self.__read_csv_file(csv_file)
@@ -96,17 +132,23 @@ class FrontpageImporter:
 
         self.__add_banner_image(api_data, data, existing_subject_meta)
 
+        api_data["goTo"] = [] # only temporary until more fields are supported
+
         if existing_subject_id:
-            info_message("{} has been imported before ({}). Updating".format(api_data["name"], existing_subject_id["id"]))
+            info_message(u"{} has been imported before ({}). Updating".format(api_data["name"].decode("utf-8"), existing_subject_id["id"]))
             resp = self.client.update_subject_page(existing_subject_id["id"], api_data)
         else:
-            info_message("Creating new subject page for {}".format(api_data["name"]))
+            info_message(u"Creating new subject page for {}".format(api_data["name"].decode("utf-8")))
             resp = self.client.create_subject_page(api_data)
 
         if resp.status_code != 200:
-            fail_with_message("Failed to import from schema {} ({}): {}".format(csv_file, resp.status_code, resp.text))
+            fail_with_message(u"Failed to import from schema {} ({}): {}".format(csv_file, resp.status_code, resp.text))
+            return
         else:
-            milestone_message("Successfully imported subject from schema {}: {}".format(csv_file, resp.json()["id"]))
+            milestone_message(u"Successfully imported subject from schema {}: {}".format(csv_file.decode("utf-8"), resp.json()["id"]))
+
+
+        self.__update_frontpage_links(api_data["name"], resp.json().get("id", existing_subject_id["id"]), self.__get_category(data))
 
     def __to_taxonomy_id(self, nid):
         resource_urn = "urn:resource:1:{nid}".format(nid=nid)
@@ -116,8 +158,13 @@ class FrontpageImporter:
             return resource_urn
         elif self.tax_client.get_topic(topic_urn).status_code == 200:
             return topic_urn
-        else:
-            raise Exception("resource/topic med node id {} finnes ikke i taksonomi!".format(nid))
+
+        warning_message("resource/topic med node id {} finnes ikke i taksonomi!".format(nid))
+        return None
+
+    def __list_of_nids_to_taxonomy_id(self, nids):
+        ids = map(self.__to_taxonomy_id, nids)
+        return [id for id in ids if id]
 
     def __is_same_image(self, img1_path, img2_path):
         img1_hash = hashlib.sha1()
@@ -133,17 +180,28 @@ class FrontpageImporter:
     def __download_image(self, image_url, dest_path):
         p = Popen(shlex.split("wget -O {} {}".format(dest_path, image_url)), stdout=PIPE, stderr=PIPE)
         p.wait()
+
+        try:
+            size = os.path.getsize(dest_path)
+            if size == 0:
+                return None
+        except:
+            return None
+
         return dest_path
 
     def __prepare_banner_image(self, image_url, existing_id, existing_url, api_data):
-        old_img_path = "/tmp/old".format(os.path.basename(existing_url))
-        self.__download_image(existing_url, old_img_path)
-
         new_img_name = "/tmp/{}".format(os.path.basename(image_url))
-        self.__download_image(image_url, new_img_name)
+        if not self.__download_image(image_url, new_img_name):
+            warning_message("Failed to download new banner image '{}'. Using old image".format(image_url))
+            return existing_id or next(iter(self.image_client.search_images().get("results", [])), {}).get("id")
 
-        if self.__is_same_image(old_img_path, new_img_name):
-            return existing_id
+        if existing_url:
+            old_img_path = "/tmp/old".format(os.path.basename(existing_url))
+            self.__download_image(existing_url, old_img_path)
+
+            if self.__is_same_image(old_img_path, new_img_name):
+                return existing_id
 
         title = api_data.get("name")
         alt_text = "banner bilde for {}".format(title)
@@ -189,6 +247,17 @@ class FrontpageImporter:
             }
         else:
             raise Exception("Visuelt element av typen '{}' er ikke støttet!".format(node_type))
+
+    def __to_about(self, schema_about_description, schema_about_title, schema_about_visual_element):
+        if not schema_about_visual_element or not schema_about_description or not schema_about_title:
+            return None
+
+        return {
+            "title": schema_about_title,
+            "description": schema_about_description,
+            "visualElement": self.__to_visual_element(schema_about_visual_element)
+        }
+
 
     def __to_resource_type_id(self, resourceTypeName):
         name_to_id_map = {
