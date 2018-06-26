@@ -28,3 +28,12 @@ class TaxonomyApiClient(ApiClientBase):
     def update_topic(self, id, topic):
         return self.put("/taxonomy/v1/topics/{}".format(id), topic)
 
+
+    def get_subjects(self):
+        return self.get("/taxonomy/v1/subjects/")
+
+    def get_subjects(self):
+        return self.get("/taxonomy/v1/subjects/")
+
+    def update_subject(self, id, data):
+        return self.put("/taxonomy/v1/subjects/{}".format(id), data)

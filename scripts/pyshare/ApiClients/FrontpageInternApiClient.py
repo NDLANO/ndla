@@ -15,3 +15,9 @@ class FrontpageInternApiClient(InternApiClientBase):
 
     def get_subject_page(self, id):
         return self.get("/frontpage-api/v1/subjectpage/{}".format(id))
+
+    def get_frontpage_data(self):
+        return self.get("/frontpage-api/v1/frontpage/")
+
+    def update_frontpage_data(self, data):
+        return self.post("/intern/frontpage", data)

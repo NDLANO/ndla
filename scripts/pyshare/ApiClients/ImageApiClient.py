@@ -13,6 +13,12 @@ class ImageApiClient(ApiClientBase):
             return None
         return image.json()
 
+    def search_images(self):
+        result = self.get("/image-api/v2/images/{}".format(id))
+        if result.status_code != 200:
+            return None
+        return result.json()
+
     def upload_image(self, image_file, title, alttext, tags, caption, language, license, origin, rightsholders):
         license_descriptions = {
             "copyrighted": "copyrighted"
