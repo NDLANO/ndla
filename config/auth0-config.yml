@@ -203,6 +203,7 @@ clients:
     allowed_cors_origins:
       - http://localhost:6006
       - https://ndlano.github.io/frontend-packages
+      - https://designmanual.ndla.sh
 
   ndla-frontend:
     name: ndla-frontend
