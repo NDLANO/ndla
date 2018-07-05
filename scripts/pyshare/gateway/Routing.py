@@ -9,6 +9,7 @@ class ComponentRouting(object):
     component_name = None
     uris = None
     strip_uri = False
+    preserve_host = True
     key_auth = None
     enabled = False
     upstream_url = None
@@ -16,11 +17,12 @@ class ComponentRouting(object):
     allow_cors = None
     add_correlation_id = None
 
-    def __init__(self, api_name, component_name, uris, strip_uri, upstream_url, enabled, add_jwt, allow_cors, add_correlation_id):
+    def __init__(self, api_name, component_name, uris, strip_uri, upstream_url, enabled, add_jwt, allow_cors, add_correlation_id, preserve_host):
         self.api_name = api_name
         self.component_name = component_name
         self.uris = uris
         self.strip_uri = strip_uri
+        self.preserve_host = preserve_host
         self.upstream_url = upstream_url
         self.enabled = enabled
         self.add_jwt = add_jwt
@@ -93,21 +95,23 @@ class Routing(object):
                         secure_api = "{}-secured".format(component_name)
                         secured_uris = item["secured"]["uris"]
                         strip_uri = item["secured"].get("strip-uri", False)
+                        preserve_host = item["secured"].get("preserve-host", True)
                         upstream_url = None
                         if "upstream-url" in item["secured"].keys():
                             upstream_url = item["secured"]["upstream-url"].get(self.env_name)
 
-                        self.components[secure_api] = ComponentRouting(secure_api, component_name, secured_uris, strip_uri, upstream_url, prod_enabled, True, cors_allowed, correlation_id_enabled)
+                        self.components[secure_api] = ComponentRouting(secure_api, component_name, secured_uris, strip_uri, upstream_url, prod_enabled, True, cors_allowed, correlation_id_enabled, preserve_host)
 
                     if "open" in item.keys():
                         open_api = "{}-open".format(component_name)
                         open_uris = item["open"]["uris"]
                         strip_uri = item["open"].get("strip-uri", False)
+                        preserve_host = item["open"].get("preserve-host", True)
                         upstream_url = None
                         if "upstream-url" in item["open"].keys():
                             upstream_url = item["open"]["upstream-url"].get(self.env_name)
 
-                        self.components[open_api] = ComponentRouting(open_api, component_name, open_uris, strip_uri, upstream_url, prod_enabled, False, cors_allowed, correlation_id_enabled)
+                        self.components[open_api] = ComponentRouting(open_api, component_name, open_uris, strip_uri, upstream_url, prod_enabled, False, cors_allowed, correlation_id_enabled, preserve_host)
 
     def __print_discrepancy(self, value, specified, registered):
         print("{} misconfigured.\nRegistered value: \n{}\nSpecified value: \n{}".format(value, registered, specified))
@@ -125,7 +129,8 @@ class Routing(object):
             upstream_url_matches = registered_data["upstream_url"] == self.endpoint(component_key)
             strip_uri_matches = registered_data["strip_uri"] == desired_data.strip_uri
             hosts_matches = registered_data["hosts"] == self.hosts
-            if not (uris_matches and upstream_url_matches and strip_uri_matches and hosts_matches):
+            preserve_host_matches = registered_data["preserve_host"] == desired_data.preserve_host
+            if not (uris_matches and upstream_url_matches and strip_uri_matches and hosts_matches and preserve_host_matches):
                 if self.verbose:
                     if not uris_matches:
                         self.__print_discrepancy("Uri's for api with name {}".format(component_key), desired_data.uris, registered_data["uris"])
@@ -135,6 +140,8 @@ class Routing(object):
                         self.__print_discrepancy("Upstream url for api with name {}".format(component_key), desired_data.strip_uri, registered_data["strip_uri"])
                     if not hosts_matches:
                         self.__print_discrepancy("Upstream url for api with name {}".format(component_key), self.hosts, registered_data["hosts"])
+                    if not preserve_host_matches:
+                        self.__print_discrepancy("Upstream url for api with name {}".format(component_key), desired_data.preserve_host, registered_data["preserve_host"])
                 return False
             else:
                 plugin_response = self.api_gateway.get("/apis/{}/plugins?name=jwt".format(component_key))
@@ -188,7 +195,7 @@ class Routing(object):
                 "uris": routing_details.uris,
                 "strip_uri": routing_details.strip_uri,
                 "hosts": self.hosts,
-                "preserve_host": True})
+                "preserve_host": routing_details.preserve_host})
 
             if not create_response.status_code == 201:
                 raise Exception("Error creating component {}. Received status {} and response {}".format(
