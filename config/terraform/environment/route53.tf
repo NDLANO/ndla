@@ -73,3 +73,8 @@ output "public_nameservers" {
   value = "${aws_route53_zone.public.name_servers}"
 }
 
+# Module is used simply to keep the code separated
+module "route53_dns" {
+  source = "./route53_dns"
+  env_name = "${var.env_name}"
+}
