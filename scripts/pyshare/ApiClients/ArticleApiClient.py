@@ -31,12 +31,14 @@ class ArticleApiClient(ApiClientBase):
             return None
         return self.__get_by_language(c["content"], lang).get("content", None)
 
-    def get_languages(self, article_id):
-        try:
-            c = self.__get_content(article_id)
-        except:
-            return None
-        return [content["language"] for content in c["content"]]
+    def get_languages(self, id):
+        c = self.get("/article-api/v2/articles/{}?language=all".format(id))
+        if c.status_code == 200:
+            json = c.json()
+            language_dict = {lang: None for lang in json.get("supportedLanguages", [])}
+            language_dict['default'] = json.get("title", {}).get("title", None)
+            return language_dict
+        return {}
 
     def get_new_id_from_old(self, old_id):
         c = self.get("/article-api/v2/articles/external_id/{}".format(old_id))
@@ -44,11 +46,16 @@ class ArticleApiClient(ApiClientBase):
             return c.json().get("id")
         return None
 
-    def get_title(self, id, lang):
-        c = self.__get_content(id, lang)
-        if c.status_code == 200:
-            return c.json().get("title").get("title")
-        return None
+    def get_titles(self, api_id):
+        language_dict = self.get_languages(api_id)
+        for lang in language_dict:
+            title = language_dict.get(lang)
+            if not title:
+                c = self.__get_content(api_id, lang)
+                if c.status_code == 200:
+                    language_dict[lang] = c.json().get("title", {}).get("title")
+        return language_dict
+
 
 class ArticleApiInternClient(InternApiClientBase):
     def __init__(self, env):
@@ -81,12 +88,6 @@ class ArticleApiInternClient(InternApiClientBase):
         c = self.get("/article-api/v2/articles/{}?language={}".format(id, lang))
         if c.status_code == 200:
             return c.json()["content"]["content"]
-        return None
-
-    def get_languages(self, id):
-        c = self.get("/article-api/v2/articles/{}".format(id))
-        if c.status_code == 200:
-            return c.json()["supportedLanguages"]
         return None
 
     def get_embed_urls_by_subject(self, external_subject_id):

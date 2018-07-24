@@ -18,8 +18,21 @@ class LearningpathInternApiClient(InternApiClientBase):
         raise Exception(u"Failed to import node {}: HTTP status code={}, message from server={}".format(
             node_id, response.status_code, response.text))
 
-    def get_title(self, id, lang):
-        c = self.get("/learningpath-api/v2/learningpaths/{}?language={}".format(id, lang))
+    def get_languages(self, id):
+        c = self.get("/learningpath-api/v2/learningpaths/{}?language=all".format(id))
         if c.status_code == 200:
-            return c.json().get("title", {}).get("title", None)
-        return None
+            json = c.json()
+            language_dict = {lang: None for lang in json.get("supportedLanguages", [])}
+            language_dict['default'] = json.get("title", {}).get("title", None)
+            return language_dict
+        return {}
+
+    def get_titles(self, api_id):
+        language_dict = self.get_languages(api_id)
+        for lang in language_dict:
+            title = language_dict.get(lang)
+            if not title:
+                c = self.get("/learningpath-api/v2/learningpaths/{id}?language={lang}").format(id=api_id, lang=lang)
+                if c.status_code == 200:
+                    language_dict[lang] = c.json().get("title", {}).get("title")
+        return language_dict

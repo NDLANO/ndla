@@ -2,19 +2,22 @@ from __future__ import print_function
 import datetime
 from uuid import UUID
 from ..ApiClients import TaxonomyApiClient, LearningpathInternApiClient, MigrationApiClient, \
-    ArticleImportInternClient, ArticleApiClient
+    ArticleImportInternClient, ArticleApiClient, ArticleApiInternClient
 from ..ndla_utils import warning_message, milestone_message, info_message, error_message, print_bullet_list
 from multiprocessing.dummy import Pool
+
 
 class TaxonomyMapping:
     def __init__(self, settings):
         self.env = settings["env"]
         self.__cli = TaxonomyApiClient(settings["env"])
         self.__article_cli = ArticleApiClient(settings["env"])
+        self.__article_internal_cli = ArticleApiInternClient(settings["env"])
         self.__article_imp_cli = ArticleImportInternClient(settings["env"], force_update_articles=False)
         self.__learningpath_cli = LearningpathInternApiClient(settings["env"])
         self.__migration_cli = MigrationApiClient()
-        self.__nodes_to_map = settings.get("nodes-to-map", []) or ([settings["node_id"]] if settings.get("node_id") else [])
+        self.__nodes_to_map = settings.get("nodes-to-map", []) or (
+            [settings["node_id"]] if settings.get("node_id") else [])
         self.__only_map_nodes_in_list = settings.get("only-map-imported", False) or bool(self.__nodes_to_map)
 
     def __get_article_id(self, main_nid):
@@ -38,11 +41,11 @@ class TaxonomyMapping:
             return ret.json()
         return None
 
-    def __get_learningpath_name(self, internal_id, lang):
-        return self.__learningpath_cli.get_title(internal_id, lang)
+    def __get_learningpath_names(self, internal_id):
+        return self.__learningpath_cli.get_titles(internal_id)
 
-    def __get_article_name(self, internal_id, lang):
-        return self.__article_cli.get_title(internal_id, lang)
+    def __get_article_names(self, internal_id):
+        return self.__article_cli.get_titles(internal_id)
 
     def __get_api_id(self, type_id, resource_id):
         if type_id == "package":
@@ -50,11 +53,12 @@ class TaxonomyMapping:
         else:
             return self.__get_article_id(resource_id)
 
-    def __get_api_name(self, type_id, api_id):
+    def __get_api_names(self, type_id, api_id):
+        """Returns a title dictionary"""
         if type_id == "package":
-            return self.__get_learningpath_name(api_id, "all")
+            return self.__get_learningpath_names(api_id)
         else:
-            return self.__get_article_name(api_id, "all")
+            return self.__get_article_names(api_id)
 
     class ResourceUrn:
         def __init__(self, urn):
@@ -97,7 +101,6 @@ class TaxonomyMapping:
             messages += [u"Kunne ikke sette contentUri for ressurs {}: {}\n".format(url, status.get("message"))]
             print_bullet_list([status["resource"]["id"], messages], stream=file)
 
-
     def __update_resource(self, resource):
         resource_urn = self.ResourceUrn(resource["id"])
         type_id, main_nid = self.__migration_cli.get_node_type_and_id(resource_urn.id)
@@ -109,7 +112,12 @@ class TaxonomyMapping:
             }
         else:
             try:
-                status = self.__update_mapping(type_id, resource_urn, resource, main_nid, self.__cli.update_resource)
+                status = self.__update_mapping(type_id,
+                                               resource_urn,
+                                               resource,
+                                               main_nid,
+                                               self.__cli.update_resource,
+                                               self.__cli.put_resource_translation)
                 status["resource"] = resource
                 status["error"] = resource.get("path", False) == False
                 return status
@@ -119,7 +127,6 @@ class TaxonomyMapping:
                     "message": u"Failed to update taxonomy resource for id {}: {}".format(resource_urn, ex),
                     "resource": resource
                 }
-
 
     def __update_resources(self, error_file):
         resources = self.__cli.get_resources()
@@ -144,7 +151,12 @@ class TaxonomyMapping:
             }
         else:
             try:
-                status = self.__update_mapping(type_id, topic_urn, topic, main_nid, self.__cli.update_topic)
+                status = self.__update_mapping(type_id,
+                                               topic_urn,
+                                               topic,
+                                               main_nid,
+                                               self.__cli.update_topic,
+                                               self.__cli.put_topic_translation)
                 status["resource"] = topic
                 status["error"] = topic.get("path", False) == False
                 return status
@@ -166,14 +178,51 @@ class TaxonomyMapping:
         result.wait()
         self.__write_error_status_to_file(result.get(), error_file)
 
-    def is_imported_node_resource(self, resource_urn):
+    @staticmethod
+    def is_imported_node_resource(resource_urn):
         try:
             UUID(resource_urn.id)
         except:
             return True
         return False
 
-    def __update_mapping(self, resource_type, resource_urn, resource, main_nid, update_resource_cb):
+    @staticmethod
+    def __update_translations(urn, lang_dict, put_translation):
+        exist = [
+            (language, lang_dict[language])
+            for language in lang_dict
+            if lang_dict.get(language) and language != "default"
+        ]
+
+        exist = list(map(lambda (lang, ti): (lang, ti) if lang != "unknown" else ("unk", ti), exist))
+
+        not_exist = [
+            language for language in lang_dict
+            if not lang_dict.get(language) and language != "default"
+        ]
+
+        if not_exist:
+            info_message(u"Titles were not found for some supported languages for '{urn}' ('{langs}')"
+                         .format(urn=urn, langs=u"','".join(not_exist)))
+
+        fail = []
+        success = []
+
+        for (language, title) in exist:
+            r = put_translation(urn, language, title)
+            if r.status_code in range(200, 300):
+                success.append(language)
+            else:
+                fail.append(language)
+
+        if success:
+            milestone_message(u"Titles for {urn} were successfully updated in language(s): '{langs}'"
+                              .format(urn=urn, langs=u"','".join(success)))
+        if fail:
+            warning_message(u"Titles for {urn} failed to update in language(s): '{langs}'"
+                            .format(urn=urn, langs=u"','".join(success)))
+
+    def __update_mapping(self, resource_type, resource_urn, resource, main_nid, update_resource_cb, put_translation):
         old_content_uri = resource.get("contentUri", None)
         old_name = resource.get("name", None)
         if not self.is_imported_node_resource(resource_urn):
@@ -190,26 +239,32 @@ class TaxonomyMapping:
             return {
                 "error": True,
                 "message": u"Failed to update content uri for {} {} because api id can not be found "
-                u"(article could not be imported, or learningpath is not yet imported)"
-                .format(resource_type, resource_urn)
+                           u"(article could not be imported, or learningpath is not yet imported)".format(resource_type,
+                                                                                                          resource_urn)
             }
         else:
-            new_content_uri = u"urn:{}:{}"\
+            new_content_uri = u"urn:{}:{}" \
                 .format("learningpath" if resource_type == "package" else "article", api_id)
 
-        resource_name = self.__get_api_name(resource_type, api_id)
-        if resource_name:
-            new_name = resource_name
+        language_dictionary = self.__get_api_names(resource_type, api_id)
+        default_name = language_dictionary.get("default")
+
+        self.__update_translations(resource_urn, language_dictionary, put_translation) # TODO: Could potentially save a few api-calls to taxonomy if we check whether the translations exists or not.
+
+        if default_name:
+            new_name = default_name
         else:
             new_name = resource["name"]
             new_content_uri = None
-            warning_message(u"Name for {} {} not found in api at id '{}', setting contentUri to None"
-                            .format(resource_type, resource_urn, api_id, old_name))
+            warning_message(
+                u"Name for {resource_type} {urn} not found in api at id '{api_id}', setting contentUri to None"
+                .format(resource_type=resource_type, urn=resource_urn, api_id=api_id))
 
         if old_content_uri == new_content_uri and old_name == new_name:
             return {
                 "error": False,
-                "message": u"content uri and name for {} {} is already set to correct values".format(resource_type, resource_urn)
+                "message": u"content uri and name for {} {} is already set to correct values".format(resource_type,
+                                                                                                     resource_urn)
             }
 
         resource["name"] = new_name
@@ -220,13 +275,14 @@ class TaxonomyMapping:
             return {
                 "error": True,
                 "message": error_message(
-                    u"Failed to update {} - {} ({}): {}".format(resource_type, update_status.status_code, update_status.url, update_status.text))
+                    u"Failed to update {} - {} ({}): {}".format(resource_type, update_status.status_code,
+                                                                update_status.url, update_status.text))
             }
         else:
             return {
                 "error": False,
                 "message": u"Updated contentUri in {} {} to {}, and updated name to {}"
-                              .format(resource_type, resource_urn, new_content_uri, new_name)
+                    .format(resource_type, resource_urn, new_content_uri, new_name)
             }
 
     def start(self):

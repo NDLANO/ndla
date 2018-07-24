@@ -24,7 +24,7 @@ def main(main_args):
     }
 
     if '--complete' in main_args:
-        print ' '.join(autocomplete(main_args[1:], {1: tasks.keys()}))
+        print (' '.join(autocomplete(main_args[1:], {1: tasks.keys()})))
         return
 
     else:
@@ -57,18 +57,18 @@ def main(main_args):
             types_to_import = importable_article_types
         elif args.type:
             if args.type not in importable_article_types:
-                print "Unknown node type %s. Valid types are '%s'" % (args.type, ", ".join(importable_article_types))
+                print("Unknown node type %s. Valid types are '%s'" % (args.type, ", ".join(importable_article_types)))
                 sys.exit(1)
             types_to_import = [args.type]
         else:
             types_to_import = ArticleImporter.importable_article_types
 
         if args.task not in tasks.keys():
-            print "Unknown task. Must be one of", tasks.keys()
+            print("Unknown task. Must be one of", tasks.keys())
             sys.exit(1)
 
         if args.task == 'import_articles' and args.subject_id is None and args.file is None and args.node_id is None and not args.reimport_all and not args.directory:
-            print "The task import_articles need the argument subject_id, file or node_id to be set"
+            print("The task import_articles need the argument subject_id, file or node_id to be set")
             parser.print_usage()
             sys.exit(1)
 

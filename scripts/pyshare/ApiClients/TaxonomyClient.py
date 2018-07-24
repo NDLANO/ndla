@@ -18,6 +18,15 @@ class TaxonomyApiClient(ApiClientBase):
     def update_resource(self, id, resource):
         return self.put("/taxonomy/v1/resources/{}".format(id), resource)
 
+    def put_resource_translation(self, id, language, name):
+        return self.put("/taxonomy/v1/resources/{id}/translations/{lang}".format(id=id, lang=language), data={
+            "name": name
+        })
+
+    def put_topic_translation(self, id, language, name):
+        return self.put("/taxonomy/v1/topics/{id}/translations/{lang}".format(id=id, lang=language), data={
+            "name": name
+        })
 
     def get_topics(self):
         return self.get("/taxonomy/v1/topics").json()
@@ -27,10 +36,6 @@ class TaxonomyApiClient(ApiClientBase):
 
     def update_topic(self, id, topic):
         return self.put("/taxonomy/v1/topics/{}".format(id), topic)
-
-
-    def get_subjects(self):
-        return self.get("/taxonomy/v1/subjects/")
 
     def get_subjects(self):
         return self.get("/taxonomy/v1/subjects/")
