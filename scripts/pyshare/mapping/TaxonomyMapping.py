@@ -137,11 +137,11 @@ class TaxonomyMapping:
         info_message(u"Updating taxonomy mapping for {} resources".format(len(resources_to_map)))
 
         p = Pool(processes=100)
-        result = p.map_async(self.__update_resource, resources_to_map, callback=self.__print_status)
-        result.wait()
+        results = [p.apply_async(self.__update_resource, (r,), callback=self.__print_status) for r in resources_to_map]
         p.close()
         p.join()
-        self.__write_error_status_to_file(result.get(), error_file)
+
+        self.__write_error_status_to_file([r.get() for r in results], error_file)
 
     def __update_topic(self, topic):
         topic_urn = self.ResourceUrn(topic["id"])
@@ -178,11 +178,10 @@ class TaxonomyMapping:
         info_message(u"Updating taxonomy mapping for {} topics".format(len(topics_to_map)))
 
         p = Pool(processes=100)
-        result = p.map_async(self.__update_topic, topics_to_map, callback=self.__print_status)
-        result.wait()
+        results = [p.apply_async(self.__update_topic, (t,), callback=self.__print_status) for t in topics_to_map]
         p.close()
         p.join()
-        self.__write_error_status_to_file(result.get(), error_file)
+        self.__write_error_status_to_file([r.get() for r in results], error_file)
 
     @staticmethod
     def is_imported_node_resource(resource_urn):
