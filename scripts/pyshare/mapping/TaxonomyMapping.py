@@ -117,9 +117,10 @@ class TaxonomyMapping:
                                                resource,
                                                main_nid,
                                                self.__cli.update_resource,
-                                               self.__cli.put_resource_translation)
+                                               self.__cli.put_resource_translation,
+                                               self.__cli.get_resource_translations)
                 status["resource"] = resource
-                status["error"] = resource.get("path", False) == False
+                status["error"] = resource.get("path", False) is False
                 return status
             except Exception as ex:
                 return {
@@ -135,9 +136,11 @@ class TaxonomyMapping:
 
         info_message(u"Updating taxonomy mapping for {} resources".format(len(resources_to_map)))
 
-        p = Pool(processes=20)
+        p = Pool(processes=100)
         result = p.map_async(self.__update_resource, resources_to_map, callback=self.__print_status)
         result.wait()
+        p.close()
+        p.join()
         self.__write_error_status_to_file(result.get(), error_file)
 
     def __update_topic(self, topic):
@@ -156,9 +159,10 @@ class TaxonomyMapping:
                                                topic,
                                                main_nid,
                                                self.__cli.update_topic,
-                                               self.__cli.put_topic_translation)
+                                               self.__cli.put_topic_translation,
+                                               self.__cli.get_topic_translations)
                 status["resource"] = topic
-                status["error"] = topic.get("path", False) == False
+                status["error"] = topic.get("path", False) is False
                 return status
             except Exception as ex:
                 return {
@@ -173,9 +177,11 @@ class TaxonomyMapping:
             if self.__only_map_nodes_in_list else topics
         info_message(u"Updating taxonomy mapping for {} topics".format(len(topics_to_map)))
 
-        p = Pool(processes=20)
+        p = Pool(processes=100)
         result = p.map_async(self.__update_topic, topics_to_map, callback=self.__print_status)
         result.wait()
+        p.close()
+        p.join()
         self.__write_error_status_to_file(result.get(), error_file)
 
     @staticmethod
@@ -187,42 +193,58 @@ class TaxonomyMapping:
         return False
 
     @staticmethod
-    def __update_translations(urn, lang_dict, put_translation):
-        exist = [
-            (language, lang_dict[language])
+    def __print_lang_msg(print_func, urn, language_list, message):
+        if language_list:
+            print_func(message.format(urn=urn, langs=u"','".join(language_list)))
+
+    def __update_translations(self, urn, lang_dict, put_translation, get_translations):
+        translations = get_translations(urn)
+        taxonomy_translation_dict = {t["language"]: t["name"] for t in translations.json()} if \
+            translations.status_code in range(200, 300) else {}
+
+        titles_in_api = [
+            (language.replace("unknown", "unk"), lang_dict[language])
             for language in lang_dict
             if lang_dict.get(language) and language != "default"
         ]
 
-        exist = list(map(lambda (lang, ti): (lang, ti) if lang != "unknown" else ("unk", ti), exist))
-
-        not_exist = [
+        titles_not_in_api = [
             language for language in lang_dict
             if not lang_dict.get(language) and language != "default"
         ]
 
-        if not_exist:
-            info_message(u"Titles were not found for some supported languages for '{urn}' ('{langs}')"
-                         .format(urn=urn, langs=u"','".join(not_exist)))
+        fail, success, already_correct = [], [], []
 
-        fail = []
-        success = []
-
-        for (language, title) in exist:
-            r = put_translation(urn, language, title)
-            if r.status_code in range(200, 300):
-                success.append(language)
+        for (language, title) in titles_in_api:
+            if taxonomy_translation_dict.get(language) != title:
+                r = put_translation(urn, language, title)
+                if r.status_code in range(200, 300):
+                    success.append(language)
+                else:
+                    fail.append(language)
             else:
-                fail.append(language)
+                already_correct.append(language)
 
-        if success:
-            milestone_message(u"Titles for {urn} were successfully updated in language(s): '{langs}'"
-                              .format(urn=urn, langs=u"','".join(success)))
-        if fail:
-            warning_message(u"Titles for {urn} failed to update in language(s): '{langs}'"
-                            .format(urn=urn, langs=u"','".join(success)))
+        self.__print_lang_msg(info_message, urn, titles_not_in_api,
+                              u"Titles were not found in api for some supported languages for '{urn}' ('{langs}')")
 
-    def __update_mapping(self, resource_type, resource_urn, resource, main_nid, update_resource_cb, put_translation):
+        self.__print_lang_msg(milestone_message, urn, already_correct,
+                              u"Titles for {urn} were already correct for language(s): '{langs}'")
+
+        self.__print_lang_msg(milestone_message, urn, success,
+                              u"Titles for {urn} were successfully updated in language(s): '{langs}'")
+
+        self.__print_lang_msg(warning_message, urn, fail,
+                              u"Titles for {urn} failed to update in language(s): '{langs}'")
+
+    def __update_mapping(self,
+                         resource_type,
+                         resource_urn,
+                         resource,
+                         main_nid,
+                         update_resource_cb,
+                         put_translation,
+                         get_translations):
         old_content_uri = resource.get("contentUri", None)
         old_name = resource.get("name", None)
         if not self.is_imported_node_resource(resource_urn):
@@ -249,7 +271,7 @@ class TaxonomyMapping:
         language_dictionary = self.__get_api_names(resource_type, api_id)
         default_name = language_dictionary.get("default")
 
-        self.__update_translations(resource_urn, language_dictionary, put_translation) # TODO: Could potentially save a few api-calls to taxonomy if we check whether the translations exists or not.
+        self.__update_translations(resource_urn, language_dictionary, put_translation, get_translations)
 
         if default_name:
             new_name = default_name

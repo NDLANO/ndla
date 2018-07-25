@@ -32,7 +32,7 @@ class LearningpathInternApiClient(InternApiClientBase):
         for lang in language_dict:
             title = language_dict.get(lang)
             if not title:
-                c = self.get("/learningpath-api/v2/learningpaths/{id}?language={lang}").format(id=api_id, lang=lang)
+                c = self.get("/learningpath-api/v2/learningpaths/{id}?language={lang}".format(id=api_id, lang=lang))
                 if c.status_code == 200:
                     language_dict[lang] = c.json().get("title", {}).get("title")
         return language_dict
