@@ -6,8 +6,8 @@ class TaxonomyApiClient(ApiClientBase):
         ApiClientBase.__init__(self, env)
         self.__env = env
 
-    def get_resource(self, id):
-        return self.get("/taxonomy/v1/resources/{}".format(id))
+    def get_resource(self, urn):
+        return self.get("/taxonomy/v1/resources/{}".format(urn))
 
     def get_resources(self):
         return self.get("/taxonomy/v1/resources").json()
@@ -15,25 +15,36 @@ class TaxonomyApiClient(ApiClientBase):
     def get_resource_resourcetypes(self):
         return self.get("/taxonomy/v1/resource-resourcetypes").json()
 
-    def update_resource(self, id, resource):
-        return self.put("/taxonomy/v1/resources/{}".format(id), resource)
+    def update_resource(self, urn, resource):
+        return self.put("/taxonomy/v1/resources/{}".format(urn), resource)
 
+    def put_resource_translation(self, urn, language, name):
+        return self.put("/taxonomy/v1/resources/{id}/translations/{lang}".format(id=urn, lang=language), data={
+            "name": name
+        })
+
+    def put_topic_translation(self, urn, language, name):
+        return self.put("/taxonomy/v1/topics/{id}/translations/{lang}".format(id=urn, lang=language), data={
+            "name": name
+        })
+
+    def get_resource_translations(self, urn):
+        return self.get("/taxonomy/v1/resources/{id}/translations/".format(id=urn))
+
+    def get_topic_translations(self, urn):
+        return self.get("/taxonomy/v1/topics/{id}/translations/".format(id=urn))
 
     def get_topics(self):
         return self.get("/taxonomy/v1/topics").json()
 
-    def get_topic(self, id):
-        return self.get("/taxonomy/v1/topics/{}".format(id))
+    def get_topic(self, urn):
+        return self.get("/taxonomy/v1/topics/{}".format(urn))
 
-    def update_topic(self, id, topic):
-        return self.put("/taxonomy/v1/topics/{}".format(id), topic)
-
-
-    def get_subjects(self):
-        return self.get("/taxonomy/v1/subjects/")
+    def update_topic(self, urn, topic):
+        return self.put("/taxonomy/v1/topics/{}".format(urn), topic)
 
     def get_subjects(self):
         return self.get("/taxonomy/v1/subjects/")
 
-    def update_subject(self, id, data):
-        return self.put("/taxonomy/v1/subjects/{}".format(id), data)
+    def update_subject(self, urn, data):
+        return self.put("/taxonomy/v1/subjects/{}".format(urn), data)
