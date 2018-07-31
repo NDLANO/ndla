@@ -32,7 +32,7 @@ class ArticleApiClient(ApiClientBase):
         return self.__get_by_language(c["content"], lang).get("content", None)
 
     def get_languages(self, id):
-        c = self.get("/article-api/v2/articles/{}?language=all".format(id))
+        c = self.get("/article-api/v2/articles/{}".format(id), params={"language": "all"})
         if c.status_code == 200:
             json = c.json()
             language_dict = {lang: None for lang in json.get("supportedLanguages", [])}
@@ -73,19 +73,19 @@ class ArticleApiInternClient(InternApiClientBase):
         return json_response
 
     def get_title(self, id, lang):
-        c = self.get("/article-api/v2/articles/{}?language={}".format(id, lang))
+        c = self.get("/article-api/v2/articles/{}".format(id), params={"language": lang})
         if c.status_code == 200:
             return c.json().get("title", {}).get("title", None)
         return None
 
     def get_introduction(self, id, lang):
-        c = self.get("/article-api/v2/articles/{}?language={}".format(id, lang))
+        c = self.get("/article-api/v2/articles/{}".format(id), params={"language": "all"})
         if c.status_code == 200:
             return c.json().get("introduction", {}).get("introduction", None)
         return None
 
     def get_content(self, id, lang):
-        c = self.get("/article-api/v2/articles/{}?language={}".format(id, lang))
+        c = self.get("/article-api/v2/articles/{}".format(id), params={"language": lang})
         if c.status_code == 200:
             return c.json()["content"]["content"]
         return None
