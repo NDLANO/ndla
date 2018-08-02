@@ -248,7 +248,7 @@ class FrontpageImporter:
         else:
             raise Exception("Visuelt element av typen '{}' er ikke støttet!".format(node_type))
 
-    def __to_about(self, schema_about_description, schema_about_title, schema_about_visual_element):
+    def __to_about(self, schema_about_title, schema_about_description, schema_about_visual_element):
         if not schema_about_visual_element or not schema_about_description or not schema_about_title:
             return None
 

@@ -1,0 +1,47 @@
+#!/usr/bin/env python
+
+import argparse
+import sys
+from ndla_utils import autocomplete, check_deploy_branch
+from benchmarks import ImageScaling
+
+def main(main_args):
+    tasks = {
+        "imagescaling": ImageScaling
+    }
+
+    if '--complete' in main_args:
+        print (' '.join(autocomplete(main_args[1:], {1: tasks.keys()})))
+        return
+
+    else:
+        check_deploy_branch()
+
+    def parse_arguments():
+        parser = argparse.ArgumentParser(description='Import all nodes in a subject')
+        parser.add_argument("task", help="The task to perform (%s)" % (" or ".join(tasks.keys())))
+        parser.add_argument("environment", help="The target environment")
+
+        group = parser.add_mutually_exclusive_group()
+        group.add_argument("-t", "--threads", type=int, help="The number of threads to use")
+
+        args = parser.parse_args(main_args[1:])
+
+        if args.task not in tasks:
+            print("task must be one of {}. was {}".format(", ".join(tasks.keys()), args.task))
+            sys.exit(1)
+
+        settings = {
+            "env": args.environment,
+            "threads": args.threads or 8
+        }
+
+        return tasks[args.task](settings)
+
+    task = parse_arguments()
+    task.start()
+    sys.exit(0)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
