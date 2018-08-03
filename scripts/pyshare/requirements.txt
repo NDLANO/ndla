@@ -16,3 +16,4 @@ awscli
 beautifulsoup4
 mock
 python-magic
+tqdm
