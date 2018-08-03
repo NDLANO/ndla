@@ -25,5 +25,17 @@ variable "scaling_values" {
     network_in.statistic_to_use_low =  "Average"
     network_in.high_threshold = "100000000"
     network_in.low_threshold = "30000000"
+
+    spillovercount.metric_name= "SpilloverCount"
+    spillovercount.statistic_to_use_high =  "Sum"
+    spillovercount.statistic_to_use_low =  "Sum"
+    spillovercount.high_threshold = "3"
+    spillovercount.low_threshold = "0"
+
+    latency.metric_name= "Latency"
+    latency.statistic_to_use_high =  "Average"
+    latency.statistic_to_use_low =  "Average"
+    latency.high_threshold = "1"
+    latency.low_threshold = "0.2"
   }
 }
