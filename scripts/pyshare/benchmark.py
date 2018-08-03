@@ -18,7 +18,7 @@ def main(main_args):
         check_deploy_branch()
 
     def parse_arguments():
-        parser = argparse.ArgumentParser(description='Import all nodes in a subject')
+        parser = argparse.ArgumentParser(description='Benchmark ndla services')
         parser.add_argument("task", help="The task to perform (%s)" % (" or ".join(tasks.keys())))
         parser.add_argument("environment", help="The target environment")
 

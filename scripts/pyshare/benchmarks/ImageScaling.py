@@ -40,7 +40,7 @@ class ImageScaling:
         devnull = open(os.devnull, "wb")
         tot_succeeded = 0
         for width in widths:
-            tot_succeeded += self.download_image(url, devnull, width)
+            tot_succeeded += int(self.download_image(url, devnull, width))
         return tot_succeeded
 
     def start(self):
@@ -52,4 +52,4 @@ class ImageScaling:
 
         start = time.time()
         r = list(tqdm(p.imap(lambda url: self.fetch_img_variations(url, widths), urls), total=len(urls)))
-        print("Downloaded {} images with {} different widths. Total {} images in {:.1f} seconds".format(len(urls), len(widths), len(widths)*len(urls), time.time() - start))
+        print("Downloaded {} images with {} different widths. Total {} images in {:.1f} seconds" .format(len(urls), len(widths), len(widths)*len(urls), time.time() - start))
