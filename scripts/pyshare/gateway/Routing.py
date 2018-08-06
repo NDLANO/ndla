@@ -16,8 +16,9 @@ class ComponentRouting(object):
     add_jwt = None
     allow_cors = None
     add_correlation_id = None
+    response_caching = None
 
-    def __init__(self, api_name, component_name, uris, strip_uri, upstream_url, enabled, add_jwt, allow_cors, add_correlation_id, preserve_host):
+    def __init__(self, api_name, component_name, uris, strip_uri, upstream_url, enabled, add_jwt, allow_cors, add_correlation_id, preserve_host, response_caching):
         self.api_name = api_name
         self.component_name = component_name
         self.uris = uris
@@ -28,6 +29,7 @@ class ComponentRouting(object):
         self.add_jwt = add_jwt
         self.allow_cors = allow_cors
         self.add_correlation_id = add_correlation_id
+        self.response_caching = response_caching
 
     def enabled_for_environment(self, env_name):
         if env_name == settings.production_environment:
@@ -35,7 +37,11 @@ class ComponentRouting(object):
         return True
 
 
+    def __repr__(self):
+        return str(self.__dict__)
+
 class Routing(object):
+    nginxcache_url = "http://nginxcache.ndla-local"
     env_name = None
     api_gateway = None
     endpoints = None
@@ -58,6 +64,8 @@ class Routing(object):
         self.api_gateway.wait_for_api_gateway_to_become_available()
         self.read_component_list()
         self.kill_list = [x["name"] for x in self.api_gateway.get("/apis").json()["data"]]
+
+        # print self.components
 
         if self.env_name == settings.local_environment:
             self.endpoints = self.endpoints_from_components()
@@ -91,7 +99,9 @@ class Routing(object):
                     cors_allowed = item.get("allow-cors", True)
                     correlation_id_enabled = item.get("correlation-id", True)
 
+
                     if "secured" in item.keys():
+                        response_caching = item["secured"].get("response-caching", False)
                         secure_api = "{}-secured".format(component_name)
                         secured_uris = item["secured"]["uris"]
                         strip_uri = item["secured"].get("strip-uri", False)
@@ -100,9 +110,10 @@ class Routing(object):
                         if "upstream-url" in item["secured"].keys():
                             upstream_url = item["secured"]["upstream-url"].get(self.env_name)
 
-                        self.components[secure_api] = ComponentRouting(secure_api, component_name, secured_uris, strip_uri, upstream_url, prod_enabled, True, cors_allowed, correlation_id_enabled, preserve_host)
+                        self.components[secure_api] = ComponentRouting(secure_api, component_name, secured_uris, strip_uri, upstream_url, prod_enabled, True, cors_allowed, correlation_id_enabled, preserve_host, response_caching)
 
                     if "open" in item.keys():
+                        response_caching = item["open"].get("response-caching", False)
                         open_api = "{}-open".format(component_name)
                         open_uris = item["open"]["uris"]
                         strip_uri = item["open"].get("strip-uri", False)
@@ -111,7 +122,7 @@ class Routing(object):
                         if "upstream-url" in item["open"].keys():
                             upstream_url = item["open"]["upstream-url"].get(self.env_name)
 
-                        self.components[open_api] = ComponentRouting(open_api, component_name, open_uris, strip_uri, upstream_url, prod_enabled, False, cors_allowed, correlation_id_enabled, preserve_host)
+                        self.components[open_api] = ComponentRouting(open_api, component_name, open_uris, strip_uri, upstream_url, prod_enabled, False, cors_allowed, correlation_id_enabled, preserve_host, response_caching)
 
     def __print_discrepancy(self, value, specified, registered):
         print("{} misconfigured.\nRegistered value: \n{}\nSpecified value: \n{}".format(value, registered, specified))
@@ -188,50 +199,62 @@ class Routing(object):
     def create_component(self, component_key):
         routing_details = self.components[component_key]
         endpoint = self.endpoint(component_key)
-        if endpoint:
-            create_response = self.api_gateway.post("/apis", {
-                "name": component_key,
-                "upstream_url": endpoint,
-                "uris": routing_details.uris,
-                "strip_uri": routing_details.strip_uri,
-                "hosts": self.hosts,
-                "preserve_host": routing_details.preserve_host})
+        if not endpoint:
+            return
 
-            if not create_response.status_code == 201:
-                raise Exception("Error creating component {}. Received status {} and response {}".format(
-                    component_key, create_response.status_code, create_response.json()))
+        create_response = self.api_gateway.post("/apis", {
+            "name": component_key,
+            "upstream_url": endpoint if not routing_details.response_caching else self.nginxcache_url,
+            "uris": routing_details.uris,
+            "strip_uri": routing_details.strip_uri,
+            "hosts": self.hosts,
+            "preserve_host": routing_details.preserve_host})
 
-            if routing_details.add_jwt:
-                auth_response = self.api_gateway.post("/apis/{}/plugins/".format(component_key),
-                                                      {"name": "jwt", "config.claims_to_verify": "exp", "config.key_claim_name": "https://ndla.no/client_id"})
-                if not auth_response.status_code == 201:
-                    raise Exception("Error adding JWT to {}. Received status {} and response {}".format(
-                        component_key, auth_response.status_code, auth_response.json()))
+        if not create_response.status_code == 201:
+            raise Exception("Error creating component {}. Received status {} and response {}".format(
+                component_key, create_response.status_code, create_response.json()))
 
-            if routing_details.allow_cors:
-                cors_response = self.api_gateway.post("/apis/{}/plugins/".format(component_key), {
-                    "name": "cors",
-                    "config.origins": "*",
-                    "config.credentials": True,
-                    "config.headers": "DNT,X-CustomHeader,Keep-Alive,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Authorization",
-                    "config.exposed_headers": "*",
-                    "config.methods": "GET, POST, PUT, PATCH, DELETE, HEAD",
-                    "config.max_age": 1728000
-                })
-                if not cors_response.status_code == 201:
-                    raise Exception("Error adding CORS to {}. Received status {} and response {}".format(
-                        component_key, cors_response.status_code, cors_response.json()))
+        if routing_details.add_jwt:
+            auth_response = self.api_gateway.post("/apis/{}/plugins/".format(component_key),
+                                                  {"name": "jwt", "config.claims_to_verify": "exp", "config.key_claim_name": "https://ndla.no/client_id"})
+            if not auth_response.status_code == 201:
+                raise Exception("Error adding JWT to {}. Received status {} and response {}".format(
+                    component_key, auth_response.status_code, auth_response.json()))
 
-            if routing_details.add_correlation_id:
-                correlation_response = self.api_gateway.post("/apis/{}/plugins/".format(component_key), {
-                    "name": "correlation-id",
-                    "config.header_name": "X-Correlation-ID",
-                    "config.generator": "uuid"
-                })
+        if routing_details.allow_cors:
+            cors_response = self.api_gateway.post("/apis/{}/plugins/".format(component_key), {
+                "name": "cors",
+                "config.origins": "*",
+                "config.credentials": True,
+                "config.headers": "DNT,X-CustomHeader,Keep-Alive,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Authorization",
+                "config.exposed_headers": "*",
+                "config.methods": "GET, POST, PUT, PATCH, DELETE, HEAD",
+                "config.max_age": 1728000
+            })
+            if not cors_response.status_code == 201:
+                raise Exception("Error adding CORS to {}. Received status {} and response {}".format(
+                    component_key, cors_response.status_code, cors_response.json()))
 
-                if not correlation_response.status_code == 201:
-                    raise Exception("Error adding Correlation-ID to {}. Received status {} and response {}".format(
-                        component_key, correlation_response.status_code, correlation_response.json()))
+        if routing_details.add_correlation_id:
+            correlation_response = self.api_gateway.post("/apis/{}/plugins/".format(component_key), {
+                "name": "correlation-id",
+                "config.header_name": "X-Correlation-ID",
+                "config.generator": "uuid"
+            })
+
+            if not correlation_response.status_code == 201:
+                raise Exception("Error adding Correlation-ID to {}. Received status {} and response {}".format(
+                    component_key, correlation_response.status_code, correlation_response.json()))
+
+        if routing_details.response_caching:
+            request_transformer_response = self.api_gateway.post("/apis/{}/plugins/".format(component_key), {
+                "name": "request-transformer",
+                "config.remove.headers": "upstream-url",
+                "config.append.headers": "upstream-url:{endpoint}".format(endpoint=endpoint)
+            })
+            if not request_transformer_response.status_code == 201:
+                raise Exception("Error adding request tranformer plugin to {}. Received status {} and response {}".format(
+                    component_key, request_transformer_response.status_code, request_transformer_response.json()))
 
     def endpoint(self, component_key):
         if component_key in self.components:
