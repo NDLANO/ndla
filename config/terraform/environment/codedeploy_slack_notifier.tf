@@ -26,11 +26,6 @@ resource "aws_lambda_permission" "sns_codedeploy_permission" {
   source_arn = "${aws_sns_topic.codedeploy_messages.arn}"
 }
 
-resource "aws_iam_role_policy_attachment" "codedeploy_slack_s3_ro_attachment" {
-  role       = "${module.codedeploy_slack_notifier.iam_role_name}"
-  policy_arn = "${aws_iam_policy.s3_read_only.arn}"
-}
-
 resource "aws_iam_role_policy_attachment" "codedeploy_slack_codedeploy_attachment" {
   role       = "${module.codedeploy_slack_notifier.iam_role_name}"
   policy_arn = "${aws_iam_policy.codedeploy_read_only.arn}"
