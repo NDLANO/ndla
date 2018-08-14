@@ -118,7 +118,7 @@ class NDLASSHTunnel:
         ssh_forwarding_option = ["-L", "%s:%d:%s:%d" % (self.local_bind_address, self.local_bind_port, remote_bind_address, remote_bind_port)]
         self.ssh_command = build_ssh_into_component_server_command(jumpserver["public_ip"], servers[0]["private_ip"], ["-N"] + ssh_forwarding_option)
 
-    def check_socket_open(self, retry=1):
+    def __check_socket_open(self, retry=1):
         retry_limit = 20
 
         if retry > retry_limit:
@@ -135,7 +135,7 @@ class NDLASSHTunnel:
 
         sleep(0.3)
 
-        return self.check_socket_open(retry+1)
+        return self.__check_socket_open(retry+1)
 
     def __str__(self):
         return "Remote: {remote_addr}:{remote_port} -> Local: {local_addr}:{local_port}"\
@@ -146,7 +146,7 @@ class NDLASSHTunnel:
 
     def start(self):
         self.proc = Popen(self.ssh_command, stdout=open(os.devnull, "w"), stderr=open(os.devnull, "w"))
-        self.check_socket_open()
+        self.__check_socket_open()
         return self
 
     def finish(self):
