@@ -45,9 +45,9 @@ class InternApiClientBase(ApiClientWithAuth):
         if self.__tunnel and not self.__tunnel_started:
             self.__start_tunnel()
 
-    def post(self, path, data, timeout=None, params=None):
+    def post(self, path, data=None, timeout=None, params=None, files=None):
         self.__make_sure_tunnel_started()
-        return super(InternApiClientBase, self).post(path, data, timeout, params)
+        return super(InternApiClientBase, self).post(path, data, timeout, params, files)
 
     def get(self, path, params=None):
         self.__make_sure_tunnel_started()
