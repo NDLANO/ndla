@@ -124,6 +124,17 @@ clients:
       - client_credentials
     grant_api: ndla_system
 
+  frontpage-import-validation:
+    name: frontpage-import-validation
+    description: Client used for validation import schemas in frontpage-import-validation
+    app_type: non_interactive
+    token_endpoint_auth_method: client_secret_post
+    jwt_lifetime_seconds: 36000
+    jwt_alg: HS256
+    grant_types:
+    - client_credentials
+    grant_api: ndla_system
+
   article-publish:
     name: article-publish
     description: Client for publishing articles from draft-api to article-api
