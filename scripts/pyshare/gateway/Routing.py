@@ -41,7 +41,7 @@ class ComponentRouting(object):
         return str(self.__dict__)
 
 class Routing(object):
-    nginxcache_url = "http://nginxcache.ndla-local"
+    api_cache_url = "http://{host}".format(host=settings.api_cache_host)
     env_name = None
     api_gateway = None
     endpoints = None
@@ -204,7 +204,7 @@ class Routing(object):
 
         create_response = self.api_gateway.post("/apis", {
             "name": component_key,
-            "upstream_url": endpoint if not routing_details.response_caching else self.nginxcache_url,
+            "upstream_url": endpoint if not routing_details.response_caching else self.api_cache_url,
             "uris": routing_details.uris,
             "strip_uri": routing_details.strip_uri,
             "hosts": self.hosts,
