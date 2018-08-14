@@ -13,7 +13,6 @@
 /general_environment/blackbox-test.txt
 /general_environment/NDLA_ROOT.pem
 /environments
-/config/terraform/environment/scripts/autoscaling_lambda_function.zip
-/config/terraform/environment/scripts/codedeploy_lambda_function.zip
+/config/terraform/environment/scripts/*.zip
 /scripts/pyshare/auth0/auth0_management_secrets.env
 config/terraform/environment/.terraform
