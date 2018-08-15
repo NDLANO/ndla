@@ -2,6 +2,7 @@ import json
 import signal
 import random
 import os
+import socket
 from subprocess import Popen
 from tabulate import tabulate
 from time import sleep, time
@@ -101,7 +102,7 @@ def find_jumpserver(servers, remove_from_list=True):
 
 
 class NDLASSHTunnel:
-    def __init__(self, env, service_name, remote_bind_addres, remote_bind_port):
+    def __init__(self, env, service_name, remote_bind_address, remote_bind_port):
         all_servers = get_servers(env, True)
         servers = filter(lambda x: service_name.lower() in x["name"].lower(), all_servers)
         jumpserver = find_jumpserver(all_servers)
@@ -111,13 +112,39 @@ class NDLASSHTunnel:
 
         self.local_bind_address = "localhost"
         self.local_bind_port = random.randint(20000, 40000)
+        self.remote_bind_address = remote_bind_address
+        self.remote_bind_port = remote_bind_port
 
-        ssh_forwarding_option = ["-L", "%s:%d:%s:%d" % (self.local_bind_address, self.local_bind_port, remote_bind_addres, remote_bind_port)]
+        ssh_forwarding_option = ["-L", "%s:%d:%s:%d" % (self.local_bind_address, self.local_bind_port, remote_bind_address, remote_bind_port)]
         self.ssh_command = build_ssh_into_component_server_command(jumpserver["public_ip"], servers[0]["private_ip"], ["-N"] + ssh_forwarding_option)
+
+    def __wait_for_socket_to_open(self):
+        retry = 0
+        retry_limit = 20
+        for retry in range(1, retry_limit + 1):
+            sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            result = sock.connect_ex((self.local_bind_address, self.local_bind_port))
+            sock.close()
+
+            if result == 0:
+                return True
+
+            sleep(0.3)
+
+        raise Exception("Socket for {tunnel} could not be connected to after {retries} retries...".format(
+            tunnel=self,
+            retries=retry))
+
+    def __str__(self):
+        return "Remote: {remote_addr}:{remote_port} -> Local: {local_addr}:{local_port}"\
+            .format(remote_addr=self.remote_bind_address,
+                    remote_port=self.remote_bind_port,
+                    local_addr=self.local_bind_address,
+                    local_port=self.local_bind_port)
 
     def start(self):
         self.proc = Popen(self.ssh_command, stdout=open(os.devnull, "w"), stderr=open(os.devnull, "w"))
-        sleep(1.0)
+        self.__wait_for_socket_to_open()
         return self
 
     def finish(self):
