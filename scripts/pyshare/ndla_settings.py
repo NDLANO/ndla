@@ -40,7 +40,6 @@ migration_db_source = "red"
 migration_releases_directory = "/home/%s/migration-api_releases" % migration_user
 
 grafana_host = "test.api.ndla.no/monitoring"
-api_cache_host = "localhost:8080"
 
 import_client_id = "***REMOVED***"
 import_client_secret = "***REMOVED***"

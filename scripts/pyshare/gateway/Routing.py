@@ -36,12 +36,11 @@ class ComponentRouting(object):
             return self.enabled
         return True
 
-
     def __repr__(self):
         return str(self.__dict__)
 
 class Routing(object):
-    api_cache_url = "http://{host}".format(host=settings.api_cache_host)
+    api_cache_url = "http://localhost:8080"
     env_name = None
     api_gateway = None
     endpoints = None
@@ -64,8 +63,6 @@ class Routing(object):
         self.api_gateway.wait_for_api_gateway_to_become_available()
         self.read_component_list()
         self.kill_list = [x["name"] for x in self.api_gateway.get("/apis").json()["data"]]
-
-        # print self.components
 
         if self.env_name == settings.local_environment:
             self.endpoints = self.endpoints_from_components()
