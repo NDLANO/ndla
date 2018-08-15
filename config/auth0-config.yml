@@ -351,6 +351,7 @@ personal_roles:
       - ***REMOVED***
       - ***REMOVED***
       - ***REMOVED***
+      - ***REMOVED***
 
 system_roles:
   # Roles without environment suffix, gives access in all environments

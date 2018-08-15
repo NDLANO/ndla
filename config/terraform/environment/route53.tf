@@ -76,5 +76,6 @@ output "public_nameservers" {
 # Module is used simply to keep the code separated
 module "route53_dns" {
   source = "./route53_dns"
+  delegation_set_id = "${aws_route53_delegation_set.main.id}"
   env_name = "${var.env_name}"
 }

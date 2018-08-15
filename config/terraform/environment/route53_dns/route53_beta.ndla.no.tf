@@ -1,5 +1,6 @@
 resource "aws_route53_zone" "beta-ndla-no" {
   name = "beta.ndla.no"
+  delegation_set_id = "${var.delegation_set_id}"
   count = "${var.env_name == "prod" ? 1 : 0}"
   comment = "beta.ndla.no"
   tags {
@@ -179,4 +180,3 @@ resource "aws_route53_record" "vhosts-beta-ndla-no-CNAME" {
   ttl = "3600"
   records = ["vhosts.beta.ndlap3.seria.net."]
 }
-

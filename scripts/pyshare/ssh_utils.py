@@ -91,11 +91,13 @@ def build_ssh_into_component_server_command(jumpserver_ip, target_host_private_i
             "ndla@{}".format(target_host_private_ip)]
 
 
-def find_jumpserver(servers):
+def find_jumpserver(servers, remove_from_list=True):
     index = [i for i, x in enumerate(servers) if "jumpserver" in x["name"]]
     if not index:
         return None
-    return servers.pop(index[0])
+    if remove_from_list:
+        return servers.pop(index[0])
+    return servers[index[0]]
 
 
 class NDLASSHTunnel:

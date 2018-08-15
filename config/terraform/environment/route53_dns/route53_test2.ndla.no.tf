@@ -1,5 +1,6 @@
 resource "aws_route53_zone" "test2-ndla-no" {
   name = "test2.ndla.no"
+  delegation_set_id = "${var.delegation_set_id}"
   count = "${var.env_name == "prod" ? 1 : 0}"
   comment = "test2.ndla.no"
   tags {
@@ -314,4 +315,3 @@ resource "aws_route53_record" "test2-ndla-no-A" {
   ttl = "3600"
   records = ["127.0.0.207"]
 }
-

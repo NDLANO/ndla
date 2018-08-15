@@ -1,5 +1,6 @@
 resource "aws_route53_zone" "ndlap4-ndla-no" {
   name = "ndlap4.ndla.no"
+  delegation_set_id = "${var.delegation_set_id}"
   count = "${var.env_name == "prod" ? 1 : 0}"
   comment = "ndlap4.ndla.no"
   tags {
@@ -1541,4 +1542,3 @@ resource "aws_route53_record" "ndlap4-ndla-no-A" {
     "146.192.239.79",
   ]
 }
-

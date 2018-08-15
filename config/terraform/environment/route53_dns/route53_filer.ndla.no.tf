@@ -1,5 +1,6 @@
 resource "aws_route53_zone" "filer-ndla-no" {
   name = "filer.ndla.no"
+  delegation_set_id = "${var.delegation_set_id}"
   count = "${var.env_name == "prod" ? 1 : 0}"
   comment = "filer.ndla.no"
   tags {
@@ -35,4 +36,3 @@ resource "aws_route53_record" "filer-ndla-no-A" {
   ttl = "3600"
   records = ["146.192.239.104"]
 }
-

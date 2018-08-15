@@ -24,6 +24,9 @@ permissions:
     mode: 400
 hooks:
   AfterInstall:
+    - location: scripts/remove_images.sh
+      timeout: 300
+      runas: ndla
     - location: scripts/load_image.sh
       timeout: 300
       runas: ndla

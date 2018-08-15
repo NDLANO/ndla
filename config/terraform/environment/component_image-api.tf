@@ -16,7 +16,9 @@ module "image-api-component" {
   component_name = "image-api"
   autoscaling_health_check_function = "${lookup(var.health_check_override_map, "image-api", "ELB")}" # Opportunity to override when deploying for the first time
   system_auth_instance_profile_id = "${aws_iam_instance_profile.searchcomponent_with_s3_instance_profile.id}"
-  instance_type = "t2.micro"
+
+  instance_type = "${var.env_name == "prod" || var.env_name == "staging" ? "t2.medium" : "t2.micro"}"
+  autoscaling_max_size = "${var.env_name == "prod" || var.env_name == "staging" ? "10" : "4"}"
 }
 
 module "image-api-autoscaling" {
@@ -24,6 +26,15 @@ module "image-api-autoscaling" {
   env_name = "${var.env_name}"
 
   component_name = "image-api"
+  autoscaling_group_instance_name = "${module.image-api-component.autoscaling_group_name}"
+}
+
+module "image-api-autoscaling-latency" {
+  source = "./autoscaling_scaling_rules"
+  env_name = "${var.env_name}"
+
+  component_name = "image-api-latency"
+  scaling_type = "latency"
   autoscaling_group_instance_name = "${module.image-api-component.autoscaling_group_name}"
 }
 
