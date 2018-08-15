@@ -120,22 +120,20 @@ class NDLASSHTunnel:
 
     def __wait_for_socket_to_open(self, retry=1):
         retry_limit = 20
+        for retry in range(retry_limit):
+            sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            result = sock.connect_ex((self.local_bind_address, self.local_bind_port))
+            sock.close()
 
-        if retry > retry_limit:
-            raise Exception("Socket for {tunnel} could not be connected to after {retries} retries...".format(
-                tunnel=self,
-                retries=retry))
+            if result == 0:
+                return True
 
-        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        result = sock.connect_ex((self.local_bind_address, self.local_bind_port))
-        sock.close()
+            sleep(0.3)
 
-        if result == 0:
-            return True
+        raise Exception("Socket for {tunnel} could not be connected to after {retries} retries...".format(
+            tunnel=self,
+            retries=retry))
 
-        sleep(0.3)
-
-        return self.__wait_for_socket_to_open(retry + 1)
 
     def __str__(self):
         return "Remote: {remote_addr}:{remote_port} -> Local: {local_addr}:{local_port}"\
