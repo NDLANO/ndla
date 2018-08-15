@@ -36,7 +36,7 @@ def index_search_api():
             "code": "error",
             "message": "Failed to index search-api. Response from server was '{}".format(response.text)
         }
-    return response.json()
+    return {"code": "success", "message": response.text}
 
 
 def create_attachment(clr, timestamp, title, text):
