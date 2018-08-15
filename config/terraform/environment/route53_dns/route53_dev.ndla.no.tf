@@ -1,5 +1,6 @@
 resource "aws_route53_zone" "dev-ndla-no" {
   name = "dev.ndla.no"
+  delegation_set_id = "${var.delegation_set_id}"
   count = "${var.env_name == "prod" ? 1 : 0}"
   comment = "dev.ndla.no"
   tags {
@@ -17,4 +18,3 @@ resource "aws_route53_record" "wildcard-dev-ndla-no-CNAME" {
   ttl = "3600"
   records = ["admin.ndla.no."]
 }
-
