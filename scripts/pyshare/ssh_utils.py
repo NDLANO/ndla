@@ -118,9 +118,10 @@ class NDLASSHTunnel:
         ssh_forwarding_option = ["-L", "%s:%d:%s:%d" % (self.local_bind_address, self.local_bind_port, remote_bind_address, remote_bind_port)]
         self.ssh_command = build_ssh_into_component_server_command(jumpserver["public_ip"], servers[0]["private_ip"], ["-N"] + ssh_forwarding_option)
 
-    def __wait_for_socket_to_open(self, retry=1):
+    def __wait_for_socket_to_open(self):
+        retry = 0
         retry_limit = 20
-        for retry in range(retry_limit):
+        for retry in range(1, retry_limit + 1):
             sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
             result = sock.connect_ex((self.local_bind_address, self.local_bind_port))
             sock.close()
@@ -133,7 +134,6 @@ class NDLASSHTunnel:
         raise Exception("Socket for {tunnel} could not be connected to after {retries} retries...".format(
             tunnel=self,
             retries=retry))
-
 
     def __str__(self):
         return "Remote: {remote_addr}:{remote_port} -> Local: {local_addr}:{local_port}"\
