@@ -6,6 +6,7 @@ import requests
 import shutil
 from tqdm import tqdm
 
+
 class ImageScaling:
     def __init__(self, settings):
         self.env = settings["env"]

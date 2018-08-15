@@ -3,11 +3,13 @@
 import argparse
 import sys
 from ndla_utils import autocomplete, check_deploy_branch
-from benchmarks import ImageScaling
+from benchmarks import ImageScaling, ArticleSearch
+
 
 def main(main_args):
     tasks = {
-        "imagescaling": ImageScaling
+        "imagescaling": ImageScaling,
+        "articlesearch": ArticleSearch
     }
 
     if '--complete' in main_args:
@@ -24,6 +26,7 @@ def main(main_args):
 
         group = parser.add_mutually_exclusive_group()
         group.add_argument("-t", "--threads", type=int, help="The number of threads to use")
+        group.add_argument("-r", "--requests-per-second", type=int, help="The number of requests per second to send")
 
         args = parser.parse_args(main_args[1:])
 
@@ -33,7 +36,8 @@ def main(main_args):
 
         settings = {
             "env": args.environment,
-            "threads": args.threads or 8
+            "threads": args.threads or 8,
+            "requests_per_second": args.requests_per_second or 10
         }
 
         return tasks[args.task](settings)
