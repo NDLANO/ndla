@@ -75,7 +75,7 @@ def lambda_handler(event, context):
         attachment = create_attachment(
             "#ff0000",
             time.time(),
-            "search-api",
+            "search-api {}".format(environ.get("NDLA_ENVIRONMENT")),
             status.get("message") or "Something went wrong when indexing...",
         )
         return send_slack(attachment)
