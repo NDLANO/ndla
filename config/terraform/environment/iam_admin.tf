@@ -7,6 +7,32 @@ resource "aws_iam_user" "users" {
   name = "${element(var.usernames, count.index)}"
 }
 
+resource "aws_iam_user" "arnes_billing_user" {
+  count = "${var.env_name == "prod" ? 1 : 0}"
+  name = "arne.lovold"
+}
+
+resource "aws_iam_user_policy" "billing_full_access" {
+  count = "${var.env_name == "prod" ? 1 : 0}"
+  name = "Billing_Full_Access"
+  user = "${aws_iam_user.arnes_billing_user.name}"
+
+  policy = <<POLICY
+{
+    "Version": "2012-10-17",
+    "Statement": {
+        "Effect": "Allow",
+        "Action": [
+            "aws-portal:*",
+            "cur:*",
+            "budgets:*"
+        ],
+        "Resource": "*"
+    }
+}
+POLICY
+}
+
 resource "aws_iam_group" "admin" {
   count = "${var.env_name == "test" ? 1 : 0}"
   name = "Administrators"
