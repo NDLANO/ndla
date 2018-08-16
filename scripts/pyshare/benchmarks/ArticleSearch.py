@@ -4,24 +4,31 @@ import time
 from termcolor import colored
 from tqdm import tqdm
 import random
+import datetime
+from Queue import Queue
+import json
 
 
 class ArticleSearch:
     def __init__(self, settings):
         self.env = settings["env"]
         self.rps = settings["requests_per_second"]
+        self.verbose = settings["verbose"]
 
         self.rf_bar = tqdm(position=2, desc=colored("RECEIVED FAILED", "red"))
         self.rs_bar = tqdm(position=1, desc=colored("RECEIVED SUCCESS", "green"))
-        self.sent_requests_pbar = tqdm(position=0, desc=colored("SENT", "blue"))
+        self.sr_bar = tqdm(position=0, desc=colored("SENT", "blue"))
+
+        self.bars = [self.rf_bar, self.rs_bar, self.sr_bar]
 
         self.cli = ArticleApiClient(self.env)
+        self.results_to_log = Queue()
 
     def __print_request(self, res):
         if res.status_code in range(200, 300):
             code = colored(res.status_code, 'green')
             self.rs_bar.update(1)
-        elif res.status_code in range(300, 400):
+        elif res.status_code in range(300, 500):
             code = colored(res.status_code, 'yellow')
             self.rs_bar.update(1)
         else:
@@ -31,8 +38,9 @@ class ArticleSearch:
         url_and_code = "{} -> {} ".format(res.url, code)
         out = url_and_code + res.text[:20].encode('utf-8')
 
-        if res.status_code not in range(200, 300):
+        if res.status_code not in range(200, 300) or self.verbose:
             tqdm.write(out)
+            self.results_to_log.put({'code': res.status_code, 'body': res.text})
 
     def __send_request(self):
         return self.cli.search_articles(random.randint(1, 100))
@@ -44,9 +52,30 @@ class ArticleSearch:
 
         try:
             while True:
+                map(lambda bar: bar.refresh(), self.bars)
                 if self.rps > 0:
                     p.apply_async(self.__send_request, (), callback=self.__print_request)
-                    self.sent_requests_pbar.update(1)
+                    self.sr_bar.update(1)
                     time.sleep(1.0/self.rps)
         except KeyboardInterrupt:
+            map(lambda bar: bar.clear(), self.bars)
+            map(lambda bar: bar.close(), self.bars)
+
+            print("Closing thread pool...")
+            p.close()
+            print("Terminating thread pool...")
             p.terminate()
+            print("Thread pool closed...")
+
+            result_list = []
+            while not self.results_to_log.empty():
+                result_list.append(self.results_to_log.get(timeout=10))
+
+            if result_list:
+                timestamp = datetime.datetime.now().strftime("%d%m%Y-%H%M") + "-"
+                log_file_name = "{}-articlesearch-benchmarking-results.json".format(timestamp)
+
+                with open(log_file_name, 'w') as ef:
+                    json.dump(result_list, ef)
+            else:
+                print("Nothing to log :)")

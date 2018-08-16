@@ -23,6 +23,7 @@ def main(main_args):
         parser = argparse.ArgumentParser(description='Benchmark ndla services')
         parser.add_argument("task", help="The task to perform (%s)" % (" or ".join(tasks.keys())))
         parser.add_argument("environment", help="The target environment")
+        parser.add_argument("-v", "--verbose", action="store_true", help="More verbose logging")
 
         group = parser.add_mutually_exclusive_group()
         group.add_argument("-t", "--threads", type=int, help="The number of threads to use")
@@ -37,7 +38,8 @@ def main(main_args):
         settings = {
             "env": args.environment,
             "threads": args.threads or 8,
-            "requests_per_second": args.requests_per_second or 10
+            "requests_per_second": args.requests_per_second or 10,
+            "verbose": args.verbose
         }
 
         return tasks[args.task](settings)
