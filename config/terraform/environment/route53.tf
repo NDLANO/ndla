@@ -65,6 +65,43 @@ resource "aws_route53_zone" "private" {
   }
 }
 
+# Add NS to base zone
+resource "aws_route53_record" "api-ndla-no-NS" {
+  zone_id = "${element(module.route53_dns.ndla-no_zone_id, 0)}"
+  count = "${var.env_name == "prod" ? 1 : 0}"
+  name = "${aws_route53_zone.public.name}."
+  type = "NS"
+  ttl = "3600"
+  records = [ "${aws_route53_zone.public.name_servers}" ]
+}
+
+resource "aws_route53_record" "beta-ndla-no-NS" {
+  zone_id = "${element(module.route53_dns.ndla-no_zone_id, 0)}"
+  count = "${var.env_name == "prod" ? 1 : 0}"
+  name = "${aws_route53_zone.beta.name}."
+  type = "NS"
+  ttl = "3600"
+  records = [ "${aws_route53_zone.beta.name_servers}" ]
+}
+
+resource "aws_route53_record" "beta_sti-ndla-no-NS" {
+  zone_id = "${element(module.route53_dns.ndla-no_zone_id, 0)}"
+  count = "${var.env_name == "prod" ? 1 : 0}"
+  name = "${aws_route53_zone.beta_sti.name}."
+  type = "NS"
+  ttl = "3600"
+  records = [ "${aws_route53_zone.beta_sti.name_servers}" ]
+}
+
+resource "aws_route53_record" "liste-ndla-no-NS" {
+  zone_id = "${element(module.route53_dns.ndla-no_zone_id, 0)}"
+  count = "${var.env_name == "prod" ? 1 : 0}"
+  name = "${aws_route53_zone.liste.name}."
+  type = "NS"
+  ttl = "3600"
+  records = [ "${aws_route53_zone.liste.name_servers}" ]
+}
+
 output "public_dns_name" {
   value = "${aws_route53_zone.public.name}"
 }

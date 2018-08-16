@@ -1,6 +1,5 @@
 resource "aws_route53_zone" "ndla-no" {
   name = "ndla.no"
-  delegation_set_id = "${var.delegation_set_id}"
   count = "${var.env_name == "prod" ? 1 : 0}"
   comment = "ndla.no"
   tags {
@@ -8,15 +7,6 @@ resource "aws_route53_zone" "ndla-no" {
     Environment = "${var.env_name}"
     Name = "ndla.no"
   }
-}
-
-resource "aws_route53_record" "ny-ndla-no-A" {
-  zone_id = "${aws_route53_zone.ndla-no.zone_id}"
-  count = "${var.env_name == "prod" ? 1 : 0}"
-  name = "ny.ndla.no."
-  type = "A"
-  ttl = "3600"
-  records = ["193.169.42.69"]
 }
 
 resource "aws_route53_record" "smtpapi-_domainkey-ndla-no-TXT" {
@@ -190,15 +180,6 @@ resource "aws_route53_record" "h5p-test-ndla-no-CNAME" {
   records = ["facadeapi-test-2055867592.eu-west-1.elb.amazonaws.com."]
 }
 
-resource "aws_route53_record" "tokt-ndla-no-CNAME" {
-  zone_id = "${aws_route53_zone.ndla-no.zone_id}"
-  count = "${var.env_name == "prod" ? 1 : 0}"
-  name = "tokt.ndla.no."
-  type = "CNAME"
-  ttl = "3600"
-  records = ["transatlanticseaexpedition.wips.no."]
-}
-
 resource "aws_route53_record" "contacts-ndla-no-CNAME" {
   zone_id = "${aws_route53_zone.ndla-no.zone_id}"
   count = "${var.env_name == "prod" ? 1 : 0}"
@@ -290,24 +271,6 @@ resource "aws_route53_record" "calendar-ndla-no-CNAME" {
   type = "CNAME"
   ttl = "3600"
   records = ["ghs.google.com."]
-}
-
-resource "aws_route53_record" "www-ftp-ndla-no-A" {
-  zone_id = "${aws_route53_zone.ndla-no.zone_id}"
-  count = "${var.env_name == "prod" ? 1 : 0}"
-  name = "www.ftp.ndla.no."
-  type = "A"
-  ttl = "3600"
-  records = ["63.247.140.181"]
-}
-
-resource "aws_route53_record" "ftp-ndla-no-A" {
-  zone_id = "${aws_route53_zone.ndla-no.zone_id}"
-  count = "${var.env_name == "prod" ? 1 : 0}"
-  name = "ftp.ndla.no."
-  type = "A"
-  ttl = "3600"
-  records = ["63.247.140.181"]
 }
 
 resource "aws_route53_record" "grep-ndla-no-CNAME" {
@@ -601,24 +564,6 @@ resource "aws_route53_record" "store-ndla-no-A" {
   records = ["146.192.239.104"]
 }
 
-resource "aws_route53_record" "www-nettskole-ndla-no-CNAME" {
-  zone_id = "${aws_route53_zone.ndla-no.zone_id}"
-  count = "${var.env_name == "prod" ? 1 : 0}"
-  name = "www.nettskole.ndla.no."
-  type = "CNAME"
-  ttl = "3600"
-  records = ["transatlanticseaexpedition.wips.no."]
-}
-
-resource "aws_route53_record" "nettskole-ndla-no-CNAME" {
-  zone_id = "${aws_route53_zone.ndla-no.zone_id}"
-  count = "${var.env_name == "prod" ? 1 : 0}"
-  name = "nettskole.ndla.no."
-  type = "CNAME"
-  ttl = "3600"
-  records = ["transatlanticseaexpedition.wips.no."]
-}
-
 resource "aws_route53_record" "skole-ndla-no-A" {
   zone_id = "${aws_route53_zone.ndla-no.zone_id}"
   count = "${var.env_name == "prod" ? 1 : 0}"
@@ -871,15 +816,6 @@ resource "aws_route53_record" "topic-ndla-no-CNAME" {
   records = ["revproxy1.ndla.no."]
 }
 
-resource "aws_route53_record" "trac-ndla-no-CNAME" {
-  zone_id = "${aws_route53_zone.ndla-no.zone_id}"
-  count = "${var.env_name == "prod" ? 1 : 0}"
-  name = "trac.ndla.no."
-  type = "CNAME"
-  ttl = "3600"
-  records = ["admin.ndla.no."]
-}
-
 resource "aws_route53_record" "cdntest-c-ndla-no-CNAME" {
   zone_id = "${aws_route53_zone.ndla-no.zone_id}"
   count = "${var.env_name == "prod" ? 1 : 0}"
@@ -925,24 +861,6 @@ resource "aws_route53_record" "cdn-b-ndla-no-CNAME" {
   records = ["cdn.ndla.no."]
 }
 
-resource "aws_route53_record" "www-jira-ndla-no-A" {
-  zone_id = "${aws_route53_zone.ndla-no.zone_id}"
-  count = "${var.env_name == "prod" ? 1 : 0}"
-  name = "www.jira.ndla.no."
-  type = "A"
-  ttl = "3600"
-  records = ["63.247.140.181"]
-}
-
-resource "aws_route53_record" "jira-ndla-no-A" {
-  zone_id = "${aws_route53_zone.ndla-no.zone_id}"
-  count = "${var.env_name == "prod" ? 1 : 0}"
-  name = "jira.ndla.no."
-  type = "A"
-  ttl = "3600"
-  records = ["63.247.140.181"]
-}
-
 resource "aws_route53_record" "xn--sk-lka-ndla-no-CNAME" {
   zone_id = "${aws_route53_zone.ndla-no.zone_id}"
   count = "${var.env_name == "prod" ? 1 : 0}"
@@ -977,15 +895,6 @@ resource "aws_route53_record" "f893fde9b029b8b43f3c45f6799d6fb7-ndla-no-CNAME" {
   type = "CNAME"
   ttl = "3600"
   records = ["verify.bing.com."]
-}
-
-resource "aws_route53_record" "dns3-ndla-no-A" {
-  zone_id = "${aws_route53_zone.ndla-no.zone_id}"
-  count = "${var.env_name == "prod" ? 1 : 0}"
-  name = "dns3.ndla.no."
-  type = "A"
-  ttl = "3600"
-  records = ["91.123.200.230"]
 }
 
 resource "aws_route53_record" "frontend2-ndla-no-CNAME" {
