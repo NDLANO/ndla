@@ -7,6 +7,7 @@ import random
 import datetime
 from Queue import Queue
 import json
+import os
 
 
 class ArticleSearch:
@@ -15,14 +16,25 @@ class ArticleSearch:
         self.rps = settings["requests_per_second"]
         self.verbose = settings["verbose"]
 
+        self.rps_bar = tqdm(position=3, bar_format="{desc}", total=1)
         self.rf_bar = tqdm(position=2, desc=colored("RECEIVED FAILED", "red"))
         self.rs_bar = tqdm(position=1, desc=colored("RECEIVED SUCCESS", "green"))
         self.sr_bar = tqdm(position=0, desc=colored("SENT", "blue"))
 
-        self.bars = [self.rf_bar, self.rs_bar, self.sr_bar]
+        self.bars = [self.rf_bar, self.rs_bar, self.sr_bar, self.rps_bar]
 
         self.cli = ArticleApiClient(self.env)
         self.results_to_log = Queue()
+
+    def __update_rps(self):
+        new_rps = None
+        if os.path.exists("./rps"):
+            try:
+                with open('rps', 'r') as rpsf:
+                    new_rps = int(rpsf.read())
+            finally:
+                self.rps = new_rps or self.rps
+                self.rps_bar.set_description_str("Current rps setting: {}".format(self.rps))
 
     def __print_request(self, res):
         if res.status_code in range(200, 300):
@@ -56,14 +68,14 @@ class ArticleSearch:
                 if self.rps > 0:
                     p.apply_async(self.__send_request, (), callback=self.__print_request)
                     self.sr_bar.update(1)
-                    time.sleep(1.0/self.rps)
+                    time.sleep(1.0 / self.rps)
+                self.__update_rps()
         except KeyboardInterrupt:
             map(lambda bar: bar.clear(), self.bars)
             map(lambda bar: bar.close(), self.bars)
 
             print("Closing thread pool...")
             p.close()
-            print("Terminating thread pool...")
             p.terminate()
             print("Thread pool closed...")
 

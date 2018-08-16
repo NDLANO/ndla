@@ -27,7 +27,11 @@ def main(main_args):
 
         group = parser.add_mutually_exclusive_group()
         group.add_argument("-t", "--threads", type=int, help="The number of threads to use")
-        group.add_argument("-r", "--requests-per-second", type=int, help="The number of requests per second to send")
+        group.add_argument("-r", "--requests-per-second", type=int, help="""The number of requests to send per second.
+                                                                            This can be overridden with specifying a
+                                                                            file called 'rps' with only an integer in
+                                                                            the same folder as the command is executed.
+                                                                            """)
 
         args = parser.parse_args(main_args[1:])
 
