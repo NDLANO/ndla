@@ -36,7 +36,7 @@ def index_search_api():
             "code": "error",
             "message": "Failed to index search-api. Response from server was '{}".format(response.text)
         }
-    return response.json()
+    return {"code": "success", "message": response.text}
 
 
 def create_attachment(clr, timestamp, title, text):
@@ -75,7 +75,7 @@ def lambda_handler(event, context):
         attachment = create_attachment(
             "#ff0000",
             time.time(),
-            "search-api",
+            "search-api {}".format(environ.get("NDLA_ENVIRONMENT")),
             status.get("message") or "Something went wrong when indexing...",
         )
         return send_slack(attachment)
