@@ -31,20 +31,8 @@ module "ndla-frontend-autoscaling" {
 }
 
 # If prod, map it to root of domain as well
-resource "aws_route53_record" "friendly_record" {
-  count = "${var.env_name == "prod" ? 1 : 0}"
-  zone_id = "${element(module.route53_dns.ndla-no_zone_id, 0)}"
-  name    = "www"
-  type    = "A"
-
-  alias {
-    name                   = "${module.ndla-frontend-component.elb_dns_name}"
-    zone_id                = "${module.ndla-frontend-component.elb_dns_zone_id}"
-    evaluate_target_health = true
-  }
-}
-
-resource "aws_route53_record" "friendly_root_record" {
+# MUST be added when going live
+/*resource "aws_route53_record" "ndla-no-A" {
   count = "${var.env_name == "prod" ? 1 : 0}"
   zone_id = "${element(module.route53_dns.ndla-no_zone_id, 0)}"
   name    = ""
@@ -55,8 +43,9 @@ resource "aws_route53_record" "friendly_root_record" {
     zone_id                = "${module.ndla-frontend-component.elb_dns_zone_id}"
     evaluate_target_health = true
   }
-}
+}*/
 
+# Can be removed when going live
 resource "aws_route53_record" "beta" {
   count = "${var.env_name == "prod" ? 1 : 0}"
   zone_id = "${aws_route53_zone.beta.id}"

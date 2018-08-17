@@ -26,3 +26,17 @@ module "frontpage-import-validation-component" {
   health_port_and_endpoint = "HTTPS:80/health"
   forward_https = "true"
 }
+
+# Can be added when going live.
+/*resource "aws_route53_record" "import" {
+  count = "${var.env_name == "prod" ? 1 : 0}"
+  zone_id = "${element(module.route53_dns.ndla-no_zone_id, 0)}"
+  name    = "import"
+  type    = "A"
+
+  alias {
+    name                   = "${module.learningpath-frontend-component.elb_dns_name}"
+    zone_id                = "${module.learningpath-frontend-component.elb_dns_zone_id}"
+    evaluate_target_health = true
+  }
+}*/
