@@ -8,9 +8,10 @@ module "publish_articles_function" {
   entry_point = "publish_articles.lambda_handler"
   timeout = 300
   environemnt_vars = {
-    SLACK_TOKEN = "***REMOVED***"
-    NDLA_CLIENT_ID = "***REMOVED***"
-    NDLA_CLIENT_SECRET = "***REMOVED***"
+    SLACK_TOKEN = "***REMOVED***",
+    NDLA_CLIENT_ID = "***REMOVED***",
+    NDLA_CLIENT_SECRET = "***REMOVED***",
+    NDLA_ENVIRONMENT = "${var.env_name}",
   }
   subnet_ids = ["${aws_subnet.private_a.id}", "${aws_subnet.private_b.id}"]
   security_group_ids = ["${module.draft-api-component.instance_security_group_id}"]
