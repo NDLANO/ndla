@@ -19,9 +19,7 @@ module "ndla-frontend-component" {
   route53_public_url_name = "www"
   autoscaling_health_check_function = "${lookup(var.health_check_override_map, "ndla-frontend", "ELB")}" # Opportunity to override when deploying for the first time
   system_auth_instance_profile_id = "${aws_iam_instance_profile.nonsearch_component_instance_profile.id}"
-  certificate_name = "ndla-frontend.${local.domain_with_env}api.ndla.no"
-  additional_domains = "${local.additional_domains}"
-  additional_zoneids = "${local.additional_zoneids}"
+  certificate_arn = "${aws_acm_certificate.cert.arn}"
 }
 
 module "ndla-frontend-autoscaling" {

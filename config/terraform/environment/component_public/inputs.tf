@@ -34,8 +34,6 @@ variable "codedeploy_auth_role" {}
 variable "poor_mans_module_count" { default = 1 }
 
 # Certificate info
-variable "certificate_name" {}
-variable "additional_domains" { type = "map" }
-variable "additional_zoneids" { type = "map" }
+variable "certificate_arn" {}
 
 variable "forward_https" { default = false }
