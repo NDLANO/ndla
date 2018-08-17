@@ -14,5 +14,7 @@
 /general_environment/NDLA_ROOT.pem
 /environments
 /config/terraform/environment/scripts/*.zip
+/config/terraform/environment/scripts/index_searchapi/*
+/config/terraform/environment/scripts/publish_articles/*
 /scripts/pyshare/auth0/auth0_management_secrets.env
 config/terraform/environment/.terraform
