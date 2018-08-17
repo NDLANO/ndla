@@ -5,14 +5,8 @@ class ArticleApiClient(ApiClientBase):
     def __init__(self, env):
         ApiClientBase.__init__(self, env)
 
-        self.__content = {}
-
     def __get_content(self, article_id, lang):
-        if article_id in self.__content:
-            return self.__content[article_id]
-
-        c = self.__content[article_id] = self.get("/article-api/v2/articles/{}".format(article_id), {"language": lang})
-        return c
+        return self.get("/article-api/v2/articles/{}".format(article_id), {"language": lang})
 
     def __get_by_language(self, lst, lang):
         return next((obj for obj in lst if obj["language"] == lang), None)
