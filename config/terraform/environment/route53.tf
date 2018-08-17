@@ -65,6 +65,28 @@ resource "aws_route53_zone" "private" {
   }
 }
 
+# Wildcard-certificate
+resource "aws_acm_certificate" "cert" {
+  domain_name = "*.${replace("${var.env_name}.api.ndla.no", "prod.", "")}"
+  subject_alternative_names = ["${replace("${var.env_name}.api.ndla.no", "prod.", "")}"]
+  validation_method = "DNS"
+}
+
+resource "aws_route53_record" "cert_validation" {
+  name = "${aws_acm_certificate.cert.domain_validation_options.0.resource_record_name}"
+  type = "${aws_acm_certificate.cert.domain_validation_options.0.resource_record_type}"
+
+  # Look up zone_id for the domain. Default to var.route53_public_zone_id
+  zone_id = "${aws_route53_zone.public.zone_id}"
+  records = ["${aws_acm_certificate.cert.domain_validation_options.0.resource_record_value}"]
+  ttl = 60
+}
+
+resource "aws_acm_certificate_validation" "cert_validation" {
+  certificate_arn = "${aws_acm_certificate.cert.arn}"
+  validation_record_fqdns = ["${aws_route53_record.cert_validation.fqdn}"]
+}
+
 # Add NS to base zone
 resource "aws_route53_record" "api-ndla-no-NS" {
   zone_id = "${element(module.route53_dns.ndla-no_zone_id, 0)}"

@@ -281,6 +281,21 @@ resource "aws_route53_record" "instance" {
     evaluate_target_health = true
   }
 }
+
+# Friendly urls
+resource "aws_route53_record" "friendly" {
+  count = "${var.poor_mans_module_count}"
+  zone_id = "${var.route53_public_zone_id}"
+  name    = "${var.route53_public_url_name}"
+  type    = "A"
+
+  alias {
+    name                   = "${aws_elb.instance.dns_name}"
+    zone_id                = "${aws_elb.instance.zone_id}"
+    evaluate_target_health = true
+  }
+}
+
 # If proxy component, maps it to root of domain as well
 resource "aws_route53_record" "root_record" {
   count = "${var.component_name == "api-gateway" ? 1 : 0}"
