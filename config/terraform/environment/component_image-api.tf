@@ -18,7 +18,6 @@ module "image-api-component" {
   system_auth_instance_profile_id = "${aws_iam_instance_profile.searchcomponent_with_s3_instance_profile.id}"
 
   instance_type = "${var.env_name == "prod" || var.env_name == "staging" ? "t2.medium" : "t2.micro"}"
-  autoscaling_max_size = "${var.env_name == "prod" || var.env_name == "staging" ? "10" : "4"}"
 }
 
 module "image-api-autoscaling" {

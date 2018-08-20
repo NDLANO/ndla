@@ -1,6 +1,7 @@
 from ApiClientBase import ApiClientBase, InternApiClientBase
 from ..ndla_utils import fail_with_message
 
+
 class ArticleApiClient(ApiClientBase):
     def __init__(self, env):
         ApiClientBase.__init__(self, env)
@@ -50,8 +51,14 @@ class ArticleApiClient(ApiClientBase):
                     language_dict[lang] = c.json().get("title", {}).get("title")
         return language_dict
 
-    def search_articles(self, page, page_size=100):
-        c = self.get("/article-api/v2/articles/", params={"language": "all", "page-size": page_size, "page": page})
+    def search_articles(self, query, page, page_size=100):
+        c = self.get("/article-api/v2/articles/",
+                     params={
+                         "language": "all",
+                         "page-size": page_size,
+                         "page": page,
+                         "query": query
+                     })
         return c
 
 
