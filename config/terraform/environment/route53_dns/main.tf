@@ -72,3 +72,7 @@ resource "aws_route53_record" "test3-ndla-no-NS" {
 output "ndla-no_zone_id" {
   value = "${aws_route53_zone.ndla-no.*.zone_id}"
 }
+
+output "ndla-no_certificate_arn" {
+  value = "${aws_acm_certificate.cert.arn}"
+}
