@@ -250,7 +250,7 @@ resource "aws_route53_record" "instance" {
 
 # Friendly urls
 resource "aws_route53_record" "friendly" {
-  count = "${var.poor_mans_module_count}"
+  count = "${var.friendly_url_name != "" ? 1 : 0}"
   zone_id = "${var.route53_public_zone_id}"
   name    = "${var.friendly_url_name}"
   type    = "A"
