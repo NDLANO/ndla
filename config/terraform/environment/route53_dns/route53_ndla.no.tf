@@ -451,7 +451,6 @@ resource "aws_route53_record" "feedback-ndla-no-CNAME" {
   records = ["revproxy1.ndla.no."]
 }
 
-# MUST be removed when going live
 resource "aws_route53_record" "sti-ndla-no-A" {
   zone_id = "${aws_route53_zone.ndla-no.zone_id}"
   count = "${var.env_name == "prod" ? 1 : 0}"
