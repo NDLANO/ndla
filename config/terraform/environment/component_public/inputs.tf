@@ -14,6 +14,7 @@ variable "public_subnets" {}
 variable "route53_private_zone_id" {}
 variable "route53_public_zone_id" {}
 variable "route53_public_zone_name" {}
+variable "friendly_url_name" { default = "" }
 
 # Autoscaling
 variable "autoscaling_max_size" { default = 4 }
@@ -33,8 +34,6 @@ variable "codedeploy_auth_role" {}
 variable "poor_mans_module_count" { default = 1 }
 
 # Certificate info
-variable "certificate_name" {}
-variable "additional_domains" { type = "map" }
-variable "additional_zoneids" { type = "map" }
+variable "certificate_arn" {}
 
 variable "forward_https" { default = false }

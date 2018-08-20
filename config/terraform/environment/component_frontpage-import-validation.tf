@@ -18,12 +18,24 @@ module "frontpage-import-validation-component" {
   component_name = "frontpage-import-validation"
   autoscaling_health_check_function = "${lookup(var.health_check_override_map, "frontpage-import-validation", "ELB")}" # Opportunity to override when deploying for the first time
   system_auth_instance_profile_id = "${aws_iam_instance_profile.nonsearch_component_instance_profile.id}"
-  certificate_name = "frontpage-import-validation.${local.domain_with_env}api.ndla.no"
-  additional_domains = "${local.additional_domains}"
-  additional_zoneids = "${local.additional_zoneids}"
+  certificate_arn = "${aws_acm_certificate.cert.arn}"
   poor_mans_module_count = "${var.env_name == "test" ? 1 : 0}"
   autoscaling_min_size = 1
   autoscaling_max_size = 1
   health_port_and_endpoint = "HTTPS:80/health"
   forward_https = "true"
 }
+
+# Can be added when going live.
+/*resource "aws_route53_record" "import" {
+  count = "${var.env_name == "prod" ? 1 : 0}"
+  zone_id = "${element(module.route53_dns.ndla-no_zone_id, 0)}"
+  name    = "import"
+  type    = "A"
+
+  alias {
+    name                   = "${module.learningpath-frontend-component.elb_dns_name}"
+    zone_id                = "${module.learningpath-frontend-component.elb_dns_zone_id}"
+    evaluate_target_health = true
+  }
+}*/

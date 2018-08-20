@@ -1,5 +1,6 @@
 resource "aws_route53_delegation_set" "main" {}
 
+# Can be removed when going live
 resource "aws_route53_zone" "beta_sti" {
   count = "${var.env_name == "prod" ? 1 : 0}"
   name = "beta.sti.ndla.no"
@@ -14,6 +15,7 @@ resource "aws_route53_zone" "beta_sti" {
 
 }
 
+# Can be removed when going live
 resource "aws_route53_zone" "beta" {
   count = "${var.env_name == "prod" ? 1 : 0}"
   name = "beta.ndla.no"
@@ -27,6 +29,7 @@ resource "aws_route53_zone" "beta" {
   }
 }
 
+# Can be removed when going live
 resource "aws_route53_zone" "liste" {
   count = "${var.env_name == "prod" ? 1 : 0}"
   name = "liste.ndla.no"
@@ -65,6 +68,28 @@ resource "aws_route53_zone" "private" {
   }
 }
 
+# Wildcard-certificate
+resource "aws_acm_certificate" "cert" {
+  domain_name = "*.${replace("${var.env_name}.api.ndla.no", "prod.", "")}"
+  subject_alternative_names = ["${replace("${var.env_name}.api.ndla.no", "prod.", "")}"]
+  validation_method = "DNS"
+}
+
+resource "aws_route53_record" "cert_validation" {
+  name = "${aws_acm_certificate.cert.domain_validation_options.0.resource_record_name}"
+  type = "${aws_acm_certificate.cert.domain_validation_options.0.resource_record_type}"
+
+  # Look up zone_id for the domain. Default to var.route53_public_zone_id
+  zone_id = "${aws_route53_zone.public.zone_id}"
+  records = ["${aws_acm_certificate.cert.domain_validation_options.0.resource_record_value}"]
+  ttl = 60
+}
+
+resource "aws_acm_certificate_validation" "cert_validation" {
+  certificate_arn = "${aws_acm_certificate.cert.arn}"
+  validation_record_fqdns = ["${aws_route53_record.cert_validation.fqdn}"]
+}
+
 # Add NS to base zone
 resource "aws_route53_record" "api-ndla-no-NS" {
   zone_id = "${element(module.route53_dns.ndla-no_zone_id, 0)}"
@@ -75,6 +100,7 @@ resource "aws_route53_record" "api-ndla-no-NS" {
   records = [ "${aws_route53_zone.public.name_servers}" ]
 }
 
+# Can be removed when going live
 resource "aws_route53_record" "beta-ndla-no-NS" {
   zone_id = "${element(module.route53_dns.ndla-no_zone_id, 0)}"
   count = "${var.env_name == "prod" ? 1 : 0}"
@@ -84,6 +110,7 @@ resource "aws_route53_record" "beta-ndla-no-NS" {
   records = [ "${aws_route53_zone.beta.name_servers}" ]
 }
 
+# Can be removed when going live
 resource "aws_route53_record" "beta_sti-ndla-no-NS" {
   zone_id = "${element(module.route53_dns.ndla-no_zone_id, 0)}"
   count = "${var.env_name == "prod" ? 1 : 0}"
@@ -93,6 +120,7 @@ resource "aws_route53_record" "beta_sti-ndla-no-NS" {
   records = [ "${aws_route53_zone.beta_sti.name_servers}" ]
 }
 
+# Can be removed when going live
 resource "aws_route53_record" "liste-ndla-no-NS" {
   zone_id = "${element(module.route53_dns.ndla-no_zone_id, 0)}"
   count = "${var.env_name == "prod" ? 1 : 0}"

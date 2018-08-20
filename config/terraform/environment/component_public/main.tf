@@ -86,40 +86,6 @@ resource "aws_autoscaling_notification" "slack_autoscaling_notifier" {
 }
 
 #
-# DNS validation of ACM certificates.
-#
-
-locals {
-  lookup_variable = "${format("%s.%s", var.component_name, var.env_name)}"
-  domain_list = "${compact(split(",",lookup(var.additional_domains, local.lookup_variable, "")))}" # List of additional domains
-  zoneid_list = "${compact(split(",",lookup(var.additional_zoneids, local.lookup_variable, "")))}" # List of zoneids for the additional domains
-  domain_to_zoneid = "${zipmap(local.domain_list, local.zoneid_list)}"
-}
-
-resource "aws_acm_certificate" "cert" {
-  count = "${var.poor_mans_module_count}"
-  domain_name = "${var.certificate_name}"
-  subject_alternative_names = "${local.domain_list}"
-  validation_method = "DNS"
-}
-
-resource "aws_route53_record" "cert_validation" {
-  count = "${var.poor_mans_module_count == 0 ? 0 : length(local.domain_list) + 1}" # One record for each additional domain + one for the main domain
-  name = "${lookup(aws_acm_certificate.cert.domain_validation_options[count.index], "resource_record_name")}"
-  type = "${lookup(aws_acm_certificate.cert.domain_validation_options[count.index], "resource_record_type")}"
-
-  # Look up zone_id for the domain. Default to var.route53_public_zone_id
-  zone_id = "${lookup(local.domain_to_zoneid, lookup(aws_acm_certificate.cert.domain_validation_options[count.index], "domain_name"), var.route53_public_zone_id)}"
-  records = ["${lookup(aws_acm_certificate.cert.domain_validation_options[count.index], "resource_record_value")}"]
-  ttl = 60
-}
-
-resource "aws_acm_certificate_validation" "cert_validation" {
-  count = "${var.poor_mans_module_count}"
-  certificate_arn = "${aws_acm_certificate.cert.arn}"
-}
-
-#
 # ELB for autoscaling group
 #
 
@@ -147,7 +113,7 @@ resource "aws_elb" "instance" {
     instance_protocol = "${var.forward_https == "true" ? "https" : "http" }"
     lb_port           = 443
     lb_protocol       = "https"
-    ssl_certificate_id = "${aws_acm_certificate_validation.cert_validation.certificate_arn}"
+    ssl_certificate_id = "${var.certificate_arn}"
   }
 
   health_check {
@@ -281,6 +247,21 @@ resource "aws_route53_record" "instance" {
     evaluate_target_health = true
   }
 }
+
+# Friendly urls
+resource "aws_route53_record" "friendly" {
+  count = "${var.friendly_url_name != "" ? 1 : 0}"
+  zone_id = "${var.route53_public_zone_id}"
+  name    = "${var.friendly_url_name}"
+  type    = "A"
+
+  alias {
+    name                   = "${aws_elb.instance.dns_name}"
+    zone_id                = "${aws_elb.instance.zone_id}"
+    evaluate_target_health = true
+  }
+}
+
 # If proxy component, maps it to root of domain as well
 resource "aws_route53_record" "root_record" {
   count = "${var.component_name == "api-gateway" ? 1 : 0}"

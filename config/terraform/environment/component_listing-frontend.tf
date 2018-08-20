@@ -16,11 +16,10 @@ module "listing-frontend-component" {
   codedeploy_auth_role = "${aws_iam_role.codedeploy_service_role.arn}"
 
   component_name = "listing-frontend"
+  friendly_url_name = "liste"
   autoscaling_health_check_function = "${lookup(var.health_check_override_map, "listing-frontend", "ELB")}" # Opportunity to override when deploying for the first time
   system_auth_instance_profile_id = "${aws_iam_instance_profile.nonsearch_component_instance_profile.id}"
-  certificate_name = "listing-frontend.${local.domain_with_env}api.ndla.no"
-  additional_domains = "${local.additional_domains}"
-  additional_zoneids = "${local.additional_zoneids}"
+  certificate_arn = "${aws_acm_certificate.cert.arn}"
 }
 
 module "listing-frontend-autoscaling" {
@@ -31,6 +30,7 @@ module "listing-frontend-autoscaling" {
   autoscaling_group_instance_name = "${module.listing-frontend-component.autoscaling_group_name}"
 }
 
+# Can be moved to ndla.no zone
 resource "aws_route53_record" "liste" {
   count = "${var.env_name == "prod" ? 1 : 0}"
   zone_id = "${aws_route53_zone.liste.id}"
