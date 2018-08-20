@@ -14,7 +14,7 @@ variable "public_subnets" {}
 variable "route53_private_zone_id" {}
 variable "route53_public_zone_id" {}
 variable "route53_public_zone_name" {}
-variable "route53_public_url_name" { default = "" }
+variable "friendly_url_name" { default = "" }
 
 # Autoscaling
 variable "autoscaling_max_size" { default = 4 }

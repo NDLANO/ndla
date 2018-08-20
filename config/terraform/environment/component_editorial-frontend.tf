@@ -16,7 +16,7 @@ module "editorial-frontend-component" {
   codedeploy_auth_role = "${aws_iam_role.codedeploy_service_role.arn}"
 
   component_name = "editorial-frontend"
-  route53_public_url_name = "red"
+  friendly_url_name = "red"
   autoscaling_health_check_function = "${lookup(var.health_check_override_map, "editorial-frontend", "ELB")}" # Opportunity to override when deploying for the first time
   system_auth_instance_profile_id = "${aws_iam_instance_profile.nonsearch_component_instance_profile.id}"
   certificate_arn = "${aws_acm_certificate.cert.arn}"
@@ -30,7 +30,7 @@ module "editorial-frontend-autoscaling" {
   autoscaling_group_instance_name = "${module.editorial-frontend-component.autoscaling_group_name}"
 }
 
-# Can be added when going live. 
+# Can be added when going live.
 /*resource "aws_route53_record" "red" {
   count = "${var.env_name == "prod" ? 1 : 0}"
   zone_id = "${element(module.route53_dns.ndla-no_zone_id, 0)}"

@@ -16,7 +16,7 @@ module "api-gateway-component" {
   codedeploy_auth_role = "${aws_iam_role.codedeploy_service_role.arn}"
 
   component_name = "api-gateway"
-  route53_public_url_name = "api"
+  friendly_url_name = "api"
   autoscaling_health_check_function = "${lookup(var.health_check_override_map, "api-gateway", "ELB")}" # Opportunity to override when deploying for the first time
   health_port_and_endpoint = "HTTP:8001/status"
   system_auth_instance_profile_id = "${aws_iam_instance_profile.elb_certificatemanagement_with_s3_instance_profile.id}"

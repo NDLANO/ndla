@@ -252,7 +252,7 @@ resource "aws_route53_record" "instance" {
 resource "aws_route53_record" "friendly" {
   count = "${var.poor_mans_module_count}"
   zone_id = "${var.route53_public_zone_id}"
-  name    = "${var.route53_public_url_name}"
+  name    = "${var.friendly_url_name}"
   type    = "A"
 
   alias {
