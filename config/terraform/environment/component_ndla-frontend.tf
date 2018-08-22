@@ -31,31 +31,3 @@ module "ndla-frontend-autoscaling" {
   autoscaling_group_instance_name = "${module.ndla-frontend-component.autoscaling_group_name}"
 }
 
-# If prod, map it to root of domain as well
-# MUST be added when going live
-/*resource "aws_route53_record" "ndla-no-A" {
-  count = "${var.env_name == "prod" ? 1 : 0}"
-  zone_id = "${element(module.route53_dns.ndla-no_zone_id, 0)}"
-  name    = ""
-  type    = "A"
-
-  alias {
-    name                   = "${module.ndla-frontend-component.elb_dns_name}"
-    zone_id                = "${module.ndla-frontend-component.elb_dns_zone_id}"
-    evaluate_target_health = true
-  }
-}*/
-
-# Can be removed when going live
-resource "aws_route53_record" "beta" {
-  count = "${var.env_name == "prod" ? 1 : 0}"
-  zone_id = "${aws_route53_zone.beta.id}"
-  name    = "beta.ndla.no"
-  type    = "A"
-
-  alias {
-    name                   = "${module.ndla-frontend-component.elb_dns_name}"
-    zone_id                = "${module.ndla-frontend-component.elb_dns_zone_id}"
-    evaluate_target_health = true
-  }
-}
