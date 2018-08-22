@@ -1,5 +1,5 @@
 from ..ApiClients import ArticleApiClient
-from multiprocessing.dummy import Pool
+from multiprocessing import Pool
 import time
 from termcolor import colored
 from tqdm import tqdm
@@ -7,7 +7,18 @@ import random
 import datetime
 from Queue import Queue
 import json
+from requests import Session
+from requests.adapters import HTTPAdapter
+import sys
 import os
+import uuid
+
+
+def search_article_api(cli):
+    query = uuid.uuid4().hex.upper()[0:6]
+    return cli.search_articles(query=query,
+                               page=random.randint(1, 100),
+                               page_size=100)
 
 
 class ArticleSearch:
@@ -24,6 +35,10 @@ class ArticleSearch:
         self.bars = [self.rf_bar, self.rs_bar, self.sr_bar, self.rps_bar]
 
         self.cli = ArticleApiClient(self.env)
+        requests_session = Session()
+        requests_session.mount('https://', HTTPAdapter(pool_connections=300, pool_maxsize=500))
+
+        self.cli.set_session(requests_session)
         self.results_to_log = Queue()
 
     def __update_rps(self):
@@ -54,22 +69,23 @@ class ArticleSearch:
             tqdm.write(out)
             self.results_to_log.put({'code': res.status_code, 'body': res.text})
 
-    def __send_request(self):
-        return self.cli.search_articles(random.randint(1, 100))
-
     def start(self):
-        p = Pool(processes=self.rps / 2)
-
+        p = Pool(processes=100)
         tqdm.write("Sending infinite requests at {} requests per second, press Ctrl-C (^C) to quit.".format(self.rps))
+
+        idx = 0
 
         try:
             while True:
                 map(lambda bar: bar.refresh(), self.bars)
                 if self.rps > 0:
-                    p.apply_async(self.__send_request, (), callback=self.__print_request)
+                    p.apply_async(search_article_api, (self.cli,), callback=self.__print_request)
                     self.sr_bar.update(1)
                     time.sleep(1.0 / self.rps)
-                self.__update_rps()
+                    sys.stdout.flush()
+                if idx % 25 == 0:  # We don't need to update rps every iteration
+                    self.__update_rps()
+                idx += 1
         except KeyboardInterrupt:
             map(lambda bar: bar.clear(), self.bars)
             map(lambda bar: bar.close(), self.bars)
@@ -84,7 +100,7 @@ class ArticleSearch:
                 result_list.append(self.results_to_log.get(timeout=10))
 
             if result_list:
-                timestamp = datetime.datetime.now().strftime("%d%m%Y-%H%M") + "-"
+                timestamp = datetime.datetime.now().strftime("%d%m%Y-%H%M")
                 log_file_name = "{}-articlesearch-benchmarking-results.json".format(timestamp)
 
                 with open(log_file_name, 'w') as ef:

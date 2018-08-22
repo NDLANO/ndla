@@ -54,7 +54,7 @@ resource "aws_route53_record" "beta" {
 }
 
 module "proxy-autoscaling" {
-  source = "./autoscaling_scaling_rules"
+  source = "./autoscaling_ec2_scaling_rules"
   env_name = "${var.env_name}"
 
   component_name = "proxy"

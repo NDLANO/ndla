@@ -17,3 +17,7 @@ output "elb_security_group_id" {
 output "autoscaling_group_name" {
   value = "${element(concat(aws_autoscaling_group.instance.*.name, list("")), 0)}"
 }
+
+output "elb_name" {
+  value = "${element(concat(aws_elb.instance.*.name, list("")), 0)}"
+}

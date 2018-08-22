@@ -19,11 +19,20 @@ module "api-documentation-component" {
 }
 
 module "api-documentation-autoscaling" {
-  source = "./autoscaling_scaling_rules"
+  source = "./autoscaling_ec2_scaling_rules"
   env_name = "${var.env_name}"
 
   component_name = "api-documentation"
   autoscaling_group_instance_name = "${module.api-documentation-component.autoscaling_group_name}"
+}
+
+module "api-documentation-autoscaling-latency" {
+  source = "./autoscaling_elb_scaling_rules"
+  env_name = "${var.env_name}"
+
+  component_name = "api-documentation"
+  autoscaling_group_instance_name = "${module.api-documentation-component.autoscaling_group_name}"
+  load_balancer_name = "${module.api-documentation-component.elb_name}"
 }
 
 output "api-documentation-endpoint" {

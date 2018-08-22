@@ -14,7 +14,7 @@ variable "route53_private_zone_id" {}
 variable "route53_private_zone_name" {}
 
 # Autoscaling
-variable "autoscaling_max_size" { default = 4 }
+variable "autoscaling_max_size" { default = 10 }
 variable "autoscaling_min_size" { default = 2 }
 variable "autoscaling_health_check_function" { } # No default set. Use lookup-method when setting from component in order to enable initial deployment overrides.
 variable "health_port_and_endpoint" { default = "80/health" }
