@@ -21,6 +21,7 @@ module "proxy-component" {
   health_port_and_endpoint = "HTTP:80/health"
   system_auth_instance_profile_id = "${aws_iam_instance_profile.elb_certificatemanagement_with_s3_instance_profile.id}"
   certificate_arn = "${aws_acm_certificate.cert.arn}"
+  # When we go live: certificate_arn = "${var.env_name == "prod" ? element(module.route53_dns.ndla-no_certificate_arn, 0) : aws_acm_certificate.cert.arn}"
 }
 
 # If prod, map it to root of domain as well
