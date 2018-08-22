@@ -20,7 +20,7 @@ module "article-converter-component" {
 }
 
 module "article-converter-autoscaling" {
-  source = "autoscaling_ec2_scaling_rules"
+  source = "./autoscaling_ec2_scaling_rules"
   env_name = "${var.env_name}"
 
   component_name = "article-converter"
@@ -28,7 +28,7 @@ module "article-converter-autoscaling" {
 }
 
 module "article-converter-autoscaling-latency" {
-  source = "autoscaling_elb_scaling_rules"
+  source = "./autoscaling_elb_scaling_rules"
   env_name = "${var.env_name}"
 
   component_name = "article-converter-latency"

@@ -21,11 +21,11 @@ module "api-gateway-component" {
   health_port_and_endpoint = "HTTP:8001/status"
   system_auth_instance_profile_id = "${aws_iam_instance_profile.elb_certificatemanagement_with_s3_instance_profile.id}"
   certificate_arn = "${aws_acm_certificate.cert.arn}"
-  instance_type = "t2.medium" # TODO: "${var.env_name == "prod" || var.env_name == "staging" ? "t2.medium" : "t2.micro"}"
+  instance_type = "${var.env_name == "prod" || var.env_name == "staging" ? "t2.medium" : "t2.micro"}"
 }
 
 module "api-gateway-autoscaling" {
-  source = "autoscaling_ec2_scaling_rules"
+  source = "./autoscaling_ec2_scaling_rules"
   env_name = "${var.env_name}"
 
   component_name = "api-gateway"

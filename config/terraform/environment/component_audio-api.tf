@@ -20,7 +20,7 @@ module "audio-api-component" {
 }
 
 module "audio-api-autoscaling" {
-  source = "autoscaling_ec2_scaling_rules"
+  source = "./autoscaling_ec2_scaling_rules"
   env_name = "${var.env_name}"
 
   component_name = "audio-api"
@@ -28,7 +28,7 @@ module "audio-api-autoscaling" {
 }
 
 module "audio-api-autoscaling-latency" {
-  source = "autoscaling_elb_scaling_rules"
+  source = "./autoscaling_elb_scaling_rules"
   env_name = "${var.env_name}"
 
   component_name = "audio-api-latency"

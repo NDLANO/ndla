@@ -20,7 +20,7 @@ module "graphql-api-component" {
 }
 
 module "graphql-api-autoscaling" {
-  source = "autoscaling_ec2_scaling_rules"
+  source = "./autoscaling_ec2_scaling_rules"
   env_name = "${var.env_name}"
 
   component_name = "graphql-api"
@@ -28,7 +28,7 @@ module "graphql-api-autoscaling" {
 }
 
 module "graphql-api-autoscaling-latency" {
-  source = "autoscaling_elb_scaling_rules"
+  source = "./autoscaling_elb_scaling_rules"
   env_name = "${var.env_name}"
 
   component_name = "graphql-api-latency"

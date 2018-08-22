@@ -20,7 +20,7 @@ module "oembed-proxy-component" {
 }
 
 module "oembed-proxy-autoscaling" {
-  source = "autoscaling_ec2_scaling_rules"
+  source = "./autoscaling_ec2_scaling_rules"
   env_name = "${var.env_name}"
 
   component_name = "oembed-proxy"
@@ -28,7 +28,7 @@ module "oembed-proxy-autoscaling" {
 }
 
 module "oembed-proxy-autoscaling-latency" {
-  source = "autoscaling_elb_scaling_rules"
+  source = "./autoscaling_elb_scaling_rules"
   env_name = "${var.env_name}"
 
   component_name = "oembed-proxy-latency"

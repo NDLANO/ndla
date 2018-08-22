@@ -20,7 +20,7 @@ module "listing-api-component" {
 }
 
 module "listing-api-autoscaling" {
-  source = "autoscaling_ec2_scaling_rules"
+  source = "./autoscaling_ec2_scaling_rules"
   env_name = "${var.env_name}"
 
   component_name = "listing-api"
@@ -28,7 +28,7 @@ module "listing-api-autoscaling" {
 }
 
 module "listing-api-autoscaling-latency" {
-  source = "autoscaling_elb_scaling_rules"
+  source = "./autoscaling_elb_scaling_rules"
   env_name = "${var.env_name}"
 
   component_name = "listing-api-latency"

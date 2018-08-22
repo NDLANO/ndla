@@ -20,7 +20,7 @@ module "draft-api-component" {
 }
 
 module "draft-api-autoscaling" {
-  source = "autoscaling_ec2_scaling_rules"
+  source = "./autoscaling_ec2_scaling_rules"
   env_name = "${var.env_name}"
 
   component_name = "draft-api"
@@ -28,7 +28,7 @@ module "draft-api-autoscaling" {
 }
 
 module "draft-api-autoscaling-latency" {
-  source = "autoscaling_elb_scaling_rules"
+  source = "./autoscaling_elb_scaling_rules"
   env_name = "${var.env_name}"
 
   component_name = "draft-api-latency"
