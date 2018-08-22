@@ -18,6 +18,7 @@ module "image-api-component" {
   system_auth_instance_profile_id = "${aws_iam_instance_profile.searchcomponent_with_s3_instance_profile.id}"
 
   instance_type = "${var.env_name == "prod" || var.env_name == "staging" ? "t2.medium" : "t2.micro"}"
+  autoscaling_min_size = "${var.env_name == "prod" || var.env_name == "staging" ? "5" : "2"}"
 }
 
 module "image-api-autoscaling" {
@@ -29,11 +30,12 @@ module "image-api-autoscaling" {
 }
 
 module "image-api-autoscaling-latency" {
-  source = "./autoscaling_scaling_rules"
+  source = "./elb_scaling_rules"
   env_name = "${var.env_name}"
 
   component_name = "image-api-latency"
   scaling_type = "latency"
+  load_balancer_name = "${module.image-api-component.elb_name}"
   autoscaling_group_instance_name = "${module.image-api-component.autoscaling_group_name}"
 }
 
