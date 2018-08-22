@@ -20,10 +20,20 @@ module "listing-api-component" {
 }
 
 module "listing-api-autoscaling" {
-  source = "./autoscaling_scaling_rules"
+  source = "./autoscaling_ec2_scaling_rules"
   env_name = "${var.env_name}"
 
   component_name = "listing-api"
+  autoscaling_group_instance_name = "${module.listing-api-component.autoscaling_group_name}"
+}
+
+module "listing-api-autoscaling-latency" {
+  source = "./autoscaling_elb_scaling_rules"
+  env_name = "${var.env_name}"
+
+  component_name = "listing-api-latency"
+  scaling_type = "latency"
+  load_balancer_name = "${module.listing-api-component.elb_name}"
   autoscaling_group_instance_name = "${module.listing-api-component.autoscaling_group_name}"
 }
 

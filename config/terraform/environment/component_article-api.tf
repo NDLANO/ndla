@@ -16,15 +16,25 @@ module "article-api-component" {
   component_name = "article-api"
   autoscaling_health_check_function = "${lookup(var.health_check_override_map, "article-api", "ELB")}" # Opportunity to override when deploying for the first time
   system_auth_instance_profile_id = "${aws_iam_instance_profile.searchcomponent_with_s3_instance_profile.id}"
-  instance_type = "t2.micro"
+  instance_type = "${var.env_name == "prod" || var.env_name == "staging" ? "t2.medium" : "t2.micro"}"
 }
 
 module "article-api-autoscaling" {
-  source = "./autoscaling_scaling_rules"
+  source = "./autoscaling_ec2_scaling_rules"
   env_name = "${var.env_name}"
 
   component_name = "article-api"
   autoscaling_group_instance_name = "${module.article-api-component.autoscaling_group_name}"
+}
+
+module "article-api-autoscaling-latency" {
+  source = "./autoscaling_elb_scaling_rules"
+  env_name = "${var.env_name}"
+
+  component_name = "article-api-latency"
+  scaling_type = "latency"
+  autoscaling_group_instance_name = "${module.article-api-component.autoscaling_group_name}"
+  load_balancer_name = "${module.article-api-component.elb_name}"
 }
 
 module "article-api-elasticsearch" {

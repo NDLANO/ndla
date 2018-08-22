@@ -1,5 +1,12 @@
 import requests
 import datetime as dt
+import cookielib
+
+
+class CookieBlocker(cookielib.CookiePolicy):
+    return_ok = set_ok = domain_return_ok = path_return_ok = lambda self, *args, **kwargs: False
+    netscape = True
+    rfc2965 = hide_cookie2 = False
 
 
 class ApiClientWithAuth(object):
@@ -11,15 +18,20 @@ class ApiClientWithAuth(object):
         self.client_secret = client_secret
         self.audience = audience
         self.base_url = base_url
+        self.session = requests.Session()
+        self.session.cookies.set_policy(CookieBlocker())
 
         self.refresh_access_token()
 
+    def set_session(self, session):
+        self.session = session
+
     def refresh_access_token(self):
-        token_response = requests.post("https://ndla.eu.auth0.com/oauth/token",
-                                       json={"grant_type": "client_credentials",
-                                             "client_id": self.client_id,
-                                             "client_secret": self.client_secret,
-                                             "audience": self.audience})
+        token_response = self.session.post("https://ndla.eu.auth0.com/oauth/token",
+                                           json={"grant_type": "client_credentials",
+                                                 "client_id": self.client_id,
+                                                 "client_secret": self.client_secret,
+                                                 "audience": self.audience})
 
         if not token_response.status_code == 200:
             raise Exception("Error retrieving authentication token. Received status {} and response {}"
@@ -38,31 +50,31 @@ class ApiClientWithAuth(object):
         return self.__access_token['token']
 
     def post(self, path, data=None, timeout=None, params=None, files=None):
-        return requests.post(self.__url(path),
-                             headers={'Authorization': 'Bearer {}'.format(self.access_token())},
-                             json=data,
-                             timeout=timeout,
-                             params=params,
-                             files=files)
+        return self.session.post(self.__url(path),
+                                 headers={'Authorization': 'Bearer {}'.format(self.access_token())},
+                                 json=data,
+                                 timeout=timeout,
+                                 params=params,
+                                 files=files)
 
     def patch(self, path, data):
-        return requests.patch(self.__url(path),
-                              headers={'Authorization': 'Bearer {}'.format(self.access_token())},
-                              json=data)
+        return self.session.patch(self.__url(path),
+                                  headers={'Authorization': 'Bearer {}'.format(self.access_token())},
+                                  json=data)
 
     def get(self, path, params=None):
-        return requests.get(self.__url(path),
-                            headers={'Authorization': 'Bearer {}'.format(self.access_token())},
-                            params=params)
+        return self.session.get(self.__url(path),
+                                headers={'Authorization': 'Bearer {}'.format(self.access_token())},
+                                params=params)
 
     def delete(self, path):
-        return requests.delete(self.__url(path),
-                               headers={'Authorization': 'Bearer {}'.format(self.access_token())})
+        return self.session.delete(self.__url(path),
+                                   headers={'Authorization': 'Bearer {}'.format(self.access_token())})
 
     def put(self, path, data):
-        return requests.put(self.__url(path),
-                            headers={'Authorization': 'Bearer {}'.format(self.access_token())},
-                            json=data)
+        return self.session.put(self.__url(path),
+                                headers={'Authorization': 'Bearer {}'.format(self.access_token())},
+                                json=data)
 
     def __url(self, url):
         return "{}{}".format(self.base_url, url)
