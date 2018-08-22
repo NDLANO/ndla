@@ -20,7 +20,7 @@ module "article-api-component" {
 }
 
 module "article-api-autoscaling" {
-  source = "./autoscaling_scaling_rules"
+  source = "autoscaling_ec2_scaling_rules"
   env_name = "${var.env_name}"
 
   component_name = "article-api"
@@ -28,7 +28,7 @@ module "article-api-autoscaling" {
 }
 
 module "article-api-autoscaling-latency" {
-  source = "./elb_scaling_rules"
+  source = "autoscaling_elb_scaling_rules"
   env_name = "${var.env_name}"
 
   component_name = "article-api-latency"

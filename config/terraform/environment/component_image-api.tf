@@ -22,7 +22,7 @@ module "image-api-component" {
 }
 
 module "image-api-autoscaling" {
-  source = "./autoscaling_scaling_rules"
+  source = "autoscaling_ec2_scaling_rules"
   env_name = "${var.env_name}"
 
   component_name = "image-api"
@@ -30,7 +30,7 @@ module "image-api-autoscaling" {
 }
 
 module "image-api-autoscaling-latency" {
-  source = "./elb_scaling_rules"
+  source = "autoscaling_elb_scaling_rules"
   env_name = "${var.env_name}"
 
   component_name = "image-api-latency"
