@@ -27,6 +27,16 @@ module "article-converter-autoscaling" {
   autoscaling_group_instance_name = "${module.article-converter-component.autoscaling_group_name}"
 }
 
+module "article-converter-autoscaling-latency" {
+  source = "autoscaling_elb_scaling_rules"
+  env_name = "${var.env_name}"
+
+  component_name = "article-converter-latency"
+  scaling_type = "latency"
+  autoscaling_group_instance_name = "${module.article-converter-component.autoscaling_group_name}"
+  load_balancer_name = "${module.article-converter-component.elb_name}"
+}
+
 output "article-converter-endpoint" {
   value = "${module.article-converter-component.endpoint}"
 }

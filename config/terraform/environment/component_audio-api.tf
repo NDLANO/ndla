@@ -27,6 +27,16 @@ module "audio-api-autoscaling" {
   autoscaling_group_instance_name = "${module.audio-api-component.autoscaling_group_name}"
 }
 
+module "audio-api-autoscaling-latency" {
+  source = "autoscaling_elb_scaling_rules"
+  env_name = "${var.env_name}"
+
+  component_name = "audio-api-latency"
+  scaling_type = "latency"
+  autoscaling_group_instance_name = "${module.audio-api-component.autoscaling_group_name}"
+  load_balancer_name = "${module.audio-api-component.elb_name}"
+}
+
 module "audio-api-elasticsearch" {
   source = "./elasticsearch"
 

@@ -27,6 +27,16 @@ module "oembed-proxy-autoscaling" {
   autoscaling_group_instance_name = "${module.oembed-proxy-component.autoscaling_group_name}"
 }
 
+module "oembed-proxy-autoscaling-latency" {
+  source = "autoscaling_elb_scaling_rules"
+  env_name = "${var.env_name}"
+
+  component_name = "oembed-proxy-latency"
+  scaling_type = "latency"
+  load_balancer_name = "${module.oembed-proxy-component.elb_name}"
+  autoscaling_group_instance_name = "${module.oembed-proxy-component.autoscaling_group_name}"
+}
+
 output "oembed-proxy-endpoint" {
   value = "${module.oembed-proxy-component.endpoint}"
 }

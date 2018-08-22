@@ -27,6 +27,16 @@ module "graphql-api-autoscaling" {
   autoscaling_group_instance_name = "${module.graphql-api-component.autoscaling_group_name}"
 }
 
+module "graphql-api-autoscaling-latency" {
+  source = "autoscaling_elb_scaling_rules"
+  env_name = "${var.env_name}"
+
+  component_name = "graphql-api-latency"
+  scaling_type = "latency"
+  autoscaling_group_instance_name = "${module.graphql-api-component.autoscaling_group_name}"
+  load_balancer_name = "${module.graphql-api-component.elb_name}"
+}
+
 output "graphql-api-endpoint" {
   value = "${module.graphql-api-component.endpoint}"
 }

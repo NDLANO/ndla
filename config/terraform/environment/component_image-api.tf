@@ -35,8 +35,8 @@ module "image-api-autoscaling-latency" {
 
   component_name = "image-api-latency"
   scaling_type = "latency"
-  load_balancer_name = "${module.image-api-component.elb_name}"
   autoscaling_group_instance_name = "${module.image-api-component.autoscaling_group_name}"
+  load_balancer_name = "${module.image-api-component.elb_name}"
 }
 
 module "image-api-elasticsearch" {

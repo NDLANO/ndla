@@ -33,8 +33,8 @@ module "article-api-autoscaling-latency" {
 
   component_name = "article-api-latency"
   scaling_type = "latency"
-  load_balancer_name = "${module.article-api-component.elb_name}"
   autoscaling_group_instance_name = "${module.article-api-component.autoscaling_group_name}"
+  load_balancer_name = "${module.article-api-component.elb_name}"
 }
 
 module "article-api-elasticsearch" {

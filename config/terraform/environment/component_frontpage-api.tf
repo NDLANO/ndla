@@ -27,6 +27,16 @@ module "frontpage-api-autoscaling" {
   autoscaling_group_instance_name = "${module.frontpage-api-component.autoscaling_group_name}"
 }
 
+module "frontpage-api-autoscaling-latency" {
+  source = "autoscaling_elb_scaling_rules"
+  env_name = "${var.env_name}"
+
+  component_name = "frontpage-api-latency"
+  scaling_type = "latency"
+  autoscaling_group_instance_name = "${module.frontpage-api-component.autoscaling_group_name}"
+  load_balancer_name = "${module.frontpage-api-component.elb_name}"
+}
+
 module "frontpage-api-postgres" {
   source = "./postgres"
 

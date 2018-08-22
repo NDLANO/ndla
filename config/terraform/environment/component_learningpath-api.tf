@@ -27,6 +27,16 @@ module "learningpath-api-autoscaling" {
   autoscaling_group_instance_name = "${module.learningpath-api-component.autoscaling_group_name}"
 }
 
+module "learningpath-api-autoscaling-latency" {
+  source = "autoscaling_elb_scaling_rules"
+  env_name = "${var.env_name}"
+
+  component_name = "learningpath-api-latency"
+  scaling_type = "latency"
+  load_balancer_name = "${module.learningpath-api-component.elb_name}"
+  autoscaling_group_instance_name = "${module.learningpath-api-component.autoscaling_group_name}"
+}
+
 module "learningpath-api-elasticsearch" {
   source = "./elasticsearch"
 

@@ -27,6 +27,16 @@ module "draft-api-autoscaling" {
   autoscaling_group_instance_name = "${module.draft-api-component.autoscaling_group_name}"
 }
 
+module "draft-api-autoscaling-latency" {
+  source = "autoscaling_elb_scaling_rules"
+  env_name = "${var.env_name}"
+
+  component_name = "draft-api-latency"
+  scaling_type = "latency"
+  autoscaling_group_instance_name = "${module.draft-api-component.autoscaling_group_name}"
+  load_balancer_name = "${module.draft-api-component.elb_name}"
+}
+
 module "draft-api-elasticsearch" {
   source = "./elasticsearch"
 

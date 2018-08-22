@@ -33,7 +33,7 @@ resource "aws_cloudwatch_metric_alarm" "high_alarm" {
   evaluation_periods  = "1"
   metric_name         = "${lookup(var.scaling_values, "${var.scaling_type}.metric_name")}"
   namespace           = "AWS/ELB"
-  period              = "60" # Has to be at least the same period as monitoring in order to get correct results. Currently 300s
+  period              = "60" # Has to be at least the same period as monitoring in order to get correct results. Currently 60s for elb metrics.
   statistic           = "${lookup(var.scaling_values, "${var.scaling_type}.statistic_to_use_high")}"
   threshold           = "${lookup(var.scaling_values, "${var.scaling_type}.high_threshold")}"
 
@@ -52,7 +52,7 @@ resource "aws_cloudwatch_metric_alarm" "low_alarm" {
   evaluation_periods  = "3"
   metric_name         = "${lookup(var.scaling_values, "${var.scaling_type}.metric_name")}"
   namespace           = "AWS/ELB"
-  period              = "60" # Has to be at least the same period as monitoring in order to get correct results. Currently 300s
+  period              = "60" # Has to be at least the same period as monitoring in order to get correct results. Currently 60s for elb metrics.
   statistic           = "${lookup(var.scaling_values, "${var.scaling_type}.statistic_to_use_low")}"
   threshold           = "${lookup(var.scaling_values, "${var.scaling_type}.low_threshold")}"
 

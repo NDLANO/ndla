@@ -36,6 +36,16 @@ module "search-api-autoscaling" {
   autoscaling_group_instance_name = "${module.search-api-component.autoscaling_group_name}"
 }
 
+module "search-api-autoscaling-latency" {
+  source = "autoscaling_elb_scaling_rules"
+  env_name = "${var.env_name}"
+
+  component_name = "search-api-latency"
+  scaling_type = "latency"
+  load_balancer_name = "${module.search-api-component.elb_name}"
+  autoscaling_group_instance_name = "${module.search-api-component.autoscaling_group_name}"
+}
+
 output "search-api-endpoint" {
   value = "${module.search-api-component.endpoint}"
 }
