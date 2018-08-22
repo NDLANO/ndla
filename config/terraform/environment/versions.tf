@@ -1,6 +1,6 @@
 
 provider "aws" {
-  version = "1.14.0"
+  version = "1.29.0"
 }
 
 provider "template" {

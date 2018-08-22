@@ -38,13 +38,6 @@ locals {
   # Can specify multiple domains/zoneids by comma separating in string ie: "<domain>,<domain>" and "<zoneid>,<zoneid>"
 
   additional_domains = {
-    learningpath-frontend.prod = "beta.sti.ndla.no"
-    listing-frontend.prod = "liste.ndla.no"
-    ndla-frontend.prod = "beta.ndla.no"
-  }
-  additional_zoneids = {
-    learningpath-frontend.prod = "${element(concat(aws_route53_zone.beta_sti.*.id, list("")),0)}"
-    listing-frontend.prod = "${element(concat(aws_route53_zone.liste.*.id, list("")), 0)}"
-    ndla-frontend.prod = "${element(concat(aws_route53_zone.beta.*.id, list("")), 0)}"
+    prod = "beta.sti.ndla.no,beta.ndla.no,liste.ndla.no"
   }
 }
