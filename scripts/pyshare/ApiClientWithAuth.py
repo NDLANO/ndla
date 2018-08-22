@@ -1,5 +1,12 @@
 import requests
 import datetime as dt
+import cookielib
+
+
+class CookieBlocker(cookielib.CookiePolicy):
+    return_ok = set_ok = domain_return_ok = path_return_ok = lambda self, *args, **kwargs: False
+    netscape = True
+    rfc2965 = hide_cookie2 = False
 
 
 class ApiClientWithAuth(object):
@@ -11,7 +18,8 @@ class ApiClientWithAuth(object):
         self.client_secret = client_secret
         self.audience = audience
         self.base_url = base_url
-        self.session = requests
+        self.session = requests.Session()
+        self.session.cookies.set_policy(CookieBlocker())
 
         self.refresh_access_token()
 
