@@ -16,12 +16,13 @@ module "proxy-component" {
   codedeploy_auth_role = "${aws_iam_role.codedeploy_service_role.arn}"
 
   component_name = "proxy"
-  friendly_url_name = "ndla-frontend"
+  friendly_url_name = "www"
   autoscaling_health_check_function = "${lookup(var.health_check_override_map, "proxy", "ELB")}" # Opportunity to override when deploying for the first time
-  health_port_and_endpoint = "HTTP:80/health"
   system_auth_instance_profile_id = "${aws_iam_instance_profile.elb_certificatemanagement_with_s3_instance_profile.id}"
   certificate_arn = "${aws_acm_certificate.cert.arn}"
   # When we go live: certificate_arn = "${var.env_name == "prod" ? element(module.route53_dns.ndla-no_certificate_arn, 0) : aws_acm_certificate.cert.arn}"
+
+  instance_type = "${var.env_name == "prod" || var.env_name == "staging" ? "t2.medium" : "t2.micro"}"
 }
 
 # If prod, map it to root of domain as well
