@@ -54,6 +54,18 @@ resource "aws_route53_record" "beta" {
   }
 }
 
+resource "aws_route53_record" "ndla_frontend" {
+  zone_id = "${aws_route53_zone.public.id}"
+  name    = "ndla-frontend"
+  type    = "A"
+
+  alias {
+    name                   = "${module.proxy-component.elb_dns_name}"
+    zone_id                = "${module.proxy-component.elb_dns_zone_id}"
+    evaluate_target_health = true
+  }
+}
+
 module "proxy-autoscaling" {
   source = "./autoscaling_ec2_scaling_rules"
   env_name = "${var.env_name}"
