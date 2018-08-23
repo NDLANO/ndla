@@ -11,6 +11,7 @@ from urlparse import urlparse
 from ..ApiClients import MigrationApiClient, ArticleImportInternClient, DraftApiInternClient
 from ..mapping import TaxonomyMapping
 from ..ndla_utils import milestone_message, info_message, ProgressReport, get_ndla_source_host, print_bullet_list
+from ..ndla_settings import ndla_frontend_host
 from .ImportResult import ImportResult
 
 
@@ -70,7 +71,7 @@ class ArticleImporter:
 
     def format_successful_import(self, source_host, nid, import_status):
         new_id = import_status["articleId"]
-        urls = "https://{}/node/{} - https://ndla-frontend.{}.api.ndla.no/article/{}".format(source_host, nid, self.__env, new_id)
+        urls = "https://{}/node/{} - https://{}/article/{}".format(source_host, nid, ndla_frontend_host(self.__env), new_id)
 
         errors = import_status["errors"]
         formatted_errors = []

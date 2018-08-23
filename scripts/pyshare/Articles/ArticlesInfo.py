@@ -5,7 +5,7 @@ from itertools import groupby
 
 from ..ApiClients import ArticleApiInternClient, MigrationApiClient
 from ..ndla_utils import error_message
-
+from ..ndla_settings import ndla_frontend_host
 
 class ArticlesInfo:
     @staticmethod
@@ -62,7 +62,7 @@ class ArticlesInfo:
         return {
             "embed_urls": ", ".join(urls),
             "old_ndla_url": "https:{}".format(article["oldNdlaUrl"]),
-            "new_name_url": "https://ndla-frontend.{}api.ndla.no/{}/article/{}".format(self.env + "." if self.env != "prod" else "", supported_lang, article["id"]),
+            "new_name_url": "https://{}/{}/article/{}".format(ndla_frontend_host(self.env), supported_lang, article["id"]),
             "subjects": subject_names,
             "nid": nid
         }
