@@ -2,19 +2,19 @@
 
 resource "aws_acm_certificate" "cert" {
   count = "${var.env_name == "prod" ? 1 : 0}"
-  domain_name = "*.ndla.no"
-  subject_alternative_names = ["ndla.no"]
+  domain_name = "ndla.no"
+  subject_alternative_names = ["*.ndla.no", "*.api.ndla.no"]
   validation_method = "DNS"
 }
 
 resource "aws_route53_record" "cert_validation" {
-  count = "${var.env_name == "prod" ? 1 : 0}"
-  name = "${aws_acm_certificate.cert.domain_validation_options.0.resource_record_name}"
-  type = "${aws_acm_certificate.cert.domain_validation_options.0.resource_record_type}"
+  count = "${var.env_name == "prod" ? 2 : 0}"
+  name = "${lookup(aws_acm_certificate.cert.domain_validation_options[count.index], "resource_record_name")}"
+  type = "${lookup(aws_acm_certificate.cert.domain_validation_options[count.index], "resource_record_type")}"
 
   # Look up zone_id for the domain. Default to var.route53_public_zone_id
   zone_id = "${aws_route53_zone.ndla-no.zone_id}"
-  records = ["${aws_acm_certificate.cert.domain_validation_options.0.resource_record_value}"]
+  records = ["${lookup(aws_acm_certificate.cert.domain_validation_options[count.index], "resource_record_value")}"]
   ttl = 60
 }
 
