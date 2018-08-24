@@ -74,6 +74,6 @@ output "ndla-no_zone_id" {
 }
 
 # Can only be created when we have dns.
-/*output "ndla-no_certificate_arn" {
-  value = "${aws_acm_certificate.*.cert.arn}"
-}*/
+output "ndla-no_certificate_arn" {
+  value = "${aws_acm_certificate.cert.*.arn}"
+}
