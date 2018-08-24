@@ -1,5 +1,5 @@
 module "ndla-frontend-component" {
-  source = "./component_public"
+  source = "./component_private"
 
   env_name = "${var.env_name}"
   accesslogs_bucketname = "${var.env_name}${var.elb_accesslogs_bucketname_suffix}"
@@ -7,20 +7,15 @@ module "ndla-frontend-component" {
   management_cidr = "${var.management_cidr}"
   vpc_cidr = "${var.vpc_cidr}"
   private_subnets = "${aws_subnet.private_a.id},${aws_subnet.private_b.id}"
-  public_subnets = "${aws_subnet.public_a.id},${aws_subnet.public_b.id}"
   route53_private_zone_id = "${aws_route53_zone.private.id}"
-  route53_public_zone_id = "${aws_route53_zone.public.id}"
-  route53_public_zone_name = "${aws_route53_zone.public.name}"
+  route53_private_zone_name = "${aws_route53_zone.private.name}"
   deployment_notification_arn = "${aws_sns_topic.codedeploy_messages.arn}"
   autoscaling_notification_arn = "${aws_sns_topic.autoscaling.arn}"
   codedeploy_auth_role = "${aws_iam_role.codedeploy_service_role.arn}"
 
   component_name = "ndla-frontend"
-  friendly_url_name = "www"
   autoscaling_health_check_function = "${lookup(var.health_check_override_map, "ndla-frontend", "ELB")}" # Opportunity to override when deploying for the first time
   system_auth_instance_profile_id = "${aws_iam_instance_profile.nonsearch_component_instance_profile.id}"
-  certificate_arn = "${aws_acm_certificate.cert.arn}"
-  # When we go live: certificate_arn = "${var.env_name == "prod" ? element(module.route53_dns.ndla-no_certificate_arn, 0) : aws_acm_certificate.cert.arn}"
   instance_type = "${var.env_name == "prod" || var.env_name == "staging" ? "t2.medium" : "t2.micro"}"
 }
 
@@ -32,31 +27,3 @@ module "ndla-frontend-autoscaling" {
   autoscaling_group_instance_name = "${module.ndla-frontend-component.autoscaling_group_name}"
 }
 
-# If prod, map it to root of domain as well
-# MUST be added when going live
-/*resource "aws_route53_record" "ndla-no-A" {
-  count = "${var.env_name == "prod" ? 1 : 0}"
-  zone_id = "${element(module.route53_dns.ndla-no_zone_id, 0)}"
-  name    = ""
-  type    = "A"
-
-  alias {
-    name                   = "${module.ndla-frontend-component.elb_dns_name}"
-    zone_id                = "${module.ndla-frontend-component.elb_dns_zone_id}"
-    evaluate_target_health = true
-  }
-}*/
-
-# Can be removed when going live
-resource "aws_route53_record" "beta" {
-  count = "${var.env_name == "prod" ? 1 : 0}"
-  zone_id = "${aws_route53_zone.beta.id}"
-  name    = "beta.ndla.no"
-  type    = "A"
-
-  alias {
-    name                   = "${module.ndla-frontend-component.elb_dns_name}"
-    zone_id                = "${module.ndla-frontend-component.elb_dns_zone_id}"
-    evaluate_target_health = true
-  }
-}

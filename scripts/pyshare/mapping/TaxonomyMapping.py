@@ -4,6 +4,7 @@ from uuid import UUID
 from ..ApiClients import TaxonomyApiClient, LearningpathInternApiClient, MigrationApiClient, \
     ArticleImportInternClient, ArticleApiClient, ArticleApiInternClient
 from ..ndla_utils import warning_message, milestone_message, info_message, error_message, print_bullet_list
+from ..ndla_settings import ndla_frontend_host
 from multiprocessing.dummy import Pool
 
 
@@ -96,7 +97,7 @@ class TaxonomyMapping:
             if not resource_path:
                 messages += [u"Feltet 'path' er ikke satt"]
 
-            host = u"beta.ndla.no" if self.env == "prod" else u"ndla-frontend.{}.api.ndla.no".format(self.env)
+            host = ndla_frontend_host(self.env)
             url = u"http://{}/subjects{}".format(host, resource_path or "")
             messages += [u"Kunne ikke sette contentUri for ressurs {}: {}\n".format(url, status.get("message"))]
             print_bullet_list([status["resource"]["id"], messages], stream=file)
