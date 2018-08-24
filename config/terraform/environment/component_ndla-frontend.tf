@@ -27,3 +27,13 @@ module "ndla-frontend-autoscaling" {
   autoscaling_group_instance_name = "${module.ndla-frontend-component.autoscaling_group_name}"
 }
 
+module "ndla-frontend-autoscaling-latency" {
+  source = "./autoscaling_elb_scaling_rules"
+  env_name = "${var.env_name}"
+
+  component_name = "ndla-frontend-latency"
+  scaling_type = "latency"
+  load_balancer_name = "${module.ndla-frontend-component.elb_name}"
+  autoscaling_group_instance_name = "${module.ndla-frontend-component.autoscaling_group_name}"
+}
+
