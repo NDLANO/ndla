@@ -28,6 +28,7 @@ resource "aws_route53_zone" "private" {
 # Wildcard-certificate
 locals {
   domain_list = "${compact(split(",",lookup(local.additional_domains, var.env_name, "")))}" # List of additional domains for env
+  cert_list = "${concat(module.route53_dns.ndla-no_certificate_arn, list(aws_acm_certificate.cert.arn))}" # List of certificates to be used.
 }
 
 resource "aws_acm_certificate" "cert" {
