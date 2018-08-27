@@ -9,19 +9,6 @@ resource "aws_route53_zone" "ndla-no" {
   }
 }
 
-# MUST be removed when going live
-resource "aws_route53_record" "ndla-no-A" {
-  zone_id = "${aws_route53_zone.ndla-no.zone_id}"
-  count = "${var.env_name == "prod" ? 1 : 0}"
-  name = "ndla.no."
-  type = "A"
-  ttl = "3600"
-  records = [
-    "146.192.239.79",
-    "146.192.239.78",
-  ]
-}
-
 resource "aws_route53_record" "2018-ndla-no-A" {
   zone_id = "${aws_route53_zone.ndla-no.zone_id}"
   count = "${var.env_name == "prod" ? 1 : 0}"
