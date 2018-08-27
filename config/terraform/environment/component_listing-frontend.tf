@@ -30,11 +30,10 @@ module "listing-frontend-autoscaling" {
   autoscaling_group_instance_name = "${module.listing-frontend-component.autoscaling_group_name}"
 }
 
-# Can be moved to ndla.no zone
 resource "aws_route53_record" "liste" {
   count = "${var.env_name == "prod" ? 1 : 0}"
-  zone_id = "${aws_route53_zone.liste.id}"
-  name    = "liste.ndla.no"
+  zone_id = "${element(module.route53_dns.ndla-no_zone_id, 0)}"
+  name    = "liste"
   type    = "A"
 
   alias {

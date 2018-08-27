@@ -1,48 +1,5 @@
 resource "aws_route53_delegation_set" "main" {}
 
-# Can be removed when going live
-resource "aws_route53_zone" "beta_sti" {
-  count = "${var.env_name == "prod" ? 1 : 0}"
-  name = "beta.sti.ndla.no"
-  delegation_set_id = "${aws_route53_delegation_set.main.id}"
-  comment = "beta.sti.ndla.no"
-
-  tags {
-    Customer = "NDLA"
-    Environment = "${var.env_name}"
-    Name = "beta.sti.ndla.no"
-  }
-
-}
-
-# Can be removed when going live
-resource "aws_route53_zone" "beta" {
-  count = "${var.env_name == "prod" ? 1 : 0}"
-  name = "beta.ndla.no"
-  delegation_set_id = "${aws_route53_delegation_set.main.id}"
-  comment = "beta.ndla.no"
-
-  tags {
-    Customer = "NDLA"
-    Environment = "${var.env_name}"
-    Name = "beta.ndla.no"
-  }
-}
-
-# Can be removed when going live
-resource "aws_route53_zone" "liste" {
-  count = "${var.env_name == "prod" ? 1 : 0}"
-  name = "liste.ndla.no"
-  delegation_set_id = "${aws_route53_delegation_set.main.id}"
-  comment = "liste.ndla.no"
-
-  tags {
-    Customer = "NDLA"
-    Environment = "${var.env_name}"
-    Name = "liste.ndla.no"
-  }
-}
-
 # prod dns should not have env_name-prefix
 resource "aws_route53_zone" "public" {
   name = "${replace("${var.env_name}.api.ndla.no", "prod.", "")}"
@@ -69,7 +26,6 @@ resource "aws_route53_zone" "private" {
 }
 
 # Wildcard-certificate
-
 locals {
   domain_list = "${compact(split(",",lookup(local.additional_domains, var.env_name, "")))}" # List of additional domains for env
 }
@@ -103,36 +59,6 @@ resource "aws_route53_record" "api-ndla-no-NS" {
   type = "NS"
   ttl = "3600"
   records = [ "${aws_route53_zone.public.name_servers}" ]
-}
-
-# Can be removed when going live
-resource "aws_route53_record" "beta-ndla-no-NS" {
-  zone_id = "${element(module.route53_dns.ndla-no_zone_id, 0)}"
-  count = "${var.env_name == "prod" ? 1 : 0}"
-  name = "${aws_route53_zone.beta.name}."
-  type = "NS"
-  ttl = "3600"
-  records = [ "${aws_route53_zone.beta.name_servers}" ]
-}
-
-# Can be removed when going live
-resource "aws_route53_record" "beta_sti-ndla-no-NS" {
-  zone_id = "${element(module.route53_dns.ndla-no_zone_id, 0)}"
-  count = "${var.env_name == "prod" ? 1 : 0}"
-  name = "${aws_route53_zone.beta_sti.name}."
-  type = "NS"
-  ttl = "3600"
-  records = [ "${aws_route53_zone.beta_sti.name_servers}" ]
-}
-
-# Can be removed when going live
-resource "aws_route53_record" "liste-ndla-no-NS" {
-  zone_id = "${element(module.route53_dns.ndla-no_zone_id, 0)}"
-  count = "${var.env_name == "prod" ? 1 : 0}"
-  name = "${aws_route53_zone.liste.name}."
-  type = "NS"
-  ttl = "3600"
-  records = [ "${aws_route53_zone.liste.name_servers}" ]
 }
 
 output "public_dns_name" {

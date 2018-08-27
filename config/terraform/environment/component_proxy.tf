@@ -41,8 +41,8 @@ resource "aws_route53_record" "ndla-no-A" {
 # Can be removed when going live
 resource "aws_route53_record" "beta" {
   count = "${var.env_name == "prod" ? 1 : 0}"
-  zone_id = "${aws_route53_zone.beta.id}"
-  name    = "beta.ndla.no"
+  zone_id = "${element(module.route53_dns.ndla-no_zone_id, 0)}"
+  name    = "beta"
   type    = "A"
 
   alias {
