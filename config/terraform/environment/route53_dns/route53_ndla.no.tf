@@ -75,6 +75,15 @@ resource "aws_route53_record" "2009-arkiv-ndla-no-A" {
   records = ["146.192.239.104"]
 }
 
+resource "aws_route53_record" "2017-arkiv-ndla-no-A" {
+  zone_id = "${aws_route53_zone.ndla-no.zone_id}"
+  count = "${var.env_name == "prod" ? 1 : 0}"
+  name = "2017.arkiv.ndla.no."
+  type = "A"
+  ttl = "3600"
+  records = ["146.192.239.104"]
+}
+
 resource "aws_route53_record" "2015-arkiv-ndla-no-CNAME" {
   zone_id = "${aws_route53_zone.ndla-no.zone_id}"
   count = "${var.env_name == "prod" ? 1 : 0}"
