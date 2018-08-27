@@ -17,6 +17,7 @@ module "ndla-frontend-component" {
   autoscaling_health_check_function = "${lookup(var.health_check_override_map, "ndla-frontend", "ELB")}" # Opportunity to override when deploying for the first time
   system_auth_instance_profile_id = "${aws_iam_instance_profile.nonsearch_component_instance_profile.id}"
   instance_type = "${var.env_name == "prod" || var.env_name == "staging" ? "t2.medium" : "t2.micro"}"
+  autoscaling_min_size = "${var.env_name == "prod" || var.env_name == "staging" ? "5" : "2"}"
 }
 
 module "ndla-frontend-autoscaling" {
@@ -24,6 +25,16 @@ module "ndla-frontend-autoscaling" {
   env_name = "${var.env_name}"
 
   component_name = "ndla-frontend"
+  autoscaling_group_instance_name = "${module.ndla-frontend-component.autoscaling_group_name}"
+}
+
+module "ndla-frontend-autoscaling-latency" {
+  source = "./autoscaling_elb_scaling_rules"
+  env_name = "${var.env_name}"
+
+  component_name = "ndla-frontend-latency"
+  scaling_type = "latency"
+  load_balancer_name = "${module.ndla-frontend-component.elb_name}"
   autoscaling_group_instance_name = "${module.ndla-frontend-component.autoscaling_group_name}"
 }
 
