@@ -50,5 +50,5 @@ brightcove_api_client_id = "***REMOVED***"
 brightcove_api_client_secret = "***REMOVED***"
 
 def ndla_frontend_host(env):
-    return "beta.ndla.no" if env == "prod" else "www.{}.api.ndla.no".format(env)
+    return "ndla.no" if env == "prod" else "www.{}.api.ndla.no".format(env)
 
