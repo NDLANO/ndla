@@ -19,7 +19,7 @@ module "proxy-component" {
   friendly_url_name = "www"
   autoscaling_health_check_function = "${lookup(var.health_check_override_map, "proxy", "ELB")}" # Opportunity to override when deploying for the first time
   system_auth_instance_profile_id = "${aws_iam_instance_profile.elb_certificatemanagement_with_s3_instance_profile.id}"
-  certificate_arn = "${var.env_name == "prod" ? element(module.route53_dns.ndla-no_certificate_arn, 0) : aws_acm_certificate.cert.arn}"
+  certificate_arn = "${element(local.cert_list, 0)}"
 
   instance_type = "${var.env_name == "prod" || var.env_name == "staging" ? "t2.medium" : "t2.micro"}"
 }
@@ -41,8 +41,8 @@ resource "aws_route53_record" "ndla-no-A" {
 # Can be removed when going live
 resource "aws_route53_record" "beta" {
   count = "${var.env_name == "prod" ? 1 : 0}"
-  zone_id = "${aws_route53_zone.beta.id}"
-  name    = "beta.ndla.no"
+  zone_id = "${element(module.route53_dns.ndla-no_zone_id, 0)}"
+  name    = "beta"
   type    = "A"
 
   alias {

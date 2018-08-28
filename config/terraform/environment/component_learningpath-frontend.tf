@@ -19,7 +19,7 @@ module "learningpath-frontend-component" {
   friendly_url_name = "stier"
   autoscaling_health_check_function = "${lookup(var.health_check_override_map, "learningpath-frontend", "ELB")}" # Opportunity to override when deploying for the first time
   system_auth_instance_profile_id = "${aws_iam_instance_profile.nonsearch_component_instance_profile.id}"
-  certificate_arn = "${var.env_name == "prod" ? element(module.route53_dns.ndla-no_certificate_arn, 0) : aws_acm_certificate.cert.arn}"  
+  certificate_arn = "${element(local.cert_list, 0)}"
   instance_type = "${var.env_name == "prod" || var.env_name == "staging" ? "t2.medium" : "t2.micro"}"
 }
 
@@ -31,21 +31,6 @@ module "learningpath-frontend-autoscaling" {
   autoscaling_group_instance_name = "${module.learningpath-frontend-component.autoscaling_group_name}"
 }
 
-# Can be removed when going live
-resource "aws_route53_record" "sti" {
-  count = "${var.env_name == "prod" ? 1 : 0}"
-  zone_id = "${aws_route53_zone.beta_sti.id}"
-  name    = "beta.sti.ndla.no"
-  type    = "A"
-
-  alias {
-    name                   = "${module.learningpath-frontend-component.elb_dns_name}"
-    zone_id                = "${module.learningpath-frontend-component.elb_dns_zone_id}"
-    evaluate_target_health = true
-  }
-}
-
-# Must be added when going live
 resource "aws_route53_record" "stier" {
   count = "${var.env_name == "prod" ? 1 : 0}"
   zone_id = "${element(module.route53_dns.ndla-no_zone_id, 0)}"
