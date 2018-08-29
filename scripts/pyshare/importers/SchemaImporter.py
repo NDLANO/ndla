@@ -55,6 +55,10 @@ class SchemaImporter:
         dialect = "excel" if file_type.lower() == ".csv" else "excel-tab"
 
         with open(file) as fp:
+            first_row_is_header = "Lenke til gammelt system" in fp.readline()
+            if first_row_is_header:
+                fp.seek(0)
+
             reader = csv.DictReader(fp, dialect=dialect)
             return [row for row in reader]
 
