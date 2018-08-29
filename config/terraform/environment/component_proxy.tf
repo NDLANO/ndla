@@ -52,6 +52,19 @@ resource "aws_route53_record" "beta" {
   }
 }
 
+resource "aws_route53_record" "stier" {
+  count = "${var.env_name == "prod" ? 1 : 0}"
+  zone_id = "${element(module.route53_dns.ndla-no_zone_id, 0)}"
+  name    = "stier"
+  type    = "A"
+
+  alias {
+    name                   = "${module.proxy-component.elb_dns_name}"
+    zone_id                = "${module.proxy-component.elb_dns_zone_id}"
+    evaluate_target_health = true
+  }
+}
+
 resource "aws_route53_record" "ndla_frontend" {
   zone_id = "${aws_route53_zone.public.id}"
   name    = "ndla-frontend"
@@ -63,6 +76,19 @@ resource "aws_route53_record" "ndla_frontend" {
     evaluate_target_health = true
   }
 }
+
+resource "aws_route53_record" "learningpath-frontend" {
+  zone_id = "${aws_route53_zone.public.id}"
+  name    = "learningpath-frontend"
+  type    = "A"
+
+  alias {
+    name                   = "${module.proxy-component.elb_dns_name}"
+    zone_id                = "${module.proxy-component.elb_dns_zone_id}"
+    evaluate_target_health = true
+  }
+}
+
 
 module "proxy-autoscaling" {
   source = "./autoscaling_ec2_scaling_rules"
