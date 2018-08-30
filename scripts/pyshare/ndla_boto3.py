@@ -29,7 +29,7 @@ class AWSClient(object):
         self._s3 = None
         self._sts = None
         self._ec2 = None
-        self._aws_creds = None
+        self.aws_creds = None
         self._ec2_resource = None
         self._autoscaling = None
         self._iam = None
@@ -56,9 +56,9 @@ class AWSClient(object):
             os.environ['AWS_SESSION_TOKEN'] = self._aws_origcreds['aws_session_token'] or ""
             os.environ['AWS_SECRET_ACCESS_KEY'] = self._aws_origcreds['aws_secret_access_key']
 
-        self._aws_creds = dict(aws_access_key_id=os.environ.get('AWS_ACCESS_KEY_ID'),
-                               aws_secret_access_key=os.environ.get('AWS_SECRET_ACCESS_KEY'),
-                               aws_session_token=os.environ.get('AWS_SESSION_TOKEN'))
+        self.aws_creds = dict(aws_access_key_id=os.environ.get('AWS_ACCESS_KEY_ID'),
+                              aws_secret_access_key=os.environ.get('AWS_SECRET_ACCESS_KEY'),
+                              aws_session_token=os.environ.get('AWS_SESSION_TOKEN'))
 
         self.current_env = env_name
 
@@ -125,9 +125,9 @@ class AWSClient(object):
 
     def _connect(self, service):
         try:
-            client = boto3.client(service, **self._aws_creds)
+            client = boto3.client(service, **self.aws_creds)
         except TypeError:
-            if self._aws_creds is None:
+            if self.aws_creds is None:
                 raise Exception("You have to login using AWSClient.login before referencing any of the clients.")
             else:
                 raise
@@ -135,9 +135,9 @@ class AWSClient(object):
 
     def _connect_resource(self, service):
         try:
-            resource = boto3.resource(service, **self._aws_creds)
+            resource = boto3.resource(service, **self.aws_creds)
         except TypeError:
-            if self._aws_creds is None:
+            if self.aws_creds is None:
                 raise Exception(
                     "You have to login using AWSClient.login before referencing any of the clients or resources.")
             else:
