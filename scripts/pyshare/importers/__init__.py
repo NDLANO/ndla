@@ -9,6 +9,7 @@ from .ListingImporter import ListingImporter
 from .AudioImporter import AudioImporter
 from .SchemaImporter import SchemaImporter
 from .FrontpageImporter import FrontpageImporter
+from .CloudSpoling import CloudSpoling
 
 __all__ = ["LearningpathImporter",
            "ArticleImporter",
@@ -17,5 +18,6 @@ __all__ = ["LearningpathImporter",
            "ImportErrorReportGenerator",
            "AudioImporter",
            "SchemaImporter",
-           "FrontpageImporter"]
+           "FrontpageImporter",
+           "CloudSpoling"]
 

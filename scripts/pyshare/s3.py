@@ -63,3 +63,7 @@ class S3(object):
     def download_file(self, filename, destination):
         AWSClient().login(self.env_name)
         AWSClient().s3.download_file(self.bucket_name, filename, destination)
+
+    def upload_file(self, src_filepath, dest_key):
+        AWSClient().login(self.env_name)
+        AWSClient().s3.upload_file(src_filepath, self.bucket_name, dest_key)

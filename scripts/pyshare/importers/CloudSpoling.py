@@ -1,0 +1,114 @@
+import os
+import json
+import datetime
+import tempfile
+import shlex
+from subprocess import call
+from shutil import make_archive, copyfile
+import boto3
+from ..s3 import S3
+from ..ndla_boto3 import AWSClient
+from ..ndla_settings import cloud_spoling_source_code_directory, cloud_spoling_s3_bucket, import_client_id, import_client_secret, aws_spole_batch_job_que_name
+from ..ApiClients import MigrationApiClient
+from ..ndla_utils import cd
+
+class CloudSpoling:
+    def __init__(self, settings):
+        self.env = settings["env"]
+        self.files = settings["files"]
+
+        timestamp = datetime.datetime.now().strftime("%d%m%Y-%H%M")
+        self.job_name = "{env}-{timestamp}".format(env=self.env, timestamp=timestamp)
+
+    @staticmethod
+    def _create_new_release_directory():
+        release_dir = tempfile.mkdtemp()
+        call(shlex.split("cp -r {} {}".format(cloud_spoling_source_code_directory, release_dir)))
+        return release_dir
+
+    def __prepare_job_files(self):
+        release_dir = self._create_new_release_directory()
+        import_schema_dir = "{}/import-schemas/".format(release_dir)
+        os.mkdir(import_schema_dir)
+        for file_ in self.files:
+            copyfile(file_, os.path.join(import_schema_dir, os.path.basename(file_)))
+
+        zip_location = make_archive(tempfile.mkdtemp(), "zip", release_dir)
+        call(shlex.split("rm -rf {}".format(release_dir)))
+
+        s3 = S3(cloud_spoling_s3_bucket(self.env), self.env)
+
+        dest_key = os.path.join(self.job_name, "job_definition.zip")
+        s3.upload_file(zip_location, dest_key)
+        call(shlex.split("rm -rf {}".format(zip_location)))
+
+        return dest_key
+
+    def start(self):
+        batch = AwsBatch(self.env)
+
+        importers_s3_loc = self.__prepare_job_files()
+        print importers_s3_loc
+        job_definition = batch.new_job_definition("{env}-spoling".format(env=self.env), importers_s3_loc)
+        print json.dumps(job_definition, indent=2)
+
+        job_def_name = "{name}:{revision}".format(name=job_definition["jobDefinitionName"], revision=job_definition["revision"])
+        queue_name = aws_spole_batch_job_que_name(self.env)
+        job_id = batch.start_job(self.job_name, job_def_name, queue_name)
+        print json.dumps(job_id, indent=2)
+
+class AwsBatch:
+    def __init__(self, env):
+        self.env = env
+        self.client = boto3.client("batch")
+
+    def list_job_definitions(self):
+        AWSClient().login(self.env)
+        return self.client.describe_job_definitions()
+
+    def start_job(self, job_name, definition_name, queue_name):
+        return self.client.submit_job(jobName=job_name, jobDefinition=definition_name, jobQueue=queue_name)
+
+    def new_job_definition(self, name, batch_s3_url):
+        migration_user, migration_pass = MigrationApiClient.get_migration_api_credentials()
+        return self.client.register_job_definition(jobDefinitionName=name, type="container", containerProperties={
+            "image": "784120951859.dkr.ecr.eu-central-1.amazonaws.com/ndla/fetch_and_run",
+            "vcpus": 1,
+            "memory": 512,
+            "command": shlex.split("src/main.py -D import-schemas/"),
+            "environment": [
+                {
+                    "name": "NDLA_ENVIRONMENT",
+                    "value": self.env,
+                },
+                {
+                    "name": "BATCH_FILE_S3_URL",
+                    "value": batch_s3_url,
+                },
+                {
+                    "name": "BATCH_FILE_TYPE",
+                    "value": "zip"
+                },
+                {
+                    "name": "MIGRATION_HOST",
+                    "value": "knowitapi.ndla.no"
+                },
+                {
+                    "name": "MIGRATION_USER",
+                    "value": migration_user
+                },
+                {
+                    "name": "MIGRATION_PASSWORD",
+                    "value": migration_pass
+                },
+                {
+                    "name": "CLIENT_ID",
+                    "value": import_client_id
+                },
+                {
+                    "name": "CLIENT_SECRET",
+                    "value": import_client_secret
+                }
+
+            ]
+        })
