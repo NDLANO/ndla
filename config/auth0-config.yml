@@ -270,6 +270,7 @@ personal_roles:
       - audio:write
       - drafts:write
       - drafts:set_to_publish
+      - learningpath:admin
     emails:
       - ***REMOVED***
       - ***REMOVED***
@@ -280,6 +281,7 @@ personal_roles:
       - audio:write
       - drafts:write
       - drafts:set_to_publish
+      - learningpath:admin
     emails:
       - ***REMOVED***
       - ***REMOVED***
@@ -358,6 +360,7 @@ personal_roles:
       - drafts:write
       - drafts:set_to_publish
       - listing:write
+      - learningpath:admin
     emails:
       - ***REMOVED***
       - ***REMOVED***
@@ -380,6 +383,7 @@ system_roles:
       - drafts-test:set_to_publish
       - listing-test:write
       - taxonomy-test:write
+      - learningpath-test:admin
     client_names:
       - test-client
 
@@ -393,6 +397,7 @@ system_roles:
       - drafts:set_to_publish
       - listing:write
       - taxonomy:write
+      - learningpath:admin
     client_names:
       - content-import
 
