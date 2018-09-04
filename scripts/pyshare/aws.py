@@ -1,6 +1,7 @@
 #!/usr/bin/env python
 # coding:utf-8
 
+from __future__ import print_function
 import argparse
 import datetime
 import os
@@ -396,7 +397,7 @@ def _kill_server(env):
 
     meta = sorted(meta, key=lambda x: x["name"])
 
-    print format_server_list(meta)
+    print(format_server_list(meta))
     selection = get_selection("Select server to kill", 0, len(meta))
 
     instance_to_kill = meta[selection]
@@ -408,11 +409,18 @@ def _kill_server(env):
         return
     milestone_message("Killing server")
     kill_status = instance_to_kill["instance"].terminate()
-    print json.dumps(kill_status, indent=4)
+    print(json.dumps(kill_status, indent=4))
+
+
+def _assume_role(env):
+    AWSClient().login(env)
+    creds = AWSClient().aws_creds
+    for key in creds:
+        print("export {}={}".format(key.upper(), creds[key]))
 
 
 def main(main_args):
-    available_commands = ['plan', 'apply', 'refresh', 'destroy', 'killserver', 'versions']
+    available_commands = ['plan', 'apply', 'refresh', 'destroy', 'killserver', 'versions', 'assumerole']
     available_envs = _remote_env_folders()
     components = get_all_aws_components()
 
@@ -448,7 +456,7 @@ def main(main_args):
         available_values = {1: available_commands, 2: available_envs}
         if len(main_args) > 2:
             available_values.update(dict.fromkeys(range(3, len(main_args)), components + ['all']))
-        print ' '.join(autocomplete(main_args[1:], available_values))
+        print(' '.join(autocomplete(main_args[1:], available_values)))
         return
 
     else:
@@ -462,6 +470,9 @@ def main(main_args):
 
     if args.command == "killserver":
         _kill_server(args.env)
+
+    if args.command == "assumerole":
+        _assume_role(args.env)
 
     elif args.command == "versions":
         docker_version.get_container_versions(args.env, args.with_commit_message, args.release_date, args.components)
