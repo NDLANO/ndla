@@ -42,14 +42,14 @@ class CloudSpoling:
         s3.upload_file(zip_location, dest_key)
         call(shlex.split("rm -rf {}".format(zip_location)))
 
-        return dest_key
+        return "s3://{bucket}/{key}".format(bucket=cloud_spoling_s3_bucket(self.env), key=dest_key)
 
     def start(self):
         batch = AwsBatch(self.env)
 
         importers_s3_loc = self.__prepare_job_files()
         print importers_s3_loc
-        job_definition = batch.new_job_definition("{env}-spoling".format(env=self.env), importers_s3_loc)
+        job_definition = batch.new_job_definition("{env}-spoling".format(env=self.env), importers_s3_loc, self.job_name, cloud_spoling_s3_bucket(self.env))
         print json.dumps(job_definition, indent=2)
 
         job_def_name = "{name}:{revision}".format(name=job_definition["jobDefinitionName"], revision=job_definition["revision"])
@@ -69,9 +69,9 @@ class AwsBatch:
     def start_job(self, job_name, definition_name, queue_name):
         return self.client.submit_job(jobName=job_name, jobDefinition=definition_name, jobQueue=queue_name)
 
-    def new_job_definition(self, name, batch_s3_url):
+    def new_job_definition(self, definition_name, batch_s3_url, job_name, s3_result_bucket):
         migration_user, migration_pass = MigrationApiClient.get_migration_api_credentials()
-        return self.client.register_job_definition(jobDefinitionName=name, type="container", containerProperties={
+        return self.client.register_job_definition(jobDefinitionName=definition_name, type="container", containerProperties={
             "image": "784120951859.dkr.ecr.eu-central-1.amazonaws.com/ndla/fetch_and_run",
             "vcpus": 1,
             "memory": 512,
@@ -108,6 +108,14 @@ class AwsBatch:
                 {
                     "name": "CLIENT_SECRET",
                     "value": import_client_secret
+                },
+                {
+                    "name": "JOB_NAME",
+                    "value": job_name
+                },
+                {
+                    "name": "S3_RESULT_BUCKET_NAME",
+                    "value": s3_result_bucket
                 }
 
             ]

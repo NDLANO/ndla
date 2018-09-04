@@ -4,6 +4,7 @@ import watchtower
 from StringIO import StringIO
 from os import environ
 import datetime
+import boto3
 
 timestamp = datetime.datetime.now().strftime("%d%m%Y-%H%M")
 
@@ -29,7 +30,8 @@ def ___setup_logging():
 
     if env != "local":
         stream_name = "spoling-{}".format(timestamp)
-        logger.addHandler(watchtower.CloudWatchLogHandler(log_group="batch-job-spoling", stream_name=stream_name))
+        boto_session = boto3.session.Session(region_name="eu-central-1")
+        logger.addHandler(watchtower.CloudWatchLogHandler(log_group="batch-job-spoling", stream_name=stream_name, boto3_session=boto_session))
     return logger
 
 logger = ___setup_logging()
