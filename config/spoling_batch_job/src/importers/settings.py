@@ -29,9 +29,8 @@ def ___setup_logging():
     logger = logging.getLogger(__name__)
 
     if env != "local":
-        stream_name = "spoling-{}".format(timestamp)
         boto_session = boto3.session.Session(region_name="eu-central-1")
-        logger.addHandler(watchtower.CloudWatchLogHandler(log_group="batch-job-spoling", stream_name=stream_name, boto3_session=boto_session))
+        logger.addHandler(watchtower.CloudWatchLogHandler(log_group="batch-job-spoling", stream_name=job_name, boto3_session=boto_session))
     return logger
 
 logger = ___setup_logging()
