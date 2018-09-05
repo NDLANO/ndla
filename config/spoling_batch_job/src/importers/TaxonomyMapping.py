@@ -225,16 +225,16 @@ class TaxonomyMapping:
             else:
                 already_correct.append(language)
 
-        self.__print_lang_msg(print, urn, titles_not_in_api,
+        self.__print_lang_msg(logger.info, urn, titles_not_in_api,
                               u"Titles were not found in api for some supported languages for '{urn}' ('{langs}')")
 
-        self.__print_lang_msg(print, urn, already_correct,
+        self.__print_lang_msg(logger.info, urn, already_correct,
                               u"Titles for {urn} were already correct for language(s): '{langs}'")
 
-        self.__print_lang_msg(print, urn, success,
+        self.__print_lang_msg(logger.info, urn, success,
                               u"Titles for {urn} were successfully updated in language(s): '{langs}'")
 
-        self.__print_lang_msg(print, urn, fail,
+        self.__print_lang_msg(logger.info, urn, fail,
                               u"Titles for {urn} failed to update in language(s): '{langs}'")
 
     def __update_mapping(self,
