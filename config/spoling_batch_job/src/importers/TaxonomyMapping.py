@@ -3,7 +3,7 @@ import datetime
 from uuid import UUID
 from ApiClients import TaxonomyApiClient, LearningpathInternApiClient, MigrationApiClient, \
     ArticleImportInternClient, ArticleApiClient, ArticleApiInternClient
-from utils import ndla_frontend_host
+from utils import ndla_frontend_host, print_bullet_list
 from multiprocessing.dummy import Pool
 from settings import logger
 

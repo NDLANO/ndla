@@ -7,7 +7,6 @@ from .ArticleImporter import ImportErrorReportGenerator
 from .ImageImporter import ImageImporter
 from .ListingImporter import ListingImporter
 from .AudioImporter import AudioImporter
-from .SchemaImporter import SchemaImporter
 from .FrontpageImporter import FrontpageImporter
 from .CloudSpoling import CloudSpoling
 
@@ -17,7 +16,6 @@ __all__ = ["LearningpathImporter",
            "ListingImporter",
            "ImportErrorReportGenerator",
            "AudioImporter",
-           "SchemaImporter",
            "FrontpageImporter",
            "CloudSpoling"]
 
