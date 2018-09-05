@@ -29,7 +29,7 @@ class SchemaImporter:
 
     def start(self):
         if self.__files:
-            statuses = [] #self.__import_from_file_list(map(os.path.abspath, self.__files)) # get absolute path of the files
+            statuses = self.__import_from_file_list(map(os.path.abspath, self.__files)) # get absolute path of the files
         else:
             fail_with_message("A path to a file or a directory containing import schemas must be specified")
             return
