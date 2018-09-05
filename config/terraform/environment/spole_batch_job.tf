@@ -40,12 +40,12 @@ POLICY
 
 # ECR repo for fetch_and_run docker images
 resource "aws_ecr_repository" "ndla" {
-  count = "${var.env_name == "test" ? 1 : 0}"
+  count = "${var.env_name == "prod" ? 1 : 0}"
   name = "ndla/fetch_and_run"
 }
 
 resource "aws_ecr_repository_policy" "ndla" {
-  count = "${var.env_name == "test" ? 1 : 0}"
+  count = "${var.env_name == "prod" ? 1 : 0}"
   repository = "${aws_ecr_repository.ndla.name}"
 
   policy = <<EOF
@@ -56,7 +56,7 @@ resource "aws_ecr_repository_policy" "ndla" {
             "Sid": "adminAccess",
             "Effect": "Allow",
             "Principal": {
-              "AWS": [ "arn:aws:iam::950645517739:root", "arn:aws:iam::360689109834:role/adminAccess", "arn:aws:iam::784120951859:root"]
+              "AWS": [ "arn:aws:iam::950645517739:root", "arn:aws:iam::360689109834:role/adminAccess", "arn:aws:iam::784120951859:role/adminAccess"]
             },
             "Action": [
               "ecr:GetDownloadUrlForLayer",
