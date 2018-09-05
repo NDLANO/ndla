@@ -5,8 +5,8 @@ from ..utils import fail_with_message
 
 
 class ArticleApiClient(ApiClientBase):
-    def __init__(self, env):
-        ApiClientBase.__init__(self, env)
+    def __init__(self):
+        ApiClientBase.__init__(self)
 
     def __get_content(self, article_id, lang):
         return self.get("/article-api/v2/articles/{}".format(article_id), {"language": lang})
@@ -65,7 +65,7 @@ class ArticleApiClient(ApiClientBase):
 
 
 class ArticleApiInternClient(InternApiClientBase):
-    def __init__(self, env):
+    def __init__(self):
         InternApiClientBase.__init__(self, intern_article_api_host)
 
     def get_new_id_from_old(self, old_id):

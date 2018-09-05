@@ -21,7 +21,7 @@ class SchemaImporter:
         self.__env = env
         self.__files = settings["files"]
         self.__migration_cli = MigrationApiClient()
-        self.__disable_mapping = settings["disable-mapping"] or self.__env == "local"
+        self.__disable_mapping = settings["disable-mapping"]# or self.__env == "local"
         self.__only_map_imported = settings["only-map-imported"]
         self.__force_update_articles = settings.get("force-update-articles", False)
         self.s3 = S3(s3_result_bucket_name, job_name)
@@ -29,7 +29,7 @@ class SchemaImporter:
 
     def start(self):
         if self.__files:
-            statuses = self.__import_from_file_list(map(os.path.abspath, self.__files)) # get absolute path of the files
+            statuses = [] #self.__import_from_file_list(map(os.path.abspath, self.__files)) # get absolute path of the files
         else:
             fail_with_message("A path to a file or a directory containing import schemas must be specified")
             return

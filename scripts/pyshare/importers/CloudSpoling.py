@@ -59,11 +59,12 @@ class CloudSpoling:
         queue_name = aws_spole_batch_job_que_name(self.env)
         job_id = batch.start_job(self.job_name, job_def_name, queue_name)
         if job_id["ResponseMetadata"]["HTTPStatusCode"] not in range(200, 300):
-            prin "Hmm.. Something went wrong with starting the batch job:"
+            print "Hmm.. Something went wrong with starting the batch job:"
             print json.dumps(job_id, indent=2)
             return
 
         print "Successfully started job {}. Follow the logs in cloudwatch or with saw (https://github.com/TylerBrock/saw):".format(job_id["jobName"])
+        print "The log stream should be available in a few minutes"
         print "$ saw watch batch-job-spoling --prefix {}".format(self.job_name)
 
 class AwsBatch:

@@ -11,11 +11,11 @@ from settings import logger
 class TaxonomyMapping:
     def __init__(self, settings):
         self.env = settings["env"]
-        self.__cli = TaxonomyApiClient(settings["env"])
-        self.__article_cli = ArticleApiClient(settings["env"])
-        self.__article_internal_cli = ArticleApiInternClient(settings["env"])
-        self.__article_imp_cli = ArticleImportInternClient(settings["env"], force_update_articles=False)
-        self.__learningpath_cli = LearningpathInternApiClient(settings["env"])
+        self.__cli = TaxonomyApiClient()
+        self.__article_cli = ArticleApiClient()
+        self.__article_internal_cli = ArticleApiInternClient()
+        self.__article_imp_cli = ArticleImportInternClient(force_update_articles=False)
+        self.__learningpath_cli = LearningpathInternApiClient()
         self.__migration_cli = MigrationApiClient()
         self.__nodes_to_map = settings.get("nodes-to-map", []) or (
             [settings["node_id"]] if settings.get("node_id") else [])

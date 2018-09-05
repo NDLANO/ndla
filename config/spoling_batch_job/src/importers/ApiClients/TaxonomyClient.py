@@ -2,9 +2,8 @@ from sys import exit
 from ApiClientBase import ApiClientBase
 
 class TaxonomyApiClient(ApiClientBase):
-    def __init__(self, env):
-        ApiClientBase.__init__(self, env)
-        self.__env = env
+    def __init__(self):
+        ApiClientBase.__init__(self)
 
     def get_resource(self, urn):
         return self.get("/taxonomy/v1/resources/{}".format(urn))
