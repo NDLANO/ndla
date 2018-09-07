@@ -19,8 +19,8 @@ def main(main_args):
         "import_learningpaths": LearningpathImporter,
         "import_covers": ListingImporter,
         "taxonomy_mapping": TaxonomyMapping,
-        "schema_import": SchemaImporter,
-        "frontpage_import": FrontpageImporter
+        "frontpage_import": FrontpageImporter,
+        "sky_spoling": CloudSpoling
     }
 
     if '--complete' in main_args:

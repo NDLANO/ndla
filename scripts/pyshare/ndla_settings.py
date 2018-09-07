@@ -23,6 +23,7 @@ remote_docker_config_folder = os.path.join(config_path, "docker/remote")
 kong_config_file = os.path.join(config_path, "api-gateway-config.yml")
 auth0_config_file = os.path.join(config_path, "auth0-config.yml")
 terraform_env_dir = os.path.join(config_path, "terraform/environment")
+cloud_spoling_source_code_directory = os.path.join(config_path, "spoling_batch_job/src")
 snapshot_tag = "SNAPSHOT"
 latest_tag = "latest"
 local_environment = "local"
@@ -52,3 +53,8 @@ brightcove_api_client_secret = "***REMOVED***"
 def ndla_frontend_host(env):
     return "ndla.no" if env == "prod" else "www.{}.api.ndla.no".format(env)
 
+def cloud_spoling_s3_bucket(env):
+    return "{env}-spoling.ndla".format(env=env)
+
+def aws_spole_batch_job_que_name(env):
+    return "{}-ndla-batch-job-queue".format(env)

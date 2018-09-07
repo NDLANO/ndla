@@ -1,0 +1,9 @@
+FROM amazonlinux:latest
+RUN yum -y install which wget unzip aws-cli
+WORKDIR /tmp
+RUN wget https://bootstrap.pypa.io/2.6/get-pip.py
+RUN python /tmp/get-pip.py && pip install requests boto3 pyyaml watchtower
+ADD fetch_and_run.sh /usr/local/bin/fetch_and_run.sh
+RUN chmod 555 /usr/local/bin/fetch_and_run.sh
+USER nobody
+ENTRYPOINT ["/usr/local/bin/fetch_and_run.sh"]

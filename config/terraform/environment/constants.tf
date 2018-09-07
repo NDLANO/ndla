@@ -41,3 +41,13 @@ locals {
     prod = "beta.sti.ndla.no,beta.ndla.no,liste.ndla.no"
   }
 }
+
+variable "aws_account_nr" {
+  type = "map"
+
+  default = {
+    test = "784120951859"
+    staging = "360689109834"
+    prod = "950645517739"
+  }
+}

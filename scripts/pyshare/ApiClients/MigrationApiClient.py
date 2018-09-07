@@ -12,7 +12,8 @@ class MigrationApiClient:
     def get(self, path):
         return requests.get("http://knowitapi.ndla.no{}".format(path), params={'db-source':migration_db_source}, auth=self.credentials)
 
-    def get_migration_api_credentials(self):
+    @staticmethod
+    def get_migration_api_credentials():
         migration_yaml_file = "{}/migration-api.yml".format(remote_docker_config_folder)
         with open(migration_yaml_file, "r") as f:
             config = yaml.load(f)

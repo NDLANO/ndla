@@ -1,4 +1,4 @@
-# coding:utf-8
+#coding:utf-8
 
 import csv
 import os
@@ -6,47 +6,44 @@ import shutil
 from urlparse import urlparse
 import datetime
 
-from ..ApiClients import MigrationApiClient, ArticleImportInternClient, LearningpathInternApiClient
-from ..mapping import TaxonomyMapping
-from ..ndla_utils import info_message, milestone_message, fail_with_message, cd, error_message
-from . import ArticleImporter, LearningpathImporter, ImportErrorReportGenerator
-from .ImportResult import ImportResult
-
+from ApiClients import MigrationApiClient, ArticleImportInternClient, LearningpathInternApiClient
+from TaxonomyMapping import TaxonomyMapping
+from utils import fail_with_message, cd
+from ArticleImporter import ArticleImporter
+from ArticleImporter import ImportErrorReportGenerator
+from LearningpathImporter import LearningpathImporter
+from ImportResult import ImportResult
+from s3 import S3
+from settings import env, logger, s3_result_bucket_name, job_name
 
 class SchemaImporter:
     def __init__(self, settings):
-        self.__env = settings["env"]
-        self.__file = settings["file"]
+        self.__env = env
         self.__files = settings["files"]
         self.__migration_cli = MigrationApiClient()
-        self.__disable_mapping = settings["disable-mapping"] or self.__env == "local"
+        self.__disable_mapping = settings["disable-mapping"]# or self.__env == "local"
         self.__only_map_imported = settings["only-map-imported"]
         self.__force_update_articles = settings.get("force-update-articles", False)
-        milestone_message("Force update articles = {}".format(self.__force_update_articles))
+        self.s3 = S3(s3_result_bucket_name, job_name)
+        logger.info("Force update articles = {}".format(self.__force_update_articles))
 
     def start(self):
-        timestamp = datetime.datetime.now().strftime("%d%m%Y-%H%M") + "-"
-        links_file_name = "{}schema-import-results.txt".format(timestamp)
-        log_file_name = "{}schema-import-logs.txt".format(timestamp)
-        exceptions_file_name = "{}schema-import-exceptions.txt".format(timestamp)
-        if self.__file:
-            statuses = [self.__import_from_csv_file(self.__file, links_file_name, log_file_name, exceptions_file_name)]
-        elif self.__files:
+        if self.__files:
             statuses = self.__import_from_file_list(map(os.path.abspath, self.__files)) # get absolute path of the files
         else:
-            fail_with_message("A path to a file or a directory containing imoprt schemas must be specified")
+            fail_with_message("A path to a file or a directory containing import schemas must be specified")
             return
 
         nodes_to_map = [id_ for status in statuses for id_ in status.get_imported()] if self.__only_map_imported else []
 
-        milestone_message("Import finished")
+        logger.info("Import finished")
         if not self.__disable_mapping:
             TaxonomyMapping({"env": self.__env,
                              "nodes-to-map": nodes_to_map,
                              "only-map-imported": self.__only_map_imported}).start()
 
         for status in statuses:
-            milestone_message(status)
+            logger.info("{}".format(status))
 
     def __parse_import_sheet_file(self, file):
         _, file_type = os.path.splitext(file)
@@ -55,6 +52,10 @@ class SchemaImporter:
         dialect = "excel" if file_type.lower() == ".csv" else "excel-tab"
 
         with open(file) as fp:
+            first_row_is_header = "Lenke til gammelt system" in fp.readline()
+            if first_row_is_header:
+                fp.seek(0)
+
             reader = csv.DictReader(fp, dialect=dialect)
             return [row for row in reader]
 
@@ -89,27 +90,32 @@ class SchemaImporter:
         return {"learningpaths": lps, "articles": arts}
 
     def __import_from_file_list(self, files):
-        info_message(u"Importing articles from files {}".format(self.__files))
+        logger.info(u"Importing articles from files {}".format(self.__files))
         import_status = []
 
         with cd(self.__env, verbose=True, create_if_not_exists=True):
-            for file in files:
-                subject_name = os.path.basename(file)
+            for file_ in files:
+                subject_name = os.path.basename(file_)
                 with cd(subject_name.decode("utf-8"), verbose=True, create_if_not_exists=True):
                     timestamp = datetime.datetime.now().strftime("%d%m%Y-%H%M")
                     links_file = "{}-schema-import-results.txt".format(timestamp)
                     logs_file = "{}-schema-import-logs.txt".format(timestamp)
                     exceptions_file = "{}-schema-import-exceptions.txt".format(timestamp)
 
-                    import_status += [self.__import_from_csv_file(file, links_file, logs_file, exceptions_file)]
+                    import_status += [self.__import_from_csv_file(file_, links_file, logs_file, exceptions_file)]
                     destfile = "importerte-artikler-{}.txt".format(subject_name)
                     shutil.copyfile(links_file, destfile)
+
+                    self.s3.upload_log_for_subject(subject_name, links_file)
+                    self.s3.upload_log_for_subject(subject_name, logs_file)
+                    self.s3.upload_log_for_subject(subject_name, exceptions_file)
 
                     try:
                         out_file = "ikke-importerte-artikler-{}.txt".format(subject_name)
                         ImportErrorReportGenerator({"file": exceptions_file, "output-file": out_file}).start()
+                        self.s3.upload_log_for_subject(subject_name, out_file)
                     except Exception, e:
-                        error_message("Failed to generate error report: {}".format(e))
+                        logger.error("Failed to generate error report: {}".format(e))
 
         return import_status
 
@@ -118,16 +124,18 @@ class SchemaImporter:
         articles = map(lambda x: x["nid"], nodes_to_import["articles"])
         learningpaths = map(lambda x: x["nid"], nodes_to_import["learningpaths"])
 
-        info_message("Importing {} learningpaths and {} aricles".format(len(learningpaths), len(articles)))
+        article_cli = ArticleImportInternClient(self.__force_update_articles)
+        learningpath_cli = LearningpathInternApiClient()
+
+        logger.info("Importing {} learningpaths and {} aricles".format(len(learningpaths), len(articles)))
 
         subject_name = os.path.basename(file)
         article_importer = ArticleImporter({"env": self.__env})
-        with ArticleImportInternClient(self.__env, self.__force_update_articles) as article_cli:
-            a_status = article_importer.import_articles_from_node_id_list(articles, article_cli, subject_name, links_file=links_file, log_file=logs_file, exceptions_file=exceptions_file)
-
+        
+        a_status = article_importer.import_articles_from_node_id_list(articles, article_cli, subject_name, links_file=links_file, log_file=logs_file, exceptions_file=exceptions_file)
         lp_importer = LearningpathImporter({"env": self.__env})
-        with LearningpathInternApiClient(self.__env) as learningpath_cli:
-            l_status = lp_importer.import_learningpaths_from_nid_list(learningpaths, learningpath_cli, links_file, exceptions_file)
+        
+        l_status = lp_importer.import_learningpaths_from_nid_list(learningpaths, learningpath_cli, links_file, exceptions_file)
 
         tot_imported = a_status.get_imported() + l_status.get_imported()
         tot_failed = a_status.get_failed() + l_status.get_failed()
