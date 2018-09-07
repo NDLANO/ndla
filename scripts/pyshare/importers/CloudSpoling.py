@@ -8,9 +8,8 @@ from shutil import make_archive, copyfile
 import boto3
 from ..s3 import S3
 from ..ndla_boto3 import AWSClient
-from ..ndla_settings import cloud_spoling_source_code_directory, cloud_spoling_s3_bucket, import_client_id, import_client_secret, aws_spole_batch_job_que_name
+from ..ndla_settings import cloud_spoling_source_code_directory, cloud_spoling_s3_bucket, import_client_id, import_client_secret, aws_spole_batch_job_que_name, aws_accounts
 from ..ApiClients import MigrationApiClient
-from ..ndla_utils import cd
 
 class CloudSpoling:
     def __init__(self, settings):
@@ -82,7 +81,7 @@ class AwsBatch:
     def new_job_definition(self, definition_name, batch_s3_url, job_name, s3_result_bucket):
         migration_user, migration_pass = MigrationApiClient.get_migration_api_credentials()
         return self.client.register_job_definition(jobDefinitionName=definition_name, type="container", containerProperties={
-            "image": "784120951859.dkr.ecr.eu-central-1.amazonaws.com/ndla/fetch_and_run",
+            "image": "{aws_account}.dkr.ecr.eu-central-1.amazonaws.com/ndla/fetch_and_run".format(aws_account=aws_accounts["prod"]),
             "vcpus": 1,
             "memory": 512,
             "command": shlex.split("src/main.py -D import-schemas/"),
