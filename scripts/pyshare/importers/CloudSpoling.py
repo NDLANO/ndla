@@ -64,7 +64,7 @@ class CloudSpoling:
 
         print "Successfully started job {}. Follow the logs in cloudwatch or with saw (https://github.com/TylerBrock/saw):".format(job_id["jobName"])
         print "The log stream should be available in a few minutes"
-        print "$ saw watch batch-job-spoling --prefix {}".format(self.job_name)
+        print "$ saw watch batch-job-spoling --prefix {}".format(self.job_name[:-1])
 
 class AwsBatch:
     def __init__(self, env):
