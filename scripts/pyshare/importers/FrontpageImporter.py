@@ -249,7 +249,7 @@ class FrontpageImporter:
         return self.image_client.get_image(image_id)
 
     def __to_visual_element(self, schema_visual_element):
-        node_type = "video" #self.mig_client.get_node_type(schema_visual_element)
+        node_type = self.mig_client.get_node_type(schema_visual_element)
         if node_type == "image":
             image_meta = self.__get_image_meta_from_nid(schema_visual_element)
             if not image_meta:
