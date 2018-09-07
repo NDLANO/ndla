@@ -471,7 +471,7 @@ def main(main_args):
     if args.command == "killserver":
         _kill_server(args.env)
 
-    if args.command == "assumerole":
+    elif args.command == "assumerole":
         _assume_role(args.env)
 
     elif args.command == "versions":
