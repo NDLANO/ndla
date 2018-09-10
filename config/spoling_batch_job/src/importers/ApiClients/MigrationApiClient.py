@@ -66,7 +66,7 @@ class MigrationApiClient:
         if response.status_code == 404:
             return None, None
         elif response.status_code != 200:
-            fail_with_message("Failed to retrieve node with id: '{}'content from migration-api. The error was: {}"
+            fail_with_message("Failed to retrieve node with id: '{}' from migration-api. The error was: {}"
                               .format(str(node_id), str(response.json())))
         main_nid = next((x["nid"] for x in response.json()["contents"] if x["nid"] == x["tnid"] or x["tnid"] == "0"), None)
         node_type = response.json()["nodeType"]
@@ -80,7 +80,7 @@ class MigrationApiClient:
         if response.status_code == 404:
             return None
         elif response.status_code != 200:
-            fail_with_message("Failed to retrieve package node with id: '{}'content from migration-api. "
+            fail_with_message("Failed to retrieve package node with id: '{}' from migration-api. "
                               "The error was: {}".format(str(node_id), str(response.json())))
 
         package_id = response.json()["mainPackage"]["packageId"]
