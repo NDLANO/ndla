@@ -17,6 +17,12 @@ class Mocktunnel:
         self.local_bind_port = 8001
 
 
+def configure(env_name, force_recreate, verbose):
+    milestone_message("Configuring api-gateway for environment {}".format(env_name))
+    consumers(env_name, force_recreate, verbose)
+    routing(env_name, force_recreate, verbose)
+
+
 def routing(env_name, force_recreate, verbose):
     milestone_message("Setting up routing for environment {}".format(env_name))
 
@@ -47,8 +53,24 @@ def consumers(env_name, force_recreate, verbose):
             raise
 
 
+def print_config(env_name, force_recreate, verbose):
+    milestone_message("Printing current config for environment {}".format(env_name))
+    if env_name == settings.local_environment:
+        Consumers(ApiGateway(args.env, Mocktunnel())).print_consumers(verbose)
+        Routing(args.env, ApiGateway(args.env, Mocktunnel())).print_routing(verbose)
+    else:
+        endpoints = TerraformOutput(env_name).endpoints()
+        try:
+            with NDLASSHTunnel(env_name, "api-gateway", "localhost", 8001) as tunnel:
+                Consumers(ApiGateway(env_name, tunnel), force_recreate=force_recreate, verbose=verbose).print_consumers(verbose)
+                Routing(env_name, ApiGateway(env_name, tunnel), force_recreate=force_recreate, verbose=verbose, endpoints=endpoints).print_routing(verbose)
+        except:
+            error_message('Could not print info from api-gateway correctly. Aborting...')
+            raise
+
+
 def main(main_args):
-    available_commands = {'routing': routing, 'consumers': consumers}
+    available_commands = {'routing': routing, 'consumers': consumers, 'configure': configure, 'print': print_config}
     available_envs = env_folders()
 
     def parse_args(args):
@@ -59,6 +81,8 @@ def main(main_args):
             epilog="""Examples:
         $ {prog} routing <env> # Setup routing in the environment <env>.
         $ {prog} consumers <env> # Setup consumers in the environment <env>.
+        $ {prog} configure <env> # Shortcut for consumers + routing
+        $ {prog} print <env> # Print configuration to standard out for environment <env>.
         """.format(prog=prog),
             formatter_class=argparse.RawDescriptionHelpFormatter
         )

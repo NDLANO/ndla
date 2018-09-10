@@ -10,6 +10,7 @@ import datetime
 import fabric.api
 import sys
 import yaml
+import json
 from fabric.context_managers import shell_env
 from fabric.contrib.console import confirm
 from git import Repo
@@ -115,6 +116,13 @@ def warning_message(message):
 
 def info_message(message):
     print(colored(u">>> {}".format(message), "white"))
+
+
+def print_json(message, verbose):
+    if verbose:
+        print (json.dumps(message, indent=2, separators=(',', ': ')))
+    else:
+        print (json.dumps(message))
 
 
 class cd:
