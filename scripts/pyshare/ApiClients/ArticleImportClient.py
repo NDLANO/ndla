@@ -8,7 +8,7 @@ class ArticleImportInternClient(InternApiClientBase):
 
     def import_node(self, node_id, num_retries=1):
         for i in range(0, num_retries + 1):
-            response = self.post("/intern/import/{}".format(node_id), None, timeout=60*5, params={"forceUpdate": self.force_update_articles})
+            response = self.post("/intern/import/{}".format(node_id), None, timeout=60*10, params={"forceUpdate": self.force_update_articles})
             if response.status_code == 200:
                 return response.json()
         raise Exception("Failed to import node {}: HTTP status code={}, message from server={}".format(
