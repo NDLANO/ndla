@@ -8,11 +8,18 @@ class S3:
         self.__client = boto3.client("s3")
 
     def upload_log_for_subject(self, subject_name, file_path):
-        s3_key = self.__s3_key(subject_name, file_path)
+        s3_key = self.__s3_key(file_path, subject_name)
         self.__client.upload_file(file_path, self._bucket_name, s3_key)
 
-    def __s3_key(self, subject_name, file_path):
+    def upload_log(self, file_path):
+        s3_key = self.__s3_key(file_path)
+        self.__client.upload_file(file_path, self._bucket_name, s3_key)
+
+    def __s3_key(self, file_path, subject_name=None):
         filename = basename(file_path)
+        if not subject_name:
+            return "{job_name}/{filename}".format(job_name=self._spole_job_name, filename=filename)
+
         return "{job_name}/{subject}/{filename}" \
-            .format(job_name=self._spole_job_name, subject=subject_name, filename=filename)
+                .format(job_name=self._spole_job_name, subject=subject_name, filename=filename)
 

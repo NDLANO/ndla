@@ -56,7 +56,7 @@ resource "aws_ecr_repository_policy" "ndla" {
             "Sid": "adminAccess",
             "Effect": "Allow",
             "Principal": {
-              "AWS": [ "arn:aws:iam::950645517739:root", "arn:aws:iam::360689109834:role/adminAccess", "arn:aws:iam::784120951859:role/adminAccess"]
+              "AWS": [ "arn:aws:iam::950645517739:root", "arn:aws:iam::360689109834:root", "arn:aws:iam::784120951859:root" ]
             },
             "Action": [
               "ecr:GetDownloadUrlForLayer",

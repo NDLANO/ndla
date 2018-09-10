@@ -38,9 +38,11 @@ class SchemaImporter:
 
         logger.info("Import finished")
         if not self.__disable_mapping:
-            TaxonomyMapping({"env": self.__env,
+            mapping_errors_filename = TaxonomyMapping({"env": self.__env,
                              "nodes-to-map": nodes_to_map,
                              "only-map-imported": self.__only_map_imported}).start()
+
+            self.s3.upload_log(mapping_errors_filename)
 
         for status in statuses:
             logger.info("{}".format(status))
