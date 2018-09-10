@@ -25,7 +25,8 @@ resource "aws_iam_user_policy" "billing_full_access" {
         "Action": [
             "aws-portal:*",
             "cur:*",
-            "budgets:*"
+            "budgets:*",
+            "iam:ChangePassword"
         ],
         "Resource": "*"
     }
