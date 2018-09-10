@@ -1,7 +1,7 @@
 import yaml
 
 from .. import ndla_settings as settings
-from ..ndla_utils import milestone_message, warning_message
+from ..ndla_utils import milestone_message, warning_message, print_json
 
 
 class ComponentRouting(object):
@@ -58,6 +58,14 @@ class Routing(object):
         self.hosts = settings.ndla_allowed_hosts
         self.force_recreate = force_recreate
         self.verbose = verbose
+
+
+    def print_routing(self, verbose):
+        self.api_gateway.wait_for_api_gateway_to_become_available()
+        response = self.api_gateway.get("/apis").json()
+        print "Apis:"
+        print_json(response, verbose)
+
 
     def setup_routing(self):
         self.api_gateway.wait_for_api_gateway_to_become_available()
