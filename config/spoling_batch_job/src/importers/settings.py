@@ -1,20 +1,18 @@
-import sys
+import boto3
+import datetime
 import logging
 import watchtower
-from StringIO import StringIO
 from os import environ
-import datetime
-import boto3
 
 timestamp = datetime.datetime.now().strftime("%d%m%Y-%H%M")
 
 env = environ.get("NDLA_ENVIRONMENT", "local")
 migration_host = environ.get("MIGRATION_HOST", "localhost:8480")
 migration_user = environ.get("MIGRATION_USER", "knowit-migration")
-migration_password = environ.get("MIGRATION_PASSWORD", "***REMOVED***")
+migration_password = environ["MIGRATION_PASSWORD"]
 
-auth_client_id = environ.get("CLIENT_ID", "***REMOVED***")
-auth_client_secret = environ.get("CLIENT_SECRET", "***REMOVED***")
+auth_client_id = environ["CLIENT_ID"]
+auth_client_secret = environ["CLIENT_SECRET"]
 
 intern_image_api_host = "image-api.ndla-local" if env != "local" else "localhost:30001"
 intern_article_api_host = "article-api.ndla-local" if env != "local" else "localhost:30002"

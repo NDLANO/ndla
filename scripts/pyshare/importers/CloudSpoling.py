@@ -84,7 +84,7 @@ class AwsBatch:
             "image": "{aws_account}.dkr.ecr.eu-central-1.amazonaws.com/ndla/fetch_and_run".format(aws_account=aws_accounts["prod"]),
             "vcpus": 1,
             "memory": 512,
-            "command": shlex.split("src/main.py -D import-schemas/"),
+            "command": shlex.split("src/main.py -F -D import-schemas/"),
             "environment": [
                 {
                     "name": "NDLA_ENVIRONMENT",
