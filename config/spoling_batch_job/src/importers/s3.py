@@ -15,7 +15,7 @@ class S3:
     def upload_log(self, file_path):
         s3_key = self.__s3_key(file_path)
         content_type = "text/plain; charset=utf-8"
-        self.__client.put_object(body=open(file_path), Key=s3_key, ContentType=content_type)
+        self.__client.put_object(Body=open(file_path), Key=s3_key, ContentType=content_type)
 
     def __s3_key(self, file_path, subject_name=None):
         filename = basename(file_path)
