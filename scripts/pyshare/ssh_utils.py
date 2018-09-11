@@ -4,12 +4,15 @@ import random
 import os
 import socket
 from subprocess import Popen
-from tabulate import tabulate
+import tabulate
 from time import sleep, time
 from ndla_boto3 import AWSClient
 import paramiko
 import getpass
+import datetime
+import pytz
 
+tabulate.PRESERVE_WHITESPACE = True
 _serverlist_file = "/tmp/ndlaservers"
 
 def get_running_ec2_instances(env):
@@ -25,7 +28,7 @@ def get_running_ec2_instances(env):
             continue
         servers.append({
             "name": tags["name"],
-            "instance": instance
+            "instance": instance,
         })
 
     return servers
@@ -33,7 +36,7 @@ def get_running_ec2_instances(env):
 def format_server_list(servers):
     headers = ["#"] + servers[0].keys()
     rows = [[num] + server.values() for num, server in enumerate(servers)]
-    return tabulate(rows, headers, tablefmt="plain")
+    return tabulate.tabulate(rows, headers, tablefmt="plain")
 
 def get_servers_uncached(env):
     def _store_local(servers, env):
@@ -49,12 +52,18 @@ def get_servers_uncached(env):
     for server in get_running_ec2_instances(env):
         xstr = lambda s: s or ""
         instance = server["instance"]
+        def timedelta_to_days_hours_minutes(td):
+            return td.days, td.seconds // 3600, (td.seconds // 60) % 60, td.seconds % 60
+        up_days, up_hours, up_minutes, up_seconds = timedelta_to_days_hours_minutes(datetime.datetime.now(pytz.utc) - instance.launch_time)
+
+
         entry = {"name": server["name"].split(".")[1],
                  "public_ip": xstr(instance.public_ip_address),
                  "private_ip": instance.private_ip_address,
                  "instance_id": instance.instance_id,
-                 "ami": instance.image_id
-                 }
+                 "ami": instance.image_id,
+                 "uptime": "{days: >3} days {hours: >2}h:{minutes: >2}m:{seconds: >2}s".format(days=up_days, hours=up_hours, minutes=up_minutes, seconds=up_seconds),
+        }
         servers.append(entry)
 
     servers = sorted(servers, key=lambda x: x["name"])
