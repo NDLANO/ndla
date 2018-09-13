@@ -137,7 +137,7 @@ class TaxonomyMapping:
 
         logger.info(u"Updating taxonomy mapping for {} resources".format(len(resources_to_map)))
 
-        p = Pool(processes=100)
+        p = Pool(processes=10)
         results = [p.apply_async(self.__update_resource, (r,), callback=self.__print_status) for r in resources_to_map]
         p.close()
         p.join()
@@ -178,7 +178,7 @@ class TaxonomyMapping:
             if self.__only_map_nodes_in_list else topics
         logger.info(u"Updating taxonomy mapping for {} topics".format(len(topics_to_map)))
 
-        p = Pool(processes=100)
+        p = Pool(processes=10)
         results = [p.apply_async(self.__update_topic, (t,), callback=self.__print_status) for t in topics_to_map]
         p.close()
         p.join()

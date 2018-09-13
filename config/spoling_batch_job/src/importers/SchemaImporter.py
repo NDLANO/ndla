@@ -9,8 +9,7 @@ import datetime
 from ApiClients import MigrationApiClient, ArticleImportInternClient, LearningpathInternApiClient
 from TaxonomyMapping import TaxonomyMapping
 from utils import fail_with_message, cd
-from ArticleImporter import ArticleImporter
-from ArticleImporter import ImportErrorReportGenerator
+from ArticleImporter import ArticleImporter, ImportErrorReportGenerator
 from LearningpathImporter import LearningpathImporter
 from ImportResult import ImportResult
 from s3 import S3
