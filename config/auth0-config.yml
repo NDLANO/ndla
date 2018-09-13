@@ -118,6 +118,9 @@ clients:
       - client_credentials
     grants:
       - grant_api: ndla_system
+      - grant_api: https://ndla.eu.auth0.com/api/v2/
+        scope:
+          - read:users
 
   content-import:
     name: content-import
