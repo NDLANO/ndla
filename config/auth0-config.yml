@@ -87,24 +87,25 @@ clients:
     jwt_alg: HS256
     grant_types:
       - client_credentials
-    grant_api: https://ndla.eu.auth0.com/api/v2/
     grants:
-      - read:client_grants
-      - create:client_grants
-      - delete:client_grants
-      - update:client_grants
-      - read:clients
-      - update:clients
-      - delete:clients
-      - create:clients
-      - read:resource_servers
-      - update:resource_servers
-      - delete:resource_servers
-      - create:resource_servers
-      - read:rules
-      - update:rules
-      - delete:rules
-      - create:rules
+      - grant_api: https://ndla.eu.auth0.com/api/v2/
+        scope:
+          - read:client_grants
+          - create:client_grants
+          - delete:client_grants
+          - update:client_grants
+          - read:clients
+          - update:clients
+          - delete:clients
+          - create:clients
+          - read:resource_servers
+          - update:resource_servers
+          - delete:resource_servers
+          - create:resource_servers
+          - read:rules
+          - update:rules
+          - delete:rules
+          - create:rules
 
   test-client:
     name: test-client
@@ -115,7 +116,8 @@ clients:
     jwt_alg: HS256
     grant_types:
       - client_credentials
-    grant_api: ndla_system
+    grants:
+      - grant_api: ndla_system
 
   content-import:
     name: content-import
@@ -126,7 +128,9 @@ clients:
     jwt_alg: HS256
     grant_types:
       - client_credentials
-    grant_api: ndla_system
+    grants:
+      - grant_api: ndla_system
+
 
   frontpage-import-validation:
     name: frontpage-import-validation
@@ -137,7 +141,8 @@ clients:
     jwt_alg: HS256
     grant_types:
     - client_credentials
-    grant_api: ndla_system
+    grants:
+      - grant_api: ndla_system
 
   article-publish:
     name: article-publish
@@ -148,7 +153,8 @@ clients:
     jwt_alg: HS256
     grant_types:
       - client_credentials
-    grant_api: ndla_system
+    grants:
+      - grant_api: ndla_system
 
   editorial-frontend:
     name: editorial-frontend
@@ -159,7 +165,8 @@ clients:
     jwt_alg: HS256
     grant_types:
       - client_credentials
-    grant_api: ndla_system
+    grants:
+      - grant_api: ndla_system
 
   learningpath-frontend:
     name: learningpath-frontend
@@ -170,7 +177,12 @@ clients:
     jwt_alg: HS256
     grant_types:
       - client_credentials
-    grant_api: ndla_system
+    grants:
+      - grant_api: ndla_system
+      - grant_api: https://ndla.eu.auth0.com/api/v2/
+        scope:
+          - read:users
+          - read:user_idp_tokens
 
   listing-frontend:
     name: listing-frontend
@@ -181,7 +193,8 @@ clients:
     jwt_alg: HS256
     grant_types:
       - client_credentials
-    grant_api: ndla_system
+    grants:
+      - grant_api: ndla_system
 
   netlife:
     name: netlife
@@ -192,7 +205,8 @@ clients:
     jwt_alg: HS256
     grant_types:
       - client_credentials
-    grant_api: ndla_system
+    grants:
+      - grant_api: ndla_system
 
   bouvet:
     name: bouvet
@@ -203,7 +217,8 @@ clients:
     jwt_alg: HS256
     grant_types:
       - client_credentials
-    grant_api: ndla_system
+    grants:
+      - grant_api: ndla_system
 
   open-public-test:
     name: open-public-test
@@ -214,7 +229,8 @@ clients:
     jwt_alg: HS256
     grant_types:
       - client_credentials
-    grant_api: ndla_system
+    grants:
+      - grant_api: ndla_system
     allowed_cors_origins:
       - http://localhost:6006
       - https://designmanual.ndla.sh
@@ -228,7 +244,8 @@ clients:
     jwt_alg: HS256
     grant_types:
       - client_credentials
-    grant_api: ndla_system
+    grants:
+      - grant_api: ndla_system
 
   searchapi-indexing:
     name: searchapi-indexing
@@ -239,7 +256,8 @@ clients:
     jwt_alg: HS256
     grant_types:
       - client_credentials
-    grant_api: ndla_system
+    grants:
+      - grant_api: ndla_system
 
   now.sh:
     name: now.sh
@@ -250,7 +268,8 @@ clients:
     jwt_alg: HS256
     grant_types:
       - client_credentials
-    grant_api: ndla_system
+    grants:
+      - grant_api: ndla_system
     allowed_cors_origins:
       - https://*.ndla.sh
 
@@ -262,8 +281,9 @@ clients:
     jwt_lifetime_seconds: 36000
     jwt_alg: HS256
     grant_types:
-    - client_credentials
-    grant_api: ndla_system
+      - client_credentials
+    grants:
+      - grant_api: ndla_system
 
 available_environments:
   # The environments which are allowed in roles, and thus the list of environments a role without environment suffix are "exploded" to

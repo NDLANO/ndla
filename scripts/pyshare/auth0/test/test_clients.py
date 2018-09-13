@@ -57,7 +57,7 @@ class CreateKillListTest(unittest.TestCase):
         self.auth0_mock.get.return_value = self.response_mock
 
         self.clients = Clients(self.auth0_mock)
-        self.clients.client_specs = setup_client_specs()
+        self.clients.client_details = setup_client_specs()
 
     def test_remove_default_clients(self):
         default_clients = ['All Applications', 'Default App']
@@ -90,14 +90,14 @@ class ValidateClientNameTest(unittest.TestCase):
 
     def setup_method(self, method):
         self.clients = Clients(Mock())
-        self.clients.client_specs = setup_client_specs()
+        self.clients.client_details = setup_client_specs()
 
     def test_correct_name(self):
         # Tests that no exception is raised
         self.clients._Clients__validate_client_names()
 
     def test_no_blanks(self):
-        self.clients.client_specs[0].name = "forste navn"
+        self.clients.client_details[0].name = "forste navn"
         with pytest.raises(Exception):
             self.clients._Clients__validate_client_names()
 
@@ -362,7 +362,7 @@ class ReadClientsFromSpecTest(unittest.TestCase):
 
     def test_read_clients_from_spec(self):
         self.clients._Clients__read_clients_from_spec(os.path.join(settings.ndla_deploy_path, "scripts/pyshare/auth0/test/auth0-config-testfile.yml"))
-        specs = self.clients.client_specs
+        specs = self.clients.client_details
         assert len(specs) == 2
         assert specs[0].name == "test_management_client"
         assert specs[0].app_type == "non_interactive"
