@@ -163,7 +163,6 @@ class Clients:
         token_endpoint_auth_method_matches = registered_client.get("token_endpoint_auth_method") == client.token_endpoint_auth_method
 
         registered_client_grant = self.__corresponding_registered_client_grant(registered_client.get("client_id"))
-        #print client.name, ": Is", registered_client_grant, "==", client.grant, "?", registered_client_grant == client.grant
         client_grant_matches = registered_client_grant == client.grant
 
         all_match = description_matches and client_grant_matches and jwt_lifetime_matches and jwt_alg_matches and app_type_matches \
