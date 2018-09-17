@@ -96,7 +96,7 @@ class FrontpageImporter:
             ]
         }
 
-    def __update_frontpage_links(self, subject_name, subject_id, subject_category, subject_filters):
+    def __update_frontpage_links(self, subject_name, subject_id, subject_category):
         frontpage = self.client.get_frontpage_data()
         frontpage = frontpage.json() if frontpage.status_code == 200 else self.__empty_frontpage()
         subjects = self.tax_client.get_subjects().json()
@@ -125,15 +125,7 @@ class FrontpageImporter:
         if not category:
             fail_with_message(u"Couldnt find subject category '{}'. This is a bug".format(subject_category.decode("utf-u")))
 
-        if len(subject_filters) > 0:
-            tax_subject_filters = self.tax_client.get_subject_filters("urn:subject:{}".format(subject_id))
-            tax_subject_filters = tax_subject_filters.json() if tax_subject_filters.status_code == 200 else {}
-            url_filters = ([filter for filter in tax_subject_filters if filter["name"] in subject_filters])
-            for filter in url_filters:
-                category["subjects"] += ["{}?filters={}".format(taxonomy_subject["id"], filter["id"])]
-        else:
-            category["subjects"] += [taxonomy_subject["id"]]
-
+        category["subjects"] += [taxonomy_subject["id"]]
         category["subjects"] = list(set(category["subjects"]))
 
         resp = self.client.update_frontpage_data(frontpage)
@@ -168,7 +160,7 @@ class FrontpageImporter:
         else:
             milestone_message(u"Successfully imported subject from schema {}: {}".format(csv_file.decode("utf-8"), resp.json()["id"]))
 
-        self.__update_frontpage_links(api_data["name"], resp.json().get("id", existing_subject_id["id"]), self.__get_category(data), api_data["filters"])
+        self.__update_frontpage_links(api_data["name"], resp.json().get("id", existing_subject_id["id"]), self.__get_category(data))
 
     def __to_taxonomy_id(self, nid):
         resource_urn = "urn:resource:1:{nid}".format(nid=nid)
