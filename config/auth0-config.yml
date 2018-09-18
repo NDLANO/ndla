@@ -281,6 +281,7 @@ personal_roles:
       - audio:write
       - drafts:write
       - drafts:set_to_publish
+      - drafts:admin
       - learningpath:admin
     emails:
       - ***REMOVED***
@@ -370,6 +371,7 @@ personal_roles:
       - articles:write
       - drafts:write
       - drafts:set_to_publish
+      - drafts:admin
       - listing:write
       - learningpath:admin
     emails:
@@ -392,6 +394,7 @@ system_roles:
       - articles-test:publish
       - drafts-test:write
       - drafts-test:set_to_publish
+      - drafts-test:admin
       - listing-test:write
       - taxonomy-test:write
       - learningpath-test:admin
@@ -406,6 +409,7 @@ system_roles:
       - articles:publish
       - drafts:write
       - drafts:set_to_publish
+      - drafts:admin
       - listing:write
       - taxonomy:write
       - learningpath:admin
@@ -418,6 +422,7 @@ system_roles:
       - articles:publish
       - drafts:write
       - drafts:set_to_publish
+      - drafts:admin
     client_names:
       - article-publish
 
@@ -457,8 +462,10 @@ system_roles:
       - audio-staging:write
       - draft-test:write
       - draft-test:set_to_publish
+      - draft-test:admin
       - draft-staging:write
       - draft-staging:set_to_publish
+      - draft-staging:admin
     client_names:
       - keytech
 
