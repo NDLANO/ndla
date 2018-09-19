@@ -111,7 +111,7 @@ def find_jumpserver(servers, remove_from_list=True):
 
 
 class NDLASSHTunnel:
-    def __init__(self, env, service_name, remote_bind_address, remote_bind_port):
+    def __init__(self, env, service_name, remote_bind_address, remote_bind_port, server_number=0):
         all_servers = get_servers(env, True)
         servers = filter(lambda x: service_name.lower() in x["name"].lower(), all_servers)
         jumpserver = find_jumpserver(all_servers)
@@ -125,7 +125,7 @@ class NDLASSHTunnel:
         self.remote_bind_port = remote_bind_port
 
         ssh_forwarding_option = ["-L", "%s:%d:%s:%d" % (self.local_bind_address, self.local_bind_port, remote_bind_address, remote_bind_port)]
-        self.ssh_command = build_ssh_into_component_server_command(jumpserver["public_ip"], servers[0]["private_ip"], ["-N"] + ssh_forwarding_option)
+        self.ssh_command = build_ssh_into_component_server_command(jumpserver["public_ip"], servers[server_number]["private_ip"], ["-N"] + ssh_forwarding_option)
 
     def __wait_for_socket_to_open(self):
         retry = 0
