@@ -131,8 +131,9 @@ class FrontpageImporter:
             category["subjects"].append(subject)
 
         if len(subject_filters) > 0:
-            tax_subject_filters = self.tax_client.get_subject_filters("urn:subject:{}".format(subject_id))
+            tax_subject_filters = self.tax_client.get_subject_filters(taxonomy_subject["id"])
             tax_subject_filters = tax_subject_filters.json() if tax_subject_filters.status_code == 200 else {}
+            print tax_subject_filters
             url_filters = ([filter for filter in tax_subject_filters if filter["name"] in subject_filters])
             for filter in url_filters:
                 subject["filters"].append(filter["id"])
