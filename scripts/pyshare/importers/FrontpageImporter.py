@@ -133,7 +133,6 @@ class FrontpageImporter:
         if len(subject_filters) > 0:
             tax_subject_filters = self.tax_client.get_subject_filters(taxonomy_subject["id"])
             tax_subject_filters = tax_subject_filters.json() if tax_subject_filters.status_code == 200 else {}
-            print tax_subject_filters
             url_filters = ([filter for filter in tax_subject_filters if filter["name"] in subject_filters])
             for filter in url_filters:
                 subject["filters"].append(filter["id"])
@@ -170,6 +169,7 @@ class FrontpageImporter:
             return
         else:
             milestone_message(u"Successfully imported subject from schema {}: {}".format(csv_file.decode("utf-8"), resp.json()["id"]))
+            existing_subject_id["id"] = resp.json()["id"]
 
         self.__update_frontpage_links(api_data["name"], resp.json().get("id", existing_subject_id["id"]), self.__get_category(data), api_data["filters"])
 
