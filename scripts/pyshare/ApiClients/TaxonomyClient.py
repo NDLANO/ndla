@@ -48,3 +48,6 @@ class TaxonomyApiClient(ApiClientBase):
 
     def update_subject(self, urn, data):
         return self.put("/taxonomy/v1/subjects/{}".format(urn), data)
+
+    def get_subject_filters(self, urn):
+        return self.get("/taxonomy/v1/subjects/{}/filters".format(urn))
