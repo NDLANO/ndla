@@ -22,7 +22,7 @@ def setup_tunnel(env_name, server, server_number):
 
     AWSClient().login(env_name)
     try:
-        with NDLASSHTunnel(env_name, "api-gateway", "localhost", 80, server_number) as tunnel:
+        with NDLASSHTunnel(env_name, server["name"], "localhost", 80, server_number) as tunnel:
             print "Open browser at address http://{}:{}/monitoring to view javamelody data.".format("127.0.0.1", tunnel.local_bind_port)
             print "Use ctrl-c to disconnect tunnel."
             tunnel.proc.wait()
