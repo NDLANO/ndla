@@ -20,23 +20,21 @@ class Mocktunnel:
 def setup_tunnel(env_name, server, server_number):
     milestone_message("Setting up tunnel to server {} at {} for environment {}".format(server["name"], server["private_ip"], env_name))
 
-    if env_name == settings.local_environment:
-        print "local"
-    else:
-        AWSClient().login(env_name)
-        try:
-            with NDLASSHTunnel(env_name, "api-gateway", "localhost", 80, server_number) as tunnel:
-                print "Open browser at address http://{}:{}/monitoring to view javamelody data.".format("127.0.0.1", tunnel.local_bind_port)
-                tunnel.proc.wait()
+    AWSClient().login(env_name)
+    try:
+        with NDLASSHTunnel(env_name, "api-gateway", "localhost", 80, server_number) as tunnel:
+            print "Open browser at address http://{}:{}/monitoring to view javamelody data.".format("127.0.0.1", tunnel.local_bind_port)
+            print "Use ctrl-c to disconnect tunnel."
+            tunnel.proc.wait()
 
-        except requests.exceptions.Timeout:
-            error_message('Connection to server timed out')
-            raise
-        except requests.exceptions.ConnectionError:
-            error_message('Failed to reach server')
-            raise
-        except:
-            milestone_message('Closed tunnel to remote server.')
+    except requests.exceptions.Timeout:
+        error_message('Connection to server timed out')
+        raise
+    except requests.exceptions.ConnectionError:
+        error_message('Failed to reach server')
+        raise
+    except:
+        milestone_message('Closed tunnel to remote server.')
 
 
 def main(args):
@@ -53,7 +51,6 @@ def main(args):
     parser = argparse.ArgumentParser()
     parser.add_argument("environment", help="the target environment")
     parser.add_argument("-s", "--service-name", help="which service to ssh into")
-    parser.add_argument("-r", "--random", help="select a random instance", action="store_true")
     parser.add_argument("-f", "--force-update",
                         help="force update the cached server list", action="store_true")
 
