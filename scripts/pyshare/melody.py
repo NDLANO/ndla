@@ -11,12 +11,6 @@ from ssh_utils import get_servers, format_server_list
 from ssh_utils import NDLASSHTunnel
 
 
-class Mocktunnel:
-    def __init__(self):
-        self.local_bind_address = "localhost"
-        self.local_bind_port = 8001
-
-
 def setup_tunnel(env_name, server, server_number):
     milestone_message("Setting up tunnel to server {} at {} for environment {}".format(server["name"], server["private_ip"], env_name))
 
