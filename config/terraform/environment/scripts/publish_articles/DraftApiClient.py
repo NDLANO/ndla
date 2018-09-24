@@ -23,7 +23,8 @@ class DraftApiClient:
         return resp.json()
 
     def update_status(self, id, status):
-        resp = requests.post(self.__url("/draft-api/v1/drafts/{id}/status/{status}".format(id=id, status=status)))
+        headers = {"Authorization": "Bearer {}".format(self.access_token)}
+        resp = requests.put(self.__url("/draft-api/v1/drafts/{id}/status/{status}".format(id=id, status=status)), headers=headers)
         if resp.status_code != 200:
             return {
                 "code": "error",
@@ -39,7 +40,7 @@ class DraftApiClient:
         succeeded, failed = [], []
         for id in queued_articles:
             resp = self.update_status(id["articleId"], target_status)
-            if code in resp and resp["code"] == "error":
+            if "code" in resp and resp["code"] == "error":
                 failed.append(resp["message"])
             else:
                 succeeded.append(resp)

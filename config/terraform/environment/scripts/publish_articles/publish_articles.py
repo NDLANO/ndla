@@ -1,6 +1,6 @@
 from os import environ
-from .SlackClient import SlackClient
-from .DraftApiClient import DraftApiClient
+from SlackClient import SlackClient
+from DraftApiClient import DraftApiClient
 
 slack_client = SlackClient(environ["SLACK_TOKEN"], "ndla-publishing")
 draft_client = DraftApiClient(environ["NDLA_CLIENT_ID"], environ["NDLA_CLIENT_SECRET"], environ.get("NDLA_AUTH_AUDIENCE", "ndla_system"))
@@ -27,8 +27,10 @@ Published {pub_count} articles in environment {env}
 
 def publish_articles():
     succeeded, failed = draft_client.change_status_on_articles("QUEUED_FOR_PUBLISHING", "PUBLISHED")
-    send_publish_status(succeeded)
-    send_publish_error_message(failed)
+    if len(succeeded) > 0:
+        send_publish_status(succeeded)
+    if len(failed) > 0:
+        send_publish_error_message(failed)
 
 
 def send_unpublish_error_message(messages):
@@ -50,8 +52,10 @@ Unpublished {unpub_count} articles in environment {env}
 
 def unpublish_articles():
     succeeded, failed = draft_client.change_status_on_articles("AWAITING_UNPUBLISHING", "UNPUBLISHED")
-    send_unpublish_status(succeeded)
-    send_unpublish_error_message(failed)
+    if len(succeeded) > 0:
+        send_unpublish_status(succeeded)
+    if len(failed) > 0:
+        send_unpublish_error_message(failed)
 
 def main():
     publish_articles()
