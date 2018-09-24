@@ -1,78 +1,71 @@
-import requests
-from json import dumps
 from os import environ
+from SlackClient import SlackClient
+from DraftApiClient import DraftApiClient
 
-slack_channel = "ndla-publishing"
-slack_token = environ["SLACK_TOKEN"]
-ndla_client_id = environ["NDLA_CLIENT_ID"]
-ndla_client_secret = environ["NDLA_CLIENT_SECRET"]
-ndla_auth_audience = environ.get("NDLA_AUTH_AUDIENCE", "ndla_system")
-ndla_env = environ.get("NDLA_ENVIRONMENT", "unknown??")
+slack_client = SlackClient(environ["SLACK_TOKEN"], "ndla-publishing")
+draft_client = DraftApiClient(environ["NDLA_CLIENT_ID"], environ["NDLA_CLIENT_SECRET"], environ.get("NDLA_AUTH_AUDIENCE", "ndla_system"))
+env = environ.get("NDLA_ENVIRONMENT", "unknown??")
 
-def send_slack_file(filename, title, content):
-    data = {
-        "token": slack_token,
-        "channels": slack_channel,
-        "filename": filename,
-        "filetype": "txt",
-        "title": title,
-        "content": content,
-    }
-    resp = requests.post("https://slack.com/api/files.upload", data=data)
-    if resp.status_code != 200:
-        raise Exception("Failed to publish results to slack: response ({}) body was '{}'".format(resp.status_code, resp.text))
-    return resp.json()
+ndla_frontend_host = "ndla.no" if env == "prod" else "www.{}.api.ndla.no".format(env)
 
-def get_ndla_access_token():
-    token_response = requests.post("https://ndla.eu.auth0.com/oauth/token", json={"grant_type": "client_credentials",
-                                                                                  "client_id": ndla_client_id,
-                                                                                  "client_secret": ndla_client_secret,
-                                                                                  "audience": ndla_auth_audience})
-    if not token_response.status_code == 200:
-        raise Exception("Error retrieving authentication token. Received status {} and response {}".format(token_response.status_code, token_response.json()))
-    return token_response.json()["access_token"]
-
-def publish_articles():
-    access_token = get_ndla_access_token()
-    resp = requests.post("http://draft-api.ndla-local/intern/articles/publish/", headers={"Authorization": "Bearer {}".format(access_token)})
-    if resp.status_code != 200:
-        return {
-            "code": "error",
-            "message": "Failed to publish articles ({}). Response from server was '{}'".format(resp.status_code, resp.text)
-        }
-    return resp.json()
-
-def send_error_message(status):
+def send_publish_error_message(messages):
     content = """
-ERROR - failed to publish articles in environment {env}
+ERROR - failed to publish {count} articles in environment {env}
 -----------------------------------
 {messages}
-""".format(env=ndla_env, messages=status["message"])
-    return send_slack_file("article-publish-failure.txt", "Failed to publish articles", content)
+""".format(count=len(messages), env=env, messages=messages)
+    return slack_client.send_file("article-publish-failure.txt", "Failed to publish articles", content)
 
-def send_publish_status(status):
-    published = [str(id) for id in status.get("succeeded", [])]
-    non_published = ["{} - {}".format(err["id"], err["message"]) for err in status.get("failed", [])]
+def send_publish_status(statuses):
+    published = ["https://{host}/article/{id}".format(host=ndla_frontend_host, id=article["id"]) for article in statuses]
     content = """
-Published articles ({pub_count}) in environment {env}
+Published {pub_count} articles in environment {env}
 -----------------------
 {pub_messages}
+""".format(pub_count=len(published), env=env, pub_messages="\n".join(published))
+    return slack_client.send_file("article-publish-status.txt", "Article publish status", content)
 
-Articles failed to publish ({fail_count}) in environment {env}
--------------------------------
-{fail_messages}
-""".format(pub_count=len(published), env=ndla_env, pub_messages="\n".join(published), fail_count=len(non_published), fail_messages="\n".join(non_published))
-    return send_slack_file("article-publish-status.txt", "Article publish status", content)
+def publish_articles():
+    succeeded, failed = draft_client.change_status_on_articles("QUEUED_FOR_PUBLISHING", "PUBLISHED")
+    if len(succeeded) > 0:
+        send_publish_status(succeeded)
+    if len(failed) > 0:
+        send_publish_error_message(failed)
+
+
+def send_unpublish_error_message(messages):
+    content = """
+ERROR - failed to unpublish {count} articles in environment {env}
+-----------------------------------
+{messages}
+""".format(count=len(messages), env=env, messages=messages)
+    return slack_client.send_file("article-unpublish-failure.txt", "Failed to unpublish articles", content)
+
+def send_unpublish_status(statuses):
+    unpublished = ["https://{host}/article/{id}".format(host=ndla_frontend_host, id=article["id"]) for article in statuses]
+    content = """
+Unpublished {unpub_count} articles in environment {env}
+-----------------------
+{unpub_messages}
+""".format(unpub_count=len(unpublished), env=env, unpub_messages="\n".join(unpublished))
+    return slack_client.send_file("article-publish-status.txt", "Article publish status", content)
+
+def unpublish_articles():
+    succeeded, failed = draft_client.change_status_on_articles("AWAITING_UNPUBLISHING", "UNPUBLISHED")
+    if len(succeeded) > 0:
+        send_unpublish_status(succeeded)
+    if len(failed) > 0:
+        send_unpublish_error_message(failed)
 
 def main():
-    status = publish_articles()
-    print dumps(status, indent=2)
+    publish_articles()
+    unpublish_articles()
 
-    if "code" in status and status["code"] == "error":
-        return send_error_message(status)
-    else:
-        return send_publish_status(status)
+    return 0
 
 def lambda_handler(event, context):
     return main()
+
+if __name__ == "__main__":
+    main()
 
