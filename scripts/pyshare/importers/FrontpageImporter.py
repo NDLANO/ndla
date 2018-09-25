@@ -40,7 +40,7 @@ class FrontpageImporter:
         name = schema_data["Navn"][0]
         filters = schema_data.get("Filter") if schema_data.get("Filter") is not None else []
         topical = next(iter(schema_data["Aktuelt"]), None)
-        display_in_two_columns = schema_data["Dobbel kolonne i visning"][0]
+        layout = schema_data["Layout"][0]
         most_read = schema_data["Mest brukt"]
         facebook = next(iter(schema_data["Facebook"]), None)
         editors_choices = schema_data["Litt forskjellig fra faget"]
@@ -56,7 +56,7 @@ class FrontpageImporter:
             "name": name,
             "filters": filters,
             "topical": self.__to_taxonomy_id(topical),
-            "displayInTwoColumns": display_in_two_columns.lower() == "ja",
+            "layout": layout,
             "mostRead": self.__list_of_nids_to_taxonomy_id(most_read),
             "facebook": facebook,
             "editorsChoices": self.__list_of_nids_to_taxonomy_id(editors_choices),
