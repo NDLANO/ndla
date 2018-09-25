@@ -29,3 +29,6 @@ variable "codedeploy_auth_role" {}
 
 # In lack of support for count on the module
 variable "poor_mans_module_count" { default = 1 }
+
+# Disk
+variable "root_fs_size_gb" { default = 8 }
