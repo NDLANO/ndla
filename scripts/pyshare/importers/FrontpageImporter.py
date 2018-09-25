@@ -56,7 +56,7 @@ class FrontpageImporter:
             "name": name,
             "filters": filters,
             "topical": self.__to_taxonomy_id(topical),
-            "layout": layout,
+            "layout": self.__to_layout(layout),
             "mostRead": self.__list_of_nids_to_taxonomy_id(most_read),
             "facebook": facebook,
             "editorsChoices": self.__list_of_nids_to_taxonomy_id(editors_choices),
@@ -86,7 +86,8 @@ class FrontpageImporter:
     def __get_category(schema_data):
         return schema_data["Kategori for faget"][0]
 
-    def __empty_frontpage(self):
+    @staticmethod
+    def __empty_frontpage():
         return {
             "topical": [],
             "categories": [
@@ -96,9 +97,7 @@ class FrontpageImporter:
             ]
         }
 
-    def __update_frontpage_links(self, subject_name, subject_id, subject_category, subject_filters):
-        frontpage = self.client.get_frontpage_data()
-        frontpage = frontpage.json() if frontpage.status_code == 200 else self.__empty_frontpage()
+    def __get_taxonomy_subject(self, subject_name):
         subjects = self.tax_client.get_subjects().json()
         taxonomy_subject = []
         for subject in subjects:
@@ -106,12 +105,16 @@ class FrontpageImporter:
                 taxonomy_subject += [subject]
 
         if len(taxonomy_subject) > 1:
-            fail_with_message(u"Found more than one matching subject for '{}'. Bailing out".format(subject_name.decode("utf-8")))
+            fail_with_message(u"Found more than one matching subject for '{}'. Bailing out.".format(subject_name.decode("utf-8")))
         elif len(taxonomy_subject) == 0:
-            warning_message(u"Couldn't find subject '{}' in taxonomy".format(subject_name.decode("utf-8")))
-            return
+            fail_with_message(u"Couldn't find subject '{}' in taxonomy. Bailing out.".format(subject_name.decode("utf-8")))
 
-        taxonomy_subject = taxonomy_subject[0]
+        return taxonomy_subject[0]
+
+    def __update_frontpage_links(self, taxonomy_subject, subject_id, subject_category, subject_filters):
+        frontpage = self.client.get_frontpage_data()
+        frontpage = frontpage.json() if frontpage.status_code == 200 else self.__empty_frontpage()
+
         taxonomy_subject["contentUri"] = "urn:frontpage:{}".format(subject_id)
         resp = self.tax_client.update_subject(taxonomy_subject["id"], taxonomy_subject)
         if resp.status_code < 200 or resp.status_code >= 300:
@@ -130,14 +133,7 @@ class FrontpageImporter:
             subject = {"id": taxonomy_subject["id"], "filters": []}
             category["subjects"].append(subject)
 
-        if len(subject_filters) > 0:
-            tax_subject_filters = self.tax_client.get_subject_filters(taxonomy_subject["id"])
-            tax_subject_filters = tax_subject_filters.json() if tax_subject_filters.status_code == 200 else {}
-            url_filters = ([filter for filter in tax_subject_filters if filter["name"] in subject_filters])
-            for filter in url_filters:
-                subject["filters"].append(filter["id"])
-
-        subject["filters"] = list(set(subject["filters"]))
+        subject["filters"] = subject_filters
 
         resp = self.client.update_frontpage_data(frontpage)
         if resp.status_code < 200 or resp.status_code >= 300:
@@ -152,6 +148,9 @@ class FrontpageImporter:
         existing_subject_id = existing_subject_id.json() if existing_subject_id.status_code == 200 else {}
         existing_subject_meta = self.client.get_subject_page(existing_subject_id.get("id"))
         existing_subject_meta = existing_subject_meta.json() if existing_subject_meta.status_code == 200 else {}
+
+        taxonomy_subject = self.__get_taxonomy_subject(api_data["name"])
+        api_data["filters"] = self.__list_of_filters_to_taxonomy_id(taxonomy_subject, api_data.get("filters"))
 
         self.__add_banner_image(api_data, data, existing_subject_meta)
 
@@ -171,7 +170,26 @@ class FrontpageImporter:
             milestone_message(u"Successfully imported subject from schema {}: {}".format(csv_file.decode("utf-8"), resp.json()["id"]))
             existing_subject_id["id"] = resp.json()["id"]
 
-        self.__update_frontpage_links(api_data["name"], resp.json().get("id", existing_subject_id["id"]), self.__get_category(data), api_data["filters"])
+        self.__update_frontpage_links(taxonomy_subject, resp.json().get("id", existing_subject_id["id"]), self.__get_category(data), api_data["filters"])
+
+    def __list_of_filters_to_taxonomy_id(self, taxonomy_subject, filters):
+        taxonomy_filters = []
+        if len(filters) > 0:
+            tax_subject_filters = self.tax_client.get_subject_filters(taxonomy_subject["id"])
+            tax_subject_filters = tax_subject_filters.json() if tax_subject_filters.status_code == 200 else {}
+            url_filters = ([filter for filter in tax_subject_filters if filter["name"] in filters])
+            for url_filter in url_filters:
+                taxonomy_filters.append(url_filter["id"])
+        return list(set(taxonomy_filters))
+
+    @staticmethod
+    def __to_layout(layout):
+        layouts = {
+            "enkel": "single",
+            "dobbel": "double",
+            "stablet": "stacked"
+        }
+        return layouts.get(layout, "single")
 
     def __to_taxonomy_id(self, nid):
         resource_urn = "urn:resource:1:{nid}".format(nid=nid)
@@ -280,7 +298,6 @@ class FrontpageImporter:
             "description": schema_about_description,
             "visualElement": self.__to_visual_element(schema_about_visual_element)
         }
-
 
     def __to_resource_type_id(self, resourceTypeName):
         name_to_id_map = {
