@@ -7,6 +7,7 @@ import json
 import re
 import sys
 from urlparse import urlparse
+from uuid import uuid4
 
 from ..ApiClients import MigrationApiClient, ArticleImportInternClient, DraftApiInternClient
 from ..mapping import TaxonomyMapping
@@ -49,6 +50,7 @@ class ArticleImporter:
         self.__node_id = settings.get("node_id")
         self.__only_map_imported = settings.get("only-map-imported")
         self.__force_update_articles = settings.get("force-update-articles", False)
+        self.__import_id = uuid4()
 
     def start(self):
         if self.__reimport_all:
@@ -56,7 +58,7 @@ class ArticleImporter:
         else:
             import_function = self._import_articles
 
-        with ArticleImportInternClient(self.__env, self.__force_update_articles) as cli:
+        with ArticleImportInternClient(self.__env, self.__force_update_articles, self.__import_id) as cli:
             import_status = import_function(cli)
 
         nodes_to_map = import_status.get_imported() if self.__only_map_imported else []

@@ -3,13 +3,17 @@ from ApiClientBase import InternApiClientBase
 from ..settings import intern_article_import_host, logger
 
 class ArticleImportInternClient(InternApiClientBase):
-    def __init__(self, force_update_articles):
+    def __init__(self, force_update_articles, import_id):
         InternApiClientBase.__init__(self, intern_article_import_host)
         self.force_update_articles = force_update_articles
+        self.import_id = import_id
 
     def import_node(self, node_id, num_retries=1):
         for i in range(0, num_retries + 1):
-            response = self.post("/intern/import/{}".format(node_id), None, timeout=60*10, params={"forceUpdate": self.force_update_articles})
+            response = self.post("/intern/import/{}".format(node_id),
+                                 None,
+                                 timeout=60*10,
+                                 params={"forceUpdate": self.force_update_articles, "importId": self.import_id})
             if response.status_code == 200:
                 return response.json()
         raise Exception("{}: Failed to import node {}: HTTP status code={}, message from server={}".format(
