@@ -26,6 +26,7 @@ data "template_file" "instance-init" {
 
   vars {
     env = "${var.env_name}"
+    component = "${var.component_name}"
   }
 }
 
