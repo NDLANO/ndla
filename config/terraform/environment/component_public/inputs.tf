@@ -37,3 +37,6 @@ variable "poor_mans_module_count" { default = 1 }
 variable "certificate_arn" {}
 
 variable "forward_https" { default = false }
+
+# Disk
+variable "root_fs_size_gb" { default = 8 }

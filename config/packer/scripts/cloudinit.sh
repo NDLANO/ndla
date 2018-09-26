@@ -38,6 +38,19 @@ setup_codedeploy() {
     sudo chmod +x ./install
     sudo ./install auto
     sudo service codedeploy-agent stop
+    sudo cat > /etc/codedeploy-agent/conf/codedeployagent.yml << EOF
+---
+:log_aws_wire: false
+:log_dir: '/var/log/aws/codedeploy-agent/'
+:pid_dir: '/opt/codedeploy-agent/state/.pid/'
+:program_name: codedeploy-agent
+:root_dir: '/opt/codedeploy-agent/deployment-root'
+:verbose: false
+:wait_between_runs: 1
+:proxy_uri:
+:max_revisions: 1
+EOF
+    sudo chmod 644 /etc/codedeploy-agent/conf/codedeployagent.yml
 }
 
 # Assumes username passed as the first argument

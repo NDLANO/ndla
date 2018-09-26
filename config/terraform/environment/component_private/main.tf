@@ -11,6 +11,10 @@ resource "aws_launch_configuration" "instance" {
   iam_instance_profile        = "${var.system_auth_instance_profile_id}"
   security_groups             = [ "${aws_security_group.component.id}" ]
 
+  root_block_device {
+    volume_size = "${var.root_fs_size_gb}"
+  }
+
   lifecycle {
     create_before_destroy = true
   }
