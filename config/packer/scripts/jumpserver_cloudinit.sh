@@ -65,6 +65,7 @@ main()
     username="${1:-ndla}"
 
     apt-get -y update
+    sudo DEBIAN_FRONTEND=noninteractive apt-get -y upgrade
 
     setup_time
     setup_users $username
