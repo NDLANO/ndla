@@ -5,6 +5,7 @@ import os
 import shutil
 from urlparse import urlparse
 import datetime
+from uuid import uuid4
 
 from ApiClients import MigrationApiClient, ArticleImportInternClient, LearningpathInternApiClient
 from TaxonomyMapping import TaxonomyMapping
@@ -23,6 +24,7 @@ class SchemaImporter:
         self.__disable_mapping = settings["disable-mapping"]# or self.__env == "local"
         self.__only_map_imported = settings["only-map-imported"]
         self.__force_update_articles = settings.get("force-update-articles", False)
+        self.__import_id = uuid4()
         self.s3 = S3(s3_result_bucket_name, job_name)
         logger.info("Force update articles = {}".format(self.__force_update_articles))
 
@@ -125,7 +127,7 @@ class SchemaImporter:
         articles = map(lambda x: x["nid"], nodes_to_import["articles"])
         learningpaths = map(lambda x: x["nid"], nodes_to_import["learningpaths"])
 
-        article_cli = ArticleImportInternClient(self.__force_update_articles)
+        article_cli = ArticleImportInternClient(self.__force_update_articles, self.__import_id)
         learningpath_cli = LearningpathInternApiClient()
 
         logger.info("Importing {} learningpaths and {} aricles".format(len(learningpaths), len(articles)))

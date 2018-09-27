@@ -1,6 +1,6 @@
 from __future__ import print_function
 import datetime
-from uuid import UUID
+from uuid import UUID,uuid4
 from ..ApiClients import TaxonomyApiClient, LearningpathInternApiClient, MigrationApiClient, \
     ArticleImportInternClient, ArticleApiClient, ArticleApiInternClient
 from ..ndla_utils import warning_message, milestone_message, info_message, error_message, print_bullet_list
@@ -14,7 +14,7 @@ class TaxonomyMapping:
         self.__cli = TaxonomyApiClient(settings["env"])
         self.__article_cli = ArticleApiClient(settings["env"])
         self.__article_internal_cli = ArticleApiInternClient(settings["env"])
-        self.__article_imp_cli = ArticleImportInternClient(settings["env"], force_update_articles=False)
+        self.__article_imp_cli = ArticleImportInternClient(settings["env"], force_update_articles=False, import_id=uuid4())
         self.__learningpath_cli = LearningpathInternApiClient(settings["env"])
         self.__migration_cli = MigrationApiClient()
         self.__nodes_to_map = settings.get("nodes-to-map", []) or (
