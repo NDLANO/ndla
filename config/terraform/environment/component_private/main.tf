@@ -26,6 +26,7 @@ data "template_file" "instance-init" {
 
   vars {
     env = "${var.env_name}"
+    component = "${var.component_name}"
   }
 }
 
@@ -106,7 +107,7 @@ resource "aws_elb" "instance" {
 
   health_check {
     healthy_threshold   = 2
-    unhealthy_threshold = 2
+    unhealthy_threshold = 4
     timeout             = 3
     target              = "HTTP:${var.health_port_and_endpoint}"
     interval            = 30

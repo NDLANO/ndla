@@ -7,8 +7,8 @@ setup_autoupgrades() {
 
     cat <<EOF > /etc/apt/apt.conf.d/50unattended-upgrades
 Unattended-Upgrade::Allowed-Origins {
-        "Ubuntu trusty-security";
-//      "Ubuntu trusty-updates";
+        "\${distro_id}:\${distro_codename}-security";
+//      "\${distro_id}:\${distro_codename}-updates";
 };
 
 // Automatically reboot *WITHOUT CONFIRMATION*
@@ -23,6 +23,8 @@ EOF
 
     cat <<EOF > /etc/apt/apt.conf.d/20auto-upgrades
 APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::Download-Upgradeable-Packages "1";
+APT::Periodic::AutocleanInterval "7";
 APT::Periodic::Unattended-Upgrade "1";
 EOF
 
@@ -154,6 +156,7 @@ main()
 {
     username="ndla"
     sudo apt-get -y update
+    sudo DEBIAN_FRONTEND=noninteractive apt-get -y upgrade
 
     sudo apt-get install -y htop jq
 
