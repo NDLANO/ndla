@@ -5,11 +5,15 @@ import tempfile
 import shlex
 from subprocess import call
 from shutil import make_archive, copyfile
+from zipfile import ZipFile
 import boto3
 from ..s3 import S3
 from ..ndla_boto3 import AWSClient
-from ..ndla_settings import cloud_spoling_source_code_directory, cloud_spoling_s3_bucket, import_client_id, import_client_secret, aws_spole_batch_job_que_name, aws_accounts
+from ..ndla_settings import cloud_spoling_source_code_directory, cloud_spoling_s3_bucket, import_client_id, \
+    import_client_secret, aws_spole_batch_job_que_name, aws_accounts, batch_path
+from ..ndla_utils import cd, generate_batch_zip
 from ..ApiClients import MigrationApiClient
+
 
 class CloudSpoling:
     def __init__(self, settings):
@@ -26,14 +30,12 @@ class CloudSpoling:
         return release_dir
 
     def __prepare_job_files(self):
-        release_dir = self._create_new_release_directory()
-        import_schema_dir = "{}/import-schemas/".format(release_dir)
-        os.mkdir(import_schema_dir)
-        for file_ in self.files:
-            copyfile(file_, os.path.join(import_schema_dir, os.path.basename(file_)))
-
-        zip_location = make_archive(tempfile.mkdtemp(), "zip", release_dir)
-        call(shlex.split("rm -rf {}".format(release_dir)))
+        zip_location = "cloudspoling.zip"
+        generate_batch_zip(batch_path + "/cloudspoling.txt", zip_location)
+        with ZipFile(zip_location, "a") as zipfile:
+            for file_ in self.files:
+                zipfile.write(file_, "import-schemas/{}".format(os.path.basename(file_)))
+            zipfile.write(batch_path + "/cloudspoling.sh", "cloudspoling.sh")
 
         s3 = S3(cloud_spoling_s3_bucket(self.env), self.env)
 

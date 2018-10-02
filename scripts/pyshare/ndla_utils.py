@@ -9,13 +9,19 @@ import string
 import datetime
 import fabric.api
 import sys
+import shlex
 import yaml
 import json
+import tempfile
+from ndla_settings import runtime_env
+from zipfile import ZipFile
+from subprocess import call
 from fabric.context_managers import shell_env
 from fabric.contrib.console import confirm
 from git import Repo
 from termcolor import colored
 from time import time
+from shutil import make_archive
 
 import ndla_settings as settings
 
@@ -34,27 +40,28 @@ def autocomplete(args, available_values):
 
 
 def check_deploy_branch():
-    deploy_repo_path = "{}/deploy".format(os.environ["NDLA_HOME"])
-    repo = Repo(path=deploy_repo_path)
-    git = repo.git
+    if runtime_env == "local":
+        deploy_repo_path = "{}/deploy".format(os.environ["NDLA_HOME"])
+        repo = Repo(path=deploy_repo_path)
+        git = repo.git
 
-    git.remote("update")
-    branches = git.branch().split('\n')
-    current_branch = [x for x in branches if '*' in x][0].strip('*').strip()
-    commits_behind = int(git.rev_list("--left-right", "--count", "origin/master...@").split('\t')[0])
+        git.remote("update")
+        branches = git.branch().split('\n')
+        current_branch = [x for x in branches if '*' in x][0].strip('*').strip()
+        commits_behind = int(git.rev_list("--left-right", "--count", "origin/master...@").split('\t')[0])
 
-    if commits_behind > 0:
-        output = ' '.join([
-            colored("WARNING: Your current", 'yellow'),
-            colored("deploy", 'yellow', attrs=["bold"]),
-            colored("branch '{}' is".format(current_branch), 'yellow'),
-            colored("{}".format(commits_behind), 'yellow', attrs=["bold"]),
-            colored("commits behind 'master'.", 'yellow')
-        ])
-        print(output)
+        if commits_behind > 0:
+            output = ' '.join([
+                colored("WARNING: Your current", 'yellow'),
+                colored("deploy", 'yellow', attrs=["bold"]),
+                colored("branch '{}' is".format(current_branch), 'yellow'),
+                colored("{}".format(commits_behind), 'yellow', attrs=["bold"]),
+                colored("commits behind 'master'.", 'yellow')
+            ])
+            print(output)
 
-        if not confirm("Do you want to continue?", default=False):
-            sys.exit(1)
+            if not confirm("Do you want to continue?", default=False):
+                sys.exit(1)
 
 
 def env_folders():
@@ -80,6 +87,26 @@ def get_component_in_current_dir():
     curdir = os.getcwd()
     containingdir = os.path.dirname(curdir)
     return os.path.relpath(curdir, containingdir)
+
+
+def generate_batch_zip(paths_file, zip_target):
+    release_dir = tempfile.mkdtemp()
+    with cd(release_dir):
+        call(shlex.split("mkdir pyshare"))
+    script_dir = release_dir + "/pyshare/"
+    with open(paths_file, "r") as paths:
+        for line in paths:
+            line = line.replace("\r", "").replace("\n", "")
+            if line.startswith("#"):  # comment. Ignore
+                continue
+            if line.endswith("/"):
+                call(shlex.split("cp -r {} {}".format(settings.ndla_deploy_path + "/scripts/" + line, script_dir)))
+            else:
+                call(shlex.split("cp {} {}".format(settings.ndla_deploy_path + "/scripts/" + line, script_dir)))
+
+    zip_location = make_archive("{}".format(release_dir), "zip", release_dir)
+    call(shlex.split("cp {} {}".format(zip_location, zip_target)))
+    call(shlex.split("rm -rf {}".format(release_dir)))
 
 
 def run_local(command, env_vars=None):

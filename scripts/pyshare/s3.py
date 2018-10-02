@@ -67,3 +67,13 @@ class S3(object):
     def upload_file(self, src_filepath, dest_key):
         AWSClient().login(self.env_name)
         AWSClient().s3.upload_file(src_filepath, self.bucket_name, dest_key)
+
+    def upload_as_file(self, remote_file_name, document):
+        file_content = StringIO.StringIO(document)
+
+        AWSClient().login(self.env_name)
+        AWSClient().s3.upload_fileobj(
+            file_content,
+            self.bucket_name,
+            remote_file_name,
+            ExtraArgs={"ServerSideEncryption": "AES256"})

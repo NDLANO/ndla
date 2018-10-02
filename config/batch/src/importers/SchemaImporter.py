@@ -1,0 +1,147 @@
+#coding:utf-8
+
+import csv
+import os
+import shutil
+from urlparse import urlparse
+import datetime
+from uuid import uuid4
+
+from ApiClients import MigrationApiClient, ArticleImportInternClient, LearningpathInternApiClient
+from TaxonomyMapping import TaxonomyMapping
+from utils import fail_with_message, cd
+from ArticleImporter import ArticleImporter, ImportErrorReportGenerator
+from LearningpathImporter import LearningpathImporter
+from ImportResult import ImportResult
+from s3 import S3
+from settings import env, logger, s3_result_bucket_name, job_name
+
+class SchemaImporter:
+    def __init__(self, settings):
+        self.__env = env
+        self.__files = settings["files"]
+        self.__migration_cli = MigrationApiClient()
+        self.__disable_mapping = settings["disable-mapping"]  # or self.__env == "local"
+        self.__only_map_imported = settings["only-map-imported"]
+        self.__force_update_articles = settings.get("force-update-articles", False)
+        self.__import_id = uuid4()
+        self.s3 = S3(s3_result_bucket_name, job_name)
+        logger.info("Force update articles = {}".format(self.__force_update_articles))
+
+    def start(self):
+        if self.__files:
+            statuses = self.__import_from_file_list(map(os.path.abspath, self.__files)) # get absolute path of the files
+        else:
+            fail_with_message("A path to a file or a directory containing import schemas must be specified")
+            return
+
+        nodes_to_map = [id_ for status in statuses for id_ in status.get_imported()] if self.__only_map_imported else []
+
+        logger.info("Import finished")
+        if not self.__disable_mapping:
+            mapping_errors_filename = TaxonomyMapping({"env": self.__env,
+                             "nodes-to-map": nodes_to_map,
+                             "only-map-imported": self.__only_map_imported}).start()
+
+            self.s3.upload_log(mapping_errors_filename)
+
+        for status in statuses:
+            logger.info("{}".format(status))
+
+    def __parse_import_sheet_file(self, file):
+        _, file_type = os.path.splitext(file)
+        if file_type not in [".csv", ".tsv"]:
+            raise Exception("Unsupported file type".format(file_type))
+        dialect = "excel" if file_type.lower() == ".csv" else "excel-tab"
+
+        with open(file) as fp:
+            first_row_is_header = "Lenke til gammelt system" in fp.readline()
+            if first_row_is_header:
+                fp.seek(0)
+
+            reader = csv.DictReader(fp, dialect=dialect)
+            return [row for row in reader]
+
+    def __get_node_ids_from_file(self, file):
+        csv = self.__parse_import_sheet_file(file)
+
+        for entry in csv:
+            url_fields = ["red-adresse (url)", "Lenke til gammelt system"]
+            url_field = url_fields[0] if url_fields[0] in entry else  url_fields[1]
+            if url_field in entry:
+                link = urlparse(entry[url_field])
+                res_type = entry["Ressurstype"]
+                del entry[url_field]
+                del entry["Ressurstype"]
+
+                entry["nid"] = link.path.split("/")[-1]
+                entry["type"] = res_type.lower()
+
+        def is_int(s):
+            try:
+                int(s)
+                return True
+            except:
+                return False
+
+        def entry_is_valid(e):
+            return is_int(e["nid"]) and e["Import"].lower() == "x"
+
+        valid_entries = filter(entry_is_valid, csv)
+        lps = [lp for lp in valid_entries if lp["type"] == "læringssti"]
+        arts = [a for a in valid_entries if a["type"] != "læringssti"]
+        return {"learningpaths": lps, "articles": arts}
+
+    def __import_from_file_list(self, files):
+        logger.info(u"Importing articles from files {}".format(self.__files))
+        import_status = []
+
+        with cd(self.__env, verbose=True, create_if_not_exists=True):
+            for file_ in files:
+                subject_name = os.path.basename(file_)
+                with cd(subject_name.decode("utf-8"), verbose=True, create_if_not_exists=True):
+                    timestamp = datetime.datetime.now().strftime("%d%m%Y-%H%M")
+                    links_file = "{}-schema-import-results.txt".format(timestamp)
+                    logs_file = "{}-schema-import-logs.txt".format(timestamp)
+                    exceptions_file = "{}-schema-import-exceptions.txt".format(timestamp)
+
+                    import_status += [self.__import_from_csv_file(file_, links_file, logs_file, exceptions_file)]
+                    destfile = "importerte-artikler-{}.txt".format(subject_name)
+                    shutil.copyfile(links_file, destfile)
+
+                    self.s3.upload_log_for_subject(subject_name, links_file)
+                    self.s3.upload_log_for_subject(subject_name, logs_file)
+                    self.s3.upload_log_for_subject(subject_name, exceptions_file)
+
+                    try:
+                        out_file = "ikke-importerte-artikler-{}.txt".format(subject_name)
+                        ImportErrorReportGenerator({"file": exceptions_file, "output-file": out_file}).start()
+                        self.s3.upload_log_for_subject(subject_name, out_file)
+                    except Exception, e:
+                        logger.error("Failed to generate error report: {}".format(e))
+
+        return import_status
+
+    def __import_from_csv_file(self, file, links_file, logs_file, exceptions_file):
+        nodes_to_import = self.__get_node_ids_from_file(file)
+        articles = map(lambda x: x["nid"], nodes_to_import["articles"])
+        learningpaths = map(lambda x: x["nid"], nodes_to_import["learningpaths"])
+
+        article_cli = ArticleImportInternClient(self.__force_update_articles, self.__import_id)
+        learningpath_cli = LearningpathInternApiClient()
+
+        logger.info("Importing {} learningpaths and {} aricles".format(len(learningpaths), len(articles)))
+
+        subject_name = os.path.basename(file)
+        article_importer = ArticleImporter({"env": self.__env})
+        
+        a_status = article_importer.import_articles_from_node_id_list(articles, article_cli, subject_name, links_file=links_file, log_file=logs_file, exceptions_file=exceptions_file)
+        lp_importer = LearningpathImporter({"env": self.__env})
+        
+        l_status = lp_importer.import_learningpaths_from_nid_list(learningpaths, learningpath_cli, links_file, exceptions_file)
+
+        tot_imported = a_status.get_imported() + l_status.get_imported()
+        tot_failed = a_status.get_failed() + l_status.get_failed()
+
+        return ImportResult(links_file, exceptions_file, subject_name, len(articles) + len(learningpaths), imported=tot_imported, failed=tot_failed)
+

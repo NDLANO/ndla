@@ -24,7 +24,7 @@ from deploy import deploy
 from ndla_boto3 import AWSClient
 from ndla_utils import milestone_message, env_folders, autocomplete, fail_with_message, \
     warning_message, password_with_length, error_message, cd, get_all_aws_components, \
-    get_selection, check_deploy_branch, info_message
+    get_selection, check_deploy_branch, info_message, generate_batch_zip
 from s3 import S3
 from ssh_utils import NDLASSHTunnel, get_running_ec2_instances, format_server_list
 from Terraform import TerraformOutput, TerraformWorkspace
@@ -58,6 +58,13 @@ def _generate_lambda_function_zip_files():
 
         make_archive("{}".format(publish_articles_path), "zip", publish_articles_path)
         make_archive("{}".format(index_searchapi_path), "zip", index_searchapi_path)
+
+
+def _generate_sitemap_zip_file():
+    with cd(settings.batch_path):
+        generate_batch_zip("sitemap.txt", "./sitemap.zip")
+        with ZipFile("sitemap.zip", "a") as zipfile:
+            zipfile.write("sitemap.sh")
 
 
 def _make_sure_env_variables_are_set():
@@ -136,6 +143,8 @@ def _call_terraform_on_env(command, env_name, new_components):
     old_dns_name = ''
     if command == 'destroy':
         old_dns_name = TerraformOutput(env_name).get('public_dns_name')
+
+    _generate_sitemap_zip_file()
 
     if command in ["plan", "apply"]:
         _generate_lambda_function_zip_files()

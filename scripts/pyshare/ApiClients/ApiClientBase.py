@@ -1,11 +1,12 @@
 from .. import ndla_settings as settings
 from ..ApiClientWithAuth import ApiClientWithAuth
 from ..ssh_utils import NDLASSHTunnel
+from ..ndla_settings import runtime_env
 
 
 class ApiClientBase(ApiClientWithAuth):
     def __init__(self, env):
-        if env == "local":
+        if env == "local" or env == runtime_env:
             base_url = "http://api-gateway.ndla-local"
         elif env != "prod":
             base_url = "https://{}.api.ndla.no".format(env)
