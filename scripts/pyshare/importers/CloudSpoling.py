@@ -86,7 +86,7 @@ class AwsBatch:
             "image": "{aws_account}.dkr.ecr.eu-central-1.amazonaws.com/ndla/fetch_and_run".format(aws_account=aws_accounts["prod"]),
             "vcpus": 1,
             "memory": 512,
-            "command": shlex.split("src/main.py -F -D import-schemas/"),
+            "command": shlex.split("cloudspoling.sh -F -D import-schemas/ -o import_schemas {}".format(self.env)),
             "environment": [
                 {
                     "name": "NDLA_ENVIRONMENT",
@@ -127,6 +127,14 @@ class AwsBatch:
                 {
                     "name": "S3_RESULT_BUCKET_NAME",
                     "value": s3_result_bucket
+                },
+                {
+                    "name": "GIT_PYTHON_REFRESH",
+                    "value": "quiet"
+                },
+                {
+                    "name": "AWS_DEFAULT_REGION",
+                    "value": "eu-central-1"
                 }
 
             ]

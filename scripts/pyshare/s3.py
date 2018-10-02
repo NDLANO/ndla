@@ -64,9 +64,9 @@ class S3(object):
         AWSClient().login(self.env_name)
         AWSClient().s3.download_file(self.bucket_name, filename, destination)
 
-    def upload_file(self, src_filepath, dest_key):
+    def upload_file(self, src_filepath, dest_key, content_type="binary/octet-stream"):
         AWSClient().login(self.env_name)
-        AWSClient().s3.upload_file(src_filepath, self.bucket_name, dest_key)
+        AWSClient().s3.upload_file(src_filepath, self.bucket_name, dest_key, ExtraArgs={"ContentType": content_type})
 
     def upload_as_file(self, remote_file_name, document):
         file_content = StringIO.StringIO(document)

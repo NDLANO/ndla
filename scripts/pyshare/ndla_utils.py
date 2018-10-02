@@ -14,7 +14,6 @@ import yaml
 import json
 import tempfile
 from ndla_settings import runtime_env
-from zipfile import ZipFile
 from subprocess import call
 from fabric.context_managers import shell_env
 from fabric.contrib.console import confirm

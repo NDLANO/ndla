@@ -314,3 +314,4 @@ class TaxonomyMapping:
             info_message("Writing taxonomy-mapping errors to {}".format(filename))
             self.__update_resources(f)
             self.__update_topics(f)
+        return filename
