@@ -20,13 +20,14 @@ class InternApiClientBase(ApiClientWithAuth):
     def __init__(self, env, component_name, dest_port=80, local_port=30002):
         remote_port = dest_port if env != "local" else local_port
 
-        if runtime_env == "local":
+        self.__host = "http://localhost:{}".format(remote_port)
+        if env != "local":
+            if runtime_env == env:
+                self.__host = "http://{}.ndla-local".format(component_name)
             self.__tunnel = NDLASSHTunnel(env, component_name, "localhost", remote_port)
             self.__tunnel_started = False
-            self.__host = "http://localhost:{}".format(remote_port)
         else:
             self.__tunnel = None
-            self.__host = "http://{}.ndla-local".format(component_name)
 
         ApiClientWithAuth.__init__(self, settings.import_client_id, settings.import_client_secret, "ndla_system", self.__host)
 

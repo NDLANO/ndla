@@ -4,6 +4,7 @@ General settings for use in NDLA-scripts
 """
 
 import os
+import logging
 
 aws_accounts = {'prod': 950645517739,
                 'staging': 360689109834}
@@ -52,11 +53,24 @@ ndla_brightcove_player_id = "BkLm8fT"
 brightcove_api_client_id = "***REMOVED***"
 brightcove_api_client_secret = "***REMOVED***"
 
+
 def ndla_frontend_host(env):
     return "ndla.no" if env == "prod" else "www.{}.api.ndla.no".format(env)
+
 
 def cloud_spoling_s3_bucket(env):
     return "{env}-spoling.ndla".format(env=env)
 
+
 def aws_spole_batch_job_que_name(env):
     return "{}-ndla-batch-job-queue".format(env)
+
+
+def ___setup_logging():
+    if runtime_env != "local":
+        logging.basicConfig(level=logging.INFO)
+        logger = logging.getLogger(__name__)
+        return logger
+
+
+logger = ___setup_logging()

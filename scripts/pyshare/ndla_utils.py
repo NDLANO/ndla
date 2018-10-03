@@ -13,7 +13,7 @@ import shlex
 import yaml
 import json
 import tempfile
-from ndla_settings import runtime_env
+from ndla_settings import runtime_env, logger
 from subprocess import call
 from fabric.context_managers import shell_env
 from fabric.contrib.console import confirm
@@ -129,19 +129,31 @@ def fail_with_message(message):
 
 
 def error_message(message):
-    print(colored(u">>> {}".format(message), "red"))
+    if logger is not None:
+        logger.error(message)
+    else:
+        print(colored(u">>> {}".format(message), "red"))
 
 
 def milestone_message(message):
-    print(colored(u">>> {}".format(message), "green"))
+    if logger is not None:
+        logger.info(message)
+    else:
+        print(colored(u">>> {}".format(message), "green"))
 
 
 def warning_message(message):
-    print(colored(u">>> {}".format(message), "yellow"))
+    if logger is not None:
+        logger.warn(message)
+    else:
+        print(colored(u">>> {}".format(message), "yellow"))
 
 
 def info_message(message):
-    print(colored(u">>> {}".format(message), "white"))
+    if logger is not None:
+        logger.info(message)
+    else:
+        print(colored(u">>> {}".format(message), "white"))
 
 
 def print_json(message, verbose):
