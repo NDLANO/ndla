@@ -11,7 +11,7 @@ import fabric.api
 import sys
 import yaml
 import json
-from fabric.context_managers import shell_env
+from fabric.context_managers import shell_env, settings as f_settings
 from fabric.contrib.console import confirm
 from git import Repo
 from termcolor import colored
@@ -90,6 +90,12 @@ def run_local(command, env_vars=None):
         output = fabric.api.local(command, capture=True)
 
     print(output)
+    return output
+
+# host_string with format user@host:port
+def run_remote(command, host_string):
+    with f_settings(host_string="{}".format(host_string)):
+        output = fabric.api.run(command)
     return output
 
 
