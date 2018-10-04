@@ -1,11 +1,12 @@
 from .. import ndla_settings as settings
 from ..ApiClientWithAuth import ApiClientWithAuth
 from ..ssh_utils import NDLASSHTunnel
+from ..ndla_settings import runtime_env
 
 
 class ApiClientBase(ApiClientWithAuth):
     def __init__(self, env):
-        if env == "local":
+        if env == "local" or env == runtime_env:
             base_url = "http://api-gateway.ndla-local"
         elif env != "prod":
             base_url = "https://{}.api.ndla.no".format(env)
@@ -19,13 +20,16 @@ class InternApiClientBase(ApiClientWithAuth):
     def __init__(self, env, component_name, dest_port=80, local_port=30002):
         remote_port = dest_port if env != "local" else local_port
 
+        self.__host = "http://localhost:{}".format(remote_port)
         if env != "local":
+            if runtime_env == env:
+                self.__host = "http://{}.ndla-local".format(component_name)
             self.__tunnel = NDLASSHTunnel(env, component_name, "localhost", remote_port)
             self.__tunnel_started = False
         else:
             self.__tunnel = None
 
-        ApiClientWithAuth.__init__(self, settings.import_client_id, settings.import_client_secret, "ndla_system", "http://localhost:{}".format(remote_port))
+        ApiClientWithAuth.__init__(self, settings.import_client_id, settings.import_client_secret, "ndla_system", self.__host)
 
     def __start_tunnel(self):
         self.__tunnel_started = True

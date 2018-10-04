@@ -20,6 +20,7 @@ def main(main_args):
         "import_covers": ListingImporter,
         "taxonomy_mapping": TaxonomyMapping,
         "frontpage_import": FrontpageImporter,
+        "import_schemas": SchemaImporter,
         "sky_spoling": CloudSpoling
     }
 

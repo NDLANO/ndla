@@ -21,7 +21,7 @@ class SchemaImporter:
         self.__env = env
         self.__files = settings["files"]
         self.__migration_cli = MigrationApiClient()
-        self.__disable_mapping = settings["disable-mapping"]# or self.__env == "local"
+        self.__disable_mapping = settings["disable-mapping"]  # or self.__env == "local"
         self.__only_map_imported = settings["only-map-imported"]
         self.__force_update_articles = settings.get("force-update-articles", False)
         self.__import_id = uuid4()

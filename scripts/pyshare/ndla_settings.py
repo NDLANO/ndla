@@ -4,12 +4,14 @@ General settings for use in NDLA-scripts
 """
 
 import os
+import logging
 
 aws_accounts = {'prod': 950645517739,
                 'staging': 360689109834}
 
 ndla_deploy_path = os.environ.get("NDLA_DEPLOY")
 ndla_home_path = os.environ.get("NDLA_HOME")
+runtime_env = os.environ.get("NDLA_ENVIRONMENT", "local")
 
 environments_path = os.path.join(ndla_deploy_path, "environments") if ndla_deploy_path is not None else None
 if environments_path is not None and not os.path.exists(environments_path):
@@ -17,13 +19,14 @@ if environments_path is not None and not os.path.exists(environments_path):
 
 config_path = os.path.join(ndla_deploy_path, "config") if ndla_deploy_path is not None else None
 secrets_path = os.path.join(config_path, "secrets") if config_path is not None else None
-codedeploy_path = os.path.join(config_path, "codedeploy")
-local_docker_config_file = os.path.join(config_path, "docker/local/all.yml")
-remote_docker_config_folder = os.path.join(config_path, "docker/remote")
-kong_config_file = os.path.join(config_path, "api-gateway-config.yml")
-auth0_config_file = os.path.join(config_path, "auth0-config.yml")
-terraform_env_dir = os.path.join(config_path, "terraform/environment")
-cloud_spoling_source_code_directory = os.path.join(config_path, "spoling_batch_job/src")
+codedeploy_path = os.path.join(config_path, "codedeploy") if config_path is not None else None
+local_docker_config_file = os.path.join(config_path, "docker/local/all.yml") if config_path is not None else None
+remote_docker_config_folder = os.path.join(config_path, "docker/remote") if config_path is not None else None
+kong_config_file = os.path.join(config_path, "api-gateway-config.yml") if config_path is not None else None
+auth0_config_file = os.path.join(config_path, "auth0-config.yml") if config_path is not None else None
+terraform_env_dir = os.path.join(config_path, "terraform/environment") if config_path is not None else None
+batch_path = os.path.join(config_path, "batch") if config_path is not None else None
+cloud_spoling_source_code_directory = os.path.join(config_path, "batch/src") if config_path is not None else None
 snapshot_tag = "SNAPSHOT"
 latest_tag = "latest"
 local_environment = "local"
@@ -50,11 +53,24 @@ ndla_brightcove_player_id = "BkLm8fT"
 brightcove_api_client_id = "***REMOVED***"
 brightcove_api_client_secret = "***REMOVED***"
 
+
 def ndla_frontend_host(env):
     return "ndla.no" if env == "prod" else "www.{}.api.ndla.no".format(env)
+
 
 def cloud_spoling_s3_bucket(env):
     return "{env}-spoling.ndla".format(env=env)
 
+
 def aws_spole_batch_job_que_name(env):
     return "{}-ndla-batch-job-queue".format(env)
+
+
+def ___setup_logging():
+    if runtime_env != "local":
+        logging.basicConfig(level=logging.INFO)
+        logger = logging.getLogger(__name__)
+        return logger
+
+
+logger = ___setup_logging()
