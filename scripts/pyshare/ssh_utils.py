@@ -15,6 +15,7 @@ import pytz
 tabulate.PRESERVE_WHITESPACE = True
 _serverlist_file = "/tmp/ndlaservers"
 
+
 def get_running_ec2_instances(env):
     servers = []
     AWSClient().login(env)

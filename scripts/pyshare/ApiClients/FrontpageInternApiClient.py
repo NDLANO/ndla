@@ -1,5 +1,6 @@
 from ApiClientBase import InternApiClientBase
 
+
 class FrontpageInternApiClient(InternApiClientBase):
     def __init__(self, env):
         InternApiClientBase.__init__(self, env, "frontpage-api", 80, 30025)

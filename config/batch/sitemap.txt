@@ -1,0 +1,11 @@
+# Filepaths relative to config/scripts
+pyshare/__init__.py
+pyshare/sitemap.py
+pyshare/s3.py
+pyshare/ndla_settings.py
+pyshare/ndla_utils.py
+pyshare/ndla_boto3.py
+pyshare/ssh_utils.py
+pyshare/ApiClientWithAuth.py
+pyshare/sitemaps/
+pyshare/ApiClients/

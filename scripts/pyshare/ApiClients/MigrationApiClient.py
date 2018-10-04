@@ -1,8 +1,9 @@
 import requests
 import yaml
+from os import environ
 
 from ..ndla_utils import fail_with_message
-from ..ndla_settings import remote_docker_config_folder, migration_db_source
+from ..ndla_settings import runtime_env, remote_docker_config_folder, migration_db_source
 
 
 class MigrationApiClient:
@@ -14,11 +15,14 @@ class MigrationApiClient:
 
     @staticmethod
     def get_migration_api_credentials():
-        migration_yaml_file = "{}/migration-api.yml".format(remote_docker_config_folder)
-        with open(migration_yaml_file, "r") as f:
-            config = yaml.load(f)
-            environment = {key: value for key, value in map(lambda x: x.split("="), config["migration-api"]["environment"])}
-            return environment["USER"], environment["PASSWORD"]
+        if runtime_env == "local":
+            migration_yaml_file = "{}/migration-api.yml".format(remote_docker_config_folder)
+            with open(migration_yaml_file, "r") as f:
+                config = yaml.load(f)
+                environment = {key: value for key, value in map(lambda x: x.split("="), config["migration-api"]["environment"])}
+                return environment["USER"], environment["PASSWORD"]
+        else:
+            return environ.get("MIGRATION_USER", "knowit-migration"), environ.get("MIGRATION_PASSWORD")
 
     def get_resources_for_subject(self, subject_id):
         response = self.get("/contents/fagresources/{}".format(subject_id))

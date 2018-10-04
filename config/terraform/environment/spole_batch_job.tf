@@ -138,6 +138,7 @@ resource "aws_batch_compute_environment" "batch-environment" {
     tags {
       Customer    = "ndla"
       Name        = "${var.env_name}-batch_environment.ndla"
+      Environment = "${var.env_name}"
     }
   }
   service_role = "${aws_iam_role.batch_role.arn}"

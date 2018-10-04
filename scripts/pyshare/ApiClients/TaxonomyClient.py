@@ -1,5 +1,5 @@
 from ApiClientBase import ApiClientBase
-from ..ndla_utils import fail_with_message
+
 
 class TaxonomyApiClient(ApiClientBase):
     def __init__(self, env):
@@ -45,6 +45,12 @@ class TaxonomyApiClient(ApiClientBase):
 
     def get_subjects(self):
         return self.get("/taxonomy/v1/subjects/")
+
+    def get_subject_resources(self, urn):
+        return self.get("/taxonomy/v1/subjects/{}/resources".format(urn))
+
+    def get_subject_topics(self, urn):
+        return self.get("/taxonomy/v1/subjects/{}/topics".format(urn))
 
     def update_subject(self, urn, data):
         return self.put("/taxonomy/v1/subjects/{}".format(urn), data)
