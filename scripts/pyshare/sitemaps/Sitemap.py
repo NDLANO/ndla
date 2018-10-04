@@ -8,8 +8,14 @@ class Sitemap:
     base_url = 'https://ndla.no/{}'
     sitemap_header = '<?xml version="1.0" encoding="UTF-8"?>\n' \
                      '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' \
-                     '    <sitemap><loc>https://ndla.no/service/sitemap.xml</loc></sitemap>\n'
-    sitemap_template = '    <sitemap><loc>{}</loc></sitemap>\n'
+                     '<sitemap><loc>https://ndla.no/service/sitemap/audio.xml</loc></sitemap>\n \
+                     <sitemap><loc>https://ndla.no/service/sitemap/fag.xml</loc></sitemap>\n \
+                     <sitemap><loc>https://ndla.no/service/sitemap/fagstoff.xml</loc></sitemap>\n \
+                     <sitemap><loc>https://ndla.no/service/sitemap/image.xml</loc></sitemap>\n \
+                     <sitemap><loc>https://ndla.no/service/sitemap/lenke.xml</loc></sitemap>\n \
+                     <sitemap><loc>https://ndla.no/service/sitemap/oppgave.xml</loc></sitemap>\n \
+                     <sitemap><loc>https://ndla.no/service/sitemap/video.xml</loc></sitemap>\n'
+    sitemap_template = '<sitemap><loc>{}</loc></sitemap>\n'
     sitemap_footer = '</sitemapindex>'
 
     subjects = []

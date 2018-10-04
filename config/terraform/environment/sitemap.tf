@@ -45,9 +45,8 @@ POLICY
 
 # Batch job definition
 resource "aws_batch_job_definition" "sitemap" {
-  #count = "${var.env_name == "prod" ? 1 : 0}"
   depends_on = ["aws_batch_job_queue.batch-queue"]
-  name = "sitemap_job_definition"
+  name = "${var.env_name}-sitemap"
   type = "container"
   container_properties = <<CONTAINER_PROPERTIES
 {
@@ -76,7 +75,7 @@ CONTAINER_PROPERTIES
 
 # Script to generate sitemaps
 resource "aws_s3_bucket_object" "object" {
-  #count = "${var.env_name == "prod" ? 1 : 0}"
+  depends_on = ["aws_s3_bucket.sitemaps"]
   bucket = "${var.env_name}.sitemap.ndla"
   key    = "sitemap.zip"
   source = "../../batch/sitemap.zip"
@@ -84,16 +83,21 @@ resource "aws_s3_bucket_object" "object" {
 }
 
 # Cloudwatch events to trigger batch jobs
-/*resource "aws_cloudwatch_event_rule" "sitemap_rule" {
-  #count = "${var.env_name == "prod" ? 1 : 0}"
-  name = "generate_sitemap_rule"
-  schedule_expression = "0 2 * * ? *"
+resource "aws_cloudwatch_event_rule" "sitemap_rule" {
+  count = "${var.env_name == "prod" ? 1 : 0}"
+  name = "GenerateSitemapBatch-trigger"
+  schedule_expression = "cron(0 2 ? * MON *)"
   role_arn = "${aws_iam_role.events_role.arn}"
 }
 
 resource "aws_cloudwatch_event_target" "batch" {
-  #count = "${var.env_name == "prod" ? 1 : 0}"
+  count = "${var.env_name == "prod" ? 1 : 0}"
   rule      = "${aws_cloudwatch_event_rule.sitemap_rule.name}"
   target_id = "GenerateSitemap"
   arn       = "${aws_batch_job_queue.batch-queue.arn}"
-}*/
+  role_arn = "${aws_iam_role.events_role.arn}"
+  batch_target {
+    job_definition = "${aws_batch_job_definition.sitemap.name}}"
+    job_name = "Sitemap-${var.env_name}"
+  }
+}
