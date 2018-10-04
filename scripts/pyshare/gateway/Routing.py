@@ -16,7 +16,7 @@ class Service(object):
         self.service_name = service_name
         self.protocol = protocol
         self.host = host
-        self. port = port
+        self.port = port
         self.path = path
         self.enabled = enabled
 

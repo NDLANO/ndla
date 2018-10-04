@@ -55,10 +55,9 @@ class Consumers:
             self.delete_consumer(target)
 
         for consumer in self.consumer_list:
-            if not self.consumer_correct(consumer):
-                milestone_message("Recreating consumer {} due to either missing or incorrect configuration.".format(consumer.username))
-                self.delete_consumer(consumer.username)
-                self.create_consumer(consumer)
+            milestone_message("Recreating consumer {}".format(consumer.username))
+            self.delete_consumer(consumer.username)
+            self.create_consumer(consumer)
 
     def read_consumers(self):
         with open(settings.kong_config_file, 'r') as stream:
@@ -75,47 +74,6 @@ class Consumers:
                     minute = rate_limit.get("minute")
                     hour = rate_limit.get("hour")
                     self.consumer_list.append(ConsumerDetail(consumer_name, client_id, client_secret, client_public_key, second, minute, hour))
-
-    def consumer_correct(self, consumer):
-        return self.jwt_correct(consumer) and self.rate_limit_correct(consumer)
-
-    def jwt_correct(self, consumer):
-        response = self.api_gateway.get("/consumers/{}/jwt/".format(consumer.username))
-        if response.status_code != 200:
-            return False
-        else:
-            json = response.json()
-            jwt_list = json["data"]
-            if len(jwt_list) == 0:
-                return False
-
-            client_id_matches = jwt_list[0]["key"] == consumer.client_id
-            client_secret_matches = jwt_list[0]["secret"] == consumer.client_secret
-            if jwt_list[0].get("rsa_public_key") is not None:
-                client_secret_matches = jwt_list[0]["rsa_public_key"] == consumer.client_public_key.strip('\n')
-            if client_id_matches and client_secret_matches:
-                return True
-            else:
-                return False
-
-    def rate_limit_correct(self, consumer):
-        consumer_response = self.api_gateway.get("/consumers/{}".format(consumer.username))
-        if consumer_response.status_code != 200:
-            return False
-
-        consumer_id = consumer_response.json()["id"]
-        rate_limit_response = self.api_gateway.get("/plugins?name=rate-limiting&consumer_id={}".format(consumer_id))
-        if rate_limit_response.status_code != 200:
-            return False
-
-        plugin_list = rate_limit_response.json()["data"]
-        if len(plugin_list) == 0:
-            return False
-
-        second_matches = plugin_list[0]["config"]["second"] == consumer.rate_second
-        minute_matches = plugin_list[0]["config"]["minute"] == consumer.rate_minute
-        hour_matches = plugin_list[0]["config"]["hour"] == consumer.rate_hour
-        return second_matches and minute_matches and hour_matches
 
     def delete_consumer(self, consumer_name):
         self.api_gateway.delete("/consumers/{}".format(consumer_name))
