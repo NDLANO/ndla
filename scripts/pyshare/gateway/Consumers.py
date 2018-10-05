@@ -73,6 +73,8 @@ class Consumers:
                     second = rate_limit.get("second")
                     minute = rate_limit.get("minute")
                     hour = rate_limit.get("hour")
+                    if client_secret and client_public_key:
+                        raise Exception("Error in configuration for client {}. Both client_secret and client_public_key are defined. Can't decide which to use.".format(client_id))
                     self.consumer_list.append(ConsumerDetail(consumer_name, client_id, client_secret, client_public_key, second, minute, hour))
 
     def delete_consumer(self, consumer_name):
@@ -87,9 +89,11 @@ class Consumers:
 
         consumer_id = create_consumer_response.json()["id"]
         if consumer.client_secret:
-            generate_jwt_response = self.api_gateway.post("/consumers/{}/jwt".format(consumer_id), {"algorithm": "HS256", "key": consumer.client_id, "secret": consumer.client_secret})
+            data = {"algorithm": "HS256", "key": consumer.client_id, "secret": consumer.client_secret}
+            generate_jwt_response = self.api_gateway.post("/consumers/{}/jwt".format(consumer_id), data)
         else:
-            generate_jwt_response = self.api_gateway.post("/consumers/{}/jwt".format(consumer_id), {"algorithm": "RS256", "key": consumer.client_id, "rsa_public_key": consumer.client_public_key})
+            data = {"algorithm": "RS256", "key": consumer.client_id, "rsa_public_key": consumer.client_public_key}
+            generate_jwt_response = self.api_gateway.post("/consumers/{}/jwt".format(consumer_id), data)
 
         if not generate_jwt_response.status_code == 201:
             raise Exception("Error creating jwt credentials for user {}. Received status {} and response {}".format(

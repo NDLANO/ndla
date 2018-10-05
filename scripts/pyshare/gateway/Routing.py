@@ -172,6 +172,7 @@ class Routing(object):
                 auth_response = self.api_gateway.post("/routes/{}/plugins/".format(route_id), {
                     "name": "jwt",
                     "config.claims_to_verify": "exp",
+                    "config.key_claim_name": settings.auth0_jwt_key_claim_name
                 })
                 if not auth_response.status_code == 201:
                     raise Exception("Error adding JWT to {}. Received status {} and response {}".format(

@@ -53,6 +53,8 @@ ndla_brightcove_player_id = "BkLm8fT"
 brightcove_api_client_id = "***REMOVED***"
 brightcove_api_client_secret = "***REMOVED***"
 
+auth0_jwt_key_claim_name = "https://ndla.no/client_id"
+
 
 def ndla_frontend_host(env):
     return "ndla.no" if env == "prod" else "www.{}.api.ndla.no".format(env)
