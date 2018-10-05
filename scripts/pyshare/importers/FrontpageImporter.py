@@ -40,7 +40,8 @@ class FrontpageImporter:
         name = schema_data["Navn"][0]
         filters = schema_data.get("Filter") if schema_data.get("Filter") is not None else []
         topical = next(iter(schema_data["Aktuelt"]), None)
-        layout = schema_data["Layout"][0]
+        display_in_two_columns = schema_data.get("Dobbel kolonne i visning")[0] if schema_data.get("Dobbel kolonne i visning") is not None else None
+        layout = schema_data.get("Layout")[0] if schema_data.get("Layout") is not None else "enkel"
         most_read = schema_data["Mest brukt"]
         facebook = next(iter(schema_data["Facebook"]), None)
         editors_choices = schema_data["Litt forskjellig fra faget"]
@@ -56,7 +57,7 @@ class FrontpageImporter:
             "name": name,
             "filters": filters,
             "topical": self.__to_taxonomy_id(topical),
-            "layout": self.__to_layout(layout),
+            "layout": self.__to_layout(layout, display_in_two_columns),
             "mostRead": self.__list_of_nids_to_taxonomy_id(most_read),
             "facebook": facebook,
             "editorsChoices": self.__list_of_nids_to_taxonomy_id(editors_choices),
@@ -183,13 +184,18 @@ class FrontpageImporter:
         return list(set(taxonomy_filters))
 
     @staticmethod
-    def __to_layout(layout):
+    def __to_layout(layout, display_in_two_columns):
         layouts = {
             "enkel": "single",
             "dobbel": "double",
             "stablet": "stacked"
         }
-        return layouts.get(layout, "single")
+        if display_in_two_columns is not None:
+            print display_in_two_columns
+            return layouts.get("dobbel" if display_in_two_columns.lower() == "ja" else "enkel")
+        else:
+            print layout
+            return layouts.get(layout, "single")
 
     def __to_taxonomy_id(self, nid):
         resource_urn = "urn:resource:1:{nid}".format(nid=nid)
