@@ -21,7 +21,7 @@ class Sitemap:
     subjects = []
 
     def __init__(self, environment, dry_run):
-        self.s3 = S3("{}.sitemap.ndla".format(environment), None)
+        self.s3 = S3("{}.sitemap.ndla".format(environment), environment)
         self.__taxonomy = TaxonomyApiClient(environment)
         self.__dry_run = dry_run
 
