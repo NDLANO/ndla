@@ -15,8 +15,8 @@ class ApiGateway(object):
         self.env_name = env_name
         self.tunnel = tunnel
 
-    def get(self, path):
-        return requests.get(self.api_gateway_url(path))
+    def get(self, path, query_params=None):
+        return requests.get(self.api_gateway_url(path), query_params)
 
     def delete(self, path):
         return requests.delete(self.api_gateway_url(path))
@@ -58,8 +58,13 @@ class ApiGateway(object):
         with open(settings.kong_config_file, 'r') as stream:
             yml = yaml.load(stream)
             if yml and yml["kong"]:
-                version = yml["kong"].get("version")
+                version = unicode(yml["kong"].get("version"))
+
         deployed = 0 if force else self.get("/").json()["version"]
+        print deployed, version
+        print type(deployed), type(version)
+        print deployed < version
+
         if deployed < version:
             print "Migrating kong version from {} to {}".format(deployed, version)
             self._run_kong_migrations(environment, version)

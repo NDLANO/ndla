@@ -85,7 +85,7 @@ class Routing(object):
             self.endpoints = self.endpoints_from_routes()
             self.hosts = settings.local_allowed_hosts
 
-        for service_key in self.services_in_environment():
+        for service_key in self.services_names_in_environment():
             if service_key in self.kill_list:
                 self.kill_list.remove(service_key)
 
@@ -93,7 +93,7 @@ class Routing(object):
             warning_message("Removing service {}.".format(service_key))
             self.delete_service(service_key)
 
-        for service_key in self.services_in_environment():
+        for service_key in self.services_names_in_environment():
             milestone_message("Recreating service {}".format(service_key))
             self.delete_service(service_key)
             self.create_service(service_key)
@@ -109,7 +109,10 @@ class Routing(object):
                 for service_name in services.keys():
                     item = services[service_name]
                     prod_enabled = item.get("prod-enabled")
-                    self.services[service_name] = Service(service_name, "http", "{}.ndla-local".format(service_name), 80, None, prod_enabled)
+                    host = "{}.ndla-local".format(service_name) if service_name != "response_caching" else "localhost"
+                    port = 80 if service_name != "response_caching" else 8080
+
+                    self.services[service_name] = Service(service_name, "http", host, port, None, prod_enabled)
 
     def read_route_list(self):
         with open(settings.kong_config_file, 'r') as stream:
@@ -152,6 +155,9 @@ class Routing(object):
         routes = {k: v for k, v in self.routes.iteritems() if v.service_name == service_name}.values()
 
         for routing_details in routes:
+            if routing_details.response_caching:
+                service_id = self.get_registered_service("response_caching")["id"]
+
             create_route = self.api_gateway.post("/routes", {
                 "service" : {
                     "id" : service_id
@@ -160,7 +166,8 @@ class Routing(object):
                 "paths": routing_details.paths,
                 "strip_path": routing_details.strip_path,
                 "hosts": self.hosts,
-                "preserve_host": True})
+                "preserve_host": True
+            })
 
             if not create_route.status_code == 201:
                 raise Exception("Error creating route {}. Received status {} and response {}".format(
@@ -202,10 +209,11 @@ class Routing(object):
                         service_name, correlation_response.status_code, correlation_response.json()))
 
             if routing_details.response_caching:
+                endpoint=self.endpoint(routing_details.route_name)
                 request_transformer_response = self.api_gateway.post("/routes/{}/plugins/".format(route_id), {
                     "name": "request-transformer",
                     "config.remove.headers": "upstream-url",
-                    "config.append.headers": "upstream-url:{endpoint}".format(endpoint=self.endpoint(routing_details.route_name))
+                    "config.append.headers": "upstream-url:{endpoint}".format(endpoint=endpoint)
                 })
                 if not request_transformer_response.status_code == 201:
                     raise Exception("Error adding request tranformer plugin to {}. Received status {} and response {}".format(
@@ -214,8 +222,7 @@ class Routing(object):
     def endpoint(self, route_name):
         if route_name in self.routes:
             route_data = self.routes[route_name]
-
-            return self.endpoints.get(route_data.route_name) or route_data.upstream_url
+            return self.endpoints.get(route_data.service_name) or route_data.upstream_url
         else:
             return None
 
@@ -229,6 +236,17 @@ class Routing(object):
             self.api_gateway.delete("/routes/{}".format(route_id))
         self.api_gateway.delete("/services/{}".format(component_key))
 
-    def services_in_environment(self):
-        for_environment = {k: v for k, v in self.services.iteritems() if v.enabled_for_environment(self.env_name)}.keys()
-        return for_environment
+    def get_registered_service(self, service_name):
+        resp = self.api_gateway.get("/services", {"size": 1000})
+        if resp.status_code != 200:
+            return None
+        services = resp.json()["data"]
+        for service in services:
+            if service["name"] == service_name:
+                return service
+        return None
+
+    def services_names_in_environment(self):
+        service_names = {k: v for k, v in self.services.iteritems() if v.enabled_for_environment(self.env_name)}.keys()
+        service_names.remove("response_caching")
+        return ["response_caching"] + service_names # response_caching ***MUST*** to be created first
