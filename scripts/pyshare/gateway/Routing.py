@@ -152,13 +152,15 @@ class Routing(object):
         if not create_service.status_code == 201:
             raise Exception("Error creating service {}. Received status {} and response {}".format(
                 service_name, create_service.status_code, create_service.json()))
-        service_id = create_service.json()["id"]
+        main_service_id = create_service.json()["id"]
 
         routes = {k: v for k, v in self.routes.iteritems() if v.service_name == service_name}.values()
 
         for routing_details in routes:
             if routing_details.response_caching:
                 service_id = self.get_registered_service("response_caching")["id"]
+            else:
+                service_id = main_service_id
 
             create_route = self.api_gateway.post("/routes", {
                 "service" : {
