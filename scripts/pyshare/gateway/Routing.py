@@ -36,7 +36,7 @@ class ServiceRouting(object):
     add_jwt = None
     allow_cors = None
 
-    def __init__(self, service_name, route_name, type, paths, strip_path, upstream_url, add_jwt, allow_cors, add_correlation_id, response_caching):
+    def __init__(self, service_name, route_name, type, paths, strip_path, upstream_url, add_jwt, allow_cors, add_correlation_id, response_caching, preserve_host):
         self.service_name = service_name
         self.route_name = route_name
         self.type = type
@@ -47,6 +47,7 @@ class ServiceRouting(object):
         self.allow_cors = allow_cors
         self.add_correlation_id = add_correlation_id
         self.response_caching = response_caching
+        self.preserve_host = preserve_host
 
 
 class Routing(object):
@@ -135,7 +136,8 @@ class Routing(object):
                     upstream_url = route.get("upstream-url", {}).get(self.env_name, None)
                     add_correlation_id = True
                     response_caching = route.get("response-caching", True)
-                    self.routes[route_paths[0]] = ServiceRouting(service_name, route_paths[0], route_type, route_paths, strip_path, upstream_url, add_jwt, cors_allowed, add_correlation_id, response_caching)
+                    preserve_host = route.get("preserve-host", True)
+                    self.routes[route_paths[0]] = ServiceRouting(service_name, route_paths[0], route_type, route_paths, strip_path, upstream_url, add_jwt, cors_allowed, add_correlation_id, response_caching, preserve_host)
 
     def create_service(self, service_name):
         service_details = self.services[service_name]
@@ -166,7 +168,7 @@ class Routing(object):
                 "paths": routing_details.paths,
                 "strip_path": routing_details.strip_path,
                 "hosts": self.hosts,
-                "preserve_host": True
+                "preserve_host": routing_details.preserve_host
             })
 
             if not create_route.status_code == 201:
