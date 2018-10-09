@@ -46,8 +46,8 @@ class FrontpageImporter:
         facebook = next(iter(schema_data["Facebook"]), None)
         editors_choices = schema_data["Litt forskjellig fra faget"]
         twitter = next(iter(schema_data["Twitter"]), None)
-        about_title = next(iter(schema_data["Om faget: overskrift"]), None)
-        about_description = next(iter(schema_data["Om faget: tekst"]), None)
+        about_title = schema_data["Om faget: overskrift"]
+        about_description = schema_data["Om faget: tekst"]
         about_visual_element = next(iter(schema_data["Om faget: bilde eller brightcove video"]), None)
         latest_content = schema_data["Nytt innhold"]
         go_to = schema_data["Gå direkte til"]
@@ -296,14 +296,26 @@ class FrontpageImporter:
             raise Exception("Visuelt element av typen '{}' er ikke støttet!".format(node_type))
 
     def __to_about(self, schema_about_title, schema_about_description, schema_about_visual_element):
+        languages = {"0": "nb", "1": "nn", "2": "en"}
+        about = []
         if not schema_about_visual_element or not schema_about_description or not schema_about_title:
-            return None
+            return about
 
-        return {
-            "title": schema_about_title,
-            "description": schema_about_description,
-            "visualElement": self.__to_visual_element(schema_about_visual_element)
-        }
+        if len(schema_about_title) != len(schema_about_description):
+            fail_with_message("Different number of arguments in about title and about description")
+
+        for k in range(0, len(schema_about_title), 1):
+            if schema_about_title[k] is None or schema_about_description[k] is None:
+                continue
+            else:
+                about.append({
+                    "title": schema_about_title[k],
+                    "description": schema_about_description[k],
+                    "language": languages.get("{}".format(k)),
+                    "visualElement": self.__to_visual_element(schema_about_visual_element)
+                })
+
+        return about
 
     def __to_resource_type_id(self, resourceTypeName):
         name_to_id_map = {
