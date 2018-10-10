@@ -97,7 +97,7 @@ resource "aws_cloudwatch_event_target" "batch" {
   arn       = "${aws_batch_job_queue.batch-queue.arn}"
   role_arn = "${aws_iam_role.events_role.arn}"
   batch_target {
-    job_definition = "${aws_batch_job_definition.sitemap.name}}"
+    job_definition = "${aws_batch_job_definition.sitemap.name}"
     job_name = "Sitemap-${var.env_name}"
   }
 }

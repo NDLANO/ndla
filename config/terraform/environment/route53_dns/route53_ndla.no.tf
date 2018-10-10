@@ -9,6 +9,15 @@ resource "aws_route53_zone" "ndla-no" {
   }
 }
 
+resource "aws_route53_record" "bing-verify-CNAME" {
+  zone_id = "${aws_route53_zone.ndla-no.zone_id}"
+  count = "${var.env_name == "prod" ? 1 : 0}"
+  name = "E9334DCED407543EE6338F8AB5E152D6"
+  type = "CNAME"
+  ttl = "3600"
+  records = ["verify.bing.com."]
+}
+
 resource "aws_route53_record" "2018-ndla-no-A" {
   zone_id = "${aws_route53_zone.ndla-no.zone_id}"
   count = "${var.env_name == "prod" ? 1 : 0}"
