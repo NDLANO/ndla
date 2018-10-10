@@ -23,7 +23,7 @@ variable "scaling_values" {
     network_in.metric_name= "NetworkIn"
     network_in.statistic_to_use_high =  "Maximum"
     network_in.statistic_to_use_low =  "Average"
-    network_in.high_threshold = "100000000"
+    network_in.high_threshold = "300000000"
     network_in.low_threshold = "30000000"
 
     spillovercount.metric_name= "SpilloverCount"

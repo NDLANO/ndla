@@ -400,9 +400,9 @@ resource "aws_route53_record" "om-ndla-no-A" {
   zone_id = "${aws_route53_zone.ndla-no.zone_id}"
   count = "${var.env_name == "prod" ? 1 : 0}"
   name = "om.ndla.no."
-  type = "A"
+  type = "CNAME"
   ttl = "3600"
-  records = ["193.107.29.224"]
+  records = ["ndla467744354.wordpress.com"]
 }
 
 resource "aws_route53_record" "cm-ndla-no-CNAME" {
