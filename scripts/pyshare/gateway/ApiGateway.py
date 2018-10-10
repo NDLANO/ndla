@@ -80,11 +80,10 @@ class ApiGateway(object):
         command = ("docker run --rm {}".format(local_param) +
             " -e \"KONG_DATABASE=postgres\"" +
             " -e \"KONG_PG_HOST={}\"".format(secrets["META_SERVER"]) +
-            " -e \"KONG_PG_PORT={}\"".format(secrets["META_PORT"])+
-            " -e \"KONG_PG_DATABASE={}\"".format(secrets["META_RESOURCE"])+
-            " -e \"KONG_PG_SCHEMA={}\"".format(secrets["META_SCHEMA"])+
-            " -e \"KONG_PG_USER={}\"".format(secrets["META_USER_NAME"])+
-            " -e \"KONG_PG_PASSWORD={}\"".format(secrets["META_PASSWORD"])+
+            " -e \"KONG_PG_PORT={}\"".format(secrets["META_PORT"]) +
+            " -e \"KONG_PG_DATABASE={}\"".format(secrets["META_RESOURCE"]) +
+            " -e \"KONG_PG_USER={}\"".format(secrets["META_USER_NAME"]) +
+            " -e \"KONG_PG_PASSWORD={}\"".format(secrets["META_PASSWORD"]) +
             " kong:{} kong migrations up -v".format(version))
 
         if environment == "local":

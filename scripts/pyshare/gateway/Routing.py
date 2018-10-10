@@ -195,7 +195,8 @@ class Routing(object):
                     "config.origins": "*",
                     "config.credentials": True,
                     "config.headers": "DNT,X-CustomHeader,Keep-Alive,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Authorization",
-                    "config.methods": "GET, POST, PUT, PATCH, DELETE, HEAD"
+                    "config.methods": "GET, POST, PUT, PATCH, DELETE, HEAD",
+                    "config.exposed_headers": "*"
                 })
                 if not cors_response.status_code == 201:
                     raise Exception("Error adding CORS to {}. Received status {} and response {}".format(
