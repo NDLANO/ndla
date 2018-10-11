@@ -2,14 +2,10 @@ import sys
 import argparse
 
 import ndla_settings as settings
-from ndla_utils import milestone_message, error_message, env_folders, autocomplete, environment_state_path, check_deploy_branch
-from ndla_boto3 import AWSClient
+from ndla_utils import milestone_message, error_message, env_folders, autocomplete, check_deploy_branch
 from ssh_utils import NDLASSHTunnel
 from Terraform import TerraformOutput
-from gateway.Consumers import Consumers
-from gateway.Routing import Routing
-from gateway.ApiGateway import ApiGateway
-
+from gateway import Consumers, Routing, ApiGateway
 
 class Mocktunnel:
     def __init__(self):
@@ -17,60 +13,75 @@ class Mocktunnel:
         self.local_bind_port = 8001
 
 
-def configure(env_name, force_recreate, verbose):
-    milestone_message("Configuring api-gateway for environment {}".format(env_name))
-    consumers(env_name, force_recreate, verbose)
-    routing(env_name, force_recreate, verbose)
-
-
-def routing(env_name, force_recreate, verbose):
+def routing(args):
+    env_name = args.env
     milestone_message("Setting up routing for environment {}".format(env_name))
 
     if env_name == settings.local_environment:
-        Routing(env_name, ApiGateway(env_name, Mocktunnel()), force_recreate=force_recreate, verbose=verbose).setup_routing()
+        Routing(args.env, ApiGateway(args.env, Mocktunnel())).setup_routing()
     else:
-        AWSClient().login(env_name)
         endpoints = TerraformOutput(env_name).endpoints()
         try:
             with NDLASSHTunnel(env_name, "api-gateway", "localhost", 8001) as tunnel:
-                Routing(env_name, ApiGateway(env_name, tunnel), force_recreate=force_recreate, verbose=verbose, endpoints=endpoints).setup_routing()
+                Routing(env_name, ApiGateway(env_name, tunnel), endpoints).setup_routing()
         except:
             error_message('Could not set up api-gateway correctly. This means the env will not work properly. Aborting...')
             raise
 
 
-def consumers(env_name, force_recreate, verbose):
+def consumers(args):
+    env_name = args.env
     milestone_message("Setting up consumers for environment {}".format(env_name))
 
     if env_name == settings.local_environment:
-        Consumers(ApiGateway(env_name, Mocktunnel()), force_recreate=force_recreate, verbose=verbose).setup_consumers()
+        Consumers(ApiGateway(args.env, Mocktunnel())).setup_consumers()
     else:
         try:
             with NDLASSHTunnel(env_name, "api-gateway", "localhost", 8001) as tunnel:
-                Consumers(ApiGateway(env_name, tunnel), force_recreate=force_recreate, verbose=verbose).setup_consumers()
+                Consumers(ApiGateway(env_name, tunnel)).setup_consumers()
         except:
             error_message('Could not set up api-gateway consumers correctly. This means the env will not work properly. Aborting...')
             raise
 
+def configure(args):
+    milestone_message("Configure api-gateway")
+    consumers(args)
+    routing(args)
 
-def print_config(env_name, force_recreate, verbose):
+def print_config(args):
+    env_name = args.env
     milestone_message("Printing current config for environment {}".format(env_name))
     if env_name == settings.local_environment:
-        Consumers(ApiGateway(args.env, Mocktunnel())).print_consumers(verbose)
-        Routing(args.env, ApiGateway(args.env, Mocktunnel())).print_routing(verbose)
+        Consumers(ApiGateway(args.env, Mocktunnel())).print_consumers(args.pretty)
+        Routing(args.env, ApiGateway(args.env, Mocktunnel())).print_routing(args.pretty)
     else:
         endpoints = TerraformOutput(env_name).endpoints()
         try:
             with NDLASSHTunnel(env_name, "api-gateway", "localhost", 8001) as tunnel:
-                Consumers(ApiGateway(env_name, tunnel), force_recreate=force_recreate, verbose=verbose).print_consumers(verbose)
-                Routing(env_name, ApiGateway(env_name, tunnel), force_recreate=force_recreate, verbose=verbose, endpoints=endpoints).print_routing(verbose)
+                Consumers(ApiGateway(env_name, tunnel)).print_consumers(args.pretty)
+                Routing(env_name, ApiGateway(env_name, tunnel), endpoints).print_routing(args.pretty)
         except:
             error_message('Could not print info from api-gateway correctly. Aborting...')
             raise
 
+def migrate(args):
+    env_name = args.env
+    if env_name == settings.local_environment:
+        ApiGateway(args.env, Mocktunnel()).migrate(env_name, args.force)
+    else:
+        try:
+            with NDLASSHTunnel(env_name, "api-gateway", "localhost", 8001) as tunnel:
+                ApiGateway(env_name, tunnel).migrate(env_name, args.force)
+        except:
+            error_message('Could not migrate api-gateway correctly. Aborting...')
+            raise
 
 def main(main_args):
-    available_commands = {'routing': routing, 'consumers': consumers, 'configure': configure, 'print': print_config}
+    available_commands = {'routing': routing,
+                          'consumers': consumers,
+                          'print_config': print_config,
+                          'configure': configure,
+                          'migrate': migrate}
     available_envs = env_folders()
 
     def parse_args(args):
@@ -80,29 +91,27 @@ def main(main_args):
             description="Script performing api-gateway related tasks",
             epilog="""Examples:
         $ {prog} routing <env> # Setup routing in the environment <env>.
-        $ {prog} consumers <env> # Setup consumers in the environment <env>.
-        $ {prog} configure <env> # Shortcut for consumers + routing
-        $ {prog} print <env> # Print configuration to standard out for environment <env>.
+        $ {prog} print_config <env> # Print current config in the environment <env>.
+        $ {prog} migrate <env> # Migrates kong database to the version specified in api-gateway-config.yml.
         """.format(prog=prog),
             formatter_class=argparse.RawDescriptionHelpFormatter
         )
         parser.add_argument('command', help='|'.join(available_commands.keys()))
         parser.add_argument('env', help='environment')
-        parser.add_argument('-f', '--force-recreate', action="store_true", help='Force recreation')
-        parser.add_argument("-v", "--verbose", action="store_true", help="Print extra debug info")
+        parser.add_argument("-p", "--pretty", action="store_true", help="Pretty print json")
+        parser.add_argument("-f", "--force", action="store_true", help="Forces migration if gateway not running")
         return parser.parse_args(args)
 
     if '--complete' in main_args:
         available_values = {1: available_commands.keys(), 2: available_envs}
         print ' '.join(autocomplete(main_args[1:], available_values))
         return
-
     else:
         check_deploy_branch()
 
     args = parse_args(main_args[1:])
     chosen_command = available_commands[args.command]
-    chosen_command(args.env, args.force_recreate, args.verbose)
+    chosen_command(args)
 
 
 if __name__ == '__main__':
