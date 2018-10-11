@@ -58,6 +58,7 @@ class S3(object):
             return sorted(lst, key=lambda x: time.mktime(x['LastModified'].timetuple()), reverse=newest_first)
 
         def include_metadata(obj):
+            AWSClient().login(self.env_name)
             obj["Metadata"] = self.get_object_meta(obj["Key"])
             return obj
 

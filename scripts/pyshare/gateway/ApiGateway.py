@@ -61,9 +61,6 @@ class ApiGateway(object):
                 version = unicode(yml["kong"].get("version"))
 
         deployed = 0 if force else self.get("/").json()["version"]
-        print deployed, version
-        print type(deployed), type(version)
-        print deployed < version
 
         if deployed < version:
             print "Migrating kong version from {} to {}".format(deployed, version)
