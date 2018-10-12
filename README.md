@@ -177,20 +177,6 @@ It is expected that each component has exactly one configuration file.
 1. If the environment is supposed to run in a separate account follow the steps specified in `CreateNewEnvironmentInSeparateAccoutnHowto.md`
 
 
-### How to set up a new Amazon environment (old version - keeping it until new version is up and running)
-
-1. Make sure you have configured these environment variables `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` og `AWS_DEFAULT_REGION`
-2. Create a new directory in `deploy/environments` with the name of the new environment: `$ mkdir new_env`
-3. Set up the configuration files for the new environment. f.ex: `$ cp -r test/ndla new_env/`
-4. Create an entry for the new environment in `deploy/environments/komponenter.yml`
-5. `$ ndla aws plan new_env`
-6. `$ ndla aws apply new_env`
-7. Append output from `$ ndla sshconfig new_env` to `~/.ssh/config`
-8. Add the NDLA key if not already added: `$ ssh-add deploy/general_environment/NDLA.pem`. To add this permanently (in Linux)  `IdentityFile  ~/path/to/deploy/general_environment/NDLA.pem` can be added to `~/.ssh/config`
-9. Deploy something to the new Amazon environment: `$ ndla deploy new_env ndla/search-engine`
-
-To terminate the environment: `$ ndla aws destroy new_env`
-
 ### Things to rememeber when re-establishing a new environment
 
 1. Make sure the correct IP-address to the API-server is set in `environments/{environment}/proxy.yml`
@@ -218,6 +204,29 @@ The system uses Kong as an API Gateway.
 The file `config/api-gateway-config.yml` defines the configuration of the gateway.
 
 To configure the API Gateway run the following command `ndla gateway -h` to see available commands.
+
+#### Updating API gateway
+There are a few things to consider when updating api-gateway (Kong) versions.
+Before upgrading, you need to run a database migration so that the Kong database is up-to-date with the version you plan to update to.
+The database migration should be run **while the old version is running**. The running version will not be affected because kong keeps all its configuration
+and settings in-memory. It will only read the database on startup, and when performing configurations (as of writing this, kong latest is 0.14).
+
+The update procedure is this:
+1. Log into aws and find the autoscaling group for api-gateway, select the "Details" tab and click "Edit", then
+    1. Set "Health check type" to EC2
+    2. Add all available options in the "Suspended Processes" field (**very important**). This is to prevent autoscaling from triggering any automated
+        deplyments while we are updating Kong and its databases. Should any automated deployments happen, your day **will** be ruined. Autoscaling will
+        deploy an old Kong version which will be incompatible with the new database schema.
+2. Update the `kong.version` field in `config/api-gateway-config.yml` to the **next kong version in line from your current version**. This will be the version to which
+   we will migrate the databse.
+3. run `$ ndla gateway migrate <environment>` to perform the database migration
+4. Repeat step 2-3 until you reach the Kong-version you wish to update to. F.ex, if updating from version 0.10.1 to 0.14.1 you should run a migration for versions
+   0.11, 0.12, 0.13, and 0.14.
+5. Release the new version of api-gateway (`$ ndla release api-gateway`)
+6. Deploy the new version (`$ ndla deploy <environment> api-gateway latest`)
+7. When the deployment has finished, and you have verified that ~~nothing is on fire~~ everything seems fine, run `$ ndla gateway configure <environment>`
+8. Verify that everything is working as it should
+9. Undo the changes you did for autoscaling in step 1
 
 ### Auth0
 The system uses Auth0 as an authentication service (online).
