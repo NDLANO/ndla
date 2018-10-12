@@ -16,7 +16,7 @@ module "draft-api-component" {
   component_name = "draft-api"
   autoscaling_health_check_function = "${lookup(var.health_check_override_map, "draft-api", "ELB")}" # Opportunity to override when deploying for the first time
   system_auth_instance_profile_id = "${aws_iam_instance_profile.searchcomponent_with_s3_instance_profile.id}"
-  instance_type = "${var.env_name == "prod" || var.env_name == "staging" ? "t2.medium" : "t2.micro"}"
+  instance_type = "${var.env_name == "prod" || var.env_name == "staging" ? "t3.medium" : "t3.micro"}"
 }
 
 module "draft-api-autoscaling" {
