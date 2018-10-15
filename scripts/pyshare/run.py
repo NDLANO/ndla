@@ -1,0 +1,192 @@
+#!/usr/bin/env python
+# coding=utf-8
+
+from __future__ import print_function
+from ndla_boto3 import AWSClient
+from ndla_utils import env_folders, autocomplete, get_selection, check_deploy_branch
+import StringIO
+import random
+import argparse
+import json
+import ssh_utils
+import subprocess
+from ndla_utils import warning_message, info_message, milestone_message
+import ndla_settings as settings
+import os
+import sys
+import yaml
+
+
+def get_database_secrets(env_name, component):
+    """Fetches database secrets from s3"""
+    bucket = "{env}.secrets.ndla".format(env=env_name)
+    file_content = StringIO.StringIO()
+    AWSClient().login(env_name)
+    AWSClient().s3.download_fileobj(bucket, "{api}.secrets".format(api=component), file_content)
+    json_string = file_content.getvalue()
+    json_doc = json.loads(json_string)
+    file_content.close()
+    return json_doc
+
+
+def env_to_dict(env):
+    d = {}
+    for e in env:
+        split = e.split('=')
+        key = "".join(split[0:1])
+        value = "".join(split[1:])
+        d[key] = value or None
+    return d
+
+
+def dict_to_env(d):
+    env = []
+    for key in d:
+        val = d.get(key)
+        if val:
+            env.append('{}={}'.format(key, val))
+        else:
+            env.append('{}'.format(key))
+    return env
+
+
+class PortToOpen(object):
+    def __init__(self, env_name, local_port, remote_port, remote_host, what_to_do=lambda x: "localhost:{}".format(x.local_port)):
+        self.env_name = env_name
+        self.local_port = local_port
+        self.remote_port = remote_port
+        self.remote_host = remote_host
+        self.what_to_do = what_to_do(self)
+
+def parse_args(args):
+    prog = "ndla run"
+    parser = argparse.ArgumentParser(
+        prog=prog,
+        description="Used to run scala backend components without local dependencies.",
+        epilog="""Examples:
+        $ {prog} test article-api -p 1234    # Runs article-api on port 1234.
+        $ {prog} test image-api -n           # Runs sbt in image-api directory without sbt task.
+        """.format(prog=prog),
+        formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    parser.add_argument("environment", help="The target environment.")
+    parser.add_argument("component", help="The component which will be ran.")
+    parser.add_argument("-p", "--port", help="Port to run the specified component. Default is 5555.", default=5555)
+    parser.add_argument("-v", "--verbose", help="Prints more verbose output.")
+    sbt_group = parser.add_mutually_exclusive_group()
+    sbt_group.add_argument('-n', '--no-command', action='store_true',
+                           help="Launch sbt with no explicit command. Default is 'sbt run'.")
+    sbt_group.add_argument('-c', '--sbt-command', help="Launch sbt with specified command. Default is 'sbt run'.")
+    return parser.parse_args(args)
+
+
+def main(main_args):
+    if '--complete' in main_args:
+        def _env_folders():
+            return filter(lambda x: x != "local", env_folders())
+
+        print(' '.join(autocomplete(main_args[1:], {1: _env_folders()})))
+        return 0
+
+    else:
+        check_deploy_branch()
+
+    args = parse_args(main_args[1:])
+    component_info = yaml.load(file(settings.remote_docker_config_folder + "/{}.yml".format(args.component), "r")).get(
+        "services", {}).get(args.component)
+
+    if component_info:
+        env = component_info.get('environment')
+        db_secrets_orig = get_database_secrets(args.environment, args.component)
+        db_secrets = {str(x): str(db_secrets_orig[x]) for x in db_secrets_orig}
+        env_dict = env_to_dict(env)
+        env_dict.update(db_secrets)
+        port = args.port
+        env_dict["APPLICATION_PORT"] = str(port)
+        env_dict["META_SERVER"] = "localhost"
+        env_dict["AWS_ACCESS_KEY_ID"] = os.environ["AWS_ACCESS_KEY_ID"]
+        env_dict["AWS_SECRET_ACCESS_KEY"] = os.environ["AWS_SECRET_ACCESS_KEY"]
+        env_dict["PATH"] = os.environ["PATH"]
+        env_dict["HOME"] = os.environ["HOME"]
+        env_dict["NDLA_ENVIRONMENT"] = "local"
+
+        # TODO: Maybe make sure port isn't running something already (or assigned to another thingy to open)
+        ports_to_open = [
+            PortToOpen("SEARCH_SERVER",
+                       random.randint(20000, 40000),
+                       80,
+                       "search-{}.ndla-local".format(args.component),
+                       lambda x: "http://localhost:{}/".format(x.local_port)),
+            PortToOpen("META_PORT",
+                       random.randint(20000, 40000),
+                       int(db_secrets.get("META_PORT", 5432)),
+                       "data-{}.ndla-local".format(args.component),
+                       lambda x: "{}".format(x.local_port)),
+            PortToOpen("AUDIO_API_HOST",
+                       random.randint(20000, 40000),
+                       80,
+                       "audio-api.ndla-local".format(args.component)),
+            PortToOpen("DRAFT_API_HOST",
+                       random.randint(20000, 40000),
+                       80,
+                       "draft-api.ndla-local".format(args.component)),
+            PortToOpen("ARTICLE_API_HOST",
+                       random.randint(20000, 40000),
+                       80,
+                       "article-api.ndla-local".format(args.component)),
+            PortToOpen("IMAGE_API_HOST",
+                       random.randint(20000, 40000),
+                       80,
+                       "image-api.ndla-local".format(args.component)),
+            PortToOpen("LEARNINGPATH_API_HOST",
+                       random.randint(20000, 40000),
+                       80,
+                       "learningpath-api.ndla-local".format(args.component)),
+            PortToOpen("API_GATEWAY_HOST",
+                       random.randint(20000, 40000),
+                       80,
+                       "api-gateway.ndla-local".format(args.component))
+        ]
+
+        tunnels = []
+        try:
+            for idx, port in enumerate(ports_to_open):
+                env_dict[port.env_name] = "{}".format(port.what_to_do)
+                force_update_serverlist = True if idx == 0 else False
+                # TODO: Only open one tunnel with multiple ports
+                tunnel = ssh_utils.NDLASSHTunnel(args.environment,
+                                                 args.component,
+                                                 port.remote_host,
+                                                 port.remote_port,
+                                                 port.local_port,
+                                                 force_update_serverlist)
+
+                milestone_message("Starting tunnel: {}".format(tunnel))
+                tunnel.start()
+                tunnels.append(tunnel)
+            if args.verbose:
+                print("\n".join(dict_to_env(env_dict)))
+
+            old_path = os.getcwd()
+            component_path = "{}/{}".format(os.environ["NDLA_HOME"], args.component)
+
+            os.chdir(component_path)
+            command = 'sbt'
+            if args.sbt_command:
+                command += ' ' + args.sbt_command
+            elif not args.no_command:
+                command += ' run'
+
+            print(command)
+            subprocess.call(command, shell=True, env=env_dict)
+            os.chdir(old_path)
+
+            raw_input("Press any key to kill tunnels...")
+        finally:
+            for t in tunnels:
+                milestone_message("Closing tunnel: {}".format(t))
+                t.finish()
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

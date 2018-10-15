@@ -27,7 +27,7 @@ def main(args):
     parser.add_argument("-j", "--jumpserver", help="select the jumpserver", action="store_true")
     parser.add_argument("-f", "--force-update",
                         help="force update the cached server list", action="store_true")
-    parser.add_argument("-L", "--listen", metavar="<local port>:<remote host>:<remote port>",
+    parser.add_argument("-L", "--listen", metavar="<local port>:<remote host>:<remote port>", action="append",
                         help="Specifies that the given port on the local (client) host is to be forwarded to the given host and port on the remote side (equivalent to ssh -L).")
     args = parser.parse_args()
 
@@ -42,7 +42,8 @@ def main(args):
     if not args.listen:
         extra_params = []
     else:
-        extra_params = ["-L", args.listen]
+        extra_params = []
+        map(lambda x: extra_params.extend(["-L", x]), args.listen)
 
     if args.jumpserver:
         return call(["ssh"] + extra_params + ["ndla@{}".format(jumpserver["public_ip"])])
@@ -58,7 +59,9 @@ def main(args):
         selection = get_selection("Select server", 0, len(servers) - 1)
 
     print "Selected", servers[selection]
-    return call(build_ssh_into_component_server_command(jumpserver["public_ip"], servers[selection]["private_ip"], extra_params))
+    return call(build_ssh_into_component_server_command(jumpserver["public_ip"],
+                                                        servers[selection]["private_ip"],
+                                                        extra_params))
 
 
 if __name__ == "__main__":
