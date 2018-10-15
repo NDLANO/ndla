@@ -6,11 +6,12 @@ from ndla_boto3 import AWSClient
 from ndla_utils import env_folders, autocomplete, check_deploy_branch
 import StringIO
 import random
+import socket
 import argparse
 import json
 import ssh_utils
 import subprocess
-from ndla_utils import warning_message, info_message, milestone_message
+from ndla_utils import warning_message, info_message, milestone_message, error_message
 import ndla_settings as settings
 import os
 import sys
@@ -73,43 +74,44 @@ class PortToOpen(object):
 
 
 def get_ports_to_open(component, db_secrets):
-    # TODO: Maybe make sure port isn't running something already (or assigned to another thingy to open)
-    return [
-        PortToOpen("SEARCH_SERVER",
-                   random.randint(20000, 40000),
-                   80,
-                   "search-{}.ndla-local".format(component),
-                   lambda x: "http://localhost:{}/".format(x.local_port)),
-        PortToOpen("META_PORT",
-                   random.randint(20000, 40000),
-                   int(db_secrets.get("META_PORT", 5432)),
-                   "data-{}.ndla-local".format(component),
-                   lambda x: "{}".format(x.local_port)),
-        PortToOpen("AUDIO_API_HOST",
-                   random.randint(20000, 40000),
-                   80,
+    avail_random_ports = range(10000, 20000)
+    random.shuffle(avail_random_ports)
+
+    def get_port(name):
+        """Get an available port"""
+        for attempt in range(10):
+            p = avail_random_ports.pop()
+            s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            try:
+                s.bind(('127.0.0.1', p))
+                s.close()
+                milestone_message("Choosing port {} for {}".format(p, name))
+                return p
+            except socket.error as e:
+                warning_message("Could not open port {} ({}), choosing another for {}...".format(p, e, name))
+        else:
+            error_message("Could not find a port, something wrong, quitting...")
+            sys.exit(1)
+
+    ports = [
+        PortToOpen("SEARCH_SERVER", get_port("SEARCH_SERVER"), 80,
+                   "search-{}.ndla-local".format(component), lambda x: "http://localhost:{}/".format(x.local_port)),
+        PortToOpen("META_PORT", get_port("META_PORT"), int(db_secrets.get("META_PORT", 5432)),
+                   "data-{}.ndla-local".format(component), lambda x: "{}".format(x.local_port)),
+        PortToOpen("AUDIO_API_HOST", get_port("audio-api"), 80,
                    "audio-api.ndla-local".format(component)),
-        PortToOpen("DRAFT_API_HOST",
-                   random.randint(20000, 40000),
-                   80,
+        PortToOpen("DRAFT_API_HOST", get_port("draft-api"), 80,
                    "draft-api.ndla-local".format(component)),
-        PortToOpen("ARTICLE_API_HOST",
-                   random.randint(20000, 40000),
-                   80,
+        PortToOpen("ARTICLE_API_HOST", get_port("article-api"), 80,
                    "article-api.ndla-local".format(component)),
-        PortToOpen("IMAGE_API_HOST",
-                   random.randint(20000, 40000),
-                   80,
+        PortToOpen("IMAGE_API_HOST", get_port("image-api"), 80,
                    "image-api.ndla-local".format(component)),
-        PortToOpen("LEARNINGPATH_API_HOST",
-                   random.randint(20000, 40000),
-                   80,
+        PortToOpen("LEARNINGPATH_API_HOST", get_port("learningpath-api"), 80,
                    "learningpath-api.ndla-local".format(component)),
-        PortToOpen("API_GATEWAY_HOST",
-                   random.randint(20000, 40000),
-                   80,
+        PortToOpen("API_GATEWAY_HOST", get_port("api-gateway"), 80,
                    "api-gateway.ndla-local".format(component))
     ]
+    return ports
 
 
 def parse_args(args):
