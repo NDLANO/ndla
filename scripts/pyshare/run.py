@@ -70,10 +70,10 @@ class PortToOpen(object):
         self.local_port = local_port
         self.remote_port = remote_port
         self.remote_host = remote_host
-        self.what_to_do = env_value_function(self)
+        self.env_value = env_value_function(self)
 
 
-def get_ports_to_open(component, db_secrets):
+def get_ports_to_open(component, db_secrets, verbose=False):
     avail_random_ports = range(10000, 20000)
     random.shuffle(avail_random_ports)
 
@@ -85,7 +85,8 @@ def get_ports_to_open(component, db_secrets):
             try:
                 s.bind(('127.0.0.1', p))
                 s.close()
-                milestone_message("Choosing port {} for {}".format(p, name))
+                if verbose:
+                    milestone_message("Choosing port {} for {}".format(p, name))
                 return p
             except socket.error as e:
                 warning_message("Could not open port {} ({}), choosing another for {}...".format(p, e, name))
@@ -128,7 +129,7 @@ def parse_args(args):
     parser.add_argument("environment", help="The target environment.")
     parser.add_argument("component", help="The component which will be ran.")
     parser.add_argument("-p", "--port", help="Port to run the specified component. Default is 5555.", default=5555)
-    parser.add_argument("-v", "--verbose", help="Prints more verbose output.")
+    parser.add_argument("-v", "--verbose", action="store_true", help="Prints more verbose output.")
     sbt_group = parser.add_mutually_exclusive_group()
     sbt_group.add_argument('-n', '--no-command', action='store_true',
                            help="Launch sbt with no explicit command. Default is 'sbt run'.")
@@ -174,21 +175,22 @@ def main(main_args):
         component_env_file = "{}/.env".format(component_path)
         component_env_backup = "{}/.envbackup".format(component_path)
 
-        tunnels = []
+        tunnel = None
         try:  # Open ssh tunnels to dependencies
-            for idx, port in enumerate(get_ports_to_open(args.component, db_secrets)):
-                env_dict[port.env_name] = "{}".format(port.what_to_do)
-                force_update_serverlist = True if idx == 0 else False
-                # TODO: Only open one tunnel with multiple ports
-                tunnel = ssh_utils.NDLASSHTunnel(args.environment,
-                                                 args.component,
-                                                 port.remote_host,
-                                                 port.remote_port,
-                                                 port.local_port,
-                                                 force_update_serverlist)
-                milestone_message("Starting tunnel: {}".format(tunnel))
-                tunnel.start()
-                tunnels.append(tunnel)
+            tunnels = []
+            for idx, port in enumerate(get_ports_to_open(args.component, db_secrets, args.verbose)):
+                env_dict[port.env_name] = "{}".format(port.env_value)
+                tunnels.append({
+                    'local_bind_port': port.local_port,
+                    'remote_bind_host': port.remote_host,
+                    'remote_bind_port': port.remote_port
+                })
+
+            tunnel = ssh_utils.NDLASSHMultiTunnel(args.environment, args.component, tunnels)
+            milestone_message("Starting tunnel...")
+            if args.verbose:
+                milestone_message(tunnel)
+            tunnel.start()
 
             if args.verbose:  # Print environment if verbose
                 print("\n".join(dict_to_env(env_dict)))
@@ -213,12 +215,12 @@ def main(main_args):
             os.chdir(old_path)  # Go back to path before running command
         finally:
             if os.path.exists(component_env_backup):  # Reset environment file if it was found.
-                warning_message("Found .env backup file at {}, moving to {}".format(component_env_backup, component_env_file))
+                warning_message("Found .env backup file at {}, moving to {}" \
+                                .format(component_env_backup, component_env_file))
                 os.rename(component_env_backup, component_env_file)
 
-            for t in tunnels:  # Clean up tunnels
-                milestone_message("Closing tunnel: {}".format(t))
-                t.finish()
+            milestone_message("Closing tunnel: {}".format(tunnel))
+            tunnel.finish()
 
 
 if __name__ == "__main__":

@@ -120,40 +120,66 @@ def find_jumpserver(servers, remove_from_list=True):
     return servers[index[0]]
 
 
-class NDLASSHTunnel:
-    def __init__(self, env, service_name, remote_bind_address, remote_bind_port, local_bind_port=None, server_number=0, force_update=True):
+class NDLASSHMultiTunnel:
+    def __init__(self,
+                 env,
+                 service_name,
+                 tunnels,
+                 server_number=0,
+                 force_update=True):
+        """Takes a list of dictionaries in following with the following fields to open multi port tunnel
+        {
+            'local_bind_port': 1234,
+            'remote_bind_host': 'data-article-api.ndla-local',
+            'remote_bind_port': 5432
+        }
+        """
+
+        self.service_name = service_name
         all_servers = get_servers(env, force_update)
-        servers = filter(lambda x: service_name.lower() in x["name"].lower(), all_servers)
         jumpserver = find_jumpserver(all_servers)
+        servers = filter(lambda x: service_name.lower() in x["name"].lower(), all_servers)
+        options = []
+        self.tunnels = []
+        for tunnel_setting in tunnels:
+            if len(servers) < 1 or not jumpserver:
+                raise Exception("Missing servers for component %s (found %d) or jumpserver (found %d)" % (
+                                service_name, len(servers), len(jumpserver)))
 
-        if len(servers) < 1 or not jumpserver:
-            raise Exception("Missing servers for component %s (found %d) or jumpserver (found %d)" % (service_name,
-                                                                                                      len(servers),
-                                                                                                      len(jumpserver)))
+            local_bind_host = "localhost"
+            local_bind_port = tunnel_setting.get("local_bind_port") or random.randint(20000, 40000)
+            remote_bind_host = tunnel_setting.get("remote_bind_host")
+            remote_bind_port = tunnel_setting.get("remote_bind_port")
 
-        self.local_bind_address = "localhost"
-        self.local_bind_port = local_bind_port or random.randint(20000, 40000)
-        self.remote_bind_address = remote_bind_address
-        self.remote_bind_port = remote_bind_port
-
-        ssh_forwarding_option = ["-L", "%s:%d:%s:%d" % (self.local_bind_address,
-                                                        self.local_bind_port,
-                                                        remote_bind_address,
-                                                        remote_bind_port)]
+            ssh_forwarding_option = ["-L", "%s:%d:%s:%d" % (local_bind_host,
+                                                            local_bind_port,
+                                                            remote_bind_host,
+                                                            remote_bind_port)]
+            options.extend(ssh_forwarding_option)
+            self.tunnels.append({
+                'local_bind_host': local_bind_host,
+                'local_bind_port': local_bind_port,
+                'remote_bind_host': remote_bind_host,
+                'remote_bind_port': remote_bind_port
+            })
 
         self.ssh_command = build_ssh_into_component_server_command(jumpserver["public_ip"],
                                                                    servers[server_number]["private_ip"],
-                                                                   ["-N"] + ssh_forwarding_option)
+                                                                   ["-N"] + options)
 
     def __wait_for_socket_to_open(self):
         retry = 0
         retry_limit = 20
         for retry in range(1, retry_limit + 1):
-            sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-            result = sock.connect_ex((self.local_bind_address, self.local_bind_port))
-            sock.close()
+            results = []
 
-            if result == 0:
+            for tunnel in self.tunnels:
+                sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+                result = sock.connect_ex((tunnel.get('local_bind_host'), tunnel.get('local_bind_port')))
+                sock.close()
+                results.append(result)
+
+            if len(filter(lambda x: x != 0, results)) == 0:
                 return True
 
             sleep(0.3)
@@ -163,11 +189,14 @@ class NDLASSHTunnel:
             retries=retry))
 
     def __str__(self):
-        return "Remote: {remote_addr}:{remote_port} -> Local: {local_addr}:{local_port}" \
-            .format(remote_addr=self.remote_bind_address,
-                    remote_port=self.remote_bind_port,
-                    local_addr=self.local_bind_address,
-                    local_port=self.local_bind_port)
+        string_rep = "Service '{service}' =>".format(service=self.service_name)
+        for tunnel in self.tunnels:
+            string_rep += '\n\t Remote: {rem_host}:{rem_port} -> Local: {loc_host}:{loc_port}'.format(
+                rem_host=tunnel.get("remote_bind_host"),
+                rem_port=tunnel.get("remote_bind_port"),
+                loc_host=tunnel.get("local_bind_host"),
+                loc_port=tunnel.get("local_bind_port"))
+        return string_rep
 
     def start(self):
         self.proc = Popen(self.ssh_command, stdout=open(os.devnull, "w"), stderr=open(os.devnull, "w"))
@@ -186,6 +215,28 @@ class NDLASSHTunnel:
     def __del__(self):
         if getattr(self, "proc", None):
             self.finish()
+
+
+class NDLASSHTunnel(NDLASSHMultiTunnel):
+    def __init__(self,
+                 env,
+                 service_name,
+                 remote_bind_address,
+                 remote_bind_port,
+                 local_bind_port=None,
+                 server_number=0,
+                 force_update=True):
+        tunnels = [{
+            'remote_bind_host': remote_bind_address,
+            'remote_bind_port': remote_bind_port,
+            'local_bind_port': local_bind_port
+        }]
+        NDLASSHMultiTunnel.__init__(self,
+                                    env,
+                                    service_name,
+                                    tunnels,
+                                    server_number,
+                                    force_update)
 
 
 class SFTPClient:
