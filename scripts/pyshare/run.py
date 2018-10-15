@@ -15,17 +15,23 @@ import ndla_settings as settings
 import os
 import sys
 import yaml
+import botocore.exceptions
 
 
 def get_database_secrets(env_name, component):
     """Fetches database secrets from s3"""
-    bucket = "{env}.secrets.ndla".format(env=env_name)
-    file_content = StringIO.StringIO()
-    AWSClient().login(env_name)
-    AWSClient().s3.download_fileobj(bucket, "{api}.secrets".format(api=component), file_content)
-    json_string = file_content.getvalue()
-    json_doc = json.loads(json_string)
-    file_content.close()
+    json_doc = {}
+    try:
+        bucket = "{env}.secrets.ndla".format(env=env_name)
+        file_content = StringIO.StringIO()
+        AWSClient().login(env_name)
+        AWSClient().s3.download_fileobj(bucket, "{api}.secrets".format(api=component), file_content)
+        json_string = file_content.getvalue()
+        json_doc = json.loads(json_string)
+        file_content.close()
+    except botocore.exceptions.ClientError:
+        info_message("No database secrets for {} found.".format(component))
+
     return json_doc
 
 
@@ -57,6 +63,47 @@ class PortToOpen(object):
         self.remote_port = remote_port
         self.remote_host = remote_host
         self.what_to_do = what_to_do(self)
+
+
+def get_ports_to_open(component, db_secrets):
+    # TODO: Maybe make sure port isn't running something already (or assigned to another thingy to open)
+    return [
+        PortToOpen("SEARCH_SERVER",
+                   random.randint(20000, 40000),
+                   80,
+                   "search-{}.ndla-local".format(component),
+                   lambda x: "http://localhost:{}/".format(x.local_port)),
+        PortToOpen("META_PORT",
+                   random.randint(20000, 40000),
+                   int(db_secrets.get("META_PORT", 5432)),
+                   "data-{}.ndla-local".format(component),
+                   lambda x: "{}".format(x.local_port)),
+        PortToOpen("AUDIO_API_HOST",
+                   random.randint(20000, 40000),
+                   80,
+                   "audio-api.ndla-local".format(component)),
+        PortToOpen("DRAFT_API_HOST",
+                   random.randint(20000, 40000),
+                   80,
+                   "draft-api.ndla-local".format(component)),
+        PortToOpen("ARTICLE_API_HOST",
+                   random.randint(20000, 40000),
+                   80,
+                   "article-api.ndla-local".format(component)),
+        PortToOpen("IMAGE_API_HOST",
+                   random.randint(20000, 40000),
+                   80,
+                   "image-api.ndla-local".format(component)),
+        PortToOpen("LEARNINGPATH_API_HOST",
+                   random.randint(20000, 40000),
+                   80,
+                   "learningpath-api.ndla-local".format(component)),
+        PortToOpen("API_GATEWAY_HOST",
+                   random.randint(20000, 40000),
+                   80,
+                   "api-gateway.ndla-local".format(component))
+    ]
+
 
 def parse_args(args):
     prog = "ndla run"
@@ -96,12 +143,13 @@ def main(main_args):
         "services", {}).get(args.component)
 
     if component_info:
-        env = component_info.get('environment')
-        db_secrets_orig = get_database_secrets(args.environment, args.component)
-        db_secrets = {str(x): str(db_secrets_orig[x]) for x in db_secrets_orig}
+        env = component_info.get('environment', [])
+        db_secrets_unicode = get_database_secrets(args.environment, args.component)
+        db_secrets = {str(x): str(db_secrets_unicode[x]) for x in db_secrets_unicode}
         env_dict = env_to_dict(env)
         env_dict.update(db_secrets)
         port = args.port
+
         env_dict["APPLICATION_PORT"] = str(port)
         env_dict["META_SERVER"] = "localhost"
         env_dict["AWS_ACCESS_KEY_ID"] = os.environ["AWS_ACCESS_KEY_ID"]
@@ -110,47 +158,13 @@ def main(main_args):
         env_dict["HOME"] = os.environ["HOME"]
         env_dict["NDLA_ENVIRONMENT"] = "local"
 
-        # TODO: Maybe make sure port isn't running something already (or assigned to another thingy to open)
-        ports_to_open = [
-            PortToOpen("SEARCH_SERVER",
-                       random.randint(20000, 40000),
-                       80,
-                       "search-{}.ndla-local".format(args.component),
-                       lambda x: "http://localhost:{}/".format(x.local_port)),
-            PortToOpen("META_PORT",
-                       random.randint(20000, 40000),
-                       int(db_secrets.get("META_PORT", 5432)),
-                       "data-{}.ndla-local".format(args.component),
-                       lambda x: "{}".format(x.local_port)),
-            PortToOpen("AUDIO_API_HOST",
-                       random.randint(20000, 40000),
-                       80,
-                       "audio-api.ndla-local".format(args.component)),
-            PortToOpen("DRAFT_API_HOST",
-                       random.randint(20000, 40000),
-                       80,
-                       "draft-api.ndla-local".format(args.component)),
-            PortToOpen("ARTICLE_API_HOST",
-                       random.randint(20000, 40000),
-                       80,
-                       "article-api.ndla-local".format(args.component)),
-            PortToOpen("IMAGE_API_HOST",
-                       random.randint(20000, 40000),
-                       80,
-                       "image-api.ndla-local".format(args.component)),
-            PortToOpen("LEARNINGPATH_API_HOST",
-                       random.randint(20000, 40000),
-                       80,
-                       "learningpath-api.ndla-local".format(args.component)),
-            PortToOpen("API_GATEWAY_HOST",
-                       random.randint(20000, 40000),
-                       80,
-                       "api-gateway.ndla-local".format(args.component))
-        ]
+        component_path = "{}/{}".format(os.environ["NDLA_HOME"], args.component)
+        component_env_file = "{}/.env".format(component_path)
+        component_env_backup = "{}/.envbackup".format(component_path)
 
         tunnels = []
         try:
-            for idx, port in enumerate(ports_to_open):
+            for idx, port in enumerate(get_ports_to_open(args.component, db_secrets)):
                 env_dict[port.env_name] = "{}".format(port.what_to_do)
                 force_update_serverlist = True if idx == 0 else False
                 # TODO: Only open one tunnel with multiple ports
@@ -160,30 +174,37 @@ def main(main_args):
                                                  port.remote_port,
                                                  port.local_port,
                                                  force_update_serverlist)
-
                 milestone_message("Starting tunnel: {}".format(tunnel))
                 tunnel.start()
                 tunnels.append(tunnel)
+
             if args.verbose:
                 print("\n".join(dict_to_env(env_dict)))
 
             old_path = os.getcwd()
-            component_path = "{}/{}".format(os.environ["NDLA_HOME"], args.component)
-
-            os.chdir(component_path)
+            os.chdir(component_path)  # Goto path where component is stored
             command = 'sbt'
             if args.sbt_command:
                 command += ' ' + args.sbt_command
             elif not args.no_command:
                 command += ' run'
 
-            print(command)
-            subprocess.call(command, shell=True, env=env_dict)
-            os.chdir(old_path)
+            # Handle environment file so it won't override our environment
+            if os.path.exists(component_env_file):
+                warning_message("Found .env file at {}, moving to {}".format(component_env_file, component_env_backup))
+                os.rename(component_env_file, component_env_backup)
 
-            raw_input("Press any key to kill tunnels...")
+            if args.verbose:
+                print(command)
+
+            subprocess.call(command, shell=True, env=env_dict)
+            os.chdir(old_path)  # Go back to path before running command
         finally:
-            for t in tunnels:
+            if os.path.exists(component_env_backup):  # Reset environment file if it was found.
+                warning_message("Found .env backup file at {}, moving to {}".format(component_env_backup, component_env_file))
+                os.rename(component_env_backup, component_env_file)
+
+            for t in tunnels:  # Clean up tunnels
                 milestone_message("Closing tunnel: {}".format(t))
                 t.finish()
 
