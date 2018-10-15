@@ -3,7 +3,7 @@
 
 from __future__ import print_function
 from ndla_boto3 import AWSClient
-from ndla_utils import env_folders, autocomplete, get_selection, check_deploy_branch
+from ndla_utils import env_folders, autocomplete, check_deploy_branch
 import StringIO
 import random
 import argparse
@@ -31,8 +31,10 @@ def get_database_secrets(env_name, component):
         file_content.close()
     except botocore.exceptions.ClientError:
         info_message("No database secrets for {} found.".format(component))
-
-    return json_doc
+    finally:
+        # Converts json.loads dict variables to str rather than unicode (We need it for subprocess.Popen).
+        db_secrets = {str(x): str(json_doc.get(x, '')) for x in json_doc}
+    return db_secrets
 
 
 def env_to_dict(env):
@@ -57,12 +59,17 @@ def dict_to_env(d):
 
 
 class PortToOpen(object):
-    def __init__(self, env_name, local_port, remote_port, remote_host, what_to_do=lambda x: "localhost:{}".format(x.local_port)):
+    def __init__(self,
+                 env_name,
+                 local_port,
+                 remote_port,
+                 remote_host,
+                 env_value_function=lambda x: "localhost:{}".format(x.local_port)):
         self.env_name = env_name
         self.local_port = local_port
         self.remote_port = remote_port
         self.remote_host = remote_host
-        self.what_to_do = what_to_do(self)
+        self.what_to_do = env_value_function(self)
 
 
 def get_ports_to_open(component, db_secrets):
@@ -144,26 +151,29 @@ def main(main_args):
 
     if component_info:
         env = component_info.get('environment', [])
-        db_secrets_unicode = get_database_secrets(args.environment, args.component)
-        db_secrets = {str(x): str(db_secrets_unicode[x]) for x in db_secrets_unicode}
+        db_secrets = get_database_secrets(args.environment, args.component)
         env_dict = env_to_dict(env)
         env_dict.update(db_secrets)
         port = args.port
 
+        env_dict["NDLA_ENVIRONMENT"] = "local"
         env_dict["APPLICATION_PORT"] = str(port)
-        env_dict["META_SERVER"] = "localhost"
+        env_dict["META_SERVER"] = "localhost"  # META_SERVER will always be localhost when running locally
+
+        # Get AWS keys from local environment
         env_dict["AWS_ACCESS_KEY_ID"] = os.environ["AWS_ACCESS_KEY_ID"]
         env_dict["AWS_SECRET_ACCESS_KEY"] = os.environ["AWS_SECRET_ACCESS_KEY"]
+
+        # To be able to find sbt
         env_dict["PATH"] = os.environ["PATH"]
         env_dict["HOME"] = os.environ["HOME"]
-        env_dict["NDLA_ENVIRONMENT"] = "local"
 
         component_path = "{}/{}".format(os.environ["NDLA_HOME"], args.component)
         component_env_file = "{}/.env".format(component_path)
         component_env_backup = "{}/.envbackup".format(component_path)
 
         tunnels = []
-        try:
+        try:  # Open ssh tunnels to dependencies
             for idx, port in enumerate(get_ports_to_open(args.component, db_secrets)):
                 env_dict[port.env_name] = "{}".format(port.what_to_do)
                 force_update_serverlist = True if idx == 0 else False
@@ -178,10 +188,10 @@ def main(main_args):
                 tunnel.start()
                 tunnels.append(tunnel)
 
-            if args.verbose:
+            if args.verbose:  # Print environment if verbose
                 print("\n".join(dict_to_env(env_dict)))
 
-            old_path = os.getcwd()
+            old_path = os.getcwd()  # Store old path to be able to return when application quits
             os.chdir(component_path)  # Goto path where component is stored
             command = 'sbt'
             if args.sbt_command:
