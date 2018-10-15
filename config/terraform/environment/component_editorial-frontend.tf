@@ -19,7 +19,7 @@ module "editorial-frontend-component" {
   friendly_url_name = "ed"
   autoscaling_health_check_function = "${lookup(var.health_check_override_map, "editorial-frontend", "ELB")}" # Opportunity to override when deploying for the first time
   system_auth_instance_profile_id = "${aws_iam_instance_profile.nonsearch_component_instance_profile.id}"
-  certificate_arn = "${aws_acm_certificate.cert.arn}"
+  certificate_arn = "${element(local.cert_list, 0)}"
   instance_type = "t3.micro"
   root_fs_size_gb = "16"
 }
