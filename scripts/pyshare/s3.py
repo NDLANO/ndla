@@ -1,7 +1,7 @@
 import StringIO
 import json
 import time
-from multiprocessing.dummy import Pool
+
 from ndla_boto3 import AWSClient
 
 
@@ -55,20 +55,10 @@ class S3(object):
 
     def list_objects(self, prefix=""):
         def s3_objects_sort_by_date(lst, newest_first=True):
-            return sorted(lst, key=lambda x: time.mktime(x['LastModified'].timetuple()), reverse=newest_first)
-
-        def include_metadata(obj):
-            AWSClient().login(self.env_name)
-            obj["Metadata"] = self.get_object_meta(obj["Key"])
-            return obj
+            return sorted(lst.get("Contents", []), key=lambda x: time.mktime(x['LastModified'].timetuple()), reverse=newest_first)
 
         AWSClient().login(self.env_name)
-        objects_unsorted = AWSClient().s3.list_objects_v2(Bucket=self.bucket_name, Prefix=prefix)
-        p = Pool(20)
-        objects_with_metadata = p.map(include_metadata, objects_unsorted.get("Contents", []))
-        p.close()
-
-        return s3_objects_sort_by_date(objects_with_metadata)
+        return s3_objects_sort_by_date(AWSClient().s3.list_objects_v2(Bucket=self.bucket_name, Prefix=prefix))
 
     def download_file(self, filename, destination):
         AWSClient().login(self.env_name)
