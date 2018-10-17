@@ -3,7 +3,7 @@
 
 from __future__ import print_function
 from ndla_boto3 import AWSClient
-from ndla_utils import env_folders, autocomplete, check_deploy_branch
+from ndla_utils import env_folders, autocomplete, check_deploy_branch, cd
 import StringIO
 import random
 import socket
@@ -152,51 +152,52 @@ def main(main_args):
     component_info = yaml.load(file(settings.remote_docker_config_folder + "/{}.yml".format(args.component), "r")).get(
         "services", {}).get(args.component)
 
-    if component_info:
-        env = component_info.get('environment', [])
-        db_secrets = get_database_secrets(args.environment, args.component)
-        env_dict = env_to_dict(env)
-        env_dict.update(db_secrets)
-        port = args.port
+    if not component_info:
+        return
 
-        env_dict["NDLA_ENVIRONMENT"] = "local"
-        env_dict["APPLICATION_PORT"] = str(port)
-        env_dict["META_SERVER"] = "localhost"  # META_SERVER will always be localhost when running locally
+    env = component_info.get('environment', [])
+    db_secrets = get_database_secrets(args.environment, args.component)
+    env_dict = env_to_dict(env)
+    env_dict.update(db_secrets)
+    port = args.port
 
-        # Get AWS keys from local environment
-        env_dict["AWS_ACCESS_KEY_ID"] = os.environ["AWS_ACCESS_KEY_ID"]
-        env_dict["AWS_SECRET_ACCESS_KEY"] = os.environ["AWS_SECRET_ACCESS_KEY"]
+    env_dict["NDLA_ENVIRONMENT"] = "local"
+    env_dict["APPLICATION_PORT"] = str(port)
+    env_dict["META_SERVER"] = "localhost"  # META_SERVER will always be localhost when running locally
 
-        # To be able to find sbt
-        env_dict["PATH"] = os.environ["PATH"]
-        env_dict["HOME"] = os.environ["HOME"]
+    # Get AWS keys from local environment
+    env_dict["AWS_ACCESS_KEY_ID"] = os.environ["AWS_ACCESS_KEY_ID"]
+    env_dict["AWS_SECRET_ACCESS_KEY"] = os.environ["AWS_SECRET_ACCESS_KEY"]
 
-        component_path = "{}/{}".format(os.environ["NDLA_HOME"], args.component)
-        component_env_file = "{}/.env".format(component_path)
-        component_env_backup = "{}/.envbackup".format(component_path)
+    # To be able to find sbt
+    env_dict["PATH"] = os.environ["PATH"]
+    env_dict["HOME"] = os.environ["HOME"]
 
-        tunnel = None
-        try:  # Open ssh tunnels to dependencies
-            tunnels = []
-            for idx, port in enumerate(get_ports_to_open(args.component, db_secrets, args.verbose)):
-                env_dict[port.env_name] = "{}".format(port.env_value)
-                tunnels.append({
-                    'local_bind_port': port.local_port,
-                    'remote_bind_host': port.remote_host,
-                    'remote_bind_port': port.remote_port
-                })
+    component_path = "{}/{}".format(os.environ["NDLA_HOME"], args.component)
+    component_env_file = "{}/.env".format(component_path)
+    component_env_backup = "{}/.envbackup".format(component_path)
 
-            tunnel = ssh_utils.NDLASSHMultiTunnel(args.environment, args.component, tunnels)
-            milestone_message("Starting tunnel...")
-            if args.verbose:
-                milestone_message(tunnel)
-            tunnel.start()
+    tunnel = None
+    try:  # Open ssh tunnels to dependencies
+        tunnels = []
+        for idx, port in enumerate(get_ports_to_open(args.component, db_secrets, args.verbose)):
+            env_dict[port.env_name] = "{}".format(port.env_value)
+            tunnels.append({
+                'local_bind_port': port.local_port,
+                'remote_bind_host': port.remote_host,
+                'remote_bind_port': port.remote_port
+            })
 
-            if args.verbose:  # Print environment if verbose
-                print("\n".join(dict_to_env(env_dict)))
+        tunnel = ssh_utils.NDLASSHMultiTunnel(args.environment, args.component, tunnels)
+        milestone_message("Starting tunnel...")
+        if args.verbose:
+            milestone_message(tunnel)
+        tunnel.start()
 
-            old_path = os.getcwd()  # Store old path to be able to return when application quits
-            os.chdir(component_path)  # Goto path where component is stored
+        if args.verbose:  # Print environment if verbose
+            print("\n".join(dict_to_env(env_dict)))
+
+        with cd(component_path):
             command = 'sbt'
             if args.sbt_command:
                 command += ' ' + args.sbt_command
@@ -212,15 +213,14 @@ def main(main_args):
                 print(command)
 
             subprocess.call(command, shell=True, env=env_dict)
-            os.chdir(old_path)  # Go back to path before running command
-        finally:
-            if os.path.exists(component_env_backup):  # Reset environment file if it was found.
-                warning_message("Found .env backup file at {}, moving to {}" \
-                                .format(component_env_backup, component_env_file))
-                os.rename(component_env_backup, component_env_file)
+    finally:
+        if os.path.exists(component_env_backup):  # Reset environment file if it was found.
+            warning_message("Found .env backup file at {}, moving to {}" \
+                            .format(component_env_backup, component_env_file))
+            os.rename(component_env_backup, component_env_file)
 
-            milestone_message("Closing tunnel: {}".format(tunnel))
-            tunnel.finish()
+        milestone_message("Closing tunnel: {}".format(tunnel))
+        tunnel.finish()
 
 
 if __name__ == "__main__":
