@@ -130,7 +130,7 @@ class NDLASSHMultiTunnel:
         """Takes a list of dictionaries in following with the following fields to open multi port tunnel
         {
             'local_bind_port': 1234,
-            'remote_bind_host': 'data-article-api.ndla-local',
+            'remote_bind_address': 'data-article-api.ndla-local',
             'remote_bind_port': 5432
         }
         """
@@ -144,23 +144,23 @@ class NDLASSHMultiTunnel:
         for tunnel_setting in tunnels:
             if len(servers) < 1 or not jumpserver:
                 raise Exception("Missing servers for component %s (found %d) or jumpserver (found %d)" % (
-                                service_name, len(servers), len(jumpserver)))
+                    service_name, len(servers), len(jumpserver)))
 
-            local_bind_host = "localhost"
-            local_bind_port = tunnel_setting.get("local_bind_port") or random.randint(20000, 40000)
-            remote_bind_host = tunnel_setting.get("remote_bind_host")
-            remote_bind_port = tunnel_setting.get("remote_bind_port")
+            self.local_bind_address = "localhost"
+            self.local_bind_port = tunnel_setting.get("local_bind_port") or random.randint(20000, 40000)
+            self.remote_bind_address = tunnel_setting.get("remote_bind_address")
+            self.remote_bind_port = tunnel_setting.get("remote_bind_port")
 
-            ssh_forwarding_option = ["-L", "%s:%d:%s:%d" % (local_bind_host,
-                                                            local_bind_port,
-                                                            remote_bind_host,
-                                                            remote_bind_port)]
+            ssh_forwarding_option = ["-L", "%s:%d:%s:%d" % (self.local_bind_address,
+                                                            self.local_bind_port,
+                                                            self.remote_bind_address,
+                                                            self.remote_bind_port)]
             options.extend(ssh_forwarding_option)
             self.tunnels.append({
-                'local_bind_host': local_bind_host,
-                'local_bind_port': local_bind_port,
-                'remote_bind_host': remote_bind_host,
-                'remote_bind_port': remote_bind_port
+                'local_bind_address': self.local_bind_address,
+                'local_bind_port': self.local_bind_port,
+                'remote_bind_address': self.remote_bind_address,
+                'remote_bind_port': self.remote_bind_port
             })
 
         self.ssh_command = build_ssh_into_component_server_command(jumpserver["public_ip"],
@@ -175,7 +175,7 @@ class NDLASSHMultiTunnel:
 
             for tunnel in self.tunnels:
                 sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-                result = sock.connect_ex((tunnel.get('local_bind_host'), tunnel.get('local_bind_port')))
+                result = sock.connect_ex((tunnel.get('local_bind_address'), tunnel.get('local_bind_port')))
                 sock.close()
                 results.append(result)
 
@@ -192,9 +192,9 @@ class NDLASSHMultiTunnel:
         string_rep = "Service '{service}' =>".format(service=self.service_name)
         for tunnel in self.tunnels:
             string_rep += '\n\t Remote: {rem_host}:{rem_port} -> Local: {loc_host}:{loc_port}'.format(
-                rem_host=tunnel.get("remote_bind_host"),
+                rem_host=tunnel.get("remote_bind_address"),
                 rem_port=tunnel.get("remote_bind_port"),
-                loc_host=tunnel.get("local_bind_host"),
+                loc_host=tunnel.get("local_bind_address"),
                 loc_port=tunnel.get("local_bind_port"))
         return string_rep
 
@@ -227,7 +227,7 @@ class NDLASSHTunnel(NDLASSHMultiTunnel):
                  server_number=0,
                  force_update=True):
         tunnels = [{
-            'remote_bind_host': remote_bind_address,
+            'remote_bind_address': remote_bind_address,
             'remote_bind_port': remote_bind_port,
             'local_bind_port': local_bind_port
         }]

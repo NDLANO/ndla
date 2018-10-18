@@ -184,7 +184,7 @@ def main(main_args):
             env_dict[port.env_name] = "{}".format(port.env_value)
             tunnels.append({
                 'local_bind_port': port.local_port,
-                'remote_bind_host': port.remote_host,
+                'remote_bind_address': port.remote_host,
                 'remote_bind_port': port.remote_port
             })
 
