@@ -123,12 +123,11 @@ def _list_releases(component):
         release_date = object["LastModified"].strftime("%c")
         size_mib = "%.2f" % (object["Size"] / 1024. / 1024.)
         etag = object["ETag"]
-        branch = object["Metadata"]["Metadata"].get("branch", "unknown")
-        releases.append([name, release_date, size_mib, etag, branch])
+        releases.append([name, release_date, size_mib, etag])
 
     latest = releases[0][:]
     latest[0] = "latest"
-    print tabulate([latest] + releases, ["Name", "Release date", "Size (MiB)", "ETag", "branch"], tablefmt="plain")
+    print tabulate([latest] + releases, ["Name", "Release date", "Size (MiB)", "ETag"], tablefmt="plain")
 
 
 def _get_releasable_components():
