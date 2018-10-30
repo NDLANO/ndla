@@ -36,7 +36,7 @@ class LearningpathImporter:
             for nid in progress(node_ids):
                 try:
                     res = cli.import_learningpath(nid)
-                    print >>links_otput, "https://{}/node/{} - https://learningpath-frontend.{}.api.ndla.no/learningpaths/{}".format(source_host, nid, self.__env, res["id"])
+                    links_otput.write("https://{}/node/{} - https://learningpath-frontend.{}.api.ndla.no/learningpaths/{}\n".format(source_host, nid, self.__env, res["id"]))
                     import_result.update_imported(nid)
                 except Exception as e:
                     exceptions_output.write(json.dumps({"http://red.ndla.no/node/{}".format(nid): u"{}".format(e)}, indent=2))
