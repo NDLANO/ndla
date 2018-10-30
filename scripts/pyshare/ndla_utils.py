@@ -308,5 +308,5 @@ def print_bullet_list(lst, stream=sys.stdout, bullet_string=u"* ", depth=0):
             continue
 
         bullet_point = u"{indent}{bullet}{data}".format(indent=u" " * (depth * 4), bullet=bullet_string, data=ent)
-        print(bullet_point.encode("utf-8"), file=stream)
+        print(bullet_point, file=stream)
 
