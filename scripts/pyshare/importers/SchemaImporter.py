@@ -137,7 +137,7 @@ class SchemaImporter:
         article_cli = ArticleImportInternClient(self.__env, self.__force_update_articles, self.__import_id)
         learningpath_cli = LearningpathInternApiClient(self.__env)
 
-        info_message("Importing {} learningpaths and {} aricles".format(len(learningpaths), len(articles)))
+        info_message("Importing {} learningpaths and {} articles".format(len(learningpaths), len(articles)))
 
         subject_name = os.path.basename(csv_file)
         article_importer = ArticleImporter({"env": self.__env})

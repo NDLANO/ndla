@@ -191,10 +191,8 @@ class FrontpageImporter:
             "stablet": "stacked"
         }
         if display_in_two_columns is not None:
-            print display_in_two_columns
             return layouts.get("dobbel" if display_in_two_columns.lower() == "ja" else "enkel")
         else:
-            print layout
             return layouts.get(layout, "single")
 
     def __to_taxonomy_id(self, nid):
@@ -255,7 +253,7 @@ class FrontpageImporter:
         tags = []
         caption = alt_text
         language = "nb"
-        license = "copyrighted"
+        license = "COPYRIGHTED"
         origin = image_url
         rightsholders = []
         resp = self.image_client.upload_image(new_img_name, title, alt_text, tags, caption, language, license, origin, rightsholders)

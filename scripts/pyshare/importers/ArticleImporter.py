@@ -205,7 +205,7 @@ class ImportErrorReportGenerator:
                 pass
 
         if not dict_msg:
-            return msg.decode("utf-8")
+            dict_msg = {"description": msg.decode("utf-8")}
 
         def get_error(err_msg):
             field = ""
