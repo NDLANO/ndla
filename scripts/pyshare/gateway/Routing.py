@@ -100,7 +100,7 @@ class Routing(object):
             self.create_service(service_key)
 
     def endpoints_from_routes(self):
-        return {route.route_name: "http://{}.ndla-local".format(route.service_name) for route in self.routes.values()}
+        return {route.service_name: "http://{}.ndla-local".format(route.service_name) for route in self.routes.values()}
 
     def read_service_list(self):
         with open(settings.kong_config_file, 'r') as stream:
