@@ -146,6 +146,7 @@ class NDLASSHMultiTunnel:
                 raise Exception("Missing servers for component %s (found %d) or jumpserver (found %d)" % (
                     service_name, len(servers), len(jumpserver)))
 
+            self.process = None
             self.local_bind_address = "localhost"
             self.local_bind_port = tunnel_setting.get("local_bind_port") or random.randint(20000, 40000)
             self.remote_bind_address = tunnel_setting.get("remote_bind_address")
@@ -199,12 +200,12 @@ class NDLASSHMultiTunnel:
         return string_rep
 
     def start(self):
-        self.proc = Popen(self.ssh_command, stdout=open(os.devnull, "w"), stderr=open(os.devnull, "w"))
+        self.process = Popen(self.ssh_command, stdout=open(os.devnull, "w"), stderr=open(os.devnull, "w"))
         self.__wait_for_socket_to_open()
         return self
 
     def finish(self):
-        os.kill(self.proc.pid, signal.SIGINT)
+        os.kill(self.process.pid, signal.SIGINT)
 
     def __enter__(self):
         return self.start()
