@@ -2,40 +2,19 @@
 # coding=utf-8
 
 from __future__ import print_function
-from ndla_boto3 import AWSClient
 from ndla_utils import env_folders, autocomplete, check_deploy_branch, cd
-import StringIO
 import random
 import socket
 import argparse
-import json
 import ssh_utils
 import subprocess
 from ndla_utils import warning_message, info_message, milestone_message, error_message
+from componentinfo import ComponentInfo
 import ndla_settings as settings
 import os
 import sys
 import yaml
-import botocore.exceptions
-
-
-def get_database_secrets(env_name, component):
-    """Fetches database secrets from s3"""
-    json_doc = {}
-    try:
-        bucket = "{env}.secrets.ndla".format(env=env_name)
-        file_content = StringIO.StringIO()
-        AWSClient().login(env_name)
-        AWSClient().s3.download_fileobj(bucket, "{api}.secrets".format(api=component), file_content)
-        json_string = file_content.getvalue()
-        json_doc = json.loads(json_string)
-        file_content.close()
-    except botocore.exceptions.ClientError:
-        info_message("No database secrets for {} found.".format(component))
-    finally:
-        # Converts json.loads dict variables to str rather than unicode (We need it for subprocess.Popen).
-        db_secrets = {str(x): str(json_doc.get(x, '')) for x in json_doc}
-    return db_secrets
+import deploy
 
 
 def env_to_dict(env):
@@ -73,7 +52,7 @@ class PortToOpen(object):
         self.env_value = env_value_function(self)
 
 
-def get_ports_to_open(component, db_secrets, verbose=False):
+def get_ports_to_open(component, verbose=False):
     avail_random_ports = range(10000, 20000)
     random.shuffle(avail_random_ports)
 
@@ -95,10 +74,10 @@ def get_ports_to_open(component, db_secrets, verbose=False):
             sys.exit(1)
 
     ports = [
-        PortToOpen("SEARCH_SERVER", get_port("SEARCH_SERVER"), 80,
-                   "search-{}.ndla-local".format(component), lambda x: "http://localhost:{}/".format(x.local_port)),
-        PortToOpen("META_PORT", get_port("META_PORT"), int(db_secrets.get("META_PORT", 5432)),
-                   "data-{}.ndla-local".format(component), lambda x: "{}".format(x.local_port)),
+        PortToOpen("SEARCH_SERVER", 9200, 9200,
+                   None, lambda x: "http://localhost:{}/".format(x.local_port)),
+        PortToOpen("META_PORT", 5432, 5432,
+                   None, lambda x: "{}".format(x.local_port)),
         PortToOpen("AUDIO_API_HOST", get_port("audio-api"), 80,
                    "audio-api.ndla-local".format(component)),
         PortToOpen("DRAFT_API_HOST", get_port("draft-api"), 80,
@@ -119,7 +98,7 @@ def parse_args(args):
     prog = "ndla run"
     parser = argparse.ArgumentParser(
         prog=prog,
-        description="Used to run scala backend components without local dependencies.",
+        description="Used to run scala backend components with fewer local dependencies (db and es is required).",
         epilog="""Examples:
         $ {prog} test article-api -p 1234    # Runs article-api on port 1234.
         $ {prog} test image-api -n           # Runs sbt in image-api directory without sbt task.
@@ -149,21 +128,24 @@ def main(main_args):
         check_deploy_branch()
 
     args = parse_args(main_args[1:])
-    component_info = yaml.load(file(settings.remote_docker_config_folder + "/{}.yml".format(args.component), "r")).get(
-        "services", {}).get(args.component)
+    component_info = ComponentInfo("local", args.component, None)
+    local_config = yaml.load(file(component_info.all_compose_file)).get("services", {}).get(args.component)
 
     if not component_info:
         return
 
-    env = component_info.get('environment', [])
-    db_secrets = get_database_secrets(args.environment, args.component)
+    info_message("Deploying database, and elasticsearch locally...")
+    db = ComponentInfo("local", "postgres", None)
+    search = ComponentInfo("local", "search-engine", None)
+    deploy.run_local("docker-compose -f {} up -d --no-deps {}".format(db.all_compose_file, db.component_name), {})
+    deploy.run_local("docker-compose -f {} up -d --no-deps {}".format(search.all_compose_file, search.component_name), {})
+
+    env = local_config.get('environment', [])
     env_dict = env_to_dict(env)
-    env_dict.update(db_secrets)
     port = args.port
 
     env_dict["NDLA_ENVIRONMENT"] = "local"
     env_dict["APPLICATION_PORT"] = str(port)
-    env_dict["META_SERVER"] = "localhost"  # META_SERVER will always be localhost when running locally
 
     # Get AWS keys from local environment
     env_dict["AWS_ACCESS_KEY_ID"] = os.environ["AWS_ACCESS_KEY_ID"]
@@ -173,20 +155,21 @@ def main(main_args):
     env_dict["PATH"] = os.environ["PATH"]
     env_dict["HOME"] = os.environ["HOME"]
 
-    component_path = "{}/{}".format(os.environ["NDLA_HOME"], args.component)
-    component_env_file = "{}/.env".format(component_path)
-    component_env_backup = "{}/.envbackup".format(component_path)
+    component_to_run = ComponentInfo("local", args.component, None)
+    component_env_file = "{}/.env".format(component_to_run.build_directory)
+    component_env_backup = "{}/.envbackup".format(component_to_run.build_directory)
 
     tunnel = None
     try:  # Open ssh tunnels to dependencies
         tunnels = []
-        for idx, port in enumerate(get_ports_to_open(args.component, db_secrets, args.verbose)):
+        for idx, port in enumerate(get_ports_to_open(args.component, args.verbose)):
             env_dict[port.env_name] = "{}".format(port.env_value)
-            tunnels.append({
-                'local_bind_port': port.local_port,
-                'remote_bind_address': port.remote_host,
-                'remote_bind_port': port.remote_port
-            })
+            if port.remote_host:
+                tunnels.append({
+                    'local_bind_port': port.local_port,
+                    'remote_bind_address': port.remote_host,
+                    'remote_bind_port': port.remote_port
+                })
 
         tunnel = ssh_utils.NDLASSHMultiTunnel(args.environment, args.component, tunnels)
         milestone_message("Starting tunnel...")
@@ -197,7 +180,7 @@ def main(main_args):
         if args.verbose:  # Print environment if verbose
             print("\n".join(dict_to_env(env_dict)))
 
-        with cd(component_path):
+        with cd(component_to_run.build_directory):
             command = 'sbt'
             if args.sbt_command:
                 command += ' ' + args.sbt_command
