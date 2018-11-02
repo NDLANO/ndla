@@ -227,7 +227,7 @@ class Routing(object):
     def endpoint(self, route_name):
         if route_name in self.routes:
             route_data = self.routes[route_name]
-            return self.endpoints.get(route_data.service_name) or route_data.upstream_url
+            return route_data.upstream_url or self.endpoints.get(route_data.service_name)
         else:
             return None
 
