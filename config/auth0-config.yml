@@ -348,7 +348,7 @@ personal_roles:
     roles:
       - images:write
       - audio:write
-      - drafts:write
+      - drafts-test:write
     emails:
       - ***REMOVED***
       - ***REMOVED***
