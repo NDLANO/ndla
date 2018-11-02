@@ -20,7 +20,7 @@ class CloudSpoling:
         self.env = settings["env"]
         self.files = settings["files"]
 
-        timestamp = datetime.datetime.now().strftime("%d%m%Y-%H%M")
+        timestamp = datetime.datetime.now().strftime("%d%m%Y-%H%M%S")
         self.job_name = "{env}-{timestamp}".format(env=self.env, timestamp=timestamp)
 
     @staticmethod
