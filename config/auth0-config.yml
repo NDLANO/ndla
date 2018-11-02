@@ -505,12 +505,12 @@ system_roles:
       - images-staging:write
       - audio-test:write
       - audio-staging:write
-      - draft-test:write
-      - draft-test:set_to_publish
-      - draft-test:admin
-      - draft-staging:write
-      - draft-staging:set_to_publish
-      - draft-staging:admin
+      - drafts-test:write
+      - drafts-test:set_to_publish
+      - drafts-test:admin
+      - drafts-staging:write
+      - drafts-staging:set_to_publish
+      - drafts-staging:admin
     client_names:
       - keytech
 
