@@ -70,8 +70,9 @@ class CloudSpoling:
 
 class AwsBatch:
     def __init__(self, env):
+        AWSClient().login(env)
         self.env = env
-        self.client = boto3.client("batch")
+        self.client = boto3.client("batch", **AWSClient().aws_creds)
 
     def list_job_definitions(self):
         AWSClient().login(self.env)
