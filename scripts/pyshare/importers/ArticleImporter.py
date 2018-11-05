@@ -169,7 +169,7 @@ class ImportErrorReportGenerator:
         for ent in errors:
             if isinstance(ent, list):
                 formatted += [self.format_error_report(ent)]
-            elif isinstance(ent, dict):
+            elif isinstance(ent, dict) and ent.get("nids") is not None:
                 formatted += ["/".join(ent["nids"]), ent["messages"]]
             else:
                 formatted += [ent]
