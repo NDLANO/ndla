@@ -34,7 +34,8 @@ def index_search_api():
     if response.status_code not in range(200, 300):
         return {
             "code": "error",
-            "message": "Failed to index search-api. Response from server was '{}".format(response.text)
+            "message": "Failed to index search-api. Response from server was '{}' with status code {}".format(
+                response.text, response.status_code)
         }
     return {"code": "success", "message": response.text}
 
