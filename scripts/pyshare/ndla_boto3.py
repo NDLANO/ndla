@@ -41,6 +41,7 @@ class AWSClient(object):
         Necessary before applying terraform commands as well, and thus separated into an own function rather than including in __init__"""
         if settings.runtime_env != "local":
             # Run on server, use IAM-role
+            self._delete_values()  # If relogin, clients must be invalidated.
             session = boto3.session.Session()
             self.aws_creds = dict(aws_access_key_id=session.get_credentials().access_key,
                                   aws_secret_access_key=session.get_credentials().secret_key,
