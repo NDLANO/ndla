@@ -5,7 +5,7 @@ from ..ApiClients import TaxonomyApiClient
 
 
 class Sitemap:
-    base_url = 'https://ndla.no/{}'
+    base = 'https://{}ndla.no/'
     sitemap_header = '<?xml version="1.0" encoding="UTF-8"?>\n\
     <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n\
     <sitemap><loc>https://ndla.no/service/sitemap/audio.xml</loc></sitemap>\n\
@@ -24,6 +24,10 @@ class Sitemap:
         self.s3 = S3("{}.sitemap.ndla".format(environment), environment)
         self.__taxonomy = TaxonomyApiClient(environment)
         self.__dry_run = dry_run
+        if environment == "prod":
+            self.__base_url = self.base.format("") + "{}"
+        else:
+            self.__base_url = self.base.format("www.{}.api.".format(environment)) + "{}"
 
     def send_to_s3(self, filename, data):
         print "sending {} to s3".format(filename)
@@ -35,7 +39,7 @@ class Sitemap:
             self.subjects.append(subject["id"])
 
     def build_sitemaps_index(self):
-        root_url = self.base_url.format("")
+        root_url = self.__base_url.format("")
         sitemap_data = self.sitemap_header
         self.fetch_subjects()
         for subject in self.subjects:
@@ -49,7 +53,7 @@ class Sitemap:
             self.send_to_s3('sitemap.xml', sitemap_data)
 
     def populate_sitemap_file(self, subject, filename):
-        root_url = self.base_url.format("subjects{}")
+        root_url = self.__base_url.format("subjects{}")
         sitemap_data = root_url.format(subject.replace("urn:", "/") + "\n")
         taxonomy_topics = self.__taxonomy.get_subject_topics(subject).json()
         for tax_topics in taxonomy_topics:
