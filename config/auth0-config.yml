@@ -143,7 +143,6 @@ clients:
     grants:
       - grant_api: ndla_system
 
-
   frontpage-import-validation:
     name: frontpage-import-validation
     description: Client used for validation import schemas in frontpage-import-validation
@@ -300,6 +299,18 @@ clients:
   tv2:
     name: tv2
     description: Client for TV2 Skole.
+    app_type: non_interactive
+    token_endpoint_auth_method: client_secret_post
+    jwt_lifetime_seconds: 36000
+    jwt_alg: HS256
+    grant_types:
+      - client_credentials
+    grants:
+      - grant_api: ndla_system
+
+  capgemini:
+    name: capgemini
+    description: Client for CapGemini.
     app_type: non_interactive
     token_endpoint_auth_method: client_secret_post
     jwt_lifetime_seconds: 36000
@@ -515,6 +526,14 @@ system_roles:
       - drafts-staging:admin
     client_names:
       - keytech
+
+  capgemini:
+    roles:
+      - audio-test:write
+      - drafts-test:write
+      - images-test:write
+    client_names:
+      - capgemini
 
 rules:
 # Rule keys must be numerical ordered from 1 upwards, and represents the order in which they are evaluated
