@@ -486,7 +486,6 @@ system_roles:
 
   editorial-frontend:
     roles:
-      - articles:write
     client_names:
       - editorial-frontend
 
@@ -529,9 +528,6 @@ system_roles:
 
   capgemini:
     roles:
-      - audio-test:write
-      - drafts-test:write
-      - images-test:write
     client_names:
       - capgemini
 

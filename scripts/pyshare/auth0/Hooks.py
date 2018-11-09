@@ -149,36 +149,38 @@ class Hooks:
 
     def __explode_roles(self, roles):
         exploded_roles = []
-        for role in roles:
-            env_separator_match = re.search('.*-.*', role)
-            if env_separator_match:
-                exploded_roles.append(role)
-            else:
-                role_match = re.search('(.+?):(.+?)$', role)
-                for available_env in self.available_environments:
-                    exploded_roles.append(role_match.group(1) + "-" + available_env + ":" + role_match.group(2))
+        if roles is not None:
+            for role in roles:
+                env_separator_match = re.search('.*-.*', role)
+                if env_separator_match:
+                    exploded_roles.append(role)
+                else:
+                    role_match = re.search('(.+?):(.+?)$', role)
+                    for available_env in self.available_environments:
+                        exploded_roles.append(role_match.group(1) + "-" + available_env + ":" + role_match.group(2))
         return exploded_roles
 
     def __validate_role_specs(self):
         for role_spec in self.role_specs:
-            for role in role_spec.roles:
-                if not role.count(':') == 1:
-                    raise Exception("Misconfigured role_specification: {}. Role value should only have one ':'".format(role_spec))
-                if role.count('-') > 1:
-                    raise Exception("Misconfigured role_specification: {}. Role value should have at most one '-'".format(role_spec))
-                if role.index(':') == 0:
-                    raise Exception("Misconfigured role_specification: {}. Role value must have a client name before ':'".format(role_spec))
-                if role.index(':') == len(role) - 1:
-                    raise Exception("Misconfigured role_specification: {}. Role value must have a role name after ':'".format(role_spec))
-                env_match = re.search('.*-(.+):.*', role)
-                if env_match:
-                    env = env_match.group(1)
-                    if not env in self.available_environments:
-                        raise Exception("Found unknown environment {} in role_specification: {}".format(env, role_spec))
+            if role_spec.roles is not None:
+                for role in role_spec.roles:
+                    if not role.count(':') == 1:
+                        raise Exception("Misconfigured role_specification: {}. Role value should only have one ':'".format(role_spec))
+                    if role.count('-') > 1:
+                        raise Exception("Misconfigured role_specification: {}. Role value should have at most one '-'".format(role_spec))
+                    if role.index(':') == 0:
+                        raise Exception("Misconfigured role_specification: {}. Role value must have a client name before ':'".format(role_spec))
+                    if role.index(':') == len(role) - 1:
+                        raise Exception("Misconfigured role_specification: {}. Role value must have a role name after ':'".format(role_spec))
+                    env_match = re.search('.*-(.+):.*', role)
+                    if env_match:
+                        env = env_match.group(1)
+                        if not env in self.available_environments:
+                            raise Exception("Found unknown environment {} in role_specification: {}".format(env, role_spec))
 
     def __create_kill_list(self):
         hook_spec_names = [hook.name for hook in self.hook_specs]
-        deletable_hooks = [hook for hook in self.registered_hooks if not hook.get('jtn') in hook_spec_names]
+        deletable_hooks = [hook for hook in self.registered_hooks if not hook.get('name') in hook_spec_names]
         self.kill_list = deletable_hooks
 
     def __hook_correct(self, hook, verbose=False):
