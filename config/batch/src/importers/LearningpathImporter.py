@@ -2,10 +2,10 @@ import json
 
 import datetime
 
-from ApiClients import LearningpathInternApiClient, MigrationApiClient
-from utils import ProgressReport
-from ImportResult import ImportResult
-from settings import logger
+from .ApiClients import LearningpathInternApiClient, MigrationApiClient
+from .utils import ProgressReport
+from .ImportResult import ImportResult
+from .settings import logger
 
 class LearningpathImporter:
     def __init__(self, settings):
@@ -37,10 +37,10 @@ class LearningpathImporter:
             for nid in progress(node_ids):
                 try:
                     res = cli.import_learningpath(nid)
-                    print >>links_otput, "https://{}/node/{} - https://learningpath-frontend.{}.api.ndla.no/learningpaths/{}".format(source_host, nid, self.__env, res["id"])
+                    print("https://{}/node/{} - https://learningpath-frontend.{}.api.ndla.no/learningpaths/{}".format(source_host, nid, self.__env, res["id"]), file=links_otput)
                     import_result.update_imported(nid)
                 except Exception as e:
-                    exceptions_output.write(json.dumps({"http://red.ndla.no/node/{}".format(nid): u"{}".format(e)}, indent=2))
+                    exceptions_output.write(json.dumps({"http://red.ndla.no/node/{}".format(nid): "{}".format(e)}, indent=2))
                     import_result.update_failed(nid)
                 except KeyboardInterrupt:
                     break

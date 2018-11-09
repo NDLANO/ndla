@@ -1,5 +1,5 @@
 from sys import exit
-from ApiClientBase import ApiClientBase, InternApiClientBase
+from .ApiClientBase import ApiClientBase, InternApiClientBase
 from ..settings import intern_article_api_host
 from ..utils import fail_with_message
 

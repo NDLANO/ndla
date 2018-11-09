@@ -1,4 +1,4 @@
-from ApiClientBase import InternApiClientBase
+from .ApiClientBase import InternApiClientBase
 from ..settings import intern_image_api_host
 
 class ImageApiInternClient(InternApiClientBase):

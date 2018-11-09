@@ -52,7 +52,7 @@ class TerraformWorkspace:
     @staticmethod
     def current_workspace():
         cmd = subprocess.Popen("terraform workspace show", shell=True, stdout=subprocess.PIPE)
-        return cmd.stdout.read().rstrip()
+        return cmd.stdout.read().rstrip().decode("utf-8")
 
     @staticmethod
     def select_workspace(workspace):
@@ -82,7 +82,7 @@ class TerraformWorkspace:
         if terraform_dir:
             os.chdir(old_path)
 
-        out = cmd.stdout.read().rstrip()
+        out = cmd.stdout.read().rstrip().decode("utf-8")
 
         workspaces = [x.strip(" *") for x in out.split("\n")]
         return [x for x in workspaces if x != "default"]
