@@ -2,7 +2,7 @@ import yaml
 from os import listdir
 from os.path import isfile, join, isdir
 
-from ndla_settings import secrets_path
+from .ndla_settings import secrets_path
 
 
 class Secrets:

@@ -1,6 +1,6 @@
 from bs4 import BeautifulSoup
 from json import dumps
-from urlparse import urlparse
+from urllib.parse import urlparse
 
 from ..ApiClients import ArticleApiClient, ArticleApiInternClient, ArticleConverterInternClient, ListingApiClient, ImageApiInternClient
 from ..ndla_utils import read_csv_file, warning_message, milestone_message,fail_with_message
@@ -21,7 +21,7 @@ class ListingImporter:
         self.__image_api_cli = ImageApiInternClient(self.__env)
 
     def start(self):
-        print("Importing covers into theme:" + self.__theme)
+        print(("Importing covers into theme:" + self.__theme))
         covers = self.__read_csv()
         for cover in covers:
             self.__import_cover(cover)
@@ -52,7 +52,7 @@ class ListingImporter:
         try:
             image = self.__image_api_cli.import_image(node_id)
             return image["imageUrl"]
-        except Exception, e:
+        except Exception as e:
             warning_message("Failed to import image with id {} ({}). Using default image".format(node_id, e))
             return self.__get_default_image()
 
@@ -68,7 +68,7 @@ class ListingImporter:
         return "{}://{}/image-api/raw/id/{}".format(url.scheme, url.netloc, image["data-resource_id"])
 
     def __get_labels(self, cover):
-        label_keys = [label_key for label_key in cover.keys() if label_key.startswith("Labels for \"")]
+        label_keys = [label_key for label_key in list(cover.keys()) if label_key.startswith("Labels for \"")]
         label_keys = [label_key for label_key in label_keys if not "fyll inn selv" in label_key]
 
         def extract_label_type(label):
@@ -76,7 +76,7 @@ class ListingImporter:
 
         labels = []
         for label_key in label_keys:
-            entry = {"labels": map(lambda x: x.strip(), cover[label_key].split(";"))}
+            entry = {"labels": [x.strip() for x in cover[label_key].split(";")]}
             label_type = extract_label_type(label_key)
             if label_type:
                 entry["type"] = label_type
@@ -94,7 +94,7 @@ class ListingImporter:
         langs = self.__article_intern_cli.get_languages(article_id)
         covers = []
         for language in langs:
-            ndla_cover_photo_node_url = cover[u"bilde url hvis ikke f\u00f8rste fra artikkel brukes, evt. nytt utsnitt"].strip()
+            ndla_cover_photo_node_url = cover["bilde url hvis ikke f\u00f8rste fra artikkel brukes, evt. nytt utsnitt"].strip()
             if not ndla_cover_photo_node_url:
                 cover_photo_url = self.__get_cover_photo_from_article(article_id, language)
             else:
@@ -120,7 +120,7 @@ class ListingImporter:
         if "ACCESS DENIED" in main_cover.get("code", ""):
             fail_with_message(main_cover["description"])
         elif "VALIDATION" in main_cover.get("code", ""):
-            message = map(lambda x: u"{}: {}".format(x["field"], x["message"]), main_cover["messages"])
+            message = ["{}: {}".format(x["field"], x["message"]) for x in main_cover["messages"]]
             fail_with_message(", ".join(message))
         elif "ALREADY_EXISTS" in main_cover.get("code", ""):
             current_revision = self.__listing_api_cli.get_cover(main_cover["id"])["revision"]
@@ -128,10 +128,10 @@ class ListingImporter:
             if not self.__listing_api_cli.update_cover(main_cover["id"], first_cover):
                 fail_with_message("Something is not right with the backend server, and i can't continue")
 
-            milestone_message(u"updated cover {} with id {} for ndla node id {}".format(first_cover["title"], main_cover["id"], node_id))
+            milestone_message("updated cover {} with id {} for ndla node id {}".format(first_cover["title"], main_cover["id"], node_id))
             return main_cover["id"], current_revision + 1
         else:
-            milestone_message(u"created cover {} with id {} for ndla node id {}".format(first_cover["title"], main_cover["id"], node_id))
+            milestone_message("created cover {} with id {} for ndla node id {}".format(first_cover["title"], main_cover["id"], node_id))
             return main_cover["id"], main_cover["revision"]
 
     def __import_cover(self, covers):

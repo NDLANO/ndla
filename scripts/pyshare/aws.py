@@ -1,40 +1,38 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 # coding:utf-8
 
-from __future__ import print_function
 import argparse
 import datetime
 import os
 import shlex
 import sys
 import json
-from fabric.contrib.console import confirm
 from subprocess import call
 from termcolor import colored
 from termcolor import cprint
 from zipfile import ZipFile
-import ndla_settings as settings
-from Secrets import Secrets
-from gateway.ApiGateway import ApiGateway
-from gateway.Routing import Routing
-from gateway.Consumers import Consumers
-from componentinfo import ComponentInfo
-from database import Database
-from deploy import deploy
-from ndla_boto3 import AWSClient
-from ndla_utils import milestone_message, env_folders, autocomplete, fail_with_message, \
+from . import ndla_settings as settings
+from .Secrets import Secrets
+from .gateway.ApiGateway import ApiGateway
+from .gateway.Routing import Routing
+from .gateway.Consumers import Consumers
+from .componentinfo import ComponentInfo
+from .database import Database
+from .deploy import deploy
+from .ndla_boto3 import AWSClient
+from .ndla_utils import milestone_message, env_folders, autocomplete, fail_with_message, \
     warning_message, password_with_length, error_message, cd, get_all_aws_components, \
-    get_selection, check_deploy_branch, info_message, generate_batch_zip
-from s3 import S3
-from ssh_utils import NDLASSHTunnel, get_running_ec2_instances, format_server_list
-from Terraform import TerraformOutput, TerraformWorkspace
-import grafana
-import docker_version
+    get_selection, check_deploy_branch, info_message, generate_batch_zip, confirm
+from .s3 import S3
+from .ssh_utils import NDLASSHTunnel, get_running_ec2_instances, format_server_list
+from .Terraform import TerraformOutput, TerraformWorkspace
+from . import grafana
+from . import docker_version
 from shutil import make_archive
 
 
 def _remote_env_folders():
-    return filter(lambda x: x != "local", env_folders())
+    return [x for x in env_folders() if x != "local"]
 
 
 def _generate_lambda_function_zip_files():
@@ -75,8 +73,8 @@ def _make_sure_env_variables_are_set():
 
 
 def _get_name_tag(tags):
-    tagdict = dict(map(lambda x: (x['Key'], x['Value']), tags or []))
-    return tagdict.get(u'Name')
+    tagdict = dict([(x['Key'], x['Value']) for x in tags or []])
+    return tagdict.get('Name')
 
 
 def _handle_domain(env_name, action, dns_name=None):
@@ -89,7 +87,7 @@ def _handle_domain(env_name, action, dns_name=None):
     if action != 'DELETE':
         # Gets nameservers from current env before logging into prod
         nameservers = TerraformOutput(env_name).get('public_nameservers')
-        resource_records = map(lambda x: {'Value': x}, nameservers)
+        resource_records = [{'Value': x} for x in nameservers]
         change_batch['Changes'][0]['ResourceRecordSet']['ResourceRecords'] = resource_records
 
 
@@ -183,7 +181,7 @@ def _generate_terraform_variables(env_name, new_components):
     tfhealth_check_ovverides = []
     if new_components:
         tfhealth_check_ovverides = [
-            "-var health_check_override_map='{ " + ", ".join(map(lambda x: x + ' = "EC2"', new_components)) + " }'"]
+            "-var health_check_override_map='{ " + ", ".join([x + ' = "EC2"' for x in new_components]) + " }'"]
     tf_env_name = ["-var env_name={}".format(env_name)]
     tf_variables = ["-var timestamp=ts{}".format(datetime.datetime.now().strftime("%Y%m%d-%H%M%S"))]
     tf_postgres_password = ["-var postgres_password={}".format(random_password)]
@@ -202,23 +200,23 @@ def _massage_new_components_list(env_name, new_components):
 
 
 def _filter_component_list(components, env_name):
-    applications = AWSClient().codedeploy.list_applications()[u'applications']
+    applications = AWSClient().codedeploy.list_applications()['applications']
     filtered_components = []
     for component in components:
         component_name = component.replace("ndla/", "")
         application_name = env_name + '.' + component_name
         if application_name in applications:
             dep_groups = AWSClient().codedeploy.list_deployment_groups(
-                applicationName=application_name)[u'deploymentGroups']
+                applicationName=application_name)['deploymentGroups']
             if dep_groups:
                 deployment_ids = \
                     AWSClient().codedeploy.list_deployments(applicationName=application_name,
                                                             deploymentGroupName=dep_groups[0],
                                                             includeOnlyStatuses=['Created', 'Queued', 'InProgress',
-                                                                                 'Succeeded'])[u'deployments']
+                                                                                 'Succeeded'])['deployments']
                 if deployment_ids:
                     deployments = AWSClient().codedeploy.batch_get_deployments(deploymentIds=deployment_ids)
-                    dep_statuses = list(set(map(lambda x: x[u'status'], deployments[u'deploymentsInfo'])))
+                    dep_statuses = list(set([x['status'] for x in deployments['deploymentsInfo']]))
                     warning_message(
                         "Deployment(s) with status(es) {} found for {}. Not doing any initial deployments for it.".format(
                             dep_statuses, component))
@@ -229,26 +227,26 @@ def _filter_component_list(components, env_name):
 
 def _verify_elb_healthchecks(env_name):
     cprint("\nVerifying all components in environment {} have ELB health checks".format(env_name), attrs=['bold'])
-    auto_scaling_data = AWSClient().autoscaling.describe_auto_scaling_groups()[u'AutoScalingGroups']
-    env_auto_scaling_data = filter(lambda x: _env_tag(x[u'Tags'], env_name), auto_scaling_data)
+    auto_scaling_data = AWSClient().autoscaling.describe_auto_scaling_groups()['AutoScalingGroups']
+    env_auto_scaling_data = [x for x in auto_scaling_data if _env_tag(x['Tags'], env_name)]
     for auto_scaling_group in env_auto_scaling_data:
-        if not auto_scaling_group[u'HealthCheckType'] == 'ELB':
+        if not auto_scaling_group['HealthCheckType'] == 'ELB':
             fail_with_message(
                 "Autoscaling group with name {} doesn't have ELB health check (it has {}). Can't handle that.\nAborting...".format(
-                    auto_scaling_group[u'AutoScalingGroupName'], auto_scaling_group[u'HealthCheckType']))
+                    auto_scaling_group['AutoScalingGroupName'], auto_scaling_group['HealthCheckType']))
     milestone_message("All autoscaling groups in environment {} are set up with ELB health checks".format(env_name))
 
 
 def _env_tag(tags, env_name):
     for tag in tags:
-        if tag[u'Key'] == 'Environment' and tag[u'Value'] == env_name:
+        if tag['Key'] == 'Environment' and tag['Value'] == env_name:
             return True
     return False
 
 
 def _make_initial_deploys(env_name, components):
     cprint("\nMaking initial deployments for {}".format(components), attrs=['bold'])
-    applications = AWSClient().codedeploy.list_applications()[u'applications']
+    applications = AWSClient().codedeploy.list_applications()['applications']
     for component in components:
         component_name = component.replace("ndla/", "")
         application_name = env_name + '.' + component_name
@@ -263,11 +261,11 @@ def _make_initial_deploys(env_name, components):
             AWSClient().autoscaling.update_auto_scaling_group(AutoScalingGroupName=autoscaling_group_name,
                                                               HealthCheckType='ELB',
                                                               HealthCheckGracePeriod=
-                                                              autoscaling_data[u'AutoScalingGroups'][0][
-                                                                  u'HealthCheckGracePeriod'])
+                                                              autoscaling_data['AutoScalingGroups'][0][
+                                                                  'HealthCheckGracePeriod'])
         else:
-            elbs = AWSClient().elb.describe_load_balancers()[u'LoadBalancerDescriptions']
-            elb_names = map(lambda x: x[u'LoadBalancerName'], elbs)
+            elbs = AWSClient().elb.describe_load_balancers()['LoadBalancerDescriptions']
+            elb_names = [x['LoadBalancerName'] for x in elbs]
             if application_name in elb_names:
                 fail_with_message(
                     "Could not find described component {} in application list for environment {} {}."
@@ -285,8 +283,8 @@ def _print_accountinfo(env_name):
     print ("\nAccount used for env {}: {} containing the following vpc's:".format(colored(env_name, attrs=['bold']),
                                                                                   colored(account_id, 'yellow')))
     print ('\n'.join(
-        '{} - (id:{})'.format(colored(_get_name_tag(vpc.get(u'Tags')), 'cyan'), vpc.get(u'VpcId')) for vpc in
-        vpcs.get(u'Vpcs')))
+        '{} - (id:{})'.format(colored(_get_name_tag(vpc.get('Tags')), 'cyan'), vpc.get('VpcId')) for vpc in
+        vpcs.get('Vpcs')))
 
 
 def _prepare_monitoring(env_name):
@@ -307,13 +305,13 @@ def _prepare_monitoring(env_name):
 
 def _prepare_secrets(env_name, db_secrets, monitoring_secrets):
     component_secrets = _prepare_component_secrets(env_name)
-    component_names = set(db_secrets.keys() + component_secrets.keys() + monitoring_secrets.keys())
+    component_names = set(list(db_secrets.keys()) + list(component_secrets.keys()) + list(monitoring_secrets.keys()))
 
     bucket = "%s.secrets.ndla" % env_name
     for component_name in component_names:
-        secrets = dict(db_secrets.get(component_name, {}).items() +
-                       component_secrets.get(component_name, {}).items() +
-                       monitoring_secrets.get(component_name, {}).items())
+        secrets = dict(list(db_secrets.get(component_name, {}).items()) +
+                       list(component_secrets.get(component_name, {}).items()) +
+                       list(monitoring_secrets.get(component_name, {}).items()))
         file_name = "{}.secrets".format(component_name)
 
         milestone_message("Uploading to S3: bucket = {}, file name = {}".format(bucket, file_name))
@@ -325,7 +323,7 @@ def _prepare_databases(env_name):
     cprint("\nPreparing databases", attrs=['bold'])
     databases = TerraformOutput(env_name).databases()
 
-    for db_name, db_details in databases.items():
+    for db_name, db_details in list(databases.items()):
         user_password = password_with_length(15)
         component_name = db_name.replace("-postgres", "")
 
@@ -410,8 +408,8 @@ def _kill_server(env):
     selection = get_selection("Select server to kill", 0, len(meta))
 
     instance_to_kill = meta[selection]
-    warning_message("Are you sure you would like to kill {}? (yes/no): ".format(instance_to_kill.values()))
-    choice = raw_input().strip()
+    warning_message("Are you sure you would like to kill {}? (yes/no): ".format(list(instance_to_kill.values())))
+    choice = input().strip()
 
     if choice != "yes":
         milestone_message("Ok, I will not kill it")
@@ -464,7 +462,7 @@ def main(main_args):
     if '--complete' in main_args:
         available_values = {1: available_commands, 2: available_envs}
         if len(main_args) > 2:
-            available_values.update(dict.fromkeys(range(3, len(main_args)), components + ['all']))
+            available_values.update(dict.fromkeys(list(range(3, len(main_args))), components + ['all']))
         print(' '.join(autocomplete(main_args[1:], available_values)))
         return
 

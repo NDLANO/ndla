@@ -4,8 +4,8 @@
 import requests
 from termcolor import cprint
 
-import ndla_settings as settings
-from ndla_utils import milestone_message, error_message
+from . import ndla_settings as settings
+from .ndla_utils import milestone_message, error_message
 
 _username, _password = "admin", "***REMOVED***"
 
@@ -43,7 +43,7 @@ def _build_data_source_for(env_name):
 
 def add_data_source(env_name):
     cprint("\nUpdating monitoring sources", attrs=['bold'])
-    valid_accounts = ["test"] + settings.aws_accounts.keys()
+    valid_accounts = ["test"] + list(settings.aws_accounts.keys())
     if env_name not in valid_accounts:
         milestone_message(
             "Environment {} is not a separate account (these are: {}). Data source will not be added".format(env_name,
@@ -54,7 +54,7 @@ def add_data_source(env_name):
     if existing_data_sources is None:
         return
 
-    existing_data_source_names = map(lambda data_source: data_source["name"], existing_data_sources)
+    existing_data_source_names = [data_source["name"] for data_source in existing_data_sources]
     if env_name in existing_data_source_names:
         milestone_message("{} is already a registered data source".format(env_name))
         return

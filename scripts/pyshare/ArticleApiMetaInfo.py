@@ -1,5 +1,5 @@
-from ndla_utils import fail_with_message
-from ApiClients import ArticleApiInternClient
+from .ndla_utils import fail_with_message
+from .ApiClients import ArticleApiInternClient
 from tabulate import tabulate
 
 class ArticleApiMetaInfo:
@@ -20,11 +20,11 @@ class ArticleApiMetaInfo:
             if not res:
                 fail_with_message("Failed to retrieve embed urls")
 
-            print "Embed urls for fag med node id {}:".format(self.__subject_id)
+            print("Embed urls for fag med node id {}:".format(self.__subject_id))
 
             rows = []
-            for nid in res.keys():
+            for nid in list(res.keys()):
                 rows.append([nid, ", ".join(res[nid])])
 
             headers = ["Node id", "Embed Urls"]
-            print tabulate(rows, headers, tablefmt="plain")
+            print(tabulate(rows, headers, tablefmt="plain"))

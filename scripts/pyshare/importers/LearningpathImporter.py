@@ -52,7 +52,7 @@ class LearningpathImporter:
                     links_otput.write("https://{}/node/{} - https://learningpath-frontend.{}.api.ndla.no/learningpaths/{}\n".format(source_host, nid, self.__env, res["id"]))
                     import_result.update_imported(nid)
                 except Exception as e:
-                    exceptions_output.write(json.dumps({"http://red.ndla.no/node/{}".format(nid): u"{}".format(e)}, indent=2))
+                    exceptions_output.write(json.dumps({"http://red.ndla.no/node/{}".format(nid): "{}".format(e)}, indent=2))
                     import_result.update_failed(nid)
                 except KeyboardInterrupt:
                     break

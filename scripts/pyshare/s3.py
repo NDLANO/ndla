@@ -1,8 +1,8 @@
-import StringIO
+import io
 import json
 import time
 
-from ndla_boto3 import AWSClient
+from .ndla_boto3 import AWSClient
 
 
 class S3(object):
@@ -20,7 +20,7 @@ class S3(object):
             existing_json_document = self.download_as_json(remote_file_name)
             json_document = self._merge_with_existing_document(existing_json_document, json_document)
 
-        file_content = StringIO.StringIO(json.dumps(json_document))
+        file_content = io.StringIO(json.dumps(json_document))
 
         AWSClient().login(self.env_name)
         AWSClient().s3.upload_fileobj(
@@ -31,11 +31,11 @@ class S3(object):
 
     @staticmethod
     def _merge_with_existing_document(existing_json_document, new_json_document):
-        return dict(existing_json_document.items() + new_json_document.items())
+        return dict(list(existing_json_document.items()) + list(new_json_document.items()))
 
     def download_as_json(self, file_name):
         bucket = self.bucket_name
-        file_content = StringIO.StringIO()
+        file_content = io.StringIO()
 
         AWSClient().login(self.env_name)
         AWSClient().s3.download_fileobj(bucket, file_name, file_content)
@@ -69,7 +69,7 @@ class S3(object):
         AWSClient().s3.upload_file(src_filepath, self.bucket_name, dest_key, ExtraArgs={"ContentType": content_type})
 
     def upload_as_file(self, remote_file_name, document):
-        file_content = StringIO.StringIO(document)
+        file_content = io.StringIO(document)
 
         AWSClient().login(self.env_name)
         AWSClient().s3.upload_fileobj(

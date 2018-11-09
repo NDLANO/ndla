@@ -1,4 +1,4 @@
-from ApiClientBase import ApiClientBase
+from .ApiClientBase import ApiClientBase
 
 
 class TaxonomyApiClient(ApiClientBase):

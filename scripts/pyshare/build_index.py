@@ -1,16 +1,16 @@
 #!/usr/bin/env python
 # coding:utf-8
-from __future__ import print_function
+
 import argparse
 import yaml
 import sys
 from os import path
-import ndla_settings as settings
-from componentinfo import ComponentInfo
-from ndla_utils import get_all_local_components, get_local_bind_port, env_folders, autocomplete, error_message, \
+from . import ndla_settings as settings
+from .componentinfo import ComponentInfo
+from .ndla_utils import get_all_local_components, get_local_bind_port, env_folders, autocomplete, error_message, \
     milestone_message, \
     environment_state_path, check_deploy_branch
-from ApiClients.InternApiIndexClient import InternApiIndexClient
+from .ApiClients.InternApiIndexClient import InternApiIndexClient
 
 
 def _index(component_info):
@@ -36,7 +36,7 @@ def _get_available_components():
         component_config = yamlcontent["services"][component_name]
         return "links" in component_config and dependency_component in component_config["links"]
 
-    return filter(lambda x: component_depends_on(x, "search-engine"), get_all_local_components())
+    return [x for x in get_all_local_components() if component_depends_on(x, "search-engine")]
 
 
 def main(main_args):

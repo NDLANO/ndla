@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 # Usage: ndla release component
 # Summary: Releases a component
 # Help: Release a component

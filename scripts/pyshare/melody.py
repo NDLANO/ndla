@@ -4,11 +4,11 @@ import argparse
 import requests
 import sys
 
-import ndla_settings as settings
-from ndla_boto3 import AWSClient
-from ndla_utils import milestone_message, error_message, env_folders, autocomplete, get_selection, check_deploy_branch
-from ssh_utils import get_servers, format_server_list
-from ssh_utils import NDLASSHTunnel
+from . import ndla_settings as settings
+from .ndla_boto3 import AWSClient
+from .ndla_utils import milestone_message, error_message, env_folders, autocomplete, get_selection, check_deploy_branch
+from .ssh_utils import get_servers, format_server_list
+from .ssh_utils import NDLASSHTunnel
 
 
 def setup_tunnel(env_name, server, server_number):
@@ -17,8 +17,8 @@ def setup_tunnel(env_name, server, server_number):
     AWSClient().login(env_name)
     try:
         with NDLASSHTunnel(env_name, server["name"], "localhost", 80, server_number) as tunnel:
-            print "Open browser at address http://{}:{}/monitoring to view javamelody data.".format(tunnel.local_bind_address, tunnel.local_bind_port)
-            print "Use ctrl-c to disconnect tunnel."
+            print("Open browser at address http://{}:{}/monitoring to view javamelody data.".format(tunnel.local_bind_address, tunnel.local_bind_port))
+            print("Use ctrl-c to disconnect tunnel.")
             tunnel.proc.wait()
 
     except requests.exceptions.Timeout:
@@ -34,9 +34,9 @@ def setup_tunnel(env_name, server, server_number):
 def main(args):
     if '--complete' in args:
         def _env_folders():
-            return filter(lambda x: x != "local", env_folders())
+            return [x for x in env_folders() if x != "local"]
 
-        print ' '.join(autocomplete(args[1:], {1: _env_folders()}))
+        print(' '.join(autocomplete(args[1:], {1: _env_folders()})))
         return 0
 
     else:
@@ -51,19 +51,19 @@ def main(args):
     args = parser.parse_args()
 
     if args.environment == settings.local_environment:
-        print "Only for remote servers. Use docker ps to get local servers."
+        print("Only for remote servers. Use docker ps to get local servers.")
         return
 
     servers = get_servers(args.environment, args.force_update)
 
     # Only display relevant services (if service_name is set)
     if args.service_name:
-        servers = filter(lambda x: args.service_name in x["name"], servers)
+        servers = [x for x in servers if args.service_name in x["name"]]
 
-    print format_server_list(servers)
+    print(format_server_list(servers))
     selection = get_selection("Select server", 0, len(servers) - 1)
 
-    print "Selected", servers[selection]
+    print("Selected", servers[selection])
     setup_tunnel(args.environment, servers[selection], servers[selection] in enumerate(servers))
 
 

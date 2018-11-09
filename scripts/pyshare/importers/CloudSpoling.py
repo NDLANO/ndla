@@ -49,24 +49,24 @@ class CloudSpoling:
         batch = AwsBatch(self.env)
 
         importers_s3_loc = self.__prepare_job_files()
-        print importers_s3_loc
+        print(importers_s3_loc)
         job_definition = batch.new_job_definition("{env}-spoling".format(env=self.env), importers_s3_loc, self.job_name, cloud_spoling_s3_bucket(self.env))
-        if job_definition["ResponseMetadata"]["HTTPStatusCode"] not in range(200, 300):
-            print "Hmm.. Something went wrong with creating a new batch job definition:"
-            print json.dumps(job_definition, indent=2)
+        if job_definition["ResponseMetadata"]["HTTPStatusCode"] not in list(range(200, 300)):
+            print("Hmm.. Something went wrong with creating a new batch job definition:")
+            print(json.dumps(job_definition, indent=2))
             return
 
         job_def_name = "{name}:{revision}".format(name=job_definition["jobDefinitionName"], revision=job_definition["revision"])
         queue_name = aws_spole_batch_job_que_name(self.env)
         job_id = batch.start_job(self.job_name, job_def_name, queue_name)
-        if job_id["ResponseMetadata"]["HTTPStatusCode"] not in range(200, 300):
-            print "Hmm.. Something went wrong with starting the batch job:"
-            print json.dumps(job_id, indent=2)
+        if job_id["ResponseMetadata"]["HTTPStatusCode"] not in list(range(200, 300)):
+            print("Hmm.. Something went wrong with starting the batch job:")
+            print(json.dumps(job_id, indent=2))
             return
 
-        print "Successfully started job {}. Follow the logs in cloudwatch or with saw (https://github.com/TylerBrock/saw):".format(job_id["jobName"])
-        print "The log stream should be available in a few minutes"
-        print "$ saw watch batch-job-spoling --prefix {}".format(self.job_name[:-1])
+        print("Successfully started job {}. Follow the logs in cloudwatch or with saw (https://github.com/TylerBrock/saw):".format(job_id["jobName"]))
+        print("The log stream should be available in a few minutes")
+        print("$ saw watch batch-job-spoling --prefix {}".format(self.job_name[:-1]))
 
 class AwsBatch:
     def __init__(self, env):

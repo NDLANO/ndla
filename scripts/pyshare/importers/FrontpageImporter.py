@@ -28,7 +28,7 @@ class FrontpageImporter:
         self.__import_subject(self.__file)
 
     def get_columns(self, rows):
-        headers = rows[0].keys()
+        headers = list(rows[0].keys())
         return {header: [row[header] for row in rows if row[header]] for header in headers}
 
     def __read_csv_file(self, csv_file):
@@ -106,9 +106,9 @@ class FrontpageImporter:
                 taxonomy_subject += [subject]
 
         if len(taxonomy_subject) > 1:
-            fail_with_message(u"Found more than one matching subject for '{}'. Bailing out.".format(subject_name.decode("utf-8")))
+            fail_with_message("Found more than one matching subject for '{}'. Bailing out.".format(subject_name.decode("utf-8")))
         elif len(taxonomy_subject) == 0:
-            fail_with_message(u"Couldn't find subject '{}' in taxonomy. Bailing out.".format(subject_name.decode("utf-8")))
+            fail_with_message("Couldn't find subject '{}' in taxonomy. Bailing out.".format(subject_name.decode("utf-8")))
 
         return taxonomy_subject[0]
 
@@ -121,13 +121,13 @@ class FrontpageImporter:
         if resp.status_code < 200 or resp.status_code >= 300:
             warning_message("Failed to update subject contentUri for subject '{}'".format(taxonomy_subject["id"]))
 
-        fp_categories = map(lambda x: x["name"], frontpage["categories"])
+        fp_categories = [x["name"] for x in frontpage["categories"]]
         if not subject_category.lower() in fp_categories:
             fail_with_message("'{}' is not a valid frontpage category. Must be one of '{}'".format(subject_category, ", ".join(fp_categories)))
 
         category = next(iter([cat for cat in frontpage["categories"] if cat["name"] == subject_category.lower()]), None)
         if not category:
-            fail_with_message(u"Couldnt find subject category '{}'. This is a bug".format(subject_category.decode("utf-u")))
+            fail_with_message("Couldnt find subject category '{}'. This is a bug".format(subject_category.decode("utf-u")))
 
         subject = next(iter([subject for subject in category["subjects"] if subject["id"] == taxonomy_subject["id"]]), None)
         if not subject:
@@ -158,17 +158,17 @@ class FrontpageImporter:
         api_data["goTo"] = [] # only temporary until more fields are supported
 
         if existing_subject_id:
-            info_message(u"{} has been imported before ({}). Updating".format(api_data["name"].decode("utf-8"), existing_subject_id["id"]))
+            info_message("{} has been imported before ({}). Updating".format(api_data["name"].decode("utf-8"), existing_subject_id["id"]))
             resp = self.client.update_subject_page(existing_subject_id["id"], api_data)
         else:
-            info_message(u"Creating new subject page for {}".format(api_data["name"].decode("utf-8")))
+            info_message("Creating new subject page for {}".format(api_data["name"].decode("utf-8")))
             resp = self.client.create_subject_page(api_data)
 
         if resp.status_code != 200:
-            fail_with_message(u"Failed to import from schema {} ({}): {}".format(csv_file, resp.status_code, resp.text))
+            fail_with_message("Failed to import from schema {} ({}): {}".format(csv_file, resp.status_code, resp.text))
             return
         else:
-            milestone_message(u"Successfully imported subject from schema {}: {}".format(csv_file.decode("utf-8"), resp.json()["id"]))
+            milestone_message("Successfully imported subject from schema {}: {}".format(csv_file.decode("utf-8"), resp.json()["id"]))
             existing_subject_id["id"] = resp.json()["id"]
 
         self.__update_frontpage_links(taxonomy_subject, resp.json().get("id", existing_subject_id["id"]), self.__get_category(data), api_data["filters"])
@@ -208,7 +208,7 @@ class FrontpageImporter:
         return None
 
     def __list_of_nids_to_taxonomy_id(self, nids):
-        ids = map(self.__to_taxonomy_id, nids)
+        ids = list(map(self.__to_taxonomy_id, nids))
         return [id for id in ids if id]
 
     def __is_same_image(self, img1_path, img2_path):
@@ -329,6 +329,6 @@ class FrontpageImporter:
             "Lydopptak": "urn:resourcetype:soundRecording"
         }
         if resourceTypeName and resourceTypeName not in name_to_id_map:
-            raise Exception("Ressurs type navn er ugyldig. Må være en av '{}'".format(", ".join(name_to_id_map.keys())))
+            raise Exception("Ressurs type navn er ugyldig. Må være en av '{}'".format(", ".join(list(name_to_id_map.keys()))))
         return name_to_id_map.get(resourceTypeName, None)
 

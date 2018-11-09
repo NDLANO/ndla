@@ -5,15 +5,16 @@ import git
 import os
 import re
 import tempfile
-from fabric.api import local
+import subprocess
+import shlex
 from tabulate import tabulate
 from zipfile import ZipFile
 
-import ndla_settings as settings
-from ndla_boto3 import AWSClient
-from ndla_utils import get_all_local_components, fail_with_message, milestone_message, autocomplete, check_deploy_branch, cd
-from s3 import S3
-from ssh_utils import SFTPClient
+from . import ndla_settings as settings
+from .ndla_boto3 import AWSClient
+from .ndla_utils import get_all_local_components, fail_with_message, milestone_message, autocomplete, check_deploy_branch, cd
+from .s3 import S3
+from .ssh_utils import SFTPClient
 
 
 def _verify_clean_git_repo(component_dir):
@@ -46,7 +47,7 @@ def _release_migration_api(release_dir, head_commit_id):
 
 def _create_new_release_directory():
     release_dir = tempfile.mkdtemp()
-    local("cp -r {}/* {}/".format(settings.codedeploy_path, release_dir))
+    subprocess.call(shlex.split("cp -r {}/* {}/".format(settings.codedeploy_path, release_dir)))
     return release_dir
 
 def _prepare_release(component, component_dir, release_name):
@@ -58,16 +59,16 @@ def _prepare_release(component, component_dir, release_name):
     release_dir = _create_new_release_directory()
     with cd(component_dir):
         milestone_message("Building component {}".format(component))
-        local("./build.sh {}".format(release_name))  # Commit id of HEAD as tag
-        local("docker save -o {}/image.tar ndla/{}:{}".format(release_dir, component, release_name))
-        local("gzip -f {}/image.tar".format(release_dir))
+        subprocess.call(shlex.split("./build.sh {}".format(release_name)))  # Commit id of HEAD as tag
+        subprocess.call(shlex.split("docker save -o {}/image.tar ndla/{}:{}".format(release_dir, component, release_name)))
+        subprocess.call(shlex.split("gzip -f {}/image.tar".format(release_dir)))
 
         with open("{}/deploy_environment.env".format(release_dir), "w") as f:
             f.write("TAG=%s\n" % release_name)
             f.write("COMPONENT_NAME=%s\n" % (component))
 
-        local("cp {}.yml {}/docker-compose.yml".format(os.path.join(settings.remote_docker_config_folder, component), release_dir))
-        local("cp {}/standard-component.yml {}/standard-component.yml".format(settings.remote_docker_config_folder, release_dir))
+        subprocess.call(shlex.split(("cp {}.yml {}/docker-compose.yml".format(os.path.join(settings.remote_docker_config_folder, component), release_dir)))
+        subprocess.call(shlex.split(("cp {}/standard-component.yml {}/standard-component.yml".format(settings.remote_docker_config_folder, release_dir)))
 
     return release_dir
 
@@ -107,7 +108,7 @@ def _release(component):
         milestone_message("Uploading component to S3")
         s3_key = "{component}/{release_name}.zip".format(component=component, release_name=release_name)
         _upload_release_to_s3(release_dir, s3_key, release_branch)
-        local("rm -rf {}".format(release_dir))
+        subprocess.call(shlex.split("rm -rf {}".format(release_dir)))
     milestone_message("Component released")
 
 
@@ -127,7 +128,7 @@ def _list_releases(component):
 
     latest = releases[0][:]
     latest[0] = "latest"
-    print tabulate([latest] + releases, ["Name", "Release date", "Size (MiB)", "ETag"], tablefmt="plain")
+    print(tabulate([latest] + releases, ["Name", "Release date", "Size (MiB)", "ETag"], tablefmt="plain"))
 
 
 def _get_releasable_components():
@@ -152,7 +153,7 @@ def main(main_args):
         return parser.parse_args(args)
 
     if '--complete' in main_args:
-        print ' '.join(autocomplete(main_args[1:], {i: components for i in range(1, len(main_args))}))
+        print(' '.join(autocomplete(main_args[1:], {i: components for i in list(range(1, len(main_args)))})))
     else:
         check_deploy_branch()
         args = parse_args(main_args[1:])

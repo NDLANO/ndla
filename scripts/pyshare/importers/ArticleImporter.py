@@ -1,12 +1,12 @@
 # coding:utf-8
 
-from __future__ import print_function
+
 import datetime
 import io
 import json
 import re
 import sys
-from urlparse import urlparse
+from urllib.parse import urlparse
 from uuid import uuid4
 
 from ..ApiClients import MigrationApiClient, ArticleImportInternClient, DraftApiInternClient
@@ -127,7 +127,7 @@ class ArticleImporter:
         res_type = "resourceType"
         ret = {}
         for entry in resources:
-            if not entry[res_type] in ret.keys():
+            if not entry[res_type] in list(ret.keys()):
                 ret[entry[res_type]] = [entry["nodeId"]]
             else:
                 ret[entry[res_type]] += [entry["nodeId"]]
@@ -140,7 +140,7 @@ class ArticleImporter:
         return [item for sublist in lst for item in sublist]
 
     def __count_resources(self, resources):
-        return {x: len(resources[x]) for x in resources.keys()}
+        return {x: len(resources[x]) for x in list(resources.keys())}
 
     def _import_articles(self, cli):
         if self.__node_id is not None:
@@ -224,9 +224,9 @@ class ImportErrorReportGenerator:
 
                 if "intern/import/" in url.path:
                     node_id = url.path.split("/")[-1]
-                    prefix = u"artikkel-import error (nid {}): ".format(node_id)
+                    prefix = "artikkel-import error (nid {}): ".format(node_id)
                 else:
-                    prefix = u""
+                    prefix = ""
                 m = self.get_error_msg(err_msg)
                 if isinstance(m, list):
                     ret = m
@@ -234,33 +234,33 @@ class ImportErrorReportGenerator:
                     ret = prefix + m
             elif "unsupported type" in err_msg:
                 s = err_msg.index("'")
-                ret = u"Støtter ikke importere noder av typen {}".format(err_msg[s:])
+                ret = "Støtter ikke importere noder av typen {}".format(err_msg[s:])
             elif "ContentBrowserConverter: Failed to import file with node id" in err_msg:
-                ret = u"Lenkes til fil-node bestående av flere enn 1 fil. Vi støtter å lenke til en enkeltfil, men ikke en node bestående av flere. Foreslår å bygge om artiklen til å lenke til en node med en enkelt fil"
+                ret = "Lenkes til fil-node bestående av flere enn 1 fil. Vi støtter å lenke til en enkeltfil, men ikke en node bestående av flere. Foreslår å bygge om artiklen til å lenke til en node med en enkelt fil"
             elif "Ooops. Something we didn't anticipate occured" in err_msg:
-                ret = u"Import error. Undersøkes"
+                ret = "Import error. Undersøkes"
             elif "contains illegal tags and/or attributes" in err_msg:
-                ret = u"Import error. Undersøkes"
-            elif "Failed to retrieve" in err_msg and u"with language" in err_msg:
-                ret = u"Feilet pga. node referert til via contentbrowser ikke kunne importeres med samme språk {}".format(err_msg[err_msg.rfind("("):])
+                ret = "Import error. Undersøkes"
+            elif "Failed to retrieve" in err_msg and "with language" in err_msg:
+                ret = "Feilet pga. node referert til via contentbrowser ikke kunne importeres med samme språk {}".format(err_msg[err_msg.rfind("("):])
             elif "Error importing node(s)" in err_msg:
-                ret = u"Kunne ikke importere noder med ider {}. Undersøkes".format(err_msg[err_msg.rfind(" ") + 1:])
+                ret = "Kunne ikke importere noder med ider {}. Undersøkes".format(err_msg[err_msg.rfind(" ") + 1:])
             elif "Required field is empty" in err_msg:
-                ret = u"Noden har ikke innhold"
+                ret = "Noden har ikke innhold"
             elif "contains illegal html-characters" in err_msg:
-                ret = u"{} inneholder ulovlige html tags. Undersøkes. ".format(field)
+                ret = "{} inneholder ulovlige html tags. Undersøkes. ".format(field)
             elif "Unsupported content" in err_msg:
                 ws = err_msg.split(" ")
                 typ, id = ws[-6], ws[-1]
-                ret = u"Innhold av type {} ({}) er ikke støttet".format(typ, id)
+                ret = "Innhold av type {} ({}) er ikke støttet".format(typ, id)
             elif "Resource with node id(s)" in err_msg:
-                ret = err_msg.replace("Resource with node id(s)", u"Ressurs med node id").replace("does not exist in taxonomy", u"finnes ikke i taksonomi")
+                ret = err_msg.replace("Resource with node id(s)", "Ressurs med node id").replace("does not exist in taxonomy", "finnes ikke i taksonomi")
             elif "Failed to import H5P with id" in err_msg and "not yet exported to new H5P service":
-                ret = err_msg.replace("Failed to import H5P with id", u"Kunne ikke importere artikkel: H5P med node id").replace(": Not yet exported to new H5P service", u" er ikke eksportert til ny H5P tjeneste")
-                ret = ret.replace("Error(s) in ContentBrowserConverter:", u"")
+                ret = err_msg.replace("Failed to import H5P with id", "Kunne ikke importere artikkel: H5P med node id").replace(": Not yet exported to new H5P service", " er ikke eksportert til ny H5P tjeneste")
+                ret = ret.replace("Error(s) in ContentBrowserConverter:", "")
             elif "Failed to import image with node id" in err_msg:
-                ret = err_msg.replace("Failed to import image with node id", u"Kunne ikke importere bilde med node id")
-                ret = ret.replace("Error(s) in ContentBrowserConverter:", u"")
+                ret = err_msg.replace("Failed to import image with node id", "Kunne ikke importere bilde med node id")
+                ret = ret.replace("Error(s) in ContentBrowserConverter:", "")
             else:
                 ret = err_msg
 
@@ -271,7 +271,7 @@ class ImportErrorReportGenerator:
             for msg in dict_msg["messages"]:
                 if isinstance(msg, dict):
                     messages = msg.get("messages", []) or [msg["message"]]
-                    msg["messages"] = map(get_error, messages)
+                    msg["messages"] = list(map(get_error, messages))
                 else:
                     msg = self.get_error_msg(msg)
                 errors += [msg]

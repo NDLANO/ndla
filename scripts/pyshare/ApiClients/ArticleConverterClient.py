@@ -1,5 +1,5 @@
-from ApiClientBase import ApiClientBase, InternApiClientBase
-from ApiClientBase import ApiClientBase
+from .ApiClientBase import ApiClientBase, InternApiClientBase
+from .ApiClientBase import ApiClientBase
 
 class ArticleConverterClient(ApiClientBase):
     def __init__(self, env):

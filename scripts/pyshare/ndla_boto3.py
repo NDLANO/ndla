@@ -1,7 +1,7 @@
 import boto3
 import os
 
-import ndla_settings as settings
+from . import ndla_settings as settings
 
 __all__ = ['AWSClient']
 
@@ -15,9 +15,7 @@ class Singleton(type):
         return cls._instances[cls]
 
 
-class AWSClient(object):
-    __metaclass__ = Singleton
-
+class AWSClient(object, metaclass=Singleton):
     def __init__(self):
         self._aws_origcreds = None
         self._delete_values()

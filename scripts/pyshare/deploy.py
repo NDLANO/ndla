@@ -1,30 +1,30 @@
 #!/usr/bin/env python
 # coding:utf-8
-import argparse
-import fabric.api
 import os
-import re
-from fabric.contrib.console import confirm
+import argparse
+from fabric import Connection
 from zipfile import ZipFile
+import subprocess
+import re
 
-import ndla_settings as settings
-from componentinfo import ComponentInfo
-from ndla_boto3 import AWSClient
-from ndla_utils import get_all_local_components, milestone_message, fail_with_message, get_component_in_current_dir, env_folders, autocomplete, \
-    run_local, cd, check_deploy_branch, info_message
-from s3 import S3
+from .s3 import S3
+from .ndla_boto3 import AWSClient
+from . import ndla_settings as settings
+from .componentinfo import ComponentInfo
+from .ndla_utils import get_all_local_components, milestone_message, fail_with_message, get_component_in_current_dir, env_folders, autocomplete, \
+    run_local, cd, check_deploy_branch, info_message, confirm
 
 
 def _deploy_migration_api(component_info):
     user_at_host = "%s@%s" % (settings.migration_user, settings.migration_host)
     remote_release_path = "%s/%s" % (settings.migration_releases_directory, component_info.tag)
 
-    with fabric.api.settings(use_ssh_config=False, host_string=user_at_host), fabric.api.hide('running', 'output'), fabric.api.cd(
-            remote_release_path):
-        release_id = fabric.api.run("basename $(pwd -P)")
-        fabric.api.run("docker load -i %s" % ("image.tar.gz",))
-        fabric.api.run("docker rm -f migration-api")
-        fabric.api.run("TAG=%s docker-compose -f ./docker-compose.yml up -d" % release_id)
+    with Connection(user_at_host) as c:
+        with c.cd(remote_release_path):
+            release_id = c.run("basename $(pwd -P)").stdout
+            c.run("docker load -i %s" % ("image.tar.gz",))
+            c.run("docker rm -f migration-api")
+            c.run("TAG=%s docker-compose -f ./docker-compose.yml up -d" % release_id)
 
     milestone_message("Successfully deployed migration-api:%s" % release_id)
 
@@ -85,8 +85,8 @@ def _deploy_to_server(component_info):
 
 
 def _build_snapshot_component(component_info):
-    with fabric.api.hide('running'), fabric.api.lcd(component_info.build_directory):
-        fabric.api.local(component_info.build_command)
+    with cd(component_info.build_directory):
+        subprocess.call(component_info.build_command)
 
     tag_key = "%s_TAG" % component_info.component_name.upper().replace("-", "_")
     return {tag_key: component_info.tag}
@@ -125,9 +125,9 @@ def _fetch_and_load_component(component_info):
 
 def _fetch_and_load_all_components():
     component_tags = {}
-    all_components = filter(lambda component_name: component_name not in ["postgres", "search-engine"], get_all_local_components())
+    all_components = [component_name for component_name in get_all_local_components() if component_name not in ["postgres", "search-engine"]]
     for component in all_components:
-        tag_key, tag = _fetch_and_load_component(ComponentInfo(settings.local_environment, component, settings.latest_tag)).items()[0]
+        tag_key, tag = list(_fetch_and_load_component(ComponentInfo(settings.local_environment, component, settings.latest_tag)).items())[0]
         component_tags[tag_key] = tag
     return component_tags
 
@@ -185,7 +185,7 @@ def main(main_args):
         return parser.parse_args(args)
 
     if '--complete' in main_args:
-        print ' '.join(autocomplete(main_args[1:], {1: environments, 2: components}))
+        print(' '.join(autocomplete(main_args[1:], {1: environments, 2: components})))
     else:
         check_deploy_branch()
         args = parse_args(main_args[1:])

@@ -30,7 +30,7 @@ class Sitemap:
             self.__base_url = self.base.format("www.{}.api.".format(environment)) + "{}"
 
     def send_to_s3(self, filename, data):
-        print "sending {} to s3".format(filename)
+        print("sending {} to s3".format(filename))
         self.s3.upload_as_file(filename, data)
 
     def fetch_subjects(self):
@@ -48,7 +48,7 @@ class Sitemap:
             sitemap_data += self.sitemap_template.format(root_url + filename)
         sitemap_data += self.sitemap_footer
         if self.__dry_run:
-            print sitemap_data
+            print(sitemap_data)
         else:
             self.send_to_s3('sitemap.xml', sitemap_data)
 
@@ -62,10 +62,10 @@ class Sitemap:
         for tax_resource in taxonomy_resources:
             sitemap_data += root_url.format(tax_resource["path"]) + "\n"
         if self.__dry_run:
-            print sitemap_data
+            print(sitemap_data)
         else:
             self.send_to_s3(filename, sitemap_data)
 
 
 if __name__ == '__main__':
-    print "hallo"
+    print("hallo")

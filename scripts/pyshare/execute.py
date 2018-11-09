@@ -6,7 +6,7 @@ import re
 from multiprocessing.dummy import Pool
 from subprocess import call, Popen, PIPE
 from getpass import getpass
-from ssh_utils import get_servers, find_jumpserver, build_ssh_into_component_server_command
+from .ssh_utils import get_servers, find_jumpserver, build_ssh_into_component_server_command
 
 def execute_command(jumpserver_ip, server, command, run_as_root=False, root_pwd=None):
     if run_as_root:
@@ -46,7 +46,7 @@ def main(main_args):
 
     servers = get_servers(args.environment, True)
     jumpserver = find_jumpserver(servers, remove_from_list=False)["public_ip"]
-    servers = filter(lambda s: service.match(s["name"]) is not None, servers)
+    servers = [s for s in servers if service.match(s["name"]) is not None]
 
     if args.root:
         root_pwd = getpass("root passwd: ")
@@ -57,8 +57,8 @@ def main(main_args):
 
     results = p.map(lambda s: execute_command(jumpserver, s, args.command, args.root, root_pwd), servers)
     for result in results:
-        print("{name}  -  {ip}  -  {instid}".format(name=result["name"], ip=result["private_ip"], instid=result["instance_id"]))
-        print(result["result"]["stdout"]),
+        print(("{name}  -  {ip}  -  {instid}".format(name=result["name"], ip=result["private_ip"], instid=result["instance_id"])))
+        print((result["result"]["stdout"]), end=' ')
         print("------\n")
 
 

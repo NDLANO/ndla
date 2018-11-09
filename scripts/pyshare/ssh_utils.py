@@ -6,7 +6,7 @@ import socket
 from subprocess import Popen
 import tabulate
 from time import sleep, time
-from ndla_boto3 import AWSClient
+from .ndla_boto3 import AWSClient
 import paramiko
 import getpass
 import datetime
@@ -24,7 +24,7 @@ def get_running_ec2_instances(env):
 
     for instance in instances:
         instance_tags = getattr(instance, "tags") or []
-        tags = {k: v for k, v in map(lambda x: (x["Key"].lower(), x["Value"]), instance_tags)}
+        tags = {k: v for k, v in [(x["Key"].lower(), x["Value"]) for x in instance_tags]}
         if tags.get("environment", "unknown") != env:
             continue
         servers.append({
@@ -36,8 +36,8 @@ def get_running_ec2_instances(env):
 
 
 def format_server_list(servers):
-    headers = ["#"] + servers[0].keys()
-    rows = [[num] + server.values() for num, server in enumerate(servers)]
+    headers = ["#"] + list(servers[0].keys())
+    rows = [[num] + list(server.values()) for num, server in enumerate(servers)]
     return tabulate.tabulate(rows, headers, tablefmt="plain")
 
 
@@ -138,7 +138,7 @@ class NDLASSHMultiTunnel:
         self.service_name = service_name
         all_servers = get_servers(env, force_update)
         jumpserver = find_jumpserver(all_servers)
-        servers = filter(lambda x: service_name.lower() in x["name"].lower(), all_servers)
+        servers = [x for x in all_servers if service_name.lower() in x["name"].lower()]
         options = []
         self.tunnels = []
         for tunnel_setting in tunnels:
@@ -180,7 +180,7 @@ class NDLASSHMultiTunnel:
                 sock.close()
                 results.append(result)
 
-            if len(filter(lambda x: x != 0, results)) == 0:
+            if len([x for x in results if x != 0]) == 0:
                 return True
 
             sleep(0.3)
@@ -250,7 +250,7 @@ class SFTPClient:
 
         host_keys = paramiko.util.load_host_keys(os.path.expanduser('~/.ssh/known_hosts'))
         if self.hostname in host_keys:
-            hostkeytype = host_keys[self.hostname].keys()[0]
+            hostkeytype = list(host_keys[self.hostname].keys())[0]
             self.host_key = host_keys[self.hostname][hostkeytype]
 
     def __enter__(self):

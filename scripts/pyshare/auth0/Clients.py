@@ -1,7 +1,7 @@
 import json
 
 import yaml
-from fabric.contrib.console import confirm
+from .. ndla_utils import confirm
 
 from .. import ndla_settings as settings
 from ..ndla_utils import warning_message, info_message, milestone_message
@@ -194,9 +194,9 @@ class Clients:
         return all_match
 
     def __print_discrepancy(self, client_name, value, specified, registered):
-        print("{} for client {} misconfigured.".format(value, client_name))
-        print("  Registered value: '{}'".format(registered))
-        print("  Specified value : '{}'".format(specified))
+        print(("{} for client {} misconfigured.".format(value, client_name)))
+        print(("  Registered value: '{}'".format(registered)))
+        print(("  Specified value : '{}'".format(specified)))
 
     def __corresponding_registered_client(self, client):
         registered_client = [reg_client for reg_client in self.registered_clients if reg_client.get("name") == client.name]
@@ -231,7 +231,7 @@ class Clients:
             yml = yaml.load(stream)
             if yml and yml["clients"]:
                 clients = dict(yml["clients"])
-                for client_name in clients.keys():
+                for client_name in list(clients.keys()):
                     item = clients[client_name]
                     name = item.get("name")
                     description = item.get("description")
@@ -280,10 +280,10 @@ class Clients:
 
     def print_config(self):
         clients_response = self.auth0.get(self.clients_url).json()
-        print "Clients:"
-        print json.dumps(clients_response)
+        print("Clients:")
+        print(json.dumps(clients_response))
 
         grant_response = self.auth0.get(self.client_grants_url).json()
-        print
-        print "Client grant:"
-        print json.dumps(grant_response)
+        print()
+        print("Client grant:")
+        print(json.dumps(grant_response))

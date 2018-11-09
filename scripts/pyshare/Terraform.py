@@ -2,7 +2,7 @@ import json
 import subprocess
 import os
 
-import ndla_settings as settings
+from . import ndla_settings as settings
 
 
 class TerraformOutput(object):
@@ -17,10 +17,10 @@ class TerraformOutput(object):
             state = json.load(cmd.stdout)
 
         output_dict = {}
-        output_list = map(self.outputs_from_module, filter(self.is_root_module, state["modules"]))
+        output_list = list(map(self.outputs_from_module, list(filter(self.is_root_module, state["modules"]))))
         root_outputs = output_list[0] if len(output_list) == 1 else {}
 
-        for key in root_outputs.keys():
+        for key in list(root_outputs.keys()):
             output_dict[key] = root_outputs.get(key).get("value")
 
         return output_dict
@@ -29,15 +29,15 @@ class TerraformOutput(object):
         return self._all().get(variable)
 
     def databases(self):
-        return {key: value for key, value in self._all().items() if
+        return {key: value for key, value in list(self._all().items()) if
                 "postgres" in key and len(value.get('database', "")) > 0}
 
     def endpoints(self):
-        return {key.replace("-endpoint", ""): "http://{}".format(value) for key, value in self._all().items() if
+        return {key.replace("-endpoint", ""): "http://{}".format(value) for key, value in list(self._all().items()) if
                 "endpoint" in key and len(value) > 0}
 
     def grafana(self):
-        return {key: value for key, value in self._all().items() if "grafana_access" in key and len(value) > 0}
+        return {key: value for key, value in list(self._all().items()) if "grafana_access" in key and len(value) > 0}
 
     @staticmethod
     def is_root_module(module):
@@ -84,8 +84,8 @@ class TerraformWorkspace:
 
         out = cmd.stdout.read().rstrip()
 
-        workspaces = map(lambda x: x.strip(" *"), out.split("\n"))
-        return filter(lambda x: x != "default", workspaces)
+        workspaces = [x.strip(" *") for x in out.split("\n")]
+        return [x for x in workspaces if x != "default"]
 
     class in_workspace:
         def __init__(self, terraform_dir, workspace_name):
