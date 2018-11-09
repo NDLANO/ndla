@@ -22,14 +22,14 @@ class Wt:
         wt_conf = {}
         profile_output = check_output(shlex.split("wt profile ls")).splitlines()
 
-        if len([x for x in profile_output if x.startswith("Profile:")]) > 1:
+        if len([x for x in profile_output if x.startswith(b"Profile:")]) > 1:
             error_message("You seem to have more than one profile configured for wt. The script doesn't support that. Please make sure you only have the right one configured\n"
                           "Profile output:\n{}".format(check_output(shlex.split("wt profile ls"))))
             raise Exception
 
         for line in profile_output:
             if not line[0] == '*':
-                values = line.split(': ')
+                values = line.decode("utf-8").split(': ')
                 wt_conf[values[0].strip()] = values[1].strip()
         if not wt_conf['URL'] == 'https://sandbox-eu.it.auth0.com' or not wt_conf['Container'] == 'ndla':
             error_message("Your wt-cli seems to be configured wrong. Outputted profile data:\n"

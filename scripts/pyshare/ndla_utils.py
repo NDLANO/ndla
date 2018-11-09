@@ -71,7 +71,7 @@ def environment_state_path(environment):
 
 
 def get_all_local_components():
-    components_config = yaml.load(file(settings.local_docker_config_file, "r"))
+    components_config = yaml.load(open(settings.local_docker_config_file, "r"))
     return list(components_config["services"].keys())
 
 

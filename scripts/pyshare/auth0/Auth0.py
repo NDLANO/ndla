@@ -22,4 +22,4 @@ class Auth0(ApiClientWithAuth):
             except subprocess.CalledProcessError as e:
                 error_message("Got error when trying to access blackbox. You have it installed? (see the Secrets section of ReadMe.md for details)")
                 raise e
-        self.secrets = dict(item.split("=") for item in content.splitlines())
+        self.secrets = dict(item.split("=") for item in content.decode("utf-8").splitlines())

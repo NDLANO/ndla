@@ -18,8 +18,8 @@ def execute_command(jumpserver_ip, server, command, run_as_root=False, root_pwd=
         output.stdin.write("{}\n".format(root_pwd))
 
     server["result"] = {
-        "stdout": output.stdout.read(),
-        "stderr": output.stderr.read()
+        "stdout": output.stdout.read().decode("utf-8"),
+        "stderr": output.stderr.read().decode("utf-8")
     }
     return server
 

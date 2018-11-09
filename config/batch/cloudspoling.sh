@@ -1,1 +1,1 @@
-python -m pyshare.handle_nodes dummy "$@"
+python3 -m pyshare.handle_nodes dummy "$@"

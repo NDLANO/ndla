@@ -105,7 +105,7 @@ class ArticlesInfo:
     def _querysearch(self, query_string, cb=None):
         total_articles = self.cli.get_article_dumps(0, 0)["totalCount"]
         page_size = 50
-        num_threads = (total_articles / page_size) + 1
+        num_threads = (total_articles // page_size) + 1
 
         results = [None]*num_threads
         threads = [Thread(target=self.query_search_articles_range, args=(query_string, page, page_size, results, page - 1)) for page in range(1, num_threads + 1)]
