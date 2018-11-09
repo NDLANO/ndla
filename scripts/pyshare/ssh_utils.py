@@ -34,10 +34,12 @@ def get_running_ec2_instances(env):
 
     return servers
 
+
 def format_server_list(servers):
     headers = ["#"] + servers[0].keys()
     rows = [[num] + server.values() for num, server in enumerate(servers)]
     return tabulate.tabulate(rows, headers, tablefmt="plain")
+
 
 def get_servers_uncached(env):
     def _store_local(servers, env):
@@ -53,18 +55,23 @@ def get_servers_uncached(env):
     for server in get_running_ec2_instances(env):
         xstr = lambda s: s or ""
         instance = server["instance"]
+
         def timedelta_to_days_hours_minutes(td):
             return td.days, td.seconds // 3600, (td.seconds // 60) % 60, td.seconds % 60
-        up_days, up_hours, up_minutes, up_seconds = timedelta_to_days_hours_minutes(datetime.datetime.now(pytz.utc) - instance.launch_time)
 
+        up_days, up_hours, up_minutes, up_seconds = timedelta_to_days_hours_minutes(
+            datetime.datetime.now(pytz.utc) - instance.launch_time)
 
         entry = {"name": server["name"].split(".")[1],
                  "public_ip": xstr(instance.public_ip_address),
                  "private_ip": instance.private_ip_address,
                  "instance_id": instance.instance_id,
                  "ami": instance.image_id,
-                 "uptime": "{days: >3} days {hours: >2}h:{minutes: >2}m:{seconds: >2}s".format(days=up_days, hours=up_hours, minutes=up_minutes, seconds=up_seconds),
-        }
+                 "uptime": "{days: >3} days {hours: >2}h:{minutes: >2}m:{seconds: >2}s".format(days=up_days,
+                                                                                               hours=up_hours,
+                                                                                               minutes=up_minutes,
+                                                                                               seconds=up_seconds),
+                 }
         servers.append(entry)
 
     servers = sorted(servers, key=lambda x: x["name"])
@@ -98,7 +105,9 @@ def get_servers(env, force_update):
 
 def build_ssh_into_component_server_command(jumpserver_ip, target_host_private_ip, extra_arguments=None):
     return ["ssh", "-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/null"] + (extra_arguments or []) + \
-           ["-o", "ProxyCommand ssh -W %h:%p -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null ndla@{}".format(jumpserver_ip),
+           ["-o",
+            "ProxyCommand ssh -W %h:%p -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null ndla@{}".format(
+                jumpserver_ip),
             "ndla@{}".format(target_host_private_ip)]
 
 
@@ -111,33 +120,67 @@ def find_jumpserver(servers, remove_from_list=True):
     return servers[index[0]]
 
 
-class NDLASSHTunnel:
-    def __init__(self, env, service_name, remote_bind_address, remote_bind_port, server_number=0):
-        all_servers = get_servers(env, True)
-        servers = filter(lambda x: service_name.lower() in x["name"].lower(), all_servers)
+class NDLASSHMultiTunnel:
+    def __init__(self,
+                 env,
+                 service_name,
+                 tunnels,
+                 server_number=0,
+                 force_update=True):
+        """Takes a list of dictionaries in following with the following fields to open multi port tunnel
+        {
+            'local_bind_port': 1234,
+            'remote_bind_address': 'data-article-api.ndla-local',
+            'remote_bind_port': 5432
+        }
+        """
+
+        self.service_name = service_name
+        all_servers = get_servers(env, force_update)
         jumpserver = find_jumpserver(all_servers)
+        servers = filter(lambda x: service_name.lower() in x["name"].lower(), all_servers)
+        options = []
+        self.tunnels = []
+        for tunnel_setting in tunnels:
+            if len(servers) < 1 or not jumpserver:
+                raise Exception("Missing servers for component %s (found %d) or jumpserver (found %d)" % (
+                    service_name, len(servers), len(jumpserver)))
 
-        if len(servers) < 1 or not jumpserver:
-            raise Exception("Missing servers for component %s (found %d) or jumpserver (found %d)" % (service_name, len(servers), len(jumpserver)))
+            self.process = None
+            self.local_bind_address = "localhost"
+            self.local_bind_port = tunnel_setting.get("local_bind_port") or random.randint(20000, 40000)
+            self.remote_bind_address = tunnel_setting.get("remote_bind_address")
+            self.remote_bind_port = tunnel_setting.get("remote_bind_port")
 
-        self.process = None
-        self.local_bind_address = "localhost"
-        self.local_bind_port = random.randint(20000, 40000)
-        self.remote_bind_address = remote_bind_address
-        self.remote_bind_port = remote_bind_port
+            ssh_forwarding_option = ["-L", "%s:%d:%s:%d" % (self.local_bind_address,
+                                                            self.local_bind_port,
+                                                            self.remote_bind_address,
+                                                            self.remote_bind_port)]
+            options.extend(ssh_forwarding_option)
+            self.tunnels.append({
+                'local_bind_address': self.local_bind_address,
+                'local_bind_port': self.local_bind_port,
+                'remote_bind_address': self.remote_bind_address,
+                'remote_bind_port': self.remote_bind_port
+            })
 
-        ssh_forwarding_option = ["-L", "%s:%d:%s:%d" % (self.local_bind_address, self.local_bind_port, remote_bind_address, remote_bind_port)]
-        self.ssh_command = build_ssh_into_component_server_command(jumpserver["public_ip"], servers[server_number]["private_ip"], ["-N"] + ssh_forwarding_option)
+        self.ssh_command = build_ssh_into_component_server_command(jumpserver["public_ip"],
+                                                                   servers[server_number]["private_ip"],
+                                                                   ["-N"] + options)
 
     def __wait_for_socket_to_open(self):
         retry = 0
         retry_limit = 20
         for retry in range(1, retry_limit + 1):
-            sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-            result = sock.connect_ex((self.local_bind_address, self.local_bind_port))
-            sock.close()
+            results = []
 
-            if result == 0:
+            for tunnel in self.tunnels:
+                sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+                result = sock.connect_ex((tunnel.get('local_bind_address'), tunnel.get('local_bind_port')))
+                sock.close()
+                results.append(result)
+
+            if len(filter(lambda x: x != 0, results)) == 0:
                 return True
 
             sleep(0.3)
@@ -147,14 +190,17 @@ class NDLASSHTunnel:
             retries=retry))
 
     def __str__(self):
-        return "Remote: {remote_addr}:{remote_port} -> Local: {local_addr}:{local_port}"\
-            .format(remote_addr=self.remote_bind_address,
-                    remote_port=self.remote_bind_port,
-                    local_addr=self.local_bind_address,
-                    local_port=self.local_bind_port)
+        string_rep = "Service '{service}' =>".format(service=self.service_name)
+        for tunnel in self.tunnels:
+            string_rep += '\n\t Remote: {rem_host}:{rem_port} -> Local: {loc_host}:{loc_port}'.format(
+                rem_host=tunnel.get("remote_bind_address"),
+                rem_port=tunnel.get("remote_bind_port"),
+                loc_host=tunnel.get("local_bind_address"),
+                loc_port=tunnel.get("local_bind_port"))
+        return string_rep
 
     def start(self):
-        self.process = Popen(self.ssh_command, stdout=open(os.devnull, 'w'), stderr=open(os.devnull, 'w'))
+        self.process = Popen(self.ssh_command, stdout=open(os.devnull, "w"), stderr=open(os.devnull, "w"))
         self.__wait_for_socket_to_open()
         return self
 
@@ -172,8 +218,31 @@ class NDLASSHTunnel:
             self.finish()
 
 
+class NDLASSHTunnel(NDLASSHMultiTunnel):
+    def __init__(self,
+                 env,
+                 service_name,
+                 remote_bind_address,
+                 remote_bind_port,
+                 local_bind_port=None,
+                 server_number=0,
+                 force_update=True):
+        tunnels = [{
+            'remote_bind_address': remote_bind_address,
+            'remote_bind_port': remote_bind_port,
+            'local_bind_port': local_bind_port
+        }]
+        NDLASSHMultiTunnel.__init__(self,
+                                    env,
+                                    service_name,
+                                    tunnels,
+                                    server_number,
+                                    force_update)
+
+
 class SFTPClient:
     """Returns an instance of paramiko SFTPClient: http://docs.paramiko.org/en/2.0/api/sftp.html#paramiko.sftp_client.SFTPClient"""
+
     def __init__(self, hostname, username):
         self.hostname = hostname
         self.username = username
@@ -182,7 +251,7 @@ class SFTPClient:
         host_keys = paramiko.util.load_host_keys(os.path.expanduser('~/.ssh/known_hosts'))
         if self.hostname in host_keys:
             hostkeytype = host_keys[self.hostname].keys()[0]
-            self.host_key  = host_keys[self.hostname][hostkeytype]
+            self.host_key = host_keys[self.hostname][hostkeytype]
 
     def __enter__(self):
         password = getpass.getpass('Password for %s@%s: ' % (self.username, self.hostname))
