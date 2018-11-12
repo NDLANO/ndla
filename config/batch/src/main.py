@@ -20,7 +20,7 @@ def main():
 
         files = []
         directory = args.directory or "."
-        print(("dir:", directory))
+        print("dir:", directory)
         if not path.isdir(directory):
             raise Exception("'{}' is not a directory".format(directory))
         files = glob.glob("{}/*.[tc]sv".format(directory))

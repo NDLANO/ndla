@@ -67,5 +67,3 @@ class Sitemap:
             self.send_to_s3(filename, sitemap_data)
 
 
-if __name__ == '__main__':
-    print("hallo")
