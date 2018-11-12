@@ -13,7 +13,7 @@ import yaml
 import json
 import tempfile
 from .ndla_settings import runtime_env, logger
-from subprocess import call
+from subprocess import call, Popen, PIPE, STDOUT
 from fabric.connection import Connection
 from git import Repo
 from termcolor import colored
@@ -106,14 +106,13 @@ def generate_batch_zip(paths_file, zip_target):
     call(shlex.split("rm -rf {}".format(release_dir)))
 
 
-def run_local(command, env_vars=None):
+def run_local(command, env_vars=None, print_stderr=False):
     if not env_vars:
         env_vars = {}
+    stderr_pipe = STDOUT if print_stderr else PIPE
+    proc = Popen(shlex.split(command), stdout=PIPE, stderr=stderr_pipe, env={**os.environ, **env_vars})
 
-    pipe = subprocess.PIPE
-    subprocess.Popen(command, stdout=pipe, stderr=pipe, env=env)
-
-    output = pipe.read()
+    output = proc.stdout.read().decode("utf-8")
     print(output)
     return output
 
@@ -310,5 +309,5 @@ def print_bullet_list(lst, stream=sys.stdout, bullet_string="* ", depth=0):
 
 def confirm(msg, default=False):
     default_str = "y" if default else "n"
-    res = input("{msg}: (y/N)[{default}]".format(msg=msg, default=default_str)).lower()
+    res = input("{msg} [y/N]({default}): ".format(msg=msg, default=default_str)).lower()
     return res == "yes" or res == "y" or default
