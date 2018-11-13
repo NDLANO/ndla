@@ -1,9 +1,10 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 # coding:utf-8
 import argparse
 import git
 import os
 import re
+import sys
 import tempfile
 import subprocess
 import shlex
@@ -67,8 +68,8 @@ def _prepare_release(component, component_dir, release_name):
             f.write("TAG=%s\n" % release_name)
             f.write("COMPONENT_NAME=%s\n" % (component))
 
-        subprocess.call(shlex.split(("cp {}.yml {}/docker-compose.yml".format(os.path.join(settings.remote_docker_config_folder, component), release_dir)))
-        subprocess.call(shlex.split(("cp {}/standard-component.yml {}/standard-component.yml".format(settings.remote_docker_config_folder, release_dir)))
+        subprocess.call(shlex.split(("cp {}.yml {}/docker-compose.yml".format(os.path.join(settings.remote_docker_config_folder, component), release_dir))))
+        subprocess.call(shlex.split(("cp {}/standard-component.yml {}/standard-component.yml".format(settings.remote_docker_config_folder, release_dir))))
 
     return release_dir
 
