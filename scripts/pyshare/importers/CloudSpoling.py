@@ -87,7 +87,7 @@ class AwsBatch:
             "image": "{aws_account}.dkr.ecr.eu-central-1.amazonaws.com/ndla/fetch_and_run".format(aws_account=aws_accounts["prod"]),
             "vcpus": 1,
             "memory": 512,
-            "command": shlex.split("cloudspoling.sh -F -D import-schemas/ -o import_schemas {}".format(self.env)),
+            "command": shlex.split("cloudspoling.sh -D import-schemas/ -o import_schemas {}".format(self.env)),
             "environment": [
                 {
                     "name": "NDLA_ENVIRONMENT",
