@@ -79,7 +79,7 @@ class Rules:
             yml = yaml.load(stream)
             if yml and yml["personal_roles"]:
                 roles = dict(yml["personal_roles"])
-                for key in roles.keys():
+                for key in list(roles.keys()):
                     item = roles[key]
                     user_roles = item.get("roles")
                     users = item.get("emails")
@@ -90,7 +90,7 @@ class Rules:
             yml = yaml.load(stream)
             if yml and yml["rules"]:
                 rules = dict(yml["rules"])
-                for rule_no in rules.keys():
+                for rule_no in list(rules.keys()):
                     item = rules[rule_no]
                     name = item.get("name")
                     script = item.get("script")
@@ -118,7 +118,7 @@ class Rules:
                     user_structure[email] = list(set(user_roles))
 
             role_list = []
-            for user in user_structure.keys():
+            for user in list(user_structure.keys()):
                 role_list.append("{email: '" + user + "', roles: " + str(user_structure[user]) + "}")
 
             rule.script = rule.script.replace("// Inserting generated list from role definitions here", ',\n      '.join(role_list))
@@ -185,7 +185,7 @@ class Rules:
         return all_match
 
     def __print_discrepancy(self, value, specified, registered):
-        print("{} misconfigured.\nRegistered value: \n{}\nSpecified value: \n{}".format(value, registered, specified))
+        print(("{} misconfigured.\nRegistered value: \n{}\nSpecified value: \n{}".format(value, registered, specified)))
 
     def __corresponding_registered_rule(self, rule):
         registered_rule = [reg_rule for reg_rule in self.registered_rules if reg_rule.get("name") == rule.name]
@@ -207,6 +207,6 @@ class Rules:
 
     def print_config(self):
         rules_response = self.auth0.get(self.rules_url).json()
-        print
-        print "Rules:"
-        print json.dumps(rules_response)
+        print()
+        print("Rules:")
+        print(json.dumps(rules_response))

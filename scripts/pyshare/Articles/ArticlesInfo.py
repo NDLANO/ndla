@@ -1,6 +1,6 @@
 from bs4 import BeautifulSoup
 from threading import Thread
-from urlparse import urlparse
+from urllib.parse import urlparse
 from itertools import groupby
 
 from ..ApiClients import ArticleApiInternClient, MigrationApiClient
@@ -18,7 +18,7 @@ class ArticlesInfo:
     def __init__(self, settings):
         self.task_name = settings["task"]
         if self.task_name not in self.tasks():
-            raise Exception("No task called '{}'. Must be one of {}".format(settings["task"], self.tasks().keys()))
+            raise Exception("No task called '{}'. Must be one of {}".format(settings["task"], list(self.tasks().keys())))
 
         if self._verify_settings(settings) > 0:
             raise Exception("Too many missing arguments")
@@ -50,12 +50,12 @@ class ArticlesInfo:
             host = urlparse(x).netloc
             return host not in ["h5p-test.ndla.no", None, ""]
 
-        urls = filter(not_h5p_or_empty, map(lambda x: x.attrs["data-url"], embeds))
+        urls = list(filter(not_h5p_or_empty, [x.attrs["data-url"] for x in embeds]))
         if not urls:
             return
 
         nid = urlparse(article["oldNdlaUrl"]).path.split("/")[-1]
-        subject_names = set(map(lambda x: x["title"], self.migration_cli.get_subjects_for_node(nid)))
+        subject_names = set([x["title"] for x in self.migration_cli.get_subjects_for_node(nid)])
 
         supported_lang = article["supportedLanguages"][0]
         supported_lang = supported_lang if supported_lang != "unknown" else "nb"
@@ -70,7 +70,7 @@ class ArticlesInfo:
     # input = {"key": [1, 2], "url": "https://url.no"}
     # transform_dict(input, "key") -> [{"key": 1, "url": "https://url.no"}, {"key": 2, "url": "https://url.no"}]
     def transform_dict(self, d, key):
-        return [dict(d.items() + [(key, v)]) for v in d[key]]
+        return [dict(list(d.items()) + [(key, v)]) for v in d[key]]
 
     def get_embed_list(self):
         results = self._querysearch("embed[data-resource='external'],embed[data-resource='iframe'],embed[data-resource='nrk']")
@@ -86,9 +86,9 @@ class ArticlesInfo:
         grouped_by_subject = groupby(sorted_urls, lambda x: x["subjects"])
 
         for subject, urls in grouped_by_subject:
-            print subject.encode("utf-8")
+            print(subject.encode("utf-8"))
             for url in urls:
-                print u"    {}, {}, {}".format(url["new_name_url"], url["nid"], url["embed_urls"])
+                print("    {}, {}, {}".format(url["new_name_url"], url["nid"], url["embed_urls"]))
 
     def _query_string_content(self, content, query):
         return BeautifulSoup(content, "html.parser").select(query)
@@ -105,7 +105,7 @@ class ArticlesInfo:
     def _querysearch(self, query_string, cb=None):
         total_articles = self.cli.get_article_dumps(0, 0)["totalCount"]
         page_size = 50
-        num_threads = (total_articles / page_size) + 1
+        num_threads = (total_articles // page_size) + 1
 
         results = [None]*num_threads
         threads = [Thread(target=self.query_search_articles_range, args=(query_string, page, page_size, results, page - 1)) for page in range(1, num_threads + 1)]
@@ -133,8 +133,8 @@ class ArticlesInfo:
     def querysearch(self):
         def print_cb(article, res):
             if self.verbose:
-                print "Matched in article with id {}: {}".format(article["id"], res)
+                print("Matched in article with id {}: {}".format(article["id"], res))
             else:
                 paths = ", ".join(map(self.get_html_path_to_tag, res))
-                print u"Found {} match(es) in {} article with id {}: {}".format(len(res), article["articleType"], article["id"], paths)
+                print("Found {} match(es) in {} article with id {}: {}".format(len(res), article["articleType"], article["id"], paths))
         self._querysearch(self.query_string, print_cb)

@@ -5,7 +5,7 @@ termcolor
 pytest
 docker-py
 bunch
-fabric<2.0
+fabric==2.4.0
 GitPython
 argparse
 requests

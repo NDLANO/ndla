@@ -1,9 +1,9 @@
 import requests
 import datetime as dt
-import cookielib
+import http.cookiejar
 
 
-class CookieBlocker(cookielib.CookiePolicy):
+class CookieBlocker(http.cookiejar.CookiePolicy):
     return_ok = set_ok = domain_return_ok = path_return_ok = lambda self, *args, **kwargs: False
     netscape = True
     rfc2965 = hide_cookie2 = False

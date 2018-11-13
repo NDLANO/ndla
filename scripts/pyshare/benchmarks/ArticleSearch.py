@@ -5,7 +5,7 @@ from termcolor import colored
 from tqdm import tqdm
 import random
 import datetime
-from Queue import Queue
+from queue import Queue
 import json
 from requests import Session
 from requests.adapters import HTTPAdapter
@@ -65,7 +65,7 @@ class ArticleSearch:
         url_and_code = "{} -> {} ".format(res.url, code)
         out = url_and_code + res.text[:20].encode('utf-8')
 
-        if res.status_code not in range(200, 300) or self.verbose:
+        if res.status_code not in list(range(200, 300)) or self.verbose:
             tqdm.write(out)
             self.results_to_log.put({'code': res.status_code, 'body': res.text})
 
@@ -77,7 +77,7 @@ class ArticleSearch:
 
         try:
             while True:
-                map(lambda bar: bar.refresh(), self.bars)
+                list(map(lambda bar: bar.refresh(), self.bars))
                 if self.rps > 0:
                     p.apply_async(search_article_api, (self.cli,), callback=self.__print_request)
                     self.sr_bar.update(1)
@@ -87,8 +87,8 @@ class ArticleSearch:
                     self.__update_rps()
                 idx += 1
         except KeyboardInterrupt:
-            map(lambda bar: bar.clear(), self.bars)
-            map(lambda bar: bar.close(), self.bars)
+            list(map(lambda bar: bar.clear(), self.bars))
+            list(map(lambda bar: bar.close(), self.bars))
 
             print("Closing thread pool...")
             p.close()

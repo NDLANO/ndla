@@ -1,4 +1,4 @@
-from ApiClientWithAuth import ApiClientWithAuth
+from .ApiClientWithAuth import ApiClientWithAuth
 from ..settings import auth_client_id, auth_client_secret
 
 class ApiClientBase(ApiClientWithAuth):

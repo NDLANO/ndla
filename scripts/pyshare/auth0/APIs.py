@@ -1,7 +1,7 @@
 import json
 
 import yaml
-from fabric.contrib.console import confirm
+from .. ndla_utils import confirm
 
 from .. import ndla_settings as settings
 from ..ndla_utils import warning_message, info_message, milestone_message
@@ -125,7 +125,7 @@ class APIs:
         return all_match
 
     def __print_discrepancy(self, value, specified, registered):
-        print("{} misconfigured.\nRegistered value: \n{}\nSpecified value: \n{}".format(value, registered, specified))
+        print(("{} misconfigured.\nRegistered value: \n{}\nSpecified value: \n{}".format(value, registered, specified)))
 
     def __corresponding_registered_api(self, api):
         registered_api = [reg_api for reg_api in self.registered_apis if reg_api.get("name") == api.name]
@@ -166,6 +166,6 @@ class APIs:
 
     def print_config(self):
         apis_response = self.auth0.get(self.apis_url).json()
-        print
-        print "Apis:"
-        print json.dumps(apis_response)
+        print()
+        print("Apis:")
+        print(json.dumps(apis_response))

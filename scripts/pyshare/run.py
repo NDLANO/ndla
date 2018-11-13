@@ -1,20 +1,20 @@
 #!/usr/bin/env python
 # coding=utf-8
 
-from __future__ import print_function
-from ndla_utils import env_folders, autocomplete, check_deploy_branch, cd
+
+from .ndla_utils import env_folders, autocomplete, check_deploy_branch, cd
 import random
 import socket
 import argparse
-import ssh_utils
+from . import ssh_utils
 import subprocess
-from ndla_utils import warning_message, info_message, milestone_message, error_message
-from componentinfo import ComponentInfo
-import ndla_settings as settings
+from .ndla_utils import warning_message, info_message, milestone_message, error_message
+from .componentinfo import ComponentInfo
+from . import ndla_settings as settings
 import os
 import sys
 import yaml
-import deploy
+from . import deploy
 
 
 def env_to_dict(env):
@@ -53,7 +53,7 @@ class PortToOpen(object):
 
 
 def get_ports_to_open(component, verbose=False):
-    avail_random_ports = range(10000, 20000)
+    avail_random_ports = list(range(10000, 20000))
     random.shuffle(avail_random_ports)
 
     def get_port(name):
@@ -119,7 +119,7 @@ def parse_args(args):
 def main(main_args):
     if '--complete' in main_args:
         def _env_folders():
-            return filter(lambda x: x != "local", env_folders())
+            return [x for x in env_folders() if x != "local"]
 
         print(' '.join(autocomplete(main_args[1:], {1: _env_folders()})))
         return 0

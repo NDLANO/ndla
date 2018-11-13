@@ -1,5 +1,5 @@
 from sys import exit
-from ApiClientBase import ApiClientBase
+from .ApiClientBase import ApiClientBase
 
 class TaxonomyApiClient(ApiClientBase):
     def __init__(self):

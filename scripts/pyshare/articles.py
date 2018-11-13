@@ -1,13 +1,13 @@
 import sys
 import argparse
-import ndla_utils
-from Articles import ArticlesInfo
+from . import ndla_utils
+from .Articles import ArticlesInfo
 
 def main(main_args):
     tasks = ArticlesInfo.tasks()
 
     if '--complete' in main_args:
-        print ' '.join(ndla_utils.autocomplete(main_args[1:], {1: tasks}))
+        print(' '.join(ndla_utils.autocomplete(main_args[1:], {1: tasks})))
         return
 
     else:

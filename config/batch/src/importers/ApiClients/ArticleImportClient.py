@@ -1,5 +1,5 @@
 import sys
-from ApiClientBase import InternApiClientBase
+from .ApiClientBase import InternApiClientBase
 from ..settings import intern_article_import_host, logger
 
 class ArticleImportInternClient(InternApiClientBase):

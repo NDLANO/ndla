@@ -1,1 +1,1 @@
-python -m pyshare.sitemap $1
+python3 -m pyshare.sitemap $1

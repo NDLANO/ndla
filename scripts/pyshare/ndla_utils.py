@@ -1,5 +1,5 @@
 # -*- coding: UTF-8 -*-
-from __future__ import print_function
+
 
 import csv
 import os
@@ -7,22 +7,20 @@ import random
 import string
 
 import datetime
-import fabric.api
 import sys
 import shlex
 import yaml
 import json
 import tempfile
-from ndla_settings import runtime_env, logger
-from subprocess import call
-from fabric.context_managers import shell_env, settings as f_settings
-from fabric.contrib.console import confirm
+from .ndla_settings import runtime_env, logger
+from subprocess import call, Popen, PIPE, STDOUT
+from fabric.connection import Connection
 from git import Repo
 from termcolor import colored
 from time import time
 from shutil import make_archive
 
-import ndla_settings as settings
+from . import ndla_settings as settings
 
 
 def get_local_bind_port(component):
@@ -73,8 +71,8 @@ def environment_state_path(environment):
 
 
 def get_all_local_components():
-    components_config = yaml.load(file(settings.local_docker_config_file, "r"))
-    return components_config["services"].keys()
+    components_config = yaml.load(open(settings.local_docker_config_file, "r"))
+    return list(components_config["services"].keys())
 
 
 def get_all_aws_components():
@@ -108,29 +106,28 @@ def generate_batch_zip(paths_file, zip_target):
     call(shlex.split("rm -rf {}".format(release_dir)))
 
 
-def run_local(command, env_vars=None):
+def run_local(command, env_vars=None, print_stderr=False):
     if not env_vars:
         env_vars = {}
+    stderr_pipe = STDOUT if print_stderr else PIPE
+    proc = Popen(shlex.split(command), stdout=PIPE, stderr=stderr_pipe, env={**os.environ, **env_vars})
 
-    with shell_env(**env_vars):
-        output = fabric.api.local(command, capture=True)
-
+    output = proc.stdout.read().decode("utf-8")
     print(output)
     return output
 
 # host_string with format user@host:port
 def run_remote(command, host_string):
-    with f_settings(host_string="{}".format(host_string)):
-        output = fabric.api.run(command)
-    return output
+    with Connection(host_string) as c:
+        return c.run(command).stdout
 
 
 def password_with_length(length):
-    return ''.join(random.choice(string.ascii_letters + string.digits) for _ in range(length))
+    return ''.join(random.choice(string.ascii_letters + string.digits) for _ in list(range(length)))
 
 
 def fail_with_message(message):
-    print(colored(u">>> {}".format(message), "red"))
+    print(colored(">>> {}".format(message), "red"))
     exit(1)
 
 
@@ -138,28 +135,28 @@ def error_message(message):
     if logger is not None:
         logger.error(message)
     else:
-        print(colored(u">>> {}".format(message), "red"))
+        print(colored(">>> {}".format(message), "red"))
 
 
 def milestone_message(message):
     if logger is not None:
         logger.info(message)
     else:
-        print(colored(u">>> {}".format(message), "green"))
+        print(colored(">>> {}".format(message), "green"))
 
 
 def warning_message(message):
     if logger is not None:
         logger.warn(message)
     else:
-        print(colored(u">>> {}".format(message), "yellow"))
+        print(colored(">>> {}".format(message), "yellow"))
 
 
 def info_message(message):
     if logger is not None:
         logger.info(message)
     else:
-        print(colored(u">>> {}".format(message), "white"))
+        print(colored(">>> {}".format(message), "white"))
 
 
 def print_json(message, verbose):
@@ -177,7 +174,7 @@ class cd:
 
     def __exit__(self, etype, value, traceback):
         if self.verbose:
-            info_message(u"Leaving directory {}".format(self.path))
+            info_message("Leaving directory {}".format(self.path))
         os.chdir(self.old_path)
 
     def __create_if_not_exists(self):
@@ -186,7 +183,7 @@ class cd:
 
     def __enter__(self):
         if self.verbose:
-            info_message(u"Entering directory {}".format(self.path))
+            info_message("Entering directory {}".format(self.path))
         if self.create_if_not_exists:
             self.__create_if_not_exists()
 
@@ -242,7 +239,7 @@ class ProgressReport:
 # If the user passes an empty line, default is returned
 def get_selection(message, start, end, default=0):
     print("{} ({}-{})[{}]:".format(message, start, end, default), end=' ')
-    selection = raw_input()
+    selection = input()
     selection = default if len(selection) == 0 else int(selection)
 
     if selection > end or selection < start:
@@ -261,7 +258,7 @@ def __row_to_dict(row, headers):
             header_indexes[h] += [idx]
 
     result = {}
-    for header in header_indexes.keys():
+    for header in list(header_indexes.keys()):
         if len(header_indexes[header]) > 1:
             result[header] = [row[idx] for idx in header_indexes[header]]
         else:
@@ -282,7 +279,7 @@ def __row_to_dict(row, headers):
 def read_csv_file(filename):
     with open(filename) as f:
         reader = csv.reader(f)
-        rows = [map(lambda x: x.decode("utf-8").strip(), row) for row in reader]
+        rows = [[x.decode("utf-8").strip() for x in row] for row in reader]
         headers = rows.pop(0)
 
         return [__row_to_dict(row, headers) for row in rows]
@@ -301,12 +298,16 @@ def get_ndla_source_host(env):
 #     * bye
 #         * still there?
 # * hello?
-def print_bullet_list(lst, stream=sys.stdout, bullet_string=u"* ", depth=0):
+def print_bullet_list(lst, stream=sys.stdout, bullet_string="* ", depth=0):
     for ent in lst:
         if isinstance(ent, list):
             print_bullet_list(ent, stream=stream, bullet_string=bullet_string, depth=depth + 1)
             continue
 
-        bullet_point = u"{indent}{bullet}{data}".format(indent=u" " * (depth * 4), bullet=bullet_string, data=ent)
+        bullet_point = "{indent}{bullet}{data}".format(indent=" " * (depth * 4), bullet=bullet_string, data=ent)
         print(bullet_point, file=stream)
 
+def confirm(msg, default=False):
+    default_str = "y" if default else "n"
+    res = input("{msg} [y/N]({default}): ".format(msg=msg, default=default_str)).lower()
+    return res == "yes" or res == "y" or default

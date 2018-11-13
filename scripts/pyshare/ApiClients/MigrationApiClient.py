@@ -19,7 +19,7 @@ class MigrationApiClient:
             migration_yaml_file = "{}/migration-api.yml".format(remote_docker_config_folder)
             with open(migration_yaml_file, "r") as f:
                 config = yaml.load(f)
-                environment = {key: value for key, value in map(lambda x: x.split("="), config["migration-api"]["environment"])}
+                environment = {key: value for key, value in [x.split("=") for x in config["migration-api"]["environment"]]}
                 return environment["USER"], environment["PASSWORD"]
         else:
             return environ.get("MIGRATION_USER", "knowit-migration"), environ.get("MIGRATION_PASSWORD")

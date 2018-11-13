@@ -1,11 +1,11 @@
 import sys
 import argparse
 
-import ndla_settings as settings
-from ndla_utils import milestone_message, error_message, env_folders, autocomplete, check_deploy_branch
-from ssh_utils import NDLASSHTunnel
-from Terraform import TerraformOutput
-from gateway import Consumers, Routing, ApiGateway
+from . import ndla_settings as settings
+from .ndla_utils import milestone_message, error_message, env_folders, autocomplete, check_deploy_branch
+from .ssh_utils import NDLASSHTunnel
+from .Terraform import TerraformOutput
+from .gateway import Consumers, Routing, ApiGateway
 
 class Mocktunnel:
     def __init__(self):
@@ -96,15 +96,15 @@ def main(main_args):
         """.format(prog=prog),
             formatter_class=argparse.RawDescriptionHelpFormatter
         )
-        parser.add_argument('command', help='|'.join(available_commands.keys()))
+        parser.add_argument('command', help='|'.join(list(available_commands.keys())))
         parser.add_argument('env', help='environment')
         parser.add_argument("-p", "--pretty", action="store_true", help="Pretty print json")
         parser.add_argument("-f", "--force", action="store_true", help="Forces migration if gateway not running")
         return parser.parse_args(args)
 
     if '--complete' in main_args:
-        available_values = {1: available_commands.keys(), 2: available_envs}
-        print ' '.join(autocomplete(main_args[1:], available_values))
+        available_values = {1: list(available_commands.keys()), 2: available_envs}
+        print(' '.join(autocomplete(main_args[1:], available_values)))
         return
     else:
         check_deploy_branch()

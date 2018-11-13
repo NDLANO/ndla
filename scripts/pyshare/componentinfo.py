@@ -1,7 +1,7 @@
 # coding=utf-8
 import os
 
-import ndla_settings as settings
+from . import ndla_settings as settings
 
 
 class ComponentInfo(object):

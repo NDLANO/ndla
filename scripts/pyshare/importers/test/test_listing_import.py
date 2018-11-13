@@ -75,7 +75,7 @@ class ListingImportTest(unittest.TestCase):
             "Labels for \"fyll inn selv\" gobble gobble": "",
             "Labels for \"\" gobble gobble": "random, labels, go, here",
             "Tittel": "agurk",
-            u"bilde url hvis ikke f\u00f8rste fra artikkel brukes, evt. nytt utsnitt": ""
+            "bilde url hvis ikke f\u00f8rste fra artikkel brukes, evt. nytt utsnitt": ""
         }
 
         expected = [

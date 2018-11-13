@@ -4,9 +4,9 @@ import argparse
 import sys
 import glob
 from os import path
-from importers import *
-from mapping import *
-from ndla_utils import autocomplete, check_deploy_branch
+from .importers import *
+from .mapping import *
+from .ndla_utils import autocomplete, check_deploy_branch
 
 
 def main(main_args):
@@ -25,7 +25,7 @@ def main(main_args):
     }
 
     if '--complete' in main_args:
-        print (' '.join(autocomplete(main_args[1:], {1: tasks.keys()})))
+        print((' '.join(autocomplete(main_args[1:], {1: list(tasks.keys())}))))
         return
 
     else:
@@ -33,7 +33,7 @@ def main(main_args):
 
     def parse_arguments():
         parser = argparse.ArgumentParser(description='Import all nodes in a subject')
-        parser.add_argument("task", help="The task to perform (%s)" % (" or ".join(tasks.keys())))
+        parser.add_argument("task", help="The task to perform (%s)" % (" or ".join(list(tasks.keys()))))
         parser.add_argument("environment", help="The target environment")
 
         group = parser.add_mutually_exclusive_group()
@@ -58,14 +58,14 @@ def main(main_args):
             types_to_import = importable_article_types
         elif args.type:
             if args.type not in importable_article_types:
-                print("Unknown node type %s. Valid types are '%s'" % (args.type, ", ".join(importable_article_types)))
+                print(("Unknown node type %s. Valid types are '%s'" % (args.type, ", ".join(importable_article_types))))
                 sys.exit(1)
             types_to_import = [args.type]
         else:
             types_to_import = ArticleImporter.importable_article_types
 
-        if args.task not in tasks.keys():
-            print("Unknown task. Must be one of", tasks.keys())
+        if args.task not in list(tasks.keys()):
+            print(("Unknown task. Must be one of", list(tasks.keys())))
             sys.exit(1)
 
         if args.task == 'import_articles' and args.subject_id is None and args.file is None and args.node_id is None and not args.reimport_all and not args.directory:

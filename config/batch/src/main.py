@@ -1,10 +1,10 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 
 import argparse
 import sys
 import glob
 from os import path
-from importers import SchemaImporter
+from .importers import SchemaImporter
 
 def main():
     def parse_arguments():
@@ -20,7 +20,7 @@ def main():
 
         files = []
         directory = args.directory or "."
-        print "dir:", directory
+        print("dir:", directory)
         if not path.isdir(directory):
             raise Exception("'{}' is not a directory".format(directory))
         files = glob.glob("{}/*.[tc]sv".format(directory))

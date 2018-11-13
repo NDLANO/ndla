@@ -1,17 +1,17 @@
 #!/usr/bin/env python
 
-import Queue
-import fabric.api
+import queue
+from fabric import Connection
 import os
 import requests
 import sys
 import tabulate
 from termcolor import colored
 from threading import Thread
-import ndla_settings as settings
-import ssh_utils
-from ndla_utils import warning_message
-from s3 import S3
+from . import ndla_settings as settings
+from . import ssh_utils
+from .ndla_utils import warning_message
+from .s3 import S3
 
 __USER = "ndla"
 __SCRIPT_FILE = "jumpserver_docker_version.py"
@@ -28,11 +28,11 @@ def __construct_output_string_list(container_info_string, server_dict):
     container_info_dict = {
         x[0]: x[1].split(':')[1]  # Use only sha-1
         for x in
-        [map(str.strip, x.split('\t')) for x in container_info_string.split('\n')]
+        [list(map(str.strip, x.split('\t'))) for x in container_info_string.split('\n')]
     }
 
     # Loop through all servers, instead of the result IPs, in case one or more containers didn't respond.
-    for ip in server_dict.keys():
+    for ip in list(server_dict.keys()):
         if ip in container_info_dict:
             version = container_info_dict[ip]
         else:
@@ -90,7 +90,7 @@ def __get_commit_message(i, long_name, sha, queue):
 
 def __append_all_commit_messages(string_list):
     threads = []
-    queue = Queue.Queue()
+    queue = queue.Queue()
 
     for i, (name, i_id, ip, version) in enumerate(string_list):
         t = Thread(target=__get_commit_message, args=(i, name, version, queue))
@@ -123,7 +123,7 @@ def __get_release_date(i, component, env_name, sha, queue):
 
 def __append_all_release_dates(string_list, env_name):
     threads = []
-    queue = Queue.Queue()
+    queue = queue.Queue()
 
     for i, (name, i_id, ip, version) in enumerate(string_list):
         t = Thread(target=__get_release_date, args=(i, name, env_name, version, queue))
@@ -142,10 +142,10 @@ def get_container_versions(env_name, with_commit_message, release_date, componen
     jumpserver = ssh_utils.find_jumpserver(servers)
 
     if components and not "all" in components:
-        servers = filter(lambda x: x["name"] in components, servers)
+        servers = [x for x in servers if x["name"] in components]
 
     server_dict = {x["private_ip"]: x for x in servers}
-    ip_args = ' '.join(server_dict.keys())
+    ip_args = ' '.join(list(server_dict.keys()))
 
     jumpserver_script_location = "/home/{}/{}".format(__USER, __SCRIPT_FILE)
     host_string = "{}@{}".format(__USER, jumpserver["public_ip"])
@@ -153,9 +153,8 @@ def get_container_versions(env_name, with_commit_message, release_date, componen
     # Connect to the jumpserver, and call the script with all current private IPs as arguments.
     # The result is a string containing the container version for all IPs.
     # This assumes only one container per server.
-    with fabric.api.settings(host_string=host_string),\
-            fabric.api.hide("running", "output"):
-        container_info_string = fabric.api.run("python {} {}".format(jumpserver_script_location, ip_args))
+    with Connection(host_string) as c:
+        container_info_string = c.run("python {} {}".format(jumpserver_script_location, ip_args)).stdout
 
     output_string_list = __construct_output_string_list(container_info_string, server_dict)
     extra_headers = []
@@ -175,7 +174,7 @@ def get_container_versions(env_name, with_commit_message, release_date, componen
         extra_headers = ["COMMIT_MESSAGE", "COMMIT_DATE"]
 
     formatted_output_string = __format_output_string(output_string_list, extra_headers)
-    print formatted_output_string
+    print(formatted_output_string)
 
 
 if __name__ == '__main__':

@@ -80,7 +80,7 @@ class Hooks:
             yml = yaml.load(stream)
             if yml and yml["system_roles"]:
                 roles = dict(yml["system_roles"])
-                for key in roles.keys():
+                for key in list(roles.keys()):
                     item = roles[key]
                     client_roles = item.get("roles")
                     clients = item.get("client_names")
@@ -123,7 +123,7 @@ class Hooks:
             yml = yaml.load(stream)
             if yml and yml["clients"]:
                 clients = dict(yml["clients"])
-                for client_name in clients.keys():
+                for client_name in list(clients.keys()):
                     item = clients[client_name]
                     names.append(item.get("name"))
         return names
@@ -142,7 +142,7 @@ class Hooks:
                     client_structure[client_name] = list(set(client_roles))
 
             role_list = []
-            for client_name in client_structure.keys():
+            for client_name in list(client_structure.keys()):
                 role_list.append("{client_name: '" + client_name + "', roles: " + str(client_structure[client_name]) + "}")
 
             hook.script = hook.script.replace("// Inserting generated list from role definitions here", ',\n      '.join(role_list))
@@ -211,7 +211,7 @@ class Hooks:
         return all_match
 
     def __print_discrepancy(self, value, specified, registered):
-        print("{} misconfigured.\nRegistered value: \n{}\nSpecified value: \n{}".format(value, registered, specified))
+        print(("{} misconfigured.\nRegistered value: \n{}\nSpecified value: \n{}".format(value, registered, specified)))
 
     def __corresponding_registered_hook(self, hook):
         registered_hook = [reg_hook for reg_hook in self.registered_hooks if reg_hook.get("jtn") == hook.name]
@@ -229,7 +229,7 @@ class Hooks:
 
     def print_config(self):
         hook_names = self.wt.get_hook_names()
-        print
+        print()
         for hook_name in hook_names:
-            print "Hook name: " + hook_name
-            print json.dumps(self.wt.get_hook_info(hook_name))
+            print("Hook name: " + hook_name)
+            print(json.dumps(self.wt.get_hook_info(hook_name)))

@@ -40,7 +40,7 @@ class ApiGateway(object):
         while attempt <= number_of_tries:
             try:
                 if requests.get(self.api_gateway_url("/status"), timeout=1).status_code == 200:
-                    print ""
+                    print("")
                     return
                 else:
                     attempt += wait_and_show_progress()
@@ -58,15 +58,15 @@ class ApiGateway(object):
         with open(settings.kong_config_file, 'r') as stream:
             yml = yaml.load(stream)
             if yml and yml["kong"]:
-                version = unicode(yml["kong"].get("version"))
+                version = str(yml["kong"].get("version"))
 
         deployed = 0 if force else self.get("/").json()["version"]
 
         if deployed < version:
-            print "Migrating kong version from {} to {}".format(deployed, version)
+            print("Migrating kong version from {} to {}".format(deployed, version))
             self._run_kong_migrations(environment, version)
         else:
-            print "Kong version not changed."
+            print("Kong version not changed.")
 
     def _run_kong_migrations(self, environment, version):
         secrets = self._get_secrets(environment)

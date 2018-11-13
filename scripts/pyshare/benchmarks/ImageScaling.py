@@ -19,10 +19,10 @@ class ImageScaling:
         def get_image_url(page):
             res = cli.search_images(page=page, page_size=100, sort="-id")
             if res:
-                return map(lambda r: r["previewUrl"], res["results"])
+                return [r["previewUrl"] for r in res["results"]]
 
         p = Pool(10)
-        list_of_url_lists = p.map(get_image_url, range(1, 100))
+        list_of_url_lists = p.map(get_image_url, list(range(1, 100)))
         p.close()
 
         return [url for url_list in list_of_url_lists if url_list for url in url_list]
@@ -46,9 +46,9 @@ class ImageScaling:
         urls = self.urls
         widths = list(range(100, 1500, 100))
 
-        print("Using {} threads".format(self.threads))
+        print(("Using {} threads".format(self.threads)))
         p = Pool(self.threads)
 
         start = time.time()
         list(tqdm(p.imap(lambda url: self.fetch_img_variations(url, widths), urls), total=len(urls)))
-        print("Downloaded {} images with {} different widths. Total {} images in {:.1f} seconds" .format(len(urls), len(widths), len(widths)*len(urls), time.time() - start))
+        print(("Downloaded {} images with {} different widths. Total {} images in {:.1f} seconds" .format(len(urls), len(widths), len(widths)*len(urls), time.time() - start)))

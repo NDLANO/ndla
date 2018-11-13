@@ -69,10 +69,10 @@ class Routing(object):
     def print_routing(self, pretty):
         self.api_gateway.wait_for_api_gateway_to_become_available()
         response = self.api_gateway.get("/services").json()
-        print "Services:"
+        print("Services:")
         print_json(response, pretty)
         response = self.api_gateway.get("/routes").json()
-        print "Routes:"
+        print("Routes:")
         print_json(response, pretty)
 
     def setup_routing(self):
@@ -100,14 +100,14 @@ class Routing(object):
             self.create_service(service_key)
 
     def endpoints_from_routes(self):
-        return {route.service_name: "http://{}.ndla-local".format(route.service_name) for route in self.routes.values()}
+        return {route.service_name: "http://{}.ndla-local".format(route.service_name) for route in list(self.routes.values())}
 
     def read_service_list(self):
         with open(settings.kong_config_file, 'r') as stream:
             yml = yaml.load(stream)
             if yml and yml["services"]:
                 services = dict(yml["services"])
-                for service_name in services.keys():
+                for service_name in list(services.keys()):
                     item = services[service_name]
                     prod_enabled = item.get("prod-enabled")
                     host = "{}.ndla-local".format(service_name) if service_name != "response_caching" else "localhost"
@@ -121,10 +121,10 @@ class Routing(object):
             if not routes:
                 return
 
-            for service_name in routes.keys():
+            for service_name in list(routes.keys()):
                 service = routes[service_name]
                 cors_allowed = service.get("allow-cors", True)
-                for route_name in service.keys():
+                for route_name in list(service.keys()):
                     route = service[route_name]
                     if type(route) is not dict: # Do not pick up prod-enabled as api
                         continue
@@ -154,7 +154,7 @@ class Routing(object):
                 service_name, create_service.status_code, create_service.json()))
         main_service_id = create_service.json()["id"]
 
-        routes = {k: v for k, v in self.routes.iteritems() if v.service_name == service_name}.values()
+        routes = list({k: v for k, v in iter(self.routes.items()) if v.service_name == service_name}.values())
 
         for routing_details in routes:
             if routing_details.response_caching:
@@ -252,6 +252,6 @@ class Routing(object):
         return None
 
     def services_names_in_environment(self):
-        service_names = {k: v for k, v in self.services.iteritems() if v.enabled_for_environment(self.env_name)}.keys()
+        service_names = list({k: v for k, v in iter(self.services.items()) if v.enabled_for_environment(self.env_name)}.keys())
         service_names.remove("response_caching")
         return ["response_caching"] + service_names # response_caching ***MUST*** to be created first

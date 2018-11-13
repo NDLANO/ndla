@@ -34,11 +34,11 @@ class Consumers:
     def print_consumers(self, pretty):
         self.api_gateway.wait_for_api_gateway_to_become_available()
         response = self.api_gateway.get("/consumers").json()
-        print "Consumers:"
+        print("Consumers:")
         print_json(response, pretty)
 
         response = self.api_gateway.get("/plugins").json()
-        print "Plugins:"
+        print("Plugins:")
         print_json(response, pretty)
 
     def setup_consumers(self):
@@ -64,7 +64,7 @@ class Consumers:
             yml = yaml.load(stream)
             if yml and yml["consumers"]:
                 consumers = dict(yml["consumers"])
-                for consumer_name in consumers.keys():
+                for consumer_name in list(consumers.keys()):
                     item = consumers[consumer_name]
                     client_id = item.get("client_id")
                     client_secret = item.get("client_secret")

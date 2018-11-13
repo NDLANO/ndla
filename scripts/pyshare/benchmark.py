@@ -2,8 +2,8 @@
 
 import argparse
 import sys
-from ndla_utils import autocomplete, check_deploy_branch
-from benchmarks import ImageScaling, ArticleSearch
+from .ndla_utils import autocomplete, check_deploy_branch
+from .benchmarks import ImageScaling, ArticleSearch
 
 
 def main(main_args):
@@ -13,7 +13,7 @@ def main(main_args):
     }
 
     if '--complete' in main_args:
-        print (' '.join(autocomplete(main_args[1:], {1: tasks.keys()})))
+        print((' '.join(autocomplete(main_args[1:], {1: list(tasks.keys())}))))
         return
 
     else:
@@ -21,7 +21,7 @@ def main(main_args):
 
     def parse_arguments():
         parser = argparse.ArgumentParser(description='Benchmark ndla services')
-        parser.add_argument("task", help="The task to perform (%s)" % (" or ".join(tasks.keys())))
+        parser.add_argument("task", help="The task to perform (%s)" % (" or ".join(list(tasks.keys()))))
         parser.add_argument("environment", help="The target environment")
         parser.add_argument("-v", "--verbose", action="store_true", help="More verbose logging")
 
@@ -36,7 +36,7 @@ def main(main_args):
         args = parser.parse_args(main_args[1:])
 
         if args.task not in tasks:
-            print("task must be one of {}. was {}".format(", ".join(tasks.keys()), args.task))
+            print(("task must be one of {}. was {}".format(", ".join(list(tasks.keys())), args.task)))
             sys.exit(1)
 
         settings = {

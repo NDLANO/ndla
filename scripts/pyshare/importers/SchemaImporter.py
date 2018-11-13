@@ -3,7 +3,7 @@
 import csv
 import os
 import shutil
-from urlparse import urlparse
+from urllib.parse import urlparse
 import datetime
 from uuid import uuid4
 
@@ -11,9 +11,9 @@ from ..ApiClients import MigrationApiClient, ArticleImportInternClient, Learning
 from ..mapping import TaxonomyMapping
 from ..ndla_utils import fail_with_message, cd, info_message, error_message
 from ..ndla_settings import runtime_env
-from ArticleImporter import ArticleImporter, ImportErrorReportGenerator
-from LearningpathImporter import LearningpathImporter
-from ImportResult import ImportResult
+from .ArticleImporter import ArticleImporter, ImportErrorReportGenerator
+from .LearningpathImporter import LearningpathImporter
+from .ImportResult import ImportResult
 from ..s3 import S3
 
 
@@ -34,7 +34,7 @@ class SchemaImporter:
 
     def start(self):
         if self.__files:
-            statuses = self.__import_from_file_list(map(os.path.abspath, self.__files)) # get absolute path of the files
+            statuses = self.__import_from_file_list(list(map(os.path.abspath, self.__files))) # get absolute path of the files
         else:
             fail_with_message("A path to a file or a directory containing import schemas must be specified")
             return
@@ -92,13 +92,13 @@ class SchemaImporter:
         def entry_is_valid(e):
             return is_int(e["nid"]) and e["Import"].lower() == "x"
 
-        valid_entries = filter(entry_is_valid, csv)
+        valid_entries = list(filter(entry_is_valid, csv))
         lps = [lp for lp in valid_entries if lp["type"] == "læringssti"]
         arts = [a for a in valid_entries if a["type"] != "læringssti"]
         return {"learningpaths": lps, "articles": arts}
 
     def __import_from_file_list(self, files):
-        info_message(u"Importing articles from files {}".format(self.__files))
+        info_message("Importing articles from files {}".format(self.__files))
         import_status = []
 
         with cd(self.__env, verbose=True, create_if_not_exists=True):
@@ -124,15 +124,15 @@ class SchemaImporter:
                         ImportErrorReportGenerator({"file": exceptions_file, "output-file": out_file}).start()
                         if runtime_env != "local" and runtime_env == self.__env:
                             self.s3.upload_file(out_file, self.job_name + "/" + out_file, "text/plain; charset=utf-8")
-                    except Exception, e:
+                    except Exception as e:
                         error_message("Failed to generate error report: {}".format(e))
 
         return import_status
 
     def __import_from_csv_file(self, csv_file, links_file, logs_file, exceptions_file):
         nodes_to_import = self.__get_node_ids_from_file(csv_file)
-        articles = map(lambda x: x["nid"], nodes_to_import["articles"])
-        learningpaths = map(lambda x: x["nid"], nodes_to_import["learningpaths"])
+        articles = [x["nid"] for x in nodes_to_import["articles"]]
+        learningpaths = [x["nid"] for x in nodes_to_import["learningpaths"]]
 
         article_cli = ArticleImportInternClient(self.__env, self.__force_update_articles, self.__import_id)
         learningpath_cli = LearningpathInternApiClient(self.__env)

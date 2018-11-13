@@ -1,7 +1,7 @@
 import json
 import magic
 import os
-from ApiClientBase import ApiClientBase
+from .ApiClientBase import ApiClientBase
 
 
 class ImageApiClient(ApiClientBase):

@@ -1,4 +1,4 @@
-from ApiClientBase import InternApiClientBase
+from .ApiClientBase import InternApiClientBase
 
 class AudioApiInternClient(InternApiClientBase):
     def __init__(self, env):

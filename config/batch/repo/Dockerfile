@@ -1,9 +1,8 @@
 FROM amazonlinux:latest
-RUN yum -y install which wget unzip aws-cli
+RUN yum -y install which wget unzip aws-cli python3 python3-pip
 WORKDIR /tmp
-RUN wget https://bootstrap.pypa.io/2.6/get-pip.py
 ADD requirements.txt /tmp/requirements.txt
-RUN python /tmp/get-pip.py && pip install -r requirements.txt
+RUN pip3 install -r requirements.txt
 ADD fetch_and_run.sh /usr/local/bin/fetch_and_run.sh
 RUN chmod 555 /usr/local/bin/fetch_and_run.sh
 USER nobody

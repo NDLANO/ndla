@@ -2,8 +2,8 @@
 
 import sys
 import argparse
-from sitemaps import Sitemap
-from ndla_utils import env_folders, autocomplete, check_deploy_branch
+from .sitemaps import Sitemap
+from .ndla_utils import env_folders, autocomplete, check_deploy_branch
 
 
 def generate_sitemaps(args):
@@ -14,9 +14,9 @@ def generate_sitemaps(args):
 def main(args):
     if '--complete' in args:
         def _env_folders():
-            return filter(lambda x: x != "local", env_folders())
+            return [x for x in env_folders() if x != "local"]
 
-        print ' '.join(autocomplete(args[1:], {1: _env_folders()}))
+        print(' '.join(autocomplete(args[1:], {1: _env_folders()})))
         return 0
 
     else:

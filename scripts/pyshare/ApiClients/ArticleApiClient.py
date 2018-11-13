@@ -1,4 +1,4 @@
-from ApiClientBase import ApiClientBase, InternApiClientBase
+from .ApiClientBase import ApiClientBase, InternApiClientBase
 from ..ndla_utils import fail_with_message
 
 

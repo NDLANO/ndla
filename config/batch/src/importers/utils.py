@@ -1,9 +1,9 @@
-from __future__ import print_function
+
 import datetime
 from time import time
 import os
 import sys
-from settings import logger
+from .settings import logger
 
 class cd:
     def __init__(self, path, verbose=False, create_if_not_exists=False):
@@ -13,7 +13,7 @@ class cd:
 
     def __exit__(self, etype, value, traceback):
         if self.verbose:
-            logger.info(u"Leaving directory {}".format(self.path))
+            logger.info("Leaving directory {}".format(self.path))
         os.chdir(self.old_path)
 
     def __create_if_not_exists(self):
@@ -22,7 +22,7 @@ class cd:
 
     def __enter__(self):
         if self.verbose:
-            logger.info(u"Entering directory {}".format(self.path))
+            logger.info("Entering directory {}".format(self.path))
         if self.create_if_not_exists:
             self.__create_if_not_exists()
 
@@ -82,13 +82,13 @@ class ProgressReport:
 #     * bye
 #         * still there?
 # * hello?
-def print_bullet_list(lst, stream=sys.stdout, bullet_string=u"* ", depth=0):
+def print_bullet_list(lst, stream=sys.stdout, bullet_string="* ", depth=0):
     for ent in lst:
         if isinstance(ent, list):
             print_bullet_list(ent, stream=stream, bullet_string=bullet_string, depth=depth + 1)
             continue
 
-        bullet_point = u"{indent}{bullet}{data}".format(indent=u" " * (depth * 4), bullet=bullet_string, data=ent)
+        bullet_point = "{indent}{bullet}{data}".format(indent=" " * (depth * 4), bullet=bullet_string, data=ent)
         print(bullet_point.encode("utf-8"), file=stream)
 
 def ndla_frontend_host():

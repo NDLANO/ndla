@@ -1,4 +1,4 @@
-from ApiClientBase import InternApiClientBase
+from .ApiClientBase import InternApiClientBase
 
 
 class LearningpathInternApiClient(InternApiClientBase):
@@ -15,7 +15,7 @@ class LearningpathInternApiClient(InternApiClientBase):
         response = self.post("/intern/import/{}".format(node_id), None)
         if response.status_code == 200:
             return response.json()
-        raise Exception(u"Failed to import node {}: HTTP status code={}, message from server={}".format(
+        raise Exception("Failed to import node {}: HTTP status code={}, message from server={}".format(
             node_id, response.status_code, response.text))
 
     def get_languages(self, id):
