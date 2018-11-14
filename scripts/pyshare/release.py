@@ -8,6 +8,9 @@ import sys
 import tempfile
 import subprocess
 import shlex
+import shutil
+import random
+import string
 from tabulate import tabulate
 from zipfile import ZipFile
 
@@ -47,8 +50,11 @@ def _release_migration_api(release_dir, head_commit_id):
     os.chdir(oldcwd)
 
 def _create_new_release_directory():
-    release_dir = tempfile.mkdtemp()
-    subprocess.call(shlex.split("cp -r {}/* {}/".format(settings.codedeploy_path, release_dir)))
+    tempdir = tempfile.gettempdir()
+    target_dir = ''.join(random.choices(string.ascii_uppercase + string.digits, k=20))
+    release_dir = "{}{}".format(tempdir, target_dir)
+
+    shutil.copytree(settings.codedeploy_path, "{}/".format(release_dir))
     return release_dir
 
 def _prepare_release(component, component_dir, release_name):
@@ -68,8 +74,8 @@ def _prepare_release(component, component_dir, release_name):
             f.write("TAG=%s\n" % release_name)
             f.write("COMPONENT_NAME=%s\n" % (component))
 
-        subprocess.call(shlex.split(("cp {}.yml {}/docker-compose.yml".format(os.path.join(settings.remote_docker_config_folder, component), release_dir))))
-        subprocess.call(shlex.split(("cp {}/standard-component.yml {}/standard-component.yml".format(settings.remote_docker_config_folder, release_dir))))
+        subprocess.call(shlex.split("cp {}.yml {}/docker-compose.yml".format(os.path.join(settings.remote_docker_config_folder, component), release_dir)))
+        subprocess.call(shlex.split("cp {}/standard-component.yml {}/standard-component.yml".format(settings.remote_docker_config_folder, release_dir)))
 
     return release_dir
 
