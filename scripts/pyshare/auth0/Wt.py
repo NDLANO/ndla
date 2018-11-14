@@ -67,4 +67,4 @@ class Wt:
                               "--name {}".format(wt_compiler, auth0_extension, auth0_extension_name, name))
 
         p = Popen(command, stdin=PIPE)
-        p.communicate(script)
+        p.communicate(bytes(script, "utf-8"))
