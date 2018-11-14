@@ -158,17 +158,17 @@ class FrontpageImporter:
         api_data["goTo"] = [] # only temporary until more fields are supported
 
         if existing_subject_id:
-            info_message("{} has been imported before ({}). Updating".format(api_data["name"].decode("utf-8"), existing_subject_id["id"]))
+            info_message("{} has been imported before ({}). Updating".format(api_data["name"], existing_subject_id["id"]))
             resp = self.client.update_subject_page(existing_subject_id["id"], api_data)
         else:
-            info_message("Creating new subject page for {}".format(api_data["name"].decode("utf-8")))
+            info_message("Creating new subject page for {}".format(api_data["name"]))
             resp = self.client.create_subject_page(api_data)
 
         if resp.status_code != 200:
             fail_with_message("Failed to import from schema {} ({}): {}".format(csv_file, resp.status_code, resp.text))
             return
         else:
-            milestone_message("Successfully imported subject from schema {}: {}".format(csv_file.decode("utf-8"), resp.json()["id"]))
+            milestone_message("Successfully imported subject from schema {}: {}".format(csv_file, resp.json()["id"]))
             existing_subject_id["id"] = resp.json()["id"]
 
         self.__update_frontpage_links(taxonomy_subject, resp.json().get("id", existing_subject_id["id"]), self.__get_category(data), api_data["filters"])
