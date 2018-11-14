@@ -1,6 +1,6 @@
 # Creates users and appropriate policies for all submitted usernames. Only in environment "test"
 
-variable "usernames" { default = ["rst" , "kes" , "hennar", "christian.peter", "oma", "tmg", "sebjar", "jonnat", "torgeha", "gv"] }
+variable "usernames" { default = ["rst" , "kes" , "hennar", "christian.peter", "oma", "tmg", "sebjar", "jonnat", "torgeha", "gv", "capthomas"] }
 
 resource "aws_iam_user" "users" {
   count = "${var.env_name == "test" ? length(var.usernames) : 0}"
