@@ -195,7 +195,7 @@ class ImportErrorReportGenerator:
     def get_error_msg(self, msg):
         dict_msg = None
         if "server={" in msg:
-            js = msg[msg.index("server={") + 7:-1].decode("string-escape")
+            js = bytes(msg[msg.index("server={") + 7:-1], "utf-8").decode("unicode_escape")
             dict_msg = json.loads(js)
         elif "Body was {" in msg:
             js = msg[msg.index("Body was {") + 9:]

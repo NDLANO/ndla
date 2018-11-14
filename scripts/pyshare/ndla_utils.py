@@ -12,14 +12,14 @@ import shlex
 import yaml
 import json
 import tempfile
-from .ndla_settings import runtime_env, logger
-from subprocess import call, Popen, PIPE, STDOUT
-from fabric.connection import Connection
 from git import Repo
 from termcolor import colored
 from time import time
-from shutil import make_archive
+from shutil import make_archive, copytree, copy, rmtree
+from subprocess import call, Popen, PIPE, STDOUT
+from fabric.connection import Connection
 
+from .ndla_settings import runtime_env, logger
 from . import ndla_settings as settings
 
 
@@ -97,13 +97,16 @@ def generate_batch_zip(paths_file, zip_target):
             if line.startswith("#"):  # comment. Ignore
                 continue
             if line.endswith("/"):
-                call(shlex.split("cp -r {} {}".format(settings.ndla_deploy_path + "/scripts/" + line, script_dir)))
+                src = os.path.join(settings.ndla_deploy_path, "scripts", line)
+                dest = os.path.join(script_dir, os.path.basename(line[:-1]))
+                copytree(src, dest)
             else:
-                call(shlex.split("cp {} {}".format(settings.ndla_deploy_path + "/scripts/" + line, script_dir)))
+                src = os.path.join(settings.ndla_deploy_path, "scripts", line)
+                copy(src, script_dir)
 
     zip_location = make_archive("{}".format(release_dir), "zip", release_dir)
-    call(shlex.split("cp {} {}".format(zip_location, zip_target)))
-    call(shlex.split("rm -rf {}".format(release_dir)))
+    copy(zip_location, zip_target)
+    rmtree(release_dir)
 
 
 def run_local(command, env_vars=None, print_stderr=False):

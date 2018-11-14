@@ -104,7 +104,7 @@ class SchemaImporter:
         with cd(self.__env, verbose=True, create_if_not_exists=True):
             for file_ in files:
                 subject_name = os.path.basename(file_)
-                with cd(subject_name.decode("utf-8"), verbose=True, create_if_not_exists=True):
+                with cd(subject_name, verbose=True, create_if_not_exists=True):
                     timestamp = datetime.datetime.now().strftime("%d%m%Y-%H%M")
                     links_file = "{}-schema-import-results.txt".format(timestamp)
                     logs_file = "{}-schema-import-logs.txt".format(timestamp)
