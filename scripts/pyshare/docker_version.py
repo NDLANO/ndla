@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 
-import queue
+import queue as Queue
 from fabric import Connection
 import os
 import requests
@@ -28,7 +28,7 @@ def __construct_output_string_list(container_info_string, server_dict):
     container_info_dict = {
         x[0]: x[1].split(':')[1]  # Use only sha-1
         for x in
-        [list(map(str.strip, x.split('\t'))) for x in container_info_string.split('\n')]
+        [list(map(str.strip, x.split('\t'))) for x in filter(None, container_info_string.split('\n'))]
     }
 
     # Loop through all servers, instead of the result IPs, in case one or more containers didn't respond.
@@ -90,7 +90,7 @@ def __get_commit_message(i, long_name, sha, queue):
 
 def __append_all_commit_messages(string_list):
     threads = []
-    queue = queue.Queue()
+    queue = Queue.Queue()
 
     for i, (name, i_id, ip, version) in enumerate(string_list):
         t = Thread(target=__get_commit_message, args=(i, name, version, queue))
@@ -123,7 +123,7 @@ def __get_release_date(i, component, env_name, sha, queue):
 
 def __append_all_release_dates(string_list, env_name):
     threads = []
-    queue = queue.Queue()
+    queue = Queue.Queue()
 
     for i, (name, i_id, ip, version) in enumerate(string_list):
         t = Thread(target=__get_release_date, args=(i, name, env_name, version, queue))
@@ -154,7 +154,7 @@ def get_container_versions(env_name, with_commit_message, release_date, componen
     # The result is a string containing the container version for all IPs.
     # This assumes only one container per server.
     with Connection(host_string) as c:
-        container_info_string = c.run("python {} {}".format(jumpserver_script_location, ip_args)).stdout
+        container_info_string = c.run("python {} {}".format(jumpserver_script_location, ip_args), hide=True).stdout
 
     output_string_list = __construct_output_string_list(container_info_string, server_dict)
     extra_headers = []
