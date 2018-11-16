@@ -52,7 +52,7 @@ def _release_migration_api(release_dir, head_commit_id):
 def _create_new_release_directory():
     tempdir = tempfile.gettempdir()
     target_dir = ''.join(random.choices(string.ascii_uppercase + string.digits, k=20))
-    release_dir = "{}{}".format(tempdir, target_dir)
+    release_dir = os.path.join(tempdir, target_dir)
 
     shutil.copytree(settings.codedeploy_path, "{}/".format(release_dir))
     return release_dir
