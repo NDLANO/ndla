@@ -50,7 +50,7 @@ class ArticleImporter:
         self.__node_id = settings.get("node_id")
         self.__only_map_imported = settings.get("only-map-imported")
         self.__force_update_articles = settings.get("force-update-articles", False)
-        self.__import_id = uuid4()
+        self.__import_id = settings.get("import-id", uuid4())
 
     def start(self):
         if self.__reimport_all:
