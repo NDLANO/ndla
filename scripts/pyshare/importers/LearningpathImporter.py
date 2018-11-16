@@ -1,6 +1,7 @@
 import json
 
 import datetime
+from uuid import uuid4
 
 from ..ApiClients import LearningpathInternApiClient, MigrationApiClient
 from ..ndla_utils import info_message, ProgressReport, get_ndla_source_host, milestone_message
@@ -15,6 +16,7 @@ class LearningpathImporter:
         self.__only_map_imported = settings.get("only-map-imported")
         self.__disable_mapping = settings.get("disable-mapping") or self.__env == "local"
         self.__node_id = settings.get("node_id")
+        self.__import_id = settings.get("import-id", uuid4())
 
     def start(self):
         with LearningpathInternApiClient(self.__env) as cli:
@@ -48,7 +50,7 @@ class LearningpathImporter:
         with open(exceptions_file_name, "a", 1) as exceptions_output, open(links_file_name, "a", 1) as links_otput:
             for nid in progress(node_ids):
                 try:
-                    res = cli.import_learningpath(nid)
+                    res = cli.import_learningpath(nid, self.__import_id)
                     links_otput.write("https://{}/node/{} - https://learningpath-frontend.{}.api.ndla.no/learningpaths/{}\n".format(source_host, nid, self.__env, res["id"]))
                     import_result.update_imported(nid)
                 except Exception as e:

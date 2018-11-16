@@ -8,11 +8,8 @@ class LearningpathInternApiClient(InternApiClientBase):
     def get_new_id_from_old(self, old_id):
         return self.get("/intern/id/{}".format(old_id))
 
-    def import_learningpaths(self):
-        return self.post("/intern/import", None)
-
-    def import_learningpath(self, node_id):
-        response = self.post("/intern/import/{}".format(node_id), None)
+    def import_learningpath(self, node_id, import_id):
+        response = self.post("/intern/import/{}".format(node_id), params={"importId": import_id})
         if response.status_code == 200:
             return response.json()
         raise Exception("Failed to import node {}: HTTP status code={}, message from server={}".format(

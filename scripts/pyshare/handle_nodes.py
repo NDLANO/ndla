@@ -4,9 +4,10 @@ import argparse
 import sys
 import glob
 from os import path
+from uuid import uuid4
 from .importers import *
 from .mapping import *
-from .ndla_utils import autocomplete, check_deploy_branch
+from .ndla_utils import autocomplete, check_deploy_branch, info_message
 
 
 def main(main_args):
@@ -92,10 +93,12 @@ def main(main_args):
             "node_id": args.node_id,
             "node-id-list": [args.node_id] if args.node_id else [],
             "files": files,
-            "force-update-articles": args.force_update_articles
+            "force-update-articles": args.force_update_articles,
+            "import-id": uuid4(),
         }
 
     settings = parse_arguments()
+    info_message("import id id '{}'".format(settings["import-id"]))
     settings["task"](settings).start()
     sys.exit(0)
 

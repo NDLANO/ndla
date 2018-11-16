@@ -25,7 +25,7 @@ class SchemaImporter:
         self.__disable_mapping = settings["disable-mapping"] or self.__env == "local"
         self.__only_map_imported = settings["only-map-imported"]
         self.__force_update_articles = settings.get("force-update-articles", False)
-        self.__import_id = uuid4()
+        self.__import_id = settings.get("import-id", uuid4())
         timestamp = datetime.datetime.now().strftime("%d%m%Y-%H%M")
         s3_result_bucket_name = os.environ.get("S3_RESULT_BUCKET_NAME", "{env}-spoling.ndla".format(env=self.__env))
         self.job_name = os.environ.get("JOB_NAME", "{}-spoling-{}".format(self.__env, timestamp))
@@ -140,10 +140,10 @@ class SchemaImporter:
         info_message("Importing {} learningpaths and {} articles".format(len(learningpaths), len(articles)))
 
         subject_name = os.path.basename(csv_file)
-        article_importer = ArticleImporter({"env": self.__env})
+        article_importer = ArticleImporter({"env": self.__env, "import-id": self.__import_id})
         
         a_status = article_importer.import_articles_from_node_id_list(articles, article_cli, subject_name, links_file=links_file, log_file=logs_file, exceptions_file=exceptions_file)
-        lp_importer = LearningpathImporter({"env": self.__env})
+        lp_importer = LearningpathImporter({"env": self.__env, "import-id": self.__import_id})
         
         l_status = lp_importer.import_learningpaths_from_nid_list(learningpaths, learningpath_cli, links_file, exceptions_file)
 
