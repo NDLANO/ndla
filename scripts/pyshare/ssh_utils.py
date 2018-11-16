@@ -141,11 +141,12 @@ class NDLASSHMultiTunnel:
         servers = [x for x in all_servers if service_name.lower() in x["name"].lower()]
         options = []
         self.tunnels = []
-        for tunnel_setting in tunnels:
-            if len(servers) < 1 or not jumpserver:
-                raise Exception("Missing servers for component %s (found %d) or jumpserver (found %d)" % (
-                    service_name, len(servers), len(jumpserver)))
 
+        if len(servers) < 1 or not jumpserver:
+            raise Exception("Missing servers for component %s (found %d) or jumpserver (found %d)" % (
+                service_name, len(servers), len(jumpserver)))
+
+        for tunnel_setting in tunnels:
             self.process = None
             self.local_bind_address = "localhost"
             self.local_bind_port = tunnel_setting.get("local_bind_port") or random.randint(20000, 40000)
