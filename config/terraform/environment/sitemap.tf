@@ -84,14 +84,12 @@ resource "aws_s3_bucket_object" "object" {
 
 # Cloudwatch events to trigger batch jobs
 resource "aws_cloudwatch_event_rule" "sitemap_rule" {
-  count = "${var.env_name == "prod" ? 1 : 0}"
   name = "GenerateSitemapBatch-trigger"
   schedule_expression = "cron(0 2 ? * MON *)"
   role_arn = "${aws_iam_role.events_role.arn}"
 }
 
 resource "aws_cloudwatch_event_target" "batch" {
-  count = "${var.env_name == "prod" ? 1 : 0}"
   rule      = "${aws_cloudwatch_event_rule.sitemap_rule.name}"
   target_id = "GenerateSitemap"
   arn       = "${aws_batch_job_queue.batch-queue.arn}"
