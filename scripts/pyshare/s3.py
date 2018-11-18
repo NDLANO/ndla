@@ -20,14 +20,8 @@ class S3(object):
             existing_json_document = self.download_as_json(remote_file_name)
             json_document = self._merge_with_existing_document(existing_json_document, json_document)
 
-        file_content = io.StringIO(json.dumps(json_document))
-
         AWSClient().login(self.env_name)
-        AWSClient().s3.upload_fileobj(
-            file_content,
-            bucket,
-            remote_file_name,
-            ExtraArgs={"ServerSideEncryption": "AES256"})
+        AWSClient().s3.put_object(Body=bytes(json.dumps(json_document), "utf-8"), Bucket=bucket, Key=remote_file_name, ServerSideEncryption="AES256")
 
     @staticmethod
     def _merge_with_existing_document(existing_json_document, new_json_document):
@@ -35,13 +29,13 @@ class S3(object):
 
     def download_as_json(self, file_name):
         bucket = self.bucket_name
-        file_content = io.StringIO()
-
         AWSClient().login(self.env_name)
-        AWSClient().s3.download_fileobj(bucket, file_name, file_content)
-        json_doc = json.loads(file_content.getvalue())
-        file_content.close()
-        return json_doc
+
+        s3_response_object = AWSClient().s3.get_object(Bucket=bucket, Key=file_name)
+        try:
+            return json.loads(s3_response_object['Body'].read())
+        except:
+            return {}
 
     def file_exists(self, key):
         for object in self.list_objects():
