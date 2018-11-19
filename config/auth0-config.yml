@@ -1,3 +1,11 @@
+tenants:
+  prod:
+      management_audience: https://ndla.eu.auth0.com/api/v2/
+      base_url: https://ndla.eu.auth0.com
+  test:
+      management_audience: https://ndla-test.eu.auth0.com/api/v2/
+      base_url: https://ndla-test.eu.auth0.com
+
 clients:
   personal_client:
   # Beware. This client name will be visible to end user when approving using his/her data from associated authentication provider
@@ -115,6 +123,24 @@ clients:
           - update:rules
           - delete:rules
           - create:rules
+      - grant_api: https://ndla-test.eu.auth0.com/api/v2/
+        scope:
+          - read:client_grants
+          - create:client_grants
+          - delete:client_grants
+          - update:client_grants
+          - read:clients
+          - update:clients
+          - delete:clients
+          - create:clients
+          - read:resource_servers
+          - update:resource_servers
+          - delete:resource_servers
+          - create:resource_servers
+          - read:rules
+          - update:rules
+          - delete:rules
+          - create:rules
 
   test-client:
     name: test-client
@@ -127,7 +153,7 @@ clients:
       - client_credentials
     grants:
       - grant_api: ndla_system
-      - grant_api: https://ndla.eu.auth0.com/api/v2/
+      - grant_api: https://ndla-test.eu.auth0.com/api/v2/
         scope:
           - read:users
 
@@ -191,6 +217,10 @@ clients:
     grants:
       - grant_api: ndla_system
       - grant_api: https://ndla.eu.auth0.com/api/v2/
+        scope:
+          - read:users
+          - read:user_idp_tokens
+      - grant_api: https://ndla-test.eu.auth0.com/api/v2/
         scope:
           - read:users
           - read:user_idp_tokens

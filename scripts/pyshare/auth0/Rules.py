@@ -54,7 +54,7 @@ class Rules:
             if dry_run:
                 info_message("--- Dry run, not doing anything ---")
             else:
-                self.auth0.delete("{}/{}".format(self.rules_url, unwanted_rule.get('id')))
+                self.auth0.rules.delete(unwanted_rule.get('id'))
 
         self.__get_registered_rules()
 
@@ -65,14 +65,11 @@ class Rules:
                     info_message("--- Dry run, not doing anything ---")
                 else:
                     if self.__corresponding_registered_rule(rule):
-                        self.auth0.delete("{}/{}".format(self.rules_url, self.__corresponding_registered_rule(rule).get('id')))
+                        self.auth0.rules.delete(self.__corresponding_registered_rule(rule).get('id'))
                     self.__create_rule(rule)
 
     def __get_registered_rules(self):
-        response = self.auth0.get("{}".format(self.rules_url))
-        if not response.status_code == 200:
-            raise Exception("Error getting registered rules. Received status {} and response {}".format(response.status_code, response.json()))
-        self.registered_rules = response.json()
+        self.registered_rules = self.auth0.rules.get_all()
 
     def __read_roles_from_spec(self, file):
         with open(file, 'r') as stream:
@@ -195,18 +192,10 @@ class Rules:
             return registered_rule[0]
 
     def __create_rule(self, rule):
-        response = self.auth0.post("{}".format(self.rules_url), {
-            "name": rule.name,
-            "script": rule.script,
-            "order": rule.order,
-            "enabled": True
-        })
-        if not response.status_code == 201:
-            raise Exception("Error creating rule '{}'. Received status {} and response {}".format(
-                rule.name, response.status_code, response.json()))
+        self.auth0.rules.create(rule.name, rule.script, rule.order)
 
     def print_config(self):
-        rules_response = self.auth0.get(self.rules_url).json()
+        rules_response = self.auth0.rules.get_all()
         print()
         print("Rules:")
         print(json.dumps(rules_response))
