@@ -15,10 +15,19 @@ class Database(object):
         self.user = user
         self.password = password
 
-    def create_schema_and_user_if_not_existing(self, user_schema, password):
+    def __connect(self):
         connection_string = "host='{}' port='{}' dbname='{}' user='{}' password='{}'".format(self.host, self.port, self.db_name, self.user, self.password)
         conn = psycopg2.connect(connection_string)
         cur = conn.cursor()
+
+        return conn, cur
+
+    def __close_connection(self, curr, con):
+        curr.close()
+        con.close()
+
+    def create_schema_and_user_if_not_existing(self, user_schema, password):
+        conn, cur = self.__connect()
         user_created = False
 
         if not self.user_and_schema_exists(cur, user_schema):
@@ -32,9 +41,17 @@ class Database(object):
             conn.commit()
             user_created = True
 
-        cur.close()
-        conn.close()
+        self.__close_connection(conn, cur)
         return user_created
+
+    def alter_password(self, new_password):
+        conn, cur = self.__connect()
+
+        cur.execute("ALTER USER {} WITH PASSWORD '{}';".format(self.user, new_password))
+        conn.commit()
+
+        self.__close_connection(conn, cur)
+        return True
 
     @staticmethod
     def user_and_schema_exists(cursor, user_name):
