@@ -19,3 +19,4 @@
 /config/terraform/environment/scripts/publish_articles/*
 /scripts/pyshare/auth0/auth0_management_secrets.env
 config/terraform/environment/.terraform
+/scripts/pyshare/auth0/auth0_management_secrets.json
