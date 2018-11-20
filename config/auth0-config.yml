@@ -274,10 +274,6 @@ clients:
     grant_types:
     - client_credentials
     grants:
-      prod:
-        - grant_api: ndla_system
-      staging:
-        - grant_api: ndla_system
       test:
         - grant_api: ndla_system
 
