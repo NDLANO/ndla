@@ -10,7 +10,7 @@ class Wt:
 
     def __init__(self):
         try:
-            installed_version = check_output(shlex.split("wt -v")).strip()
+            installed_version = check_output(shlex.split("wt -v")).strip().decode("utf-8")
         except OSError as e:
             error_message("You don't seem to have WT installed. Please run the commands specified in the auth0 doc for the ndla account here:\n"
                           "https://manage.auth0.com/#/tenant/webtasks\n\n"

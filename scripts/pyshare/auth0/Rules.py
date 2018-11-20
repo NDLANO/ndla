@@ -24,11 +24,10 @@ class UserRoleDetail:
         self.emails = emails
 
     def __repr__(self):
-        return "{}, {}".format(self.roles, self.emails)
+        return "UserRoleDetail({}, {})".format(self.roles, self.emails)
 
 
 class Rules:
-    rules_url = "api/v2/rules"
     auth0 = None
     rule_specs = []
     role_specs = []
@@ -36,18 +35,19 @@ class Rules:
     kill_list = []
     available_environments = []
 
-    def __init__(self, auth0):
+    def __init__(self, env, auth0):
+        self.env = env
         self.auth0 = auth0
 
     def config(self, dry_run, verbose):
-        self.__read_rules_from_spec(settings.auth0_config_file)
-        self.__read_roles_from_spec(settings.auth0_config_file)
-        self.__read_available_environments_from_spec(settings.auth0_config_file)
+        self.rule_specs = self.__read_rules_from_spec(settings.auth0_config_file)
+        self.role_specs = self.__read_roles_from_spec(self.env, settings.auth0_config_file)
+        self.available_environments = self.__read_available_environments_from_spec(settings.auth0_config_file)
         self.__validate_order_of_rule_specs()
         self.__validate_role_specs()
         self.__replace_info_in_script()
-        self.__get_registered_rules()
-        self.__create_kill_list()
+        self.registered_rules = self.__get_registered_rules()
+        self.kill_list = self.__create_kill_list()
 
         for unwanted_rule in self.kill_list:
             warning_message("Deleting rule '{}'".format(unwanted_rule.get('name')))
@@ -56,7 +56,7 @@ class Rules:
             else:
                 self.auth0.rules.delete(unwanted_rule.get('id'))
 
-        self.__get_registered_rules()
+        self.registered_rules = self.__get_registered_rules()
 
         for rule in self.rule_specs:
             if not self.__rule_correct(rule, verbose):
@@ -69,20 +69,24 @@ class Rules:
                     self.__create_rule(rule)
 
     def __get_registered_rules(self):
-        self.registered_rules = self.auth0.rules.get_all()
+        return self.auth0.rules.get_all()
 
-    def __read_roles_from_spec(self, file):
+    def __read_roles_from_spec(self, env, file):
+        roles_spec = []
         with open(file, 'r') as stream:
             yml = yaml.load(stream)
             if yml and yml["personal_roles"]:
                 roles = dict(yml["personal_roles"])
                 for key in list(roles.keys()):
                     item = roles[key]
-                    user_roles = item.get("roles")
-                    users = item.get("emails")
-                    self.role_specs.append(UserRoleDetail(user_roles, users))
+                    user_roles = item.get("roles", {}).get(env)
+                    if user_roles:
+                        users = item.get("emails")
+                        roles_spec.append(UserRoleDetail(user_roles, users))
+        return roles_spec
 
     def __read_rules_from_spec(self, file):
+        rules_spec = []
         with open(file, 'r') as stream:
             yml = yaml.load(stream)
             if yml and yml["rules"]:
@@ -93,13 +97,16 @@ class Rules:
                     script = item.get("script")
                     script_override_roles = item.get("script_override_roles")
 
-                    self.rule_specs.append(RuleDetail(name, rule_no, script, script_override_roles))
+                    rules_spec.append(RuleDetail(name, rule_no, script, script_override_roles))
+        return rules_spec
 
     def __read_available_environments_from_spec(self, file):
+        available_envs = []
         with open(file, 'r') as stream:
             yml = yaml.load(stream)
             if yml and yml["available_environments"]:
-                self.available_environments = yml["available_environments"]
+                available_envs = yml["available_environments"]
+        return available_envs
 
     def __replace_info_in_script(self):
         rules = [rule for rule in self.rule_specs if rule.script_override_roles]
@@ -107,18 +114,16 @@ class Rules:
             user_structure = dict()
             for role_spec in self.role_specs:
                 for email in role_spec.emails:
-                    user_roles = user_structure.get(email)
-                    if not user_roles:
-                        user_roles = []
-                    for role_spec_role in self.__explode_roles(role_spec.roles):
-                        user_roles.append(role_spec_role)
+                    user_roles = user_structure.get(email, [])
+                    user_roles += role_spec.roles
                     user_structure[email] = list(set(user_roles))
 
             role_list = []
             for user in list(user_structure.keys()):
-                role_list.append("{email: '" + user + "', roles: " + str(user_structure[user]) + "}")
+                role_list.append("{email: '%s', roles: %s}" % (user, str(user_structure[user])))
 
             rule.script = rule.script.replace("// Inserting generated list from role definitions here", ',\n      '.join(role_list))
+
 
     def __explode_roles(self, roles):
         exploded_roles = []
@@ -160,8 +165,7 @@ class Rules:
 
     def __create_kill_list(self):
         rules_spec_names = [rule.name for rule in self.rule_specs]
-        deletable_rules = [rule for rule in self.registered_rules if not rule.get('name') in rules_spec_names]
-        self.kill_list = deletable_rules
+        return [rule for rule in self.registered_rules if not rule.get('name') in rules_spec_names]
 
     def __rule_correct(self, rule, verbose=False):
         registered_rule = self.__corresponding_registered_rule(rule)

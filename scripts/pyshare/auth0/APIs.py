@@ -8,14 +8,14 @@ from ..ndla_utils import warning_message, info_message, milestone_message
 
 
 class APIDetail:
-    def __init__(self, name, identifier):
+    def __init__(self, name, identifier, scopes):
         self.name = name
         self.identifier = identifier
         self.signing_alg = "RS256"
         self.skip_consent_for_verifiable_first_party_clients = True
         self.allow_offline_access = False
         self.token_lifetime = 600
-        self.scopes = []
+        self.scopes = scopes
 
     def __str__(self):
         return "{}, {}, {}, {}, {}, {}, {}".format(self.name, self.identifier, self.signing_alg, self.skip_consent_for_verifiable_first_party_clients, self.allow_offline_access,
@@ -24,7 +24,6 @@ class APIDetail:
 
 class APIs:
     auth0 = None
-    api_specs = []
     kill_list = None
     registered_apis = []
 
@@ -32,9 +31,9 @@ class APIs:
         self.auth0 = auth0
 
     def config(self, dry_run, verbose):
-        self.__read_apis_from_spec(settings.auth0_config_file)
+        api_specs = self.__read_apis_from_spec(settings.auth0_config_file)
         self.__get_registered_info()
-        self.kill_list = self.__create_kill_list()
+        self.kill_list = self.__create_kill_list(api_specs)
 
         for unwanted_api in self.kill_list:
             warning_message("Deleting api '{}'".format(unwanted_api.get('name')))
@@ -49,7 +48,7 @@ class APIs:
 
         self.__get_registered_info()
 
-        for api in self.api_specs:
+        for api in api_specs:
             if not self.__api_exists(api) or not self.__api_correct(api, verbose):
                 milestone_message("API '{}' is misconfigured. Reconfiguring it.".format(api.name))
                 if dry_run:
@@ -58,10 +57,7 @@ class APIs:
                     self.__update_info_from_specification(api)
 
     def __api_exists(self, api):
-        if not self.__corresponding_registered_api(api):
-            return False
-        else:
-            return True
+        return self.__corresponding_registered_api(api) is not None
 
     def __update_info_from_specification(self, api):
         registered_api = self.__corresponding_registered_api(api)
@@ -123,17 +119,20 @@ class APIs:
         self.registered_apis = self.auth0.resource_server.get_all()
 
     def __read_apis_from_spec(self, file):
+        apis = []
         with open(file, 'r') as stream:
             yml = yaml.load(stream)
             if yml and yml["api"]:
                 api = dict(yml["api"])
                 name = api.get("name")
                 identifier = api.get("identifier")
-                self.api_specs.append(APIDetail(name, identifier))
+                scopes = [{"value": scope_name, "description": description} for scope_name, description in api.get("scopes", {}).items()]
+                apis.append(APIDetail(name, identifier, scopes))
+        return apis
 
-    def __create_kill_list(self):
+    def __create_kill_list(self, api_specs):
         default_apis = ['Auth0 Management API']  # Should not be killed
-        api_spec_names = [api.name for api in self.api_specs]
+        api_spec_names = [api.name for api in api_specs]
 
         registered_apis_response = self.auth0.resource_server.get_all()
         deletable_apis = [api for api in registered_apis_response if

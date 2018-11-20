@@ -53,8 +53,9 @@ class Clients:
     registered_clients = []
     registered_client_grants = []
 
-    def __init__(self, auth0, management_audience):
+    def __init__(self, environment, auth0, management_audience):
         self.auth0 = auth0
+        self.env = environment
         self.management_audience = management_audience
 
     def config(self, dry_run, verbose):
@@ -201,17 +202,22 @@ class Clients:
                 for client_name in list(clients.keys()):
                     item = clients[client_name]
                     name = item.get("name")
+
+                    client_grants = { ClientGrant(i["grant_api"], i.get("scope", [])) for i in item.get("grants", {}).get(self.env, []) }
+                    callbacks = item.get("callbacks", {}).get(self.env, [])
+                    allowed_logout_urls = item.get("allowed_logout_urls", {}).get(self.env, [])
+                    if not client_grants and not callbacks and not allowed_logout_urls:
+                        info_message("Client with name {name} has not grants, callback urls, or allowed logout urls for environment {env}. Skipping".format(name=name, env=self.env))
+                        continue
+
                     description = item.get("description")
                     app_type = item.get("app_type")
                     token_endpoint_auth_method = item.get("token_endpoint_auth_method")
                     jwt_lifetime_seconds = item.get("jwt_lifetime_seconds")
                     jwt_alg = item.get("jwt_alg")
-                    callbacks = item.get("callbacks")
-                    allowed_logout_urls = item.get("allowed_logout_urls")
                     grant_types = item.get("grant_types")
                     allowed_cors_origins = item.get("allowed_cors_origins")
 
-                    client_grants = { ClientGrant(i["grant_api"], i.get("scope", [])) for i in item.get("grants", []) }
                     self.client_details.append(
                         ClientDetail(name, description, app_type, token_endpoint_auth_method, jwt_lifetime_seconds, jwt_alg, callbacks, allowed_logout_urls, allowed_cors_origins,
                                      grant_types, client_grants))

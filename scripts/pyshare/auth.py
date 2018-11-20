@@ -18,10 +18,11 @@ def print_config(dry_run, verbose, env):
     base_url, management_audience = tenant["base_url"], tenant["management_audience"]
     auth0_client = Auth0(management_audience, base_url, env)
 
-    Clients(auth0_client, management_audience).print_config()
+    Clients(env, auth0_client, management_audience).print_config()
     Rules(auth0_client).print_config()
     APIs(auth0_client).print_config()
-    Hooks(Wt()).print_config()
+    if env == "prod":
+        Hooks(Wt()).print_config()
 
 
 def config(dry_run, verbose, env):
@@ -31,9 +32,10 @@ def config(dry_run, verbose, env):
     auth0_client = Auth0(management_audience, base_url, env)
 
     APIs(auth0_client).config(dry_run, verbose)
-    Clients(auth0_client, management_audience).config(dry_run, verbose)
-    Rules(auth0_client).config(dry_run, verbose)
-    Hooks(Wt()).config(dry_run, verbose)
+    Clients(env, auth0_client, management_audience).config(dry_run, verbose)
+    Rules(env, auth0_client).config(dry_run, verbose)
+    if env == "prod":
+        Hooks(Wt()).config(dry_run, verbose)
 
 def get_all_tenant_settings():
     with open(auth0_config_file, "r") as f:
