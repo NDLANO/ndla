@@ -2,6 +2,9 @@ tenants:
   prod:
     management_audience: https://ndla.eu.auth0.com/api/v2/
     base_url: https://ndla.eu.auth0.com
+  staging:
+    management_audience: https://ndla-staging.eu.auth0.com/api/v2/
+    base_url: https://ndla-staging.eu.auth0.com
   test:
     management_audience: https://ndla-test.eu.auth0.com/api/v2/
     base_url: https://ndla-test.eu.auth0.com
@@ -130,6 +133,25 @@ clients:
             - update:rules
             - delete:rules
             - create:rules
+      staging:
+        - grant_api: https://ndla-staging.eu.auth0.com/api/v2/
+          scope:
+            - read:client_grants
+            - create:client_grants
+            - delete:client_grants
+            - update:client_grants
+            - read:clients
+            - update:clients
+            - delete:clients
+            - create:clients
+            - read:resource_servers
+            - update:resource_servers
+            - delete:resource_servers
+            - create:resource_servers
+            - read:rules
+            - update:rules
+            - delete:rules
+            - create:rules
       test:
         - grant_api: https://ndla-test.eu.auth0.com/api/v2/
           scope:
@@ -162,6 +184,19 @@ clients:
     grants:
       prod:
         - grant_api: ndla_system
+      staging:
+        - grant_api: ndla_system
+          scope:
+            - images:write
+            - audio:write
+            - articles:write
+            - articles:publish
+            - drafts:write
+            - drafts:set_to_publish
+            - drafts:admin
+            - listing:write
+            - taxonomy:write
+            - learningpath:admin
       test:
         - grant_api: ndla_system
           scope:
@@ -202,6 +237,19 @@ clients:
             - listing:write
             - taxonomy:write
             - learningpath:admin
+      staging:
+        - grant_api: ndla_system
+          scope:
+            - images:write
+            - audio:write
+            - articles:write
+            - articles:publish
+            - drafts:write
+            - drafts:set_to_publish
+            - drafts:admin
+            - listing:write
+            - taxonomy:write
+            - learningpath:admin
       test:
         - grant_api: ndla_system
           scope:
@@ -228,6 +276,8 @@ clients:
     grants:
       prod:
         - grant_api: ndla_system
+      staging:
+        - grant_api: ndla_system
       test:
         - grant_api: ndla_system
 
@@ -242,6 +292,14 @@ clients:
       - client_credentials
     grants:
       prod:
+        - grant_api: ndla_system
+          scope:
+            - articles:write
+            - articles:publish
+            - drafts:write
+            - drafts:set_to_publish
+            - drafts:admin
+      staging:
         - grant_api: ndla_system
           scope:
             - articles:write
@@ -270,6 +328,8 @@ clients:
     grants:
       prod:
         - grant_api: ndla_system
+      staging:
+        - grant_api: ndla_system
       test:
         - grant_api: ndla_system
 
@@ -289,6 +349,12 @@ clients:
           scope:
           - read:users
           - read:user_idp_tokens
+      staging:
+        - grant_api: ndla_system
+        - grant_api: https://ndla-staging.eu.auth0.com/api/v2/
+          scope:
+            - read:users
+            - read:user_idp_tokens
       test:
         - grant_api: ndla_system
         - grant_api: https://ndla-test.eu.auth0.com/api/v2/
@@ -309,6 +375,8 @@ clients:
     grants:
       prod:
         - grant_api: ndla_system
+      staging:
+        - grant_api: ndla_system
       test:
         - grant_api: ndla_system
 
@@ -326,6 +394,10 @@ clients:
         - grant_api: ndla_system
           scopes:
           - taxonomy:write
+      staging:
+      - grant_api: ndla_system
+        scopes:
+          - taxonomy:write
       test:
         - grant_api: ndla_system
           scopes:
@@ -342,6 +414,8 @@ clients:
       - client_credentials
     grants:
       prod:
+        - grant_api: ndla_system
+      staging:
         - grant_api: ndla_system
       test:
         - grant_api: ndla_system
@@ -361,6 +435,8 @@ clients:
     grants:
       prod:
         - grant_api: ndla_system
+      staging:
+        - grant_api: ndla_system
       test:
         - grant_api: ndla_system
 
@@ -376,6 +452,8 @@ clients:
     grants:
       prod:
         - grant_api: ndla_system
+      staging:
+        - grant_api: ndla_system
       test:
         - grant_api: ndla_system
 
@@ -389,8 +467,6 @@ clients:
     grant_types:
       - client_credentials
     grants:
-      prod:
-        - grant_api: ndla_system
       test:
         - grant_api: ndla_system
     allowed_cors_origins:
@@ -447,6 +523,8 @@ clients:
       - client_credentials
     grants:
       prod:
+        - grant_api: ndla_system
+      staging:
         - grant_api: ndla_system
       test:
         - grant_api: ndla_system

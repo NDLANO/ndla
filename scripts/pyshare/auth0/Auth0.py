@@ -75,7 +75,6 @@ class Auth0(ApiClientWithAuth):
 
             resp = self.client.get("/api/v2/clients", params=params)
             if resp.status_code != 200:
-                import IPython; IPython.embed()
                 raise Exception("Error fetching clients. Received status {} and response {}".format(resp.status_code, resp.json()))
             return resp.json()
 
@@ -89,7 +88,6 @@ class Auth0(ApiClientWithAuth):
         def create(self, name):
             resp = self.client.post("/api/v2/clients", data={"name": name})
             if resp.status_code != 201:
-                import IPython; IPython.embed()
                 raise Exception("Error creating client '{}'. Received status {} and response {}".format(name, resp.status_code, resp.json()))
 
         @_ratelimit_me
@@ -107,7 +105,6 @@ class Auth0(ApiClientWithAuth):
                 "grant_types": grant_types
             })
             if resp.status_code != 200:
-                import IPython; IPython.embed()
                 raise Exception("Error updating client '{}'. Received status {} and response {}".format(
                     client_id, resp.status_code, resp.json()))
 
@@ -119,7 +116,6 @@ class Auth0(ApiClientWithAuth):
         def get_all(self):
             resp = self.client.get("/api/v2/client-grants")
             if resp.status_code != 200:
-                import IPython; IPython.embed()
                 raise Exception("Error fetching client grants. Received status {} and response {}".format(resp.status_code, resp.json()))
             return resp.json()
 
@@ -178,8 +174,9 @@ class Auth0(ApiClientWithAuth):
 
         ONE_SECOND = 1
         rate_limit_for_env = {
-            "prod": 50,
-            "test": 10
+            "prod": 15,
+            "staging": 2,
+            "test": 2,
         }
         ratelimit = rate_limit_for_env.get(env) or rate_limit_for_env["test"]
         ratelimiter = limits(ratelimit, period=ONE_SECOND)
