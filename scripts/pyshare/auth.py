@@ -7,8 +7,6 @@ from .auth0.Clients import Clients
 from .auth0.Rules import Rules
 from .auth0.APIs import APIs
 from .ndla_utils import autocomplete, milestone_message
-from .auth0.Hooks import Hooks
-from .auth0.Wt import Wt
 from .ndla_settings import auth0_config_file
 
 
@@ -21,9 +19,6 @@ def print_config(dry_run, verbose, env):
     Clients(env, auth0_client, management_audience).print_config()
     Rules(auth0_client).print_config()
     APIs(auth0_client).print_config()
-    if env == "prod":
-        Hooks(Wt()).print_config()
-
 
 def config(dry_run, verbose, env):
     milestone_message("Configuring auth0 according to specification")
@@ -34,8 +29,6 @@ def config(dry_run, verbose, env):
     APIs(auth0_client).config(dry_run, verbose)
     Clients(env, auth0_client, management_audience).config(dry_run, verbose)
     Rules(env, auth0_client).config(dry_run, verbose)
-    if env == "prod":
-        Hooks(Wt()).config(dry_run, verbose)
 
 def get_all_tenant_settings():
     with open(auth0_config_file, "r") as f:
