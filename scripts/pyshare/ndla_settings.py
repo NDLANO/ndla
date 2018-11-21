@@ -53,7 +53,7 @@ brightcove_api_client_id = "***REMOVED***"
 brightcove_api_client_secret = "***REMOVED***"
 
 auth0_config_file = os.path.join(config_path, "auth0-config.yml") if config_path is not None else None
-auth0_jwt_key_claim_name = "https://ndla.no/client_id"
+auth0_jwt_key_claim_name = "azp"
 
 
 def ndla_frontend_host(env):
