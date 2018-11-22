@@ -15,7 +15,7 @@ def execute_command(jumpserver_ip, server, command, run_as_root=False, root_pwd=
     cmd = build_ssh_into_component_server_command(jumpserver_ip, server["private_ip"]) + command
     output = Popen(cmd, stdin=PIPE, stdout=PIPE, stderr=PIPE)
     if run_as_root:
-        output.stdin.write("{}\n".format(root_pwd))
+        output.stdin.write(bytes("{}\n".format(root_pwd), "utf-8"))
 
     server["result"] = {
         "stdout": output.stdout.read().decode("utf-8"),
