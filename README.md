@@ -307,4 +307,3 @@ programming tools in windows, but still use the scripts in this repository from 
 ##### Install Docker for windows.
 The docker daemon does not run inside bash, but have to run as a service in windows. Configure your environment using 
 this page: https://blog.jayway.com/2017/04/19/running-docker-on-bash-on-windows/
-One exception: Define DOCKER_HOST as tcp://0.0.0.0:2375
