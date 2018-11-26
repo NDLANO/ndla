@@ -1,5 +1,6 @@
 # Deploy
-Scripts and environment setup for NDLA-components
+Scripts and environment setup for NDLA-components.
+Windows users, see bottom of page.
 
 ## Scripts
 Contains scripts used for administrative tasks for the ndla components.
@@ -291,3 +292,18 @@ Choose it in the instance list. `Instance Actions` > `Modify`. Change the `DB In
 Check the Security Group setting, restored instances get the default choice here. If not set to a non-default
 security group the db instance will not be connectable. 
 4. Reboot the entire instance or redeploy/restart the application that uses the db instance as is fitting for the current circumstances. *Be mindfull of db changes that trigger Flyway migration. The restored db and the code may not match, and a earlier version of the application may need to be deployed, or the db schema_version table needs adjustments so that det state of the db and the flyway migration scripts match. 
+
+## Windows setup
+All configuration above applies, but here are some tips for windows users.
+
+##### Use Bash for Windows, or any linux distro available on the windows store!
+The code in this repo will not work on regular windows. You even have to check out this repository using bash to get the 
+scripts to work, because of a symlink in the scripts/bin directory.
+
+##### Symlink your code from windows to linux
+If you create a symlink to your code repository in the windows filesystem from the linux filesystem, you can use your favourite 
+programming tools in windows, but still use the scripts in this repository from bash.
+
+##### Install Docker for windows.
+The docker daemon does not run inside bash, but have to run as a service in windows. Configure your environment using 
+this page: https://blog.jayway.com/2017/04/19/running-docker-on-bash-on-windows/
