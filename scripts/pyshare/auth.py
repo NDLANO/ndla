@@ -6,12 +6,12 @@ from .auth0.Auth0 import Auth0
 from .auth0.Clients import Clients
 from .auth0.Rules import Rules
 from .auth0.APIs import APIs
-from .ndla_utils import autocomplete, milestone_message
+from .ndla_utils import autocomplete, milestone_message, info_message, confirm
 from .ndla_settings import auth0_config_file
 
 
 def print_config(dry_run, verbose, env):
-    milestone_message("Outputting auth0 configuration")
+    milestone_message("Auth0 config for environment {}".format(env))
     tenant = get_all_tenant_settings()[env]
     base_url, management_audience = tenant["base_url"], tenant["management_audience"]
     auth0_client = Auth0(management_audience, base_url, env)
@@ -21,7 +21,11 @@ def print_config(dry_run, verbose, env):
     APIs(auth0_client).print_config()
 
 def config(dry_run, verbose, env):
-    milestone_message("Configuring auth0 according to specification")
+    milestone_message("Configuring auth0 for environment {}".format(env))
+    if env == "prod" and not confirm("You are about to alter Auth0 for prod! Are you sure you want to do this?"):
+        info_message("Ok.. Aborting")
+        return
+
     tenant = get_all_tenant_settings()[env]
     base_url, management_audience = tenant["base_url"], tenant["management_audience"]
     auth0_client = Auth0(management_audience, base_url, env)
