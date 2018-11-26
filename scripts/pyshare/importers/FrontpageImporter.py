@@ -51,7 +51,7 @@ class FrontpageImporter:
         about_visual_element = next(iter(schema_data["Om faget: bilde eller brightcove video"]), None)
         latest_content = schema_data["Nytt innhold"]
         go_to = schema_data["Gå direkte til"]
-        meta_description = schema_data.get("Metatekst") if schema_data.get("Metatekst") is not None else []
+        meta_description = schema_data.get("Metatekst", [])
 
         return {
             "externalId": subject_node_id,
@@ -324,7 +324,7 @@ class FrontpageImporter:
         if not meta_description:
             return meta
 
-        for m in range(0, len(meta_description), 1):
+        for m in range(len(meta_description)):
             if meta_description[m] is None:
                 continue
             else:
