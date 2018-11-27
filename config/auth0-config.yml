@@ -29,8 +29,7 @@ clients:
         - https://stier.ndla.no/login/silent-callback
         - https://ed.ndla.no/login/success
         - https://ed.ndla.no/login/silent-callback
-        - https://api.ndla.no/swagger/oauth2-redirect.html
-        - https://api.ndla.no/advanced/swagger/oauth2-redirect.html
+        - https://api.ndla.no/static/oauth2-redirect.html
       staging:
         - https://learningpath-frontend.staging.api.ndla.no/login/success
         - https://learningpath-frontend.staging.api.ndla.no/login/silent-callback
@@ -38,8 +37,7 @@ clients:
         - https://ed.staging.api.ndla.no/login/silent-callback
         - https://editorial-frontend.staging.api.ndla.no/login/success
         - https://editorial-frontend.staging.api.ndla.no/login/silent-callback
-        - https://staging.api.ndla.no/swagger/oauth2-redirect.html
-        - https://staging.api.ndla.no/advanced/swagger/oauth2-redirect.html
+        - https://staging.api.ndla.no/static/oauth2-redirect.html
       test:
         - http://localhost/
         - http://localhost:3000/login/success
@@ -62,14 +60,10 @@ clients:
         - https://ed.spoletest.api.ndla.no/login/silent-callback
         - https://editorial-frontend.spoletest.api.ndla.no/login/success
         - https://editorial-frontend.spoletest.api.ndla.no/login/silent-callback
-        - http://localhost/swagger/oauth2-redirect.html
-        - http://localhost/advanced/swagger/oauth2-redirect.html
-        - https://test.api.ndla.no/swagger/oauth2-redirect.html
-        - https://test.api.ndla.no/advanced/swagger/oauth2-redirect.html
-        - https://brukertest.api.ndla.no/swagger/oauth2-redirect.html
-        - https://brukertest.api.ndla.no/advanced/swagger/oauth2-redirect.html
-        - https://spoletest.api.ndla.no/swagger/oauth2-redirect.html
-        - https://spoletest.api.ndla.no/advanced/swagger/oauth2-redirect.html
+        - http://localhost/static/oauth2-redirect.html
+        - https://test.api.ndla.no/static/oauth2-redirect.html
+        - https://brukertest.api.ndla.no/static/oauth2-redirect.html
+        - https://spoletest.api.ndla.no/static/oauth2-redirect.html
         - https://*.ndla.sh/login/success
         - https://*.ndla.sh/login/silent-callback
 
