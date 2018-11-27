@@ -17,6 +17,7 @@ locals {
             list(".",".",".","${var.env_name}-listing-frontend"),
             list(".",".",".","${var.env_name}-ndla-frontend"),
             list(".",".",".","${var.env_name}-proxy"),
+            list(".",".",".","${var.env_name}-editorial-frontend"),
             list(".",".",".","${var.env_name}-learningpath-frontend")
           )}"
         }
