@@ -388,15 +388,15 @@ clients:
     grants:
       prod:
         - grant_api: ndla_system
-          scopes:
+          scope:
           - taxonomy:write
       staging:
-      - grant_api: ndla_system
-        scopes:
-          - taxonomy:write
+        - grant_api: ndla_system
+          scope:
+            - taxonomy:write
       test:
         - grant_api: ndla_system
-          scopes:
+          scope:
             - taxonomy:write
 
   open-public-test:
