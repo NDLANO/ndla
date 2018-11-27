@@ -29,7 +29,7 @@ class FrontpageImporter:
 
     def get_columns(self, rows):
         headers = list(rows[0].keys())
-        return {header: [row[header] for row in rows if row[header]] for header in headers}
+        return {header: [row[header] for row in rows] for header in headers}
 
     def __read_csv_file(self, csv_file):
         with open(csv_file, "r") as f:
@@ -108,9 +108,9 @@ class FrontpageImporter:
                 taxonomy_subject += [subject]
 
         if len(taxonomy_subject) > 1:
-            fail_with_message("Found more than one matching subject for '{}'. Bailing out.".format(subject_name.decode("utf-8")))
+            fail_with_message("Found more than one matching subject for '{}'. Bailing out.".format(subject_name))
         elif len(taxonomy_subject) == 0:
-            fail_with_message("Couldn't find subject '{}' in taxonomy. Bailing out.".format(subject_name.decode("utf-8")))
+            fail_with_message("Couldn't find subject '{}' in taxonomy. Bailing out.".format(subject_name))
 
         return taxonomy_subject[0]
 
@@ -129,7 +129,7 @@ class FrontpageImporter:
 
         category = next(iter([cat for cat in frontpage["categories"] if cat["name"] == subject_category.lower()]), None)
         if not category:
-            fail_with_message("Couldnt find subject category '{}'. This is a bug".format(subject_category.decode("utf-u")))
+            fail_with_message("Couldnt find subject category '{}'. This is a bug".format(subject_category))
 
         subject = next(iter([subject for subject in category["subjects"] if subject["id"] == taxonomy_subject["id"]]), None)
         if not subject:
@@ -304,8 +304,8 @@ class FrontpageImporter:
         if len(schema_about_title) != len(schema_about_description):
             fail_with_message("Different number of arguments in about title and about description")
 
-        for k in range(0, len(schema_about_title), 1):
-            if schema_about_title[k] is None or schema_about_description[k] is None:
+        for k in range(len(schema_about_title)):
+            if not schema_about_title[k] or not schema_about_description[k]:
                 continue
             else:
                 about.append({
@@ -325,7 +325,7 @@ class FrontpageImporter:
             return meta
 
         for m in range(len(meta_description)):
-            if meta_description[m] is None:
+            if not meta_description[m]:
                 continue
             else:
                 meta.append({
