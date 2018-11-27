@@ -51,6 +51,7 @@ class FrontpageImporter:
         about_visual_element = next(iter(schema_data["Om faget: bilde eller brightcove video"]), None)
         latest_content = schema_data["Nytt innhold"]
         go_to = schema_data["Gå direkte til"]
+        meta_description = schema_data.get("Metatekst", [])
 
         return {
             "externalId": subject_node_id,
@@ -64,7 +65,8 @@ class FrontpageImporter:
             "twitter": twitter,
             "about": self.__to_about(about_title, about_description, about_visual_element),
             "latestContent": self.__list_of_nids_to_taxonomy_id(latest_content),
-            "goTo": [id for id in set(map(self.__to_resource_type_id, go_to)) if id is not None]
+            "goTo": [id for id in set(map(self.__to_resource_type_id, go_to)) if id is not None],
+            "metaDescription": self.__to_meta_description(meta_description)
         }
 
     def __add_banner_image(self, api_model, schema_data, existing_data):
@@ -314,6 +316,24 @@ class FrontpageImporter:
                 })
 
         return about
+
+    def __to_meta_description(self, meta_description):
+        languages = {"0": "nb", "1": "nn", "2": "en"}
+        meta = []
+
+        if not meta_description:
+            return meta
+
+        for m in range(len(meta_description)):
+            if meta_description[m] is None:
+                continue
+            else:
+                meta.append({
+                    "metaDescription": meta_description[m],
+                    "language": languages.get("{}".format(m))
+                })
+
+        return meta
 
     def __to_resource_type_id(self, resourceTypeName):
         name_to_id_map = {
