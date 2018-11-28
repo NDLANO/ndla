@@ -366,6 +366,19 @@ personal_roles:
       - ***REMOVED***
       - ***REMOVED***
 
+  editorial-members:
+    roles:
+      - concept-test:write
+    emails:
+      - ***REMOVED***
+  #    - ***REMOVED***
+  #    - ***REMOVED***
+  #    - ***REMOVED***
+  #    - ***REMOVED***
+  #    - ***REMOVED***
+  #    - ***REMOVED***
+  #    - ***REMOVED***
+
   editors:
     roles:
       - images:write
@@ -441,12 +454,23 @@ personal_roles:
       - drafts:admin
       - listing:write
       - learningpath:admin
+      - concept:write
+      - concept:admin
     emails:
       - ***REMOVED***
       - ***REMOVED***
       - ***REMOVED***
       - ***REMOVED***
       - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+
+  capgemini:
+    roles:
+      - concept:write
+      - concept:admin
+    emails:
       - ***REMOVED***
       - ***REMOVED***
       - ***REMOVED***
@@ -465,6 +489,8 @@ system_roles:
       - listing-test:write
       - taxonomy-test:write
       - learningpath-test:admin
+      - concept-test:write
+      - concept-test:admin
     client_names:
       - test-client
 
@@ -480,6 +506,8 @@ system_roles:
       - listing:write
       - taxonomy:write
       - learningpath:admin
+      - concept:write
+      - concept:admin
     client_names:
       - content-import
 
@@ -487,6 +515,7 @@ system_roles:
     roles:
       - articles:write
       - articles:publish
+      - concept:write
       - drafts:write
       - drafts:set_to_publish
       - drafts:admin
@@ -537,6 +566,7 @@ system_roles:
 
   capgemini:
     roles:
+      - concept:write
     client_names:
       - capgemini
 
