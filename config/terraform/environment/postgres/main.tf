@@ -70,3 +70,20 @@ resource "aws_route53_record" "postgres-dns" {
   ttl = "300"
   records = ["${aws_db_instance.postgres.address}"]
 }
+
+resource "aws_cloudwatch_metric_alarm" "rds_cpu_credit_balance_too_low" {
+  count = "${var.resource_count}"
+  alarm_name = "data.${var.env_name}_${var.component_name}_credit_balance_alarm"
+  comparison_operator = "LessThanThreshold"
+  evaluation_periods = "1"
+  metric_name = "CPUCreditBalance"
+  namespace = "AWS/RDS"
+  statistic = "Average"
+  period = "600"
+  threshold = "5"
+  alarm_description = "Average database CPU credit balance over last 10 minutes too low, expect a significant performance drop soon"
+
+  dimensions {
+    DBInstanceIdentifier = "${aws_db_instance.postgres.id}"
+  }
+}
