@@ -50,7 +50,7 @@ class TaxonomyApiClient(ApiClientBase):
         return self.get("/taxonomy/v1/subjects/{}/resources".format(urn))
 
     def get_subject_topics(self, urn):
-        return self.get("/taxonomy/v1/subjects/{}/topics".format(urn))
+        return self.get("/taxonomy/v1/subjects/{}/topics?recursive=true".format(urn))
 
     def update_subject(self, urn, data):
         return self.put("/taxonomy/v1/subjects/{}".format(urn), data)
