@@ -55,6 +55,15 @@ brightcove_api_client_secret = "***REMOVED***"
 
 auth0_jwt_key_claim_name = "https://ndla.no/client_id"
 
+pact_broker_url = "https://ndla.pact.dius.com.au"
+pact_broker_username = "adbnos7AI27Xpfm70HmOvSGZhpggkd"
+pact_broker_password = "***REMOVED***"
+pact_broker_writeusername = "KNRXVuMCUhmoyRJcvISSI9ker5uTIDHk"
+pact_broker_writepassword = "***REMOVED***"
+
+travis_api_token = "" # TODO:
+
+
 
 def ndla_frontend_host(env):
     return "ndla.no" if env == "prod" else "www.{}.api.ndla.no".format(env)
