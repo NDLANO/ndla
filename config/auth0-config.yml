@@ -338,6 +338,7 @@ personal_roles:
       - drafts:set_to_publish
       - drafts:admin
       - learningpath:admin
+      - taxonomy:write
     emails:
       - ***REMOVED***
       - ***REMOVED***
@@ -351,6 +352,7 @@ personal_roles:
       - drafts:write
       - drafts:set_to_publish
       - learningpath:admin
+      - taxonomy:write
     emails:
       - ***REMOVED***
       - ***REMOVED***
@@ -360,6 +362,7 @@ personal_roles:
       - images:write
       - audio:write
       - drafts:write
+      - taxonomy:write
     emails:
       - ***REMOVED***
       - ***REMOVED***
@@ -468,8 +471,8 @@ personal_roles:
 
   capgemini:
     roles:
-      - concept:write
-      - concept:admin
+      - concept-test:write
+      - concept-test:admin
     emails:
       - ***REMOVED***
       - ***REMOVED***
@@ -566,7 +569,7 @@ system_roles:
 
   capgemini:
     roles:
-      - concept:write
+      - concept-test:write
     client_names:
       - capgemini
 
