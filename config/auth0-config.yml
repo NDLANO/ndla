@@ -514,10 +514,16 @@ clients:
     grants:
       prod:
         - grant_api: ndla_system
+          scope:
+            - concept:write
       staging:
         - grant_api: ndla_system
+          scope:
+            - concept:write
       test:
         - grant_api: ndla_system
+          scope:
+            - concept:write
 
 available_environments:
   # The environments which are allowed in roles, and thus the list of environments a role without environment suffix are "exploded" to
@@ -537,6 +543,7 @@ personal_roles:
         - drafts:set_to_publish
         - drafts:admin
         - learningpath:admin
+        - taxonomy:write
       staging:
         - images:write
         - audio:write
@@ -544,7 +551,18 @@ personal_roles:
         - drafts:set_to_publish
         - drafts:admin
         - learningpath:admin
+        - taxonomy:write
+      test:
+        - images:write
+        - audio:write
+        - drafts:write
+        - drafts:set_to_publish
+        - drafts:admin
+        - learningpath:admin
+        - taxonomy:write
     emails:
+      - ***REMOVED***
+      - ***REMOVED***
       - ***REMOVED***
       - ***REMOVED***
 
@@ -556,19 +574,62 @@ personal_roles:
         - drafts:write
         - drafts:set_to_publish
         - learningpath:admin
+        - taxonomy:write
       staging:
         - images:write
         - audio:write
         - drafts:write
         - drafts:set_to_publish
         - learningpath:admin
+        - taxonomy:write
+      test:
+        - images:write
+        - audio:write
+        - drafts:write
+        - drafts:set_to_publish
+        - learningpath:admin
+        - taxonomy:write
+    emails:
+      - ***REMOVED***
+      - ***REMOVED***
+
+  advisers:
+    roles:
+      prod:
+        - images:write
+        - audio:write
+        - drafts:write
+        - taxonomy:write
+      staging:
+        - images:write
+        - audio:write
+        - drafts:write
+        - taxonomy:write
+      test:
+        - images:write
+        - audio:write
+        - drafts:write
+        - taxonomy:write
     emails:
       - ***REMOVED***
       - ***REMOVED***
       - ***REMOVED***
       - ***REMOVED***
+
+  editorial-members:
+    roles:
+      test:
+        - concept:write
+    emails:
       - ***REMOVED***
       - ***REMOVED***
+  #    - ***REMOVED***
+  #    - ***REMOVED***
+  #    - ***REMOVED***
+  #    - ***REMOVED***
+  #    - ***REMOVED***
+  #    - ***REMOVED***
+  #    - ***REMOVED***
 
   editors:
     roles:
@@ -650,6 +711,7 @@ personal_roles:
         - drafts:admin
         - listing:write
         - learningpath:admin
+        - taxonomy:write
       test:
         - images:write
         - audio:write
@@ -659,11 +721,25 @@ personal_roles:
         - drafts:admin
         - listing:write
         - learningpath:admin
+        - taxonomy:write
     emails:
       - ***REMOVED***
       - ***REMOVED***
       - ***REMOVED***
       - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+
+  capgemini:
+    roles:
+      staging:
+        - concept:write
+        - concept:admin
+      test:
+        - concept:write
+        - concept:admin
+    emails:
       - ***REMOVED***
       - ***REMOVED***
       - ***REMOVED***
