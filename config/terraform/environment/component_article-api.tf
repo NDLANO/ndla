@@ -61,6 +61,7 @@ module "article-api-postgres" {
   source_security_group_id = "${module.article-api-component.instance_security_group_id}"
   route53_id = "${aws_route53_zone.private.id}"
   route53_zone_name = "${aws_route53_zone.private.name}"
+  lambda_function_arn = "${module.database_alarm_slack_notifier.arn}"
 }
 
 output "article-api-postgres" {

@@ -64,6 +64,7 @@ module "image-api-postgres" {
 
   route53_id = "${aws_route53_zone.private.id}"
   route53_zone_name = "${aws_route53_zone.private.name}"
+  lambda_function_arn = "${module.database_alarm_slack_notifier.arn}"
 }
 
 output "image-api-postgres" {

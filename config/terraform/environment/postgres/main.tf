@@ -30,6 +30,14 @@ resource "aws_db_instance" "postgres" {
   }
 }
 
+module "cloudwatch_alarms" {
+  source = "rds_cloudwatch_sns_alarm"
+  db_instance_id = "${aws_db_instance.postgres.id}"
+  lambda_function_arn = "${var.lambda_function_arn}"
+  component_name = "${var.component_name}"
+  env_name = "${var.env_name}"
+}
+
 resource "aws_db_subnet_group" "postgres_subnet_group" {
   count = "${var.resource_count}"
   description = "data.${var.env_name}-${var.component_name}.ndla"
@@ -71,19 +79,3 @@ resource "aws_route53_record" "postgres-dns" {
   records = ["${aws_db_instance.postgres.address}"]
 }
 
-resource "aws_cloudwatch_metric_alarm" "rds_cpu_credit_balance_too_low" {
-  count = "${var.resource_count}"
-  alarm_name = "data.${var.env_name}_${var.component_name}_credit_balance_alarm"
-  comparison_operator = "LessThanThreshold"
-  evaluation_periods = "1"
-  metric_name = "CPUCreditBalance"
-  namespace = "AWS/RDS"
-  statistic = "Average"
-  period = "600"
-  threshold = "5"
-  alarm_description = "Average database CPU credit balance over last 10 minutes too low, expect a significant performance drop soon"
-
-  dimensions {
-    DBInstanceIdentifier = "${aws_db_instance.postgres.id}"
-  }
-}
