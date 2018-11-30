@@ -53,6 +53,8 @@ def _deploy_to_server(component_info):
                                                                          component_info.environment))
             return
 
+    # TODO: Check if can-i-deploy says yes
+
     s3_object = S3(settings.s3_bucket_codedeploy_name, component_info.environment).get_object_meta(key)
     branch_name = s3_object.get("Metadata", {}).get("branch", "master") # Only new releases contains branch name. Assume all older releases are from master
     if branch_name != "master" and not confirm("Warning: This release is not from master ({}). Are you sure you know what you are doing?".format(branch_name), default=False):
