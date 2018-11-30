@@ -334,6 +334,7 @@ personal_roles:
     roles:
       - images:write
       - audio:write
+      - articles:write
       - drafts:write
       - drafts:set_to_publish
       - drafts:admin
