@@ -56,7 +56,7 @@ def parse_event(event):
 
     trigger = event_message.get("Trigger", {})
     dimensions = trigger.get("Dimensions", [])
-    dimensions = ", ".join(map(lambda d: d["value"], dimensions))
+    dimensions = ", ".join(map(lambda d: d["name"] + ": " + d["value"], dimensions))
     subject = event.get("Subject", dimensions)
 
     description = event_message.get("AlarmDescription")
@@ -66,11 +66,11 @@ def parse_event(event):
     timestamp = to_timestamp(event_message.get("StateChangeTime"))
     title = "{metric} - {subject}".format(metric=metric, subject=subject)
     if new_state == "OK":
-        message = "{reason}".format(reason=new_state_reason)
+        message = "{dimensions}\n{reason}".format(dimensions=dimensions, reason=new_state_reason)
         color = "#00ff00"
         icon_emoji = ":woohoo:"
     else:
-        message = "{description}\n{reason}".format(description=description, reason=new_state_reason)
+        message = "{dimensions}\n{description}\n{reason}".format(dimensions=dimensions, description=description, reason=new_state_reason)
         color = "#ff0000"
         icon_emoji = ":no:"
 
