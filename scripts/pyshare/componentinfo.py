@@ -2,6 +2,8 @@
 import os
 
 from . import ndla_settings as settings
+from .ndla_utils import fail_with_message
+from .s3 import S3
 
 
 class ComponentInfo(object):
@@ -49,6 +51,16 @@ class ComponentInfo(object):
 
     def is_latest_tag(self):
         return self.tag == settings.latest_tag
+
+    def resolve_tag(self):
+        if self.is_latest_tag():
+            pass
+
+    def get_latest_tag_for_component(self, environment):
+        objects = S3(settings.s3_bucket_codedeploy_name, environment).list_objects(self.component_name)
+        if not objects or len(objects) < 1:
+            return None
+        return objects[0]['Key']
 
     def verify_for_deployment(self):
         if self.tag is None:

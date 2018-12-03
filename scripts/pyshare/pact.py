@@ -16,7 +16,7 @@ def main(main_args):
         'can_i_deploy': CanIDeploy
     }
 
-    def parse_args(args):
+    def parse_args(arguments):
         parser = argparse.ArgumentParser(
             prog=prog,
             description="Script performing pact related tasks",
@@ -39,7 +39,7 @@ def main(main_args):
             if "--complete" not in main_args:
                 commandclass.add_args(subcommandparser)
 
-        return parser.parse_known_args(args)
+        return parser.parse_known_args(arguments)
 
     args, unused_args = parse_args(main_args[1:])
     chosen_command = available_commands.get(args.command, None)
@@ -58,7 +58,7 @@ def main(main_args):
 
     if chosen_command:
         c = chosen_command(args)
-        c.start()
+        return c.start()
 
 
 if __name__ == '__main__':

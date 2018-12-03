@@ -5,7 +5,8 @@ from subprocess import PIPE
 
 from .PactCommand import PactCommand
 from ..ndla_settings import pact_broker_url, pact_broker_username, pact_broker_password
-from ..ndla_utils import get_all_local_components, milestone_message, error_message
+from ..ndla_utils import get_all_local_components, milestone_message, error_message, fail_with_message
+from ..componentinfo import ComponentInfo
 
 
 def is_verified(tag, pacticipant, version):
@@ -38,15 +39,31 @@ def is_verified(tag, pacticipant, version):
 
 
 class CanIDeploy(PactCommand):
+
     def start(self):
-        if is_verified(self.args.tag, self.args.component, self.args.component_version):
-            milestone_message("Deploying {}:{} to {} is verfied ok at pact-broker.".format(
+        component_info = ComponentInfo(self.args.tag, self.args.component, self.args.component_version)
+
+        if component_info.is_latest_tag():
+            try:
+                rev = component_info.get_latest_tag_for_component(self.args.tag).split('.')[0].split('/')[-1]
+                if not rev:
+                    fail_with_message(
+                        "Failed to fetch information about component '%s'" % component_info.component_name)
+            except IndexError:
+                rev = component_info._tag
+        else:
+            rev = component_info._tag
+
+        if is_verified(self.args.tag, self.args.component, rev):
+            milestone_message("Deploying {}:{} to {} is verified ok at pact-broker.".format(
                 self.args.component,
                 self.args.component_version,
                 self.args.tag
             ))
+            return 0
         else:
             error_message("Pact broker verification was not successful, see previous output.")
+            return 1
 
     @staticmethod
     def add_args(parser):
@@ -58,6 +75,7 @@ class CanIDeploy(PactCommand):
     @staticmethod
     def completion():
         return (
-            [],  # Autocompleting tags/environment is difficult
-            get_all_local_components()
+            [],  # Auto-completing tags/environment is difficult
+            get_all_local_components(),
+            ["latest"]
         )

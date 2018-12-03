@@ -6,13 +6,26 @@ from fabric import Connection
 from zipfile import ZipFile
 import subprocess
 import re
+import sys
+from termcolor import colored
 
 from .s3 import S3
 from .ndla_boto3 import AWSClient
 from . import ndla_settings as settings
 from .componentinfo import ComponentInfo
-from .ndla_utils import get_all_local_components, milestone_message, fail_with_message, get_component_in_current_dir, env_folders, autocomplete, \
-    run_local, cd, check_deploy_branch, info_message, confirm
+from .pactstuff.CanIDeploy import is_verified
+from .ndla_utils import \
+    get_all_local_components, \
+    milestone_message, \
+    fail_with_message, \
+    get_component_in_current_dir, \
+    env_folders, \
+    autocomplete, \
+    run_local, \
+    cd, \
+    check_deploy_branch, \
+    info_message, \
+    confirm
 
 
 def _deploy_migration_api(component_info):
@@ -29,35 +42,48 @@ def _deploy_migration_api(component_info):
     milestone_message("Successfully deployed migration-api:%s" % release_id)
 
 
-def _get_latest_tag_for_component(environment, component_name):
-    objects = S3(settings.s3_bucket_codedeploy_name, environment).list_objects(component_name)
-    if not objects or len(objects) < 1:
-        fail_with_message("Failed to fetch information about component '%s'" % component_name)
-        return None
-    return objects[0]['Key']
-
-
-def _deploy_to_server(component_info):
+def _deploy_to_server(component_info, skip_pact_verification=False):
     component_name = component_info.component_name
 
     key = "{}/{}.zip".format(component_name, component_info.tag)
     if component_info.is_latest_tag():
-        key = _get_latest_tag_for_component(component_info.environment, component_name)
+        key = component_info.get_latest_tag_for_component(component_info.environment)
+        if not key:
+            fail_with_message("Failed to fetch information about component '%s'" % component_name)
     elif component_info.is_snapshot_tag():
         raise RuntimeError("Refusing to deploy %s" % component_info.tag)
 
     if component_info.is_production_env():
-        if not confirm("Do you really want to deploy {}:{} to {}?".format(component_info.component_name, component_info.tag,
-                                                                          component_info.environment), default=False):
-            milestone_message("Aborted deployment of {}:{} to {}".format(component_info.component_name, component_info.tag,
-                                                                         component_info.environment))
+        if not confirm(
+                "Do you really want to deploy {}:{} to {}?".format(component_info.component_name, component_info.tag,
+                                                                   component_info.environment), default=False):
+            milestone_message(
+                "Aborted deployment of {}:{} to {}".format(component_info.component_name, component_info.tag,
+                                                           component_info.environment))
             return
 
-    # TODO: Check if can-i-deploy says yes
+    try:
+        component_version = key.split('/')[-1].split('.')[0]
+    except IndexError:
+        component_version = component_info.tag
+
+    if skip_pact_verification:
+        if not confirm(colored("Skipping pact verification, are you 100% sure you know what you are doing?", "yellow")):
+            milestone_message("Aborted deployment of {}:{} to {}".format(component_info.component_name,
+                                                                         component_info.tag,
+                                                                         component_info.environment))
+            return
+    else:
+        if not is_verified(component_info.environment, component_info.component_name, component_version):
+            fail_with_message("Deployment was not successfully verified at the broker.")
 
     s3_object = S3(settings.s3_bucket_codedeploy_name, component_info.environment).get_object_meta(key)
-    branch_name = s3_object.get("Metadata", {}).get("branch", "master") # Only new releases contains branch name. Assume all older releases are from master
-    if branch_name != "master" and not confirm("Warning: This release is not from master ({}). Are you sure you know what you are doing?".format(branch_name), default=False):
+    # Only new releases contains branch name. Assume all older releases are from master
+    branch_name = s3_object.get("Metadata", {}).get("branch", "master")
+    if branch_name != "master" and not confirm(
+            "Warning: This release is not from master ({}). Are you sure you know what you are doing?".format(
+                branch_name),
+            default=False):
         info_message("Aborting deployment..")
         return
 
@@ -115,7 +141,7 @@ def _fetch_released_component(key):
 def _fetch_and_load_component(component_info):
     key = "{}/{}.zip".format(component_info.component_name, component_info.tag)
     if component_info.is_latest_tag():
-        key = _get_latest_tag_for_component(component_info.environment, component_info.component_name)
+        key = component_info.get_latest_tag_for_component(component_info.environment)
 
     file_name = _fetch_released_component(key)
     run_local("docker load -i %s" % file_name)
@@ -127,9 +153,11 @@ def _fetch_and_load_component(component_info):
 
 def _fetch_and_load_all_components():
     component_tags = {}
-    all_components = [component_name for component_name in get_all_local_components() if component_name not in ["postgres", "search-engine"]]
+    all_components = [component_name for component_name in get_all_local_components() if
+                      component_name not in ["postgres", "search-engine"]]
     for component in all_components:
-        tag_key, tag = list(_fetch_and_load_component(ComponentInfo(settings.local_environment, component, settings.latest_tag)).items())[0]
+        tag_key, tag = list(_fetch_and_load_component(
+            ComponentInfo(settings.local_environment, component, settings.latest_tag)).items())[0]
         component_tags[tag_key] = tag
     return component_tags
 
@@ -149,20 +177,23 @@ def _deploy_to_local(component_info):
     else:
         env_vars = {}
 
-    run_local("docker-compose -f {} stop {}".format(component_info.all_compose_file, component_info.component_name), env_vars)
-    run_local("docker-compose -f {} up -d --no-deps {}".format(component_info.all_compose_file, component_info.component_name), env_vars)
+    run_local("docker-compose -f {} stop {}".format(component_info.all_compose_file, component_info.component_name),
+              env_vars)
+    run_local("docker-compose -f {} up -d --no-deps {}".format(component_info.all_compose_file,
+                                                               component_info.component_name), env_vars)
 
 
-def deploy(component_info):
+def deploy(component_info, skip_pact_verification=False):
     component_info.verify_for_deployment()
-    milestone_message("Deploying {}:{} to {}".format(component_info.component_name, component_info.tag, component_info.environment))
+    milestone_message(
+        "Deploying {}:{} to {}".format(component_info.component_name, component_info.tag, component_info.environment))
 
     if component_info.is_local_env():
         _deploy_to_local(component_info)
     elif component_info.component_name == "migration-api":
         _deploy_migration_api(component_info)
     else:
-        _deploy_to_server(component_info)
+        _deploy_to_server(component_info, skip_pact_verification)
 
 
 def main(main_args):
@@ -184,6 +215,9 @@ def main(main_args):
         parser.add_argument('environment', help="Environment")
         parser.add_argument('component', nargs='?', help="Component to deploy. Pass 'all' to deploy all")
         parser.add_argument('tag', nargs='?', help="Revision of component to deploy")
+        parser.add_argument("--skip-pact-verification", "-s",
+                            action="store_true",
+                            help="Skips verifying deployment at pact-broker.")
         return parser.parse_args(args)
 
     if '--complete' in main_args:
@@ -192,7 +226,7 @@ def main(main_args):
         check_deploy_branch()
         args = parse_args(main_args[1:])
         args.component = get_component_in_current_dir() if args.component is None else args.component
-        deploy(ComponentInfo(args.environment, args.component, args.tag))
+        deploy(ComponentInfo(args.environment, args.component, args.tag), args.skip_pact_verification)
 
 
 if __name__ == '__main__':
