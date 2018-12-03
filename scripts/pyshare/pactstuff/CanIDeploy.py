@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 import shlex
 import subprocess
+import requests
+from requests.auth import HTTPBasicAuth
 from subprocess import PIPE
 
 from .PactCommand import PactCommand
@@ -36,6 +38,17 @@ def is_verified(tag, pacticipant, version):
     ret = subprocess.call(shlex.split("docker run --rm --name pact-broker-client -it pactbrokerclient") + command)
 
     return ret == 0
+
+
+def is_pacticipant(name):
+    res = requests.get("{}/pacticipants".format(pact_broker_url),
+                       auth=HTTPBasicAuth(pact_broker_username, pact_broker_password))
+
+    if res.status_code != 200:
+        raise Exception(
+            "Could not fetch pacticipants, got status code: {}, and body '{}'".format(res.status_code, res.text))
+
+    return name in list(map(lambda x: x['name'], res.json().get("pacticipants")))
 
 
 class CanIDeploy(PactCommand):

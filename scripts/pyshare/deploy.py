@@ -13,7 +13,7 @@ from .s3 import S3
 from .ndla_boto3 import AWSClient
 from . import ndla_settings as settings
 from .componentinfo import ComponentInfo
-from .pactstuff.CanIDeploy import is_verified
+from .pactstuff.CanIDeploy import is_verified, is_pacticipant
 from .ndla_utils import \
     get_all_local_components, \
     milestone_message, \
@@ -74,8 +74,11 @@ def _deploy_to_server(component_info, skip_pact_verification=False):
                                                                          component_info.environment))
             return
     else:
-        if not is_verified(component_info.environment, component_info.component_name, component_version):
-            fail_with_message("Deployment was not successfully verified at the broker.")
+        if is_pacticipant(component_info.component_name):
+            if not is_verified(component_info.environment, component_info.component_name, component_version):
+                fail_with_message("Deployment was not successfully verified at the broker.")
+        else:
+            info_message("Component {} is not a pacticipant, so pact verification is skipped! :)".format(component_name))
 
     s3_object = S3(settings.s3_bucket_codedeploy_name, component_info.environment).get_object_meta(key)
     # Only new releases contains branch name. Assume all older releases are from master
