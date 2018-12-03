@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
+import json
+import requests
+from requests.auth import HTTPBasicAuth
 
+from .PactCommand import PactCommand
 from ..ndla_settings import pact_broker_url, pact_broker_username, pact_broker_password, pact_broker_writeusername, \
     pact_broker_writepassword, travis_api_token
-from ..ndla_utils import warning_message, info_message, milestone_message, error_message
-import requests
-import json
-from requests.auth import HTTPBasicAuth
+from ..ndla_utils import info_message, milestone_message, error_message
 
 read_auth = HTTPBasicAuth(pact_broker_username,
                           pact_broker_password)
@@ -13,17 +14,12 @@ write_auth = HTTPBasicAuth(pact_broker_writeusername,
                            pact_broker_writepassword)
 
 
-class Webhooks:
-    def __init__(self, args):
-        self.args = args
-
+class Webhooks(PactCommand):
     def start(self):
         self.update_webhooks()
 
-    def complete(self):
-        pass
-
-    def make_webhook_body(self):
+    @staticmethod
+    def make_webhook_body():
         body = {
             "events": [{
                 "name": "contract_content_changed"
@@ -64,7 +60,8 @@ class Webhooks:
                                                                                            err_body))
         return response
 
-    def get_webhooks(self):
+    @staticmethod
+    def get_webhooks():
         response = requests.get("{}/webhooks".format(pact_broker_url), auth=read_auth)
 
         if response.status_code != 200:
@@ -72,7 +69,8 @@ class Webhooks:
 
         return response.json()["_links"]['pb:webhooks']
 
-    def delete_webhooks(self, hooks):
+    @staticmethod
+    def delete_webhooks(hooks):
         codes = []
         for hook in hooks:
             info_message("Deleting pact webhook '{}'".format(hook["href"]))

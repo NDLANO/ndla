@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 import sys
 import argparse
-from .pactstuff.Webhooks import Webhooks
-from .pactstuff.Travis import Travis
-from .pactstuff.CanIDeploy import CanIDeploy
+
 from .ndla_utils import autocomplete, check_deploy_branch
+from .pactstuff.CanIDeploy import CanIDeploy
+from .pactstuff.Travis import Travis
+from .pactstuff.Webhooks import Webhooks
 
 
 def main(main_args):
@@ -20,16 +21,23 @@ def main(main_args):
             prog=prog,
             description="Script performing pact related tasks",
             epilog="""Examples: 
-        $ {prog} update_webhooks        # Deletes and updates webhooks
-        $ {prog} update_travis_secrets  # Deletes and reads pact secrets for every repo owned by NDLANO
-            """.format(prog=prog),  # TODO: can-i-deploy example
+        $ {prog} update_webhooks                        # Deletes and updates webhooks
+        $ {prog} update_travis_secrets                  # Deletes and reads pact secrets for every repo owned by NDLANO
+        $ {prog} can_i_deploy prod article-api 423baba  # Checks if version 423baba can be deployed to prod environment
+            """.format(prog=prog),
             formatter_class=argparse.RawDescriptionHelpFormatter
         )
 
-        if "--complete" in main_args:
-            parser.add_argument('command', nargs='?', default=None, help='|'.join(list(available_commands.keys())))
-        else:
-            parser.add_argument('command', help='|'.join(list(available_commands.keys())))
+        subparser = parser.add_subparsers(
+            title="subcommands",
+            description="valid subcommands",
+            dest="command"
+        )
+
+        for subcommand, commandclass in available_commands.items():
+            subcommandparser = subparser.add_parser(subcommand)
+            if "--complete" not in main_args:
+                commandclass.add_args(subcommandparser)
 
         return parser.parse_known_args(args)
 
@@ -38,16 +46,19 @@ def main(main_args):
 
     if '--complete' in main_args:
         available_values = {1: list(available_commands.keys())}
+        if chosen_command:
+            command_list = chosen_command.completion()
+            if command_list:
+                available_values.update({i + 2: v for i, v in enumerate(command_list)})
+
         print(' '.join(autocomplete(main_args[1:], available_values)))
+        return
     else:
         check_deploy_branch()
 
     if chosen_command:
         c = chosen_command(args)
-        if "--complete" in main_args:
-            c.complete()
-        elif chosen_command:
-            c.start()
+        c.start()
 
 
 if __name__ == '__main__':

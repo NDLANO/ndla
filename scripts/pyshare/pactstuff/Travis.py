@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 
-import requests
 import json
-from ..ndla_utils import warning_message, info_message, milestone_message, error_message
+import requests
+
+from .PactCommand import PactCommand
 from ..ndla_settings import \
     pact_broker_url, \
-    pact_broker_username, \
-    pact_broker_password, \
     pact_broker_writeusername, \
     pact_broker_writepassword, \
     travis_api_token
+from ..ndla_utils import warning_message, info_message, milestone_message, error_message
 
 TRAVIS_API_HOST = "https://api.travis-ci.org"
 
@@ -22,15 +22,10 @@ travis_secrets = {
 auth_header = {"Authorization": "token {}".format(travis_api_token)}
 
 
-class Travis:
-    def __init__(self, args):
-        self.args = args
+class Travis(PactCommand):
 
     def start(self):
         self.update_travis_secrets()
-
-    def complete(self):
-        pass
 
     def get_travis_repos(self):
         res = requests.get("{}/owner/NDLANO/repos".format(TRAVIS_API_HOST),
