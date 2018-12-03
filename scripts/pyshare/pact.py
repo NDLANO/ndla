@@ -3,9 +3,9 @@ import sys
 import argparse
 
 from .ndla_utils import autocomplete, check_deploy_branch
-from .pactstuff.CanIDeploy import CanIDeploy
-from .pactstuff.Travis import Travis
-from .pactstuff.Webhooks import Webhooks
+from .pacts.CanIDeploy import CanIDeploy
+from .pacts.Travis import Travis
+from .pacts.Webhooks import Webhooks
 
 
 def main(main_args):
@@ -22,7 +22,7 @@ def main(main_args):
             description="Script performing pact related tasks",
             epilog="""Examples: 
         $ {prog} update_webhooks                        # Deletes and updates webhooks
-        $ {prog} update_travis_secrets                  # Deletes and reads pact secrets for every repo owned by NDLANO
+        $ {prog} update_travis_secrets                  # Deletes and updates pact secrets for every repo owned by NDLANO
         $ {prog} can_i_deploy prod article-api 423baba  # Checks if version 423baba can be deployed to prod environment
             """.format(prog=prog),
             formatter_class=argparse.RawDescriptionHelpFormatter

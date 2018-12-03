@@ -13,7 +13,7 @@ from .s3 import S3
 from .ndla_boto3 import AWSClient
 from . import ndla_settings as settings
 from .componentinfo import ComponentInfo
-from .pactstuff.CanIDeploy import is_verified, is_pacticipant
+from .pacts.CanIDeploy import is_verified, is_pacticipant
 from .ndla_utils import \
     get_all_local_components, \
     milestone_message, \
