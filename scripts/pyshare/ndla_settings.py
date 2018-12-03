@@ -61,8 +61,7 @@ pact_broker_password = "***REMOVED***"
 pact_broker_writeusername = "KNRXVuMCUhmoyRJcvISSI9ker5uTIDHk"
 pact_broker_writepassword = "***REMOVED***"
 
-travis_api_token = "" # TODO:
-
+travis_api_token = "***REMOVED***"  # Travis-CI token for ndla_at_knowit github user.
 
 
 def ndla_frontend_host(env):

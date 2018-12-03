@@ -235,16 +235,20 @@ The file `config/auth0-config.yml` defines the configuration of the authenticati
 
 To configure Auth= run the following command `ndla auth -h` to see available commands.
 
-### Amazon Certificate Manager
-Since terraform does not yet support creating and validating certificates in ACM yet,
-they must be created manually in the AWS console.
+### Consumer Driven Contracts
 
-This can be done by navigating to the "Certificate Manager"
-in AWS console and requesting a new certificate for each component in the environment.
-Using the "<component-name>.\<env\>.api.ndla.no" as the first domain
-with the exception of the "prod" environment which should use "<component-name>.api.ndla.no".
+We use [pact](https://docs.pact.io/) for consumer driven contract testing.
 
-After that the ACM will ask you to add a CNAME dns record for a subdomain of the domain(s) the certificate should be issued for.
+#### Travis-CI
+Applications that use pact needs url and credentials for the pact-broker. 
+These settings can be added as secrets manually in travis,
+or by running `ndla pact update_travis_secrets` for adding to all NDLANO owned repos
+
+#### Pact-broker webhooks
+A webhook from the pact-broker is used to make sure verification happens when pacts changes.
+This is a globally defined one, which calls a travis rebuild on master for the provider of the changed pact.
+This works for all repos and is updated with `ndla pact update_webhooks`
+
 
 ###  Database restore - Amazone RDS
 How to restore db from point in time backup or from snapshot in the RDS (Amazone Relational Database Service) console. 
