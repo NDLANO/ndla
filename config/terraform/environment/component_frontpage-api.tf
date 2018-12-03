@@ -52,6 +52,7 @@ module "frontpage-api-postgres" {
   source_security_group_id = "${module.frontpage-api-component.instance_security_group_id}"
   route53_id = "${aws_route53_zone.private.id}"
   route53_zone_name = "${aws_route53_zone.private.name}"
+  lambda_function_arn = "${module.database_alarm_slack_notifier.arn}"
 }
 
 output "frontpage-api-postgres" {

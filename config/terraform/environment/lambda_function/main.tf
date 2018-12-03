@@ -24,4 +24,8 @@ resource "aws_lambda_function" "lambda_function" {
   handler = "${var.entry_point}"
   source_code_hash = "${base64sha256(file("${var.filepath}"))}"
   runtime = "${var.runtime}"
+
+  environment {
+    variables = "${var.environemnt_vars}"
+  }
 }

@@ -40,6 +40,7 @@ module "monitoring-postgres" {
   route53_zone_name = "${aws_route53_zone.private.name}"
 
   resource_count = "${var.env_name == "test" ? 1 : 0}"
+  lambda_function_arn = "${module.database_alarm_slack_notifier.arn}"
 }
 
 output "monitoring-postgres" {
