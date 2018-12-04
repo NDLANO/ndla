@@ -42,7 +42,7 @@ def _deploy_migration_api(component_info):
     milestone_message("Successfully deployed migration-api:%s" % release_id)
 
 
-def _deploy_to_server(component_info, skip_pact_verification=False):
+def _deploy_to_server(component_info, skip_pact_verification):
     component_name = component_info.component_name
 
     key = "{}/{}.zip".format(component_name, component_info.tag)
@@ -68,17 +68,20 @@ def _deploy_to_server(component_info, skip_pact_verification=False):
         component_version = component_info.tag
 
     if skip_pact_verification:
-        if not confirm(colored("Skipping pact verification, are you 100% sure you know what you are doing?", "yellow")):
-            milestone_message("Aborted deployment of {}:{} to {}".format(component_info.component_name,
-                                                                         component_info.tag,
-                                                                         component_info.environment))
-            return
+        pass
+        # TODO: Uncomment this when most releases are tagging the pact-broker with their environment
+        # if not confirm(colored("Skipping pact verification, are you 100% sure you know what you are doing?", "yellow")):
+        #     milestone_message("Aborted deployment of {}:{} to {}".format(component_info.component_name,
+        #                                                                  component_info.tag,
+        #                                                                  component_info.environment))
+        #     return
     else:
         if is_pacticipant(component_info.component_name):
             if not is_verified(component_info.environment, component_info.component_name, component_version):
                 fail_with_message("Deployment was not successfully verified at the broker.")
         else:
-            info_message("Component {} is not a pacticipant, so pact verification is skipped! :)".format(component_name))
+            info_message(
+                "Component {} is not a pacticipant, so pact verification is skipped! :)".format(component_name))
 
     s3_object = S3(settings.s3_bucket_codedeploy_name, component_info.environment).get_object_meta(key)
     # Only new releases contains branch name. Assume all older releases are from master
@@ -218,9 +221,12 @@ def main(main_args):
         parser.add_argument('environment', help="Environment")
         parser.add_argument('component', nargs='?', help="Component to deploy. Pass 'all' to deploy all")
         parser.add_argument('tag', nargs='?', help="Revision of component to deploy")
-        parser.add_argument("--skip-pact-verification", "-s",
-                            action="store_true",
-                            help="Skips verifying deployment at pact-broker.")
+        # TODO: Replace --do-pact-verification with --skip-pact-verification when most releases are tagging the pact-broker with their environment
+        # parser.add_argument("--skip-pact-verification", "-s",
+        #                     action="store_true",
+        #                     help="Skips verifying deployment at pact-broker.")
+        parser.add_argument("--do-pact-verification", "-d", action="store_true",
+                            help="Does pact verification with pact-broker.")
         return parser.parse_args(args)
 
     if '--complete' in main_args:
@@ -229,7 +235,7 @@ def main(main_args):
         check_deploy_branch()
         args = parse_args(main_args[1:])
         args.component = get_component_in_current_dir() if args.component is None else args.component
-        deploy(ComponentInfo(args.environment, args.component, args.tag), args.skip_pact_verification)
+        deploy(ComponentInfo(args.environment, args.component, args.tag), not args.do_pact_verification)
 
 
 if __name__ == '__main__':
