@@ -35,7 +35,7 @@ class Webhooks(PactCommand):
                 },
                 "body": {
                     "request": {
-                        "branch": "cdc"
+                        "branch": "master"
                     }
                 }
             }
