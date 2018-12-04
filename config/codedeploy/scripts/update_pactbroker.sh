@@ -10,4 +10,4 @@ PACT_BROKER_PASSWORD=$(echo $PACT_BROKER_SECRETS | jq -r .PACT_BROKER_PASSWORD)
 curl -iXPUT \
     --header 'Content-Type: application/json' \
     --user $PACT_BROKER_USERNAME:$PACT_BROKER_PASSWORD \
-    ${PACT_BROKER_URL}/pacticipants/${COMPONENT_NAME}/versions/${TAG}/tags/${NDLA_ENVIRONMENT}
+    ${PACT_BROKER_URL}/pacticipants/${COMPONENT_NAME}/versions/${TAG}/tags/${NDLA_ENVIRONMENT} || true
