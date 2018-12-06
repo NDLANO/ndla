@@ -65,9 +65,6 @@ class Routing(object):
         self.services = {}
         self.routes = {}
         self.hosts = settings.ndla_allowed_hosts
-        self.anonymous_access_consumer_id = self.__get_consumer_id_for_anononymous_access()
-        if not self.anonymous_access_consumer_id:
-            raise Exception("Failed to retrieve consumer for anonymous access")
 
     def print_routing(self, pretty):
         self.api_gateway.wait_for_api_gateway_to_become_available()
@@ -142,24 +139,6 @@ class Routing(object):
                     preserve_host = route.get("preserve-host", True)
                     self.routes[route_paths[0]] = ServiceRouting(service_name, route_paths[0], route_type, route_paths, strip_path, upstream_url, add_jwt, cors_allowed, add_correlation_id, response_caching, preserve_host)
 
-    def __get_consumer_id_for_anononymous_access(self):
-        resp = self.api_gateway.get("/consumers")
-        if resp.status_code not in range(200, 300):
-            raise Exception("Failed to retrieve consumer list")
-
-        anonymous_access_consumer_name = self.__read_anonymous_access_config().get("consumer_name")
-        consumers = resp.json()["data"]
-        for consumer in consumers:
-            if consumer["username"] == anonymous_access_consumer_name:
-                return consumer["id"]
-
-    def __read_anonymous_access_config(self):
-        with open(settings.kong_config_file, 'r') as stream:
-            yml = yaml.load(stream)
-            if yml:
-                return yml.get("anonymous_access", {})
-        return None
-
     def create_service(self, service_name):
         service_details = self.services[service_name]
         create_service = self.api_gateway.post("/services", {
@@ -204,8 +183,7 @@ class Routing(object):
                 auth_response = self.api_gateway.post("/routes/{}/plugins/".format(route_id), {
                     "name": "jwt",
                     "config.claims_to_verify": "exp",
-                    "config.key_claim_name": settings.auth0_jwt_key_claim_name,
-                    "config.anonymous": self.anonymous_access_consumer_id
+                    "config.key_claim_name": settings.auth0_jwt_key_claim_name
                 })
                 if not auth_response.status_code == 201:
                     raise Exception("Error adding JWT to {}. Received status {} and response {}".format(
