@@ -59,8 +59,6 @@ class Travis(PactCommand):
         else:
             info_message("\tSuccessfully deleted secret with id '{}'".format(secret_id))
 
-    # TODO: Dokumenter at dette scriptet må kjøres når nye repoer skal kjøre pact
-
     def add_secret(self, repo_id: int, secret_name: str, secret_value: str, public: bool = False):
         data = {
             "env_var": {

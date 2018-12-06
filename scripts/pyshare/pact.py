@@ -49,7 +49,7 @@ def main(main_args):
         if chosen_command:
             command_list = chosen_command.completion()
             if command_list:
-                available_values.update({i + 2: v for i, v in enumerate(command_list)})
+                available_values.update({i: v for i, v in enumerate(command_list, start=2)})
 
         print(' '.join(autocomplete(main_args[1:], available_values)))
         return

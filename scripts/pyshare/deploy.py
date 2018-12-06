@@ -47,7 +47,7 @@ def _deploy_to_server(component_info, skip_pact_verification):
 
     key = "{}/{}.zip".format(component_name, component_info.tag)
     if component_info.is_latest_tag():
-        key = component_info.get_latest_tag_for_component(component_info.environment)
+        key = component_info.get_latest_release_key()
         if not key:
             fail_with_message("Failed to fetch information about component '%s'" % component_name)
     elif component_info.is_snapshot_tag():
@@ -147,7 +147,7 @@ def _fetch_released_component(key):
 def _fetch_and_load_component(component_info):
     key = "{}/{}.zip".format(component_info.component_name, component_info.tag)
     if component_info.is_latest_tag():
-        key = component_info.get_latest_tag_for_component(component_info.environment)
+        key = component_info.get_latest_release(component_info.environment)
 
     file_name = _fetch_released_component(key)
     run_local("docker load -i %s" % file_name)

@@ -3,7 +3,9 @@ import shlex
 import subprocess
 import requests
 from requests.auth import HTTPBasicAuth
+import docker
 from subprocess import PIPE
+from io import BytesIO
 
 from .PactCommand import PactCommand
 from ..ndla_settings import pact_broker_url, pact_broker_username, pact_broker_password
@@ -23,21 +25,29 @@ def is_verified(tag, pacticipant, version):
         "--to", tag
     ]
 
-    dockerfile = b"""
-    FROM ruby:2.5-alpine
-    RUN gem install pact_broker-client
-    """
-    build_proc = subprocess.Popen(shlex.split("docker build -t pactbrokerclient -"),
-                                  stdout=PIPE,
-                                  stderr=PIPE,
-                                  stdin=PIPE)
+    dockerfile = BytesIO(
+        b"""
+        FROM ruby:2.5-alpine
+        RUN gem install pact_broker-client
+        """
+    )
+    docker_client = docker.from_env()
+    docker_tag = "pactbrokerclient"
 
-    build_proc.communicate(input=dockerfile)
-    build_proc.wait()
+    image, _ = docker_client.images.build(fileobj=dockerfile, tag=docker_tag)
 
-    ret = subprocess.call(shlex.split("docker run --rm --name pact-broker-client -it pactbrokerclient") + command)
+    container = docker_client.containers.run(docker_tag,
+                                             command="sleep 10",
+                                             name="pact-broker-client",
+                                             network="local_ndla-network",
+                                             detach=True,
+                                             auto_remove=True)
 
-    return ret == 0
+    exit_code, output = container.exec_run(command)
+    container.remove(force=True)
+
+    print(str(output, 'utf-8'))
+    return exit_code == 0
 
 
 def is_pacticipant(name):
@@ -58,7 +68,7 @@ class CanIDeploy(PactCommand):
 
         if component_info.is_latest_tag():
             try:
-                rev = component_info.get_latest_tag_for_component(self.args.tag).split('.')[0].split('/')[-1]
+                rev = component_info.get_latest_release_key().split('.')[0].split('/')[-1]
                 if not rev:
                     fail_with_message(
                         "Failed to fetch information about component '%s'" % component_info.component_name)
