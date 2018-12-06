@@ -8,7 +8,8 @@ module "publish_articles_function" {
   entry_point = "publish_articles.lambda_handler"
   timeout = 300
   environemnt_vars = {
-    SLACK_TOKEN = "***REMOVED***",
+    KNOWIT_SLACK_TOKEN = "***REMOVED***",
+    NDLA_SLACK_TOKEN = "***REMOVED***",
     NDLA_CLIENT_ID = "***REMOVED***",
     NDLA_CLIENT_SECRET = "***REMOVED***",
     NDLA_ENVIRONMENT = "${var.env_name}",
