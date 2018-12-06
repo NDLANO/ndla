@@ -34,11 +34,15 @@ def consumers(args):
     milestone_message("Setting up consumers for environment {}".format(env_name))
 
     if env_name == settings.local_environment:
-        Consumers(env_name, ApiGateway(args.env, Mocktunnel())).setup_consumers()
+        consumers = Consumers(env_name, ApiGateway(args.env, Mocktunnel()))
+        consumers.setup_consumers()
+        consumers.setup_anonymous_access()
     else:
         try:
             with NDLASSHTunnel(env_name, "api-gateway", "localhost", 8001) as tunnel:
-                Consumers(env_name, ApiGateway(env_name, tunnel)).setup_consumers()
+                consumers = Consumers(env_name, ApiGateway(env_name, tunnel))
+                consumers.setup_consumers()
+                consumers.setup_anonymous_access()
         except:
             error_message('Could not set up api-gateway consumers correctly. This means the env will not work properly. Aborting...')
             raise

@@ -69,9 +69,64 @@ class Consumers:
             self.delete_consumer(consumer.username)
             self.create_consumer(consumer)
 
+    def setup_anonymous_access(self):
+        rate_limits = self.__read_anonymous_access_config().get("rate_limit")
+        existing_plugin_id = self.__get_anonymous_access_rate_limit_plugin_id()
+        if existing_plugin_id:
+            self.api_gateway.delete("/plugins/{id}".format(id=existing_plugin_id))
+        rate_limit_response = self.api_gateway.post("/plugins", {
+            "name": "rate-limiting",
+            "config.policy": "cluster",
+            "config.limit_by": "ip",
+            "config.second": rate_limits["second"],
+            "config.minute": rate_limits["minute"],
+            "config.hour": rate_limits["hour"]
+        })
+        if not rate_limit_response.status_code == 201:
+            raise Exception("Error defining global rate-limiting. Received status {} and response {}".format(
+                rate_limit_response.status_code, rate_limit_response.text))
+        milestone_message("Successfully configured global rate limiting plugin")
+
+        self.__setup_anonymous_consumer()
+
+    def __read_anonymous_access_config(self):
+        with open(settings.kong_config_file, 'r') as stream:
+            yml = yaml.load(stream)
+            if yml:
+                return yml.get("anonymous_access", {})
+        return None
+
+    def __get_anonymous_access_rate_limit_plugin_id(self):
+        resp = self.api_gateway.get("/plugins")
+        if resp.status_code not in range(200, 300):
+            raise Exception("Failed to retrieve global plugin list: " + resp.text)
+        for plugin in resp.json()["data"]:
+            if plugin["name"] == "rate-limiting" and plugin["config"].get("limit_by") == "ip":
+                return plugin["id"]
+
+    def __get_anonymous_access_consumer(self, username):
+        resp = self.api_gateway.get("/consumers")
+        if resp.status_code not in range(200, 300):
+            raise Exception("Failed to retrieve consumers list")
+        for consumer in resp.json()["data"]:
+            if consumer["username"] == username:
+                return consumer["id"]
+
+    def __setup_anonymous_consumer(self):
+        consumer_name = self.__read_anonymous_access_config().get("consumer_name")
+        existing_consumer_id = self.__get_anonymous_access_consumer(consumer_name)
+        if existing_consumer_id:
+            self.api_gateway.delete("/consumers/{id}".format(id=existing_consumer_id))
+
+        create_consumer_response = self.api_gateway.post("/consumers", {"username": consumer_name})
+
+        if not create_consumer_response.status_code == 201:
+            raise Exception("Error creating consumer {}. Received status {} and response {}".format(
+                consumer_name, create_consumer_response.status_code, create_consumer_response.json()))
+        milestone_message("Successfully configured default anonymous access consumer")
+
     def read_consumers(self, env):
         consumer_list = []
-
         with open(settings.kong_config_file, 'r') as stream:
             yml = yaml.load(stream)
             if yml and yml["consumers"]:
@@ -123,7 +178,7 @@ class Consumers:
         # Adding rate_limiting for consumer
         rate_limit_response = self.api_gateway.post("/plugins", {
             "name": "rate-limiting",
-            "config.policy": "local",
+            "config.policy": "cluster",
             "consumer_id": consumer_id,
             "config.second": consumer.rate_second,
             "config.minute": consumer.rate_minute,
