@@ -47,15 +47,19 @@ def _generate_lambda_function_zip_files():
 
     with cd(settings.config_path + "/terraform/environment/scripts"):
         publish_articles_path = "publish_articles"
-        index_searchapi_path = "index_searchapi"
         with cd(publish_articles_path):
             call("pip install -r requirements.txt -t .".split(" "))
+        make_archive(publish_articles_path, "zip", publish_articles_path)
 
+        index_searchapi_path = "index_searchapi"
         with cd(index_searchapi_path):
             call("pip install -r requirements.txt -t .".split(" "))
+        make_archive(index_searchapi_path, "zip", index_searchapi_path)
 
-        make_archive("{}".format(publish_articles_path), "zip", publish_articles_path)
-        make_archive("{}".format(index_searchapi_path), "zip", index_searchapi_path)
+        rds_cloudwatch_path = "cloudwatch_rds_alarm"
+        with cd(rds_cloudwatch_path):
+            call("pip install -r requirements.txt -t .".split(" "))
+        make_archive(rds_cloudwatch_path, "zip", rds_cloudwatch_path)
 
 
 def _generate_sitemap_zip_file():

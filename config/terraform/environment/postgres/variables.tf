@@ -19,3 +19,8 @@ variable "allocated_storage" { default = 8 } # Initially allocated storage size 
 variable "backup_retention_period" { default = 7 } # The number of days that automated backups are retained before deletion
 
 variable "resource_count" { default = 1 }
+
+variable "lambda_function_arn" {
+  description = "The ARN of the lambda function which will subscribe to the sns topic"
+  type = "string"
+}

@@ -30,7 +30,7 @@ resource "aws_cloudwatch_metric_alarm" "high_alarm" {
   count = "${var.poor_mans_module_count}"
   alarm_name          = "${var.env_name}.${var.component_name}.high_alarm(${var.scaling_type})"
   comparison_operator = "GreaterThanThreshold"
-  evaluation_periods  = "1"
+  evaluation_periods  = "3"
   metric_name         = "${lookup(var.scaling_values, "${var.scaling_type}.metric_name")}"
   namespace           = "AWS/ELB"
   period              = "60" # Has to be at least the same period as monitoring in order to get correct results. Currently 60s for elb metrics.

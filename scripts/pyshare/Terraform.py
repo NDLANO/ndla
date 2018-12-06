@@ -12,16 +12,16 @@ class TerraformOutput(object):
         self.env = env
 
     def _all(self):
+        output_dict = {}
         with TerraformWorkspace.in_workspace(settings.terraform_env_dir, self.env):
             cmd = subprocess.Popen("terraform state pull", shell=True, stdout=subprocess.PIPE)
             state = json.load(cmd.stdout)
 
-        output_dict = {}
-        output_list = list(map(self.outputs_from_module, list(filter(self.is_root_module, state["modules"]))))
-        root_outputs = output_list[0] if len(output_list) == 1 else {}
+            output_list = list(map(self.outputs_from_module, list(filter(self.is_root_module, state["modules"]))))
+            root_outputs = output_list[0] if len(output_list) == 1 else {}
 
-        for key in list(root_outputs.keys()):
-            output_dict[key] = root_outputs.get(key).get("value")
+            for key in list(root_outputs.keys()):
+                output_dict[key] = root_outputs.get(key).get("value")
 
         return output_dict
 

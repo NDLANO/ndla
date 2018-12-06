@@ -14,7 +14,7 @@ class APIDetail:
         self.signing_alg = "RS256"
         self.skip_consent_for_verifiable_first_party_clients = True
         self.allow_offline_access = False
-        self.token_lifetime = 600
+        self.token_lifetime = 1800
         self.scopes = scopes
 
     def __str__(self):

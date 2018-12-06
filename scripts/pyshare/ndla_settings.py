@@ -55,6 +55,14 @@ brightcove_api_client_secret = "***REMOVED***"
 auth0_config_file = os.path.join(config_path, "auth0-config.yml") if config_path is not None else None
 auth0_jwt_key_claim_name = "azp"
 
+pact_broker_url = "https://ndla.pact.dius.com.au"
+pact_broker_username = "adbnos7AI27Xpfm70HmOvSGZhpggkd"
+pact_broker_password = "***REMOVED***"
+pact_broker_writeusername = "KNRXVuMCUhmoyRJcvISSI9ker5uTIDHk"
+pact_broker_writepassword = "***REMOVED***"
+
+travis_api_token = "***REMOVED***"  # Travis-CI token for ndla_at_knowit github user.
+
 
 def ndla_frontend_host(env):
     return "ndla.no" if env == "prod" else "www.{}.api.ndla.no".format(env)

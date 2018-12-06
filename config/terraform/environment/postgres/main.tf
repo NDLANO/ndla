@@ -30,6 +30,14 @@ resource "aws_db_instance" "postgres" {
   }
 }
 
+module "cloudwatch_alarms" {
+  source = "rds_cloudwatch_sns_alarm"
+  db_instance_id = "${aws_db_instance.postgres.id}"
+  lambda_function_arn = "${var.lambda_function_arn}"
+  component_name = "${var.component_name}"
+  env_name = "${var.env_name}"
+}
+
 resource "aws_db_subnet_group" "postgres_subnet_group" {
   count = "${var.resource_count}"
   description = "data.${var.env_name}-${var.component_name}.ndla"
@@ -70,3 +78,4 @@ resource "aws_route53_record" "postgres-dns" {
   ttl = "300"
   records = ["${aws_db_instance.postgres.address}"]
 }
+

@@ -3,7 +3,7 @@ netaddr
 pyyaml
 termcolor
 pytest
-docker-py
+docker
 bunch
 fabric==2.4.0
 GitPython
