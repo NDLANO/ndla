@@ -98,35 +98,45 @@ Install packer
 ### Run a ndla-script
 
     # Deploy image-api to the test environment
-    ndla deploy test image-api
+    ndla deploy test image-api <version/latest>
 
 ### Release a component
 
     # Release image api
-    ndla release ndla/image-api
+    ndla release image-api
 
 ### Set up local database
+
     ndla deploy local postgres
-    psql --host localhost --port 5432 --username "postgres" --password -d postgres -f <directory-for-component>/src/test/db/local_testdata.sql
+    
+    # Increase number of connections
+    docker exec -it postgres bash
+    # edit /var/lib/postgresql/data/postgresql.conf and set max connections to 1000
+    docker restart postgres
 
 ### Deploy a component
 
-    # Deploy to local
-    ndla deploy local postgres
-    ndla deploy local mashape/kong
-    ndla deploy local ndla/search-engine
-    ndla deploy local ndla/image-api
+    # Deply all to local
+    ndla deploy local all
 
-    # Deploy to test
-    ndla deploy test ndla/image-api
-    ndla deploy test ndla/image-api <version>
+    # Deploy snapshots to local
+    ndla deploy local api-gateway
+    ndla deploy local search-engine
+    ndla deploy local image-api
+
+    # Deploy to <environment>
+    ndla deploy <environment> image-api <version/latest>
 
     # Deploy to production
-    ndla deploy prod ndla/image-api <version>
+    ndla deploy prod image-api <version>
 
 ### Index the search-engine for a component
 
-    ndla index <environment> ndla/<component>
+    ndla build_index <environment> <component>
+
+### Set up api-gateway before first use
+    ndla gateway migrate local -f
+    ndla gateway configure local
 
 ### Folder structure
 **bin/**
