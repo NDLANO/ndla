@@ -2,6 +2,7 @@
 import os
 
 from . import ndla_settings as settings
+from .s3 import S3
 
 
 class ComponentInfo(object):
@@ -49,6 +50,12 @@ class ComponentInfo(object):
 
     def is_latest_tag(self):
         return self.tag == settings.latest_tag
+
+    def get_latest_release_key(self):
+        objects = S3(settings.s3_bucket_codedeploy_name, self._environment).list_objects(self.component_name)
+        if not objects or len(objects) < 1:
+            return None
+        return objects[0]['Key']
 
     def verify_for_deployment(self):
         if self.tag is None:

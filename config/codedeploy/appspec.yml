@@ -41,3 +41,6 @@ hooks:
     - location: scripts/verify_deployment.sh
       timeout: 180
       runas: ndla
+    - location: scripts/update_pactbroker.sh
+      timeout: 180
+      runas: ndla
