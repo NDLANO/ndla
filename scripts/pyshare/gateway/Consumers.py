@@ -68,7 +68,7 @@ class Consumers:
         rate_limit_response = self.api_gateway.post("/plugins", {
             "name": "request-transformer",
             "consumer_id": anon_consumer_id,
-            "config.remove.headers": "Authorization"
+            "config.remove.headers": "Authorization",
         })
         if not rate_limit_response.status_code == 201:
             raise Exception("Error defining anonymous request transformer. Received status {} and response {}".format(
@@ -89,6 +89,7 @@ class Consumers:
         if not rate_limit_response.status_code == 201:
             raise Exception("Error defining anonymous rate-limiting. Received status {} and response {}".format(
                 rate_limit_response.status_code, rate_limit_response.text))
+
         milestone_message("Successfully configured anonymous access rate limiting plugin")
 
     def __read_anonymous_access_config(self):
@@ -117,6 +118,7 @@ class Consumers:
         if not create_consumer_response.status_code == 201:
             raise Exception("Error creating consumer {}. Received status {} and response {}".format(
                 consumer_name, create_consumer_response.status_code, create_consumer_response.json()))
+
         milestone_message("Successfully configured default anonymous access consumer")
         return create_consumer_response.json()["id"]
 
