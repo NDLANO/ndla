@@ -11,6 +11,7 @@ locals {
 }
 
 resource "aws_cloudwatch_metric_alarm" "burst_balance_too_low" {
+  count = "${var.resource_count}"
   alarm_name          = "${var.env_name}_${var.component_name}_burst_balance_too_low"
   comparison_operator = "LessThanThreshold"
   evaluation_periods  = "1"
@@ -29,6 +30,7 @@ resource "aws_cloudwatch_metric_alarm" "burst_balance_too_low" {
 }
 
 resource "aws_cloudwatch_metric_alarm" "cpu_utilization_too_high" {
+  count = "${var.resource_count}"
   alarm_name          = "${var.env_name}_${var.component_name}_cpu_utilization_too_high"
   comparison_operator = "GreaterThanThreshold"
   evaluation_periods  = "1"
@@ -47,6 +49,7 @@ resource "aws_cloudwatch_metric_alarm" "cpu_utilization_too_high" {
 }
 
 resource "aws_cloudwatch_metric_alarm" "cpu_credit_balance_too_low" {
+  count = "${var.resource_count}"
   alarm_name          = "${var.env_name}_${var.component_name}_cpu_credit_balance_too_low"
   comparison_operator = "LessThanThreshold"
   evaluation_periods  = "1"
@@ -65,6 +68,7 @@ resource "aws_cloudwatch_metric_alarm" "cpu_credit_balance_too_low" {
 }
 
 resource "aws_cloudwatch_metric_alarm" "disk_queue_depth_too_high" {
+  count = "${var.resource_count}"
   alarm_name          = "${var.env_name}_${var.component_name}_disk_queue_depth_too_high"
   comparison_operator = "GreaterThanThreshold"
   evaluation_periods  = "1"
@@ -83,6 +87,7 @@ resource "aws_cloudwatch_metric_alarm" "disk_queue_depth_too_high" {
 }
 
 resource "aws_cloudwatch_metric_alarm" "freeable_memory_too_low" {
+  count = "${var.resource_count}"
   alarm_name          = "${var.env_name}_${var.component_name}_freeable_memory_too_low"
   comparison_operator = "LessThanThreshold"
   evaluation_periods  = "1"
@@ -101,6 +106,7 @@ resource "aws_cloudwatch_metric_alarm" "freeable_memory_too_low" {
 }
 
 resource "aws_cloudwatch_metric_alarm" "free_storage_space_too_low" {
+  count = "${var.resource_count}"
   alarm_name          = "${var.env_name}_${var.component_name}_free_storage_space_threshold"
   comparison_operator = "LessThanThreshold"
   evaluation_periods  = "1"
@@ -119,6 +125,7 @@ resource "aws_cloudwatch_metric_alarm" "free_storage_space_too_low" {
 }
 
 resource "aws_cloudwatch_metric_alarm" "swap_usage_too_high" {
+  count = "${var.resource_count}"
   alarm_name          = "${var.env_name}_${var.component_name}_swap_usage_too_high"
   comparison_operator = "GreaterThanThreshold"
   evaluation_periods  = "1"
