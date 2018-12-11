@@ -38,20 +38,28 @@ def get_tags(env):
 
 
 with open('/tmp/deploy_environment.env', 'r') as ef:
-    vartuples = (v.split('=') for v in ef.read().splitlines())
-    vars = {name: val for name, val in vartuples}
-    env = os.environ.copy()
-    env.update(vars)
-    env.update(get_pact_broker_info(env))
+    deployment_vars = {name: val for name, val in (v.split('=') for v in ef.read().splitlines())}
+    environment = os.environ.copy()
+    environment.update(deployment_vars)
+    environment.update(get_pact_broker_info(environment))
 
-tag_to_delete_urls = get_tags(env)
+tag_to_delete_urls = get_tags(environment)
 
 for url in tag_to_delete_urls:
-    SESSION.delete(url, auth=(env.get("PACT_BROKER_USERNAME"), env.get("PACT_BROKER_PASSWORD")))
+    dres = SESSION.delete(url, auth=(environment.get("PACT_BROKER_USERNAME"), environment.get("PACT_BROKER_PASSWORD")))
+    print("Got status code '{}' from pact-broker when DELETEing '{}'".format(dres.status_code,
+                                                                             url))
 
-res = SESSION.put("{url}/pacticipants/{comp}/versions/{ver_tag}/tags/{env}".format(url=env.get("PACT_BROKER_URL"),
-                                                                                   comp=env.get("COMPONENT_NAME"),
-                                                                                   ver_tag=env.get("TAG"),
-                                                                                   env=env.get("NDLA_ENVIRONMENT")),
-                  auth=(env.get("PACT_BROKER_USERNAME"), env.get("PACT_BROKER_PASSWORD")),
-                  headers={"Content-Type": "application/json"})
+pres = SESSION.put(
+    "{url}/pacticipants/{comp}/versions/{ver_tag}/tags/{env}".format(url=environment.get("PACT_BROKER_URL"),
+                                                                     comp=environment.get("COMPONENT_NAME"),
+                                                                     ver_tag=environment.get("TAG"),
+                                                                     env=environment.get("NDLA_ENVIRONMENT")),
+    auth=(environment.get("PACT_BROKER_USERNAME"), environment.get("PACT_BROKER_PASSWORD")),
+    headers={"Content-Type": "application/json"})
+
+print("Got status code '{}' from pact-broker when setting tag '{}' for {}:{}".format(pres.status_code,
+                                                                                     environment.get(
+                                                                                         "NDLA_ENVIRONMENT"),
+                                                                                     environment.get("COMPONENT_NAME"),
+                                                                                     environment.get("TAG")))
