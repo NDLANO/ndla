@@ -66,6 +66,7 @@ class Routing(object):
         self.routes = {}
         self.hosts = settings.ndla_allowed_hosts
         self.anonymous_access_consumer_id = self.__get_consumer_id_for_anononymous_access()
+
         if not self.anonymous_access_consumer_id:
             raise Exception("Failed to retrieve consumer for anonymous access")
 
@@ -236,7 +237,7 @@ class Routing(object):
                         service_name, correlation_response.status_code, correlation_response.json()))
 
             if routing_details.response_caching:
-                endpoint=self.endpoint(routing_details.route_name)
+                endpoint = self.endpoint(routing_details.route_name)
                 request_transformer_response = self.api_gateway.post("/routes/{}/plugins/".format(route_id), {
                     "name": "request-transformer",
                     "config.remove.headers": "upstream-url",
@@ -245,6 +246,20 @@ class Routing(object):
                 if not request_transformer_response.status_code == 201:
                     raise Exception("Error adding request tranformer plugin to {}. Received status {} and response {}".format(
                         service_name, request_transformer_response.status_code, request_transformer_response.json()))
+
+                self.__configure_anonymous_route_consumer(endpoint, route_id)
+
+    def __configure_anonymous_route_consumer(self, endpoint, route_id):
+        request_transformer_response = self.api_gateway.post("/plugins/", {
+            "name": "request-transformer",
+            "route_id": route_id,
+            "consumer_id": self.anonymous_access_consumer_id,
+            "config.remove.headers": "Authorization,upstream-url",
+            "config.append.headers": "upstream-url:{endpoint}".format(endpoint=endpoint)
+        })
+        if not request_transformer_response.status_code == 201:
+            raise Exception("Error adding anonymous request tranformer plugin to route {}. Received status {} and response {}".format(
+                route_id, request_transformer_response.status_code, request_transformer_response.json()))
 
     def endpoint(self, route_name):
         if route_name in self.routes:

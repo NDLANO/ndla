@@ -70,12 +70,26 @@ class Consumers:
             self.create_consumer(consumer)
 
     def setup_anonymous_access(self):
+        anon_consumer_id = self.__setup_anonymous_consumer()
+        self.__setup_anonymous_rate_limiting(anon_consumer_id)
+        self.__setup_anonymous_request_transformer(anon_consumer_id)
+
+    def __setup_anonymous_request_transformer(self, anon_consumer_id):
+        rate_limit_response = self.api_gateway.post("/plugins", {
+            "name": "request-transformer",
+            "consumer_id": anon_consumer_id,
+            "config.remove.headers": "Authorization",
+        })
+        if not rate_limit_response.status_code == 201:
+            raise Exception("Error defining anonymous request transformer. Received status {} and response {}".format(
+                rate_limit_response.status_code, rate_limit_response.text))
+        milestone_message("Successfully configured anonymous http request transformer")
+
+    def __setup_anonymous_rate_limiting(self, anon_consumer_id):
         rate_limits = self.__read_anonymous_access_config().get("rate_limit")
-        existing_plugin_id = self.__get_anonymous_access_rate_limit_plugin_id()
-        if existing_plugin_id:
-            self.api_gateway.delete("/plugins/{id}".format(id=existing_plugin_id))
         rate_limit_response = self.api_gateway.post("/plugins", {
             "name": "rate-limiting",
+            "consumer_id": anon_consumer_id,
             "config.policy": "cluster",
             "config.limit_by": "ip",
             "config.second": rate_limits["second"],
@@ -83,11 +97,10 @@ class Consumers:
             "config.hour": rate_limits["hour"]
         })
         if not rate_limit_response.status_code == 201:
-            raise Exception("Error defining global rate-limiting. Received status {} and response {}".format(
+            raise Exception("Error defining anonymous rate-limiting. Received status {} and response {}".format(
                 rate_limit_response.status_code, rate_limit_response.text))
-        milestone_message("Successfully configured global rate limiting plugin")
 
-        self.__setup_anonymous_consumer()
+        milestone_message("Successfully configured anonymous access rate limiting plugin")
 
     def __read_anonymous_access_config(self):
         with open(settings.kong_config_file, 'r') as stream:
@@ -95,14 +108,6 @@ class Consumers:
             if yml:
                 return yml.get("anonymous_access", {})
         return None
-
-    def __get_anonymous_access_rate_limit_plugin_id(self):
-        resp = self.api_gateway.get("/plugins")
-        if resp.status_code not in range(200, 300):
-            raise Exception("Failed to retrieve global plugin list: " + resp.text)
-        for plugin in resp.json()["data"]:
-            if plugin["name"] == "rate-limiting" and plugin["config"].get("limit_by") == "ip":
-                return plugin["id"]
 
     def __get_anonymous_access_consumer(self, username):
         resp = self.api_gateway.get("/consumers")
@@ -123,7 +128,9 @@ class Consumers:
         if not create_consumer_response.status_code == 201:
             raise Exception("Error creating consumer {}. Received status {} and response {}".format(
                 consumer_name, create_consumer_response.status_code, create_consumer_response.json()))
+
         milestone_message("Successfully configured default anonymous access consumer")
+        return create_consumer_response.json()["id"]
 
     def read_consumers(self, env):
         consumer_list = []
