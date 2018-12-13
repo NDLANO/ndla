@@ -10,8 +10,8 @@ module "publish_articles_function" {
   environemnt_vars = {
     KNOWIT_SLACK_TOKEN = "***REMOVED***",
     NDLA_SLACK_TOKEN = "***REMOVED***",
-    NDLA_CLIENT_ID = "***REMOVED***",
-    NDLA_CLIENT_SECRET = "***REMOVED***",
+    NDLA_CLIENT_ID = "${var.env_name == "prod" ? "***REMOVED***" : var.env_name == "staging" ? "***REMOVED***" : "***REMOVED***"}",
+    NDLA_CLIENT_SECRET = "${var.env_name == "prod" ? "***REMOVED***" : var.env_name == "staging" ? "***REMOVED***" : "***REMOVED***"}",
     NDLA_ENVIRONMENT = "${var.env_name}",
   }
   subnet_ids = ["${aws_subnet.private_a.id}", "${aws_subnet.private_b.id}"]
