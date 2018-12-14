@@ -110,21 +110,17 @@ def _handle_domain(env_name, action, dns_name=None):
     AWSClient().login(env_name)  # Ferdig med endringer i prod, logger tilbake inn i miljø-konto
     milestone_message('Did {} the dns-name {} in prod-dns'.format(action, dns_name))
 
-
+def _get_terraform_dir(environment):
+    return os.path.join(settings.terraform_env_dir, environment)
 
 def _initialize_local_state(env_name):
-    with cd(settings.terraform_env_dir):
+    with cd(_get_terraform_dir(env_name)):
         call(["terraform", "init",
               "-backend-config=bucket={}".format(settings.s3_bucket_terraform_state_files_name),
               "-backend-config=key=terraform.tfstate",
-              "-backend-config=region=eu-central-1",
+              "-backend-config=region=eu-west-1",
               "-backend-config=encrypt=true",
              ])
-
-    if env_name not in TerraformWorkspace.workspaces(settings.terraform_env_dir):
-        if not confirm("Workspace '{}' does not exist. Would you like to create it?".format(env_name), default=False):
-            sys.exit(1)
-        TerraformWorkspace.new_workspace(settings.terraform_env_dir, env_name)
 
 def _call_terraform_on_env(command, env_name, new_components):
     if env_name == settings.production_environment and command in ["apply"]:
@@ -151,29 +147,29 @@ def _call_terraform_on_env(command, env_name, new_components):
     if command in ["plan", "apply"]:
         _generate_lambda_function_zip_files()
 
-    with TerraformWorkspace.in_workspace(settings.terraform_env_dir, env_name):
-        info_message("Current workspace: {}".format(TerraformWorkspace.current_workspace()))
+    with cd(_get_terraform_dir(env_name)):
         call(shlex.split("terraform get"))
 
         terraform_variables = _generate_terraform_variables(env_name, new_components)
         command_str = " ".join(["terraform", command] + terraform_variables)
+        print(command_str)
         return_code = call(shlex.split(command_str))
 
     if return_code != 0:
         fail_with_message("Terraform terminated with non-zero exit-code.")
 
-    if command == "apply":
-        db_secrets = _prepare_databases(env_name)
-        monitoring_secrets = _prepare_monitoring(env_name)
-        _prepare_secrets(env_name, db_secrets, monitoring_secrets)
-        if new_components:
-            _make_initial_deploys(env_name, new_components)
-        _verify_elb_healthchecks(env_name)
-        _setup_api_gateway(env_name)
-        _handle_domain(env_name, 'UPSERT')
-        grafana.add_data_source(env_name)
-    elif command == "destroy":
-        _handle_domain(env_name, 'DELETE', old_dns_name)
+    # if command == "apply":
+    #     db_secrets = _prepare_databases(env_name)
+    #     monitoring_secrets = _prepare_monitoring(env_name)
+    #     _prepare_secrets(env_name, db_secrets, monitoring_secrets)
+    #     if new_components:
+    #         _make_initial_deploys(env_name, new_components)
+    #     _verify_elb_healthchecks(env_name)
+    #     _setup_api_gateway(env_name)
+    #     _handle_domain(env_name, 'UPSERT')
+    #     grafana.add_data_source(env_name)
+    # elif command == "destroy":
+    #     _handle_domain(env_name, 'DELETE', old_dns_name)
 
     _print_accountinfo(env_name)
     milestone_message('Time: {}'.format(datetime.datetime.now().time().isoformat()))
