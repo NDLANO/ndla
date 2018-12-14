@@ -4,14 +4,14 @@ from ..ApiClientWithAuth import ApiClientWithAuth
 from ..ssh_utils import NDLASSHTunnel
 from ..ndla_settings import runtime_env, auth0_config_file
 
-def __get_auth0_tenant(env):
+def _get_auth0_tenant(env):
     with open(auth0_config_file, "r") as f:
-        tenants = yaml.open(f)["tenants"]
+        tenants = yaml.load(f)["tenants"]
     return tenants.get(env) or tenants.get("test")
 
 class ApiClientBase(ApiClientWithAuth):
     def __init__(self, env):
-        auth0_tenant = __get_auth0_tenant(env)
+        auth0_tenant = _get_auth0_tenant(env)
         if env == "local" or env == runtime_env:
             base_url = "http://api-gateway.ndla-local"
         elif env != "prod":
@@ -36,7 +36,7 @@ class InternApiClientBase(ApiClientWithAuth):
             self.__host = "http://{}.ndla-local".format(component_name)
             self.__tunnel = None
 
-        auth0_tenant = __get_auth0_tenant(env)
+        auth0_tenant = _get_auth0_tenant(env)
         ApiClientWithAuth.__init__(self, auth0_tenant["base_url"], settings.import_client_id, settings.import_client_secret, "ndla_system", self.__host)
 
     def __start_tunnel(self):
