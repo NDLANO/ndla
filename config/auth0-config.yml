@@ -525,6 +525,21 @@ clients:
           scope:
             - concept:write
 
+  cerpus:
+    name: cerpus
+    description: Client for Cerpus
+    app_type: non_interactive
+    token_endpoint_auth_method: client_secret_post
+    jwt_lifetime_seconds: 36000
+    jwt_alg: HS256
+    grant_types:
+    - client_credentials
+    grants:
+      prod:
+        - grant_api: ndla_system
+      staging:
+        - grant_api: ndla_system
+
 available_environments:
   # The environments which are allowed in roles, and thus the list of environments a role without environment suffix are "exploded" to
   - test
@@ -895,3 +910,5 @@ api:
     listing:write: Write access to listing-api
     taxonomy:write: Write access to taxonomy-api
     learningpath:admin: Admin access to learningpath-api
+    concept:write: Write access to concept-api
+    concept:admin: Admin access to concept-api
