@@ -36,6 +36,7 @@ setup_codedeploy() {
     apt-get -y install python-pip
     apt-get -y install ruby2.3
     apt-get -y install wget
+    pip install -U requests
     sudo wget https://aws-codedeploy-eu-central-1.s3.amazonaws.com/latest/install
     sudo chmod +x ./install
     sudo ./install auto

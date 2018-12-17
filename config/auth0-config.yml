@@ -320,6 +320,18 @@ clients:
     grants:
       - grant_api: ndla_system
 
+  cerpus:
+    name: cerpus
+    description: Client for Cerpus
+    app_type: non_interactive
+    token_endpoint_auth_method: client_secret_post
+    jwt_lifetime_seconds: 36000
+    jwt_alg: HS256
+    grant_types:
+      - client_credentials
+    grants:
+      - grant_api: ndla_system
+
 available_environments:
   # The environments which are allowed in roles, and thus the list of environments a role without environment suffix are "exploded" to
   - test
@@ -573,6 +585,11 @@ system_roles:
       - concept-test:write
     client_names:
       - capgemini
+
+  cerpus:
+    roles:
+    client_names:
+      - cerpus
 
 rules:
 # Rule keys must be numerical ordered from 1 upwards, and represents the order in which they are evaluated

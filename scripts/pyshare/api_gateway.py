@@ -35,8 +35,8 @@ def consumers(args):
 
     if env_name == settings.local_environment:
         consumers = Consumers(ApiGateway(args.env, Mocktunnel()))
-        consumers.setup_anonymous_access()
         consumers.setup_consumers()
+        consumers.setup_anonymous_access()
     else:
         try:
             with NDLASSHTunnel(env_name, "api-gateway", "localhost", 8001) as tunnel:
