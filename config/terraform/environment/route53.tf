@@ -69,7 +69,7 @@ resource "aws_route53_record" "explanation-frontend-test-CNAME" {
   name    = "explanations-frontend"
   type    = "CNAME"
   ttl = "300"
-  records = [ "http://explanations-app-test-133112103.eu-west-1.elb.amazonaws.com" ]
+  records = [ "explanations-app-test-133112103.eu-west-1.elb.amazonaws.com" ]
 }
 
 resource "aws_route53_record" "explanation-frontend-staging-CNAME" {
@@ -78,7 +78,7 @@ resource "aws_route53_record" "explanation-frontend-staging-CNAME" {
   name    = "explanations-frontend"
   type    = "CNAME"
   ttl = "300"
-  records = [ "http://explanations-app-staging-258631996.eu-west-1.elb.amazonaws.com" ]
+  records = [ "explanations-app-staging-258631996.eu-west-1.elb.amazonaws.com" ]
 }
 
 resource "aws_route53_record" "explanation-frontend-prod-CNAME" {
@@ -87,7 +87,7 @@ resource "aws_route53_record" "explanation-frontend-prod-CNAME" {
   name    = "explanations-frontend"
   type    = "CNAME"
   ttl = "300"
-  records = [ "http://explanations-app-prod-863092824.eu-west-1.elb.amazonaws.com" ]
+  records = [ "explanations-app-prod-863092824.eu-west-1.elb.amazonaws.com" ]
 }
 
 output "public_dns_name" {
