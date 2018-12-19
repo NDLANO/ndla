@@ -90,7 +90,7 @@ class Consumers:
         rate_limit_response = self.api_gateway.post("/plugins", {
             "name": "rate-limiting",
             "consumer_id": anon_consumer_id,
-            "config.policy": "cluster",
+            "config.policy": "local",
             "config.limit_by": "ip",
             "config.second": rate_limits["second"],
             "config.minute": rate_limits["minute"],
@@ -185,7 +185,7 @@ class Consumers:
         # Adding rate_limiting for consumer
         rate_limit_response = self.api_gateway.post("/plugins", {
             "name": "rate-limiting",
-            "config.policy": "cluster",
+            "config.policy": "local",
             "consumer_id": consumer_id,
             "config.second": consumer.rate_second,
             "config.minute": consumer.rate_minute,
