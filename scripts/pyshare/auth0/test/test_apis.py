@@ -32,25 +32,25 @@ class CreateKillListTest(unittest.TestCase):
         self.auth0_mock.get.return_value = self.response_mock
 
         self.apis = APIs(self.auth0_mock)
-        self.apis.api_specs = setup_api_specs()
+        self.api_specs = setup_api_specs()
 
     def test_remove_default_apis(self):
         default_apis = ['Auth0 Management API']
 
-        kill_list_names = [api.get('name') for api in self.apis._APIs__create_kill_list()]
+        kill_list_names = [api.get('name') for api in self.apis._APIs__create_kill_list(self.api_specs)]
         assert 'EtAnnetNavn' in kill_list_names
         for name in default_apis:
             assert not name in kill_list_names
 
     def test_remove_spec_api(self):
-        kill_list_names = [api.get('name') for api in self.apis._APIs__create_kill_list()]
+        kill_list_names = [api.get('name') for api in self.apis._APIs__create_kill_list(self.api_specs)]
         assert 'EtAnnetNavn' in kill_list_names
         assert not 'EtSpekketNavn' in kill_list_names
 
     def test_404_result_triggers_exception(self):
         self.response_mock.status_code = 404
         with pytest.raises(Exception):
-            self.apis._APIs__create_kill_list()
+            self.apis._APIs__create_kill_list(self.api_specs)
 
 
 class APICorrectTest(unittest.TestCase):
@@ -106,7 +106,7 @@ class ReadApisFromSpecTest(unittest.TestCase):
 
     def test_read_apis_from_spec(self):
         self.apis._APIs__read_apis_from_spec(os.path.join(settings.ndla_deploy_path, "scripts/pyshare/auth0/test/auth0-config-testfile.yml"))
-        specs = self.apis.api_specs
+        specs = self.api_specs
         assert len(specs) == 1
         assert specs[0].name == "EtSpekketNavn"
         assert specs[0].identifier == "EnSpekketIdentifier"

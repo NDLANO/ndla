@@ -23,7 +23,6 @@ codedeploy_path = os.path.join(config_path, "codedeploy") if config_path is not 
 local_docker_config_file = os.path.join(config_path, "docker/local/all.yml") if config_path is not None else None
 remote_docker_config_folder = os.path.join(config_path, "docker/remote") if config_path is not None else None
 kong_config_file = os.path.join(config_path, "api-gateway-config.yml") if config_path is not None else None
-auth0_config_file = os.path.join(config_path, "auth0-config.yml") if config_path is not None else None
 terraform_env_dir = os.path.join(config_path, "terraform/environment") if config_path is not None else None
 batch_path = os.path.join(config_path, "batch") if config_path is not None else None
 cloud_spoling_source_code_directory = os.path.join(config_path, "batch/src") if config_path is not None else None
@@ -53,7 +52,8 @@ ndla_brightcove_player_id = "BkLm8fT"
 brightcove_api_client_id = "***REMOVED***"
 brightcove_api_client_secret = "***REMOVED***"
 
-auth0_jwt_key_claim_name = "https://ndla.no/client_id"
+auth0_config_file = os.path.join(config_path, "auth0-config.yml") if config_path is not None else None
+auth0_jwt_key_claim_name = "azp"
 
 pact_broker_url = "https://ndla.pact.dius.com.au"
 pact_broker_username = "adbnos7AI27Xpfm70HmOvSGZhpggkd"

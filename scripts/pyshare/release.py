@@ -64,18 +64,23 @@ def _prepare_release(component, component_dir, release_name):
         fail_with_message("A version with the same git hash has already been released. In order to avoid rollback-collisions every release has to have a unique name and thus only one release pr. git-hash")
 
     release_dir = _create_new_release_directory()
+    return_code = 0
     with cd(component_dir):
         milestone_message("Building component {}".format(component))
-        subprocess.call(shlex.split("./build.sh {}".format(release_name)))  # Commit id of HEAD as tag
-        subprocess.call(shlex.split("docker save -o {}/image.tar ndla/{}:{}".format(release_dir, component, release_name)))
-        subprocess.call(shlex.split("gzip -f {}/image.tar".format(release_dir)))
+        return_code += subprocess.call(shlex.split("./build.sh {}".format(release_name)))  # Commit id of HEAD as tag
+        return_code += subprocess.call(shlex.split("docker save -o {}/image.tar ndla/{}:{}".format(release_dir, component, release_name)))
+        return_code += subprocess.call(shlex.split("gzip -f {}/image.tar".format(release_dir)))
 
         with open("{}/deploy_environment.env".format(release_dir), "w") as f:
             f.write("TAG=%s\n" % release_name)
             f.write("COMPONENT_NAME=%s\n" % (component))
 
-        subprocess.call(shlex.split("cp {}.yml {}/docker-compose.yml".format(os.path.join(settings.remote_docker_config_folder, component), release_dir)))
-        subprocess.call(shlex.split("cp {}/standard-component.yml {}/standard-component.yml".format(settings.remote_docker_config_folder, release_dir)))
+        return_code  += subprocess.call(shlex.split("cp {}.yml {}/docker-compose.yml".format(os.path.join(settings.remote_docker_config_folder, component), release_dir)))
+        return_code += subprocess.call(shlex.split("cp {}/standard-component.yml {}/standard-component.yml".format(settings.remote_docker_config_folder, release_dir)))
+
+    if return_code != 0:
+        subprocess.call(shlex.split("rm -rf {}".format(release_dir)))
+        raise Exception("Failed to build release!")
 
     return release_dir
 
@@ -171,4 +176,4 @@ def main(main_args):
 
 
 if __name__ == '__main__':
-    main(sys.argv[1:])
+    sys.exit(main(sys.argv[1:]))

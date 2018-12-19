@@ -9,8 +9,6 @@ module "database_alarm_slack_notifier" {
 
   environemnt_vars = {
     SLACK_TOKEN = "***REMOVED***"
-    NDLA_CLIENT_ID = "BUlxQLaHBHf074D7eIIZuKar2fr54BPh"
-    NDLA_CLIENT_SECRET = "***REMOVED***"
     NDLA_ENVIRONMENT = "${var.env_name}"
   }
 }

@@ -34,13 +34,13 @@ def consumers(args):
     milestone_message("Setting up consumers for environment {}".format(env_name))
 
     if env_name == settings.local_environment:
-        consumers = Consumers(ApiGateway(args.env, Mocktunnel()))
+        consumers = Consumers(env_name, ApiGateway(args.env, Mocktunnel()))
         consumers.setup_consumers()
         consumers.setup_anonymous_access()
     else:
         try:
             with NDLASSHTunnel(env_name, "api-gateway", "localhost", 8001) as tunnel:
-                consumers = Consumers(ApiGateway(env_name, tunnel))
+                consumers = Consumers(env_name, ApiGateway(env_name, tunnel))
                 consumers.setup_consumers()
                 consumers.setup_anonymous_access()
         except:
@@ -56,13 +56,13 @@ def print_config(args):
     env_name = args.env
     milestone_message("Printing current config for environment {}".format(env_name))
     if env_name == settings.local_environment:
-        Consumers(ApiGateway(args.env, Mocktunnel())).print_consumers(args.pretty)
+        Consumers(env_name, ApiGateway(args.env, Mocktunnel())).print_consumers(args.pretty)
         Routing(args.env, ApiGateway(args.env, Mocktunnel())).print_routing(args.pretty)
     else:
         endpoints = TerraformOutput(env_name).endpoints()
         try:
             with NDLASSHTunnel(env_name, "api-gateway", "localhost", 8001) as tunnel:
-                Consumers(ApiGateway(env_name, tunnel)).print_consumers(args.pretty)
+                Consumers(env_name, ApiGateway(env_name, tunnel)).print_consumers(args.pretty)
                 Routing(env_name, ApiGateway(env_name, tunnel), endpoints).print_routing(args.pretty)
         except:
             error_message('Could not print info from api-gateway correctly. Aborting...')
