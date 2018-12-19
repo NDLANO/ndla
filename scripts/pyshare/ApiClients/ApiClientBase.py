@@ -19,7 +19,8 @@ class ApiClientBase(ApiClientWithAuth):
         else:
             base_url = "https://api.ndla.no"
 
-        ApiClientWithAuth.__init__(self, auth0_tenant["base_url"], settings.import_client_id, settings.import_client_secret, "ndla_system", base_url)
+        import_client_id, import_client_secret = settings.import_client_creds(env)
+        ApiClientWithAuth.__init__(self, auth0_tenant["base_url"], import_client_id, import_client_secret, "ndla_system", base_url)
 
 
 class InternApiClientBase(ApiClientWithAuth):
@@ -37,7 +38,8 @@ class InternApiClientBase(ApiClientWithAuth):
             self.__tunnel = None
 
         auth0_tenant = _get_auth0_tenant(env)
-        ApiClientWithAuth.__init__(self, auth0_tenant["base_url"], settings.import_client_id, settings.import_client_secret, "ndla_system", self.__host)
+        import_client_id, import_client_secret = settings.import_client_creds(env)
+        ApiClientWithAuth.__init__(self, auth0_tenant["base_url"], import_client_id, import_client_secret, "ndla_system", self.__host)
 
     def __start_tunnel(self):
         self.__tunnel_started = True
