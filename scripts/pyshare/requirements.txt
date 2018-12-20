@@ -18,3 +18,4 @@ mock
 python-magic
 tqdm
 pytz
+ratelimit
