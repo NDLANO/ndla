@@ -63,31 +63,42 @@ resource "aws_route53_record" "api-ndla-no-NS" {
 }
 
 # Explanation-frontend urls
-resource "aws_route53_record" "explanation-frontend-test-CNAME" {
+resource "aws_route53_record" "explanation-frontend-test-A" {
   count = "${var.env_name == "test" ? 1 : 0}"
   zone_id = "${aws_route53_zone.public.id}"
   name    = "explanations-frontend"
-  type    = "CNAME"
-  ttl = "300"
-  records = [ "explanations-app-test-133112103.eu-west-1.elb.amazonaws.com" ]
+  type    = "A"
+  alias {
+    evaluate_target_health = false
+    name = "explanations-app-test-133112103.eu-west-1.elb.amazonaws.com"
+    zone_id = "Z32O12XQLNTSW2"
+  }
 }
 
-resource "aws_route53_record" "explanation-frontend-staging-CNAME" {
+resource "aws_route53_record" "explanation-frontend-staging-A" {
   count = "${var.env_name == "staging" ? 1 : 0}"
   zone_id = "${aws_route53_zone.public.id}"
   name    = "explanations-frontend"
-  type    = "CNAME"
-  ttl = "300"
-  records = [ "explanations-app-staging-258631996.eu-west-1.elb.amazonaws.com" ]
+  type    = "A"
+
+  alias {
+    evaluate_target_health = false
+    name = "explanations-app-staging-258631996.eu-west-1.elb.amazonaws.com"
+    zone_id = "Z32O12XQLNTSW2"
+  }
 }
 
-resource "aws_route53_record" "explanation-frontend-prod-CNAME" {
+resource "aws_route53_record" "explanation-frontend-prod-A" {
   count = "${var.env_name == "prod" ? 1 : 0}"
   zone_id = "${aws_route53_zone.public.id}"
   name    = "explanations-frontend"
-  type    = "CNAME"
-  ttl = "300"
-  records = [ "explanations-app-prod-863092824.eu-west-1.elb.amazonaws.com" ]
+  type    = "A"
+
+  alias {
+    evaluate_target_health = false
+    name = "explanations-app-prod-863092824.eu-west-1.elb.amazonaws.com"
+    zone_id = "Z32O12XQLNTSW2"
+  }
 }
 
 output "public_dns_name" {
