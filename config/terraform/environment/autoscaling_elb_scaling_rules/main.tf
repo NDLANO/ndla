@@ -40,7 +40,7 @@ resource "aws_cloudwatch_metric_alarm" "high_alarm" {
   dimensions {
     LoadBalancerName = "${var.load_balancer_name}"
   }
-
+  treat_missing_data = "${var.treat_missing_data}"
   alarm_description = "${var.env_name}.${var.component_name}.high_alarm(${var.scaling_type})"
   alarm_actions     = ["${var.scaling_type == "cpu" ? aws_autoscaling_policy.capacity_up_double.arn : aws_autoscaling_policy.capacity_up1.arn}"]
 }
@@ -60,6 +60,7 @@ resource "aws_cloudwatch_metric_alarm" "low_alarm" {
     LoadBalancerName = "${var.load_balancer_name}"
   }
 
+  treat_missing_data = "${var.treat_missing_data}"
   alarm_description = "${var.env_name}.${var.component_name}.low_alarm(${var.scaling_type})"
   alarm_actions     = ["${aws_autoscaling_policy.capacity_down1.arn}"]
 }
