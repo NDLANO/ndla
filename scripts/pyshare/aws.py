@@ -367,8 +367,9 @@ def _setup_api_gateway(env_name):
     try:
         with NDLASSHTunnel(env_name, "api-gateway", "localhost", 8001) as tunnel:
             api_gateway = ApiGateway(env_name, tunnel)
-            Routing(env_name, api_gateway, endpoints=endpoints).setup_routing()
             Consumers(env_name, api_gateway).setup_consumers()
+            Consumers(env_name, api_gateway).setup_anonymous_access()
+            Routing(env_name, api_gateway, endpoints=endpoints).setup_routing()
     except:
         error_message('Could not set up api-gateway correctly. This means the env will not work properly. Aborting...')
         raise
