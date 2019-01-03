@@ -138,16 +138,16 @@ def _call_terraform_on_env(command, env_name, new_components):
     else:
         new_components = _massage_new_components_list(env_name, new_components)
 
-    old_dns_name = ''
-    if command == 'destroy':
-        old_dns_name = TerraformOutput(env_name).get('public_dns_name')
+    # old_dns_name = ''
+    # if command == 'destroy':
+    #     old_dns_name = TerraformOutput(env_name).get('public_dns_name')
 
-    _generate_sitemap_zip_file()
+    # _generate_sitemap_zip_file()
+    #
+    # if command in ["plan", "apply"]:
+    #     _generate_lambda_function_zip_files()
 
-    if command in ["plan", "apply"]:
-        _generate_lambda_function_zip_files()
-
-    with cd(_get_terraform_dir(env_name)):
+    with cd(_get_terraform_dir(env_name), verbose=True):
         call(shlex.split("terraform get"))
 
         terraform_variables = _generate_terraform_variables(env_name, new_components)
