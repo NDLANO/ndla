@@ -13,6 +13,8 @@ variable "poor_mans_module_count" { default = 1 }
 # Scaling definitions
 variable "scaling_type" { default = "latency" }
 
+variable "treat_missing_data" { default = "notBreaching" }
+
 variable "scaling_values" {
   type = "map"
   default = {

@@ -1,3 +1,14 @@
+tenants:
+  prod:
+    management_audience: https://ndla.eu.auth0.com/api/v2/
+    base_url: https://ndla.eu.auth0.com
+  staging:
+    management_audience: https://ndla-staging.eu.auth0.com/api/v2/
+    base_url: https://ndla-staging.eu.auth0.com
+  test:
+    management_audience: https://ndla-test.eu.auth0.com/api/v2/
+    base_url: https://ndla-test.eu.auth0.com
+
 clients:
   personal_client:
   # Beware. This client name will be visible to end user when approving using his/her data from associated authentication provider
@@ -11,79 +22,98 @@ clients:
       - implicit
 
     callbacks:
-      - http://localhost/
-      - http://localhost:3000/login/success
-      - http://localhost:3000/login/silent-callback
-      - https://learningpath-frontend.test.api.ndla.no/login/success
-      - https://learningpath-frontend.test.api.ndla.no/login/silent-callback
-      - https://learningpath-frontend.staging.api.ndla.no/login/success
-      - https://learningpath-frontend.staging.api.ndla.no/login/silent-callback
-      - https://learningpath-frontend.brukertest.api.ndla.no/login/success
-      - https://learningpath-frontend.brukertest.api.ndla.no/login/silent-callback
-      - https://learningpath-frontend.spoletest.api.ndla.no/login/success
-      - https://learningpath-frontend.spoletest.api.ndla.no/login/silent-callback
-      - https://learningpath-frontend.api.ndla.no/login/success
-      - https://learningpath-frontend.api.ndla.no/login/silent-callback
-      - https://stier.ndla.no/login/success
-      - https://stier.ndla.no/login/silent-callback
-      - https://ed.ndla.no/login/success
-      - https://ed.ndla.no/login/silent-callback
-      - https://ed.test.api.ndla.no/login/success
-      - https://ed.test.api.ndla.no/login/silent-callback
-      - https://editorial-frontend.test.api.ndla.no/login/success
-      - https://editorial-frontend.test.api.ndla.no/login/silent-callback
-      - https://ed.staging.api.ndla.no/login/success
-      - https://ed.staging.api.ndla.no/login/silent-callback
-      - https://editorial-frontend.staging.api.ndla.no/login/success
-      - https://editorial-frontend.staging.api.ndla.no/login/silent-callback
-      - https://ed.brukertest.api.ndla.no/login/success
-      - https://ed.brukertest.api.ndla.no/login/silent-callback
-      - https://editorial-frontend.brukertest.api.ndla.no/login/success
-      - https://editorial-frontend.brukertest.api.ndla.no/login/silent-callback
-      - https://ed.spoletest.api.ndla.no/login/success
-      - https://ed.spoletest.api.ndla.no/login/silent-callback
-      - https://editorial-frontend.spoletest.api.ndla.no/login/success
-      - https://editorial-frontend.spoletest.api.ndla.no/login/silent-callback
-      - http://localhost/swagger/oauth2-redirect.html
-      - http://localhost/advanced/swagger/oauth2-redirect.html
-      - https://test.api.ndla.no/swagger/oauth2-redirect.html
-      - https://test.api.ndla.no/advanced/swagger/oauth2-redirect.html
-      - https://staging.api.ndla.no/swagger/oauth2-redirect.html
-      - https://staging.api.ndla.no/advanced/swagger/oauth2-redirect.html
-      - https://brukertest.api.ndla.no/swagger/oauth2-redirect.html
-      - https://brukertest.api.ndla.no/advanced/swagger/oauth2-redirect.html
-      - https://spoletest.api.ndla.no/swagger/oauth2-redirect.html
-      - https://spoletest.api.ndla.no/advanced/swagger/oauth2-redirect.html
-      - https://api.ndla.no/swagger/oauth2-redirect.html
-      - https://api.ndla.no/advanced/swagger/oauth2-redirect.html
-      - https://*.ndla.sh/login/success
-      - https://*.ndla.sh/login/silent-callback
+      prod:
+        - https://learningpath-frontend.api.ndla.no/login/success
+        - https://learningpath-frontend.api.ndla.no/login/silent-callback
+        - https://stier.ndla.no/login/success
+        - https://stier.ndla.no/login/silent-callback
+        - https://ed.ndla.no/login/success
+        - https://ed.ndla.no/login/silent-callback
+        - http://explanations-frontend.api.ndla.no/login/success
+        - http://explanations-app-prod-863092824.eu-west-1.elb.amazonaws.com/login/success
+        - https://api.ndla.no/static/oauth2-redirect.html
+      staging:
+        - https://learningpath-frontend.staging.api.ndla.no/login/success
+        - https://learningpath-frontend.staging.api.ndla.no/login/silent-callback
+        - https://ed.staging.api.ndla.no/login/success
+        - https://ed.staging.api.ndla.no/login/silent-callback
+        - https://editorial-frontend.staging.api.ndla.no/login/success
+        - https://editorial-frontend.staging.api.ndla.no/login/silent-callback
+        - http://explanations-frontend.staging.api.ndla.no/login/success
+        - http://explanations-app-staging-258631996.eu-west-1.elb.amazonaws.com/login/success
+        - https://staging.api.ndla.no/static/oauth2-redirect.html
+      test:
+        - http://localhost/
+        - http://localhost:3000/login/success
+        - http://localhost:3000/login/silent-callback
+        - http://localhost:30019/login/success
+        - http://localhost:30019/login/silent-callback
+        - https://learningpath-frontend.test.api.ndla.no/login/success
+        - https://learningpath-frontend.test.api.ndla.no/login/silent-callback
+        - https://learningpath-frontend.brukertest.api.ndla.no/login/success
+        - https://learningpath-frontend.brukertest.api.ndla.no/login/silent-callback
+        - https://learningpath-frontend.spoletest.api.ndla.no/login/success
+        - https://learningpath-frontend.spoletest.api.ndla.no/login/silent-callback
+        - https://ed.test.api.ndla.no/login/success
+        - https://ed.test.api.ndla.no/login/silent-callback
+        - https://editorial-frontend.test.api.ndla.no/login/success
+        - https://editorial-frontend.test.api.ndla.no/login/silent-callback
+        - https://ed.brukertest.api.ndla.no/login/success
+        - https://ed.brukertest.api.ndla.no/login/silent-callback
+        - https://editorial-frontend.brukertest.api.ndla.no/login/success
+        - https://editorial-frontend.brukertest.api.ndla.no/login/silent-callback
+        - https://ed.spoletest.api.ndla.no/login/success
+        - https://ed.spoletest.api.ndla.no/login/silent-callback
+        - https://editorial-frontend.spoletest.api.ndla.no/login/success
+        - https://editorial-frontend.spoletest.api.ndla.no/login/silent-callback
+        - http://explanations-frontend.test.api.ndla.no/login/success
+        - http://explanations-app-test-133112103.eu-west-1.elb.amazonaws.com/login/success
+        - http://localhost/static/oauth2-redirect.html
+        - https://test.api.ndla.no/static/oauth2-redirect.html
+        - https://brukertest.api.ndla.no/static/oauth2-redirect.html
+        - https://spoletest.api.ndla.no/static/oauth2-redirect.html
+        - https://*.ndla.sh/login/success
+        - https://*.ndla.sh/login/silent-callback
 
     allowed_logout_urls:
-      - http://localhost:3000/login
-      - http://localhost:3000/
-      - http://localhost:3000
-      - https://learningpath-frontend.test.api.ndla.no/login
-      - https://learningpath-frontend.test.api.ndla.no/
-      - https://learningpath-frontend.staging.api.ndla.no/login
-      - https://learningpath-frontend.staging.api.ndla.no/
-      - https://learningpath-frontend.brukertest.api.ndla.no/login
-      - https://learningpath-frontend.brukertest.api.ndla.no/
-      - https://learningpath-frontend.spoletest.api.ndla.no/login
-      - https://learningpath-frontend.spoletest.api.ndla.no/
-      - https://learningpath-frontend.api.ndla.no/login
-      - https://learningpath-frontend.api.ndla.no/
-      - https://beta.sti.ndla.no/login
-      - https://beta.sti.ndla.no/
-      - https://stier.ndla.no/login
-      - https://stier.ndla.no/
-      - https://ed.ndla.no/
-      - https://editorial-frontend.test.api.ndla.no/
-      - https://editorial-frontend.staging.api.ndla.no/
-      - https://editorial-frontend.brukertest.api.ndla.no/
-      - https://editorial-frontend.spoletest.api.ndla.no/
-      - https://editorial-frontend.api.ndla.no/
-      - https://*.ndla.sh/
+      prod:
+        - https://learningpath-frontend.api.ndla.no/login
+        - https://learningpath-frontend.api.ndla.no/
+        - https://beta.sti.ndla.no/login
+        - https://beta.sti.ndla.no/
+        - https://stier.ndla.no/login
+        - https://stier.ndla.no/
+        - https://ed.ndla.no/
+        - https://editorial-frontend.api.ndla.no/
+        - https://explanations-frontend.api.ndla.no
+      staging:
+        - https://learningpath-frontend.staging.api.ndla.no/login
+        - https://learningpath-frontend.staging.api.ndla.no/
+        - https://ed.staging.api.ndla.no/
+        - https://editorial-frontend.staging.api.ndla.no/
+        - https://explanations-frontend.staging.api.ndla.no/
+      test:
+        - http://localhost:3000/login
+        - http://localhost:3000/
+        - http://localhost:3000
+        - http://localhost:30019/login
+        - http://localhost:30019/
+        - http://localhost:30019
+        - https://learningpath-frontend.test.api.ndla.no/login
+        - https://learningpath-frontend.test.api.ndla.no/
+        - https://learningpath-frontend.brukertest.api.ndla.no/login
+        - https://learningpath-frontend.brukertest.api.ndla.no/
+        - https://learningpath-frontend.spoletest.api.ndla.no/login
+        - https://learningpath-frontend.spoletest.api.ndla.no/
+        - https://ed.test.api.ndla.no/
+        - https://editorial-frontend.test.api.ndla.no/
+        - https://ed.brukertest.api.ndla.no/
+        - https://editorial-frontend.brukertest.api.ndla.no/
+        - https://ed.spoletest.api.ndla.no/
+        - https://editorial-frontend.spoletest.api.ndla.no/
+        - http://explanations-frontend.test.api.ndla.no/
+        - http://explanations-app-test-133112103.eu-west-1.elb.amazonaws.com/
+        - https://*.ndla.sh/
 
   management_client:
   # If this client gets deleted your in for a catch22, since it's this client the script is using to gain access, and it cannot create it's own client.
@@ -97,24 +127,63 @@ clients:
     grant_types:
       - client_credentials
     grants:
-      - grant_api: https://ndla.eu.auth0.com/api/v2/
-        scope:
-          - read:client_grants
-          - create:client_grants
-          - delete:client_grants
-          - update:client_grants
-          - read:clients
-          - update:clients
-          - delete:clients
-          - create:clients
-          - read:resource_servers
-          - update:resource_servers
-          - delete:resource_servers
-          - create:resource_servers
-          - read:rules
-          - update:rules
-          - delete:rules
-          - create:rules
+      prod:
+        - grant_api: https://ndla.eu.auth0.com/api/v2/
+          scope:
+            - read:client_grants
+            - create:client_grants
+            - delete:client_grants
+            - update:client_grants
+            - read:clients
+            - update:clients
+            - delete:clients
+            - create:clients
+            - read:resource_servers
+            - update:resource_servers
+            - delete:resource_servers
+            - create:resource_servers
+            - read:rules
+            - update:rules
+            - delete:rules
+            - create:rules
+      staging:
+        - grant_api: https://ndla-staging.eu.auth0.com/api/v2/
+          scope:
+            - read:client_grants
+            - create:client_grants
+            - delete:client_grants
+            - update:client_grants
+            - read:clients
+            - update:clients
+            - delete:clients
+            - create:clients
+            - read:resource_servers
+            - update:resource_servers
+            - delete:resource_servers
+            - create:resource_servers
+            - read:rules
+            - update:rules
+            - delete:rules
+            - create:rules
+      test:
+        - grant_api: https://ndla-test.eu.auth0.com/api/v2/
+          scope:
+            - read:client_grants
+            - create:client_grants
+            - delete:client_grants
+            - update:client_grants
+            - read:clients
+            - update:clients
+            - delete:clients
+            - create:clients
+            - read:resource_servers
+            - update:resource_servers
+            - delete:resource_servers
+            - create:resource_servers
+            - read:rules
+            - update:rules
+            - delete:rules
+            - create:rules
 
   test-client:
     name: test-client
@@ -126,10 +195,39 @@ clients:
     grant_types:
       - client_credentials
     grants:
-      - grant_api: ndla_system
-      - grant_api: https://ndla.eu.auth0.com/api/v2/
-        scope:
-          - read:users
+      prod:
+        - grant_api: ndla_system
+      staging:
+        - grant_api: ndla_system
+          scope:
+            - images:write
+            - audio:write
+            - articles:write
+            - articles:publish
+            - concept:write
+            - drafts:write
+            - drafts:set_to_publish
+            - drafts:admin
+            - listing:write
+            - taxonomy:write
+            - learningpath:admin
+      test:
+        - grant_api: ndla_system
+          scope:
+            - images:write
+            - audio:write
+            - articles:write
+            - articles:publish
+            - concept:write
+            - drafts:write
+            - drafts:set_to_publish
+            - drafts:admin
+            - listing:write
+            - taxonomy:write
+            - learningpath:admin
+        - grant_api: https://ndla-test.eu.auth0.com/api/v2/
+          scope:
+            - read:users
 
   content-import:
     name: content-import
@@ -141,7 +239,48 @@ clients:
     grant_types:
       - client_credentials
     grants:
-      - grant_api: ndla_system
+      prod:
+        - grant_api: ndla_system
+          scope:
+            - images:write
+            - audio:write
+            - articles:write
+            - articles:publish
+            - concept:write
+            - drafts:write
+            - drafts:set_to_publish
+            - drafts:admin
+            - listing:write
+            - taxonomy:write
+            - learningpath:admin
+      staging:
+        - grant_api: ndla_system
+          scope:
+            - images:write
+            - audio:write
+            - articles:write
+            - articles:publish
+            - concept:write
+            - drafts:write
+            - drafts:set_to_publish
+            - drafts:admin
+            - listing:write
+            - taxonomy:write
+            - learningpath:admin
+      test:
+        - grant_api: ndla_system
+          scope:
+            - images:write
+            - audio:write
+            - articles:write
+            - articles:publish
+            - concept:write
+            - drafts:write
+            - drafts:set_to_publish
+            - drafts:admin
+            - listing:write
+            - taxonomy:write
+            - learningpath:admin
 
   frontpage-import-validation:
     name: frontpage-import-validation
@@ -153,7 +292,8 @@ clients:
     grant_types:
     - client_credentials
     grants:
-      - grant_api: ndla_system
+      test:
+        - grant_api: ndla_system
 
   article-publish:
     name: article-publish
@@ -165,7 +305,33 @@ clients:
     grant_types:
       - client_credentials
     grants:
-      - grant_api: ndla_system
+      prod:
+        - grant_api: ndla_system
+          scope:
+            - articles:write
+            - articles:publish
+            - concept:write
+            - drafts:write
+            - drafts:set_to_publish
+            - drafts:admin
+      staging:
+        - grant_api: ndla_system
+          scope:
+            - articles:write
+            - articles:publish
+            - concept:write
+            - drafts:write
+            - drafts:set_to_publish
+            - drafts:admin
+      test:
+        - grant_api: ndla_system
+          scope:
+            - articles:write
+            - articles:publish
+            - concept:write
+            - drafts:write
+            - drafts:set_to_publish
+            - drafts:admin
 
   editorial-frontend:
     name: editorial-frontend
@@ -177,7 +343,12 @@ clients:
     grant_types:
       - client_credentials
     grants:
-      - grant_api: ndla_system
+      prod:
+        - grant_api: ndla_system
+      staging:
+        - grant_api: ndla_system
+      test:
+        - grant_api: ndla_system
 
   learningpath-frontend:
     name: learningpath-frontend
@@ -189,11 +360,25 @@ clients:
     grant_types:
       - client_credentials
     grants:
-      - grant_api: ndla_system
-      - grant_api: https://ndla.eu.auth0.com/api/v2/
-        scope:
+      prod:
+        - grant_api: ndla_system
+        - grant_api: https://ndla.eu.auth0.com/api/v2/
+          scope:
           - read:users
           - read:user_idp_tokens
+      staging:
+        - grant_api: ndla_system
+        - grant_api: https://ndla-staging.eu.auth0.com/api/v2/
+          scope:
+            - read:users
+            - read:user_idp_tokens
+      test:
+        - grant_api: ndla_system
+        - grant_api: https://ndla-test.eu.auth0.com/api/v2/
+          scope:
+          - read:users
+          - read:user_idp_tokens
+
 
   listing-frontend:
     name: listing-frontend
@@ -205,19 +390,12 @@ clients:
     grant_types:
       - client_credentials
     grants:
-      - grant_api: ndla_system
-
-  netlife:
-    name: netlife
-    description: Client for netlife
-    app_type: non_interactive
-    token_endpoint_auth_method: client_secret_post
-    jwt_lifetime_seconds: 36000
-    jwt_alg: HS256
-    grant_types:
-      - client_credentials
-    grants:
-      - grant_api: ndla_system
+      prod:
+        - grant_api: ndla_system
+      staging:
+        - grant_api: ndla_system
+      test:
+        - grant_api: ndla_system
 
   bouvet:
     name: bouvet
@@ -229,7 +407,18 @@ clients:
     grant_types:
       - client_credentials
     grants:
-      - grant_api: ndla_system
+      prod:
+        - grant_api: ndla_system
+          scope:
+          - taxonomy:write
+      staging:
+        - grant_api: ndla_system
+          scope:
+            - taxonomy:write
+      test:
+        - grant_api: ndla_system
+          scope:
+            - taxonomy:write
 
   open-public-test:
     name: open-public-test
@@ -241,7 +430,12 @@ clients:
     grant_types:
       - client_credentials
     grants:
-      - grant_api: ndla_system
+      prod:
+        - grant_api: ndla_system
+      staging:
+        - grant_api: ndla_system
+      test:
+        - grant_api: ndla_system
     allowed_cors_origins:
       - http://localhost:6006
       - https://designmanual.ndla.sh
@@ -256,7 +450,12 @@ clients:
     grant_types:
       - client_credentials
     grants:
-      - grant_api: ndla_system
+      prod:
+        - grant_api: ndla_system
+      staging:
+        - grant_api: ndla_system
+      test:
+        - grant_api: ndla_system
 
   searchapi-indexing:
     name: searchapi-indexing
@@ -268,7 +467,12 @@ clients:
     grant_types:
       - client_credentials
     grants:
-      - grant_api: ndla_system
+      prod:
+        - grant_api: ndla_system
+      staging:
+        - grant_api: ndla_system
+      test:
+        - grant_api: ndla_system
 
   now.sh:
     name: now.sh
@@ -280,7 +484,8 @@ clients:
     grant_types:
       - client_credentials
     grants:
-      - grant_api: ndla_system
+      test:
+        - grant_api: ndla_system
     allowed_cors_origins:
       - https://*.ndla.sh
 
@@ -294,7 +499,22 @@ clients:
     grant_types:
       - client_credentials
     grants:
-      - grant_api: ndla_system
+      staging:
+        - grant_api: ndla_system
+          scope:
+            - images:write
+            - audio:write
+            - drafts:write
+            - drafts:set_to_publish
+            - drafts:admin
+      test:
+        - grant_api: ndla_system
+          scope:
+            - images:write
+            - audio:write
+            - drafts:write
+            - drafts:set_to_publish
+            - drafts:admin
 
   tv2:
     name: tv2
@@ -306,7 +526,8 @@ clients:
     grant_types:
       - client_credentials
     grants:
-      - grant_api: ndla_system
+      prod:
+        - grant_api: ndla_system
 
   capgemini:
     name: capgemini
@@ -318,7 +539,18 @@ clients:
     grant_types:
       - client_credentials
     grants:
-      - grant_api: ndla_system
+      prod:
+        - grant_api: ndla_system
+          scope:
+            - concept:write
+      staging:
+        - grant_api: ndla_system
+          scope:
+            - concept:write
+      test:
+        - grant_api: ndla_system
+          scope:
+            - concept:write
 
   cerpus:
     name: cerpus
@@ -328,9 +560,12 @@ clients:
     jwt_lifetime_seconds: 36000
     jwt_alg: HS256
     grant_types:
-      - client_credentials
+    - client_credentials
     grants:
-      - grant_api: ndla_system
+      prod:
+        - grant_api: ndla_system
+      staging:
+        - grant_api: ndla_system
 
 available_environments:
   # The environments which are allowed in roles, and thus the list of environments a role without environment suffix are "exploded" to
@@ -341,17 +576,41 @@ available_environments:
   - prod
 
 personal_roles:
-  # Roles without environment suffix, gives access in all environments
   admins:
     roles:
-      - images:write
-      - audio:write
-      - articles:write
-      - drafts:write
-      - drafts:set_to_publish
-      - drafts:admin
-      - learningpath:admin
-      - taxonomy:write
+      prod:
+        - images:write
+        - audio:write
+        - concept:admin
+        - concept:write
+        - drafts:write
+        - drafts:set_to_publish
+        - drafts:admin
+        - learningpath:admin
+        - taxonomy:write
+        - articles:write
+      staging:
+        - images:write
+        - audio:write
+        - concept:admin
+        - concept:write
+        - drafts:write
+        - drafts:set_to_publish
+        - drafts:admin
+        - learningpath:admin
+        - taxonomy:write
+        - articles:write
+      test:
+        - images:write
+        - audio:write
+        - concept:admin
+        - concept:write
+        - drafts:write
+        - drafts:set_to_publish
+        - drafts:admin
+        - learningpath:admin
+        - taxonomy:write
+        - articles:write
     emails:
       - ***REMOVED***
       - ***REMOVED***
@@ -360,22 +619,50 @@ personal_roles:
 
   publishers:
     roles:
-      - images:write
-      - audio:write
-      - drafts:write
-      - drafts:set_to_publish
-      - learningpath:admin
-      - taxonomy:write
+      prod:
+        - images:write
+        - audio:write
+        - drafts:write
+        - drafts:set_to_publish
+        - learningpath:admin
+        - taxonomy:write
+      staging:
+        - images:write
+        - audio:write
+        - concept:write
+        - drafts:write
+        - drafts:set_to_publish
+        - learningpath:admin
+        - taxonomy:write
+      test:
+        - images:write
+        - audio:write
+        - concept:write
+        - drafts:write
+        - drafts:set_to_publish
+        - learningpath:admin
+        - taxonomy:write
     emails:
       - ***REMOVED***
       - ***REMOVED***
 
   advisers:
     roles:
-      - images:write
-      - audio:write
-      - drafts:write
-      - taxonomy:write
+      prod:
+        - images:write
+        - audio:write
+        - drafts:write
+        - taxonomy:write
+      staging:
+        - images:write
+        - audio:write
+        - drafts:write
+        - taxonomy:write
+      test:
+        - images:write
+        - audio:write
+        - drafts:write
+        - taxonomy:write
     emails:
       - ***REMOVED***
       - ***REMOVED***
@@ -384,8 +671,10 @@ personal_roles:
 
   editorial-members:
     roles:
-      - concept-test:write
+      test:
+        - concept:write
     emails:
+      - ***REMOVED***
       - ***REMOVED***
   #    - ***REMOVED***
   #    - ***REMOVED***
@@ -397,9 +686,13 @@ personal_roles:
 
   editors:
     roles:
-      - images:write
-      - audio:write
-      - drafts-test:write
+      prod:
+        - images:write
+        - audio:write
+      test:
+        - images:write
+        - audio:write
+        - drafts:write
     emails:
       - ***REMOVED***
       - ***REMOVED***
@@ -462,18 +755,29 @@ personal_roles:
 
   knowit:
     roles:
-      - images:write
-      - audio:write
-      - articles:write
-      - drafts:write
-      - drafts:set_to_publish
-      - drafts:admin
-      - listing:write
-      - learningpath:admin
-      - concept:write
-      - concept:admin
+      staging:
+        - images:write
+        - audio:write
+        - articles:write
+        - concept:write
+        - drafts:write
+        - drafts:set_to_publish
+        - drafts:admin
+        - listing:write
+        - learningpath:admin
+        - taxonomy:write
+      test:
+        - images:write
+        - audio:write
+        - articles:write
+        - concept:write
+        - drafts:write
+        - drafts:set_to_publish
+        - drafts:admin
+        - listing:write
+        - learningpath:admin
+        - taxonomy:write
     emails:
-      - ***REMOVED***
       - ***REMOVED***
       - ***REMOVED***
       - ***REMOVED***
@@ -484,112 +788,16 @@ personal_roles:
 
   capgemini:
     roles:
-      - concept-test:write
-      - concept-test:admin
+      staging:
+        - concept:write
+        - concept:admin
+      test:
+        - concept:write
+        - concept:admin
     emails:
       - ***REMOVED***
       - ***REMOVED***
       - ***REMOVED***
-
-system_roles:
-  # Roles without environment suffix, gives access in all environments
-  test-client:
-    roles:
-      - images-test:write
-      - audio-test:write
-      - articles-test:write
-      - articles-test:publish
-      - drafts-test:write
-      - drafts-test:set_to_publish
-      - drafts-test:admin
-      - listing-test:write
-      - taxonomy-test:write
-      - learningpath-test:admin
-      - concept-test:write
-      - concept-test:admin
-    client_names:
-      - test-client
-
-  content-import:
-    roles:
-      - images:write
-      - audio:write
-      - articles:write
-      - articles:publish
-      - drafts:write
-      - drafts:set_to_publish
-      - drafts:admin
-      - listing:write
-      - taxonomy:write
-      - learningpath:admin
-      - concept:write
-      - concept:admin
-    client_names:
-      - content-import
-
-  article-publish:
-    roles:
-      - articles:write
-      - articles:publish
-      - concept:write
-      - drafts:write
-      - drafts:set_to_publish
-      - drafts:admin
-    client_names:
-      - article-publish
-
-  editorial-frontend:
-    roles:
-    client_names:
-      - editorial-frontend
-
-  netlife:
-    roles:
-      - images-staging:write
-      - audio-staging:write
-      - articles-staging:write
-      - drafts-staging:write
-      - drafts-staging:set_to_publish
-      - listing-staging:write
-      - taxonomy-staging:write
-    client_names:
-      - netlife
-
-  bouvet:
-    roles:
-      - taxonomy-test:write
-      - taxonomy-staging:write
-      - taxonomy-brukertest:write
-      - taxonomy-spoletest:write
-      - taxonomy-prod:write
-    client_names:
-      - bouvet
-
-  keytech:
-    roles:
-      - images-test:write
-      - images-staging:write
-      - audio-test:write
-      - audio-staging:write
-      - drafts-test:write
-      - drafts-test:set_to_publish
-      - drafts-test:admin
-      - drafts-staging:write
-      - drafts-staging:set_to_publish
-      - drafts-staging:admin
-    client_names:
-      - keytech
-
-  capgemini:
-    roles:
-      - concept-test:write
-    client_names:
-      - capgemini
-
-  cerpus:
-    roles:
-    client_names:
-      - cerpus
 
 rules:
 # Rule keys must be numerical ordered from 1 upwards, and represents the order in which they are evaluated
@@ -611,7 +819,7 @@ rules:
            Authorization: 'Bearer ' + auth0.accessToken
          },
          qs: {
-           search_engine: 'v2',
+           search_engine: 'v3',
            q: 'email:"' + user.email + '" -user_id:"' + user.user_id + '"',
          }
         },
@@ -727,60 +935,20 @@ rules:
           }
         });
       }
-
-hook:
-  # Hook is used to alter access token when logging in interactive (ie. system authentication)
-  name: add_roles_to_system
-  # Content of systemRoles is generated when script is uploaded, filling in information from roles-section
-  script_override_roles: true
-  script: |+
-    /**
-    @param {object} client - information about the client
-    @param {string} client.name - name of client
-    @param {string} client.id - client id
-    @param {string} client.tenant - Auth0 tenant name
-    @param {object} client.metadata - client metadata
-    @param {array|undefined} scope - array of strings representing the scope claim or undefined
-    @param {string} audience - token's audience claim
-    @param {object} context - additional authorization context
-    @param {object} context.webtask - webtask context
-    @param {function} cb - function (error, accessTokenClaims)
-    */
-    module.exports = function(client, scope, audience, context, cb) {
-      var access_token = {};
-
-      var addSystemRolesToUser = function (client, cb) {
-        var systemRoles = [
-          // Inserting generated list from role definitions here
-        ];
-
-        var systemRole = systemRoles.find(function (key) {
-          return key.client_name.toLowerCase() === client.name.toLowerCase();
-        });
-
-        if (systemRole) {
-          cb(null, systemRole.roles);
-        } else {
-          cb(null, null);
-        }
-      };
-
-      addSystemRolesToUser(client, function (err, roles) {
-        if (err) {
-          cb(err);
-        } else {
-          var access_token = {};
-          access_token.scope = scope || [];
-          if (roles) {
-            access_token.scope = access_token.scope.concat(roles);
-          }
-          access_token['https://ndla.no/client_id'] = client.id;
-          cb(null, access_token);
-        }
-      });
-    };
-
 api:
   # Api is used for creating an "audience" for clients to query in order to get an access token with applicable grants (coded as scopes using hook and rules above)
   name: NDLA system auth
   identifier: ndla_system
+  scopes:
+    images:write: Write access to image-api
+    audio:write: Write access to audio-api
+    articles:write: Write access to article-api (internal endpoints)
+    articles:publish: Access to publish articles to article-api via draft-api
+    drafts:write: Write access to draft-api
+    drafts:set_to_publish: Access to mark a draft article for publishing
+    drafts:admin: Admin rights in draft-api
+    listing:write: Write access to listing-api
+    taxonomy:write: Write access to taxonomy-api
+    learningpath:admin: Admin access to learningpath-api
+    concept:write: Write access to concept-api
+    concept:admin: Admin access to concept-api

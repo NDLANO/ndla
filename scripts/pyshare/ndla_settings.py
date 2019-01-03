@@ -23,7 +23,6 @@ codedeploy_path = os.path.join(config_path, "codedeploy") if config_path is not 
 local_docker_config_file = os.path.join(config_path, "docker/local/all.yml") if config_path is not None else None
 remote_docker_config_folder = os.path.join(config_path, "docker/remote") if config_path is not None else None
 kong_config_file = os.path.join(config_path, "api-gateway-config.yml") if config_path is not None else None
-auth0_config_file = os.path.join(config_path, "auth0-config.yml") if config_path is not None else None
 terraform_env_dir = os.path.join(config_path, "terraform/kubernetes") if config_path is not None else None
 batch_path = os.path.join(config_path, "batch") if config_path is not None else None
 cloud_spoling_source_code_directory = os.path.join(config_path, "batch/src") if config_path is not None else None
@@ -45,15 +44,13 @@ migration_releases_directory = "/home/%s/migration-api_releases" % migration_use
 
 grafana_host = "test.api.ndla.no/monitoring"
 
-import_client_id = "***REMOVED***"
-import_client_secret = "***REMOVED***"
-
 ndla_brightcove_account_id = 4806596774001
 ndla_brightcove_player_id = "BkLm8fT"
 brightcove_api_client_id = "***REMOVED***"
 brightcove_api_client_secret = "***REMOVED***"
 
-auth0_jwt_key_claim_name = "https://ndla.no/client_id"
+auth0_config_file = os.path.join(config_path, "auth0-config.yml") if config_path is not None else None
+auth0_jwt_key_claim_name = "azp"
 
 pact_broker_url = "https://ndla.pact.dius.com.au"
 pact_broker_username = "adbnos7AI27Xpfm70HmOvSGZhpggkd"
@@ -67,14 +64,19 @@ travis_api_token = "***REMOVED***"  # Travis-CI token for ndla_at_knowit github 
 def ndla_frontend_host(env):
     return "ndla.no" if env == "prod" else "www.{}.api.ndla.no".format(env)
 
-
 def cloud_spoling_s3_bucket(env):
     return "{env}-spoling.ndla".format(env=env)
-
 
 def aws_spole_batch_job_que_name(env):
     return "{}-ndla-batch-job-queue".format(env)
 
+def import_client_creds(env):
+    if env == "prod":
+        return "***REMOVED***", "***REMOVED***"
+    elif env == "staging":
+        return "***REMOVED***", "***REMOVED***"
+    else:
+        return "***REMOVED***", "***REMOVED***"
 
 def ___setup_logging():
     if runtime_env != "local":

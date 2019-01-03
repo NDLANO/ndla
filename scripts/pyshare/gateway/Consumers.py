@@ -23,12 +23,22 @@ class ConsumerDetail:
         self.client_public_key = client_public_key
 
 
+    def __repr__(self):
+        return "ConsumerDetail({username}, {client_id}, {client_secret}, {client_pub_key}, {rate_sec}, {rate_min}, {rate_hour})".format(
+                username=self.username,
+                client_id=self.client_id,
+                client_secret=self.client_secret,
+                client_pub_key=self.client_public_key[:10] + "...",
+                rate_sec=self.rate_second,
+                rate_min=self.rate_minute,
+                rate_hour=self.rate_hour)
+
 class Consumers:
     api_gateway = None
-    consumer_list = []
     kill_list = None
 
-    def __init__(self, api_gateway):
+    def __init__(self, env, api_gateway):
+        self.env = env
         self.api_gateway = api_gateway
 
     def print_consumers(self, pretty):
@@ -43,10 +53,10 @@ class Consumers:
 
     def setup_consumers(self):
         self.api_gateway.wait_for_api_gateway_to_become_available()
-        self.read_consumers()
+        consumer_list = self.read_consumers(self.env)
         self.kill_list = [x["username"] for x in self.api_gateway.get("/consumers").json()["data"]]
 
-        for consumer in self.consumer_list:
+        for consumer in consumer_list:
             if consumer.username in self.kill_list:
                 self.kill_list.remove(consumer.username)
 
@@ -54,7 +64,7 @@ class Consumers:
             warning_message("Removing consumer {}.".format(target))
             self.delete_consumer(target)
 
-        for consumer in self.consumer_list:
+        for consumer in consumer_list:
             milestone_message("Recreating consumer {}".format(consumer.username))
             self.delete_consumer(consumer.username)
             self.create_consumer(consumer)
@@ -80,7 +90,7 @@ class Consumers:
         rate_limit_response = self.api_gateway.post("/plugins", {
             "name": "rate-limiting",
             "consumer_id": anon_consumer_id,
-            "config.policy": "cluster",
+            "config.policy": "local",
             "config.limit_by": "ip",
             "config.second": rate_limits["second"],
             "config.minute": rate_limits["minute"],
@@ -122,23 +132,33 @@ class Consumers:
         milestone_message("Successfully configured default anonymous access consumer")
         return create_consumer_response.json()["id"]
 
-    def read_consumers(self):
+    def read_consumers(self, env):
+        consumer_list = []
         with open(settings.kong_config_file, 'r') as stream:
             yml = yaml.load(stream)
             if yml and yml["consumers"]:
-                consumers = dict(yml["consumers"])
-                for consumer_name in list(consumers.keys()):
-                    item = consumers[consumer_name]
+                consumer_config = yml["consumers"]
+                rate_limits = consumer_config["rate_limit"]
+
+                consumers_for_env = consumer_config[env]
+                env_to_copy = consumers_for_env.get("copy_env")
+                if env_to_copy:
+                    consumers_for_env = consumer_config[env_to_copy]
+                client_public_key = consumers_for_env["public_key"]
+                clients = consumers_for_env["clients"]
+
+                for consumer_name in list(clients.keys()):
+                    item = clients[consumer_name]
                     client_id = item.get("client_id")
                     client_secret = item.get("client_secret")
-                    client_public_key = item.get("client_public_key")
-                    rate_limit = item.get("rate_limit")
+                    rate_limit = rate_limits[item["rate_limit"]]
                     second = rate_limit.get("second")
                     minute = rate_limit.get("minute")
                     hour = rate_limit.get("hour")
                     if client_secret and client_public_key:
                         raise Exception("Error in configuration for client {}. Both client_secret and client_public_key are defined. Can't decide which to use.".format(client_id))
-                    self.consumer_list.append(ConsumerDetail(consumer_name, client_id, client_secret, client_public_key, second, minute, hour))
+                    consumer_list.append(ConsumerDetail(consumer_name, client_id, client_secret, client_public_key, second, minute, hour))
+        return consumer_list
 
     def delete_consumer(self, consumer_name):
         self.api_gateway.delete("/consumers/{}".format(consumer_name))
@@ -165,7 +185,7 @@ class Consumers:
         # Adding rate_limiting for consumer
         rate_limit_response = self.api_gateway.post("/plugins", {
             "name": "rate-limiting",
-            "config.policy": "cluster",
+            "config.policy": "local",
             "consumer_id": consumer_id,
             "config.second": consumer.rate_second,
             "config.minute": consumer.rate_minute,

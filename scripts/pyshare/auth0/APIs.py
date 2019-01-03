@@ -8,14 +8,14 @@ from ..ndla_utils import warning_message, info_message, milestone_message
 
 
 class APIDetail:
-    def __init__(self, name, identifier):
+    def __init__(self, name, identifier, scopes):
         self.name = name
         self.identifier = identifier
         self.signing_alg = "RS256"
         self.skip_consent_for_verifiable_first_party_clients = True
         self.allow_offline_access = False
         self.token_lifetime = 1800
-        self.scopes = []
+        self.scopes = scopes
 
     def __str__(self):
         return "{}, {}, {}, {}, {}, {}, {}".format(self.name, self.identifier, self.signing_alg, self.skip_consent_for_verifiable_first_party_clients, self.allow_offline_access,
@@ -23,9 +23,7 @@ class APIDetail:
 
 
 class APIs:
-    apis_url = "api/v2/resource-servers"
     auth0 = None
-    api_specs = []
     kill_list = None
     registered_apis = []
 
@@ -33,9 +31,9 @@ class APIs:
         self.auth0 = auth0
 
     def config(self, dry_run, verbose):
-        self.__read_apis_from_spec(settings.auth0_config_file)
+        api_specs = self.__read_apis_from_spec(settings.auth0_config_file)
         self.__get_registered_info()
-        self.kill_list = self.__create_kill_list()
+        self.kill_list = self.__create_kill_list(api_specs)
 
         for unwanted_api in self.kill_list:
             warning_message("Deleting api '{}'".format(unwanted_api.get('name')))
@@ -46,11 +44,11 @@ class APIs:
                         unwanted_api.get('name')), default=False):
                     milestone_message("Aborted deletion of '{}'".format(unwanted_api))
                     continue
-                self.auth0.delete("{}/{}".format(self.apis_url, unwanted_api.get('id')))
+                self.auth0.resource_server.delete(unwanted_api.get('id'))
 
         self.__get_registered_info()
 
-        for api in self.api_specs:
+        for api in api_specs:
             if not self.__api_exists(api) or not self.__api_correct(api, verbose):
                 milestone_message("API '{}' is misconfigured. Reconfiguring it.".format(api.name))
                 if dry_run:
@@ -59,10 +57,7 @@ class APIs:
                     self.__update_info_from_specification(api)
 
     def __api_exists(self, api):
-        if not self.__corresponding_registered_api(api):
-            return False
-        else:
-            return True
+        return self.__corresponding_registered_api(api) is not None
 
     def __update_info_from_specification(self, api):
         registered_api = self.__corresponding_registered_api(api)
@@ -72,26 +67,12 @@ class APIs:
 
     def __create_api(self, api):
         milestone_message("API '{}' not found. Creating it.".format(api.name))
-        create_response = self.auth0.post("{}".format(self.apis_url), {"identifier": api.identifier, "name": api.name})
-        if not create_response.status_code == 201:
-            raise Exception("Error creating api '{}'. Received status {} and response {}".format(
-                api.name, create_response.status_code, create_response.json()))
+        self.auth0.resource_server.create(api.identifier, api.name)
         self.__get_registered_info()
         return self.__corresponding_registered_api(api)
 
     def __update_api_from_specification(self, api, identifier):
-        update_api_response = self.auth0.patch("{}/{}".format(self.apis_url, identifier),
-                                               {
-                                                   "name": api.name,
-                                                   "signing_alg": api.signing_alg,
-                                                   "skip_consent_for_verifiable_first_party_clients": api.skip_consent_for_verifiable_first_party_clients,
-                                                   "allow_offline_access": api.allow_offline_access,
-                                                   "token_lifetime": api.token_lifetime,
-                                                   "scopes": api.scopes
-                                               })
-        if not update_api_response.status_code == 200:
-            raise Exception("Error updating API '{}'. Received status {} and response {}".format(
-                api.name, update_api_response.status_code, update_api_response.json()))
+        self.auth0.resource_server.update(identifier, api.name, api.signing_alg, api.skip_consent_for_verifiable_first_party_clients, api.allow_offline_access, api.token_lifetime, api.scopes)
         milestone_message("Updated API '{}'".format(api.name))
 
     def __api_correct(self, api, verbose=False):
@@ -135,37 +116,32 @@ class APIs:
             return registered_api[0]
 
     def __get_registered_info(self):
-        registered_apis_response = self.auth0.get("{}".format(self.apis_url))
-        if not registered_apis_response.status_code == 200:
-            raise Exception("Error getting registered apis. Received status {} and response {}".format(
-                registered_apis_response.status_code, registered_apis_response.json()))
-        self.registered_apis = registered_apis_response.json()
+        self.registered_apis = self.auth0.resource_server.get_all()
 
     def __read_apis_from_spec(self, file):
+        apis = []
         with open(file, 'r') as stream:
             yml = yaml.load(stream)
             if yml and yml["api"]:
                 api = dict(yml["api"])
                 name = api.get("name")
                 identifier = api.get("identifier")
-                self.api_specs.append(APIDetail(name, identifier))
+                scopes = [{"value": scope_name, "description": description} for scope_name, description in api.get("scopes", {}).items()]
+                apis.append(APIDetail(name, identifier, scopes))
+        return apis
 
-    def __create_kill_list(self):
+    def __create_kill_list(self, api_specs):
         default_apis = ['Auth0 Management API']  # Should not be killed
-        api_spec_names = [api.name for api in self.api_specs]
+        api_spec_names = [api.name for api in api_specs]
 
-        registered_apis_response = self.auth0.get("{}".format(self.apis_url))
-        if not registered_apis_response.status_code == 200:
-            raise Exception("Error getting registered apis. Received status {} and response {}".format(
-                registered_apis_response.status_code, registered_apis_response.json()))
-
-        deletable_apis = [api for api in registered_apis_response.json() if
+        registered_apis_response = self.auth0.resource_server.get_all()
+        deletable_apis = [api for api in registered_apis_response if
                           not api.get('name') in default_apis and not api.get('name') in api_spec_names]
 
         return deletable_apis
 
     def print_config(self):
-        apis_response = self.auth0.get(self.apis_url).json()
+        apis_response = self.auth0.resource_server.get_all()
         print()
         print("Apis:")
         print(json.dumps(apis_response))

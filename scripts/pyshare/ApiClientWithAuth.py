@@ -13,7 +13,8 @@ class ApiClientWithAuth(object):
     __access_token = None
     base_url = None
 
-    def __init__(self, client_id, client_secret, audience, base_url):
+    def __init__(self, auth0_base_url, client_id, client_secret, audience, base_url):
+        self.auth0_base_url = auth0_base_url
         self.client_id = client_id
         self.client_secret = client_secret
         self.audience = audience
@@ -27,7 +28,7 @@ class ApiClientWithAuth(object):
         self.session = session
 
     def refresh_access_token(self):
-        token_response = self.session.post("https://ndla.eu.auth0.com/oauth/token",
+        token_response = self.session.post("{base_url}/oauth/token".format(base_url=self.auth0_base_url),
                                            json={"grant_type": "client_credentials",
                                                  "client_id": self.client_id,
                                                  "client_secret": self.client_secret,

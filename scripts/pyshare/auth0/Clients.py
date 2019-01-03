@@ -46,8 +46,6 @@ class ClientDetail:
 
 
 class Clients:
-    clients_url = "api/v2/clients"
-    client_grants_url = "api/v2/client-grants"
     auth0 = None
     client_details = []
     kill_list_clients = None
@@ -55,8 +53,10 @@ class Clients:
     registered_clients = []
     registered_client_grants = []
 
-    def __init__(self, auth0):
+    def __init__(self, environment, auth0, management_audience):
         self.auth0 = auth0
+        self.env = environment
+        self.management_audience = management_audience
 
     def config(self, dry_run, verbose):
         self.__read_clients_from_spec(settings.auth0_config_file)
@@ -74,13 +74,13 @@ class Clients:
                         unwanted_client.get('name')), default=False):
                     milestone_message("Aborted deletion of '{}'".format(unwanted_client))
                     continue
-                self.auth0.delete("{}/{}".format(self.clients_url, unwanted_client.get('client_id')))
+                self.auth0.clients.delete(unwanted_client.get('client_id'))
         for unwanted_client_grant in self.kill_list_client_grant:
             warning_message("Deleting client_grant (client_id:{}, api_id:{})'".format(unwanted_client_grant.get('client_id'), unwanted_client_grant.get('audience')))
             if dry_run:
                 info_message("--- Dry run, not doing anything ---")
             else:
-                self.auth0.delete("{}/{}".format(self.client_grants_url, unwanted_client_grant.get('id')))
+                self.auth0.client_grants.delete(unwanted_client_grant.get('id'))
 
         self.__get_registered_info()
 
@@ -107,44 +107,21 @@ class Clients:
 
     def __create_client(self, client):
         milestone_message("Client '{}' not found. Creating it.".format(client.name))
-        create_response = self.auth0.post("{}".format(self.clients_url), {"name": client.name})
-        if not create_response.status_code == 201:
-            raise Exception("Error creating client '{}'. Received status {} and response {}".format(
-                client.name, create_response.status_code, create_response.json()))
+        self.auth0.clients.create(client.name)
         self.__get_registered_info()
         return self.__corresponding_registered_client(client)
 
     def __update_client_from_specification(self, client, client_id):
-        update_client_response = self.auth0.patch("{}/{}".format(self.clients_url, client_id), {
-                                                      "jwt_configuration": {
-                                                          "lifetime_in_seconds": client.jwt_lifetime_seconds,
-                                                          "alg": client.jwt_alg},
-                                                      "description": client.description,
-                                                      "app_type": client.app_type,
-                                                      "token_endpoint_auth_method": client.token_endpoint_auth_method,
-                                                      "callbacks": client.callbacks,
-                                                      "allowed_logout_urls": client.allowed_logout_urls,
-                                                      "allowed_origins": client.allowed_cors_origins,
-                                                      "grant_types": client.grant_types
-                                                  })
-        if not update_client_response.status_code == 200:
-            raise Exception("Error updating client '{}'. Received status {} and response {}".format(
-                client.name, update_client_response.status_code, update_client_response.json()))
+        self.auth0.clients.update(client_id, client.jwt_lifetime_seconds, client.jwt_alg, client.description, client.app_type, client.token_endpoint_auth_method, client.callbacks, client.allowed_logout_urls, client.allowed_cors_origins, client.grant_types)
         milestone_message("Updated client '{}'".format(client.name))
 
     def __update_client_grant_from_specification(self, client, client_id):
         registered_client_grants = self.__corresponding_registered_client_grants(client_id)
         for registered_client_grant in registered_client_grants:
-            self.auth0.delete("{}/{}".format(self.client_grants_url, registered_client_grant.id))
+            self.auth0.client_grants.delete(registered_client_grant.id)
 
         for client_grant in client.grants:
-            response = self.auth0.post(self.client_grants_url, {
-                                           "client_id": client_id,
-                                           "audience": client_grant.grant_api,
-                                           "scope": client_grant.scope
-                                       })
-            if not response.status_code == 201:
-                raise Exception("Error creating client_grant for '{}'. Received status {} and response {}".format(client.name, response.status_code, response.json()))
+            self.auth0.client_grants.create(client_id, client_grant.grant_api, client_grant.scope)
         milestone_message("(Re)created client grant for '{}'".format(client.name))
 
     def __client_correct(self, client, verbose=False):
@@ -214,17 +191,8 @@ class Clients:
         return registered_grants
 
     def __get_registered_info(self):
-        registered_clients_response = self.auth0.get("{}".format(self.clients_url))
-        if not registered_clients_response.status_code == 200:
-            raise Exception("Error getting registered clients. Received status {} and response {}".format(
-                registered_clients_response.status_code, registered_clients_response.json()))
-        self.registered_clients = registered_clients_response.json()
-
-        registered_client_grants_response = self.auth0.get(self.client_grants_url)
-        if not registered_client_grants_response.status_code == 200:
-            raise Exception("Error getting registered client grants. Received status {} and response {}".format(
-                registered_client_grants_response.status_code, registered_client_grants_response.json()))
-        self.registered_client_grants = registered_client_grants_response.json()
+        self.registered_clients = self.auth0.clients.get_all()
+        self.registered_client_grants = self.auth0.client_grants.get_all()
 
     def __read_clients_from_spec(self, file):
         with open(file, 'r') as stream:
@@ -234,17 +202,22 @@ class Clients:
                 for client_name in list(clients.keys()):
                     item = clients[client_name]
                     name = item.get("name")
+
+                    client_grants = { ClientGrant(i["grant_api"], i.get("scope", [])) for i in item.get("grants", {}).get(self.env, []) }
+                    callbacks = item.get("callbacks", {}).get(self.env, [])
+                    allowed_logout_urls = item.get("allowed_logout_urls", {}).get(self.env, [])
+                    if not client_grants and not callbacks and not allowed_logout_urls:
+                        info_message("Client with name {name} has not grants, callback urls, or allowed logout urls for environment {env}. Skipping".format(name=name, env=self.env))
+                        continue
+
                     description = item.get("description")
                     app_type = item.get("app_type")
                     token_endpoint_auth_method = item.get("token_endpoint_auth_method")
                     jwt_lifetime_seconds = item.get("jwt_lifetime_seconds")
                     jwt_alg = item.get("jwt_alg")
-                    callbacks = item.get("callbacks")
-                    allowed_logout_urls = item.get("allowed_logout_urls")
                     grant_types = item.get("grant_types")
                     allowed_cors_origins = item.get("allowed_cors_origins")
 
-                    client_grants = { ClientGrant(i["grant_api"], i.get("scope", [])) for i in item.get("grants", []) }
                     self.client_details.append(
                         ClientDetail(name, description, app_type, token_endpoint_auth_method, jwt_lifetime_seconds, jwt_alg, callbacks, allowed_logout_urls, allowed_cors_origins,
                                      grant_types, client_grants))
@@ -258,12 +231,9 @@ class Clients:
         default_clients = ['All Applications', 'Default App']  # Should not be killed
         client_spec_names = [client.name for client in self.client_details]
 
-        registered_clients_response = self.auth0.get("{}?fields=name,client_id".format(self.clients_url))
-        if not registered_clients_response.status_code == 200:
-            raise Exception("Error getting registered clients. Received status {} and response {}".format(
-                registered_clients_response.status_code, registered_clients_response.json()))
+        registered_clients = self.auth0.clients.get_all(fields=["name", "client_id"])
 
-        deletable_clients = [client for client in registered_clients_response.json() if
+        deletable_clients = [client for client in registered_clients if
                              not client.get('name') in default_clients and not client.get('name') in client_spec_names]
 
         return deletable_clients
@@ -272,18 +242,18 @@ class Clients:
         deletable_client_grant = []
         client_ids = [reg_client.get('client_id') for reg_client in self.registered_clients]
         audience_ids = [client_grant.grant_api for client_detail in self.client_details for client_grant in client_detail.grants]
-        audience_ids.append("https://ndla.eu.auth0.com/api/v2/")  # Management api, should not be killed
+        audience_ids.append(self.management_audience)  # Management api, should not be killed
         for client_grant in self.registered_client_grants:
             if client_grant.get('client_id') not in client_ids or client_grant.get('audience') not in audience_ids:
                 deletable_client_grant.append(client_grant)
         return deletable_client_grant
 
     def print_config(self):
-        clients_response = self.auth0.get(self.clients_url).json()
+        clients_response = self.auth0.clients.get_all()
         print("Clients:")
         print(json.dumps(clients_response))
 
-        grant_response = self.auth0.get(self.client_grants_url).json()
+        grant_response = self.auth0.client_grants.get_all()
         print()
         print("Client grant:")
         print(json.dumps(grant_response))

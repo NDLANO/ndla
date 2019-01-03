@@ -8,9 +8,6 @@ from dateutil import parser
 
 slack_channel = "ndla-monitoring"
 slack_token = environ["SLACK_TOKEN"]
-ndla_client_id = environ["NDLA_CLIENT_ID"]
-ndla_client_secret = environ["NDLA_CLIENT_SECRET"]
-ndla_auth_audience = environ.get("NDLA_AUTH_AUDIENCE", "ndla_system")
 slack_user = 'RDS Alarm Bot'
 slack_url = 'https://slack.com/api/chat.postMessage'
 

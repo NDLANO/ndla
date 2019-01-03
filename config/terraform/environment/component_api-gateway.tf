@@ -80,6 +80,7 @@ module "api-gateway-postgres" {
   env_name = "${var.env_name}"
   component_name = "api-gateway"
   timestamp = "${var.timestamp}"
+  instance_class = "db.t2.micro"
 
   postgres_password = "${var.postgres_password}"
 

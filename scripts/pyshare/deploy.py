@@ -147,7 +147,7 @@ def _fetch_released_component(key):
 def _fetch_and_load_component(component_info):
     key = "{}/{}.zip".format(component_info.component_name, component_info.tag)
     if component_info.is_latest_tag():
-        key = component_info.get_latest_release(component_info.environment)
+        key = component_info.get_latest_release_key()
 
     file_name = _fetch_released_component(key)
     run_local("docker load -i %s" % file_name)
