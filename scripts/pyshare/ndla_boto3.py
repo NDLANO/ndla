@@ -31,6 +31,7 @@ class AWSClient(object, metaclass=Singleton):
         self._ec2_resource = None
         self._autoscaling = None
         self._iam = None
+        self._ecr = None
 
         self.current_env = None
 
@@ -116,6 +117,12 @@ class AWSClient(object, metaclass=Singleton):
         if self._elb is None:
             self._elb = self._connect('elb')
         return self._elb
+
+    @property
+    def ecr(self):
+        if self._ecr is None:
+            self._ecr = self._connect('ecr')
+        return self._ecr
 
     @property
     def route53(self):

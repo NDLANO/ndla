@@ -11,15 +11,18 @@ import shlex
 import shutil
 import random
 import string
+import docker
+import json
+from base64 import b64decode
 from tabulate import tabulate
 from zipfile import ZipFile
 
 from . import ndla_settings as settings
 from .ndla_boto3 import AWSClient
-from .ndla_utils import get_all_local_components, fail_with_message, milestone_message, autocomplete, check_deploy_branch, cd
+from .ndla_utils import get_all_local_components, fail_with_message, milestone_message, autocomplete, check_deploy_branch, cd, confirm, warning_message
 from .s3 import S3
+from .ecr import ECR
 from .ssh_utils import SFTPClient
-
 
 def _verify_clean_git_repo(component_dir):
     repo = git.Repo(component_dir)
@@ -57,85 +60,111 @@ def _create_new_release_directory():
     shutil.copytree(settings.codedeploy_path, "{}/".format(release_dir))
     return release_dir
 
-def _prepare_release(component, component_dir, release_name):
+def _prepare_migration_api_release(component, component_dir, release_name):
     release_file_name = "{}/{}.zip".format(component, release_name)
 
     if S3(settings.s3_bucket_codedeploy_name).file_exists(release_file_name):
         fail_with_message("A version with the same git hash has already been released. In order to avoid rollback-collisions every release has to have a unique name and thus only one release pr. git-hash")
 
     release_dir = _create_new_release_directory()
+    return_code = 0
     with cd(component_dir):
         milestone_message("Building component {}".format(component))
-        subprocess.call(shlex.split("./build.sh {}".format(release_name)))  # Commit id of HEAD as tag
-        subprocess.call(shlex.split("docker save -o {}/image.tar ndla/{}:{}".format(release_dir, component, release_name)))
-        subprocess.call(shlex.split("gzip -f {}/image.tar".format(release_dir)))
+        return_code += subprocess.call(shlex.split("./build.sh {}".format(release_name)))  # Commit id of HEAD as tag
+        return_code += subprocess.call(shlex.split("docker save -o {}/image.tar ndla/{}:{}".format(release_dir, component, release_name)))
+        return_code += subprocess.call(shlex.split("gzip -f {}/image.tar".format(release_dir)))
 
         with open("{}/deploy_environment.env".format(release_dir), "w") as f:
             f.write("TAG=%s\n" % release_name)
             f.write("COMPONENT_NAME=%s\n" % (component))
 
-        subprocess.call(shlex.split("cp {}.yml {}/docker-compose.yml".format(os.path.join(settings.remote_docker_config_folder, component), release_dir)))
-        subprocess.call(shlex.split("cp {}/standard-component.yml {}/standard-component.yml".format(settings.remote_docker_config_folder, release_dir)))
+        return_code  += subprocess.call(shlex.split("cp {}.yml {}/docker-compose.yml".format(os.path.join(settings.remote_docker_config_folder, component), release_dir)))
+        return_code += subprocess.call(shlex.split("cp {}/standard-component.yml {}/standard-component.yml".format(settings.remote_docker_config_folder, release_dir)))
+
+    if return_code != 0:
+        subprocess.call(shlex.split("rm -rf {}".format(release_dir)))
+        raise Exception("Failed to build release!")
 
     return release_dir
 
-def _upload_release_to_s3(release_dir, release_name, branch_name):
-    tf = tempfile.TemporaryFile("w+b")
+def _build_release(component, component_dir, release_name):
+    existing_releases = [image.get("imageTags", [""])[0] for image in _get_releases(component)]
+    if release_name in existing_releases:
+        fail_with_message("A version with the same git hash has already been released. In order to avoid rollback-collisions every release has to have a unique name and thus only one release pr. git-hash")
 
-    with ZipFile(tf, "w", allowZip64=True) as zf, cd(release_dir):
-        for dirname, subdirs, files in os.walk("./"):
-            zf.write(dirname)
-            for filename in files:
-                zf.write(os.path.join(dirname, filename))
+    with cd(component_dir):
+        milestone_message("Building component {}".format(component))
+        subprocess.call(shlex.split("./build.sh {}".format(release_name)))  # Commit id of HEAD as tag
 
-    tf.seek(0)
+def _push_image(image_name, tag, branch_name):
+    cli = docker.from_env()
+    image = "{}:{}".format(image_name, tag)
+    repo_url = "{account_id}.dkr.ecr.eu-central-1.amazonaws.com/{image}".format(account_id=settings.aws_accounts["prod"], image=image)
 
-    AWSClient().login()
-    AWSClient().s3.put_object(Bucket=settings.s3_bucket_codedeploy_name, Key=release_name, Body=tf, Metadata={"branch": branch_name})
+    if not cli.images.get(image).tag(repo_url):
+        warning_message("Failed to tag image!")
 
+    auth_token = ECR().get_login_token()
+    username, password = b64decode(auth_token["authorizationToken"]).decode("utf-8") .split(":")
+    auth_config = {
+        "username": username,
+        "password": password,
+        "registry": auth_token["proxyEndpoint"]
+    }
+
+    print("pushing,", repo_url)
+    for lines in cli.images.push(repo_url, auth_config=auth_config, stream=True):
+        for line in lines.decode("utf-8").splitlines():
+            print(line)
+
+def _create_repository(repo_name):
+    ecr = ECR()
+    resp = ecr.create_repository(repo_name)
+    print("Created repository with name {}".format(resp["repositoryName"]))
 
 def _release(component):
+    component_dir = os.path.join(settings.ndla_home_path, component)
+    _verify_clean_git_repo(component_dir)
+    release_name = git.Repo(component_dir).head.commit.hexsha[:7]
+    release_branch = git.Repo(component_dir).active_branch.name
+
+    if component == "migration-api":
+        milestone_message("Releasing component {}".format(component))
+        release_dir = _prepare_migration_api_release(component, component_dir, release_name)
+        _release_migration_api(release_dir, release_name)
+        return
+
+    component_with_prefix = "ndla/{}".format(component)
     if not component in _get_releasable_components():
         fail_with_message("Component name {} is not releasable. Component has to be one of these: {}".format(component, _get_releasable_components()))
 
+    repos = [repo["repositoryName"] for repo in ECR().get_repositories()]
+    if not component_with_prefix in repos:
+        if confirm("No repository with name {} exists. Do you wish to create it?".format(component_with_prefix)):
+            _create_repository(component_with_prefix)
+
     milestone_message("Releasing component {}".format(component))
-    component_dir = os.path.join(settings.ndla_home_path, component)
-    _verify_clean_git_repo(component_dir)
 
     if not os.path.isfile(os.path.join(component_dir, "build.sh")):
         fail_with_message("Could not find file %s!" % (os.path.join(component_dir, "build.sh")))
 
-    release_name = git.Repo(component_dir).head.commit.hexsha[:7]
-    release_branch = git.Repo(component_dir).active_branch.name
-    release_dir = _prepare_release(component, component_dir, release_name)
+    _build_release(component, component_dir, release_name)
+    _push_image(component_with_prefix, release_name, release_branch)
 
-    if component == "migration-api":
-        _release_migration_api(release_dir, release_name)
-    else:
-        milestone_message("Uploading component to S3")
-        s3_key = "{component}/{release_name}.zip".format(component=component, release_name=release_name)
-        _upload_release_to_s3(release_dir, s3_key, release_branch)
-        subprocess.call(shlex.split("rm -rf {}".format(release_dir)))
     milestone_message("Component released")
 
+def _get_releases(component):
+    ecr = ECR()
+    images = ecr.get_images("ndla/{}".format(component))
+    images.sort(key=lambda x: x["imagePushedAt"], reverse=True)
+    return images
 
 def _list_releases(component):
-    component = component.replace("ndla/", "")
-    objects = S3(settings.s3_bucket_codedeploy_name).list_objects(component)
-    releases = []
-    for object in objects:
-        name_matches = re.search(r"^.*/(.*).zip$", object["Key"])
-        if not name_matches:
-            continue
-        name = name_matches.group(1)
-        release_date = object["LastModified"].strftime("%c")
-        size_mib = "%.2f" % (object["Size"] / 1024. / 1024.)
-        etag = object["ETag"]
-        releases.append([name, release_date, size_mib, etag])
-
+    images = _get_releases(component)
+    releases = [[image.get("imageTags", ["?"])[0], image["imagePushedAt"].strftime("%c"), image["imageSizeInBytes"] / 1024 / 1024, image["imageDigest"]] for image in images]
     latest = releases[0][:]
     latest[0] = "latest"
-    print(tabulate([latest] + releases, ["Name", "Release date", "Size (MiB)", "ETag"], tablefmt="plain"))
+    print(tabulate([latest] + releases, ["Name", "Release date", "Size (MiB)", "Digest"], tablefmt="plain"))
 
 
 def _get_releasable_components():
