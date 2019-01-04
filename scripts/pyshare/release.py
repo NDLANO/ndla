@@ -159,17 +159,32 @@ def _get_releases(component):
     images.sort(key=lambda x: x["imagePushedAt"], reverse=True)
     return images
 
+def _get_repo_uri(component):
+    component_with_prefix = "ndla/" + component
+    repo = filter(lambda repo: repo["repositoryName"] == component_with_prefix, ECR().get_repositories())
+    return next(map(lambda repo: repo["repositoryUri"], repo))
+
 def _list_releases(component):
     images = _get_releases(component)
-    releases = [[image.get("imageTags", ["?"])[0], image["imagePushedAt"].strftime("%c"), image["imageSizeInBytes"] / 1024 / 1024, image["imageDigest"]] for image in images]
+    repo_uri = _get_repo_uri(component)
+    releases = []
+
+    for image in images:
+        tag = image.get("imageTags", ["?"])[0]
+        release_date = image["imagePushedAt"].strftime("%c")
+        image_size_mib = image["imageSizeInBytes"] / 1024 / 1024
+        repo = "{uri}:{tag}".format(uri=repo_uri, tag=tag)
+
+        releases.append([tag, release_date, image_size_mib, repo])
+
     latest = releases[0][:]
     latest[0] = "latest"
-    print(tabulate([latest] + releases, ["Name", "Release date", "Size (MiB)", "Digest"], tablefmt="plain"))
+
+    print(tabulate([latest] + releases, ["Name", "Release date", "Size (MiB)", "Repository"], tablefmt="plain"))
 
 
 def _get_releasable_components():
     return [name for name in get_all_local_components() if not name in ['postgres', 'search-engine']]
-
 
 def main(main_args):
     components = _get_releasable_components()
