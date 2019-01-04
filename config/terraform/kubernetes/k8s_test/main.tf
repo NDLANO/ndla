@@ -17,4 +17,8 @@ module "k8s_test" {
   map_accounts = [
     "784120951859"
   ]
+
+  db_components = {
+    article_api_instance_type = "db.t2.micro"
+  }
 }

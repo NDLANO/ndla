@@ -12,7 +12,7 @@ module "vpc" {
   assign_generated_ipv6_cidr_block = true
 
   enable_nat_gateway = true
-  enable_vpn_gateway = true
+  enable_vpn_gateway = false
 
   tags = {
     Terraform = "true"

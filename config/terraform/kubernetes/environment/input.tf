@@ -3,6 +3,16 @@ variable "env_name" {
   type = "string"
 }
 
+variable "map_users" {
+  description = "Additional IAM users to add to the aws-auth configmap."
+  type        = "list"
+}
+
+variable "map_accounts" {
+  description = "Additional AWS account numbers to add to the aws-auth configmap."
+  type        = "list"
+}
+
 variable "region" {
   description = "The AWS region in which to create resources"
   type = "string"
@@ -15,13 +25,8 @@ variable "vpc_availabilitie_zones" {
   default = ["eu-west-1a", "eu-west-1b", "eu-west-1c"]
 }
 
-variable "map_users" {
-  description = "Additional IAM users to add to the aws-auth configmap."
-  type        = "list"
+variable "db_components" {
+  type = "map"
+  description = "A map containing overriding database settings for a specific component"
+  default = {}
 }
-
-variable "map_accounts" {
-  description = "Additional AWS account numbers to add to the aws-auth configmap."
-  type        = "list"
-}
-
