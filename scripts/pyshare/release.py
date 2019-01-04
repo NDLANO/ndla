@@ -162,7 +162,7 @@ def _get_releases(component):
 def _get_repo_uri(component):
     component_with_prefix = "ndla/" + component
     repo = filter(lambda repo: repo["repositoryName"] == component_with_prefix, ECR().get_repositories())
-    return next(map(lambda repo: repo["repositoryUri"], repo))
+    return next(map(lambda x: x["repositoryUri"], repo))
 
 def _list_releases(component):
     images = _get_releases(component)
