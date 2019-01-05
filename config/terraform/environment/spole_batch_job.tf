@@ -121,6 +121,9 @@ resource "aws_security_group_rule" "batch_http" {
 
 resource "aws_batch_compute_environment" "batch-environment" {
   compute_environment_name = "${var.env_name}_batch_environment"
+  lifecycle {
+    ignore_changes = ["compute_resources.0.desired_vcpus"]
+  }
   compute_resources {
     instance_role = "${aws_iam_instance_profile.ecs_instance_role.arn}"
     instance_type = [
