@@ -25,7 +25,20 @@ class ECR(object):
 
     def create_repository(self, name):
         AWSClient().login(self.env_name)
-        return AWSClient().ecr.create_repository(repositoryName=name).get("repository")
+        policy_document = {
+          "Version" : "2008-10-17",
+          "Statement" : [ {
+            "Sid" : "adminAccess",
+            "Effect" : "Allow",
+            "Principal" : {
+              "AWS": ["arn:aws:iam::{account_id}:root".format(account_id=acc_id) for acc_id in aws_accounts.values()]
+            },
+            "Action" : [ "ecr:GetDownloadUrlForLayer", "ecr:BatchGetImage", "ecr:BatchCheckLayerAvailability", "ecr:DescribeRepositories", "ecr:ListImages", "ecr:DescribeImages" ]
+          } ]
+        }
+        repo = AWSClient().ecr.create_repository(repositoryName=name).get("repository")
+        AWSClient().ecr.set_repository_policy(repositoryName=name, policyText=json.dumps(policy_document))
+        return repo
 
 
     def get_login_token(self):
