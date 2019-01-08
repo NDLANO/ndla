@@ -11,6 +11,7 @@ module "db" {
   source  = "terraform-aws-modules/rds/aws"
   version = "1.22.0"
 
+  name = "data_${var.env_name}_${replace(var.name, "-", "_")}_ndla"
   identifier = "${var.name}"
 
   engine            = "postgres"
@@ -18,15 +19,16 @@ module "db" {
   instance_class    = "${var.instance_class}"
   allocated_storage = 8
 
-  name = "data_${var.env_name}_${replace(var.name, "-", "_")}_ndla"
-
   username = "data_master"
-
   password = "${random_string.password.result}"
+
   port     = "5432"
 
   vpc_security_group_ids = ["${var.security_group_id}"]
 
+  skip_final_snapshot = false
+  final_snapshot_identifier = "final-snapshot-${replace(var.env_name, "_", "-")}-${var.name}"
+  copy_tags_to_snapshot = true
   backup_retention_period = 7 # The number of days that automated backups are retained before deletion
 
   tags = {
@@ -42,9 +44,6 @@ module "db" {
 
   # DB option group
   major_engine_version = "${var.major_engine_version}"
-
-  # Snapshot name upon DB deletion
-  final_snapshot_identifier = "final-snapshot-${replace(var.env_name, "_", "-")}-${var.name}"
 
   # Database Deletion Protection
   deletion_protection = "${var.deletion_protection}"

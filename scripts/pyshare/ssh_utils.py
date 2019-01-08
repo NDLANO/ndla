@@ -1,5 +1,6 @@
 import json
 import signal
+import traceback
 import random
 import os
 import socket
@@ -11,6 +12,8 @@ import paramiko
 import getpass
 import datetime
 import pytz
+from .kubectl import Kubectl
+from .ndla_utils import random_string
 
 tabulate.PRESERVE_WHITESPACE = True
 _serverlist_file = "/tmp/ndlaservers"
@@ -240,6 +243,31 @@ class NDLASSHTunnel(NDLASSHMultiTunnel):
                                     server_number,
                                     force_update)
 
+
+class PortForward:
+    def __init__(self, remote_host, remote_port, local_port):
+        self.remote_host = remote_host
+        self.remote_port = remote_port
+        self.local_port = local_port
+        self.local_host = "localhost"
+        self.pod_port = 4444
+
+        pod_name = "port-forward-{}".format(random_string(5).lower())
+        command = "socat TCP-LISTEN:{proxy_port},fork TCP:{rmt_host}:{rmt_port}".format(proxy_port=self.pod_port, rmt_host=self.remote_host, rmt_port=self.remote_port)
+        self.pod_name = Kubectl.run(pod_name, "alpine/socat", command)
+
+    def __enter__(self):
+        self.p = Kubectl.port_forward(self.local_port, self.pod_name, self.pod_port)
+        self.status = self.p.stdout.read(70)
+        return self
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        if exc_type and exc_val and exc_tb:
+            traceback.print_tb(exc_tb)
+            print(exc_val)
+
+        self.p.kill()
+        Kubectl.delete_pod(self.pod_name)
 
 class SFTPClient:
     """Returns an instance of paramiko SFTPClient: http://docs.paramiko.org/en/2.0/api/sftp.html#paramiko.sftp_client.SFTPClient"""

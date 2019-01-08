@@ -3,6 +3,7 @@ import subprocess
 import os
 
 from . import ndla_settings as settings
+from .ndla_utils import cd
 
 
 class TerraformOutput(object):
@@ -13,15 +14,17 @@ class TerraformOutput(object):
 
     def _all(self):
         output_dict = {}
-        with TerraformWorkspace.in_workspace(settings.terraform_env_dir, self.env):
+        with cd(os.path.join(settings.terraform_env_dir, self.env)):
             cmd = subprocess.Popen("terraform state pull", shell=True, stdout=subprocess.PIPE)
             state = json.load(cmd.stdout)
 
-            output_list = list(map(self.outputs_from_module, list(filter(self.is_root_module, state["modules"]))))
-            root_outputs = output_list[0] if len(output_list) == 1 else {}
-
-            for key in list(root_outputs.keys()):
-                output_dict[key] = root_outputs.get(key).get("value")
+            for module in filter(self.is_root_module, state["modules"]):
+                for output_key in module["outputs"].keys():
+                    tf_path = "{path}.{key}".format(path=".".join(module["path"]), key=output_key)
+                    output_dict[tf_path] = {
+                        "module_name": module["path"][-1],
+                        "value": module["outputs"].get(output_key, {}).get("value")
+                    }
 
         return output_dict
 
@@ -29,8 +32,7 @@ class TerraformOutput(object):
         return self._all().get(variable)
 
     def databases(self):
-        return {key: value for key, value in list(self._all().items()) if
-                "postgres" in key and len(value.get('database', "")) > 0}
+        return { value["module_name"]: value["value"] for tf_path, value in self._all().items() if "postgres" in tf_path and "database-details" in tf_path }
 
     def endpoints(self):
         return {key.replace("-endpoint", ""): "http://{}".format(value) for key, value in list(self._all().items()) if
@@ -42,7 +44,7 @@ class TerraformOutput(object):
     @staticmethod
     def is_root_module(module):
         path = module["path"]
-        return len(path) == 1 and path[0] == "root"
+        return len(path) <= 3
 
     @staticmethod
     def outputs_from_module(x):

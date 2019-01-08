@@ -128,6 +128,8 @@ def run_remote(command, host_string):
 def password_with_length(length):
     return ''.join(random.choice(string.ascii_letters + string.digits) for _ in list(range(length)))
 
+def random_string(length):
+    return password_with_length(length)
 
 def fail_with_message(message):
     print(colored(">>> {}".format(message), "red"))
