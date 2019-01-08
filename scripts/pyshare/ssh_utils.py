@@ -267,7 +267,7 @@ class PortForward:
             print(exc_val)
 
         self.p.kill()
-        Kubectl.delete_pod(self.pod_name)
+        Kubectl.Pods.delete(self.pod_name)
 
 class SFTPClient:
     """Returns an instance of paramiko SFTPClient: http://docs.paramiko.org/en/2.0/api/sftp.html#paramiko.sftp_client.SFTPClient"""

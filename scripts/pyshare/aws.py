@@ -8,8 +8,10 @@ import shlex
 import sys
 import json
 from subprocess import call
+from shutil import make_archive
 from termcolor import colored
 from termcolor import cprint
+import re
 from zipfile import ZipFile
 from . import ndla_settings as settings
 from .Secrets import Secrets
@@ -24,11 +26,11 @@ from .ndla_utils import milestone_message, env_folders, autocomplete, fail_with_
     warning_message, password_with_length, error_message, cd, get_all_aws_components, \
     get_selection, check_deploy_branch, info_message, generate_batch_zip, confirm
 from .s3 import S3
-from .ssh_utils import NDLASSHTunnel, get_running_ec2_instances, format_server_list
+from .ssh_utils import NDLASSHTunnel, get_running_ec2_instances, format_server_list, PortForward
 from .Terraform import TerraformOutput, TerraformWorkspace
 from . import grafana
 from . import docker_version
-from shutil import make_archive
+from .kubectl import Kubectl
 
 
 def _remote_env_folders():
@@ -158,10 +160,10 @@ def _call_terraform_on_env(command, env_name, new_components):
     if return_code != 0:
         fail_with_message("Terraform terminated with non-zero exit-code.")
 
-    # if command == "apply":
-    #     db_secrets = _prepare_databases(env_name)
+    if command == "apply":
+        db_secrets = _prepare_databases(env_name)
     #     monitoring_secrets = _prepare_monitoring(env_name)
-    #     _prepare_secrets(env_name, db_secrets, monitoring_secrets)
+        _prepare_db_secrets(env_name, db_secrets)
     #     if new_components:
     #         _make_initial_deploys(env_name, new_components)
     #     _verify_elb_healthchecks(env_name)
@@ -303,23 +305,13 @@ def _prepare_monitoring(env_name):
     }
 
 
-def _prepare_secrets(env_name, db_secrets, monitoring_secrets):
-    component_secrets = _prepare_component_secrets(env_name)
-    component_names = set(list(db_secrets.keys()) + list(component_secrets.keys()) + list(monitoring_secrets.keys()))
-
-    bucket = "%s.secrets.ndla" % env_name
-    for component_name in component_names:
-        secrets = dict(list(db_secrets.get(component_name, {}).items()) +
-                       list(component_secrets.get(component_name, {}).items()) +
-                       list(monitoring_secrets.get(component_name, {}).items()))
-        file_name = "{}.secrets".format(component_name)
-
-        milestone_message("Uploading to S3: bucket = {}, file name = {}".format(bucket, file_name))
-        S3(bucket, env_name).upload_as_json(file_name, secrets)
-
+def _prepare_db_secrets(env_name, db_secrets):
+    for secret in db_secrets:
+        secret_name = "{}-database".format(secret["component_name"])
+        Kubectl.Secrets.apply(secret_name, secret["secrets"])
 
 def _prepare_databases(env_name):
-    db_properties = {}
+    db_properties = []
     cprint("\nPreparing databases", attrs=['bold'])
     databases = TerraformOutput(env_name).databases()
 
@@ -327,21 +319,24 @@ def _prepare_databases(env_name):
         user_password = password_with_length(15)
         component_name = db_name.replace("-postgres", "")
 
-        with NDLASSHTunnel(env_name, component_name, db_details["host"], int(db_details["port"])) as tunnel:
-            database = Database(tunnel.local_bind_address, tunnel.local_bind_port, db_details["database"],
-                                db_details["user"], db_details["password"])
+        db_host = re.sub(":\d+$", "", db_details["host"]) # strip port from hostname
+        with PortForward(db_host, db_details["port"], 9000) as tunnel:
+            database = Database(tunnel.local_host, tunnel.local_port, db_details["database"], db_details["user"], db_details["password"])
             user_created = database.create_schema_and_user_if_not_existing(db_details["schema"], user_password)
 
         if user_created:
             milestone_message("Database initialized for {} and info posted to secrets file in s3.".format(db_name))
-            db_properties[component_name] = {
-                "META_USER_NAME": db_details["schema"],
-                "META_PASSWORD": user_password,
-                "META_RESOURCE": db_details["database"],
-                "META_SERVER": db_details["host"],
-                "META_PORT": db_details["port"],
-                "META_SCHEMA": db_details["schema"],
-            }
+            db_properties.append({
+                "component_name": component_name,
+                "secrets": {
+                    "META_USER_NAME": db_details["schema"],
+                    "META_PASSWORD": user_password,
+                    "META_RESOURCE": db_details["database"],
+                    "META_SERVER": db_host,
+                    "META_PORT": db_details["port"],
+                    "META_SCHEMA": db_details["schema"],
+                }
+            })
 
     return db_properties
 
