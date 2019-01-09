@@ -13,12 +13,12 @@ from .ndla_utils import get_all_local_components, get_local_bind_port, env_folde
 from .ApiClients.InternApiIndexClient import InternApiIndexClient
 
 
-def _index(component_info):
+def _index(component_info, delete=False):
     milestone_message("Indexing %s in %s" % (component_info.component_name, component_info.environment))
 
     x = InternApiIndexClient(component_info.environment, component_info.component_name,
                              get_local_bind_port(component_info))
-    response = x.index()
+    response = x.index(delete)
 
     if response.status_code != 200:
         error_message("Failed to index {}. Status code = {}, message = {}".format(component_info.component_name,
@@ -44,15 +44,17 @@ def main(main_args):
     environments = env_folders()
 
     def parse_args(args):
+        actions = ["build", "delete_all"]
         prog = "ndla index"
         parser = argparse.ArgumentParser(
             prog=prog,
             description="Index all resources of a component for the given environment.",
             epilog="""Example:
-        $ {prog} <environment> <component> Index resources of component in environment.
+        $ {prog} <action> <environment> <component> Index resources of component in environment.
         """.format(prog=prog),
             formatter_class=argparse.RawDescriptionHelpFormatter
         )
+        parser.add_argument("action", choices=actions, help="Build or delete indexes")
         parser.add_argument('environment', help="Environment")
         parser.add_argument('component', help="Component")
         return parser.parse_args(args)
@@ -62,7 +64,7 @@ def main(main_args):
     else:
         check_deploy_branch()
         args = parse_args(main_args[1:])
-        _index(ComponentInfo(args.environment, args.component, None))
+        _index(ComponentInfo(args.environment, args.component, None), delete=args.action == "delete_all")
 
 
 if __name__ == '__main__':
