@@ -164,7 +164,6 @@ class Routing(object):
 
     def create_service(self, service_name):
         service_details = self.services[service_name]
-        print(service_details.path)
         create_service = self.api_gateway.post("/services", {
             "name": service_name,
             "protocol": service_details.protocol,
