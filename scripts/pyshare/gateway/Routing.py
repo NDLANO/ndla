@@ -111,10 +111,9 @@ class Routing(object):
             yml = yaml.load(stream)
             if yml and yml["services"]:
                 services = dict(yml["services"])
-                for service_name in list(services.keys()):
-                    item = services[service_name]
+                for service_name, item in services.items():
                     prod_enabled = item.get("prod-enabled")
-                    host = "{}.ndla-local".format(service_name) if service_name != "response_caching" else "localhost"
+                    host = item.get("upstream-host", {}).get(self.env_name, "{}.ndla-local".format(service_name)) if service_name != "response_caching" else "localhost"
                     port = 80 if service_name != "response_caching" else 8080
 
                     self.services[service_name] = Service(service_name, "http", host, port, None, prod_enabled)
@@ -125,19 +124,21 @@ class Routing(object):
             if not routes:
                 return
 
-            for service_name in list(routes.keys()):
-                service = routes[service_name]
+            for service_name, service in routes.items():
                 cors_allowed = service.get("allow-cors", True)
-                for route_name in list(service.keys()):
-                    route = service[route_name]
-                    if type(route) is not dict: # Do not pick up prod-enabled as api
+                for route_name, route in service.items():
+                    if type(route) is not dict:  # Do not pick up prod-enabled as api
                         continue
 
                     route_type = route.get("type")
                     add_jwt = route_type == "secured"
                     route_paths = route["paths"]
                     strip_path = route.get("strip-path", False)
-                    upstream_url = route.get("upstream-url", {}).get(self.env_name, None)
+
+                    service_host = self.services.get(service_name).host
+                    upstream_path = route.get("upstream-path", "")
+                    upstream_url = "http://{}{}".format(service_host, upstream_path)
+
                     add_correlation_id = True
                     response_caching = route.get("response-caching", True) if self.env_name != "local" else False
                     preserve_host = route.get("preserve-host", True)
@@ -163,6 +164,7 @@ class Routing(object):
 
     def create_service(self, service_name):
         service_details = self.services[service_name]
+        print(service_details.path)
         create_service = self.api_gateway.post("/services", {
             "name": service_name,
             "protocol": service_details.protocol,
@@ -244,7 +246,7 @@ class Routing(object):
                     "config.append.headers": "upstream-url:{endpoint}".format(endpoint=endpoint)
                 })
                 if not request_transformer_response.status_code == 201:
-                    raise Exception("Error adding request tranformer plugin to {}. Received status {} and response {}".format(
+                    raise Exception("Error adding request transformer plugin to {}. Received status {} and response {}".format(
                         service_name, request_transformer_response.status_code, request_transformer_response.json()))
 
                 self.__configure_anonymous_route_consumer(endpoint, route_id)
