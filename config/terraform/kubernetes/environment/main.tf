@@ -1,8 +1,16 @@
+locals {
+  cluster_name = "${var.env_name}-eks-cluster"
+  kubeconfig_filename = "kubeconfig-${var.env_name}"
+
+  vpc_name = "${var.env_name}-vpc"
+}
+
+
 module "vpc" {
   source  = "terraform-aws-modules/vpc/aws"
   version = "1.49.0"
 
-  name = "${var.env_name}-vpc"
+  name = "${local.vpc_name}"
   cidr = "10.0.0.0/16"
 
   azs             = "${var.vpc_availabilitie_zones}"
@@ -17,6 +25,9 @@ module "vpc" {
   tags = {
     Terraform = "true"
     Environment = "${var.env_name}"
+    // See this for an explaination for why we need this tag
+    // https://docs.aws.amazon.com/eks/latest/userguide/network_reqs.html
+    "kubernetes.io/cluster/${local.cluster_name}" = "shared"
   }
 
   private_subnet_tags = {
@@ -28,7 +39,9 @@ module "eks" {
   source       = "terraform-aws-modules/eks/aws"
   version      = "2.0"
 
-  cluster_name = "${var.env_name}-eks-cluster"
+  write_kubeconfig = false
+
+  cluster_name = "${local.cluster_name}"
   kubeconfig_name = "${var.env_name}"
   subnets      = "${concat(module.vpc.private_subnets, module.vpc.public_subnets)}"
   tags         = {Environment = "${var.env_name}"}
@@ -42,12 +55,12 @@ module "eks" {
 }
 
 resource "local_file" "kubeconfig" {
-  filename = "kubeconfig-${var.env_name}"
+  filename = "${local.kubeconfig_filename}"
   content = "${module.eks.kubeconfig}"
 }
 
 provider "kubernetes" {
-  config_path = "kubeconfig-${var.env_name}"
+  config_path = "${local.kubeconfig_filename}"
 }
 
 resource "kubernetes_config_map" "common" {
