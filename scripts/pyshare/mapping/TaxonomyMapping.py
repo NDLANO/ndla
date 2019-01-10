@@ -121,7 +121,7 @@ class TaxonomyMapping:
                                                self.__cli.put_resource_translation,
                                                self.__cli.get_resource_translations)
                 status["resource"] = resource
-                status["error"] = resource.get("path", False) is False
+                status["error"] = status["error"] or resource.get("path", False) is False
                 return status
             except Exception as ex:
                 return {
@@ -163,7 +163,7 @@ class TaxonomyMapping:
                                                self.__cli.put_topic_translation,
                                                self.__cli.get_topic_translations)
                 status["resource"] = topic
-                status["error"] = topic.get("path", False) is False
+                status["error"] = status["error"] or topic.get("path", False) is False
                 return status
             except Exception as ex:
                 return {

@@ -4,10 +4,12 @@ from ..ApiClientWithAuth import ApiClientWithAuth
 from ..ssh_utils import NDLASSHTunnel
 from ..ndla_settings import runtime_env, auth0_config_file
 
+
 def _get_auth0_tenant(env):
     with open(auth0_config_file, "r") as f:
         tenants = yaml.load(f)["tenants"]
     return tenants.get(env) or tenants.get("test")
+
 
 class ApiClientBase(ApiClientWithAuth):
     def __init__(self, env):

@@ -49,7 +49,7 @@ ndla_brightcove_player_id = "BkLm8fT"
 brightcove_api_client_id = "***REMOVED***"
 brightcove_api_client_secret = "***REMOVED***"
 
-auth0_config_file = os.path.join(config_path, "auth0-config.yml") if config_path is not None else None
+auth0_config_file = os.path.join(config_path, "auth0-config.yml") if config_path is not None else os.path.join(os.path.realpath('.'), "pyshare/auth0-config.yml")
 auth0_jwt_key_claim_name = "azp"
 
 pact_broker_url = "https://ndla.pact.dius.com.au"
