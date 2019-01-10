@@ -257,7 +257,7 @@ class PortForward:
         self.pod_name = Kubectl.run(pod_name, "alpine/socat", command)
 
     def __enter__(self):
-        self.p = Kubectl.port_forward(self.local_port, self.pod_name, self.pod_port)
+        self.p = Kubectl.Pods.port_forward(self.local_port, self.pod_name, self.pod_port)
         self.status = self.p.stdout.read(70)
         return self
 

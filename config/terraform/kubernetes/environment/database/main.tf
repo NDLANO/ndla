@@ -1,5 +1,6 @@
 resource "random_string" "password" {
   length = 16
+  special = false
 
   keepers {
     component_name = "${var.name}"

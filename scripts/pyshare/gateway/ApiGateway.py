@@ -6,6 +6,7 @@ from ..import ndla_settings as settings
 from ..ndla_utils import warning_message, run_local, run_remote
 from ..ssh_utils import NDLASSHTunnel
 from ..s3 import S3
+from ..kubectl import Kubectl
 
 class ApiGateway(object):
     env_name = None
@@ -52,7 +53,7 @@ class ApiGateway(object):
         warning_message("Not able to contact api-gateway after {} seconds. Aborting".format(sleep_between_tries * number_of_tries))
 
     def api_gateway_url(self, context_path):
-        return "http://{}:{}{}".format(self.tunnel.local_bind_address, self.tunnel.local_bind_port, context_path)
+        return "http://{}:{}{}".format(self.tunnel.local_address, self.tunnel.local_port, context_path)
 
     def migrate(self, environment, force):
         with open(settings.kong_config_file, 'r') as stream:
@@ -65,15 +66,73 @@ class ApiGateway(object):
 
         if deployed < version:
             print("Migrating kong version from {} to {}".format(deployed, version))
-            self._run_kong_migrations(environment, version)
+            if self.env_name == "local":
+                self._run_local_kong_migrations(environment, version)
+            else:
+                self._run_remote_kong_migrations(environment, version)
         else:
             print("Kong version not changed.")
 
-    def _run_kong_migrations(self, environment, version):
+    def _run_remote_kong_migrations(self, environment, version):
+        def env_from_secret(env_name, secret_key):
+            return {
+                "name": env_name,
+                "valueFrom": {
+                    "secretKeyRef": {
+                        "name": "api-gateway-database",
+                        "key": secret_key
+                    }
+                }
+            }
+        job_name = "kong-{}-migration".format(version)
+        migration_job = {
+            "apiVersion": "batch/v1",
+            "kind": "Job",
+            "metadata": {
+                "name": job_name
+            },
+            "spec": {
+                "template": {
+                    "spec": {
+                        "containers": [
+                            {
+                                "name": "kong-migration",
+                                "image": "kong:{version}".format(version=version),
+                                "command": ["kong", "migrations", "up", "-v"],
+                                "env": [
+                                    env_from_secret("KONG_PG_HOST", "META_SERVER"),
+                                    env_from_secret("KONG_PG_PORT", "META_PORT"),
+                                    env_from_secret("KONG_PG_DATABASE", "META_RESOURCE"),
+                                    env_from_secret("KONG_PG_USER", "META_USER_NAME"),
+                                    env_from_secret("KONG_PG_PASSWORD", "META_PASSWORD"),
+                                ]
+                            }
+                         ],
+                        "restartPolicy": "Never",
+                    }
+                },
+                "backoffLimit": 0
+            }
+        }
+        Kubectl.apply(migration_job)
+
+        job = None
+        for _ in range(10):
+            job = Kubectl.Jobs.get(job_name) or {}
+            if not job.get("succeeded"):
+                time.sleep(0.5)
+                continue
+
+        if not job:
+            raise Exception("Migration job with nae {} probably failed.".format(job_name))
+
+        pod_nam = next(iter([pod["name"] for pod in Kubectl.Pods.get() if pod["name"].startswith(job_name)]))
+        print(Kubectl.Logs.get(pod_nam))
+        print(Kubectl.Jobs.delete(job_name))
+
+    def _run_local_kong_migrations(self, environment, version):
         secrets = self._get_secrets(environment)
-        local_param = ''
-        if environment == "local":
-            local_param = "--link postgres:postgres --net local_ndla-network"
+        local_param = "--link postgres:postgres --net local_ndla-network"
 
         command = ("docker run --rm {}".format(local_param) +
             " -e \"KONG_DATABASE=postgres\"" +
@@ -84,11 +143,7 @@ class ApiGateway(object):
             " -e \"KONG_PG_PASSWORD={}\"".format(secrets["META_PASSWORD"]) +
             " kong:{} kong migrations up -v".format(version))
 
-        if environment == "local":
-            run_local(command, None)
-        else:
-            with NDLASSHTunnel(environment, "api-gateway", "localhost", 22) as ssh_tunnel:
-                run_remote(command, "ndla@localhost:{}".format(ssh_tunnel.local_bind_port))
+        run_local(command, None)
 
     def _get_secrets(self, environment):
         if environment == "local":

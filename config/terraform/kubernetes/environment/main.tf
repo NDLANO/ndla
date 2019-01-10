@@ -18,6 +18,10 @@ module "vpc" {
     Terraform = "true"
     Environment = "${var.env_name}"
   }
+
+  private_subnet_tags = {
+    "kubernetes.io/role/internal-elb" = 1
+  }
 }
 
 module "eks" {
@@ -25,7 +29,8 @@ module "eks" {
   version      = "2.0"
 
   cluster_name = "${var.env_name}-eks-cluster"
-  subnets      = "${module.vpc.private_subnets}"
+  kubeconfig_name = "${var.env_name}"
+  subnets      = "${concat(module.vpc.private_subnets, module.vpc.public_subnets)}"
   tags         = {Environment = "${var.env_name}"}
   vpc_id       = "${module.vpc.vpc_id}"
 
@@ -34,4 +39,23 @@ module "eks" {
 
   map_accounts = "${var.map_accounts}"
   map_accounts_count = "${length(var.map_accounts)}"
+}
+
+resource "local_file" "kubeconfig" {
+  filename = "kubeconfig-${var.env_name}"
+  content = "${module.eks.kubeconfig}"
+}
+
+provider "kubernetes" {
+  config_path = "kubeconfig-${var.env_name}"
+}
+
+resource "kubernetes_config_map" "common" {
+  metadata {
+    name = "common"
+  }
+
+  data {
+    NDLA_ENVIRONMENT = "${var.env_name}"
+  }
 }
