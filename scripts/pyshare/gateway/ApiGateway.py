@@ -53,7 +53,7 @@ class ApiGateway(object):
         warning_message("Not able to contact api-gateway after {} seconds. Aborting".format(sleep_between_tries * number_of_tries))
 
     def api_gateway_url(self, context_path):
-        return "http://{}:{}{}".format(self.tunnel.local_address, self.tunnel.local_port, context_path)
+        return "http://{}:{}{}".format(self.tunnel.local_host, self.tunnel.local_port, context_path)
 
     def migrate(self, environment, force):
         with open(settings.kong_config_file, 'r') as stream:
