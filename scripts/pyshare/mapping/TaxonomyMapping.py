@@ -146,7 +146,14 @@ class TaxonomyMapping:
 
     def __update_topic(self, topic):
         topic_urn = self.ResourceUrn(topic["id"])
-        type_id, main_nid = self.__migration_cli.get_node_type_and_id(topic_urn.id)
+        try:
+            type_id, main_nid = self.__migration_cli.get_node_type_and_id(topic_urn.id)
+        except Exception:
+            return {
+                "error": True,
+                "message": "Failed to fetch node with id {} from migration-api. Skipping".format(topic_urn),
+                "resource": topic
+            }
         if not type_id or not main_nid:
             return {
                 "error": True,

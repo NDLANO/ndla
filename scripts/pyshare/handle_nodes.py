@@ -22,7 +22,8 @@ def main(main_args):
         "taxonomy_mapping": TaxonomyMapping,
         "frontpage_import": FrontpageImporter,
         "import_schemas": SchemaImporter,
-        "sky_spoling": CloudSpoling
+        "sky_spoling": CloudSpoling,
+        "sky_mapping": CloudMapping
     }
 
     if '--complete' in main_args:
