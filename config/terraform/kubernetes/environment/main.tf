@@ -3,8 +3,33 @@ locals {
   kubeconfig_filename = "kubeconfig-${var.env_name}"
 
   vpc_name = "${var.env_name}-vpc"
+  default_domain_name = "${var.env_name}.api.ndla.no"
+  domain_name = "${var.domain_name != "" ? var.domain_name : local.default_domain_name}"
+
+  // https://docs.aws.amazon.com/general/latest/gr/rande.html
+  elb_route_53_zone_ids = {
+    "eu-west-1" = "Z32O12XQLNTSW2"
+  }
 }
 
+resource "local_file" "kubeconfig" {
+  filename = "${local.kubeconfig_filename}"
+  content = "${module.eks.kubeconfig}"
+}
+
+provider "kubernetes" {
+  config_path = "${local.kubeconfig_filename}"
+}
+
+resource "kubernetes_config_map" "common" {
+  metadata {
+    name = "common"
+  }
+
+  data {
+    NDLA_ENVIRONMENT = "${var.env_name}"
+  }
+}
 
 module "vpc" {
   source  = "terraform-aws-modules/vpc/aws"
@@ -25,7 +50,7 @@ module "vpc" {
   tags = {
     Terraform = "true"
     Environment = "${var.env_name}"
-    // See this for an explaination for why we need this tag
+    // See this for an explaination of why we need this tag
     // https://docs.aws.amazon.com/eks/latest/userguide/network_reqs.html
     "kubernetes.io/cluster/${local.cluster_name}" = "shared"
   }
@@ -52,23 +77,4 @@ module "eks" {
 
   map_accounts = "${var.map_accounts}"
   map_accounts_count = "${length(var.map_accounts)}"
-}
-
-resource "local_file" "kubeconfig" {
-  filename = "${local.kubeconfig_filename}"
-  content = "${module.eks.kubeconfig}"
-}
-
-provider "kubernetes" {
-  config_path = "${local.kubeconfig_filename}"
-}
-
-resource "kubernetes_config_map" "common" {
-  metadata {
-    name = "common"
-  }
-
-  data {
-    NDLA_ENVIRONMENT = "${var.env_name}"
-  }
 }

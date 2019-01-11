@@ -1,6 +1,6 @@
 module "k8s_test" {
   source = "../environment"
-  env_name = "${var.env_name}"
+  env_name = "${local.env_name}"
   map_users = [
     {
       user_arn = "arn:aws:iam::784120951859:user/hennar"
@@ -21,4 +21,5 @@ module "k8s_test" {
   db_components = {
     article_api_instance_type = "db.t2.micro"
   }
+  aws_region = "${local.aws_region}"
 }

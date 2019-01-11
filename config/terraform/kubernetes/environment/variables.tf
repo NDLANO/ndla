@@ -1,3 +1,8 @@
+variable "aws_region" {
+  type = "string"
+  description = "The aws region terraform is targeting"
+}
+
 variable "env_name" {
   description = "The name to give the environment"
   type = "string"
@@ -29,4 +34,10 @@ variable "db_components" {
   type = "map"
   description = "A map containing overriding database settings for a specific component"
   default = {}
+}
+
+variable "domain_name" {
+  type = "string"
+  description = "Override the automatically created domain name for this environment"
+  default = ""
 }

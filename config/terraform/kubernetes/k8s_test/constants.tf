@@ -1,5 +1,6 @@
-variable "env_name" {
-  default = "k8s_test"
+locals {
+  env_name = "k8s_test"
+  aws_region = "eu-west-1"
 }
 
 //data "terraform_remote_state" "tfstate_files" {
