@@ -104,7 +104,7 @@ class FrontpageImporter:
         subjects = self.tax_client.get_subjects().json()
         taxonomy_subject = []
         for subject in subjects:
-            if subject_name.lower() in subject["name"].lower():
+            if subject_name.lower() == subject["name"].lower():
                 taxonomy_subject += [subject]
 
         if len(taxonomy_subject) > 1:

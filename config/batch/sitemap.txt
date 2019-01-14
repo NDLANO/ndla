@@ -1,4 +1,5 @@
 # Filepaths relative to config/scripts
+../config/auth0-config.yml
 pyshare/__init__.py
 pyshare/sitemap.py
 pyshare/s3.py

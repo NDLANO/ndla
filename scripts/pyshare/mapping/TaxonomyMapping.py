@@ -121,7 +121,7 @@ class TaxonomyMapping:
                                                self.__cli.put_resource_translation,
                                                self.__cli.get_resource_translations)
                 status["resource"] = resource
-                status["error"] = resource.get("path", False) is False
+                status["error"] = status["error"] or resource.get("path", False) is False
                 return status
             except Exception as ex:
                 return {
@@ -146,7 +146,14 @@ class TaxonomyMapping:
 
     def __update_topic(self, topic):
         topic_urn = self.ResourceUrn(topic["id"])
-        type_id, main_nid = self.__migration_cli.get_node_type_and_id(topic_urn.id)
+        try:
+            type_id, main_nid = self.__migration_cli.get_node_type_and_id(topic_urn.id)
+        except Exception:
+            return {
+                "error": True,
+                "message": "Failed to fetch node with id {} from migration-api. Skipping".format(topic_urn),
+                "resource": topic
+            }
         if not type_id or not main_nid:
             return {
                 "error": True,
@@ -163,7 +170,7 @@ class TaxonomyMapping:
                                                self.__cli.put_topic_translation,
                                                self.__cli.get_topic_translations)
                 status["resource"] = topic
-                status["error"] = topic.get("path", False) is False
+                status["error"] = status["error"] or topic.get("path", False) is False
                 return status
             except Exception as ex:
                 return {

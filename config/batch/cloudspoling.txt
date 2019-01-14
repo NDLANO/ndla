@@ -1,3 +1,5 @@
+# Filepaths relative to config/scripts
+../config/auth0-config.yml
 pyshare/__init__.py
 pyshare/s3.py
 pyshare/ndla_settings.py

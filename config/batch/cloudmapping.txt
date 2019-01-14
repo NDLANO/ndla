@@ -1,0 +1,13 @@
+# Filepaths relative to config/scripts
+../config/auth0-config.yml
+pyshare/__init__.py
+pyshare/s3.py
+pyshare/ndla_settings.py
+pyshare/ndla_utils.py
+pyshare/ndla_boto3.py
+pyshare/ssh_utils.py
+pyshare/handle_nodes.py
+pyshare/ApiClientWithAuth.py
+pyshare/ApiClients/
+pyshare/mapping/
+pyshare/importers/
