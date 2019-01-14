@@ -12,6 +12,11 @@ locals {
   }
 }
 
+// https://github.com/terraform-providers/terraform-provider-aws/issues/5218
+resource "aws_iam_service_linked_role" "es" {
+  aws_service_name = "es.amazonaws.com"
+}
+
 resource "local_file" "kubeconfig" {
   filename = "${local.kubeconfig_filename}"
   content = "${module.eks.kubeconfig}"

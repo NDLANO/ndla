@@ -9,3 +9,12 @@ module "article-api-postgres" {
 
   instance_class = "${lookup(var.db_components, "article_api_instance_type", "db.t2.micro")}"
 }
+
+module "article-api-elasticsearch" {
+  source = "./elasticsearch"
+
+  env_name = "${var.env_name}"
+  component_name = "article-api"
+  subnet_id = ["${module.vpc.private_subnets[0]}"]
+  security_group_ids = ["${module.eks.worker_security_group_id}"]
+}

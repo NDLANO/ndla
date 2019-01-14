@@ -1,3 +1,7 @@
+terraform {
+  required_version = "= 0.11.10"
+}
+
 locals {
   env_name = "k8s_test"
   aws_region = "eu-west-1"
@@ -12,10 +16,3 @@ locals {
 //    region = "eu-central-1"
 //  }
 //}
-//
-//terraform {
-//  backend "s3" {
-//    region = "eu-central-1"
-//  }
-//}
-
