@@ -72,10 +72,11 @@ class ApiClientWithAuth(object):
         return self.session.delete(self.__url(path),
                                    headers={'Authorization': 'Bearer {}'.format(self.access_token())})
 
-    def put(self, path, data):
+    def put(self, path, data, timeout=None):
         return self.session.put(self.__url(path),
                                 headers={'Authorization': 'Bearer {}'.format(self.access_token())},
-                                json=data)
+                                json=data,
+                                timeout=timeout)
 
     def __url(self, url):
         return "{}{}".format(self.base_url, url)

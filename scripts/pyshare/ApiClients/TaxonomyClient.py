@@ -16,17 +16,17 @@ class TaxonomyApiClient(ApiClientBase):
         return self.get("/taxonomy/v1/resource-resourcetypes").json()
 
     def update_resource(self, urn, resource):
-        return self.put("/taxonomy/v1/resources/{}".format(urn), resource)
+        return self.put("/taxonomy/v1/resources/{}".format(urn), resource, timeout=10)
 
     def put_resource_translation(self, urn, language, name):
         return self.put("/taxonomy/v1/resources/{id}/translations/{lang}".format(id=urn, lang=language), data={
             "name": name
-        })
+        }, timeout=10)
 
     def put_topic_translation(self, urn, language, name):
         return self.put("/taxonomy/v1/topics/{id}/translations/{lang}".format(id=urn, lang=language), data={
             "name": name
-        })
+        }, timeout=10)
 
     def get_resource_translations(self, urn):
         return self.get("/taxonomy/v1/resources/{id}/translations/".format(id=urn))

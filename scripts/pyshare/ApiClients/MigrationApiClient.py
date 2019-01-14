@@ -10,8 +10,8 @@ class MigrationApiClient:
     def __init__(self):
         self.credentials = self.get_migration_api_credentials()
 
-    def get(self, path):
-        return requests.get("http://knowitapi.ndla.no{}".format(path), params={'db-source':migration_db_source}, auth=self.credentials)
+    def get(self, path, timeout=None):
+        return requests.get("http://knowitapi.ndla.no{}".format(path), params={'db-source':migration_db_source}, auth=self.credentials, timeout=timeout)
 
     @staticmethod
     def get_migration_api_credentials():
