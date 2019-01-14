@@ -1,3 +1,6 @@
+output "aws_region" {
+  value = "${local.aws_region}"
+}
 output "route53_zone_name" {
   value = "${aws_route53_zone.public.name}"
 }
@@ -26,5 +29,31 @@ output "public_services_hostnames" {
     api_gateway = "${kubernetes_service.api-gateway-service.load_balancer_ingress.0.hostname}"
     listing_frontend = "${kubernetes_service.listing-frontend-service.load_balancer_ingress.0.hostname}"
     editorial_frontend = "${kubernetes_service.editorial-frontend-service.load_balancer_ingress.0.hostname}"
+  }
+}
+
+# All elasticsearch endpoints must be added to this map in order for kubernetes configmaps to be automatically generated
+output "elasticsearch_hostnames" {
+  value = {
+    "image-api" = "${module.image-api-elasticsearch.endpoint}",
+    "audio-api" = "${module.audio-api-elasticsearch.endpoint}",
+    "learningpath-api" = "${module.learningpath-api-elasticsearch.endpoint}",
+    "listing-api" = "${module.listing-api-elasticsearch.endpoint}",
+    "draft-api" = "${module.draft-api-elasticsearch.endpoint}",
+    "article-api" = "${module.article-api-elasticsearch.endpoint}",
+    "search-api" = "${module.search-api-elasticsearch.endpoint}",
+  }
+}
+
+# All database configurations must be added to this map in order for kubernetes secrets to be automatically generated
+output "postgres_configs" {
+  value = {
+    "image-api" = "${module.image-api-postgres.database-details}"
+    "audio-api" = "${module.audio-api-postgres.database-details}"
+    "learningpath-api" = "${module.learningpath-api-postgres.database-details}"
+    "listing-api" = "${module.listing-api-postgres.database-details}"
+    "draft-api" = "${module.draft-api-postgres.database-details}"
+    "article-api" = "${module.article-api-postgres.database-details}"
+    "frontpage-api" = "${module.frontpage-api-postgres.database-details}"
   }
 }

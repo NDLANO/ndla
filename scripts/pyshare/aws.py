@@ -163,7 +163,8 @@ def _call_terraform_on_env(command, env_name, new_components):
     if command == "apply":
         db_secrets = _prepare_databases(env_name)
     #     monitoring_secrets = _prepare_monitoring(env_name)
-        _prepare_db_secrets(env_name, db_secrets)
+        _prepare_secrets(env_name, db_secrets)
+        _prepare_configmaps(env_name)
     #     if new_components:
     #         _make_initial_deploys(env_name, new_components)
     #     _verify_elb_healthchecks(env_name)
@@ -305,10 +306,26 @@ def _prepare_monitoring(env_name):
     }
 
 
-def _prepare_db_secrets(env_name, db_secrets):
+def _prepare_secrets(env_name, db_secrets):
     for secret in db_secrets:
         secret_name = "{}-database".format(secret["component_name"])
         Kubectl.Secrets.apply(secret_name, secret["secrets"])
+
+def _get_elasticsearch_configs(env_name):
+    return TerraformOutput(env_name).elasticsearch_endpoints()
+
+def _prepare_configmaps(env_name):
+    configs = _get_elasticsearch_configs(env_name)
+
+    endpoints = configs["endpoints"]
+    region = configs["region"]
+    for component_name in endpoints.keys():
+        config_name = "{}-search".format(component_name)
+        config = {
+            "SEARCH_REGION": region,
+            "SEARCH_SERVER": endpoints[component_name],
+        }
+        Kubectl.ConfigMaps.apply(config_name, config)
 
 def _prepare_databases(env_name):
     db_properties = []
@@ -317,7 +334,7 @@ def _prepare_databases(env_name):
 
     for db_name, db_details in list(databases.items()):
         user_password = password_with_length(15)
-        component_name = db_name.replace("-postgres", "")
+        component_name = db_name
 
         db_host = re.sub(":\d+$", "", db_details["host"]) # strip port from hostname
         with PortForward(db_host, db_details["port"], 9000) as tunnel:
@@ -325,7 +342,7 @@ def _prepare_databases(env_name):
             user_created = database.create_schema_and_user_if_not_existing(db_details["schema"], user_password)
 
         if user_created:
-            milestone_message("Database initialized for {} and info posted to secrets file in s3.".format(db_name))
+            milestone_message("Database initialized for {}".format(db_name))
             db_properties.append({
                 "component_name": component_name,
                 "secrets": {

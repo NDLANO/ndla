@@ -38,7 +38,7 @@ class Kubectl(object):
             cmd = shlex.split("kubectl apply -f {filename}".format(filename=tmp.name))
             p = Popen(cmd, stdout=PIPE)
             if p.wait() != 0:
-                print("kubectl: failed to apply object".format(p.stdout.read()))
+                print("kubectl: failed to apply object: {}".format(p.stdout.read() + p.stderr.read()))
 
     class Deployments:
         @staticmethod
@@ -115,6 +115,34 @@ class Kubectl(object):
                     print(exc_val)
 
                 self.p.kill()
+
+    class ConfigMaps:
+        @staticmethod
+        def get(name):
+            cmd = shlex.split("kubectl get configmaps {} -o json".format(name))
+            p = Popen(cmd, stdout=PIPE)
+            configmap = json.loads(p.stdout.read())
+
+            if not configmap:
+                return
+
+            return {
+                "name": name,
+                "data": configmap["data"]
+            }
+
+        @staticmethod
+        def apply(name, data):
+            secret = {
+                "apiVersion": "v1",
+                "kind": "ConfigMap",
+                "metadata": {
+                    "name": name
+                },
+                "data": data
+            }
+
+            return Kubectl.apply(secret)
 
     class Secrets:
         @staticmethod

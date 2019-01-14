@@ -27,7 +27,7 @@ resource "aws_route53_record" "editorial_frontend" {
 
   alias {
     name                   = "${kubernetes_service.editorial-frontend-service.load_balancer_ingress.0.hostname}"
-    zone_id                = "${local.elb_route_53_zone_ids[var.aws_region]}"
+    zone_id                = "${local.elb_route_53_zone_ids[local.aws_region]}"
     evaluate_target_health = true
   }
 }
@@ -39,7 +39,7 @@ resource "aws_route53_record" "ed" {
 
   alias {
     name                   = "${kubernetes_service.editorial-frontend-service.load_balancer_ingress.0.hostname}"
-    zone_id                = "${local.elb_route_53_zone_ids[var.aws_region]}"
+    zone_id                = "${local.elb_route_53_zone_ids[local.aws_region]}"
     evaluate_target_health = true
   }
 }

@@ -27,7 +27,7 @@ resource "aws_route53_record" "proxy" {
 
   alias {
     name                   = "${kubernetes_service.proxy-service.load_balancer_ingress.0.hostname}"
-    zone_id                = "${local.elb_route_53_zone_ids[var.aws_region]}"
+    zone_id                = "${local.elb_route_53_zone_ids[local.aws_region]}"
     evaluate_target_health = true
   }
 }
@@ -39,7 +39,7 @@ resource "aws_route53_record" "www" {
 
   alias {
     name                   = "${kubernetes_service.proxy-service.load_balancer_ingress.0.hostname}"
-    zone_id                = "${local.elb_route_53_zone_ids[var.aws_region]}"
+    zone_id                = "${local.elb_route_53_zone_ids[local.aws_region]}"
     evaluate_target_health = true
   }
 }
@@ -51,7 +51,7 @@ resource "aws_route53_record" "ndla-frontend" {
 
   alias {
     name                   = "${kubernetes_service.proxy-service.load_balancer_ingress.0.hostname}"
-    zone_id                = "${local.elb_route_53_zone_ids[var.aws_region]}"
+    zone_id                = "${local.elb_route_53_zone_ids[local.aws_region]}"
     evaluate_target_health = true
   }
 }
@@ -64,7 +64,7 @@ resource "aws_route53_record" "learningpath-frontend" {
 
   alias {
     name                   = "${kubernetes_service.proxy-service.load_balancer_ingress.0.hostname}"
-    zone_id                = "${local.elb_route_53_zone_ids[var.aws_region]}"
+    zone_id                = "${local.elb_route_53_zone_ids[local.aws_region]}"
     evaluate_target_health = true
   }
 }

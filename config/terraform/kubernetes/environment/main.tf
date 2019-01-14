@@ -1,4 +1,5 @@
 locals {
+  aws_region = "${var.aws_region}"
   cluster_name = "${var.env_name}-eks-cluster"
   kubeconfig_filename = "kubeconfig-${var.env_name}"
 
@@ -20,6 +21,10 @@ resource "aws_iam_service_linked_role" "es" {
 resource "local_file" "kubeconfig" {
   filename = "${local.kubeconfig_filename}"
   content = "${module.eks.kubeconfig}"
+}
+
+provider "aws" {
+  region = "${local.aws_region}"
 }
 
 provider "kubernetes" {

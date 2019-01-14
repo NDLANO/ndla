@@ -32,9 +32,21 @@ class TerraformOutput(object):
         return self._all().get(variable)
 
     def databases(self):
-        return { value["module_name"]: value["value"] for tf_path, value in self._all().items() if "postgres" in tf_path and "database-details" in tf_path }
+        key = "root.{}.postgres_configs".format(self.env)
+        return self._all().get(key, {}).get("value")
 
-    def endpoints(self):
+    def elasticsearch_endpoints(self):
+        all = self._all()
+
+        region_key = "root.{}.aws_region".format(self.env)
+        es_key = "root.{}.elasticsearch_hostnames".format(self.env)
+
+        return {
+            "region": all[region_key]["value"],
+            "endpoints": all.get(es_key, {}).get("value")
+        }
+
+    def endpoints(self): # FIX
         return {key.replace("-endpoint", ""): "http://{}".format(value) for key, value in list(self._all().items()) if
                 "endpoint" in key and len(value) > 0}
 
