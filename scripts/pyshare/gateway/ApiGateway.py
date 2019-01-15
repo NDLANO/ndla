@@ -6,7 +6,7 @@ from ..import ndla_settings as settings
 from ..ndla_utils import warning_message, run_local, run_remote
 from ..ssh_utils import NDLASSHTunnel
 from ..s3 import S3
-from ..kubectl import Kubectl
+from ..kubectl import Kubectl, Jobs, Logs, Pods
 
 class ApiGateway(object):
     env_name = None
@@ -118,7 +118,7 @@ class ApiGateway(object):
 
         job = None
         for _ in range(10):
-            job = Kubectl.Jobs.get(job_name) or {}
+            job = Jobs.get(job_name) or {}
             if not job.get("succeeded"):
                 time.sleep(0.5)
                 continue
@@ -126,9 +126,9 @@ class ApiGateway(object):
         if not job:
             raise Exception("Migration job with nae {} probably failed.".format(job_name))
 
-        pod_nam = next(iter([pod["name"] for pod in Kubectl.Pods.get() if pod["name"].startswith(job_name)]))
-        print(Kubectl.Logs.get(pod_nam))
-        print(Kubectl.Jobs.delete(job_name))
+        pod_nam = next(iter([pod["name"] for pod in Pods.get() if pod["name"].startswith(job_name)]))
+        print(Logs.get(pod_nam))
+        print(Jobs.delete(job_name))
 
     def _run_local_kong_migrations(self, environment, version):
         secrets = self._get_secrets(environment)

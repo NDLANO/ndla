@@ -30,7 +30,7 @@ from .ssh_utils import NDLASSHTunnel, get_running_ec2_instances, format_server_l
 from .Terraform import TerraformOutput, TerraformWorkspace
 from . import grafana
 from . import docker_version
-from .kubectl import Kubectl
+from .kubectl import Secrets, ConfigMaps
 
 
 def _remote_env_folders():
@@ -309,7 +309,7 @@ def _prepare_monitoring(env_name):
 def _prepare_secrets(env_name, db_secrets):
     for secret in db_secrets:
         secret_name = "{}-database".format(secret["component_name"])
-        Kubectl.Secrets.apply(secret_name, secret["secrets"])
+        Secrets.apply(secret_name, secret["secrets"])
 
 def _get_elasticsearch_configs(env_name):
     return TerraformOutput(env_name).elasticsearch_endpoints()
@@ -325,7 +325,7 @@ def _prepare_configmaps(env_name):
             "SEARCH_REGION": region,
             "SEARCH_SERVER": endpoints[component_name],
         }
-        Kubectl.ConfigMaps.apply(config_name, config)
+        ConfigMaps.apply(config_name, config)
 
 def _prepare_databases(env_name):
     db_properties = []

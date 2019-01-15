@@ -12,7 +12,7 @@ import paramiko
 import getpass
 import datetime
 import pytz
-from .kubectl import Kubectl
+from .kubectl import Kubectl, Pods
 from .ndla_utils import random_string
 
 tabulate.PRESERVE_WHITESPACE = True
@@ -257,7 +257,7 @@ class PortForward:
         self.pod_name = Kubectl.run(pod_name, "alpine/socat", command)
 
     def __enter__(self):
-        self.p = Kubectl.Pods.port_forward(self.local_port, self.pod_name, self.pod_port)
+        self.p = Pods.port_forward(self.local_port, self.pod_name, self.pod_port)
         self.status = self.p.stdout.read(70)
         return self
 
@@ -267,7 +267,7 @@ class PortForward:
             print(exc_val)
 
         self.p.kill()
-        Kubectl.Pods.delete(self.pod_name)
+        Pods.delete(self.pod_name)
 
 class SFTPClient:
     """Returns an instance of paramiko SFTPClient: http://docs.paramiko.org/en/2.0/api/sftp.html#paramiko.sftp_client.SFTPClient"""
