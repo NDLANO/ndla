@@ -157,6 +157,7 @@ def _call_terraform_on_env(command, env_name, new_components):
             else:
                 new_components = _massage_new_components_list(client, env_name, new_components)
 
+            # TODO
             # old_dns_name = ''
             # if command == 'destroy':
             #     old_dns_name = TerraformOutput(env_name).get('public_dns_name')
@@ -179,14 +180,16 @@ def _call_terraform_on_env(command, env_name, new_components):
 
             if command == "apply":
                 db_secrets = _prepare_databases(env_name)
-                #     monitoring_secrets = _prepare_monitoring(env_name)
+            #   monitoring_secrets = _prepare_monitoring(env_name) # TODO
                 _prepare_secrets(env_name, db_secrets, None)
                 _prepare_configmaps(env_name)
+            # TODO
             #     if new_components:
             #         _make_initial_deploys(env_name, new_components)
             #     _verify_elb_healthchecks(env_name)
-            #     _setup_api_gateway(env_name)
             #     _handle_domain(env_name, 'UPSERT')
+                _setup_api_gateway(env_name)
+            # TODO
             #     grafana.add_data_source(env_name)
             # elif command == "destroy":
             #     _handle_domain(env_name, 'DELETE', old_dns_name)
