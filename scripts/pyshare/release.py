@@ -109,9 +109,9 @@ def old__upload_release_to_s3(release_dir, release_name, branch_name):
 
     tf.seek(0)
 
-    AWSClient().login()
-    AWSClient().s3.put_object(Bucket=settings.s3_bucket_codedeploy_name, Key=release_name, Body=tf,
-                              Metadata={"branch": branch_name})
+    with AWSClient("test") as client:
+        client.s3.put_object(Bucket=settings.s3_bucket_codedeploy_name, Key=release_name, Body=tf,
+                                  Metadata={"branch": branch_name})
 
 
 def _prepare_migration_api_release(component, component_dir, release_name):

@@ -3,25 +3,17 @@ import os
 
 from . import ndla_settings as settings
 
-__all__ = ['AWSClient']
+class AWSClient:
+    def __init__(self, environment, region=None):
+        self.env = environment
+        self.region = region
 
+        self.original_creds = {
+            "AWS_ACCESS_KEY_ID": os.environ.get("AWS_ACCESS_KEY_ID"),
+            "AWS_SESSION_TOKEN": os.environ.get("AWS_SESSION_TOKEN"),
+            "AWS_SECRET_ACCESS_KEY": os.environ.get("AWS_SECRET_ACCESS_KEY")
+        }
 
-class Singleton(type):
-    _instances = {}
-
-    def __call__(cls, *args, **kwargs):
-        if cls not in cls._instances:
-            cls._instances[cls] = super(Singleton, cls).__call__(*args, **kwargs)
-        return cls._instances[cls]
-
-
-class AWSClient(object, metaclass=Singleton):
-    def __init__(self):
-        self._aws_origcreds = None
-        self._delete_values()
-
-    def _delete_values(self):
-        self._route53 = None
         self._elb = None
         self._codedeploy = None
         self._s3 = None
@@ -33,48 +25,44 @@ class AWSClient(object, metaclass=Singleton):
         self._iam = None
         self._ecr = None
 
-        self.current_env = None
-
-    def login(self, env_name=None):
+    def login(self):
         """Called in order to login to separate AWS accounts.
         Necessary before applying terraform commands as well, and thus separated into an own function rather than including in __init__"""
         if settings.runtime_env != "local":
             # Run on server, use IAM-role
-            self._delete_values()  # If relogin, clients must be invalidated.
             session = boto3.session.Session()
             self.aws_creds = dict(aws_access_key_id=session.get_credentials().access_key,
                                   aws_secret_access_key=session.get_credentials().secret_key,
                                   aws_session_token=session.get_credentials().token)
         else:
-            self._delete_values()  # If relogin, clients must be invalidated.
-            if not self._aws_origcreds:
-                self._aws_origcreds = dict(aws_access_key_id=os.environ.get('AWS_ACCESS_KEY_ID'),
-                                           aws_secret_access_key=os.environ.get('AWS_SECRET_ACCESS_KEY'),
-                                           aws_session_token=os.environ.get('AWS_SESSION_TOKEN'))
-            if env_name != "test" and settings.aws_accounts.get(env_name):
-                role_arn = "arn:aws:iam::{}:role/adminAccess".format(settings.aws_accounts.get(env_name))
+            if self.env != "test" and settings.aws_accounts.get(self.env):
+                role_arn = "arn:aws:iam::{}:role/adminAccess".format(settings.aws_accounts.get(self.env))
                 client = boto3.client('sts')
                 response = client.assume_role(RoleArn=role_arn, RoleSessionName=os.environ.get('AWS_ACCESS_KEY_ID'))
                 os.environ['AWS_ACCESS_KEY_ID'] = response.get('Credentials').get('AccessKeyId')
                 os.environ['AWS_SESSION_TOKEN'] = response.get('Credentials').get('SessionToken')
                 os.environ['AWS_SECRET_ACCESS_KEY'] = response.get('Credentials').get('SecretAccessKey')
-            else:
-                os.environ['AWS_ACCESS_KEY_ID'] = self._aws_origcreds['aws_access_key_id']
-                os.environ['AWS_SESSION_TOKEN'] = self._aws_origcreds['aws_session_token'] or ""
-                os.environ['AWS_SECRET_ACCESS_KEY'] = self._aws_origcreds['aws_secret_access_key']
 
             self.aws_creds = dict(aws_access_key_id=os.environ.get('AWS_ACCESS_KEY_ID'),
                                   aws_secret_access_key=os.environ.get('AWS_SECRET_ACCESS_KEY'),
                                   aws_session_token=os.environ.get('AWS_SESSION_TOKEN'))
 
-        self.current_env = env_name
 
-    def get_current_user(self):
-        old_env = self.current_env
+    def __enter__(self):
         self.login()
-        user_info = self.iam.get_user()
-        self.login(old_env)
-        return user_info
+        return self
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        for key, value in self.original_creds.items():
+            if key in os.environ.keys() and not value:
+                del os.environ[key]
+            elif key in os.environ.keys() and value:
+                os.environ[key] = value
+
+    @staticmethod
+    def get_current_user():
+        with AWSClient("test") as c:
+            return c.iam.get_user()
 
     @property
     def ec2(self):
@@ -100,9 +88,10 @@ class AWSClient(object, metaclass=Singleton):
             self._codedeploy = self._connect('codedeploy')
         return self._codedeploy
 
-    def ec2_resource(self, region=None):
+    @property
+    def ec2_resource(self):
         if self._ec2_resource is None:
-            self._ec2_resource = self._connect_resource('ec2', region)
+            self._ec2_resource = self._connect_resource('ec2')
         return self._ec2_resource
 
     @property
@@ -117,9 +106,10 @@ class AWSClient(object, metaclass=Singleton):
             self._elb = self._connect('elb')
         return self._elb
 
-    def ecr(self, region=None):
+    @property
+    def ecr(self):
         if self._ecr is None:
-            self._ecr = self._connect('ecr', region_name=region)
+            self._ecr = self._connect('ecr')
         return self._ecr
 
     @property
@@ -134,9 +124,9 @@ class AWSClient(object, metaclass=Singleton):
             self._iam = self._connect('iam')
         return self._iam
 
-    def _connect(self, service, region_name=None):
+    def _connect(self, service):
         try:
-            client = boto3.client(service, **{**self.aws_creds, "region_name": region_name})
+            client = boto3.client(service, **{**self.aws_creds, "region_name": self.region})
         except TypeError:
             if self.aws_creds is None:
                 raise Exception("You have to login using AWSClient.login before referencing any of the clients.")
@@ -144,9 +134,9 @@ class AWSClient(object, metaclass=Singleton):
                 raise
         return client
 
-    def _connect_resource(self, service, region_name=None):
+    def _connect_resource(self, service):
         try:
-            resource = boto3.resource(service, **{**self.aws_creds, "region_name": region_name})
+            resource = boto3.resource(service, **{**self.aws_creds, "region_name": self.region})
         except TypeError:
             if self.aws_creds is None:
                 raise Exception(

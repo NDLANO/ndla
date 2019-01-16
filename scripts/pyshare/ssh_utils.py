@@ -21,21 +21,21 @@ _serverlist_file = "/tmp/ndlaservers"
 
 def get_running_ec2_instances(env):
     servers = []
-    AWSClient().login(env)
-    instances = AWSClient().ec2_resource("eu-central-1").instances.filter(
-        Filters=[{"Name": "instance-state-name", "Values": ["running"]}])
+    with AWSClient(env, "eu-central-1") as client:
+        instances = client.ec2_resource.instances.filter(
+            Filters=[{"Name": "instance-state-name", "Values": ["running"]}])
 
-    for instance in instances:
-        instance_tags = getattr(instance, "tags") or []
-        tags = {k: v for k, v in [(x["Key"].lower(), x["Value"]) for x in instance_tags]}
-        if tags.get("environment", "unknown") != env:
-            continue
-        servers.append({
-            "name": tags["name"],
-            "instance": instance,
-        })
+        for instance in instances:
+            instance_tags = getattr(instance, "tags") or []
+            tags = {k: v for k, v in [(x["Key"].lower(), x["Value"]) for x in instance_tags]}
+            if tags.get("environment", "unknown") != env:
+                continue
+            servers.append({
+                "name": tags["name"],
+                "instance": instance,
+            })
 
-    return servers
+        return servers
 
 
 def format_server_list(servers):

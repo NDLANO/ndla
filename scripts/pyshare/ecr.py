@@ -12,17 +12,17 @@ class ECR(object):
 
     def __init__(self, env_name="prod"):
         self.env_name = env_name
-
-        AWSClient().login(self.env_name)
-        self.client = AWSClient().ecr("eu-central-1")
+        self.region = "eu-central-1"
 
     def get_repositories(self):
-        repos = self.client.describe_repositories()
-        return repos["repositories"]
+        with AWSClient(self.env_name, self.region) as client:
+            repos = client.ecr.describe_repositories()
+            return repos["repositories"]
 
     def get_images(self, repo):
-        resp = self.client.describe_images(repositoryName=repo)
-        return resp["imageDetails"]
+        with AWSClient(self.env_name, self.region) as client:
+            resp = client.ecr.describe_images(repositoryName=repo)
+            return resp["imageDetails"]
 
     def create_repository(self, name):
         policy_document = {
@@ -36,12 +36,14 @@ class ECR(object):
             "Action" : [ "ecr:GetDownloadUrlForLayer", "ecr:BatchGetImage", "ecr:BatchCheckLayerAvailability", "ecr:DescribeRepositories", "ecr:ListImages", "ecr:DescribeImages" ]
           } ]
         }
-        repo = self.client.create_repository(repositoryName=name).get("repository")
-        self.client.set_repository_policy(repositoryName=name, policyText=json.dumps(policy_document))
-        return repo
+        with AWSClient(self.env_name, self.region) as client:
+            repo = client.ecr.client.create_repository(repositoryName=name).get("repository")
+            client.ecr.set_repository_policy(repositoryName=name, policyText=json.dumps(policy_document))
+            return repo
 
 
     def get_login_token(self):
-        registry_ids = [str(aws_accounts[self.env_name])]
-        return self.client.get_authorization_token(registryIds=registry_ids)["authorizationData"][0]
+        with AWSClient(self.env_name) as client:
+            registry_ids = [str(aws_accounts[self.env_name])]
+            return client.ecr.get_authorization_token(registryIds=registry_ids)["authorizationData"][0]
 
