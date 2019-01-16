@@ -24,7 +24,13 @@ codedeploy_path = os.path.join(config_path, "codedeploy") if config_path is not 
 local_docker_config_file = os.path.join(config_path, "docker/local/all.yml") if config_path is not None else None
 remote_docker_config_folder = os.path.join(config_path, "docker/remote") if config_path is not None else None
 kong_config_file = os.path.join(config_path, "api-gateway-config.yml") if config_path is not None else None
-terraform_env_dir = os.path.join(config_path, "terraform/kubernetes") if config_path is not None else None
+
+def terraform_env_dir(env):
+    if env_is_k8s_enabled(env):
+        return os.path.join(config_path, "terraform/kubernetes") if config_path is not None else None
+    else:
+        return os.path.join(config_path, "terraform/environment") if config_path is not None else None
+
 batch_path = os.path.join(config_path, "batch") if config_path is not None else None
 cloud_spoling_source_code_directory = os.path.join(config_path, "batch/src") if config_path is not None else None
 snapshot_tag = "SNAPSHOT"
@@ -85,5 +91,10 @@ def ___setup_logging():
         logger = logging.getLogger(__name__)
         return logger
 
+
+def env_is_k8s_enabled(env):
+    is_enabled = env in ["k8s_test"]
+    print("{} is k8s enabled? {}".format(env, "yes" if is_enabled else "no"))
+    return is_enabled
 
 logger = ___setup_logging()

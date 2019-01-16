@@ -177,7 +177,7 @@ class Secrets(Kubectl):
             print("Failed to update secret: ".format(p.stdout.read()))
 
     def apply(self, name, data):
-        return self.apply({
+        return super().apply({
             "apiVersion": "v1",
             "kind": "Secret",
             "metadata": {

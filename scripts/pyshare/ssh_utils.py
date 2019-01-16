@@ -245,19 +245,20 @@ class NDLASSHTunnel(NDLASSHMultiTunnel):
 
 
 class PortForward:
-    def __init__(self, remote_host, remote_port, local_port):
+    def __init__(self, env, remote_host, remote_port, local_port):
         self.remote_host = remote_host
         self.remote_port = remote_port
         self.local_port = local_port
         self.local_host = "localhost"
         self.pod_port = 4444
+        self.env = env
 
         pod_name = "port-forward-{}".format(random_string(5).lower())
         command = "socat TCP-LISTEN:{proxy_port},fork TCP:{rmt_host}:{rmt_port}".format(proxy_port=self.pod_port, rmt_host=self.remote_host, rmt_port=self.remote_port)
         self.pod_name = Kubectl.run(pod_name, "alpine/socat", command)
 
     def __enter__(self):
-        self.p = Pods.port_forward(self.local_port, self.pod_name, self.pod_port)
+        self.p = Pods(self.env).port_forward(self.local_port, self.pod_name, self.pod_port)
         self.status = self.p.stdout.read(70)
         return self
 

@@ -118,10 +118,9 @@ class AWSClient(object, metaclass=Singleton):
             self._elb = self._connect('elb')
         return self._elb
 
-    @property
-    def ecr(self):
+    def ecr(self, region=None):
         if self._ecr is None:
-            self._ecr = self._connect('ecr')
+            self._ecr = self._connect('ecr', region_name=region)
         return self._ecr
 
     @property
@@ -136,9 +135,9 @@ class AWSClient(object, metaclass=Singleton):
             self._iam = self._connect('iam')
         return self._iam
 
-    def _connect(self, service):
+    def _connect(self, service, region_name=None):
         try:
-            client = boto3.client(service, **self.aws_creds)
+            client = boto3.client(service, **{**self.aws_creds, "region_name": region_name})
         except TypeError:
             if self.aws_creds is None:
                 raise Exception("You have to login using AWSClient.login before referencing any of the clients.")

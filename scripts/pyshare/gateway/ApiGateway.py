@@ -53,27 +53,95 @@ class ApiGateway(object):
         warning_message("Not able to contact api-gateway after {} seconds. Aborting".format(sleep_between_tries * number_of_tries))
 
     def api_gateway_url(self, context_path):
-        return "http://{}:{}{}".format(self.tunnel.local_host, self.tunnel.local_port, context_path)
+        if settings.env_is_k8s_enabled(self.env_name):
+            return "http://{}:{}{}".format(self.tunnel.local_host, self.tunnel.local_port, context_path)
+        else:
+            return "http://{}:{}{}".format(self.tunnel.local_bind_host, self.tunnel.local_bind_port, context_path)
 
     def migrate(self, environment, force):
-        with open(settings.kong_config_file, 'r') as stream:
-            yml = yaml.load(stream)
-            version = 0
-            if yml and yml["kong"]:
-                version = yml["kong"].get("version")
+        def new_migrate(self, environment, force):
+            with open(settings.kong_config_file, 'r') as stream:
+                yml = yaml.load(stream)
+                version = 0
+                if yml and yml["kong"]:
+                    version = yml["kong"].get("version")
 
-        deployed = 0 if force else self.get("/").json()["version"]
+            deployed = 0 if force else self.get("/").json()["version"]
 
-        if deployed < version:
-            print("Migrating kong version from {} to {}".format(deployed, version))
-            if self.env_name == "local":
-                self._run_local_kong_migrations(environment, version)
+            if deployed < version:
+                print("Migrating kong version from {} to {}".format(deployed, version))
+                if self.env_name == "local":
+                    self._run_local_kong_migrations(environment, version)
+                else:
+                    self._run_remote_kong_migrations(environment, version)
             else:
-                self._run_remote_kong_migrations(environment, version)
-        else:
-            print("Kong version not changed.")
+                print("Kong version not changed.")
 
-    def _run_remote_kong_migrations(self, environment, version):
+        def old_migrate(self, environment, force):
+            with open(settings.kong_config_file, 'r') as stream:
+                yml = yaml.load(stream)
+                version = 0
+                if yml and yml["kong"]:
+                    version = yml["kong"].get("version")
+
+            deployed = 0 if force else self.get("/").json()["version"]
+
+            if deployed < version:
+                print("Migrating kong version from {} to {}".format(deployed, version))
+                self.old__run_kong_migrations(environment, version)
+            else:
+                print("Kong version not changed.")
+
+        if settings.env_is_k8s_enabled(environment):
+            return new_migrate(self, environment, force)
+        else:
+            return old_migrate(self, environment, force)
+
+    def old__run_kong_migrations(self, environment, version):
+        secrets = self.old__get_secrets(environment)
+        local_param = ''
+        if environment == "local":
+            local_param = "--link postgres:postgres --net local_ndla-network"
+
+        command = ("docker run --rm {}".format(local_param) +
+                   " -e \"KONG_DATABASE=postgres\"" +
+                   " -e \"KONG_PG_HOST={}\"".format(secrets["META_SERVER"]) +
+                   " -e \"KONG_PG_PORT={}\"".format(secrets["META_PORT"]) +
+                   " -e \"KONG_PG_DATABASE={}\"".format(secrets["META_RESOURCE"]) +
+                   " -e \"KONG_PG_USER={}\"".format(secrets["META_USER_NAME"]) +
+                   " -e \"KONG_PG_PASSWORD={}\"".format(secrets["META_PASSWORD"]) +
+                   " kong:{} kong migrations up -v".format(version))
+
+        if environment == "local":
+            run_local(command, None)
+        else:
+            with NDLASSHTunnel(environment, "api-gateway", "localhost", 22) as ssh_tunnel:
+                run_remote(command, "ndla@localhost:{}".format(ssh_tunnel.local_bind_port))
+
+    def old__get_secrets(self, environment):
+        if environment == "local":
+            with open(settings.local_docker_config_file, 'r') as stream:
+                yml = yaml.load(stream)
+                variables = yml["services"]["api-gateway"]["environment"]
+                secrets = {
+                    "META_SERVER": self.old__get_variable(variables,"KONG_PG_HOST"),
+                    "META_RESOURCE": self.old__get_variable(variables,"KONG_PG_DATABASE"),
+                    "META_SCHEMA": self.old__get_variable(variables,"KONG_PG_SCHEMA"),
+                    "META_PORT": self.old__get_variable(variables,"KONG_PG_PORT"),
+                    "META_USER_NAME": self.old__get_variable(variables,"KONG_PG_USER"),
+                    "META_PASSWORD": self.old__get_variable(variables,"KONG_PG_PASSWORD")
+                }
+        else:
+            secrets =  S3("{}.secrets.ndla".format(environment), environment).download_as_json("api-gateway.secrets")
+        return secrets
+
+    def old__get_variable(self, list, name):
+        for variable in list:
+            if variable.startswith(name):
+                return variable[len(name)+1:len(variable)]
+
+
+def _run_remote_kong_migrations(self, environment, version):
         def env_from_secret(env_name, secret_key):
             return {
                 "name": env_name,
@@ -118,7 +186,7 @@ class ApiGateway(object):
 
         job = None
         for _ in range(10):
-            job = Jobs.get(job_name) or {}
+            job = Jobs(environment).get(job_name) or {}
             if not job.get("succeeded"):
                 time.sleep(0.5)
                 continue
@@ -126,9 +194,9 @@ class ApiGateway(object):
         if not job:
             raise Exception("Migration job with nae {} probably failed.".format(job_name))
 
-        pod_nam = next(iter([pod["name"] for pod in Pods.get() if pod["name"].startswith(job_name)]))
-        print(Logs.get(pod_nam))
-        print(Jobs.delete(job_name))
+        pod_nam = next(iter([pod["name"] for pod in Pods(environment).get() if pod["name"].startswith(job_name)]))
+        print(Logs(environment).get(pod_nam))
+        print(Jobs(environment).delete(job_name))
 
     def _run_local_kong_migrations(self, environment, version):
         secrets = self._get_secrets(environment)

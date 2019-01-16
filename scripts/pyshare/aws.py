@@ -96,7 +96,6 @@ def _handle_domain(env_name, action, dns_name=None):
         resource_records = [{'Value': x} for x in nameservers]
         change_batch['Changes'][0]['ResourceRecordSet']['ResourceRecords'] = resource_records
 
-
     AWSClient().login('prod')  # Endringer i prod-DNS, må logge inn på den kontoen
     prod_zone_id = [zones for zones in AWSClient().route53.list_hosted_zones()['HostedZones'] if
                     zones['Config']['PrivateZone'] is False
@@ -112,70 +111,152 @@ def _handle_domain(env_name, action, dns_name=None):
     AWSClient().login(env_name)  # Ferdig med endringer i prod, logger tilbake inn i miljø-konto
     milestone_message('Did {} the dns-name {} in prod-dns'.format(action, dns_name))
 
+
 def _get_terraform_dir(environment):
-    return os.path.join(settings.terraform_env_dir, environment)
+    return os.path.join(settings.terraform_env_dir(environment), environment)
+
 
 def _initialize_local_state(env_name):
-    with cd(_get_terraform_dir(env_name)):
-        call(["terraform", "init",
-              "-backend-config=bucket={}".format(settings.s3_bucket_terraform_state_files_name),
-              "-backend-config=key=terraform.tfstate",
-              "-backend-config=region=eu-west-1",
-              "-backend-config=encrypt=true",
-             ])
+    def new__initialize_local_state(env_name):
+        with cd(_get_terraform_dir(env_name)):
+            call(["terraform", "init",
+                  "-backend-config=bucket={}".format(settings.s3_bucket_terraform_state_files_name),
+                  "-backend-config=key=terraform.tfstate",
+                  "-backend-config=region=eu-west-1",
+                  "-backend-config=encrypt=true",
+                  ])
+
+    def old__initialize_local_state(env_name):
+        with cd(settings.terraform_env_dir(env_name)):
+            call(["terraform", "init",
+                  "-backend-config=bucket={}".format(settings.s3_bucket_terraform_state_files_name),
+                  "-backend-config=key=terraform.tfstate",
+                  "-backend-config=region=eu-central-1",
+                  "-backend-config=encrypt=true",
+                  ])
+
+        if env_name not in TerraformWorkspace.workspaces(settings.terraform_env_dir):
+            if not confirm("Workspace '{}' does not exist. Would you like to create it?".format(env_name),
+                           default=False):
+                sys.exit(1)
+            TerraformWorkspace.new_workspace(settings.terraform_env_dir, env_name)
+
+    if settings.env_is_k8s_enabled(env_name):
+        return new__initialize_local_state(env_name)
+    else:
+        return old__initialize_local_state(env_name)
+
 
 def _call_terraform_on_env(command, env_name, new_components):
-    if env_name == settings.production_environment and command in ["apply"]:
-        if not confirm("Do you really want to alter {}?".format(env_name), default=False):
-            milestone_message("Aborted altering of {}".format(env_name))
-            return
+    def new__call_terraform_on_env(command, env_name, new_components):
+        if env_name == settings.production_environment and command in ["apply"]:
+            if not confirm("Do you really want to alter {}?".format(env_name), default=False):
+                milestone_message("Aborted altering of {}".format(env_name))
+                return
 
-    AWSClient().login(env_name)
+        AWSClient().login(env_name)
 
-    _make_sure_env_variables_are_set()
-    _initialize_local_state(env_name)
+        _make_sure_env_variables_are_set()
+        _initialize_local_state(env_name)
 
-    if command != 'apply':
-        new_components = []
+        if command != 'apply':
+            new_components = []
+        else:
+            new_components = _massage_new_components_list(env_name, new_components)
+
+        # old_dns_name = ''
+        # if command == 'destroy':
+        #     old_dns_name = TerraformOutput(env_name).get('public_dns_name')
+
+        # _generate_sitemap_zip_file()
+        #
+        # if command in ["plan", "apply"]:
+        #     _generate_lambda_function_zip_files()
+
+        with cd(_get_terraform_dir(env_name), verbose=True):
+            call(shlex.split("terraform get"))
+
+            terraform_variables = _generate_terraform_variables(env_name, new_components)
+            command_str = " ".join(["terraform", command] + terraform_variables)
+            print(command_str)
+            return_code = call(shlex.split(command_str))
+
+        if return_code != 0:
+            fail_with_message("Terraform terminated with non-zero exit-code.")
+
+        if command == "apply":
+            db_secrets = _prepare_databases(env_name)
+            #     monitoring_secrets = _prepare_monitoring(env_name)
+            _prepare_secrets(env_name, db_secrets, None)
+            _prepare_configmaps(env_name)
+        #     if new_components:
+        #         _make_initial_deploys(env_name, new_components)
+        #     _verify_elb_healthchecks(env_name)
+        #     _setup_api_gateway(env_name)
+        #     _handle_domain(env_name, 'UPSERT')
+        #     grafana.add_data_source(env_name)
+        # elif command == "destroy":
+        #     _handle_domain(env_name, 'DELETE', old_dns_name)
+
+        _print_accountinfo(env_name)
+        milestone_message('Time: {}'.format(datetime.datetime.now().time().isoformat()))
+
+    def old__call_terraform_on_env(command, env_name, new_components):
+        if env_name == settings.production_environment and command in ["apply"]:
+            if not confirm("Do you really want to alter {}?".format(env_name), default=False):
+                milestone_message("Aborted altering of {}".format(env_name))
+                return
+
+        AWSClient().login(env_name)
+
+        _make_sure_env_variables_are_set()
+        _initialize_local_state(env_name)
+
+        if command != 'apply':
+            new_components = []
+        else:
+            new_components = _massage_new_components_list(env_name, new_components)
+
+        old_dns_name = ''
+        if command == 'destroy':
+            old_dns_name = TerraformOutput(env_name).get('public_dns_name')
+
+        _generate_sitemap_zip_file()
+
+        if command in ["plan", "apply"]:
+            _generate_lambda_function_zip_files()
+
+        with TerraformWorkspace.in_workspace(settings.terraform_env_dir, env_name):
+            info_message("Current workspace: {}".format(TerraformWorkspace.current_workspace()))
+            call(shlex.split("terraform get"))
+
+            terraform_variables = _generate_terraform_variables(env_name, new_components)
+            command_str = " ".join(["terraform", command] + terraform_variables)
+            return_code = call(shlex.split(command_str))
+
+        if return_code != 0:
+            fail_with_message("Terraform terminated with non-zero exit-code.")
+
+        if command == "apply":
+            db_secrets = _prepare_databases(env_name)
+            monitoring_secrets = _prepare_monitoring(env_name)
+            _prepare_secrets(env_name, db_secrets, monitoring_secrets)
+            if new_components:
+                _make_initial_deploys(env_name, new_components)
+            _verify_elb_healthchecks(env_name)
+            _setup_api_gateway(env_name)
+            _handle_domain(env_name, 'UPSERT')
+            grafana.add_data_source(env_name)
+        elif command == "destroy":
+            _handle_domain(env_name, 'DELETE', old_dns_name)
+
+        _print_accountinfo(env_name)
+        milestone_message('Time: {}'.format(datetime.datetime.now().time().isoformat()))
+
+    if settings.env_is_k8s_enabled(env_name):
+        return new__call_terraform_on_env(command, env_name, new_components)
     else:
-        new_components = _massage_new_components_list(env_name, new_components)
-
-    # old_dns_name = ''
-    # if command == 'destroy':
-    #     old_dns_name = TerraformOutput(env_name).get('public_dns_name')
-
-    # _generate_sitemap_zip_file()
-    #
-    # if command in ["plan", "apply"]:
-    #     _generate_lambda_function_zip_files()
-
-    with cd(_get_terraform_dir(env_name), verbose=True):
-        call(shlex.split("terraform get"))
-
-        terraform_variables = _generate_terraform_variables(env_name, new_components)
-        command_str = " ".join(["terraform", command] + terraform_variables)
-        print(command_str)
-        return_code = call(shlex.split(command_str))
-
-    if return_code != 0:
-        fail_with_message("Terraform terminated with non-zero exit-code.")
-
-    if command == "apply":
-        db_secrets = _prepare_databases(env_name)
-    #     monitoring_secrets = _prepare_monitoring(env_name)
-        _prepare_secrets(env_name, db_secrets)
-        _prepare_configmaps(env_name)
-    #     if new_components:
-    #         _make_initial_deploys(env_name, new_components)
-    #     _verify_elb_healthchecks(env_name)
-    #     _setup_api_gateway(env_name)
-    #     _handle_domain(env_name, 'UPSERT')
-    #     grafana.add_data_source(env_name)
-    # elif command == "destroy":
-    #     _handle_domain(env_name, 'DELETE', old_dns_name)
-
-    _print_accountinfo(env_name)
-    milestone_message('Time: {}'.format(datetime.datetime.now().time().isoformat()))
+        return old__call_terraform_on_env(command, env_name, new_components)
 
 
 def _generate_terraform_variables(env_name, new_components):
@@ -283,9 +364,9 @@ def _make_initial_deploys(env_name, components):
 def _print_accountinfo(env_name):
     account_id = AWSClient().sts.get_caller_identity().get('Account')
     vpcs = AWSClient().ec2.describe_vpcs()
-    print ("\nAccount used for env {}: {} containing the following vpc's:".format(colored(env_name, attrs=['bold']),
-                                                                                  colored(account_id, 'yellow')))
-    print ('\n'.join(
+    print("\nAccount used for env {}: {} containing the following vpc's:".format(colored(env_name, attrs=['bold']),
+                                                                                 colored(account_id, 'yellow')))
+    print('\n'.join(
         '{} - (id:{})'.format(colored(_get_name_tag(vpc.get('Tags')), 'cyan'), vpc.get('VpcId')) for vpc in
         vpcs.get('Vpcs')))
 
@@ -306,13 +387,36 @@ def _prepare_monitoring(env_name):
     }
 
 
-def _prepare_secrets(env_name, db_secrets):
-    for secret in db_secrets:
-        secret_name = "{}-database".format(secret["component_name"])
-        Secrets.apply(secret_name, secret["secrets"])
+def _prepare_secrets(env_name, db_secrets, monitoring_secrets):
+    def new__prepare_secrets(env_name, db_secrets):
+        for secret in db_secrets:
+            secret_name = "{}-database".format(secret["component_name"])
+            Secrets(env_name).apply(secret_name, secret["secrets"])
+
+    def old__prepare_secrets(env_name, db_secrets, monitoring_secrets):
+        component_secrets = _prepare_component_secrets(env_name)
+        component_names = set(
+            list(db_secrets.keys()) + list(component_secrets.keys()) + list(monitoring_secrets.keys()))
+
+        bucket = "%s.secrets.ndla" % env_name
+        for component_name in component_names:
+            secrets = dict(list(db_secrets.get(component_name, {}).items()) +
+                           list(component_secrets.get(component_name, {}).items()) +
+                           list(monitoring_secrets.get(component_name, {}).items()))
+            file_name = "{}.secrets".format(component_name)
+
+            milestone_message("Uploading to S3: bucket = {}, file name = {}".format(bucket, file_name))
+            S3(bucket, env_name).upload_as_json(file_name, secrets)
+
+    if settings.env_is_k8s_enabled(env_name):
+        return new__prepare_secrets(env_name, db_secrets)
+    else:
+        return old__prepare_secrets(env_name, db_secrets, monitoring_secrets)
+
 
 def _get_elasticsearch_configs(env_name):
     return TerraformOutput(env_name).elasticsearch_endpoints()
+
 
 def _prepare_configmaps(env_name):
     configs = _get_elasticsearch_configs(env_name)
@@ -325,44 +429,79 @@ def _prepare_configmaps(env_name):
             "SEARCH_REGION": region,
             "SEARCH_SERVER": endpoints[component_name],
         }
-        ConfigMaps.apply(config_name, config)
+        ConfigMaps(env_name).apply(config_name, config)
+
 
 def _prepare_databases(env_name):
-    db_properties = []
-    cprint("\nPreparing databases", attrs=['bold'])
-    databases = TerraformOutput(env_name).databases()
+    def new__prepare_databases(env_name):
+        db_properties = []
+        cprint("\nPreparing databases", attrs=['bold'])
+        databases = TerraformOutput(env_name).databases()
 
-    for db_name, db_details in list(databases.items()):
-        user_password = password_with_length(15)
-        component_name = db_name
+        for db_name, db_details in list(databases.items()):
+            user_password = password_with_length(15)
+            component_name = db_name
 
-        db_host = re.sub(":\d+$", "", db_details["host"]) # strip port from hostname
-        with PortForward(db_host, db_details["port"], 9000) as tunnel:
-            database = Database(tunnel.local_host, tunnel.local_port, db_details["database"], db_details["user"], db_details["password"])
-            user_created = database.create_schema_and_user_if_not_existing(db_details["schema"], user_password)
+            db_host = re.sub(":\d+$", "", db_details["host"])  # strip port from hostname
+            with PortForward(env_name, db_host, db_details["port"], 9000) as tunnel:
+                database = Database(tunnel.local_host, tunnel.local_port, db_details["database"], db_details["user"],
+                                    db_details["password"])
+                user_created = database.create_schema_and_user_if_not_existing(db_details["schema"], user_password)
 
-        if user_created:
-            milestone_message("Database initialized for {}".format(db_name))
-            db_properties.append({
-                "component_name": component_name,
-                "secrets": {
+            if user_created:
+                milestone_message("Database initialized for {}".format(db_name))
+                db_properties.append({
+                    "component_name": component_name,
+                    "secrets": {
+                        "META_USER_NAME": db_details["schema"],
+                        "META_PASSWORD": user_password,
+                        "META_RESOURCE": db_details["database"],
+                        "META_SERVER": db_host,
+                        "META_PORT": db_details["port"],
+                        "META_SCHEMA": db_details["schema"],
+                    }
+                })
+
+        return db_properties
+
+    def old__prepare_databases(env_name):
+        db_properties = {}
+        cprint("\nPreparing databases", attrs=['bold'])
+        databases = TerraformOutput(env_name).databases()
+
+        for db_name, db_details in list(databases.items()):
+            user_password = password_with_length(15)
+            component_name = db_name.replace("-postgres", "")
+
+            with NDLASSHTunnel(env_name, component_name, db_details["host"], int(db_details["port"])) as tunnel:
+                database = Database(tunnel.local_bind_address, tunnel.local_bind_port, db_details["database"],
+                                    db_details["user"], db_details["password"])
+                user_created = database.create_schema_and_user_if_not_existing(db_details["schema"], user_password)
+
+            if user_created:
+                milestone_message("Database initialized for {} and info posted to secrets file in s3.".format(db_name))
+                db_properties[component_name] = {
                     "META_USER_NAME": db_details["schema"],
                     "META_PASSWORD": user_password,
                     "META_RESOURCE": db_details["database"],
-                    "META_SERVER": db_host,
+                    "META_SERVER": db_details["host"],
                     "META_PORT": db_details["port"],
                     "META_SCHEMA": db_details["schema"],
                 }
-            })
 
-    return db_properties
+        return db_properties
+
+    if settings.env_is_k8s_enabled(env_name):
+        return new__prepare_databases(env_name)
+    else:
+        return old__prepare_databases(env_name)
 
 
 def _prepare_component_secrets(env_name):
     component_secrets_properties = {}
     cprint("\nPreparing component secrets", attrs=["bold"])
 
-    for component_name, component_secrets in Secrets().get_secrets():
+    for component_name, component_secrets in Secrets(env_name).get_secrets():
         env_key = env_name if env_name in component_secrets else "test"
         component_secrets_properties[component_name] = component_secrets[env_key]
 
@@ -467,9 +606,13 @@ def main(main_args):
         parser.add_argument('components', default=['all'], nargs='*',
                             help="List of one or more components which haven't been been deployed before in this "
                                  "environment and thus should have an initial deployment. Default is deploy of all components. Use --no-deploy to omit deployment.")
-        parser.add_argument("-n", "--no-deploy", help="Don't deploy new components in environment", action="store_true"),
-        parser.add_argument("-w", "--with-commit-message", help="Only used for {prog} versions <env>.".format(prog=prog), action="store_true"),
-        parser.add_argument("-r", "--release-date", help="Only used for {prog} versions <env>. This takes precedence over '-w'.".format(prog=prog), action="store_false")
+        parser.add_argument("-n", "--no-deploy", help="Don't deploy new components in environment",
+                            action="store_true"),
+        parser.add_argument("-w", "--with-commit-message",
+                            help="Only used for {prog} versions <env>.".format(prog=prog), action="store_true"),
+        parser.add_argument("-r", "--release-date",
+                            help="Only used for {prog} versions <env>. This takes precedence over '-w'.".format(
+                                prog=prog), action="store_false")
         return parser.parse_args(args)
 
     if '--complete' in main_args:
