@@ -10,6 +10,7 @@ from functools import reduce
 
 class Kubectl(object):
     def __init__(self, context):
+        self.context = context
         self.kubectl_cmd = "kubectl --context {}".format(context)
 
     def _build_command(self, args_string):
@@ -25,7 +26,7 @@ class Kubectl(object):
         status = json.loads(p.stdout.read())
         name = status["metadata"]["name"]
         for _ in range(10):
-            for pod in Kubectl.Pods.get():
+            for pod in Pods(self.context).get():
                 if pod["name"] == name and pod["ready"]:
                     return pod["name"]
             time.sleep(0.1)

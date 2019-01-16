@@ -117,13 +117,8 @@ def _get_terraform_dir(environment):
 
 def _initialize_local_state(env_name):
     def new__initialize_local_state(env_name):
-        with cd(_get_terraform_dir(env_name)):
-            call(["terraform", "init",
-                  "-backend-config=bucket={}".format(settings.s3_bucket_terraform_state_files_name),
-                  "-backend-config=key=terraform.tfstate",
-                  "-backend-config=region=eu-west-1",
-                  "-backend-config=encrypt=true",
-                  ])
+        with cd(_get_terraform_dir(env_name), verbose=True):
+            call(["terraform", "init"])
 
     def old__initialize_local_state(env_name):
         with cd(settings.terraform_env_dir(env_name)):

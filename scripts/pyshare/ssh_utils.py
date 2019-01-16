@@ -255,7 +255,7 @@ class PortForward:
 
         pod_name = "port-forward-{}".format(random_string(5).lower())
         command = "socat TCP-LISTEN:{proxy_port},fork TCP:{rmt_host}:{rmt_port}".format(proxy_port=self.pod_port, rmt_host=self.remote_host, rmt_port=self.remote_port)
-        self.pod_name = Kubectl.run(pod_name, "alpine/socat", command)
+        self.pod_name = Kubectl(self.env).run(pod_name, "alpine/socat", command)
 
     def __enter__(self):
         self.p = Pods(self.env).port_forward(self.local_port, self.pod_name, self.pod_port)
@@ -268,7 +268,7 @@ class PortForward:
             print(exc_val)
 
         self.p.kill()
-        Pods.delete(self.pod_name)
+        Pods(self.env).delete(self.pod_name)
 
 class SFTPClient:
     """Returns an instance of paramiko SFTPClient: http://docs.paramiko.org/en/2.0/api/sftp.html#paramiko.sftp_client.SFTPClient"""
