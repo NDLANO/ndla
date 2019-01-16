@@ -56,7 +56,7 @@ class ApiGateway(object):
         if settings.env_is_k8s_enabled(self.env_name):
             return "http://{}:{}{}".format(self.tunnel.local_host, self.tunnel.local_port, context_path)
         else:
-            return "http://{}:{}{}".format(self.tunnel.local_bind_host, self.tunnel.local_bind_port, context_path)
+            return "http://{}:{}{}".format(self.tunnel.local_bind_address , self.tunnel.local_bind_port , context_path)
 
     def migrate(self, environment, force):
         def new_migrate(self, environment, force):
@@ -140,8 +140,7 @@ class ApiGateway(object):
             if variable.startswith(name):
                 return variable[len(name)+1:len(variable)]
 
-
-def _run_remote_kong_migrations(self, environment, version):
+    def _run_remote_kong_migrations(self, environment, version):
         def env_from_secret(env_name, secret_key):
             return {
                 "name": env_name,

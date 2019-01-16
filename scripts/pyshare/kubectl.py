@@ -88,21 +88,19 @@ class Pods(Kubectl):
 
         return ret
 
-    @staticmethod
-    def delete(pod_name, wait_for_termination=True):
-        cmd = shlex.split("kubectl delete pod {}".format(pod_name))
+    def delete(self, pod_name, wait_for_termination=True):
+        cmd = self._build_command("delete pod {}".format(pod_name))
         p = Popen(cmd, stdout=PIPE)
         if wait_for_termination:
             p.wait()
 
-    @staticmethod
-    def port_forward(local_port, pod_name, pod_port):
-        cmd = shlex.split("kubectl port-forward pods/{pod_name} {local_port}:{pod_port}".format(pod_name=pod_name, local_port=local_port, pod_port=pod_port))
+    def port_forward(self, local_port, pod_name, pod_port):
+        cmd = self._build_command("port-forward pods/{pod_name} {local_port}:{pod_port}".format(pod_name=pod_name, local_port=local_port, pod_port=pod_port))
         return Popen(cmd, stdout=PIPE)
 
     class PortForward:
         def __init__(self, env_name, pod_name, pod_port):
-            selected_pod = next(iter([pod["name"] for pod in Kubectl.Pods.get() if pod_name in pod["name"]]), None)
+            selected_pod = next(iter([pod["name"] for pod in Pods(env_name).get() if pod_name in pod["name"]]), None)
             if not selected_pod:
                 raise Exception("Could not find any pods with name {}".format(pod_name))
 
@@ -113,7 +111,7 @@ class Pods(Kubectl):
             self.local_host = "localhost"
 
         def __enter__(self):
-            self.p = Kubectl.Pods.port_forward(self.local_port, self.pod_name, self.pod_port)
+            self.p = Pods(self.env_name).port_forward(self.local_port, self.pod_name, self.pod_port)
             self.status = self.p.stdout.read(70)
             return self
 

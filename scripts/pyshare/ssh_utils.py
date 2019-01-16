@@ -22,7 +22,7 @@ _serverlist_file = "/tmp/ndlaservers"
 def get_running_ec2_instances(env):
     servers = []
     AWSClient().login(env)
-    instances = AWSClient().ec2_resource.instances.filter(
+    instances = AWSClient().ec2_resource("eu-central-1").instances.filter(
         Filters=[{"Name": "instance-state-name", "Values": ["running"]}])
 
     for instance in instances:

@@ -51,7 +51,7 @@ class AWSClient(object, metaclass=Singleton):
                 self._aws_origcreds = dict(aws_access_key_id=os.environ.get('AWS_ACCESS_KEY_ID'),
                                            aws_secret_access_key=os.environ.get('AWS_SECRET_ACCESS_KEY'),
                                            aws_session_token=os.environ.get('AWS_SESSION_TOKEN'))
-            if settings.aws_accounts.get(env_name):
+            if env_name != "test" and settings.aws_accounts.get(env_name):
                 role_arn = "arn:aws:iam::{}:role/adminAccess".format(settings.aws_accounts.get(env_name))
                 client = boto3.client('sts')
                 response = client.assume_role(RoleArn=role_arn, RoleSessionName=os.environ.get('AWS_ACCESS_KEY_ID'))
@@ -100,10 +100,9 @@ class AWSClient(object, metaclass=Singleton):
             self._codedeploy = self._connect('codedeploy')
         return self._codedeploy
 
-    @property
-    def ec2_resource(self):
+    def ec2_resource(self, region=None):
         if self._ec2_resource is None:
-            self._ec2_resource = self._connect_resource('ec2')
+            self._ec2_resource = self._connect_resource('ec2', region)
         return self._ec2_resource
 
     @property
@@ -145,9 +144,9 @@ class AWSClient(object, metaclass=Singleton):
                 raise
         return client
 
-    def _connect_resource(self, service):
+    def _connect_resource(self, service, region_name=None):
         try:
-            resource = boto3.resource(service, **self.aws_creds)
+            resource = boto3.resource(service, **{**self.aws_creds, "region_name": region_name})
         except TypeError:
             if self.aws_creds is None:
                 raise Exception(
