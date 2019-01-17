@@ -1,5 +1,5 @@
 module "legacy_records" {
-  source = "./lagacy_dns_records"
+  source = "./legacy_dns_records"
   env_name = "${local.env_name}"
   tld_zone_id = "${aws_route53_zone.ndla-no.zone_id}"
   delegation_set_id = "${module.prod.route53_delegation_set_id}"
@@ -49,7 +49,6 @@ resource "aws_route53_record" "ndla-no-A" {
   }
 }
 
-# Can be removed when going live
 resource "aws_route53_record" "beta" {
   zone_id = "${aws_route53_zone.ndla-no.zone_id}"
   name    = "beta"

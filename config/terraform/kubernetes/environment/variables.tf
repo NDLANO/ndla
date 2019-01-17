@@ -8,16 +8,6 @@ variable "env_name" {
   type = "string"
 }
 
-variable "map_users" {
-  description = "Additional IAM users to add to the aws-auth configmap."
-  type        = "list"
-}
-
-variable "map_accounts" {
-  description = "Additional AWS account numbers to add to the aws-auth configmap."
-  type        = "list"
-}
-
 variable "region" {
   description = "The AWS region in which to create resources"
   type = "string"

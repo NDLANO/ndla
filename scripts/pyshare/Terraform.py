@@ -76,7 +76,8 @@ class TerraformOutput(object):
             "endpoints": all.get(es_key, {}).get("value")
         }
 
-    def endpoints(self):  # FIX
+    # TODO - this is different in the new kubernetes terraform setup
+    def endpoints(self):
         return {key.replace("-endpoint", ""): "http://{}".format(value) for key, value in list(self._all().items()) if
                 "endpoint" in key and len(value) > 0}
 

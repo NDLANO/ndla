@@ -24,6 +24,7 @@ class AWSClient:
         self._autoscaling = None
         self._iam = None
         self._ecr = None
+        self._route53 = None
 
     def login(self):
         """Called in order to login to separate AWS accounts.
@@ -126,7 +127,7 @@ class AWSClient:
 
     def _connect(self, service):
         try:
-            client = boto3.client(service, **{**self.aws_creds, "region_name": self.region})
+            client = boto3.client(service, region_name=self.region, **self.aws_creds)
         except TypeError:
             if self.aws_creds is None:
                 raise Exception("You have to login using AWSClient.login before referencing any of the clients.")
@@ -136,7 +137,7 @@ class AWSClient:
 
     def _connect_resource(self, service):
         try:
-            resource = boto3.resource(service, **{**self.aws_creds, "region_name": self.region})
+            resource = boto3.resource(service, region_name=self.region, **self.aws_creds)
         except TypeError:
             if self.aws_creds is None:
                 raise Exception(

@@ -11,6 +11,56 @@ locals {
   elb_route_53_zone_ids = {
     "eu-west-1" = "Z32O12XQLNTSW2"
   }
+
+  # Additional IAM users to add to the k8s aws-auth configmap.
+  map_users = [
+    {
+      user_arn = "arn:aws:iam::784120951859:user/hennar"
+      username = "hennar",
+      group = "system:masters"
+    },
+    {
+      user_arn = "arn:aws:iam::784120951859:user/jonnat"
+      username = "jonnat",
+      group = "system:masters"
+    },
+    {
+      user_arn = "arn:aws:iam::784120951859:user/christian.peter"
+      username = "christian.peter",
+      group = "system:masters"
+    },
+    {
+      user_arn = "arn:aws:iam::784120951859:user/gv"
+      username = "gv",
+      group = "system:masters"
+    },
+    {
+      user_arn = "arn:aws:iam::784120951859:user/oma"
+      username = "oma",
+      group = "system:masters"
+    },
+    {
+      user_arn = "arn:aws:iam::784120951859:user/tale"
+      username = "tale",
+      group = "system:masters"
+    },
+    {
+      user_arn = "arn:aws:iam::784120951859:user/torgeha"
+      username = "torgeha",
+      group = "system:masters"
+    },
+    {
+      user_arn = "arn:aws:iam::784120951859:user/sebjar"
+      username = "sebjar",
+      group = "system:masters"
+    }
+  ]
+
+  # Additional AWS account numbers to add to the aws-auth configmap.
+  map_accounts = [
+    "784120951859"
+  ]
+
 }
 
 // https://github.com/terraform-providers/terraform-provider-aws/issues/5218
@@ -74,17 +124,15 @@ module "eks" {
   source       = "terraform-aws-modules/eks/aws"
   version      = "2.0"
 
-  write_kubeconfig = false
-
   cluster_name = "${local.cluster_name}"
   kubeconfig_name = "${var.env_name}"
   subnets      = "${concat(module.vpc.private_subnets, module.vpc.public_subnets)}"
   tags         = {Environment = "${var.env_name}"}
   vpc_id       = "${module.vpc.vpc_id}"
 
-  map_users    = "${var.map_users}"
-  map_users_count = "${length(var.map_users)}"
+  map_users    = "${local.map_users}"
+  map_users_count = "${length(local.map_users)}"
 
-  map_accounts = "${var.map_accounts}"
-  map_accounts_count = "${length(var.map_accounts)}"
+  map_accounts = "${local.map_accounts}"
+  map_accounts_count = "${length(local.map_accounts)}"
 }

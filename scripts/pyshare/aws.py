@@ -30,7 +30,7 @@ from .ssh_utils import NDLASSHTunnel, get_running_ec2_instances, format_server_l
 from .Terraform import TerraformOutput, TerraformWorkspace
 from . import grafana
 from . import docker_version
-from .kubectl import Secrets, ConfigMaps
+from .kubectl import Secrets as K8SSecrets, ConfigMaps, Pods
 
 
 def _remote_env_folders():
@@ -203,6 +203,8 @@ def _call_terraform_on_env(command, env_name, new_components):
                 milestone_message("Aborted altering of {}".format(env_name))
                 return
 
+        os.environ["AWS_DEFAULT_REGION"] = "eu-central-1"
+
         with AWSClient(env_name) as client:
             _make_sure_env_variables_are_set()
             _initialize_local_state(env_name)
@@ -221,7 +223,7 @@ def _call_terraform_on_env(command, env_name, new_components):
             if command in ["plan", "apply"]:
                 _generate_lambda_function_zip_files()
 
-            with TerraformWorkspace.in_workspace(settings.terraform_env_dir, env_name):
+            with TerraformWorkspace.in_workspace(settings.terraform_env_dir(env_name), env_name):
                 info_message("Current workspace: {}".format(TerraformWorkspace.current_workspace()))
                 call(shlex.split("terraform get"))
 
@@ -386,10 +388,10 @@ def _prepare_secrets(env_name, db_secrets, monitoring_secrets):
     def new__prepare_secrets(env_name, db_secrets):
         for secret in db_secrets:
             secret_name = "{}-database".format(secret["component_name"])
-            Secrets(env_name).apply(secret_name, secret["secrets"])
+            K8SSecrets(env_name).apply(secret_name, secret["secrets"])
 
     def old__prepare_secrets(env_name, db_secrets, monitoring_secrets):
-        component_secrets = _prepare_component_secrets(env_name)
+        component_secrets = _old_prepare_component_secrets(env_name)
         component_names = set(
             list(db_secrets.keys()) + list(component_secrets.keys()) + list(monitoring_secrets.keys()))
 
@@ -492,11 +494,11 @@ def _prepare_databases(env_name):
         return old__prepare_databases(env_name)
 
 
-def _prepare_component_secrets(env_name):
+def _old_prepare_component_secrets(env_name):
     component_secrets_properties = {}
     cprint("\nPreparing component secrets", attrs=["bold"])
 
-    for component_name, component_secrets in Secrets(env_name).get_secrets():
+    for component_name, component_secrets in Secrets().get_secrets():
         env_key = env_name if env_name in component_secrets else "test"
         component_secrets_properties[component_name] = component_secrets[env_key]
 
@@ -504,18 +506,38 @@ def _prepare_component_secrets(env_name):
 
 
 def _setup_api_gateway(env_name):
-    cprint("\nPreparing api-gateway", attrs=['bold'])
-    endpoints = TerraformOutput(env_name).endpoints()
-    try:
-        with NDLASSHTunnel(env_name, "api-gateway", "localhost", 8001) as tunnel:
-            api_gateway = ApiGateway(env_name, tunnel)
-            Consumers(env_name, api_gateway).setup_consumers()
-            Consumers(env_name, api_gateway).setup_anonymous_access()
-            Routing(env_name, api_gateway, endpoints=endpoints).setup_routing()
-    except:
-        error_message('Could not set up api-gateway correctly. This means the env will not work properly. Aborting...')
-        raise
+    def _new__setup_api_gateway(env_name):
+        try:
+            with Pods.PortForward(env_name, "api-gateway", 8001) as tunnel:
+                api_gateway = ApiGateway(env_name, tunnel)
 
+                consumers = Consumers(env_name, api_gateway)
+                consumers.setup_consumers()
+                consumers.setup_anonymous_access()
+
+                endpoints = TerraformOutput(env_name).endpoints()
+                Routing(env_name, api_gateway, endpoints=endpoints).setup_routing()
+        except:
+            error_message("Could not set up api-gateway correctly. This means the env will not work properly. Aborting...")
+            raise
+
+    def _old__setup_api_gateway(env_name):
+        cprint("\nPreparing api-gateway", attrs=['bold'])
+        endpoints = TerraformOutput(env_name).endpoints()
+        try:
+            with NDLASSHTunnel(env_name, "api-gateway", "localhost", 8001) as tunnel:
+                api_gateway = ApiGateway(env_name, tunnel)
+                Consumers(env_name, api_gateway).setup_consumers()
+                Consumers(env_name, api_gateway).setup_anonymous_access()
+                Routing(env_name, api_gateway, endpoints=endpoints).setup_routing()
+        except:
+            error_message('Could not set up api-gateway correctly. This means the env will not work properly. Aborting...')
+            raise
+
+    if settings.env_is_k8s_enabled(env_name):
+        return _new__setup_api_gateway(env_name)
+    else:
+        return _old__setup_api_gateway(env_name)
 
 def _validate_args(args, available_commands):
     if args.command not in available_commands:

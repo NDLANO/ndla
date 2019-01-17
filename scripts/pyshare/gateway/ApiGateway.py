@@ -184,17 +184,17 @@ class ApiGateway(object):
         Kubectl.apply(migration_job)
 
         job = None
-        for _ in range(10):
+        for _ in range(120):
             job = Jobs(environment).get(job_name) or {}
             if not job.get("succeeded"):
                 time.sleep(0.5)
                 continue
 
         if not job:
-            raise Exception("Migration job with nae {} probably failed.".format(job_name))
+            raise Exception("Migration job with name {} probably failed.".format(job_name))
 
-        pod_nam = next(iter([pod["name"] for pod in Pods(environment).get() if pod["name"].startswith(job_name)]))
-        print(Logs(environment).get(pod_nam))
+        pod_name = next(iter([pod["name"] for pod in Pods(environment).get() if pod["name"].startswith(job_name)]))
+        print(Logs(environment).get(pod_name))
         print(Jobs(environment).delete(job_name))
 
     def _run_local_kong_migrations(self, environment, version):
