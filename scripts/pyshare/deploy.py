@@ -104,16 +104,17 @@ def _deploy_to_server(component_info, skip_pact_verification):
         }
     }
 
-    aws_username = AWSClient().get_current_user().get("User", {}).get("UserName", "unknown")
-    response = AWSClient().codedeploy.create_deployment(
-        applicationName="%s.%s" % (component_info.environment, component_name),
-        deploymentGroupName="{}.{}".format(component_info.environment, component_name),
-        revision=revision,
-        description=aws_username)
+    aws_username = AWSClient.get_current_user().get("User", {}).get("UserName", "unknown")
+    with AWSClient(component_info.environment) as client:
+        response = client.codedeploy.create_deployment(
+            applicationName="%s.%s" % (component_info.environment, component_name),
+            deploymentGroupName="{}.{}".format(component_info.environment, component_name),
+            revision=revision,
+            description=aws_username)
 
-    if response['ResponseMetadata']['HTTPStatusCode'] != 200:
-        milestone_message("Deployment failed!")
-        return
+        if response['ResponseMetadata']['HTTPStatusCode'] != 200:
+            milestone_message("Deployment failed!")
+            return
 
     milestone_message("Deployment id: %s" % response['deploymentId'])
 

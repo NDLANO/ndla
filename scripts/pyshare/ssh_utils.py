@@ -1,5 +1,6 @@
 import json
 import signal
+import traceback
 import random
 import os
 import socket
@@ -11,6 +12,8 @@ import paramiko
 import getpass
 import datetime
 import pytz
+from .kubectl import Kubectl, Pods
+from .ndla_utils import random_string
 
 tabulate.PRESERVE_WHITESPACE = True
 _serverlist_file = "/tmp/ndlaservers"
@@ -18,21 +21,21 @@ _serverlist_file = "/tmp/ndlaservers"
 
 def get_running_ec2_instances(env):
     servers = []
-    AWSClient().login(env)
-    instances = AWSClient().ec2_resource.instances.filter(
-        Filters=[{"Name": "instance-state-name", "Values": ["running"]}])
+    with AWSClient(env, "eu-central-1") as client:
+        instances = client.ec2_resource.instances.filter(
+            Filters=[{"Name": "instance-state-name", "Values": ["running"]}])
 
-    for instance in instances:
-        instance_tags = getattr(instance, "tags") or []
-        tags = {k: v for k, v in [(x["Key"].lower(), x["Value"]) for x in instance_tags]}
-        if tags.get("environment", "unknown") != env:
-            continue
-        servers.append({
-            "name": tags["name"],
-            "instance": instance,
-        })
+        for instance in instances:
+            instance_tags = getattr(instance, "tags") or []
+            tags = {k: v for k, v in [(x["Key"].lower(), x["Value"]) for x in instance_tags]}
+            if tags.get("environment", "unknown") != env:
+                continue
+            servers.append({
+                "name": tags["name"],
+                "instance": instance,
+            })
 
-    return servers
+        return servers
 
 
 def format_server_list(servers):
@@ -240,6 +243,32 @@ class NDLASSHTunnel(NDLASSHMultiTunnel):
                                     server_number,
                                     force_update)
 
+
+class PortForward:
+    def __init__(self, env, remote_host, remote_port, local_port):
+        self.remote_host = remote_host
+        self.remote_port = remote_port
+        self.local_port = local_port
+        self.local_host = "localhost"
+        self.pod_port = 4444
+        self.env = env
+
+        pod_name = "port-forward-{}".format(random_string(5).lower())
+        command = "socat TCP-LISTEN:{proxy_port},fork TCP:{rmt_host}:{rmt_port}".format(proxy_port=self.pod_port, rmt_host=self.remote_host, rmt_port=self.remote_port)
+        self.pod_name = Kubectl(self.env).run(pod_name, "alpine/socat", command)
+
+    def __enter__(self):
+        self.p = Pods(self.env).port_forward(self.local_port, self.pod_name, self.pod_port)
+        self.status = self.p.stdout.read(70)
+        return self
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        if exc_type and exc_val and exc_tb:
+            traceback.print_tb(exc_tb)
+            print(exc_val)
+
+        self.p.kill()
+        Pods(self.env).delete(self.pod_name)
 
 class SFTPClient:
     """Returns an instance of paramiko SFTPClient: http://docs.paramiko.org/en/2.0/api/sftp.html#paramiko.sftp_client.SFTPClient"""

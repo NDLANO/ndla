@@ -3,6 +3,7 @@ import subprocess
 import os
 
 from . import ndla_settings as settings
+from .ndla_utils import cd
 
 
 class TerraformOutput(object):
@@ -12,26 +13,70 @@ class TerraformOutput(object):
         self.env = env
 
     def _all(self):
-        output_dict = {}
-        with TerraformWorkspace.in_workspace(settings.terraform_env_dir, self.env):
-            cmd = subprocess.Popen("terraform state pull", shell=True, stdout=subprocess.PIPE)
-            state = json.load(cmd.stdout)
+        def new_all(self):
+            output_dict = {}
+            with cd(os.path.join(settings.terraform_env_dir(self.env), self.env)):
+                cmd = subprocess.Popen("terraform state pull", shell=True, stdout=subprocess.PIPE)
+                state = json.load(cmd.stdout)
 
-            output_list = list(map(self.outputs_from_module, list(filter(self.is_root_module, state["modules"]))))
-            root_outputs = output_list[0] if len(output_list) == 1 else {}
+                for module in filter(self.is_root_module, state["modules"]):
+                    for output_key in module["outputs"].keys():
+                        tf_path = "{path}.{key}".format(path=".".join(module["path"]), key=output_key)
+                        output_dict[tf_path] = {
+                            "module_name": module["path"][-1],
+                            "value": module["outputs"].get(output_key, {}).get("value")
+                        }
 
-            for key in list(root_outputs.keys()):
-                output_dict[key] = root_outputs.get(key).get("value")
+            return output_dict
 
-        return output_dict
+        def old_all(self):
+            output_dict = {}
+            with TerraformWorkspace.in_workspace(settings.terraform_env_dir(self.env), self.env):
+                cmd = subprocess.Popen("terraform state pull", shell=True, stdout=subprocess.PIPE)
+                state = json.load(cmd.stdout)
+
+                output_list = list(map(self.outputs_from_module, list(filter(self.is_root_module, state["modules"]))))
+                root_outputs = output_list[0] if len(output_list) == 1 else {}
+
+                for key in list(root_outputs.keys()):
+                    output_dict[key] = root_outputs.get(key).get("value")
+
+            return output_dict
+
+        if settings.env_is_k8s_enabled(self.env):
+            return new_all(self)
+        else:
+            return old_all(self)
 
     def get(self, variable):
         return self._all().get(variable)
 
     def databases(self):
-        return {key: value for key, value in list(self._all().items()) if
-                "postgres" in key and len(value.get('database', "")) > 0}
+        def new_databases():
+            key = "root.{}.postgres_configs".format(self.env)
+            return self._all().get(key, {}).get("value")
 
+        def old_databases():
+            return {key: value for key, value in list(self._all().items()) if
+                    "postgres" in key and len(value.get('database', "")) > 0}
+
+        if settings.env_is_k8s_enabled(self.env):
+            return new_databases()
+        else:
+            return old_databases()
+
+    def elasticsearch_endpoints(self):
+        all = self._all()
+
+        region_key = "root.{}.aws_region".format(self.env)
+        es_key = "root.{}.elasticsearch_hostnames".format(self.env)
+
+        return {
+            "region": all[region_key]["value"],
+            "endpoints": all.get(es_key, {}).get("value")
+        }
+
+    # TODO - this is different in the new kubernetes terraform setup
     def endpoints(self):
         return {key.replace("-endpoint", ""): "http://{}".format(value) for key, value in list(self._all().items()) if
                 "endpoint" in key and len(value) > 0}
@@ -39,14 +84,24 @@ class TerraformOutput(object):
     def grafana(self):
         return {key: value for key, value in list(self._all().items()) if "grafana_access" in key and len(value) > 0}
 
-    @staticmethod
-    def is_root_module(module):
-        path = module["path"]
-        return len(path) == 1 and path[0] == "root"
+    def is_root_module(self, module):
+        def new_is_root_module(module):
+            path = module["path"]
+            return len(path) <= 3
+
+        def old_is_root_module(module):
+            path = module["path"]
+            return len(path) == 1 and path[0] == "root"
+
+        if settings.env_is_k8s_enabled(self.env):
+            return new_is_root_module(module)
+        else:
+            return old_is_root_module(module)
 
     @staticmethod
     def outputs_from_module(x):
         return x["outputs"]
+
 
 class TerraformWorkspace:
     @staticmethod
@@ -72,10 +127,10 @@ class TerraformWorkspace:
         return cmd.returncode == 0
 
     @staticmethod
-    def workspaces(terraform_dir=None):
+    def workspaces(env, terraform_dir=None):
         old_path = os.getcwd()
         if terraform_dir:
-            os.chdir(settings.terraform_env_dir)
+            os.chdir(settings.terraform_env_dir(env))
 
         cmd = subprocess.Popen("terraform workspace list", shell=True, stdout=subprocess.PIPE)
 

@@ -1,0 +1,138 @@
+locals {
+  aws_region = "${var.aws_region}"
+  cluster_name = "${var.env_name}-eks-cluster"
+  kubeconfig_filename = "kubeconfig-${var.env_name}"
+
+  vpc_name = "${var.env_name}-vpc"
+  default_domain_name = "${var.env_name}.api.ndla.no"
+  domain_name = "${var.domain_name != "" ? var.domain_name : local.default_domain_name}"
+
+  // https://docs.aws.amazon.com/general/latest/gr/rande.html
+  elb_route_53_zone_ids = {
+    "eu-west-1" = "Z32O12XQLNTSW2"
+  }
+
+  # Additional IAM users to add to the k8s aws-auth configmap.
+  map_users = [
+    {
+      user_arn = "arn:aws:iam::784120951859:user/hennar"
+      username = "hennar",
+      group = "system:masters"
+    },
+    {
+      user_arn = "arn:aws:iam::784120951859:user/jonnat"
+      username = "jonnat",
+      group = "system:masters"
+    },
+    {
+      user_arn = "arn:aws:iam::784120951859:user/christian.peter"
+      username = "christian.peter",
+      group = "system:masters"
+    },
+    {
+      user_arn = "arn:aws:iam::784120951859:user/gv"
+      username = "gv",
+      group = "system:masters"
+    },
+    {
+      user_arn = "arn:aws:iam::784120951859:user/oma"
+      username = "oma",
+      group = "system:masters"
+    },
+    {
+      user_arn = "arn:aws:iam::784120951859:user/tale"
+      username = "tale",
+      group = "system:masters"
+    },
+    {
+      user_arn = "arn:aws:iam::784120951859:user/torgeha"
+      username = "torgeha",
+      group = "system:masters"
+    },
+    {
+      user_arn = "arn:aws:iam::784120951859:user/sebjar"
+      username = "sebjar",
+      group = "system:masters"
+    }
+  ]
+
+  # Additional AWS account numbers to add to the aws-auth configmap.
+  map_accounts = [
+    "784120951859"
+  ]
+
+}
+
+// https://github.com/terraform-providers/terraform-provider-aws/issues/5218
+resource "aws_iam_service_linked_role" "es" {
+  aws_service_name = "es.amazonaws.com"
+}
+
+resource "local_file" "kubeconfig" {
+  filename = "${local.kubeconfig_filename}"
+  content = "${module.eks.kubeconfig}"
+}
+
+provider "aws" {
+  region = "${local.aws_region}"
+}
+
+provider "kubernetes" {
+  config_path = "${local.kubeconfig_filename}"
+}
+
+resource "kubernetes_config_map" "common" {
+  metadata {
+    name = "common"
+  }
+
+  data {
+    NDLA_ENVIRONMENT = "${var.env_name}"
+  }
+}
+
+module "vpc" {
+  source  = "terraform-aws-modules/vpc/aws"
+  version = "1.49.0"
+
+  name = "${local.vpc_name}"
+  cidr = "10.0.0.0/16"
+
+  azs             = "${var.vpc_availabilitie_zones}"
+  private_subnets = ["10.0.1.0/24", "10.0.2.0/24", "10.0.3.0/24"]
+  public_subnets  = ["10.0.101.0/24", "10.0.102.0/24", "10.0.103.0/24"]
+
+  assign_generated_ipv6_cidr_block = true
+
+  enable_nat_gateway = true
+  enable_vpn_gateway = false
+
+  tags = {
+    Terraform = "true"
+    Environment = "${var.env_name}"
+    // See this for an explaination of why we need this tag
+    // https://docs.aws.amazon.com/eks/latest/userguide/network_reqs.html
+    "kubernetes.io/cluster/${local.cluster_name}" = "shared"
+  }
+
+  private_subnet_tags = {
+    "kubernetes.io/role/internal-elb" = 1
+  }
+}
+
+module "eks" {
+  source       = "terraform-aws-modules/eks/aws"
+  version      = "2.0"
+
+  cluster_name = "${local.cluster_name}"
+  kubeconfig_name = "${var.env_name}"
+  subnets      = "${concat(module.vpc.private_subnets, module.vpc.public_subnets)}"
+  tags         = {Environment = "${var.env_name}"}
+  vpc_id       = "${module.vpc.vpc_id}"
+
+  map_users    = "${local.map_users}"
+  map_users_count = "${length(local.map_users)}"
+
+  map_accounts = "${local.map_accounts}"
+  map_accounts_count = "${length(local.map_accounts)}"
+}

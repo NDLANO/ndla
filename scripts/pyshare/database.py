@@ -44,10 +44,10 @@ class Database(object):
         self.__close_connection(conn, cur)
         return user_created
 
-    def alter_password(self, new_password):
+    def alter_password(self, user, new_password):
         conn, cur = self.__connect()
 
-        cur.execute("ALTER USER {} WITH PASSWORD '{}';".format(self.user, new_password))
+        cur.execute("ALTER USER {} WITH PASSWORD '{}';".format(user, new_password))
         conn.commit()
 
         self.__close_connection(conn, cur)

@@ -128,6 +128,8 @@ def run_remote(command, host_string):
 def password_with_length(length):
     return ''.join(random.choice(string.ascii_letters + string.digits) for _ in list(range(length)))
 
+def random_string(length):
+    return password_with_length(length)
 
 def fail_with_message(message):
     print(colored(">>> {}".format(message), "red"))
@@ -311,6 +313,6 @@ def print_bullet_list(lst, stream=sys.stdout, bullet_string="* ", depth=0):
         print(bullet_point, file=stream)
 
 def confirm(msg, default=False):
-    default_str = "y" if default else "n"
-    res = input("{msg} [y/N]({default}): ".format(msg=msg, default=default_str)).lower()
+    default_str = "Y/n" if default else "y/N"
+    res = input("{msg} [{default}]: ".format(msg=msg, default=default_str)).lower()
     return res == "yes" or res == "y" or default

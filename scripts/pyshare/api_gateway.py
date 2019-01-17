@@ -6,6 +6,8 @@ from .ndla_utils import milestone_message, error_message, env_folders, autocompl
 from .ssh_utils import NDLASSHTunnel
 from .Terraform import TerraformOutput
 from .gateway import Consumers, Routing, ApiGateway
+from .kubectl import Pods
+
 
 class Mocktunnel:
     def __init__(self):
@@ -14,71 +16,164 @@ class Mocktunnel:
 
 
 def routing(args):
-    env_name = args.env
-    milestone_message("Setting up routing for environment {}".format(env_name))
+    def new_routing(args):
+        env_name = args.env
+        milestone_message("Setting up routing for environment {}".format(env_name))
 
-    if env_name == settings.local_environment:
-        Routing(args.env, ApiGateway(args.env, Mocktunnel())).setup_routing()
+        if env_name == settings.local_environment:
+            Routing(args.env, ApiGateway(args.env, Mocktunnel())).setup_routing()
+        else:
+            endpoints = TerraformOutput(env_name).endpoints()
+            try:
+                with Pods.PortForward(env_name, "api-gateway", 8001) as tunnel:
+                    Routing(env_name, ApiGateway(env_name, tunnel), endpoints).setup_routing()
+            except:
+                error_message(
+                    'Could not set up api-gateway correctly. This means the env will not work properly. Aborting...')
+                raise
+
+    def old_routing(args):
+        env_name = args.env
+        milestone_message("Setting up routing for environment {}".format(env_name))
+
+        if env_name == settings.local_environment:
+            Routing(args.env, ApiGateway(args.env, Mocktunnel())).setup_routing()
+        else:
+            endpoints = TerraformOutput(env_name).endpoints()
+            try:
+                with NDLASSHTunnel(env_name, "api-gateway", "localhost", 8001) as tunnel:
+                    Routing(env_name, ApiGateway(env_name, tunnel), endpoints).setup_routing()
+            except:
+                error_message(
+                    'Could not set up api-gateway correctly. This means the env will not work properly. Aborting...')
+                raise
+
+    if settings.env_is_k8s_enabled(args.env):
+        return new_routing(args)
     else:
-        endpoints = TerraformOutput(env_name).endpoints()
-        try:
-            with NDLASSHTunnel(env_name, "api-gateway", "localhost", 8001) as tunnel:
-                Routing(env_name, ApiGateway(env_name, tunnel), endpoints).setup_routing()
-        except:
-            error_message('Could not set up api-gateway correctly. This means the env will not work properly. Aborting...')
-            raise
+        return old_routing(args)
 
 
 def consumers(args):
-    env_name = args.env
-    milestone_message("Setting up consumers for environment {}".format(env_name))
+    def new_consumers(args):
+        env_name = args.env
+        milestone_message("Setting up consumers for environment {}".format(env_name))
 
-    if env_name == settings.local_environment:
-        consumers = Consumers(env_name, ApiGateway(args.env, Mocktunnel()))
-        consumers.setup_consumers()
-        consumers.setup_anonymous_access()
+        if env_name == settings.local_environment:
+            consumers = Consumers(env_name, ApiGateway(args.env, Mocktunnel()))
+            consumers.setup_consumers()
+            consumers.setup_anonymous_access()
+        else:
+            try:
+                with Pods.PortForward(env_name, "api-gateway", 8001) as tunnel:
+                    consumers = Consumers(env_name, ApiGateway(env_name, tunnel))
+                    consumers.setup_consumers()
+                    consumers.setup_anonymous_access()
+            except:
+                error_message(
+                    'Could not set up api-gateway consumers correctly. This means the env will not work properly. Aborting...')
+                raise
+
+    def old_consumers(args):
+        env_name = args.env
+        milestone_message("Setting up consumers for environment {}".format(env_name))
+
+        if env_name == settings.local_environment:
+            consumers = Consumers(env_name, ApiGateway(args.env, Mocktunnel()))
+            consumers.setup_consumers()
+            consumers.setup_anonymous_access()
+        else:
+            try:
+                with NDLASSHTunnel(env_name, "api-gateway", "localhost", 8001) as tunnel:
+                    consumers = Consumers(env_name, ApiGateway(env_name, tunnel))
+                    consumers.setup_consumers()
+                    consumers.setup_anonymous_access()
+            except:
+                error_message(
+                    'Could not set up api-gateway consumers correctly. This means the env will not work properly. Aborting...')
+                raise
+
+    if settings.env_is_k8s_enabled(args.env):
+        return new_consumers(args)
     else:
-        try:
-            with NDLASSHTunnel(env_name, "api-gateway", "localhost", 8001) as tunnel:
-                consumers = Consumers(env_name, ApiGateway(env_name, tunnel))
-                consumers.setup_consumers()
-                consumers.setup_anonymous_access()
-        except:
-            error_message('Could not set up api-gateway consumers correctly. This means the env will not work properly. Aborting...')
-            raise
+        return old_consumers(args)
+
 
 def configure(args):
     milestone_message("Configure api-gateway")
     consumers(args)
     routing(args)
 
+
 def print_config(args):
-    env_name = args.env
-    milestone_message("Printing current config for environment {}".format(env_name))
-    if env_name == settings.local_environment:
-        Consumers(env_name, ApiGateway(args.env, Mocktunnel())).print_consumers(args.pretty)
-        Routing(args.env, ApiGateway(args.env, Mocktunnel())).print_routing(args.pretty)
+    def new_print_config(args):
+        env_name = args.env
+        milestone_message("Printing current config for environment {}".format(env_name))
+        if env_name == settings.local_environment:
+            Consumers(env_name, ApiGateway(args.env, Mocktunnel())).print_consumers(args.pretty)
+            Routing(args.env, ApiGateway(args.env, Mocktunnel())).print_routing(args.pretty)
+        else:
+            endpoints = TerraformOutput(env_name).endpoints()
+            try:
+                with Pods.PortForward(env_name, "api-gateway", 8001) as tunnel:
+                    Consumers(env_name, ApiGateway(env_name, tunnel)).print_consumers(args.pretty)
+                    Routing(env_name, ApiGateway(env_name, tunnel), endpoints).print_routing(args.pretty)
+            except:
+                error_message('Could not print info from api-gateway correctly. Aborting...')
+                raise
+
+    def old_print_config(args):
+        env_name = args.env
+        milestone_message("Printing current config for environment {}".format(env_name))
+        if env_name == settings.local_environment:
+            Consumers(env_name, ApiGateway(args.env, Mocktunnel())).print_consumers(args.pretty)
+            Routing(args.env, ApiGateway(args.env, Mocktunnel())).print_routing(args.pretty)
+        else:
+            endpoints = TerraformOutput(env_name).endpoints()
+            try:
+                with NDLASSHTunnel(env_name, "api-gateway", "localhost", 8001) as tunnel:
+                    Consumers(env_name, ApiGateway(env_name, tunnel)).print_consumers(args.pretty)
+                    Routing(env_name, ApiGateway(env_name, tunnel), endpoints).print_routing(args.pretty)
+            except:
+                error_message('Could not print info from api-gateway correctly. Aborting...')
+                raise
+
+    if settings.env_is_k8s_enabled(args.env):
+        return new_print_config(args)
     else:
-        endpoints = TerraformOutput(env_name).endpoints()
-        try:
-            with NDLASSHTunnel(env_name, "api-gateway", "localhost", 8001) as tunnel:
-                Consumers(env_name, ApiGateway(env_name, tunnel)).print_consumers(args.pretty)
-                Routing(env_name, ApiGateway(env_name, tunnel), endpoints).print_routing(args.pretty)
-        except:
-            error_message('Could not print info from api-gateway correctly. Aborting...')
-            raise
+        return old_print_config(args)
+
 
 def migrate(args):
-    env_name = args.env
-    if env_name == settings.local_environment:
-        ApiGateway(args.env, Mocktunnel()).migrate(env_name, args.force)
+    def new_migrate(args):
+        env_name = args.env
+        if env_name == settings.local_environment:
+            ApiGateway(args.env, Mocktunnel()).migrate(env_name, args.force)
+        else:
+            try:
+                with Pods.PortForward(env_name, "api-gateway", 8001) as tunnel:
+                    ApiGateway(env_name, tunnel).migrate(env_name, args.force)
+            except:
+                error_message('Could not migrate api-gateway correctly. Aborting...')
+                raise
+
+    def old_migrate(args):
+        env_name = args.env
+        if env_name == settings.local_environment:
+            ApiGateway(args.env, Mocktunnel()).migrate(env_name, args.force)
+        else:
+            try:
+                with NDLASSHTunnel(env_name, "api-gateway", "localhost", 8001) as tunnel:
+                    ApiGateway(env_name, tunnel).migrate(env_name, args.force)
+            except:
+                error_message('Could not migrate api-gateway correctly. Aborting...')
+                raise
+
+    if settings.env_is_k8s_enabled(args.env):
+        return new_migrate(args)
     else:
-        try:
-            with NDLASSHTunnel(env_name, "api-gateway", "localhost", 8001) as tunnel:
-                ApiGateway(env_name, tunnel).migrate(env_name, args.force)
-        except:
-            error_message('Could not migrate api-gateway correctly. Aborting...')
-            raise
+        return old_migrate(args)
+
 
 def main(main_args):
     available_commands = {'routing': routing,

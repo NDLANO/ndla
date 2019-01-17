@@ -14,21 +14,21 @@ from .ssh_utils import NDLASSHTunnel
 def setup_tunnel(env_name, server, server_number):
     milestone_message("Setting up tunnel to server {} at {} for environment {}".format(server["name"], server["private_ip"], env_name))
 
-    AWSClient().login(env_name)
-    try:
-        with NDLASSHTunnel(env_name, server["name"], "localhost", 80, server_number) as tunnel:
-            print("Open browser at address http://{}:{}/monitoring to view javamelody data.".format(tunnel.local_bind_address, tunnel.local_bind_port))
-            print("Use ctrl-c to disconnect tunnel.")
-            tunnel.process.wait()
+    with AWSClient(env_name):
+        try:
+            with NDLASSHTunnel(env_name, server["name"], "localhost", 80, server_number) as tunnel:
+                print("Open browser at address http://{}:{}/monitoring to view javamelody data.".format(tunnel.local_bind_address, tunnel.local_bind_port))
+                print("Use ctrl-c to disconnect tunnel.")
+                tunnel.process.wait()
 
-    except requests.exceptions.Timeout:
-        error_message('Connection to server timed out')
-        raise
-    except requests.exceptions.ConnectionError:
-        error_message('Failed to reach server')
-        raise
-    except:
-        milestone_message('Closed tunnel to remote server.')
+        except requests.exceptions.Timeout:
+            error_message('Connection to server timed out')
+            raise
+        except requests.exceptions.ConnectionError:
+            error_message('Failed to reach server')
+            raise
+        except:
+            milestone_message('Closed tunnel to remote server.')
 
 
 def main(args):

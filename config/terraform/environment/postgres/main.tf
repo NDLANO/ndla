@@ -42,6 +42,7 @@ resource "aws_security_group" "postgres" {
   name = "data.${var.env_name}-${var.component_name}.ndla"
   description = "data.${var.env_name}-${var.component_name}.ndla"
   vpc_id = "${var.vpc_id}"
+
   tags {
     Customer = "NDLA"
     Environment = "${var.env_name}"
