@@ -353,6 +353,10 @@ clients:
         - grant_api: ndla_system
       test:
         - grant_api: ndla_system
+        - grant_api: https://ndla-test.eu.auth0.com/api/v2/
+          scope:
+          - read:users
+          - read:user_idp_tokens
 
   learningpath-frontend:
     name: learningpath-frontend
