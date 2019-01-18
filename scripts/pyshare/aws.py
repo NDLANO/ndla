@@ -129,11 +129,10 @@ def _initialize_local_state(env_name):
                   "-backend-config=encrypt=true",
                   ])
 
-        if env_name not in TerraformWorkspace.workspaces(settings.terraform_env_dir):
-            if not confirm("Workspace '{}' does not exist. Would you like to create it?".format(env_name),
-                           default=False):
-                sys.exit(1)
-            TerraformWorkspace.new_workspace(settings.terraform_env_dir, env_name)
+            if env_name not in TerraformWorkspace.workspaces(settings.terraform_env_dir):
+                if not confirm("Workspace '{}' does not exist. Would you like to create it?".format(env_name), default=False):
+                    sys.exit(1)
+                TerraformWorkspace.new_workspace(settings.terraform_env_dir, env_name)
 
     if settings.env_is_k8s_enabled(env_name):
         return new__initialize_local_state(env_name)
