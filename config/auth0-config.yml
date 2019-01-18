@@ -349,8 +349,16 @@ clients:
     grants:
       prod:
         - grant_api: ndla_system
+        - grant_api: https://ndla.eu.auth0.com/api/v2/
+          scope:
+          - read:users
+          - read:user_idp_tokens
       staging:
         - grant_api: ndla_system
+        - grant_api: https://ndla-staging.eu.auth0.com/api/v2/
+          scope:
+            - read:users
+            - read:user_idp_tokens
       test:
         - grant_api: ndla_system
         - grant_api: https://ndla-test.eu.auth0.com/api/v2/
