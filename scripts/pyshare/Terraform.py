@@ -3,7 +3,7 @@ import subprocess
 import os
 
 from . import ndla_settings as settings
-from .ndla_utils import cd
+from .ndla_utils import cd, warning_message
 
 
 class TerraformOutput(object):
@@ -13,7 +13,7 @@ class TerraformOutput(object):
         self.env = env
 
     def _all(self):
-        def new_all(self):
+        def new_all():
             output_dict = {}
             with cd(os.path.join(settings.terraform_env_dir(self.env), self.env)):
                 cmd = subprocess.Popen("terraform state pull", shell=True, stdout=subprocess.PIPE)
@@ -29,7 +29,7 @@ class TerraformOutput(object):
 
             return output_dict
 
-        def old_all(self):
+        def old_all():
             output_dict = {}
             with TerraformWorkspace.in_workspace(settings.terraform_env_dir(self.env), self.env):
                 cmd = subprocess.Popen("terraform state pull", shell=True, stdout=subprocess.PIPE)
@@ -44,9 +44,9 @@ class TerraformOutput(object):
             return output_dict
 
         if settings.env_is_k8s_enabled(self.env):
-            return new_all(self)
+            return new_all()
         else:
-            return old_all(self)
+            return old_all()
 
     def get(self, variable):
         return self._all().get(variable)
@@ -76,10 +76,19 @@ class TerraformOutput(object):
             "endpoints": all.get(es_key, {}).get("value")
         }
 
-    # TODO - this is different in the new kubernetes terraform setup
     def endpoints(self):
-        return {key.replace("-endpoint", ""): "http://{}".format(value) for key, value in list(self._all().items()) if
-                "endpoint" in key and len(value) > 0}
+        def old_endpoints():
+            return {key.replace("-endpoint", ""): "http://{}".format(value) for key, value in list(self._all().items()) if
+                    "endpoint" in key and len(value) > 0}
+
+        def new_endpoints():
+            warning_message("Since kubernetes setup requires no infrastructure setup for standalone components, endpoints should be generated from services rather than terraform.")
+            return {}
+
+        if settings.env_is_k8s_enabled(self.env):
+            return new_endpoints()
+        else:
+            return old_endpoints()
 
     def grafana(self):
         return {key: value for key, value in list(self._all().items()) if "grafana_access" in key and len(value) > 0}

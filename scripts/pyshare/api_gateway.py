@@ -23,10 +23,9 @@ def routing(args):
         if env_name == settings.local_environment:
             Routing(args.env, ApiGateway(args.env, Mocktunnel())).setup_routing()
         else:
-            endpoints = TerraformOutput(env_name).endpoints()
             try:
                 with Pods.PortForward(env_name, "api-gateway", 8001) as tunnel:
-                    Routing(env_name, ApiGateway(env_name, tunnel), endpoints).setup_routing()
+                    Routing(env_name, ApiGateway(env_name, tunnel)).setup_routing()
             except:
                 error_message(
                     'Could not set up api-gateway correctly. This means the env will not work properly. Aborting...')

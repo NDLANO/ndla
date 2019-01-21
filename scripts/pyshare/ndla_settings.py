@@ -37,9 +37,10 @@ snapshot_tag = "SNAPSHOT"
 latest_tag = "latest"
 local_environment = "local"
 production_environment = "prod"
-ndla_allowed_hosts = ["*.ndla.no", "api-gateway.ndla-local"]
-local_allowed_hosts = ["localhost", "local.ndla.no", "api-gateway.ndla-local"]
+ndla_allowed_hosts = ["*.ndla.no", "api-gateway.ndla-local", "api-gateway"]
+local_allowed_hosts = ["localhost", "local.ndla.no", "api-gateway.ndla-local", "api-gateway"]
 route53_top_domain = "api.ndla.no."
+kubernetes_domain = "default.svc.cluster.local"
 
 s3_bucket_codedeploy_name = "codedeploy.releases.ndla"
 s3_bucket_terraform_state_files_name = "terraform-state-files.ndla"
