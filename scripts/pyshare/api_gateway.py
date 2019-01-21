@@ -112,11 +112,10 @@ def print_config(args):
             Consumers(env_name, ApiGateway(args.env, Mocktunnel())).print_consumers(args.pretty)
             Routing(args.env, ApiGateway(args.env, Mocktunnel())).print_routing(args.pretty)
         else:
-            endpoints = TerraformOutput(env_name).endpoints()
             try:
                 with Pods.PortForward(env_name, "api-gateway", 8001) as tunnel:
                     Consumers(env_name, ApiGateway(env_name, tunnel)).print_consumers(args.pretty)
-                    Routing(env_name, ApiGateway(env_name, tunnel), endpoints).print_routing(args.pretty)
+                    Routing(env_name, ApiGateway(env_name, tunnel)).print_routing(args.pretty)
             except:
                 error_message('Could not print info from api-gateway correctly. Aborting...')
                 raise
