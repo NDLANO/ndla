@@ -1,16 +1,11 @@
 terraform {
-  required_version = "= 0.11.10"
+  required_version = "= 0.11.11"
   backend "s3" {
     bucket = "terraform-state-files.ndla"
     key = "kubernetes/k8s_test-terraform.tfstate"
     region = "eu-central-1"
     encrypt = true
   }
-}
-
-locals {
-  env_name = "k8s_test"
-  aws_region = "eu-west-1"
 }
 
 data "terraform_remote_state" "tfstate_files" {
@@ -22,4 +17,3 @@ data "terraform_remote_state" "tfstate_files" {
     encrypt = true
   }
 }
-

@@ -423,7 +423,7 @@ def _prepare_configmaps(env_name):
         config_name = "{}-search".format(component_name)
         config = {
             "SEARCH_REGION": region,
-            "SEARCH_SERVER": endpoints[component_name],
+            "SEARCH_SERVER": "http://{}".format(endpoints[component_name]),
         }
         ConfigMaps(env_name).apply(config_name, config)
 

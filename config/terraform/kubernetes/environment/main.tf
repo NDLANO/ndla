@@ -5,7 +5,9 @@ locals {
 
   vpc_name = "${var.env_name}-vpc"
   default_domain_name = "${var.env_name}.api.ndla.no"
-  domain_name = "${var.domain_name != "" ? var.domain_name : local.default_domain_name}"
+  domain_name = "${replace(var.domain_name, "_", "-")}"
+
+//  certificate_arn = "${var.generate_certificate ? aws_acm_certificate.cert.arn : var.certificate_arn}"
 
   // https://docs.aws.amazon.com/general/latest/gr/rande.html
   elb_route_53_zone_ids = {
@@ -75,20 +77,6 @@ resource "local_file" "kubeconfig" {
 
 provider "aws" {
   region = "${local.aws_region}"
-}
-
-provider "kubernetes" {
-  config_path = "${local.kubeconfig_filename}"
-}
-
-resource "kubernetes_config_map" "common" {
-  metadata {
-    name = "common"
-  }
-
-  data {
-    NDLA_ENVIRONMENT = "${var.env_name}"
-  }
 }
 
 module "vpc" {
