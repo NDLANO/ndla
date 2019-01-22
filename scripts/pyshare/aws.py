@@ -514,8 +514,7 @@ def _setup_api_gateway(env_name):
                 consumers.setup_consumers()
                 consumers.setup_anonymous_access()
 
-                endpoints = TerraformOutput(env_name).endpoints()
-                Routing(env_name, api_gateway, endpoints=endpoints).setup_routing()
+                Routing(env_name, api_gateway).setup_routing()
         except:
             error_message("Could not set up api-gateway correctly. This means the env will not work properly. Aborting...")
             raise
