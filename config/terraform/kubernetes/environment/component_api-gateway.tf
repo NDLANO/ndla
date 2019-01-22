@@ -12,6 +12,7 @@ module "api-gateway-postgres" {
 
 
 resource "aws_route53_record" "api_gateway" {
+  count = "${local.create_dns_records ? 1 : 0}"
   zone_id = "${aws_route53_zone.public.zone_id}"
   name    = "api-gateway"
   type    = "A"
@@ -24,6 +25,7 @@ resource "aws_route53_record" "api_gateway" {
 }
 
 resource "aws_route53_record" "root_record" {
+  count = "${local.create_dns_records ? 1 : 0}"
   zone_id = "${aws_route53_zone.public.zone_id}"
   name    = "${local.domain_name}"
   type    = "A"

@@ -1,4 +1,5 @@
 resource "aws_route53_record" "listing_frontend" {
+  count = "${local.create_dns_records ? 1 : 0}"
   zone_id = "${aws_route53_zone.public.zone_id}"
   name    = "listing-frontend"
   type    = "A"
@@ -11,6 +12,7 @@ resource "aws_route53_record" "listing_frontend" {
 }
 
 resource "aws_route53_record" "liste" {
+  count = "${local.create_dns_records ? 1 : 0}"
   zone_id = "${aws_route53_zone.public.zone_id}"
   name    = "liste"
   type    = "A"
@@ -21,4 +23,3 @@ resource "aws_route53_record" "liste" {
     evaluate_target_health = true
   }
 }
-

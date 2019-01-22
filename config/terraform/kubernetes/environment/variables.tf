@@ -11,6 +11,7 @@ variable "env_name" {
 variable "ingress_domain_name" {
   type = "string"
   description = "The hostname of the ingress handling all ingress traffic to the cluster"
+  default = ""
 }
 
 variable "domain_name" {

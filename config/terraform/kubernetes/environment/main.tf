@@ -7,7 +7,7 @@ locals {
   default_domain_name = "${var.env_name}.api.ndla.no"
   domain_name = "${replace(var.domain_name, "_", "-")}"
 
-//  certificate_arn = "${var.generate_certificate ? aws_acm_certificate.cert.arn : var.certificate_arn}"
+  create_dns_records = "${var.ingress_domain_name != ""}"
 
   // https://docs.aws.amazon.com/general/latest/gr/rande.html
   elb_route_53_zone_ids = {

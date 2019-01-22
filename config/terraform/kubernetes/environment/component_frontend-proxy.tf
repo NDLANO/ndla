@@ -1,4 +1,5 @@
 resource "aws_route53_record" "proxy" {
+  count = "${local.create_dns_records ? 1 : 0}"
   zone_id = "${aws_route53_zone.public.zone_id}"
   name    = "proxy"
   type    = "A"
@@ -11,6 +12,7 @@ resource "aws_route53_record" "proxy" {
 }
 
 resource "aws_route53_record" "www" {
+  count = "${local.create_dns_records ? 1 : 0}"
   zone_id = "${aws_route53_zone.public.zone_id}"
   name    = "www"
   type    = "A"
@@ -23,6 +25,7 @@ resource "aws_route53_record" "www" {
 }
 
 resource "aws_route53_record" "ndla-frontend" {
+  count = "${local.create_dns_records ? 1 : 0}"
   zone_id = "${aws_route53_zone.public.zone_id}"
   name    = "ndla-frontend"
   type    = "A"
@@ -36,6 +39,7 @@ resource "aws_route53_record" "ndla-frontend" {
 
 
 resource "aws_route53_record" "learningpath-frontend" {
+  count = "${local.create_dns_records ? 1 : 0}"
   zone_id = "${aws_route53_zone.public.zone_id}"
   name    = "learningpath-frontend"
   type    = "A"

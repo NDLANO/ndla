@@ -1,4 +1,5 @@
 resource "aws_route53_record" "editorial_frontend" {
+  count = "${local.create_dns_records ? 1 : 0}"
   zone_id = "${aws_route53_zone.public.zone_id}"
   name    = "editorial-frontend"
   type    = "A"
@@ -11,6 +12,7 @@ resource "aws_route53_record" "editorial_frontend" {
 }
 
 resource "aws_route53_record" "ed" {
+  count = "${local.create_dns_records ? 1 : 0}"
   zone_id = "${aws_route53_zone.public.zone_id}"
   name    = "ed"
   type    = "A"
