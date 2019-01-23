@@ -87,7 +87,15 @@ class Consumers:
 
     def __setup_anonymous_rate_limiting(self, anon_consumer_id, env):
         rate_limits = self.__read_anonymous_access_config().get("rate_limit")
-        rate_limit_response = self.api_gateway.post("/plugins", {
+        data = {
+            "name": "rate-limiting",
+            "consumer_id": anon_consumer_id,
+            "config.policy": "local",
+            "config.limit_by": "ip",
+            "config.second": rate_limits["second"],
+            "config.minute": rate_limits["minute"],
+            "config.hour": rate_limits["hour"]
+        } if env == "local" else {
             "name": "rate-limiting",
             "consumer_id": anon_consumer_id,
             "config.policy": "redis",
@@ -96,7 +104,9 @@ class Consumers:
             "config.second": rate_limits["second"],
             "config.minute": rate_limits["minute"],
             "config.hour": rate_limits["hour"]
-        })
+        }
+
+        rate_limit_response = self.api_gateway.post("/plugins", data)
         if not rate_limit_response.status_code == 201:
             raise Exception("Error defining anonymous rate-limiting. Received status {} and response {}".format(
                 rate_limit_response.status_code, rate_limit_response.text))
