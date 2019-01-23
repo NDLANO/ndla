@@ -74,6 +74,46 @@ resource "aws_security_group_rule" "api-gateway-cluster-comm-port-udp" {
   source_security_group_id = "${module.api-gateway-component.instance_security_group_id}"
 }
 
+resource "aws_security_group" "redis-security-group" {
+  name        = "${var.env_name}.redis_security_group.ndla"
+  description = "Security rules for redis"
+  vpc_id      = "${aws_vpc.vpc.id}"
+
+  # Allow inbound trafic on port 6379
+  ingress {
+    protocol    = "tcp"
+    from_port   = 6379
+    to_port     = 6379
+    security_groups = ["${module.api-gateway-component.instance_security_group_id}"]
+  }
+}
+
+resource "aws_elasticache_subnet_group" "redis-subnet" {
+  name       = "redis-subnet-${var.env_name}"
+  subnet_ids = ["${aws_subnet.private_a.*.id}", "${aws_subnet.private_b.*.id}"]
+}
+
+resource "aws_elasticache_cluster" "redis" {
+  cluster_id           = "gateway-cluster-${var.env_name}"
+  engine               = "redis"
+  node_type            = "cache.m4.large"
+  num_cache_nodes      = 1
+  parameter_group_name = "default.redis3.2"
+  engine_version       = "3.2.10"
+  port                 = 6379
+  subnet_group_name    = "${aws_elasticache_subnet_group.redis-subnet.name}"
+  security_group_ids   = ["${aws_security_group.redis-security-group.id}"]
+}
+
+resource "aws_route53_record" "redis-dns" {
+  zone_id = "${aws_route53_zone.private.id}"
+  name    = "redis-${var.env_name}"
+  type    = "CNAME"
+
+  ttl = "300"
+  records = ["${aws_elasticache_cluster.redis.cache_nodes.0.address}"]
+}
+
 module "api-gateway-postgres" {
   source = "./postgres"
 
