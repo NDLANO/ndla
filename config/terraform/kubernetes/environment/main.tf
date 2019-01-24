@@ -124,3 +124,5 @@ module "eks" {
   map_accounts = "${local.map_accounts}"
   map_accounts_count = "${length(local.map_accounts)}"
 }
+
+
