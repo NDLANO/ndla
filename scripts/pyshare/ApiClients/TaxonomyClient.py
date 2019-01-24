@@ -34,6 +34,14 @@ class TaxonomyApiClient(ApiClientBase):
     def get_topic_translations(self, urn):
         return self.get("/taxonomy/v1/topics/{id}/translations/".format(id=urn))
 
+    def delete_resource_translation(self, urn, language):
+        print("delete lang {} for urn {}".format(language, urn))
+        return self.delete("/taxonomy/v1/resources/{id}/translations/{lang}".format(id=urn, lang=language))
+
+    def delete_topic_translation(self, urn, language):
+        print("delete lang {} for urn {}".format(language, urn))
+        return self.delete("/taxonomy/v1/topics/{id}/translations/{lang}".format(id=urn, lang=language))
+
     def get_topics(self):
         return self.get("/taxonomy/v1/topics").json()
 
