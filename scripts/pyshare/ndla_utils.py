@@ -315,4 +315,4 @@ def print_bullet_list(lst, stream=sys.stdout, bullet_string="* ", depth=0):
 def confirm(msg, default=False):
     default_str = "Y/n" if default else "y/N"
     res = input("{msg} [{default}]: ".format(msg=msg, default=default_str)).lower()
-    return res == "yes" or res == "y" or default
+    return res == "yes" or res == "y" or res == "" and default
