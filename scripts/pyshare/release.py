@@ -13,6 +13,8 @@ import random
 import string
 import docker
 import json
+import difflib
+import yaml
 from base64 import b64decode
 from tabulate import tabulate
 from zipfile import ZipFile
@@ -20,7 +22,7 @@ from zipfile import ZipFile
 from . import ndla_settings as settings
 from .ndla_boto3 import AWSClient
 from .ndla_utils import get_all_local_components, fail_with_message, milestone_message, autocomplete, \
-    check_deploy_branch, cd, confirm, warning_message
+    check_deploy_branch, cd, confirm, warning_message, info_message, error_message
 from .s3 import S3
 from .ecr import ECR
 from .ssh_utils import SFTPClient
@@ -185,40 +187,97 @@ def _push_image(image_name, tag, branch_name):
 def _create_repository(repo_name):
     ecr = ECR()
     resp = ecr.create_repository(repo_name)
-    print("Created repository with name {}".format(resp["repositoryName"]))
+    info_message("Created repository with name {}".format(resp["repositoryName"]), bold=True)
+
+def _build_and_push_docker_image(component, component_dir, release_name, release_branch):
+    component_with_prefix = "ndla/{}".format(component)
+
+    if not component in _get_releasable_components():
+        fail_with_message(
+            "Component name {} is not releasable. Component has to be one of these: {}".format(component,
+                                                                                               _get_releasable_components()))
+
+    repos = [repo["repositoryName"] for repo in ECR().get_repositories()]
+    if not component_with_prefix in repos:
+        if confirm("No repository with name {} exists. Do you wish to create it?".format(component_with_prefix)):
+            _create_repository(component_with_prefix)
+
+    milestone_message("Releasing component {}".format(component))
+
+    if not os.path.isfile(os.path.join(component_dir, "build.sh")):
+        fail_with_message("Could not find file %s!" % (os.path.join(component_dir, "build.sh")))
+
+    _build_release(component, component_dir, release_name)
+    _push_image(component_with_prefix, release_name, release_branch)
+
+    return True
+
+def _load_yaml_file(filename):
+    with open(filename, "r") as f:
+        yaml_content = yaml.load(f)
+        f.seek(0)
+        file_content = f.read().splitlines(keepends=True)
+        return yaml_content, file_content
+
+def _write_yaml_file(filename, content):
+    with open(filename, "w+") as f:
+        yaml.dump(content, f, default_flow_style=False)
+        f.seek(0)
+        return f.read().splitlines(keepends=True)
+
+def _prepare_and_push_helm_chart(component_name, release_version):
+    chart_dir = os.path.join(settings.charts_path, component_name)
+    if not os.path.isdir(chart_dir):
+        error_message(f"No chart with name {component_name} exists at {chart_dir}. No Helm chart will be released")
+        return
+
+    with cd(chart_dir):
+        chart_file = "Chart.yaml"
+        info_message(f"Updating {chart_file}")
+
+        chart_config, old_chart_contents = _load_yaml_file(chart_file)
+        chart_config["appVersion"] = chart_config["version"] = release_version
+        new_chart_contents = _write_yaml_file(chart_file, chart_config)
 
 
-def _release(env, component):
-    def new__release(component):
-        component_dir = os.path.join(settings.ndla_home_path, component)
+        values_file = "values.yaml"
+        info_message(f"Updating {values_file}")
+
+        values_config, old_values_contents = _load_yaml_file(values_file)
+        values_config["image"]["tag"] = release_version
+        new_values_contents = _write_yaml_file(values_file, values_config)
+
+    chart_diff = difflib.unified_diff(old_chart_contents, new_chart_contents, fromfile=chart_file, tofile=chart_file)
+    values_diff = difflib.unified_diff(old_values_contents, new_values_contents, fromfile=values_file, tofile=values_file)
+
+    sys.stdout.writelines(chart_diff)
+    sys.stdout.writelines(values_diff)
+
+    if not confirm("\nThese are the changes made to the chart. Please update the file(s) manually if it is not correct, then press <Enter>. Does this look OK?", default=True):
+        warning_message("Ok, the chart will not be released..")
+        return
+
+    return True
+
+def _release(env, component_name):
+    def new__release(component_name):
+        component_dir = os.path.join(settings.ndla_home_path, component_name)
         _verify_clean_git_repo(component_dir)
-        release_name = git.Repo(component_dir).head.commit.hexsha[:7]
+        release_version = git.Repo(component_dir).head.commit.hexsha[:7]
         release_branch = git.Repo(component_dir).active_branch.name
 
-        if component == "migration-api":
-            milestone_message("Releasing component {}".format(component))
-            release_dir = _prepare_migration_api_release(component, component_dir, release_name)
-            _release_migration_api(release_dir, release_name)
+        if component_name == "migration-api":
+            milestone_message("Releasing component {}".format(component_name))
+            release_dir = _prepare_migration_api_release(component_name, component_dir, release_version)
+            _release_migration_api(release_dir, release_version)
             return
 
-        component_with_prefix = "ndla/{}".format(component)
-        if not component in _get_releasable_components():
-            fail_with_message(
-                "Component name {} is not releasable. Component has to be one of these: {}".format(component,
-                                                                                                   _get_releasable_components()))
+        if not _build_and_push_docker_image(component_name, component_dir, release_version, release_branch):
+            warning_message("Failed to release component. Aborting.")
+            return
 
-        repos = [repo["repositoryName"] for repo in ECR().get_repositories()]
-        if not component_with_prefix in repos:
-            if confirm("No repository with name {} exists. Do you wish to create it?".format(component_with_prefix)):
-                _create_repository(component_with_prefix)
-
-        milestone_message("Releasing component {}".format(component))
-
-        if not os.path.isfile(os.path.join(component_dir, "build.sh")):
-            fail_with_message("Could not find file %s!" % (os.path.join(component_dir, "build.sh")))
-
-        _build_release(component, component_dir, release_name)
-        _push_image(component_with_prefix, release_name, release_branch)
+        if not _prepare_and_push_helm_chart(component_name, release_version):
+            return
 
         milestone_message("Component released")
 
@@ -249,9 +308,9 @@ def _release(env, component):
         milestone_message("Component released")
 
     if settings.env_is_k8s_enabled(env):
-        return new__release(component)
+        return new__release(component_name)
     else:
-        return old__release(component)
+        return old__release(component_name)
 
 def _get_releases(component):
     ecr = ECR()

@@ -12,6 +12,7 @@ import shlex
 import yaml
 import json
 import tempfile
+import traceback
 from git import Repo
 from termcolor import colored
 from time import time
@@ -157,11 +158,12 @@ def warning_message(message):
         print(colored(">>> {}".format(message), "yellow"))
 
 
-def info_message(message):
+def info_message(message, bold=False):
     if logger is not None:
         logger.info(message)
     else:
-        print(colored(">>> {}".format(message), "white"))
+        attrs = ["bold"] if bold else []
+        print(colored(">>> {}".format(message), "white", None, attrs))
 
 
 def print_json(message, verbose):
@@ -177,7 +179,11 @@ class cd:
         self.create_if_not_exists = create_if_not_exists
         self.path = os.path.expanduser(path)
 
-    def __exit__(self, etype, value, traceback):
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        if exc_type and exc_val and exc_tb:
+            traceback.print_tb(exc_tb)
+            print(exc_val)
+
         if self.verbose:
             info_message("Leaving directory {}".format(self.path))
         os.chdir(self.old_path)
@@ -315,4 +321,4 @@ def print_bullet_list(lst, stream=sys.stdout, bullet_string="* ", depth=0):
 def confirm(msg, default=False):
     default_str = "Y/n" if default else "y/N"
     res = input("{msg} [{default}]: ".format(msg=msg, default=default_str)).lower()
-    return res == "yes" or res == "y" or default
+    return res == "yes" or res == "y" or res == "" and default
