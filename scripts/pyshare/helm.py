@@ -13,7 +13,7 @@ class Helm:
     def __build_command(self, args):
         cmd = "helm --kube-context {} {}".format(self.env, args)
         if self.verbose:
-            print(cmd)
+            info_message(cmd)
         return shlex.split(cmd)
 
     def upgrade(self, component, version):
@@ -27,7 +27,7 @@ class Helm:
 
         chart_path = os.path.join(charts_path, component)
 
-        cmd = self.__build_command("upgrade --set environment={env} {release} {component}".format(env=self.env, release=release["Name"], component=chart_path))
+        cmd = self.__build_command("upgrade --set env={env} {release} {component}".format(env=self.env, release=release["Name"], component=chart_path))
         p = Popen(cmd)
         if p.wait() != 0:
             raise Exception("Failed to upgrade helm release")
@@ -40,7 +40,7 @@ class Helm:
 
         chart_path = os.path.join(charts_path, component)
 
-        cmd = self.__build_command("install --set environment={} {}".format(self.env, chart_path))
+        cmd = self.__build_command("install --set env={} {}".format(self.env, chart_path))
         p = Popen(cmd)
         if p.wait() != 0:
             raise Exception("Failed to install helm release")
