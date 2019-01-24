@@ -7,6 +7,7 @@ import time
 import traceback
 from subprocess import Popen, PIPE
 from functools import reduce
+from .ndla_utils import info_message
 
 class Kubectl(object):
     def __init__(self, context):
@@ -38,7 +39,7 @@ class Kubectl(object):
             tmp.flush()
 
             name = apply_object.get("metadata", {}).get("name", "unknown")
-            print("Applying object", name)
+            info_message(f"Applying object {name}")
 
             cmd = self._build_command("apply -f {filename}".format(filename=tmp.name))
             p = Popen(cmd, stdout=PIPE)
