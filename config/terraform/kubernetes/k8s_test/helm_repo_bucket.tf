@@ -1,7 +1,9 @@
-resource "aws_s3_bucket" "helm-repository-bucket" {
+resource "aws_s3_bucket" "chart-repository-bucket" {
   count = "${local.env_name == "k8s_test" ? 1 : 0}"
-  bucket = "helm-repository.ndla"
+  bucket = "chart-repository.ndla"
   acl = "private"
+  region = "${local.aws_region}"
+
   versioning {
     enabled = true
   }
@@ -22,8 +24,8 @@ resource "aws_s3_bucket" "helm-repository-bucket" {
 			},
 			"Action": "s3:*",
 			"Resource": [
-				"arn:aws:s3:::helm-repository.ndla",
-				"arn:aws:s3:::helm-repository.ndla/*"
+				"arn:aws:s3:::chart-repository.ndla",
+				"arn:aws:s3:::chart-repository.ndla/*"
 			]
 		},
 		{
@@ -37,8 +39,8 @@ resource "aws_s3_bucket" "helm-repository-bucket" {
 			},
 			"Action": "s3:PutObject",
 			"Resource": [
-				"arn:aws:s3:::helm-repository.ndla",
-				"arn:aws:s3:::helm-repository.ndla/*"
+				"arn:aws:s3:::chart-repository.ndla",
+				"arn:aws:s3:::chart-repository.ndla/*"
 			]
 		}
 	]
@@ -47,6 +49,6 @@ POLICY
 
   tags {
     Customer = "NDLA"
-    Name = "helm-repository.ndla"
+    Name = "chart-repository.ndla"
   }
 }
