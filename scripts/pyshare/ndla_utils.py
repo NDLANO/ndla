@@ -157,11 +157,12 @@ def warning_message(message):
         print(colored(">>> {}".format(message), "yellow"))
 
 
-def info_message(message):
+def info_message(message, bold=False):
     if logger is not None:
         logger.info(message)
     else:
-        print(colored(">>> {}".format(message), "white"))
+        attrs = ["bold"] if bold else []
+        print(colored(">>> {}".format(message), "white", None, attrs))
 
 
 def print_json(message, verbose):

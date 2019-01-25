@@ -384,12 +384,18 @@ def _prepare_monitoring(env_name):
 
 def _prepare_secrets(env_name, db_secrets, monitoring_secrets):
     def new__prepare_secrets(env_name, db_secrets):
+        info_message("\nPreparing component secrets", bold=True)
         for secret in db_secrets:
             secret_name = "{}-database".format(secret["component_name"])
             K8SSecrets(env_name).apply(secret_name, secret["secrets"])
 
+        component_secrets = _get_component_secrets(env_name)
+        for component_name in component_secrets.keys():
+            secret_name = f"{component_name}-secrets"
+            K8SSecrets(env_name).apply(secret_name, component_secrets[component_name])
+
     def old__prepare_secrets(env_name, db_secrets, monitoring_secrets):
-        component_secrets = _old_prepare_component_secrets(env_name)
+        component_secrets = _get_component_secrets(env_name)
         component_names = set(
             list(db_secrets.keys()) + list(component_secrets.keys()) + list(monitoring_secrets.keys()))
 
@@ -438,7 +444,7 @@ def _prepare_configmaps(env_name):
 def _prepare_databases(env_name):
     def new__prepare_databases(env_name):
         db_properties = []
-        cprint("\nPreparing databases", attrs=['bold'])
+        info_message("Preparing databases", bold=True)
         databases = TerraformOutput(env_name).databases()
 
         for db_name, db_details in list(databases.items()):
@@ -500,9 +506,8 @@ def _prepare_databases(env_name):
         return old__prepare_databases(env_name)
 
 
-def _old_prepare_component_secrets(env_name):
+def _get_component_secrets(env_name):
     component_secrets_properties = {}
-    cprint("\nPreparing component secrets", attrs=["bold"])
 
     for component_name, component_secrets in Secrets().get_secrets():
         env_key = env_name if env_name in component_secrets else "test"
