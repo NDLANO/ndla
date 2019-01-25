@@ -215,6 +215,7 @@ class TaxonomyMapping:
         if self.__force_update_taxonomy:
             for trans in taxonomy_translation_dict:
                 delete_translation(urn, trans)
+            taxonomy_translation_dict = {}
 
         titles_in_api = [
             (language.replace("unknown", "unk"), lang_dict[language])
