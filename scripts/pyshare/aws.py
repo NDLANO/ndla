@@ -177,7 +177,6 @@ def _call_terraform_on_env(command, env_name, new_components):
             # TODO
             #     if new_components:
             #         _make_initial_deploys(env_name, new_components)
-            #     _verify_elb_healthchecks(env_name)
             #     _handle_domain(env_name, 'UPSERT')
                 _setup_api_gateway(env_name)
             # TODO

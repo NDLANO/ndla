@@ -26,7 +26,9 @@ from .ndla_utils import \
     cd, \
     check_deploy_branch, \
     info_message, \
-    confirm
+    confirm, \
+    environment_is_correctly_set_up, \
+    error_message
 
 
 def _deploy_migration_api(component_info):
@@ -121,6 +123,10 @@ def _deploy_to_server(component_info, skip_pact_verification):
         milestone_message("Deployment id: %s" % response['deploymentId'])
 
     def new__deploy_to_server(component_info, skip_pact_verification):
+        if environment_is_correctly_set_up(component_info.environment):
+            error_message("Environment is not correctly set up. Cant deploy")
+            return
+
         component_version = component_info.tag
 
         if skip_pact_verification:

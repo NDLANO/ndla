@@ -22,7 +22,7 @@ from zipfile import ZipFile
 from . import ndla_settings as settings
 from .ndla_boto3 import AWSClient
 from .ndla_utils import get_all_local_components, fail_with_message, milestone_message, autocomplete, \
-    check_deploy_branch, cd, confirm, warning_message, info_message, error_message
+    check_deploy_branch, cd, confirm, warning_message, info_message, error_message, environment_is_correctly_set_up
 from .s3 import S3
 from .ecr import ECR
 from .ssh_utils import SFTPClient
@@ -271,6 +271,10 @@ def _prepare_and_push_helm_chart(component_name, release_version):
 
 def _release(env, component_name):
     def new__release(component_name):
+        if environment_is_correctly_set_up(env):
+            error_message("Environment is not correctly set up. Cant release")
+            return
+
         component_dir = os.path.join(settings.ndla_home_path, component_name)
         _verify_clean_git_repo(component_dir)
         release_version = git.Repo(component_dir).head.commit.hexsha[:7]
