@@ -19,7 +19,7 @@ class Helm:
     def upgrade(self, component_name, version):
         release = self.get_release(component_name)
         if len(release) > 1:
-            releases = ", ".join(map(lambda x: x["Chart"], release)
+            releases = ", ".join(map(lambda x: x["Chart"], release))
             raise Exception(f"Found multiple releases of component {component_name}: {releases}")
         if len(release) == 0:
             raise Exception(f"Could not find any releases of component {component_name}")

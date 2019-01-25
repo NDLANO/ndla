@@ -16,7 +16,7 @@ import traceback
 from git import Repo
 from termcolor import colored
 from time import time
-from shutil import make_archive, copytree, copy, rmtree
+from shutil import make_archive, copytree, copy, rmtree, which
 from subprocess import call, Popen, PIPE, STDOUT
 from fabric.connection import Connection
 
@@ -322,3 +322,49 @@ def confirm(msg, default=False):
     default_str = "Y/n" if default else "y/N"
     res = input("{msg} [{default}]: ".format(msg=msg, default=default_str)).lower()
     return res == "yes" or res == "y" or res == "" and default
+
+def verify_env_variables_are_set(env):
+    """Validates that necessary environment variables are set"""
+    def old__make_sure_env_variables_are_set():
+        for variable in ['AWS_ACCESS_KEY_ID', 'AWS_SECRET_ACCESS_KEY', 'NDLA_DEPLOY']:
+            if variable not in os.environ:
+                raise EnvironmentError('You have to set the environment variable: {}'.format(variable))
+
+    def new__make_sure_env_variables_are_set():
+        missing = {'AWS_ACCESS_KEY_ID', 'AWS_SECRET_ACCESS_KEY', 'NDLA_DEPLOY'} - set(os.environ)
+        if missing:
+            error_message(f"Environment variable(s) missing: {', '.join(missing)}")
+        return len(missing) > 0
+
+    if settings.env_is_k8s_enabled(env):
+        return new__make_sure_env_variables_are_set()
+    else:
+        return old__make_sure_env_variables_are_set()
+
+
+def environment_is_correctly_set_up(env):
+    is_missing_env_vars = verify_env_variables_are_set(env)
+
+    required_programs = ["kubectl", "aws-iam-authenticator", "helm", "terraform"]
+    missing_programs = [program for program in required_programs if which(program) is None]
+
+    is_missing_programs = len(missing_programs) > 0
+    if is_missing_programs:
+        error_message(f"Missing program(s) need to be installed: {', '.join(missing_programs)}")
+
+    is_missing_helm_plugins = True
+    if "helm" not in missing_programs:
+        p = Popen(shlex.split("helm plugin list"), stdout=PIPE)
+        if p.wait() != 0:
+            error_message("Failed to fetch installed helm plugins!")
+            return False
+
+        plugins = {row.decode("utf-8").split("\t")[0] for row in p.stdout.read().splitlines()[1:]}
+        required_helm_plugins = {"push"}
+        missing_helm_plugins = required_helm_plugins - plugins
+
+        is_missing_helm_plugins = len(missing_helm_plugins) > 0
+        if is_missing_helm_plugins:
+            error_message(f"Missing helm plugins: {', '.join(missing_helm_plugins)}")
+
+    return not (is_missing_env_vars or is_missing_programs or is_missing_helm_plugins)
