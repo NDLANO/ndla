@@ -67,11 +67,11 @@ class Consumers:
         for consumer in consumer_list:
             milestone_message("Recreating consumer {}".format(consumer.username))
             self.delete_consumer(consumer.username)
-            self.create_consumer(consumer)
+            self.create_consumer(consumer, self.env)
 
     def setup_anonymous_access(self):
         anon_consumer_id = self.__setup_anonymous_consumer()
-        self.__setup_anonymous_rate_limiting(anon_consumer_id)
+        self.__setup_anonymous_rate_limiting(anon_consumer_id, self.env)
         self.__setup_anonymous_request_transformer(anon_consumer_id)
 
     def __setup_anonymous_request_transformer(self, anon_consumer_id):
@@ -85,9 +85,9 @@ class Consumers:
                 rate_limit_response.status_code, rate_limit_response.text))
         milestone_message("Successfully configured anonymous http request transformer")
 
-    def __setup_anonymous_rate_limiting(self, anon_consumer_id):
+    def __setup_anonymous_rate_limiting(self, anon_consumer_id, env):
         rate_limits = self.__read_anonymous_access_config().get("rate_limit")
-        rate_limit_response = self.api_gateway.post("/plugins", {
+        data = {
             "name": "rate-limiting",
             "consumer_id": anon_consumer_id,
             "config.policy": "local",
@@ -95,7 +95,18 @@ class Consumers:
             "config.second": rate_limits["second"],
             "config.minute": rate_limits["minute"],
             "config.hour": rate_limits["hour"]
-        })
+        } if env == "local" else {
+            "name": "rate-limiting",
+            "consumer_id": anon_consumer_id,
+            "config.policy": "redis",
+            "config.redis_host": "redis-{}.ndla-local".format(env),
+            "config.limit_by": "ip",
+            "config.second": rate_limits["second"],
+            "config.minute": rate_limits["minute"],
+            "config.hour": rate_limits["hour"]
+        }
+
+        rate_limit_response = self.api_gateway.post("/plugins", data)
         if not rate_limit_response.status_code == 201:
             raise Exception("Error defining anonymous rate-limiting. Received status {} and response {}".format(
                 rate_limit_response.status_code, rate_limit_response.text))
@@ -163,7 +174,7 @@ class Consumers:
     def delete_consumer(self, consumer_name):
         self.api_gateway.delete("/consumers/{}".format(consumer_name))
 
-    def create_consumer(self, consumer):
+    def create_consumer(self, consumer, env):
         create_consumer_response = self.api_gateway.post("/consumers", {"username": consumer.username})
 
         if not create_consumer_response.status_code == 201:
@@ -185,7 +196,8 @@ class Consumers:
         # Adding rate_limiting for consumer
         rate_limit_response = self.api_gateway.post("/plugins", {
             "name": "rate-limiting",
-            "config.policy": "local",
+            "config.policy": "redis",
+            "config.redis_host": "redis-{}.ndla-local".format(env),
             "consumer_id": consumer_id,
             "config.second": consumer.rate_second,
             "config.minute": consumer.rate_minute,
