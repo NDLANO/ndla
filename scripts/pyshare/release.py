@@ -26,6 +26,7 @@ from .ndla_utils import get_all_local_components, fail_with_message, milestone_m
 from .s3 import S3
 from .ecr import ECR
 from .ssh_utils import SFTPClient
+from .helm import Helm
 
 
 def _verify_clean_git_repo(component_dir):
@@ -113,7 +114,7 @@ def old__upload_release_to_s3(release_dir, release_name, branch_name):
 
     with AWSClient("test") as client:
         client.s3.put_object(Bucket=settings.s3_bucket_codedeploy_name, Key=release_name, Body=tf,
-                                  Metadata={"branch": branch_name})
+                             Metadata={"branch": branch_name})
 
 
 def _prepare_migration_api_release(component, component_dir, release_name):
@@ -189,6 +190,7 @@ def _create_repository(repo_name):
     resp = ecr.create_repository(repo_name)
     info_message("Created repository with name {}".format(resp["repositoryName"]), bold=True)
 
+
 def _build_and_push_docker_image(component, component_dir, release_name, release_branch):
     component_with_prefix = "ndla/{}".format(component)
 
@@ -212,6 +214,7 @@ def _build_and_push_docker_image(component, component_dir, release_name, release
 
     return True
 
+
 def _load_yaml_file(filename):
     with open(filename, "r") as f:
         yaml_content = yaml.load(f)
@@ -219,11 +222,13 @@ def _load_yaml_file(filename):
         file_content = f.read().splitlines(keepends=True)
         return yaml_content, file_content
 
+
 def _write_yaml_file(filename, content):
     with open(filename, "w+") as f:
         yaml.dump(content, f, default_flow_style=False)
         f.seek(0)
         return f.read().splitlines(keepends=True)
+
 
 def _prepare_and_push_helm_chart(component_name, release_version):
     chart_dir = os.path.join(settings.charts_path, component_name)
@@ -239,7 +244,6 @@ def _prepare_and_push_helm_chart(component_name, release_version):
         chart_config["appVersion"] = chart_config["version"] = release_version
         new_chart_contents = _write_yaml_file(chart_file, chart_config)
 
-
         values_file = "values.yaml"
         info_message(f"Updating {values_file}")
 
@@ -248,16 +252,22 @@ def _prepare_and_push_helm_chart(component_name, release_version):
         new_values_contents = _write_yaml_file(values_file, values_config)
 
     chart_diff = difflib.unified_diff(old_chart_contents, new_chart_contents, fromfile=chart_file, tofile=chart_file)
-    values_diff = difflib.unified_diff(old_values_contents, new_values_contents, fromfile=values_file, tofile=values_file)
+    values_diff = difflib.unified_diff(old_values_contents, new_values_contents, fromfile=values_file,
+                                       tofile=values_file)
 
     sys.stdout.writelines(chart_diff)
     sys.stdout.writelines(values_diff)
 
-    if not confirm("\nThese are the changes made to the chart. Please update the file(s) manually if it is not correct, then press <Enter>. Does this look OK?", default=True):
+    if not confirm(
+            "\nThese are the changes made to the chart. Please update the file(s) manually if it is not correct, then press <Enter>. Does this look OK?",
+            default=True):
         warning_message("Ok, the chart will not be released..")
         return
 
+    Helm(settings.chart_repo_environment, verbose=True).push(component_name)
+
     return True
+
 
 def _release(env, component_name):
     def new__release(component_name):
@@ -312,11 +322,13 @@ def _release(env, component_name):
     else:
         return old__release(component_name)
 
+
 def _get_releases(component):
     ecr = ECR()
     images = ecr.get_images("ndla/{}".format(component))
     images.sort(key=lambda x: x["imagePushedAt"], reverse=True)
     return images
+
 
 def _get_repo_uri(component):
     component_with_prefix = "ndla/" + component
