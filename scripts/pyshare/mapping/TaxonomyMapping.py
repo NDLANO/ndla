@@ -20,6 +20,7 @@ class TaxonomyMapping:
         self.__nodes_to_map = settings.get("nodes-to-map", []) or (
             [settings["node_id"]] if settings.get("node_id") else [])
         self.__only_map_nodes_in_list = settings.get("only-map-imported", False) or bool(self.__nodes_to_map)
+        self.__force_update_taxonomy = settings.get("force-update-articles", False)
 
     def __get_article_id(self, main_nid):
         article_id = self.__article_cli.get_new_id_from_old(main_nid)
@@ -119,6 +120,7 @@ class TaxonomyMapping:
                                                main_nid,
                                                self.__cli.update_resource,
                                                self.__cli.put_resource_translation,
+                                               self.__cli.delete_resource_translation,
                                                self.__cli.get_resource_translations)
                 status["resource"] = resource
                 status["error"] = status["error"] or resource.get("path", False) is False
@@ -168,6 +170,7 @@ class TaxonomyMapping:
                                                main_nid,
                                                self.__cli.update_topic,
                                                self.__cli.put_topic_translation,
+                                               self.__cli.delete_topic_translation,
                                                self.__cli.get_topic_translations)
                 status["resource"] = topic
                 status["error"] = status["error"] or topic.get("path", False) is False
@@ -204,10 +207,14 @@ class TaxonomyMapping:
         if language_list:
             print_func(message.format(urn=urn, langs="','".join(language_list)))
 
-    def __update_translations(self, urn, lang_dict, put_translation, get_translations):
+    def __update_translations(self, urn, lang_dict, put_translation, delete_translation, get_translations):
         translations = get_translations(urn)
         taxonomy_translation_dict = {t["language"]: t["name"] for t in translations.json()} if \
             translations.status_code in range(200, 300) else {}
+
+        if self.__force_update_taxonomy:
+            for trans in taxonomy_translation_dict:
+                delete_translation(urn, trans)
 
         titles_in_api = [
             (language.replace("unknown", "unk"), lang_dict[language])
@@ -251,6 +258,7 @@ class TaxonomyMapping:
                          main_nid,
                          update_resource_cb,
                          put_translation,
+                         delete_translation,
                          get_translations):
         old_content_uri = resource.get("contentUri", None)
         old_name = resource.get("name", None)
@@ -278,7 +286,7 @@ class TaxonomyMapping:
         language_dictionary = self.__get_api_names(resource_type, api_id)
         default_name = language_dictionary.get("default")
 
-        self.__update_translations(resource_urn, language_dictionary, put_translation, get_translations)
+        self.__update_translations(resource_urn, language_dictionary, put_translation, delete_translation, get_translations)
 
         if default_name:
             new_name = default_name
