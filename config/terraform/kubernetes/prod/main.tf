@@ -28,4 +28,7 @@ module "prod" {
   }
   aws_region = "${local.aws_region}"
   domain_name = "api.ndla.no"
+
+  generate_certificate = false
+  certificate_arn = "${module.legacy_records.ndla-no_certificate_arn}"
 }

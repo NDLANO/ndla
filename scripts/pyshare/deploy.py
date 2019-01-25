@@ -14,6 +14,7 @@ from .ndla_boto3 import AWSClient
 from . import ndla_settings as settings
 from .componentinfo import ComponentInfo
 from .pacts.CanIDeploy import is_verified, is_pacticipant
+from .helm import Helm
 from .ndla_utils import \
     get_all_local_components, \
     milestone_message, \
@@ -43,81 +44,111 @@ def _deploy_migration_api(component_info):
 
 
 def _deploy_to_server(component_info, skip_pact_verification):
-    component_name = component_info.component_name
+    def old__deploy_to_server(component_info, skip_pact_verification):
+        component_name = component_info.component_name
 
-    key = "{}/{}.zip".format(component_name, component_info.tag)
-    if component_info.is_latest_tag():
-        key = component_info.get_latest_release_key()
-        if not key:
-            fail_with_message("Failed to fetch information about component '%s'" % component_name)
-    elif component_info.is_snapshot_tag():
-        raise RuntimeError("Refusing to deploy %s" % component_info.tag)
+        key = "{}/{}.zip".format(component_name, component_info.tag)
+        if component_info.is_latest_tag():
+            key = component_info.get_latest_release_key()
+            if not key:
+                fail_with_message("Failed to fetch information about component '%s'" % component_name)
+        elif component_info.is_snapshot_tag():
+            raise RuntimeError("Refusing to deploy %s" % component_info.tag)
 
-    if component_info.is_production_env():
-        if not confirm(
-                "Do you really want to deploy {}:{} to {}?".format(component_info.component_name, component_info.tag,
-                                                                   component_info.environment), default=False):
-            milestone_message(
-                "Aborted deployment of {}:{} to {}".format(component_info.component_name, component_info.tag,
-                                                           component_info.environment))
+        if component_info.is_production_env():
+            if not confirm(
+                    "Do you really want to deploy {}:{} to {}?".format(component_info.component_name, component_info.tag,
+                                                                       component_info.environment), default=False):
+                milestone_message(
+                    "Aborted deployment of {}:{} to {}".format(component_info.component_name, component_info.tag,
+                                                               component_info.environment))
+                return
+
+        try:
+            component_version = key.split('/')[-1].split('.')[0]
+        except IndexError:
+            component_version = component_info.tag
+
+        if skip_pact_verification:
+            pass
+            # TODO: Uncomment this when most releases are tagging the pact-broker with their environment
+            # if not confirm(colored("Skipping pact verification, are you 100% sure you know what you are doing?", "yellow")):
+            #     milestone_message("Aborted deployment of {}:{} to {}".format(component_info.component_name,
+            #                                                                  component_info.tag,
+            #                                                                  component_info.environment))
+            #     return
+        else:
+            if is_pacticipant(component_info.component_name):
+                if not is_verified(component_info.environment, component_info.component_name, component_version):
+                    fail_with_message("Deployment was not successfully verified at the broker.")
+            else:
+                info_message(
+                    "Component {} is not a pacticipant, so pact verification is skipped! :)".format(component_name))
+
+        s3_object = S3(settings.s3_bucket_codedeploy_name, component_info.environment).get_object_meta(key)
+        # Only new releases contains branch name. Assume all older releases are from master
+        branch_name = s3_object.get("Metadata", {}).get("branch", "master")
+        if branch_name != "master" and not confirm(
+                "Warning: This release is not from master ({}). Are you sure you know what you are doing?".format(
+                    branch_name),
+                default=False):
+            info_message("Aborting deployment..")
             return
 
-    try:
-        component_version = key.split('/')[-1].split('.')[0]
-    except IndexError:
+        etag = s3_object["ETag"].replace("\"", "")
+        revision = {
+            "revisionType": "S3",
+            "s3Location": {
+                "bucket": settings.s3_bucket_codedeploy_name,
+                "key": key,
+                "bundleType": "zip",
+                "eTag": etag
+            }
+        }
+
+        aws_username = AWSClient.get_current_user().get("User", {}).get("UserName", "unknown")
+        with AWSClient(component_info.environment) as client:
+            response = client.codedeploy.create_deployment(
+                applicationName="%s.%s" % (component_info.environment, component_name),
+                deploymentGroupName="{}.{}".format(component_info.environment, component_name),
+                revision=revision,
+                description=aws_username)
+
+            if response['ResponseMetadata']['HTTPStatusCode'] != 200:
+                milestone_message("Deployment failed!")
+                return
+
+        milestone_message("Deployment id: %s" % response['deploymentId'])
+
+    def new__deploy_to_server(component_info, skip_pact_verification):
         component_version = component_info.tag
 
-    if skip_pact_verification:
-        pass
-        # TODO: Uncomment this when most releases are tagging the pact-broker with their environment
-        # if not confirm(colored("Skipping pact verification, are you 100% sure you know what you are doing?", "yellow")):
-        #     milestone_message("Aborted deployment of {}:{} to {}".format(component_info.component_name,
-        #                                                                  component_info.tag,
-        #                                                                  component_info.environment))
-        #     return
-    else:
-        if is_pacticipant(component_info.component_name):
-            if not is_verified(component_info.environment, component_info.component_name, component_version):
-                fail_with_message("Deployment was not successfully verified at the broker.")
+        if skip_pact_verification:
+            pass
+            # TODO: Uncomment this when most releases are tagging the pact-broker with their environment
+            # if not confirm(colored("Skipping pact verification, are you 100% sure you know what you are doing?", "yellow")):
+            #     milestone_message("Aborted deployment of {}:{} to {}".format(component_info.component_name,
+            #                                                                  component_info.tag,
+            #                                                                  component_info.environment))
+            #     return
         else:
-            info_message(
-                "Component {} is not a pacticipant, so pact verification is skipped! :)".format(component_name))
+            if is_pacticipant(component_info.component_name):
+                if not is_verified(component_info.environment, component_info.component_name, component_version):
+                    fail_with_message("Deployment was not successfully verified at the broker.")
+            else:
+                info_message(
+                    "Component {} is not a pacticipant, so pact verification is skipped! :)".format(component_name))
 
-    s3_object = S3(settings.s3_bucket_codedeploy_name, component_info.environment).get_object_meta(key)
-    # Only new releases contains branch name. Assume all older releases are from master
-    branch_name = s3_object.get("Metadata", {}).get("branch", "master")
-    if branch_name != "master" and not confirm(
-            "Warning: This release is not from master ({}). Are you sure you know what you are doing?".format(
-                branch_name),
-            default=False):
-        info_message("Aborting deployment..")
-        return
+        helm = Helm(component_info.environment, verbose=True)
+        if helm.component_is_deployed(component_info.component_name):
+            helm.upgrade(component_info.component_name, component_info.tag)
+        else:
+            helm.install(component_info.component_name, component_info.tag)
 
-    etag = s3_object["ETag"].replace("\"", "")
-    revision = {
-        "revisionType": "S3",
-        "s3Location": {
-            "bucket": settings.s3_bucket_codedeploy_name,
-            "key": key,
-            "bundleType": "zip",
-            "eTag": etag
-        }
-    }
-
-    aws_username = AWSClient.get_current_user().get("User", {}).get("UserName", "unknown")
-    with AWSClient(component_info.environment) as client:
-        response = client.codedeploy.create_deployment(
-            applicationName="%s.%s" % (component_info.environment, component_name),
-            deploymentGroupName="{}.{}".format(component_info.environment, component_name),
-            revision=revision,
-            description=aws_username)
-
-        if response['ResponseMetadata']['HTTPStatusCode'] != 200:
-            milestone_message("Deployment failed!")
-            return
-
-    milestone_message("Deployment id: %s" % response['deploymentId'])
-
+    if settings.env_is_k8s_enabled(component_info.environment):
+        return new__deploy_to_server(component_info, skip_pact_verification)
+    else:
+        return old__deploy_to_server(component_info, skip_pact_verification)
 
 def _build_snapshot_component(component_info):
     with cd(component_info.build_directory):
