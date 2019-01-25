@@ -4,19 +4,24 @@ variable "aws_region" {
 }
 
 variable "env_name" {
-  description = "The name to give the environment"
   type = "string"
+  description = "The name to give the environment"
 }
 
-variable "region" {
-  description = "The AWS region in which to create resources"
+variable "ingress_domain_name" {
   type = "string"
-  default = "eu-west-1"
+  description = "The hostname of the ingress handling all ingress traffic to the cluster"
+  default = ""
+}
+
+variable "domain_name" {
+  type = "string"
+  description = "Override the automatically created domain name for this environment"
 }
 
 variable "vpc_availabilitie_zones" {
-  description = "Availability zones for the VPC"
   type = "list"
+  description = "Availability zones for the VPC"
   default = ["eu-west-1a", "eu-west-1b", "eu-west-1c"]
 }
 
@@ -24,10 +29,4 @@ variable "db_components" {
   type = "map"
   description = "A map containing overriding database settings for a specific component"
   default = {}
-}
-
-variable "domain_name" {
-  type = "string"
-  description = "Override the automatically created domain name for this environment"
-  default = ""
 }

@@ -24,6 +24,7 @@ codedeploy_path = os.path.join(config_path, "codedeploy") if config_path is not 
 local_docker_config_file = os.path.join(config_path, "docker/local/all.yml") if config_path is not None else None
 remote_docker_config_folder = os.path.join(config_path, "docker/remote") if config_path is not None else None
 kong_config_file = os.path.join(config_path, "api-gateway-config.yml") if config_path is not None else None
+charts_path = os.path.join(config_path, "charts") if config_path is not None else None
 
 def terraform_env_dir(env):
     if env_is_k8s_enabled(env):
@@ -67,6 +68,8 @@ pact_broker_writeusername = "KNRXVuMCUhmoyRJcvISSI9ker5uTIDHk"
 pact_broker_writepassword = "***REMOVED***"
 
 travis_api_token = "***REMOVED***"  # Travis-CI token for ndla_at_knowit github user.
+
+common_configmap_name = "common" # a configmap containing configuration common for all components
 
 
 def ndla_frontend_host(env):

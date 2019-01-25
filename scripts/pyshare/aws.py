@@ -171,7 +171,6 @@ def _call_terraform_on_env(command, env_name, new_components):
 
                 terraform_variables = _generate_terraform_variables(env_name, new_components)
                 command_str = " ".join(["terraform", command] + terraform_variables)
-                print(command_str)
                 return_code = call(shlex.split(command_str))
 
             if return_code != 0:
@@ -415,18 +414,26 @@ def _get_elasticsearch_configs(env_name):
 
 
 def _prepare_configmaps(env_name):
-    configs = _get_elasticsearch_configs(env_name)
+    def prepare_elasticsearch_configmaps():
+        configs = _get_elasticsearch_configs(env_name)
+        endpoints = configs["endpoints"]
+        region = configs["region"]
+        for component_name in endpoints.keys():
+            config_name = "{}-search".format(component_name)
+            config = {
+                "SEARCH_REGION": region,
+                "SEARCH_SERVER": "http://{}".format(endpoints[component_name]),
+            }
+            ConfigMaps(env_name).apply(config_name, config)
 
-    endpoints = configs["endpoints"]
-    region = configs["region"]
-    for component_name in endpoints.keys():
-        config_name = "{}-search".format(component_name)
+    def prepare_common_configmap():
         config = {
-            "SEARCH_REGION": region,
-            "SEARCH_SERVER": endpoints[component_name],
+            "NDLA_ENVIRONMENT": env_name
         }
-        ConfigMaps(env_name).apply(config_name, config)
+        ConfigMaps(env_name).apply(settings.common_configmap_name, config)
 
+    prepare_elasticsearch_configmaps()
+    prepare_common_configmap()
 
 def _prepare_databases(env_name):
     def new__prepare_databases(env_name):
