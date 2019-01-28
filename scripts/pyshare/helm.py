@@ -49,6 +49,12 @@ class Helm:
             if p.wait() != 0:
                 raise Exception("Failed to push helm chart!")
 
+    def repo_update(self):
+        cmd = self.__build_command("repo update")
+        p = Popen(cmd)
+        if p.wait() != 0:
+            raise Exception("Failed to push helm chart!")
+
     def component_is_deployed(self, component):
         return len(self.get_release(component)) > 0
 

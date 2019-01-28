@@ -144,7 +144,7 @@ To be able to release and deploy components to the kubernetes environments you w
 Our charts are stored in a [chartmuseum](https://github.com/helm/chartmuseum) repository. 
 Add the repository to your helm configuration like so:
 
-    helm repo add chartmuseum https://charts.k8s-test.api.ndla.no \
+    helm repo add ndla-charts https://charts.k8s-test.api.ndla.no \
         --username <username> \
         --password <password>
     

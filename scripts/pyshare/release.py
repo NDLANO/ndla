@@ -263,7 +263,16 @@ def _prepare_and_push_helm_chart(component_name, release_version):
         warning_message("Ok, the chart will not be released..")
         return
 
-    Helm(settings.chart_repo_environment, verbose=True).push(component_name)
+    helm = Helm(settings.chart_repo_environment, verbose=True)
+    helm.push(component_name).repo_update()
+    helm.repo_update()
+
+    with cd(chart_dir):
+        old_chart_yaml = yaml.load("\n".join(old_chart_contents))
+        _write_yaml_file(chart_file, old_chart_yaml)
+
+        old_values_yaml = yaml.load("\n".join(old_values_contents))
+        _write_yaml_file(values_file, old_values_yaml)
 
     return True
 
