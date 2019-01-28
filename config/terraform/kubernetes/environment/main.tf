@@ -118,6 +118,11 @@ module "eks" {
 
   map_accounts = "${local.map_accounts}"
   map_accounts_count = "${length(local.map_accounts)}"
+
+  worker_groups = [{
+    instance_type = "${var.instance_type}"
+    asg_desired_capacity = "${var.desired_capacity}"
+  }]
 }
 
 
