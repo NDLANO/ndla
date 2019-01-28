@@ -141,7 +141,7 @@ Install packer
 ### Set up helm with repository
 To be able to release and deploy components to the kubernetes environments you will need to setup [Helm](https://helm.sh/).
 
-Our charts are stored in a chartmuseum repository. 
+Our charts are stored in a [chartmuseum](https://github.com/helm/chartmuseum) repository. 
 Add the repository to your helm configuration like so:
 
     helm repo add chartmuseum https://charts.k8s-test.api.ndla.no \
