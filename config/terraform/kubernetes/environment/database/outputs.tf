@@ -8,3 +8,7 @@ output "database-details" {
     "schema" = "${replace(var.name, "-", "_")}"
   }
 }
+
+output "db_instance_id" {
+  value = "${module.db.this_db_instance_id}"
+}

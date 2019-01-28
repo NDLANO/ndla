@@ -15,7 +15,11 @@
 /general_environment/NDLA_ROOT.pem
 /environments
 /config/terraform/environment/scripts/*.zip
+/config/terraform/kubernetes/scripts/*.zip
 /config/batch/*.zip
+/config/terraform/kubernetes/scripts/index_searchapi/*
+/config/terraform/kubernetes/scripts/publish_articles/*
+/config/terraform/kubernetes/scripts/cloudwatch_rds_alarm/*
 /config/terraform/environment/scripts/index_searchapi/*
 /config/terraform/environment/scripts/publish_articles/*
 /config/terraform/environment/scripts/cloudwatch_rds_alarm/*
