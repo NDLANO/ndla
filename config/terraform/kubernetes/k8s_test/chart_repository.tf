@@ -1,3 +1,19 @@
+# DNS Record for chart repository
+resource "aws_route53_record" "chart-repository-dns" {
+  count = 1
+  zone_id = "${module.k8s_test.route53_zone_id}"
+  name    = "charts"
+  type    = "A"
+
+  alias {
+    name                   = "${local.ingress_domain_name}"
+    zone_id                = "${module.k8s_test.elb_route53_zone_ids[local.aws_region]}"
+    evaluate_target_health = true
+  }
+}
+
+
+# S3 Bucket to host chart files in
 resource "aws_s3_bucket" "chart-repository-bucket" {
   count = "${local.env_name == "k8s_test" ? 1 : 0}"
   bucket = "chart-repository.ndla"

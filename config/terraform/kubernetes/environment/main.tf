@@ -70,11 +70,6 @@ resource "aws_iam_service_linked_role" "es" {
   aws_service_name = "es.amazonaws.com"
 }
 
-resource "local_file" "kubeconfig" {
-  filename = "${local.kubeconfig_filename}"
-  content = "${module.eks.kubeconfig}"
-}
-
 provider "aws" {
   region = "${local.aws_region}"
 }
