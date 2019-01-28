@@ -8,6 +8,7 @@ import subprocess
 import re
 import sys
 from termcolor import colored
+import tabulate
 
 from .s3 import S3
 from .ndla_boto3 import AWSClient
@@ -28,7 +29,8 @@ from .ndla_utils import \
     info_message, \
     confirm, \
     environment_is_correctly_set_up, \
-    error_message
+    error_message, \
+    get_selection
 
 
 def _deploy_migration_api(component_info):
@@ -122,8 +124,27 @@ def _deploy_to_server(component_info, skip_pact_verification):
 
         milestone_message("Deployment id: %s" % response['deploymentId'])
 
+    def get_helm_chart_version(env, component_name, version_str):
+        versions = []
+        for version_ent in Helm(env, verbose=True).list_releases(component_name):
+            if version_str in [version_ent["chart_version"], version_ent["app_version"]]:
+                versions.append(version_ent)
+
+        if not versions:
+            fail_with_message(f"Could not find any charts with version {version_str} for component {component_name}")
+
+        if len(versions) > 1:
+            headers = ["#"] + ["CHART VERSION", "APP VERSION", "DESCRIPTION"]
+            rows = [[num] + [v["chart_version"], v["app_version"], v["description"]] for num, v in enumerate(versions)]
+            print(tabulate.tabulate(rows, headers, tablefmt="plain"))
+            selection = get_selection("Found several matching versions. Please select which one", 0, len(versions) - 1)
+            return versions[selection]["chart_version"]
+
+        return versions[0]["chart_version"]
+
+
     def new__deploy_to_server(component_info, skip_pact_verification):
-        if environment_is_correctly_set_up(component_info.environment):
+        if not environment_is_correctly_set_up(component_info.environment):
             error_message("Environment is not correctly set up. Cant deploy")
             return
 
@@ -143,13 +164,15 @@ def _deploy_to_server(component_info, skip_pact_verification):
                     fail_with_message("Deployment was not successfully verified at the broker.")
             else:
                 info_message(
-                    "Component {} is not a pacticipant, so pact verification is skipped! :)".format(component_name))
+                    "Component {} is not a pacticipant, so pact verification is skipped! :)".format(component_info.component_name))
+
+        chart_version = get_helm_chart_version(component_info.environment, component_info.component_name, component_info.tag)
 
         helm = Helm(component_info.environment, verbose=True)
         if helm.component_is_deployed(component_info.component_name):
-            helm.upgrade(component_info.component_name, component_info.tag)
+            helm.upgrade(component_info.component_name, chart_version)
         else:
-            helm.install(component_info.component_name, component_info.tag)
+            helm.install(component_info.component_name, chart_version)
 
     if settings.env_is_k8s_enabled(component_info.environment):
         return new__deploy_to_server(component_info, skip_pact_verification)

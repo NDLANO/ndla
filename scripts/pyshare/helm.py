@@ -26,7 +26,7 @@ class Helm:
 
         release = release[0]
 
-        cmd = self.__build_command(f"upgrade --set env={self.env} {release['Name']} {component_name} --version {version}")
+        cmd = self.__build_command(f"upgrade --set env={self.env} {release['Name']} {chart_repo_name}/{component_name} --version {version}")
         p = Popen(cmd)
         if p.wait() != 0:
             raise Exception("Failed to upgrade helm release")
@@ -37,7 +37,7 @@ class Helm:
             if not confirm(f"{component_name} has already been deployed. Are you sure you want to install a new copy?"):
                 info_message("Aborting install..")
 
-        cmd = self.__build_command(f"install --set env={self.env} {component_name} --version {version}")
+        cmd = self.__build_command(f"install --set env={self.env} {chart_repo_name}/{component_name} --version {version}")
         p = Popen(cmd)
         if p.wait() != 0:
             raise Exception("Failed to install helm release")
@@ -69,3 +69,21 @@ class Helm:
             raise Exception("Failed to list helm releases")
 
         return json.loads(p.stdout.read()).get("Releases", [])
+
+    def list_releases(self, component_name):
+        cmd = self.__build_command(f"search {chart_repo_name}/{component_name} -l")
+        p = Popen(cmd, stdout=PIPE)
+        if p.wait() != 0:
+            raise Exception(f"Failed to list releases for {component_name}: {cmd}")
+
+        lines = p.stdout.read().splitlines()[1:]
+        versions = []
+        for line in lines:
+            line = line.decode("utf-8").split("\t")
+            versions.append({
+                "name": line[0].strip(),
+                "chart_version": line[1].strip(),
+                "app_version": line[2].strip(),
+                "description": line[3].strip()
+            })
+        return versions

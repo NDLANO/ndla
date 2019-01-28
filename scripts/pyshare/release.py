@@ -241,7 +241,8 @@ def _prepare_and_push_helm_chart(component_name, release_version):
         info_message(f"Updating {chart_file}")
 
         chart_config, old_chart_contents = _load_yaml_file(chart_file)
-        chart_config["appVersion"] = chart_config["version"] = release_version
+        chart_config["appVersion"] = release_version
+        chart_config["version"] = "0.2"
         new_chart_contents = _write_yaml_file(chart_file, chart_config)
 
         values_file = "values.yaml"
@@ -264,7 +265,7 @@ def _prepare_and_push_helm_chart(component_name, release_version):
         return
 
     helm = Helm(settings.chart_repo_environment, verbose=True)
-    helm.push(component_name).repo_update()
+    helm.push(component_name)
     helm.repo_update()
 
     with cd(chart_dir):
