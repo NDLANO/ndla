@@ -19,10 +19,10 @@ from time import time
 from shutil import make_archive, copytree, copy, rmtree, which
 from subprocess import call, Popen, PIPE, STDOUT
 from fabric.connection import Connection
+import difflib
 
 from .ndla_settings import runtime_env, logger
 from . import ndla_settings as settings
-
 
 def get_local_bind_port(component):
     with open(settings.local_docker_config_file, 'r') as stream:
@@ -368,3 +368,15 @@ def environment_is_correctly_set_up(env):
             error_message(f"Missing helm plugins: {', '.join(missing_helm_plugins)}")
 
     return not (is_missing_env_vars or is_missing_programs or is_missing_helm_plugins)
+
+def unified_diff(before, after, filename):
+    diff = difflib.unified_diff(before, after, fromfile=filename, tofile=filename)
+    for line in diff:
+        if line.startswith('+'):
+            yield colored(line, "green")
+        elif line.startswith('-'):
+            yield colored(line, "red")
+        elif line.startswith('^'):
+            yield colored(line, "blue")
+        else:
+            yield line

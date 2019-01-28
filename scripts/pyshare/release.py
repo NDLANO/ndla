@@ -22,7 +22,7 @@ from zipfile import ZipFile
 from . import ndla_settings as settings
 from .ndla_boto3 import AWSClient
 from .ndla_utils import get_all_local_components, fail_with_message, milestone_message, autocomplete, \
-    check_deploy_branch, cd, confirm, warning_message, info_message, error_message, environment_is_correctly_set_up
+    check_deploy_branch, cd, confirm, warning_message, info_message, error_message, environment_is_correctly_set_up, unified_diff
 from .s3 import S3
 from .ecr import ECR
 from .ssh_utils import SFTPClient
@@ -251,9 +251,8 @@ def _prepare_and_push_helm_chart(component_name, release_version):
         values_config["image"]["tag"] = release_version
         new_values_contents = _write_yaml_file(values_file, values_config)
 
-    chart_diff = difflib.unified_diff(old_chart_contents, new_chart_contents, fromfile=chart_file, tofile=chart_file)
-    values_diff = difflib.unified_diff(old_values_contents, new_values_contents, fromfile=values_file,
-                                       tofile=values_file)
+    chart_diff = unified_diff(old_chart_contents, new_chart_contents, chart_file)
+    values_diff = unified_diff(old_values_contents, new_values_contents, values_file)
 
     sys.stdout.writelines(chart_diff)
     sys.stdout.writelines(values_diff)
@@ -271,7 +270,7 @@ def _prepare_and_push_helm_chart(component_name, release_version):
 
 def _release(env, component_name):
     def new__release(component_name):
-        if environment_is_correctly_set_up(env):
+        if not environment_is_correctly_set_up(env):
             error_message("Environment is not correctly set up. Cant release")
             return
 
