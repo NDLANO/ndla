@@ -7,12 +7,12 @@ import os
 import shlex
 import sys
 import json
+import re
 from subprocess import call
 from shutil import make_archive
 from termcolor import colored
-from termcolor import cprint
-import re
 from zipfile import ZipFile
+
 from . import ndla_settings as settings
 from .Secrets import Secrets
 from .gateway.ApiGateway import ApiGateway
@@ -24,7 +24,7 @@ from .deploy import deploy
 from .ndla_boto3 import AWSClient
 from .ndla_utils import milestone_message, env_folders, autocomplete, fail_with_message, \
     warning_message, password_with_length, error_message, cd, get_all_aws_components, \
-    get_selection, check_deploy_branch, info_message, generate_batch_zip, confirm
+    get_selection, check_deploy_branch, info_message, generate_batch_zip, confirm, verify_env_variables_are_set, environment_is_correctly_set_up
 from .s3 import S3
 from .ssh_utils import NDLASSHTunnel, get_running_ec2_instances, format_server_list, PortForward
 from .Terraform import TerraformOutput, TerraformWorkspace
@@ -71,20 +71,13 @@ def _generate_sitemap_zip_file():
             zipfile.write("sitemap.sh")
 
 
-def _make_sure_env_variables_are_set():
-    """Validates that necessary environment variables are set"""
-    for variable in ['AWS_ACCESS_KEY_ID', 'AWS_SECRET_ACCESS_KEY', 'NDLA_DEPLOY']:
-        if variable not in os.environ:
-            raise EnvironmentError('You have to set the environment variable: {}'.format(variable))
-
-
 def _get_name_tag(tags):
     tagdict = dict([(x['Key'], x['Value']) for x in tags or []])
     return tagdict.get('Name')
 
 
 def _handle_domain(env_name, action, dns_name=None):
-    cprint("\nEditing main DNS", attrs=['bold'])
+    info_message("\nEditing main DNS", bold=True)
     if dns_name is None:
         dns_name = TerraformOutput(env_name).get('public_dns_name')
 
@@ -142,13 +135,16 @@ def _initialize_local_state(env_name):
 
 def _call_terraform_on_env(command, env_name, new_components):
     def new__call_terraform_on_env(command, env_name, new_components):
+        if not environment_is_correctly_set_up(env_name):
+            error_message("Environment is not correctly set up. Bailing out")
+            return
+
         if env_name == settings.production_environment and command in ["apply"]:
             if not confirm("Do you really want to alter {}?".format(env_name), default=False):
                 milestone_message("Aborted altering of {}".format(env_name))
                 return
 
         with AWSClient(env_name) as client:
-            _make_sure_env_variables_are_set()
             _initialize_local_state(env_name)
 
             if command != 'apply':
@@ -168,10 +164,7 @@ def _call_terraform_on_env(command, env_name, new_components):
 
             with cd(_get_terraform_dir(env_name), verbose=True):
                 call(shlex.split("terraform get"))
-
-                terraform_variables = _generate_terraform_variables(env_name, new_components)
-                command_str = " ".join(["terraform", command] + terraform_variables)
-                return_code = call(shlex.split(command_str))
+                return_code = call(shlex.split(f"terraform {command}"))
 
             if return_code != 0:
                 fail_with_message("Terraform terminated with non-zero exit-code.")
@@ -184,7 +177,6 @@ def _call_terraform_on_env(command, env_name, new_components):
             # TODO
             #     if new_components:
             #         _make_initial_deploys(env_name, new_components)
-            #     _verify_elb_healthchecks(env_name)
             #     _handle_domain(env_name, 'UPSERT')
                 _setup_api_gateway(env_name)
             # TODO
@@ -204,7 +196,7 @@ def _call_terraform_on_env(command, env_name, new_components):
         os.environ["AWS_DEFAULT_REGION"] = "eu-central-1"
 
         with AWSClient(env_name) as client:
-            _make_sure_env_variables_are_set()
+            verify_env_variables_are_set(env_name)
             _initialize_local_state(env_name)
 
             if command != 'apply':
@@ -225,7 +217,7 @@ def _call_terraform_on_env(command, env_name, new_components):
                 info_message("Current workspace: {}".format(TerraformWorkspace.current_workspace()))
                 call(shlex.split("terraform get"))
 
-                terraform_variables = _generate_terraform_variables(env_name, new_components)
+                terraform_variables = _old_generate_terraform_variables(env_name, new_components)
                 command_str = " ".join(["terraform", command] + terraform_variables)
                 return_code = call(shlex.split(command_str))
 
@@ -254,7 +246,7 @@ def _call_terraform_on_env(command, env_name, new_components):
         return old__call_terraform_on_env(command, env_name, new_components)
 
 
-def _generate_terraform_variables(env_name, new_components):
+def _old_generate_terraform_variables(env_name, new_components):
     random_password = password_with_length(15)
 
     tfhealth_check_ovverides = []
@@ -305,7 +297,7 @@ def _filter_component_list(aws_client, components, env_name):
 
 
 def _verify_elb_healthchecks(aws_client, env_name):
-    cprint("\nVerifying all components in environment {} have ELB health checks".format(env_name), attrs=['bold'])
+    info_message("\nVerifying all components in environment {} have ELB health checks".format(env_name), bold=True)
     auto_scaling_data = aws_client.autoscaling.describe_auto_scaling_groups()['AutoScalingGroups']
     env_auto_scaling_data = [x for x in auto_scaling_data if _env_tag(x['Tags'], env_name)]
     for auto_scaling_group in env_auto_scaling_data:
@@ -324,7 +316,7 @@ def _env_tag(tags, env_name):
 
 
 def _make_initial_deploys(aws_client, env_name, components):
-    cprint("\nMaking initial deployments for {}".format(components), attrs=['bold'])
+    info_message("\nMaking initial deployments for {}".format(components), bold=True)
     applications = aws_client.codedeploy.list_applications()['applications']
     for component in components:
         component_name = component.replace("ndla/", "")
@@ -475,7 +467,7 @@ def _prepare_databases(env_name):
 
     def old__prepare_databases(env_name):
         db_properties = {}
-        cprint("\nPreparing databases", attrs=['bold'])
+        info_message("\nPreparing databases", bold=True)
         databases = TerraformOutput(env_name).databases()
 
         for db_name, db_details in list(databases.items()):
@@ -532,7 +524,7 @@ def _setup_api_gateway(env_name):
             raise
 
     def _old__setup_api_gateway(env_name):
-        cprint("\nPreparing api-gateway", attrs=['bold'])
+        info_message("\nPreparing api-gateway", bold=True)
         endpoints = TerraformOutput(env_name).endpoints()
         try:
             with NDLASSHTunnel(env_name, "api-gateway", "localhost", 8001) as tunnel:
