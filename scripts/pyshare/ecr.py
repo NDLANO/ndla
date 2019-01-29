@@ -43,7 +43,7 @@ class ECR(object):
 
 
     def get_login_token(self):
-        with AWSClient(self.env_name, region=self.region) as client:
+        with AWSClient(self.env_name, self.region) as client:
             registry_ids = [str(aws_accounts[self.env_name])]
             return client.ecr.get_authorization_token(registryIds=registry_ids)["authorizationData"][0]
 
