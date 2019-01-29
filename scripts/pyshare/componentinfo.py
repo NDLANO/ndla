@@ -71,7 +71,6 @@ class ComponentInfo(object):
         return self._tag == settings.latest_tag
 
     def _get_latest_tag(self):
-        return settings.latest_tag
         ecr = ECR()
         images = ecr.get_images("ndla/{}".format(self.component_name))
         images.sort(key=lambda x: x["imagePushedAt"], reverse=True)
