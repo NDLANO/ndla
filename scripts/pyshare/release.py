@@ -14,8 +14,6 @@ import shutil
 import random
 import string
 import docker
-import json
-import difflib
 import yaml
 from base64 import b64decode
 from tabulate import tabulate
@@ -30,20 +28,10 @@ from .s3 import S3
 from .ecr import ECR
 from .ssh_utils import SFTPClient
 from .helm import Helm
-from io import BytesIO
 
 cronjobs = {
-    "cronjob_index_search_api": {
-        "dockerfile": BytesIO( # TODO: Consider rewriting in python3
-            bytes("""
-            FROM python:2-alpine
-            COPY {script_folder}/index_searchapi.py /
-            COPY {script_folder}/requirements.txt /
-            RUN pip install -r requirements.txt
-            CMD ["python", "/index_searchapi.py"]
-            """.format(script_folder=os.path.join(settings.config_path, "terraform", "scripts", "index_searchapi")),
-                  "utf8")
-        )
+    "cronjob-index-search-api": {  # TODO: Other stuffs
+        "dockerfile_path": os.path.join(settings.config_path, "terraform", "scripts", "index_searchapi")
     }
 }
 
@@ -184,12 +172,12 @@ def _build_release(component, component_dir, release_name):
         subprocess.call(shlex.split("./build.sh {}".format(release_name)))  # Commit id of HEAD as tag
 
 
-def _build_cronjob(name, release_version):
-    dockerfile = cronjobs.get(name, {}).get("dockerfile", "")
-    docker_client = docker.from_env()
-    docker_tag = f"{name}:{release_version}"
-
-    image, _ = docker_client.images.build(fileobj=dockerfile, tag=docker_tag)
+def _build_cronjob(name, deploy_dir, release_version):
+    with cd(settings.config_path):
+        dockerfile = cronjobs.get(name, {}).get("dockerfile_path", "")
+        docker_client = docker.from_env()
+        docker_tag = f"ndla/{name}:{release_version}"
+        image, _ = docker_client.images.build(path=dockerfile, tag=docker_tag)
 
 
 def _push_image(image_name, tag, branch_name):
@@ -239,7 +227,7 @@ def _build_and_push_docker_image(component, component_dir, release_name, release
     milestone_message("Releasing component {}".format(component))
 
     if component in list(cronjobs):
-        _build_cronjob(component, release_name)
+        _build_cronjob(component, component_dir, release_name)
     else:
         _build_release(component, component_dir, release_name)
     _push_image(component_with_prefix, release_name, release_branch)
@@ -332,7 +320,7 @@ def _release(env, component_name):
         component_dir = settings.ndla_deploy_path if component_name in list(cronjobs) else os.path.join(
             settings.ndla_home_path, component_name)
 
-        _verify_clean_git_repo(component_dir)
+        # _verify_clean_git_repo(component_dir) # TODO:
         repo = git.Repo(component_dir)
         full_release_hash = repo.head.commit.hexsha
         release_version = repo.git.rev_parse(full_release_hash, short=7)
