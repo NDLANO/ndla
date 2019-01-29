@@ -37,7 +37,7 @@ class ECR(object):
           } ]
         }
         with AWSClient(self.env_name, self.region) as client:
-            repo = client.ecr.client.create_repository(repositoryName=name).get("repository")
+            repo = client.ecr.create_repository(repositoryName=name).get("repository")
             client.ecr.set_repository_policy(repositoryName=name, policyText=json.dumps(policy_document))
             return repo
 
