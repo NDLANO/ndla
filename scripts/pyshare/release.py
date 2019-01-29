@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 # coding:utf-8
 import argparse
+from typing import List
+
 import git
 import os
 import re
@@ -229,6 +231,14 @@ def _write_yaml_file(filename, content):
         f.seek(0)
         return f.read().splitlines(keepends=True)
 
+def _get_latest_chart_version(component_name):
+    helm = Helm(settings.chart_repo_environment)
+    helm.repo_update()
+    releases = helm.list_releases(component_name)
+
+    if len(releases) > 0:
+        return list(map(int, releases[0]["chart_version"].split(".")))
+    return None
 
 def _prepare_and_push_helm_chart(component_name, release_version):
     chart_dir = os.path.join(settings.charts_path, component_name)
@@ -236,13 +246,16 @@ def _prepare_and_push_helm_chart(component_name, release_version):
         error_message(f"No chart with name {component_name} exists at {chart_dir}. No Helm chart will be released")
         return
 
+    latest_version: List[int] = _get_latest_chart_version(component_name) or [0, 0, 0]
+    latest_version[-1] += 1
+
     with cd(chart_dir):
         chart_file = "Chart.yaml"
         info_message(f"Updating {chart_file}")
 
         chart_config, old_chart_contents = _load_yaml_file(chart_file)
         chart_config["appVersion"] = release_version
-        chart_config["version"] = "0.2"
+        chart_config["version"] = ".".join(map(str, latest_version))
         new_chart_contents = _write_yaml_file(chart_file, chart_config)
 
         values_file = "values.yaml"
