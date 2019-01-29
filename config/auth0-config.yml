@@ -705,11 +705,19 @@ personal_roles:
       prod:
         - images:write
         - audio:write
+        - drafts:write
       test:
         - images:write
         - audio:write
         - drafts:write
     emails:
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
       - ***REMOVED***
       - ***REMOVED***
       - ***REMOVED***
