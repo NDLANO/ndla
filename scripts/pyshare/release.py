@@ -24,11 +24,28 @@ from zipfile import ZipFile
 from . import ndla_settings as settings
 from .ndla_boto3 import AWSClient
 from .ndla_utils import get_all_local_components, fail_with_message, milestone_message, autocomplete, \
-    check_deploy_branch, cd, confirm, warning_message, info_message, error_message, environment_is_correctly_set_up, unified_diff
+    check_deploy_branch, cd, confirm, warning_message, info_message, error_message, environment_is_correctly_set_up, \
+    unified_diff
 from .s3 import S3
 from .ecr import ECR
 from .ssh_utils import SFTPClient
 from .helm import Helm
+from io import BytesIO
+
+cronjobs = {
+    "cronjob_index_search_api": {
+        "dockerfile": BytesIO( # TODO: Consider rewriting in python3
+            bytes("""
+            FROM python:2-alpine
+            COPY {script_folder}/index_searchapi.py /
+            COPY {script_folder}/requirements.txt /
+            RUN pip install -r requirements.txt
+            CMD ["python", "/index_searchapi.py"]
+            """.format(script_folder=os.path.join(settings.config_path, "terraform", "scripts", "index_searchapi")),
+                  "utf8")
+        )
+    }
+}
 
 
 def _verify_clean_git_repo(component_dir):
@@ -154,6 +171,9 @@ def _prepare_migration_api_release(component, component_dir, release_name):
 
 
 def _build_release(component, component_dir, release_name):
+    if not os.path.isfile(os.path.join(component_dir, "build.sh")):
+        fail_with_message("Could not find file %s!" % (os.path.join(component_dir, "build.sh")))
+
     existing_releases = [image.get("imageTags", [""])[0] for image in _get_releases(component)]
     if release_name in existing_releases:
         fail_with_message(
@@ -162,6 +182,14 @@ def _build_release(component, component_dir, release_name):
     with cd(component_dir):
         milestone_message("Building component {}".format(component))
         subprocess.call(shlex.split("./build.sh {}".format(release_name)))  # Commit id of HEAD as tag
+
+
+def _build_cronjob(name, release_version):
+    dockerfile = cronjobs.get(name, {}).get("dockerfile", "")
+    docker_client = docker.from_env()
+    docker_tag = f"{name}:{release_version}"
+
+    image, _ = docker_client.images.build(fileobj=dockerfile, tag=docker_tag)
 
 
 def _push_image(image_name, tag, branch_name):
@@ -196,10 +224,12 @@ def _create_repository(repo_name):
 def _build_and_push_docker_image(component, component_dir, release_name, release_branch):
     component_with_prefix = "ndla/{}".format(component)
 
-    if not component in _get_releasable_components():
+    if not component in _get_releasable_components() + list(
+            cronjobs):  # TODO: Maybe combine these in the function or something
         fail_with_message(
             "Component name {} is not releasable. Component has to be one of these: {}".format(component,
-                                                                                               _get_releasable_components()))
+                                                                                               _get_releasable_components() + list(
+                                                                                                   cronjobs)))
 
     repos = [repo["repositoryName"] for repo in ECR().get_repositories()]
     if not component_with_prefix in repos:
@@ -208,10 +238,10 @@ def _build_and_push_docker_image(component, component_dir, release_name, release
 
     milestone_message("Releasing component {}".format(component))
 
-    if not os.path.isfile(os.path.join(component_dir, "build.sh")):
-        fail_with_message("Could not find file %s!" % (os.path.join(component_dir, "build.sh")))
-
-    _build_release(component, component_dir, release_name)
+    if component in list(cronjobs):
+        _build_cronjob(component, release_name)
+    else:
+        _build_release(component, component_dir, release_name)
     _push_image(component_with_prefix, release_name, release_branch)
 
     return True
@@ -231,6 +261,7 @@ def _write_yaml_file(filename, content):
         f.seek(0)
         return f.read().splitlines(keepends=True)
 
+
 def _get_latest_chart_version(component_name):
     helm = Helm(settings.chart_repo_environment)
     helm.repo_update()
@@ -239,6 +270,7 @@ def _get_latest_chart_version(component_name):
     if len(releases) > 0:
         return list(map(int, releases[0]["chart_version"].split(".")))
     return None
+
 
 def _prepare_and_push_helm_chart(component_name, release_version):
     chart_dir = os.path.join(settings.charts_path, component_name)
@@ -297,10 +329,14 @@ def _release(env, component_name):
             error_message("Environment is not correctly set up. Cant release")
             return
 
-        component_dir = os.path.join(settings.ndla_home_path, component_name)
+        component_dir = settings.ndla_deploy_path if component_name in list(cronjobs) else os.path.join(
+            settings.ndla_home_path, component_name)
+
         _verify_clean_git_repo(component_dir)
-        release_version = git.Repo(component_dir).head.commit.hexsha[:7]
-        release_branch = git.Repo(component_dir).active_branch.name
+        repo = git.Repo(component_dir)
+        full_release_hash = repo.head.commit.hexsha
+        release_version = repo.git.rev_parse(full_release_hash, short=7)
+        release_branch = repo.active_branch.name
 
         if component_name == "migration-api":
             milestone_message("Releasing component {}".format(component_name))
@@ -410,8 +446,8 @@ def _get_releasable_components():
 
 
 def main(main_args):
-    components = _get_releasable_components()
 
+    components = _get_releasable_components() + list(cronjobs)
     def parse_args(args):
         prog = "ndla release"
         parser = argparse.ArgumentParser(
