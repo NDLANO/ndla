@@ -42,7 +42,7 @@ def _remote_env_folders():
 
 
 def _generate_lambda_function_zip_files():
-    with cd(settings.config_path + "/terraform/environment/scripts"):
+    with cd(settings.config_path + "/terraform/scripts"):
         with ZipFile("autoscaling_lambda_function.zip", "w") as zip:
             zip.write("autoscaling_lambda_function.py")
             zip.write("settings.py")
@@ -51,7 +51,7 @@ def _generate_lambda_function_zip_files():
             zip.write("codedeploy_lambda_function.py")
             zip.write("settings.py")
 
-    with cd(settings.config_path + "/terraform/environment/scripts"):
+    with cd(settings.config_path + "/terraform/scripts"):
         publish_articles_path = "publish_articles"
         with cd(publish_articles_path):
             call("pip install -r requirements.txt -t .".split(" "))
