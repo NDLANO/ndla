@@ -30,8 +30,11 @@ from .ssh_utils import SFTPClient
 from .helm import Helm
 
 cronjobs = {
-    "cronjob-index-search-api": {  # TODO: Other stuffs
+    "cronjob-index-search-api": {
         "dockerfile_path": os.path.join(settings.config_path, "terraform", "scripts", "index_searchapi")
+    },
+    "cronjob-publish-articles": {
+        "dockerfile_path": os.path.join(settings.config_path, "terraform", "scripts", "publish_articles")
     }
 }
 
