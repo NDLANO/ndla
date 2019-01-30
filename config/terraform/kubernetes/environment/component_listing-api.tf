@@ -17,4 +17,5 @@ module "listing-api-elasticsearch" {
   component_name = "listing-api"
   subnet_id = ["${module.vpc.private_subnets[0]}"]
   security_group_ids = ["${module.eks.worker_security_group_id}"]
+  aws_region = "${local.aws_region}"
 }

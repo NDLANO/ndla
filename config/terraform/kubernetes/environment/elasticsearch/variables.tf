@@ -1,5 +1,7 @@
 variable "env_name" {}
 
+variable "aws_region" {}
+
 variable "component_name" {}
 
 variable "subnet_id" {
@@ -29,6 +31,6 @@ variable "volume_size" {
 }
 
 variable "elasticsearch_version" {
-  default = "5.1"
+  default = "6.3"
 }
 
