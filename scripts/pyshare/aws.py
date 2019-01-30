@@ -166,7 +166,7 @@ def _call_terraform_on_env(command, env_name, new_components):
 
             with cd(_get_terraform_dir(env_name), verbose=True):
                 call(shlex.split("terraform get"))
-                return_code = 0  # call(shlex.split(f"terraform {command}"))
+                return_code = call(shlex.split(f"terraform {command}"))
 
             if return_code != 0:
                 fail_with_message("Terraform terminated with non-zero exit-code.")
@@ -180,7 +180,7 @@ def _call_terraform_on_env(command, env_name, new_components):
             #     if new_components:
             #         _make_initial_deploys(env_name, new_components)
             #     _handle_domain(env_name, 'UPSERT')
-            # TODO: _setup_api_gateway(env_name)
+                _setup_api_gateway(env_name)
             # TODO
             #     grafana.add_data_source(env_name)
             # elif command == "destroy":

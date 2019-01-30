@@ -175,12 +175,12 @@ def _build_release(component, component_dir, release_name):
         subprocess.call(shlex.split("./build.sh {}".format(release_name)))  # Commit id of HEAD as tag
 
 
-def _build_cronjob(name, deploy_dir, release_version):
-    with cd(settings.config_path):
-        dockerfile = cronjobs.get(name, {}).get("dockerfile_path", "")
-        docker_client = docker.from_env()
-        docker_tag = f"ndla/{name}:{release_version}"
-        image, _ = docker_client.images.build(path=dockerfile, tag=docker_tag)
+def _build_cronjob(name, release_version):
+    dockerfile_directory = cronjobs.get(name, {}).get("dockerfile_path", "")
+
+    docker_client = docker.from_env()
+    docker_tag = f"ndla/{name}:{release_version}"
+    image, _ = docker_client.images.build(path=dockerfile_directory, tag=docker_tag)
 
 
 def _push_image(image_name, tag, branch_name):
@@ -215,8 +215,7 @@ def _create_repository(repo_name):
 def _build_and_push_docker_image(component, component_dir, release_name, release_branch):
     component_with_prefix = "ndla/{}".format(component)
 
-    if not component in _get_releasable_components() + list(
-            cronjobs):  # TODO: Maybe combine these in the function or something
+    if not component in _get_releasable_components() + list(cronjobs):
         fail_with_message(
             "Component name {} is not releasable. Component has to be one of these: {}".format(component,
                                                                                                _get_releasable_components() + list(
@@ -230,7 +229,7 @@ def _build_and_push_docker_image(component, component_dir, release_name, release
     milestone_message("Releasing component {}".format(component))
 
     if component in list(cronjobs):
-        _build_cronjob(component, component_dir, release_name)
+        _build_cronjob(component, release_name)
     else:
         _build_release(component, component_dir, release_name)
     _push_image(component_with_prefix, release_name, release_branch)
@@ -323,7 +322,7 @@ def _release(env, component_name):
         component_dir = settings.ndla_deploy_path if component_name in list(cronjobs) else os.path.join(
             settings.ndla_home_path, component_name)
 
-        # _verify_clean_git_repo(component_dir) # TODO:
+        _verify_clean_git_repo(component_dir)
         repo = git.Repo(component_dir)
         full_release_hash = repo.head.commit.hexsha
         release_version = repo.git.rev_parse(full_release_hash, short=7)

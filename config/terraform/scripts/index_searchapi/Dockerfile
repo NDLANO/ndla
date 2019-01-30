@@ -1,3 +1,4 @@
+# TODO: Rewrite to python3
 FROM python:2-alpine
 COPY index_searchapi.py /
 COPY requirements.txt /
