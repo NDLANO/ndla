@@ -87,13 +87,17 @@ clients:
         - https://stier.ndla.no/login
         - https://stier.ndla.no/
         - https://ed.ndla.no/
+        - https://ed.ndla.no/login
         - https://editorial-frontend.api.ndla.no/
+        - https://editorial-frontend.api.ndla.no/login
         - https://explanations-frontend.api.ndla.no
       staging:
         - https://learningpath-frontend.staging.api.ndla.no/login
         - https://learningpath-frontend.staging.api.ndla.no/
         - https://ed.staging.api.ndla.no/
+        - https://ed.staging.api.ndla.no/login
         - https://editorial-frontend.staging.api.ndla.no/
+        - https://editorial-frontend.staging.api.ndla.no/login
         - https://explanations-frontend.staging.api.ndla.no/
       test:
         - http://localhost:3000/login
@@ -109,11 +113,17 @@ clients:
         - https://learningpath-frontend.spoletest.api.ndla.no/login
         - https://learningpath-frontend.spoletest.api.ndla.no/
         - https://ed.test.api.ndla.no/
+        - https://ed.test.api.ndla.no/login
         - https://editorial-frontend.test.api.ndla.no/
+        - https://editorial-frontend.test.api.ndla.no/login
         - https://ed.brukertest.api.ndla.no/
+        - https://ed.brukertest.api.ndla.no/login
         - https://editorial-frontend.brukertest.api.ndla.no/
+        - https://editorial-frontend.brukertest.api.ndla.no/login
         - https://ed.spoletest.api.ndla.no/
+        - https://ed.spoletest.api.ndla.no/login
         - https://editorial-frontend.spoletest.api.ndla.no/
+        - https://editorial-frontend.spoletest.api.ndla.no/login
         - http://explanations-frontend.test.api.ndla.no/
         - https://explanations-frontend.test.api.ndla.no/
         - https://explanations-app-test-133112103.eu-west-1.elb.amazonaws.com/
