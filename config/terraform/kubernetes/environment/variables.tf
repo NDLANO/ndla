@@ -8,6 +8,17 @@ variable "env_name" {
   description = "The name to give the environment"
 }
 
+variable "instance_type" {
+  type = "string"
+  description = "The EC2 instance type to use for worker nodes in the K8s cluster"
+}
+
+variable "desired_capacity" {
+  type = "string"
+  description = "The desired number of worker nodes to be present in the cluster at any given time"
+  default = "3"
+}
+
 variable "ingress_domain_name" {
   type = "string"
   description = "The hostname of the ingress handling all ingress traffic to the cluster"
