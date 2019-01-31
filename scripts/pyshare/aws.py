@@ -426,7 +426,16 @@ def _prepare_configmaps(env_name):
 
     def prepare_common_configmap():
         config = {
-            "NDLA_ENVIRONMENT": env_name
+            "NDLA_ENVIRONMENT": env_name,
+            "NDLA_IS_KUBERNETES": "henrik",
+            "AUDIO_API_HOST": "audio-api",
+            "IMAGE_API_HOST": "image-api",
+            "ARTICLE_API_HOST": "article-api",
+            "DRAFT_API_HOST": "draft-api",
+            "SEARCH_API_HOST": "search-api",
+            "LEARNINGPATH_API_HOST": "learningpath-api",
+            "API_GATEWAY_HOST": "api-gateway",
+            "ARTICLE_IMPORT_HOST": "article-import"
         }
         ConfigMaps(env_name).apply(settings.common_configmap_name, config)
 

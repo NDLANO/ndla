@@ -1,5 +1,10 @@
-resource "aws_elasticsearch_domain" "es" {
+data "aws_caller_identity" "current" {}
+locals {
   domain_name = "${replace(var.env_name, "_", "-")}-${var.component_name}"
+}
+
+resource "aws_elasticsearch_domain" "es" {
+  domain_name = "${local.domain_name}"
   elasticsearch_version = "${var.elasticsearch_version}"
 
   cluster_config {
@@ -24,4 +29,18 @@ resource "aws_elasticsearch_domain" "es" {
     Component = "${var.component_name}"
     Name = "${var.env_name}-${var.component_name}"
   }
+
+  access_policies = <<CONFIG
+  {
+      "Version": "2012-10-17",
+      "Statement": [
+          {
+              "Action": "es:*",
+              "Principal": "*",
+              "Effect": "Allow",
+              "Resource": "arn:aws:es:${var.aws_region}:${data.aws_caller_identity.current.account_id}:domain/${local.domain_name}/*"
+          }
+      ]
+  }
+  CONFIG
 }
