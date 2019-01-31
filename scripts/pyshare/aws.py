@@ -435,6 +435,7 @@ def _prepare_configmaps(env_name):
             "SEARCH_API_HOST": "search-api",
             "LEARNINGPATH_API_HOST": "learningpath-api",
             "API_GATEWAY_HOST": "api-gateway",
+            "ARTICLE_IMPORT_HOST": "article-import"
         }
         ConfigMaps(env_name).apply(settings.common_configmap_name, config)
 
