@@ -8,6 +8,7 @@ import shlex
 import sys
 import json
 import re
+import docker
 from subprocess import call
 from shutil import make_archive
 from termcolor import colored
@@ -24,8 +25,11 @@ from .deploy import deploy
 from .ndla_boto3 import AWSClient
 from .ndla_utils import milestone_message, env_folders, autocomplete, fail_with_message, \
     warning_message, password_with_length, error_message, cd, get_all_aws_components, \
-    get_selection, check_deploy_branch, info_message, generate_batch_zip, confirm, verify_env_variables_are_set, environment_is_correctly_set_up
+    get_selection, check_deploy_branch, info_message, generate_batch_zip, confirm, verify_env_variables_are_set, \
+    environment_is_correctly_set_up
 from .s3 import S3
+from base64 import b64decode
+from .ecr import ECR
 from .ssh_utils import NDLASSHTunnel, get_running_ec2_instances, format_server_list, PortForward
 from .Terraform import TerraformOutput, TerraformWorkspace
 from . import grafana
@@ -38,7 +42,7 @@ def _remote_env_folders():
 
 
 def _generate_lambda_function_zip_files():
-    with cd(settings.config_path + "/terraform/environment/scripts"):
+    with cd(settings.config_path + "/terraform/scripts"):
         with ZipFile("autoscaling_lambda_function.zip", "w") as zip:
             zip.write("autoscaling_lambda_function.py")
             zip.write("settings.py")
@@ -47,7 +51,7 @@ def _generate_lambda_function_zip_files():
             zip.write("codedeploy_lambda_function.py")
             zip.write("settings.py")
 
-    with cd(settings.config_path + "/terraform/environment/scripts"):
+    with cd(settings.config_path + "/terraform/scripts"):
         publish_articles_path = "publish_articles"
         with cd(publish_articles_path):
             call("pip install -r requirements.txt -t .".split(" "))
@@ -89,14 +93,14 @@ def _handle_domain(env_name, action, dns_name=None):
         resource_records = [{'Value': x} for x in nameservers]
         change_batch['Changes'][0]['ResourceRecordSet']['ResourceRecords'] = resource_records
 
-    with AWSClient("prod") as client: # Endringer i prod-DNS, må logge inn på den kontoen
+    with AWSClient("prod") as client:  # Endringer i prod-DNS, må logge inn på den kontoen
         prod_zone_id = [zones for zones in client.route53.list_hosted_zones()['HostedZones'] if
                         zones['Config']['PrivateZone'] is False
                         and zones['Name'] == settings.route53_top_domain][0]['Id']
         if action == 'DELETE':
             record_sets = client.route53.list_resource_record_sets(HostedZoneId=prod_zone_id,
-                                                                        StartRecordName=dns_name,
-                                                                        StartRecordType='NS')
+                                                                   StartRecordName=dns_name,
+                                                                   StartRecordType='NS')
             nameservers = record_sets['ResourceRecordSets'][0]['ResourceRecords']
             change_batch['Changes'][0]['ResourceRecordSet']['ResourceRecords'] = nameservers
 
@@ -123,7 +127,8 @@ def _initialize_local_state(env_name):
                   ])
 
             if env_name not in TerraformWorkspace.workspaces(settings.terraform_env_dir):
-                if not confirm("Workspace '{}' does not exist. Would you like to create it?".format(env_name), default=False):
+                if not confirm("Workspace '{}' does not exist. Would you like to create it?".format(env_name),
+                               default=False):
                     sys.exit(1)
                 TerraformWorkspace.new_workspace(settings.terraform_env_dir, env_name)
 
@@ -158,9 +163,6 @@ def _call_terraform_on_env(command, env_name, new_components):
             #     old_dns_name = TerraformOutput(env_name).get('public_dns_name')
 
             # _generate_sitemap_zip_file()
-            #
-            # if command in ["plan", "apply"]:
-            #     _generate_lambda_function_zip_files()
 
             with cd(_get_terraform_dir(env_name), verbose=True):
                 call(shlex.split("terraform get"))
@@ -282,9 +284,9 @@ def _filter_component_list(aws_client, components, env_name):
             if dep_groups:
                 deployment_ids = \
                     aws_client.codedeploy.list_deployments(applicationName=application_name,
-                                                            deploymentGroupName=dep_groups[0],
-                                                            includeOnlyStatuses=['Created', 'Queued', 'InProgress',
-                                                                                 'Succeeded'])['deployments']
+                                                           deploymentGroupName=dep_groups[0],
+                                                           includeOnlyStatuses=['Created', 'Queued', 'InProgress',
+                                                                                'Succeeded'])['deployments']
                 if deployment_ids:
                     deployments = aws_client.codedeploy.batch_get_deployments(deploymentIds=deployment_ids)
                     dep_statuses = list(set([x['status'] for x in deployments['deploymentsInfo']]))
@@ -330,10 +332,10 @@ def _make_initial_deploys(aws_client, env_name, components):
             autoscaling_data = aws_client.autoscaling.describe_auto_scaling_groups(
                 AutoScalingGroupNames=[autoscaling_group_name])
             aws_client.autoscaling.update_auto_scaling_group(AutoScalingGroupName=autoscaling_group_name,
-                                                              HealthCheckType='ELB',
-                                                              HealthCheckGracePeriod=
-                                                              autoscaling_data['AutoScalingGroups'][0][
-                                                                  'HealthCheckGracePeriod'])
+                                                             HealthCheckType='ELB',
+                                                             HealthCheckGracePeriod=
+                                                             autoscaling_data['AutoScalingGroups'][0][
+                                                                 'HealthCheckGracePeriod'])
         else:
             elbs = aws_client.elb.describe_load_balancers()['LoadBalancerDescriptions']
             elb_names = [x['LoadBalancerName'] for x in elbs]
@@ -442,6 +444,7 @@ def _prepare_configmaps(env_name):
     prepare_elasticsearch_configmaps()
     prepare_common_configmap()
 
+
 def _prepare_databases(env_name):
     def new__prepare_databases(env_name):
         db_properties = []
@@ -529,7 +532,8 @@ def _setup_api_gateway(env_name):
 
                 Routing(env_name, api_gateway).setup_routing()
         except:
-            error_message("Could not set up api-gateway correctly. This means the env will not work properly. Aborting...")
+            error_message(
+                "Could not set up api-gateway correctly. This means the env will not work properly. Aborting...")
             raise
 
     def _old__setup_api_gateway(env_name):
@@ -542,13 +546,15 @@ def _setup_api_gateway(env_name):
                 Consumers(env_name, api_gateway).setup_anonymous_access()
                 Routing(env_name, api_gateway, endpoints=endpoints).setup_routing()
         except:
-            error_message('Could not set up api-gateway correctly. This means the env will not work properly. Aborting...')
+            error_message(
+                'Could not set up api-gateway correctly. This means the env will not work properly. Aborting...')
             raise
 
     if settings.env_is_k8s_enabled(env_name):
         return _new__setup_api_gateway(env_name)
     else:
         return _old__setup_api_gateway(env_name)
+
 
 def _validate_args(args, available_commands):
     if args.command not in available_commands:
@@ -604,6 +610,7 @@ def _assume_role(env):
         creds = client.aws_creds
         for key in creds:
             print("export {}={}".format(key.upper(), creds[key]))
+
 
 def main(main_args):
     available_commands = ['plan', 'apply', 'refresh', 'destroy', 'killserver', 'versions', 'assumerole']

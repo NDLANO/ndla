@@ -4,7 +4,7 @@ module "codedeploy_slack_notifier" {
   name = "SlackCodeDeployNotifier"
   env_name = "${var.env_name}"
   description = "Sends deployment information to slack"
-  filepath = "scripts/codedeploy_lambda_function.zip"
+  filepath = "../scripts/codedeploy_lambda_function.zip"
   entry_point = "codedeploy_lambda_function.lambda_handler"
 }
 

@@ -1,5 +1,8 @@
 # coding=utf-8
 import requests
+import os
+
+draft_api_host = os.environ.get("DRAFT_API_HOST", "draft-api.ndla-local")
 
 class DraftApiClient:
     def __init__(self, client_id, client_secret, audience):
@@ -11,7 +14,7 @@ class DraftApiClient:
 
     @staticmethod
     def __url(path):
-        return "http://draft-api.ndla-local{}".format(path)
+        return "http://{}{}".format(draft_api_host, path)
 
     def __get_ids_with_status(self, status):
         resp = requests.get(self.__url("/intern/ids"), params={"status": status}, headers={"Authorization": "Bearer {}".format(self.access_token)})

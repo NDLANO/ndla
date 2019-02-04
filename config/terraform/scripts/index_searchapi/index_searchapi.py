@@ -12,6 +12,7 @@ ndla_client_secret = environ["NDLA_CLIENT_SECRET"]
 ndla_auth_audience = environ.get("NDLA_AUTH_AUDIENCE", "ndla_system")
 slack_user = 'indexbot'
 slack_url = 'https://slack.com/api/chat.postMessage'
+search_api_host = environ.get('SEARCH_API_HOST', 'search-api.ndla-local')
 
 
 def get_ndla_access_token():
@@ -27,7 +28,7 @@ def get_ndla_access_token():
 
 def index_search_api():
     access_token = get_ndla_access_token()
-    response = requests.post("http://search-api.ndla-local:80/intern/index",
+    response = requests.post("http://{}:80/intern/index".format(search_api_host),
                              params={"run-in-background": True},
                              headers={"Authorization": "Bearer {}".format(access_token)})
 

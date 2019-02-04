@@ -4,7 +4,7 @@ module "index_search_api_function" {
   name = "IndexSearchApiFunction"
   env_name = "${var.env_name}"
   description = "Indexes search-api and sends errors to slack"
-  filepath = "scripts/index_searchapi.zip"
+  filepath = "../scripts/index_searchapi.zip"
   entry_point = "index_searchapi.lambda_handler"
   timeout = 300
   environemnt_vars = {

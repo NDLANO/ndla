@@ -4,7 +4,7 @@ module "autoscaling_slack_notifier" {
   name = "AutoscalingSlackNotifier"
   env_name = "${var.env_name}"
   description = "A function that relays autoscaling events to a slack channel"
-  filepath = "scripts/autoscaling_lambda_function.zip"
+  filepath = "../scripts/autoscaling_lambda_function.zip"
   entry_point = "autoscaling_lambda_function.lambda_handler"
 }
 
