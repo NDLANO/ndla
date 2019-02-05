@@ -791,6 +791,7 @@ personal_roles:
     roles:
       prod:
         - drafts:write
+        - taxonomy:write
       staging:
         - images:write
         - audio:write
