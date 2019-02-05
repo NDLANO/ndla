@@ -10,7 +10,7 @@ GitPython
 argparse
 requests
 requests_mock
-psycopg2
+psycopg2-binary
 tabulate
 awscli
 beautifulsoup4

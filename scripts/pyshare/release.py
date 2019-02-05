@@ -39,7 +39,8 @@ in_repo_components = {
         "dockerfile_path": os.path.join(settings.config_path, "terraform", "scripts", "publish_articles")
     },
     "cronjob-sitemap": {
-        "dockerfile_path": os.path.join(settings.config_path, "terraform", "scripts", "sitemap")
+        "dockerfile_path": os.path.join(settings.config_path, "terraform", "scripts", "sitemap"),
+        "build_context": os.path.join(settings.ndla_deploy_path)
     }
 }
 
@@ -180,12 +181,17 @@ def _build_release(component, component_dir, release_name):
         subprocess.call(shlex.split("./build.sh {}".format(release_name)))  # Commit id of HEAD as tag
 
 
-def _build_cronjob(name, release_version):
-    dockerfile_directory = in_repo_components.get(name, {}).get("dockerfile_path", "")
-
+def _build_in_repo_component(name, release_version):
     docker_client = docker.from_env()
     docker_tag = f"ndla/{name}:{release_version}"
-    image, _ = docker_client.images.build(path=dockerfile_directory, tag=docker_tag)
+
+    comp = in_repo_components.get(name, {})
+
+    dockerfile_directory = comp.get("dockerfile_path", "")
+    dockerfile_path = os.path.join(dockerfile_directory, "Dockerfile")
+    build_context = comp.get("build_context", dockerfile_directory)
+
+    image, _ = docker_client.images.build(path=build_context, dockerfile=dockerfile_path, tag=docker_tag)
 
 
 def _push_image(image_name, tag, branch_name):
@@ -234,7 +240,7 @@ def _build_and_push_docker_image(component, component_dir, release_name, release
     milestone_message("Releasing component {}".format(component))
 
     if component in list(in_repo_components):
-        _build_cronjob(component, release_name)
+        _build_in_repo_component(component, release_name)
     else:
         _build_release(component, component_dir, release_name)
     _push_image(component_with_prefix, release_name, release_branch)
