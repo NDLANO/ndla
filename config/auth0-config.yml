@@ -789,6 +789,8 @@ personal_roles:
 
   knowit:
     roles:
+      prod:
+        - drafts:write
       staging:
         - images:write
         - audio:write
@@ -812,7 +814,6 @@ personal_roles:
         - learningpath:admin
         - taxonomy:write
     emails:
-      - ***REMOVED***
       - ***REMOVED***
       - ***REMOVED***
       - ***REMOVED***
