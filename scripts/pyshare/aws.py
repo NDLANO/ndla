@@ -176,8 +176,6 @@ def _call_terraform_on_env(command, env_name, new_components):
             # if command == 'destroy':
             #     old_dns_name = TerraformOutput(env_name).get('public_dns_name')
 
-            _generate_sitemap_zip_file()
-
             if command in ["plan", "apply"]:
                 _generate_lambda_function_zip_files(env_name)
 
