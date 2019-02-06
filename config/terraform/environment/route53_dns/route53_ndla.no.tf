@@ -43,6 +43,15 @@ resource "aws_route53_record" "blogg-ndla-no-NS" {
   ]
 }
 
+resource "aws_route53_record" "facebook-verification-TXT" {
+  zone_id = "${aws_route53_zone.ndla-no.zone_id}"
+  count = "${var.env_name == "prod" ? 1 : 0}"
+  name = ""
+  type = "TXT"
+  ttl = "3600"
+  records = ["facebook-domain-verification=2eq8la02awym5oztmznyv5zvm73ciu"]
+}
+
 resource "aws_route53_record" "smtpapi-_domainkey-ndla-no-TXT" {
   zone_id = "${aws_route53_zone.ndla-no.zone_id}"
   count = "${var.env_name == "prod" ? 1 : 0}"
