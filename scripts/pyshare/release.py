@@ -29,12 +29,18 @@ from .ecr import ECR
 from .ssh_utils import SFTPClient
 from .helm import Helm
 
-cronjobs = {
+# Releasable components that are contained in this repository
+# Useful for cronjobs and small things that doesn't need its own repo.
+in_repo_components = {
     "cronjob-index-search-api": {
         "dockerfile_path": os.path.join(settings.config_path, "terraform", "scripts", "index_searchapi")
     },
     "cronjob-publish-articles": {
         "dockerfile_path": os.path.join(settings.config_path, "terraform", "scripts", "publish_articles")
+    },
+    "cronjob-sitemap": {
+        "dockerfile_path": os.path.join(settings.config_path, "terraform", "scripts", "sitemap"),
+        "build_context": os.path.join(settings.ndla_deploy_path)
     }
 }
 
@@ -175,12 +181,17 @@ def _build_release(component, component_dir, release_name):
         subprocess.call(shlex.split("./build.sh {}".format(release_name)))  # Commit id of HEAD as tag
 
 
-def _build_cronjob(name, release_version):
-    dockerfile_directory = cronjobs.get(name, {}).get("dockerfile_path", "")
-
+def _build_in_repo_component(name, release_version):
     docker_client = docker.from_env()
     docker_tag = f"ndla/{name}:{release_version}"
-    image, _ = docker_client.images.build(path=dockerfile_directory, tag=docker_tag)
+
+    comp = in_repo_components.get(name, {})
+
+    dockerfile_directory = comp.get("dockerfile_path", "")
+    dockerfile_path = os.path.join(dockerfile_directory, "Dockerfile")
+    build_context = comp.get("build_context", dockerfile_directory)
+
+    image, _ = docker_client.images.build(path=build_context, dockerfile=dockerfile_path, tag=docker_tag)
 
 
 def _push_image(image_name, tag, branch_name):
@@ -215,11 +226,11 @@ def _create_repository(repo_name):
 def _build_and_push_docker_image(component, component_dir, release_name, release_branch):
     component_with_prefix = "ndla/{}".format(component)
 
-    if not component in _get_releasable_components() + list(cronjobs):
+    if not component in _get_releasable_components() + list(in_repo_components):
         fail_with_message(
             "Component name {} is not releasable. Component has to be one of these: {}".format(component,
                                                                                                _get_releasable_components() + list(
-                                                                                                   cronjobs)))
+                                                                                                   in_repo_components)))
 
     repos = [repo["repositoryName"] for repo in ECR().get_repositories()]
     if not component_with_prefix in repos:
@@ -228,8 +239,8 @@ def _build_and_push_docker_image(component, component_dir, release_name, release
 
     milestone_message("Releasing component {}".format(component))
 
-    if component in list(cronjobs):
-        _build_cronjob(component, release_name)
+    if component in list(in_repo_components):
+        _build_in_repo_component(component, release_name)
     else:
         _build_release(component, component_dir, release_name)
     _push_image(component_with_prefix, release_name, release_branch)
@@ -319,7 +330,7 @@ def _release(env, component_name):
             error_message("Environment is not correctly set up. Cant release")
             return
 
-        component_dir = settings.ndla_deploy_path if component_name in list(cronjobs) else os.path.join(
+        component_dir = settings.ndla_deploy_path if component_name in list(in_repo_components) else os.path.join(
             settings.ndla_home_path, component_name)
 
         _verify_clean_git_repo(component_dir)
@@ -437,7 +448,7 @@ def _get_releasable_components():
 
 def main(main_args):
 
-    components = _get_releasable_components() + list(cronjobs)
+    components = _get_releasable_components() + list(in_repo_components)
     def parse_args(args):
         prog = "ndla release"
         parser = argparse.ArgumentParser(

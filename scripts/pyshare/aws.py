@@ -41,31 +41,45 @@ def _remote_env_folders():
     return [x for x in env_folders() if x != "local"]
 
 
-def _generate_lambda_function_zip_files():
-    with cd(settings.config_path + "/terraform/scripts"):
-        with ZipFile("autoscaling_lambda_function.zip", "w") as zip:
-            zip.write("autoscaling_lambda_function.py")
-            zip.write("settings.py")
+def _generate_lambda_function_zip_files(env_name):
+    def old__generate_lambda_function_zip_files():
+        with cd(settings.config_path + "/terraform/scripts"):
+            with ZipFile("autoscaling_lambda_function.zip", "w") as zip:
+                zip.write("autoscaling_lambda_function.py")
+                zip.write("settings.py")
 
-        with ZipFile("codedeploy_lambda_function.zip", "w") as zip:
-            zip.write("codedeploy_lambda_function.py")
-            zip.write("settings.py")
+            with ZipFile("codedeploy_lambda_function.zip", "w") as zip:
+                zip.write("codedeploy_lambda_function.py")
+                zip.write("settings.py")
 
-    with cd(settings.config_path + "/terraform/scripts"):
-        publish_articles_path = "publish_articles"
-        with cd(publish_articles_path):
-            call("pip install -r requirements.txt -t .".split(" "))
-        make_archive(publish_articles_path, "zip", publish_articles_path)
+        with cd(settings.config_path + "/terraform/scripts"):
+            publish_articles_path = "publish_articles"
+            with cd(publish_articles_path):
+                call("pip install -r requirements.txt -t .".split(" "))
+            make_archive(publish_articles_path, "zip", publish_articles_path)
 
-        index_searchapi_path = "index_searchapi"
-        with cd(index_searchapi_path):
-            call("pip install -r requirements.txt -t .".split(" "))
-        make_archive(index_searchapi_path, "zip", index_searchapi_path)
+            index_searchapi_path = "index_searchapi"
+            with cd(index_searchapi_path):
+                call("pip install -r requirements.txt -t .".split(" "))
+            make_archive(index_searchapi_path, "zip", index_searchapi_path)
 
-        rds_cloudwatch_path = "cloudwatch_rds_alarm"
-        with cd(rds_cloudwatch_path):
-            call("pip install -r requirements.txt -t .".split(" "))
-        make_archive(rds_cloudwatch_path, "zip", rds_cloudwatch_path)
+            rds_cloudwatch_path = "cloudwatch_rds_alarm"
+            with cd(rds_cloudwatch_path):
+                call("pip install -r requirements.txt -t .".split(" "))
+            make_archive(rds_cloudwatch_path, "zip", rds_cloudwatch_path)
+
+    def new__generate_lambda_function_zip_files():
+        with cd(settings.config_path + "/terraform/scripts"):
+            rds_cloudwatch_path = "cloudwatch_rds_alarm"
+            with cd(rds_cloudwatch_path):
+                call("pip install -r requirements.txt -t .".split(" "))
+            make_archive(rds_cloudwatch_path, "zip", rds_cloudwatch_path)
+
+    if settings.env_is_k8s_enabled(env_name):
+        return new__generate_lambda_function_zip_files()
+    else:
+        return old__generate_lambda_function_zip_files()
+
 
 
 def _generate_sitemap_zip_file():
@@ -162,7 +176,8 @@ def _call_terraform_on_env(command, env_name, new_components):
             # if command == 'destroy':
             #     old_dns_name = TerraformOutput(env_name).get('public_dns_name')
 
-            # _generate_sitemap_zip_file()
+            if command in ["plan", "apply"]:
+                _generate_lambda_function_zip_files(env_name)
 
             with cd(_get_terraform_dir(env_name), verbose=True):
                 call(shlex.split("terraform get"))
@@ -213,7 +228,7 @@ def _call_terraform_on_env(command, env_name, new_components):
             _generate_sitemap_zip_file()
 
             if command in ["plan", "apply"]:
-                _generate_lambda_function_zip_files()
+                _generate_lambda_function_zip_files(env_name)
 
             with TerraformWorkspace.in_workspace(settings.terraform_env_dir(env_name), env_name):
                 info_message("Current workspace: {}".format(TerraformWorkspace.current_workspace()))

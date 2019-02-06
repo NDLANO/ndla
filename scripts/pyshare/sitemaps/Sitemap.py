@@ -14,13 +14,14 @@ class Sitemap:
     subjects = []
 
     def __init__(self, environment, dry_run):
-        self.s3 = S3("{}.sitemap.ndla".format(environment), environment)
-        self.__taxonomy = TaxonomyApiClient(environment)
+        url_environment = environment.replace("_", "-")
+        self.s3 = S3("{}.sitemap.ndla".format(url_environment), environment)
+        self.__taxonomy = TaxonomyApiClient(url_environment)
         self.__dry_run = dry_run
         if environment == "prod":
             self.__base_url = self.base.format("") + "{}"
         else:
-            self.__base_url = self.base.format("www.{}.api.".format(environment)) + "{}"
+            self.__base_url = self.base.format("www.{}.api.".format(url_environment)) + "{}"
 
     def send_to_s3(self, filename, data):
         print("sending {} to s3".format(filename))
