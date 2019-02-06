@@ -43,15 +43,6 @@ resource "aws_route53_record" "blogg-ndla-no-NS" {
   ]
 }
 
-resource "aws_route53_record" "facebook-verification-TXT" {
-  zone_id = "${aws_route53_zone.ndla-no.zone_id}"
-  count = "${var.env_name == "prod" ? 1 : 0}"
-  name = ""
-  type = "TXT"
-  ttl = "3600"
-  records = ["facebook-domain-verification=2eq8la02awym5oztmznyv5zvm73ciu"]
-}
-
 resource "aws_route53_record" "smtpapi-_domainkey-ndla-no-TXT" {
   zone_id = "${aws_route53_zone.ndla-no.zone_id}"
   count = "${var.env_name == "prod" ? 1 : 0}"
@@ -1002,6 +993,7 @@ resource "aws_route53_record" "ndla-no-TXT" {
   ttl = "3600"
   records = [
     "google-site-verification=3v09uCMzeipwep2jSdG-GaLrxtLfuwqzz5b9mkMtXxQ",
+    "facebook-domain-verification=2eq8la02awym5oztmznyv5zvm73ciu",
     "v=spf1 include:_spf.google.com include:servers.mcsv.net a:bug.ndla.no ip4:5.226.160.192/26 ip4:5.226.160.11 ip4:146.192.239.64/26 ip4:146.192.239.128/26 ip4:146.192.239.4 a:o1.email.megalytic.com ~all",
   ]
 }
