@@ -20,3 +20,12 @@ module "image-api-elasticsearch" {
   security_group_ids = ["${module.eks.worker_security_group_id}"]
   aws_region = "${local.aws_region}"
 }
+
+module "image-api-s3" {
+  source = "./component_s3_bucket"
+
+  env_name = "${var.env_name}"
+  bucket_name = "images.ndla"
+
+  force_destroy = false
+}

@@ -20,3 +20,12 @@ module "article-api-elasticsearch" {
   security_group_ids = ["${module.eks.worker_security_group_id}"]
   aws_region = "${local.aws_region}"
 }
+
+module "article-api-attachments-s3" {
+  source = "./component_s3_bucket"
+
+  env_name = "${var.env_name}"
+  bucket_name = "article-attachments.ndla"
+
+  force_destroy = false
+}

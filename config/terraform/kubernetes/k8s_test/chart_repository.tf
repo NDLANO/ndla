@@ -1,6 +1,5 @@
 # DNS Record for chart repository
 resource "aws_route53_record" "chart-repository-dns" {
-  count = 1
   zone_id = "${module.k8s_test.route53_zone_id}"
   name    = "charts"
   type    = "A"
@@ -15,7 +14,6 @@ resource "aws_route53_record" "chart-repository-dns" {
 
 # S3 Bucket to host chart files in
 resource "aws_s3_bucket" "chart-repository-bucket" {
-  count = "${local.env_name == "k8s_test" ? 1 : 0}"
   bucket = "chart-repository.ndla"
   acl = "private"
   region = "${local.aws_region}"
