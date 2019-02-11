@@ -3,7 +3,7 @@ locals {
   aws_region = "eu-west-1"
 
   domain_name = "${local.env_name}.api.ndla.no"
-  ingress_domain_name = "" # TODO:
+  ingress_domain_name = "ab13227a82df511e98d320ac0eec0e65-213803703.eu-west-1.elb.amazonaws.com"
 
   instance_type = "t3.xlarge"
   desired_num_instances = 3
@@ -19,7 +19,7 @@ module "k8stest" {
   }
 
   domain_name = "${local.domain_name}"
-  # ingress_domain_name = "${local.ingress_domain_name}" TODO
+  ingress_domain_name = "${local.ingress_domain_name}"
 
   instance_type = "${local.instance_type}"
   desired_capacity = "${local.desired_num_instances}"
