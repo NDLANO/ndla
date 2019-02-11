@@ -71,7 +71,7 @@ resource "aws_iam_service_linked_role" "es" {
 }
 
 provider "aws" {
-  region = "${local.aws_region}"
+  region = "${var.aws_region}"
 }
 
 module "vpc" {
