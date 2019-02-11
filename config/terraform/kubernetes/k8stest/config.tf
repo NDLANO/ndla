@@ -2,7 +2,7 @@ terraform {
   required_version = "= 0.11.11"
   backend "s3" {
     bucket = "terraform-state-files.ndla"
-    key = "kubernetes/k8s_test-terraform.tfstate"
+    key = "kubernetes/k8stest-terraform.tfstate"
     region = "eu-central-1"
     encrypt = true
   }
