@@ -189,7 +189,7 @@ def _call_terraform_on_env(command, env_name, new_components):
             if command == "apply":
                 db_secrets = _prepare_databases(env_name)
             #   monitoring_secrets = _prepare_monitoring(env_name) # TODO
-                _prepare_secrets(env_name, db_secrets, db_secrets)
+                _prepare_secrets(env_name, db_secrets, None)
                 _prepare_configmaps(env_name)
             # TODO
             #     if new_components:
