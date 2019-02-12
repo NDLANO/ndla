@@ -1,15 +1,15 @@
 locals {
-  env_name = "k8s_test"
+  env_name = "k8stest"
   aws_region = "eu-west-1"
 
   domain_name = "${local.env_name}.api.ndla.no"
-  ingress_domain_name = "a9e186eb71d8611e9b9eb06686050af8-278003702.eu-west-1.elb.amazonaws.com"
+  ingress_domain_name = "ab13227a82df511e98d320ac0eec0e65-213803703.eu-west-1.elb.amazonaws.com"
 
   instance_type = "t3.xlarge"
   desired_num_instances = 3
 }
 
-module "k8s_test" {
+module "k8stest" {
   source = "../environment"
   env_name = "${local.env_name}"
   aws_region = "${local.aws_region}"

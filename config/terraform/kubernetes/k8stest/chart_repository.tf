@@ -1,12 +1,12 @@
 # DNS Record for chart repository
 resource "aws_route53_record" "chart-repository-dns" {
-  zone_id = "${module.k8s_test.route53_zone_id}"
+  zone_id = "${module.k8stest.route53_zone_id}"
   name    = "charts"
   type    = "A"
 
   alias {
     name                   = "${local.ingress_domain_name}"
-    zone_id                = "${module.k8s_test.elb_route53_zone_ids[local.aws_region]}"
+    zone_id                = "${module.k8stest.elb_route53_zone_ids[local.aws_region]}"
     evaluate_target_health = true
   }
 }

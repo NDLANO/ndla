@@ -8,6 +8,7 @@ from ..ssh_utils import NDLASSHTunnel
 from ..s3 import S3
 from ..kubectl import Kubectl, Jobs, Logs, Pods
 
+
 class ApiGateway(object):
     env_name = None
     tunnel = None
@@ -181,7 +182,8 @@ class ApiGateway(object):
                 "backoffLimit": 0
             }
         }
-        Kubectl.apply(migration_job)
+
+        Kubectl(environment).apply(migration_job)
 
         job = None
         for _ in range(120):
