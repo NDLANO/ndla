@@ -9,6 +9,7 @@ from subprocess import Popen, PIPE
 from functools import reduce
 from .ndla_utils import info_message
 
+
 class Kubectl(object):
     def __init__(self, context):
         self.context = context
@@ -46,6 +47,7 @@ class Kubectl(object):
             if p.wait() != 0:
                 print("kubectl: failed to apply object: {}".format(p.stdout.read() + p.stderr.read()))
 
+
 class Deployments(Kubectl):
     def __init__(self, context):
         super().__init__(context)
@@ -64,6 +66,7 @@ class Deployments(Kubectl):
             }
             ret.append(entry)
         return ret
+
 
 class Pods(Kubectl):
     def __init__(self, context):
@@ -124,6 +127,7 @@ class Pods(Kubectl):
 
             self.p.kill()
 
+
 class ConfigMaps(Kubectl):
     def __init__(self, context):
         super().__init__(context)
@@ -150,6 +154,7 @@ class ConfigMaps(Kubectl):
             },
             "data": data
         })
+
 
 class Secrets(Kubectl):
     def __init__(self, context):
@@ -237,12 +242,13 @@ class Jobs(Kubectl):
         p.wait()
         return p.stdout.read().decode("utf-8")
 
+
 class Logs(Kubectl):
     def __init__(self, context):
         super().__init__(context)
 
     def get(self, pod_name):
-        cmd = self._build_command("kubectl logs {}".format(pod_name))
+        cmd = self._build_command("logs {}".format(pod_name))
         p = Popen(cmd, stdout=PIPE)
         p.wait()
         return p.stdout.read().decode("utf-8")

@@ -26,7 +26,7 @@ remote_docker_config_folder = os.path.join(config_path, "docker/remote") if conf
 kong_config_file = os.path.join(config_path, "api-gateway-config.yml") if config_path is not None else None
 
 charts_path = os.path.join(config_path, "charts") if config_path is not None else None
-chart_repo_environment = "k8s_test"
+chart_repo_environment = "k8stest"
 chart_repo_name = "ndla-charts"
 
 def terraform_env_dir(env):
@@ -100,6 +100,6 @@ def ___setup_logging():
 
 
 def env_is_k8s_enabled(env):
-    return env in ["k8s_test"]
+    return env in ["k8stest"]
 
 logger = ___setup_logging()
