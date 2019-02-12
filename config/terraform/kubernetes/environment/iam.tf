@@ -11,7 +11,7 @@ resource "aws_iam_policy" "k8s_worker_policy" {
         "s3:Put*",
         "cloudwatch:Put*",
         "cloudwatch:List*",
-        "cloudwatch:Put*",
+        "logs:*",
         "cloudwatch:DescribeAlarms"
       ],
       "Effect": "Allow",
