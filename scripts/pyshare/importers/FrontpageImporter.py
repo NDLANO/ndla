@@ -198,15 +198,30 @@ class FrontpageImporter:
             return layouts.get(layout, "single")
 
     def __to_taxonomy_id(self, nid):
-        resource_urn = "urn:resource:1:{nid}".format(nid=nid)
-        topic_urn = "urn:topic:1:{nid}".format(nid=nid)
+        resource_urn = "urn:resource:{one}{nid}"
+        topic_urn = "urn:topic:{one}{nid}"
 
-        if self.tax_client.get_resource(resource_urn).status_code == 200:
-            return resource_urn
-        elif self.tax_client.get_topic(topic_urn).status_code == 200:
-            return topic_urn
+        resource = self.__get_taxonomy_id(self.tax_client.get_resource, resource_urn.format(one="", nid=nid),
+                                          resource_urn.format(one="1:", nid=nid))
+        if resource is not None:
+            return resource
 
-        warning_message("resource/topic med node id {} finnes ikke i taksonomi!".format(nid))
+        topic = self.__get_taxonomy_id(self.tax_client.get_topic, topic_urn.format(one="", nid=nid),
+                                          topic_urn.format(one="1:", nid=nid))
+        if topic is not None:
+            return topic
+
+        if nid != "":
+            warning_message("resource/topic med node id {} finnes ikke i taksonomi!".format(nid))
+        return None
+
+    def __get_taxonomy_id(self, method, url1, url2):
+        tax_response = method(url1)
+        if tax_response.status_code == 200 and len(tax_response.content) > 0:
+            return url1
+        tax_response = method(url2)
+        if tax_response.status_code == 200 and len(tax_response.content) > 0:
+            return url2
         return None
 
     def __list_of_nids_to_taxonomy_id(self, nids):
