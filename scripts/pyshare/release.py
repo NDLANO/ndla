@@ -173,12 +173,18 @@ def _build_release(component, component_dir, release_name):
 
     existing_releases = [image.get("imageTags", [""])[0] for image in _get_releases(component)]
     if release_name in existing_releases:
-        fail_with_message(
-            "A version with the same git hash has already been released. In order to avoid rollback-collisions every release has to have a unique name and thus only one release pr. git-hash")
+        warning_message(f"A version of '{component}:{release_name}' already exists...")
+        if not confirm("Would you like to skip build step and continue with the rest of the release process?",
+                       default=False):
+            fail_with_message("Aborting release...")
+        else:
+            return False
 
     with cd(component_dir):
         milestone_message("Building component {}".format(component))
         subprocess.call(shlex.split("./build.sh {}".format(release_name)))  # Commit id of HEAD as tag
+
+    return True
 
 
 def _build_in_repo_component(name, release_version):
@@ -192,6 +198,7 @@ def _build_in_repo_component(name, release_version):
     build_context = comp.get("build_context", dockerfile_directory)
 
     image, _ = docker_client.images.build(path=build_context, dockerfile=dockerfile_path, tag=docker_tag)
+    return True
 
 
 def _push_image(image_name, tag, branch_name):
@@ -240,10 +247,12 @@ def _build_and_push_docker_image(component, component_dir, release_name, release
     milestone_message("Releasing component {}".format(component))
 
     if component in list(in_repo_components):
-        _build_in_repo_component(component, release_name)
+        should_push = _build_in_repo_component(component, release_name)
     else:
-        _build_release(component, component_dir, release_name)
-    _push_image(component_with_prefix, release_name, release_branch)
+        should_push = _build_release(component, component_dir, release_name)
+
+    if should_push:
+        _push_image(component_with_prefix, release_name, release_branch)
 
     return True
 
