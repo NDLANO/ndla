@@ -74,6 +74,8 @@ def _generate_lambda_function_zip_files(env_name):
             with cd(rds_cloudwatch_path):
                 call("pip install -r requirements.txt -t .".split(" "))
             make_archive(rds_cloudwatch_path, "zip", rds_cloudwatch_path)
+            loggly_cloudwatch_path = "cloudwatch_logs_to_loggly"
+            make_archive(loggly_cloudwatch_path, "zip", loggly_cloudwatch_path)
 
     if settings.env_is_k8s_enabled(env_name):
         return new__generate_lambda_function_zip_files()
