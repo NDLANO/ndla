@@ -39,9 +39,9 @@ def _deploy_migration_api(component_info):
 
     with Connection(user_at_host) as c:
         with c.cd(remote_release_path):
-            release_id = c.run("basename $(pwd -P)").stdout
+            release_id = c.run("basename $(pwd -P)").stdout.strip()
             c.run("docker load -i %s" % ("image.tar.gz",))
-            c.run("docker rm -f migration-api")
+            #c.run("docker rm -f migration-api")
             c.run("TAG=%s docker-compose -f ./docker-compose.yml up -d" % release_id)
 
     milestone_message("Successfully deployed migration-api:%s" % release_id)
