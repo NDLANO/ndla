@@ -7,6 +7,7 @@ import os
 import shlex
 import sys
 import json
+import yaml
 import re
 import docker
 from subprocess import call
@@ -34,7 +35,8 @@ from .ssh_utils import NDLASSHTunnel, get_running_ec2_instances, format_server_l
 from .Terraform import TerraformOutput, TerraformWorkspace
 from . import grafana
 from . import docker_version
-from .kubectl import Secrets as K8SSecrets, ConfigMaps, Pods
+from .kubectl import Secrets as K8SSecrets, ConfigMaps, Pods, Kubectl
+from io import BytesIO
 
 
 def _remote_env_folders():
@@ -193,6 +195,7 @@ def _call_terraform_on_env(command, env_name, new_components):
             #   monitoring_secrets = _prepare_monitoring(env_name) # TODO
                 _prepare_secrets(env_name, db_secrets, None)
                 _prepare_configmaps(env_name)
+                _setup_servicemesh(env_name)
             # TODO
             #     if new_components:
             #         _make_initial_deploys(env_name, new_components)
@@ -428,6 +431,55 @@ def _prepare_secrets(env_name, db_secrets, monitoring_secrets):
 
 def _get_elasticsearch_configs(env_name):
     return TerraformOutput(env_name).elasticsearch_endpoints()
+
+
+def _setup_servicemesh(env_name):
+    info_message("\nApplying linkerd service mesh", bold=True)
+    linkerd_yaml_str = __get_linkerd_install_config()
+    linkerd_yaml_objs = yaml.load_all(linkerd_yaml_str)
+    ctl = Kubectl(env_name)
+
+    for conf in linkerd_yaml_objs:
+        if conf:
+            ctl.apply(conf)
+
+
+def __get_linkerd_install_config():
+    """Run linkerd cli in a docker container.
+    This should probably be done with a helm chart when one is available.
+    https://github.com/linkerd/linkerd2/issues/2156
+    https://github.com/linkerd/linkerd2/issues/452
+    """
+    command = ["/root/.linkerd2/bin/linkerd", "install", "--proxy-auto-inject"]
+    dockerfile = BytesIO(
+        b"""
+        FROM debian
+        RUN apt update
+        RUN apt install -y curl
+        RUN curl -sL https://run.linkerd.io/install | sh
+        """
+    )
+    docker_client = docker.from_env()
+    docker_tag = "linkerd-client"
+    image, _ = docker_client.images.build(fileobj=dockerfile, tag=docker_tag)
+
+    container = docker_client.containers.run(docker_tag,
+                                             command="sleep 10",
+                                             name="linkerd-client",
+                                             network="local_ndla-network",
+                                             detach=True,
+                                             auto_remove=True)
+
+    exit_code, output = container.exec_run(command)
+    container.remove(force=True)
+
+    utf8_output = str(output, 'utf-8')
+
+    if exit_code == 0 and utf8_output:
+        return utf8_output
+    else:
+        warning_message("Something went wrong when running linkerd...")
+        return None
 
 
 def _prepare_configmaps(env_name):
