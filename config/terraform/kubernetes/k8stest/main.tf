@@ -3,7 +3,7 @@ locals {
   aws_region = "eu-west-1"
 
   domain_name = "${local.env_name}.api.ndla.no"
-  ingress_domain_name = "ab13227a82df511e98d320ac0eec0e65-213803703.eu-west-1.elb.amazonaws.com"
+  ingress_domain_name = "a057a142430f811e98d320ac0eec0e65-1799159730.eu-west-1.elb.amazonaws.com"
 
   instance_type = "t3.xlarge"
   desired_num_instances = 3
