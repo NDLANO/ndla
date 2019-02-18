@@ -94,7 +94,7 @@ resource "aws_elasticache_subnet_group" "redis-subnet" {
 }
 
 resource "aws_elasticache_cluster" "redis" {
-  cluster_id           = "gateway-cluster-${var.env_name}"
+  cluster_id           = "gateway-${var.env_name}"
   engine               = "redis"
   node_type            = "cache.t2.medium"
   num_cache_nodes      = 1
