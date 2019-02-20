@@ -398,7 +398,7 @@ def _prepare_monitoring(env_name):
 
 def _prepare_secrets(env_name, db_secrets, monitoring_secrets):
     def new__prepare_secrets(env_name, db_secrets):
-        info_message("\nPreparing component secrets", bold=True)
+        info_message("Preparing component secrets", bold=True)
         for secret in db_secrets:
             secret_name = "{}-database".format(secret["component_name"])
             K8SSecrets(env_name).apply(secret_name, secret["secrets"])

@@ -50,6 +50,9 @@ class TerraformOutput(object):
     def get(self, variable):
         def new_get():
             all_vars = self._all()
+            if all_vars.get(variable):
+                return all_vars.get(variable)
+
             filtered_keys = list(filter(lambda x: variable == x.split('.')[-1], list(all_vars.keys())))
             if len(filtered_keys) > 0:
                 if len(filtered_keys) != 1:
@@ -70,8 +73,7 @@ class TerraformOutput(object):
 
     def databases(self):
         def new_databases():
-            key = "root.{}.postgres_configs".format(self.env)
-            return self._all().get(key, {}).get("value")
+            return self.get("postgres_configs")
 
         def old_databases():
             return {key: value for key, value in list(self._all().items()) if
@@ -89,8 +91,8 @@ class TerraformOutput(object):
         es_key = "root.{}.elasticsearch_hostnames".format(self.env)
 
         return {
-            "region": all[region_key]["value"],
-            "endpoints": all.get(es_key, {}).get("value")
+            "region": all.get(region_key, "eu-central-1"),
+            "endpoints": all.get(es_key)
         }
 
     def endpoints(self):
