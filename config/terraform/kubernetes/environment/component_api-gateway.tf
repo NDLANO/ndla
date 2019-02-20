@@ -25,3 +25,19 @@ resource "aws_route53_record" "root_record" {
   }
 }
 
+resource "aws_elasticache_subnet_group" "api-gateway-redis-subnet" {
+  name       = "redis-subnet-${var.env_name}"
+  subnet_ids = ["${module.vpc.private_subnets}"]
+}
+
+resource "aws_elasticache_cluster" "api_gateway_redis" {
+  cluster_id           = "gw-redis-${var.env_name}"
+  engine               = "redis"
+  node_type            = "cache.t2.medium"
+  num_cache_nodes      = 1
+  parameter_group_name = "default.redis5.0"
+  engine_version       = "5.0.0"
+  port                 = 6379
+  subnet_group_name    = "${aws_elasticache_subnet_group.api-gateway-redis-subnet.name}"
+  security_group_ids   = ["${module.eks.worker_security_group_id}"]
+}

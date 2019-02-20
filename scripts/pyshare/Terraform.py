@@ -16,16 +16,15 @@ class TerraformOutput(object):
         def new_all():
             output_dict = {}
             with cd(os.path.join(settings.terraform_env_dir(self.env), self.env)):
-                cmd = subprocess.Popen("terraform state pull", shell=True, stdout=subprocess.PIPE)
-                state = json.load(cmd.stdout)
+                out = subprocess.check_output("terraform state pull", shell=True)
+                state = json.loads(out)
 
-                for module in filter(self.is_root_module, state["modules"]):
-                    for output_key in module["outputs"].keys():
-                        tf_path = "{path}.{key}".format(path=".".join(module["path"]), key=output_key)
-                        output_dict[tf_path] = {
-                            "module_name": module["path"][-1],
-                            "value": module["outputs"].get(output_key, {}).get("value")
-                        }
+            for module in state["modules"]:
+                for key,obj in module.get("outputs", {}).items():
+                    kp = f"{'.'.join(module.get('path', ''))}.{key}"
+                    if kp in output_dict:
+                        warning_message(f"{kp} appears multiple times in terraform state output")
+                    output_dict[kp] = obj.get("value")
 
             return output_dict
 
@@ -49,7 +48,25 @@ class TerraformOutput(object):
             return old_all()
 
     def get(self, variable):
-        return self._all().get(variable)
+        def new_get():
+            all_vars = self._all()
+            filtered_keys = list(filter(lambda x: variable == x.split('.')[-1], list(all_vars.keys())))
+            if len(filtered_keys) > 0:
+                if len(filtered_keys) != 1:
+                    warning_message("Terraform variable '{}' was ambiguous.\n    Found at multiple paths: \n\t'{}'".format(
+                        variable,
+                        "'\n\t'".join(filtered_keys)
+                    ))
+                    return
+                return all_vars.get(filtered_keys[0])
+
+        def old_get():
+            return self._all().get(variable)
+
+        if settings.env_is_k8s_enabled(self.env):
+            return new_get()
+        else:
+            return old_get()
 
     def databases(self):
         def new_databases():
