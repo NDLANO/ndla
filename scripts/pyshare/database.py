@@ -30,16 +30,19 @@ class Database(object):
         conn, cur = self.__connect()
         user_created = False
 
-        if not self.user_and_schema_exists(cur, user_schema):
+        if not self.schema_exists(cur, user_schema):
             cur.execute("CREATE SCHEMA {};".format(user_schema))
+
+        if not self.user_exists(cur, user_schema):
             cur.execute("CREATE USER {} with PASSWORD '{}';".format(user_schema, password))
             cur.execute("GRANT CONNECT ON DATABASE {} to {};".format(self.db_name, user_schema))
             cur.execute("GRANT USAGE ON SCHEMA {} to {};".format(user_schema, user_schema))
             cur.execute("GRANT CREATE ON SCHEMA {} to {};".format(user_schema, user_schema))
             cur.execute("GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA {} TO {};".format(user_schema, user_schema))
             cur.execute("GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA {} TO {};".format(user_schema, user_schema))
-            conn.commit()
             user_created = True
+
+        conn.commit()
 
         self.__close_connection(conn, cur)
         return user_created
@@ -54,10 +57,13 @@ class Database(object):
         return True
 
     @staticmethod
-    def user_and_schema_exists(cursor, user_name):
+    def user_exists(cursor, user_name):
         cursor.execute("SELECT 1 FROM pg_roles WHERE rolname='{}';".format(user_name))
         user_exists = cursor.fetchone()
+        return user_exists is not None
 
-        cursor.execute("SELECT 1 FROM information_schema.schemata WHERE schema_name = '{}';".format(user_name))
+    @staticmethod
+    def schema_exists(cursor, schema_name):
+        cursor.execute("SELECT 1 FROM information_schema.schemata WHERE schema_name = '{}';".format(schema_name))
         schema_exists = cursor.fetchone()
-        return user_exists is not None and schema_exists is not None
+        return schema_exists is not None
