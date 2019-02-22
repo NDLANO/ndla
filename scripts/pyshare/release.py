@@ -24,55 +24,18 @@ from .ndla_boto3 import AWSClient
 from .ndla_utils import get_all_local_components, fail_with_message, milestone_message, autocomplete, \
     check_deploy_branch, cd, confirm, warning_message, info_message, error_message, environment_is_correctly_set_up, \
     unified_diff
+from .componentinfo import get_repoless_component, repoless_components
 from .s3 import S3
 from .ecr import ECR
 from .ssh_utils import SFTPClient
 from .helm import Helm
 
 
-# Releasable components that are contained in this repository or no repository at all
-# Useful for cronjobs, external helm charts and other stuf that does not need its own repository.
-class RepolessComponent:
-    def __init__(self, name, dockerfile_path=None, build_context=None):
-        self.name = name
-        self.dockerfile_path = dockerfile_path
-        self.build_context = build_context
-
-        if not self.dockerfile_path:
-            self.should_build = False
-        else:
-            self.should_build = True
-
-
-ir_components = [
-    RepolessComponent("cronjob-index-search-api",
-                      os.path.join(settings.config_path, "terraform", "scripts", "index_searchapi")),
-    RepolessComponent("cronjob-publish-articles",
-                      os.path.join(settings.config_path, "terraform", "scripts", "publish_articles")),
-    RepolessComponent("cronjob-sitemap", os.path.join(settings.config_path, "terraform", "scripts", "sitemap"),
-                      os.path.join(settings.ndla_deploy_path)),
-    RepolessComponent("cluster-autoscaler"),
-    RepolessComponent("prometheus-adapter"),
-    RepolessComponent("ndla-cert-manager"),
-    RepolessComponent("ndla-fluentd-cloudwatch"),
-    RepolessComponent("ndla-metrics-server"),
-    RepolessComponent("ndla-ingress")
-]
-
-
-def get_repoless_component(name):
-    filtered = list(filter(lambda x: x.name == name, ir_components))
-    if len(filtered) == 1:
-        return filtered[0]
-    else:
-        return None
-
-
 def _verify_clean_git_repo(component_dir):
     repo = git.Repo(component_dir)
     diff = repo.index.diff(None) + repo.index.diff('HEAD')
     if len(diff) > 0:
-        raise RuntimeError("{} has uncommited changes. Aborting release.".format(component_dir))
+        raise RuntimeError("{} has uncommitted changes. Aborting release.".format(component_dir))
 
 
 def _release_migration_api(release_dir, head_commit_id):
@@ -111,7 +74,8 @@ def old__prepare_release(component, component_dir, release_name):
 
     if S3(settings.s3_bucket_codedeploy_name).file_exists(release_file_name):
         fail_with_message(
-            "A version with the same git hash has already been released. In order to avoid rollback-collisions every release has to have a unique name and thus only one release pr. git-hash")
+            "A version with the same git hash has already been released. In order to avoid rollback-collisions every "
+            "release has to have a unique name and thus only one release pr. git-hash")
 
     release_dir = _create_new_release_directory()
     return_code = 0
@@ -124,7 +88,7 @@ def old__prepare_release(component, component_dir, release_name):
 
         with open("{}/deploy_environment.env".format(release_dir), "w") as f:
             f.write("TAG=%s\n" % release_name)
-            f.write("COMPONENT_NAME=%s\n" % (component))
+            f.write("COMPONENT_NAME=%s\n" % component)
 
         return_code += subprocess.call(shlex.split(
             "cp {}.yml {}/docker-compose.yml".format(os.path.join(settings.remote_docker_config_folder, component),
@@ -161,7 +125,8 @@ def _prepare_migration_api_release(component, component_dir, release_name):
 
     if S3(settings.s3_bucket_codedeploy_name).file_exists(release_file_name):
         fail_with_message(
-            "A version with the same git hash has already been released. In order to avoid rollback-collisions every release has to have a unique name and thus only one release pr. git-hash")
+            "A version with the same git hash has already been released. In order to avoid rollback-collisions every "
+            "release has to have a unique name and thus only one release pr. git-hash")
 
     release_dir = _create_new_release_directory()
     return_code = 0
@@ -258,21 +223,13 @@ def _create_repository(repo_name):
 def _build_and_push_docker_image(component, component_dir, release_name, release_branch):
     component_with_prefix = "ndla/{}".format(component)
 
-    if not component in _get_releasable_components() + list(map(lambda c: c.name, ir_components)):
-        fail_with_message(
-            "Component name {} is not releasable. Component has to be one of these: {}".format(component,
-                                                                                               _get_releasable_components() + list(
-                                                                                                   map(lambda c: c.name,
-                                                                                                       ir_components))))
+    repoless_component = get_repoless_component(component)
 
-    repos = [repo["repositoryName"] for repo in ECR().get_repositories()]
-    if not component_with_prefix in repos:
-        if confirm("No repository with name {} exists. Do you wish to create it?".format(component_with_prefix)):
-            _create_repository(component_with_prefix)
+    if component not in _get_releasable_components() + list(map(lambda c: c.name, repoless_components)):
+        fail_with_message("Component name {} is not releasable. "
+                          "Component has to be one of these: {}".format(component, _get_releasable_components()))
 
     milestone_message("Releasing component {}".format(component))
-
-    repoless_component = get_repoless_component(component)
 
     if repoless_component:
         should_push = _build_in_repo_component(repoless_component, release_name)
@@ -280,6 +237,11 @@ def _build_and_push_docker_image(component, component_dir, release_name, release
         should_push = _build_release(component, component_dir, release_name)
 
     if should_push:
+        repos = [repo["repositoryName"] for repo in ECR().get_repositories()]
+        if component_with_prefix not in repos:
+            if confirm("No repository with name {} exists. Do you wish to create it?".format(component_with_prefix)):
+                _create_repository(component_with_prefix)
+
         _push_image(component_with_prefix, release_name, release_branch)
 
     return True
@@ -328,18 +290,21 @@ def _prepare_and_push_helm_chart(component_name, release_version):
         chart_config["version"] = ".".join(map(str, latest_version))
         new_chart_contents = _write_yaml_file(chart_file, chart_config)
 
-        values_file = "values.yaml"
-        info_message(f"Updating {values_file}")
+        should_update_chart_image = get_repoless_component(component_name).should_build
+        if should_update_chart_image:
+            values_file = "values.yaml"
+            info_message(f"Updating {values_file}")
 
-        values_config, old_values_contents = _load_yaml_file(values_file)
-        values_config["image"]["tag"] = release_version
-        new_values_contents = _write_yaml_file(values_file, values_config)
+            values_config, old_values_contents = _load_yaml_file(values_file)
+            values_config["image"]["tag"] = release_version
+            new_values_contents = _write_yaml_file(values_file, values_config)
+
+            values_diff = unified_diff(old_values_contents, new_values_contents, values_file)
+            sys.stdout.writelines(values_diff)
 
     chart_diff = unified_diff(old_chart_contents, new_chart_contents, chart_file)
-    values_diff = unified_diff(old_values_contents, new_values_contents, values_file)
 
     sys.stdout.writelines(chart_diff)
-    sys.stdout.writelines(values_diff)
 
     if not confirm(
             "\nThese are the changes made to the chart. Please update the file(s) manually if it is not correct, then press <Enter>. Does this look OK?",
@@ -355,20 +320,20 @@ def _prepare_and_push_helm_chart(component_name, release_version):
         old_chart_yaml = yaml.load("\n".join(old_chart_contents))
         _write_yaml_file(chart_file, old_chart_yaml)
 
-        old_values_yaml = yaml.load("\n".join(old_values_contents))
-        _write_yaml_file(values_file, old_values_yaml)
+        if should_update_chart_image:
+            old_values_yaml = yaml.load("\n".join(old_values_contents))
+            _write_yaml_file(values_file, old_values_yaml)
 
     return True
 
 
 def _release(env, component_name):
-    def new__release(component_name):
+    def new__release():
         if not environment_is_correctly_set_up(env):
             error_message("Environment is not correctly set up. Cant release")
             return
 
-        component_dir = settings.ndla_deploy_path if component_name in list(
-            map(lambda c: c.name, ir_components)) else os.path.join(
+        component_dir = settings.ndla_deploy_path if get_repoless_component(component_name) else os.path.join(
             settings.ndla_home_path, component_name)
 
         _verify_clean_git_repo(component_dir)
@@ -383,27 +348,23 @@ def _release(env, component_name):
             _release_migration_api(release_dir, release_version)
             return
 
-        dockerless_components = list(filter(lambda x: not x.dockerfile_path,
-                                            ir_components))  # TODO: Løse dette sånn? Eller kanskje auto detecte?
-
-        if component_name not in dockerless_components:
-            if not _build_and_push_docker_image(component_name, component_dir, release_version, release_branch):
-                warning_message("Failed to release component. Aborting.")
-                return
+        if not _build_and_push_docker_image(component_name, component_dir, release_version, release_branch):
+            warning_message("Failed to release component. Aborting.")
+            return
 
         if not _prepare_and_push_helm_chart(component_name, release_version):
             return
 
         milestone_message("Component released")
 
-    def old__release(component):
-        if not component in _get_releasable_components():
+    def old__release():
+        if not component_name in _get_releasable_components():
             fail_with_message(
-                "Component name {} is not releasable. Component has to be one of these: {}".format(component,
+                "Component name {} is not releasable. Component has to be one of these: {}".format(component_name,
                                                                                                    _get_releasable_components()))
 
-        milestone_message("Releasing component {}".format(component))
-        component_dir = os.path.join(settings.ndla_home_path, component)
+        milestone_message("Releasing component {}".format(component_name))
+        component_dir = os.path.join(settings.ndla_home_path, component_name)
         _verify_clean_git_repo(component_dir)
 
         if not os.path.isfile(os.path.join(component_dir, "build.sh")):
@@ -411,21 +372,21 @@ def _release(env, component_name):
 
         release_name = git.Repo(component_dir).head.commit.hexsha[:7]
         release_branch = git.Repo(component_dir).active_branch.name
-        release_dir = old__prepare_release(component, component_dir, release_name)
+        release_dir = old__prepare_release(component_name, component_dir, release_name)
 
-        if component == "migration-api":
+        if component_name == "migration-api":
             _release_migration_api(release_dir, release_name)
         else:
             milestone_message("Uploading component to S3")
-            s3_key = "{component}/{release_name}.zip".format(component=component, release_name=release_name)
+            s3_key = "{component}/{release_name}.zip".format(component=component_name, release_name=release_name)
             old__upload_release_to_s3(release_dir, s3_key, release_branch)
             subprocess.call(shlex.split("rm -rf {}".format(release_dir)))
         milestone_message("Component released")
 
     if settings.env_is_k8s_enabled(env):
-        return new__release(component_name)
+        return new__release()
     else:
-        return old__release(component_name)
+        return old__release()
 
 
 def _get_releases(component):
@@ -484,12 +445,21 @@ def _list_releases(env, component):
         return old__list_releases(component)
 
 
-def _get_releasable_components():
-    return [name for name in get_all_local_components() if not name in ['postgres', 'search-engine']]
+def _get_releasable_components(env_name=""):
+    def new__get_releasable_components():
+        return [name for name in get_all_local_components() if not name in ['postgres', 'search-engine']]
+
+    def old__get_releasable_components():
+        return [name for name in get_all_local_components() if not name in ['postgres', 'search-engine']]
+
+    if settings.env_is_k8s_enabled(env_name):
+        return old__get_releasable_components()
+    else:
+        return new__get_releasable_components()
 
 
 def main(main_args):
-    components = _get_releasable_components() + list(map(lambda c: c.name, ir_components))
+    components = _get_releasable_components() + list(map(lambda c: c.name, repoless_components))
 
     def parse_args(args):
         prog = "ndla release"

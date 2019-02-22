@@ -29,6 +29,11 @@ output "public_services_hostnames" {
   }
 }
 
+output "cluster_name" {
+  description = "EKS cluster name"
+  value = "${local.cluster_name}"
+}
+
 # All elasticsearch endpoints must be added to this map in order for kubernetes configmaps to be automatically generated
 output "elasticsearch_hostnames" {
   value = {

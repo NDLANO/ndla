@@ -142,7 +142,6 @@ def _deploy_to_server(component_info, skip_pact_verification):
 
         return versions[0]["chart_version"]
 
-
     def new__deploy_to_server(component_info, skip_pact_verification):
         if not environment_is_correctly_set_up(component_info.environment):
             error_message("Environment is not correctly set up. Cant deploy")
@@ -170,14 +169,15 @@ def _deploy_to_server(component_info, skip_pact_verification):
 
         helm = Helm(component_info.environment, verbose=True)
         if helm.component_is_deployed(component_info.component_name):
-            helm.upgrade(component_info.component_name, chart_version)
+            helm.upgrade(component_info, chart_version)
         else:
-            helm.install(component_info.component_name, chart_version)
+            helm.install(component_info, chart_version)
 
     if settings.env_is_k8s_enabled(component_info.environment):
         return new__deploy_to_server(component_info, skip_pact_verification)
     else:
         return old__deploy_to_server(component_info, skip_pact_verification)
+
 
 def _build_snapshot_component(component_info):
     with cd(component_info.build_directory):
