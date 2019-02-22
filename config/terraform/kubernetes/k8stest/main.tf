@@ -5,8 +5,8 @@ locals {
   domain_name = "${local.env_name}.api.ndla.no"
   ingress_domain_name = "a057a142430f811e98d320ac0eec0e65-1799159730.eu-west-1.elb.amazonaws.com"
 
-  instance_type = "t3.small"
-  desired_num_instances = 6
+  instance_type = "t3.medium"
+  desired_num_instances = 8
 }
 
 module "k8stest" {
