@@ -12,7 +12,12 @@ resource "aws_iam_policy" "k8s_worker_policy" {
         "cloudwatch:Put*",
         "cloudwatch:List*",
         "logs:*",
-        "cloudwatch:DescribeAlarms"
+        "cloudwatch:DescribeAlarms",
+        "autoscaling:DescribeAutoScalingGroups",
+        "autoscaling:DescribeAutoScalingInstances",
+        "autoscaling:DescribeTags",
+        "autoscaling:SetDesiredCapacity",
+        "autoscaling:TerminateInstanceInAutoScalingGroup"
       ],
       "Effect": "Allow",
       "Resource": "*"
