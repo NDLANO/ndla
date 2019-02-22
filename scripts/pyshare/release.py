@@ -29,20 +29,43 @@ from .ecr import ECR
 from .ssh_utils import SFTPClient
 from .helm import Helm
 
-# Releasable components that are contained in this repository
-# Useful for cronjobs and small things that doesn't need its own repo.
-in_repo_components = {
-    "cronjob-index-search-api": {
-        "dockerfile_path": os.path.join(settings.config_path, "terraform", "scripts", "index_searchapi")
-    },
-    "cronjob-publish-articles": {
-        "dockerfile_path": os.path.join(settings.config_path, "terraform", "scripts", "publish_articles")
-    },
-    "cronjob-sitemap": {
-        "dockerfile_path": os.path.join(settings.config_path, "terraform", "scripts", "sitemap"),
-        "build_context": os.path.join(settings.ndla_deploy_path)
-    }
-}
+
+# Releasable components that are contained in this repository or no repository at all
+# Useful for cronjobs, external helm charts and other stuf that does not need its own repository.
+class RepolessComponent:
+    def __init__(self, name, dockerfile_path=None, build_context=None):
+        self.name = name
+        self.dockerfile_path = dockerfile_path
+        self.build_context = build_context
+
+        if not self.dockerfile_path:
+            self.should_build = False
+        else:
+            self.should_build = True
+
+
+ir_components = [
+    RepolessComponent("cronjob-index-search-api",
+                      os.path.join(settings.config_path, "terraform", "scripts", "index_searchapi")),
+    RepolessComponent("cronjob-publish-articles",
+                      os.path.join(settings.config_path, "terraform", "scripts", "publish_articles")),
+    RepolessComponent("cronjob-sitemap", os.path.join(settings.config_path, "terraform", "scripts", "sitemap"),
+                      os.path.join(settings.ndla_deploy_path)),
+    RepolessComponent("cluster-autoscaler"),
+    RepolessComponent("prometheus-adapter"),
+    RepolessComponent("ndla-cert-manager"),
+    RepolessComponent("ndla-fluentd-cloudwatch"),
+    RepolessComponent("ndla-metrics-server"),
+    RepolessComponent("ndla-ingress")
+]
+
+
+def get_repoless_component(name):
+    filtered = list(filter(lambda x: x.name == name, ir_components))
+    if len(filtered) == 1:
+        return filtered[0]
+    else:
+        return None
 
 
 def _verify_clean_git_repo(component_dir):
@@ -151,7 +174,7 @@ def _prepare_migration_api_release(component, component_dir, release_name):
 
         with open("{}/deploy_environment.env".format(release_dir), "w") as f:
             f.write("TAG=%s\n" % release_name)
-            f.write("COMPONENT_NAME=%s\n" % (component))
+            f.write("COMPONENT_NAME=%s\n" % component)
 
         return_code += subprocess.call(shlex.split(
             "cp {}.yml {}/docker-compose.yml".format(os.path.join(settings.remote_docker_config_folder, component),
@@ -187,15 +210,17 @@ def _build_release(component, component_dir, release_name):
     return True
 
 
-def _build_in_repo_component(name, release_version):
+def _build_in_repo_component(repoless_component, release_version):
+    if not repoless_component.should_build:
+        # Should not build for components without dockerfile (Like plain parent helm charts)
+        info_message(f"Component '{repoless_component.name}' has no specified dockerfile, skipping build step...")
+        return False
+
     docker_client = docker.from_env()
-    docker_tag = f"ndla/{name}:{release_version}"
+    docker_tag = f"ndla/{repoless_component.name}:{release_version}"
 
-    comp = in_repo_components.get(name, {})
-
-    dockerfile_directory = comp.get("dockerfile_path", "")
-    dockerfile_path = os.path.join(dockerfile_directory, "Dockerfile")
-    build_context = comp.get("build_context", dockerfile_directory)
+    dockerfile_path = os.path.join(repoless_component.dockerfile_path, "Dockerfile")
+    build_context = repoless_component.build_context or repoless_component.dockerfile_path
 
     image, _ = docker_client.images.build(path=build_context, dockerfile=dockerfile_path, tag=docker_tag)
     return True
@@ -233,11 +258,12 @@ def _create_repository(repo_name):
 def _build_and_push_docker_image(component, component_dir, release_name, release_branch):
     component_with_prefix = "ndla/{}".format(component)
 
-    if not component in _get_releasable_components() + list(in_repo_components):
+    if not component in _get_releasable_components() + list(map(lambda c: c.name, ir_components)):
         fail_with_message(
             "Component name {} is not releasable. Component has to be one of these: {}".format(component,
                                                                                                _get_releasable_components() + list(
-                                                                                                   in_repo_components)))
+                                                                                                   map(lambda c: c.name,
+                                                                                                       ir_components))))
 
     repos = [repo["repositoryName"] for repo in ECR().get_repositories()]
     if not component_with_prefix in repos:
@@ -246,8 +272,10 @@ def _build_and_push_docker_image(component, component_dir, release_name, release
 
     milestone_message("Releasing component {}".format(component))
 
-    if component in list(in_repo_components):
-        should_push = _build_in_repo_component(component, release_name)
+    repoless_component = get_repoless_component(component)
+
+    if repoless_component:
+        should_push = _build_in_repo_component(repoless_component, release_name)
     else:
         should_push = _build_release(component, component_dir, release_name)
 
@@ -339,7 +367,8 @@ def _release(env, component_name):
             error_message("Environment is not correctly set up. Cant release")
             return
 
-        component_dir = settings.ndla_deploy_path if component_name in list(in_repo_components) else os.path.join(
+        component_dir = settings.ndla_deploy_path if component_name in list(
+            map(lambda c: c.name, ir_components)) else os.path.join(
             settings.ndla_home_path, component_name)
 
         _verify_clean_git_repo(component_dir)
@@ -354,9 +383,13 @@ def _release(env, component_name):
             _release_migration_api(release_dir, release_version)
             return
 
-        if not _build_and_push_docker_image(component_name, component_dir, release_version, release_branch):
-            warning_message("Failed to release component. Aborting.")
-            return
+        dockerless_components = list(filter(lambda x: not x.dockerfile_path,
+                                            ir_components))  # TODO: Løse dette sånn? Eller kanskje auto detecte?
+
+        if component_name not in dockerless_components:
+            if not _build_and_push_docker_image(component_name, component_dir, release_version, release_branch):
+                warning_message("Failed to release component. Aborting.")
+                return
 
         if not _prepare_and_push_helm_chart(component_name, release_version):
             return
@@ -456,8 +489,8 @@ def _get_releasable_components():
 
 
 def main(main_args):
+    components = _get_releasable_components() + list(map(lambda c: c.name, ir_components))
 
-    components = _get_releasable_components() + list(in_repo_components)
     def parse_args(args):
         prog = "ndla release"
         parser = argparse.ArgumentParser(
