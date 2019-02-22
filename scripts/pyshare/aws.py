@@ -434,7 +434,7 @@ def _get_elasticsearch_configs(env_name):
 
 
 def _setup_servicemesh(env_name):
-    info_message("\nApplying linkerd service mesh", bold=True)
+    info_message("Applying linkerd service mesh", bold=True)
     linkerd_yaml_str = __get_linkerd_install_config()
     linkerd_yaml_objs = yaml.load_all(linkerd_yaml_str)
     ctl = Kubectl(env_name)
