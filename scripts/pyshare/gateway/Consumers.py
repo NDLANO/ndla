@@ -2,6 +2,7 @@ import json
 import yaml
 from .. import ndla_settings as settings
 from .. ndla_utils import milestone_message, warning_message, print_json
+from .. Terraform import TerraformOutput
 
 
 class ConsumerDetail:
@@ -40,6 +41,7 @@ class Consumers:
     def __init__(self, env, api_gateway):
         self.env = env
         self.api_gateway = api_gateway
+        self.redis_host = self.__get_redis_host()
 
     def print_consumers(self, pretty):
         self.api_gateway.wait_for_api_gateway_to_become_available()
@@ -74,6 +76,18 @@ class Consumers:
         self.__setup_anonymous_rate_limiting(anon_consumer_id, self.env)
         self.__setup_anonymous_request_transformer(anon_consumer_id)
 
+    def __get_redis_host(self):
+        def _old_get_redis_host():
+            return f'redis-{self.env}.ndla-local'
+
+        def _new_get_redis_host():
+            return TerraformOutput(self.env).get("api_gateway_redis_host")
+
+        if settings.env_is_k8s_enabled(self.env):
+            return _new_get_redis_host()
+        else:
+            return _old_get_redis_host()
+
     def __setup_anonymous_request_transformer(self, anon_consumer_id):
         rate_limit_response = self.api_gateway.post("/plugins", {
             "name": "request-transformer",
@@ -99,7 +113,7 @@ class Consumers:
             "name": "rate-limiting",
             "consumer_id": anon_consumer_id,
             "config.policy": "redis",
-            "config.redis_host": "redis-{}.ndla-local".format(env),
+            "config.redis_host": self.redis_host,
             "config.limit_by": "ip",
             "config.second": rate_limits["second"],
             "config.minute": rate_limits["minute"],
@@ -197,7 +211,7 @@ class Consumers:
         rate_limit_response = self.api_gateway.post("/plugins", {
             "name": "rate-limiting",
             "config.policy": "redis",
-            "config.redis_host": "redis-{}.ndla-local".format(env),
+            "config.redis_host": self.redis_host,
             "consumer_id": consumer_id,
             "config.second": consumer.rate_second,
             "config.minute": consumer.rate_minute,

@@ -55,3 +55,9 @@ output "postgres_configs" {
     "frontpage-api" = "${module.frontpage-api-postgres.database-details}"
   }
 }
+
+output "api_gateway_redis_host" {
+  description = "Host for redis used for api-gateway redis"
+  value = "${aws_elasticache_cluster.api_gateway_redis.cache_nodes.0.address}"
+}
+

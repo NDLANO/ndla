@@ -124,6 +124,8 @@ module "eks" {
   worker_groups = [{
     instance_type = "${var.instance_type}"
     asg_desired_capacity = "${var.desired_capacity}"
+    asg_max_size = "${var.desired_capacity}"
+    asg_min_size = "2"
   }]
 }
 
