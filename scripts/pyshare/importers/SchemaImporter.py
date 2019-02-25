@@ -44,7 +44,7 @@ class SchemaImporter:
         info_message("Import finished")
         if not self.__disable_mapping:
             mapping_errors_filename = TaxonomyMapping({"env": self.__env,
-                             "nodes-to-map": nodes_to_map,
+                             "node-id-list": nodes_to_map,
                              "only-map-imported": self.__only_map_imported}).start()
 
             if runtime_env != "local" and runtime_env == self.__env:

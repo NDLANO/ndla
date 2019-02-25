@@ -47,7 +47,7 @@ class ArticleImporter:
         self.__types_to_import = settings.get("types_to_import")
         self.__migration_cli = MigrationApiClient()
         self.__disable_mapping = settings.get("disable-mapping") or self.__env == "local"
-        self.__node_id = settings.get("node_id")
+        self.__node_id_list = settings.get("node-id-list")
         self.__only_map_imported = settings.get("only-map-imported")
         self.__force_update_articles = settings.get("force-update-articles", False)
         self.__import_id = settings.get("import-id", uuid4())
@@ -66,7 +66,7 @@ class ArticleImporter:
         info_message("Article import finished")
         if not self.__disable_mapping:
             TaxonomyMapping({"env": self.__env,
-                             "nodes-to-map": nodes_to_map,
+                             "node-id-list": nodes_to_map,
                              "only-map-imported": self.__only_map_imported}).start()
 
         milestone_message(import_status)
@@ -143,8 +143,8 @@ class ArticleImporter:
         return {x: len(resources[x]) for x in list(resources.keys())}
 
     def _import_articles(self, cli):
-        if self.__node_id is not None:
-            return self.import_articles_from_node_id_list([self.__node_id], cli, "node-id")
+        if self.__node_id_list:
+            return self.import_articles_from_node_id_list(self.__node_id_list, cli, "node-id")
         else:
             resources = self.__migration_cli.get_resources_for_subject(self.__subject_id)
             resources_by_type = self.__group_resources_by_type(resources)
