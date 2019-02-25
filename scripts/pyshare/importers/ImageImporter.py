@@ -8,7 +8,7 @@ class ImageImporter:
     def __init__(self, settings):
         self.__env = settings["env"]
         self.__migration_cli = MigrationApiClient()
-        self.__node_id = settings["node_id"]
+        self.__node_id_list = settings["node-id-list"]
 
     def start(self):
         with ImageApiInternClient(self.__env) as cli:
@@ -16,10 +16,7 @@ class ImageImporter:
 
     def __import_images(self, cli):
         sleep_value = 0.1
-        if self.__node_id is None:
-            image_ids = self.__migration_cli.get_all_images()
-        else:
-            image_ids = [self.__node_id]
+        image_ids = self.__node_id_list if self.__node_id_list else self.__migration_cli.get_all_images()
         milestone_message("Importing {} images to {}.".format(len(image_ids), self.__env))
         milestone_message("Sleeping {} seconds between each import".format(sleep_value))
 

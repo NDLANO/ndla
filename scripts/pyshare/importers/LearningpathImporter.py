@@ -15,7 +15,7 @@ class LearningpathImporter:
         self.__migration_cli = MigrationApiClient()
         self.__only_map_imported = settings.get("only-map-imported")
         self.__disable_mapping = settings.get("disable-mapping") or self.__env == "local"
-        self.__node_id = settings.get("node_id")
+        self.__node_id_list = settings.get("node-id-list")
         self.__import_id = settings.get("import-id", uuid4())
 
     def start(self):
@@ -28,7 +28,7 @@ class LearningpathImporter:
         info_message("Learningpath import finished")
         if not self.__disable_mapping:
             TaxonomyMapping({"env": self.__env,
-                             "nodes-to-map": nodes_to_map,
+                             "node-id-list": nodes_to_map,
                              "only-map-imported": self.__only_map_imported}).start()
 
     def __import_learningpaths(self, cli):
@@ -36,7 +36,7 @@ class LearningpathImporter:
         links_file_name = "{}-learningpath-import-results.txt".format(timestamp)
         exceptions_file_name = "{}-learningpath-import-exceptions.log".format(timestamp)
 
-        node_ids = [self.__node_id] if self.__node_id else self.__migration_cli.get_all_learningpathIds()
+        node_ids = self.__node_id_list if self.__node_id_list else self.__migration_cli.get_all_learningpathIds()
         return self.import_learningpaths_from_nid_list(node_ids, cli, links_file_name, exceptions_file_name)
 
     def import_learningpaths_from_nid_list(self, node_ids, cli, links_file_name, exceptions_file_name):

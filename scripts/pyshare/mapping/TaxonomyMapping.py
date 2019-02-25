@@ -17,7 +17,7 @@ class TaxonomyMapping:
         self.__article_imp_cli = ArticleImportInternClient(settings["env"], force_update_articles=False, import_id=uuid4())
         self.__learningpath_cli = LearningpathInternApiClient(settings["env"])
         self.__migration_cli = MigrationApiClient()
-        self.__nodes_to_map = settings.get("nodes-to-map", []) or (
+        self.__nodes_to_map = settings.get("node-id-list", []) or (
             [settings["node_id"]] if settings.get("node_id") else [])
         self.__only_map_nodes_in_list = settings.get("only-map-imported", False) or bool(self.__nodes_to_map)
         self.__force_update_taxonomy = settings.get("force-update-articles", False)
