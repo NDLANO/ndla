@@ -170,7 +170,7 @@ class Routing(object):
 
                     add_correlation_id = True
                     response_caching = route.get("response-caching", True) if self.env_name != "local" else False
-                    preserve_host = route.get("preserve-host", True)
+                    preserve_host = route.get("preserve-host", False)
                     self.routes[route_paths[0]] = ServiceRouting(service_name, route_paths[0], route_type, route_paths, strip_path, upstream_url, add_jwt, cors_allowed, add_correlation_id, response_caching, preserve_host)
 
     def __get_consumer_id_for_anononymous_access(self):
