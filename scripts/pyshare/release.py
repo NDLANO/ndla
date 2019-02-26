@@ -290,7 +290,11 @@ def _prepare_and_push_helm_chart(component_name, release_version):
         chart_config["version"] = ".".join(map(str, latest_version))
         new_chart_contents = _write_yaml_file(chart_file, chart_config)
 
-        should_update_chart_image = get_repoless_component(component_name).should_build
+        if get_repoless_component(component_name):
+            should_update_chart_image = get_repoless_component(component_name).should_build
+        else:
+            should_update_chart_image = True
+
         if should_update_chart_image:
             values_file = "values.yaml"
             info_message(f"Updating {values_file}")
