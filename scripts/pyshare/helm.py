@@ -5,6 +5,15 @@ from subprocess import Popen, PIPE
 from .ndla_utils import confirm, info_message, cd
 from .ndla_settings import charts_path, chart_repo_name
 
+
+def _generate_component_option_string(component_info):
+        if component_info.repoless_component:
+            component_options = component_info.repoless_component.options_as_keys(component_info.environment)
+            return " ".join(list(map(lambda opt: f"--set {opt}", component_options)))
+        else:
+            return ""
+
+
 class Helm:
     def __init__(self, env, verbose=False):
         self.env = env
@@ -16,7 +25,8 @@ class Helm:
             info_message(cmd)
         return shlex.split(cmd)
 
-    def upgrade(self, component_name, version):
+    def upgrade(self, component_info, version):
+        component_name = component_info.component_name
         release = self.get_release(component_name)
         if len(release) > 1:
             releases = ", ".join(map(lambda x: x["Chart"], release))
@@ -26,18 +36,27 @@ class Helm:
 
         release = release[0]
 
-        cmd = self.__build_command(f"upgrade --set env={self.env} {release['Name']} {chart_repo_name}/{component_name} --version {version}")
+        component_option_str = _generate_component_option_string(component_info)
+
+        cmd = self.__build_command(f"upgrade "
+                                   f"--set env={self.env} {component_option_str} {release['Name']} "
+                                   f"{chart_repo_name}/{component_name} --version {version}")
+
         p = Popen(cmd)
         if p.wait() != 0:
             raise Exception("Failed to upgrade helm release")
 
-    def install(self, component_name, version):
+    def install(self, component_info, version):
+        component_name = component_info.component_name
         release = self.get_release(component_name)
         if len(release) != 0:
             if not confirm(f"{component_name} has already been deployed. Are you sure you want to install a new copy?"):
                 info_message("Aborting install..")
 
-        cmd = self.__build_command(f"install --set env={self.env} {chart_repo_name}/{component_name} --version {version}")
+        component_option_str = _generate_component_option_string(component_info)
+
+        cmd = self.__build_command(f"install --set env={self.env} {component_option_str} "
+                                   f"{chart_repo_name}/{component_name} --version {version}")
         p = Popen(cmd)
         if p.wait() != 0:
             raise Exception("Failed to install helm release")

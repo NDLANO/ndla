@@ -5,4 +5,4 @@ COPY SlackClient.py /
 COPY DraftApiClient.py /
 COPY requirements.txt /
 RUN pip install -r requirements.txt
-CMD ["python", "-c", "import index_searchapi; print(publish_articles.lambda_handler(None, None))"]
+CMD ["python", "-c", "import publish_articles; print(publish_articles.lambda_handler(None, None))"]

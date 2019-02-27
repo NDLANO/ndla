@@ -6,7 +6,7 @@ locals {
   ingress_domain_name = "a057a142430f811e98d320ac0eec0e65-1799159730.eu-west-1.elb.amazonaws.com"
 
   instance_type = "t3.medium"
-  desired_num_instances = 8
+  max_worker_instances = 15
 }
 
 module "k8stest" {
@@ -22,5 +22,5 @@ module "k8stest" {
   ingress_domain_name = "${local.ingress_domain_name}"
 
   instance_type = "${local.instance_type}"
-  desired_capacity = "${local.desired_num_instances}"
+  max_worker_instances = "${local.max_worker_instances}"
 }

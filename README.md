@@ -155,6 +155,12 @@ Which can be installed by running:
 
     helm plugin install https://github.com/chartmuseum/helm-push
 
+#### Helm variables
+When installing preexisting charts from a helm repo we sometimes want to override some variables. 
+But since helm doesn't allow templating in `values.yaml` files, we do this via `--set` from a wrapper script when deploying.
+
+The settings can be specified in the list in `scripts/pyshare/componentinfo.py`.
+
 
 ### Folder structure
 **bin/**

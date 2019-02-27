@@ -4,12 +4,70 @@ import os
 from . import ndla_settings as settings
 from .s3 import S3
 from .ecr import ECR
+from .helm import Helm
+from .Terraform import TerraformOutput
+
+
+# Releasable components that are contained in this repository or no repository at all
+# Useful for cronjobs, external helm charts and other stuff that does not need its own repository.
+class RepolessComponent:
+    def __init__(self, name, dockerfile_path=None, build_context=None, get_deploy_options_function=None):
+        """get_deploy_options_function has to be a function which generates a list of options in a style of
+           'a.key.we.want=thevaluewewant'. The function has to take exactly one argument (The environment name)."""
+        self.name = name
+        self.dockerfile_path = dockerfile_path
+        self.build_context = build_context
+        self.options_func = get_deploy_options_function
+
+        if not self.dockerfile_path:
+            self.should_build = False
+        else:
+            self.should_build = True
+
+    @staticmethod
+    def _get_keys(val, old=""):
+        l = []
+        if isinstance(val, dict):
+            for k in val.keys():
+                l.extend(RepolessComponent._get_keys(val[k], old + "." + str(k)))
+        elif isinstance(val, list):
+            for i, k in enumerate(val):
+                l.extend(RepolessComponent._get_keys(k, old + "." + str(i)))
+        else:
+            l.append("{}={}".format(old, str(val)))
+        return l
+
+    def options_as_keys(self, env):
+        if self.options_func:
+            options = self.options_func(env)
+            return list(map(lambda key: key[1:], RepolessComponent._get_keys(options)))
+        else:
+            return []
+
+
+def get_repoless_component(name):
+    return next(filter(lambda x: x.name == name, repoless_components), None)
+
+
+repoless_components = [
+    RepolessComponent("cronjob-index-search-api", dockerfile_path=os.path.join(settings.config_path, "terraform", "scripts", "index_searchapi")),
+    RepolessComponent("cronjob-publish-articles", dockerfile_path=os.path.join(settings.config_path, "terraform", "scripts", "publish_articles")),
+    RepolessComponent("cronjob-sitemap", dockerfile_path=os.path.join(settings.config_path, "terraform", "scripts", "sitemap"), build_context=os.path.join(settings.ndla_deploy_path)),
+    RepolessComponent("cluster-autoscaler", get_deploy_options_function=lambda env: {'cluster-autoscaler': {'autoDiscovery': {'clusterName': TerraformOutput(env).get("cluster_name")}}}),
+    RepolessComponent("prometheus-adapter"),
+    RepolessComponent("ndla-cert-manager"),
+    RepolessComponent("ndla-fluentd-cloudwatch"),
+    RepolessComponent("ndla-metrics-server"),
+    RepolessComponent("ndla-ingress")
+]
+
 
 class ComponentInfo(object):
     def __init__(self, environment, component, tag):
         self._environment = environment
         self._component = component
         self._tag = tag
+        self.repoless_component = get_repoless_component(component)
 
     @property
     def tag(self):
@@ -29,6 +87,9 @@ class ComponentInfo(object):
         def new_tag(self):
             if self._tag:
                 return self._tag if self._tag != settings.latest_tag else self._get_latest_tag()
+
+            if self.repoless_component:
+                return self._get_latest_tag_helm()
 
             if self.is_local_env():
                 if self.is_full_deployment():
@@ -74,10 +135,14 @@ class ComponentInfo(object):
         ecr = ECR()
         images = ecr.get_images("ndla/{}".format(self.component_name))
         images.sort(key=lambda x: x["imagePushedAt"], reverse=True)
-        image = images[0] # first element should be latest after it was sorted
+        image = images[0]  # first element should be latest after it was sorted
         tag = image.get("imageTags", ["?"])[0]
 
         return tag
+
+    def _get_latest_tag_helm(self):
+        releases = Helm(self._environment).list_releases(self.component_name)
+        return releases[0]['app_version']
 
     def get_latest_release_key(self):
         def old_get_latest_release_key(self):

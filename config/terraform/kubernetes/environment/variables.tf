@@ -13,10 +13,10 @@ variable "instance_type" {
   description = "The EC2 instance type to use for worker nodes in the K8s cluster"
 }
 
-variable "desired_capacity" {
+variable "max_worker_instances" {
   type = "string"
-  description = "The desired number of worker nodes to be present in the cluster at any given time"
-  default = "3"
+  description = "The maximum number of worker nodes to be present in the cluster at any given time"
+  default = "20"
 }
 
 variable "ingress_domain_name" {
