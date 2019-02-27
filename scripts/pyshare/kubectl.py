@@ -104,7 +104,7 @@ class Pods(Kubectl):
         return Popen(cmd, stdout=PIPE)
 
     class PortForward:
-        def __init__(self, env_name, pod_name, pod_port):
+        def __init__(self, env_name, pod_name, pod_port, local_port=None):
             selected_pod = next(iter([pod["name"] for pod in Pods(env_name).get() if pod_name in pod["name"]]), None)
             if not selected_pod:
                 raise Exception("Could not find any pods with name {}".format(pod_name))
@@ -112,11 +112,11 @@ class Pods(Kubectl):
             self.env_name = env_name
             self.pod_name = selected_pod
             self.pod_port = pod_port
-            self.local_port = random.randint(20000, 40000)
-            self.local_host = "localhost"
+            self.local_bind_port = local_port or random.randint(20000, 40000)
+            self.local_bind_host = "localhost"
 
         def __enter__(self):
-            self.p = Pods(self.env_name).port_forward(self.local_port, self.pod_name, self.pod_port)
+            self.p = Pods(self.env_name).port_forward(self.local_bind_port, self.pod_name, self.pod_port)
             self.status = self.p.stdout.read(70)
             return self
 
