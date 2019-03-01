@@ -59,7 +59,7 @@ resource "aws_lambda_function" "lambda_function" {
   timeout = "${var.timeout}"
 
   environment {
-    variables = "${var.environemnt_vars}"
+    variables = "${var.environment_vars}"
   }
 
   vpc_config {

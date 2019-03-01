@@ -5,10 +5,12 @@ import argparse
 from fabric import Connection
 from zipfile import ZipFile
 import subprocess
+import requests
 import re
 import sys
-from termcolor import colored
 import tabulate
+import json
+import time
 
 from .s3 import S3
 from .ndla_boto3 import AWSClient
@@ -250,10 +252,53 @@ def _deploy_to_local(component_info):
                                                                component_info.component_name), env_vars)
 
 
+def send_ndla_slack_message(component_info):
+    def create_attachment(clr, timestamp, title, text, link):
+        return {
+            "title": title,
+            "title_link": link,
+            "color": clr,
+            "ts": timestamp,
+            "text": text
+        }
+
+    aws_username = AWSClient.get_current_user().get("User", {}).get("UserName", "unknown")
+    github_url = f"https://github.com/NDLANO/{component_info.component_name}/commits/master"
+    commit = re.sub(f'{component_info.component_name}/', '', component_info.get_latest_release_key())
+    commit = re.sub('.zip', '', commit)
+    description = "Ny versjon av {release} med commit {commit} legges ut i {env} av {username}\n" \
+        .format(release=component_info.component_name, commit=commit, env=component_info.environment, username=aws_username)
+    color = "#66e066"
+    attachment = create_attachment(
+        color,
+        time.localtime(),
+        component_info.component_name,
+        description,
+        github_url
+    )
+
+    payload_attachment = json.dumps([attachment])
+    payload = {
+        'token': settings.ndla_slack_token,
+        'channel': 'deploy',
+        'username': settings.ndla_slack_username,
+        'attachments': payload_attachment
+    }
+
+    # Send message
+    resp = requests.post("https://slack.com/api/chat.postMessage", data=payload)
+    if resp.status_code != 200:
+        raise Exception(
+            "Failed to publish results to slack: response ({}) body was '{}'".format(resp.status_code, resp.text))
+
+
 def deploy(component_info, skip_pact_verification=False):
     component_info.verify_for_deployment()
     milestone_message(
         "Deploying {}:{} to {}".format(component_info.component_name, component_info.tag, component_info.environment))
+
+    if component_info.is_production_env() and component_info.component_name in settings.ndla_slack_apps:
+        send_ndla_slack_message(component_info)
 
     if component_info.is_local_env():
         _deploy_to_local(component_info)

@@ -7,7 +7,7 @@ module "publish_articles_function" {
   filepath = "../scripts/publish_articles.zip"
   entry_point = "publish_articles.lambda_handler"
   timeout = 300
-  environemnt_vars = {
+  environment_vars = {
     KNOWIT_SLACK_TOKEN = "***REMOVED***",
     NDLA_SLACK_TOKEN = "***REMOVED***",
     NDLA_CLIENT_ID = "${var.env_name == "prod" ? "***REMOVED***" : var.env_name == "staging" ? "***REMOVED***" : "***REMOVED***"}",
