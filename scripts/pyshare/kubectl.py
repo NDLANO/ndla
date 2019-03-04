@@ -19,7 +19,10 @@ class Kubectl(object):
         return shlex.split("{kubectl} {args}".format(kubectl=self.kubectl_cmd, args=args_string))
 
     def run(self, pod_name, image_name, command):
-        cmd = self._build_command("run --generator=run-pod/v1 {name} --image {image} --command {cmd} -o json".format(name=pod_name, image=image_name, cmd=command))
+        cmd = self._build_command(
+            "run --generator=run-pod/v1 {name} --image {image} --command {cmd} -o json".format(name=pod_name,
+                                                                                               image=image_name,
+                                                                                               cmd=command))
         p = Popen(cmd, stdout=PIPE)
 
         if p.wait() != 0:
@@ -46,6 +49,9 @@ class Kubectl(object):
             p = Popen(cmd, stdout=PIPE)
             if p.wait() != 0:
                 print("kubectl: failed to apply object: {}".format(p.stdout.read() + p.stderr.read()))
+                return False
+
+            return True
 
 
 class Deployments(Kubectl):
@@ -100,11 +106,13 @@ class Pods(Kubectl):
             p.wait()
 
     def port_forward(self, local_port, pod_name, pod_port):
-        cmd = self._build_command("port-forward pods/{pod_name} {local_port}:{pod_port}".format(pod_name=pod_name, local_port=local_port, pod_port=pod_port))
+        cmd = self._build_command(
+            "port-forward pods/{pod_name} {local_port}:{pod_port}".format(pod_name=pod_name, local_port=local_port,
+                                                                          pod_port=pod_port))
         return Popen(cmd, stdout=PIPE)
 
     class PortForward:
-        def __init__(self, env_name, pod_name, pod_port):
+        def __init__(self, env_name, pod_name, pod_port, local_port=None):
             selected_pod = next(iter([pod["name"] for pod in Pods(env_name).get() if pod_name in pod["name"]]), None)
             if not selected_pod:
                 raise Exception("Could not find any pods with name {}".format(pod_name))
@@ -112,11 +120,11 @@ class Pods(Kubectl):
             self.env_name = env_name
             self.pod_name = selected_pod
             self.pod_port = pod_port
-            self.local_port = random.randint(20000, 40000)
-            self.local_host = "localhost"
+            self.local_bind_port = local_port or random.randint(20000, 40000)
+            self.local_bind_address = "localhost"
 
         def __enter__(self):
-            self.p = Pods(self.env_name).port_forward(self.local_port, self.pod_name, self.pod_port)
+            self.p = Pods(self.env_name).port_forward(self.local_bind_port, self.pod_name, self.pod_port)
             self.status = self.p.stdout.read(70)
             return self
 
@@ -252,4 +260,3 @@ class Logs(Kubectl):
         p = Popen(cmd, stdout=PIPE)
         p.wait()
         return p.stdout.read().decode("utf-8")
-

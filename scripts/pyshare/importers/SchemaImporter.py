@@ -133,22 +133,20 @@ class SchemaImporter:
         nodes_to_import = self.__get_node_ids_from_file(csv_file)
         articles = [x["nid"] for x in nodes_to_import["articles"]]
         learningpaths = [x["nid"] for x in nodes_to_import["learningpaths"]]
-
-        article_cli = ArticleImportInternClient(self.__env, self.__force_update_articles, self.__import_id)
-        learningpath_cli = LearningpathInternApiClient(self.__env)
-
-        info_message("Importing {} learningpaths and {} articles".format(len(learningpaths), len(articles)))
-
-        subject_name = os.path.basename(csv_file)
-        article_importer = ArticleImporter({"env": self.__env, "import-id": self.__import_id})
         
-        a_status = article_importer.import_articles_from_node_id_list(articles, article_cli, subject_name, links_file=links_file, log_file=logs_file, exceptions_file=exceptions_file)
-        lp_importer = LearningpathImporter({"env": self.__env, "import-id": self.__import_id})
-        
-        l_status = lp_importer.import_learningpaths_from_nid_list(learningpaths, learningpath_cli, links_file, exceptions_file)
+        with ArticleImportInternClient(self.__env, self.__force_update_articles, self.__import_id) as article_cli, LearningpathInternApiClient(self.__env) as learningpath_cli:
+            info_message("Importing {} learningpaths and {} articles".format(len(learningpaths), len(articles)))
 
-        tot_imported = a_status.get_imported() + l_status.get_imported()
-        tot_failed = a_status.get_failed() + l_status.get_failed()
+            subject_name = os.path.basename(csv_file)
+            article_importer = ArticleImporter({"env": self.__env, "import-id": self.__import_id})
 
-        return ImportResult(links_file, exceptions_file, subject_name, len(articles) + len(learningpaths), imported=tot_imported, failed=tot_failed)
+            a_status = article_importer.import_articles_from_node_id_list(articles, article_cli, subject_name, links_file=links_file, log_file=logs_file, exceptions_file=exceptions_file)
+            lp_importer = LearningpathImporter({"env": self.__env, "import-id": self.__import_id})
+
+            l_status = lp_importer.import_learningpaths_from_nid_list(learningpaths, learningpath_cli, links_file, exceptions_file)
+
+            tot_imported = a_status.get_imported() + l_status.get_imported()
+            tot_failed = a_status.get_failed() + l_status.get_failed()
+
+            return ImportResult(links_file, exceptions_file, subject_name, len(articles) + len(learningpaths), imported=tot_imported, failed=tot_failed)
 

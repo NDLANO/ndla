@@ -248,8 +248,8 @@ class PortForward:
     def __init__(self, env, remote_host, remote_port, local_port):
         self.remote_host = remote_host
         self.remote_port = remote_port
-        self.local_port = local_port
-        self.local_host = "localhost"
+        self.local_bind_port = local_port
+        self.local_bind_address = "localhost"
         self.pod_port = 4444
         self.env = env
 
@@ -258,7 +258,7 @@ class PortForward:
         self.pod_name = Kubectl(self.env).run(pod_name, "alpine/socat", command)
 
     def __enter__(self):
-        self.p = Pods(self.env).port_forward(self.local_port, self.pod_name, self.pod_port)
+        self.p = Pods(self.env).port_forward(self.local_bind_port, self.pod_name, self.pod_port)
         self.status = self.p.stdout.read(70)
         return self
 
