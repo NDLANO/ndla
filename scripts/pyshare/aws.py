@@ -526,7 +526,7 @@ def _prepare_databases(env_name):
 
             db_host = re.sub(":\d+$", "", db_details["host"])  # strip port from hostname
             with PortForward(env_name, db_host, db_details["port"], 9000) as tunnel:
-                database = Database(tunnel.local_host, tunnel.local_port, db_details["database"], db_details["user"],
+                database = Database(tunnel.local_bind_address, tunnel.local_bind_port, db_details["database"], db_details["user"],
                                     db_details["password"])
                 user_created = database.create_schema_and_user_if_not_existing(db_details["schema"], user_password)
 

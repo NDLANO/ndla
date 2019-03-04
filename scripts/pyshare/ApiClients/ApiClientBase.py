@@ -12,11 +12,24 @@ def _get_auth0_tenant(env):
     return tenants.get(env) or tenants.get("test")
 
 
+def _get_component_base_url(env, component_name):
+    def __k8s():
+        return f"http://{component_name}"
+
+    def __ec2():
+        return f"http://{component_name}.ndla-local"
+
+    if settings.env_is_k8s_enabled(env):
+        return __k8s()
+    else:
+        return __ec2()
+
+
 class ApiClientBase(ApiClientWithAuth):
     def __init__(self, env):
         auth0_tenant = _get_auth0_tenant(env)
         if env == "local" or env == runtime_env:
-            base_url = "http://api-gateway.ndla-local"
+            base_url = _get_component_base_url(env, "api-gateway")
         elif env != "prod":
             base_url = "https://{}.api.ndla.no".format(env)
         else:
@@ -34,14 +47,15 @@ class InternApiClientBase(ApiClientWithAuth):
         self.remote_port = local_port if env == "local" else dest_port
         # Base url if local env. Updated if starting a tunnel.
         self.__host = "http://localhost:{}".format(local_port)
+        self.tunnel = None
 
         if env == "local":
             self.__needs_tunnel = False
         elif env != runtime_env:
             self.__needs_tunnel = True
-            self.__start_tunnel()
+            self.__make_sure_tunnel_started()
         else:
-            self.__host = "http://{}.ndla-local".format(component_name)
+            self.__host = _get_component_base_url(self.env, component_name)
             self.__needs_tunnel = False
 
         auth0_tenant = _get_auth0_tenant(env)
@@ -69,11 +83,12 @@ class InternApiClientBase(ApiClientWithAuth):
         self._set_base_url(f"http://localhost:{self.tunnel.local_bind_port}")
 
     def __enter__(self):
-        self.__start_tunnel()
+        self.__make_sure_tunnel_started()
         return self
 
     def __exit__(self, exc_type, exc_val, exc_tb):
-        self.tunnel.__exit__(exc_type, exc_val, exc_tb)
+        if self.tunnel:
+            self.tunnel.__exit__(exc_type, exc_val, exc_tb)
 
     def __make_sure_tunnel_started(self):
         if self.__needs_tunnel and not self.__tunnel_started:

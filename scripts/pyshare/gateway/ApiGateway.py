@@ -55,9 +55,9 @@ class ApiGateway(object):
 
     def api_gateway_url(self, context_path):
         if settings.env_is_k8s_enabled(self.env_name):
-            return "http://{}:{}{}".format(self.tunnel.local_host, self.tunnel.local_port, context_path)
+            return "http://{}:{}{}".format(self.tunnel.local_bind_address, self.tunnel.local_bind_port, context_path)
         else:
-            return "http://{}:{}{}".format(self.tunnel.local_bind_address , self.tunnel.local_bind_port , context_path)
+            return "http://{}:{}{}".format(self.tunnel.local_bind_address, self.tunnel.local_bind_port, context_path)
 
     def migrate(self, environment, force):
         def new_migrate(self, environment, force):
