@@ -1,5 +1,6 @@
 # coding=utf-8
 import os
+import re
 
 from . import ndla_settings as settings
 from .s3 import S3
@@ -158,6 +159,24 @@ class ComponentInfo(object):
             return new_get_latest_release_key(self)
         else:
             return old_get_latest_release_key(self)
+
+    def get_latest_tag(self):
+        def old_get_latest_tag(self):
+            objects = S3(settings.s3_bucket_codedeploy_name, self._environment).list_objects(self.component_name)
+            if not objects or len(objects) < 1:
+                return None
+            key = objects[0]['Key']
+            tag = re.sub(f'{self.component_name}/', '', key)
+            tag = re.sub('.zip', '', tag)
+            return tag
+
+        def new_get_latest_tag(self):
+            return self._get_latest_tag()
+
+        if settings.env_is_k8s_enabled(self.environment):
+            return new_get_latest_tag(self)
+        else:
+            return old_get_latest_tag(self)
 
     def verify_for_deployment(self):
         if self.tag is None:

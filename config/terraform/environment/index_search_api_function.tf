@@ -7,7 +7,7 @@ module "index_search_api_function" {
   filepath = "../scripts/index_searchapi.zip"
   entry_point = "index_searchapi.lambda_handler"
   timeout = 300
-  environemnt_vars = {
+  environment_vars = {
     SLACK_TOKEN = "***REMOVED***"
     NDLA_CLIENT_ID = "${var.env_name == "prod" ? "BUlxQLaHBHf074D7eIIZuKar2fr54BPh" : var.env_name == "staging" ? "ozB664q62kwU04ixc8sBXdsEPE4FFMtf" : "iG0JwwKvcd4Qlp6eKR4y2wN0PbOSVi6C"}"
     NDLA_CLIENT_SECRET = "${var.env_name == "prod" ? "***REMOVED***" : var.env_name == "staging" ? "***REMOVED***" : "***REMOVED***"}"
