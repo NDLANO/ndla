@@ -12,3 +12,4 @@ pyshare/ApiClientWithAuth.py
 pyshare/ApiClients/
 pyshare/mapping/
 pyshare/importers/
+pyshare/AwsBatch.py

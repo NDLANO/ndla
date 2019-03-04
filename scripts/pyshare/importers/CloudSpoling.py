@@ -7,6 +7,7 @@ import tempfile
 from subprocess import call
 from zipfile import ZipFile
 
+from shutil import make_archive, copyfile
 from .. import ndla_settings as settings
 from ..kubectl import Kubectl
 from ..ndla_settings import cloud_spoling_source_code_directory, cloud_spoling_s3_bucket, \

@@ -61,7 +61,7 @@ class CloudMapping:
                                     "image": docker_image,
                                     "command": shlex.split(
                                         f"/usr/local/bin/fetch_and_run.sh "
-                                        f"cloudspoling.sh -D import-schemas/ import_schemas {self.env}"),
+                                        f"cloudspoling.sh taxonomy_mapping {self.env}"),
                                     "env": env_dict
                                 }
                             ],
