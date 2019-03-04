@@ -26,6 +26,6 @@ resource "aws_lambda_function" "lambda_function" {
   runtime = "${var.runtime}"
 
   environment {
-    variables = "${var.environemnt_vars}"
+    variables = "${var.environment_vars}"
   }
 }

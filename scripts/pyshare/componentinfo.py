@@ -130,7 +130,7 @@ class ComponentInfo(object):
         return self.tag == settings.snapshot_tag
 
     def is_latest_tag(self):
-        return self._tag or "latest" == settings.latest_tag
+        return self._tag == settings.latest_tag
 
     def _get_latest_tag(self):
         ecr = ECR()
