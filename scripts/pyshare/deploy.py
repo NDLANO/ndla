@@ -263,11 +263,12 @@ def send_ndla_slack_message(component_info):
         }
 
     aws_username = AWSClient.get_current_user().get("User", {}).get("UserName", "unknown")
-    github_url = f"https://github.com/NDLANO/{component_info.component_name}/commits/master"
-    commit = re.sub(f'{component_info.component_name}/', '', component_info.get_latest_release_key())
-    commit = re.sub('.zip', '', commit)
+    tag = component_info.tag
+    if tag == "latest":
+        tag = component_info.get_latest_tag()
+    github_url = f"https://github.com/NDLANO/{component_info.component_name}/commit/{tag}"
     description = "Ny versjon av {release} med commit {commit} legges ut i {env} av {username}\n" \
-        .format(release=component_info.component_name, commit=commit, env=component_info.environment, username=aws_username)
+        .format(release=component_info.component_name, commit=tag, env=component_info.environment, username=aws_username)
     color = "#66e066"
     attachment = create_attachment(
         color,
