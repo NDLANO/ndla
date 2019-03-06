@@ -801,8 +801,6 @@ personal_roles:
       - ***REMOVED***
       - ***REMOVED***
       - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
 
   knowit:
     roles:
@@ -848,6 +846,18 @@ personal_roles:
       test:
         - concept:write
         - concept:admin
+    emails:
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+
+  keyteq:
+    roles:
+      test:
+        - images:write
+        - audio:write
+        - drafts:write
+        - taxonomy:write
     emails:
       - ***REMOVED***
       - ***REMOVED***
