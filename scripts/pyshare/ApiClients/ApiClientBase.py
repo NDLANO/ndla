@@ -46,14 +46,15 @@ class InternApiClientBase(ApiClientWithAuth):
 
         self.remote_port = local_port if env == "local" else dest_port
         # Base url if local env. Updated if starting a tunnel.
-        self.__host = "http://localhost:{}".format(local_port)
+        self.__host = "http://localhost:{}".format(self.remote_port)
+        self.__tunnel_started = False
         self.tunnel = None
 
         if env == "local":
             self.__needs_tunnel = False
         elif env != runtime_env:
             self.__needs_tunnel = True
-            self.__make_sure_tunnel_started()
+            # self.__make_sure_tunnel_started()
         else:
             self.__host = _get_component_base_url(self.env, component_name)
             self.__needs_tunnel = False
@@ -77,9 +78,9 @@ class InternApiClientBase(ApiClientWithAuth):
             return ec2__setup_tunnel()
 
     def __start_tunnel(self):
-        self.__tunnel_started = True
         self.tunnel = self.__setup_tunnel()
         self.tunnel.__enter__()
+        self.__tunnel_started = True
         self._set_base_url(f"http://localhost:{self.tunnel.local_bind_port}")
 
     def __enter__(self):
@@ -89,6 +90,7 @@ class InternApiClientBase(ApiClientWithAuth):
     def __exit__(self, exc_type, exc_val, exc_tb):
         if self.tunnel:
             self.tunnel.__exit__(exc_type, exc_val, exc_tb)
+            self.__tunnel_started = False
 
     def __make_sure_tunnel_started(self):
         if self.__needs_tunnel and not self.__tunnel_started:
