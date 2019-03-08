@@ -7,30 +7,13 @@ import requests
 
 slack_channel = "ndla-indexing-errors"
 slack_token = environ["SLACK_TOKEN"]
-ndla_client_id = environ["NDLA_CLIENT_ID"]
-ndla_client_secret = environ["NDLA_CLIENT_SECRET"]
-ndla_auth_audience = environ.get("NDLA_AUTH_AUDIENCE", "ndla_system")
 slack_user = 'indexbot'
 slack_url = 'https://slack.com/api/chat.postMessage'
 search_api_host = environ.get('SEARCH_API_HOST', 'search-api.ndla-local')
 
 
-def get_ndla_access_token():
-    token_response = requests.post("https://ndla.eu.auth0.com/oauth/token", json={"grant_type": "client_credentials",
-                                                                                  "client_id": ndla_client_id,
-                                                                                  "client_secret": ndla_client_secret,
-                                                                                  "audience": ndla_auth_audience})
-    if not token_response.status_code == 200:
-        raise Exception("Error retrieving authentication token. Received status {} and response {}"
-                        .format(token_response.status_code, token_response.json()))
-    return token_response.json()["access_token"]
-
-
 def index_search_api():
-    access_token = get_ndla_access_token()
-    response = requests.post("http://{}:80/intern/index".format(search_api_host),
-                             params={"run-in-background": True},
-                             headers={"Authorization": "Bearer {}".format(access_token)})
+    response = requests.post("http://{}:80/intern/index".format(search_api_host), params={"run-in-background": True})
 
     if response.status_code not in range(200, 300):
         return {
