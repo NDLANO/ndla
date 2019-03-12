@@ -128,6 +128,7 @@ module "eks" {
     asg_min_size = "2"
     autoscaling_enabled = true
     protect_from_scale_in = true
+    key_name = "${aws_key_pair.worker_node_key_pair.key_name}"
   }]
 }
 
