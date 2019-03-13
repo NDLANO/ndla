@@ -124,6 +124,9 @@ def _deploy_to_server(component_info, skip_pact_verification):
                 milestone_message("Deployment failed!")
                 return
 
+        if component_info.is_production_env() and component_info.component_name in settings.ndla_slack_apps:
+            send_ndla_slack_message(component_info)
+
         milestone_message("Deployment id: %s" % response['deploymentId'])
 
     def get_helm_chart_version(env, component_name, version_str):
@@ -174,6 +177,9 @@ def _deploy_to_server(component_info, skip_pact_verification):
             helm.upgrade(component_info, chart_version)
         else:
             helm.install(component_info, chart_version)
+
+        if component_info.is_production_env() and component_info.component_name in settings.ndla_slack_apps:
+            send_ndla_slack_message(component_info)
 
     if settings.env_is_k8s_enabled(component_info.environment):
         return new__deploy_to_server(component_info, skip_pact_verification)
@@ -297,9 +303,6 @@ def deploy(component_info, skip_pact_verification=False):
     component_info.verify_for_deployment()
     milestone_message(
         "Deploying {}:{} to {}".format(component_info.component_name, component_info.tag, component_info.environment))
-
-    if component_info.is_production_env() and component_info.component_name in settings.ndla_slack_apps:
-        send_ndla_slack_message(component_info)
 
     if component_info.is_local_env():
         _deploy_to_local(component_info)
