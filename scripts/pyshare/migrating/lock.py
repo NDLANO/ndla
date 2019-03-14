@@ -10,15 +10,52 @@ import psycopg2
 
 
 def get_db_connection(host, port, db, username, password):
-        connection = psycopg2.connect(host=host, port=port, dbname=db, user=username, password=password)
-        cursor = connection.cursor()
-
-        return connection, cursor
+    info_message(f"Connecting to {username}@{db} -> {host}:{port}")
+    connection = psycopg2.connect(host=host, port=port, dbname=db, user=username, password=password)
+    return connection, connection.cursor()
 
 
 def get_tables_in_schema(cursor, schema):
     cursor.execute("select tablename from pg_tables where schemaname = %s;", [schema])
     return list(map(lambda x: x[0], cursor.fetchall()))
+
+
+def lock_table(db_cursor, schema, table, master_user, api_user):
+        info_message(f"Locking {schema}.{table}")
+        sql = ("alter table {schema_name}.{table_name} owner to {owner};"
+               "grant select on {schema_name}.{table_name} to {read_user};").format(
+            schema_name=schema,
+            table_name=table,
+            owner=master_user,
+            read_user=api_user)
+
+        db_cursor.execute(sql)
+
+
+def unlock_table(db_cursor, schema, table, master_user, api_user):
+        info_message(f"Unlocking {schema}.{table}")
+        sql = "alter table {schema_name}.{table_name} owner to {owner};".format(
+            schema_name=schema,
+            table_name=table,
+            owner=api_user)
+
+        db_cursor.execute(sql)
+
+
+def db_schema_lock(host, port, db_name, db_schema, db_master_user, db_master_pass, api_user):
+        conn, cur = get_db_connection(host, port, db_name, db_master_user, db_master_pass)
+
+        for table in get_tables_in_schema(cur, db_schema):
+            lock_table(cur, db_schema, table, db_master_user, api_user)
+        conn.commit()
+
+
+def db_schema_unlock(host, port, db_name, db_schema, db_master_user, db_master_pass, api_user):
+        conn, cur = get_db_connection(host, port, db_name, db_master_user, db_master_pass)
+
+        for table in get_tables_in_schema(cur, db_schema):
+            unlock_table(cur, db_schema, table, db_master_user, api_user)
+        conn.commit()
 
 
 class DbLockCommand(MigrateCommand):
@@ -40,32 +77,16 @@ class DbLockCommand(MigrateCommand):
 
         if confirm("Are you sure you want to proceed?", default=False):
             for component_to_lock_for in components_to_lock:
-                self.lock_for_component(component_to_lock_for, self.db_secrets.get(component_to_lock_for), self.db_schema_lock)
+                self.lock_for_component(component_to_lock_for, self.db_secrets.get(component_to_lock_for),
+                                        db_schema_lock)
 
         input("Waiting for keypress to unlock...")
 
         for component_to_unlock_for in components_to_lock:
-            self.lock_for_component(component_to_unlock_for, self.db_secrets.get(component_to_unlock_for), self.db_schema_unlock)
+            self.lock_for_component(component_to_unlock_for, self.db_secrets.get(component_to_unlock_for),
+                                    db_schema_unlock)
 
         return 0
-
-    def db_schema_lock(self, host, port, db_name, db_schema, db_master_user, db_master_pass, api_user):
-        conn, cur = get_db_connection(host, port, db_name, db_master_user, db_master_pass)
-
-        for table in get_tables_in_schema(cur, db_schema):
-            self.__lock_table(cur, table, db_master_user, api_user)
-
-    def db_schema_unlock(self, host, port, db_name, db_schema, db_master_user, db_master_pass, api_user):
-        conn, cur = get_db_connection(host, port, db_name, db_master_user, db_master_pass)
-
-        for table in get_tables_in_schema(cur, db_schema):
-            self.__unlock_table(cur, table, db_master_user, api_user)
-
-    def __lock_table(self, db_cursor, table, master_user, api_user):
-        import pdb;pdb.set_trace()
-
-    def __unlock_table(self, db_cursor, table, master_user, api_user):
-        pass
 
     def __get_db_secrets(self, components):
         d = {}
@@ -117,7 +138,6 @@ class DbLockCommand(MigrateCommand):
 
     def lock_for_component(self, component, db_secrets, action):
         def k8s_lock():
-            warning_message(f"Locking database for '{component}' in '{self.env}'.")
             # TODO: Consider randomizing port here, maybe in PortForward class
             with PortForward(self.env, db_secrets['host'], db_secrets['port'], 9000) as tunnel:
                 action(tunnel.local_bind_address,
@@ -129,8 +149,6 @@ class DbLockCommand(MigrateCommand):
                        db_secrets['api_username'])
 
         def ec2_lock():
-            warning_message(f"Locking database for '{component}' in '{self.env}'.")
-
             with NDLASSHTunnel(self.env, component, db_secrets['host'], int(db_secrets['port']), 9000) as tunnel:
                 action(tunnel.local_bind_address,
                        tunnel.local_bind_port,
