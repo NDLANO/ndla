@@ -21,41 +21,41 @@ def get_tables_in_schema(cursor, schema):
 
 
 def lock_table(db_cursor, schema, table, master_user, api_user):
-        info_message(f"Locking {schema}.{table}")
-        sql = ("alter table {schema_name}.{table_name} owner to {owner};"
-               "grant select on {schema_name}.{table_name} to {read_user};").format(
-            schema_name=schema,
-            table_name=table,
-            owner=master_user,
-            read_user=api_user)
+    info_message(f"Locking {schema}.{table}")
+    sql = ("alter table {schema_name}.{table_name} owner to {owner};"
+           "grant select on {schema_name}.{table_name} to {read_user};").format(
+        schema_name=schema,
+        table_name=table,
+        owner=master_user,
+        read_user=api_user)
 
-        db_cursor.execute(sql)
+    db_cursor.execute(sql)
 
 
 def unlock_table(db_cursor, schema, table, master_user, api_user):
-        info_message(f"Unlocking {schema}.{table}")
-        sql = "alter table {schema_name}.{table_name} owner to {owner};".format(
-            schema_name=schema,
-            table_name=table,
-            owner=api_user)
+    info_message(f"Unlocking {schema}.{table}")
+    sql = "alter table {schema_name}.{table_name} owner to {owner};".format(
+        schema_name=schema,
+        table_name=table,
+        owner=api_user)
 
-        db_cursor.execute(sql)
+    db_cursor.execute(sql)
 
 
 def db_schema_lock(host, port, db_name, db_schema, db_master_user, db_master_pass, api_user):
-        conn, cur = get_db_connection(host, port, db_name, db_master_user, db_master_pass)
+    conn, cur = get_db_connection(host, port, db_name, db_master_user, db_master_pass)
 
-        for table in get_tables_in_schema(cur, db_schema):
-            lock_table(cur, db_schema, table, db_master_user, api_user)
-        conn.commit()
+    for table in get_tables_in_schema(cur, db_schema):
+        lock_table(cur, db_schema, table, db_master_user, api_user)
+    conn.commit()
 
 
 def db_schema_unlock(host, port, db_name, db_schema, db_master_user, db_master_pass, api_user):
-        conn, cur = get_db_connection(host, port, db_name, db_master_user, db_master_pass)
+    conn, cur = get_db_connection(host, port, db_name, db_master_user, db_master_pass)
 
-        for table in get_tables_in_schema(cur, db_schema):
-            unlock_table(cur, db_schema, table, db_master_user, api_user)
-        conn.commit()
+    for table in get_tables_in_schema(cur, db_schema):
+        unlock_table(cur, db_schema, table, db_master_user, api_user)
+    conn.commit()
 
 
 class DbLockCommand(MigrateCommand):
@@ -70,21 +70,29 @@ class DbLockCommand(MigrateCommand):
 
         components_to_lock = list(filter(lambda x: x in get_all_local_components(), self.args.component))
 
-        warning_message("Locking databases for components in '{}': '{}'.".format(self.args.environment,
-                                                                                 "', '".join(components_to_lock)))
+        will_lock = self.args.only_lock or not self.args.only_unlock
+        will_unlock = self.args.only_unlock or not self.args.only_lock
+
+        if will_lock:
+            warning_message("Locking databases for components in '{}': '{}'.".format(self.args.environment,
+                                                                                     "', '".join(components_to_lock)))
 
         self.db_secrets = self.__get_db_secrets(components_to_lock)
 
-        if confirm("Are you sure you want to proceed?", default=False):
-            for component_to_lock_for in components_to_lock:
-                self.lock_for_component(component_to_lock_for, self.db_secrets.get(component_to_lock_for),
-                                        db_schema_lock)
+        if confirm("Are you sure you want to proceed?", default=False) or self.args.yes:
+            if will_lock:
+                for component_to_lock_for in components_to_lock:
+                    self.lock_for_component(component_to_lock_for, self.db_secrets.get(component_to_lock_for),
+                                            db_schema_lock)
 
-        input("Waiting for keypress to unlock...")
+                # Wait for a keypress if unlocking as well
+                if will_unlock:
+                    input("Waiting for keypress to unlock...")
 
-        for component_to_unlock_for in components_to_lock:
-            self.lock_for_component(component_to_unlock_for, self.db_secrets.get(component_to_unlock_for),
-                                    db_schema_unlock)
+            if will_unlock:
+                for component_to_unlock_for in components_to_lock:
+                    self.lock_for_component(component_to_unlock_for, self.db_secrets.get(component_to_unlock_for),
+                                            db_schema_unlock)
 
         return 0
 
@@ -138,7 +146,6 @@ class DbLockCommand(MigrateCommand):
 
     def lock_for_component(self, component, db_secrets, action):
         def k8s_lock():
-            # TODO: Consider randomizing port here, maybe in PortForward class
             with PortForward(self.env, db_secrets['host'], db_secrets['port'], 9000) as tunnel:
                 action(tunnel.local_bind_address,
                        tunnel.local_bind_port,
@@ -175,6 +182,8 @@ class DbLockCommand(MigrateCommand):
                            help="Used to just lock databases and exit, rather than wait for keypress to unlock.")
         group.add_argument('--only-unlock', '-u', action="store_true",
                            help="Used to just unlock databases locked with --only-lock, or after a failed unlock.")
+        group.add_argument('--yes', '-y', action="store_true",
+                           help="Skip interactive check to make sure you know what you are doing.")
 
     @staticmethod
     def completion():
