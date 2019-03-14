@@ -2,7 +2,6 @@
 import sys
 import argparse
 
-
 from .ndla_utils import autocomplete, check_deploy_branch
 from .migrating.lock import DbLockCommand
 
@@ -17,10 +16,8 @@ def main(main_args):
         parser = argparse.ArgumentParser(
             prog=prog,
             description="Script performing migration related tasks. From old aws environments to k8s environments.",
-            # TODO: epilog
             epilog="""Examples: 
-            TODO: database migration
-            TODO: database lock/unlock
+            $ {prog} migrate lock test -c audio-api -c image-api # Will lock databases for audio-api and image-api in test environment.
             """.format(prog=prog),
             formatter_class=argparse.RawDescriptionHelpFormatter
         )
