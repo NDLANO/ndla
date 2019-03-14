@@ -133,7 +133,7 @@ class ApiGateway(object):
                     "META_PASSWORD": self.old__get_variable(variables,"KONG_PG_PASSWORD")
                 }
         else:
-            secrets =  S3("{}.secrets.ndla".format(environment), environment).download_as_json("api-gateway.secrets")
+            secrets = S3("{}.secrets.ndla".format(environment), environment).download_as_json("api-gateway.secrets")
         return secrets
 
     def old__get_variable(self, list, name):
