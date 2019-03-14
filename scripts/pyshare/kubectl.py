@@ -169,17 +169,17 @@ class Secrets(Kubectl):
         super().__init__(context)
 
     def get(self, name):
-        cmd = self._build_command("get secrets -o json")
+        cmd = self._build_command(f"get secret {name} -o json")
         p = Popen(cmd, stdout=PIPE)
-        secrets = json.loads(p.stdout.read())
+        secret = json.loads(p.stdout.read())
 
-        for secret in secrets["secrets"]:
-            secret_name = secret["metadata"]["name"],
-            if secret_name != name:
-                return {
-                    "name": secret_name,
-                    "data": Secrets.decode(secret["data"])
-                }
+        secret_name = secret["metadata"]["name"]
+        if secret_name == name:
+            return {
+                "name": secret_name,
+                "data": Secrets.decode(secret["data"])
+            }
+        return {}
 
     def update(self, name, data):
         data = Secrets.encode(data)
@@ -210,8 +210,8 @@ class Secrets(Kubectl):
     @staticmethod
     def decode(secrets):
         secrets = {**secrets}
-        for key in secrets.keys():
-            secrets[key] = str(base64.b64decode(secrets[key]))
+        for key in secrets:
+            secrets[key] = str(base64.b64decode(secrets[key]), 'utf-8')
 
         return secrets
 
