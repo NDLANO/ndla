@@ -16,7 +16,7 @@ module "editorial-frontend-component" {
   codedeploy_auth_role = "${aws_iam_role.codedeploy_service_role.arn}"
 
   component_name = "editorial-frontend"
-  friendly_url_name = "ed"
+  friendly_url_names = ["ed"]
   autoscaling_health_check_function = "${lookup(var.health_check_override_map, "editorial-frontend", "ELB")}" # Opportunity to override when deploying for the first time
   system_auth_instance_profile_id = "${aws_iam_instance_profile.nonsearch_component_instance_profile.id}"
   certificate_arn = "${element(local.cert_list, 0)}"
