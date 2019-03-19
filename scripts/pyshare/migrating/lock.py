@@ -1,23 +1,8 @@
 from .MigrateCommand import MigrateCommand
-from ..ndla_utils import get_all_local_components, milestone_message, warning_message, info_message, confirm, \
-    fail_with_message
-from ..ssh_utils import PortForward, NDLASSHTunnel
+from .db import get_db_connection, get_tables_with_owner_in_schema, _get_component_db_secrets, execute_db_action_with_open_tunnel
 from .. import ndla_settings as settings
-from ..kubectl import Secrets as K8sSecrets
-from ..s3 import S3
-from ..Terraform import TerraformOutput
-import psycopg2
-
-
-def get_db_connection(host, port, db, username, password):
-    info_message(f"Connecting to {username}@{db} -> {host}:{port}")
-    connection = psycopg2.connect(host=host, port=port, dbname=db, user=username, password=password)
-    return connection, connection.cursor()
-
-
-def get_tables_in_schema(cursor, schema):
-    cursor.execute("select tablename from pg_tables where schemaname = %s;", [schema])
-    return list(map(lambda x: x[0], cursor.fetchall()))
+from ..ndla_utils import get_all_local_components, warning_message, info_message, confirm, \
+    fail_with_message
 
 
 def lock_table(db_cursor, schema, table, master_user, api_user):
@@ -32,7 +17,7 @@ def lock_table(db_cursor, schema, table, master_user, api_user):
     db_cursor.execute(sql)
 
 
-def unlock_table(db_cursor, schema, table, master_user, api_user):
+def unlock_table(db_cursor, schema, table, api_user):
     info_message(f"Unlocking {schema}.{table}")
     sql = "alter table {schema_name}.{table_name} owner to {owner};".format(
         schema_name=schema,
@@ -42,19 +27,21 @@ def unlock_table(db_cursor, schema, table, master_user, api_user):
     db_cursor.execute(sql)
 
 
-def db_schema_lock(host, port, db_name, db_schema, db_master_user, db_master_pass, api_user):
+def db_schema_lock(host, port, db_name, db_schema, db_master_user, db_master_pass, api_user, api_password):
+    info_message(f"Locking tables in schema '{db_schema}'", bold=True)
     conn, cur = get_db_connection(host, port, db_name, db_master_user, db_master_pass)
 
-    for table in get_tables_in_schema(cur, db_schema):
+    for table, _ in get_tables_with_owner_in_schema(cur, db_schema):
         lock_table(cur, db_schema, table, db_master_user, api_user)
     conn.commit()
 
 
-def db_schema_unlock(host, port, db_name, db_schema, db_master_user, db_master_pass, api_user):
+def db_schema_unlock(host, port, db_name, db_schema, db_master_user, db_master_pass, api_user, api_password):
+    info_message(f"Unlocking tables in schema '{db_schema}'", bold=True)
     conn, cur = get_db_connection(host, port, db_name, db_master_user, db_master_pass)
 
-    for table in get_tables_in_schema(cur, db_schema):
-        unlock_table(cur, db_schema, table, db_master_user, api_user)
+    for table, _ in get_tables_with_owner_in_schema(cur, db_schema):
+        unlock_table(cur, db_schema, table, api_user)
     conn.commit()
 
 
@@ -79,11 +66,11 @@ class DbLockCommand(MigrateCommand):
 
         self.db_secrets = self.__get_db_secrets(components_to_lock)
 
-        if confirm("Are you sure you want to proceed?", default=False) or self.args.yes:
+        if self.args.yes or confirm("Are you sure you want to proceed?", default=False):
             if will_lock:
                 for component_to_lock_for in components_to_lock:
-                    self.lock_for_component(component_to_lock_for, self.db_secrets.get(component_to_lock_for),
-                                            db_schema_lock)
+                    execute_db_action_with_open_tunnel(self.env, component_to_lock_for,
+                                                       self.db_secrets.get(component_to_lock_for), db_schema_lock)
 
                 # Wait for a keypress if unlocking as well
                 if will_unlock:
@@ -91,84 +78,16 @@ class DbLockCommand(MigrateCommand):
 
             if will_unlock:
                 for component_to_unlock_for in components_to_lock:
-                    self.lock_for_component(component_to_unlock_for, self.db_secrets.get(component_to_unlock_for),
-                                            db_schema_unlock)
+                    execute_db_action_with_open_tunnel(self.env, component_to_unlock_for,
+                                                       self.db_secrets.get(component_to_unlock_for), db_schema_unlock)
 
         return 0
 
     def __get_db_secrets(self, components):
         d = {}
         for c in components:
-            d[c] = self.__get_component_db_secrets(c)
+            d[c] = _get_component_db_secrets(self.env, c)
         return d
-
-    def __get_component_db_secrets(self, component):
-        def k8s_secrets():
-            master_secrets = TerraformOutput(self.env).databases().get(component)
-            api_secrets = K8sSecrets(self.env).get(f"{component}-database").get('data')
-
-            try:
-                return {
-                    'schema': master_secrets['schema'],
-                    'database': master_secrets['database'],
-                    'host': master_secrets['host'],
-                    'port': master_secrets['port'],
-                    'master_username': master_secrets['user'],
-                    'master_password': master_secrets['password'],
-                    'api_username': api_secrets['META_USER_NAME'],
-                    'api_password': api_secrets['META_PASSWORD']
-                }
-            except (TypeError, KeyError):
-                fail_with_message(f"Could not find all database secrets for '{component}' in '{self.env}'.")
-
-        def ec2_secrets():
-            master_secrets = TerraformOutput(self.env).databases().get(f"{component}-postgres")
-            api_secrets = S3("{}.secrets.ndla".format(self.env), self.env).download_as_json(f"{component}.secrets")
-
-            try:
-                return {
-                    'schema': master_secrets['schema'],
-                    'database': master_secrets['database'],
-                    'host': master_secrets['host'],
-                    'port': master_secrets['port'],
-                    'master_username': master_secrets['user'],
-                    'master_password': master_secrets['password'],
-                    'api_username': api_secrets['META_USER_NAME'],
-                    'api_password': api_secrets['META_PASSWORD']
-                }
-            except (TypeError, KeyError):
-                fail_with_message(f"Could not find all database secrets for '{component}' in '{self.env}'.")
-
-        if settings.env_is_k8s_enabled(self.env):
-            return k8s_secrets()
-        else:
-            return ec2_secrets()
-
-    def lock_for_component(self, component, db_secrets, action):
-        def k8s_lock():
-            with PortForward(self.env, db_secrets['host'], db_secrets['port'], 9000) as tunnel:
-                action(tunnel.local_bind_address,
-                       tunnel.local_bind_port,
-                       db_secrets['database'],
-                       db_secrets['schema'],
-                       db_secrets['master_username'],
-                       db_secrets['master_password'],
-                       db_secrets['api_username'])
-
-        def ec2_lock():
-            with NDLASSHTunnel(self.env, component, db_secrets['host'], int(db_secrets['port']), 9000) as tunnel:
-                action(tunnel.local_bind_address,
-                       tunnel.local_bind_port,
-                       db_secrets['database'],
-                       db_secrets['schema'],
-                       db_secrets['master_username'],
-                       db_secrets['master_password'],
-                       db_secrets['api_username'])
-
-        if settings.env_is_k8s_enabled(self.env):
-            return k8s_lock()
-        else:
-            return ec2_lock()
 
     @staticmethod
     def add_args(parser):
@@ -176,14 +95,14 @@ class DbLockCommand(MigrateCommand):
         parser.add_argument("-c", "--component",
                             help="Name of component to lock database for. Can be specified multiple times.",
                             action="append")
+        parser.add_argument('--yes', '-y', action="store_true",
+                            help="Skip interactive check to make sure you know what you are doing.")
 
         group = parser.add_mutually_exclusive_group(required=False)
         group.add_argument('--only-lock', '-l', action="store_true",
                            help="Used to just lock databases and exit, rather than wait for keypress to unlock.")
         group.add_argument('--only-unlock', '-u', action="store_true",
                            help="Used to just unlock databases locked with --only-lock, or after a failed unlock.")
-        group.add_argument('--yes', '-y', action="store_true",
-                           help="Skip interactive check to make sure you know what you are doing.")
 
     @staticmethod
     def completion():

@@ -200,6 +200,7 @@ class cd:
 
         self.old_path = os.getcwd()
         os.chdir(self.path)
+        return self
 
 
 class ProgressReport:

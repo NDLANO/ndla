@@ -229,7 +229,7 @@ class NDLASSHTunnel(NDLASSHMultiTunnel):
                  remote_bind_address,
                  remote_bind_port,
                  local_bind_port=None,
-                 server_number=0,
+                 server_number=1,
                  force_update=True):
         tunnels = [{
             'remote_bind_address': remote_bind_address,
@@ -245,13 +245,16 @@ class NDLASSHTunnel(NDLASSHMultiTunnel):
 
 
 class PortForward:
-    def __init__(self, env, remote_host, remote_port, local_port):
+    def __init__(self, env, remote_host, remote_port, local_port=None):
         self.remote_host = remote_host
         self.remote_port = remote_port
-        self.local_bind_port = local_port
+        self.local_bind_port = local_port or random.randint(20000, 40000)
         self.local_bind_address = "localhost"
         self.pod_port = 4444
         self.env = env
+
+        self.retry_counter = 0
+        self.retry_limit = 20
 
         pod_name = "port-forward-{}".format(random_string(5).lower())
         command = "socat TCP-LISTEN:{proxy_port},fork TCP:{rmt_host}:{rmt_port}".format(proxy_port=self.pod_port, rmt_host=self.remote_host, rmt_port=self.remote_port)
@@ -260,6 +263,8 @@ class PortForward:
     def __enter__(self):
         self.p = Pods(self.env).port_forward(self.local_bind_port, self.pod_name, self.pod_port)
         self.status = self.p.stdout.read(70)
+        while not self.__check_socket_open():
+            sleep(0.3)
         return self
 
     def __exit__(self, exc_type, exc_val, exc_tb):
@@ -269,6 +274,20 @@ class PortForward:
 
         self.p.kill()
         Pods(self.env).delete(self.pod_name)
+
+    def __check_socket_open(self):
+        if self.retry_counter > self.retry_limit:
+            self.p.kill()
+            Pods(self.env).delete(self.pod_name)
+            raise Exception(f"Too many retries to open connection to '{self.pod_name}'...")
+
+        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        result = sock.connect_ex((self.local_bind_address, self.local_bind_port))
+        sock.close()
+
+        self.retry_counter += 1
+        return result == 0
+
 
 class SFTPClient:
     """Returns an instance of paramiko SFTPClient: http://docs.paramiko.org/en/2.0/api/sftp.html#paramiko.sftp_client.SFTPClient"""

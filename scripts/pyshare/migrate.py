@@ -4,12 +4,14 @@ import argparse
 
 from .ndla_utils import autocomplete, check_deploy_branch
 from .migrating.lock import DbLockCommand
+from .migrating.db import MigrateDB
 
 
 def main(main_args):
-    prog = "ndla pact"
+    prog = "ndla migrate"
     available_commands = {
-        "lock": DbLockCommand
+        "lock": DbLockCommand,
+        "db": MigrateDB
     }
 
     def parse_args(arguments):
