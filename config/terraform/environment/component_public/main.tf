@@ -255,9 +255,9 @@ resource "aws_route53_record" "instance" {
 
 # Friendly urls
 resource "aws_route53_record" "friendly" {
-  count = "${var.friendly_url_name != "" ? 1 : 0}"
+  count = "${length(var.friendly_url_names)}"
   zone_id = "${var.route53_public_zone_id}"
-  name    = "${var.friendly_url_name}"
+  name    = "${var.friendly_url_names[count.index]}"
   type    = "A"
 
   alias {
