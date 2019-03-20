@@ -12,6 +12,7 @@ import os
 import subprocess
 import time
 import tempfile
+from shutil import which
 
 
 def get_db_connection(host, port, db, username, password):
@@ -227,23 +228,29 @@ class MigrateDB(MigrateCommand):
         return d
 
     def start(self):
-        # TODO: Check if pg_dump and pg_restore exists in PATH somewhere and somehow.
         self.from_env = self.args.from_environment
         self.to_env = self.args.to_environment
 
         components_to_migrate = list(filter(lambda x: x in get_all_local_components(), self.args.component))
 
-        if not self.args.yes:
-            if not confirm("Are you sure you want to proceed?", default=False):
-                return -1
+        if len([x for x in ["pg_dump", "pg_restore"] if which(x) is None]) > 1:
+            fail_with_message("The migrate db command requires 'pg_dump' and 'pg_restore'.")
 
         if self.from_env == self.to_env:
             fail_with_message("Cannot migrate to same environment as you are migrating from.")
         if self.from_env == settings.local_environment:
             fail_with_message("Migrating from local databases are not supported.")
 
+        info_message("Backing up databases of components '{}' in env: '{}' to local folder...".format(
+            ", ".join(components_to_migrate),
+            self.from_env
+        ), bold=True)
+        if not self.args.yes:
+            if not confirm("Are you sure you want to proceed?", default=False):
+                return -1
+
         self.tmpDir = tempfile.TemporaryDirectory(prefix="ndla_database_dumps_")
-        info_message(f"Backing up databases to temporary directory '{self.tmpDir.name}'")
+        info_message(f"Using local temporary directory: '{self.tmpDir.name}'")
 
         self.from_db_secrets = self.__get_db_secrets(components_to_migrate, self.from_env)
         self.to_db_secrets = self.__get_db_secrets(components_to_migrate, self.to_env)
