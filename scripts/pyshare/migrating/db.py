@@ -74,7 +74,7 @@ def _get_component_db_secrets(environment, component):
             return {
                 'schema': master_secrets['schema'],
                 'database': master_secrets['database'],
-                'host': master_secrets['host'],
+                'host': ":".join(master_secrets['host'].split(':')[:-1]),
                 'port': master_secrets['port'],
                 'master_username': master_secrets['user'],
                 'master_password': master_secrets['password'],
@@ -142,7 +142,7 @@ class MigrateDB(MigrateCommand):
             f.flush()
         return filename
 
-    def restore_db(self, host, port, db, schema, username, password, dump_path):
+    def restore_db(self, host, port, db, schema, username, password, dump_path, api_user):
         con, cur = get_db_connection(host, port, db, username, password)
 
         cur.execute("SELECT schema_name from information_schema.schemata where schema_name = '{}';".format(schema))
@@ -163,15 +163,29 @@ class MigrateDB(MigrateCommand):
         milestone_message(f"Starting restore of dump '{dump_path}' to database '{db}' in '{host}:{port}'")
         os.environ['PGPASSWORD'] = password
 
-        cmd = "pg_restore -h {host} -U {username} -d {db_name} -p {port} --clean --no-acl --no-owner {dump_filename}".format(
-            host=host, username=username, db_name=db, port=port, dump_filename=dump_path)
+        cmd = "pg_restore --no-password --host {host} " \
+              "--username {username} --dbname {db_name} --port {port} --no-acl --no-owner {dump_filename}".format(
+            host=host,
+            username=username,
+            db_name=db,
+            port=port,
+            dump_filename=dump_path
+        )
 
         popen = subprocess.Popen(cmd, shell=True)
-        stdout, stderr = popen.communicate()
         popen.wait()
 
-        import pdb # TODO: Remove
-        pdb.set_trace()
+        exit_code = popen.returncode
+
+        if exit_code == 0:
+            milestone_message(f"Sucessfully restored schema '{schema}' to database '{db}'!")
+        else:
+            warning_message(f"pg_restore exited with a non-zero exit code({exit_code}). \n"
+                            f"This is *probably* harmless, but please look at the above output and the database before moving on.")
+
+        cur.execute(
+            "GRANT USAGE ON SCHEMA {schema_name} TO {user_name};".format(schema_name=schema, user_name=api_user))
+        con.commit()
 
     @staticmethod
     def __user_to_dump_with(host, port, db, schema, master_user, master_password, *other_credentials):
@@ -267,10 +281,19 @@ class MigrateDB(MigrateCommand):
                                         db_secrets['schema'],
                                         db_secrets['master_username'],
                                         db_secrets['master_password'],
-                                        dump_path)
+                                        dump_path,
+                                        db_secrets['api_username'])
 
-                        if not self.args.no_unlock_after_restore:
-                            milestone_message("Unlocking database")
+                        if self.args.locked_state:
+                            db_schema_lock(tunnel.local_bind_address,
+                                           tunnel.local_bind_port,
+                                           db_secrets['database'],
+                                           db_secrets['schema'],
+                                           db_secrets['master_username'],
+                                           db_secrets['master_password'],
+                                           db_secrets['api_username'])
+                        else:
+
                             db_schema_unlock(tunnel.local_bind_address,
                                              tunnel.local_bind_port,
                                              db_secrets['database'],
@@ -307,11 +330,11 @@ class MigrateDB(MigrateCommand):
                             action="store_true",
                             help="Just dump the database to a local temporary directory.\n"
                                  "Useless without --no-cleanup .")
-        parser.add_argument("--no-unlock-after-restore",
-                            "-u",
+        parser.add_argument("--locked-state",
+                            "-l",
                             action="store_true",
-                            help="Automatically unlocks tables in schemas after restore has happened.\n"
-                                 "If not specified schemas will be locked until '$ ndla migrate lock ...' has been ran")
+                            help="Will leave the tables in a locked state after restore."
+                                 "If specified schemas will be locked until '$ ndla migrate lock ...' has been ran")
 
     @staticmethod
     def completion():
