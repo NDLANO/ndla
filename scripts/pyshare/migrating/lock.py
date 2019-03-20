@@ -1,48 +1,8 @@
 from .MigrateCommand import MigrateCommand
-from .db import get_db_connection, get_tables_with_owner_in_schema, _get_component_db_secrets, execute_db_action_with_open_tunnel
+from .db import _get_component_db_secrets, db_schema_lock, db_schema_unlock
 from .. import ndla_settings as settings
-from ..ndla_utils import get_all_local_components, warning_message, info_message, confirm, \
-    fail_with_message
-
-
-def lock_table(db_cursor, schema, table, master_user, api_user):
-    info_message(f"Locking {schema}.{table}")
-    sql = ("alter table {schema_name}.{table_name} owner to {owner};"
-           "grant select on {schema_name}.{table_name} to {read_user};").format(
-        schema_name=schema,
-        table_name=table,
-        owner=master_user,
-        read_user=api_user)
-
-    db_cursor.execute(sql)
-
-
-def unlock_table(db_cursor, schema, table, api_user):
-    info_message(f"Unlocking {schema}.{table}")
-    sql = "alter table {schema_name}.{table_name} owner to {owner};".format(
-        schema_name=schema,
-        table_name=table,
-        owner=api_user)
-
-    db_cursor.execute(sql)
-
-
-def db_schema_lock(host, port, db_name, db_schema, db_master_user, db_master_pass, api_user, api_password):
-    info_message(f"Locking tables in schema '{db_schema}'", bold=True)
-    conn, cur = get_db_connection(host, port, db_name, db_master_user, db_master_pass)
-
-    for table, _ in get_tables_with_owner_in_schema(cur, db_schema):
-        lock_table(cur, db_schema, table, db_master_user, api_user)
-    conn.commit()
-
-
-def db_schema_unlock(host, port, db_name, db_schema, db_master_user, db_master_pass, api_user, api_password):
-    info_message(f"Unlocking tables in schema '{db_schema}'", bold=True)
-    conn, cur = get_db_connection(host, port, db_name, db_master_user, db_master_pass)
-
-    for table, _ in get_tables_with_owner_in_schema(cur, db_schema):
-        unlock_table(cur, db_schema, table, api_user)
-    conn.commit()
+from ..ndla_utils import get_all_local_components, warning_message, confirm, fail_with_message
+from ..ssh_utils import DbTunnel
 
 
 class DbLockCommand(MigrateCommand):
@@ -69,8 +29,15 @@ class DbLockCommand(MigrateCommand):
         if self.args.yes or confirm("Are you sure you want to proceed?", default=False):
             if will_lock:
                 for component_to_lock_for in components_to_lock:
-                    execute_db_action_with_open_tunnel(self.env, component_to_lock_for,
-                                                       self.db_secrets.get(component_to_lock_for), db_schema_lock)
+                    db_secrets = self.db_secrets.get(component_to_lock_for)
+                    with DbTunnel(self.env, component_to_lock_for, db_secrets) as tunnel:
+                        db_schema_lock(tunnel.local_bind_address,
+                                       tunnel.local_bind_port,
+                                       db_secrets['database'],
+                                       db_secrets['schema'],
+                                       db_secrets['master_username'],
+                                       db_secrets['master_password'],
+                                       db_secrets['api_username'])
 
                 # Wait for a keypress if unlocking as well
                 if will_unlock:
@@ -78,8 +45,15 @@ class DbLockCommand(MigrateCommand):
 
             if will_unlock:
                 for component_to_unlock_for in components_to_lock:
-                    execute_db_action_with_open_tunnel(self.env, component_to_unlock_for,
-                                                       self.db_secrets.get(component_to_unlock_for), db_schema_unlock)
+                    db_secrets = self.db_secrets.get(component_to_unlock_for)
+                    with DbTunnel(self.env, component_to_unlock_for, db_secrets) as tunnel:
+                        db_schema_unlock(tunnel.local_bind_address,
+                                         tunnel.local_bind_port,
+                                         db_secrets['database'],
+                                         db_secrets['schema'],
+                                         db_secrets['master_username'],
+                                         db_secrets['master_password'],
+                                         db_secrets['api_username'])
 
         return 0
 

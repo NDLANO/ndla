@@ -14,6 +14,7 @@ import datetime
 import pytz
 from .kubectl import Kubectl, Pods
 from .ndla_utils import random_string
+from . import ndla_settings as settings
 
 tabulate.PRESERVE_WHITESPACE = True
 _serverlist_file = "/tmp/ndlaservers"
@@ -257,7 +258,9 @@ class PortForward:
         self.retry_limit = 20
 
         pod_name = "port-forward-{}".format(random_string(5).lower())
-        command = "socat TCP-LISTEN:{proxy_port},fork TCP:{rmt_host}:{rmt_port}".format(proxy_port=self.pod_port, rmt_host=self.remote_host, rmt_port=self.remote_port)
+        command = "socat TCP-LISTEN:{proxy_port},fork TCP:{rmt_host}:{rmt_port}".format(proxy_port=self.pod_port,
+                                                                                        rmt_host=self.remote_host,
+                                                                                        rmt_port=self.remote_port)
         self.pod_name = Kubectl(self.env).run(pod_name, "alpine/socat", command)
 
     def __enter__(self):
@@ -287,6 +290,41 @@ class PortForward:
 
         self.retry_counter += 1
         return result == 0
+
+
+class DbTunnel:
+    """Opens a tunnel to database of component"""
+
+    def __init__(self, environment, component, db_secrets):
+        self.environment = environment
+        self.component = component
+        self.db_secrets = db_secrets
+        self.tunnel = None
+
+    def __enter__(self):
+        def k8s_enter():
+            self.tunnel = PortForward(self.environment, self.db_secrets['host'], self.db_secrets['port'])
+            return self.tunnel.__enter__()
+
+        def ec2_enter():
+            self.tunnel = NDLASSHTunnel(self.environment, self.component, self.db_secrets['host'],
+                                        int(self.db_secrets['port']))
+            return self.tunnel.__enter__()
+
+        if settings.env_is_k8s_enabled(self.environment):
+            return k8s_enter()
+        elif self.environment == settings.local_environment:
+            class FakeDbTunnel:
+                local_bind_address = "localhost"
+                local_bind_port = 5432
+
+            return FakeDbTunnel()
+        else:
+            return ec2_enter()
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        if self.tunnel:
+            self.tunnel.__exit__(exc_type, exc_val, exc_tb)
 
 
 class SFTPClient:
