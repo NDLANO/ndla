@@ -4,12 +4,14 @@ import argparse
 
 from .ndla_utils import autocomplete, check_deploy_branch
 from .migrating.lock import DbLockCommand
+from .migrating.db import MigrateDB
 
 
 def main(main_args):
-    prog = "ndla pact"
+    prog = "ndla migrate"
     available_commands = {
-        "lock": DbLockCommand
+        "lock": DbLockCommand,
+        "db": MigrateDB
     }
 
     def parse_args(arguments):
@@ -17,7 +19,8 @@ def main(main_args):
             prog=prog,
             description="Script performing migration related tasks. From old aws environments to k8s environments.",
             epilog="""Examples: 
-            $ {prog} migrate lock test -c audio-api -c image-api # Will lock databases for audio-api and image-api in test environment.
+            $ {prog} lock test -c audio-api -c image-api # Will lock databases for audio-api and image-api in test environment.
+            $ {prog} db test k8stest -c audio-api -c image-api # Will migrate databases for audio-api and image-api from test to k8stest.
             """.format(prog=prog),
             formatter_class=argparse.RawDescriptionHelpFormatter
         )
