@@ -70,6 +70,9 @@ def _deploy_to_server(component_info, skip_pact_verification):
                                                                component_info.environment))
                 return
 
+        if component_info.is_production_env() and component_info.component_name in settings.ndla_slack_apps:
+            send_ndla_slack_message(component_info)
+
         try:
             component_version = key.split('/')[-1].split('.')[0]
         except IndexError:
@@ -123,9 +126,6 @@ def _deploy_to_server(component_info, skip_pact_verification):
             if response['ResponseMetadata']['HTTPStatusCode'] != 200:
                 milestone_message("Deployment failed!")
                 return
-
-        if component_info.is_production_env() and component_info.component_name in settings.ndla_slack_apps:
-            send_ndla_slack_message(component_info)
 
         milestone_message("Deployment id: %s" % response['deploymentId'])
 
