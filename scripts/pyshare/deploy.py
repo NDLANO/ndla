@@ -267,7 +267,7 @@ def send_ndla_slack_message(component_info):
             "ts": timestamp,
             "text": text
         }
-
+    print("Sending slack message to NDLA")
     aws_username = AWSClient.get_current_user().get("User", {}).get("UserName", "unknown")
     tag = component_info.tag
     if tag == "latest":

@@ -73,7 +73,7 @@ pact_broker_writepassword = "***REMOVED***"
 travis_api_token = "***REMOVED***"  # Travis-CI token for ndla_at_knowit github user.
 
 ndla_slack_token = "***REMOVED***"
-ndla_slack_username = "deploybot"
+ndla_slack_username = "ndla-publisering"
 ndla_slack_apps = ["ndla-frontend", "editorial-frontend", "learningpath-frontend"]
 
 common_configmap_name = "common"  # a configmap containing configuration common for all components
