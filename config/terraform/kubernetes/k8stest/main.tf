@@ -15,7 +15,7 @@ module "k8stest" {
   aws_region = "${local.aws_region}"
 
   db_components = {
-    article_api_instance_type = "db.t2.micro"
+    article_api_instance_type = "db.t3.micro"
   }
 
   domain_name = "${local.domain_name}"

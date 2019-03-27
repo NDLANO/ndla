@@ -1,3 +1,8 @@
+
+provider "aws" {
+  region = "eu-west-1"
+}
+
 locals {
   aws_region = "${var.aws_region}"
   cluster_name = "${var.env_name}-eks-cluster"
@@ -68,10 +73,6 @@ locals {
 // https://github.com/terraform-providers/terraform-provider-aws/issues/5218
 resource "aws_iam_service_linked_role" "es" {
   aws_service_name = "es.amazonaws.com"
-}
-
-provider "aws" {
-  region = "${var.aws_region}"
 }
 
 module "vpc" {

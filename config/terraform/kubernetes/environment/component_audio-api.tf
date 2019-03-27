@@ -7,7 +7,7 @@ module "audio-api-postgres" {
   subnet_ids = ["${module.vpc.private_subnets}"]
   security_group_id = "${module.eks.worker_security_group_id}"
 
-  instance_class = "${lookup(var.db_components, "audio_api_instance_type", "db.t2.micro")}"
+  instance_class = "${lookup(var.db_components, "audio_api_instance_type", "db.t3.micro")}"
   alarms_sns_topic_arn = "${module.rds_cloudwatch_sns_alarm.sns_topic_arn}"
 }
 
@@ -21,12 +21,13 @@ module "audio-api-elasticsearch" {
   aws_region = "${local.aws_region}"
 }
 
-module "audio-api-s3" {
-  source = "./component_s3_bucket"
-
-  env_name = "${var.env_name}"
-  bucket_name = "audio.ndla"
-
-  force_destroy = false
-}
+// TODO: s3 bucket
+//module "audio-api-s3" {
+//  source = "./component_s3_bucket"
+//
+//  env_name = "${var.env_name}"
+//  bucket_name = "audio.ndla"
+//
+//  force_destroy = false
+//}
 

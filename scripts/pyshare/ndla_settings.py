@@ -103,6 +103,6 @@ def ___setup_logging():
 
 
 def env_is_k8s_enabled(env):
-    return env in ["k8stest"]
+    return env in ["k8stest", "test"]
 
 logger = ___setup_logging()

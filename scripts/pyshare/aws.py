@@ -506,7 +506,12 @@ def _prepare_configmaps(env_name):
             "SEARCH_API_HOST": "search-api",
             "LEARNINGPATH_API_HOST": "learningpath-api",
             "API_GATEWAY_HOST": "api-gateway",
-            "ARTICLE_IMPORT_HOST": "article-import"
+            "ARTICLE_IMPORT_HOST": "article-import",
+
+            # TODO: Get these from terraform state?
+            "ARTICLE_ATTACHMENT_S3_BUCKET": f"{env_name}.article-attachments.2.ndla",
+            "AUDIO_FILE_S3_BUCKET": f"{env_name}.audio.2.ndla",
+            "IMAGE_FILE_S3_BUCKET": f"{env_name}.image.2.ndla"
         }
         ConfigMaps(env_name).apply(settings.common_configmap_name, config)
 
