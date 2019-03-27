@@ -23,9 +23,15 @@ Since we have not yet deployed the kubernetes ingress, you will not be able to d
 Route53 DNS records will be created later.
 4. Run `ndla aws apply <name of env>`
 5. You will find the kubeconf file in the directory for your new environment. Install this in `~/.kube/config`. Merge it with any pre-existing config file.
-6. Deploy the [ndla-cert-manager](../../charts/ndla-cert-manager) helm chart to the new environment
-7. Deploy the [ndla-ingress](../../charts/ndla-ingress) helm chart.
-8. Execute `kubectl --context <name of env> get services`. You will find a service `<release name>-nginx-ingress-controller`. Copy the host name of this service (the `EXTERNAL-IP` column).
-9. Put this hostname in the `ingress_domain_name` field for your environment.
-10. Run `ndla aws apply <name of env>` again. This time Route53 DNS records should be created.
+    - You can use `KUBECONFIG=/path/to/old/config:/path/to/new/config kubectl config view --raw` to print a merged version.
+6. Initialize tiller (helm backend):
+  - `kubectl --context <env> create serviceaccount --namespace kube-system tiller`
+  - `kubectl --context <env> create clusterrolebinding tiller-cluster-rule --clusterrole=cluster-admin --serviceaccount=kube-system:tiller`
+  - `kubectl --context <env> patch deploy --namespace kube-system tiller-deploy -p '{"spec":{"template":{"spec":{"serviceAccount":"tiller"}}}}'`
+  - `helm init --service-account tiller`
+7. Deploy the [ndla-cert-manager](../../charts/ndla-cert-manager) helm chart to the new environment
+8. Deploy the [ndla-ingress](../../charts/ndla-ingress) helm chart.
+9. Execute `kubectl --context <name of env> get services`. You will find a service `<release name>-nginx-ingress-controller`. Copy the host name of this service (the `EXTERNAL-IP` column).
+10. Put this hostname in the `ingress_domain_name` field for your environment.
+11. Run `ndla aws apply <name of env>` again. This time Route53 DNS records should be created.
 

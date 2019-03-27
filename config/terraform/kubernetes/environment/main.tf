@@ -22,11 +22,6 @@ locals {
   # Additional IAM users to add to the k8s aws-auth configmap.
   map_users = [
     {
-      user_arn = "arn:aws:iam::784120951859:user/hennar"
-      username = "hennar",
-      group = "system:masters"
-    },
-    {
       user_arn = "arn:aws:iam::784120951859:user/jonnat"
       username = "jonnat",
       group = "system:masters"
@@ -39,11 +34,6 @@ locals {
     {
       user_arn = "arn:aws:iam::784120951859:user/gv"
       username = "gv",
-      group = "system:masters"
-    },
-    {
-      user_arn = "arn:aws:iam::784120951859:user/oma"
-      username = "oma",
       group = "system:masters"
     },
     {
