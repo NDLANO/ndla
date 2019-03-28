@@ -837,10 +837,8 @@ personal_roles:
     roles:
       staging:
         - concept:write
-        - concept:admin
       test:
         - concept:write
-        - concept:admin
     emails:
       - ***REMOVED***
       - ***REMOVED***
@@ -848,6 +846,14 @@ personal_roles:
 
   keyteq:
     roles:
+      prod:
+        - drafts:write
+        - taxonomy:write
+      staging:
+        - images:write
+        - audio:write
+        - drafts:write
+        - taxonomy:write
       test:
         - images:write
         - audio:write
