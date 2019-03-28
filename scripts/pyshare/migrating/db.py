@@ -123,6 +123,7 @@ def _get_owners_in_schema(host, port, db, schema, username, password):
 class MigrateDB(MigrateCommand):
     from_env = None
     to_env = None
+    k8s_envs = None
     tmpDir = None
     from_db_secrets = {}
     to_db_secrets = {}
@@ -230,6 +231,13 @@ class MigrateDB(MigrateCommand):
     def start(self):
         self.from_env = self.args.from_environment
         self.to_env = self.args.to_environment
+        self.k8s_envs = settings.k8s_environments.copy()
+
+        from_k8s = self.from_env in settings.k8s_environments and not self.args.force_from_ec2
+        to_k8s = self.to_env in settings.k8s_environments
+
+        if self.args.force_from_ec2:
+            settings.k8s_environments = list(filter(lambda x: self.from_env != x, settings.k8s_environments))
 
         components_to_migrate = list(filter(lambda x: x in get_all_local_components(), self.args.component))
 
@@ -237,7 +245,8 @@ class MigrateDB(MigrateCommand):
             fail_with_message("The migrate db command requires 'pg_dump' and 'pg_restore'.")
 
         if self.from_env == self.to_env:
-            fail_with_message("Cannot migrate to same environment as you are migrating from.")
+            if from_k8s == to_k8s:
+                fail_with_message("Cannot migrate to same environment as you are migrating from.")
         if self.from_env == settings.local_environment:
             fail_with_message("Migrating from local databases are not supported.")
 
@@ -253,7 +262,6 @@ class MigrateDB(MigrateCommand):
         info_message(f"Using local temporary directory: '{self.tmpDir.name}'")
 
         self.from_db_secrets = self.__get_db_secrets(components_to_migrate, self.from_env)
-        self.to_db_secrets = self.__get_db_secrets(components_to_migrate, self.to_env)
         self.dumps_to_restore = []
 
         with cd(self.tmpDir.name) as tmpPath:
@@ -276,6 +284,9 @@ class MigrateDB(MigrateCommand):
                                                  dump_username, dump_password)
 
                     self.dumps_to_restore.append((component, os.path.join(tmpPath.path, dump_filename)))
+
+            settings.k8s_environments = self.k8s_envs.copy()
+            self.to_db_secrets = self.__get_db_secrets(components_to_migrate, self.to_env)
 
             if not self.args.skip_restore:
                 info_message(f"Restoring dumps from temporary directory '{self.tmpDir.name}'")
@@ -342,10 +353,10 @@ class MigrateDB(MigrateCommand):
                             action="store_true",
                             help="Will leave the tables in a locked state after restore."
                                  "If specified schemas will be locked until '$ ndla migrate lock ...' has been ran")
-        # TODO:  parser.add_argument("--force-from-ec2",
-        #                     "-e",
-        #                     action="store_true",
-        #                     help="Forces from-environment to be ec2 even if environment is specified in settings as kubernetes environment.")
+        parser.add_argument("--force-from-ec2",
+                            "-e",
+                            action="store_true",
+                            help="Forces from-environment to be ec2 even if environment is specified in settings as kubernetes environment.")
 
     @staticmethod
     def completion():
