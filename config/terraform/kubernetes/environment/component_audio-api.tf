@@ -21,13 +21,12 @@ module "audio-api-elasticsearch" {
   aws_region = "${local.aws_region}"
 }
 
-// TODO: s3 bucket
-//module "audio-api-s3" {
-//  source = "./component_s3_bucket"
-//
-//  env_name = "${var.env_name}"
-//  bucket_name = "audio.ndla"
-//
-//  force_destroy = false
-//}
+module "audio-api-s3" {
+  source = "./component_s3_bucket"
+
+  env_name = "${var.env_name}"
+  bucket_name = "audio.2.ndla"
+
+  force_destroy = false
+}
 

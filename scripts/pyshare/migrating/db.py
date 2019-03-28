@@ -342,6 +342,10 @@ class MigrateDB(MigrateCommand):
                             action="store_true",
                             help="Will leave the tables in a locked state after restore."
                                  "If specified schemas will be locked until '$ ndla migrate lock ...' has been ran")
+        # TODO:  parser.add_argument("--force-from-ec2",
+        #                     "-e",
+        #                     action="store_true",
+        #                     help="Forces from-environment to be ec2 even if environment is specified in settings as kubernetes environment.")
 
     @staticmethod
     def completion():

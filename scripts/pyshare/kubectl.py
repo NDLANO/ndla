@@ -53,6 +53,15 @@ class Kubectl(object):
 
             return True
 
+    def execute_raw(self, command):
+        cmd = self._build_command(command)
+        info_message("Executing command: '{}'".format(cmd))
+        p = Popen(cmd, stdout=PIPE)
+        if p.wait() != 0:
+            print("kubectl: failed to execute command, output was: '{}'".format(p.stdout.read() + p.stderr.read()))
+            return False
+        return True
+
 
 class Deployments(Kubectl):
     def __init__(self, context):

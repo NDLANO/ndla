@@ -21,12 +21,11 @@ module "article-api-elasticsearch" {
   aws_region = "${local.aws_region}"
 }
 
-// TODO: s3 bucket
-//module "article-api-attachments-s3" {
-//  source = "./component_s3_bucket"
-//
-//  env_name = "${var.env_name}"
-//  bucket_name = "article-attachments.ndla"
-//
-//  force_destroy = false
-//}
+module "article-api-attachments-s3" {
+  source = "./component_s3_bucket"
+
+  env_name = "${var.env_name}"
+  bucket_name = "article-attachments.2.ndla"
+
+  force_destroy = false
+}

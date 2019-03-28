@@ -87,7 +87,8 @@ class Helm:
         if p.wait() != 0:
             raise Exception("Failed to list helm releases")
 
-        return json.loads(p.stdout.read()).get("Releases", [])
+        json_string = p.stdout.read() or "{}"
+        return json.loads(json_string).get("Releases", [])
 
     def list_releases(self, component_name):
         cmd = self.__build_command(f"search {chart_repo_name}/{component_name} -l")

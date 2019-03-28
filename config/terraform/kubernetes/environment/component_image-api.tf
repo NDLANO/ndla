@@ -21,12 +21,11 @@ module "image-api-elasticsearch" {
   aws_region = "${local.aws_region}"
 }
 
-// TODO: s3 bucket
-//module "image-api-s3" {
-//  source = "./component_s3_bucket"
-//
-//  env_name = "${var.env_name}"
-//  bucket_name = "images.ndla"
-//
-//  force_destroy = false
-//}
+module "image-api-s3" {
+  source = "./component_s3_bucket"
+
+  env_name = "${var.env_name}"
+  bucket_name = "images.2.ndla"
+
+  force_destroy = false
+}
