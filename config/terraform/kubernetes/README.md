@@ -34,4 +34,10 @@ Route53 DNS records will be created later.
 9. Execute `kubectl --context <name of env> get services`. You will find a service `<release name>-nginx-ingress-controller`. Copy the host name of this service (the `EXTERNAL-IP` column).
 10. Put this hostname in the `ingress_domain_name` field for your environment.
 11. Run `ndla aws apply <name of env>` again. This time Route53 DNS records should be created.
-
+12. Deploy "internal" components:
+  - cluster-autoscaler
+  - ndla-metrics-server
+  - prometheus-adapter
+  - ndla-fluentd-cloudwatch
+  - ndla-chartmuseum (This should probably only be deployed in one environment).
+13. Deploy rest of components / cronjobs.
