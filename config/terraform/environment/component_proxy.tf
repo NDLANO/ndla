@@ -22,6 +22,7 @@ module "proxy-component" {
   certificate_arn = "${element(local.cert_list, 0)}"
 
   instance_type = "${var.env_name == "prod" || var.env_name == "staging" ? "t3.medium" : "t3.micro"}"
+  root_fs_size_gb = "16"
 }
 
 # If prod, map it to root of domain as well
