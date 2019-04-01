@@ -450,7 +450,7 @@ def _setup_servicemesh(env_name):
         if conf:
             ctl.apply(conf)
 
-    ctl.execute_raw("annotate namespace default linkerd.io/inject=enabled")
+    ctl.execute_raw("annotate --overwrite namespace default linkerd.io/inject=enabled")
 
 
 def __get_linkerd_install_config():

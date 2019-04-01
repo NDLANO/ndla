@@ -55,7 +55,7 @@ class Kubectl(object):
 
     def execute_raw(self, command):
         cmd = self._build_command(command)
-        info_message("Executing command: '{}'".format(cmd))
+        info_message("Executing command: '{}'".format(" ".join(cmd)))
         p = Popen(cmd, stdout=PIPE)
         if p.wait() != 0:
             print("kubectl: failed to execute command, output was: '{}'".format(p.stdout.read() + p.stderr.read()))
