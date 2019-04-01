@@ -8,12 +8,15 @@ from .ndla_utils import cd, warning_message
 
 class TerraformOutput(object):
     env = None
+    _all_cached = None
 
     def __init__(self, env):
         self.env = env
 
     def _all(self):
         def new_all():
+            if self._all_cached:
+                return self._all_cached
             output_dict = {}
             with cd(os.path.join(settings.terraform_env_dir(self.env), self.env)):
                 out = subprocess.check_output("terraform state pull", shell=True)
@@ -26,9 +29,12 @@ class TerraformOutput(object):
                         warning_message(f"{kp} appears multiple times in terraform state output")
                     output_dict[kp] = obj.get("value")
 
+            self._all_cached = output_dict
             return output_dict
 
         def old_all():
+            if self._all_cached:
+                return self._all_cached
             output_dict = {}
             with TerraformWorkspace.in_workspace(settings.terraform_env_dir(self.env), self.env):
                 cmd = subprocess.Popen("terraform state pull", shell=True, stdout=subprocess.PIPE)
@@ -40,6 +46,7 @@ class TerraformOutput(object):
                 for key in list(root_outputs.keys()):
                     output_dict[key] = root_outputs.get(key).get("value")
 
+            self._all_cached = output_dict
             return output_dict
 
         if settings.env_is_k8s_enabled(self.env):
@@ -53,7 +60,7 @@ class TerraformOutput(object):
             if all_vars.get(variable):
                 return all_vars.get(variable)
 
-            filtered_keys = list(filter(lambda x: variable == x.split('.')[-1], list(all_vars.keys())))
+            filtered_keys = list(filter(lambda x: x.endswith(variable), list(all_vars.keys())))
             if len(filtered_keys) > 0:
                 if len(filtered_keys) != 1:
                     warning_message("Terraform variable '{}' was ambiguous.\n    Found at multiple paths: \n\t'{}'".format(

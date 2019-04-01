@@ -85,7 +85,6 @@ def _generate_lambda_function_zip_files(env_name):
         return old__generate_lambda_function_zip_files()
 
 
-
 def _generate_sitemap_zip_file():
     with cd(settings.batch_path):
         generate_batch_zip("sitemap.txt", "./sitemap.zip")
@@ -156,8 +155,8 @@ def _initialize_local_state(env_name):
         return old__initialize_local_state(env_name)
 
 
-def _call_terraform_on_env(command, env_name, new_components):
-    def new__call_terraform_on_env(command, env_name, new_components):
+def _call_terraform_on_env(command, env_name, new_components, skip_terraform=False):
+    def new__call_terraform_on_env(command, env_name, new_components, skip_terraform):
         if not environment_is_correctly_set_up(env_name):
             error_message("Environment is not correctly set up. Bailing out")
             return
@@ -183,23 +182,27 @@ def _call_terraform_on_env(command, env_name, new_components):
             if command in ["plan", "apply"]:
                 _generate_lambda_function_zip_files(env_name)
 
-            with cd(_get_terraform_dir(env_name), verbose=True):
-                call(shlex.split("terraform get"))
-                return_code = call(shlex.split(f"terraform {command}"))
+            if skip_terraform:
+                warning_message("Skipping terraform execution...")
+                return_code = 0
+            else:
+                with cd(_get_terraform_dir(env_name), verbose=True):
+                    call(shlex.split("terraform get"))
+                    return_code = call(shlex.split(f"terraform {command}"))
 
             if return_code != 0:
                 fail_with_message("Terraform terminated with non-zero exit-code.")
 
             if command == "apply":
                 db_secrets = _prepare_databases(env_name)
-            #   monitoring_secrets = _prepare_monitoring(env_name) # TODO
+                #   monitoring_secrets = _prepare_monitoring(env_name) # TODO
                 _prepare_secrets(env_name, db_secrets, None)
                 _prepare_configmaps(env_name)
                 _setup_servicemesh(env_name)
-            # TODO
-            #     if new_components:
-            #         _make_initial_deploys(env_name, new_components)
-            #     _handle_domain(env_name, 'UPSERT')
+                # TODO
+                #     if new_components:
+                #         _make_initial_deploys(env_name, new_components)
+                #     _handle_domain(env_name, 'UPSERT')
                 _setup_api_gateway(env_name)
             # TODO
             #     grafana.add_data_source(env_name)
@@ -209,7 +212,7 @@ def _call_terraform_on_env(command, env_name, new_components):
             _print_accountinfo(client, env_name)
             milestone_message('Time: {}'.format(datetime.datetime.now().time().isoformat()))
 
-    def old__call_terraform_on_env(command, env_name, new_components):
+    def old__call_terraform_on_env(command, env_name, new_components, skip_terraform):
         if env_name == settings.production_environment and command in ["apply"]:
             if not confirm("Do you really want to alter {}?".format(env_name), default=False):
                 milestone_message("Aborted altering of {}".format(env_name))
@@ -235,13 +238,17 @@ def _call_terraform_on_env(command, env_name, new_components):
             if command in ["plan", "apply"]:
                 _generate_lambda_function_zip_files(env_name)
 
-            with TerraformWorkspace.in_workspace(settings.terraform_env_dir(env_name), env_name):
-                info_message("Current workspace: {}".format(TerraformWorkspace.current_workspace()))
-                call(shlex.split("terraform get"))
+            if skip_terraform:
+                warning_message("Skipping terraform execution...")
+                return_code = 0
+            else:
+                with TerraformWorkspace.in_workspace(settings.terraform_env_dir(env_name), env_name):
+                    info_message("Current workspace: {}".format(TerraformWorkspace.current_workspace()))
+                    call(shlex.split("terraform get"))
 
-                terraform_variables = _old_generate_terraform_variables(env_name, new_components)
-                command_str = " ".join(["terraform", command] + terraform_variables)
-                return_code = call(shlex.split(command_str))
+                    terraform_variables = _old_generate_terraform_variables(env_name, new_components)
+                    command_str = " ".join(["terraform", command] + terraform_variables)
+                    return_code = call(shlex.split(command_str))
 
             if return_code != 0:
                 fail_with_message("Terraform terminated with non-zero exit-code.")
@@ -263,9 +270,9 @@ def _call_terraform_on_env(command, env_name, new_components):
             milestone_message('Time: {}'.format(datetime.datetime.now().time().isoformat()))
 
     if settings.env_is_k8s_enabled(env_name):
-        return new__call_terraform_on_env(command, env_name, new_components)
+        return new__call_terraform_on_env(command, env_name, new_components, skip_terraform)
     else:
-        return old__call_terraform_on_env(command, env_name, new_components)
+        return old__call_terraform_on_env(command, env_name, new_components, skip_terraform)
 
 
 def _old_generate_terraform_variables(env_name, new_components):
@@ -443,6 +450,8 @@ def _setup_servicemesh(env_name):
         if conf:
             ctl.apply(conf)
 
+    ctl.execute_raw("annotate --overwrite namespace default linkerd.io/inject=enabled")
+
 
 def __get_linkerd_install_config():
     """Run linkerd cli in a docker container.
@@ -496,6 +505,11 @@ def _prepare_configmaps(env_name):
             ConfigMaps(env_name).apply(config_name, config)
 
     def prepare_common_configmap():
+        tf_out = TerraformOutput(env_name)
+        attachment_bucket = tf_out.get("article-api-attachments-s3.bucket-name")
+        audio_bucket = tf_out.get("audio-api-s3.bucket-name")
+        image_bucket = tf_out.get("image-api-s3.bucket-name")
+
         config = {
             "NDLA_ENVIRONMENT": env_name,
             "NDLA_IS_KUBERNETES": "henrik",
@@ -506,7 +520,10 @@ def _prepare_configmaps(env_name):
             "SEARCH_API_HOST": "search-api",
             "LEARNINGPATH_API_HOST": "learningpath-api",
             "API_GATEWAY_HOST": "api-gateway",
-            "ARTICLE_IMPORT_HOST": "article-import"
+            "ARTICLE_IMPORT_HOST": "article-import",
+            "ARTICLE_ATTACHMENT_S3_BUCKET": attachment_bucket,
+            "AUDIO_FILE_S3_BUCKET": audio_bucket,
+            "IMAGE_FILE_S3_BUCKET": image_bucket
         }
         ConfigMaps(env_name).apply(settings.common_configmap_name, config)
 
@@ -526,7 +543,8 @@ def _prepare_databases(env_name):
 
             db_host = re.sub(":\d+$", "", db_details["host"])  # strip port from hostname
             with PortForward(env_name, db_host, db_details["port"], 9000) as tunnel:
-                database = Database(tunnel.local_bind_address, tunnel.local_bind_port, db_details["database"], db_details["user"],
+                database = Database(tunnel.local_bind_address, tunnel.local_bind_port, db_details["database"],
+                                    db_details["user"],
                                     db_details["password"])
                 user_created = database.create_schema_and_user_if_not_existing(db_details["schema"], user_password)
 
@@ -713,6 +731,10 @@ def main(main_args):
                             action="store_true"),
         parser.add_argument("-w", "--with-commit-message",
                             help="Only used for {prog} versions <env>.".format(prog=prog), action="store_true"),
+        parser.add_argument("--skip-terraform", "-s",
+                            help="Skip terraform execution for {prog} apply <env>.\n"
+                                 "Useful for debugging commands ran after terraform apply.".format(prog=prog),
+                            action="store_true")
         parser.add_argument("-r", "--release-date",
                             help="Only used for {prog} versions <env>. This takes precedence over '-w'.".format(
                                 prog=prog), action="store_false")
@@ -744,7 +766,7 @@ def main(main_args):
         docker_version.get_container_versions(args.env, args.with_commit_message, args.release_date, args.components)
 
     else:
-        _call_terraform_on_env(args.command, args.env, args.components)
+        _call_terraform_on_env(args.command, args.env, args.components, args.skip_terraform)
 
 
 if __name__ == '__main__':

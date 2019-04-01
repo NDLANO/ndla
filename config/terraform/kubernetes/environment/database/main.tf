@@ -13,7 +13,7 @@ module "db" {
   version = "1.22.0"
 
   name = "data_${var.env_name}_${replace(var.name, "-", "_")}_ndla"
-  identifier = "${var.name}"
+  identifier = "${var.env_name}-${var.name}-rds"
 
   engine            = "postgres"
   engine_version    = "${var.engine_version}"

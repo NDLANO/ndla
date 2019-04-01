@@ -1,3 +1,8 @@
+
+provider "aws" {
+  region = "eu-west-1"
+}
+
 locals {
   aws_region = "${var.aws_region}"
   cluster_name = "${var.env_name}-eks-cluster"
@@ -17,11 +22,6 @@ locals {
   # Additional IAM users to add to the k8s aws-auth configmap.
   map_users = [
     {
-      user_arn = "arn:aws:iam::784120951859:user/hennar"
-      username = "hennar",
-      group = "system:masters"
-    },
-    {
       user_arn = "arn:aws:iam::784120951859:user/jonnat"
       username = "jonnat",
       group = "system:masters"
@@ -34,11 +34,6 @@ locals {
     {
       user_arn = "arn:aws:iam::784120951859:user/gv"
       username = "gv",
-      group = "system:masters"
-    },
-    {
-      user_arn = "arn:aws:iam::784120951859:user/oma"
-      username = "oma",
       group = "system:masters"
     },
     {
@@ -68,10 +63,6 @@ locals {
 // https://github.com/terraform-providers/terraform-provider-aws/issues/5218
 resource "aws_iam_service_linked_role" "es" {
   aws_service_name = "es.amazonaws.com"
-}
-
-provider "aws" {
-  region = "${var.aws_region}"
 }
 
 module "vpc" {

@@ -1,12 +1,13 @@
 # DNS Record for chart repository
 resource "aws_route53_record" "chart-repository-dns" {
-  zone_id = "${module.k8stest.route53_zone_id}"
+  count = "${local.ingress_domain_name != "" ? 1 : 0}" # Only create dns records if domain name is set
+  zone_id = "${module.test.route53_zone_id}"
   name    = "charts"
   type    = "A"
 
   alias {
     name                   = "${local.ingress_domain_name}"
-    zone_id                = "${module.k8stest.elb_route53_zone_ids[local.aws_region]}"
+    zone_id                = "${module.test.elb_route53_zone_ids[local.aws_region]}"
     evaluate_target_health = true
   }
 }
@@ -16,7 +17,7 @@ resource "aws_route53_record" "chart-repository-dns" {
 resource "aws_s3_bucket" "chart-repository-bucket" {
   bucket = "chart-repository.ndla"
   acl = "private"
-  region = "${local.aws_region}"
+  region = "eu-west-1"
 
   versioning {
     enabled = true

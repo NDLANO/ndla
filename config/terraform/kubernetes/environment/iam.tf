@@ -17,7 +17,10 @@ resource "aws_iam_policy" "k8s_worker_policy" {
         "autoscaling:DescribeAutoScalingInstances",
         "autoscaling:DescribeTags",
         "autoscaling:SetDesiredCapacity",
-        "autoscaling:TerminateInstanceInAutoScalingGroup"
+        "autoscaling:TerminateInstanceInAutoScalingGroup",
+        "route53:GetChange",
+        "route53:ChangeResourceRecordSets",
+        "route53:ListHostedZonesByName"
       ],
       "Effect": "Allow",
       "Resource": "*"

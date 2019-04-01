@@ -1,6 +1,6 @@
 # Explanation-frontend urls
 resource "aws_route53_record" "explanation-frontend-test-A" {
-  zone_id = "${aws_route53_zone.public.id}"
+  zone_id = "${module.test.route53_zone_id}"
   name    = "explanations-frontend"
   type    = "A"
   alias {
