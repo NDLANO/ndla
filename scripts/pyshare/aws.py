@@ -98,31 +98,66 @@ def _get_name_tag(tags):
 
 
 def _handle_domain(env_name, action, dns_name=None):
-    info_message("\nEditing main DNS", bold=True)
-    if dns_name is None:
-        dns_name = TerraformOutput(env_name).get('public_dns_name')
+    def __old_handle_domain(env_name, action, dns_name=None):
+        info_message("\nEditing main DNS", bold=True)
+        if dns_name is None:
+            dns_name = TerraformOutput(env_name).get('public_dns_name')
 
-    change_batch = {'Changes': [{'Action': action, 'ResourceRecordSet': {'Name': dns_name, 'Type': 'NS', 'TTL': 60}}]}
+        change_batch = {
+            'Changes': [{'Action': action, 'ResourceRecordSet': {'Name': dns_name, 'Type': 'NS', 'TTL': 60}}]}
 
-    if action != 'DELETE':
-        # Gets nameservers from current env before logging into prod
-        nameservers = TerraformOutput(env_name).get('public_nameservers')
-        resource_records = [{'Value': x} for x in nameservers]
-        change_batch['Changes'][0]['ResourceRecordSet']['ResourceRecords'] = resource_records
+        if action != 'DELETE':
+            # Gets nameservers from current env before logging into prod
+            nameservers = TerraformOutput(env_name).get('public_nameservers')
+            resource_records = [{'Value': x} for x in nameservers]
+            change_batch['Changes'][0]['ResourceRecordSet']['ResourceRecords'] = resource_records
 
-    with AWSClient("prod") as client:  # Endringer i prod-DNS, må logge inn på den kontoen
-        prod_zone_id = [zones for zones in client.route53.list_hosted_zones()['HostedZones'] if
-                        zones['Config']['PrivateZone'] is False
-                        and zones['Name'] == settings.route53_top_domain][0]['Id']
-        if action == 'DELETE':
-            record_sets = client.route53.list_resource_record_sets(HostedZoneId=prod_zone_id,
-                                                                   StartRecordName=dns_name,
-                                                                   StartRecordType='NS')
-            nameservers = record_sets['ResourceRecordSets'][0]['ResourceRecords']
-            change_batch['Changes'][0]['ResourceRecordSet']['ResourceRecords'] = nameservers
+        with AWSClient("prod") as client:  # Endringer i prod-DNS, må logge inn på den kontoen
+            prod_zone_id = [zones for zones in client.route53.list_hosted_zones()['HostedZones'] if
+                            zones['Config']['PrivateZone'] is False
+                            and zones['Name'] == settings.route53_top_domain][0]['Id']
+            if action == 'DELETE':
+                record_sets = client.route53.list_resource_record_sets(HostedZoneId=prod_zone_id,
+                                                                       StartRecordName=dns_name,
+                                                                       StartRecordType='NS')
+                nameservers = record_sets['ResourceRecordSets'][0]['ResourceRecords']
+                change_batch['Changes'][0]['ResourceRecordSet']['ResourceRecords'] = nameservers
 
-        client.route53.change_resource_record_sets(HostedZoneId=prod_zone_id, ChangeBatch=change_batch)
-        milestone_message('Did {} the dns-name {} in prod-dns'.format(action, dns_name))
+            client.route53.change_resource_record_sets(HostedZoneId=prod_zone_id, ChangeBatch=change_batch)
+            milestone_message('Did {} the dns-name {} in prod-dns'.format(action, dns_name))
+
+    def __new_handle_domain(env_name, action, dns_name=None):
+        info_message("Editing prod DNS", bold=True)
+        if dns_name is None:
+            dns_name = TerraformOutput(env_name).get('route53_zone_name')
+
+        change_batch = {
+            'Changes': [{'Action': action, 'ResourceRecordSet': {'Name': dns_name, 'Type': 'NS', 'TTL': 60}}]}
+
+        if action != 'DELETE':
+            # Gets nameservers from current env before logging into prod
+            nameservers = TerraformOutput(env_name).get('route53_name_servers')
+            resource_records = [{'Value': x} for x in nameservers]
+            change_batch['Changes'][0]['ResourceRecordSet']['ResourceRecords'] = resource_records
+
+        with AWSClient("prod") as client:  # Endringer i prod-DNS, må logge inn på den kontoen
+            prod_zone_id = [zones for zones in client.route53.list_hosted_zones()['HostedZones'] if
+                            zones['Config']['PrivateZone'] is False
+                            and zones['Name'] == settings.route53_top_domain][0]['Id']
+            if action == 'DELETE':
+                record_sets = client.route53.list_resource_record_sets(HostedZoneId=prod_zone_id,
+                                                                       StartRecordName=dns_name,
+                                                                       StartRecordType='NS')
+                nameservers = record_sets['ResourceRecordSets'][0]['ResourceRecords']
+                change_batch['Changes'][0]['ResourceRecordSet']['ResourceRecords'] = nameservers
+
+            client.route53.change_resource_record_sets(HostedZoneId=prod_zone_id, ChangeBatch=change_batch)
+            milestone_message('Did {} the dns-name {} in prod-dns'.format(action, dns_name))
+
+    if settings.env_is_k8s_enabled(env_name):
+        return __new_handle_domain(env_name, action, dns_name=None)
+    else:
+        return __old_handle_domain(env_name, action, dns_name=None)
 
 
 def _get_terraform_dir(environment):
@@ -202,8 +237,8 @@ def _call_terraform_on_env(command, env_name, new_components, skip_terraform=Fal
                 # TODO
                 #     if new_components:
                 #         _make_initial_deploys(env_name, new_components)
-                #     _handle_domain(env_name, 'UPSERT')
                 _setup_api_gateway(env_name)
+                # TODO: _handle_domain(env_name, 'UPSERT')
             # TODO
             #     grafana.add_data_source(env_name)
             # elif command == "destroy":
