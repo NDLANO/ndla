@@ -66,6 +66,15 @@ resource "aws_route53_record" "stier" {
   }
 }
 
+resource "aws_route53_record" "stier-TXT" {
+  count = "${var.env_name == "prod" ? 1 : 0}"
+  zone_id = "${element(module.route53_dns.ndla-no_zone_id, 0)}"
+  name    = "stier"
+  type    = "TXT"
+  ttl = "3600"
+  records = ["facebook-domain-verification=ggxzpufxg7ykmedfzbfobqq65n8p36"]
+}
+
 resource "aws_route53_record" "ndla_frontend" {
   zone_id = "${aws_route53_zone.public.id}"
   name    = "ndla-frontend"
