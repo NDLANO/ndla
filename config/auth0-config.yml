@@ -90,15 +90,35 @@ clients:
     allowed_web_origins:
       test:
         - http://localhost:3000
-        - https://ed.test.api.ndla.no
+        - http://localhost
         - https://editorial-frontend.test.api.ndla.no
-        - https://ed.brukertest.api.ndla.no
         - https://editorial-frontend.brukertest.api.ndla.no
-        - https://ed.spoletest.api.ndla.no
         - https://editorial-frontend.spoletest.api.ndla.no
-        - https://ed.k8stest.api.ndla.no
-        - https://editorial-frontend.k8stest.api.ndla.no
+        - https://ed.test.api.ndla.no
+        - https://ed.brukertest.api.ndla.no
+        - https://ed.spoletest.api.ndla.no
         - http://explanations-frontend.test.api.ndla.no
+        - https://learningpath-frontend.test.api.ndla.no
+        - https://learningpath-frontend.brukertest.api.ndla.no
+        - https://learningpath-frontend.spoletest.api.ndla.no
+        - https://*.ndla.sh
+      staging:
+        - https://editorial-frontend.staging.api.ndla.no
+        - https://ed.staging.api.ndla.no
+        - http://explanations-frontend.staging.api.ndla.no
+        - https://learningpath-frontend.staging.api.ndla.no
+        - https://*.ndla.sh
+      prod:
+        - https://editorial-frontend.api.ndla.no
+        - https://ed.api.ndla.no
+        - http://explanations-frontend.api.ndla.no
+        - https://learningpath-frontend.api.ndla.no
+        - https://stier.ndla.no
+        - https://ed.ndla.no
+        - http://explanations-frontend.api.ndla.no
+        - https://explanations-frontend.api.ndla.no
+        - https://explanations-app-prod-863092824.eu-west-1.elb.amazonaws.com
+        - https://api.ndla.no
         - https://*.ndla.sh
 
     allowed_logout_urls:
