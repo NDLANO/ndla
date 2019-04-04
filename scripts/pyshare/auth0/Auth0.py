@@ -91,7 +91,7 @@ class Auth0(ApiClientWithAuth):
                 raise Exception("Error creating client '{}'. Received status {} and response {}".format(name, resp.status_code, resp.json()))
 
         @_ratelimit_me
-        def update(self, client_id, jwt_lifetime_seconds, jwt_algorithm, description, app_type, token_endpoint_auth_method, callbacks, allowed_logout_urls, allowed_cors_origins, grant_types):
+        def update(self, client_id, jwt_lifetime_seconds, jwt_algorithm, description, app_type, token_endpoint_auth_method, callbacks, allowed_logout_urls, allowed_cors_origins, grant_types, allowed_web_origins):
             resp = self.client.patch("/api/v2/clients/{id}".format(id=client_id), {
                 "jwt_configuration": {
                     "lifetime_in_seconds": jwt_lifetime_seconds,
@@ -102,8 +102,10 @@ class Auth0(ApiClientWithAuth):
                 "callbacks": callbacks,
                 "allowed_logout_urls": allowed_logout_urls,
                 "allowed_origins": allowed_cors_origins,
-                "grant_types": grant_types
+                "grant_types": grant_types,
+                "web_origins": allowed_web_origins
             })
+            import pdb;pdb.set_trace()
             if resp.status_code != 200:
                 raise Exception("Error updating client '{}'. Received status {} and response {}".format(
                     client_id, resp.status_code, resp.json()))
