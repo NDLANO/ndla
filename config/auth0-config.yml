@@ -88,6 +88,24 @@ clients:
         - https://*.ndla.sh/login/silent-callback
 
     allowed_web_origins:
+      prod:
+        - https://editorial-frontend.api.ndla.no
+        - https://ed.api.ndla.no
+        - http://explanations-frontend.api.ndla.no
+        - https://learningpath-frontend.api.ndla.no
+        - https://stier.ndla.no
+        - https://ed.ndla.no
+        - http://explanations-frontend.api.ndla.no
+        - https://explanations-frontend.api.ndla.no
+        - https://explanations-app-prod-863092824.eu-west-1.elb.amazonaws.com
+        - https://api.ndla.no
+        - https://*.ndla.sh
+      staging:
+        - https://editorial-frontend.staging.api.ndla.no
+        - https://ed.staging.api.ndla.no
+        - http://explanations-frontend.staging.api.ndla.no
+        - https://learningpath-frontend.staging.api.ndla.no
+        - https://*.ndla.sh
       test:
         - http://localhost:3000
         - http://localhost
@@ -101,24 +119,6 @@ clients:
         - https://learningpath-frontend.test.api.ndla.no
         - https://learningpath-frontend.brukertest.api.ndla.no
         - https://learningpath-frontend.spoletest.api.ndla.no
-        - https://*.ndla.sh
-      staging:
-        - https://editorial-frontend.staging.api.ndla.no
-        - https://ed.staging.api.ndla.no
-        - http://explanations-frontend.staging.api.ndla.no
-        - https://learningpath-frontend.staging.api.ndla.no
-        - https://*.ndla.sh
-      prod:
-        - https://editorial-frontend.api.ndla.no
-        - https://ed.api.ndla.no
-        - http://explanations-frontend.api.ndla.no
-        - https://learningpath-frontend.api.ndla.no
-        - https://stier.ndla.no
-        - https://ed.ndla.no
-        - http://explanations-frontend.api.ndla.no
-        - https://explanations-frontend.api.ndla.no
-        - https://explanations-app-prod-863092824.eu-west-1.elb.amazonaws.com
-        - https://api.ndla.no
         - https://*.ndla.sh
 
     allowed_logout_urls:

@@ -105,7 +105,6 @@ class Auth0(ApiClientWithAuth):
                 "grant_types": grant_types,
                 "web_origins": allowed_web_origins
             })
-            import pdb;pdb.set_trace()
             if resp.status_code != 200:
                 raise Exception("Error updating client '{}'. Received status {} and response {}".format(
                     client_id, resp.status_code, resp.json()))
