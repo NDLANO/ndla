@@ -2,22 +2,87 @@ import os
 import json
 import shlex
 from subprocess import Popen, PIPE
-from .ndla_utils import confirm, info_message, cd
+from .ndla_utils import confirm, error_message, warning_message, info_message, milestone_message, cd
 from .ndla_settings import charts_path, chart_repo_name
+from .kubectl import Secrets
 
 
 def _generate_component_option_string(component_info):
-        if component_info.repoless_component:
-            component_options = component_info.repoless_component.options_as_keys(component_info.environment)
-            return " ".join(list(map(lambda opt: f"--set {opt}", component_options)))
-        else:
-            return ""
+    if component_info.repoless_component:
+        component_options = component_info.repoless_component.options_as_keys(component_info.environment)
+        return " ".join(list(map(lambda opt: f"--set {opt}", component_options)))
+    else:
+        return ""
+
+
+class HelmRepositoryInfo:
+    def __init__(self, name, url, **kwargs):
+        self.name = name
+        self.url = url
+        self.username = kwargs.get("username")
+        self.password = kwargs.get("password")
+        self.description = kwargs.get("description")
+
+    def __repr__(self):
+        return f"{self.name} - {self.url}"
+
+
+required_repositories = [
+    HelmRepositoryInfo("ndla-charts", "https://charts.test.api.ndla.no",
+                       description="Repository for NDLA charts.",
+                       username=Secrets("test").get("ndla-chartmuseum-secrets")["data"]["BASIC_AUTH_USERNAME"],
+                       password=Secrets("test").get("ndla-chartmuseum-secrets")["data"]["BASIC_AUTH_PASSWORD"]),
+    HelmRepositoryInfo("stable", "https://kubernetes-charts.storage.googleapis.com",
+                       description="Default chart repository."),
+    HelmRepositoryInfo("jetstack", "https://charts.jetstack.io",
+                       description="Used for ndla-cert-manager dependency."),
+]
 
 
 class Helm:
     def __init__(self, env, verbose=False):
         self.env = env
         self.verbose = verbose
+
+    def __get_repo_dict(self):
+        cmd = self.__build_command("repo list")
+        p = Popen(cmd, stdout=PIPE)
+        if p.wait() != 0:
+            raise Exception("Failed to get repositories")
+
+        output = str(p.stdout.read(), 'utf-8')
+        repos = {}
+
+        for line in output.splitlines()[1:]:
+            repo_name, repo_url = [x.strip() for x in line.split('\t')]
+            repos[repo_name] = repo_url
+
+        return repos
+
+    def add_repositories_if_missing(self):
+        installed_repos = self.__get_repo_dict()
+        missing_repositories = [repo for repo in required_repositories if repo.name not in installed_repos]
+
+        if len(missing_repositories) > 0:
+            warning_message(
+                "Helm repositories '{}' are missing.".format(", ".join([repo.name for repo in missing_repositories])))
+            if confirm("Would you like this script to attempt to install missing repositories?", default=True):
+                for repo in missing_repositories:
+                    info_message(f"Adding repository '{repo.name}' with url '{repo.url}' {repo.description}")
+
+                    cmdargs = f"repo add {repo.name} {repo.url}"
+                    if repo.username and repo.password:
+                        cmdargs += f" --username {repo.username} --password {repo.password}"
+                    cmd = self.__build_command(cmdargs)
+
+                    p = Popen(cmd)
+                    if p.wait() != 0:
+                        error_message(f"Failed adding '{repo.name}' repository. See previous output.")
+                    else:
+                        milestone_message(f"Successfully added '{repo.name}'' repository.")
+
+        import pdb;
+        pdb.set_trace()
 
     def __build_command(self, args):
         cmd = f"helm --kube-context {self.env} {args}"
