@@ -78,7 +78,7 @@ class Helm:
         return len(self.get_release(component)) > 0
 
     def get_release(self, component_name):
-        return [release for release in self.list() if component_name in release["Chart"]]
+        return [release for release in self.list() if component_name == release["Chart"].rsplit('-', 1)[0]]
 
     def list(self):
         cmd = self.__build_command("list --output json")
