@@ -278,8 +278,12 @@ def _prepare_and_push_helm_chart(component_name, release_version):
         error_message(f"No chart with name {component_name} exists at {chart_dir}. No Helm chart will be released")
         return
 
+    helm = Helm(settings.chart_repo_environment, verbose=True)
+    helm.add_repositories_if_missing()
+
     latest_version: List[int] = _get_latest_chart_version(component_name) or [0, 0, 0]
     latest_version[-1] += 1
+
 
     with cd(chart_dir):
         chart_file = "Chart.yaml"
@@ -316,7 +320,6 @@ def _prepare_and_push_helm_chart(component_name, release_version):
         warning_message("Ok, the chart will not be released..")
         return
 
-    helm = Helm(settings.chart_repo_environment, verbose=True)
     helm.push(component_name)
     helm.repo_update()
 
