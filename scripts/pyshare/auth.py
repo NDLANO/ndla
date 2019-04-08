@@ -17,7 +17,7 @@ def print_config(dry_run, verbose, env):
     auth0_client = Auth0(management_audience, base_url, env)
 
     Clients(env, auth0_client, management_audience).print_config()
-    Rules(auth0_client).print_config()
+    Rules(env, auth0_client).print_config()
     APIs(auth0_client).print_config()
 
 def config(dry_run, verbose, env):
