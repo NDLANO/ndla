@@ -724,11 +724,15 @@ personal_roles:
 
   editorial-members:
     roles:
+      prod:
+        - concept:write
+      staging:
+        - concept:write
       test:
         - concept:write
     emails:
       - ***REMOVED***
-      - ***REMOVED***
+  #    - ***REMOVED***
   #    - ***REMOVED***
   #    - ***REMOVED***
   #    - ***REMOVED***
