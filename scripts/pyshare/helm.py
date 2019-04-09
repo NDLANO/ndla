@@ -81,9 +81,6 @@ class Helm:
                     else:
                         milestone_message(f"Successfully added '{repo.name}'' repository.")
 
-        import pdb;
-        pdb.set_trace()
-
     def __build_command(self, args):
         cmd = f"helm --kube-context {self.env} {args}"
         if self.verbose:
