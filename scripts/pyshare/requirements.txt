@@ -1,6 +1,6 @@
 boto3
 netaddr
-pyyaml
+pyyaml==3.10
 termcolor
 pytest
 docker
