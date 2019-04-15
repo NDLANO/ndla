@@ -122,7 +122,7 @@ class Pods(Kubectl):
 
     class PortForward:
         def __init__(self, env_name, pod_name, pod_port, local_port=None):
-            selected_pod = next(iter([pod["name"] for pod in Pods(env_name).get() if pod_name in pod["name"]]), None)
+            selected_pod = next(iter([pod["name"] for pod in Pods(env_name).get() if pod["name"].startswith(pod_name)]), None)
             if not selected_pod:
                 raise Exception("Could not find any pods with name {}".format(pod_name))
 
