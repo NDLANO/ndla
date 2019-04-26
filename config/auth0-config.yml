@@ -1068,5 +1068,6 @@ api:
     taxonomy:write: Write access to taxonomy-api
     learningpath:admin: Admin access to learningpath-api
     learningpath:write: Write access to learningpath-api in exam periods
+    learningpath:publish: Publish access to learningpath-api
     concept:write: Write access to concept-api
     concept:admin: Admin access to concept-api
