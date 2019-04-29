@@ -268,6 +268,8 @@ clients:
             - listing:write
             - taxonomy:write
             - learningpath:admin
+            - learningpath:write
+            - learningpath:publish
       test:
         - grant_api: ndla_system
           scope:
@@ -282,6 +284,8 @@ clients:
             - listing:write
             - taxonomy:write
             - learningpath:admin
+            - learningpath:write
+            - learningpath:publish
         - grant_api: https://ndla-test.eu.auth0.com/api/v2/
           scope:
             - read:users
@@ -310,6 +314,8 @@ clients:
             - listing:write
             - taxonomy:write
             - learningpath:admin
+            - learningpath:publish
+            - learningpath:write
       staging:
         - grant_api: ndla_system
           scope:
@@ -324,6 +330,8 @@ clients:
             - listing:write
             - taxonomy:write
             - learningpath:admin
+            - learningpath:publish
+            - learningpath:write
       test:
         - grant_api: ndla_system
           scope:
@@ -338,6 +346,8 @@ clients:
             - listing:write
             - taxonomy:write
             - learningpath:admin
+            - learningpath:publish
+            - learningpath:write
 
   frontpage-import-validation:
     name: frontpage-import-validation
@@ -638,6 +648,8 @@ personal_roles:
         - drafts:set_to_publish
         - drafts:admin
         - learningpath:admin
+        - learningpath:publish
+        - learningpath:write
         - taxonomy:write
         - articles:write
       staging:
@@ -649,6 +661,8 @@ personal_roles:
         - drafts:set_to_publish
         - drafts:admin
         - learningpath:admin
+        - learningpath:publish
+        - learningpath:write
         - taxonomy:write
         - articles:write
       test:
@@ -660,6 +674,8 @@ personal_roles:
         - drafts:set_to_publish
         - drafts:admin
         - learningpath:admin
+        - learningpath:publish
+        - learningpath:write
         - taxonomy:write
         - articles:write
     emails:
@@ -676,6 +692,8 @@ personal_roles:
         - drafts:write
         - drafts:set_to_publish
         - learningpath:admin
+        - learningpath:publish
+        - learningpath:write
         - taxonomy:write
       staging:
         - images:write
@@ -684,6 +702,8 @@ personal_roles:
         - drafts:write
         - drafts:set_to_publish
         - learningpath:admin
+        - learningpath:publish
+        - learningpath:write
         - taxonomy:write
       test:
         - images:write
@@ -692,6 +712,8 @@ personal_roles:
         - drafts:write
         - drafts:set_to_publish
         - learningpath:admin
+        - learningpath:publish
+        - learningpath:write
         - taxonomy:write
     emails:
       - ***REMOVED***
@@ -837,6 +859,8 @@ personal_roles:
         - drafts:admin
         - listing:write
         - learningpath:admin
+        - learningpath:publish
+        - learningpath:write
         - taxonomy:write
       test:
         - images:write
@@ -848,6 +872,8 @@ personal_roles:
         - drafts:admin
         - listing:write
         - learningpath:admin
+        - learningpath:publish
+        - learningpath:write
         - taxonomy:write
     emails:
       - ***REMOVED***
@@ -1041,5 +1067,7 @@ api:
     listing:write: Write access to listing-api
     taxonomy:write: Write access to taxonomy-api
     learningpath:admin: Admin access to learningpath-api
+    learningpath:write: Write access to learningpath-api in exam periods
+    learningpath:publish: Publish access to learningpath-api
     concept:write: Write access to concept-api
     concept:admin: Admin access to concept-api
