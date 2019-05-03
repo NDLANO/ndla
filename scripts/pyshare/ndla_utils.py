@@ -291,7 +291,7 @@ def __row_to_dict(row, headers):
 def read_csv_file(filename):
     with open(filename) as f:
         reader = csv.reader(f)
-        rows = [[x.decode("utf-8").strip() for x in row] for row in reader]
+        rows = [[x.strip() for x in row] for row in reader]
         headers = rows.pop(0)
 
         return [__row_to_dict(row, headers) for row in rows]
