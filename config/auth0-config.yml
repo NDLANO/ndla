@@ -91,7 +91,6 @@ clients:
       prod:
         - https://editorial-frontend.api.ndla.no
         - https://ed.api.ndla.no
-        - http://explanations-frontend.api.ndla.no
         - https://learningpath-frontend.api.ndla.no
         - https://stier.ndla.no
         - https://ed.ndla.no
