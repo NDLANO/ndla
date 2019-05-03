@@ -230,7 +230,7 @@ class NDLASSHTunnel(NDLASSHMultiTunnel):
                  remote_bind_address,
                  remote_bind_port,
                  local_bind_port=None,
-                 server_number=1,
+                 server_number=0,
                  force_update=True):
         tunnels = [{
             'remote_bind_address': remote_bind_address,
