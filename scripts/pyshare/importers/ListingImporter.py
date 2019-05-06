@@ -1,21 +1,26 @@
 from bs4 import BeautifulSoup
 from json import dumps
 from urllib.parse import urlparse
+from uuid import uuid4
 
-from ..ApiClients import ArticleApiClient, ArticleApiInternClient, ArticleConverterInternClient, ListingApiClient, ImageApiInternClient
-from ..ndla_utils import read_csv_file, warning_message, milestone_message,fail_with_message
+from ..ApiClients import ArticleImportInternClient, ArticleApiInternClient, ArticleApiClient, ArticleConverterInternClient, ListingApiClient, ImageApiInternClient
+from ..ndla_utils import read_csv_file, warning_message, milestone_message, fail_with_message
 
 class ListingImporter:
     def __init__(self, settings, init_clis=True):
         self.__env = settings["env"]
         self.__file = settings["file"]
         self.__theme = settings["theme"]
+        self.__force_update_articles = settings.get("force-update-articles", False)
+        self.__import_id = settings.get("import-id", uuid4())
 
         if init_clis:
             self.__init_clients()
 
     def __init_clients(self):
+        self.__article_import_cli = ArticleImportInternClient(self.__env, self.__force_update_articles, self.__import_id)
         self.__article_intern_cli = ArticleApiInternClient(self.__env)
+        self.__article_cli = ArticleApiClient(self.__env)
         self.__article_converter_cli = ArticleConverterInternClient(self.__env)
         self.__listing_api_cli = ListingApiClient(self.__env)
         self.__image_api_cli = ImageApiInternClient(self.__env)
@@ -28,21 +33,21 @@ class ListingImporter:
 
     def __import_article(self, node_id):
         try:
-            import_status = self.__article_intern_cli.import_node(node_id)
+            import_status = self.__article_import_cli.import_node(node_id)
         except:
             return None
 
-        return self.__article_intern_cli.get_article_id_from_import_status(node_id, import_status)
+        return self.__article_import_cli.get_article_id_from_import_status(node_id, import_status)
 
     def __read_csv(self):
         return read_csv_file(self.__file)
 
     def __get_description(self, article_id, lang):
         d = self.__article_intern_cli.get_introduction(article_id, lang) or self.__article_intern_cli.get_content(article_id, lang)
-        text = BeautifulSoup(d).text
-        first_sentence = text[:text.find(".")]
+        text = BeautifulSoup(d, features="html.parser").text
+        #  first_sentence = text[:text.find(".")]
 
-        return first_sentence
+        return text
 
     def __get_default_image(self):
         host = "{}api.ndla.no".format(self.__env + "." if self.__env != "prod" else "")
@@ -60,7 +65,7 @@ class ListingImporter:
         content = self.__article_intern_cli.get_content(article_id, lang)
         if not content:
             return ""
-        image = BeautifulSoup(content).find("embed", {"data-resource": "image"})
+        image = BeautifulSoup(content, features="html.parser").find("embed", {"data-resource": "image"})
         if not image:
             return self.__get_default_image()
 
@@ -91,7 +96,7 @@ class ListingImporter:
         return urlparse(ndla_url).path.split("/")[-1]
 
     def __csv_cover_to_api_cover_with_langs(self, cover, article_id, node_id):
-        langs = self.__article_intern_cli.get_languages(article_id)
+        langs = filter(lambda x: x != "default", self.__article_cli.get_languages(article_id))
         covers = []
         for language in langs:
             ndla_cover_photo_node_url = cover["bilde url hvis ikke f\u00f8rste fra artikkel brukes, evt. nytt utsnitt"].strip()
