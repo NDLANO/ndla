@@ -1,34 +1,26 @@
 locals {
   env_name = "prod"
   aws_region = "eu-west-1"
+
+  domain_name = "api.ndla.no"
+
+  instance_type = "t3.medium"
+  max_worker_instances = 40
 }
 
 module "prod" {
   source = "../environment"
   env_name = "${local.env_name}"
-  map_users = [
-    {
-      user_arn = "arn:aws:iam::784120951859:user/hennar"
-      username = "hennar",
-      group = "system:masters"
-    },
-    {
-      user_arn = "arn:aws:iam::784120951859:user/jonnat"
-      username = "jonnat",
-      group = "system:masters"
-    }
-  ]
-
-  map_accounts = [
-    "784120951859"
-  ]
+  aws_region = "${local.aws_region}"
 
   db_components = {
-    article_api_instance_type = "db.t2.micro"
+    article_api_instance_type = "db.t3.micro"
   }
-  aws_region = "${local.aws_region}"
-  domain_name = "api.ndla.no"
 
-  generate_certificate = false
-  certificate_arn = "${module.legacy_records.ndla-no_certificate_arn}"
+  domain_name = "${local.domain_name}"
+  # ingress_domain_name = "${local.ingress_domain_name}"
+
+  instance_type = "${local.instance_type}"
+  max_worker_instances = "${local.max_worker_instances}"
+
 }

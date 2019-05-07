@@ -1,5 +1,8 @@
 # Buckets for use by local components
-/* TODO: S3 buckets
+# TODO: Lokale S3 buckets
+# TODO: Spolebucket
+# TODO: Sitemap bucket
+/*
 resource "aws_s3_bucket" "local_images_s3_bucket" {
   region = "eu-central-1"
   bucket = "local.images.ndla"
@@ -31,3 +34,4 @@ resource "aws_s3_bucket" "local_audio_s3_bucket" {
   }
 }
 */
+
