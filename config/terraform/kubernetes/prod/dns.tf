@@ -37,6 +37,7 @@ resource "aws_route53_record" "explanation-frontend-prod-A" {
 }
 
 # map it to root of domain as well
+/*
 resource "aws_route53_record" "ndla-no-A" {
   zone_id = "${aws_route53_zone.ndla-no.zone_id}"
   name    = ""
@@ -48,3 +49,4 @@ resource "aws_route53_record" "ndla-no-A" {
     evaluate_target_health = true
   }
 }
+*/
