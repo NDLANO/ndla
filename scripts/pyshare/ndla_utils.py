@@ -381,3 +381,19 @@ def unified_diff(before, after, filename):
             yield colored(line, "blue")
         else:
             yield line
+
+
+class NotKubernetesEnvironment:
+    original = None
+
+    def __init__(self, *envs):
+        self.envs = envs
+        self.original = settings.k8s_environments.copy()
+
+    def __enter__(self):
+        settings.k8s_environments = list(filter(lambda x: x not in self.envs, self.original))
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        settings.k8s_environments = self.original.copy()
+
+
