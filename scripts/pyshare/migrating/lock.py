@@ -1,31 +1,37 @@
 from .MigrateCommand import MigrateCommand
 from .db import _get_component_db_secrets, db_schema_lock, db_schema_unlock
 from .. import ndla_settings as settings
-from ..ndla_utils import get_all_local_components, warning_message, confirm, fail_with_message
+from ..ndla_utils import get_all_local_components, warning_message, confirm, fail_with_message, NotKubernetesEnvironment
 from ..ssh_utils import DbTunnel
 
 
 class DbLockCommand(MigrateCommand):
     env = None
     db_secrets = {}
+    original_k8s_envs = None
 
     def start(self):
         self.env = self.args.environment
+        self.original_k8s_envs = settings.k8s_environments.copy()
 
+        if self.args.force_ec2:
+            with NotKubernetesEnvironment(self.env):
+                self.execute_lock()
+        else:
+            self.execute_lock()
+
+        return 0
+
+    def execute_lock(self):
         if self.env == settings.local_environment:
             fail_with_message("Locking database for local environment is not supported...")
-
         components_to_lock = list(filter(lambda x: x in get_all_local_components(), self.args.component))
-
         will_lock = self.args.only_lock or not self.args.only_unlock
         will_unlock = self.args.only_unlock or not self.args.only_lock
-
         if will_lock:
             warning_message("Locking databases for components in '{}': '{}'.".format(self.args.environment,
                                                                                      "', '".join(components_to_lock)))
-
         self.db_secrets = self.__get_db_secrets(components_to_lock)
-
         if self.args.yes or confirm("Are you sure you want to proceed?", default=False):
             if will_lock:
                 for component_to_lock_for in components_to_lock:
@@ -55,8 +61,6 @@ class DbLockCommand(MigrateCommand):
                                          db_secrets['master_password'],
                                          db_secrets['api_username'])
 
-        return 0
-
     def __get_db_secrets(self, components):
         d = {}
         for c in components:
@@ -71,6 +75,8 @@ class DbLockCommand(MigrateCommand):
                             action="append")
         parser.add_argument('--yes', '-y', action="store_true",
                             help="Skip interactive check to make sure you know what you are doing.")
+        parser.add_argument('--force-ec2', '-e', action="store_true",
+                            help="Force environment to be ec2 environment even if environment is specified in settings as a kubernetes environment.")
 
         group = parser.add_mutually_exclusive_group(required=False)
         group.add_argument('--only-lock', '-l', action="store_true",
