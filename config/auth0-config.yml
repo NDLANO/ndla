@@ -931,6 +931,7 @@ personal_roles:
         - audio:write
         - drafts:write
         - taxonomy:write
+        - learningpath:write
     emails:
       - ***REMOVED***
       - ***REMOVED***
