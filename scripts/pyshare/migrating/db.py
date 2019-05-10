@@ -187,6 +187,8 @@ class MigrateDB(MigrateCommand):
 
         cur.execute(
             "GRANT USAGE ON SCHEMA {schema_name} TO {user_name};".format(schema_name=schema, user_name=api_user))
+        cur.execute(
+            "GRANT CREATE ON SCHEMA {schema_name} to {user_name};".format(schema_name=schema, user_name=api_user))
         con.commit()
 
     @staticmethod
