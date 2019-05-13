@@ -31,6 +31,7 @@ Route53 DNS records will be created later.
   - `helm init --service-account tiller`
 7. Deploy the [ndla-cert-manager](../../charts/ndla-cert-manager) helm chart to the new environment
 8. Deploy the [ndla-ingress](../../charts/ndla-ingress) helm chart.
+  - Might need to label the namespace to disable validation. (`kubectl --context <env> label namespace default certmanager.k8s.io/disable-validation="true"`)
 9. Execute `kubectl --context <name of env> get services`. You will find a service `<release name>-nginx-ingress-controller`. Copy the host name of this service (the `EXTERNAL-IP` column).
 10. Put this hostname in the `ingress_domain_name` field for your environment.
 11. Run `ndla aws apply <name of env>` again. This time Route53 DNS records should be created.

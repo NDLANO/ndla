@@ -35,12 +35,13 @@ class Database(object):
 
         if not self.user_exists(cur, user_schema):
             cur.execute("CREATE USER {} with PASSWORD '{}';".format(user_schema, password))
-            cur.execute("GRANT CONNECT ON DATABASE {} to {};".format(self.db_name, user_schema))
-            cur.execute("GRANT USAGE ON SCHEMA {} to {};".format(user_schema, user_schema))
-            cur.execute("GRANT CREATE ON SCHEMA {} to {};".format(user_schema, user_schema))
             cur.execute("GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA {} TO {};".format(user_schema, user_schema))
             cur.execute("GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA {} TO {};".format(user_schema, user_schema))
             user_created = True
+
+        cur.execute("GRANT CONNECT ON DATABASE {} to {};".format(self.db_name, user_schema))
+        cur.execute("GRANT USAGE ON SCHEMA {} to {};".format(user_schema, user_schema))
+        cur.execute("GRANT CREATE ON SCHEMA {} to {};".format(user_schema, user_schema))
 
         conn.commit()
 

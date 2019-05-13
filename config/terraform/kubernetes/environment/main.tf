@@ -50,6 +50,11 @@ locals {
       user_arn = "arn:aws:iam::784120951859:user/sebjar"
       username = "sebjar",
       group = "system:masters"
+    },
+    {
+      user_arn = "arn:aws:iam::784120951859:user/ali"
+      username = "ali",
+      group = "system:masters"
     }
   ]
 

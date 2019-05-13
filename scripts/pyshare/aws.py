@@ -14,6 +14,7 @@ from subprocess import call
 from shutil import make_archive
 from termcolor import colored
 from zipfile import ZipFile
+from glob import glob
 
 from . import ndla_settings as settings
 from .Secrets import Secrets
@@ -36,6 +37,7 @@ from .Terraform import TerraformOutput, TerraformWorkspace
 from . import grafana
 from . import docker_version
 from .kubectl import Secrets as K8SSecrets, ConfigMaps, Pods, Kubectl
+from .helm import Helm
 from io import BytesIO
 
 
@@ -230,13 +232,10 @@ def _call_terraform_on_env(command, env_name, new_components, skip_terraform=Fal
 
             if command == "apply":
                 db_secrets = _prepare_databases(env_name)
-                #   monitoring_secrets = _prepare_monitoring(env_name) # TODO
                 _prepare_secrets(env_name, db_secrets, None)
                 _prepare_configmaps(env_name)
                 _setup_servicemesh(env_name)
-                # TODO
-                #     if new_components:
-                #         _make_initial_deploys(env_name, new_components)
+                _make_initial_chart_deployments(env_name)
                 _setup_api_gateway(env_name)
                 # TODO: _handle_domain(env_name, 'UPSERT')
             # TODO
@@ -308,6 +307,29 @@ def _call_terraform_on_env(command, env_name, new_components, skip_terraform=Fal
         return new__call_terraform_on_env(command, env_name, new_components, skip_terraform)
     else:
         return old__call_terraform_on_env(command, env_name, new_components, skip_terraform)
+
+
+def _make_initial_chart_deployments(env):
+    info_message("Checking for charts with missing deployment.", bold=True)
+    charts = map(lambda path: os.path.basename(path), glob(os.path.join(settings.charts_path, "*")))
+    to_ignore_deployment_of = ["ndla-chartmuseum"]
+    filtered_charts = filter(lambda c: c not in to_ignore_deployment_of, charts)
+    deployed = Helm(env).list()
+    deployed_charts = list(map(lambda c: "-".join(c.get("Chart").split("-")[:-1]), deployed))
+
+    not_deployed = list(filter(lambda c: c not in deployed_charts, filtered_charts))
+
+    if not_deployed:
+        warning_message("Found not deployed charts in environment '{}': '{}'".format(env, "', '".join(not_deployed)))
+        if confirm("Do you want the latest version(s) to be attempted deployed by the script?", default=False):
+            for chart in not_deployed:
+                component = ComponentInfo(env, chart, "latest")
+                deploy(component, skip_pact_verification=True)
+        else:
+            warning_message("The environment will be 'incomplete' until the components are deployed.\n"
+                            "\tIf you to ignore a chart for deploy every time this script is ran, it should be added to the settings.")
+    else:
+        info_message("All charts has a deployment.")
 
 
 def _old_generate_terraform_variables(env_name, new_components):
