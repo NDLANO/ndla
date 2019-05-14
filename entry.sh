@@ -1,5 +1,6 @@
 #!/bin/bash
 set -e
+export TERM=xterm
 eval "$(/ndla/deploy/scripts/bin/ndla init -)"
 
 # Handle ssh config for all platforms

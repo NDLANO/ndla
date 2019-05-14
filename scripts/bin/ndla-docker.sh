@@ -1,16 +1,29 @@
 #!/usr/bin/env bash
 
-DOCKER_IMAGE_NAME="ndladeploy"
-COMMIT_SHA=$(git -C $NDLA_DEPLOY rev-parse --short=7 HEAD)
-# TODO: Kanskje håndtere dirty?
-DOCKER_IMAGE="$DOCKER_IMAGE_NAME:$COMMIT_SHA"
-CONTAINER_NAME="ndla-deploy-$COMMIT_SHA-container"
 
 # Init NDLA autocompletion
 source "$NDLA_DEPLOY/scripts/completions/ndla.bash"
 
-
 function ndla {
+  DOCKER_IMAGE_NAME="ndladeploy"
+  COMMIT_SHA=$(git -C $NDLA_DEPLOY rev-parse --short=7 HEAD)
+
+  if [[ -n $(git -C $NDLA_DEPLOY status -s) ]]; then
+    # Deploy repo is dirty, lets force rebuilding
+    DOCKER_IMAGE="$DOCKER_IMAGE_NAME:$COMMIT_SHA-dirty"
+    CONTAINER_NAME="ndla-deploy-$COMMIT_SHA-container-dirty"
+
+    echo "Deploy repo is dirty, forcing rebuild..."
+
+    docker rm -f $CONTAINER_NAME
+    docker rmi -f --no-prune $DOCKER_IMAGE # --no-prune so we don't delete cached images.
+  else
+    DOCKER_IMAGE="$DOCKER_IMAGE_NAME:$COMMIT_SHA"
+    CONTAINER_NAME="ndla-deploy-$COMMIT_SHA-container"
+  fi
+
+
+  # This is where function used to start
   if [[ "$(docker images -q $DOCKER_IMAGE 2> /dev/null)" == "" ]]; then
     # Docker image for current commit doesn't exist
     echo "Docker image '$DOCKER_IMAGE' missing, building..."
