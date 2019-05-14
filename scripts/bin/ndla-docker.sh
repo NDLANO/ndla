@@ -26,7 +26,7 @@ function ndla {
     --env AWS_ACCESS_KEY_ID \
     --env AWS_SECRET_ACCESS_KEY \
     --volume /var/run/docker.sock:/var/run/docker.sock:ro \
-    --volume $HOME/.ssh:/root/.ssh:ro \
+    --volume $HOME/.ssh:/tmp/.ssh \
     --name $CONTAINER_NAME \
     -i \
     -t \
