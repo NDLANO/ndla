@@ -747,16 +747,19 @@ personal_roles:
         - audio:write
         - drafts:write
         - taxonomy:write
+        - learningpath:write
       staging:
         - images:write
         - audio:write
         - drafts:write
         - taxonomy:write
+        - learningpath:write
       test:
         - images:write
         - audio:write
         - drafts:write
         - taxonomy:write
+        - learningpath:write
     emails:
       - ***REMOVED***
       - ***REMOVED***
@@ -789,12 +792,18 @@ personal_roles:
         - images:write
         - audio:write
         - drafts:write
+        - learningpath:write
+      staging:
+        - images:write
+        - audio:write
+        - drafts:write
+        - learningpath:write
       test:
         - images:write
         - audio:write
         - drafts:write
+        - learningpath:write
     emails:
-      - ***REMOVED***
       - ***REMOVED***
       - ***REMOVED***
       - ***REMOVED***
@@ -926,6 +935,7 @@ personal_roles:
         - audio:write
         - drafts:write
         - taxonomy:write
+        - learningpath:write
       test:
         - images:write
         - audio:write
