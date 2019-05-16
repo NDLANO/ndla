@@ -709,6 +709,7 @@ personal_roles:
       prod:
         - images:write
         - audio:write
+        - concept:write
         - drafts:write
         - drafts:set_to_publish
         - learningpath:admin
@@ -745,18 +746,21 @@ personal_roles:
       prod:
         - images:write
         - audio:write
+        - concept:write
         - drafts:write
         - taxonomy:write
         - learningpath:write
       staging:
         - images:write
         - audio:write
+        - concept:write
         - drafts:write
         - taxonomy:write
         - learningpath:write
       test:
         - images:write
         - audio:write
+        - concept:write
         - drafts:write
         - taxonomy:write
         - learningpath:write
@@ -792,15 +796,18 @@ personal_roles:
         - images:write
         - audio:write
         - drafts:write
+        - concept:write
         - learningpath:write
       staging:
         - images:write
         - audio:write
+        - concept:write
         - drafts:write
         - learningpath:write
       test:
         - images:write
         - audio:write
+        - concept:write
         - drafts:write
         - learningpath:write
     emails:
