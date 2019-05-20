@@ -13,10 +13,13 @@ function ndla {
     DOCKER_IMAGE="$DOCKER_IMAGE_NAME:$COMMIT_SHA-dirty"
     CONTAINER_NAME="ndla-deploy-$COMMIT_SHA-container-dirty"
 
-    echo "Deploy repo is dirty, forcing rebuild..."
+    if [[ -z "$NDLA_ALLOW_DIRTY" ]]; then
+      echo "Deploy repo is dirty, forcing rebuild..."
+      echo "Use 'export NDLA_ALLOW_DIRTY=true' to allow caching dirty deploy repository..."
 
-    docker rm -f $CONTAINER_NAME
-    docker rmi -f --no-prune $DOCKER_IMAGE # --no-prune so we don't delete cached images.
+      docker rm -f $CONTAINER_NAME > /dev/null 2>&1
+      docker rmi -f --no-prune $DOCKER_IMAGE > /dev/null 2>&1 # --no-prune so we don't delete cached images.
+    fi
   else
     DOCKER_IMAGE="$DOCKER_IMAGE_NAME:$COMMIT_SHA"
     CONTAINER_NAME="ndla-deploy-$COMMIT_SHA-container"
@@ -31,7 +34,7 @@ function ndla {
     docker build $NDLA_DEPLOY -t $DOCKER_IMAGE
   fi
 
-  if [[ $(docker inspect -f '{{.State.Running}}' ${CONTAINER_NAME}) != "true" ]]; then
+  if [[ $(docker inspect -f '{{.State.Running}}' ${CONTAINER_NAME} 2>/dev/null) != "true" ]]; then
     # Docker container is not running, so we need to start it
     echo "Deploy container \"$CONTAINER_NAME\" not running, starting..."
     docker run \
@@ -39,7 +42,9 @@ function ndla {
     --env AWS_ACCESS_KEY_ID \
     --env AWS_SECRET_ACCESS_KEY \
     --volume /var/run/docker.sock:/var/run/docker.sock:ro \
-    --volume $HOME/.ssh:/tmp/.ssh \
+    --volume $SSH_AUTH_SOCK:/ssh-agent:ro \
+    --env SSH_AUTH_SOCK=/ssh-agent \
+    --volume $HOME/.ssh:/tmp/.ssh  `# Workaround for operating systems that doesnt support SSH_AUTH_SOCK forwarding` \
     --name $CONTAINER_NAME \
     -i \
     -t \
@@ -48,7 +53,7 @@ function ndla {
     /opt/entry.sh bash
   fi
 
-  docker exec $CONTAINER_NAME /opt/entry.sh ndla $@
+  docker exec --interactive --tty $CONTAINER_NAME /opt/entry.sh ndla $@
 }
 
 
