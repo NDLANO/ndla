@@ -51,6 +51,7 @@ RUN chmod +x /usr/bin/aws-iam-authenticator
 
 RUN mkdir -p /ndla/deploy
 RUN mkdir -p ~/.kube
+RUN mkdir -p /tmp/.ssh
 
 # Copy deploy repository
 COPY . /ndla/deploy

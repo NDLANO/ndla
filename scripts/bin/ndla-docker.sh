@@ -5,13 +5,13 @@
 source "$NDLA_DEPLOY/scripts/completions/ndla.bash"
 
 function ndla {
-  DOCKER_IMAGE_NAME="ndladeploy"
-  COMMIT_SHA=$(git -C $NDLA_DEPLOY rev-parse --short=7 HEAD)
+  export DOCKER_IMAGE_NAME="ndladeploy"
+  export COMMIT_SHA=$(git -C $NDLA_DEPLOY rev-parse --short=7 HEAD)
 
   if [[ -n $(git -C $NDLA_DEPLOY status -s) ]]; then
     # Deploy repo is dirty, lets force rebuilding
-    DOCKER_IMAGE="$DOCKER_IMAGE_NAME:$COMMIT_SHA-dirty"
-    CONTAINER_NAME="ndla-deploy-$COMMIT_SHA-container-dirty"
+    export DOCKER_IMAGE="$DOCKER_IMAGE_NAME:$COMMIT_SHA-dirty"
+    export CONTAINER_NAME="ndla-deploy-$COMMIT_SHA-container-dirty"
 
     if [[ -z "$NDLA_ALLOW_DIRTY" ]]; then
       echo "Deploy repo is dirty, forcing rebuild..."
@@ -20,9 +20,10 @@ function ndla {
       docker rm -f $CONTAINER_NAME > /dev/null 2>&1
       docker rmi -f --no-prune $DOCKER_IMAGE > /dev/null 2>&1 # --no-prune so we don't delete cached images.
     fi
+
   else
-    DOCKER_IMAGE="$DOCKER_IMAGE_NAME:$COMMIT_SHA"
-    CONTAINER_NAME="ndla-deploy-$COMMIT_SHA-container"
+    export DOCKER_IMAGE="$DOCKER_IMAGE_NAME:$COMMIT_SHA"
+    export CONTAINER_NAME="ndla-deploy-$COMMIT_SHA-container"
   fi
 
 
@@ -37,20 +38,9 @@ function ndla {
   if [[ $(docker inspect -f '{{.State.Running}}' ${CONTAINER_NAME} 2>/dev/null) != "true" ]]; then
     # Docker container is not running, so we need to start it
     echo "Deploy container \"$CONTAINER_NAME\" not running, starting..."
-    docker run \
-    --env AWS_DEFAULT_REGION \
-    --env AWS_ACCESS_KEY_ID \
-    --env AWS_SECRET_ACCESS_KEY \
-    --volume /var/run/docker.sock:/var/run/docker.sock:ro \
-    --volume $SSH_AUTH_SOCK:/ssh-agent:ro \
-    --env SSH_AUTH_SOCK=/ssh-agent \
-    --volume $HOME/.ssh:/tmp/.ssh  `# Workaround for operating systems that doesnt support SSH_AUTH_SOCK forwarding` \
-    --name $CONTAINER_NAME \
-    -i \
-    -t \
-    -d \
-    $DOCKER_IMAGE \
-    /opt/entry.sh bash
+
+    # Calling docker for easier os handling
+    $(python $NDLA_DEPLOY/scripts/bin/build_deploy_docker_command.py $CONTAINER_NAME $DOCKER_IMAGE)
   fi
 
   docker exec --interactive --tty $CONTAINER_NAME /opt/entry.sh ndla $@

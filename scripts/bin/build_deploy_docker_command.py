@@ -1,34 +1,72 @@
 #!/usr/bin/env python3
+from __future__ import print_function
 import platform
 import sys
+import os
 
 os_name = platform.system()
 
-def linux():
-    print("real linux up in here", file=sys.stderr)
+container_name, docker_image = sys.argv[1:]
+crossplatform_command_prefix = [
+    "docker", "run",
+    "--env", "AWS_DEFAULT_REGION",
+    "--env", "AWS_ACCESS_KEY_ID",
+    "--env", "AWS_SECRET_ACCESS_KEY",
+    "--name", container_name,
+    "--interactive",
+    "--tty",
+    "--detach",
+]
 
-def wsl():
-    print("wsl up in here", file=sys.stderr)
+crossplatform_command_postfix = [
+    docker_image,
+    "/opt/entry.sh", "bash"
+]
 
 
-def macos():
-    pass
+def linux_ops():
+    print("Building docker command for Linux...", file=sys.stderr)
+    return [
+        "--volume", "/var/run/docker.sock:/var/run/docker.sock:ro",
+        "--volume", f"{os.environ['SSH_AUTH_SOCK']}:/ssh-agent:ro",
+        "--env", "SSH_AUTH_SOCK=/ssh-agent",
+    ]
 
 
-def windows():
-    pass
+def wsl_ops():
+    # TODO:
+    print("Building docker command for WSL...", file=sys.stderr)
+    return []
+
+
+def macos_ops():
+    # TODO:
+    print("Building docker command for macOS...", file=sys.stderr)
+    return []
+
+
+def windows_ops():
+    # TODO:
+    print("You are running in an unrecognized windows environment. We suggest trying WSL for this script.")
+    return []
+
+
+platform_ops = []
 
 if os_name == "Linux":
     is_wsl = "microsoft" in platform.uname()[3].lower()
     if is_wsl:
-        wsl()
+        platform_ops = wsl_ops()
     else:
-        linux()
+        platform_ops = linux_ops()
 elif os_name == "Darwin":
-    macos()
+    platform_ops = macos_ops()
 elif os_name == "Windows":
-    windows()
+    platform_ops = windows_ops()
 else:
     print("Unknown os, assuming linux", file=sys.stderr)
-    linux()
+    platform_ops = linux_ops()
 
+full_command = crossplatform_command_prefix + platform_ops + crossplatform_command_postfix
+
+print(" ".join(full_command))
