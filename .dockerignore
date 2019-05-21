@@ -21,6 +21,16 @@
 /config/terraform/scripts/cloudwatch_rds_alarm/*
 /config/terraform/scripts/*.zip
 
+!/config/terraform/scripts/index_searchapi/*.py
+!/config/terraform/scripts/index_searchapi/*.txt
+!/config/terraform/scripts/index_searchapi/*.cfg
+!/config/terraform/scripts/publish_articles/*.py
+!/config/terraform/scripts/publish_articles/*.txt
+!/config/terraform/scripts/publish_articles/*.cfg
+!/config/terraform/scripts/cloudwatch_rds_alarm/*.py
+!/config/terraform/scripts/cloudwatch_rds_alarm/*.txt
+!/config/terraform/scripts/cloudwatch_rds_alarm/*.cfg
+
 /scripts/pyshare/auth0/auth0_management_secrets.env
 config/terraform/environment/.terraform
 /scripts/pyshare/auth0/auth0_management_secrets.json

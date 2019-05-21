@@ -45,7 +45,15 @@ RUN curl -L https://amazon-eks.s3-us-west-2.amazonaws.com/1.12.7/2019-03-27/bin/
 
 # Install helm
 RUN curl -L https://raw.githubusercontent.com/helm/helm/master/scripts/get | bash
+RUN helm init --client-only
+# Install helm plugin
+RUN helm plugin install https://github.com/chartmuseum/helm-push
 
+# Install terraform
+RUN curl -L https://releases.hashicorp.com/terraform/0.11.11/terraform_0.11.11_linux_amd64.zip | unzip -
+RUN mv /terraform /usr/bin/terraform
+
+RUN chmod +x /usr/bin/terraform
 RUN chmod +x /usr/bin/kubectl
 RUN chmod +x /usr/bin/aws-iam-authenticator
 
@@ -68,6 +76,5 @@ RUN KUBECONFIG=$(cat kubeconfigs | paste -sd ":" -) kubectl config view --raw > 
 
 
 
-# TODO: Finn en måte å mounte docker api cross platform
 # TODO: Finn en måte å mounte releases cross platform(?)
 # TODO: Kan vi få til autocompletion?

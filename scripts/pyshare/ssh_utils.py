@@ -265,7 +265,6 @@ class PortForward:
 
     def __enter__(self):
         self.p = Pods(self.env).port_forward(self.local_bind_port, self.pod_name, self.pod_port)
-        self.status = self.p.stdout.read(70)
         while not self.__check_socket_open():
             sleep(0.3)
         return self

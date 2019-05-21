@@ -598,6 +598,8 @@ def _prepare_databases(env_name):
             user_password = password_with_length(15)
             component_name = db_name
 
+            info_message(f"Preparing database for '{component_name}'")
+
             db_host = re.sub(":\d+$", "", db_details["host"])  # strip port from hostname
             with PortForward(env_name, db_host, db_details["port"], 9000) as tunnel:
                 database = Database(tunnel.local_bind_address, tunnel.local_bind_port, db_details["database"],

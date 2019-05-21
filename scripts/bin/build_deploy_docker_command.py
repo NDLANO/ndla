@@ -34,19 +34,19 @@ def linux_ops():
 
 
 def wsl_ops():
-    # TODO:
+    # TODO: Write and test on WSL
     print("Building docker command for WSL...", file=sys.stderr)
     return []
 
 
 def macos_ops():
-    # TODO:
+    # TODO: Write and test on macOS
     print("Building docker command for macOS...", file=sys.stderr)
     return []
 
 
 def windows_ops():
-    # TODO:
+    # TODO: Don't know if we want this if we support windows through WSL
     print("You are running in an unrecognized windows environment. We suggest trying WSL for this script.")
     return []
 
