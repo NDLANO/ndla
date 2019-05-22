@@ -9,6 +9,7 @@ os_name = platform.system()
 container_name, docker_image = sys.argv[1:]
 crossplatform_command_prefix = [
     "docker", "run",
+    "--rm",
     "--env", "AWS_DEFAULT_REGION",
     "--env", "AWS_ACCESS_KEY_ID",
     "--env", "AWS_SECRET_ACCESS_KEY",
@@ -28,21 +29,29 @@ def linux_ops():
     print("Building docker command for Linux...", file=sys.stderr)
     return [
         "--volume", "/var/run/docker.sock:/var/run/docker.sock:ro",
-        "--volume", f"{os.environ['SSH_AUTH_SOCK']}:/ssh-agent:ro",
+        "--volume", f"{os.environ['SSH_AUTH_SOCK']}:/ssh-agent:ro",  # On linux we can forward the ssh agent socket
         "--env", "SSH_AUTH_SOCK=/ssh-agent",
+        "--env", "SSH_AUTH_SOCK=/ssh-agent",
+        "--volume", f"{os.environ['NDLA_HOME']}:/ndla",
+        "--volume", f"{os.environ['HOME']}/.ivy2:/root/.ivy2"
     ]
 
 
 def wsl_ops():
-    # TODO: Write and test on WSL
     print("Building docker command for WSL...", file=sys.stderr)
-    return []
+    return [
+        "--volume", f"{os.environ['SSH_AUTH_SOCK']}:/ssh-agent:ro",  # TODO: Test if forwarding ssh agent socket works on wsl
+        "--volume", f"{os.environ['HOME']}/.ivy2:/root/.ivy2"  # TODO: Test if $HOME works as expected on wsl when mounting
+    ]
 
 
 def macos_ops():
-    # TODO: Write and test on macOS
     print("Building docker command for macOS...", file=sys.stderr)
-    return []
+    return [
+        "--volume", "/var/run/docker.sock:/var/run/docker.sock:ro",
+        "--volume", f"{os.environ['HOME']}/.ssh:/root/.ssh"  # Since mac does not support forwarding ssh-agent socket, we simply mount the entire .ssh folder
+        "--volume", f"{os.environ['HOME']}/.ivy2:/root/.ivy2"  # TODO: Test if $HOME works as expected on wsl when mounting
+    ]
 
 
 def windows_ops():

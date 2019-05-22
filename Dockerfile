@@ -26,7 +26,8 @@ RUN apk add python3 \
             bash \
             bash-doc \
             bash-completion \
-            openssh-client
+            openssh-client \
+            openjdk8
 
 # Adds entrypoint with ndla-init
 ADD entry.sh /opt/entry.sh
@@ -34,6 +35,7 @@ RUN chmod +x /opt/entry.sh
 ENTRYPOINT ["/opt/entry.sh"]
 
 # Install python dependencies
+RUN pip3 install --upgrade pip
 COPY ./scripts/pyshare/requirements.txt /
 RUN pip3 install -r /requirements.txt
 
@@ -44,7 +46,8 @@ RUN curl -L https://storage.googleapis.com/kubernetes-release/release/$(curl -s 
 RUN curl -L https://amazon-eks.s3-us-west-2.amazonaws.com/1.12.7/2019-03-27/bin/linux/amd64/aws-iam-authenticator > /usr/bin/aws-iam-authenticator
 
 # Install helm
-RUN curl -L https://raw.githubusercontent.com/helm/helm/master/scripts/get | bash
+RUN curl -L https://storage.googleapis.com/kubernetes-helm/helm-v2.13.1-linux-amd64.tar.gz > /tmp/helm.tar.gz
+RUN tar xvzf /tmp/helm.tar.gz -C /tmp/ && mv /tmp/linux-amd64/helm /usr/bin
 RUN helm init --client-only
 # Install helm plugin
 RUN helm plugin install https://github.com/chartmuseum/helm-push
@@ -53,28 +56,38 @@ RUN helm plugin install https://github.com/chartmuseum/helm-push
 RUN curl -L https://releases.hashicorp.com/terraform/0.11.11/terraform_0.11.11_linux_amd64.zip | unzip -
 RUN mv /terraform /usr/bin/terraform
 
+# Install sbt
+COPY ./config/sbt_credentials_plugin /root/.sbt/1.0/plugins/credentials.sbt
+COPY ./config/sbt_credentials /root/.sbt/.credentials
+COPY ./config/sbt_repositories /root/.sbt/repositories
+RUN curl -L https://piccolo.link/sbt-1.2.8.tgz > /opt/sbt.tgz
+RUN tar xvf /opt/sbt.tgz -C /opt/
+ENV PATH="/opt/sbt/bin:${PATH}"
+
+# Workaround for timezone mismatch which causes some sbt tests to fail
+ENV SBT_OPTS="-Duser.timezone=CET"
+
 RUN chmod +x /usr/bin/terraform
+RUN chmod +x /usr/bin/helm
 RUN chmod +x /usr/bin/kubectl
 RUN chmod +x /usr/bin/aws-iam-authenticator
 
 RUN mkdir -p /ndla/deploy
 RUN mkdir -p ~/.kube
 RUN mkdir -p /tmp/.ssh
+RUN mkdir -p /ndla
 
 # Copy deploy repository
-COPY . /ndla/deploy
+COPY . /ndla-deploy
 
+# Setting up nexus repo for sbt
+ENV NEXUS_HOST="https://nexus.knowit.no/nexus/"
 
 # Find kubeconfig files in repository
-RUN for config in `find /ndla/deploy -name "kubeconfig*eks-cluster"`; do \
+RUN for config in `find /ndla-deploy -name "kubeconfig*eks-cluster"`; do \
       echo $config >> /kubeconfigs; \
     done
 
 # Write a merged version of the kube configs to ~/.kube/config
 RUN KUBECONFIG=$(cat kubeconfigs | paste -sd ":" -) kubectl config view --raw > ~/.kube/config
 
-
-
-
-# TODO: Finn en måte å mounte releases cross platform(?)
-# TODO: Kan vi få til autocompletion?

@@ -279,7 +279,6 @@ def _prepare_and_push_helm_chart(component_name, release_version):
         return
 
     helm = Helm(settings.chart_repo_environment, verbose=True)
-    helm.add_repositories_if_missing()
 
     latest_version: List[int] = _get_latest_chart_version(component_name) or [0, 0, 0]
     latest_version[-1] += 1

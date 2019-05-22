@@ -43,6 +43,7 @@ class Helm:
     def __init__(self, env, verbose=False):
         self.env = env
         self.verbose = verbose
+        self.add_repositories_if_missing(True)
 
     def __get_repo_dict(self):
         cmd = self.__build_command("repo list")
@@ -59,27 +60,31 @@ class Helm:
 
         return repos
 
-    def add_repositories_if_missing(self):
+    def add_repositories_if_missing(self, quiet=False):
         installed_repos = self.__get_repo_dict()
         missing_repositories = [repo for repo in required_repositories if repo.name not in installed_repos]
 
         if len(missing_repositories) > 0:
-            warning_message(
-                "Helm repositories '{}' are missing.".format(", ".join([repo.name for repo in missing_repositories])))
-            if confirm("Would you like this script to attempt to install missing repositories?", default=True):
-                for repo in missing_repositories:
-                    info_message(f"Adding repository '{repo.name}' with url '{repo.url}' {repo.description}")
+            if not quiet:
+                warning_message(
+                    "Helm repositories '{}' are missing.".format(
+                        ", ".join([repo.name for repo in missing_repositories])))
+                if not confirm("Would you like this script to attempt to install missing repositories?", default=True):
+                    return
 
-                    cmdargs = f"repo add {repo.name} {repo.url}"
-                    if repo.username and repo.password:
-                        cmdargs += f" --username {repo.username} --password {repo.password}"
-                    cmd = self.__build_command(cmdargs)
+            for repo in missing_repositories:
+                info_message(f"Adding repository '{repo.name}' with url '{repo.url}' {repo.description}")
 
-                    p = Popen(cmd)
-                    if p.wait() != 0:
-                        error_message(f"Failed adding '{repo.name}' repository. See previous output.")
-                    else:
-                        milestone_message(f"Successfully added '{repo.name}'' repository.")
+                cmdargs = f"repo add {repo.name} {repo.url}"
+                if repo.username and repo.password:
+                    cmdargs += f" --username {repo.username} --password {repo.password}"
+                cmd = self.__build_command(cmdargs)
+
+                p = Popen(cmd)
+                if p.wait() != 0:
+                    error_message(f"Failed adding '{repo.name}' repository. See previous output.")
+                else:
+                    milestone_message(f"Successfully added '{repo.name}'' repository.")
 
     def __build_command(self, args):
         cmd = f"helm --kube-context {self.env} {args}"

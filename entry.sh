@@ -1,4 +1,9 @@
 #!/bin/bash
+
+# -------------------------------------------------------------
+# This file is used when the repository is started from docker.
+# -------------------------------------------------------------
+
 set -e
 export TERM=xterm
 eval "$(/ndla/deploy/scripts/bin/ndla init -)"
