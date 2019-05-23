@@ -6,13 +6,14 @@ import os
 
 os_name = platform.system()
 
-container_name, docker_image = sys.argv[1:]
+container_name, docker_image, docker_network = sys.argv[1:]
 crossplatform_command_prefix = [
     "docker", "run",
     "--rm",
     "--env", "AWS_DEFAULT_REGION",
     "--env", "AWS_ACCESS_KEY_ID",
     "--env", "AWS_SECRET_ACCESS_KEY",
+    "--network", docker_network,
     "--name", container_name,
     "--interactive",
     "--tty",

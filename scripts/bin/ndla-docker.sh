@@ -3,6 +3,7 @@
 
 # Init NDLA autocompletion
 source "$NDLA_DEPLOY/scripts/completions/ndla.bash"
+NDLA_NETWORK="local_ndla-network"
 
 function ndla {
   export DOCKER_IMAGE_NAME="ndladeploy"
@@ -36,11 +37,16 @@ function ndla {
   fi
 
   if [[ $(docker inspect -f '{{.State.Running}}' ${CONTAINER_NAME} 2>/dev/null) != "true" ]]; then
+    if ! docker network inspect $NDLA_NETWORK > /dev/null 2>&1; then
+      echo "Network $NDLA_NETWORK not found. Creating..."
+      docker network create $NDLA_NETWORK
+    fi
+
     # Docker container is not running, so we need to start it
     echo "Deploy container \"$CONTAINER_NAME\" not running, starting..."
 
     # Calling docker for easier os handling
-    $(python $NDLA_DEPLOY/scripts/bin/build_deploy_docker_command.py $CONTAINER_NAME $DOCKER_IMAGE)
+    $(python $NDLA_DEPLOY/scripts/bin/build_deploy_docker_command.py $CONTAINER_NAME $DOCKER_IMAGE $NDLA_NETWORK)
   fi
 
   docker exec --interactive --tty $CONTAINER_NAME /opt/entry.sh ndla $@
