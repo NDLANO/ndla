@@ -56,11 +56,11 @@ if [ -z "$print" ]; then
 fi
 
 echo "export PATH=\"\${PATH}:${_NDLA_ROOT}/bin\""
-echo "source ${_NDLA_ROOT}/bin/ndla-docker.sh"
+echo "source ${_NDLA_ROOT}/docker/docker_func.sh"
 
 case "$shell" in
 bash | zsh )
-  echo "source \"$root/completions/ndla.${shell}\""
+  echo "source \"$root/completions/ndlao.${shell}\""
   ;;
 esac
 

@@ -46,7 +46,7 @@ function ndla {
     echo "Deploy container \"$CONTAINER_NAME\" not running, starting..."
 
     # Calling docker for easier os handling
-    $(python $NDLA_DEPLOY/scripts/bin/build_deploy_docker_command.py $CONTAINER_NAME $DOCKER_IMAGE $NDLA_NETWORK)
+    $(python $NDLA_DEPLOY/scripts/docker/build_deploy_docker_command.py $CONTAINER_NAME $DOCKER_IMAGE $NDLA_NETWORK)
   fi
 
   docker exec --interactive --tty $CONTAINER_NAME /opt/entry.sh ndla $@
