@@ -56,6 +56,7 @@ if [ -z "$print" ]; then
 fi
 
 echo "export PATH=\"\${PATH}:${_NDLA_ROOT}/bin\""
+echo "source ${_NDLA_ROOT}/bin/ndla-docker.sh"
 
 case "$shell" in
 bash | zsh )
@@ -86,9 +87,9 @@ EOS
 # fix both cases here by letting zsh have a function, and bash have its alias.
 case "$shell" in
 bash )
-  echo "alias ndla=_ndla_wrapper"
+  echo "alias ndlao=_ndla_wrapper"
   ;;
 zsh )
-  echo "ndla=_ndla_wrapper"
+  echo "ndlao=_ndla_wrapper"
   ;;
 esac

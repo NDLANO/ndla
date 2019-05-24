@@ -125,6 +125,9 @@ module "eks" {
     autoscaling_enabled = true
     protect_from_scale_in = true
     key_name = "${aws_key_pair.worker_node_key_pair.key_name}"
+
+    # https://github.com/awslabs/amazon-eks-ami/issues/79 <- This happened once. The kubelet_extra_args are a workaround to reserve memory for the kubelet on worker nodes.
+    kubelet_extra_args = "--kube-reserved memory=0.3Gi,ephemeral-storage=1Gi --system-reserved memory=0.2Gi,ephemeral-storage=1Gi --eviction-hard memory.available<200Mi,nodefs.available<10%"
   }]
 }
 
