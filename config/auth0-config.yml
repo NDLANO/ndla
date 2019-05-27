@@ -449,6 +449,35 @@ clients:
             - read:users
             - read:user_idp_tokens
 
+  learningpath-api:
+    name: learningpath-api
+    description: Client for learningpath-api used during V9 migration.
+    app_type: non_interactive
+    token_endpoint_auth_method: client_secret_post
+    jwt_lifetime_seconds: 36000
+    jwt_alg: HS256
+    grant_types:
+      - client_credentials
+    grants:
+      prod:
+        - grant_api: ndla_system
+        - grant_api: https://ndla.eu.auth0.com/api/v2/
+          scope:
+            - read:users
+            - read:user_idp_tokens
+      staging:
+        - grant_api: ndla_system
+        - grant_api: https://ndla-staging.eu.auth0.com/api/v2/
+          scope:
+            - read:users
+            - read:user_idp_tokens
+      test:
+        - grant_api: ndla_system
+        - grant_api: https://ndla-test.eu.auth0.com/api/v2/
+          scope:
+            - read:users
+            - read:user_idp_tokens
+
   learningpath-frontend:
     name: learningpath-frontend
     description: Client for learningpath-frontend without personal auth
