@@ -41,13 +41,17 @@ RUN pip3 install -r /requirements.txt
 
 # Install kubectl
 RUN curl -L https://storage.googleapis.com/kubernetes-release/release/$(curl -s https://storage.googleapis.com/kubernetes-release/release/stable.txt)/bin/linux/amd64/kubectl > /usr/bin/kubectl
+RUN chmod +x /usr/bin/kubectl
+RUN mkdir -p ~/.kube
 
 # Install aws-iam-authenticator
 RUN curl -L https://amazon-eks.s3-us-west-2.amazonaws.com/1.12.7/2019-03-27/bin/linux/amd64/aws-iam-authenticator > /usr/bin/aws-iam-authenticator
+RUN chmod +x /usr/bin/aws-iam-authenticator
 
 # Install helm
 RUN curl -L https://storage.googleapis.com/kubernetes-helm/helm-v2.13.1-linux-amd64.tar.gz > /tmp/helm.tar.gz
 RUN tar xvzf /tmp/helm.tar.gz -C /tmp/ && mv /tmp/linux-amd64/helm /usr/bin
+RUN chmod +x /usr/bin/helm
 RUN helm init --client-only
 # Install helm plugin
 RUN helm plugin install https://github.com/chartmuseum/helm-push
@@ -55,6 +59,11 @@ RUN helm plugin install https://github.com/chartmuseum/helm-push
 # Install terraform
 RUN curl -L https://releases.hashicorp.com/terraform/0.11.11/terraform_0.11.11_linux_amd64.zip | unzip -
 RUN mv /terraform /usr/bin/terraform
+RUN chmod +x /usr/bin/terraform
+
+# Install linkerd cli
+RUN curl -L https://github.com/linkerd/linkerd2/releases/download/stable-2.3.0/linkerd2-cli-stable-2.3.0-linux > /usr/bin/linkerd
+RUN chmod +x /usr/bin/linkerd
 
 # Install sbt
 COPY ./config/sbt_credentials_plugin /root/.sbt/1.0/plugins/credentials.sbt
@@ -67,13 +76,7 @@ ENV PATH="/opt/sbt/bin:${PATH}"
 # Workaround for timezone mismatch which causes some sbt tests to fail
 ENV SBT_OPTS="-Duser.timezone=CET"
 
-RUN chmod +x /usr/bin/terraform
-RUN chmod +x /usr/bin/helm
-RUN chmod +x /usr/bin/kubectl
-RUN chmod +x /usr/bin/aws-iam-authenticator
-
 RUN mkdir -p /ndla/deploy
-RUN mkdir -p ~/.kube
 RUN mkdir -p /tmp/.ssh
 RUN mkdir -p /ndla
 

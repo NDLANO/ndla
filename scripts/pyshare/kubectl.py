@@ -30,12 +30,27 @@ class Kubectl(object):
 
         status = json.loads(p.stdout.read())
         name = status["metadata"]["name"]
-        for _ in range(10):
+        for _ in range(100):
             for pod in Pods(self.context).get():
                 if pod["name"] == name and pod["ready"]:
                     return pod["name"]
             time.sleep(0.1)
         raise Exception("Timed out while waiting for pod to start")
+
+    def apply_raw(self, apply_string):
+        with tempfile.NamedTemporaryFile(suffix=".yml") as tmp:
+            tmp.write(bytes(apply_string, "utf-8"))
+            tmp.flush()
+
+            info_message(f"Kubectl: Applying raw temporary file {tmp.name}")
+
+            cmd = self._build_command("apply -f {filename}".format(filename=tmp.name))
+            p = Popen(cmd, stdout=PIPE)
+            if p.wait() != 0:
+                print("kubectl: failed to apply object: {}".format(p.stdout.read() + p.stderr.read()))
+                return False
+
+            return True
 
     def apply(self, apply_object):
         with tempfile.NamedTemporaryFile(suffix=".json") as tmp:
@@ -43,7 +58,7 @@ class Kubectl(object):
             tmp.flush()
 
             name = apply_object.get("metadata", {}).get("name", "unknown")
-            info_message(f"Applying object {name}")
+            info_message(f"Kubectl: Applying object {name}")
 
             cmd = self._build_command("apply -f {filename}".format(filename=tmp.name))
             p = Popen(cmd, stdout=PIPE)
