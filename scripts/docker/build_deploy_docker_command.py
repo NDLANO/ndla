@@ -30,8 +30,8 @@ def linux_ops():
     print("Building docker command for Linux...", file=sys.stderr)
     return [
         "--volume", "/var/run/docker.sock:/var/run/docker.sock:ro",
-	# On linux we can forward the ssh agent socket
-        "--volume", "{}:/ssh-agent:ro".format(os.environ['SSH_AUTH_SOCK']),  
+        # On linux we can forward the ssh agent socket
+        "--volume", "{}:/ssh-agent:ro".format(os.environ['SSH_AUTH_SOCK']),
         "--env", "SSH_AUTH_SOCK=/ssh-agent",
         "--volume", "{}:/ndla".format(os.environ['NDLA_HOME']),
         "--volume", "{}/.ivy2:/root/.ivy2".format(os.environ['HOME']),
@@ -57,8 +57,8 @@ def macos_ops():
         "--volume", "/var/run/docker.sock:/var/run/docker.sock",
         "--volume", "{}/.ivy2:/root/.ivy2".format(os.environ['HOME']),
         "--volume", "{}:/ndla".format(os.environ['NDLA_HOME']),
-	# Mounting entire .ssh folder since mac doesn't support mounting ssh-agent socket.
-        "--volume", "{}/.ssh:/tmp/.ssh".format(os.environ['HOME']) 
+        # Mounting entire .ssh folder since mac doesn't support mounting ssh-agent socket.
+        "--volume", "{}/.ssh:/tmp/.ssh".format(os.environ['HOME'])
     ]
 
 

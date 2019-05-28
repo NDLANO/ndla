@@ -39,6 +39,8 @@ RUN pip3 install --upgrade pip
 COPY ./scripts/pyshare/requirements.txt /
 RUN pip3 install -r /requirements.txt
 
+RUN pip install docker-compose
+
 # Install kubectl
 RUN curl -L https://storage.googleapis.com/kubernetes-release/release/$(curl -s https://storage.googleapis.com/kubernetes-release/release/stable.txt)/bin/linux/amd64/kubectl > /usr/bin/kubectl
 RUN chmod +x /usr/bin/kubectl
