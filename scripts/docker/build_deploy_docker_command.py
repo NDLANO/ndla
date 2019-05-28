@@ -30,11 +30,12 @@ def linux_ops():
     print("Building docker command for Linux...", file=sys.stderr)
     return [
         "--volume", "/var/run/docker.sock:/var/run/docker.sock:ro",
-        "--volume", f"{os.environ['SSH_AUTH_SOCK']}:/ssh-agent:ro",  # On linux we can forward the ssh agent socket
+	# On linux we can forward the ssh agent socket
+        "--volume", "{}:/ssh-agent:ro".format(os.environ['SSH_AUTH_SOCK']),  
         "--env", "SSH_AUTH_SOCK=/ssh-agent",
-        "--volume", f"{os.environ['NDLA_HOME']}:/ndla",
-        "--volume", f"{os.environ['HOME']}/.ivy2:/root/.ivy2",
-        "--volume", f"{os.environ['HOME']}/.ssh:/root/.ssh"
+        "--volume", "{}:/ndla".format(os.environ['NDLA_HOME']),
+        "--volume", "{}/.ivy2:/root/.ivy2".format(os.environ['HOME']),
+        "--volume", "{}/.ssh:/tmp/.ssh".format(os.environ['HOME'])
     ]
 
 
@@ -43,9 +44,9 @@ def wsl_ops():
     return [
         "--env", "DOCKER_HOST=tcp://host.docker.internal:2375",
         # On wsl the only way to access docker is to expose the windows docker as tcp. # TODO: Test this, probably fine.
-        "--volume", f"{os.environ['SSH_AUTH_SOCK']}:/ssh-agent:ro",
+        "--volume", "{}:/ssh-agent:ro".format(os.environ['SSH_AUTH_SOCK']),
         # TODO: Test if forwarding ssh agent socket works on wsl. Probably not
-        "--volume", f"{os.environ['HOME']}/.ivy2:/root/.ivy2"
+        "--volume", "{}/.ivy2:/root/.ivy2".format(os.environ['HOME'])
         # TODO: Test if $HOME works as expected on wsl when mounting. Probably not
     ]
 
@@ -53,9 +54,11 @@ def wsl_ops():
 def macos_ops():
     print("Building docker command for macOS...", file=sys.stderr)
     return [
-        "--volume", "/var/run/docker.sock:/var/run/docker.sock:ro",
-        "--volume", f"{os.environ['HOME']}/.ssh:/root/.ssh"  # Since mac does not support forwarding ssh-agent socket, we simply mount the entire .ssh folder
-        "--volume", f"{os.environ['HOME']}/.ivy2:/root/.ivy2"
+        "--volume", "/var/run/docker.sock:/var/run/docker.sock",
+        "--volume", "{}/.ivy2:/root/.ivy2".format(os.environ['HOME']),
+        "--volume", "{}:/ndla".format(os.environ['NDLA_HOME']),
+	# Mounting entire .ssh folder since mac doesn't support mounting ssh-agent socket.
+        "--volume", "{}/.ssh:/tmp/.ssh".format(os.environ['HOME']) 
     ]
 
 
