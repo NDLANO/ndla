@@ -451,7 +451,7 @@ clients:
 
   learningpath-api:
     name: learningpath-api
-    description: Client for learningpath-api used during V9 migration.
+    description: Client for learningpath-api used during V11 migration.
     app_type: non_interactive
     token_endpoint_auth_method: client_secret_post
     jwt_lifetime_seconds: 36000
