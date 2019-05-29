@@ -14,5 +14,5 @@ module "index_search_api_function" {
   subnet_ids = ["${aws_subnet.private_a.id}", "${aws_subnet.private_b.id}"]
   security_group_ids = ["${module.search-api-component.instance_security_group_id}"]
 
-  schedule_expression = "rate(20 minutes)"
+  schedule_expression = "cron(00 06 ? * * *)"
 }
