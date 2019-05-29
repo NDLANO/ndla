@@ -116,14 +116,14 @@ class Rules:
                 for email in role_spec.emails:
                     user_roles = user_structure.get(email, [])
                     user_roles += role_spec.roles
-                    user_structure[email] = list(set(user_roles))
+                    user_structure[email] = sorted(list(set(user_roles)))
 
             role_list = []
-            for user in list(user_structure.keys()):
+
+            for user in sorted(list(user_structure.keys())):
                 role_list.append("{email: '%s', roles: %s}" % (user, str(user_structure[user])))
 
             rule.script = rule.script.replace("// Inserting generated list from role definitions here", ',\n      '.join(role_list))
-
 
     def __explode_roles(self, roles):
         exploded_roles = []
