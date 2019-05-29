@@ -14,7 +14,7 @@ function ndla {
     export DOCKER_IMAGE="$DOCKER_IMAGE_NAME:$COMMIT_SHA-dirty"
     export CONTAINER_NAME="ndla-deploy-$COMMIT_SHA-container-dirty"
 
-    if [[ -z "$NDLA_ALLOW_DIRTY" ]]; then
+    if [[ ! "$NDLA_ALLOW_DIRTY" = true ]]; then
       echo "Deploy repo is dirty, forcing rebuild..."
       echo "Use 'export NDLA_ALLOW_DIRTY=true' to allow caching dirty deploy repository..."
 

@@ -35,7 +35,8 @@ def linux_ops():
         "--env", "SSH_AUTH_SOCK=/ssh-agent",
         "--volume", "{}:/ndla".format(os.environ['NDLA_HOME']),
         "--volume", "{}/.ivy2:/root/.ivy2".format(os.environ['HOME']),
-        "--volume", "{}/.ssh:/tmp/.ssh".format(os.environ['HOME'])
+        "--volume", "{}/.ssh:/tmp/.ssh".format(os.environ['HOME']),
+        "--volume", "{}/.gnupg:/tmp/.gnupg".format(os.environ['HOME'])
     ]
 
 
@@ -46,8 +47,10 @@ def wsl_ops():
         # On wsl the only way to access docker is to expose the windows docker as tcp. # TODO: Test this, probably fine.
         "--volume", "{}:/ssh-agent:ro".format(os.environ['SSH_AUTH_SOCK']),
         # TODO: Test if forwarding ssh agent socket works on wsl. Probably not
-        "--volume", "{}/.ivy2:/root/.ivy2".format(os.environ['HOME'])
+        "--volume", "{}/.ivy2:/root/.ivy2".format(os.environ['HOME']),
         # TODO: Test if $HOME works as expected on wsl when mounting. Probably not
+        "--volume", "{}/.gnupg:/tmp/.gnupg".format(os.environ['HOME']),
+        "--volume", "{}/.ssh:/tmp/.ssh".format(os.environ['HOME'])
     ]
 
 
@@ -57,8 +60,9 @@ def macos_ops():
         "--volume", "/var/run/docker.sock:/var/run/docker.sock",
         "--volume", "{}/.ivy2:/root/.ivy2".format(os.environ['HOME']),
         "--volume", "{}:/ndla".format(os.environ['NDLA_HOME']),
-        # Mounting entire .ssh folder since mac doesn't support mounting ssh-agent socket.
-        "--volume", "{}/.ssh:/tmp/.ssh".format(os.environ['HOME'])
+        # Mounting entire config folders since mac doesn't support mounting sockets.
+        "--volume", "{}/.ssh:/tmp/.ssh".format(os.environ['HOME']),
+        "--volume", "{}/.gnupg:/tmp/.gnupg".format(os.environ['HOME'])
     ]
 
 

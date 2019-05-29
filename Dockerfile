@@ -27,7 +27,8 @@ RUN apk add python3 \
             bash-doc \
             bash-completion \
             openssh-client \
-            openjdk8
+            openjdk8 \
+            gnupg
 
 # Adds entrypoint with ndla-init
 ADD entry.sh /opt/entry.sh
@@ -77,6 +78,9 @@ ENV PATH="/opt/sbt/bin:${PATH}"
 
 # Workaround for timezone mismatch which causes some sbt tests to fail
 ENV SBT_OPTS="-Duser.timezone=CET"
+
+# Install blackbox
+RUN git clone https://github.com/StackExchange/blackbox.git /tmp/blackbox && mv /tmp/blackbox/bin/* /usr/bin/
 
 RUN mkdir -p /ndla/deploy
 RUN mkdir -p /tmp/.ssh

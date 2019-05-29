@@ -12,4 +12,8 @@ eval "$(/ndla/deploy/scripts/bin/ndla init -)"
 cp -R /tmp/.ssh /root/
 chmod -R 700 /root/.ssh
 
+# Handle gpg config for all platforms
+cp -R /tmp/.gnupg /root/
+chmod -R 700 /root/.gnupg
+
 exec "$@"
