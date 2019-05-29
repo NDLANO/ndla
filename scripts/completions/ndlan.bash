@@ -1,14 +1,14 @@
-_ndlao() {
+_ndlan() {
   COMPREPLY=()
   local word="${COMP_WORDS[COMP_CWORD]}"
 
   if [ "$COMP_CWORD" -eq 1 ]; then
-    COMPREPLY=( $(compgen -W "$(ndlao commands)" -- "$word") )
+    COMPREPLY=( $(compgen -W "$(ndlan commands)" -- "$word") )
   else
     local command="${COMP_WORDS[@]:1:${#COMP_WORDS[@]}-2}"
-    local completions="$(ndlao completions $command)"
+    local completions="$(ndlan completions $command)"
     COMPREPLY=( $(compgen -W "$completions" -- "$word") )
   fi
 }
 
-complete -F _ndlao ndlao
+complete -F _ndlan ndlan

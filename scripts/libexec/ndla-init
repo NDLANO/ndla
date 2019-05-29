@@ -60,7 +60,7 @@ echo "source ${_NDLA_ROOT}/docker/docker_func.sh"
 
 case "$shell" in
 bash | zsh )
-  echo "source \"$root/completions/ndlao.${shell}\""
+  echo "source \"$root/completions/ndlan.${shell}\""
   ;;
 esac
 
@@ -87,9 +87,9 @@ EOS
 # fix both cases here by letting zsh have a function, and bash have its alias.
 case "$shell" in
 bash )
-  echo "alias ndlao=_ndla_wrapper"
+  echo "alias ndlan=_ndla_wrapper"
   ;;
 zsh )
-  echo "ndlao=_ndla_wrapper"
+  echo "ndlan=_ndla_wrapper"
   ;;
 esac
