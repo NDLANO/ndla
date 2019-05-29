@@ -2,9 +2,10 @@ import json
 import re
 
 import yaml
+import sys
 
 from .. import ndla_settings as settings
-from ..ndla_utils import warning_message, info_message, milestone_message
+from ..ndla_utils import warning_message, info_message, milestone_message, unified_diff
 
 
 class RuleDetail:
@@ -187,6 +188,9 @@ class Rules:
 
     def __print_discrepancy(self, value, specified, registered):
         print(("{} misconfigured.\nRegistered value: \n{}\nSpecified value: \n{}".format(value, registered, specified)))
+        print("Registered / Specified diff:")
+        d = unified_diff(registered.splitlines(keepends=True), specified.splitlines(keepends=True), value)
+        sys.stdout.writelines(d)
 
     def __corresponding_registered_rule(self, rule):
         registered_rule = [reg_rule for reg_rule in self.registered_rules if reg_rule.get("name") == rule.name]
