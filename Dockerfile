@@ -2,11 +2,11 @@ FROM python:3-alpine
 
 ENV NDLA_ENVIRONMENT "local"
 ENV NDLA_HOME "/ndla"
-ENV NDLA_DEPLOY "/ndla/deploy"
+ENV NDLA_DEPLOY "/ndla-deploy"
 
 # Lets use bash rather than ash so autocompletion in the container works too
 RUN sed -i 's/\/bin\/ash/\/bin\/bash/' /etc/passwd
-RUN echo 'eval "$(/ndla/deploy/scripts/bin/ndla init -)"' > ~/.profile
+RUN echo 'eval "$($NDLA_DEPLOY/scripts/bin/ndla init -)"' > ~/.profile
 
 # Install dependencies from repositories
 RUN apk update

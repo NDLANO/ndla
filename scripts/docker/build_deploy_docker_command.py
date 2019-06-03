@@ -3,6 +3,8 @@ from __future__ import print_function
 import platform
 import sys
 import os
+import subprocess
+import shutil
 
 os_name = platform.system()
 
@@ -42,15 +44,46 @@ def linux_ops():
 
 def wsl_ops():
     print("Building docker command for WSL...", file=sys.stderr)
+
+    # Since wsl doesn't support mounting from inside linux we need a local folder path
+    temp_dir = "/mnt/c/Windows/Temp/ndladocker"
+
+    if os.path.exists(temp_dir):
+        shutil.rmtree(temp_dir)
+    os.mkdir(temp_dir)
+
+    ssh_home = "{}/.ssh".format(os.environ['HOME'])
+    ivy2_home = "{}/.ivy2".format(os.environ['HOME'])
+    gnupg_home = "{}/.gnupg".format(os.environ['HOME'])
+
+    try:
+        shutil.copytree(ssh_home, os.path.join(temp_dir, "tmpSSH"))
+    except FileNotFoundError:
+        os.mkdir(os.path.join(temp_dir, "tmpSSH"))
+    try:
+        shutil.copytree(ivy2_home, os.path.join(temp_dir, "tmpIVY2"))
+    except FileNotFoundError:
+        os.mkdir(os.path.join(temp_dir, "tmpIVY2"))
+    try:
+        shutil.copytree(gnupg_home, os.path.join(temp_dir, "tmpGNUPG"))
+    except FileNotFoundError:
+        os.mkdir(os.path.join(temp_dir, "tmpGNUPG"))
+
+    try:
+        ndlahome = subprocess.check_output(["readlink", "-f", os.environ["NDLA_HOME"]])
+        ndlahome = str(ndlahome, 'utf-8').rstrip().replace("/mnt/", "/")
+    except subprocess.CalledProcessError:
+        print("Something went wrong when attempting to find $NDLA_HOME. Is it set to the correct directory/symlink?")
+        sys.exit(1)
+
+    temp_dir_dockerformat = temp_dir.replace("/mnt/", "/")  # Since the docker daemon isn't actually running in wsl it expects '/c/...' paths
+
     return [
         "--env", "DOCKER_HOST=tcp://host.docker.internal:2375",
-        # On wsl the only way to access docker is to expose the windows docker as tcp. # TODO: Test this, probably fine.
-        "--volume", "{}:/ssh-agent:ro".format(os.environ['SSH_AUTH_SOCK']),
-        # TODO: Test if forwarding ssh agent socket works on wsl. Probably not
-        "--volume", "{}/.ivy2:/root/.ivy2".format(os.environ['HOME']),
-        # TODO: Test if $HOME works as expected on wsl when mounting. Probably not
-        "--volume", "{}/.gnupg:/tmp/.gnupg".format(os.environ['HOME']),
-        "--volume", "{}/.ssh:/tmp/.ssh".format(os.environ['HOME'])
+        "--volume", "{}:/ndla".format(ndlahome),
+        "--volume", "{}/tmpIVY2:/root/.ivy2".format(temp_dir_dockerformat),
+        "--volume", "{}/tmpGNUPG:/tmp/.gnupg".format(temp_dir_dockerformat),
+        "--volume", "{}/tmpSSH:/tmp/.ssh".format(temp_dir_dockerformat)
     ]
 
 
