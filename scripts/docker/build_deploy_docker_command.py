@@ -99,12 +99,6 @@ def macos_ops():
     ]
 
 
-def windows_ops():
-    # TODO: Don't know if we want this if we support windows through WSL
-    print("You are running in an unrecognized windows environment. We suggest trying WSL for this script.")
-    return []
-
-
 platform_ops = []
 
 if os_name == "Linux":
@@ -116,7 +110,8 @@ if os_name == "Linux":
 elif os_name == "Darwin":
     platform_ops = macos_ops()
 elif os_name == "Windows":
-    platform_ops = windows_ops()
+    print("You are running in an unsupported windows environment. We suggest trying WSL for this script.")
+    sys.exit(1)
 else:
     print("Unknown os, assuming linux", file=sys.stderr)
     platform_ops = linux_ops()
