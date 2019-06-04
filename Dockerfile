@@ -28,7 +28,8 @@ RUN apk add python3 \
             bash-completion \
             openssh-client \
             openjdk8 \
-            gnupg
+            gnupg \
+            libmagic
 
 # Adds entrypoint with ndla-init
 ADD entry.sh /opt/entry.sh
