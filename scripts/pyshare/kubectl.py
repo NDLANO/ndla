@@ -30,12 +30,27 @@ class Kubectl(object):
 
         status = json.loads(p.stdout.read())
         name = status["metadata"]["name"]
-        for _ in range(10):
+        for _ in range(100):
             for pod in Pods(self.context).get():
                 if pod["name"] == name and pod["ready"]:
                     return pod["name"]
             time.sleep(0.1)
         raise Exception("Timed out while waiting for pod to start")
+
+    def apply_raw(self, apply_string):
+        with tempfile.NamedTemporaryFile(suffix=".yml") as tmp:
+            tmp.write(bytes(apply_string, "utf-8"))
+            tmp.flush()
+
+            info_message(f"Kubectl: Applying raw temporary file {tmp.name}")
+
+            cmd = self._build_command("apply -f {filename}".format(filename=tmp.name))
+            p = Popen(cmd, stdout=PIPE)
+            if p.wait() != 0:
+                print("kubectl: failed to apply object: {}".format(p.stdout.read() + p.stderr.read()))
+                return False
+
+            return True
 
     def apply(self, apply_object):
         with tempfile.NamedTemporaryFile(suffix=".json") as tmp:
@@ -43,7 +58,7 @@ class Kubectl(object):
             tmp.flush()
 
             name = apply_object.get("metadata", {}).get("name", "unknown")
-            info_message(f"Applying object {name}")
+            info_message(f"Kubectl: Applying object {name}")
 
             cmd = self._build_command("apply -f {filename}".format(filename=tmp.name))
             p = Popen(cmd, stdout=PIPE)
@@ -122,7 +137,8 @@ class Pods(Kubectl):
 
     class PortForward:
         def __init__(self, env_name, pod_name, pod_port, local_port=None):
-            selected_pod = next(iter([pod["name"] for pod in Pods(env_name).get() if pod["name"].startswith(pod_name)]), None)
+            selected_pod = next(iter([pod["name"] for pod in Pods(env_name).get() if pod["name"].startswith(pod_name)]),
+                                None)
             if not selected_pod:
                 raise Exception("Could not find any pods with name {}".format(pod_name))
 
@@ -134,7 +150,6 @@ class Pods(Kubectl):
 
         def __enter__(self):
             self.p = Pods(self.env_name).port_forward(self.local_bind_port, self.pod_name, self.pod_port)
-            self.status = self.p.stdout.read(70)
             return self
 
         def __exit__(self, exc_type, exc_val, exc_tb):

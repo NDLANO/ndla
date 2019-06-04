@@ -172,7 +172,7 @@ def _deploy_to_server(component_info, skip_pact_verification):
 
         chart_version = get_helm_chart_version(component_info.environment, component_info.component_name, component_info.tag)
 
-        helm = Helm(component_info.environment, verbose=True)
+        helm = Helm(component_info.environment, verbose=False)
         if helm.component_is_deployed(component_info.component_name):
             helm.upgrade(component_info, chart_version)
         else:

@@ -1,9 +1,9 @@
 boto3
 netaddr
-pyyaml
 termcolor
 pytest
 docker
+pyyaml==3.13
 bunch
 fabric==2.4.0
 GitPython

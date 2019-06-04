@@ -12,6 +12,7 @@ import os
 import subprocess
 import time
 import tempfile
+from ..ndla_boto3 import AWSClient
 from shutil import which
 
 

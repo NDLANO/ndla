@@ -8,6 +8,39 @@ The scripts follows the [sub pattern from 37 signals](https://github.com/basecam
 
 ### Setup environment
 
+#### Setup in docker
+
+To avoid forcing every developer to maintain the dependencies we use in this repository we created a `Dockerfile`.
+Building the docker container is done on your local machine and obviously requires `docker` and a few variables.
+
+The following needs to be added to your `~/.bash_profile`.  
+IDs and keys must be generated / obtained by someone with access.  
+
+    # Path to where NDLA-repos are located. E.g:
+    export NDLA_HOME=/home/user/sandboxes/ndla
+
+    # Path to the deploy repo. E.g:
+    export NDLA_DEPLOY=$NDLA_HOME/deploy
+
+    # AWS credentials
+    export AWS_ACCESS_KEY_ID=<your aws key here>
+    export AWS_SECRET_ACCESS_KEY=<your secret aws key here>
+    export AWS_DEFAULT_REGION=eu-west-1
+    
+    # Setup script tab-completion for ndla-scripts
+    eval "$($NDLA_DEPLOY/scripts/bin/ndla init -)"
+
+Some functionality depends on a Personal Access Token from GitHub. You can create one [here](https://github.com/settings/tokens).  
+Copy the new token, and add it to your `~./bash_profile`
+
+    export GITHUB_NDLANO_TOKEN=<your token here>
+
+
+Now you are done configuring the environment.
+If you want to configure the setup natively for whatever reason you can follow the next [header](#setup-natively).
+
+#### Setup natively
+
 For sbt to work as expected with nexus etc. use Java 8.
 
 The following needs to be added to your `~/.bash_profile`.  
@@ -26,7 +59,7 @@ IDs and keys must be generated / obtained by someone with access.
     # Your AWS_SECRET_ACCESS_KEY
     export AWS_SECRET_ACCESS_KEY=<your secret aws key here>
 
-    # The default region for amazone
+    # The default region for amazon
     export AWS_DEFAULT_REGION=eu-central-1
 
     # Setup script tab-completion for ndla-scripts
@@ -94,6 +127,26 @@ Install packer
     # Download .zip file from https://www.packer.io/downloads.html
     # Unpack and install (/usr/local/, maybe?)
     # Update PATH
+    
+    
+To be able to release and deploy components to the kubernetes environments you will need to setup [Helm](https://helm.sh/).
+
+Our charts are stored in a [chartmuseum](https://github.com/helm/chartmuseum) repository. 
+Add the repository to your helm configuration like so:
+
+    helm repo add ndla-charts https://charts.test.api.ndla.no \
+        --username <username> \
+        --password <password>
+    
+The username and password can be found in [secrets/ndla-chartmuseum.secrets.yml](./config/secrets/ndla-chartmuseum.secrets.yml)
+
+To be able to publish charts to the repository we recommend using the [helm push plugin](https://github.com/chartmuseum/helm-push)
+Which can be installed by running:
+
+    helm plugin install https://github.com/chartmuseum/helm-push
+    
+    
+If you have setup all dependencies natively you can execute commands using `ndlan` rather than `ndla`.
 
 ### Run a ndla-script
 
@@ -132,29 +185,12 @@ Install packer
 
 ### Index the search-engine for a component
 
-    ndla build_index <environment> <component>
+    ndla index build <environment> <component>
 
 ### Set up api-gateway before first use
     ndla gateway migrate local -f
     ndla gateway configure local
     
-### Set up helm with repository
-To be able to release and deploy components to the kubernetes environments you will need to setup [Helm](https://helm.sh/).
-
-Our charts are stored in a [chartmuseum](https://github.com/helm/chartmuseum) repository. 
-Add the repository to your helm configuration like so:
-
-    helm repo add ndla-charts https://charts.k8s-test.api.ndla.no \
-        --username <username> \
-        --password <password>
-    
-The username and password can be found in [secrets/ndla-chartmuseum.secrets.yml](./config/secrets/ndla-chartmuseum.secrets.yml)
-
-To be able to publish charts to the repository we recommend using the [helm push plugin](https://github.com/chartmuseum/helm-push)
-Which can be installed by running:
-
-    helm plugin install https://github.com/chartmuseum/helm-push
-
 #### Helm variables
 When installing preexisting charts from a helm repo we sometimes want to override some variables. 
 But since helm doesn't allow templating in `values.yaml` files, we do this via `--set` from a wrapper script when deploying.

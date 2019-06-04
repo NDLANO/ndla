@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+
+# Summary: Perform pact related tasks
+# Usage: ndla pact
 # Provide ndla completions
 
 import sys
