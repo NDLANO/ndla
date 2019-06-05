@@ -54,7 +54,7 @@ class InternApiClientBase(ApiClientWithAuth):
             self.__needs_tunnel = False
         elif env != runtime_env:
             self.__needs_tunnel = True
-            # self.__make_sure_tunnel_started()
+            self.__make_sure_tunnel_started()
         else:
             self.__host = _get_component_base_url(self.env, component_name)
             self.__needs_tunnel = False
