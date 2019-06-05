@@ -5,6 +5,8 @@ import shlex
 import base64
 import time
 import traceback
+import socket
+from time import sleep
 from subprocess import Popen, PIPE
 from functools import reduce
 from .ndla_utils import info_message
@@ -150,6 +152,7 @@ class Pods(Kubectl):
 
         def __enter__(self):
             self.p = Pods(self.env_name).port_forward(self.local_bind_port, self.pod_name, self.pod_port)
+            self.__wait_for_socket_to_open()
             return self
 
         def __exit__(self, exc_type, exc_val, exc_tb):
@@ -158,6 +161,26 @@ class Pods(Kubectl):
                 print(exc_val)
 
             self.p.kill()
+
+        def __wait_for_socket_to_open(self):
+            retry = 0
+            retry_limit = 20
+            for retry in range(1, retry_limit + 1):
+                results = []
+
+                sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+                result = sock.connect_ex((self.local_bind_address, self.local_bind_port))
+                sock.close()
+                results.append(result)
+
+                if len([x for x in results if x != 0]) == 0:
+                    return True
+
+                sleep(0.3)
+
+            raise Exception("Socket for {tunnel} could not be connected to after {retries} retries...".format(
+                tunnel=self,
+                retries=retry))
 
 
 class ConfigMaps(Kubectl):
