@@ -16,7 +16,7 @@ clients:
     description: Personal authentication
     app_type: spa
     token_endpoint_auth_method: none
-    jwt_lifetime_seconds: 600
+    jwt_lifetime_seconds: 3600
     jwt_alg: RS256
     grant_types:
       - implicit
@@ -267,7 +267,7 @@ clients:
     description: Client with full access to the test environment
     app_type: non_interactive
     token_endpoint_auth_method: client_secret_post
-    jwt_lifetime_seconds: 36000
+    jwt_lifetime_seconds: 1800
     jwt_alg: HS256
     grant_types:
       - client_credentials
@@ -315,7 +315,7 @@ clients:
     description: Client for importing content from existing environment
     app_type: non_interactive
     token_endpoint_auth_method: client_secret_post
-    jwt_lifetime_seconds: 36000
+    jwt_lifetime_seconds: 1800
     jwt_alg: HS256
     grant_types:
       - client_credentials
@@ -374,7 +374,7 @@ clients:
     description: Client used for validation import schemas in frontpage-import-validation
     app_type: non_interactive
     token_endpoint_auth_method: client_secret_post
-    jwt_lifetime_seconds: 36000
+    jwt_lifetime_seconds: 1800
     jwt_alg: HS256
     grant_types:
       - client_credentials
@@ -387,7 +387,7 @@ clients:
     description: Client for publishing articles from draft-api to article-api
     app_type: non_interactive
     token_endpoint_auth_method: client_secret_post
-    jwt_lifetime_seconds: 36000
+    jwt_lifetime_seconds: 1800
     jwt_alg: HS256
     grant_types:
       - client_credentials
@@ -425,7 +425,7 @@ clients:
     description: Client for editorial-frontend without personal auth
     app_type: non_interactive
     token_endpoint_auth_method: client_secret_post
-    jwt_lifetime_seconds: 36000
+    jwt_lifetime_seconds: 1800
     jwt_alg: HS256
     grant_types:
       - client_credentials
@@ -454,7 +454,7 @@ clients:
     description: Client for learningpath-api used during V11 migration.
     app_type: non_interactive
     token_endpoint_auth_method: client_secret_post
-    jwt_lifetime_seconds: 36000
+    jwt_lifetime_seconds: 1800
     jwt_alg: HS256
     grant_types:
       - client_credentials
@@ -483,7 +483,7 @@ clients:
     description: Client for learningpath-frontend without personal auth
     app_type: non_interactive
     token_endpoint_auth_method: client_secret_post
-    jwt_lifetime_seconds: 36000
+    jwt_lifetime_seconds: 1800
     jwt_alg: HS256
     grant_types:
       - client_credentials
@@ -512,7 +512,7 @@ clients:
     description: Client for listing-frontend
     app_type: non_interactive
     token_endpoint_auth_method: client_secret_post
-    jwt_lifetime_seconds: 36000
+    jwt_lifetime_seconds: 1800
     jwt_alg: HS256
     grant_types:
       - client_credentials
@@ -529,7 +529,7 @@ clients:
     description: Client for Bouvet
     app_type: non_interactive
     token_endpoint_auth_method: client_secret_post
-    jwt_lifetime_seconds: 36000
+    jwt_lifetime_seconds: 1800
     jwt_alg: HS256
     grant_types:
       - client_credentials
@@ -552,7 +552,7 @@ clients:
     description: Open test client. Secret publicly available in repos, and shouldn't be used for "real" traffic.
     app_type: non_interactive
     token_endpoint_auth_method: client_secret_post
-    jwt_lifetime_seconds: 36000
+    jwt_lifetime_seconds: 1800
     jwt_alg: HS256
     grant_types:
       - client_credentials
@@ -572,7 +572,7 @@ clients:
     description: Client for ndla-frontend without personal auth
     app_type: non_interactive
     token_endpoint_auth_method: client_secret_post
-    jwt_lifetime_seconds: 36000
+    jwt_lifetime_seconds: 1800
     jwt_alg: HS256
     grant_types:
       - client_credentials
@@ -589,7 +589,7 @@ clients:
     description: Client for deployments to now.sh
     app_type: non_interactive
     token_endpoint_auth_method: client_secret_post
-    jwt_lifetime_seconds: 36000
+    jwt_lifetime_seconds: 1800
     jwt_alg: HS256
     grant_types:
       - client_credentials
@@ -604,7 +604,7 @@ clients:
     description: Client for Keytech.
     app_type: non_interactive
     token_endpoint_auth_method: client_secret_post
-    jwt_lifetime_seconds: 36000
+    jwt_lifetime_seconds: 1800
     jwt_alg: HS256
     grant_types:
       - client_credentials
@@ -631,7 +631,7 @@ clients:
     description: Client for TV2 Skole.
     app_type: non_interactive
     token_endpoint_auth_method: client_secret_post
-    jwt_lifetime_seconds: 36000
+    jwt_lifetime_seconds: 1800
     jwt_alg: HS256
     grant_types:
       - client_credentials
@@ -667,7 +667,7 @@ clients:
     description: Client for Cerpus
     app_type: non_interactive
     token_endpoint_auth_method: client_secret_post
-    jwt_lifetime_seconds: 36000
+    jwt_lifetime_seconds: 1800
     jwt_alg: HS256
     grant_types:
       - client_credentials
@@ -1124,6 +1124,8 @@ api:
   # Api is used for creating an "audience" for clients to query in order to get an access token with applicable grants (coded as scopes using hook and rules above)
   name: NDLA system auth
   identifier: ndla_system
+  token_expiration: 3600
+  token_expiration_browser_flows: 3600
   scopes:
     images:write: Write access to image-api
     audio:write: Write access to audio-api

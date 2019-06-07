@@ -37,13 +37,14 @@ class Auth0(ApiClientWithAuth):
                 raise Exception("Error creating api '{}'. Received status {} and response {}".format(name, resp.status_code, resp.json()))
 
         @_ratelimit_me
-        def update(self, id, name, signing_alg, skip_consent_for_verifiable_first_party_clients, allow_offline_access, token_lifetime, scopes):
+        def update(self, id, name, signing_alg, skip_consent_for_verifiable_first_party_clients, allow_offline_access, token_lifetime, token_lifetime_for_web, scopes):
             resp = self.client.patch("/api/v2/resource-servers/{id}".format(id=id), {
                        "name": name,
                        "signing_alg": signing_alg,
                        "skip_consent_for_verifiable_first_party_clients": skip_consent_for_verifiable_first_party_clients,
                        "allow_offline_access": allow_offline_access,
                        "token_lifetime": token_lifetime,
+                       "token_lifetime_for_web": token_lifetime_for_web,
                        "scopes": scopes,
                    })
             if resp.status_code != 200:
