@@ -1,0 +1,26 @@
+{
+  "name": "ndlapdf",
+  "version": "1.0.0",
+  "description": "Making PDF from ndla.no with same path",
+  "main": "index.js",
+  "scripts": {
+    "now": "now",
+    "serverless:deploy": "serverless deploy -v",
+    "serverless:log" : "serverless invoke -f hello -l"
+  },
+  "author": "Alireza Balouch",
+  "license": "ISC",
+  "dependencies": {
+    "chrome-aws-lambda": "^1.17.1",
+    "puppeteer": "^1.17.0",
+    "puppeteer-core": "^1.17.0"
+  },
+  "devDependencies": {
+    "eslint": "^5.16.0",
+    "eslint-config-standard": "^12.0.0",
+    "eslint-plugin-import": "^2.17.3",
+    "eslint-plugin-node": "^9.1.0",
+    "eslint-plugin-promise": "^4.1.1",
+    "eslint-plugin-standard": "^4.0.0"
+  }
+}
