@@ -8,18 +8,19 @@ from ..ndla_utils import warning_message, info_message, milestone_message
 
 
 class APIDetail:
-    def __init__(self, name, identifier, scopes):
+    def __init__(self, name, identifier, scopes, token_exp, token_exp_browser):
         self.name = name
         self.identifier = identifier
         self.signing_alg = "RS256"
         self.skip_consent_for_verifiable_first_party_clients = True
         self.allow_offline_access = False
-        self.token_lifetime = 1800
+        self.token_lifetime = token_exp or 1800
+        self.token_lifetime_for_web = token_exp_browser or 600
         self.scopes = scopes
 
     def __str__(self):
-        return "{}, {}, {}, {}, {}, {}, {}".format(self.name, self.identifier, self.signing_alg, self.skip_consent_for_verifiable_first_party_clients, self.allow_offline_access,
-                                                   self.token_lifetime, self.scopes)
+        return "{}, {}, {}, {}, {}, {}, {}, {}".format(self.name, self.identifier, self.signing_alg, self.skip_consent_for_verifiable_first_party_clients, self.allow_offline_access,
+                                                       self.token_lifetime, self.token_lifetime_for_web, self.scopes)
 
 
 class APIs:
@@ -72,7 +73,7 @@ class APIs:
         return self.__corresponding_registered_api(api)
 
     def __update_api_from_specification(self, api, identifier):
-        self.auth0.resource_server.update(identifier, api.name, api.signing_alg, api.skip_consent_for_verifiable_first_party_clients, api.allow_offline_access, api.token_lifetime, api.scopes)
+        self.auth0.resource_server.update(identifier, api.name, api.signing_alg, api.skip_consent_for_verifiable_first_party_clients, api.allow_offline_access, api.token_lifetime, api.token_lifetime_for_web, api.scopes)
         milestone_message("Updated API '{}'".format(api.name))
 
     def __api_correct(self, api, verbose=False):
@@ -85,9 +86,10 @@ class APIs:
         skip_consent_matches = registered_api.get("skip_consent_for_verifiable_first_party_clients") == api.skip_consent_for_verifiable_first_party_clients
         allow_offline_access_matches = registered_api.get("allow_offline_access") == api.allow_offline_access
         token_lifetime_matches = registered_api.get("token_lifetime") == api.token_lifetime
+        token_lifetime_for_web_matches = registered_api.get("token_lifetime_for_web") == api.token_lifetime_for_web
         scopes_matches = registered_api.get("scopes") == api.scopes
 
-        all_match = name_matches and signing_alg_matches and skip_consent_matches and allow_offline_access_matches and token_lifetime_matches and scopes_matches
+        all_match = name_matches and signing_alg_matches and skip_consent_matches and allow_offline_access_matches and token_lifetime_matches and token_lifetime_for_web_matches and scopes_matches
 
         if verbose and not all_match:
             if not name_matches:
@@ -101,6 +103,8 @@ class APIs:
                 self.__print_discrepancy("Allow_offline_access", api.allow_offline_access, registered_api.get("allow_offline_access"))
             if not token_lifetime_matches:
                 self.__print_discrepancy("Token_lifetime", api.token_lifetime, registered_api.get("token_lifetime"))
+            if not token_lifetime_for_web_matches:
+                self.__print_discrepancy("Token_lifetime_for_web", api.token_lifetime_for_web, registered_api.get("token_lifetime_for_web"))
             if not scopes_matches:
                 self.__print_discrepancy("Scopes", api.scopes, registered_api.get("scopes"))
         return all_match
@@ -127,7 +131,9 @@ class APIs:
                 name = api.get("name")
                 identifier = api.get("identifier")
                 scopes = [{"value": scope_name, "description": description} for scope_name, description in api.get("scopes", {}).items()]
-                apis.append(APIDetail(name, identifier, scopes))
+                token_exp = api.get("token_expiration")
+                token_exp_browser = api.get("token_expiration_browser_flows")
+                apis.append(APIDetail(name, identifier, scopes, token_exp, token_exp_browser))
         return apis
 
     def __create_kill_list(self, api_specs):
