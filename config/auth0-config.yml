@@ -817,7 +817,6 @@ personal_roles:
   #    - ***REMOVED***
   #    - ***REMOVED***
   #    - ***REMOVED***
-  #    - ***REMOVED***
 
   editors:
     roles:
@@ -948,17 +947,6 @@ personal_roles:
       - ***REMOVED***
       - ***REMOVED***
       - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-
-  capgemini:
-    roles:
-      staging:
-        - concept:write
-      test:
-        - concept:write
-    emails:
       - ***REMOVED***
       - ***REMOVED***
       - ***REMOVED***
