@@ -1,8 +1,11 @@
 import json
 import yaml
+from urllib.parse import urlparse
 
 from .. import ndla_settings as settings
-from .. ndla_utils import milestone_message, warning_message, print_json
+from ..ndla_utils import milestone_message, warning_message, print_json
+from ..Terraform import TerraformOutput
+
 
 class Service(object):
     service_name = None
@@ -25,6 +28,7 @@ class Service(object):
             return self.enabled
         return True
 
+
 class ServiceRouting(object):
     service_name = None
     route_name = None
@@ -36,7 +40,8 @@ class ServiceRouting(object):
     add_jwt = None
     allow_cors = None
 
-    def __init__(self, service_name, route_name, type, paths, strip_path, upstream_url, add_jwt, allow_cors, add_correlation_id, response_caching, preserve_host):
+    def __init__(self, service_name, route_name, type, paths, strip_path, upstream_url, add_jwt, allow_cors,
+                 add_correlation_id, response_caching, preserve_host):
         self.service_name = service_name
         self.route_name = route_name
         self.type = type
@@ -107,10 +112,12 @@ class Routing(object):
 
     def endpoints_from_routes(self):
         def old_endpoints_from_routes():
-            return {route.service_name: "http://{}.ndla-local".format(route.service_name) for route in list(self.routes.values())}
+            return {route.service_name: "http://{}.ndla-local".format(route.service_name) for route in
+                    list(self.routes.values())}
 
         def new_endpoints_from_routes():
-            return {route.service_name: "http://{}.{}".format(route.service_name, settings.kubernetes_domain) for route in list(self.routes.values())}
+            return {route.service_name: "http://{}.{}".format(route.service_name, settings.kubernetes_domain) for route
+                    in list(self.routes.values())}
 
         if settings.env_is_k8s_enabled(self.env_name):
             return new_endpoints_from_routes()
@@ -125,7 +132,8 @@ class Routing(object):
                     services = dict(yml["services"])
                     for service_name, item in services.items():
                         prod_enabled = item.get("prod-enabled")
-                        host = item.get("upstream-host", {}).get(self.env_name, "{}.ndla-local".format(service_name)) if service_name != "response_caching" else "localhost"
+                        host = item.get("upstream-host", {}).get(self.env_name, "{}.ndla-local".format(
+                            service_name)) if service_name != "response_caching" else "localhost"
                         port = 80 if service_name != "response_caching" else 8080
 
                         self.services[service_name] = Service(service_name, "http", host, port, None, prod_enabled)
@@ -137,10 +145,16 @@ class Routing(object):
                     services = dict(yml["services"])
                     for service_name, item in services.items():
                         prod_enabled = item.get("prod-enabled")
-                        host = item.get("upstream-host", {}).get(self.env_name, "{}.{}".format(service_name, settings.kubernetes_domain)) if service_name != "response_caching" else "localhost"
+                        host = item.get("upstream-host", {}).get(self.env_name, "{}.{}".format(service_name,
+                                                                                               settings.kubernetes_domain)) if service_name != "response_caching" else "localhost"
                         port = 80 if service_name != "response_caching" else 8080
 
                         self.services[service_name] = Service(service_name, "http", host, port, None, prod_enabled)
+
+                pdf_url = TerraformOutput(self.env_name).get("pdf-export-url")
+                pdf_parsed_url = urlparse(pdf_url)
+
+                self.services["pdf"] = Service("pdf", pdf_parsed_url.scheme, pdf_parsed_url.netloc, 443, None, True)
 
         if settings.env_is_k8s_enabled(self.env_name):
             return new_read_service_list()
@@ -171,7 +185,25 @@ class Routing(object):
                     add_correlation_id = True
                     response_caching = route.get("response-caching", True) if self.env_name != "local" else False
                     preserve_host = route.get("preserve-host", False)
-                    self.routes[route_paths[0]] = ServiceRouting(service_name, route_paths[0], route_type, route_paths, strip_path, upstream_url, add_jwt, cors_allowed, add_correlation_id, response_caching, preserve_host)
+                    self.routes[route_paths[0]] = ServiceRouting(service_name, route_paths[0], route_type, route_paths,
+                                                                 strip_path, upstream_url, add_jwt, cors_allowed,
+                                                                 add_correlation_id, response_caching, preserve_host)
+
+            pdf_url = TerraformOutput(self.env_name).get("pdf-export-url")
+
+            self.routes["/pdf/"] = ServiceRouting(
+                service_name="pdf",
+                route_name="/pdf/export",
+                type="open",
+                paths=["/pdf/export"],
+                strip_path=False,
+                upstream_url=pdf_url,
+                add_jwt=False,
+                allow_cors=True,
+                add_correlation_id=True,
+                response_caching=False,
+                preserve_host=False
+            )
 
     def __get_consumer_id_for_anononymous_access(self):
         resp = self.api_gateway.get("/consumers")
@@ -215,10 +247,10 @@ class Routing(object):
                 service_id = main_service_id
 
             create_route = self.api_gateway.post("/routes", {
-                "service" : {
-                    "id" : service_id
+                "service": {
+                    "id": service_id
                 },
-                "protocols" : ["http"],
+                "protocols": ["http"],
                 "paths": routing_details.paths,
                 "strip_path": routing_details.strip_path,
                 "hosts": self.hosts,
@@ -243,7 +275,7 @@ class Routing(object):
                         service_name, auth_response.status_code, auth_response.json()))
 
             if routing_details.allow_cors:
-                cors_response = self.api_gateway.post("/routes/{}/plugins/".format(route_id),{
+                cors_response = self.api_gateway.post("/routes/{}/plugins/".format(route_id), {
                     "name": "cors",
                     "config.origins": "*",
                     "config.credentials": True,
@@ -274,8 +306,10 @@ class Routing(object):
                     "config.append.headers": "upstream-url:{endpoint}".format(endpoint=endpoint)
                 })
                 if not request_transformer_response.status_code == 201:
-                    raise Exception("Error adding request transformer plugin to {}. Received status {} and response {}".format(
-                        service_name, request_transformer_response.status_code, request_transformer_response.json()))
+                    raise Exception(
+                        "Error adding request transformer plugin to {}. Received status {} and response {}".format(
+                            service_name, request_transformer_response.status_code,
+                            request_transformer_response.json()))
 
                 self.__configure_anonymous_route_consumer(endpoint, route_id)
 
@@ -288,8 +322,9 @@ class Routing(object):
             "config.append.headers": "upstream-url:{endpoint}".format(endpoint=endpoint)
         })
         if not request_transformer_response.status_code == 201:
-            raise Exception("Error adding anonymous request tranformer plugin to route {}. Received status {} and response {}".format(
-                route_id, request_transformer_response.status_code, request_transformer_response.json()))
+            raise Exception(
+                "Error adding anonymous request tranformer plugin to route {}. Received status {} and response {}".format(
+                    route_id, request_transformer_response.status_code, request_transformer_response.json()))
 
     def endpoint(self, route_name):
         if route_name in self.routes:
@@ -319,6 +354,7 @@ class Routing(object):
         return None
 
     def services_names_in_environment(self):
-        service_names = list({k: v for k, v in iter(self.services.items()) if v.enabled_for_environment(self.env_name)}.keys())
+        service_names = list(
+            {k: v for k, v in iter(self.services.items()) if v.enabled_for_environment(self.env_name)}.keys())
         service_names.remove("response_caching")
-        return ["response_caching"] + service_names # response_caching ***MUST*** to be created first
+        return ["response_caching"] + service_names  # response_caching ***MUST*** to be created first

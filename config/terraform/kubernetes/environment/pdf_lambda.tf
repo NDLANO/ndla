@@ -76,3 +76,7 @@ resource "aws_route53_record" "pdf_record" {
   records = ["${aws_api_gateway_rest_api.pdf_rest_api.id}.execute-api.${var.aws_region}.amazonaws.com"]
 }
 
+
+output "pdf-export-url" {
+  value = "${aws_api_gateway_deployment.pdf_api_deployment.invoke_url}/${local.endpoint_part}"
+}

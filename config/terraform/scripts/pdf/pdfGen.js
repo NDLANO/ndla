@@ -15,7 +15,7 @@ const BASE_URL = (() => {
   } else {
     return `https://www.${process.env.NDLA_ENVIRONMENT}.api.ndla.no`
   }
-})();
+})()
 
 module.exports = async (url) => {
   const browser = await puppeteer.launch({
