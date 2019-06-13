@@ -77,6 +77,8 @@ def _generate_lambda_function_zip_files(env_name):
             pdf_path = "pdf"
             with cd(pdf_path):
                 call(shlex.split("npm install"))
+                call(shlex.split("rm -rf node_modules/eslint*"))
+                call(shlex.split("rm -rf node_modules/puppeteer/.local-chromium/*"))
             make_archive(pdf_path, "zip", pdf_path)
 
     def new__generate_lambda_function_zip_files():
