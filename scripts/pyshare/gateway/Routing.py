@@ -145,16 +145,17 @@ class Routing(object):
                     services = dict(yml["services"])
                     for service_name, item in services.items():
                         prod_enabled = item.get("prod-enabled")
-                        host = item.get("upstream-host", {}).get(self.env_name, "{}.{}".format(service_name,
-                                                                                               settings.kubernetes_domain)) if service_name != "response_caching" else "localhost"
-                        port = 80 if service_name != "response_caching" else 8080
 
-                        self.services[service_name] = Service(service_name, "http", host, port, None, prod_enabled)
+                        host_from_tf = item.get("upstream-host", {}).get("tf-output")
+                        if host_from_tf:
+                            host = TerraformOutput(self.env_name).get(host_from_tf)
+                        else:
+                            host = item.get("upstream-host", {}).get(self.env_name, "{}.{}".format(service_name,
+                                                                                                   settings.kubernetes_domain)) if service_name != "response_caching" else "localhost"
+                        port = item.get("port", 80 if service_name != "response_caching" else 8080)
+                        scheme = item.get("scheme", "http")
 
-                pdf_url = TerraformOutput(self.env_name).get("pdf-export-url")
-                pdf_parsed_url = urlparse(pdf_url)
-
-                self.services["pdf"] = Service("pdf", pdf_parsed_url.scheme, pdf_parsed_url.netloc, 443, None, True)
+                        self.services[service_name] = Service(service_name, scheme, host, port, None, prod_enabled)
 
         if settings.env_is_k8s_enabled(self.env_name):
             return new_read_service_list()
@@ -180,7 +181,8 @@ class Routing(object):
 
                     service_host = self.services.get(service_name).host
                     upstream_path = route.get("upstream-path", "")
-                    upstream_url = "http://{}{}".format(service_host, upstream_path)
+                    service_schema = self.services.get(service_name).protocol
+                    upstream_url = "{}://{}{}".format(service_schema, service_host, upstream_path)
 
                     add_correlation_id = True
                     response_caching = route.get("response-caching", True) if self.env_name != "local" else False
@@ -188,22 +190,6 @@ class Routing(object):
                     self.routes[route_paths[0]] = ServiceRouting(service_name, route_paths[0], route_type, route_paths,
                                                                  strip_path, upstream_url, add_jwt, cors_allowed,
                                                                  add_correlation_id, response_caching, preserve_host)
-
-            pdf_url = TerraformOutput(self.env_name).get("pdf-export-url")
-
-            self.routes["/pdf/"] = ServiceRouting(
-                service_name="pdf",
-                route_name="/pdf/export",
-                type="open",
-                paths=["/pdf/export"],
-                strip_path=False,
-                upstream_url=pdf_url,
-                add_jwt=False,
-                allow_cors=True,
-                add_correlation_id=True,
-                response_caching=False,
-                preserve_host=False
-            )
 
     def __get_consumer_id_for_anononymous_access(self):
         resp = self.api_gateway.get("/consumers")
