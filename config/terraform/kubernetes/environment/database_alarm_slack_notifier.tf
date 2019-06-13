@@ -7,7 +7,7 @@ module "database_alarm_slack_notifier" {
   filepath = "../../scripts/cloudwatch_rds_alarm.zip"
   entry_point = "rds_alarm_service.lambda_handler"
 
-  environemnt_vars = {
+  environment_vars = {
     SLACK_TOKEN = "***REMOVED***"
     NDLA_ENVIRONMENT = "${var.env_name}"
   }

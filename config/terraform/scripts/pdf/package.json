@@ -6,7 +6,7 @@
   "scripts": {
     "now": "now",
     "serverless:deploy": "serverless deploy -v",
-    "serverless:log" : "serverless invoke -f hello -l"
+    "serverless:log": "serverless invoke -f hello -l"
   },
   "author": "Alireza Balouch",
   "license": "ISC",

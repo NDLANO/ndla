@@ -4,7 +4,18 @@ https://github.com/GoogleChrome/puppeteer/blob/v1.17.0/docs/api.md
 
 const chrome = require('chrome-aws-lambda')
 const puppeteer = require('puppeteer-core')
-const BASE_PATH = 'https://ndla.no'
+
+const BASE_URL = (() => {
+  if (!process.env.NDLA_ENVIRONMENT) {
+    return 'https://www.test.api.ndla.no' // Defaults to test if undefined
+  }
+
+  if (process.env.NDLA_ENVIRONMENT === 'prod') {
+    return 'https://ndla.no'
+  } else {
+    return `https://www.${process.env.NDLA_ENVIRONMENT}.api.ndla.no`
+  }
+})();
 
 module.exports = async (url) => {
   const browser = await puppeteer.launch({
@@ -13,7 +24,7 @@ module.exports = async (url) => {
     headless: chrome.headless
   })
   const page = await browser.newPage()
-  await page.goto(`${BASE_PATH}${url}`, {
+  await page.goto(`${BASE_URL}${url}`, {
     waitUntil: 'networkidle2'
   })
   // override the styles
