@@ -60,14 +60,16 @@ def wsl_ops():
         shutil.copytree(ssh_home, os.path.join(temp_dir, "tmpSSH"))
     except FileNotFoundError:
         os.mkdir(os.path.join(temp_dir, "tmpSSH"))
-    try:
-        shutil.copytree(ivy2_home, os.path.join(temp_dir, "tmpIVY2"))
-    except FileNotFoundError:
-        os.mkdir(os.path.join(temp_dir, "tmpIVY2"))
-    try:
-        shutil.copytree(gnupg_home, os.path.join(temp_dir, "tmpGNUPG"))
-    except FileNotFoundError:
-        os.mkdir(os.path.join(temp_dir, "tmpGNUPG"))
+    # try:
+    #    shutil.copytree(ivy2_home, os.path.join(temp_dir, "tmpIVY2"))
+    # except FileNotFoundError:
+    #    os.mkdir(os.path.join(temp_dir, "tmpIVY2"))
+    # try:
+    #    shutil.copytree(gnupg_home, os.path.join(temp_dir, "tmpGNUPG"))
+    # except FileNotFoundError:
+    #    os.mkdir(os.path.join(temp_dir, "tmpGNUPG"))
+    os.mkdir(os.path.join(temp_dir, "tmpIVY2"))
+    os.mkdir(os.path.join(temp_dir, "tmpGNUPG"))
 
     try:
         ndlahome = subprocess.check_output(["readlink", "-f", os.environ["NDLA_HOME"]])
