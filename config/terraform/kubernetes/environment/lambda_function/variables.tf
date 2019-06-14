@@ -6,7 +6,7 @@ variable "runtime" { default = "python2.7" }
 variable "description" { default = "Default lambda function description" }
 variable "memory_size" { default = 128 } # Amount of memory in MB the function can use
 variable "timeout" { default = 5 } # Timeout in seconds
-variable "environemnt_vars" {
+variable "environment_vars" {
   type = "map"
   default = {
     DUMMY = "dummy" # https://github.com/hashicorp/terraform/issues/15651

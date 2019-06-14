@@ -73,6 +73,14 @@ def _generate_lambda_function_zip_files(env_name):
                 call("pip install -r requirements.txt -t .".split(" "))
             make_archive(rds_cloudwatch_path, "zip", rds_cloudwatch_path)
 
+        with cd(settings.config_path + "/terraform/scripts"):
+            pdf_path = "pdf"
+            with cd(pdf_path):
+                call(shlex.split("npm install"))
+                call(shlex.split("rm -rf node_modules/eslint*"))
+                call(shlex.split("rm -rf node_modules/puppeteer/.local-chromium/*"))
+            make_archive(pdf_path, "zip", pdf_path)
+
     def new__generate_lambda_function_zip_files():
         with cd(settings.config_path + "/terraform/scripts"):
             rds_cloudwatch_path = "cloudwatch_rds_alarm"
@@ -81,6 +89,14 @@ def _generate_lambda_function_zip_files(env_name):
             make_archive(rds_cloudwatch_path, "zip", rds_cloudwatch_path)
             loggly_cloudwatch_path = "cloudwatch_logs_to_loggly"
             make_archive(loggly_cloudwatch_path, "zip", loggly_cloudwatch_path)
+
+        with cd(settings.config_path + "/terraform/scripts"):
+            pdf_path = "pdf"
+            with cd(pdf_path):
+                call(shlex.split("npm install"))
+                call(shlex.split("rm -rf node_modules/eslint*"))
+                call(shlex.split("rm -rf node_modules/puppeteer/.local-chromium/*"))
+            make_archive(pdf_path, "zip", pdf_path)
 
     if settings.env_is_k8s_enabled(env_name):
         return new__generate_lambda_function_zip_files()

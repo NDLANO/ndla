@@ -1,0 +1,17 @@
+{
+  "name": "NDLA PDF",
+  "version": 2,
+  "regions": ["arn1"],
+  "public": false,
+  "builds": [{
+    "src": "nowlambda.js",
+    "use": "@now/node",
+    "config": {
+      "maxLambdaSize": "40mb"
+    }
+  }],
+  "routes": [{
+    "src": "/(.*)",
+    "dest": "/nowlambda.js"
+  }]
+}

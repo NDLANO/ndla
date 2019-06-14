@@ -8,7 +8,7 @@ module "cloudwatch_to_loggly" {
   entry_point = "cloudwatch_logs_to_loggly.handler"
   runtime = "nodejs8.10"
 
-  environemnt_vars = {
+  environment_vars = {
     kmsEncryptedCustomerToken = "${data.aws_kms_ciphertext.loggly_customer_key.ciphertext_blob}"
     logglyHostName = "logs-01.loggly.com"
     logglyTags = "Cloudwatch2Loggly"
