@@ -346,7 +346,7 @@ def verify_env_variables_are_set(env):
 def environment_is_correctly_set_up(env):
     is_missing_env_vars = verify_env_variables_are_set(env)
 
-    required_programs = ["kubectl", "aws-iam-authenticator", "helm", "terraform", "linkerd"]
+    required_programs = ["kubectl", "aws-iam-authenticator", "helm", "terraform"]
     missing_programs = [program for program in required_programs if which(program) is None]
 
     is_missing_programs = len(missing_programs) > 0
