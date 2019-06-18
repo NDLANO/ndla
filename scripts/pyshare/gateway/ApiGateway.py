@@ -77,6 +77,12 @@ class ApiGateway(object):
             info_message("Starting kong migrations...")
             return "kong migrations up -v"
 
+    def __get_deployed_version_if_up(self):
+        try:
+            return self.get("/").json()["version"]
+        except:
+            return 0
+
     def migrate(self, environment, init, finish):
         def new_migrate(self, environment, init, finish):
             with open(settings.kong_config_file, 'r') as stream:
@@ -85,13 +91,13 @@ class ApiGateway(object):
                 if yml and yml["kong"]:
                     version = yml["kong"].get("version")
 
-            deployed = 0 if init else self.get("/").json()["version"]
+            deployed = self.__get_deployed_version_if_up()
 
             print("Migrating kong version from {} to {}".format(deployed, version))
             if self.env_name == "local":
-                self._run_local_kong_migrations(environment, version, finish)
+                self._run_local_kong_migrations(environment, version, init, finish)
             else:
-                self._run_remote_kong_migrations(environment, version, finish)
+                self._run_remote_kong_migrations(environment, version, init, finish)
 
         def old_migrate(self, environment, init, finish):
             with open(settings.kong_config_file, 'r') as stream:
@@ -100,7 +106,7 @@ class ApiGateway(object):
                 if yml and yml["kong"]:
                     version = yml["kong"].get("version")
 
-            deployed = 0 if init else self.get("/").json()["version"]
+            deployed = self.__get_deployed_version_if_up()
 
             print("Migrating kong version from {} to {}".format(deployed, version))
             self.old__run_kong_migrations(environment, version, init, finish)
@@ -153,7 +159,7 @@ class ApiGateway(object):
             if variable.startswith(name):
                 return variable[len(name) + 1:len(variable)]
 
-    def _run_remote_kong_migrations(self, environment, version, finish):
+    def _run_remote_kong_migrations(self, environment, version, init, finish):
         def env_from_secret(env_name, secret_key):
             return {
                 "name": env_name,
@@ -179,7 +185,7 @@ class ApiGateway(object):
                             {
                                 "name": "kong-migration",
                                 "image": "kong:{version}".format(version=version),
-                                "command": shlex.split(self._get_kong_cmd(finish)),
+                                "command": shlex.split(self._get_kong_cmd(init, finish)),
                                 "env": [
                                     env_from_secret("KONG_PG_HOST", "META_SERVER"),
                                     env_from_secret("KONG_PG_PORT", "META_PORT"),
@@ -212,7 +218,7 @@ class ApiGateway(object):
         print(Logs(environment).get(pod_name))
         print(Jobs(environment).delete(job_name))
 
-    def _run_local_kong_migrations(self, environment, version, finish):
+    def _run_local_kong_migrations(self, environment, version, init, finish):
         secrets = self._get_secrets(environment)
         local_param = "--link postgres:postgres --net local_ndla-network"
 
@@ -223,7 +229,7 @@ class ApiGateway(object):
                    " -e \"KONG_PG_DATABASE={}\"".format(secrets["META_RESOURCE"]) +
                    " -e \"KONG_PG_USER={}\"".format(secrets["META_USER_NAME"]) +
                    " -e \"KONG_PG_PASSWORD={}\"".format(secrets["META_PASSWORD"]) +
-                   " kong:{ver} {cmd}".format(ver=version, cmd=self._get_kong_cmd(finish)))
+                   " kong:{ver} {cmd}".format(ver=version, cmd=self._get_kong_cmd(init, finish)))
 
         run_local(command, None)
 
