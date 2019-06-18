@@ -1,8 +1,5 @@
 #!/usr/bin/env bash
 
-
-# Init NDLA autocompletion
-source "$NDLA_DEPLOY/scripts/completions/ndla.bash"
 NDLA_NETWORK="local_ndla-network"
 
 function ndla {
