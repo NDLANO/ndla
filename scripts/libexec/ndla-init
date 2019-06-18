@@ -59,7 +59,8 @@ echo "export PATH=\"\${PATH}:${_NDLA_ROOT}/bin\""
 echo "source ${_NDLA_ROOT}/docker/docker_func.sh"
 
 case "$shell" in
-bash | zsh )
+bash )
+  echo "source \"$root/completions/ndla.${shell}\""
   echo "source \"$root/completions/ndlan.${shell}\""
   ;;
 esac
@@ -82,14 +83,4 @@ _ndla_wrapper() {
 }
 EOS
 
-# zsh can't pass argument with aliases, but bash can.
-# zsh can have functions with the name being only numbers, but bash can't.
-# fix both cases here by letting zsh have a function, and bash have its alias.
-case "$shell" in
-bash )
-  echo "alias ndlan=_ndla_wrapper"
-  ;;
-zsh )
-  echo "ndlan=_ndla_wrapper"
-  ;;
-esac
+echo "alias ndlan=_ndla_wrapper"
