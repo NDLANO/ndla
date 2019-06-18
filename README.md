@@ -8,6 +8,14 @@ The scripts follows the [sub pattern from 37 signals](https://github.com/basecam
 
 ### Setup environment
 
+### Setup docker
+
+Setup docker:
+https://docs.docker.com/install/
+
+And docker-compose (Only required for deploying natively):
+https://docs.docker.com/compose/install/
+
 #### Setup in docker
 
 To avoid forcing every developer to maintain the dependencies we use in this repository we created a `Dockerfile`.
@@ -127,9 +135,15 @@ Install packer
     # Download .zip file from https://www.packer.io/downloads.html
     # Unpack and install (/usr/local/, maybe?)
     # Update PATH
+
     
-    
-To be able to release and deploy components to the kubernetes environments you will need to setup [Helm](https://helm.sh/).
+To be able to release and deploy components to the kubernetes environments you will need to setup [Kubectl](https://kubernetes.io/docs/reference/kubectl/kubectl/)
+
+An installation guide can be found [here](https://kubernetes.io/docs/tasks/tools/install-kubectl/).
+Make sure you install maximum 1 version above the kubernetes version we are targeting.
+
+
+Another requirement for deploying and releasing components is [Helm](https://helm.sh/):
 
 Our charts are stored in a [chartmuseum](https://github.com/helm/chartmuseum) repository. 
 Add the repository to your helm configuration like so:
@@ -144,7 +158,12 @@ To be able to publish charts to the repository we recommend using the [helm push
 Which can be installed by running:
 
     helm plugin install https://github.com/chartmuseum/helm-push
-    
+
+
+Install python & dependencies
+
+The project requires python 3.x with python dependencies found in `scripts/pyshare/requirements.txt`
+After python is installed on your system you can install (Preferably in a [virtualenv](https://pypi.org/project/virtualenv/)) them by running `pip install -r $NDLA_DEPLOY/scripts/pyshare/requirements.txt`.  
     
 If you have setup all dependencies natively you can execute commands using `ndlan` rather than `ndla`.
 
