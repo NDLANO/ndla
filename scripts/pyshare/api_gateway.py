@@ -146,11 +146,11 @@ def migrate(args):
     def new_migrate(args):
         env_name = args.env
         if env_name == settings.local_environment:
-            ApiGateway(args.env, Mocktunnel()).migrate(env_name, args.force)
+            ApiGateway(args.env, Mocktunnel()).migrate(env_name, args.init, args.finish)
         else:
             try:
                 with Pods.PortForward(env_name, "api-gateway", 8001) as tunnel:
-                    ApiGateway(env_name, tunnel).migrate(env_name, args.force)
+                    ApiGateway(env_name, tunnel).migrate(env_name, args.init, args.finish)
             except:
                 error_message('Could not migrate api-gateway correctly. Aborting...')
                 raise
@@ -158,11 +158,11 @@ def migrate(args):
     def old_migrate(args):
         env_name = args.env
         if env_name == settings.local_environment:
-            ApiGateway(args.env, Mocktunnel()).migrate(env_name, args.force)
+            ApiGateway(args.env, Mocktunnel()).migrate(env_name, args.init, args.finish)
         else:
             try:
                 with NDLASSHTunnel(env_name, "api-gateway", "localhost", 8001) as tunnel:
-                    ApiGateway(env_name, tunnel).migrate(env_name, args.force)
+                    ApiGateway(env_name, tunnel).migrate(env_name, args.force, args.finish)
             except:
                 error_message('Could not migrate api-gateway correctly. Aborting...')
                 raise
@@ -196,7 +196,8 @@ def main(main_args):
         parser.add_argument('command', help='|'.join(list(available_commands.keys())))
         parser.add_argument('env', help='environment')
         parser.add_argument("-p", "--pretty", action="store_true", help="Pretty print json")
-        parser.add_argument("-f", "--force", action="store_true", help="Forces migration if gateway not running")
+        parser.add_argument("-i", "--init", action="store_true", help="Initializes the datastore for running the current version. Used before deploying the gateway for the first time.")
+        parser.add_argument("-f", "--finish", action="store_true", help="Signifies that the migration is complete. Prevents old cluster from creating new nodes. Should be ran after migration.")
         return parser.parse_args(args)
 
     if '--complete' in main_args:
