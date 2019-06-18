@@ -135,7 +135,8 @@ class Routing(object):
 
                         host_from_tf = item.get("upstream-host", {}).get("tf-output")
                         if host_from_tf:
-                            host = TerraformOutput(self.env_name).get(host_from_tf)
+                            tfenv = "test" if self.env_name == settings.local_environment else self.env_name
+                            host = TerraformOutput(tfenv).get(host_from_tf)
                         else:
                             host = item.get("upstream-host", {}).get(self.env_name, "{}.ndla-local".format(
                                 service_name)) if service_name != "response_caching" else "localhost"
@@ -155,7 +156,8 @@ class Routing(object):
 
                         host_from_tf = item.get("upstream-host", {}).get("tf-output")
                         if host_from_tf:
-                            host = TerraformOutput(self.env_name).get(host_from_tf)
+                            tfenv = "test" if self.env_name == settings.local_environment else self.env_name
+                            host = TerraformOutput(tfenv).get(host_from_tf)
                         else:
                             host = item.get("upstream-host", {}).get(self.env_name, "{}.{}".format(service_name,
                                                                                                    settings.kubernetes_domain)) if service_name != "response_caching" else "localhost"
