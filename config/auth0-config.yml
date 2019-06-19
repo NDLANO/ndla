@@ -563,6 +563,8 @@ clients:
         - grant_api: ndla_system
       test:
         - grant_api: ndla_system
+          scope:
+            - drafts:write
     allowed_cors_origins:
       - http://localhost:6006
       - https://designmanual.ndla.sh
