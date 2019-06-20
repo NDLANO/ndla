@@ -142,6 +142,9 @@ To be able to release and deploy components to the kubernetes environments you w
 An installation guide can be found [here](https://kubernetes.io/docs/tasks/tools/install-kubectl/).
 Make sure you install maximum 1 version above the kubernetes version we are targeting.
 
+Kubectl also requires [aws-iam-authenticator](https://docs.aws.amazon.com/eks/latest/userguide/install-aws-iam-authenticator.html). 
+This just needs exist on your PATH.
+
 
 Another requirement for deploying and releasing components is [Helm](https://helm.sh/):
 
