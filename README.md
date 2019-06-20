@@ -145,6 +145,10 @@ Make sure you install maximum 1 version above the kubernetes version we are targ
 Kubectl also requires [aws-iam-authenticator](https://docs.aws.amazon.com/eks/latest/userguide/install-aws-iam-authenticator.html). 
 This just needs exist on your PATH.
 
+Kubectl configs are found in `config/terraform/kubernetes/<env>/kubeconfig_<env>-eks-cluster`.
+You can use kubectl itself to combine these by doing:
+`KUBECONFIG=$NDLA_DEPLOY/config/terraform/kubernetes/<env1>/kubeconfig_<env1>-eks-cluster:$NDLA_DEPLOY/config/terraform/kubernetes/<env2>/kubeconfig_<env2>-eks-cluster: kubectl config view --raw > ~/.kube`
+
 
 Another requirement for deploying and releasing components is [Helm](https://helm.sh/):
 
