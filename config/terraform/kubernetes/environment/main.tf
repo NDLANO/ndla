@@ -1,4 +1,3 @@
-
 provider "aws" {
   region = "eu-west-1"
 }
@@ -55,6 +54,11 @@ locals {
       user_arn = "arn:aws:iam::784120951859:user/ali"
       username = "ali",
       group = "system:masters"
+    },
+    {
+      user_arn = "arn:aws:iam::784120951859:user/bartek"
+      username = "bartek",
+      group = "system:masters"
     }
   ]
 
@@ -71,15 +75,21 @@ resource "aws_iam_service_linked_role" "es" {
 }
 
 module "vpc" {
-  source  = "terraform-aws-modules/vpc/aws"
+  source = "terraform-aws-modules/vpc/aws"
   version = "1.49.0"
 
   name = "${local.vpc_name}"
   cidr = "10.1.0.0/16"
 
-  azs             = "${var.vpc_availabilitie_zones}"
-  private_subnets = ["10.1.1.0/24", "10.1.2.0/24", "10.1.3.0/24"]
-  public_subnets  = ["10.1.101.0/24", "10.1.102.0/24", "10.1.103.0/24"]
+  azs = "${var.vpc_availabilitie_zones}"
+  private_subnets = [
+    "10.1.1.0/24",
+    "10.1.2.0/24",
+    "10.1.3.0/24"]
+  public_subnets = [
+    "10.1.101.0/24",
+    "10.1.102.0/24",
+    "10.1.103.0/24"]
 
   assign_generated_ipv6_cidr_block = true
 
@@ -102,33 +112,36 @@ module "vpc" {
 }
 
 module "eks" {
-  source       = "terraform-aws-modules/eks/aws"
-  version      = "2.0"
+  source = "terraform-aws-modules/eks/aws"
+  version = "2.0"
 
   cluster_name = "${local.cluster_name}"
   kubeconfig_name = "${var.env_name}"
-  subnets      = "${concat(module.vpc.private_subnets, module.vpc.public_subnets)}"
-  tags         = {Environment = "${var.env_name}"}
-  vpc_id       = "${module.vpc.vpc_id}"
+  subnets = "${concat(module.vpc.private_subnets, module.vpc.public_subnets)}"
+  tags = {
+    Environment = "${var.env_name}"
+  }
+  vpc_id = "${module.vpc.vpc_id}"
 
-  map_users    = "${local.map_users}"
+  map_users = "${local.map_users}"
   map_users_count = "${length(local.map_users)}"
 
   map_accounts = "${local.map_accounts}"
   map_accounts_count = "${length(local.map_accounts)}"
 
-  worker_groups = [{
-    instance_type = "${var.instance_type}"
-    asg_desired_capacity = "${var.max_worker_instances}"
-    asg_max_size = "${var.max_worker_instances}"
-    asg_min_size = "2"
-    autoscaling_enabled = true
-    protect_from_scale_in = true
-    key_name = "${aws_key_pair.worker_node_key_pair.key_name}"
+  worker_groups = [
+    {
+      instance_type = "${var.instance_type}"
+      asg_desired_capacity = "${var.max_worker_instances}"
+      asg_max_size = "${var.max_worker_instances}"
+      asg_min_size = "2"
+      autoscaling_enabled = true
+      protect_from_scale_in = true
+      key_name = "${aws_key_pair.worker_node_key_pair.key_name}"
 
-    # https://github.com/awslabs/amazon-eks-ami/issues/79 <- This happened once. The kubelet_extra_args are a workaround to reserve memory for the kubelet on worker nodes.
-    kubelet_extra_args = "--kube-reserved memory=0.3Gi,ephemeral-storage=1Gi --system-reserved memory=0.2Gi,ephemeral-storage=1Gi --eviction-hard memory.available<200Mi,nodefs.available<10%"
-  }]
+      # https://github.com/awslabs/amazon-eks-ami/issues/79 <- This happened once. The kubelet_extra_args are a workaround to reserve memory for the kubelet on worker nodes.
+      kubelet_extra_args = "--kube-reserved memory=0.3Gi,ephemeral-storage=1Gi --system-reserved memory=0.2Gi,ephemeral-storage=1Gi --eviction-hard memory.available<200Mi,nodefs.available<10%"
+    }]
 }
 
 
