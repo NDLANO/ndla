@@ -1,8 +1,10 @@
 # Deploy
+
 Scripts and environment setup for NDLA-components.
 Windows users, see bottom of page.
 
 ## Scripts
+
 Contains scripts used for administrative tasks for the ndla components.
 The scripts follows the [sub pattern from 37 signals](https://github.com/basecamp/sub)
 
@@ -22,7 +24,7 @@ To avoid forcing every developer to maintain the dependencies we use in this rep
 Building the docker container is done on your local machine and obviously requires `docker` and a few variables.
 
 The following needs to be added to your `~/.bash_profile`.  
-IDs and keys must be generated / obtained by someone with access.  
+IDs and keys must be generated / obtained by someone with access.
 
     # Path to where NDLA-repos are located. E.g:
     export NDLA_HOME=/home/user/sandboxes/ndla
@@ -34,7 +36,7 @@ IDs and keys must be generated / obtained by someone with access.
     export AWS_ACCESS_KEY_ID=<your aws key here>
     export AWS_SECRET_ACCESS_KEY=<your secret aws key here>
     export AWS_DEFAULT_REGION=eu-west-1
-    
+
     # Setup script tab-completion for ndla-scripts
     eval "$($NDLA_DEPLOY/scripts/bin/ndla init -)"
 
@@ -42,7 +44,6 @@ Some functionality depends on a Personal Access Token from GitHub. You can creat
 Copy the new token, and add it to your `~./bash_profile`
 
     export GITHUB_NDLANO_TOKEN=<your token here>
-
 
 Now you are done configuring the environment.
 If you want to configure the setup natively for whatever reason you can follow the next [header](#setup-natively).
@@ -53,7 +54,7 @@ For sbt to work as expected with nexus etc. use Java 8.
 
 The following needs to be added to your `~/.bash_profile`.  
 IDs and keys must be generated / obtained by someone with access.  
-(*Note: For some set-ups (e.g. `bash` in `gnome-terminal`), `.bash_profile` isn't automatically read. For cases like this, add `. ~/.bash_profile` at the bottom of your `~/.bashrc`*)
+(_Note: For some set-ups (e.g. `bash` in `gnome-terminal`), `.bash_profile` isn't automatically read. For cases like this, add `. ~/.bash_profile` at the bottom of your `~/.bashrc`_)
 
     # Path to where NDLA-repos are located. E.g:
     export NDLA_HOME=/home/user/sandboxes/ndla
@@ -84,7 +85,6 @@ Copy the new token, and add it to your `~./bash_profile`
 Download and install sbt
 
     # http://www.scala-sbt.org/download.html
-
 
 Create the sbt-repositories file: ~/.sbt/repositories
 
@@ -124,7 +124,7 @@ Install terraform
     # Linux
     # Download .zip file from https://www.terraform.io/downloads.html
     # Unpack and install (/usr/local/, maybe?)
-    # Update PATH    
+    # Update PATH
 
 Install packer
 
@@ -136,29 +136,35 @@ Install packer
     # Unpack and install (/usr/local/, maybe?)
     # Update PATH
 
-    
+Intsall kubectl
+
 To be able to release and deploy components to the kubernetes environments you will need to setup [Kubectl](https://kubernetes.io/docs/reference/kubectl/kubectl/)
 
 An installation guide can be found [here](https://kubernetes.io/docs/tasks/tools/install-kubectl/).
-Make sure you install maximum 1 version above the kubernetes version we are targeting.
+Make sure you install maximum 1 version above the kubernetes version we are targeting (we are current targeting 1.11.0).
 
-Kubectl also requires [aws-iam-authenticator](https://docs.aws.amazon.com/eks/latest/userguide/install-aws-iam-authenticator.html). 
+Kubectl also requires [aws-iam-authenticator](https://docs.aws.amazon.com/eks/latest/userguide/install-aws-iam-authenticator.html).
 This just needs exist on your PATH.
 
 Kubectl configs are found in `config/terraform/kubernetes/<env>/kubeconfig_<env>-eks-cluster`.
-You can use kubectl itself to combine these by doing (After creating kube folder: `mkdir ~/.kube`):
-`KUBECONFIG=$NDLA_DEPLOY/config/terraform/kubernetes/<env1>/kubeconfig_<env1>-eks-cluster:$NDLA_DEPLOY/config/terraform/kubernetes/<env2>/kubeconfig_<env2>-eks-cluster: kubectl config view --raw > ~/.kube/config`
 
+You can use kubectl itself to combine these by doing (After creating kube folder: `mkdir ~/.kube`).
+
+Run the follwing command (where env1 is test, env2 is spoletest and etc.):
+
+```
+KUBECONFIG=$NDLA_DEPLOY/config/terraform/kubernetes/<env1>/kubeconfig_<env1>-eks-cluster:$NDLA*DEPLOY/config/terraform/kubernetes/<env2>/kubeconfig*<env2>-eks-cluster: kubectl config view --raw > ~/.kube/config
+```
 
 Another requirement for deploying and releasing components is [Helm](https://helm.sh/):
 
-Our charts are stored in a [chartmuseum](https://github.com/helm/chartmuseum) repository. 
+Our charts are stored in a [chartmuseum](https://github.com/helm/chartmuseum) repository.
 Add the repository to your helm configuration like so:
 
     helm repo add ndla-charts https://charts.test.api.ndla.no \
         --username <username> \
         --password <password>
-    
+
 The username and password can be found in [secrets/ndla-chartmuseum.secrets.yml](./config/secrets/ndla-chartmuseum.secrets.yml)
 
 To be able to publish charts to the repository we recommend using the [helm push plugin](https://github.com/chartmuseum/helm-push)
@@ -166,12 +172,11 @@ Which can be installed by running:
 
     helm plugin install https://github.com/chartmuseum/helm-push
 
-
 Install python & dependencies
 
 The project requires python 3.x with python dependencies found in `scripts/pyshare/requirements.txt`
-After python is installed on your system you can install (Preferably in a [virtualenv](https://pypi.org/project/virtualenv/)) them by running `pip install -r $NDLA_DEPLOY/scripts/pyshare/requirements.txt`.  
-    
+After python is installed on your system you can install (Preferably in a [virtualenv](https://pypi.org/project/virtualenv/)) them by running `pip install -r $NDLA_DEPLOY/scripts/pyshare/requirements.txt`.
+
 If you have setup all dependencies natively you can execute commands using `ndlan` rather than `ndla`.
 
 ### Run a ndla-script
@@ -187,7 +192,7 @@ If you have setup all dependencies natively you can execute commands using `ndla
 ### Set up local database
 
     ndla deploy local postgres
-    
+
     # Increase number of connections
     docker exec -it postgres bash
     # edit /var/lib/postgresql/data/postgresql.conf and set max connections to 1000
@@ -214,17 +219,19 @@ If you have setup all dependencies natively you can execute commands using `ndla
     ndla index build <environment> <component>
 
 ### Set up api-gateway before first use
+
     ndla gateway migrate local -f
     ndla gateway configure local
-    
+
 #### Helm variables
-When installing preexisting charts from a helm repo we sometimes want to override some variables. 
+
+When installing preexisting charts from a helm repo we sometimes want to override some variables.
 But since helm doesn't allow templating in `values.yaml` files, we do this via `--set` from a wrapper script when deploying.
 
 The settings can be specified in the list in `scripts/pyshare/componentinfo.py`.
 
-
 ### Folder structure
+
 **bin/**
 Contains the ndla executable. Is part of the sub-pattern.
 
@@ -244,6 +251,7 @@ Tests for the python scripts in pyshare. Using the pytest framework (http://docs
 _Note: It may be run from any folder as it will search for tests recursively in all subfolders and run the ones found)._
 
 ### How to tab-complete
+
 In order to get tab-completion for arguments in your script, handling of the parameter `--complete` is necessary.
 The following is an example for how this is done in the `ndla-deploy` script:
 
@@ -257,6 +265,7 @@ The following is an example for how this is done in the `ndla-deploy` script:
     fi
 
 ## Environments
+
 Contains configuration files for each environment. One folder per environment.
 Each environment folder is expected to contain a folder called 'amazon/' containing a file called aws-information.yml.
 This file is maintained by the 'ndla-aws-verify' script and should normally not be edited manually.
@@ -271,8 +280,8 @@ It is expected that each component has exactly one configuration file.
     HOST_BIND_PORT=5000
 
 ### How to set up a new Amazon environment
-1. If the environment is supposed to run in a separate account follow the steps specified in `CreateNewEnvironmentInSeparateAccoutnHowto.md`
 
+1. If the environment is supposed to run in a separate account follow the steps specified in `CreateNewEnvironmentInSeparateAccoutnHowto.md`
 
 ### Things to rememeber when re-establishing a new environment
 
@@ -282,6 +291,7 @@ It is expected that each component has exactly one configuration file.
 4. Make sure the frontend projects have a setup for the project. (In particular `learningpath-frontend/htdocs/index.XXX.html`, `learningpath-frontend/nginx-default.conf`)
 
 ### Secrets
+
 Some secrets like global access keys are encrypted in this repo using blackbox (https://github.com/StackExchange/blackbox). These files normally ends in .gpg.
 
 In order to encrypt a new file you need to run `blackbox_register_new_file FILENAME`. (See https://github.com/StackExchange/blackbox#overview for more details).
@@ -290,30 +300,33 @@ The first time you use blackbox, you need to be enrolled as a user:
 
 1. Install blackbox (https://github.com/StackExchange/blackbox#installation-instructions)
 2. Generate a gpg-key if you don't have any.
-    * On mac install gpg (`brew cask install gpgtools`, `brew install gpg`), run `gpg --gen-key`
-    * Note. Be sure to use gpg version 2.1.21 or newer...
+   - On mac install gpg (`brew cask install gpgtools`, `brew install gpg`), run `gpg --gen-key`
+   - Note. Be sure to use gpg version 2.1.21 or newer...
 3. Follow the rest of the steps in the documentation: (https://github.com/StackExchange/blackbox#how-to-indoctrinate-a-new-user-into-the-system) WITH THE FOLLOWING CHANGE:
-    * In GPG ver.2.1 the `pubring.gpg` file format was abandoned in favor of `pubring.kbx` (https://www.gnupg.org/faq/whats-new-in-2.1.html)
-    Because gpg doesn't import the `kbx` format natively, you have to use this combination in order to import the keys: `gpg --keyring keyrings/live/pubring.kbx  --export | gpg --import` (ref. https://github.com/StackExchange/blackbox/issues/184#issuecomment-286592059)
+   - In GPG ver.2.1 the `pubring.gpg` file format was abandoned in favor of `pubring.kbx` (https://www.gnupg.org/faq/whats-new-in-2.1.html)
+     Because gpg doesn't import the `kbx` format natively, you have to use this combination in order to import the keys: `gpg --keyring keyrings/live/pubring.kbx --export | gpg --import` (ref. https://github.com/StackExchange/blackbox/issues/184#issuecomment-286592059)
 
 ### API Gateway
+
 The system uses Kong as an API Gateway.
 The file `config/api-gateway-config.yml` defines the configuration of the gateway.
 
 To configure the API Gateway run the following command `ndla gateway -h` to see available commands.
 
 #### Updating API gateway
+
 There are a few things to consider when updating api-gateway (Kong) versions.
 Before upgrading, you need to run a database migration so that the Kong database is up-to-date with the version you plan to update to.
 The database migration should be run **while the old version is running**. The running version will not be affected because kong keeps all its configuration
 and settings in-memory. It will only read the database on startup, and when performing configurations (as of writing this, kong latest is 0.14).
 
 The update procedure is this:
+
 1. Log into aws and find the autoscaling group for api-gateway, select the "Details" tab and click "Edit", then
-    1. Set "Health check type" to EC2
-    2. Add all available options in the "Suspended Processes" field (**very important**). This is to prevent autoscaling from triggering any automated
-        deplyments while we are updating Kong and its databases. Should any automated deployments happen, your day **will** be ruined. Autoscaling will
-        deploy an old Kong version which will be incompatible with the new database schema.
+   1. Set "Health check type" to EC2
+   2. Add all available options in the "Suspended Processes" field (**very important**). This is to prevent autoscaling from triggering any automated
+      deplyments while we are updating Kong and its databases. Should any automated deployments happen, your day **will** be ruined. Autoscaling will
+      deploy an old Kong version which will be incompatible with the new database schema.
 2. Update the `kong.version` field in `config/api-gateway-config.yml` to the **next kong version in line from your current version**. This will be the version to which
    we will migrate the databse.
 3. run `$ ndla gateway migrate <environment>` to perform the database migration
@@ -326,6 +339,7 @@ The update procedure is this:
 9. Undo the changes you did for autoscaling in step 1
 
 ### Auth0
+
 The system uses Auth0 as an authentication service (online).
 The file `config/auth0-config.yml` defines the configuration of the authentication service.
 
@@ -336,23 +350,24 @@ To configure Auth= run the following command `ndla auth -h` to see available com
 We use [pact](https://docs.pact.io/) for consumer driven contract testing.
 
 #### Travis-CI
-Applications that use pact needs url and credentials for the pact-broker. 
+
+Applications that use pact needs url and credentials for the pact-broker.
 These settings can be added as secrets manually in travis,
 or by running `ndla pact update_travis_secrets` for adding to all NDLANO owned repos
 
 #### Pact-broker webhooks
+
 A webhook from the pact-broker is used to make sure verification happens when pacts changes.
 This is a globally defined one, which calls a travis rebuild on master for the provider of the changed pact.
 This works for all repos and is updated with `ndla pact update_webhooks`
 
+### Database restore - Amazone RDS
 
-###  Database restore - Amazone RDS
-How to restore db from point in time backup or from snapshot in the RDS (Amazone Relational Database Service) console. 
+How to restore db from point in time backup or from snapshot in the RDS (Amazone Relational Database Service) console.
 
-*tl;dr; 
-Make a restore. Rename the original. Rename the restore to the original name. Reboot instance or restart/redeploy 
-application that uses the db.*
-
+_tl;dr;
+Make a restore. Rename the original. Rename the restore to the original name. Reboot instance or restart/redeploy
+application that uses the db._
 
 Link to Amazon's user guide:
 http://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithAutomatedBackups.html
@@ -365,48 +380,57 @@ Go to the RDS console: https://eu-central-1.console.aws.amazon.com/rds/home?regi
 
 1. Find the wanted backup either by snapshot or point in time:
 
-###### Snapshot: 
+###### Snapshot:
+
 Go to the `snapshot` menu https://eu-central-1.console.aws.amazon.com/rds/home?region=eu-central-1#db-snapshots:
-1. Find the wanted snapshot, and choose it. 
+
+1. Find the wanted snapshot, and choose it.
 2. `Snapshot Actions` > `Restore snapshot`
 3. Give it a unique `DB Instance Identifier*` name e.g. [currentname]-restore
 4. Check the Subnet Group is correct for this db
 5. Check `Apply Immediately`
 6. Click `Restore DB Instance`
 
-###### Point in time: 
+###### Point in time:
+
 Got to the `Instances` menu https://eu-central-1.console.aws.amazon.com/rds/home?region=eu-central-1#dbinstances:
+
 1. Choose the DB Instance to be restored
 2. `Instance Actions` > `Restore to point in time`
-3. Choose restore time. 
+3. Choose restore time.
 4. Give it a unique `DB Instance Identifier*` name e.g. [currentname]-restore
 5. Check the Subnet Group is correct for this db
 6. Check `Apply Immediately`
 7. Click `Launch DB Instance`
 
-You now should have a new DB Instance in the list of instances. 
+You now should have a new DB Instance in the list of instances.
 
-2. Rename the original db instance, aka the db that needs the restore. 
-Choose it in the instance list. `Instance Actions` > `Modify`. Change the `DB Instance Identifier` to e.g. [currentname]-original
-3. Modify the restored db instance. Change to the [currentname], so that the original endpoint is the same. 
-Check the Security Group setting, restored instances get the default choice here. If not set to a non-default
-security group the db instance will not be connectable. 
-4. Reboot the entire instance or redeploy/restart the application that uses the db instance as is fitting for the current circumstances. *Be mindfull of db changes that trigger Flyway migration. The restored db and the code may not match, and a earlier version of the application may need to be deployed, or the db schema_version table needs adjustments so that det state of the db and the flyway migration scripts match. 
+2. Rename the original db instance, aka the db that needs the restore.
+   Choose it in the instance list. `Instance Actions` > `Modify`. Change the `DB Instance Identifier` to e.g. [currentname]-original
+3. Modify the restored db instance. Change to the [currentname], so that the original endpoint is the same.
+   Check the Security Group setting, restored instances get the default choice here. If not set to a non-default
+   security group the db instance will not be connectable.
+4. Reboot the entire instance or redeploy/restart the application that uses the db instance as is fitting for the current circumstances. \*Be mindfull of db changes that trigger Flyway migration. The restored db and the code may not match, and a earlier version of the application may need to be deployed, or the db schema_version table needs adjustments so that det state of the db and the flyway migration scripts match.
 
 ## Windows setup
+
 All configuration above applies, but here are some tips for windows users.
 
 ##### Use Bash for Windows, or any linux distro available on the windows store!
-The code in this repo will not work on regular windows. You even have to check out this repository using bash to get the 
+
+The code in this repo will not work on regular windows. You even have to check out this repository using bash to get the
 scripts to work, because of a symlink in the scripts/bin directory.
 
 ##### Symlink your code from windows to linux
-If you create a symlink to your code repository in the windows filesystem from the linux filesystem, you can use your favourite 
+
+If you create a symlink to your code repository in the windows filesystem from the linux filesystem, you can use your favourite
 programming tools in windows, but still use the scripts in this repository from bash.
 
 ##### Install Docker for windows.
-The docker daemon does not run inside bash, but have to run as a service in windows. Configure your environment using 
+
+The docker daemon does not run inside bash, but have to run as a service in windows. Configure your environment using
 this page: https://blog.jayway.com/2017/04/19/running-docker-on-bash-on-windows/
 
 #### New terraform infrastructure docuknentation
+
 See [kubernetes/README.md](./config/terraform/kubernetes/README.md)
