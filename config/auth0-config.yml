@@ -287,6 +287,7 @@ clients:
             - drafts:admin
             - listing:write
             - taxonomy:write
+            - taxonomy:admin
             - learningpath:admin
             - learningpath:write
             - learningpath:publish
@@ -303,6 +304,7 @@ clients:
             - drafts:admin
             - listing:write
             - taxonomy:write
+            - taxonomy:admin
             - learningpath:admin
             - learningpath:write
             - learningpath:publish
@@ -333,6 +335,7 @@ clients:
             - drafts:admin
             - listing:write
             - taxonomy:write
+            - taxonomy:admin
             - learningpath:admin
             - learningpath:publish
             - learningpath:write
@@ -349,6 +352,7 @@ clients:
             - drafts:admin
             - listing:write
             - taxonomy:write
+            - taxonomy:admin
             - learningpath:admin
             - learningpath:publish
             - learningpath:write
@@ -365,6 +369,7 @@ clients:
             - drafts:admin
             - listing:write
             - taxonomy:write
+            - taxonomy:admin
             - learningpath:admin
             - learningpath:publish
             - learningpath:write
@@ -538,14 +543,17 @@ clients:
         - grant_api: ndla_system
           scope:
             - taxonomy:write
+            - taxonomy:admin
       staging:
         - grant_api: ndla_system
           scope:
             - taxonomy:write
+            - taxonomy:admin
       test:
         - grant_api: ndla_system
           scope:
             - taxonomy:write
+            - taxonomy:admin
 
   open-public-test:
     name: open-public-test
@@ -702,6 +710,7 @@ personal_roles:
         - learningpath:publish
         - learningpath:write
         - taxonomy:write
+        - taxonomy:admin
         - articles:write
       staging:
         - images:write
@@ -715,6 +724,7 @@ personal_roles:
         - learningpath:publish
         - learningpath:write
         - taxonomy:write
+        - taxonomy:admin
         - articles:write
       test:
         - images:write
@@ -728,6 +738,7 @@ personal_roles:
         - learningpath:publish
         - learningpath:write
         - taxonomy:write
+        - taxonomy:admin
         - articles:write
     emails:
       - ***REMOVED***
@@ -747,6 +758,7 @@ personal_roles:
         - learningpath:publish
         - learningpath:write
         - taxonomy:write
+        - taxonomy:admin
       staging:
         - images:write
         - audio:write
@@ -757,6 +769,7 @@ personal_roles:
         - learningpath:publish
         - learningpath:write
         - taxonomy:write
+        - taxonomy:admin
       test:
         - images:write
         - audio:write
@@ -767,6 +780,7 @@ personal_roles:
         - learningpath:publish
         - learningpath:write
         - taxonomy:write
+        - taxonomy:admin
     emails:
       - ***REMOVED***
       - ***REMOVED***
@@ -780,6 +794,7 @@ personal_roles:
         - concept:write
         - drafts:write
         - taxonomy:write
+        - taxonomy:admin
         - learningpath:write
       staging:
         - images:write
@@ -787,6 +802,7 @@ personal_roles:
         - concept:write
         - drafts:write
         - taxonomy:write
+        - taxonomy:admin
         - learningpath:write
       test:
         - images:write
@@ -794,6 +810,7 @@ personal_roles:
         - concept:write
         - drafts:write
         - taxonomy:write
+        - taxonomy:admin
         - learningpath:write
     emails:
       - ***REMOVED***
@@ -801,24 +818,6 @@ personal_roles:
       - ***REMOVED***
       - ***REMOVED***
       - ***REMOVED***
-
-  editorial-members:
-    roles:
-      prod:
-        - concept:write
-      staging:
-        - concept:write
-      test:
-        - concept:write
-    emails:
-      - ***REMOVED***
-  #    - ***REMOVED***
-  #    - ***REMOVED***
-  #    - ***REMOVED***
-  #    - ***REMOVED***
-  #    - ***REMOVED***
-  #    - ***REMOVED***
-  #    - ***REMOVED***
 
   editors:
     roles:
@@ -918,6 +917,7 @@ personal_roles:
       prod:
         - drafts:write
         - taxonomy:write
+        - taxonomy:admin
       staging:
         - images:write
         - audio:write
@@ -931,6 +931,7 @@ personal_roles:
         - learningpath:publish
         - learningpath:write
         - taxonomy:write
+        - taxonomy:admin
       test:
         - images:write
         - audio:write
@@ -944,6 +945,7 @@ personal_roles:
         - learningpath:publish
         - learningpath:write
         - taxonomy:write
+        - taxonomy:admin
     emails:
       - ***REMOVED***
       - ***REMOVED***
@@ -960,17 +962,20 @@ personal_roles:
       prod:
         - drafts:write
         - taxonomy:write
+        - taxonomy:admin
       staging:
         - images:write
         - audio:write
         - drafts:write
         - taxonomy:write
+        - taxonomy:admin
         - learningpath:write
       test:
         - images:write
         - audio:write
         - drafts:write
         - taxonomy:write
+        - taxonomy:admin
         - learningpath:write
     emails:
       - ***REMOVED***
@@ -1129,6 +1134,7 @@ api:
     drafts:admin: Admin rights in draft-api
     listing:write: Write access to listing-api
     taxonomy:write: Write access to taxonomy-api
+    taxonomy:admin: Admin access to taxonomy-api
     learningpath:admin: Admin access to learningpath-api
     learningpath:write: Write access to learningpath-api in exam periods
     learningpath:publish: Publish access to learningpath-api
