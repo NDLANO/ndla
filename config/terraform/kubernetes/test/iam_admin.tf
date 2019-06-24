@@ -8,7 +8,8 @@ variable "usernames" {
     "gv",
     "tale",
     "ali",
-    "bartek"
+    "bartek",
+    "katrinewi"
   ]
 }
 
