@@ -1,8 +1,8 @@
 import json
 import yaml
 from .. import ndla_settings as settings
-from .. ndla_utils import milestone_message, warning_message, print_json
-from .. Terraform import TerraformOutput
+from ..ndla_utils import milestone_message, warning_message, print_json
+from ..Terraform import TerraformOutput
 
 
 class ConsumerDetail:
@@ -23,16 +23,16 @@ class ConsumerDetail:
         self.rate_hour = rate_hour
         self.client_public_key = client_public_key
 
-
     def __repr__(self):
         return "ConsumerDetail({username}, {client_id}, {client_secret}, {client_pub_key}, {rate_sec}, {rate_min}, {rate_hour})".format(
-                username=self.username,
-                client_id=self.client_id,
-                client_secret=self.client_secret,
-                client_pub_key=self.client_public_key[:10] + "...",
-                rate_sec=self.rate_second,
-                rate_min=self.rate_minute,
-                rate_hour=self.rate_hour)
+            username=self.username,
+            client_id=self.client_id,
+            client_secret=self.client_secret,
+            client_pub_key=self.client_public_key[:10] + "...",
+            rate_sec=self.rate_second,
+            rate_min=self.rate_minute,
+            rate_hour=self.rate_hour)
+
 
 class Consumers:
     api_gateway = None
@@ -91,8 +91,12 @@ class Consumers:
     def __setup_anonymous_request_transformer(self, anon_consumer_id):
         rate_limit_response = self.api_gateway.post("/plugins", {
             "name": "request-transformer",
-            "consumer_id": anon_consumer_id,
-            "config.remove.headers": "Authorization",
+            "consumer": {"id": anon_consumer_id},
+            "config": {
+                "remove": {
+                    "headers": ["Authorization"]
+                }
+            }
         })
         if not rate_limit_response.status_code == 201:
             raise Exception("Error defining anonymous request transformer. Received status {} and response {}".format(
@@ -103,21 +107,25 @@ class Consumers:
         rate_limits = self.__read_anonymous_access_config().get("rate_limit")
         data = {
             "name": "rate-limiting",
-            "consumer_id": anon_consumer_id,
-            "config.policy": "local",
-            "config.limit_by": "ip",
-            "config.second": rate_limits["second"],
-            "config.minute": rate_limits["minute"],
-            "config.hour": rate_limits["hour"]
+            "consumer": {"id": anon_consumer_id},
+            "config": {
+                "policy": "local",
+                "limit_by": "ip",
+                "second": rate_limits["second"],
+                "minute": rate_limits["minute"],
+                "hour": rate_limits["hour"]
+            },
         } if env == "local" else {
             "name": "rate-limiting",
-            "consumer_id": anon_consumer_id,
-            "config.policy": "redis",
-            "config.redis_host": self.redis_host,
-            "config.limit_by": "ip",
-            "config.second": rate_limits["second"],
-            "config.minute": rate_limits["minute"],
-            "config.hour": rate_limits["hour"]
+            "consumer": {"id": anon_consumer_id},
+            "config": {
+                "policy": "redis",
+                "redis_host": self.redis_host,
+                "limit_by": "ip",
+                "second": rate_limits["second"],
+                "minute": rate_limits["minute"],
+                "hour": rate_limits["hour"]
+            }
         }
 
         rate_limit_response = self.api_gateway.post("/plugins", data)
@@ -181,8 +189,12 @@ class Consumers:
                     minute = rate_limit.get("minute")
                     hour = rate_limit.get("hour")
                     if client_secret and client_public_key:
-                        raise Exception("Error in configuration for client {}. Both client_secret and client_public_key are defined. Can't decide which to use.".format(client_id))
-                    consumer_list.append(ConsumerDetail(consumer_name, client_id, client_secret, client_public_key, second, minute, hour))
+                        raise Exception(
+                            "Error in configuration for client {}. Both client_secret and client_public_key are defined. Can't decide which to use.".format(
+                                client_id))
+                    consumer_list.append(
+                        ConsumerDetail(consumer_name, client_id, client_secret, client_public_key, second, minute,
+                                       hour))
         return consumer_list
 
     def delete_consumer(self, consumer_name):
@@ -210,12 +222,15 @@ class Consumers:
         # Adding rate_limiting for consumer
         rate_limit_response = self.api_gateway.post("/plugins", {
             "name": "rate-limiting",
-            "config.policy": "redis",
-            "config.redis_host": self.redis_host,
-            "consumer_id": consumer_id,
-            "config.second": consumer.rate_second,
-            "config.minute": consumer.rate_minute,
-            "config.hour": consumer.rate_hour})
+            "config": {
+                "policy": "redis",
+                "redis_host": self.redis_host,
+                "second": consumer.rate_second,
+                "minute": consumer.rate_minute,
+                "hour": consumer.rate_hour
+            },
+            "consumer": {"id": consumer_id},
+        })
 
         if not rate_limit_response.status_code == 201:
             raise Exception("Error defining rate-limiting for user {}. Received status {} and response {}".format(
