@@ -261,9 +261,11 @@ class Routing(object):
             if routing_details.add_jwt:
                 auth_response = self.api_gateway.post("/routes/{}/plugins/".format(route_id), {
                     "name": "jwt",
-                    "config.claims_to_verify": "exp",
-                    "config.key_claim_name": settings.auth0_jwt_key_claim_name,
-                    "config.anonymous": self.anonymous_access_consumer_id
+                    "config": {
+                        "claims_to_verify": ["exp"],
+                        "key_claim_name": settings.auth0_jwt_key_claim_name,
+                        "anonymous": self.anonymous_access_consumer_id
+                    }
                 })
                 if not auth_response.status_code == 201:
                     raise Exception("Error adding JWT to {}. Received status {} and response {}".format(
@@ -272,11 +274,14 @@ class Routing(object):
             if routing_details.allow_cors:
                 cors_response = self.api_gateway.post("/routes/{}/plugins/".format(route_id), {
                     "name": "cors",
-                    "config.origins": "*",
-                    "config.credentials": True,
-                    "config.headers": "DNT,X-CustomHeader,Keep-Alive,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Authorization",
-                    "config.methods": "GET, POST, PUT, PATCH, DELETE, HEAD",
-                    "config.exposed_headers": "*"
+                    "config": {
+                        "origins": ["*"],
+                        "credentials": True,
+                        "headers": ["DNT", "X-CustomHeader", "Keep-Alive", "User-Agent", "X-Requested-With",
+                                    "If-Modified-Since", "Cache-Control", "Content-Type", "Authorization"],
+                        "methods": ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD"],
+                        "exposed_headers": ["*"]
+                    }
                 })
                 if not cors_response.status_code == 201:
                     raise Exception("Error adding CORS to {}. Received status {} and response {}".format(
@@ -285,8 +290,10 @@ class Routing(object):
             if routing_details.add_correlation_id:
                 correlation_response = self.api_gateway.post("/routes/{}/plugins/".format(route_id), {
                     "name": "correlation-id",
-                    "config.header_name": "X-Correlation-ID",
-                    "config.generator": "uuid"
+                    "config": {
+                        "header_name": "X-Correlation-ID",
+                        "generator": "uuid"
+                    }
                 })
 
                 if not correlation_response.status_code == 201:
@@ -297,8 +304,10 @@ class Routing(object):
                 endpoint = self.endpoint(routing_details.route_name)
                 request_transformer_response = self.api_gateway.post("/routes/{}/plugins/".format(route_id), {
                     "name": "request-transformer",
-                    "config.remove.headers": "upstream-url",
-                    "config.append.headers": "upstream-url:{endpoint}".format(endpoint=endpoint)
+                    "config": {
+                        "remove": {"headers": ["upstream-url"]},
+                        "append": {"headers": ["upstream-url:{endpoint}".format(endpoint=endpoint)]}
+                    }
                 })
                 if not request_transformer_response.status_code == 201:
                     raise Exception(
@@ -311,10 +320,12 @@ class Routing(object):
     def __configure_anonymous_route_consumer(self, endpoint, route_id):
         request_transformer_response = self.api_gateway.post("/plugins/", {
             "name": "request-transformer",
-            "route_id": route_id,
-            "consumer_id": self.anonymous_access_consumer_id,
-            "config.remove.headers": "Authorization,upstream-url",
-            "config.append.headers": "upstream-url:{endpoint}".format(endpoint=endpoint)
+            "route": {"id": route_id},
+            "consumer": {"id": self.anonymous_access_consumer_id},
+            "config": {
+                "remove": {"headers": ["Authorization", "upstream-url"]},
+                "append": {"headers": ["upstream-url:{endpoint}".format(endpoint=endpoint)]}
+            }
         })
         if not request_transformer_response.status_code == 201:
             raise Exception(
