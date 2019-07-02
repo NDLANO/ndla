@@ -4,6 +4,7 @@ import os
 
 from . import ndla_settings as settings
 from .ndla_utils import cd, warning_message
+from .ndla_boto3 import AWSClient
 
 
 class TerraformOutput(object):
@@ -19,11 +20,12 @@ class TerraformOutput(object):
                 return self._all_cached
             output_dict = {}
             with cd(os.path.join(settings.terraform_env_dir(self.env), self.env)):
-                out = subprocess.check_output("terraform state pull", shell=True)
+                with AWSClient(self.env):
+                    out = subprocess.check_output("terraform state pull", shell=True)
                 state = json.loads(out)
 
             for module in state["modules"]:
-                for key,obj in module.get("outputs", {}).items():
+                for key, obj in module.get("outputs", {}).items():
                     kp = f"{'.'.join(module.get('path', ''))}.{key}"
                     if kp in output_dict:
                         warning_message(f"{kp} appears multiple times in terraform state output")
@@ -37,7 +39,8 @@ class TerraformOutput(object):
                 return self._all_cached
             output_dict = {}
             with TerraformWorkspace.in_workspace(settings.terraform_env_dir(self.env), self.env):
-                cmd = subprocess.Popen("terraform state pull", shell=True, stdout=subprocess.PIPE)
+                with AWSClient(self.env):
+                    cmd = subprocess.Popen("terraform state pull", shell=True, stdout=subprocess.PIPE)
                 state = json.load(cmd.stdout)
 
                 output_list = list(map(self.outputs_from_module, list(filter(self.is_root_module, state["modules"]))))
@@ -63,10 +66,11 @@ class TerraformOutput(object):
             filtered_keys = list(filter(lambda x: x.endswith(variable), list(all_vars.keys())))
             if len(filtered_keys) > 0:
                 if len(filtered_keys) != 1:
-                    warning_message("Terraform variable '{}' was ambiguous.\n    Found at multiple paths: \n\t'{}'".format(
-                        variable,
-                        "'\n\t'".join(filtered_keys)
-                    ))
+                    warning_message(
+                        "Terraform variable '{}' was ambiguous.\n    Found at multiple paths: \n\t'{}'".format(
+                            variable,
+                            "'\n\t'".join(filtered_keys)
+                        ))
                     return
                 return all_vars.get(filtered_keys[0])
 
@@ -104,11 +108,13 @@ class TerraformOutput(object):
 
     def endpoints(self):
         def old_endpoints():
-            return {key.replace("-endpoint", ""): "http://{}".format(value) for key, value in list(self._all().items()) if
+            return {key.replace("-endpoint", ""): "http://{}".format(value) for key, value in list(self._all().items())
+                    if
                     "endpoint" in key and len(value) > 0}
 
         def new_endpoints():
-            warning_message("Since kubernetes setup requires no infrastructure setup for standalone components, endpoints should be generated from services rather than terraform.")
+            warning_message(
+                "Since kubernetes setup requires no infrastructure setup for standalone components, endpoints should be generated from services rather than terraform.")
             return {}
 
         if settings.env_is_k8s_enabled(self.env):

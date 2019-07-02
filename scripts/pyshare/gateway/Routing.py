@@ -277,9 +277,21 @@ class Routing(object):
                     "config": {
                         "origins": ["*"],
                         "credentials": True,
-                        "headers": ["DNT", "X-CustomHeader", "Keep-Alive", "User-Agent", "X-Requested-With",
-                                    "If-Modified-Since", "Cache-Control", "Content-Type", "Authorization"],
-                        "methods": ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD"],
+                        "headers": ["DNT",
+                                    "X-CustomHeader",
+                                    "Keep-Alive",
+                                    "User-Agent",
+                                    "X-Requested-With",
+                                    "If-Modified-Since",
+                                    "Cache-Control",
+                                    "Content-Type",
+                                    "Authorization"],
+                        "methods": ["GET",
+                                    "POST",
+                                    "PUT",
+                                    "PATCH",
+                                    "DELETE",
+                                    "HEAD"],
                         "exposed_headers": ["*"]
                     }
                 })
@@ -342,7 +354,11 @@ class Routing(object):
     def delete_service(self, component_key):
         routes_response = self.api_gateway.get("/services/{}/routes".format(component_key))
         if routes_response.status_code != 200:
+            warning_message("Getting routes for {} failed with status {} and response '{}'".format(component_key,
+                                                                                                   routes_response.status_code,
+                                                                                                   routes_response.text))
             return False
+
         routes = routes_response.json()["data"]
         for route in routes:
             route_id = route["id"]
