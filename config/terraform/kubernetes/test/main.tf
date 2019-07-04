@@ -5,10 +5,9 @@ locals {
   domain_name = "${local.env_name}.api.ndla.no"
   ingress_domain_name = "a5363cb4d553811e9a13a0a9b634f8bb-2051421160.eu-west-1.elb.amazonaws.com"
 
-
+  spot_price = "0.192"
+  instance_type = "c5.xlarge"
   additional_kubelet_extra_args = "--node-labels=kubernetes.io/lifecycle=spot"
-  spot_price = "0.0456"
-  instance_type = "t3.medium"
   max_worker_instances = 15
 }
 
@@ -25,6 +24,8 @@ module "test" {
   ingress_domain_name = "${local.ingress_domain_name}"
 
   instance_type = "${local.instance_type}"
+  spot_price = "${local.spot_price}"
+  additional_kubelet_extra_args = "${local.additional_kubelet_extra_args}"
   max_worker_instances = "${local.max_worker_instances}"
 }
 

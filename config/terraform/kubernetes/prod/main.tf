@@ -4,7 +4,7 @@ locals {
 
   domain_name = "api.ndla.no"
 
-  instance_type = "t3.medium"
+  instance_type = "c5.xlarge"
   max_worker_instances = 40
 }
 

@@ -1,8 +1,16 @@
 from locust import HttpLocust, TaskSet
 import random
 import string
+import resource
+print(resource.getrlimit(resource.RLIMIT_NOFILE))
+resource.setrlimit(resource.RLIMIT_NOFILE, (999999, 999999))
+print(resource.getrlimit(resource.RLIMIT_NOFILE))
 
 logfile = None
+
+env = "test"
+api_domain = f"https://{env}.api.ndla.no"
+frontend_domain = f"https://www.{env}.api.ndla.no"
 
 
 def ranstr(strlen):
@@ -11,18 +19,17 @@ def ranstr(strlen):
 
 
 def index(l):
-    # q = ranstr(10)
     l.client.get(
-        "/",
+        f"{frontend_domain}/",
         headers={"Cache-control": "no-cache"}
     )
 
 
 def search(l):
     # q = ranstr(10)
-    q = "ViErEnApeKatt"
+    q = "ViErEnApeKattFraFrontend"
     l.client.get(
-        "/search?page=1&query={}".format(q),
+        f"{frontend_domain}/search?page=1&query={q}",
         headers={"Cache-control": "no-cache"}
     )
 
@@ -30,23 +37,13 @@ def search(l):
 def searchapi(l):
     q = "ViErEnApeKatt"
     l.client.get(
-        "/search-api/v1/search/?query={}".format(q),
+        f"{api_domain}/search-api/v1/search/?query={q}",
         headers={"Cache-control": "no-cache"}
     )
 
 
 def write_res_log(resp):
     logfile.write("\n- fail: {}\n  time: {}".format(resp.status_code != 200, resp.elapsed))
-
-
-def caught(l):
-    with l.client.get(
-            "/",
-            headers={"Cache-control": "no-cache"},
-            catch_response=True
-    ) as response:
-        if response.status_code != 200:
-            print("yolo")
 
 
 def search_with_write_lapsed(l):
@@ -64,7 +61,6 @@ class UserBehavior(TaskSet):
         index: 2,
         search: 1,
         searchapi: 1,
-        caught: 0,
         search_with_write_lapsed: 0
     }
 
@@ -78,6 +74,7 @@ class UserBehavior(TaskSet):
 
 
 class WebsiteUser(HttpLocust):
+    host = api_domain
     task_set = UserBehavior
     min_wait = 0
     max_wait = 1
