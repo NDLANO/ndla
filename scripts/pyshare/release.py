@@ -15,6 +15,8 @@ import random
 import string
 import docker
 import yaml
+import json
+from tqdm import tqdm
 from base64 import b64decode
 from tabulate import tabulate
 from zipfile import ZipFile
@@ -159,7 +161,13 @@ def _build_release(component, component_dir, release_name):
     if not os.path.isfile(os.path.join(component_dir, "build.sh")):
         fail_with_message("Could not find file %s!" % (os.path.join(component_dir, "build.sh")))
 
-    existing_releases = [image.get("imageTags", [""])[0] for image in _get_releases(component)]
+    try:
+        existing_releases = [image.get("imageTags", [""])[0] for image in _get_releases(component)]
+    except:
+        warning_message(
+            f"Could not find existing releases for '{component}', if this is the first time the component is released this is expected.")
+        existing_releases = []
+
     if release_name in existing_releases:
         warning_message(f"A version of '{component}:{release_name}' already exists...")
         if not confirm("Would you like to skip build step and continue with the rest of the release process?",
@@ -209,9 +217,37 @@ def _push_image(image_name, tag, branch_name):
     }
 
     print("pushing,", repo_url)
+
+    progress_bars = {}
+    previous_uploaded = {}
+
     for lines in cli.images.push(repo_url, auth_config=auth_config, stream=True):
         for line in lines.decode("utf-8").splitlines():
-            print(line)
+            x = json.loads(line)
+            status = x.get('status')
+            if status:
+                uid = x.get('id')
+
+                if uid and uid not in progress_bars:
+                    progress_bars[uid] = tqdm(position=len(progress_bars))
+                    progress_bars[uid].set_description(f"{status}: {uid}")
+
+                if status == "Pushed":
+                    tqdm.write(f"Id: '{uid}' uploaded sucessfully...")
+                    progress_bars[uid].clear()
+                    progress_bars[uid].close()
+                    del progress_bars[uid]
+
+                progress_detail = x.get('progressDetail', {})
+
+                if progress_detail.get('total'):
+                    progress_bars[uid].total = progress_detail.get('total')
+
+                current = progress_detail.get('current')
+                if current:
+                    update_with = current - previous_uploaded.get(uid, 0)
+                    previous_uploaded[current] = current
+                    progress_bars[uid].update(update_with)
 
 
 def _create_repository(repo_name):
@@ -282,7 +318,6 @@ def _prepare_and_push_helm_chart(component_name, release_version):
 
     latest_version: List[int] = _get_latest_chart_version(component_name) or [0, 0, 0]
     latest_version[-1] += 1
-
 
     with cd(chart_dir):
         chart_file = "Chart.yaml"

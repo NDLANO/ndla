@@ -44,6 +44,7 @@ output "elasticsearch_hostnames" {
     "draft-api" = "${module.draft-api-elasticsearch.endpoint}",
     "article-api" = "${module.article-api-elasticsearch.endpoint}",
     "search-api" = "${module.search-api-elasticsearch.endpoint}",
+    "concept-api" = "${module.concept-api-elasticsearch.endpoint}"
   }
 }
 
@@ -57,7 +58,8 @@ output "postgres_configs" {
     "listing-api" = "${module.listing-api-postgres.database-details}"
     "draft-api" = "${module.draft-api-postgres.database-details}"
     "article-api" = "${module.article-api-postgres.database-details}"
-    "frontpage-api" = "${module.frontpage-api-postgres.database-details}"
+    "frontpage-api" = "${module.frontpage-api-postgres.database-details}",
+    "concept-api" = "${module.concept-api-postgres.database-details}"
   }
 }
 

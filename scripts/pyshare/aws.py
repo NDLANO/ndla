@@ -248,10 +248,10 @@ def _call_terraform_on_env(command, env_name, new_components, skip_terraform=Fal
                 fail_with_message("Terraform terminated with non-zero exit-code.")
 
             if command == "apply":
+                _setup_servicemesh(env_name)
                 db_secrets = _prepare_databases(env_name)
                 _prepare_secrets(env_name, db_secrets, None)
                 _prepare_configmaps(env_name)
-                _setup_servicemesh(env_name)
                 _make_initial_chart_deployments(env_name)
                 _setup_api_gateway(env_name)
                 # TODO: _handle_domain(env_name, 'UPSERT')
@@ -516,18 +516,35 @@ def _get_elasticsearch_configs(env_name):
 
 def _setup_servicemesh(env_name):
     info_message("Applying linkerd service mesh", bold=True)
-    linkerd_yaml_str = __get_linkerd_install_config()
-    ctl = Kubectl(env_name)
-    ctl.apply_raw(linkerd_yaml_str)
-    ctl.execute_raw("annotate --overwrite namespace default linkerd.io/inject=enabled")
+    linkerd_yaml_str = __get_linkerd_install_config(env_name)
+    if linkerd_yaml_str:
+        ctl = Kubectl(env_name)
+        ctl.apply_raw(linkerd_yaml_str)
+        ctl.execute_raw("annotate --overwrite namespace default linkerd.io/inject=enabled")
 
 
-def __get_linkerd_install_config():
-    try:
-        output = check_output(["linkerd", "install", "--proxy-auto-inject"])
-        return str(output, 'utf-8')
-    except subprocess.CalledProcessError:
-        fail_with_message("Something went wrong when running linkerd, check config or run in docker...")
+def __get_linkerd_install_config(env):
+    if which("linkerd"):
+        check_code = call(["linkerd", "--context", env, "check"], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        if check_code == 0:
+            info_message("Linkerd seems successfully installed.")
+        else:
+            warning_message("Linkerd installation not found.")
+            if confirm("Do you want this script to attempt installation?", default=False):
+                try:
+                    output = check_output(["linkerd", "--context", env, "install", "--proxy-auto-inject"])
+                    return str(output, 'utf-8')
+                except subprocess.CalledProcessError as e:
+                    try:
+                        info_message("Linkerd seems to already be installed, attempting upgrade.")
+                        output = check_output(["linkerd", "--context",env, "upgrade", "--proxy-auto-inject"])
+                        return str(output, 'utf-8')
+                    except subprocess.CalledProcessError as e:
+                        warning_message(
+                            "Something went wrong when installing/upgrading linkerd, check config or run in docker...")
+    else:
+        warning_message("Could not check linkerd installation, because 'linkerd' cli was missing from path.")
+    return None
 
 
 def _prepare_configmaps(env_name):
