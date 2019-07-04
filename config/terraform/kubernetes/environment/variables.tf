@@ -41,3 +41,15 @@ variable "db_components" {
   description = "A map containing overriding database settings for a specific component"
   default = {}
 }
+
+
+variable "spot_price" {
+  type = "string"
+  description = ""
+  default = ""
+}
+
+variable "additional_kubelet_extra_args" {
+  type = "string"
+  description = "Additional args to send to kubelet. Usually used for adding node label to allow use of spot instance."
+}

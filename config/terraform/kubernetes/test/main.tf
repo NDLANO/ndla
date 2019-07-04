@@ -6,6 +6,8 @@ locals {
   ingress_domain_name = "a5363cb4d553811e9a13a0a9b634f8bb-2051421160.eu-west-1.elb.amazonaws.com"
 
 
+  additional_kubelet_extra_args = "--node-labels=kubernetes.io/lifecycle=spot"
+  spot_price = "0.0456"
   instance_type = "t3.medium"
   max_worker_instances = 15
 }
