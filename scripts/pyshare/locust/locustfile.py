@@ -1,14 +1,11 @@
 from locust import HttpLocust, TaskSet
 import random
 import string
-import resource
-print(resource.getrlimit(resource.RLIMIT_NOFILE))
-resource.setrlimit(resource.RLIMIT_NOFILE, (999999, 999999))
-print(resource.getrlimit(resource.RLIMIT_NOFILE))
+import os
 
 logfile = None
 
-env = "test"
+env = os.environ.get('NDLA_LOCUST_ENV', 'test')
 api_domain = f"https://{env}.api.ndla.no"
 frontend_domain = f"https://www.{env}.api.ndla.no"
 

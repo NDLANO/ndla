@@ -3,13 +3,14 @@
 import argparse
 import sys
 from .ndla_utils import autocomplete, check_deploy_branch
-from .benchmarks import ImageScaling, ArticleSearch
+from .benchmarks import ImageScaling, ArticleSearch, Locust
 
 
 def main(main_args):
     tasks = {
         "imagescaling": ImageScaling,
-        "articlesearch": ArticleSearch
+        "articlesearch": ArticleSearch,
+        "locust": Locust
     }
 
     if '--complete' in main_args:
