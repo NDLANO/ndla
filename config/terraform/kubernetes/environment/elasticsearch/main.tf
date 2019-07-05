@@ -19,11 +19,11 @@ resource "aws_elasticsearch_domain" "es" {
   }
 
   vpc_options {
-    subnet_ids = ["${var.subnet_id}"]
-    security_group_ids = ["${var.security_group_ids}"]
+    subnet_ids = var.subnet_id
+    security_group_ids = var.security_group_ids
   }
 
-  tags {
+  tags = {
     Customer = "NDLA"
     Environment = "${var.env_name}"
     Component = "${var.component_name}"

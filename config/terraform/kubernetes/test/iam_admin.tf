@@ -1,5 +1,5 @@
 variable "usernames" {
-  type = "list"
+  type = list(string)
   default = [
     "christian.peter",
     "sebjar",
@@ -9,13 +9,13 @@ variable "usernames" {
     "tale",
     "ali",
     "bartek",
-    "katrinewi"
+    "katrinewi",
   ]
 }
 
 resource "aws_iam_user" "users" {
-  count = "${length(var.usernames)}"
-  name = "${element(var.usernames, count.index)}"
+  count = length(var.usernames)
+  name  = element(var.usernames, count.index)
 }
 
 resource "aws_iam_group" "admin" {
@@ -23,14 +23,14 @@ resource "aws_iam_group" "admin" {
 }
 
 resource "aws_iam_group_membership" "admin" {
-  name = "admin"
-  users = [ "${aws_iam_user.users.*.name}" ]
-  group = "${aws_iam_group.admin.name}"
+  name  = "admin"
+  users = aws_iam_user.users.*.name
+  group = aws_iam_group.admin.name
 }
 
 resource "aws_iam_group_policy" "prod_access" {
-  name = "AccessNDLAProd"
-  group = "${aws_iam_group.admin.id}"
+  name   = "AccessNDLAProd"
+  group  = aws_iam_group.admin.id
   policy = <<POLICY
 {
     "Version": "2012-10-17",
@@ -41,11 +41,12 @@ resource "aws_iam_group_policy" "prod_access" {
     }
 }
 POLICY
+
 }
 
 resource "aws_iam_group_policy" "staging_access" {
   name = "AccessNDLAStaging"
-  group = "${aws_iam_group.admin.id}"
+  group = aws_iam_group.admin.id
   policy = <<POLICY
 {
     "Version": "2012-10-17",
@@ -56,13 +57,15 @@ resource "aws_iam_group_policy" "staging_access" {
     }
 }
 POLICY
+
 }
 
 resource "aws_iam_group_policy_attachment" "admin" {
-  group = "${aws_iam_group.admin.id}"
-  policy_arn = "arn:aws:iam::aws:policy/AdministratorAccess"
+group      = aws_iam_group.admin.id
+policy_arn = "arn:aws:iam::aws:policy/AdministratorAccess"
 }
 
 resource "aws_iam_account_alias" "alias" {
-  account_alias = "ndlano"
+account_alias = "ndlano"
 }
+

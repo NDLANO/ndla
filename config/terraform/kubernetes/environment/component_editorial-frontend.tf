@@ -1,12 +1,12 @@
 resource "aws_route53_record" "ed" {
-  count = "${local.create_dns_records ? 1 : 0}"
-  zone_id = "${aws_route53_zone.public.zone_id}"
+  count   = local.create_dns_records ? 1 : 0
+  zone_id = aws_route53_zone.public.zone_id
   name    = "ed"
   type    = "A"
 
   alias {
-    name                   = "${var.ingress_domain_name}"
-    zone_id                = "${local.elb_route_53_zone_ids[local.aws_region]}"
+    name                   = var.ingress_domain_name
+    zone_id                = local.elb_route_53_zone_ids[local.aws_region]
     evaluate_target_health = true
   }
 }
