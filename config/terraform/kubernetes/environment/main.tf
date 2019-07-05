@@ -81,7 +81,7 @@ resource "aws_iam_service_linked_role" "es" {
 
 module "vpc" {
   source = "terraform-aws-modules/vpc/aws"
-  version = "1.49.0"
+  version = "1.67.0"
 
   name = "${local.vpc_name}"
   cidr = "10.1.0.0/16"
@@ -118,7 +118,9 @@ module "vpc" {
 
 module "eks" {
   source = "terraform-aws-modules/eks/aws"
-  version = "2.0"
+  version = "4.0.2"
+
+  cluster_version = "1.11"
 
   cluster_name = "${local.cluster_name}"
   kubeconfig_name = "${var.env_name}"
