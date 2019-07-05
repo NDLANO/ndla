@@ -81,7 +81,7 @@ resource "aws_iam_service_linked_role" "es" {
 
 module "vpc" {
   source = "terraform-aws-modules/vpc/aws"
-  version = "1.67.0"
+  version = "2.7.0"
 
   name = "${local.vpc_name}"
   cidr = "10.1.0.0/16"
@@ -118,7 +118,7 @@ module "vpc" {
 
 module "eks" {
   source = "terraform-aws-modules/eks/aws"
-  version = "4.0.2"
+  version = "5.0.0"
 
   cluster_version = "1.11"
 
@@ -131,10 +131,7 @@ module "eks" {
   vpc_id = "${module.vpc.vpc_id}"
 
   map_users = "${local.map_users}"
-  map_users_count = "${length(local.map_users)}"
-
   map_accounts = "${local.map_accounts}"
-  map_accounts_count = "${length(local.map_accounts)}"
 
   worker_groups = [
     {
