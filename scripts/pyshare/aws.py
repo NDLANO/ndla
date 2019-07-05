@@ -328,13 +328,16 @@ def _call_terraform_on_env(command, env_name, new_components, skip_terraform=Fal
 
 def _make_initial_chart_deployments(env):
     info_message("Checking for charts with missing deployment.", bold=True)
-    charts = map(lambda path: os.path.basename(path), glob(os.path.join(settings.charts_path, "*")))
-    to_ignore_deployment_of = ["ndla-chartmuseum"]
-    filtered_charts = filter(lambda c: c not in to_ignore_deployment_of, charts)
+
+    skip_for_all = [settings.specific_env_deployments[e] for e in settings.specific_env_deployments]
+    skip_for_all_flat = set([x for y in skip_for_all for x in y])
+    skip_in_env = [x for x in skip_for_all_flat if x not in settings.specific_env_deployments.get(env, [])]
+
     deployed = Helm(env).list()
     deployed_charts = list(map(lambda c: "-".join(c.get("Chart").split("-")[:-1]), deployed))
 
-    not_deployed = list(filter(lambda c: c not in deployed_charts, filtered_charts))
+    all_charts = map(lambda path: os.path.basename(path), glob(os.path.join(settings.charts_path, "*")))
+    not_deployed = [x for x in all_charts if x not in deployed_charts and x not in skip_in_env]
 
     if not_deployed:
         warning_message("Found not deployed charts in environment '{}': '{}'".format(env, "', '".join(not_deployed)))
@@ -537,7 +540,7 @@ def __get_linkerd_install_config(env):
                 except subprocess.CalledProcessError as e:
                     try:
                         info_message("Linkerd seems to already be installed, attempting upgrade.")
-                        output = check_output(["linkerd", "--context",env, "upgrade", "--proxy-auto-inject"])
+                        output = check_output(["linkerd", "--context", env, "upgrade", "--proxy-auto-inject"])
                         return str(output, 'utf-8')
                     except subprocess.CalledProcessError as e:
                         warning_message(
