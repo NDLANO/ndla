@@ -10,7 +10,7 @@ resource "aws_route53_zone" "ndlap4-ndla-no" {
   }
 }
 
-resource "aws_route53_record" "2009-arkiv-ndlap4-ndla-no-CNAME" {
+resource "aws_route53_record" "dns-2009-arkiv-ndlap4-ndla-no-CNAME" {
   zone_id = "${aws_route53_zone.ndlap4-ndla-no.zone_id}"
   count = "${var.env_name == "prod" ? 1 : 0}"
   name = "2009.arkiv.ndlap4.ndla.no."
@@ -19,7 +19,7 @@ resource "aws_route53_record" "2009-arkiv-ndlap4-ndla-no-CNAME" {
   records = ["ndlap4cpanelhost01v.ndlap4.ndla.no."]
 }
 
-resource "aws_route53_record" "2014-arkiv-ndlap4-ndla-no-CNAME" {
+resource "aws_route53_record" "dns-2014-arkiv-ndlap4-ndla-no-CNAME" {
   zone_id = "${aws_route53_zone.ndlap4-ndla-no.zone_id}"
   count = "${var.env_name == "prod" ? 1 : 0}"
   name = "2014.arkiv.ndlap4.ndla.no."
@@ -28,7 +28,7 @@ resource "aws_route53_record" "2014-arkiv-ndlap4-ndla-no-CNAME" {
   records = ["revproxy1.ndlap4.ndla.no."]
 }
 
-resource "aws_route53_record" "2013-arkiv-ndlap4-ndla-no-CNAME" {
+resource "aws_route53_record" "dns-2013-arkiv-ndlap4-ndla-no-CNAME" {
   zone_id = "${aws_route53_zone.ndlap4-ndla-no.zone_id}"
   count = "${var.env_name == "prod" ? 1 : 0}"
   name = "2013.arkiv.ndlap4.ndla.no."
@@ -37,7 +37,7 @@ resource "aws_route53_record" "2013-arkiv-ndlap4-ndla-no-CNAME" {
   records = ["revproxy1.ndlap4.ndla.no."]
 }
 
-resource "aws_route53_record" "2012-arkiv-ndlap4-ndla-no-CNAME" {
+resource "aws_route53_record" "dns-2012-arkiv-ndlap4-ndla-no-CNAME" {
   zone_id = "${aws_route53_zone.ndlap4-ndla-no.zone_id}"
   count = "${var.env_name == "prod" ? 1 : 0}"
   name = "2012.arkiv.ndlap4.ndla.no."
@@ -46,7 +46,7 @@ resource "aws_route53_record" "2012-arkiv-ndlap4-ndla-no-CNAME" {
   records = ["ndlap4cpanelhost01v.ndlap4.ndla.no."]
 }
 
-resource "aws_route53_record" "2011-arkiv-ndlap4-ndla-no-CNAME" {
+resource "aws_route53_record" "dns-2011-arkiv-ndlap4-ndla-no-CNAME" {
   zone_id = "${aws_route53_zone.ndlap4-ndla-no.zone_id}"
   count = "${var.env_name == "prod" ? 1 : 0}"
   name = "2011.arkiv.ndlap4.ndla.no."
@@ -55,7 +55,7 @@ resource "aws_route53_record" "2011-arkiv-ndlap4-ndla-no-CNAME" {
   records = ["ndlap4cpanelhost01v.ndlap4.ndla.no."]
 }
 
-resource "aws_route53_record" "2010-arkiv-ndlap4-ndla-no-CNAME" {
+resource "aws_route53_record" "dns-2010-arkiv-ndlap4-ndla-no-CNAME" {
   zone_id = "${aws_route53_zone.ndlap4-ndla-no.zone_id}"
   count = "${var.env_name == "prod" ? 1 : 0}"
   name = "2010.arkiv.ndlap4.ndla.no."

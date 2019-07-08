@@ -18,7 +18,7 @@ resource "aws_route53_record" "bing-verify-CNAME" {
   records = ["verify.bing.com."]
 }
 
-resource "aws_route53_record" "2018-ndla-no-A" {
+resource "aws_route53_record" "dns-2018-ndla-no-A" {
   zone_id = "${aws_route53_zone.ndla-no.zone_id}"
   count = "${var.env_name == "prod" ? 1 : 0}"
   name = "2018"
@@ -88,7 +88,7 @@ resource "aws_route53_record" "overflow-ndla-no-CNAME" {
   records = ["amazon-frontend.ndlap3.seria.net."]
 }
 
-resource "aws_route53_record" "2009-arkiv-ndla-no-A" {
+resource "aws_route53_record" "dns-2009-arkiv-ndla-no-A" {
   zone_id = "${aws_route53_zone.ndla-no.zone_id}"
   count = "${var.env_name == "prod" ? 1 : 0}"
   name = "2009.arkiv.ndla.no."
@@ -97,7 +97,7 @@ resource "aws_route53_record" "2009-arkiv-ndla-no-A" {
   records = ["146.192.239.104"]
 }
 
-resource "aws_route53_record" "2017-arkiv-ndla-no-A" {
+resource "aws_route53_record" "dns-2017-arkiv-ndla-no-A" {
   zone_id = "${aws_route53_zone.ndla-no.zone_id}"
   count = "${var.env_name == "prod" ? 1 : 0}"
   name = "2017.arkiv.ndla.no."
@@ -106,7 +106,7 @@ resource "aws_route53_record" "2017-arkiv-ndla-no-A" {
   records = ["146.192.239.104"]
 }
 
-resource "aws_route53_record" "2015-arkiv-ndla-no-CNAME" {
+resource "aws_route53_record" "dns-2015-arkiv-ndla-no-CNAME" {
   zone_id = "${aws_route53_zone.ndla-no.zone_id}"
   count = "${var.env_name == "prod" ? 1 : 0}"
   name = "2015.arkiv.ndla.no."
@@ -115,7 +115,7 @@ resource "aws_route53_record" "2015-arkiv-ndla-no-CNAME" {
   records = ["revproxy1.ndla.no."]
 }
 
-resource "aws_route53_record" "2014-arkiv-ndla-no-CNAME" {
+resource "aws_route53_record" "dns-2014-arkiv-ndla-no-CNAME" {
   zone_id = "${aws_route53_zone.ndla-no.zone_id}"
   count = "${var.env_name == "prod" ? 1 : 0}"
   name = "2014.arkiv.ndla.no."
@@ -124,7 +124,7 @@ resource "aws_route53_record" "2014-arkiv-ndla-no-CNAME" {
   records = ["revproxy1.ndla.no."]
 }
 
-resource "aws_route53_record" "2013-arkiv-ndla-no-CNAME" {
+resource "aws_route53_record" "dns-2013-arkiv-ndla-no-CNAME" {
   zone_id = "${aws_route53_zone.ndla-no.zone_id}"
   count = "${var.env_name == "prod" ? 1 : 0}"
   name = "2013.arkiv.ndla.no."
@@ -133,7 +133,7 @@ resource "aws_route53_record" "2013-arkiv-ndla-no-CNAME" {
   records = ["revproxy1.ndla.no."]
 }
 
-resource "aws_route53_record" "2012-arkiv-ndla-no-A" {
+resource "aws_route53_record" "dns-2012-arkiv-ndla-no-A" {
   zone_id = "${aws_route53_zone.ndla-no.zone_id}"
   count = "${var.env_name == "prod" ? 1 : 0}"
   name = "2012.arkiv.ndla.no."
@@ -142,7 +142,7 @@ resource "aws_route53_record" "2012-arkiv-ndla-no-A" {
   records = ["146.192.239.104"]
 }
 
-resource "aws_route53_record" "2011-arkiv-ndla-no-A" {
+resource "aws_route53_record" "dns-2011-arkiv-ndla-no-A" {
   zone_id = "${aws_route53_zone.ndla-no.zone_id}"
   count = "${var.env_name == "prod" ? 1 : 0}"
   name = "2011.arkiv.ndla.no."
@@ -151,7 +151,7 @@ resource "aws_route53_record" "2011-arkiv-ndla-no-A" {
   records = ["146.192.239.104"]
 }
 
-resource "aws_route53_record" "2010-arkiv-ndla-no-A" {
+resource "aws_route53_record" "dns-2010-arkiv-ndla-no-A" {
   zone_id = "${aws_route53_zone.ndla-no.zone_id}"
   count = "${var.env_name == "prod" ? 1 : 0}"
   name = "2010.arkiv.ndla.no."

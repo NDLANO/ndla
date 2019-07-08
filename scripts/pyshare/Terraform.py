@@ -15,19 +15,40 @@ class TerraformOutput(object):
         self.env = env
 
     def _all(self):
-        if self._all_cached:
-            return self._all_cached
-        output_dict = {}
-        with cd(os.path.join(settings.terraform_env_dir(self.env), self.env)):
-            with AWSClient(self.env):
-                out = subprocess.check_output("terraform output -json", shell=True)
+        def new_all():
+            if self._all_cached:
+                return self._all_cached
+            output_dict = {}
+            with cd(os.path.join(settings.terraform_env_dir(self.env), self.env)):
+                with AWSClient(self.env):
+                    out = subprocess.check_output("terraform output -json", shell=True)
+                outputs = json.loads(out)
+
+            for output_name, output_body in outputs.items():
+                output_dict[output_name] = output_body.get('value')
+
+            self._all_cached = output_dict
+            return output_dict
+
+        def old_all():
+            if self._all_cached:
+                return self._all_cached
+            output_dict = {}
+            with TerraformWorkspace.in_workspace(settings.terraform_env_dir(self.env), self.env):
+                with AWSClient(self.env):
+                    out = subprocess.check_output("terraform output -json", shell=True)
             outputs = json.loads(out)
 
-        for output_name, output_body in outputs.items():
-            output_dict[output_name] = output_body.get('value')
+            for output_name, output_body in outputs.items():
+                output_dict[output_name] = output_body.get('value')
 
-        self._all_cached = output_dict
-        return output_dict
+            self._all_cached = output_dict
+            return output_dict
+
+        if settings.env_is_k8s_enabled(self.env):
+            return new_all()
+        else:
+            return old_all()
 
     def get(self, variable):
         return self._all().get(variable)

@@ -15,8 +15,11 @@ resource "aws_route53_zone" "public" {
 
 resource "aws_route53_zone" "private" {
   name   = "ndla-local"
-  vpc_id = "${aws_vpc.vpc.id}"
   comment = "${var.env_name}.local"
+
+  vpc {
+    vpc_id = "${aws_vpc.vpc.id}"
+  }
 
   tags {
     Customer = "NDLA"
