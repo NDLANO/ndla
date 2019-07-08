@@ -61,7 +61,7 @@ RUN helm init --client-only
 RUN helm plugin install https://github.com/chartmuseum/helm-push
 
 # Install terraform
-RUN curl -L https://releases.hashicorp.com/terraform/0.11.11/terraform_0.11.11_linux_amd64.zip | unzip -
+RUN curl -L https://releases.hashicorp.com/terraform/0.12.3/terraform_0.12.3_linux_amd64.zip | unzip -
 RUN mv /terraform /usr/bin/terraform
 RUN chmod +x /usr/bin/terraform
 

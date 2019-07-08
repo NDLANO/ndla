@@ -15,72 +15,22 @@ class TerraformOutput(object):
         self.env = env
 
     def _all(self):
-        def new_all():
-            if self._all_cached:
-                return self._all_cached
-            output_dict = {}
-            with cd(os.path.join(settings.terraform_env_dir(self.env), self.env)):
-                with AWSClient(self.env):
-                    out = subprocess.check_output("terraform state pull", shell=True)
-                state = json.loads(out)
+        if self._all_cached:
+            return self._all_cached
+        output_dict = {}
+        with cd(os.path.join(settings.terraform_env_dir(self.env), self.env)):
+            with AWSClient(self.env):
+                out = subprocess.check_output("terraform output -json", shell=True)
+            outputs = json.loads(out)
 
-            for module in state["modules"]:
-                for key, obj in module.get("outputs", {}).items():
-                    kp = f"{'.'.join(module.get('path', ''))}.{key}"
-                    if kp in output_dict:
-                        warning_message(f"{kp} appears multiple times in terraform state output")
-                    output_dict[kp] = obj.get("value")
+        for output_name, output_body in outputs.items():
+            output_dict[output_name] = output_body.get('value')
 
-            self._all_cached = output_dict
-            return output_dict
-
-        def old_all():
-            if self._all_cached:
-                return self._all_cached
-            output_dict = {}
-            with TerraformWorkspace.in_workspace(settings.terraform_env_dir(self.env), self.env):
-                with AWSClient(self.env):
-                    cmd = subprocess.Popen("terraform state pull", shell=True, stdout=subprocess.PIPE)
-                state = json.load(cmd.stdout)
-
-                output_list = list(map(self.outputs_from_module, list(filter(self.is_root_module, state["modules"]))))
-                root_outputs = output_list[0] if len(output_list) == 1 else {}
-
-                for key in list(root_outputs.keys()):
-                    output_dict[key] = root_outputs.get(key).get("value")
-
-            self._all_cached = output_dict
-            return output_dict
-
-        if settings.env_is_k8s_enabled(self.env):
-            return new_all()
-        else:
-            return old_all()
+        self._all_cached = output_dict
+        return output_dict
 
     def get(self, variable):
-        def new_get():
-            all_vars = self._all()
-            if all_vars.get(variable):
-                return all_vars.get(variable)
-
-            filtered_keys = list(filter(lambda x: x.endswith(variable), list(all_vars.keys())))
-            if len(filtered_keys) > 0:
-                if len(filtered_keys) != 1:
-                    warning_message(
-                        "Terraform variable '{}' was ambiguous.\n    Found at multiple paths: \n\t'{}'".format(
-                            variable,
-                            "'\n\t'".join(filtered_keys)
-                        ))
-                    return
-                return all_vars.get(filtered_keys[0])
-
-        def old_get():
-            return self._all().get(variable)
-
-        if settings.env_is_k8s_enabled(self.env):
-            return new_get()
-        else:
-            return old_get()
+        return self._all().get(variable)
 
     def databases(self):
         def new_databases():
@@ -96,14 +46,10 @@ class TerraformOutput(object):
             return old_databases()
 
     def elasticsearch_endpoints(self):
-        all = self._all()
-
-        region_key = "root.{}.aws_region".format(self.env)
-        es_key = "root.{}.elasticsearch_hostnames".format(self.env)
-
+        outputs = self._all()
         return {
-            "region": all.get(region_key, "eu-central-1"),
-            "endpoints": all.get(es_key)
+            "region": outputs.get("aws_region", "eu-central-1"),
+            "endpoints": outputs.get("elasticsearch_hostnames")
         }
 
     def endpoints(self):

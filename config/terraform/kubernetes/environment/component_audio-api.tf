@@ -30,3 +30,7 @@ module "audio-api-s3" {
   force_destroy = false
 }
 
+output "audio-api-s3-bucket-name" {
+  value = module.audio-api-s3.bucket-name
+}
+

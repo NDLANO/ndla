@@ -34,3 +34,6 @@ module "article-api-attachments-s3" {
   force_destroy = false
 }
 
+output "article-api-attachments-s3-bucket-name" {
+  value = module.article-api-attachments-s3.bucket-name
+}

@@ -565,9 +565,9 @@ def _prepare_configmaps(env_name):
 
     def prepare_common_configmap():
         tf_out = TerraformOutput(env_name)
-        attachment_bucket = tf_out.get("article-api-attachments-s3.bucket-name")
-        audio_bucket = tf_out.get("audio-api-s3.bucket-name")
-        image_bucket = tf_out.get("image-api-s3.bucket-name")
+        attachment_bucket = tf_out.get("article-api-attachments-s3-bucket-name")
+        audio_bucket = tf_out.get("audio-api-s3-bucket-name")
+        image_bucket = tf_out.get("image-api-s3-bucket-name")
 
         config = {
             "NDLA_ENVIRONMENT": env_name,

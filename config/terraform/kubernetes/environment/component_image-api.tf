@@ -30,3 +30,6 @@ module "image-api-s3" {
   force_destroy = false
 }
 
+output "image-api-s3-bucket-name" {
+  value = module.image-api-s3.bucket-name
+}
