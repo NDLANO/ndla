@@ -10,7 +10,8 @@ from .kubectl import Secrets
 def _generate_component_option_string(component_info):
     if component_info.repoless_component:
         component_options = component_info.repoless_component.options_as_keys(component_info.environment)
-        return " ".join(list(map(lambda opt: f"--set {opt}", component_options)))
+        set_opts = " ".join(list(map(lambda opt: f"--set {opt}", component_options)))
+        return f"--namespace {component_info.repoless_component.namespace} {set_opts}"
     else:
         return ""
 

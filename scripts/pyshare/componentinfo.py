@@ -12,13 +12,14 @@ from .Terraform import TerraformOutput
 # Releasable components that are contained in this repository or no repository at all
 # Useful for cronjobs, external helm charts and other stuff that does not need its own repository.
 class RepolessComponent:
-    def __init__(self, name, dockerfile_path=None, build_context=None, get_deploy_options_function=None):
+    def __init__(self, name, dockerfile_path=None, build_context=None, get_deploy_options_function=None, namespace="default"):
         """get_deploy_options_function has to be a function which generates a list of options in a style of
            'a.key.we.want=thevaluewewant'. The function has to take exactly one argument (The environment name)."""
         self.name = name
         self.dockerfile_path = dockerfile_path
         self.build_context = build_context
         self.options_func = get_deploy_options_function
+        self.namespace = namespace
 
         if not self.dockerfile_path:
             self.should_build = False
@@ -55,6 +56,7 @@ repoless_components = [
     RepolessComponent("cronjob-publish-articles", dockerfile_path=os.path.join(settings.config_path, "terraform", "scripts", "publish_articles")),
     RepolessComponent("cronjob-sitemap", dockerfile_path=os.path.join(settings.config_path, "terraform", "scripts", "sitemap"), build_context=os.path.join(settings.ndla_deploy_path)),
     RepolessComponent("cluster-autoscaler", get_deploy_options_function=lambda env: {'cluster-autoscaler': {'autoDiscovery': {'clusterName': TerraformOutput(env).get("cluster_name")}}}),
+    RepolessComponent("ndla-spot-termination-handler", namespace="kube-system"),
     RepolessComponent("prometheus-adapter"),
     RepolessComponent("ndla-cert-manager"),
     RepolessComponent("ndla-fluentd-cloudwatch"),

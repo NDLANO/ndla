@@ -143,11 +143,10 @@ module "eks" {
       autoscaling_enabled = true
       protect_from_scale_in = true
       key_name = "${aws_key_pair.worker_node_key_pair.key_name}"
-      spot_price = "0.3840"
+      spot_price = "${var.spot_price}"
 
       # Reserve memory for kubelet to avoid https://github.com/awslabs/amazon-eks-ami/issues/79
-      # Add node label to activate spot instance
-      kubelet_extra_args = "--node-labels=kubernetes.io/lifecycle=spot --kube-reserved memory=0.3Gi,ephemeral-storage=1Gi --system-reserved memory=0.2Gi,ephemeral-storage=1Gi --eviction-hard memory.available<200Mi,nodefs.available<10%"
+      kubelet_extra_args = "${var.additional_kubelet_extra_args} --kube-reserved memory=0.3Gi,ephemeral-storage=1Gi --system-reserved memory=0.2Gi,ephemeral-storage=1Gi --eviction-hard memory.available<200Mi,nodefs.available<10%"
     }]
 }
 
