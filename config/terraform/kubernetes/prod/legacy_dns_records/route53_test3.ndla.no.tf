@@ -2,7 +2,7 @@ resource "aws_route53_zone" "test3-ndla-no" {
   name = "test3.ndla.no"
   delegation_set_id = "${var.delegation_set_id}"
   comment = "test3.ndla.no"
-  tags {
+  tags = {
     Customer = "NDLA"
     Environment = "${var.env_name}"
     Name = "test3.ndla.no"

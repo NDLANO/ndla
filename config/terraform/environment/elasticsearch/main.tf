@@ -15,7 +15,7 @@ resource "aws_elasticsearch_domain" "es" {
     volume_type = "gp2"
   }
 
-  tags {
+  tags = {
     Customer = "NDLA"
     Environment = "${var.env_name}"
     Component = "${var.component_name}"

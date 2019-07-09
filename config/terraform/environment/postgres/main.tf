@@ -15,14 +15,14 @@ resource "aws_db_instance" "postgres" {
   password = "${var.postgres_password}"
 
   db_subnet_group_name = "data.${var.env_name}-${var.component_name}.ndla"
-  vpc_security_group_ids = [ "${aws_security_group.postgres.id}" ]
+  vpc_security_group_ids = [ "${aws_security_group.postgres[count.index].id}" ]
 
   skip_final_snapshot = false
   final_snapshot_identifier = "final-snapshot-${var.env_name}-${var.component_name}-${var.timestamp}"
   copy_tags_to_snapshot = true
   backup_retention_period = "${var.backup_retention_period}"
 
-  tags {
+  tags = {
     Customer = "NDLA"
     Environment = "${var.env_name}"
     Component = "${var.component_name}"
@@ -34,7 +34,7 @@ resource "aws_db_subnet_group" "postgres_subnet_group" {
   count = "${var.resource_count}"
   description = "data.${var.env_name}-${var.component_name}.ndla"
   name = "data.${var.env_name}-${var.component_name}.ndla"
-  subnet_ids = ["${split(",", var.subnets)}"]
+  subnet_ids = var.subnets
 }
 
 resource "aws_security_group" "postgres" {
@@ -43,7 +43,7 @@ resource "aws_security_group" "postgres" {
   description = "data.${var.env_name}-${var.component_name}.ndla"
   vpc_id = "${var.vpc_id}"
 
-  tags {
+  tags = {
     Customer = "NDLA"
     Environment = "${var.env_name}"
     Component = "${var.component_name}"
@@ -58,7 +58,7 @@ resource "aws_security_group_rule" "api-postgres" {
   to_port = 5432
   protocol = "tcp"
 
-  security_group_id = "${aws_security_group.postgres.id}"
+  security_group_id = "${aws_security_group.postgres[count.index].id}"
   source_security_group_id = "${var.source_security_group_id}"
 }
 
@@ -69,6 +69,6 @@ resource "aws_route53_record" "postgres-dns" {
   type    = "CNAME"
 
   ttl = "300"
-  records = ["${aws_db_instance.postgres.address}"]
+  records = "${aws_db_instance.postgres.*.address}"
 }
 

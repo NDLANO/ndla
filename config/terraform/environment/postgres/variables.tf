@@ -5,7 +5,7 @@ variable "postgres_username" { default = "data_master" }
 variable "postgres_password" {} # Password for the master DB user TODO: This may show up in logs, and it will be stored in the state file
 
 variable "vpc_id" {}
-variable "subnets" {} # Comma-separated list of subnets
+variable "subnets" { type = "list" }
 
 variable "source_security_group_id" {}
 

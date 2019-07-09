@@ -1,7 +1,7 @@
 # Bucket for sitemaps
 resource "aws_s3_bucket" "sitemaps" {
   bucket = "${var.env_name}.sitemap.ndla"
-  acl = "public-read"
+  acl    = "public-read"
 
   policy = <<POLICY
 {
@@ -37,7 +37,8 @@ resource "aws_s3_bucket" "sitemaps" {
 }
 POLICY
 
-  tags {
+
+  tags = {
     Customer = "NDLA"
     Name = "${var.env_name}.sitemap.ndla"
   }
@@ -45,7 +46,7 @@ POLICY
 
 # Batch job definition
 resource "aws_batch_job_definition" "sitemap" {
-  depends_on = ["aws_batch_job_queue.batch-queue"]
+  depends_on = [aws_batch_job_queue.batch-queue]
   name = "${var.env_name}-sitemap"
   type = "container"
   container_properties = <<CONTAINER_PROPERTIES
@@ -71,31 +72,33 @@ resource "aws_batch_job_definition" "sitemap" {
   ]
 }
 CONTAINER_PROPERTIES
+
 }
 
 # Script to generate sitemaps
 resource "aws_s3_bucket_object" "object" {
-  depends_on = ["aws_s3_bucket.sitemaps"]
-  bucket = "${var.env_name}.sitemap.ndla"
-  key    = "sitemap.zip"
-  source = "../../batch/sitemap.zip"
-  etag   = "${md5(file("../../batch/sitemap.zip"))}"
+depends_on = [aws_s3_bucket.sitemaps]
+bucket     = "${var.env_name}.sitemap.ndla"
+key        = "sitemap.zip"
+source     = "../../batch/sitemap.zip"
+etag       = filemd5("../../batch/sitemap.zip")
 }
 
 # Cloudwatch events to trigger batch jobs
 resource "aws_cloudwatch_event_rule" "sitemap_rule" {
-  name = "GenerateSitemapBatch-trigger-${var.env_name}"
-  schedule_expression = "cron(0 2 ? * MON *)"
-  role_arn = "${aws_iam_role.events_role.arn}"
+name                = "GenerateSitemapBatch-trigger-${var.env_name}"
+schedule_expression = "cron(0 2 ? * MON *)"
+role_arn            = aws_iam_role.events_role.arn
 }
 
 resource "aws_cloudwatch_event_target" "batch" {
-  rule      = "${aws_cloudwatch_event_rule.sitemap_rule.name}"
-  target_id = "GenerateSitemap-${var.env_name}"
-  arn       = "${aws_batch_job_queue.batch-queue.arn}"
-  role_arn = "${aws_iam_role.events_role.arn}"
-  batch_target {
-    job_definition = "${aws_batch_job_definition.sitemap.name}"
-    job_name = "Sitemap-${var.env_name}"
-  }
+rule      = aws_cloudwatch_event_rule.sitemap_rule.name
+target_id = "GenerateSitemap-${var.env_name}"
+arn       = aws_batch_job_queue.batch-queue.arn
+role_arn  = aws_iam_role.events_role.arn
+batch_target {
+job_definition = aws_batch_job_definition.sitemap.name
+job_name       = "Sitemap-${var.env_name}"
 }
+}
+

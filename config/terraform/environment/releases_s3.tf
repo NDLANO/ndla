@@ -1,7 +1,7 @@
 resource "aws_s3_bucket" "codedeploy" {
-  count = "${var.env_name == "test" ? 1 : 0}"
+  count  = var.env_name == "test" ? 1 : 0
   bucket = "codedeploy.releases.ndla"
-  acl = "private"
+  acl    = "private"
   versioning {
     enabled = true
   }
@@ -45,8 +45,10 @@ resource "aws_s3_bucket" "codedeploy" {
 }
 POLICY
 
-  tags {
+
+  tags = {
     Customer = "NDLA"
     Name = "codedeploy.releases.ndla"
   }
 }
+

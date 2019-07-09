@@ -22,7 +22,7 @@ resource "aws_lambda_function" "lambda_function" {
   function_name = "${var.env_name}-${var.name}"
   role = "${aws_iam_role.iam_for_lambda.arn}"
   handler = "${var.entry_point}"
-  source_code_hash = "${base64sha256(file("${var.filepath}"))}"
+  source_code_hash = "${filebase64sha256(var.filepath)}"
   runtime = "${var.runtime}"
   memory_size = "${var.memory_size}"
   timeout = "${var.timeout}"

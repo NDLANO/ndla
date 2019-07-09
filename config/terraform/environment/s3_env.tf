@@ -1,9 +1,15 @@
 # Bucket for ELB access logs
-variable "elb_account_id_eu-central-1" { default = "054676820928" }
-variable "elb_accesslogs_bucketname_suffix" { default = ".elb-access-logs.ndla"}
+variable "elb_account_id_eu-central-1" {
+  default = "054676820928"
+}
+
+variable "elb_accesslogs_bucketname_suffix" {
+  default = ".elb-access-logs.ndla"
+}
+
 resource "aws_s3_bucket" "elb-accesslogs" {
   bucket = "${var.env_name}${var.elb_accesslogs_bucketname_suffix}"
-  acl = "private"
+  acl    = "private"
 
   policy = <<POLICY
 {
@@ -33,9 +39,10 @@ resource "aws_s3_bucket" "elb-accesslogs" {
 }
 POLICY
 
-  tags {
+
+  tags = {
     Customer = "NDLA"
-    Environment = "${var.env_name}"
+    Environment = var.env_name
     Name = "${var.env_name}.elb_access_logs.ndla"
   }
 }
@@ -87,9 +94,11 @@ resource "aws_s3_bucket" "environment-secrets" {
 }
 POLICY
 
-  tags {
-    Customer = "NDLA"
-    Environment = "${var.env_name}"
-    Name = "${var.env_name}.secrets.ndla"
-  }
+
+tags = {
+Customer    = "NDLA"
+Environment = var.env_name
+Name        = "${var.env_name}.secrets.ndla"
 }
+}
+
