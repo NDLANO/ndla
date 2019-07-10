@@ -418,14 +418,15 @@ resource "aws_route53_record" "om-ndla-no-A" {
   records = ["ndla467744354.wordpress.com"]
 }
 
-resource "aws_route53_record" "om-ndla-no-TXT" {
-  zone_id = "${aws_route53_zone.ndla-no[0].zone_id}"
-  count = "${var.env_name == "prod" ? 1 : 0}"
-  name = "om.ndla.no."
-  type = "TXT"
-  ttl = "3600"
-  records = ["facebook-domain-verification=uncfaciurcntknpqsv3y4bstkp6qzr"]
-}
+# TODO: Det går ikke an å ha CNAME og TXT samtidig.
+# resource "aws_route53_record" "om-ndla-no-TXT" {
+#   zone_id = "${aws_route53_zone.ndla-no[0].zone_id}"
+#   count = "${var.env_name == "prod" ? 1 : 0}"
+#   name = "om.ndla.no."
+#   type = "TXT"
+#   ttl = "3600"
+#   records = ["facebook-domain-verification=uncfaciurcntknpqsv3y4bstkp6qzr"]
+# }
 
 resource "aws_route53_record" "cm-ndla-no-CNAME" {
   zone_id = "${aws_route53_zone.ndla-no[0].zone_id}"

@@ -23,6 +23,7 @@ module "multisearch-elasticsearch" {
   source = "./elasticsearch"
 
   elasticsearch_version = "6.0"
+  instance_type = "c5.large.elasticsearch"
   env_name              = var.env_name
   component_name        = "search-api"
   route53_id            = aws_route53_zone.private.id
