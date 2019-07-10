@@ -26,7 +26,7 @@ resource "aws_acm_certificate_validation" "cert_validation" {
 resource "aws_route53_record" "filer-ndla-no-NS" {
   zone_id = "${aws_route53_zone.ndla-no[0].zone_id}"
   count = "${var.env_name == "prod" ? 1 : 0}"
-  name = "${aws_route53_zone.filer-ndla-no[0].name}."
+  name = "${aws_route53_zone.filer-ndla-no[0].name}"
   type = "NS"
   ttl = "3600"
   records = "${aws_route53_zone.filer-ndla-no[0].name_servers}"
@@ -35,7 +35,7 @@ resource "aws_route53_record" "filer-ndla-no-NS" {
 resource "aws_route53_record" "ndlap4-ndla-no-NS" {
   zone_id = "${aws_route53_zone.ndla-no[0].zone_id}"
   count = "${var.env_name == "prod" ? 1 : 0}"
-  name = "${aws_route53_zone.ndlap4-ndla-no[0].name}."
+  name = "${aws_route53_zone.ndlap4-ndla-no[0].name}"
   type = "NS"
   ttl = "3600"
   records = "${aws_route53_zone.ndlap4-ndla-no[0].name_servers}"
@@ -44,7 +44,7 @@ resource "aws_route53_record" "ndlap4-ndla-no-NS" {
 resource "aws_route53_record" "test-ndla-no-NS" {
   zone_id = "${aws_route53_zone.ndla-no[0].zone_id}"
   count = "${var.env_name == "prod" ? 1 : 0}"
-  name = "${aws_route53_zone.test-ndla-no[0].name}."
+  name = "${aws_route53_zone.test-ndla-no[0].name}"
   type = "NS"
   ttl = "3600"
   records = "${aws_route53_zone.test-ndla-no[0].name_servers}"
@@ -53,7 +53,7 @@ resource "aws_route53_record" "test-ndla-no-NS" {
 resource "aws_route53_record" "test2-ndla-no-NS" {
   zone_id = "${aws_route53_zone.ndla-no[0].zone_id}"
   count = "${var.env_name == "prod" ? 1 : 0}"
-  name = "${aws_route53_zone.test2-ndla-no[0].name}."
+  name = "${aws_route53_zone.test2-ndla-no[0].name}"
   type = "NS"
   ttl = "3600"
   records = "${aws_route53_zone.test2-ndla-no[0].name_servers}"
@@ -62,7 +62,7 @@ resource "aws_route53_record" "test2-ndla-no-NS" {
 resource "aws_route53_record" "test3-ndla-no-NS" {
   zone_id = "${aws_route53_zone.ndla-no[0].zone_id}"
   count = "${var.env_name == "prod" ? 1 : 0}"
-  name = "${aws_route53_zone.test3-ndla-no[0].name}."
+  name = "${aws_route53_zone.test3-ndla-no[0].name}"
   type = "NS"
   ttl = "3600"
   records = "${aws_route53_zone.test3-ndla-no[0].name_servers}"

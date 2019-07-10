@@ -76,7 +76,7 @@ resource "aws_acm_certificate_validation" "cert_validation" {
 resource "aws_route53_record" "api-ndla-no-NS" {
   zone_id = element(module.route53_dns.ndla-no_zone_id, 0)
   count   = var.env_name == "prod" ? 1 : 0
-  name    = "${aws_route53_zone.public.name}."
+  name    = "${aws_route53_zone.public.name}"
   type    = "NS"
   ttl     = "3600"
   records = aws_route53_zone.public.name_servers
