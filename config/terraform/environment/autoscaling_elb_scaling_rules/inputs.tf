@@ -18,10 +18,10 @@ variable "treat_missing_data" { default = "notBreaching" }
 variable "scaling_values" {
   type = "map"
   default = {
-    latency.metric_name= "Latency"
-    latency.statistic_to_use_high =  "Average"
-    latency.statistic_to_use_low =  "Average"
-    latency.high_threshold = "1"
-    latency.low_threshold = "0.200"
+    "latency.metric_name" = "Latency"
+    "latency.statistic_to_use_high" =  "Average"
+    "latency.statistic_to_use_low" =  "Average"
+    "latency.high_threshold" = "1"
+    "latency.low_threshold" = "0.200"
   }
 }

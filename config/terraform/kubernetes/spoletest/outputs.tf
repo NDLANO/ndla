@@ -1,0 +1,11 @@
+output "cluster_name" { value = module.spoletest.cluster_name }
+output "aws_region" { value = module.spoletest.aws_region }
+output "postgres_configs" { value = module.spoletest.postgres_configs }
+output "elasticsearch_hostnames" { value = module.spoletest.elasticsearch_hostnames }
+output "route53_zone_name" { value = module.spoletest.route53_zone_name }
+output "route53_name_servers" { value = module.spoletest.route53_name_servers }
+output "api_gateway_redis_host" { value = module.spoletest.api_gateway_redis_host }
+output "pdf-export-host" { value = module.spoletest.pdf-export-host }
+output "article-api-attachments-s3-bucket-name" { value = module.spoletest.article-api-attachments-s3-bucket-name }
+output "audio-api-s3-bucket-name" { value = module.spoletest.audio-api-s3-bucket-name }
+output "image-api-s3-bucket-name" { value = module.spoletest.image-api-s3-bucket-name }

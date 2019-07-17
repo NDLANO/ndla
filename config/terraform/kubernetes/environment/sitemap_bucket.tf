@@ -2,6 +2,7 @@
 locals {
   sitemap-bucket-name = "${replace(var.env_name, "_", "-")}.sitemap.ndla"
 }
+
 // TODO: s3 bucket
 //resource "aws_s3_bucket" "sitemaps" {
 //  bucket = "${local.sitemap-bucket-name}"

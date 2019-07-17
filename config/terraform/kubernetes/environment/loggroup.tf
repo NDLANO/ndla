@@ -33,6 +33,7 @@ resource "aws_cloudwatch_log_group" "ndla_chartmuseum_log_group" {
 resource "aws_cloudwatch_log_group" "kube_slack_log_group" {
   name = "${var.env_name}-kube-slack"
 }
+
 resource "aws_cloudwatch_log_group" "kubernetes_dashboard_log_group" {
   name = "${var.env_name}-kubernetes-dashboard"
 }
@@ -100,3 +101,4 @@ resource "aws_cloudwatch_log_group" "proxy_log_group" {
 resource "aws_cloudwatch_log_group" "kubernetes_rest_log_group" {
   name = "${var.env_name}-kubernetes-rest"
 }
+

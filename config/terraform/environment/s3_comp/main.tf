@@ -23,7 +23,7 @@ resource "aws_s3_bucket" "s3_bucket" {
 }
 POLICY
 
-  tags {
+  tags = {
     Customer = "NDLA"
     Environment = "${var.env_name}"
     Name = "${var.env_name}.${var.bucket_name}"

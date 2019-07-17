@@ -1,12 +1,12 @@
 resource "aws_iam_user" "grafana" {
-  count = "${var.env_name == "test" ? 1 : 0}"
-  name = "grafana"
+  count = var.env_name == "test" ? 1 : 0
+  name  = "grafana"
 }
 
-resource "aws_iam_user_policy"  "grafana_user_policy" {
-  count = "${var.env_name == "test" ? 1 : 0}"
-  name = "grafana-cloudwatch-${var.env_name}"
-  user = "${aws_iam_user.grafana.name}"
+resource "aws_iam_user_policy" "grafana_user_policy" {
+  count  = var.env_name == "test" ? 1 : 0
+  name   = "grafana-cloudwatch-${var.env_name}"
+  user   = aws_iam_user.grafana[0].name
   policy = <<EOF
 {
   "Version": "2012-10-17",
@@ -24,16 +24,17 @@ resource "aws_iam_user_policy"  "grafana_user_policy" {
   ]
 }
 EOF
+
 }
 
 resource "aws_iam_access_key" "grafana_access_keys" {
-  count = "${var.env_name == "test" ? 1 : 0}"
-  user = "${aws_iam_user.grafana.name}"
+  count = var.env_name == "test" ? 1 : 0
+  user = aws_iam_user.grafana[0].name
 }
 
 # Grant test account read-access to cloudwatch
 resource "aws_iam_role" "cloudwatch" {
-  count = "${var.env_name == "prod" || var.env_name == "staging" ? 1 : 0}"
+  count = var.env_name == "prod" || var.env_name == "staging" ? 1 : 0
   name = "cloudwatchAccess"
   assume_role_policy = <<EOF
 {
@@ -49,18 +50,19 @@ resource "aws_iam_role" "cloudwatch" {
   ]
 }
 EOF
+
 }
 
 resource "aws_iam_role_policy_attachment" "cloudwatch_readonly_access" {
-  count = "${var.env_name == "prod" || var.env_name == "staging" ? 1 : 0}"
-  role = "${aws_iam_role.cloudwatch.name}"
-  policy_arn = "arn:aws:iam::aws:policy/CloudWatchReadOnlyAccess"
+count      = var.env_name == "prod" || var.env_name == "staging" ? 1 : 0
+role       = aws_iam_role.cloudwatch[0].name
+policy_arn = "arn:aws:iam::aws:policy/CloudWatchReadOnlyAccess"
 }
 
 resource "aws_iam_policy" "cloudwatch_prod_access_policy" {
-  count = "${var.env_name == "test" ? 1 : 0}"
-  name = "prod-cloudwatch-policy"
-  policy = <<EOF
+count  = var.env_name == "test" ? 1 : 0
+name   = "prod-cloudwatch-policy"
+policy = <<EOF
 {
     "Version": "2012-10-17",
     "Statement": {
@@ -70,12 +72,13 @@ resource "aws_iam_policy" "cloudwatch_prod_access_policy" {
     }
 }
 EOF
+
 }
 
 resource "aws_iam_policy" "cloudwatch_staging_access_policy" {
-  count = "${var.env_name == "test" ? 1 : 0}"
-  name = "staging-cloudwatch-policy"
-  policy = <<EOF
+count = var.env_name == "test" ? 1 : 0
+name = "staging-cloudwatch-policy"
+policy = <<EOF
 {
     "Version": "2012-10-17",
     "Statement": {
@@ -85,24 +88,29 @@ resource "aws_iam_policy" "cloudwatch_staging_access_policy" {
     }
 }
 EOF
+
 }
 
 resource "aws_iam_user_policy_attachment" "cloudwatch_prod_access" {
-  count = "${var.env_name == "test" ? 1 : 0}"
-  user = "${aws_iam_user.grafana.name}"
-  policy_arn = "${aws_iam_policy.cloudwatch_prod_access_policy.arn}"
+  count      = var.env_name == "test" ? 1 : 0
+  user       = aws_iam_user.grafana[0].name
+  policy_arn = aws_iam_policy.cloudwatch_prod_access_policy[0].arn
 }
 
 resource "aws_iam_user_policy_attachment" "cloudwatch_staging_access" {
-  count = "${var.env_name == "test" ? 1 : 0}"
-  user = "${aws_iam_user.grafana.name}"
-  policy_arn = "${aws_iam_policy.cloudwatch_staging_access_policy.arn}"
+  count      = var.env_name == "test" ? 1 : 0
+  user       = aws_iam_user.grafana[0].name
+  policy_arn = aws_iam_policy.cloudwatch_staging_access_policy[0].arn
 }
 
 output "grafana_access_key_id" {
-  value = "${element(concat(aws_iam_access_key.grafana_access_keys.*.id, list("")), 0)}"
+  value = element(concat(aws_iam_access_key.grafana_access_keys.*.id, [""]), 0)
 }
 
 output "grafana_access_key_secret" {
-  value = "${element(concat(aws_iam_access_key.grafana_access_keys.*.secret, list("")), 0)}"
+  value = element(
+    concat(aws_iam_access_key.grafana_access_keys.*.secret, [""]),
+    0,
+  )
 }
+

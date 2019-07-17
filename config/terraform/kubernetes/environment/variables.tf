@@ -1,56 +1,56 @@
 variable "aws_region" {
-  type = "string"
+  type        = string
   description = "The aws region terraform is targeting"
 }
 
 variable "env_name" {
-  type = "string"
+  type        = string
   description = "The name to give the environment"
 }
 
 variable "instance_type" {
-  type = "string"
+  type        = string
   description = "The EC2 instance type to use for worker nodes in the K8s cluster"
 }
 
 variable "max_worker_instances" {
-  type = "string"
+  type        = string
   description = "The maximum number of worker nodes to be present in the cluster at any given time"
-  default = "20"
+  default     = "20"
 }
 
 variable "ingress_domain_name" {
-  type = "string"
+  type        = string
   description = "The hostname of the ingress handling all ingress traffic to the cluster"
-  default = ""
+  default     = ""
 }
 
 variable "domain_name" {
-  type = "string"
+  type        = string
   description = "Override the automatically created domain name for this environment"
 }
 
 variable "vpc_availabilitie_zones" {
-  type = "list"
+  type        = list(string)
   description = "Availability zones for the VPC"
-  default = ["eu-west-1a", "eu-west-1b", "eu-west-1c"]
+  default     = ["eu-west-1a", "eu-west-1b", "eu-west-1c"]
 }
 
 variable "db_components" {
-  type = "map"
+  type        = map(string)
   description = "A map containing overriding database settings for a specific component"
-  default = {}
+  default     = {}
 }
 
-
 variable "spot_price" {
-  type = "string"
+  type        = string
   description = ""
-  default = ""
+  default     = ""
 }
 
 variable "additional_kubelet_extra_args" {
-  type = "string"
+  type        = string
   description = "Additional args to send to kubelet. Usually used for adding node label to allow use of spot instance."
-  default = ""
+  default     = ""
 }
+

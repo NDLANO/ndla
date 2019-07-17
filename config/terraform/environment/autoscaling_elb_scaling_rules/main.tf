@@ -37,12 +37,12 @@ resource "aws_cloudwatch_metric_alarm" "high_alarm" {
   statistic           = "${lookup(var.scaling_values, "${var.scaling_type}.statistic_to_use_high")}"
   threshold           = "${lookup(var.scaling_values, "${var.scaling_type}.high_threshold")}"
 
-  dimensions {
+  dimensions = {
     LoadBalancerName = "${var.load_balancer_name}"
   }
   treat_missing_data = "${var.treat_missing_data}"
   alarm_description = "${var.env_name}.${var.component_name}.high_alarm(${var.scaling_type})"
-  alarm_actions     = ["${var.scaling_type == "cpu" ? aws_autoscaling_policy.capacity_up_double.arn : aws_autoscaling_policy.capacity_up1.arn}"]
+  alarm_actions     = ["${var.scaling_type == "cpu" ? aws_autoscaling_policy.capacity_up_double[count.index].arn : aws_autoscaling_policy.capacity_up1[count.index].arn}"]
 }
 
 resource "aws_cloudwatch_metric_alarm" "low_alarm" {
@@ -56,11 +56,11 @@ resource "aws_cloudwatch_metric_alarm" "low_alarm" {
   statistic           = "${lookup(var.scaling_values, "${var.scaling_type}.statistic_to_use_low")}"
   threshold           = "${lookup(var.scaling_values, "${var.scaling_type}.low_threshold")}"
 
-  dimensions {
+  dimensions = {
     LoadBalancerName = "${var.load_balancer_name}"
   }
 
   treat_missing_data = "${var.treat_missing_data}"
   alarm_description = "${var.env_name}.${var.component_name}.low_alarm(${var.scaling_type})"
-  alarm_actions     = ["${aws_autoscaling_policy.capacity_down1.arn}"]
+  alarm_actions     = ["${aws_autoscaling_policy.capacity_down1[count.index].arn}"]
 }

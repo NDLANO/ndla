@@ -2,30 +2,30 @@ resource "random_string" "password" {
   length = 16
   special = false
 
-  keepers {
-    component_name = "${var.name}"
-    env_name = "${var.env_name}"
+  keepers = {
+    component_name = var.name
+    env_name = var.env_name
   }
 }
 
 module "db" {
   source  = "terraform-aws-modules/rds/aws"
-  version = "1.22.0"
+  version = "2.2.0"
 
   name = "data_${var.env_name}_${replace(var.name, "-", "_")}_ndla"
   identifier = "${var.env_name}-${var.name}-rds"
 
   engine            = "postgres"
-  engine_version    = "${var.engine_version}"
-  instance_class    = "${var.instance_class}"
+  engine_version    = var.engine_version
+  instance_class    = var.instance_class
   allocated_storage = 8
 
   username = "data_master"
-  password = "${random_string.password.result}"
+  password = random_string.password.result
 
   port     = "5432"
 
-  vpc_security_group_ids = ["${var.security_group_id}"]
+  vpc_security_group_ids = [var.security_group_id]
 
   skip_final_snapshot = false
   final_snapshot_identifier = "final-snapshot-${replace(var.env_name, "_", "-")}-${var.name}"
@@ -33,21 +33,21 @@ module "db" {
   backup_retention_period = 7 # The number of days that automated backups are retained before deletion
 
   tags = {
-    Component = "${var.name}"
-    Environment = "${var.env_name}"
+    Component = var.name
+    Environment = var.env_name
   }
 
   # DB subnet group
-  subnet_ids = ["${var.subnet_ids}"]
+  subnet_ids = var.subnet_ids
 
   # DB parameter group
-  family = "${var.db_family}"
+  family = var.db_family
 
   # DB option group
-  major_engine_version = "${var.major_engine_version}"
+  major_engine_version = var.major_engine_version
 
   # Database Deletion Protection
-  deletion_protection = "${var.deletion_protection}"
+  deletion_protection = var.deletion_protection
 
   maintenance_window = "Sun:02:00-Sun:05:00"
   backup_window      = "00:00-02:00"

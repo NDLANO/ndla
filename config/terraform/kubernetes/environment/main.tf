@@ -3,15 +3,15 @@ provider "aws" {
 }
 
 locals {
-  aws_region = "${var.aws_region}"
-  cluster_name = "${var.env_name}-eks-cluster"
+  aws_region          = var.aws_region
+  cluster_name        = "${var.env_name}-eks-cluster"
   kubeconfig_filename = "kubeconfig-${var.env_name}"
 
-  vpc_name = "${var.env_name}-vpc"
+  vpc_name            = "${var.env_name}-vpc"
   default_domain_name = "${var.env_name}.api.ndla.no"
-  domain_name = "${replace(var.domain_name, "_", "-")}"
+  domain_name         = replace(var.domain_name, "_", "-")
 
-  create_dns_records = "${var.ingress_domain_name != ""}"
+  create_dns_records = var.ingress_domain_name != ""
 
   // https://docs.aws.amazon.com/general/latest/gr/rande.html
   elb_route_53_zone_ids = {
@@ -22,56 +22,55 @@ locals {
   map_users = [
     {
       user_arn = "arn:aws:iam::784120951859:user/jonnat"
-      username = "jonnat",
-      group = "system:masters"
+      username = "jonnat"
+      group    = "system:masters"
     },
     {
       user_arn = "arn:aws:iam::784120951859:user/christian.peter"
-      username = "christian.peter",
-      group = "system:masters"
+      username = "christian.peter"
+      group    = "system:masters"
     },
     {
       user_arn = "arn:aws:iam::784120951859:user/gv"
-      username = "gv",
-      group = "system:masters"
+      username = "gv"
+      group    = "system:masters"
     },
     {
       user_arn = "arn:aws:iam::784120951859:user/tale"
-      username = "tale",
-      group = "system:masters"
+      username = "tale"
+      group    = "system:masters"
     },
     {
       user_arn = "arn:aws:iam::784120951859:user/torgeha"
-      username = "torgeha",
-      group = "system:masters"
+      username = "torgeha"
+      group    = "system:masters"
     },
     {
       user_arn = "arn:aws:iam::784120951859:user/sebjar"
-      username = "sebjar",
-      group = "system:masters"
+      username = "sebjar"
+      group    = "system:masters"
     },
     {
       user_arn = "arn:aws:iam::784120951859:user/ali"
-      username = "ali",
-      group = "system:masters"
+      username = "ali"
+      group    = "system:masters"
     },
     {
       user_arn = "arn:aws:iam::784120951859:user/bartek"
-      username = "bartek",
-      group = "system:masters"
+      username = "bartek"
+      group    = "system:masters"
     },
     {
       user_arn = "arn:aws:iam::784120951859:user/katrinewi"
       username = "katrinewi"
-      group = "system:masters"
-    }
+      group    = "system:masters"
+    },
   ]
 
   # Additional AWS account numbers to add to the aws-auth configmap.
   map_accounts = [
-    "784120951859"
+    "784120951859",
   ]
-
 }
 
 // https://github.com/terraform-providers/terraform-provider-aws/issues/5218
@@ -80,21 +79,23 @@ resource "aws_iam_service_linked_role" "es" {
 }
 
 module "vpc" {
-  source = "terraform-aws-modules/vpc/aws"
-  version = "1.49.0"
+  source  = "terraform-aws-modules/vpc/aws"
+  version = "2.7.0"
 
-  name = "${local.vpc_name}"
+  name = local.vpc_name
   cidr = "10.1.0.0/16"
 
-  azs = "${var.vpc_availabilitie_zones}"
+  azs = var.vpc_availabilitie_zones
   private_subnets = [
     "10.1.1.0/24",
     "10.1.2.0/24",
-    "10.1.3.0/24"]
+    "10.1.3.0/24",
+  ]
   public_subnets = [
     "10.1.101.0/24",
     "10.1.102.0/24",
-    "10.1.103.0/24"]
+    "10.1.103.0/24",
+  ]
 
   assign_generated_ipv6_cidr_block = true
 
@@ -104,8 +105,8 @@ module "vpc" {
   enable_dns_hostnames = true
 
   tags = {
-    Terraform = "true"
-    Environment = "${var.env_name}"
+    Terraform   = "true"
+    Environment = var.env_name
     // See this for an explaination of why we need this tag
     // https://docs.aws.amazon.com/eks/latest/userguide/network_reqs.html
     "kubernetes.io/cluster/${local.cluster_name}" = "shared"
@@ -117,37 +118,35 @@ module "vpc" {
 }
 
 module "eks" {
-  source = "terraform-aws-modules/eks/aws"
-  version = "2.0"
+  source  = "terraform-aws-modules/eks/aws"
+  version = "5.0.0"
 
-  cluster_name = "${local.cluster_name}"
-  kubeconfig_name = "${var.env_name}"
-  subnets = "${concat(module.vpc.private_subnets, module.vpc.public_subnets)}"
+  cluster_version = "1.11"
+
+  cluster_name    = local.cluster_name
+  kubeconfig_name = var.env_name
+  subnets         = concat(module.vpc.private_subnets, module.vpc.public_subnets)
   tags = {
-    Environment = "${var.env_name}"
+    Environment = var.env_name
   }
-  vpc_id = "${module.vpc.vpc_id}"
+  vpc_id = module.vpc.vpc_id
 
-  map_users = "${local.map_users}"
-  map_users_count = "${length(local.map_users)}"
-
-  map_accounts = "${local.map_accounts}"
-  map_accounts_count = "${length(local.map_accounts)}"
+  map_users    = local.map_users
+  map_accounts = local.map_accounts
 
   worker_groups = [
     {
-      instance_type = "${var.instance_type}"
-      asg_desired_capacity = "${var.max_worker_instances}"
-      asg_max_size = "${var.max_worker_instances}"
-      asg_min_size = "2"
-      autoscaling_enabled = true
+      instance_type         = var.instance_type
+      asg_desired_capacity  = var.max_worker_instances
+      asg_max_size          = var.max_worker_instances
+      asg_min_size          = "2"
+      autoscaling_enabled   = true
       protect_from_scale_in = true
-      key_name = "${aws_key_pair.worker_node_key_pair.key_name}"
-      spot_price = "${var.spot_price}"
-
+      key_name              = aws_key_pair.worker_node_key_pair.key_name
+      spot_price            = var.spot_price
       # Reserve memory for kubelet to avoid https://github.com/awslabs/amazon-eks-ami/issues/79
       kubelet_extra_args = "${var.additional_kubelet_extra_args} --kube-reserved memory=0.3Gi,ephemeral-storage=1Gi --system-reserved memory=0.2Gi,ephemeral-storage=1Gi --eviction-hard memory.available<200Mi,nodefs.available<10%"
-    }]
+    },
+  ]
 }
-
 

@@ -180,6 +180,11 @@ class ApiGateway(object):
             },
             "spec": {
                 "template": {
+                    "metadata": {
+                        "annotations": {
+                            "linkerd.io/inject": "disabled"
+                        }
+                    },
                     "spec": {
                         "containers": [
                             {
@@ -205,11 +210,13 @@ class ApiGateway(object):
         Kubectl(environment).apply(migration_job)
 
         job = None
+        print("Waiting for job to finish", end="")
         for _ in range(120):
+            print(".", end="")
             job = Jobs(environment).get(job_name) or {}
-            if not job.get("succeeded"):
-                time.sleep(0.5)
-                continue
+            if job.get("status", {}).get("succeeded"):
+                break
+            time.sleep(0.5)
 
         if not job:
             raise Exception("Migration job with name {} probably failed.".format(job_name))

@@ -25,4 +25,3 @@
 //    Name = "${var.env_name}-spoling.ndla"
 //  }
 //}
-

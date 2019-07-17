@@ -4,29 +4,29 @@ locals {
 }
 
 resource "aws_elasticsearch_domain" "es" {
-  domain_name = "${local.domain_name}"
-  elasticsearch_version = "${var.elasticsearch_version}"
+  domain_name = local.domain_name
+  elasticsearch_version = var.elasticsearch_version
 
   cluster_config {
-    instance_type = "${var.instance_type}"
-    instance_count = "${var.instance_count}"
+    instance_type = var.instance_type
+    instance_count = var.instance_count
   }
 
   ebs_options {
     ebs_enabled = true
-    volume_size = "${var.volume_size}"
+    volume_size = var.volume_size
     volume_type = "gp2"
   }
 
   vpc_options {
-    subnet_ids = ["${var.subnet_id}"]
-    security_group_ids = ["${var.security_group_ids}"]
+    subnet_ids = var.subnet_id
+    security_group_ids = var.security_group_ids
   }
 
-  tags {
+  tags = {
     Customer = "NDLA"
-    Environment = "${var.env_name}"
-    Component = "${var.component_name}"
+    Environment = var.env_name
+    Component = var.component_name
     Name = "${var.env_name}-${var.component_name}"
   }
 

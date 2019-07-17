@@ -2,7 +2,7 @@ locals {
   bucket_name = "${replace(var.env_name, "_", "-")}.${var.bucket_name}"
 }
 resource "aws_s3_bucket" "s3_bucket" {
-  bucket = "${local.bucket_name}"
+  bucket = local.bucket_name
   policy = <<POLICY
 {
   "Version": "2012-10-17",
@@ -26,9 +26,9 @@ resource "aws_s3_bucket" "s3_bucket" {
 }
 POLICY
 
-  tags {
+  tags = {
     Customer = "NDLA"
-    Environment = "${var.env_name}"
-    Name = "${local.bucket_name}"
+    Environment = var.env_name
+    Name = local.bucket_name
   }
 }

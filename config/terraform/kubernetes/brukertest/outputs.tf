@@ -1,0 +1,11 @@
+output "cluster_name" { value = module.brukertest.cluster_name }
+output "aws_region" { value = module.brukertest.aws_region }
+output "postgres_configs" { value = module.brukertest.postgres_configs }
+output "elasticsearch_hostnames" { value = module.brukertest.elasticsearch_hostnames }
+output "route53_zone_name" { value = module.brukertest.route53_zone_name }
+output "route53_name_servers" { value = module.brukertest.route53_name_servers }
+output "api_gateway_redis_host" { value = module.brukertest.api_gateway_redis_host }
+output "pdf-export-host" { value = module.brukertest.pdf-export-host }
+output "article-api-attachments-s3-bucket-name" { value = module.brukertest.article-api-attachments-s3-bucket-name }
+output "audio-api-s3-bucket-name" { value = module.brukertest.audio-api-s3-bucket-name }
+output "image-api-s3-bucket-name" { value = module.brukertest.image-api-s3-bucket-name }
