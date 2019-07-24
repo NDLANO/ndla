@@ -3,7 +3,7 @@ import json
 import shlex
 from subprocess import Popen, PIPE
 from .ndla_utils import confirm, error_message, warning_message, info_message, milestone_message, cd
-from .ndla_settings import charts_path, chart_repo_name
+from .ndla_settings import charts_path, chart_repo_name, local_environment
 from .kubectl import Secrets
 
 
@@ -28,16 +28,23 @@ class HelmRepositoryInfo:
         return f"{self.name} - {self.url}"
 
 
-required_repositories = [
-    HelmRepositoryInfo("ndla-charts", "https://charts.test.api.ndla.no",
-                       description="Repository for NDLA charts.",
-                       username=Secrets("test").get("ndla-chartmuseum-secrets")["data"]["BASIC_AUTH_USERNAME"],
-                       password=Secrets("test").get("ndla-chartmuseum-secrets")["data"]["BASIC_AUTH_PASSWORD"]),
-    HelmRepositoryInfo("stable", "https://kubernetes-charts.storage.googleapis.com",
-                       description="Default chart repository."),
-    HelmRepositoryInfo("jetstack", "https://charts.jetstack.io",
-                       description="Used for ndla-cert-manager dependency."),
-]
+def get_required_repositories():
+    return [
+        HelmRepositoryInfo(
+            "ndla-charts", "https://charts.test.api.ndla.no",
+            description="Repository for NDLA charts.",
+            username=Secrets("test").get("ndla-chartmuseum-secrets")["data"]["BASIC_AUTH_USERNAME"],
+            password=Secrets("test").get("ndla-chartmuseum-secrets")["data"]["BASIC_AUTH_PASSWORD"]
+        ),
+        HelmRepositoryInfo(
+            "stable", "https://kubernetes-charts.storage.googleapis.com",
+            description="Default chart repository."
+        ),
+        HelmRepositoryInfo(
+            "jetstack", "https://charts.jetstack.io",
+            description="Used for ndla-cert-manager dependency."
+        )
+    ]
 
 
 class Helm:
@@ -62,8 +69,10 @@ class Helm:
         return repos
 
     def add_repositories_if_missing(self, quiet=False):
+        if self.env == local_environment:
+            return
         installed_repos = self.__get_repo_dict()
-        missing_repositories = [repo for repo in required_repositories if repo.name not in installed_repos]
+        missing_repositories = [repo for repo in get_required_repositories() if repo.name not in installed_repos]
 
         if len(missing_repositories) > 0:
             if not quiet:

@@ -26,7 +26,7 @@ from .ndla_boto3 import AWSClient
 from .ndla_utils import get_all_local_components, fail_with_message, milestone_message, autocomplete, \
     check_deploy_branch, cd, confirm, warning_message, info_message, error_message, environment_is_correctly_set_up, \
     unified_diff
-from .componentinfo import get_repoless_component, repoless_components
+from .componentinfo import get_repoless_component, get_repoless_components
 from .s3 import S3
 from .ecr import ECR
 from .ssh_utils import SFTPClient
@@ -261,7 +261,7 @@ def _build_and_push_docker_image(component, component_dir, release_name, release
 
     repoless_component = get_repoless_component(component)
 
-    if component not in _get_releasable_components() + list(map(lambda c: c.name, repoless_components)):
+    if component not in _get_releasable_components() + list(map(lambda c: c.name, get_repoless_components())):
         fail_with_message("Component name {} is not releasable. "
                           "Component has to be one of these: {}".format(component, _get_releasable_components()))
 
@@ -500,7 +500,7 @@ def _get_releasable_components(env_name=""):
 
 
 def main(main_args):
-    components = _get_releasable_components() + list(map(lambda c: c.name, repoless_components))
+    components = _get_releasable_components() + list(map(lambda c: c.name, get_repoless_components()))
 
     def parse_args(args):
         prog = "ndla release"

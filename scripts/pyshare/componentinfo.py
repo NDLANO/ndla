@@ -48,10 +48,11 @@ class RepolessComponent:
 
 
 def get_repoless_component(name):
-    return next(filter(lambda x: x.name == name, repoless_components), None)
+    return next(filter(lambda x: x.name == name, get_repoless_components()), None)
 
 
-repoless_components = [
+def get_repoless_components():
+    return [
     RepolessComponent("cronjob-index-search-api", dockerfile_path=os.path.join(settings.config_path, "terraform", "scripts", "index_searchapi")),
     RepolessComponent("cronjob-publish-articles", dockerfile_path=os.path.join(settings.config_path, "terraform", "scripts", "publish_articles")),
     RepolessComponent("cronjob-sitemap", dockerfile_path=os.path.join(settings.config_path, "terraform", "scripts", "sitemap"), build_context=os.path.join(settings.ndla_deploy_path)),
