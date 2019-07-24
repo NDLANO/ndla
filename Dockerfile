@@ -78,7 +78,7 @@ RUN tar xvf /opt/sbt.tgz -C /opt/
 ENV PATH="/opt/sbt/bin:${PATH}"
 
 # Workaround for timezone mismatch which causes some sbt tests to fail
-ENV SBT_OPTS="-Duser.timezone=CET"
+ENV SBT_OPTS="-Duser.timezone=CET -Xmx4G"
 
 # Install blackbox
 RUN git clone https://github.com/StackExchange/blackbox.git /tmp/blackbox && mv /tmp/blackbox/bin/* /usr/bin/
