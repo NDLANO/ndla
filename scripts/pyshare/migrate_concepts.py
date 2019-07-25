@@ -16,8 +16,8 @@ def main(main_args):
         parser = argparse.ArgumentParser(
             prog=prog,
             description="Script performing concept related tasks.",
-            epilog="""Examples: 
-            $ {prog}
+            epilog="""Examples:
+            $ {prog} migrate test -f # Forcefully call migrate concepts endpoint
             """.format(prog=prog),
             formatter_class=argparse.RawDescriptionHelpFormatter
         )
