@@ -10,6 +10,8 @@ import json
 import yaml
 import re
 import docker
+import string
+import tabulate
 from subprocess import call, check_output
 import subprocess
 from shutil import make_archive, which
@@ -760,6 +762,48 @@ def _assume_role(env):
             print("export {}={}".format(key.upper(), creds[key]))
 
 
+def _get_container_versions(env, with_commit_message, release_date, components):
+    def old_versions():
+        return docker_version.get_container_versions(env, with_commit_message, release_date, components)
+
+    def new_versions():
+        releases = Helm(env).list()
+        headers = [
+            "#",
+            "COMPONENT_NAME",
+            "RELEASE_NAME",
+            "REVISION",
+            "STATUS",
+            "IMAGE_VERSION",
+            "CHART_VERSION",
+            "UPDATED"
+        ]
+
+        formatted_release_rows = []
+        for idx, release in enumerate(releases):
+            component_name = "-".join(release['Chart'].split('-')[:-1])
+            image_version = release['AppVersion']
+
+            formatted_release_rows.append([
+                idx,
+                component_name,
+                release['Name'],
+                release['Revision'],
+                release['Status'],
+                image_version,
+                release['Chart'].split('-')[-1],
+                release['Updated']
+            ])
+
+        formatted_string = tabulate.tabulate(formatted_release_rows, headers, tablefmt="plain")
+        print(formatted_string)
+
+    if settings.env_is_k8s_enabled(env):
+        return new_versions()
+    else:
+        return old_versions()
+
+
 def main(main_args):
     available_commands = ['plan', 'apply', 'refresh', 'destroy', 'killserver', 'versions', 'assumerole']
     available_envs = _remote_env_folders()
@@ -824,7 +868,7 @@ def main(main_args):
         _assume_role(args.env)
 
     elif args.command == "versions":
-        docker_version.get_container_versions(args.env, args.with_commit_message, args.release_date, args.components)
+        _get_container_versions(args.env, args.with_commit_message, args.release_date, args.components)
 
     else:
         _call_terraform_on_env(args.command, args.env, args.components, args.skip_terraform)
