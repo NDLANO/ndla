@@ -4,7 +4,7 @@ import shlex
 from subprocess import Popen, PIPE
 from .ndla_utils import confirm, error_message, warning_message, info_message, milestone_message, cd
 from .ndla_settings import charts_path, chart_repo_name, local_environment
-from .kubectl import Secrets
+from .kubectl import Secrets, get_config_env
 
 
 def _generate_component_option_string(component_info):
@@ -55,7 +55,7 @@ class Helm:
 
     def __get_repo_dict(self):
         cmd = self.__build_command("repo list")
-        p = Popen(cmd, stdout=PIPE)
+        p = Popen(cmd, stdout=PIPE, env=get_config_env())
         if p.wait() != 0:
             raise Exception("Failed to get repositories")
 
@@ -119,7 +119,7 @@ class Helm:
                                    f"--set env={self.env} {component_option_str} {release['Name']} "
                                    f"{chart_repo_name}/{component_name} --version {version}")
 
-        p = Popen(cmd)
+        p = Popen(cmd, env=get_config_env())
         if p.wait() != 0:
             raise Exception("Failed to upgrade helm release")
 
@@ -134,20 +134,20 @@ class Helm:
 
         cmd = self.__build_command(f"install --set env={self.env} {component_option_str} "
                                    f"{chart_repo_name}/{component_name} --version {version}")
-        p = Popen(cmd)
+        p = Popen(cmd, env=get_config_env())
         if p.wait() != 0:
             raise Exception("Failed to install helm release")
 
     def push(self, chart_name):
         with cd(charts_path):
             cmd = self.__build_command(f"push {chart_name} {chart_repo_name}")
-            p = Popen(cmd)
+            p = Popen(cmd, env=get_config_env())
             if p.wait() != 0:
                 raise Exception("Failed to push helm chart!")
 
     def repo_update(self):
         cmd = self.__build_command("repo update")
-        p = Popen(cmd)
+        p = Popen(cmd, env=get_config_env())
         if p.wait() != 0:
             raise Exception("Failed to push helm chart!")
 
@@ -159,7 +159,7 @@ class Helm:
 
     def list(self):
         cmd = self.__build_command("list --output json")
-        p = Popen(cmd, stdout=PIPE)
+        p = Popen(cmd, stdout=PIPE, env=get_config_env())
 
         if p.wait() != 0:
             raise Exception("Failed to list helm releases")
@@ -169,7 +169,7 @@ class Helm:
 
     def list_releases(self, component_name):
         cmd = self.__build_command(f"search {chart_repo_name}/{component_name} -l")
-        p = Popen(cmd, stdout=PIPE)
+        p = Popen(cmd, stdout=PIPE, env=get_config_env())
         if p.wait() != 0:
             raise Exception(f"Failed to list releases for {component_name}: {cmd}")
 
