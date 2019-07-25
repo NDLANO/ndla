@@ -136,7 +136,7 @@ Install packer
     # Unpack and install (/usr/local/, maybe?)
     # Update PATH
 
-Intsall kubectl
+Install kubectl
 
 To be able to release and deploy components to the kubernetes environments you will need to setup [Kubectl](https://kubernetes.io/docs/reference/kubectl/kubectl/)
 
@@ -146,15 +146,20 @@ Make sure you install maximum 1 version above the kubernetes version we are targ
 Kubectl also requires [aws-iam-authenticator](https://docs.aws.amazon.com/eks/latest/userguide/install-aws-iam-authenticator.html).
 This just needs exist on your PATH.
 
-Kubectl configs are found in `config/terraform/kubernetes/<env>/kubeconfig_<env>-eks-cluster`.
 
-You can use kubectl itself to combine these by doing (After creating kube folder: `mkdir ~/.kube`).
+<details>
+  <summary>Configuring kubectl</summary>
+  
+  Kubectl configs are not strictly necessary, since they are automatically used from within the repo, but if you want to use `kubectl` or `helm` directly, they can be found in:
+  `config/terraform/kubernetes/<env>/kubeconfig_<env>-eks-cluster`.
 
-Run the follwing command (where env1 is test, env2 is spoletest and etc.):
+  You can use `kubectl config view --raw` to combine these into one file by doing (After creating kube folder: `mkdir ~/.kube`).
 
-```
-KUBECONFIG=$NDLA_DEPLOY/config/terraform/kubernetes/<env1>/kubeconfig_<env1>-eks-cluster:$NDLA*DEPLOY/config/terraform/kubernetes/<env2>/kubeconfig*<env2>-eks-cluster: kubectl config view --raw > ~/.kube/config
-```
+  Ex for `test`,`spoletest`,`brukertest`,`staging` and `prod` environments:
+  ```
+  KUBECONFIG=$NDLA_DEPLOY/config/terraform/kubernetes/test/kubeconfig_test-eks-cluster:$NDLA_DEPLOY/config/terraform/kubernetes/brukertest/kubeconfig_brukertest-eks-cluster:$NDLA_DEPLOY/config/terraform/kubernetes/spoletest/kubeconfig_spoletest-eks-cluster:$NDLA_DEPLOY/config/terraform/kubernetes/staging/kubeconfig_staging-eks-cluster:$NDLA_DEPLOY/config/terraform/kubernetes/prod/kubeconfig_prod-eks-cluster kubectl config view --raw > ~/.kube/config
+  ```
+</details>
 
 Another requirement for deploying and releasing components is [Helm](https://helm.sh/):
 
