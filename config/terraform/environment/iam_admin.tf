@@ -9,6 +9,52 @@ resource "aws_iam_user" "users" {
   name  = element(var.usernames, count.index)
 }
 
+resource "aws_iam_user" "travis_ci_release_user" {
+  count = var.env_name == "prod" ? 1 : 0
+  name = "travisci.release"
+}
+
+resource "aws_iam_policy" "ecr_repo_access" {
+  count = var.env_name == "prod" ? 1 : 0
+  policy = <<POLICY
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Sid": "AllowToListAndCreateRepos",
+            "Effect": "Allow",
+            "Action": [
+                "ecr:CreateRepository",
+                "ecr:GetAuthorizationToken",
+                "ecr:DescribeRepositories"
+            ],
+            "Resource": "*"
+        },
+        {
+            "Sid": "AllowToPushAndListImages",
+            "Effect": "Allow",
+            "Action": [
+                "ecr:BatchGetImage",
+                "ecr:DescribeImages",
+                "ecr:DescribeRepositories",
+                "ecr:ListImages",
+                "ecr:PutImage"
+            ],
+            "Resource": "arn:aws:ecr:eu-central-1:950645517739:repository/*"
+        }
+    ]
+}
+POLICY
+}
+
+resource "aws_iam_policy_attachment" "travis_release_policy_attachment" {
+  count = var.env_name == "prod" ? 1 : 0
+  name = "travis_release_policy_attachment"
+  policy_arn = aws_iam_policy.ecr_repo_access[count.index].arn
+  users = [aws_iam_user.travis_ci_release_user[count.index].name]
+}
+
+
 resource "aws_iam_user" "arnes_billing_user" {
   count = var.env_name == "prod" ? 1 : 0
   name  = "arne.lovold"

@@ -1,27 +1,26 @@
 #!/usr/bin/env python3
 
 import json
+
 import requests
 
 from .PactCommand import PactCommand
-from ..ndla_settings import \
-    pact_broker_url, \
-    pact_broker_writeusername, \
-    pact_broker_writepassword, \
-    travis_api_token, \
-    github_token_for_travis_release
+from .. import ndla_settings as settings
 from ..ndla_utils import warning_message, info_message, milestone_message, error_message
 
 TRAVIS_API_HOST = "https://api.travis-ci.org"
 
 travis_secrets = {
-    "TRAVIS_RELEASE_GITHUB_TOKEN": github_token_for_travis_release,
-    "PACT_BROKER_URL": pact_broker_url,
-    "PACT_BROKER_USERNAME": pact_broker_writeusername,
-    "PACT_BROKER_PASSWORD": pact_broker_writepassword
+    "TRAVIS_RELEASE_GITHUB_TOKEN": settings.github_token_for_travis_release,
+    "PACT_BROKER_URL": settings.pact_broker_url,
+    "PACT_BROKER_USERNAME": settings.pact_broker_writeusername,
+    "PACT_BROKER_PASSWORD": settings.pact_broker_writepassword,
+    "AWS_DEFAULT_REGION": "eu-west-1",
+    "AWS_ACCESS_KEY_ID": settings.travis_aws_release_client_id,
+    "AWS_SECRET_ACCESS_KEY": settings.travis_aws_release_client_secret
 }
 
-auth_header = {"Authorization": f"token {travis_api_token}", "Travis-API-Version": "3"}
+auth_header = {"Authorization": f"token {settings.travis_api_token}", "Travis-API-Version": "3"}
 
 
 class Travis(PactCommand):

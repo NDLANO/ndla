@@ -72,6 +72,8 @@ pact_broker_writepassword = "***REMOVED***"
 github_token_for_travis_release = "***REMOVED***"
 
 travis_api_token = "***REMOVED***"  # Travis-CI token for ndla_at_knowit github user.
+travis_aws_release_client_id = "***REMOVED***"
+travis_aws_release_client_secret = "***REMOVED***"
 
 ndla_slack_token = "***REMOVED***"
 ndla_slack_username = "ndla-publisering"
