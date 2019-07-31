@@ -308,7 +308,7 @@ def _get_latest_chart_version(component_name):
     return None
 
 
-def _prepare_and_push_helm_chart(component_name, release_version):
+def _prepare_and_push_helm_chart(component_name, release_version, update_chart):
     chart_dir = os.path.join(settings.charts_path, component_name)
     if not os.path.isdir(chart_dir):
         error_message(f"No chart with name {component_name} exists at {chart_dir}. No Helm chart will be released")
@@ -348,11 +348,12 @@ def _prepare_and_push_helm_chart(component_name, release_version):
 
     sys.stdout.writelines(chart_diff)
 
-    if not confirm(
-            "\nThese are the changes made to the chart. Please update the file(s) manually if it is not correct, then press <Enter>. Does this look OK?",
-            default=True):
-        warning_message("Ok, the chart will not be released..")
-        return
+    if not update_chart:
+        if not confirm(
+                "\nThese are the changes made to the chart. Please update the file(s) manually if it is not correct, then press <Enter>. Does this look OK?",
+                default=True):
+            warning_message("Ok, the chart will not be released..")
+            return
 
     helm.push(component_name)
     helm.repo_update()
@@ -368,7 +369,7 @@ def _prepare_and_push_helm_chart(component_name, release_version):
     return True
 
 
-def _release(env, component_name):
+def _release(env, component_name, update_chart):
     def new__release():
         if not environment_is_correctly_set_up(env):
             error_message("Environment is not correctly set up. Cant release")
@@ -404,7 +405,7 @@ def _release(env, component_name):
             warning_message("Failed to release component. Aborting.")
             return
 
-        if not _prepare_and_push_helm_chart(component_name, release_version):
+        if not _prepare_and_push_helm_chart(component_name, release_version, update_chart):
             return
 
         milestone_message("Component released")
@@ -527,6 +528,7 @@ def main(main_args):
                             help="Which environment to release to. Will be released to either the new kubernetes environment or the old one")
         parser.add_argument('component', help="Component to release")
         parser.add_argument('-l', '--list', action="store_true", help="List releases for a component")
+        parser.add_argument('-u', '--update-chart', action="store_true", help="Always answer yes to interactive update chart prompt. Useful for running from a script.")
         return parser.parse_args(args)
 
     if '--complete' in main_args:
@@ -537,7 +539,7 @@ def main(main_args):
         if args.list:
             _list_releases(args.environment, args.component)
         else:
-            _release(args.environment, args.component)
+            _release(args.environment, args.component, args.update_chart)
 
 
 if __name__ == '__main__':
