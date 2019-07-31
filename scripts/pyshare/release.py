@@ -381,7 +381,18 @@ def _release(env, component_name):
         repo = git.Repo(component_dir)
         full_release_hash = repo.head.commit.hexsha
         release_version = repo.git.rev_parse(full_release_hash, short=7)
-        release_branch = repo.active_branch.name
+        
+        try:
+            release_branch = repo.active_branch.name
+        except TypeError:
+            pr_postfix = "-PR" if os.environ.get("TRAVIS_PULL_REQUEST", "false") == "false" else ""
+            travis_branch = os.environ.get("TRAVIS_BRANCH")
+            if travis_branch:
+                info_message("Detected CI build, using env 'TRAVIS_BRANCH' for branch name")
+                release_branch = travis_branch + pr_postfix
+            else:
+                warning_message("Could not detect branch of release, this is not supposed to happen.")
+                release_branch = "UNKNOWN"
 
         if component_name == "migration-api":
             milestone_message("Releasing component {}".format(component_name))

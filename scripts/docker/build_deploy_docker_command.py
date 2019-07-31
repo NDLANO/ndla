@@ -9,17 +9,26 @@ import shutil
 os_name = platform.system()
 
 container_name, docker_image, docker_network = sys.argv[1:]
+
 crossplatform_command_prefix = [
     "docker", "run",
     "--rm",
-    "--env", "AWS_DEFAULT_REGION",
-    "--env", "AWS_ACCESS_KEY_ID",
-    "--env", "AWS_SECRET_ACCESS_KEY",
     "--network", docker_network,
     "--name", container_name,
     "--interactive",
     "--tty",
     "--detach",
+    "--env", "CI",
+    "--env", "TRAVIS",
+    "--env", "CONTINUOUS_INTEGRATION",
+    "--env", "TRAVIS_COMMIT",
+    "--env", "TRAVIS_PULL_REQUEST",
+    "--env", "TRAVIS_PULL_REQUEST_BRANCH",
+    "--env", "TRAVIS_BRANCH",
+    "--env", "AWS_DEFAULT_REGION",
+    "--env", "AWS_ACCESS_KEY_ID",
+    "--env", "AWS_SECRET_ACCESS_KEY",
+    "--env", "NDLA_ENVIRONMENT"
 ]
 
 crossplatform_command_postfix = [
@@ -78,7 +87,8 @@ def wsl_ops():
         print("Something went wrong when attempting to find $NDLA_HOME. Is it set to the correct directory/symlink?")
         sys.exit(1)
 
-    temp_dir_dockerformat = temp_dir.replace("/mnt/", "/")  # Since the docker daemon isn't actually running in wsl it expects '/c/...' paths
+    temp_dir_dockerformat = temp_dir.replace("/mnt/",
+                                             "/")  # Since the docker daemon isn't actually running in wsl it expects '/c/...' paths
 
     return [
         "--env", "DOCKER_HOST=tcp://host.docker.internal:2375",
