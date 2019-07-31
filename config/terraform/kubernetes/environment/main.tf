@@ -66,8 +66,8 @@ locals {
       group    = "system:masters"
     },
     {
-      user_arn = "arn:aws:iam::950645517739:user/travisci.release"
-      username = "travisci.release"
+      user_arn = "arn:aws:iam::784120951859:user/travisci-release"
+      username = "travisci-release"
       group    = "system:masters"
     }
   ]
