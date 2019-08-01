@@ -379,21 +379,8 @@ def _release(env, component_name, update_chart):
             settings.ndla_home_path, component_name)
 
         _verify_clean_git_repo(component_dir)
-        repo = git.Repo(component_dir)
-        full_release_hash = repo.head.commit.hexsha
-        release_version = repo.git.rev_parse(full_release_hash, short=7)
-        
-        try:
-            release_branch = repo.active_branch.name
-        except TypeError:
-            pr_postfix = "-PR" if os.environ.get("TRAVIS_PULL_REQUEST", "false") == "false" else ""
-            travis_branch = os.environ.get("TRAVIS_BRANCH")
-            if travis_branch:
-                info_message("Detected CI build, using env 'TRAVIS_BRANCH' for branch name")
-                release_branch = travis_branch + pr_postfix
-            else:
-                warning_message("Could not detect branch of release, this is not supposed to happen.")
-                release_branch = "UNKNOWN"
+
+        release_version, release_branch = __get_release_info(component_dir)
 
         if component_name == "migration-api":
             milestone_message("Releasing component {}".format(component_name))
@@ -423,8 +410,8 @@ def _release(env, component_name, update_chart):
         if not os.path.isfile(os.path.join(component_dir, "build.sh")):
             fail_with_message("Could not find file %s!" % (os.path.join(component_dir, "build.sh")))
 
-        release_name = git.Repo(component_dir).head.commit.hexsha[:7]
-        release_branch = git.Repo(component_dir).active_branch.name
+        release_name, release_branch = __get_release_info(component_dir)
+
         release_dir = old__prepare_release(component_name, component_dir, release_name)
 
         if component_name == "migration-api":
@@ -435,6 +422,24 @@ def _release(env, component_name, update_chart):
             old__upload_release_to_s3(release_dir, s3_key, release_branch)
             subprocess.call(shlex.split("rm -rf {}".format(release_dir)))
         milestone_message("Component released")
+
+    def __get_release_info(component_dir):
+        """Gets release commit, and the branch we're releasing from. Also handles branch name if on travis."""
+        repo = git.Repo(component_dir)
+        full_release_hash = repo.head.commit.hexsha
+        release_name = repo.git.rev_parse(full_release_hash, short=7)
+        try:
+            release_branch = repo.active_branch.name
+        except TypeError:
+            pr_postfix = "-PR" if os.environ.get("TRAVIS_PULL_REQUEST", "false") == "false" else ""
+            travis_branch = os.environ.get("TRAVIS_BRANCH")
+            if travis_branch:
+                info_message("Detected CI build, using env 'TRAVIS_BRANCH' for branch name")
+                release_branch = travis_branch + pr_postfix
+            else:
+                warning_message("Could not detect branch of release, this is not supposed to happen.")
+                release_branch = "UNKNOWN"
+        return release_name, release_branch
 
     if settings.env_is_k8s_enabled(env):
         return new__release()
@@ -528,7 +533,8 @@ def main(main_args):
                             help="Which environment to release to. Will be released to either the new kubernetes environment or the old one")
         parser.add_argument('component', help="Component to release")
         parser.add_argument('-l', '--list', action="store_true", help="List releases for a component")
-        parser.add_argument('-u', '--update-chart', action="store_true", help="Always answer yes to interactive update chart prompt. Useful for running from a script.")
+        parser.add_argument('-u', '--update-chart', action="store_true",
+                            help="Always answer yes to interactive update chart prompt. Useful for running from a script.")
         return parser.parse_args(args)
 
     if '--complete' in main_args:

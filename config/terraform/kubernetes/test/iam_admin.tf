@@ -26,16 +26,19 @@ resource "aws_iam_user_policy" "travisci-assumerole-policy" {
           "Sid": "AllowS3ListGet",
           "Effect": "Allow",
           "Action": [
-            "s3:Get*",
-            "s3:List*"
+            "s3:ListBucket"
           ],
-          "Resource": "*"
+          "Resource": "arn:aws:s3:::codedeploy.releases.ndla"
       },
       {
           "Sid": "AllowS3PutObjectRelease",
           "Effect": "Allow",
-          "Action": "s3:PutObject",
-          "Resource": "arn:aws:s3:::codedeploy.releases.ndla"
+          "Action": [
+            "s3:PutObject",
+            "s3:GetObject",
+            "s3:DeleteObject"
+          ],
+          "Resource": "arn:aws:s3:::codedeploy.releases.ndla/*"
       },
       {
           "Sid": "AllowAssumeRole",
