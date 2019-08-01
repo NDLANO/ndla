@@ -13,9 +13,50 @@ variable "usernames" {
   ]
 }
 
+resource "aws_iam_user" "travisci-release" {
+  name = "travisci-release"
+}
+
+resource "aws_iam_user_policy" "travisci-assumerole-policy" {
+  policy = <<POLICY
+{
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+          "Sid": "AllowS3ListGet",
+          "Effect": "Allow",
+          "Action": [
+            "s3:ListBucket"
+          ],
+          "Resource": "arn:aws:s3:::codedeploy.releases.ndla"
+      },
+      {
+          "Sid": "AllowS3PutObjectRelease",
+          "Effect": "Allow",
+          "Action": [
+            "s3:PutObject",
+            "s3:GetObject",
+            "s3:DeleteObject"
+          ],
+          "Resource": "arn:aws:s3:::codedeploy.releases.ndla/*"
+      },
+      {
+          "Sid": "AllowAssumeRole",
+          "Effect": "Allow",
+          "Action": "sts:AssumeRole",
+          "Resource": "arn:aws:iam::950645517739:role/releaseAccess"
+      }
+    ]
+}
+POLICY
+
+  user = aws_iam_user.travisci-release.name
+  name = "travisci-assumerole-policy"
+}
+
 resource "aws_iam_user" "users" {
   count = length(var.usernames)
-  name  = element(var.usernames, count.index)
+  name  = var.usernames[count.index]
 }
 
 resource "aws_iam_group" "admin" {

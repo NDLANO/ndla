@@ -3,6 +3,7 @@ import os
 
 from . import ndla_settings as settings
 
+
 class AWSClient:
     def __init__(self, environment, region=None):
         self.env = environment
@@ -37,7 +38,8 @@ class AWSClient:
                                   aws_session_token=session.get_credentials().token)
         else:
             if self.env != "test" and settings.aws_accounts.get(self.env):
-                role_arn = "arn:aws:iam::{}:role/adminAccess".format(settings.aws_accounts.get(self.env))
+                role_name = self._role_to_use()
+                role_arn = "arn:aws:iam::{}:role/{}".format(settings.aws_accounts.get(self.env), role_name)
                 client = boto3.client('sts')
                 response = client.assume_role(RoleArn=role_arn, RoleSessionName=os.environ.get('AWS_ACCESS_KEY_ID'))
                 os.environ['AWS_ACCESS_KEY_ID'] = response.get('Credentials').get('AccessKeyId')
@@ -48,6 +50,11 @@ class AWSClient:
                                   aws_secret_access_key=os.environ.get('AWS_SECRET_ACCESS_KEY'),
                                   aws_session_token=os.environ.get('AWS_SESSION_TOKEN'))
 
+    def _role_to_use(self):
+        if self.env == "prod" and settings.travis_aws_release_client_id == self.original_creds["AWS_ACCESS_KEY_ID"]:
+            return "releaseAccess"
+        else:
+            return "adminAccess"
 
     def __enter__(self):
         self.login()
