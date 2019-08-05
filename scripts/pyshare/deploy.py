@@ -51,6 +51,7 @@ def _deploy_migration_api(component_info):
 
 def _deploy_to_server(component_info, skip_pact_verification):
     def old__deploy_to_server(component_info, skip_pact_verification):
+        os.environ['AWS_DEFAULT_REGION'] = "eu-central-1"
         component_name = component_info.component_name
 
         key = "{}/{}.zip".format(component_name, component_info.tag)
