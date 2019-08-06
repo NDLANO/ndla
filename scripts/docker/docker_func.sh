@@ -3,7 +3,7 @@
 NDLA_NETWORK="local_ndla-network"
 
 function ndla {
-  export OCKER_IMAGE_NAME="784120951859.dkr.ecr.eu-west-1.amazonaws.com/ndla/deploy"
+  export DOCKER_IMAGE_NAME="784120951859.dkr.ecr.eu-west-1.amazonaws.com/ndla/deploy"
   export COMMIT_SHA=$(git -C $NDLA_DEPLOY rev-parse --short=7 HEAD)
 
   if [[ -n $(git -C $NDLA_DEPLOY status -s) ]]; then
