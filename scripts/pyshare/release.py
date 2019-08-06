@@ -398,6 +398,8 @@ def _release(env, component_name, update_chart):
         milestone_message("Component released")
 
     def old__release():
+        os.environ['AWS_DEFAULT_REGION'] = 'eu-central-1'
+
         if not component_name in _get_releasable_components():
             fail_with_message(
                 "Component name {} is not releasable. Component has to be one of these: {}".format(component_name,
