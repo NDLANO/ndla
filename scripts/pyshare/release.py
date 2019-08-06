@@ -14,6 +14,7 @@ import shutil
 import random
 import string
 import docker
+from docker.errors import ImageNotFound
 import yaml
 import json
 from tqdm import tqdm
@@ -83,7 +84,13 @@ def old__prepare_release(component, component_dir, release_name):
     return_code = 0
     with cd(component_dir):
         milestone_message("Building component {}".format(component))
-        return_code += subprocess.call(shlex.split("./build.sh {}".format(release_name)))  # Commit id of HEAD as tag
+
+        if not _image_exists_locally(f"ndla/{component}:{release_name}"):
+            return_code += subprocess.call(
+                shlex.split("./build.sh {}".format(release_name)))  # Commit id of HEAD as tag
+        else:
+            info_message("Image has already been built, skipping build step.")
+
         return_code += subprocess.call(
             shlex.split("docker save -o {}/image.tar ndla/{}:{}".format(release_dir, component, release_name)))
         return_code += subprocess.call(shlex.split("gzip -f {}/image.tar".format(release_dir)))
@@ -176,9 +183,12 @@ def _build_release(component, component_dir, release_name):
         else:
             return False
 
-    with cd(component_dir):
-        milestone_message("Building component {}".format(component))
-        subprocess.call(shlex.split("./build.sh {}".format(release_name)))  # Commit id of HEAD as tag
+    if not _image_exists_locally(f"ndla/{component}:{release_name}"):
+        with cd(component_dir):
+            milestone_message("Building component {}".format(component))
+            subprocess.call(shlex.split("./build.sh {}".format(release_name)))  # Commit id of HEAD as tag
+    else:
+        info_message("Image has already been built, skipping build step.")
 
     return True
 
@@ -197,6 +207,15 @@ def _build_in_repo_component(repoless_component, release_version):
 
     image, _ = docker_client.images.build(path=build_context, dockerfile=dockerfile_path, tag=docker_tag)
     return True
+
+
+def _image_exists_locally(image_name_with_tag_and_prefix):
+    cli = docker.from_env()
+    try:
+        local_image = cli.images.get(image_name_with_tag_and_prefix)
+        return image_name_with_tag_and_prefix in local_image.tags
+    except ImageNotFound:
+        return False
 
 
 def _push_image(image_name, tag, branch_name):
