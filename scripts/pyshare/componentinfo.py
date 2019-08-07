@@ -12,7 +12,8 @@ from .Terraform import TerraformOutput
 # Releasable components that are contained in this repository or no repository at all
 # Useful for cronjobs, external helm charts and other stuff that does not need its own repository.
 class RepolessComponent:
-    def __init__(self, name, dockerfile_path=None, build_context=None, get_deploy_options_function=None, namespace="default"):
+    def __init__(self, name, dockerfile_path=None, build_context=None, get_deploy_options_function=None,
+                 namespace="default"):
         """get_deploy_options_function has to be a function which generates a list of options in a style of
            'a.key.we.want=thevaluewewant'. The function has to take exactly one argument (The environment name)."""
         self.name = name
@@ -62,7 +63,8 @@ def get_repoless_components():
     RepolessComponent("ndla-cert-manager"),
     RepolessComponent("ndla-fluentd-cloudwatch"),
     RepolessComponent("ndla-metrics-server"),
-    RepolessComponent("ndla-ingress")
+    RepolessComponent("ndla-ingress"),
+    RepolessComponent("linkerd-dashboard-ingress", namespace="linkerd")
 ]
 
 
