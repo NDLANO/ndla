@@ -3,7 +3,9 @@
 NDLA_NETWORK="local_ndla-network"
 
 function ndla {
-  export DOCKER_IMAGE_NAME="ndladeploy"
+  # DOCKER_IMAGE_NAME is the AWS repository that we tag the docker image with.
+  # Locally this is not used to push/pull, but it is useful for pushing image to the repository (Used by travis as a cache).
+  export DOCKER_IMAGE_NAME="784120951859.dkr.ecr.eu-west-1.amazonaws.com/ndla/deploy"
   export COMMIT_SHA=$(git -C $NDLA_DEPLOY rev-parse --short=7 HEAD)
 
   if [[ -n $(git -C $NDLA_DEPLOY status -s) ]]; then
