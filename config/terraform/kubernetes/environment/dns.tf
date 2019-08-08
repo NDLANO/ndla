@@ -13,3 +13,16 @@ resource "aws_route53_zone" "public" {
   }
 }
 
+
+resource "aws_route53_record" "dashboard_domain_name" {
+  count   = local.create_dashboard_dns_records ? 1 : 0
+  zone_id = aws_route53_zone.public.zone_id
+  name    = "dashboard"
+  type    = "A"
+
+  alias {
+    name                   = var.dashboard_ingress_domain_name
+    zone_id                = local.elb_route_53_zone_ids[local.aws_region]
+    evaluate_target_health = true
+  }
+}
