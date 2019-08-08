@@ -7,13 +7,14 @@ from .s3 import S3
 from .ecr import ECR
 from .helm import Helm
 from .Terraform import TerraformOutput
+from .kubectl import Kubectl
 
 
 # Releasable components that are contained in this repository or no repository at all
 # Useful for cronjobs, external helm charts and other stuff that does not need its own repository.
 class RepolessComponent:
     def __init__(self, name, dockerfile_path=None, build_context=None, get_deploy_options_function=None,
-                 namespace="default"):
+                 namespace="default", pre_deploy_function=None):
         """get_deploy_options_function has to be a function which generates a list of options in a style of
            'a.key.we.want=thevaluewewant'. The function has to take exactly one argument (The environment name)."""
         self.name = name
@@ -21,6 +22,7 @@ class RepolessComponent:
         self.build_context = build_context
         self.options_func = get_deploy_options_function
         self.namespace = namespace
+        self.pre_deploy_function = pre_deploy_function
 
         if not self.dockerfile_path:
             self.should_build = False
@@ -52,6 +54,23 @@ def get_repoless_component(name):
     return next(filter(lambda x: x.name == name, get_repoless_components()), None)
 
 
+def cert_manager_pre_deploy(environment):
+    # cert-manager needs a few manual changes before deployment
+    # https://docs.cert-manager.io/en/latest/getting-started/install/kubernetes.html
+    ctl = Kubectl(environment)
+    ctl.execute_raw("apply -f https://raw.githubusercontent.com/jetstack/cert-manager/release-0.8/deploy/manifests/00-crds.yaml")
+
+    # Create cert-manager namespace
+    ctl.apply({
+        "apiVersion": "v1",
+        "kind": "Namespace",
+        "metadata": {
+            "labels": { "certmanager.k8s.io/disable-validation": "true" },
+            "name": "cert-manager"
+        }
+    })
+
+
 def get_repoless_components():
     return [
     RepolessComponent("cronjob-index-search-api", dockerfile_path=os.path.join(settings.config_path, "terraform", "scripts", "index_searchapi")),
@@ -60,7 +79,7 @@ def get_repoless_components():
     RepolessComponent("cluster-autoscaler", namespace="kube-system", get_deploy_options_function=lambda env: {'cluster-autoscaler': {'autoDiscovery': {'clusterName': TerraformOutput(env).get("cluster_name")}}}),
     RepolessComponent("ndla-spot-termination-handler", namespace="kube-system"),
     RepolessComponent("prometheus-adapter"),
-    RepolessComponent("ndla-cert-manager"),
+    RepolessComponent("ndla-cert-manager", namespace="cert-manager", pre_deploy_function=cert_manager_pre_deploy),
     RepolessComponent("ndla-fluentd-cloudwatch"),
     RepolessComponent("ndla-metrics-server"),
     RepolessComponent("ndla-ingress"),
