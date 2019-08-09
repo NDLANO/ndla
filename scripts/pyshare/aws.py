@@ -492,7 +492,8 @@ def _prepare_secrets(env_name, db_secrets, monitoring_secrets):
         component_secrets = _get_component_secrets(env_name)
         for component_name in component_secrets.keys():
             secret_name = f"{component_name}-secrets"
-            K8SSecrets(env_name).apply(secret_name, component_secrets[component_name])
+            secrets, namespace = component_secrets[component_name]
+            K8SSecrets(env_name).apply(secret_name, secrets, namespace)
 
     def old__prepare_secrets(env_name, db_secrets, monitoring_secrets):
         component_secrets = _get_component_secrets(env_name)
@@ -502,7 +503,7 @@ def _prepare_secrets(env_name, db_secrets, monitoring_secrets):
         bucket = "%s.secrets.ndla" % env_name
         for component_name in component_names:
             secrets = dict(list(db_secrets.get(component_name, {}).items()) +
-                           list(component_secrets.get(component_name, {}).items()) +
+                           list(component_secrets.get(component_name, ({}, None))[0].items()) +
                            list(monitoring_secrets.get(component_name, {}).items()))
             file_name = "{}.secrets".format(component_name)
 
@@ -665,7 +666,8 @@ def _get_component_secrets(env_name):
 
     for component_name, component_secrets in Secrets().get_secrets():
         env_key = env_name if env_name in component_secrets else "test"
-        component_secrets_properties[component_name] = component_secrets[env_key]
+        namespace = component_secrets.get("namespace")
+        component_secrets_properties[component_name] = (component_secrets[env_key], namespace)
 
     return component_secrets_properties
 

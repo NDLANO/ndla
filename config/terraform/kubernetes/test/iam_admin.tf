@@ -45,6 +45,12 @@ resource "aws_iam_user_policy" "travisci-assumerole-policy" {
           "Effect": "Allow",
           "Action": "sts:AssumeRole",
           "Resource": "arn:aws:iam::950645517739:role/releaseAccess"
+      },
+      {
+          "Sid": "AllowDockerLoginToECR",
+          "Effect": "Allow",
+          "Action": "ecr:GetAuthorizationToken",
+          "Resource": "*"
       }
     ]
 }

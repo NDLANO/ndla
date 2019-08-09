@@ -12,6 +12,7 @@ locals {
   domain_name         = replace(var.domain_name, "_", "-")
 
   create_dns_records = var.ingress_domain_name != ""
+  create_dashboard_dns_records = var.dashboard_ingress_domain_name != ""
 
   // https://docs.aws.amazon.com/general/latest/gr/rande.html
   elb_route_53_zone_ids = {

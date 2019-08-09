@@ -15,7 +15,7 @@ import time
 from .s3 import S3
 from .ndla_boto3 import AWSClient
 from . import ndla_settings as settings
-from .componentinfo import ComponentInfo
+from .componentinfo import ComponentInfo, get_repoless_component
 from .pacts.CanIDeploy import is_verified, is_pacticipant
 from .helm import Helm
 from .ndla_utils import \
@@ -172,6 +172,11 @@ def _deploy_to_server(component_info, skip_pact_verification):
                     "Component {} is not a pacticipant, so pact verification is skipped! :)".format(component_info.component_name))
 
         chart_version = get_helm_chart_version(component_info.environment, component_info.component_name, component_info.tag)
+
+        repoless = get_repoless_component(component_info.component_name)
+        if repoless and repoless.pre_deploy_function:
+            info_message("Component has pre deploy function, executing...")
+            repoless.pre_deploy_function(component_info.environment)
 
         helm = Helm(component_info.environment, verbose=False)
         if helm.component_is_deployed(component_info.component_name):

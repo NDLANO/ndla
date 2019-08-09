@@ -245,12 +245,13 @@ class Secrets(Kubectl):
         if p.wait() != 0:
             print("Failed to update secret: ".format(p.stdout.read()))
 
-    def apply(self, name, data):
+    def apply(self, name, data, namespace="default"):
         return super().apply({
             "apiVersion": "v1",
             "kind": "Secret",
             "metadata": {
-                "name": name
+                "name": name,
+                "namespace": namespace
             },
             "data": Secrets.encode(data)
         })

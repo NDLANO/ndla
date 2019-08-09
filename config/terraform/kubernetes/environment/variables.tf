@@ -25,6 +25,12 @@ variable "ingress_domain_name" {
   default     = ""
 }
 
+variable "dashboard_ingress_domain_name" {
+  type        = string
+  description = "The hostname of the ingress handling all ingress traffic to the dashboard"
+  default     = ""
+}
+
 variable "domain_name" {
   type        = string
   description = "Override the automatically created domain name for this environment"
