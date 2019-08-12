@@ -103,6 +103,7 @@ class Helm:
         return shlex.split(cmd)
 
     def upgrade(self, component_info, version):
+        self.repo_update()
         component_name = component_info.component_name
         release = self.get_release(component_name)
         if len(release) > 1:
@@ -124,6 +125,7 @@ class Helm:
             raise Exception("Failed to upgrade helm release")
 
     def install(self, component_info, version):
+        self.repo_update()
         component_name = component_info.component_name
         release = self.get_release(component_name)
         if len(release) != 0:
@@ -147,7 +149,8 @@ class Helm:
 
     def repo_update(self):
         cmd = self.__build_command("repo update")
-        p = Popen(cmd, env=get_config_env())
+        stdout = None if self.verbose else PIPE
+        p = Popen(cmd, env=get_config_env(), stdout=stdout)
         if p.wait() != 0:
             raise Exception("Failed to push helm chart!")
 
@@ -168,6 +171,7 @@ class Helm:
         return json.loads(json_string).get("Releases", [])
 
     def list_releases(self, component_name):
+        self.repo_update()
         cmd = self.__build_command(f"search {chart_repo_name}/{component_name} -l")
         p = Popen(cmd, stdout=PIPE, env=get_config_env())
         if p.wait() != 0:
