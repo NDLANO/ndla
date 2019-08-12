@@ -37,11 +37,24 @@ resource "aws_iam_role_policy" "ecr_repo_access_for_release" {
             "Sid": "AllowToPushAndListImages",
             "Effect": "Allow",
             "Action": [
+                "ecr:BatchCheckLayerAvailability",
+                "ecr:BatchDeleteImage",
                 "ecr:BatchGetImage",
+                "ecr:CompleteLayerUpload",
+                "ecr:DeleteLifecyclePolicy",
                 "ecr:DescribeImages",
                 "ecr:DescribeRepositories",
+                "ecr:GetDownloadUrlForLayer",
+                "ecr:GetLifecyclePolicy",
+                "ecr:GetLifecyclePolicyPreview",
+                "ecr:GetRepositoryPolicy",
+                "ecr:InitiateLayerUpload",
                 "ecr:ListImages",
-                "ecr:PutImage"
+                "ecr:PutImage",
+                "ecr:PutLifecyclePolicy",
+                "ecr:SetRepositoryPolicy",
+                "ecr:StartLifecyclePolicyPreview",
+                "ecr:UploadLayerPart"
             ],
             "Resource": "arn:aws:ecr:eu-central-1:950645517739:repository/*"
         }
