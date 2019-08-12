@@ -452,7 +452,7 @@ def _release(env, component_name, update_chart):
         try:
             release_branch = repo.active_branch.name
         except TypeError:
-            pr_postfix = "-PR" if os.environ.get("TRAVIS_PULL_REQUEST", "false") == "false" else ""
+            pr_postfix = "" if os.environ.get("TRAVIS_PULL_REQUEST", "false") == "false" else "-PR"
             travis_branch = os.environ.get("TRAVIS_BRANCH")
             if travis_branch:
                 info_message("Detected CI build, using env 'TRAVIS_BRANCH' for branch name")
