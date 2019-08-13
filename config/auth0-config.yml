@@ -996,6 +996,8 @@ personal_roles:
         - images:write
         - audio:write
         - drafts:write
+        - drafts:set_to_publish
+        - drafts:admin
         - taxonomy:write
         - taxonomy:admin
         - learningpath:write
