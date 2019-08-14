@@ -84,8 +84,7 @@ common_configmap_name = "common"  # a configmap containing configuration common 
 # If a chart appears in this dictionary it will only be (initially) deployed in the environment it is specified under.
 specific_env_deployments = {
     "test": ["ndla-chartmuseum", "ndla-spot-termination-handler"],
-    "brukertest": ["ndla-spot-termination-handler"],
-    "spoletest": ["ndla-spot-termination-handler"]
+    "brukertest": ["ndla-spot-termination-handler"]
 }
 
 
@@ -113,7 +112,7 @@ def ___setup_logging():
         return logger
 
 
-k8s_environments = ["test", "brukertest", "spoletest"]
+k8s_environments = ["test", "brukertest"]
 def env_is_k8s_enabled(env):
     return env in k8s_environments
 
