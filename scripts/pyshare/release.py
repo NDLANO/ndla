@@ -323,7 +323,10 @@ def _get_latest_chart_version(component_name):
     releases = helm.list_releases(component_name)
 
     if len(releases) > 0:
-        return list(map(int, releases[0]["chart_version"].split(".")))
+        try:
+            return list(map(int, releases[0]["chart_version"].split(".")))
+        except ValueError:
+            warning_message("Something weird happened when fetching latest chart version. Might not be a number")
     return None
 
 
