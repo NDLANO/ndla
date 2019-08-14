@@ -75,7 +75,6 @@ variable "aws_account_nr" {
 
   default = {
     test       = "784120951859"
-    spoletest  = "784120951859"
     brukertest = "784120951859"
     staging    = "360689109834"
     prod       = "950645517739"
