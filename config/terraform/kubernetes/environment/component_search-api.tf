@@ -6,7 +6,6 @@ module "search-api-elasticsearch" {
   subnet_id          = [module.vpc.private_subnets[0]]
   security_group_ids = [module.eks.worker_security_group_id]
   aws_region         = local.aws_region
-
-  instance_type = "c4.large.elasticsearch"
+  instance_type = lookup(var.elasticsearch_instance_types, "search-api", "t2.small.elasticsearch")
 }
 
