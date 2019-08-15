@@ -10,6 +10,8 @@ aws_accounts = {'prod': 950645517739,
                 'staging': 360689109834,
                 'test': 784120951859}
 
+ORIGINAL_ENV = os.environ.copy()
+
 ndla_deploy_path = os.environ.get("NDLA_DEPLOY")
 ndla_home_path = os.environ.get("NDLA_HOME")
 runtime_env = os.environ.get("NDLA_ENVIRONMENT", "local")

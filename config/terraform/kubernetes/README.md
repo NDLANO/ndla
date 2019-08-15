@@ -28,7 +28,7 @@ Route53 DNS records will be created later.
   - `kubectl --context <env> create serviceaccount --namespace kube-system tiller`
   - `kubectl --context <env> create clusterrolebinding tiller-cluster-rule --clusterrole=cluster-admin --serviceaccount=kube-system:tiller`
   - `kubectl --context <env> patch deploy --namespace kube-system tiller-deploy -p '{"spec":{"template":{"spec":{"serviceAccount":"tiller"}}}}'`
-  - `helm init --service-account tiller`
+  - `helm --kube-context <env> init --service-account tiller`
 7. Deploy the [ndla-cert-manager](../../charts/ndla-cert-manager) helm chart to the new environment
 8. Deploy the [ndla-ingress](../../charts/ndla-ingress) helm chart.
   - Might need to label the namespace to disable validation. (`kubectl --context <env> label namespace default certmanager.k8s.io/disable-validation="true"`)

@@ -616,17 +616,17 @@ def _prepare_databases(env_name):
             if user_created:
                 milestone_message("Database initialized for {}".format(db_name))
 
-            db_properties.append({
-                "component_name": component_name,
-                "secrets": {
-                    "META_USER_NAME": db_details["schema"],
-                    "META_PASSWORD": user_password,
-                    "META_RESOURCE": db_details["database"],
-                    "META_SERVER": db_host,
-                    "META_PORT": db_details["port"],
-                    "META_SCHEMA": db_details["schema"],
-                }
-            })
+                db_properties.append({
+                    "component_name": component_name,
+                    "secrets": {
+                        "META_USER_NAME": db_details["schema"],
+                        "META_PASSWORD": user_password,
+                        "META_RESOURCE": db_details["database"],
+                        "META_SERVER": db_host,
+                        "META_PORT": db_details["port"],
+                        "META_SCHEMA": db_details["schema"],
+                    }
+                })
 
         return db_properties
 
