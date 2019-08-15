@@ -258,15 +258,13 @@ class Secrets(Kubectl):
 
     @staticmethod
     def encode(secrets):
-        secrets = {**secrets}
         for key in secrets.keys():
-            secrets[key] = base64.b64encode(bytes(secrets[key], "utf-8")).decode("utf-8")
-
+            to_encode = bytes(str(secrets[key]), "utf-8")
+            secrets[key] = base64.b64encode(to_encode).decode("utf-8")
         return secrets
 
     @staticmethod
     def decode(secrets):
-        secrets = {**secrets}
         for key in secrets:
             secrets[key] = str(base64.b64decode(secrets[key]), 'utf-8')
 
