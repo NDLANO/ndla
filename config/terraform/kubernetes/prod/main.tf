@@ -8,6 +8,7 @@ locals {
 
   instance_type        = "c5.xlarge"
   max_worker_instances = 40
+  min_worker_instances = 5
 }
 
 module "prod" {
@@ -28,4 +29,5 @@ module "prod" {
   dashboard_ingress_domain_name = local.dashboard_ingress_domain_name
   instance_type                 = local.instance_type
   max_worker_instances          = local.max_worker_instances
+  min_worker_instances          = local.min_worker_instances
 }

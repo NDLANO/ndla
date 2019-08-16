@@ -145,7 +145,7 @@ module "eks" {
       instance_type         = var.instance_type
       asg_desired_capacity  = var.max_worker_instances
       asg_max_size          = var.max_worker_instances
-      asg_min_size          = "2"
+      asg_min_size          = var.min_worker_instances
       autoscaling_enabled   = true
       protect_from_scale_in = true
       key_name              = aws_key_pair.worker_node_key_pair.key_name
