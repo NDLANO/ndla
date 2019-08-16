@@ -1,27 +1,27 @@
 module "legacy_records" {
-  source = "./legacy_dns_records"
-  env_name = "${local.env_name}"
-  tld_zone_id = "${aws_route53_zone.ndla-no.zone_id}"
+  source            = "./legacy_dns_records"
+  env_name          = "${local.env_name}"
+  tld_zone_id       = "${aws_route53_zone.ndla-no.zone_id}"
   delegation_set_id = "${module.prod.route53_delegation_set_id}"
 }
 
 resource "aws_route53_zone" "ndla-no" {
-  name = "ndla.no"
+  name    = "ndla.no"
   comment = "ndla.no"
   tags {
-    Customer = "NDLA"
+    Customer    = "NDLA"
     Environment = "${local.env_name}"
-    Name = "ndla.no"
+    Name        = "ndla.no"
   }
 }
 
 # Add NS to base zone
 resource "aws_route53_record" "api-ndla-no-NS" {
   zone_id = "${aws_route53_zone.ndla-no.zone_id}"
-  name = "${module.prod.route53_zone_name}."
-  type = "NS"
-  ttl = "3600"
-  records = [ "${module.prod.route53_name_servers}" ]
+  name    = "${module.prod.route53_zone_name}."
+  type    = "NS"
+  ttl     = "3600"
+  records = ["${module.prod.route53_name_servers}"]
 }
 
 resource "aws_route53_record" "explanation-frontend-prod-A" {
@@ -31,8 +31,8 @@ resource "aws_route53_record" "explanation-frontend-prod-A" {
 
   alias {
     evaluate_target_health = false
-    name = "explanations-app-prod-863092824.eu-west-1.elb.amazonaws.com"
-    zone_id = "Z32O12XQLNTSW2"
+    name                   = "explanations-app-prod-863092824.eu-west-1.elb.amazonaws.com"
+    zone_id                = "Z32O12XQLNTSW2"
   }
 }
 
