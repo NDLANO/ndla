@@ -49,9 +49,9 @@ variable "db_components" {
 }
 
 variable "elasticsearch_instance_types" {
-  type = map(string)
+  type        = map(string)
   description = "A map component_name -> elasticsearch_instance_type"
-  default = {}
+  default     = {}
 }
 
 variable "spot_price" {
