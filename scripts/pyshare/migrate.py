@@ -6,6 +6,7 @@ from .ndla_utils import autocomplete, check_deploy_branch
 from .migrating.lock import DbLockCommand
 from .migrating.db import MigrateDB
 from .migrating.s3 import MigrateS3Command
+from .migrating.dns import MigrateDNS
 
 
 def main(main_args):
@@ -13,7 +14,8 @@ def main(main_args):
     available_commands = {
         "lock": DbLockCommand,
         "db": MigrateDB,
-        "s3": MigrateS3Command
+        "s3": MigrateS3Command,
+        "dns": MigrateDNS
     }
 
     def parse_args(arguments):
@@ -34,7 +36,7 @@ def main(main_args):
         )
 
         for subcommand, commandclass in available_commands.items():
-            subcommandparser = subparser.add_parser(subcommand)
+            subcommandparser = subparser.add_parser(subcommand, help=commandclass.help())
             if "--complete" not in main_args:
                 commandclass.add_args(subcommandparser)
 

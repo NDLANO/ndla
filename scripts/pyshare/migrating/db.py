@@ -122,6 +122,10 @@ def _get_owners_in_schema(host, port, db, schema, username, password):
 
 
 class MigrateDB(MigrateCommand):
+    @staticmethod
+    def help():
+        return "Dumps database to local, connects and restores dumped databases to new env"
+
     from_env = None
     to_env = None
     k8s_envs = None
@@ -329,6 +333,7 @@ class MigrateDB(MigrateCommand):
 
     @staticmethod
     def add_args(parser):
+        parser.description = MigrateDB.help()
         parser.add_argument("from_environment", help="Environment to dump database from.")
         parser.add_argument("to_environment", help="Environment to restore the database in.")
 

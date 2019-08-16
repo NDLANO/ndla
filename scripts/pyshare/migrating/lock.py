@@ -6,6 +6,10 @@ from ..ssh_utils import DbTunnel
 
 
 class DbLockCommand(MigrateCommand):
+    @staticmethod
+    def help():
+        return "Locks databases for components in specified environment"
+
     env = None
     db_secrets = {}
     original_k8s_envs = None
@@ -69,6 +73,7 @@ class DbLockCommand(MigrateCommand):
 
     @staticmethod
     def add_args(parser):
+        parser.description = DbLockCommand.help()
         parser.add_argument("environment", help="Environment to lock the database in.")
         parser.add_argument("-c", "--component",
                             help="Name of component to lock database for. Can be specified multiple times.",

@@ -9,3 +9,8 @@ class MigrateCommand:
     @staticmethod
     def add_args(parser):
         pass
+
+    @staticmethod
+    def help():
+        pass
+

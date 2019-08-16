@@ -14,6 +14,10 @@ _s3_temp_file = os.path.join(tempfile.gettempdir(), "ndla-tmp-s3buckets.json")
 
 
 class MigrateS3Command(MigrateCommand):
+    @staticmethod
+    def help():
+        return "Moves content of from one s3 bucket to another"
+
     def start(self):
         bs = self.get_all_buckets()
 
@@ -32,6 +36,7 @@ class MigrateS3Command(MigrateCommand):
 
     @staticmethod
     def add_args(parser):
+        parser.description = MigrateS3Command.help()
         parser.add_argument("from_bucket", help="Bucket to migrate from.")
         parser.add_argument("to_bucket", help="Bucket to migrate to.")
 
