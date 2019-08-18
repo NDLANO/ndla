@@ -9,7 +9,7 @@ resource "aws_route53_record" "bing-verify-CNAME" {
 
 resource "aws_route53_record" "dns-2018-ndla-no-A" {
   zone_id = var.tld_zone_id
-  name = "dns-2018"
+  name = "2018"
   type = "A"
   ttl = "3600"
   records = [
@@ -875,6 +875,7 @@ resource "aws_route53_record" "ndla-no-TXT" {
   ttl = "3600"
   records = [
     "google-site-verification=3v09uCMzeipwep2jSdG-GaLrxtLfuwqzz5b9mkMtXxQ",
+    "facebook-domain-verification=2eq8la02awym5oztmznyv5zvm73ciu",
     "v=spf1 include:_spf.google.com include:servers.mcsv.net a:bug.ndla.no ip4:5.226.160.192/26 ip4:5.226.160.11 ip4:146.192.239.64/26 ip4:146.192.239.128/26 ip4:146.192.239.4 a:o1.email.megalytic.com ~all",
   ]
 }

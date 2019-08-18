@@ -143,7 +143,7 @@ module "eks" {
   worker_groups = [
     {
       instance_type         = var.instance_type
-      asg_desired_capacity  = var.max_worker_instances
+      asg_desired_capacity  = var.min_worker_instances
       asg_max_size          = var.max_worker_instances
       asg_min_size          = var.min_worker_instances
       autoscaling_enabled   = true
