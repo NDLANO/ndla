@@ -737,6 +737,7 @@ personal_roles:
         - audio:write
         - concept:write
         - drafts:write
+        - drafts:html
         - drafts:set_to_publish
         - drafts:publish
         - learningpath:admin
@@ -750,6 +751,7 @@ personal_roles:
         - audio:write
         - concept:write
         - drafts:write
+        - drafts:html
         - drafts:set_to_publish
         - drafts:publish
         - learningpath:admin
@@ -763,6 +765,7 @@ personal_roles:
         - audio:write
         - concept:write
         - drafts:write
+        - drafts:html
         - drafts:set_to_publish
         - drafts:publish
         - learningpath:admin
