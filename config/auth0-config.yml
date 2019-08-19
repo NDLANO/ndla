@@ -682,7 +682,9 @@ personal_roles:
         - concept:admin
         - concept:write
         - drafts:write
+        - drafts:html
         - drafts:set_to_publish
+        - drafts:publish
         - drafts:admin
         - learningpath:admin
         - learningpath:publish
@@ -696,7 +698,9 @@ personal_roles:
         - concept:admin
         - concept:write
         - drafts:write
+        - drafts:html
         - drafts:set_to_publish
+        - drafts:publish
         - drafts:admin
         - learningpath:admin
         - learningpath:publish
@@ -710,7 +714,9 @@ personal_roles:
         - concept:admin
         - concept:write
         - drafts:write
+        - drafts:html
         - drafts:set_to_publish
+        - drafts:publish
         - drafts:admin
         - learningpath:admin
         - learningpath:publish
@@ -731,37 +737,44 @@ personal_roles:
         - audio:write
         - concept:write
         - drafts:write
+        - drafts:html
         - drafts:set_to_publish
+        - drafts:publish
         - learningpath:admin
         - learningpath:publish
         - learningpath:write
         - taxonomy:write
         - taxonomy:admin
+        - articles:write
       staging:
         - images:write
         - audio:write
         - concept:write
         - drafts:write
+        - drafts:html
         - drafts:set_to_publish
+        - drafts:publish
         - learningpath:admin
         - learningpath:publish
         - learningpath:write
         - taxonomy:write
         - taxonomy:admin
+        - articles:write
       test:
         - images:write
         - audio:write
         - concept:write
         - drafts:write
+        - drafts:html
         - drafts:set_to_publish
+        - drafts:publish
         - learningpath:admin
         - learningpath:publish
         - learningpath:write
         - taxonomy:write
         - taxonomy:admin
+        - articles:write
     emails:
-      - ***REMOVED***
-      - ***REMOVED***
 
   advisers:
     roles:
@@ -770,6 +783,7 @@ personal_roles:
         - audio:write
         - concept:write
         - drafts:write
+        - drafts:html
         - taxonomy:write
         - taxonomy:admin
         - learningpath:write
@@ -778,6 +792,7 @@ personal_roles:
         - audio:write
         - concept:write
         - drafts:write
+        - drafts:html
         - taxonomy:write
         - taxonomy:admin
         - learningpath:write
@@ -786,10 +801,12 @@ personal_roles:
         - audio:write
         - concept:write
         - drafts:write
+        - drafts:html
         - taxonomy:write
         - taxonomy:admin
         - learningpath:write
     emails:
+      - ***REMOVED***
       - ***REMOVED***
       - ***REMOVED***
       - ***REMOVED***
@@ -914,6 +931,7 @@ personal_roles:
     roles:
       prod:
         - drafts:write
+        - drafts:html
         - taxonomy:write
         - taxonomy:admin
       staging:
@@ -922,7 +940,9 @@ personal_roles:
         - articles:write
         - concept:write
         - drafts:write
+        - drafts:html
         - drafts:set_to_publish
+        - drafts:publish
         - drafts:admin
         - listing:write
         - learningpath:admin
@@ -936,7 +956,9 @@ personal_roles:
         - articles:write
         - concept:write
         - drafts:write
+        - drafts:html
         - drafts:set_to_publish
+        - drafts:publish
         - drafts:admin
         - listing:write
         - learningpath:admin
@@ -945,11 +967,6 @@ personal_roles:
         - taxonomy:write
         - taxonomy:admin
     emails:
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
       - ***REMOVED***
       - ***REMOVED***
       - ***REMOVED***
@@ -966,18 +983,23 @@ personal_roles:
         - images:write
         - audio:write
         - drafts:write
+        - drafts:html
         - taxonomy:write
         - taxonomy:admin
         - learningpath:write
+        - learningpath:admin
       test:
         - images:write
         - audio:write
         - drafts:write
+        - drafts:html
         - drafts:set_to_publish
+        - drafts:publish
         - drafts:admin
         - taxonomy:write
         - taxonomy:admin
         - learningpath:write
+        - learningpath:admin
     emails:
       - ***REMOVED***
       - ***REMOVED***
@@ -1131,8 +1153,10 @@ api:
     articles:write: Write access to article-api (internal endpoints)
     articles:publish: Access to publish articles to article-api via draft-api
     drafts:write: Write access to draft-api
-    drafts:set_to_publish: Access to mark a draft article for publishing
-    drafts:admin: Admin rights in draft-api
+    drafts:html: HTML-editor access in editorial-frontend
+    drafts:set_to_publish: Access to mark a draft article for publishing // TO BE REMOVED
+    drafts:publish: Access to publish a draft article
+    drafts:admin: Admin rights in draft-api // TO BE REMOVED
     listing:write: Write access to listing-api
     taxonomy:write: Write access to taxonomy-api
     taxonomy:admin: Admin access to taxonomy-api
