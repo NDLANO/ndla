@@ -9,7 +9,7 @@ module "cloudwatch_to_loggly" {
   runtime     = "nodejs8.10"
 
   environment_vars = {
-    kmsEncryptedCustomerToken = data.aws_kms_ciphertext.loggly_customer_key.ciphertext_blob
+    kmsEncryptedCustomerToken = aws_kms_ciphertext.loggly_customer_key.ciphertext_blob
     logglyHostName            = "logs-01.loggly.com"
     logglyTags                = "Cloudwatch2Loggly"
   }
@@ -26,7 +26,7 @@ resource "aws_kms_grant" "access_loggly_customer_key" {
   operations        = ["Encrypt", "Decrypt", "GenerateDataKey"]
 }
 
-data "aws_kms_ciphertext" "loggly_customer_key" {
+resource "aws_kms_ciphertext" "loggly_customer_key" {
   key_id    = aws_kms_key.loggly_customer_key.key_id
   plaintext = "***REMOVED***"
 }
