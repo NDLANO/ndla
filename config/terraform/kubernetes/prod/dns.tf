@@ -20,8 +20,7 @@ resource "aws_route53_zone" "ndla-no" {
 
 # Add NS to base zone
 /*
-TODO: Denne må legges inn manuelt og importeres i denne zonen.
-TODO: Siden top level zonen ikke har noe delegation set, så må det importeres istedet for å lages side-by-side
+TODO: Import denne når top dns'en peker på K8s
 resource "aws_route53_record" "api-ndla-no-NS" {
   zone_id = aws_route53_zone.ndla-no.zone_id
   name    = "${module.prod.route53_zone_name}."
@@ -31,9 +30,8 @@ resource "aws_route53_record" "api-ndla-no-NS" {
 }
 */
 
-/*
 resource "aws_route53_record" "explanation-frontend-prod-A" {
-  zone_id = "${module.prod.route53_zone_id}"
+  zone_id = module.prod.route53_zone_id
   name    = "explanations-frontend"
   type    = "A"
 
@@ -43,10 +41,10 @@ resource "aws_route53_record" "explanation-frontend-prod-A" {
     zone_id                = "Z32O12XQLNTSW2"
   }
 }
-*/
 
-# map it to root of domain as well
 /*
+TODO: Import denne når top dns'en peker på K8s
+# map it to root of domain as well
 resource "aws_route53_record" "ndla-no-A" {
   zone_id = "${aws_route53_zone.ndla-no.zone_id}"
   name    = ""
