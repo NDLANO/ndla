@@ -345,7 +345,7 @@ def _make_initial_chart_deployments(env):
         warning_message("Found not deployed charts in environment '{}': '{}'".format(env, "', '".join(not_deployed)))
         if confirm("Do you want the latest version(s) to be attempted deployed by the script?", default=False):
             for chart in not_deployed:
-                component = ComponentInfo(env, chart, None)
+                component = ComponentInfo(env, chart, "latest")
                 deploy(component, skip_pact_verification=True)
         else:
             warning_message("The environment will be 'incomplete' until the components are deployed.\n"
