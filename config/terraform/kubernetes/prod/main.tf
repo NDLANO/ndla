@@ -3,8 +3,8 @@ locals {
   aws_region = "eu-west-1"
 
   domain_name                   = "api.ndla.no"
-  ingress_domain_name           = ""
-  dashboard_ingress_domain_name = ""
+  ingress_domain_name           = "a4822fa89c23811e9b4db06527ec6619-1517856553.eu-west-1.elb.amazonaws.com"
+  dashboard_ingress_domain_name = "ac0baee92c23811e9b4db06527ec6619-496218649.eu-west-1.elb.amazonaws.com"
 
   instance_type        = "c5.xlarge"
   max_worker_instances = 40
