@@ -3,7 +3,7 @@ module "pdf_lambda" {
   entry_point = "aws.handler"
   env_name    = var.env_name
   filepath    = "../../scripts/pdf.zip"
-  name        = "pdf-lambda-${var.env_name}"
+  name        = "pdf-lambda-func-${var.env_name}"
   runtime     = "nodejs8.10"
   memory_size = "512"
   timeout     = "30"

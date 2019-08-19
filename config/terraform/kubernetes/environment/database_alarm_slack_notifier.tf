@@ -1,7 +1,7 @@
 module "database_alarm_slack_notifier" {
   source = "./lambda_function"
 
-  name        = "DatabaseAlarmSlackNotifier"
+  name        = "DatabaseAlarmSlackNotifier-k8s"
   env_name    = var.env_name
   description = "A function that relays RDS cloudwatch alarms to a slack channel"
   filepath    = "../../scripts/cloudwatch_rds_alarm.zip"

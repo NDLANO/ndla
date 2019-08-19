@@ -8,6 +8,7 @@ import traceback
 import socket
 import os
 import glob
+from .ndla_boto3 import AWSClient
 from time import sleep
 from subprocess import Popen, PIPE
 from functools import reduce
@@ -15,10 +16,11 @@ from .ndla_utils import info_message
 from .ndla_settings import config_path
 
 
-def get_config_env():
-    tf_dir = os.path.join(config_path, "terraform/kubernetes")
-    config_paths = glob.glob(os.path.join(tf_dir, './*/kubeconfig_*-eks-cluster'))
-    return {**os.environ, "KUBECONFIG": ":".join(config_paths)}
+def get_config_env(env):
+    with AWSClient(env) as cli:
+        tf_dir = os.path.join(config_path, "terraform/kubernetes")
+        config_paths = glob.glob(os.path.join(tf_dir, './*/kubeconfig_*-eks-cluster'))
+        return {**os.environ, "KUBECONFIG": ":".join(config_paths)}
 
 
 class Kubectl(object):
@@ -29,12 +31,16 @@ class Kubectl(object):
     def _build_command(self, args_string):
         return shlex.split("{kubectl} {args}".format(kubectl=self.kubectl_cmd, args=args_string))
 
+    def _execute_command(self, cmd):
+        p = Popen(cmd, stdout=PIPE, env=get_config_env(self.context))
+        return p
+
     def run(self, pod_name, image_name, command):
         cmd = self._build_command(
             "run --generator=run-pod/v1 {name} --image {image} --command {cmd} -o json".format(name=pod_name,
                                                                                                image=image_name,
                                                                                                cmd=command))
-        p = Popen(cmd, stdout=PIPE, env=get_config_env())
+        p = self._execute_command(cmd)
 
         if p.wait() != 0:
             raise Exception("Failed to run container")
@@ -56,7 +62,7 @@ class Kubectl(object):
             info_message(f"Kubectl: Applying raw temporary file {tmp.name}")
 
             cmd = self._build_command("apply -f {filename}".format(filename=tmp.name))
-            p = Popen(cmd, stdout=PIPE, env=get_config_env())
+            p = self._execute_command(cmd)
             if p.wait() != 0:
                 print("kubectl: failed to apply object: {}".format(p.stdout.read() + p.stderr.read()))
                 return False
@@ -72,7 +78,7 @@ class Kubectl(object):
             info_message(f"Kubectl: Applying object {name}")
 
             cmd = self._build_command("apply -f {filename}".format(filename=tmp.name))
-            p = Popen(cmd, stdout=PIPE, env=get_config_env())
+            p = self._execute_command(cmd)
             if p.wait() != 0:
                 print("kubectl: failed to apply object: {}".format(p.stdout.read() + p.stderr.read()))
                 return False
@@ -82,7 +88,7 @@ class Kubectl(object):
     def execute_raw(self, command):
         cmd = self._build_command(command)
         info_message("Executing command: '{}'".format(" ".join(cmd)))
-        p = Popen(cmd, stdout=PIPE, env=get_config_env())
+        p = self._execute_command(cmd)
         if p.wait() != 0:
             print("kubectl: failed to execute command, output was: '{}'".format(p.stdout.read() + p.stderr.read()))
             return False
@@ -95,7 +101,7 @@ class Deployments(Kubectl):
 
     def get(self):
         cmd = self._build_command("get deployments -o json")
-        p = Popen(cmd, stdout=PIPE, env=get_config_env())
+        p = self._execute_command(cmd)
         deployments = json.loads(p.stdout.read())
 
         ret = []
@@ -115,7 +121,7 @@ class Pods(Kubectl):
 
     def get(self, name=None):
         cmd = self._build_command("get pods -o json")
-        p = Popen(cmd, stdout=PIPE, env=get_config_env())
+        p = self._execute_command(cmd)
         pods = json.loads(p.stdout.read())
 
         ret = []
@@ -136,7 +142,7 @@ class Pods(Kubectl):
 
     def delete(self, pod_name, wait_for_termination=True):
         cmd = self._build_command("delete pod {}".format(pod_name))
-        p = Popen(cmd, stdout=PIPE, env=get_config_env())
+        p = self._execute_command(cmd)
         if wait_for_termination:
             p.wait()
 
@@ -144,7 +150,8 @@ class Pods(Kubectl):
         cmd = self._build_command(
             "port-forward pods/{pod_name} {local_port}:{pod_port}".format(pod_name=pod_name, local_port=local_port,
                                                                           pod_port=pod_port))
-        return Popen(cmd, stdout=PIPE, env=get_config_env())
+        p = self._execute_command(cmd)
+        return p
 
     class PortForward:
         def __init__(self, env_name, pod_name, pod_port, local_port=None):
@@ -196,9 +203,9 @@ class ConfigMaps(Kubectl):
     def __init__(self, context):
         super().__init__(context)
 
-    def get(name):
+    def get(self, name):
         cmd = shlex.split("kubectl get configmaps {} -o json".format(name))
-        p = Popen(cmd, stdout=PIPE, env=get_config_env())
+        p = self._execute_command(cmd)
         configmap = json.loads(p.stdout.read())
 
         if not configmap:
@@ -226,7 +233,7 @@ class Secrets(Kubectl):
 
     def get(self, name):
         cmd = self._build_command(f"get secret {name} -o json")
-        p = Popen(cmd, stdout=PIPE, env=get_config_env())
+        p = self._execute_command(cmd)
         secret = json.loads(p.stdout.read())
 
         secret_name = secret["metadata"]["name"]
@@ -241,7 +248,7 @@ class Secrets(Kubectl):
         data = Secrets.encode(data)
         cmd = self._build_command("patch secret {name} -p '{data}'".format(name=name, data=json.dumps(data)))
 
-        p = Popen(cmd, stdout=PIPE, env=get_config_env())
+        p = self._execute_command(cmd)
         if p.wait() != 0:
             print("Failed to update secret: ".format(p.stdout.read()))
 
@@ -258,15 +265,13 @@ class Secrets(Kubectl):
 
     @staticmethod
     def encode(secrets):
-        secrets = {**secrets}
         for key in secrets.keys():
-            secrets[key] = base64.b64encode(bytes(secrets[key], "utf-8")).decode("utf-8")
-
+            to_encode = bytes(str(secrets[key]), "utf-8")
+            secrets[key] = base64.b64encode(to_encode).decode("utf-8")
         return secrets
 
     @staticmethod
     def decode(secrets):
-        secrets = {**secrets}
         for key in secrets:
             secrets[key] = str(base64.b64decode(secrets[key]), 'utf-8')
 
@@ -279,7 +284,7 @@ class Jobs(Kubectl):
 
     def get(self, name=None):
         cmd = self._build_command("get jobs -o json")
-        p = Popen(cmd, stdout=PIPE, env=get_config_env())
+        p = self._execute_command(cmd)
         jobs = json.loads(p.stdout.read())
 
         ret = []
@@ -303,7 +308,7 @@ class Jobs(Kubectl):
 
     def delete(self, job_name):
         cmd = self._build_command("delete jobs {}".format(job_name))
-        p = Popen(cmd, stdout=PIPE, env=get_config_env())
+        p = self._execute_command(cmd)
         p.wait()
         return p.stdout.read().decode("utf-8")
 
@@ -314,6 +319,6 @@ class Logs(Kubectl):
 
     def get(self, pod_name):
         cmd = self._build_command("logs {}".format(pod_name))
-        p = Popen(cmd, stdout=PIPE, env=get_config_env())
+        p = self._execute_command(cmd)
         p.wait()
         return p.stdout.read().decode("utf-8")

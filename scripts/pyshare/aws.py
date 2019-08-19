@@ -345,7 +345,7 @@ def _make_initial_chart_deployments(env):
         warning_message("Found not deployed charts in environment '{}': '{}'".format(env, "', '".join(not_deployed)))
         if confirm("Do you want the latest version(s) to be attempted deployed by the script?", default=False):
             for chart in not_deployed:
-                component = ComponentInfo(env, chart, "latest")
+                component = ComponentInfo(env, chart, None)
                 deploy(component, skip_pact_verification=True)
         else:
             warning_message("The environment will be 'incomplete' until the components are deployed.\n"
@@ -606,6 +606,7 @@ def _prepare_databases(env_name):
             info_message(f"Preparing database for '{component_name}'")
 
             db_host = re.sub(":\d+$", "", db_details["host"])  # strip port from hostname
+
             with PortForward(env_name, db_host, db_details["port"], 9000) as tunnel:
                 database = Database(tunnel.local_bind_address, tunnel.local_bind_port, db_details["database"],
                                     db_details["user"],
@@ -614,6 +615,7 @@ def _prepare_databases(env_name):
 
             if user_created:
                 milestone_message("Database initialized for {}".format(db_name))
+
                 db_properties.append({
                     "component_name": component_name,
                     "secrets": {
