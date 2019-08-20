@@ -12,10 +12,7 @@ resource "aws_route53_record" "dns-2018-ndla-no-A" {
   name = "2018"
   type = "A"
   ttl = "3600"
-  records = [
-    "146.192.239.79",
-    "146.192.239.78",
-  ]
+  records = [ "146.192.239.83" ]
 }
 
 resource "aws_route53_record" "blogg-ndla-no-NS" {
