@@ -79,20 +79,31 @@ def forward_to_db(env, string):
 
 
 def main(main_args):
+    prog = "ndla forward"
     def parse_arguments():
-        parser = argparse.ArgumentParser(description="Ctrl+C to close tunnels.")
+        parser = argparse.ArgumentParser(
+            prog=prog,
+            description="",
+            epilog="""Examples:
+    $ {prog} test -d 5555:article-api   # Open tunnel from local port 5555 to article-api's database
+    $ {prog} test -p 5555:image-api:80  # Open tunnel from local port 5555 image-api pod port 80
+    $ {prog} test -r 5555:some-url:80   # Open tunnel from local port 5555 some-url's port 80 from inside the cluster.
+            """.format(prog=prog),
+            formatter_class=argparse.RawDescriptionHelpFormatter
+        )
         parser.add_argument("environment", help="The target environment")
         parser.add_argument("--component", "-c", action="append",
                             help="Forward port directly to a pod of a component in the format of "
-                                 "<localport>:<component-name>:<remoteport>. "
+                                 "<localport>:<component-name>:<remoteport> "
                                  "Can be specified multiple times.")
         parser.add_argument("--remote-host", "-r", action="append",
                             help="Forward port to a remote host in the kubernetes environment."
-                                 "Specified in format of: <localport>:<remotehost>:<remoteport>")
+                                 "Specified in format of: <localport>:<remotehost>:<remoteport> "
+                                 "Can be specified multiple times.")
         parser.add_argument("--database", "-d", action="append",
                             help="Forward port to the database of component in the format of "
-                                 "<localport>:<component-name>"
-                                 "can be specified multiple times.")
+                                 "<localport>:<component-name> "
+                                 "Can be specified multiple times.")
 
         return parser.parse_args(main_args[1:])
 
@@ -107,13 +118,15 @@ def main(main_args):
     for h in args.remote_host or []:
         t = forward_to_host(args.environment, h)
         if t:
-            milestone_message(f"Tunnel {t.local_bind_port}:{t.remote_host}:{t.remote_port} in {args.environment} established")
+            milestone_message(
+                f"Tunnel {t.local_bind_port}:{t.remote_host}:{t.remote_port} in {args.environment} established")
             tunnels.append(t)
 
     for d in args.database or []:
         t = forward_to_db(args.environment, d)
         if t:
-            milestone_message(f"Tunnel {t.local_bind_port}:{t.remote_host}:{t.remote_port} in {args.environment} established")
+            milestone_message(
+                f"Tunnel {t.local_bind_port}:{t.remote_host}:{t.remote_port} in {args.environment} established")
             tunnels.append(t)
 
     try:
