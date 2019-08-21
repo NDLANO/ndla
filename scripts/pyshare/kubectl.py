@@ -160,22 +160,32 @@ class Pods(Kubectl):
             if not selected_pod:
                 raise Exception("Could not find any pods with name {}".format(pod_name))
 
+            self.p = None
             self.env_name = env_name
             self.pod_name = selected_pod
             self.pod_port = pod_port
             self.local_bind_port = local_port or random.randint(20000, 40000)
             self.local_bind_address = "localhost"
 
+            # These are just here for compability with PortForward in ssh_utils
+            self.remote_host = self.pod_name
+            self.remote_port = self.pod_port
+
         def __enter__(self):
-            self.p = Pods(self.env_name).port_forward(self.local_bind_port, self.pod_name, self.pod_port)
-            self.__wait_for_socket_to_open()
-            return self
+            return self.start()
 
         def __exit__(self, exc_type, exc_val, exc_tb):
             if exc_type and exc_val and exc_tb:
                 traceback.print_tb(exc_tb)
                 print(exc_val)
+            self.close()
 
+        def start(self):
+            self.p = Pods(self.env_name).port_forward(self.local_bind_port, self.pod_name, self.pod_port)
+            self.__wait_for_socket_to_open()
+            return self
+
+        def close(self):
             self.p.kill()
 
         def __wait_for_socket_to_open(self):
@@ -234,14 +244,17 @@ class Secrets(Kubectl):
     def get(self, name):
         cmd = self._build_command(f"get secret {name} -o json")
         p = self._execute_command(cmd)
-        secret = json.loads(p.stdout.read())
+        try:
+            secret = json.loads(p.stdout.read())
 
-        secret_name = secret["metadata"]["name"]
-        if secret_name == name:
-            return {
-                "name": secret_name,
-                "data": Secrets.decode(secret["data"])
-            }
+            secret_name = secret["metadata"]["name"]
+            if secret_name == name:
+                return {
+                    "name": secret_name,
+                    "data": Secrets.decode(secret["data"])
+                }
+        except json.decoder.JSONDecodeError:
+            return {}
         return {}
 
     def update(self, name, data):

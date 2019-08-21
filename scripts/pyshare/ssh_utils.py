@@ -257,6 +257,8 @@ class PortForward:
         self.retry_counter = 0
         self.retry_limit = 20
 
+        self.p = None
+
         pod_name = "port-forward-{}".format(random_string(5).lower())
         command = "socat TCP-LISTEN:{proxy_port},fork TCP:{rmt_host}:{rmt_port}".format(proxy_port=self.pod_port,
                                                                                         rmt_host=self.remote_host,
@@ -264,18 +266,24 @@ class PortForward:
         self.pod_name = Kubectl(self.env).run(pod_name, "alpine/socat", command)
 
     def __enter__(self):
+        return self.start()
+
+    def start(self):
         self.p = Pods(self.env).port_forward(self.local_bind_port, self.pod_name, self.pod_port)
         while not self.__check_socket_open():
             sleep(0.3)
         return self
+
+    def close(self):
+        self.p.kill()
+        Pods(self.env).delete(self.pod_name)
 
     def __exit__(self, exc_type, exc_val, exc_tb):
         if exc_type and exc_val and exc_tb:
             traceback.print_tb(exc_tb)
             print(exc_val)
 
-        self.p.kill()
-        Pods(self.env).delete(self.pod_name)
+        self.close()
 
     def __check_socket_open(self):
         if self.retry_counter > self.retry_limit:
