@@ -6,8 +6,12 @@ import os
 logfile = None
 
 env = os.environ.get('NDLA_LOCUST_ENV', 'test')
-api_domain = f"https://{env}.api.ndla.no"
-frontend_domain = f"https://www.{env}.api.ndla.no"
+if env != "prod":
+    api_domain = f"https://{env}.api.ndla.no"
+    frontend_domain = f"https://www.{env}.api.ndla.no"
+else:
+    api_domain = f"https://api.ndla.no"
+    frontend_domain = f"https://www.api.ndla.no"
 
 
 def ranstr(strlen):
