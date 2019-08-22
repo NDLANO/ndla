@@ -5,6 +5,7 @@ locals {
   domain_name                   = "api.ndla.no"
   ingress_domain_name           = "a4822fa89c23811e9b4db06527ec6619-1517856553.eu-west-1.elb.amazonaws.com"
   dashboard_ingress_domain_name = "a9505e0ddc27e11e9b4db06527ec6619-1717518005.eu-west-1.elb.amazonaws.com"
+  additional_kubelet_extra_args = "--kube-reserved memory=1Gi,ephemeral-storage=1Gi --system-reserved memory=1Gi,ephemeral-storage=1Gi --eviction-hard memory.available<500Mi,nodefs.available<10%"
 
   instance_type        = "c5.xlarge"
   max_worker_instances = 40
@@ -30,4 +31,5 @@ module "prod" {
   instance_type                 = local.instance_type
   max_worker_instances          = local.max_worker_instances
   min_worker_instances          = local.min_worker_instances
+  additional_kubelet_extra_args = local.additional_kubelet_extra_args
 }

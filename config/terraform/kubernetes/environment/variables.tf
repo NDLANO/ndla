@@ -69,6 +69,5 @@ variable "spot_price" {
 variable "additional_kubelet_extra_args" {
   type        = string
   description = "Additional args to send to kubelet. Usually used for adding node label to allow use of spot instance."
-  default     = ""
 }
 

@@ -7,8 +7,9 @@ locals {
 
   spot_price                    = "0.0456"
   instance_type                 = "t3.medium"
-  additional_kubelet_extra_args = "--node-labels=kubernetes.io/lifecycle=spot"
+  additional_kubelet_extra_args = "--node-labels=kubernetes.io/lifecycle=spot --kube-reserved memory=0.3Gi,ephemeral-storage=1Gi --system-reserved memory=0.2Gi,ephemeral-storage=1Gi --eviction-hard memory.available<200Mi,nodefs.available<10%"
   max_worker_instances          = 15
+  min_worker_instances          = 3
 }
 
 module "brukertest" {
@@ -27,5 +28,6 @@ module "brukertest" {
   spot_price                    = local.spot_price
   additional_kubelet_extra_args = local.additional_kubelet_extra_args
   max_worker_instances          = local.max_worker_instances
+  min_worker_instances          = local.min_worker_instances
 }
 
