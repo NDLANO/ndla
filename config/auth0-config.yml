@@ -812,7 +812,6 @@ personal_roles:
       - ***REMOVED***
       - ***REMOVED***
       - ***REMOVED***
-      - ***REMOVED***
 
   editors:
     roles:
@@ -835,6 +834,7 @@ personal_roles:
         - drafts:write
         - learningpath:write
     emails:
+      - ***REMOVED***
       - ***REMOVED***
       - ***REMOVED***
       - ***REMOVED***
