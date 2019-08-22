@@ -86,7 +86,7 @@ def main(main_args):
             description="",
             epilog="""Examples:
     $ {prog} test -d 5555:article-api   # Open tunnel from local port 5555 to article-api's database
-    $ {prog} test -p 5555:image-api:80  # Open tunnel from local port 5555 image-api pod port 80
+    $ {prog} test -c 5555:image-api:80  # Open tunnel from local port 5555 image-api pod port 80
     $ {prog} test -r 5555:some-url:80   # Open tunnel from local port 5555 some-url's port 80 from inside the cluster.
             """.format(prog=prog),
             formatter_class=argparse.RawDescriptionHelpFormatter
