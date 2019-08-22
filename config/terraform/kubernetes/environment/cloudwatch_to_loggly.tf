@@ -42,7 +42,7 @@ resource "aws_lambda_permission" "proxy_log_cloudwatch_permission" {
 resource "aws_cloudwatch_log_subscription_filter" "proxy_logs_subscription" {
   depends_on      = [aws_lambda_permission.proxy_log_cloudwatch_permission]
   destination_arn = module.cloudwatch_to_loggly.arn
-  distribution = "ByLogStream"
+  distribution    = "ByLogStream"
   filter_pattern  = ""
   log_group_name  = aws_cloudwatch_log_group.proxy_log_group.name
   name            = "proxy-log-subscription"
@@ -60,7 +60,7 @@ resource "aws_cloudwatch_log_subscription_filter" "apigateway_logs_subscription"
   depends_on      = [aws_lambda_permission.apigateway_log_cloudwatch_permission]
   destination_arn = module.cloudwatch_to_loggly.arn
   filter_pattern  = ""
-  distribution = "ByLogStream"
+  distribution    = "ByLogStream"
   log_group_name  = aws_cloudwatch_log_group.api_gateway_log_group.name
   name            = "apigateway-log-subscription"
 }

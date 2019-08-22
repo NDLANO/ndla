@@ -877,6 +877,15 @@ resource "aws_route53_record" "ndla-no-TXT" {
   ]
 }
 
+resource "aws_route53_record" "stier-TXT" {
+  count   = var.env_name == "prod" ? 1 : 0
+  zone_id = var.tld_zone_id
+  name    = "stier"
+  type    = "TXT"
+  ttl     = "3600"
+  records = ["facebook-domain-verification=ggxzpufxg7ykmedfzbfobqq65n8p36"]
+}
+
 resource "aws_route53_record" "ndla-no-MX" {
   zone_id = var.tld_zone_id
   name = "ndla.no."
