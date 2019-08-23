@@ -113,9 +113,6 @@ class ComponentInfo(object):
             if self._tag:
                 return self._tag if self._tag != settings.latest_tag else self._get_latest_tag()
 
-            if self.repoless_component:
-                return self._get_latest_tag_helm()
-
             if self.is_local_env():
                 if self.is_full_deployment():
                     return self._get_latest_tag()
@@ -157,6 +154,9 @@ class ComponentInfo(object):
         return (self._tag or "latest") == settings.latest_tag
 
     def _get_latest_tag(self):
+        if self.repoless_component:
+            return self._get_latest_tag_helm()
+
         ecr = ECR()
         images = ecr.get_images("ndla/{}".format(self.component_name))
         images.sort(key=lambda x: x["imagePushedAt"], reverse=True)

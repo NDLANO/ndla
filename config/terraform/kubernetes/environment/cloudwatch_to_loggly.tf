@@ -9,7 +9,7 @@ module "cloudwatch_to_loggly" {
   runtime     = "nodejs8.10"
 
   environment_vars = {
-    kmsEncryptedCustomerToken = data.aws_kms_ciphertext.loggly_customer_key.ciphertext_blob
+    kmsEncryptedCustomerToken = aws_kms_ciphertext.loggly_customer_key.ciphertext_blob
     logglyHostName            = "logs-01.loggly.com"
     logglyTags                = "Cloudwatch2Loggly"
   }
@@ -26,7 +26,7 @@ resource "aws_kms_grant" "access_loggly_customer_key" {
   operations        = ["Encrypt", "Decrypt", "GenerateDataKey"]
 }
 
-data "aws_kms_ciphertext" "loggly_customer_key" {
+resource "aws_kms_ciphertext" "loggly_customer_key" {
   key_id    = aws_kms_key.loggly_customer_key.key_id
   plaintext = "***REMOVED***"
 }
@@ -42,6 +42,7 @@ resource "aws_lambda_permission" "proxy_log_cloudwatch_permission" {
 resource "aws_cloudwatch_log_subscription_filter" "proxy_logs_subscription" {
   depends_on      = [aws_lambda_permission.proxy_log_cloudwatch_permission]
   destination_arn = module.cloudwatch_to_loggly.arn
+  distribution    = "ByLogStream"
   filter_pattern  = ""
   log_group_name  = aws_cloudwatch_log_group.proxy_log_group.name
   name            = "proxy-log-subscription"
@@ -59,6 +60,7 @@ resource "aws_cloudwatch_log_subscription_filter" "apigateway_logs_subscription"
   depends_on      = [aws_lambda_permission.apigateway_log_cloudwatch_permission]
   destination_arn = module.cloudwatch_to_loggly.arn
   filter_pattern  = ""
+  distribution    = "ByLogStream"
   log_group_name  = aws_cloudwatch_log_group.api_gateway_log_group.name
   name            = "apigateway-log-subscription"
 }

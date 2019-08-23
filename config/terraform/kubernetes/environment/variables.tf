@@ -19,6 +19,12 @@ variable "max_worker_instances" {
   default     = "20"
 }
 
+variable "min_worker_instances" {
+  type        = string
+  description = "The minimum number of worker nodes to be present in the cluster at any given time"
+  default     = "4"
+}
+
 variable "ingress_domain_name" {
   type        = string
   description = "The hostname of the ingress handling all ingress traffic to the cluster"
@@ -63,6 +69,5 @@ variable "spot_price" {
 variable "additional_kubelet_extra_args" {
   type        = string
   description = "Additional args to send to kubelet. Usually used for adding node label to allow use of spot instance."
-  default     = ""
 }
 

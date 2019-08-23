@@ -1,25 +1,22 @@
 
 resource "aws_route53_record" "bing-verify-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "56919909720d8c37e048cc198c71f7c1"
   type = "CNAME"
   ttl = "3600"
   records = ["verify.bing.com."]
 }
 
-resource "aws_route53_record" "2018-ndla-no-A" {
-  zone_id = "${var.tld_zone_id}"
+resource "aws_route53_record" "dns-2018-ndla-no-A" {
+  zone_id = var.tld_zone_id
   name = "2018"
   type = "A"
   ttl = "3600"
-  records = [
-    "146.192.239.79",
-    "146.192.239.78",
-  ]
+  records = [ "146.192.239.83" ]
 }
 
 resource "aws_route53_record" "blogg-ndla-no-NS" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "blogg"
   type = "NS"
   ttl = "300"
@@ -31,7 +28,7 @@ resource "aws_route53_record" "blogg-ndla-no-NS" {
 }
 
 resource "aws_route53_record" "smtpapi-_domainkey-ndla-no-TXT" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "smtpapi._domainkey.ndla.no."
   type = "TXT"
   ttl = "3600"
@@ -39,7 +36,7 @@ resource "aws_route53_record" "smtpapi-_domainkey-ndla-no-TXT" {
 }
 
 resource "aws_route53_record" "google-_domainkey-ndla-no-TXT" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "google._domainkey.ndla.no."
   type = "TXT"
   ttl = "3600"
@@ -47,7 +44,7 @@ resource "aws_route53_record" "google-_domainkey-ndla-no-TXT" {
 }
 
 resource "aws_route53_record" "k1-_domainkey-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "k1._domainkey.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -55,7 +52,7 @@ resource "aws_route53_record" "k1-_domainkey-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "www-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "www.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -63,71 +60,71 @@ resource "aws_route53_record" "www-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "overflow-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "overflow.ndla.no."
   type = "CNAME"
   ttl = "3600"
   records = ["amazon-frontend.ndlap3.seria.net."]
 }
 
-resource "aws_route53_record" "2009-arkiv-ndla-no-A" {
-  zone_id = "${var.tld_zone_id}"
+resource "aws_route53_record" "dns-2009-arkiv-ndla-no-A" {
+  zone_id = var.tld_zone_id
   name = "2009.arkiv.ndla.no."
   type = "A"
   ttl = "3600"
   records = ["146.192.239.104"]
 }
 
-resource "aws_route53_record" "2017-arkiv-ndla-no-A" {
-  zone_id = "${var.tld_zone_id}"
+resource "aws_route53_record" "dns-2017-arkiv-ndla-no-A" {
+  zone_id = var.tld_zone_id
   name = "2017.arkiv.ndla.no."
   type = "A"
   ttl = "3600"
   records = ["146.192.239.104"]
 }
 
-resource "aws_route53_record" "2015-arkiv-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+resource "aws_route53_record" "dns-2015-arkiv-ndla-no-CNAME" {
+  zone_id = var.tld_zone_id
   name = "2015.arkiv.ndla.no."
   type = "CNAME"
   ttl = "3600"
   records = ["revproxy1.ndla.no."]
 }
 
-resource "aws_route53_record" "2014-arkiv-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+resource "aws_route53_record" "dns-2014-arkiv-ndla-no-CNAME" {
+  zone_id = var.tld_zone_id
   name = "2014.arkiv.ndla.no."
   type = "CNAME"
   ttl = "3600"
   records = ["revproxy1.ndla.no."]
 }
 
-resource "aws_route53_record" "2013-arkiv-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+resource "aws_route53_record" "dns-2013-arkiv-ndla-no-CNAME" {
+  zone_id = var.tld_zone_id
   name = "2013.arkiv.ndla.no."
   type = "CNAME"
   ttl = "3600"
   records = ["revproxy1.ndla.no."]
 }
 
-resource "aws_route53_record" "2012-arkiv-ndla-no-A" {
-  zone_id = "${var.tld_zone_id}"
+resource "aws_route53_record" "dns-2012-arkiv-ndla-no-A" {
+  zone_id = var.tld_zone_id
   name = "2012.arkiv.ndla.no."
   type = "A"
   ttl = "3600"
   records = ["146.192.239.104"]
 }
 
-resource "aws_route53_record" "2011-arkiv-ndla-no-A" {
-  zone_id = "${var.tld_zone_id}"
+resource "aws_route53_record" "dns-2011-arkiv-ndla-no-A" {
+  zone_id = var.tld_zone_id
   name = "2011.arkiv.ndla.no."
   type = "A"
   ttl = "3600"
   records = ["146.192.239.104"]
 }
 
-resource "aws_route53_record" "2010-arkiv-ndla-no-A" {
-  zone_id = "${var.tld_zone_id}"
+resource "aws_route53_record" "dns-2010-arkiv-ndla-no-A" {
+  zone_id = var.tld_zone_id
   name = "2010.arkiv.ndla.no."
   type = "A"
   ttl = "3600"
@@ -135,7 +132,7 @@ resource "aws_route53_record" "2010-arkiv-ndla-no-A" {
 }
 
 resource "aws_route53_record" "arkiv-ndla-no-A" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "arkiv.ndla.no."
   type = "A"
   ttl = "3600"
@@ -143,7 +140,7 @@ resource "aws_route53_record" "arkiv-ndla-no-A" {
 }
 
 resource "aws_route53_record" "nygiv-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "nygiv.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -151,7 +148,7 @@ resource "aws_route53_record" "nygiv-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "localhost-ndla-no-A" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "localhost.ndla.no."
   type = "A"
   ttl = "3600"
@@ -159,7 +156,7 @@ resource "aws_route53_record" "localhost-ndla-no-A" {
 }
 
 resource "aws_route53_record" "cdntest-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "cdntest.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -167,7 +164,7 @@ resource "aws_route53_record" "cdntest-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "bugtest-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "bugtest.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -175,7 +172,7 @@ resource "aws_route53_record" "bugtest-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "crowdtest-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "crowdtest.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -183,7 +180,7 @@ resource "aws_route53_record" "crowdtest-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "h5p-test-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "h5p-test.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -191,7 +188,7 @@ resource "aws_route53_record" "h5p-test-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "contacts-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "contacts.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -199,7 +196,7 @@ resource "aws_route53_record" "contacts-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "kurs-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "kurs.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -207,7 +204,7 @@ resource "aws_route53_record" "kurs-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "docs-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "docs.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -215,7 +212,7 @@ resource "aws_route53_record" "docs-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "fyr-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "fyr.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -223,7 +220,7 @@ resource "aws_route53_record" "fyr-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "solr-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "solr.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -231,7 +228,7 @@ resource "aws_route53_record" "solr-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "alerter-ndla-no-A" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "alerter.ndla.no."
   type = "A"
   ttl = "3600"
@@ -242,7 +239,7 @@ resource "aws_route53_record" "alerter-ndla-no-A" {
 }
 
 resource "aws_route53_record" "grupper-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "grupper.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -250,7 +247,7 @@ resource "aws_route53_record" "grupper-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "pakker-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "pakker.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -258,7 +255,7 @@ resource "aws_route53_record" "pakker-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "sider-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "sider.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -266,7 +263,7 @@ resource "aws_route53_record" "sider-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "calendar-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "calendar.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -274,7 +271,7 @@ resource "aws_route53_record" "calendar-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "grep-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "grep.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -282,7 +279,7 @@ resource "aws_route53_record" "grep-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "h5p-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "h5p.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -290,7 +287,7 @@ resource "aws_route53_record" "h5p-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "bamboo-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "bamboo.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -298,7 +295,7 @@ resource "aws_route53_record" "bamboo-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "svn-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "svn.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -306,7 +303,7 @@ resource "aws_route53_record" "svn-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "admin-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "admin.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -314,7 +311,7 @@ resource "aws_route53_record" "admin-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "min-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "min.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -322,7 +319,7 @@ resource "aws_route53_record" "min-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "cdn-ndla-no-A" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "cdn.ndla.no."
   type = "A"
   ttl = "3600"
@@ -333,7 +330,7 @@ resource "aws_route53_record" "cdn-ndla-no-A" {
 }
 
 resource "aws_route53_record" "mycurriculum-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "mycurriculum.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -341,7 +338,7 @@ resource "aws_route53_record" "mycurriculum-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "brukskvalitetsplattform-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "brukskvalitetsplattform.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -349,7 +346,7 @@ resource "aws_route53_record" "brukskvalitetsplattform-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "www-om-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "www.om.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -357,7 +354,7 @@ resource "aws_route53_record" "www-om-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "om-ndla-no-A" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "om.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -365,7 +362,7 @@ resource "aws_route53_record" "om-ndla-no-A" {
 }
 
 resource "aws_route53_record" "cm-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "cm.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -373,7 +370,7 @@ resource "aws_route53_record" "cm-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "stream-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "stream.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -381,7 +378,7 @@ resource "aws_route53_record" "stream-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "m-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "m.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -389,7 +386,7 @@ resource "aws_route53_record" "m-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "mail-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "mail.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -397,7 +394,7 @@ resource "aws_route53_record" "mail-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "bruk-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "bruk.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -405,7 +402,7 @@ resource "aws_route53_record" "bruk-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "trafikk-ndla-no-A" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "trafikk.ndla.no."
   type = "A"
   ttl = "3600"
@@ -413,7 +410,7 @@ resource "aws_route53_record" "trafikk-ndla-no-A" {
 }
 
 resource "aws_route53_record" "feedback-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "feedback.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -421,7 +418,7 @@ resource "aws_route53_record" "feedback-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "sti-ndla-no-A" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "sti.ndla.no."
   type = "A"
   ttl = "3600"
@@ -429,7 +426,7 @@ resource "aws_route53_record" "sti-ndla-no-A" {
 }
 
 resource "aws_route53_record" "knowitapi-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "knowitapi.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -437,7 +434,7 @@ resource "aws_route53_record" "knowitapi-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "wiki-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "wiki.ndla.no."
   type = "CNAME"
   ttl = "600"
@@ -445,7 +442,7 @@ resource "aws_route53_record" "wiki-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "i-ndla-no-A" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "i.ndla.no."
   type = "A"
   ttl = "3600"
@@ -453,7 +450,7 @@ resource "aws_route53_record" "i-ndla-no-A" {
 }
 
 resource "aws_route53_record" "auth-ndla-no-A" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "auth.ndla.no."
   type = "A"
   ttl = "3600"
@@ -461,7 +458,7 @@ resource "aws_route53_record" "auth-ndla-no-A" {
 }
 
 resource "aws_route53_record" "search-ndla-no-A" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "search.ndla.no."
   type = "A"
   ttl = "3600"
@@ -469,7 +466,7 @@ resource "aws_route53_record" "search-ndla-no-A" {
 }
 
 resource "aws_route53_record" "bug-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "bug.ndla.no."
   type = "CNAME"
   ttl = "600"
@@ -477,7 +474,7 @@ resource "aws_route53_record" "bug-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "deling-ndla-no-A" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "deling.ndla.no."
   type = "A"
   ttl = "3600"
@@ -485,7 +482,7 @@ resource "aws_route53_record" "deling-ndla-no-A" {
 }
 
 resource "aws_route53_record" "google6bb0d0e41f284fef-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "google6bb0d0e41f284fef.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -493,7 +490,7 @@ resource "aws_route53_record" "google6bb0d0e41f284fef-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "samskrive-ndla-no-A" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "samskrive.ndla.no."
   type = "A"
   ttl = "3600"
@@ -501,7 +498,7 @@ resource "aws_route53_record" "samskrive-ndla-no-A" {
 }
 
 resource "aws_route53_record" "wave-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "wave.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -509,7 +506,7 @@ resource "aws_route53_record" "wave-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "relate-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "relate.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -517,7 +514,7 @@ resource "aws_route53_record" "relate-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "konkurranse-ndla-no-A" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "konkurranse.ndla.no."
   type = "A"
   ttl = "3600"
@@ -525,7 +522,7 @@ resource "aws_route53_record" "konkurranse-ndla-no-A" {
 }
 
 resource "aws_route53_record" "store-ndla-no-A" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "store.ndla.no."
   type = "A"
   ttl = "3600"
@@ -533,7 +530,7 @@ resource "aws_route53_record" "store-ndla-no-A" {
 }
 
 resource "aws_route53_record" "skole-ndla-no-A" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "skole.ndla.no."
   type = "A"
   ttl = "3600"
@@ -541,7 +538,7 @@ resource "aws_route53_record" "skole-ndla-no-A" {
 }
 
 resource "aws_route53_record" "fyr-stage-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "fyr.stage.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -549,7 +546,7 @@ resource "aws_route53_record" "fyr-stage-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "solr-stage-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "solr.stage.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -557,7 +554,7 @@ resource "aws_route53_record" "solr-stage-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "min-stage-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "min.stage.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -565,7 +562,7 @@ resource "aws_route53_record" "min-stage-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "mycurriculum-stage-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "mycurriculum.stage.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -573,7 +570,7 @@ resource "aws_route53_record" "mycurriculum-stage-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "cm-stage-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "cm.stage.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -581,7 +578,7 @@ resource "aws_route53_record" "cm-stage-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "search-stage-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "search.stage.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -589,7 +586,7 @@ resource "aws_route53_record" "search-stage-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "deling-stage-ndla-no-A" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "deling.stage.ndla.no."
   type = "A"
   ttl = "3600"
@@ -597,7 +594,7 @@ resource "aws_route53_record" "deling-stage-ndla-no-A" {
 }
 
 resource "aws_route53_record" "cm-backend-stage-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "cm-backend.stage.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -605,7 +602,7 @@ resource "aws_route53_record" "cm-backend-stage-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "red-stage-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "red.stage.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -613,7 +610,7 @@ resource "aws_route53_record" "red-stage-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "sync-stage-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "sync.stage.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -621,7 +618,7 @@ resource "aws_route53_record" "sync-stage-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "admin-topic-stage-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "admin.topic.stage.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -629,7 +626,7 @@ resource "aws_route53_record" "admin-topic-stage-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "api-topic-stage-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "api.topic.stage.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -637,7 +634,7 @@ resource "aws_route53_record" "api-topic-stage-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "topic-stage-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "topic.stage.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -645,7 +642,7 @@ resource "aws_route53_record" "topic-stage-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "stage-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "stage.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -653,7 +650,7 @@ resource "aws_route53_record" "stage-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "code-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "code.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -661,7 +658,7 @@ resource "aws_route53_record" "code-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "crowd-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "crowd.ndla.no."
   type = "CNAME"
   ttl = "600"
@@ -669,7 +666,7 @@ resource "aws_route53_record" "crowd-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "frontend-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "frontend.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -677,7 +674,7 @@ resource "aws_route53_record" "frontend-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "cm-backend-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "cm-backend.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -685,7 +682,7 @@ resource "aws_route53_record" "cm-backend-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "bold-ndla-no-A" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "bold.ndla.no."
   type = "A"
   ttl = "3600"
@@ -693,7 +690,7 @@ resource "aws_route53_record" "bold-ndla-no-A" {
 }
 
 resource "aws_route53_record" "old-ndla-no-A" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "old.ndla.no."
   type = "A"
   ttl = "3600"
@@ -701,7 +698,7 @@ resource "aws_route53_record" "old-ndla-no-A" {
 }
 
 resource "aws_route53_record" "red-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "red.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -709,7 +706,7 @@ resource "aws_route53_record" "red-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "sync-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "sync.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -717,7 +714,7 @@ resource "aws_route53_record" "sync-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "static-ndla-no-A" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "static.ndla.no."
   type = "A"
   ttl = "3600"
@@ -725,7 +722,7 @@ resource "aws_route53_record" "static-ndla-no-A" {
 }
 
 resource "aws_route53_record" "admin-topic-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "admin.topic.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -733,7 +730,7 @@ resource "aws_route53_record" "admin-topic-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "api-topic-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "api.topic.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -741,7 +738,7 @@ resource "aws_route53_record" "api-topic-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "ontopia-topic-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "ontopia.topic.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -749,7 +746,7 @@ resource "aws_route53_record" "ontopia-topic-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "topic-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "topic.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -757,7 +754,7 @@ resource "aws_route53_record" "topic-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "cdntest-c-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "cdntest-c.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -765,7 +762,7 @@ resource "aws_route53_record" "cdntest-c-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "cdn-c-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "cdn-c.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -773,7 +770,7 @@ resource "aws_route53_record" "cdn-c-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "ontopia-8080b-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "ontopia-8080b.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -781,7 +778,7 @@ resource "aws_route53_record" "ontopia-8080b-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "cdntest-b-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "cdntest-b.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -789,7 +786,7 @@ resource "aws_route53_record" "cdntest-b-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "cdn-b-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "cdn-b.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -797,7 +794,7 @@ resource "aws_route53_record" "cdn-b-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "xn--sk-lka-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "xn--sk-lka.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -805,7 +802,7 @@ resource "aws_route53_record" "xn--sk-lka-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "cdntest-a-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "cdntest-a.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -813,7 +810,7 @@ resource "aws_route53_record" "cdntest-a-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "cdn-a-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "cdn-a.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -821,7 +818,7 @@ resource "aws_route53_record" "cdn-a-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "f893fde9b029b8b43f3c45f6799d6fb7-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "f893fde9b029b8b43f3c45f6799d6fb7.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -829,7 +826,7 @@ resource "aws_route53_record" "f893fde9b029b8b43f3c45f6799d6fb7-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "frontend2-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "frontend2.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -837,7 +834,7 @@ resource "aws_route53_record" "frontend2-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "revproxy1-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "revproxy1.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -845,7 +842,7 @@ resource "aws_route53_record" "revproxy1-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "frontend1-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "frontend1.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -853,7 +850,7 @@ resource "aws_route53_record" "frontend1-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "ontopia-8080-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "ontopia-8080.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -861,7 +858,7 @@ resource "aws_route53_record" "ontopia-8080-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "ontopia-8050-ndla-no-CNAME" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "ontopia-8050.ndla.no."
   type = "CNAME"
   ttl = "3600"
@@ -869,18 +866,28 @@ resource "aws_route53_record" "ontopia-8050-ndla-no-CNAME" {
 }
 
 resource "aws_route53_record" "ndla-no-TXT" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "ndla.no."
   type = "TXT"
   ttl = "3600"
   records = [
     "google-site-verification=3v09uCMzeipwep2jSdG-GaLrxtLfuwqzz5b9mkMtXxQ",
+    "facebook-domain-verification=2eq8la02awym5oztmznyv5zvm73ciu",
     "v=spf1 include:_spf.google.com include:servers.mcsv.net a:bug.ndla.no ip4:5.226.160.192/26 ip4:5.226.160.11 ip4:146.192.239.64/26 ip4:146.192.239.128/26 ip4:146.192.239.4 a:o1.email.megalytic.com ~all",
   ]
 }
 
+resource "aws_route53_record" "stier-TXT" {
+  count   = var.env_name == "prod" ? 1 : 0
+  zone_id = var.tld_zone_id
+  name    = "stier"
+  type    = "TXT"
+  ttl     = "3600"
+  records = ["facebook-domain-verification=ggxzpufxg7ykmedfzbfobqq65n8p36"]
+}
+
 resource "aws_route53_record" "ndla-no-MX" {
-  zone_id = "${var.tld_zone_id}"
+  zone_id = var.tld_zone_id
   name = "ndla.no."
   type = "MX"
   ttl = "3600"

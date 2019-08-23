@@ -14,6 +14,8 @@ locals {
   create_dns_records           = var.ingress_domain_name != ""
   create_dashboard_dns_records = var.dashboard_ingress_domain_name != ""
 
+  user_data_path = "../../scripts/cloudinit_instance.sh"
+
   // https://docs.aws.amazon.com/general/latest/gr/rande.html
   elb_route_53_zone_ids = {
     "eu-west-1" = "Z32O12XQLNTSW2"
@@ -143,15 +145,19 @@ module "eks" {
   worker_groups = [
     {
       instance_type         = var.instance_type
-      asg_desired_capacity  = var.max_worker_instances
+      asg_desired_capacity  = var.min_worker_instances
       asg_max_size          = var.max_worker_instances
-      asg_min_size          = "2"
+      asg_min_size          = var.min_worker_instances
       autoscaling_enabled   = true
       protect_from_scale_in = true
       key_name              = aws_key_pair.worker_node_key_pair.key_name
       spot_price            = var.spot_price
       # Reserve memory for kubelet to avoid https://github.com/awslabs/amazon-eks-ami/issues/79
-      kubelet_extra_args = "${var.additional_kubelet_extra_args} --kube-reserved memory=0.3Gi,ephemeral-storage=1Gi --system-reserved memory=0.2Gi,ephemeral-storage=1Gi --eviction-hard memory.available<200Mi,nodefs.available<10%"
+      kubelet_extra_args = var.additional_kubelet_extra_args
+      additional_userdata = templatefile("${path.root}/${local.user_data_path}", {
+        env = var.env_name,
+        component = "k8s-worker-logs"
+      })
     },
   ]
 }

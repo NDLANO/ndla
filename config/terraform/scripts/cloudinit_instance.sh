@@ -15,6 +15,14 @@ buffer_duration = 5000
 log_stream_name = {hostname}
 initial_position = start_of_file
 log_group_name = ${env}-${component}
+
+[/var/log/messages]
+datetime_format = %b %d %H:%M:%S
+file = /var/log/messages
+buffer_duration = 5000
+log_stream_name = {hostname}
+initial_position = start_of_file
+log_group_name = worker-${env}-${component}
 EOF
 
 ### Install and start log shipper
