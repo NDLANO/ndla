@@ -788,6 +788,7 @@ personal_roles:
         - taxonomy:write
         - taxonomy:admin
         - learningpath:write
+        - learningpath:admin
       staging:
         - images:write
         - audio:write
@@ -797,6 +798,7 @@ personal_roles:
         - taxonomy:write
         - taxonomy:admin
         - learningpath:write
+        - learningpath:admin
       test:
         - images:write
         - audio:write
@@ -806,6 +808,7 @@ personal_roles:
         - taxonomy:write
         - taxonomy:admin
         - learningpath:write
+        - learningpath:admin
     emails:
       - ***REMOVED***
       - ***REMOVED***
