@@ -12,7 +12,7 @@ from .ndla_boto3 import AWSClient
 from time import sleep
 from subprocess import Popen, PIPE
 from functools import reduce
-from .ndla_utils import info_message
+from .ndla_utils import info_message, warning_message
 from .ndla_settings import config_path
 
 
@@ -24,15 +24,21 @@ def get_config_env(env):
 
 
 class Kubectl(object):
-    def __init__(self, context):
+    def __init__(self, context, verbose=False):
         self.context = context
+        self.verbose = False
         self.kubectl_cmd = "kubectl --context {}".format(context)
 
     def _build_command(self, args_string):
         return shlex.split("{kubectl} {args}".format(kubectl=self.kubectl_cmd, args=args_string))
 
     def _execute_command(self, cmd):
-        p = Popen(cmd, stdout=PIPE, env=get_config_env(self.context))
+        if self.verbose:
+            print("' '".join(cmd))
+
+        out = None if self.verbose else PIPE
+
+        p = Popen(cmd, stdout=out, env=get_config_env(self.context))
         return p
 
     def run(self, pod_name, image_name, command):
@@ -96,8 +102,8 @@ class Kubectl(object):
 
 
 class Deployments(Kubectl):
-    def __init__(self, context):
-        super().__init__(context)
+    def __init__(self, context, verbose=False):
+        super().__init__(context, verbose)
 
     def get(self):
         cmd = self._build_command("get deployments -o json")
@@ -115,9 +121,37 @@ class Deployments(Kubectl):
         return ret
 
 
+class Nodes(Kubectl):
+    def __init__(self, context, verbose=False):
+        super().__init__(context, verbose)
+
+    def list(self):
+        cmd = self._build_command("get nodes -o json")
+        p = self._execute_command(cmd)
+        out, err = p.communicate()
+        if p.returncode == 0:
+            nodes = json.loads(out)
+            return nodes.get('items', [])
+        else:
+            warning_message(f"Something happened when listing nodes. Exit code was: {p.returncode}, and output was:")
+            print(out)
+            print(err)
+            return []
+
+    def cordon_node(self, node_name):
+        pass
+
+    def drain_node(self, node_name):
+        cmd = self._build_command(f"drain {node_name} --ignore-daemonsets --delete-local-data")
+        return self._execute_command(cmd).wait() == 0
+
+    def delete_node(self, node_name):
+        pass
+
+
 class Pods(Kubectl):
-    def __init__(self, context):
-        super().__init__(context)
+    def __init__(self, context, verbose=False):
+        super().__init__(context, verbose)
 
     def get(self, name=None):
         cmd = self._build_command("get pods -o json")
@@ -210,8 +244,8 @@ class Pods(Kubectl):
 
 
 class ConfigMaps(Kubectl):
-    def __init__(self, context):
-        super().__init__(context)
+    def __init__(self, context, verbose=False):
+        super().__init__(context, verbose)
 
     def get(self, name):
         cmd = shlex.split("kubectl get configmaps {} -o json".format(name))
@@ -238,8 +272,8 @@ class ConfigMaps(Kubectl):
 
 
 class Secrets(Kubectl):
-    def __init__(self, context):
-        super().__init__(context)
+    def __init__(self, context, verbose=False):
+        super().__init__(context, verbose)
 
     def get(self, name):
         cmd = self._build_command(f"get secret {name} -o json")
@@ -292,8 +326,8 @@ class Secrets(Kubectl):
 
 
 class Jobs(Kubectl):
-    def __init__(self, context):
-        super().__init__(context)
+    def __init__(self, context, verbose=False):
+        super().__init__(context, verbose)
 
     def get(self, name=None):
         cmd = self._build_command("get jobs -o json")
@@ -327,8 +361,8 @@ class Jobs(Kubectl):
 
 
 class Logs(Kubectl):
-    def __init__(self, context):
-        super().__init__(context)
+    def __init__(self, context, verbose=False):
+        super().__init__(context, verbose)
 
     def get(self, pod_name):
         cmd = self._build_command("logs {}".format(pod_name))

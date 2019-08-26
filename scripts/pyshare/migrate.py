@@ -7,6 +7,7 @@ from .migrating.lock import DbLockCommand
 from .migrating.db import MigrateDB
 from .migrating.s3 import MigrateS3Command
 from .migrating.dns import MigrateDNS
+from .migrating.nodes import ReplaceK8sNodes
 
 
 def main(main_args):
@@ -15,7 +16,8 @@ def main(main_args):
         "lock": DbLockCommand,
         "db": MigrateDB,
         "s3": MigrateS3Command,
-        "dns": MigrateDNS
+        "dns": MigrateDNS,
+        "nodes": ReplaceK8sNodes
     }
 
     def parse_args(arguments):
