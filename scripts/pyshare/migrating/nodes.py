@@ -52,7 +52,7 @@ class ReplaceK8sNodes(MigrateCommand):
 
     def terminate_aws_instance(self, aws_cli, instance):
         info_message("Terminating EC2 Instance with id: '{}'".format(instance.instance_id))
-        aws_cli.ec2.terminate_instances(instance_ids=[instance.instance_id])
+        aws_cli.ec2.terminate_instances(InstanceIds=[instance.instance_id])
 
     def attempt_delete(self, cli, node_name):
         info_message("Attempting delete, Ctrl-C to cancel...")

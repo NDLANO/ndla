@@ -26,7 +26,7 @@ def get_config_env(env):
 class Kubectl(object):
     def __init__(self, context, verbose=False):
         self.context = context
-        self.verbose = False
+        self.verbose = verbose
         self.kubectl_cmd = "kubectl --context {}".format(context)
 
     def _build_command(self, args_string):
@@ -34,11 +34,9 @@ class Kubectl(object):
 
     def _execute_command(self, cmd):
         if self.verbose:
-            print("' '".join(cmd))
+            print("'{}'".format("' '".join(cmd)))
 
-        out = None if self.verbose else PIPE
-
-        p = Popen(cmd, stdout=out, env=get_config_env(self.context))
+        p = Popen(cmd, stdout=PIPE, env=get_config_env(self.context))
         return p
 
     def run(self, pod_name, image_name, command):
