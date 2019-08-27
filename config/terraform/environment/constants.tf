@@ -40,18 +40,14 @@ variable "aws_jumpserver_ami" {
   default = "ami-02db4536203821068"
 }
 
-data "terraform_remote_state" "tfstate_files" {
-  backend = "s3"
-  config = {
-    bucket  = "terraform-state-files.ndla"
-    encrypt = true
-    key     = "terraform.tfstate"
-    region  = "eu-central-1"
-  }
-}
-
 terraform {
   backend "s3" {
+    config = {
+      bucket  = "terraform-state-files.ndla"
+      encrypt = true
+      key     = "terraform.tfstate"
+      region  = "eu-central-1"
+    }
   }
 }
 
