@@ -158,7 +158,7 @@ class Pods(Kubectl):
 
         ret = []
         for item in pods["items"]:
-            containerStatuses = [container["ready"] for container in item["status"]["containerStatuses"]]
+            containerStatuses = [container["ready"] for container in item["status"].get("containerStatuses")]
             pod_name = item["metadata"]["name"]
             entry = {
                 "name": pod_name,
