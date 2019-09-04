@@ -428,6 +428,8 @@ clients:
             - read:user_idp_tokens
       test:
         - grant_api: ndla_system
+          scope:
+            - drafts:write
         - grant_api: https://ndla-test.eu.auth0.com/api/v2/
           scope:
             - read:users
@@ -830,12 +832,14 @@ personal_roles:
         - concept:write
         - drafts:write
         - learningpath:write
+        - taxonomy:write
       test:
         - images:write
         - audio:write
         - concept:write
         - drafts:write
         - learningpath:write
+        - taxonomy:write
     emails:
       - ***REMOVED***
       - ***REMOVED***
