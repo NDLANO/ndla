@@ -826,6 +826,7 @@ personal_roles:
         - drafts:write
         - concept:write
         - learningpath:write
+        - taxonomy:write
       staging:
         - images:write
         - audio:write
