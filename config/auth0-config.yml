@@ -430,6 +430,7 @@ clients:
         - grant_api: ndla_system
           scope:
             - drafts:write
+            - taxonomy:admin
         - grant_api: https://ndla-test.eu.auth0.com/api/v2/
           scope:
             - read:users
