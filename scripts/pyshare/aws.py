@@ -581,6 +581,8 @@ def _prepare_configmaps(env_name):
             "DRAFT_API_HOST": "draft-api",
             "SEARCH_API_HOST": "search-api",
             "LEARNINGPATH_API_HOST": "learningpath-api",
+            "LISTING_API_HOST": "listing-api",
+            "CONCEPT_API_HOST": "concept-api",
             "API_GATEWAY_HOST": "api-gateway",
             "ARTICLE_IMPORT_HOST": "article-import",
             "ARTICLE_ATTACHMENT_S3_BUCKET": attachment_bucket,
