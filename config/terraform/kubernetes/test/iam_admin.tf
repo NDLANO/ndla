@@ -62,7 +62,7 @@ POLICY
 
 resource "aws_iam_user" "users" {
   count = length(var.usernames)
-  name  = var.usernames[count.index]
+  name = var.usernames[count.index]
 }
 
 resource "aws_iam_group" "admin" {
@@ -70,14 +70,14 @@ resource "aws_iam_group" "admin" {
 }
 
 resource "aws_iam_group_membership" "admin" {
-  name  = "admin"
+  name = "admin"
   users = aws_iam_user.users.*.name
   group = aws_iam_group.admin.name
 }
 
 resource "aws_iam_group_policy" "prod_access" {
-  name   = "AccessNDLAProd"
-  group  = aws_iam_group.admin.id
+  name = "AccessNDLAProd"
+  group = aws_iam_group.admin.id
   policy = <<POLICY
 {
     "Version": "2012-10-17",
@@ -92,8 +92,8 @@ POLICY
 }
 
 resource "aws_iam_group_policy" "staging_access" {
-  name = "AccessNDLAStaging"
-  group = aws_iam_group.admin.id
+  name   = "AccessNDLAStaging"
+  group  = aws_iam_group.admin.id
   policy = <<POLICY
 {
     "Version": "2012-10-17",
@@ -108,7 +108,7 @@ POLICY
 }
 
 resource "aws_iam_group_policy_attachment" "admin" {
-group      = aws_iam_group.admin.id
+group = aws_iam_group.admin.id
 policy_arn = "arn:aws:iam::aws:policy/AdministratorAccess"
 }
 

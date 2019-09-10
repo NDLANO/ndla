@@ -76,8 +76,6 @@ def get_repoless_components():
     RepolessComponent("cronjob-index-search-api", dockerfile_path=os.path.join(settings.config_path, "terraform", "scripts", "index_searchapi")),
     RepolessComponent("cronjob-publish-articles", dockerfile_path=os.path.join(settings.config_path, "terraform", "scripts", "publish_articles")),
     RepolessComponent("cronjob-sitemap", dockerfile_path=os.path.join(settings.config_path, "terraform", "scripts", "sitemap"), build_context=os.path.join(settings.ndla_deploy_path)),
-    RepolessComponent("cluster-autoscaler", namespace="kube-system", get_deploy_options_function=lambda env: {'cluster-autoscaler': {'autoDiscovery': {'clusterName': TerraformOutput(env).get("cluster_name")}}}),
-    RepolessComponent("ndla-spot-termination-handler", namespace="kube-system"),
     RepolessComponent("prometheus-adapter"),
     RepolessComponent("ndla-cert-manager", namespace="cert-manager", pre_deploy_function=cert_manager_pre_deploy),
     RepolessComponent("ndla-fluentd-cloudwatch"),
