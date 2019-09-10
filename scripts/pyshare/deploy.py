@@ -17,6 +17,7 @@ from .ndla_boto3 import AWSClient
 from . import ndla_settings as settings
 from .componentinfo import ComponentInfo, get_repoless_component
 from .pacts.CanIDeploy import is_verified, is_pacticipant
+from .pacts.PactBroker import PactBroker
 from .helm import Helm
 from .ndla_utils import \
     get_all_local_components, \
@@ -186,6 +187,8 @@ def _deploy_to_server(component_info, skip_pact_verification):
 
         if component_info.is_production_env() and component_info.component_name in settings.ndla_slack_apps:
             send_ndla_slack_message(component_info)
+
+        PactBroker().update_environment_tag(component_info)
 
     if settings.env_is_k8s_enabled(component_info.environment):
         return new__deploy_to_server(component_info, skip_pact_verification)
