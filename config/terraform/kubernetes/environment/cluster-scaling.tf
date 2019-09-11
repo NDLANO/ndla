@@ -22,7 +22,7 @@ resource "helm_release" "cluster-autoscaler" {
   repository = data.helm_repository.stable.metadata.0.name
   chart = "cluster-autoscaler"
   namespace = "kube-system"
-  version = "0.11.2"
+  version = "3.2.0"
 
   values = [
     file("${path.module}/cluster-autoscaler-values.yaml")
@@ -35,12 +35,17 @@ resource "helm_release" "cluster-autoscaler" {
 
   set {
     name = "image.tag"
-    value = "v1.15.1"
+    value = "v1.16.0"
   }
 
   set {
     name = "extraArgs.expander"
     value = "priority"
+  }
+
+  set {
+    name = "extraArgs.max-node-provision-time"
+    value = "5m0s"
   }
 }
 
@@ -56,41 +61,5 @@ resource "kubernetes_config_map" "autoscaler-expander-map" {
 10:
   - .*ondemandscalinggroup.*
 PRI
-  }
-}
-
-// cluster-autoscaler needs to be able to list configmaps to be able to use the priority expander option
-resource "kubernetes_cluster_role" "autoscaler-extra-role" {
-  metadata {
-    name = "cluster-autoscaler-priority-expander-extra-role"
-  }
-
-  rule {
-    api_groups = [""]
-    resources = ["configmaps"]
-    verbs = ["get", "watch", "list"]
-  }
-
-  rule {
-    api_groups = ["apps"]
-    resources = ["daemonsets"]
-    verbs = ["get", "watch", "list"]
-  }
-}
-
-resource "kubernetes_cluster_role_binding" "autoscaler-extra-role-binding" {
-  metadata {
-    name = "cluster-autoscaler-priority-expander-extra-role-binding"
-  }
-
-  role_ref {
-    api_group = "rbac.authorization.k8s.io"
-    kind = "ClusterRole"
-    name = "cluster-autoscaler-priority-expander-extra-role-binding"
-  }
-
-  subject {
-    kind = "ServiceAccount"
-    name = "cluster-autoscaler-aws-cluster-autoscaler"
   }
 }
