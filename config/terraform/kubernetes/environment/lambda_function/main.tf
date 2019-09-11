@@ -1,5 +1,5 @@
 resource "aws_iam_role" "iam_for_lambda" {
-  name = "lambdaIAMRole-${var.env_name}.${var.name}"
+  name               = "lambdaIAMRole-${var.env_name}.${var.name}"
   assume_role_policy = <<EOF
 {
   "Version": "2012-10-17",

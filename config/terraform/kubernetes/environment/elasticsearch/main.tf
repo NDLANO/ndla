@@ -4,11 +4,11 @@ locals {
 }
 
 resource "aws_elasticsearch_domain" "es" {
-  domain_name = local.domain_name
+  domain_name           = local.domain_name
   elasticsearch_version = var.elasticsearch_version
 
   cluster_config {
-    instance_type = var.instance_type
+    instance_type  = var.instance_type
     instance_count = var.instance_count
   }
 
@@ -19,15 +19,15 @@ resource "aws_elasticsearch_domain" "es" {
   }
 
   vpc_options {
-    subnet_ids = var.subnet_id
+    subnet_ids         = var.subnet_id
     security_group_ids = var.security_group_ids
   }
 
   tags = {
-    Customer = "NDLA"
+    Customer    = "NDLA"
     Environment = var.env_name
-    Component = var.component_name
-    Name = "${var.env_name}-${var.component_name}"
+    Component   = var.component_name
+    Name        = "${var.env_name}-${var.component_name}"
   }
 
   access_policies = <<CONFIG

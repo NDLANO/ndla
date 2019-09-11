@@ -1,10 +1,10 @@
 resource "random_string" "password" {
-  length = 16
+  length  = 16
   special = false
 
   keepers = {
     component_name = var.name
-    env_name = var.env_name
+    env_name       = var.env_name
   }
 }
 
@@ -12,7 +12,7 @@ module "db" {
   source  = "terraform-aws-modules/rds/aws"
   version = "2.2.0"
 
-  name = "data_${var.env_name}_${replace(var.name, "-", "_")}_ndla"
+  name       = "data_${var.env_name}_${replace(var.name, "-", "_")}_ndla"
   identifier = "${var.env_name}-${var.name}-rds"
 
   engine            = "postgres"
@@ -23,17 +23,17 @@ module "db" {
   username = "data_master"
   password = random_string.password.result
 
-  port     = "5432"
+  port = "5432"
 
   vpc_security_group_ids = [var.security_group_id]
 
-  skip_final_snapshot = false
+  skip_final_snapshot       = false
   final_snapshot_identifier = "final-snapshot-${replace(var.env_name, "_", "-")}-${var.name}"
-  copy_tags_to_snapshot = true
-  backup_retention_period = 7 # The number of days that automated backups are retained before deletion
+  copy_tags_to_snapshot     = true
+  backup_retention_period   = 7 # The number of days that automated backups are retained before deletion
 
   tags = {
-    Component = var.name
+    Component   = var.name
     Environment = var.env_name
   }
 
