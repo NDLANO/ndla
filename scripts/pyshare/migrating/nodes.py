@@ -5,6 +5,7 @@ from .MigrateCommand import MigrateCommand
 from .. import ndla_settings as settings
 from ..ndla_utils import confirm, info_message, milestone_message, warning_message, fail_with_message
 from ..kubectl import Nodes
+from termcolor import colored
 
 
 class EC2Instance:
@@ -83,7 +84,7 @@ class ReplaceK8sNodes(MigrateCommand):
         self.env = self.args.environment
         nodecli = Nodes(self.env, verbose=True)
         nodes = nodecli.list()
-        self.node_names = [node['metadata']['name'] for node in nodes]
+        self.node_names = {node['metadata']['name']:node for node in nodes}
 
         with AWSClient(self.env) as awscli:
             response = awscli.ec2.describe_instances()
@@ -93,8 +94,12 @@ class ReplaceK8sNodes(MigrateCommand):
             for instance in filtered_instances:
                 print()
                 if instance.state == 'running' and instance.tags.get('Environment', 'Unknown') == self.env:
+                    labels = self.node_names.get(instance.dns_name, {}).get('metadata', {}).get('labels', {})
+                    spot = True if labels.get('kubernetes.io/lifecycle') == 'spot' else False
+                    spotcolor = "green" if spot else "red"
+
                     info_message(
-                        "Node was found both in AWS and K8s: \n\tNodeID: '{}'\n{}".format(instance.dns_name, instance))
+                        f"Node was found both in AWS and K8s: \n\tNodeID: '{instance.dns_name}'\n\t" + colored(f"SpotInstance: {spot}", spotcolor) + f"\n{instance}")
                     if confirm("Do you want to drain and delete this node?", default=True):
                         self.attempt_drain(nodecli, instance.dns_name)
                         self.attempt_delete(nodecli, instance.dns_name)

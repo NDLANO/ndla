@@ -8,6 +8,10 @@ provider "helm" {
   }
 }
 
+provider "kubernetes" {
+  config_path = "${path.root}/kubeconfig_${var.env_name}-eks-cluster"
+}
+
 locals {
   aws_region          = var.aws_region
   cluster_name        = "${var.env_name}-eks-cluster"
@@ -131,42 +135,6 @@ module "vpc" {
   }
 }
 
-// This attempts to reschedule pods from on-demand instances to spot instances if possible
-resource "helm_release" "spot-rescheduler" {
-  name = "spot-rescheduler"
-  repository = data.helm_repository.stable.metadata.0.name
-  chart = "k8s-spot-rescheduler"
-  namespace = "kube-system"
-  version = "0.4.2"
-}
-
-// Gracefully drain nodes when workers recieve spot termination warnings
-resource "helm_release" "spot-termination-handler" {
-  name = "spot-termination-handler"
-  repository = data.helm_repository.stable.metadata.0.name
-  chart = "k8s-spot-termination-handler"
-  namespace = "kube-system"
-  version = "1.4.3"
-}
-
-// Scale cluster nodes automatically
-resource "helm_release" "cluster-autoscaler" {
-  name = "cluster-autoscaler"
-  repository = data.helm_repository.stable.metadata.0.name
-  chart = "cluster-autoscaler"
-  namespace = "kube-system"
-  version = "0.11.2"
-
-  values = [
-    file("${path.module}/cluster-autoscaler-values.yaml")
-  ]
-
-  set {
-    name = "autoDiscovery.clusterName"
-    value = local.cluster_name
-  }
-}
-
 module "eks" {
   source  = "terraform-aws-modules/eks/aws"
   version = "5.0.0"
@@ -187,6 +155,7 @@ module "eks" {
   worker_groups = [
     {
       // On demand group in case spot group is too expensive
+      name                  = "ondemandscalinggroup"
       instance_type         = var.instance_type
       asg_desired_capacity  = var.min_worker_instances
       asg_max_size          = var.max_worker_instances
@@ -194,10 +163,11 @@ module "eks" {
       autoscaling_enabled   = true
       protect_from_scale_in = true
       key_name              = aws_key_pair.worker_node_key_pair.key_name
-      kubelet_extra_args    = "--node-labels=\"node-role.kubernetes.io/worker=true\" ${var.additional_kubelet_extra_args}"
+      kubelet_extra_args    = "--node-labels=\"node-role.kubernetes.io/worker=true\" --register-with-taints=\"node-role.kubernetes.io/worker=true:PreferNoSchedule\" ${var.additional_kubelet_extra_args}"
     },
     {
       // Spot group, this should hopefully be the one that is used
+      name                  = "spotscalinggroup"
       instance_type         = var.instance_type
       asg_desired_capacity  = var.min_worker_instances
       asg_max_size          = var.max_worker_instances
