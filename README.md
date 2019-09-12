@@ -126,16 +126,6 @@ Install terraform
     # Unpack and install (/usr/local/, maybe?)
     # Update PATH
 
-Install packer
-
-    # OSX
-    brew install packer
-
-    # Linux
-    # Download .zip file from https://www.packer.io/downloads.html
-    # Unpack and install (/usr/local/, maybe?)
-    # Update PATH
-
 Install kubectl
 
 To be able to release and deploy components to the kubernetes environments you will need to setup [Kubectl](https://kubernetes.io/docs/reference/kubectl/kubectl/)

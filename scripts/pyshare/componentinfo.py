@@ -96,36 +96,17 @@ class ComponentInfo(object):
 
     @property
     def tag(self):
-        def old_tag(self):
-            if self._tag is not None:
-                return self._tag
-            else:
-                if self.is_local_env():
-                    if self.is_full_deployment():
-                        return settings.latest_tag
-                    else:
-                        return settings.snapshot_tag
+        if self._tag:
+            return self._tag if self._tag != settings.latest_tag else self._get_latest_tag()
 
-                elif not self.is_production_env():
-                    return settings.latest_tag
-
-        def new_tag(self):
-            if self._tag:
-                return self._tag if self._tag != settings.latest_tag else self._get_latest_tag()
-
-            if self.is_local_env():
-                if self.is_full_deployment():
-                    return self._get_latest_tag()
-                else:
-                    return settings.snapshot_tag
-
-            elif not self.is_production_env():
+        if self.is_local_env():
+            if self.is_full_deployment():
                 return self._get_latest_tag()
+            else:
+                return settings.snapshot_tag
 
-        if settings.env_is_k8s_enabled(self.environment):
-            return new_tag(self)
-        else:
-            return old_tag(self)
+        elif not self.is_production_env():
+            return self._get_latest_tag()
 
     @property
     def environment(self):
@@ -170,37 +151,10 @@ class ComponentInfo(object):
         return releases[0]['app_version']
 
     def get_latest_release_key(self):
-        def old_get_latest_release_key(self):
-            objects = S3(settings.s3_bucket_codedeploy_name, self._environment).list_objects(self.component_name)
-            if not objects or len(objects) < 1:
-                return None
-            return objects[0]['Key']
-
-        def new_get_latest_release_key(self):
-            return self._get_latest_tag()
-
-        if settings.env_is_k8s_enabled(self.environment):
-            return new_get_latest_release_key(self)
-        else:
-            return old_get_latest_release_key(self)
+        return self._get_latest_tag()
 
     def get_latest_tag(self):
-        def old_get_latest_tag(self):
-            objects = S3(settings.s3_bucket_codedeploy_name, self._environment).list_objects(self.component_name)
-            if not objects or len(objects) < 1:
-                return None
-            key = objects[0]['Key']
-            tag = re.sub(f'{self.component_name}/', '', key)
-            tag = re.sub('.zip', '', tag)
-            return tag
-
-        def new_get_latest_tag(self):
-            return self._get_latest_tag()
-
-        if settings.env_is_k8s_enabled(self.environment):
-            return new_get_latest_tag(self)
-        else:
-            return old_get_latest_tag(self)
+        return self._get_latest_tag()
 
     def verify_for_deployment(self):
         if self.tag is None:

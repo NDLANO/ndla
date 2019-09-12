@@ -15,56 +15,25 @@ class TerraformOutput(object):
         self.env = env
 
     def _all(self):
-        def new_all():
-            if self._all_cached:
-                return self._all_cached
-            output_dict = {}
-            with cd(os.path.join(settings.terraform_env_dir(self.env), self.env)):
-                with AWSClient(self.env):
-                    out = subprocess.check_output("terraform output -json", shell=True)
-                outputs = json.loads(out)
-
-            for output_name, output_body in outputs.items():
-                output_dict[output_name] = output_body.get('value')
-
-            self._all_cached = output_dict
-            return output_dict
-
-        def old_all():
-            if self._all_cached:
-                return self._all_cached
-            output_dict = {}
-            with TerraformWorkspace.in_workspace(settings.terraform_env_dir(self.env), self.env):
-                with AWSClient(self.env):
-                    out = subprocess.check_output("terraform output -json", shell=True)
+        if self._all_cached:
+            return self._all_cached
+        output_dict = {}
+        with cd(os.path.join(settings.terraform_env_dir(self.env), self.env)):
+            with AWSClient(self.env):
+                out = subprocess.check_output("terraform output -json", shell=True)
             outputs = json.loads(out)
 
-            for output_name, output_body in outputs.items():
-                output_dict[output_name] = output_body.get('value')
+        for output_name, output_body in outputs.items():
+            output_dict[output_name] = output_body.get('value')
 
-            self._all_cached = output_dict
-            return output_dict
-
-        if settings.env_is_k8s_enabled(self.env):
-            return new_all()
-        else:
-            return old_all()
+        self._all_cached = output_dict
+        return output_dict
 
     def get(self, variable):
         return self._all().get(variable)
 
     def databases(self):
-        def new_databases():
-            return self.get("postgres_configs")
-
-        def old_databases():
-            return {key: value for key, value in list(self._all().items()) if
-                    "postgres" in key and len(value.get('database', "")) > 0}
-
-        if settings.env_is_k8s_enabled(self.env):
-            return new_databases()
-        else:
-            return old_databases()
+        return self.get("postgres_configs")
 
     def elasticsearch_endpoints(self):
         outputs = self._all()
@@ -74,37 +43,16 @@ class TerraformOutput(object):
         }
 
     def endpoints(self):
-        def old_endpoints():
-            return {key.replace("-endpoint", ""): "http://{}".format(value) for key, value in list(self._all().items())
-                    if
-                    "endpoint" in key and len(value) > 0}
-
-        def new_endpoints():
-            warning_message(
-                "Since kubernetes setup requires no infrastructure setup for standalone components, endpoints should be generated from services rather than terraform.")
-            return {}
-
-        if settings.env_is_k8s_enabled(self.env):
-            return new_endpoints()
-        else:
-            return old_endpoints()
+        warning_message(
+            "Since kubernetes setup requires no infrastructure setup for standalone components, endpoints should be generated from services rather than terraform.")
+        return {}
 
     def grafana(self):
         return {key: value for key, value in list(self._all().items()) if "grafana_access" in key and len(value) > 0}
 
     def is_root_module(self, module):
-        def new_is_root_module(module):
-            path = module["path"]
-            return len(path) <= 3
-
-        def old_is_root_module(module):
-            path = module["path"]
-            return len(path) == 1 and path[0] == "root"
-
-        if settings.env_is_k8s_enabled(self.env):
-            return new_is_root_module(module)
-        else:
-            return old_is_root_module(module)
+        path = module["path"]
+        return len(path) <= 3
 
     @staticmethod
     def outputs_from_module(x):

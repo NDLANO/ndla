@@ -309,25 +309,15 @@ class DbTunnel:
         self.tunnel = None
 
     def __enter__(self):
-        def k8s_enter():
-            self.tunnel = PortForward(self.environment, self.db_secrets['host'], self.db_secrets['port'])
-            return self.tunnel.__enter__()
-
-        def ec2_enter():
-            self.tunnel = NDLASSHTunnel(self.environment, self.component, self.db_secrets['host'],
-                                        int(self.db_secrets['port']))
-            return self.tunnel.__enter__()
-
-        if settings.env_is_k8s_enabled(self.environment):
-            return k8s_enter()
-        elif self.environment == settings.local_environment:
+        if self.environment == settings.local_environment:
             class FakeDbTunnel:
                 local_bind_address = "localhost"
                 local_bind_port = 5432
 
             return FakeDbTunnel()
         else:
-            return ec2_enter()
+            self.tunnel = PortForward(self.environment, self.db_secrets['host'], self.db_secrets['port'])
+            return self.tunnel.__enter__()
 
     def __exit__(self, exc_type, exc_val, exc_tb):
         if self.tunnel:

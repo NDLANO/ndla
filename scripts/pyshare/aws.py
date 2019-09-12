@@ -49,61 +49,21 @@ def _remote_env_folders():
 
 
 def _generate_lambda_function_zip_files(env_name):
-    def old__generate_lambda_function_zip_files():
-        with cd(settings.config_path + "/terraform/scripts"):
-            with ZipFile("autoscaling_lambda_function.zip", "w") as zip:
-                zip.write("autoscaling_lambda_function.py")
-                zip.write("settings.py")
+    with cd(settings.config_path + "/terraform/scripts"):
+        rds_cloudwatch_path = "cloudwatch_rds_alarm"
+        with cd(rds_cloudwatch_path):
+            call("pip install -r requirements.txt -t .".split(" "))
+        make_archive(rds_cloudwatch_path, "zip", rds_cloudwatch_path)
+        loggly_cloudwatch_path = "cloudwatch_logs_to_loggly"
+        make_archive(loggly_cloudwatch_path, "zip", loggly_cloudwatch_path)
 
-            with ZipFile("codedeploy_lambda_function.zip", "w") as zip:
-                zip.write("codedeploy_lambda_function.py")
-                zip.write("settings.py")
-
-        with cd(settings.config_path + "/terraform/scripts"):
-            publish_articles_path = "publish_articles"
-            with cd(publish_articles_path):
-                call("pip install -r requirements.txt -t .".split(" "))
-            make_archive(publish_articles_path, "zip", publish_articles_path)
-
-            index_searchapi_path = "index_searchapi"
-            with cd(index_searchapi_path):
-                call("pip install -r requirements.txt -t .".split(" "))
-            make_archive(index_searchapi_path, "zip", index_searchapi_path)
-
-            rds_cloudwatch_path = "cloudwatch_rds_alarm"
-            with cd(rds_cloudwatch_path):
-                call("pip install -r requirements.txt -t .".split(" "))
-            make_archive(rds_cloudwatch_path, "zip", rds_cloudwatch_path)
-
-        with cd(settings.config_path + "/terraform/scripts"):
-            pdf_path = "pdf"
-            with cd(pdf_path):
-                call(shlex.split("npm install"))
-                call(shlex.split("rm -rf node_modules/eslint*"))
-                call(shlex.split("rm -rf node_modules/puppeteer/.local-chromium/*"))
-            make_archive(pdf_path, "zip", pdf_path)
-
-    def new__generate_lambda_function_zip_files():
-        with cd(settings.config_path + "/terraform/scripts"):
-            rds_cloudwatch_path = "cloudwatch_rds_alarm"
-            with cd(rds_cloudwatch_path):
-                call("pip install -r requirements.txt -t .".split(" "))
-            make_archive(rds_cloudwatch_path, "zip", rds_cloudwatch_path)
-            loggly_cloudwatch_path = "cloudwatch_logs_to_loggly"
-            make_archive(loggly_cloudwatch_path, "zip", loggly_cloudwatch_path)
-
-        with cd(settings.config_path + "/terraform/scripts"):
-            pdf_path = "pdf"
-            with cd(pdf_path):
-                call(shlex.split("npm install"))
-                call(shlex.split("rm -rf node_modules/eslint*"))
-                call(shlex.split("rm -rf node_modules/puppeteer/.local-chromium/*"))
-            make_archive(pdf_path, "zip", pdf_path)
-
-    if settings.env_is_k8s_enabled(env_name):
-        return new__generate_lambda_function_zip_files()
-    else:
-        return old__generate_lambda_function_zip_files()
+    with cd(settings.config_path + "/terraform/scripts"):
+        pdf_path = "pdf"
+        with cd(pdf_path):
+            call(shlex.split("npm install"))
+            call(shlex.split("rm -rf node_modules/eslint*"))
+            call(shlex.split("rm -rf node_modules/puppeteer/.local-chromium/*"))
+        make_archive(pdf_path, "zip", pdf_path)
 
 
 def _generate_sitemap_zip_file():
@@ -119,66 +79,32 @@ def _get_name_tag(tags):
 
 
 def _handle_domain(env_name, action, dns_name=None):
-    def __old_handle_domain(env_name, action, dns_name=None):
-        info_message("\nEditing main DNS", bold=True)
-        if dns_name is None:
-            dns_name = TerraformOutput(env_name).get('public_dns_name')
+    info_message("Editing prod DNS", bold=True)
+    if dns_name is None:
+        dns_name = TerraformOutput(env_name).get('route53_zone_name')
 
-        change_batch = {
-            'Changes': [{'Action': action, 'ResourceRecordSet': {'Name': dns_name, 'Type': 'NS', 'TTL': 60}}]}
+    change_batch = {
+        'Changes': [{'Action': action, 'ResourceRecordSet': {'Name': dns_name, 'Type': 'NS', 'TTL': 60}}]}
 
-        if action != 'DELETE':
-            # Gets nameservers from current env before logging into prod
-            nameservers = TerraformOutput(env_name).get('public_nameservers')
-            resource_records = [{'Value': x} for x in nameservers]
-            change_batch['Changes'][0]['ResourceRecordSet']['ResourceRecords'] = resource_records
+    if action != 'DELETE':
+        # Gets nameservers from current env before logging into prod
+        nameservers = TerraformOutput(env_name).get('route53_name_servers')
+        resource_records = [{'Value': x} for x in nameservers]
+        change_batch['Changes'][0]['ResourceRecordSet']['ResourceRecords'] = resource_records
 
-        with AWSClient("prod") as client:  # Endringer i prod-DNS, må logge inn på den kontoen
-            prod_zone_id = [zones for zones in client.route53.list_hosted_zones()['HostedZones'] if
-                            zones['Config']['PrivateZone'] is False
-                            and zones['Name'] == settings.route53_top_domain][0]['Id']
-            if action == 'DELETE':
-                record_sets = client.route53.list_resource_record_sets(HostedZoneId=prod_zone_id,
-                                                                       StartRecordName=dns_name,
-                                                                       StartRecordType='NS')
-                nameservers = record_sets['ResourceRecordSets'][0]['ResourceRecords']
-                change_batch['Changes'][0]['ResourceRecordSet']['ResourceRecords'] = nameservers
+    with AWSClient("prod") as client:  # Endringer i prod-DNS, må logge inn på den kontoen
+        prod_zone_id = [zones for zones in client.route53.list_hosted_zones()['HostedZones'] if
+                        zones['Config']['PrivateZone'] is False
+                        and zones['Name'] == settings.route53_top_domain][0]['Id']
+        if action == 'DELETE':
+            record_sets = client.route53.list_resource_record_sets(HostedZoneId=prod_zone_id,
+                                                                   StartRecordName=dns_name,
+                                                                   StartRecordType='NS')
+            nameservers = record_sets['ResourceRecordSets'][0]['ResourceRecords']
+            change_batch['Changes'][0]['ResourceRecordSet']['ResourceRecords'] = nameservers
 
-            client.route53.change_resource_record_sets(HostedZoneId=prod_zone_id, ChangeBatch=change_batch)
-            milestone_message('Did {} the dns-name {} in prod-dns'.format(action, dns_name))
-
-    def __new_handle_domain(env_name, action, dns_name=None):
-        info_message("Editing prod DNS", bold=True)
-        if dns_name is None:
-            dns_name = TerraformOutput(env_name).get('route53_zone_name')
-
-        change_batch = {
-            'Changes': [{'Action': action, 'ResourceRecordSet': {'Name': dns_name, 'Type': 'NS', 'TTL': 60}}]}
-
-        if action != 'DELETE':
-            # Gets nameservers from current env before logging into prod
-            nameservers = TerraformOutput(env_name).get('route53_name_servers')
-            resource_records = [{'Value': x} for x in nameservers]
-            change_batch['Changes'][0]['ResourceRecordSet']['ResourceRecords'] = resource_records
-
-        with AWSClient("prod") as client:  # Endringer i prod-DNS, må logge inn på den kontoen
-            prod_zone_id = [zones for zones in client.route53.list_hosted_zones()['HostedZones'] if
-                            zones['Config']['PrivateZone'] is False
-                            and zones['Name'] == settings.route53_top_domain][0]['Id']
-            if action == 'DELETE':
-                record_sets = client.route53.list_resource_record_sets(HostedZoneId=prod_zone_id,
-                                                                       StartRecordName=dns_name,
-                                                                       StartRecordType='NS')
-                nameservers = record_sets['ResourceRecordSets'][0]['ResourceRecords']
-                change_batch['Changes'][0]['ResourceRecordSet']['ResourceRecords'] = nameservers
-
-            client.route53.change_resource_record_sets(HostedZoneId=prod_zone_id, ChangeBatch=change_batch)
-            milestone_message('Did {} the dns-name {} in prod-dns'.format(action, dns_name))
-
-    if settings.env_is_k8s_enabled(env_name):
-        return __new_handle_domain(env_name, action, dns_name=None)
-    else:
-        return __old_handle_domain(env_name, action, dns_name=None)
+        client.route53.change_resource_record_sets(HostedZoneId=prod_zone_id, ChangeBatch=change_batch)
+        milestone_message('Did {} the dns-name {} in prod-dns'.format(action, dns_name))
 
 
 def _get_terraform_dir(environment):
@@ -186,146 +112,62 @@ def _get_terraform_dir(environment):
 
 
 def _initialize_local_state(env_name):
-    def new__initialize_local_state(env_name):
-        with cd(_get_terraform_dir(env_name), verbose=True):
-            call(["terraform", "init"])
-
-    def old__initialize_local_state(env_name):
-        with cd(settings.terraform_env_dir(env_name)):
-            call(["terraform", "init",
-                  "-backend-config=bucket={}".format(settings.s3_bucket_terraform_state_files_name),
-                  "-backend-config=key=terraform.tfstate",
-                  "-backend-config=region=eu-central-1",
-                  "-backend-config=encrypt=true",
-                  ])
-
-            if env_name not in TerraformWorkspace.workspaces(settings.terraform_env_dir):
-                if not confirm("Workspace '{}' does not exist. Would you like to create it?".format(env_name),
-                               default=False):
-                    sys.exit(1)
-                TerraformWorkspace.new_workspace(settings.terraform_env_dir, env_name)
-
-    if settings.env_is_k8s_enabled(env_name):
-        return new__initialize_local_state(env_name)
-    else:
-        return old__initialize_local_state(env_name)
+    with cd(_get_terraform_dir(env_name), verbose=True):
+        call(["terraform", "init"])
 
 
 def _call_terraform_on_env(command, env_name, new_components, skip_terraform=False):
-    def new__call_terraform_on_env(command, env_name, new_components, skip_terraform):
-        if not environment_is_correctly_set_up(env_name):
-            error_message("Environment is not correctly set up. Bailing out")
+    if not environment_is_correctly_set_up(env_name):
+        error_message("Environment is not correctly set up. Bailing out")
+        return
+
+    if env_name == settings.production_environment and command in ["apply"]:
+        if not confirm("Do you really want to alter {}?".format(env_name), default=False):
+            milestone_message("Aborted altering of {}".format(env_name))
             return
 
-        if env_name == settings.production_environment and command in ["apply"]:
-            if not confirm("Do you really want to alter {}?".format(env_name), default=False):
-                milestone_message("Aborted altering of {}".format(env_name))
-                return
+    with AWSClient(env_name) as client:
+        _initialize_local_state(env_name)
 
-        with AWSClient(env_name) as client:
-            _initialize_local_state(env_name)
+        if command != 'apply':
+            new_components = []
+        else:
+            new_components = _massage_new_components_list(client, env_name, new_components)
 
-            if command != 'apply':
-                new_components = []
-            else:
-                new_components = _massage_new_components_list(client, env_name, new_components)
+        # TODO
+        # old_dns_name = ''
+        # if command == 'destroy':
+        #     old_dns_name = TerraformOutput(env_name).get('public_dns_name')
 
-            # TODO
-            # old_dns_name = ''
-            # if command == 'destroy':
-            #     old_dns_name = TerraformOutput(env_name).get('public_dns_name')
+        if command in ["plan", "apply"]:
+            _generate_lambda_function_zip_files(env_name)
 
-            if command in ["plan", "apply"]:
-                _generate_lambda_function_zip_files(env_name)
+        if skip_terraform:
+            warning_message("Skipping terraform execution...")
+            return_code = 0
+        else:
+            with cd(_get_terraform_dir(env_name), verbose=True):
+                call(shlex.split("terraform get"))
+                return_code = call(shlex.split(f"terraform {command}"))
 
-            if skip_terraform:
-                warning_message("Skipping terraform execution...")
-                return_code = 0
-            else:
-                with cd(_get_terraform_dir(env_name), verbose=True):
-                    call(shlex.split("terraform get"))
-                    return_code = call(shlex.split(f"terraform {command}"))
+        if return_code != 0:
+            fail_with_message("Terraform terminated with non-zero exit-code.")
 
-            if return_code != 0:
-                fail_with_message("Terraform terminated with non-zero exit-code.")
+        if command == "apply":
+            _setup_servicemesh(env_name)
+            db_secrets = _prepare_databases(env_name)
+            _prepare_secrets(env_name, db_secrets, None)
+            _prepare_configmaps(env_name)
+            _make_initial_chart_deployments(env_name)
+            _setup_api_gateway(env_name)
+            # TODO: _handle_domain(env_name, 'UPSERT')
+        # TODO
+        #     grafana.add_data_source(env_name)
+        # elif command == "destroy":
+        #     _handle_domain(env_name, 'DELETE', old_dns_name)
 
-            if command == "apply":
-                _setup_servicemesh(env_name)
-                db_secrets = _prepare_databases(env_name)
-                _prepare_secrets(env_name, db_secrets, None)
-                _prepare_configmaps(env_name)
-                _make_initial_chart_deployments(env_name)
-                _setup_api_gateway(env_name)
-                # TODO: _handle_domain(env_name, 'UPSERT')
-            # TODO
-            #     grafana.add_data_source(env_name)
-            # elif command == "destroy":
-            #     _handle_domain(env_name, 'DELETE', old_dns_name)
-
-            _print_accountinfo(client, env_name)
-            milestone_message('Time: {}'.format(datetime.datetime.now().time().isoformat()))
-
-    def old__call_terraform_on_env(command, env_name, new_components, skip_terraform):
-        if env_name == settings.production_environment and command in ["apply"]:
-            if not confirm("Do you really want to alter {}?".format(env_name), default=False):
-                milestone_message("Aborted altering of {}".format(env_name))
-                return
-
-        os.environ["AWS_DEFAULT_REGION"] = "eu-central-1"
-
-        with AWSClient(env_name) as client:
-            verify_env_variables_are_set(env_name)
-            _initialize_local_state(env_name)
-
-            if command != 'apply':
-                new_components = []
-            else:
-                new_components = _massage_new_components_list(client, env_name, new_components)
-
-            old_dns_name = ''
-            if command == 'destroy':
-                old_dns_name = TerraformOutput(env_name).get('public_dns_name')
-
-            _generate_sitemap_zip_file()
-
-            if command in ["plan", "apply"]:
-                _generate_lambda_function_zip_files(env_name)
-
-            if skip_terraform:
-                warning_message("Skipping terraform execution...")
-                return_code = 0
-            else:
-                with TerraformWorkspace.in_workspace(settings.terraform_env_dir(env_name), env_name):
-                    info_message("Current workspace: {}".format(TerraformWorkspace.current_workspace()))
-                    call(shlex.split("terraform get"))
-
-                    terraform_variables = _old_generate_terraform_variables(env_name, new_components)
-                    command_str = " ".join(["terraform", command] + terraform_variables)
-                    return_code = call(shlex.split(command_str))
-
-            if return_code != 0:
-                fail_with_message("Terraform terminated with non-zero exit-code.")
-
-            if command == "apply":
-                db_secrets = _prepare_databases(env_name)
-                monitoring_secrets = _prepare_monitoring(env_name)
-                _prepare_secrets(env_name, db_secrets, monitoring_secrets)
-                if new_components:
-                    _make_initial_deploys(client, env_name, new_components)
-                _verify_elb_healthchecks(client, env_name)
-                _setup_api_gateway(env_name)
-                _handle_domain(env_name, 'UPSERT')
-                grafana.add_data_source(env_name)
-            elif command == "destroy":
-                _handle_domain(env_name, 'DELETE', old_dns_name)
-
-            _print_accountinfo(client, env_name)
-            milestone_message('Time: {}'.format(datetime.datetime.now().time().isoformat()))
-
-    if settings.env_is_k8s_enabled(env_name):
-        return new__call_terraform_on_env(command, env_name, new_components, skip_terraform)
-    else:
-        return old__call_terraform_on_env(command, env_name, new_components, skip_terraform)
+        _print_accountinfo(client, env_name)
+        milestone_message('Time: {}'.format(datetime.datetime.now().time().isoformat()))
 
 
 def _make_initial_chart_deployments(env):
@@ -352,20 +194,6 @@ def _make_initial_chart_deployments(env):
                             "\tIf you to ignore a chart for deploy every time this script is ran, it should be added to the settings.")
     else:
         info_message("All charts has a deployment.")
-
-
-def _old_generate_terraform_variables(env_name, new_components):
-    random_password = password_with_length(15)
-
-    tfhealth_check_ovverides = []
-    if new_components:
-        tfhealth_check_ovverides = [
-            "-var health_check_override_map='{ " + ", ".join([x + ' = "EC2"' for x in new_components]) + " }'"]
-    tf_env_name = ["-var env_name={}".format(env_name)]
-    tf_variables = ["-var timestamp=ts{}".format(datetime.datetime.now().strftime("%Y%m%d-%H%M%S"))]
-    tf_postgres_password = ["-var postgres_password={}".format(random_password)]
-    tfstate_refresh = ["-refresh=true"]
-    return tf_env_name + tf_postgres_password + tf_variables + tfhealth_check_ovverides + tfstate_refresh
 
 
 def _massage_new_components_list(aws_client, env_name, new_components):
@@ -483,37 +311,16 @@ def _prepare_monitoring(env_name):
 
 
 def _prepare_secrets(env_name, db_secrets, monitoring_secrets):
-    def new__prepare_secrets(env_name, db_secrets):
-        info_message("Preparing component secrets", bold=True)
-        for secret in db_secrets:
-            secret_name = "{}-database".format(secret["component_name"])
-            K8SSecrets(env_name).apply(secret_name, secret["secrets"])
+    info_message("Preparing component secrets", bold=True)
+    for secret in db_secrets:
+        secret_name = "{}-database".format(secret["component_name"])
+        K8SSecrets(env_name).apply(secret_name, secret["secrets"])
 
-        component_secrets = _get_component_secrets(env_name)
-        for component_name in component_secrets.keys():
-            secret_name = f"{component_name}-secrets"
-            secrets, namespace = component_secrets[component_name]
-            K8SSecrets(env_name).apply(secret_name, secrets, namespace)
-
-    def old__prepare_secrets(env_name, db_secrets, monitoring_secrets):
-        component_secrets = _get_component_secrets(env_name)
-        component_names = set(
-            list(db_secrets.keys()) + list(component_secrets.keys()) + list(monitoring_secrets.keys()))
-
-        bucket = "%s.secrets.ndla" % env_name
-        for component_name in component_names:
-            secrets = dict(list(db_secrets.get(component_name, {}).items()) +
-                           list(component_secrets.get(component_name, ({}, None))[0].items()) +
-                           list(monitoring_secrets.get(component_name, {}).items()))
-            file_name = "{}.secrets".format(component_name)
-
-            milestone_message("Uploading to S3: bucket = {}, file name = {}".format(bucket, file_name))
-            S3(bucket, env_name).upload_as_json(file_name, secrets)
-
-    if settings.env_is_k8s_enabled(env_name):
-        return new__prepare_secrets(env_name, db_secrets)
-    else:
-        return old__prepare_secrets(env_name, db_secrets, monitoring_secrets)
+    component_secrets = _get_component_secrets(env_name)
+    for component_name in component_secrets.keys():
+        secret_name = f"{component_name}-secrets"
+        secrets, namespace = component_secrets[component_name]
+        K8SSecrets(env_name).apply(secret_name, secrets, namespace)
 
 
 def _get_elasticsearch_configs(env_name):
@@ -596,73 +403,40 @@ def _prepare_configmaps(env_name):
 
 
 def _prepare_databases(env_name):
-    def new__prepare_databases(env_name):
-        db_properties = []
-        info_message("Preparing databases", bold=True)
-        databases = TerraformOutput(env_name).databases()
+    db_properties = []
+    info_message("Preparing databases", bold=True)
+    databases = TerraformOutput(env_name).databases()
 
-        for db_name, db_details in list(databases.items()):
-            user_password = password_with_length(15)
-            component_name = db_name
+    for db_name, db_details in list(databases.items()):
+        user_password = password_with_length(15)
+        component_name = db_name
 
-            info_message(f"Preparing database for '{component_name}'")
+        info_message(f"Preparing database for '{component_name}'")
 
-            db_host = re.sub(":\d+$", "", db_details["host"])  # strip port from hostname
+        db_host = re.sub(":\d+$", "", db_details["host"])  # strip port from hostname
 
-            with PortForward(env_name, db_host, db_details["port"], 9000) as tunnel:
-                database = Database(tunnel.local_bind_address, tunnel.local_bind_port, db_details["database"],
-                                    db_details["user"],
-                                    db_details["password"])
-                user_created = database.create_schema_and_user_if_not_existing(db_details["schema"], user_password)
+        with PortForward(env_name, db_host, db_details["port"], 9000) as tunnel:
+            database = Database(tunnel.local_bind_address, tunnel.local_bind_port, db_details["database"],
+                                db_details["user"],
+                                db_details["password"])
+            user_created = database.create_schema_and_user_if_not_existing(db_details["schema"], user_password)
 
-            if user_created:
-                milestone_message("Database initialized for {}".format(db_name))
+        if user_created:
+            milestone_message("Database initialized for {}".format(db_name))
 
-                db_properties.append({
-                    "component_name": component_name,
-                    "secrets": {
-                        "META_USER_NAME": db_details["schema"],
-                        "META_PASSWORD": user_password,
-                        "META_RESOURCE": db_details["database"],
-                        "META_SERVER": db_host,
-                        "META_PORT": db_details["port"],
-                        "META_SCHEMA": db_details["schema"],
-                    }
-                })
-
-        return db_properties
-
-    def old__prepare_databases(env_name):
-        db_properties = {}
-        info_message("\nPreparing databases", bold=True)
-        databases = TerraformOutput(env_name).databases()
-
-        for db_name, db_details in list(databases.items()):
-            user_password = password_with_length(15)
-            component_name = db_name.replace("-postgres", "")
-
-            with NDLASSHTunnel(env_name, component_name, db_details["host"], int(db_details["port"])) as tunnel:
-                database = Database(tunnel.local_bind_address, tunnel.local_bind_port, db_details["database"],
-                                    db_details["user"], db_details["password"])
-                user_created = database.create_schema_and_user_if_not_existing(db_details["schema"], user_password)
-
-            if user_created:
-                milestone_message("Database initialized for {} and info posted to secrets file in s3.".format(db_name))
-                db_properties[component_name] = {
+            db_properties.append({
+                "component_name": component_name,
+                "secrets": {
                     "META_USER_NAME": db_details["schema"],
                     "META_PASSWORD": user_password,
                     "META_RESOURCE": db_details["database"],
-                    "META_SERVER": db_details["host"],
+                    "META_SERVER": db_host,
                     "META_PORT": db_details["port"],
                     "META_SCHEMA": db_details["schema"],
                 }
+            })
 
-        return db_properties
-
-    if settings.env_is_k8s_enabled(env_name):
-        return new__prepare_databases(env_name)
-    else:
-        return old__prepare_databases(env_name)
+    return db_properties
 
 
 def _get_component_secrets(env_name):
@@ -677,39 +451,19 @@ def _get_component_secrets(env_name):
 
 
 def _setup_api_gateway(env_name):
-    def _new__setup_api_gateway(env_name):
-        try:
-            with Pods.PortForward(env_name, "api-gateway", 8001) as tunnel:
-                api_gateway = ApiGateway(env_name, tunnel)
+    try:
+        with Pods.PortForward(env_name, "api-gateway", 8001) as tunnel:
+            api_gateway = ApiGateway(env_name, tunnel)
 
-                consumers = Consumers(env_name, api_gateway)
-                consumers.setup_consumers()
-                consumers.setup_anonymous_access()
+            consumers = Consumers(env_name, api_gateway)
+            consumers.setup_consumers()
+            consumers.setup_anonymous_access()
 
-                Routing(env_name, api_gateway).setup_routing()
-        except:
-            error_message(
-                "Could not set up api-gateway correctly. This means the env will not work properly. Aborting...")
-            raise
-
-    def _old__setup_api_gateway(env_name):
-        info_message("\nPreparing api-gateway", bold=True)
-        endpoints = TerraformOutput(env_name).endpoints()
-        try:
-            with NDLASSHTunnel(env_name, "api-gateway", "localhost", 8001) as tunnel:
-                api_gateway = ApiGateway(env_name, tunnel)
-                Consumers(env_name, api_gateway).setup_consumers()
-                Consumers(env_name, api_gateway).setup_anonymous_access()
-                Routing(env_name, api_gateway, endpoints=endpoints).setup_routing()
-        except:
-            error_message(
-                'Could not set up api-gateway correctly. This means the env will not work properly. Aborting...')
-            raise
-
-    if settings.env_is_k8s_enabled(env_name):
-        return _new__setup_api_gateway(env_name)
-    else:
-        return _old__setup_api_gateway(env_name)
+            Routing(env_name, api_gateway).setup_routing()
+    except:
+        error_message(
+            "Could not set up api-gateway correctly. This means the env will not work properly. Aborting...")
+        raise
 
 
 def _validate_args(args, available_commands):
@@ -769,45 +523,36 @@ def _assume_role(env):
 
 
 def _get_container_versions(env, with_commit_message, release_date, components):
-    def old_versions():
-        return docker_version.get_container_versions(env, with_commit_message, release_date, components)
+    releases = Helm(env).list()
+    headers = [
+        "#",
+        "COMPONENT_NAME",
+        "RELEASE_NAME",
+        "REVISION",
+        "STATUS",
+        "IMAGE_VERSION",
+        "CHART_VERSION",
+        "UPDATED"
+    ]
 
-    def new_versions():
-        releases = Helm(env).list()
-        headers = [
-            "#",
-            "COMPONENT_NAME",
-            "RELEASE_NAME",
-            "REVISION",
-            "STATUS",
-            "IMAGE_VERSION",
-            "CHART_VERSION",
-            "UPDATED"
-        ]
+    formatted_release_rows = []
+    for idx, release in enumerate(releases):
+        component_name = "-".join(release['Chart'].split('-')[:-1])
+        image_version = release['AppVersion']
 
-        formatted_release_rows = []
-        for idx, release in enumerate(releases):
-            component_name = "-".join(release['Chart'].split('-')[:-1])
-            image_version = release['AppVersion']
+        formatted_release_rows.append([
+            idx,
+            component_name,
+            release['Name'],
+            release['Revision'],
+            release['Status'],
+            image_version,
+            release['Chart'].split('-')[-1],
+            release['Updated']
+        ])
 
-            formatted_release_rows.append([
-                idx,
-                component_name,
-                release['Name'],
-                release['Revision'],
-                release['Status'],
-                image_version,
-                release['Chart'].split('-')[-1],
-                release['Updated']
-            ])
-
-        formatted_string = tabulate.tabulate(formatted_release_rows, headers, tablefmt="plain")
-        print(formatted_string)
-
-    if settings.env_is_k8s_enabled(env):
-        return new_versions()
-    else:
-        return old_versions()
+    formatted_string = tabulate.tabulate(formatted_release_rows, headers, tablefmt="plain")
+    print(formatted_string)
 
 
 def main(main_args):

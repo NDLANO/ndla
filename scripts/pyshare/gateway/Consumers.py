@@ -77,16 +77,7 @@ class Consumers:
         self.__setup_anonymous_request_transformer(anon_consumer_id)
 
     def __get_redis_host(self):
-        def _old_get_redis_host():
-            return f'redis-{self.env}.ndla-local'
-
-        def _new_get_redis_host():
-            return TerraformOutput(self.env).get("api_gateway_redis_host")
-
-        if settings.env_is_k8s_enabled(self.env):
-            return _new_get_redis_host()
-        else:
-            return _old_get_redis_host()
+        return TerraformOutput(self.env).get("api_gateway_redis_host")
 
     def __setup_anonymous_request_transformer(self, anon_consumer_id):
         rate_limit_response = self.api_gateway.post("/plugins", {

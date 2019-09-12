@@ -50,150 +50,67 @@ def _deploy_migration_api(component_info):
     milestone_message("Successfully deployed migration-api:%s" % release_id)
 
 
+def get_helm_chart_version(env, component_name, version_str):
+    versions = []
+    for version_ent in Helm(env, verbose=True).list_releases(component_name):
+        if version_str in [version_ent["chart_version"], version_ent["app_version"]]:
+            versions.append(version_ent)
+
+    if not versions:
+        fail_with_message(f"Could not find any charts with version {version_str} for component {component_name}")
+
+    if len(versions) > 1:
+        headers = ["#"] + ["CHART VERSION", "APP VERSION", "DESCRIPTION"]
+        rows = [[num] + [v["chart_version"], v["app_version"], v["description"]] for num, v in enumerate(versions)]
+        print(tabulate.tabulate(rows, headers, tablefmt="plain"))
+        selection = get_selection("Found several matching versions. Please select which one", 0, len(versions) - 1)
+        return versions[selection]["chart_version"]
+
+    return versions[0]["chart_version"]
+
+
 def _deploy_to_server(component_info, skip_pact_verification):
-    def old__deploy_to_server(component_info, skip_pact_verification):
-        os.environ['AWS_DEFAULT_REGION'] = "eu-central-1"
-        component_name = component_info.component_name
+    if not environment_is_correctly_set_up(component_info.environment):
+        error_message("Environment is not correctly set up. Cant deploy")
+        return
 
-        key = "{}/{}.zip".format(component_name, component_info.tag)
-        if component_info.is_latest_tag():
-            key = component_info.get_latest_release_key()
-            if not key:
-                fail_with_message("Failed to fetch information about component '%s'" % component_name)
-        elif component_info.is_snapshot_tag():
-            raise RuntimeError("Refusing to deploy %s" % component_info.tag)
+    component_version = component_info.tag
 
-        if component_info.is_production_env():
-            if not confirm(
-                    "Do you really want to deploy {}:{} to {}?".format(component_info.component_name, component_info.tag,
-                                                                       component_info.environment), default=False):
-                milestone_message(
-                    "Aborted deployment of {}:{} to {}".format(component_info.component_name, component_info.tag,
-                                                               component_info.environment))
-                return
-
-        if component_info.is_production_env() and component_info.component_name in settings.ndla_slack_apps:
-            send_ndla_slack_message(component_info)
-
-        try:
-            component_version = key.split('/')[-1].split('.')[0]
-        except IndexError:
-            component_version = component_info.tag
-
-        if skip_pact_verification:
-            pass
-            # TODO: Uncomment this when most releases are tagging the pact-broker with their environment
-            # if not confirm(colored("Skipping pact verification, are you 100% sure you know what you are doing?", "yellow")):
-            #     milestone_message("Aborted deployment of {}:{} to {}".format(component_info.component_name,
-            #                                                                  component_info.tag,
-            #                                                                  component_info.environment))
-            #     return
-        else:
-            if is_pacticipant(component_info.component_name):
-                if not is_verified(component_info.environment, component_info.component_name, component_version):
-                    fail_with_message("Deployment was not successfully verified at the broker.")
-            else:
-                info_message(
-                    "Component {} is not a pacticipant, so pact verification is skipped! :)".format(component_name))
-
-        s3_object = S3(settings.s3_bucket_codedeploy_name, component_info.environment).get_object_meta(key)
-        # Only new releases contains branch name. Assume all older releases are from master
-        branch_name = s3_object.get("Metadata", {}).get("branch", "master")
-        if branch_name != "master" and not confirm(
-                "Warning: This release is not from master ({}). Are you sure you know what you are doing?".format(
-                    branch_name),
-                default=False):
-            info_message("Aborting deployment..")
-            return
-
-        etag = s3_object["ETag"].replace("\"", "")
-        revision = {
-            "revisionType": "S3",
-            "s3Location": {
-                "bucket": settings.s3_bucket_codedeploy_name,
-                "key": key,
-                "bundleType": "zip",
-                "eTag": etag
-            }
-        }
-
-        aws_username = AWSClient.get_current_user().get("User", {}).get("UserName", "unknown")
-        with AWSClient(component_info.environment) as client:
-            response = client.codedeploy.create_deployment(
-                applicationName="%s.%s" % (component_info.environment, component_name),
-                deploymentGroupName="{}.{}".format(component_info.environment, component_name),
-                revision=revision,
-                description=aws_username)
-
-            if response['ResponseMetadata']['HTTPStatusCode'] != 200:
-                milestone_message("Deployment failed!")
-                return
-
-        milestone_message("Deployment id: %s" % response['deploymentId'])
-
-    def get_helm_chart_version(env, component_name, version_str):
-        versions = []
-        for version_ent in Helm(env, verbose=True).list_releases(component_name):
-            if version_str in [version_ent["chart_version"], version_ent["app_version"]]:
-                versions.append(version_ent)
-
-        if not versions:
-            fail_with_message(f"Could not find any charts with version {version_str} for component {component_name}")
-
-        if len(versions) > 1:
-            headers = ["#"] + ["CHART VERSION", "APP VERSION", "DESCRIPTION"]
-            rows = [[num] + [v["chart_version"], v["app_version"], v["description"]] for num, v in enumerate(versions)]
-            print(tabulate.tabulate(rows, headers, tablefmt="plain"))
-            selection = get_selection("Found several matching versions. Please select which one", 0, len(versions) - 1)
-            return versions[selection]["chart_version"]
-
-        return versions[0]["chart_version"]
-
-    def new__deploy_to_server(component_info, skip_pact_verification):
-        if not environment_is_correctly_set_up(component_info.environment):
-            error_message("Environment is not correctly set up. Cant deploy")
-            return
-
-        component_version = component_info.tag
-
-        if skip_pact_verification:
-            pass
-            # TODO: Uncomment this when most releases are tagging the pact-broker with their environment
-            # if not confirm(colored("Skipping pact verification, are you 100% sure you know what you are doing?", "yellow")):
-            #     milestone_message("Aborted deployment of {}:{} to {}".format(component_info.component_name,
-            #                                                                  component_info.tag,
-            #                                                                  component_info.environment))
-            #     return
-        else:
-            if is_pacticipant(component_info.component_name):
-                if not is_verified(component_info.environment, component_info.component_name, component_version):
-                    fail_with_message("Deployment was not successfully verified at the broker.")
-            else:
-                info_message(
-                    "Component {} is not a pacticipant, so pact verification is skipped! :)".format(component_info.component_name))
-
-        chart_version = get_helm_chart_version(component_info.environment, component_info.component_name, component_info.tag)
-
-        repoless = get_repoless_component(component_info.component_name)
-        if repoless and repoless.pre_deploy_function:
-            info_message("Component has pre deploy function, executing...")
-            repoless.pre_deploy_function(component_info.environment)
-
-        helm = Helm(component_info.environment, verbose=False)
-        if helm.component_is_deployed(component_info.component_name):
-            helm.upgrade(component_info, chart_version)
-        else:
-            helm.install(component_info, chart_version)
-
-        if component_info.is_production_env() and component_info.component_name in settings.ndla_slack_apps:
-            send_ndla_slack_message(component_info)
-
-        PactBroker().update_environment_tag(component_info)
-
-    if settings.env_is_k8s_enabled(component_info.environment):
-        return new__deploy_to_server(component_info, skip_pact_verification)
+    if skip_pact_verification:
+        pass
+        # TODO: Uncomment this when most releases are tagging the pact-broker with their environment
+        # if not confirm(colored("Skipping pact verification, are you 100% sure you know what you are doing?", "yellow")):
+        #     milestone_message("Aborted deployment of {}:{} to {}".format(component_info.component_name,
+        #                                                                  component_info.tag,
+        #                                                                  component_info.environment))
+        #     return
     else:
-        return old__deploy_to_server(component_info, skip_pact_verification)
+        if is_pacticipant(component_info.component_name):
+            if not is_verified(component_info.environment, component_info.component_name, component_version):
+                fail_with_message("Deployment was not successfully verified at the broker.")
+        else:
+            info_message(
+                "Component {} is not a pacticipant, so pact verification is skipped! :)".format(
+                    component_info.component_name))
+
+    chart_version = get_helm_chart_version(component_info.environment, component_info.component_name,
+                                           component_info.tag)
+
+    repoless = get_repoless_component(component_info.component_name)
+    if repoless and repoless.pre_deploy_function:
+        info_message("Component has pre deploy function, executing...")
+        repoless.pre_deploy_function(component_info.environment)
+
+    helm = Helm(component_info.environment, verbose=False)
+    if helm.component_is_deployed(component_info.component_name):
+        helm.upgrade(component_info, chart_version)
+    else:
+        helm.install(component_info, chart_version)
+
+    if component_info.is_production_env() and component_info.component_name in settings.ndla_slack_apps:
+        send_ndla_slack_message(component_info)
+
+    PactBroker().update_environment_tag(component_info)
 
 
 def _build_snapshot_component(component_info):
@@ -276,6 +193,7 @@ def send_ndla_slack_message(component_info):
             "ts": timestamp,
             "text": text
         }
+
     print("Sending slack message to NDLA")
     aws_username = AWSClient.get_current_user().get("User", {}).get("UserName", "unknown")
     tag = component_info.tag
@@ -283,7 +201,8 @@ def send_ndla_slack_message(component_info):
         tag = component_info.get_latest_tag()
     github_url = f"https://github.com/NDLANO/{component_info.component_name}/tree/{tag}"
     description = "Ny versjon av {release} med commit {commit} legges ut i {env} av {username}\n" \
-        .format(release=component_info.component_name, commit=tag, env=component_info.environment, username=aws_username)
+        .format(release=component_info.component_name, commit=tag, env=component_info.environment,
+                username=aws_username)
     color = "#66e066"
     attachment = create_attachment(
         color,
