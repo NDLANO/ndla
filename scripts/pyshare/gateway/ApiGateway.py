@@ -57,10 +57,7 @@ class ApiGateway(object):
             "Not able to contact api-gateway after {} seconds. Aborting".format(sleep_between_tries * number_of_tries))
 
     def api_gateway_url(self, context_path):
-        if settings.env_is_k8s_enabled(self.env_name):
-            return "http://{}:{}{}".format(self.tunnel.local_bind_address, self.tunnel.local_bind_port, context_path)
-        else:
-            return "http://{}:{}{}".format(self.tunnel.local_bind_address, self.tunnel.local_bind_port, context_path)
+        return "http://{}:{}{}".format(self.tunnel.local_bind_address, self.tunnel.local_bind_port, context_path)
 
     def _get_kong_cmd(self, init, finish):
         if init and finish:
@@ -84,37 +81,19 @@ class ApiGateway(object):
             return 0
 
     def migrate(self, environment, init, finish):
-        def new_migrate(self, environment, init, finish):
-            with open(settings.kong_config_file, 'r') as stream:
-                yml = yaml.load(stream)
-                version = 0
-                if yml and yml["kong"]:
-                    version = yml["kong"].get("version")
+        with open(settings.kong_config_file, 'r') as stream:
+            yml = yaml.load(stream)
+            version = 0
+            if yml and yml["kong"]:
+                version = yml["kong"].get("version")
 
-            deployed = self.__get_deployed_version_if_up()
+        deployed = self.__get_deployed_version_if_up()
 
-            print("Migrating kong version from {} to {}".format(deployed, version))
-            if self.env_name == "local":
-                self._run_local_kong_migrations(environment, version, init, finish)
-            else:
-                self._run_remote_kong_migrations(environment, version, init, finish)
-
-        def old_migrate(self, environment, init, finish):
-            with open(settings.kong_config_file, 'r') as stream:
-                yml = yaml.load(stream)
-                version = 0
-                if yml and yml["kong"]:
-                    version = yml["kong"].get("version")
-
-            deployed = self.__get_deployed_version_if_up()
-
-            print("Migrating kong version from {} to {}".format(deployed, version))
-            self.old__run_kong_migrations(environment, version, init, finish)
-
-        if settings.env_is_k8s_enabled(environment):
-            return new_migrate(self, environment, init, finish)
+        print("Migrating kong version from {} to {}".format(deployed, version))
+        if self.env_name == "local":
+            self._run_local_kong_migrations(environment, version, init, finish)
         else:
-            return old_migrate(self, environment, init, finish)
+            self._run_remote_kong_migrations(environment, version, init, finish)
 
     def old__run_kong_migrations(self, environment, version, init, finish):
         secrets = self.old__get_secrets(environment)

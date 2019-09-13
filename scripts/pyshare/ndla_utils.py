@@ -326,21 +326,10 @@ def confirm(msg, default=False):
 
 def verify_env_variables_are_set(env):
     """Validates that necessary environment variables are set"""
-    def old__make_sure_env_variables_are_set():
-        for variable in ['AWS_ACCESS_KEY_ID', 'AWS_SECRET_ACCESS_KEY', 'NDLA_DEPLOY']:
-            if variable not in os.environ:
-                raise EnvironmentError('You have to set the environment variable: {}'.format(variable))
-
-    def new__make_sure_env_variables_are_set():
-        missing = {'AWS_ACCESS_KEY_ID', 'AWS_SECRET_ACCESS_KEY', 'NDLA_DEPLOY'} - set(os.environ)
-        if missing:
-            error_message(f"Environment variable(s) missing: {', '.join(missing)}")
-        return len(missing) > 0
-
-    if settings.env_is_k8s_enabled(env):
-        return new__make_sure_env_variables_are_set()
-    else:
-        return old__make_sure_env_variables_are_set()
+    missing = {'AWS_ACCESS_KEY_ID', 'AWS_SECRET_ACCESS_KEY', 'NDLA_DEPLOY'} - set(os.environ)
+    if missing:
+        error_message(f"Environment variable(s) missing: {', '.join(missing)}")
+    return len(missing) > 0
 
 
 def environment_is_correctly_set_up(env):
@@ -381,19 +370,5 @@ def unified_diff(before, after, filename):
             yield colored(line, "blue")
         else:
             yield line
-
-
-class NotKubernetesEnvironment:
-    original = None
-
-    def __init__(self, *envs):
-        self.envs = envs
-        self.original = settings.k8s_environments.copy()
-
-    def __enter__(self):
-        settings.k8s_environments = list(filter(lambda x: x not in self.envs, self.original))
-
-    def __exit__(self, exc_type, exc_val, exc_tb):
-        settings.k8s_environments = self.original.copy()
 
 

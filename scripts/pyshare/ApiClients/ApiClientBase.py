@@ -13,16 +13,7 @@ def _get_auth0_tenant(env):
 
 
 def _get_component_base_url(env, component_name):
-    def __k8s():
-        return f"http://{component_name}"
-
-    def __ec2():
-        return f"http://{component_name}.ndla-local"
-
-    if settings.env_is_k8s_enabled(env):
-        return __k8s()
-    else:
-        return __ec2()
+    return f"http://{component_name}"
 
 
 class ApiClientBase(ApiClientWithAuth):
@@ -71,18 +62,8 @@ class InternApiClientBase(ApiClientWithAuth):
         )
 
     def __setup_tunnel(self):
-        def k8s__setup_tunnel():
-            tunnel = Pods.PortForward(self.env, self.component_name, self.remote_port)
-            return tunnel
-
-        def ec2__setup_tunnel():
-            tunnel = NDLASSHTunnel(self.env, self.component_name, "localhost", self.remote_port)
-            return tunnel
-
-        if settings.env_is_k8s_enabled(self.env):
-            return k8s__setup_tunnel()
-        else:
-            return ec2__setup_tunnel()
+        tunnel = Pods.PortForward(self.env, self.component_name, self.remote_port)
+        return tunnel
 
     def __start_tunnel(self):
         self.tunnel = self.__setup_tunnel()

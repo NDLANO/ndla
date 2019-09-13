@@ -391,84 +391,51 @@ def _prepare_and_push_helm_chart(component_name, release_version, update_chart):
     return True
 
 
-def _release(env, component_name, update_chart):
-    def new__release():
-        if not environment_is_correctly_set_up(env):
-            error_message("Environment is not correctly set up. Cant release")
-            return
-
-        component_dir = settings.ndla_deploy_path if get_repoless_component(component_name) else os.path.join(
-            settings.ndla_home_path, component_name)
-
-        _verify_clean_git_repo(component_dir)
-
-        release_version, release_branch = __get_release_info(component_dir)
-
-        if component_name == "migration-api":
-            milestone_message("Releasing component {}".format(component_name))
-            release_dir = _prepare_migration_api_release(component_name, component_dir, release_version)
-            _release_migration_api(release_dir, release_version)
-            return
-
-        if not _build_and_push_docker_image(component_name, component_dir, release_version, release_branch):
-            warning_message("Failed to release component. Aborting.")
-            return
-
-        if not _prepare_and_push_helm_chart(component_name, release_version, update_chart):
-            return
-
-        milestone_message("Component released")
-
-    def old__release():
-        os.environ['AWS_DEFAULT_REGION'] = 'eu-central-1'
-
-        if not component_name in _get_releasable_components():
-            fail_with_message(
-                "Component name {} is not releasable. Component has to be one of these: {}".format(component_name,
-                                                                                                   _get_releasable_components()))
-
-        milestone_message("Releasing component {}".format(component_name))
-        component_dir = os.path.join(settings.ndla_home_path, component_name)
-        _verify_clean_git_repo(component_dir)
-
-        if not os.path.isfile(os.path.join(component_dir, "build.sh")):
-            fail_with_message("Could not find file %s!" % (os.path.join(component_dir, "build.sh")))
-
-        release_name, release_branch = __get_release_info(component_dir)
-
-        release_dir = old__prepare_release(component_name, component_dir, release_name)
-
-        if component_name == "migration-api":
-            _release_migration_api(release_dir, release_name)
+def __get_release_info(component_dir):
+    """Gets release commit, and the branch we're releasing from. Also handles branch name if on travis."""
+    repo = git.Repo(component_dir)
+    full_release_hash = repo.head.commit.hexsha
+    release_name = repo.git.rev_parse(full_release_hash, short=7)
+    try:
+        release_branch = repo.active_branch.name
+    except TypeError:
+        pr_postfix = "" if os.environ.get("TRAVIS_PULL_REQUEST", "false") == "false" else "-PR"
+        travis_branch = os.environ.get("TRAVIS_BRANCH")
+        if travis_branch:
+            info_message("Detected CI build, using env 'TRAVIS_BRANCH' for branch name")
+            release_branch = travis_branch + pr_postfix
         else:
-            milestone_message("Uploading component to S3")
-            s3_key = "{component}/{release_name}.zip".format(component=component_name, release_name=release_name)
-            old__upload_release_to_s3(release_dir, s3_key, release_branch)
-            subprocess.call(shlex.split("rm -rf {}".format(release_dir)))
-        milestone_message("Component released")
+            warning_message("Could not detect branch of release, this is not supposed to happen.")
+            release_branch = "UNKNOWN"
+    return release_name, release_branch
 
-    def __get_release_info(component_dir):
-        """Gets release commit, and the branch we're releasing from. Also handles branch name if on travis."""
-        repo = git.Repo(component_dir)
-        full_release_hash = repo.head.commit.hexsha
-        release_name = repo.git.rev_parse(full_release_hash, short=7)
-        try:
-            release_branch = repo.active_branch.name
-        except TypeError:
-            pr_postfix = "" if os.environ.get("TRAVIS_PULL_REQUEST", "false") == "false" else "-PR"
-            travis_branch = os.environ.get("TRAVIS_BRANCH")
-            if travis_branch:
-                info_message("Detected CI build, using env 'TRAVIS_BRANCH' for branch name")
-                release_branch = travis_branch + pr_postfix
-            else:
-                warning_message("Could not detect branch of release, this is not supposed to happen.")
-                release_branch = "UNKNOWN"
-        return release_name, release_branch
 
-    if settings.env_is_k8s_enabled(env):
-        return new__release()
-    else:
-        return old__release()
+def _release(env, component_name, update_chart):
+    if not environment_is_correctly_set_up(env):
+        error_message("Environment is not correctly set up. Cant release")
+        return
+
+    component_dir = settings.ndla_deploy_path if get_repoless_component(component_name) else os.path.join(
+        settings.ndla_home_path, component_name)
+
+    _verify_clean_git_repo(component_dir)
+
+    release_version, release_branch = __get_release_info(component_dir)
+
+    if component_name == "migration-api":
+        milestone_message("Releasing component {}".format(component_name))
+        release_dir = _prepare_migration_api_release(component_name, component_dir, release_version)
+        _release_migration_api(release_dir, release_version)
+        return
+
+    if not _build_and_push_docker_image(component_name, component_dir, release_version, release_branch):
+        warning_message("Failed to release component. Aborting.")
+        return
+
+    if not _prepare_and_push_helm_chart(component_name, release_version, update_chart):
+        return
+
+    milestone_message("Component released")
 
 
 def _get_releases(component):
@@ -485,59 +452,26 @@ def _get_repo_uri(component):
 
 
 def _list_releases(env, component):
-    def new__list_releases(component):
-        images = _get_releases(component)
-        repo_uri = _get_repo_uri(component)
-        releases = []
+    images = _get_releases(component)
+    repo_uri = _get_repo_uri(component)
+    releases = []
 
-        for image in images:
-            tag = image.get("imageTags", ["?"])[0]
-            release_date = image["imagePushedAt"].strftime("%c")
-            image_size_mib = image["imageSizeInBytes"] / 1024 / 1024
-            repo = "{uri}:{tag}".format(uri=repo_uri, tag=tag)
+    for image in images:
+        tag = image.get("imageTags", ["?"])[0]
+        release_date = image["imagePushedAt"].strftime("%c")
+        image_size_mib = image["imageSizeInBytes"] / 1024 / 1024
+        repo = "{uri}:{tag}".format(uri=repo_uri, tag=tag)
 
-            releases.append([tag, release_date, image_size_mib, repo])
+        releases.append([tag, release_date, image_size_mib, repo])
 
-        latest = releases[0][:]
-        latest[0] = "latest"
+    latest = releases[0][:]
+    latest[0] = "latest"
 
-        print(tabulate([latest] + releases, ["Name", "Release date", "Size (MiB)", "Repository"], tablefmt="plain"))
-
-    def old__list_releases(component):
-        component = component.replace("ndla/", "")
-        objects = S3(settings.s3_bucket_codedeploy_name).list_objects(component)
-        releases = []
-        for object in objects:
-            name_matches = re.search(r"^.*/(.*).zip$", object["Key"])
-            if not name_matches:
-                continue
-            name = name_matches.group(1)
-            release_date = object["LastModified"].strftime("%c")
-            size_mib = "%.2f" % (object["Size"] / 1024. / 1024.)
-            etag = object["ETag"]
-            releases.append([name, release_date, size_mib, etag])
-
-        latest = releases[0][:]
-        latest[0] = "latest"
-        print(tabulate([latest] + releases, ["Name", "Release date", "Size (MiB)", "ETag"], tablefmt="plain"))
-
-    if settings.env_is_k8s_enabled(env):
-        return new__list_releases(component)
-    else:
-        return old__list_releases(component)
+    print(tabulate([latest] + releases, ["Name", "Release date", "Size (MiB)", "Repository"], tablefmt="plain"))
 
 
 def _get_releasable_components(env_name=""):
-    def new__get_releasable_components():
-        return [name for name in get_all_local_components() if not name in ['postgres', 'search-engine']]
-
-    def old__get_releasable_components():
-        return [name for name in get_all_local_components() if not name in ['postgres', 'search-engine']]
-
-    if settings.env_is_k8s_enabled(env_name):
-        return old__get_releasable_components()
-    else:
-        return new__get_releasable_components()
+    return [name for name in get_all_local_components() if not name in ['postgres', 'search-engine']]
 
 
 def main(main_args):

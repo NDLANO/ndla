@@ -1,7 +1,7 @@
 from .MigrateCommand import MigrateCommand
 from .db import _get_component_db_secrets, db_schema_lock, db_schema_unlock
 from .. import ndla_settings as settings
-from ..ndla_utils import get_all_local_components, warning_message, confirm, fail_with_message, NotKubernetesEnvironment
+from ..ndla_utils import get_all_local_components, warning_message, confirm, fail_with_message
 from ..ssh_utils import DbTunnel
 
 
@@ -12,17 +12,11 @@ class DbLockCommand(MigrateCommand):
 
     env = None
     db_secrets = {}
-    original_k8s_envs = None
 
     def start(self):
         self.env = self.args.environment
-        self.original_k8s_envs = settings.k8s_environments.copy()
 
-        if self.args.force_ec2:
-            with NotKubernetesEnvironment(self.env):
-                self.execute_lock()
-        else:
-            self.execute_lock()
+        self.execute_lock()
 
         return 0
 
@@ -80,8 +74,6 @@ class DbLockCommand(MigrateCommand):
                             action="append")
         parser.add_argument('--yes', '-y', action="store_true",
                             help="Skip interactive check to make sure you know what you are doing.")
-        parser.add_argument('--force-ec2', '-e', action="store_true",
-                            help="Force environment to be ec2 environment even if environment is specified in settings as a kubernetes environment.")
 
         group = parser.add_mutually_exclusive_group(required=False)
         group.add_argument('--only-lock', '-l', action="store_true",

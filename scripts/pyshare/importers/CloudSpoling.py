@@ -48,78 +48,44 @@ class CloudSpoling:
         return "s3://{bucket}/{key}".format(bucket=cloud_spoling_s3_bucket(self.env), key=dest_key)
 
     def start(self):
-        def k8s_start():
-            importers_s3_loc = self.__prepare_job_files()
-            print(importers_s3_loc)
-            docker_image = f"{aws_accounts['prod']}.dkr.ecr.eu-central-1.amazonaws.com/ndla/fetch_and_run"
-            print(self.job_name)
-            env_dict = get_fetchandrun_environment_dictionary(self.env,
-                                                              importers_s3_loc,
-                                                              self.job_name,
-                                                              cloud_spoling_s3_bucket(self.env))
+        importers_s3_loc = self.__prepare_job_files()
+        print(importers_s3_loc)
+        docker_image = f"{aws_accounts['prod']}.dkr.ecr.eu-central-1.amazonaws.com/ndla/fetch_and_run"
+        print(self.job_name)
+        env_dict = get_fetchandrun_environment_dictionary(self.env,
+                                                          importers_s3_loc,
+                                                          self.job_name,
+                                                          cloud_spoling_s3_bucket(self.env))
 
-            import_job = {
-                "apiVersion": "batch/v1",
-                "kind": "Job",
-                "metadata": {
-                    "name": self.job_name
+        import_job = {
+            "apiVersion": "batch/v1",
+            "kind": "Job",
+            "metadata": {
+                "name": self.job_name
+            },
+            "spec": {
+                "template": {
+                    "spec": {
+                        "containers": [
+                            {
+                                "name": "fetch-and-run",
+                                "image": docker_image,
+                                "command": shlex.split(
+                                    f"/usr/local/bin/fetch_and_run.sh "
+                                    f"cloudspoling.sh -D import-schemas/ import_schemas {self.env}"),
+                                "env": env_dict
+                            }
+                        ],
+                        "restartPolicy": "Never",
+                    }
                 },
-                "spec": {
-                    "template": {
-                        "spec": {
-                            "containers": [
-                                {
-                                    "name": "fetch-and-run",
-                                    "image": docker_image,
-                                    "command": shlex.split(
-                                        f"/usr/local/bin/fetch_and_run.sh "
-                                        f"cloudspoling.sh -D import-schemas/ import_schemas {self.env}"),
-                                    "env": env_dict
-                                }
-                            ],
-                            "restartPolicy": "Never",
-                        }
-                    },
-                    "backoffLimit": 0
-                }
+                "backoffLimit": 0
             }
+        }
 
-            if Kubectl(self.env).apply(import_job):
-                milestone_message(f"Successfully started job {self.job_name}...")
-                print(f"Follow the logs with kubectl:")
-                print(f"kubectl logs jobs/{self.job_name} -f")
-
-        def batch_start():
-            batch = AwsBatch(self.env)
-
-            importers_s3_loc = self.__prepare_job_files()
-            print(importers_s3_loc)
-            job_definition = batch.new_fetch_and_run_job_definition("{env}-spoling".format(env=self.env), importers_s3_loc,
-                                                                    self.job_name, cloud_spoling_s3_bucket(self.env),
-                                                                    f"cloudspoling.sh -D import-schemas/ import_schemas {self.env}")
-            if job_definition["ResponseMetadata"]["HTTPStatusCode"] not in list(range(200, 300)):
-                print("Hmm.. Something went wrong with creating a new batch job definition:")
-                print(json.dumps(job_definition, indent=2))
-                return
-
-            job_def_name = "{name}:{revision}".format(name=job_definition["jobDefinitionName"],
-                                                      revision=job_definition["revision"])
-            queue_name = aws_spole_batch_job_que_name(self.env)
-            job_id = batch.start_job(self.job_name, job_def_name, queue_name)
-            if job_id["ResponseMetadata"]["HTTPStatusCode"] not in list(range(200, 300)):
-                print("Hmm.. Something went wrong with starting the batch job:")
-                print(json.dumps(job_id, indent=2))
-                return
-
-            print(
-                "Successfully started job {}. Follow the logs in cloudwatch or with saw (https://github.com/TylerBrock/saw):".format(
-                    job_id["jobName"]))
-            print("The log stream should be available in a few minutes")
-            print("$ saw watch batch-job-spoling --prefix {}".format(self.job_name[:-1]))
-
-        if settings.env_is_k8s_enabled(self.env):
-            return k8s_start()
-        else:
-            return batch_start()
+        if Kubectl(self.env).apply(import_job):
+            milestone_message(f"Successfully started job {self.job_name}...")
+            print(f"Follow the logs with kubectl:")
+            print(f"kubectl logs jobs/{self.job_name} -f")
 
 

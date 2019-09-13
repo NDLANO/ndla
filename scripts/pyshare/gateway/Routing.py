@@ -111,65 +111,28 @@ class Routing(object):
             self.create_service(service_key)
 
     def endpoints_from_routes(self):
-        def old_endpoints_from_routes():
-            return {route.service_name: "http://{}.ndla-local".format(route.service_name) for route in
-                    list(self.routes.values())}
-
-        def new_endpoints_from_routes():
-            return {route.service_name: "http://{}.{}".format(route.service_name, settings.kubernetes_domain) for route
-                    in list(self.routes.values())}
-
-        if settings.env_is_k8s_enabled(self.env_name):
-            return new_endpoints_from_routes()
-        else:
-            return old_endpoints_from_routes()
+        return {route.service_name: "http://{}.{}".format(route.service_name, settings.kubernetes_domain) for route
+                in list(self.routes.values())}
 
     def read_service_list(self):
-        def old_read_service_list():
-            with open(settings.kong_config_file, 'r') as stream:
-                yml = yaml.load(stream)
-                if yml and yml["services"]:
-                    services = dict(yml["services"])
-                    for service_name, item in services.items():
-                        prod_enabled = item.get("prod-enabled")
+        with open(settings.kong_config_file, 'r') as stream:
+            yml = yaml.load(stream)
+            if yml and yml["services"]:
+                services = dict(yml["services"])
+                for service_name, item in services.items():
+                    prod_enabled = item.get("prod-enabled")
 
-                        host_from_tf = item.get("upstream-host", {}).get("tf-output")
-                        if host_from_tf:
-                            tfenv = "test" if self.env_name == settings.local_environment else self.env_name
-                            host = TerraformOutput(tfenv).get(host_from_tf)
-                        else:
-                            host = item.get("upstream-host", {}).get(self.env_name, "{}.ndla-local".format(
-                                service_name)) if service_name != "response_caching" else "localhost"
+                    host_from_tf = item.get("upstream-host", {}).get("tf-output")
+                    if host_from_tf:
+                        tfenv = "test" if self.env_name == settings.local_environment else self.env_name
+                        host = TerraformOutput(tfenv).get(host_from_tf)
+                    else:
+                        host = item.get("upstream-host", {}).get(self.env_name, "{}.{}".format(service_name,
+                                                                                               settings.kubernetes_domain)) if service_name != "response_caching" else "localhost"
+                    port = item.get("port", 80 if service_name != "response_caching" else 8080)
+                    scheme = item.get("scheme", "http")
 
-                        port = item.get("port", 80 if service_name != "response_caching" else 8080)
-                        scheme = item.get("scheme", "http")
-
-                        self.services[service_name] = Service(service_name, scheme, host, port, None, prod_enabled)
-
-        def new_read_service_list():
-            with open(settings.kong_config_file, 'r') as stream:
-                yml = yaml.load(stream)
-                if yml and yml["services"]:
-                    services = dict(yml["services"])
-                    for service_name, item in services.items():
-                        prod_enabled = item.get("prod-enabled")
-
-                        host_from_tf = item.get("upstream-host", {}).get("tf-output")
-                        if host_from_tf:
-                            tfenv = "test" if self.env_name == settings.local_environment else self.env_name
-                            host = TerraformOutput(tfenv).get(host_from_tf)
-                        else:
-                            host = item.get("upstream-host", {}).get(self.env_name, "{}.{}".format(service_name,
-                                                                                                   settings.kubernetes_domain)) if service_name != "response_caching" else "localhost"
-                        port = item.get("port", 80 if service_name != "response_caching" else 8080)
-                        scheme = item.get("scheme", "http")
-
-                        self.services[service_name] = Service(service_name, scheme, host, port, None, prod_enabled)
-
-        if settings.env_is_k8s_enabled(self.env_name):
-            return new_read_service_list()
-        else:
-            return old_read_service_list()
+                    self.services[service_name] = Service(service_name, scheme, host, port, None, prod_enabled)
 
     def read_route_list(self):
         with open(settings.kong_config_file, 'r') as stream:

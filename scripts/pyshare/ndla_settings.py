@@ -6,9 +6,11 @@ General settings for use in NDLA-scripts
 import os
 import logging
 
-aws_accounts = {'prod': 950645517739,
-                'staging': 360689109834,
-                'test': 784120951859}
+aws_accounts = {
+    'prod': 950645517739,
+    'staging': 360689109834,
+    'test': 784120951859
+}
 
 ORIGINAL_ENV = os.environ.copy()
 
@@ -31,11 +33,10 @@ charts_path = os.path.join(config_path, "charts") if config_path is not None els
 chart_repo_environment = "test"
 chart_repo_name = "ndla-charts"
 
+
 def terraform_env_dir(env):
-    if env_is_k8s_enabled(env):
-        return os.path.join(config_path, "terraform/kubernetes") if config_path is not None else None
-    else:
-        return os.path.join(config_path, "terraform/environment") if config_path is not None else None
+    return os.path.join(config_path, "terraform/kubernetes") if config_path is not None else None
+
 
 batch_path = os.path.join(config_path, "batch") if config_path is not None else None
 cloud_spoling_source_code_directory = os.path.join(config_path, "batch/src") if config_path is not None else None
@@ -63,7 +64,8 @@ ndla_brightcove_player_id = "BkLm8fT"
 brightcove_api_client_id = "***REMOVED***"
 brightcove_api_client_secret = "***REMOVED***"
 
-auth0_config_file = os.path.join(config_path, "auth0-config.yml") if config_path is not None else os.path.join(os.path.realpath('.'), "pyshare/auth0-config.yml")
+auth0_config_file = os.path.join(config_path, "auth0-config.yml") if config_path is not None else os.path.join(
+    os.path.realpath('.'), "pyshare/auth0-config.yml")
 auth0_jwt_key_claim_name = "azp"
 
 pact_broker_url = "https://ndla.pact.dius.com.au"
@@ -93,11 +95,14 @@ specific_env_deployments = {
 def ndla_frontend_host(env):
     return "ndla.no" if env == "prod" else "www.{}.api.ndla.no".format(env)
 
+
 def cloud_spoling_s3_bucket(env):
     return "{env}-spoling.ndla".format(env=env)
 
+
 def aws_spole_batch_job_que_name(env):
     return "{}-ndla-batch-job-queue".format(env)
+
 
 def import_client_creds(env):
     if env == "prod":
@@ -107,15 +112,12 @@ def import_client_creds(env):
     else:
         return "***REMOVED***", "***REMOVED***"
 
+
 def ___setup_logging():
     if runtime_env != "local":
         logging.basicConfig(level=logging.INFO)
         logger = logging.getLogger(__name__)
         return logger
 
-
-k8s_environments = ["test", "brukertest", "staging", "prod"]
-def env_is_k8s_enabled(env):
-    return env in k8s_environments
 
 logger = ___setup_logging()
