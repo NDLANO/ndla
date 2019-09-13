@@ -2,6 +2,16 @@ provider "aws" {
   region = "eu-west-1"
 }
 
+provider "helm" {
+  kubernetes {
+    config_path = "${path.root}/kubeconfig_${var.env_name}-eks-cluster"
+  }
+}
+
+provider "kubernetes" {
+  config_path = "${path.root}/kubeconfig_${var.env_name}-eks-cluster"
+}
+
 locals {
   aws_region          = var.aws_region
   cluster_name        = "${var.env_name}-eks-cluster"
@@ -144,6 +154,20 @@ module "eks" {
 
   worker_groups = [
     {
+      // On demand group in case spot group is too expensive
+      name                  = "ondemandscalinggroup"
+      instance_type         = var.instance_type
+      asg_desired_capacity  = var.min_worker_instances
+      asg_max_size          = var.max_worker_instances
+      asg_min_size          = 0
+      autoscaling_enabled   = true
+      protect_from_scale_in = true
+      key_name              = aws_key_pair.worker_node_key_pair.key_name
+      kubelet_extra_args    = "--node-labels=\"node-role.kubernetes.io/worker=true\" --register-with-taints=\"node-role.kubernetes.io/worker=true:PreferNoSchedule\" ${var.additional_kubelet_extra_args}"
+    },
+    {
+      // Spot group, this should hopefully be the one that is used
+      name                  = "spotscalinggroup"
       instance_type         = var.instance_type
       asg_desired_capacity  = var.min_worker_instances
       asg_max_size          = var.max_worker_instances
@@ -152,13 +176,10 @@ module "eks" {
       protect_from_scale_in = true
       key_name              = aws_key_pair.worker_node_key_pair.key_name
       spot_price            = var.spot_price
-      # Reserve memory for kubelet to avoid https://github.com/awslabs/amazon-eks-ami/issues/79
-      kubelet_extra_args = var.additional_kubelet_extra_args
-      additional_userdata = templatefile("${path.root}/${local.user_data_path}", {
-        env = var.env_name,
-        component = "k8s-worker-logs"
-      })
-    },
+      kubelet_extra_args    = "--node-labels=\"kubernetes.io/lifecycle=spot,node-role.kubernetes.io/spot-worker=true\" ${var.additional_kubelet_extra_args}"
+    }
   ]
 }
+
+
 

@@ -86,10 +86,7 @@ ndla_slack_apps = ["ndla-frontend", "editorial-frontend", "learningpath-frontend
 common_configmap_name = "common"  # a configmap containing configuration common for all components
 
 # If a chart appears in this dictionary it will only be (initially) deployed in the environment it is specified under.
-specific_env_deployments = {
-    "test": ["ndla-chartmuseum", "ndla-spot-termination-handler"],
-    "brukertest": ["ndla-spot-termination-handler"]
-}
+specific_env_deployments = {"test": ["ndla-chartmuseum"]}
 
 
 def ndla_frontend_host(env):

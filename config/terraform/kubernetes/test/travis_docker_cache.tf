@@ -6,7 +6,7 @@ resource "aws_ecr_repository" "travis_ci_docker_cache" {
 
 resource "aws_ecr_repository_policy" "travis_ci_docker_cache_policy" {
   repository = aws_ecr_repository.travis_ci_docker_cache.name
-  policy = <<EOF
+  policy     = <<EOF
 {
     "Version": "2008-10-17",
     "Statement": [

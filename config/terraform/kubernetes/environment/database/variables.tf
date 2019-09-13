@@ -1,52 +1,52 @@
 variable "name" {
-  type = "string"
+  type        = "string"
   description = "The name of the component using this database"
 }
 
 variable "env_name" {
-  type = "string"
+  type        = "string"
   description = "The name of the environment in which the database will be created"
 }
 
 variable "security_group_id" {
-  type = "string"
+  type        = "string"
   description = "The id of the security group ids to associate"
 }
 
 variable "subnet_ids" {
-  type = "list(string)"
+  type        = "list(string)"
   description = "A list of VPC subnet ids"
 }
 
 
 variable "major_engine_version" {
-  type = "string"
+  type        = "string"
   description = "The major database engine version"
-  default = "9.6"
+  default     = "9.6"
 }
 
 variable "engine_version" {
-  type = "string"
+  type        = "string"
   description = "The database engine version"
-  default = "9.6.11"
+  default     = "9.6.11"
 }
 
 variable "db_family" {
-  type = "string"
+  type        = "string"
   description = "The family of the DB parameter group"
-  default = "postgres9.6"
+  default     = "postgres9.6"
 }
 
 variable "instance_class" {
-  type = "string"
+  type        = "string"
   description = "The database instance class"
-  default = "db.t2.micro"
+  default     = "db.t2.micro"
 }
 
 variable "deletion_protection" {
-  type = "string"
+  type        = "string"
   description = "The database can't be deleted when this value is set to true"
-  default = false
+  default     = false
 }
 
 ## Alarm thresholds

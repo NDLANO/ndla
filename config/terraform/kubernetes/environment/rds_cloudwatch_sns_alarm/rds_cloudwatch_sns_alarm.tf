@@ -90,14 +90,14 @@ data "aws_iam_policy_document" "sns_topic_policy" {
 
 resource "aws_sns_topic_subscription" "autoscaling_lambda_function" {
   topic_arn = aws_sns_topic.default.arn
-  protocol = "lambda"
-  endpoint = var.lambda_function_arn
+  protocol  = "lambda"
+  endpoint  = var.lambda_function_arn
 }
 
 resource "aws_lambda_permission" "sns_autoscaling_permission" {
-  statement_id = "AllowExecutionFromSNS-${var.env_name}"
-  action = "lambda:InvokeFunction"
+  statement_id  = "AllowExecutionFromSNS-${var.env_name}"
+  action        = "lambda:InvokeFunction"
   function_name = var.lambda_function_arn
-  principal = "sns.amazonaws.com"
-  source_arn = aws_sns_topic.default.arn
+  principal     = "sns.amazonaws.com"
+  source_arn    = aws_sns_topic.default.arn
 }

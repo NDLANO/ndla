@@ -5,11 +5,12 @@ locals {
   domain_name                   = "${local.env_name}.api.ndla.no"
   ingress_domain_name           = "a4c1af7a2bf4f11e987090a297b35954-1158396618.eu-west-1.elb.amazonaws.com"
   dashboard_ingress_domain_name = "a428ff887bf5111e987090a297b35954-1612146050.eu-west-1.elb.amazonaws.com"
-  additional_kubelet_extra_args = "--kube-reserved memory=1Gi,ephemeral-storage=1Gi --system-reserved memory=1Gi,ephemeral-storage=1Gi --eviction-hard memory.available<500Mi,nodefs.available<10%"
 
-  instance_type        = "c5.xlarge"
-  max_worker_instances = 15
-  min_worker_instances = 5
+  spot_price                    = "0.214"
+  instance_type                 = "m5.xlarge"
+  additional_kubelet_extra_args = "--kube-reserved memory=1Gi,ephemeral-storage=1Gi --system-reserved memory=1Gi,ephemeral-storage=1Gi --eviction-hard memory.available<500Mi,nodefs.available<10%"
+  max_worker_instances          = 15
+  min_worker_instances          = 5
 }
 
 module "staging" {
@@ -24,7 +25,6 @@ module "staging" {
   elasticsearch_instance_types = {
     "search-api" = "c4.large.elasticsearch"
   }
-
 
   domain_name                   = local.domain_name
   ingress_domain_name           = local.ingress_domain_name

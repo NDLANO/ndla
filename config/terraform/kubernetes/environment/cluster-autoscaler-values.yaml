@@ -1,0 +1,18 @@
+rbac:
+  create: true
+
+sslCertPath: /etc/ssl/certs/ca-bundle.crt
+
+cloudProvider: aws
+awsRegion: "eu-west-1"
+
+podAnnotations:
+  linkerd.io/inject: disabled
+
+autoDiscovery:
+  enabled: true
+
+replicaCount: 5
+extraArgs:
+  skip-nodes-with-local-storage: 'false'
+  ignore-daemonsets-utilization: true
