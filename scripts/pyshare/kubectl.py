@@ -32,11 +32,11 @@ class Kubectl(object):
     def _build_command(self, args_string):
         return shlex.split("{kubectl} {args}".format(kubectl=self.kubectl_cmd, args=args_string))
 
-    def _execute_command(self, cmd):
+    def _execute_command(self, cmd, stdout=PIPE, stderr=None):
         if self.verbose:
             print("'{}'".format("' '".join(cmd)))
 
-        p = Popen(cmd, stdout=PIPE, env=get_config_env(self.context))
+        p = Popen(cmd, stdout=stdout, stderr=stderr, env=get_config_env(self.context))
         return p
 
     def run(self, pod_name, image_name, command):
@@ -141,10 +141,17 @@ class Nodes(Kubectl):
 
     def drain_node(self, node_name):
         cmd = self._build_command(f"drain {node_name} --ignore-daemonsets --delete-local-data")
-        return self._execute_command(cmd).wait() == 0
+        proc = self._execute_command(cmd, stdout=None, stderr=None)
+        retcode = proc.wait()
+
+        return retcode == 0
 
     def delete_node(self, node_name):
-        pass
+        cmd = self._build_command(f"delete node {node_name}")
+        proc = self._execute_command(cmd, stdout=None, stderr=None)
+        retcode = proc.wait()
+
+        return retcode == 0
 
 
 class Pods(Kubectl):

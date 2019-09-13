@@ -97,9 +97,10 @@ class ReplaceK8sNodes(MigrateCommand):
                     labels = self.node_names.get(instance.dns_name, {}).get('metadata', {}).get('labels', {})
                     spot = True if labels.get('kubernetes.io/lifecycle') == 'spot' else False
                     spotcolor = "green" if spot else "red"
+                    roles = [key.split('/')[-1] for key, val in labels.items() if key.startswith("node-role.kubernetes.io") and val == "true"]
 
                     info_message(
-                        f"Node was found both in AWS and K8s: \n\tNodeID: '{instance.dns_name}'\n\t" + colored(f"SpotInstance: {spot}", spotcolor) + f"\n{instance}")
+                        f"Node was found both in AWS and K8s: \n\tNodeID: '{instance.dns_name}'\n\tRoles: [{','.join(roles)}]\n\t" + colored(f"SpotInstance: {spot}", spotcolor) + f"\n{instance}")
                     if confirm("Do you want to drain and delete this node?", default=True):
                         self.attempt_drain(nodecli, instance.dns_name)
                         self.attempt_delete(nodecli, instance.dns_name)
