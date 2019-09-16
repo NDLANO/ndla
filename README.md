@@ -103,7 +103,7 @@ Create the credentials file for sbt: ~/.sbt/.credentials
     user=ndla
     password=***REMOVED***
 
-Tell sbt to use the credentials file: ~/.sbt/0.13/plugins/credentials.sbt
+Tell sbt to use the credentials file: ~/.sbt/1.0/plugins/credentials.sbt
 
     credentials += Credentials(Path.userHome / ".sbt" / ".credentials")
 
@@ -131,7 +131,7 @@ Install kubectl
 To be able to release and deploy components to the kubernetes environments you will need to setup [Kubectl](https://kubernetes.io/docs/reference/kubectl/kubectl/)
 
 An installation guide can be found [here](https://kubernetes.io/docs/tasks/tools/install-kubectl/).
-Make sure you install maximum 1 version above the kubernetes version we are targeting (we are current targeting 1.11.0).
+Make sure you install maximum 1 version above the kubernetes version we are targeting (We are currently targeting 1.14).
 
 Kubectl also requires [aws-iam-authenticator](https://docs.aws.amazon.com/eks/latest/userguide/install-aws-iam-authenticator.html).
 This just needs exist on your PATH.
