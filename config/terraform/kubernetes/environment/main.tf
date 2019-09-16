@@ -139,7 +139,7 @@ module "eks" {
   source  = "terraform-aws-modules/eks/aws"
   version = "5.0.0"
 
-  cluster_version = "1.13"
+  cluster_version = "1.14"
 
   cluster_name    = local.cluster_name
   kubeconfig_name = var.env_name
