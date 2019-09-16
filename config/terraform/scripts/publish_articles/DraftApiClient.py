@@ -47,6 +47,7 @@ class DraftApiClient:
         return resp.json()
 
     def change_status_on_articles(self, current_status, target_status):
+        print("Changing status on articles with '{}' to '{}'".format(current_status, target_status))
         queued_articles = self.__get_ids_with_status(current_status)
         if "code" in queued_articles and queued_articles["code"] == "error":
             return [], [queued_articles.get("message", "... not sure what happened here")]
