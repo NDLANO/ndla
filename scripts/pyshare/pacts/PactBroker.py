@@ -1,5 +1,5 @@
 from .. import ndla_settings as settings
-from ..ndla_utils import warning_message, milestone_message, fail_with_message
+from ..ndla_utils import warning_message, milestone_message, error_message
 import requests
 
 
@@ -34,7 +34,8 @@ class PactBroker:
                 for tag in filter(lambda x: x.get('name') == component_info.environment, version_tags):
                     environment_tags.append(tag.get('_links', {}).get('self', {}).get('href'))
         else:
-            fail_with_message(f"Fetching delete urls from pact-broker resulted in status code: '{res.status_code}'")
+            error_message(f"Fetching delete urls from pact-broker resulted in status code: '{res.status_code}'")
+            return []
 
         return environment_tags
 
