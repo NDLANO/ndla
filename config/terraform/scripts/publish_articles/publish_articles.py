@@ -57,6 +57,11 @@ def main():
     publish_success, publish_error = publish_articles()
     unpublish_success, unpublish_error = unpublish_articles()
 
+    print("Published sucessfully: {}".format(publish_success))
+    print("Published failed: {}".format(publish_error))
+    print("Unpublished sucessfully: {}".format(unpublish_success))
+    print("Unpublished failed: {}".format(unpublish_error))
+
     knowit_client = SlackClient(environ["KNOWIT_SLACK_TOKEN"], "ndla-publishing")
     knowit_client.send_file("article-publish-status.txt", "Article publish status", publish_success)
     knowit_client.send_file("article-publish-failure.txt", "Failed to publish articles", publish_error)

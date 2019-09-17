@@ -262,7 +262,7 @@ clients:
             - articles:publish
             - concept:write
             - drafts:write
-            - drafts:set_to_publish
+            - drafts:publish
             - drafts:admin
             - listing:write
             - taxonomy:write
@@ -279,7 +279,7 @@ clients:
             - articles:publish
             - concept:write
             - drafts:write
-            - drafts:set_to_publish
+            - drafts:publish
             - drafts:admin
             - listing:write
             - taxonomy:write
@@ -310,7 +310,7 @@ clients:
             - articles:publish
             - concept:write
             - drafts:write
-            - drafts:set_to_publish
+            - drafts:publish
             - drafts:admin
             - listing:write
             - taxonomy:write
@@ -327,7 +327,7 @@ clients:
             - articles:publish
             - concept:write
             - drafts:write
-            - drafts:set_to_publish
+            - drafts:publish
             - drafts:admin
             - listing:write
             - taxonomy:write
@@ -344,7 +344,7 @@ clients:
             - articles:publish
             - concept:write
             - drafts:write
-            - drafts:set_to_publish
+            - drafts:publish
             - drafts:admin
             - listing:write
             - taxonomy:write
@@ -383,7 +383,7 @@ clients:
             - articles:publish
             - concept:write
             - drafts:write
-            - drafts:set_to_publish
+            - drafts:publish
             - drafts:admin
       staging:
         - grant_api: ndla_system
@@ -392,7 +392,7 @@ clients:
             - articles:publish
             - concept:write
             - drafts:write
-            - drafts:set_to_publish
+            - drafts:publish
             - drafts:admin
       test:
         - grant_api: ndla_system
@@ -401,7 +401,7 @@ clients:
             - articles:publish
             - concept:write
             - drafts:write
-            - drafts:set_to_publish
+            - drafts:publish
             - drafts:admin
 
   editorial-frontend:
@@ -607,7 +607,7 @@ clients:
             - images:write
             - audio:write
             - drafts:write
-            - drafts:set_to_publish
+            - drafts:publish
             - drafts:admin
       test:
         - grant_api: ndla_system
@@ -615,7 +615,7 @@ clients:
             - images:write
             - audio:write
             - drafts:write
-            - drafts:set_to_publish
+            - drafts:publish
             - drafts:admin
 
   tv2:
@@ -686,7 +686,6 @@ personal_roles:
         - concept:write
         - drafts:write
         - drafts:html
-        - drafts:set_to_publish
         - drafts:publish
         - drafts:admin
         - learningpath:admin
@@ -702,7 +701,6 @@ personal_roles:
         - concept:write
         - drafts:write
         - drafts:html
-        - drafts:set_to_publish
         - drafts:publish
         - drafts:admin
         - learningpath:admin
@@ -718,7 +716,6 @@ personal_roles:
         - concept:write
         - drafts:write
         - drafts:html
-        - drafts:set_to_publish
         - drafts:publish
         - drafts:admin
         - learningpath:admin
@@ -741,7 +738,6 @@ personal_roles:
         - concept:write
         - drafts:write
         - drafts:html
-        - drafts:set_to_publish
         - drafts:publish
         - learningpath:admin
         - learningpath:publish
@@ -755,7 +751,6 @@ personal_roles:
         - concept:write
         - drafts:write
         - drafts:html
-        - drafts:set_to_publish
         - drafts:publish
         - learningpath:admin
         - learningpath:publish
@@ -769,7 +764,6 @@ personal_roles:
         - concept:write
         - drafts:write
         - drafts:html
-        - drafts:set_to_publish
         - drafts:publish
         - learningpath:admin
         - learningpath:publish
@@ -952,7 +946,6 @@ personal_roles:
         - concept:write
         - drafts:write
         - drafts:html
-        - drafts:set_to_publish
         - drafts:publish
         - drafts:admin
         - listing:write
@@ -968,7 +961,6 @@ personal_roles:
         - concept:write
         - drafts:write
         - drafts:html
-        - drafts:set_to_publish
         - drafts:publish
         - drafts:admin
         - listing:write
@@ -1004,7 +996,6 @@ personal_roles:
         - audio:write
         - drafts:write
         - drafts:html
-        - drafts:set_to_publish
         - drafts:publish
         - drafts:admin
         - taxonomy:write
@@ -1165,7 +1156,6 @@ api:
     articles:publish: Access to publish articles to article-api via draft-api
     drafts:write: Write access to draft-api
     drafts:html: HTML-editor access in editorial-frontend
-    drafts:set_to_publish: Access to mark a draft article for publishing // TO BE REMOVED
     drafts:publish: Access to publish a draft article
     drafts:admin: Admin rights in draft-api // TO BE REMOVED
     listing:write: Write access to listing-api
