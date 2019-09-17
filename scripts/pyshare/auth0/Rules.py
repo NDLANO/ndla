@@ -3,6 +3,7 @@ import re
 
 import yaml
 import sys
+import pprint
 
 from .. import ndla_settings as settings
 from ..ndla_utils import warning_message, info_message, milestone_message, unified_diff
@@ -124,7 +125,8 @@ class Rules:
             for user in sorted(list(user_structure.keys())):
                 role_list.append("{email: '%s', roles: %s}" % (user, str(user_structure[user])))
 
-            rule.script = rule.script.replace("// Inserting generated list from role definitions here", ',\n      '.join(role_list))
+            rule.script = rule.script.replace("// Inserting generated list from role definitions here",
+                                              ',\n      '.join(role_list))
 
     def __explode_roles(self, roles):
         exploded_roles = []
@@ -151,13 +153,20 @@ class Rules:
         for role_spec in self.role_specs:
             for role in role_spec.roles:
                 if not role.count(':') == 1:
-                    raise Exception("Misconfigured role_specification: {}. Role value should only have one ':'".format(role_spec))
+                    raise Exception(
+                        "Misconfigured role_specification: {}. Role value should only have one ':'".format(role_spec))
                 if role.count('-') > 1:
-                    raise Exception("Misconfigured role_specification: {}. Role value should have at most one '-'".format(role_spec))
+                    raise Exception(
+                        "Misconfigured role_specification: {}. Role value should have at most one '-'".format(
+                            role_spec))
                 if role.index(':') == 0:
-                    raise Exception("Misconfigured role_specification: {}. Role value must have a client name before ':'".format(role_spec))
+                    raise Exception(
+                        "Misconfigured role_specification: {}. Role value must have a client name before ':'".format(
+                            role_spec))
                 if role.index(':') == len(role) - 1:
-                    raise Exception("Misconfigured role_specification: {}. Role value must have a role name after ':'".format(role_spec))
+                    raise Exception(
+                        "Misconfigured role_specification: {}. Role value must have a role name after ':'".format(
+                            role_spec))
                 env_match = re.search('.*-(.+):.*', role)
                 if env_match:
                     env = env_match.group(1)
@@ -168,7 +177,7 @@ class Rules:
         rules_spec_names = [rule.name for rule in self.rule_specs]
         return [rule for rule in self.registered_rules if not rule.get('name') in rules_spec_names]
 
-    def __rule_correct(self, rule, verbose=False):
+    def __rule_correct(self, rule, verbose):
         registered_rule = self.__corresponding_registered_rule(rule)
         if not registered_rule:
             return False
@@ -180,17 +189,22 @@ class Rules:
 
         if verbose and not all_match:
             if not order_matches:
-                self.__print_discrepancy("Order", rule.order, registered_rule.get("order"))
+                self.__print_discrepancy("Order", rule.order, registered_rule.get("order"), verbose)
             if not script_matches:
-                self.__print_discrepancy("Script", rule.script, registered_rule.get("script"))
+                self.__print_discrepancy("Script", rule.script, registered_rule.get("script"), verbose)
 
         return all_match
 
-    def __print_discrepancy(self, value, specified, registered):
-        print(("{} misconfigured.\nRegistered value: \n{}\nSpecified value: \n{}".format(value, registered, specified)))
-        print("Registered / Specified diff:")
-        d = unified_diff(registered.splitlines(keepends=True), specified.splitlines(keepends=True), value)
-        sys.stdout.writelines(d)
+    def __print_discrepancy(self, value, specified, registered, verbose):
+        print("{} misconfigured.".format(value))
+
+        if verbose > 1:
+            print(("Registered value: \n{}\nSpecified value: \n{}".format(registered, specified)))
+        elif verbose > 0:
+            print("Registered / Specified diff:")
+            d = unified_diff(registered.splitlines(keepends=True), specified.splitlines(keepends=True), value)
+            sys.stdout.writelines(d)
+            print()
 
     def __corresponding_registered_rule(self, rule):
         registered_rule = [reg_rule for reg_rule in self.registered_rules if reg_rule.get("name") == rule.name]

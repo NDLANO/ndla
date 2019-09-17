@@ -1,10 +1,12 @@
 import json
-
+import pprint
 import yaml
+import sys
+
 from ..ndla_utils import confirm
 
 from .. import ndla_settings as settings
-from ..ndla_utils import warning_message, info_message, milestone_message
+from ..ndla_utils import warning_message, info_message, milestone_message, unified_diff
 
 
 class ClientGrant:
@@ -163,7 +165,7 @@ class Clients:
             self.auth0.client_grants.create(client_id, client_grant.grant_api, client_grant.scope)
         milestone_message("(Re)created client grant for '{}'".format(client.name))
 
-    def __client_correct(self, client, verbose=False):
+    def __client_correct(self, client, verbose):
         if not self.__client_exists(client):
             return False
         registered_client = self.__corresponding_registered_client(client)
@@ -192,42 +194,52 @@ class Clients:
 
         if verbose and not all_match:
             if not app_type_matches:
-                self.__print_discrepancy(client.name, "App_type", client.app_type, registered_client.get("app_type"))
+                self.__print_discrepancy(client.name, "App_type", client.app_type, registered_client.get("app_type"),
+                                         verbose)
             if not description_matches:
                 self.__print_discrepancy(client.name, "Description", client.description,
-                                         registered_client.get("description"))
+                                         registered_client.get("description"), verbose)
             if not jwt_lifetime_matches:
                 self.__print_discrepancy(client.name, "Jwt_lifetime_seconds", client.jwt_lifetime_seconds,
-                                         registered_client.get("jwt_configuration").get("lifetime_in_seconds"))
+                                         registered_client.get("jwt_configuration").get("lifetime_in_seconds"), verbose)
             if not jwt_alg_matches:
                 self.__print_discrepancy(client.name, "Jwt_alg", client.jwt_alg,
-                                         registered_client.get("jwt_configuration").get("alg"))
+                                         registered_client.get("jwt_configuration").get("alg"), verbose)
             if not callbacks_matches:
-                self.__print_discrepancy(client.name, "Callbacks", client.callbacks, registered_client.get("callbacks"))
+                self.__print_discrepancy(client.name, "Callbacks", client.callbacks, registered_client.get("callbacks"),
+                                         verbose)
             if not allowed_logout_urls_matches:
                 self.__print_discrepancy(client.name, "Allowed_logout_urls", client.allowed_logout_urls,
-                                         registered_client.get("allowed_logout_urls"))
+                                         registered_client.get("allowed_logout_urls"), verbose)
             if not allowed_cors_origins_matches:
                 self.__print_discrepancy(client.name, "Allowed_cors_origins", client.allowed_cors_origins,
-                                         registered_client.get("allowed_origins"))
+                                         registered_client.get("allowed_origins"), verbose)
             if not grant_types_matches:
                 self.__print_discrepancy(client.name, "Grant_types", client.grant_types,
-                                         registered_client.get("grant_types"))
+                                         registered_client.get("grant_types"), verbose)
             if not token_endpoint_auth_method_matches:
                 self.__print_discrepancy(client.name, "Token_endpoint_auth_method", client.token_endpoint_auth_method,
-                                         registered_client.get("token_endpoint_auth_method"))
+                                         registered_client.get("token_endpoint_auth_method"), verbose)
             if not client_grant_matches:
-                self.__print_discrepancy(client.name, "Client_grants", client.grants, registered_client_grants)
+                self.__print_discrepancy(client.name, "Client_grants", client.grants, registered_client_grants, verbose)
             if not allowed_web_origins_matches:
                 self.__print_discrepancy(client.name, "Allowed_web_origins", client.allowed_web_origins,
-                                         registered_client.get("web_origins"))
+                                         registered_client.get("web_origins"), verbose)
 
         return all_match
 
-    def __print_discrepancy(self, client_name, value, specified, registered):
-        print(("{} for client {} misconfigured.".format(value, client_name)))
-        print(("  Registered value: '{}'".format(registered)))
-        print(("  Specified value : '{}'".format(specified)))
+    def __print_discrepancy(self, client_name, value, specified, registered, verbose):
+        print("{} misconfigured.".format(value))
+
+        if verbose > 1:
+            print(("Registered value: \n{}\nSpecified value: \n{}".format(registered, specified)))
+        elif verbose > 0:
+            spec_str = pprint.pformat(specified) + "\n"
+            regi_str = pprint.pformat(registered) + "\n"
+            print("Registered / Specified diff:")
+            d = unified_diff(regi_str.splitlines(keepends=True), spec_str.splitlines(keepends=True), value)
+            sys.stdout.writelines(d)
+            print()
 
     def __corresponding_registered_client(self, client):
         registered_client = [reg_client for reg_client in self.registered_clients if
