@@ -38,7 +38,7 @@ class ReplaceK8sNodes(MigrateCommand):
         instances = []
         for reservation in res['Reservations']:
             for instance in reservation['Instances']:
-                tags = {x['Key']: x['Value'] for x in instance['Tags']}
+                tags = {x['Key']: x['Value'] for x in instance.get('Tags', {})}
                 io = EC2Instance(instance['InstanceId'], instance['InstanceType'], instance['PrivateDnsName'], tags,
                                  instance['State']['Name'])
                 instances.append(io)
@@ -84,7 +84,7 @@ class ReplaceK8sNodes(MigrateCommand):
         self.env = self.args.environment
         nodecli = Nodes(self.env, verbose=True)
         nodes = nodecli.list()
-        self.node_names = {node['metadata']['name']:node for node in nodes}
+        self.node_names = {node['metadata']['name']: node for node in nodes}
 
         with AWSClient(self.env) as awscli:
             response = awscli.ec2.describe_instances()
@@ -94,13 +94,17 @@ class ReplaceK8sNodes(MigrateCommand):
             for instance in filtered_instances:
                 print()
                 if instance.state == 'running' and instance.tags.get('Environment', 'Unknown') == self.env:
-                    labels = self.node_names.get(instance.dns_name, {}).get('metadata', {}).get('labels', {})
+                    node = self.node_names.get(instance.dns_name, {})
+                    labels = node.get('metadata', {}).get('labels', {})
                     spot = True if labels.get('kubernetes.io/lifecycle') == 'spot' else False
                     spotcolor = "green" if spot else "red"
-                    roles = [key.split('/')[-1] for key, val in labels.items() if key.startswith("node-role.kubernetes.io") and val == "true"]
+                    roles = [key.split('/')[-1] for key, val in labels.items() if
+                             key.startswith("node-role.kubernetes.io") and val == "true"]
+                    kubeVersion = node.get('status', {}).get('nodeInfo', {}).get('kubeletVersion', 'UNKNOWN')
 
                     info_message(
-                        f"Node was found both in AWS and K8s: \n\tNodeID: '{instance.dns_name}'\n\tRoles: [{','.join(roles)}]\n\t" + colored(f"SpotInstance: {spot}", spotcolor) + f"\n{instance}")
+                        f"Node was found both in AWS and K8s: \n\tNodeID: '{instance.dns_name}'\n\tRoles: [{','.join(roles)}]\n\tKubeVersion: {kubeVersion}\n\t" + colored(
+                            f"SpotInstance: {spot}", spotcolor) + f"\n{instance}")
                     if confirm("Do you want to drain and delete this node?", default=True):
                         self.attempt_drain(nodecli, instance.dns_name)
                         self.attempt_delete(nodecli, instance.dns_name)
