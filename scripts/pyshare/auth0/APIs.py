@@ -1,10 +1,12 @@
 import json
-
 import yaml
-from .. ndla_utils import confirm
+import sys
+import pprint
+
+from ..ndla_utils import confirm
 
 from .. import ndla_settings as settings
-from ..ndla_utils import warning_message, info_message, milestone_message
+from ..ndla_utils import warning_message, info_message, milestone_message, unified_diff
 
 
 class APIDetail:
@@ -19,7 +21,9 @@ class APIDetail:
         self.scopes = scopes
 
     def __str__(self):
-        return "{}, {}, {}, {}, {}, {}, {}, {}".format(self.name, self.identifier, self.signing_alg, self.skip_consent_for_verifiable_first_party_clients, self.allow_offline_access,
+        return "{}, {}, {}, {}, {}, {}, {}, {}".format(self.name, self.identifier, self.signing_alg,
+                                                       self.skip_consent_for_verifiable_first_party_clients,
+                                                       self.allow_offline_access,
                                                        self.token_lifetime, self.token_lifetime_for_web, self.scopes)
 
 
@@ -41,8 +45,9 @@ class APIs:
             if dry_run:
                 info_message("--- Dry run, not doing anything ---")
             else:
-                if not confirm("This will destroy '{}' and anyone dependent on it will have to alter their configuration. Be sure you know what you're doing. Continue?".format(
-                        unwanted_api.get('name')), default=False):
+                if not confirm(
+                        "This will destroy '{}' and anyone dependent on it will have to alter their configuration. Be sure you know what you're doing. Continue?".format(
+                            unwanted_api.get('name')), default=False):
                     milestone_message("Aborted deletion of '{}'".format(unwanted_api))
                     continue
                 self.auth0.resource_server.delete(unwanted_api.get('id'))
@@ -73,17 +78,20 @@ class APIs:
         return self.__corresponding_registered_api(api)
 
     def __update_api_from_specification(self, api, identifier):
-        self.auth0.resource_server.update(identifier, api.name, api.signing_alg, api.skip_consent_for_verifiable_first_party_clients, api.allow_offline_access, api.token_lifetime, api.token_lifetime_for_web, api.scopes)
+        self.auth0.resource_server.update(identifier, api.name, api.signing_alg,
+                                          api.skip_consent_for_verifiable_first_party_clients, api.allow_offline_access,
+                                          api.token_lifetime, api.token_lifetime_for_web, api.scopes)
         milestone_message("Updated API '{}'".format(api.name))
 
-    def __api_correct(self, api, verbose=False):
+    def __api_correct(self, api, verbose):
         if not self.__api_exists(api):
             return False
         registered_api = self.__corresponding_registered_api(api)
 
         name_matches = registered_api.get("name") == api.name
         signing_alg_matches = registered_api.get("signing_alg") == api.signing_alg
-        skip_consent_matches = registered_api.get("skip_consent_for_verifiable_first_party_clients") == api.skip_consent_for_verifiable_first_party_clients
+        skip_consent_matches = registered_api.get(
+            "skip_consent_for_verifiable_first_party_clients") == api.skip_consent_for_verifiable_first_party_clients
         allow_offline_access_matches = registered_api.get("allow_offline_access") == api.allow_offline_access
         token_lifetime_matches = registered_api.get("token_lifetime") == api.token_lifetime
         token_lifetime_for_web_matches = registered_api.get("token_lifetime_for_web") == api.token_lifetime_for_web
@@ -93,24 +101,38 @@ class APIs:
 
         if verbose and not all_match:
             if not name_matches:
-                self.__print_discrepancy("Name", api.name, registered_api.get("name"))
+                self.__print_discrepancy("Name", api.name, registered_api.get("name"), verbose)
             if not signing_alg_matches:
-                self.__print_discrepancy("Signing_alg", api.signing_alg, registered_api.get("signing_alg"))
+                self.__print_discrepancy("Signing_alg", api.signing_alg, registered_api.get("signing_alg"), verbose)
             if not skip_consent_matches:
-                self.__print_discrepancy("Skip_consent_for_verifiable_first_party_clients", api.skip_consent_for_verifiable_first_party_clients,
-                                         registered_api.get("skip_consent_for_verifiable_first_party_clients"))
+                self.__print_discrepancy("Skip_consent_for_verifiable_first_party_clients",
+                                         api.skip_consent_for_verifiable_first_party_clients,
+                                         registered_api.get("skip_consent_for_verifiable_first_party_clients"), verbose)
             if not allow_offline_access_matches:
-                self.__print_discrepancy("Allow_offline_access", api.allow_offline_access, registered_api.get("allow_offline_access"))
+                self.__print_discrepancy("Allow_offline_access", api.allow_offline_access,
+                                         registered_api.get("allow_offline_access"), verbose)
             if not token_lifetime_matches:
-                self.__print_discrepancy("Token_lifetime", api.token_lifetime, registered_api.get("token_lifetime"))
+                self.__print_discrepancy("Token_lifetime", api.token_lifetime, registered_api.get("token_lifetime"),
+                                         verbose)
             if not token_lifetime_for_web_matches:
-                self.__print_discrepancy("Token_lifetime_for_web", api.token_lifetime_for_web, registered_api.get("token_lifetime_for_web"))
+                self.__print_discrepancy("Token_lifetime_for_web", api.token_lifetime_for_web,
+                                         registered_api.get("token_lifetime_for_web"), verbose)
             if not scopes_matches:
-                self.__print_discrepancy("Scopes", api.scopes, registered_api.get("scopes"))
+                self.__print_discrepancy("Scopes", api.scopes, registered_api.get("scopes"), verbose)
         return all_match
 
-    def __print_discrepancy(self, value, specified, registered):
-        print(("{} misconfigured.\nRegistered value: \n{}\nSpecified value: \n{}".format(value, registered, specified)))
+    def __print_discrepancy(self, value, specified, registered, verbose):
+        print("{} misconfigured.".format(value))
+
+        if verbose > 1:
+            print(("Registered value: \n{}\nSpecified value: \n{}".format(registered, specified)))
+        elif verbose > 0:
+            spec_str = pprint.pformat(specified) + "\n"
+            regi_str = pprint.pformat(registered) + "\n"
+            print("Registered / Specified diff:")
+            d = unified_diff(regi_str.splitlines(keepends=True), spec_str.splitlines(keepends=True), value)
+            sys.stdout.writelines(d)
+            print()
 
     def __corresponding_registered_api(self, api):
         registered_api = [reg_api for reg_api in self.registered_apis if reg_api.get("name") == api.name]
@@ -130,7 +152,8 @@ class APIs:
                 api = dict(yml["api"])
                 name = api.get("name")
                 identifier = api.get("identifier")
-                scopes = [{"value": scope_name, "description": description} for scope_name, description in api.get("scopes", {}).items()]
+                scopes = [{"value": scope_name, "description": description} for scope_name, description in
+                          api.get("scopes", {}).items()]
                 token_exp = api.get("token_expiration")
                 token_exp_browser = api.get("token_expiration_browser_flows")
                 apis.append(APIDetail(name, identifier, scopes, token_exp, token_exp_browser))

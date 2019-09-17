@@ -61,7 +61,7 @@ def main(main_args):
         parser.add_argument("command", help="|".join(list(available_commands.keys())))
         parser.add_argument("environment", help="|".join(list(get_available_environments())))
         parser.add_argument("-d", "--dry-run", action="store_true", help="Don't actually alter Auth0")
-        parser.add_argument("-v", "--verbose", action="store_true", help="Print extra debug info")
+        parser.add_argument("-v", "--verbose", action="count", help="Print extra debug info, can be specified multiple times.")
         return parser.parse_args(args)
 
     if '--complete' in main_args:
