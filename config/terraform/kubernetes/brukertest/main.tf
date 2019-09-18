@@ -22,13 +22,14 @@ module "brukertest" {
     article_api_instance_type = "db.t3.micro"
   }
 
-  domain_name         = local.domain_name
-  ingress_domain_name = local.ingress_domain_name
+  domain_name                   = local.domain_name
+  ingress_domain_name           = local.ingress_domain_name
+  dashboard_ingress_domain_name = local.dashboard_ingress_domain_name
 
   instance_type                 = local.instance_type
   spot_price                    = local.spot_price
-  additional_kubelet_extra_args = local.additional_kubelet_extra_args
   max_worker_instances          = local.max_worker_instances
   min_worker_instances          = local.min_worker_instances
+  additional_kubelet_extra_args = local.additional_kubelet_extra_args
 }
 
