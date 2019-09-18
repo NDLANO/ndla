@@ -32,6 +32,7 @@ kong_config_file = os.path.join(config_path, "api-gateway-config.yml") if config
 charts_path = os.path.join(config_path, "charts") if config_path is not None else None
 chart_repo_environment = "test"
 chart_repo_name = "ndla-charts"
+chart_museum_url = "https://charts.test.api.ndla.no"
 
 
 def terraform_env_dir(env):

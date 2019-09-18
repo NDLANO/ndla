@@ -324,7 +324,7 @@ def confirm(msg, default=False):
     res = input("{msg} [{default}]: ".format(msg=msg, default=default_str)).lower()
     return res == "yes" or res == "y" or res == "" and default
 
-def verify_env_variables_are_set(env):
+def verify_env_variables_are_set():
     """Validates that necessary environment variables are set"""
     missing = {'AWS_ACCESS_KEY_ID', 'AWS_SECRET_ACCESS_KEY', 'NDLA_DEPLOY'} - set(os.environ)
     if missing:
@@ -332,8 +332,8 @@ def verify_env_variables_are_set(env):
     return len(missing) > 0
 
 
-def environment_is_correctly_set_up(env):
-    is_missing_env_vars = verify_env_variables_are_set(env)
+def environment_is_correctly_set_up():
+    is_missing_env_vars = verify_env_variables_are_set()
 
     required_programs = ["kubectl", "aws-iam-authenticator", "helm", "terraform"]
     missing_programs = [program for program in required_programs if which(program) is None]

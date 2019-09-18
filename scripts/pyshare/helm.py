@@ -1,9 +1,12 @@
 import os
 import json
 import shlex
+import requests
+import yaml
+from requests.auth import HTTPBasicAuth
 from subprocess import Popen, PIPE
 from .ndla_utils import confirm, error_message, warning_message, info_message, milestone_message, cd
-from .ndla_settings import charts_path, chart_repo_name, local_environment
+from .ndla_settings import charts_path, chart_repo_name, local_environment, chart_museum_url
 from .kubectl import Secrets, get_config_env
 
 
@@ -14,6 +17,33 @@ def _generate_component_option_string(component_info):
         return f"--namespace {component_info.repoless_component.namespace} {set_opts}"
     else:
         return ""
+
+
+def get_branch_from_chart(chart):
+    if not chart:
+        return "unknown"
+
+    for keyword in chart.get('keywords', []):
+        if keyword.startswith("branch="):
+            return keyword.split('=')[-1]
+    else:
+        return "master"
+
+
+def get_branch_of_component(component, version):
+    charts = get_all_charts_for_component(component)
+    chart = charts.get(version)
+    return get_branch_from_chart(chart)
+
+
+def get_all_charts_for_component(component):
+    repo_info = get_required_repositories()[0]
+    index_resp = requests.get(f"{repo_info.url}/index.yaml", auth=HTTPBasicAuth(repo_info.username, repo_info.password))
+    if index_resp.status_code != 200:
+        warning_message("Fetching helm index failed, branches will not be included...")
+
+    index = yaml.load(index_resp.text)
+    return {chart.get('appVersion'): chart for chart in index.get('entries', {}).get(component, [])}
 
 
 class HelmRepositoryInfo:
@@ -31,7 +61,7 @@ class HelmRepositoryInfo:
 def get_required_repositories():
     return [
         HelmRepositoryInfo(
-            "ndla-charts", "https://charts.test.api.ndla.no",
+            chart_repo_name, chart_museum_url,
             description="Repository for NDLA charts.",
             username=Secrets("test").get("ndla-chartmuseum-secrets")["data"]["BASIC_AUTH_USERNAME"],
             password=Secrets("test").get("ndla-chartmuseum-secrets")["data"]["BASIC_AUTH_PASSWORD"]

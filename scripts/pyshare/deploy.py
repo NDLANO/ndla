@@ -18,10 +18,11 @@ from . import ndla_settings as settings
 from .componentinfo import ComponentInfo, get_repoless_component
 from .pacts.CanIDeploy import is_verified, is_pacticipant
 from .pacts.PactBroker import PactBroker
-from .helm import Helm
+from .helm import Helm, get_branch_of_component
 from .ndla_utils import \
     get_all_local_components, \
     milestone_message, \
+    warning_message, \
     fail_with_message, \
     get_component_in_current_dir, \
     env_folders, \
@@ -69,10 +70,20 @@ def get_helm_chart_version(env, component_name, version_str):
     return versions[0]["chart_version"]
 
 
+def _validate_branch(component_info):
+    branch = get_branch_of_component(component_info.component_name, component_info.tag)
+    if branch != "master":
+        warning_message(f"WARNING This release is not from master, but released from another branch ({branch}).")
+        if not confirm("Are you sure you want to deploy?", default=False):
+            fail_with_message("Canceled by user...")
+
+
 def _deploy_to_server(component_info, skip_pact_verification):
-    if not environment_is_correctly_set_up(component_info.environment):
+    if not environment_is_correctly_set_up():
         error_message("Environment is not correctly set up. Cant deploy")
         return
+
+    _validate_branch(component_info)
 
     component_version = component_info.tag
 

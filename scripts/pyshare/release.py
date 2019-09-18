@@ -32,6 +32,7 @@ from .s3 import S3
 from .ecr import ECR
 from .ssh_utils import SFTPClient
 from .helm import Helm
+from .helm import get_all_charts_for_component, get_branch_from_chart
 
 
 def _verify_clean_git_repo(component_dir):
@@ -218,7 +219,7 @@ def _image_exists_locally(image_name_with_tag_and_prefix):
         return False
 
 
-def _push_image(image_name, tag, branch_name):
+def _push_image(image_name, tag):
     cli = docker.from_env()
     image = "{}:{}".format(image_name, tag)
     repo_url = "{account_id}.dkr.ecr.eu-central-1.amazonaws.com/{image}".format(
@@ -275,7 +276,7 @@ def _create_repository(repo_name):
     info_message("Created repository with name {}".format(resp["repositoryName"]), bold=True)
 
 
-def _build_and_push_docker_image(component, component_dir, release_name, release_branch):
+def _build_and_push_docker_image(component, component_dir, release_name):
     component_with_prefix = "ndla/{}".format(component)
 
     repoless_component = get_repoless_component(component)
@@ -297,7 +298,7 @@ def _build_and_push_docker_image(component, component_dir, release_name, release
             if confirm("No repository with name {} exists. Do you wish to create it?".format(component_with_prefix)):
                 _create_repository(component_with_prefix)
 
-        _push_image(component_with_prefix, release_name, release_branch)
+        _push_image(component_with_prefix, release_name)
 
     return True
 
@@ -330,7 +331,7 @@ def _get_latest_chart_version(component_name):
     return None
 
 
-def _prepare_and_push_helm_chart(component_name, release_version, update_chart):
+def _prepare_and_push_helm_chart(component_name, release_version, release_branch, update_chart):
     chart_dir = os.path.join(settings.charts_path, component_name)
     if not os.path.isdir(chart_dir):
         error_message(f"No chart with name {component_name} exists at {chart_dir}. No Helm chart will be released")
@@ -348,6 +349,8 @@ def _prepare_and_push_helm_chart(component_name, release_version, update_chart):
         chart_config, old_chart_contents = _load_yaml_file(chart_file)
         chart_config["appVersion"] = release_version
         chart_config["version"] = ".".join(map(str, latest_version))
+        chart_config['keywords'] = chart_config.get('keywords', []) + [f"branch={release_branch}"]
+
         new_chart_contents = _write_yaml_file(chart_file, chart_config)
 
         if get_repoless_component(component_name):
@@ -410,8 +413,8 @@ def __get_release_info(component_dir):
     return release_name, release_branch
 
 
-def _release(env, component_name, update_chart):
-    if not environment_is_correctly_set_up(env):
+def _release(component_name, update_chart):
+    if not environment_is_correctly_set_up():
         error_message("Environment is not correctly set up. Cant release")
         return
 
@@ -428,11 +431,11 @@ def _release(env, component_name, update_chart):
         _release_migration_api(release_dir, release_version)
         return
 
-    if not _build_and_push_docker_image(component_name, component_dir, release_version, release_branch):
+    if not _build_and_push_docker_image(component_name, component_dir, release_version):
         warning_message("Failed to release component. Aborting.")
         return
 
-    if not _prepare_and_push_helm_chart(component_name, release_version, update_chart):
+    if not _prepare_and_push_helm_chart(component_name, release_version, release_branch, update_chart):
         return
 
     milestone_message("Component released")
@@ -451,9 +454,11 @@ def _get_repo_uri(component):
     return next(map(lambda x: x["repositoryUri"], repo))
 
 
-def _list_releases(env, component):
+def _list_releases(component):
     images = _get_releases(component)
     repo_uri = _get_repo_uri(component)
+    charts = get_all_charts_for_component(component)
+
     releases = []
 
     for image in images:
@@ -462,16 +467,17 @@ def _list_releases(env, component):
         image_size_mib = image["imageSizeInBytes"] / 1024 / 1024
         repo = "{uri}:{tag}".format(uri=repo_uri, tag=tag)
 
-        releases.append([tag, release_date, image_size_mib, repo])
+        releases.append([tag, release_date, image_size_mib, repo, get_branch_from_chart(charts.get(tag))])
 
     latest = releases[0][:]
     latest[0] = "latest"
 
-    print(tabulate([latest] + releases, ["Name", "Release date", "Size (MiB)", "Repository"], tablefmt="plain"))
+    print(
+        tabulate([latest] + releases, ["Name", "Release date", "Size (MiB)", "Repository", "Branch"], tablefmt="plain"))
 
 
-def _get_releasable_components(env_name=""):
-    return [name for name in get_all_local_components() if not name in ['postgres', 'search-engine']]
+def _get_releasable_components():
+    return [name for name in get_all_local_components() if name not in ['postgres', 'search-engine']]
 
 
 def main(main_args):
@@ -487,7 +493,7 @@ def main(main_args):
         """.format(prog=prog),
             formatter_class=argparse.RawDescriptionHelpFormatter
         )
-        parser.add_argument('environment',
+        parser.add_argument('environment', nargs='?',
                             help="Which environment to release to. Will be released to either the new kubernetes environment or the old one")
         parser.add_argument('component', help="Component to release")
         parser.add_argument('-l', '--list', action="store_true", help="List releases for a component")
@@ -500,10 +506,15 @@ def main(main_args):
     else:
         check_deploy_branch()
         args = parse_args(main_args[1:])
+
+        if args.environment:
+            warning_message(
+                f"Environment is no longer needed for releasing :) (Remove the '{args.environment}' next time)")
+
         if args.list:
-            _list_releases(args.environment, args.component)
+            _list_releases(args.component)
         else:
-            _release(args.environment, args.component, args.update_chart)
+            _release(args.component, args.update_chart)
 
 
 if __name__ == '__main__':
