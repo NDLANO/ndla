@@ -410,8 +410,8 @@ def __get_release_info(component_dir):
     return release_name, release_branch
 
 
-def _release(env, component_name, update_chart):
-    if not environment_is_correctly_set_up(env):
+def _release(component_name, update_chart):
+    if not environment_is_correctly_set_up():
         error_message("Environment is not correctly set up. Cant release")
         return
 
@@ -451,7 +451,7 @@ def _get_repo_uri(component):
     return next(map(lambda x: x["repositoryUri"], repo))
 
 
-def _list_releases(env, component):
+def _list_releases(component):
     images = _get_releases(component)
     repo_uri = _get_repo_uri(component)
     releases = []
@@ -487,7 +487,7 @@ def main(main_args):
         """.format(prog=prog),
             formatter_class=argparse.RawDescriptionHelpFormatter
         )
-        parser.add_argument('environment',
+        parser.add_argument('environment', nargs='?',
                             help="Which environment to release to. Will be released to either the new kubernetes environment or the old one")
         parser.add_argument('component', help="Component to release")
         parser.add_argument('-l', '--list', action="store_true", help="List releases for a component")
@@ -500,10 +500,14 @@ def main(main_args):
     else:
         check_deploy_branch()
         args = parse_args(main_args[1:])
+
+        if args.environment:
+            warning_message(f"Environment is no longer needed for releasing :) (Remove the '{args.environment}' next time)")
+
         if args.list:
-            _list_releases(args.environment, args.component)
+            _list_releases(args.component)
         else:
-            _release(args.environment, args.component, args.update_chart)
+            _release(args.component, args.update_chart)
 
 
 if __name__ == '__main__':

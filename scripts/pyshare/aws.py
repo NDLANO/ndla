@@ -117,7 +117,7 @@ def _initialize_local_state(env_name):
 
 
 def _call_terraform_on_env(command, env_name, new_components, skip_terraform=False):
-    if not environment_is_correctly_set_up(env_name):
+    if not environment_is_correctly_set_up():
         error_message("Environment is not correctly set up. Bailing out")
         return
 

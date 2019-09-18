@@ -70,7 +70,7 @@ def get_helm_chart_version(env, component_name, version_str):
 
 
 def _deploy_to_server(component_info, skip_pact_verification):
-    if not environment_is_correctly_set_up(component_info.environment):
+    if not environment_is_correctly_set_up():
         error_message("Environment is not correctly set up. Cant deploy")
         return
 
