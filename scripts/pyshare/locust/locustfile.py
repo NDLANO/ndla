@@ -42,6 +42,11 @@ def searchapi(l):
         headers={"Cache-control": "no-cache"}
     )
 
+def get_article(l):
+    l.client.get(
+        f"{frontend_domain}/subjects/subject:20/topic:1:186732/topic:1:187167/topic:1:144277",
+        headers={"Cache-control": "no-cache"}
+    )
 
 def write_res_log(resp):
     logfile.write("\n- fail: {}\n  time: {}".format(resp.status_code != 200, resp.elapsed))
@@ -59,7 +64,8 @@ def search_with_write_lapsed(l):
 
 class UserBehavior(TaskSet):
     tasks = {
-        index: 2,
+        index: 3,
+        get_article: 2,
         search: 1,
         searchapi: 1,
         search_with_write_lapsed: 0
