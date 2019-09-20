@@ -345,12 +345,12 @@ def __get_linkerd_install_config(env):
             warning_message("Linkerd installation not found.")
             if confirm("Do you want this script to attempt installation?", default=False):
                 try:
-                    output = check_output(["linkerd", "--context", env, "install", "--proxy-auto-inject"])
+                    output = check_output(["linkerd", "--context", env, "install"])
                     return str(output, 'utf-8')
                 except subprocess.CalledProcessError as e:
                     try:
                         info_message("Linkerd seems to already be installed, attempting upgrade.")
-                        output = check_output(["linkerd", "--context", env, "upgrade", "--proxy-auto-inject"])
+                        output = check_output(["linkerd", "--context", env, "upgrade"])
                         return str(output, 'utf-8')
                     except subprocess.CalledProcessError as e:
                         warning_message(
