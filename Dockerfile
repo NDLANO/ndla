@@ -61,7 +61,7 @@ RUN curl -L https://releases.hashicorp.com/terraform/0.12.3/terraform_0.12.3_lin
   chmod +x /usr/bin/terraform
 
 # Install linkerd cli
-RUN curl -L https://github.com/linkerd/linkerd2/releases/download/stable-2.3.0/linkerd2-cli-stable-2.3.0-linux > /usr/bin/linkerd && \
+RUN curl -L https://github.com/linkerd/linkerd2/releases/download/stable-2.5.0/linkerd2-cli-stable-2.5.0-linux > /usr/bin/linkerd && \
     chmod +x /usr/bin/linkerd
 
 # Install sbt
