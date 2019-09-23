@@ -48,9 +48,10 @@ exports.handler = (event, context, callback) => {
 
     // converts the event to a valid JSON object with the sufficient information required
     function parseEvent(logEvent, logGroupName, logStreamName) {
+        const message = JSON.parse(logEvent.message);
         return {
             // remove '\n' character at the end of the event
-            message: logEvent.message.trim(),
+            message: message.log.trim(),
             logGroupName,
             logStreamName,
             timestamp: new Date(logEvent.timestamp).toISOString(),
