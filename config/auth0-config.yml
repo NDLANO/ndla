@@ -1006,6 +1006,7 @@ personal_roles:
       - ***REMOVED***
       - ***REMOVED***
       - ***REMOVED***
+      - ***REMOVED***
 
 rules:
   # Rule keys must be numerical ordered from 1 upwards, and represents the order in which they are evaluated
