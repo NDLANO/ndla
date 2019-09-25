@@ -165,11 +165,14 @@ class Pods(Kubectl):
 
         ret = []
         for item in pods["items"]:
-            containerStatuses = [container["ready"] for container in item["status"].get("containerStatuses")]
+            container_statuses = [container.get("ready", False) for container in
+                                  item.get("status", {}).get("containerStatuses", [])]
             pod_name = item["metadata"]["name"]
+            all_containers_ready = set(container_statuses) == {True}
+
             entry = {
                 "name": pod_name,
-                "ready": reduce(lambda acc, cur: acc and cur, containerStatuses, True)
+                "ready": all_containers_ready
             }
 
             if name and name == pod_name:
