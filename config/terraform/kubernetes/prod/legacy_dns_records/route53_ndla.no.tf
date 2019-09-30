@@ -337,12 +337,36 @@ resource "aws_route53_record" "mycurriculum-ndla-no-CNAME" {
   records = ["revproxy1.ndla.no."]
 }
 
-resource "aws_route53_record" "brukskvalitetsplattform-ndla-no-CNAME" {
+resource "aws_route53_record" "zeit-verify-CNAME" {
   zone_id = var.tld_zone_id
-  name    = "brukskvalitetsplattform.ndla.no."
+  name    = "_now"
+  type    = "TXT"
+  ttl     = "3600"
+  records = ["QmVAZQTUQBQYaRjcMV4u1UWnsz3oodFK3NvHvQDUjmqxRL"]
+}
+
+resource "aws_route53_record" "designmanual-CNAME" {
+  zone_id = var.tld_zone_id
+  name    = "designmanual"
   type    = "CNAME"
   ttl     = "3600"
-  records = ["static.ndla.no."]
+  records = ["alias.zeit.co"]
+}
+
+resource "aws_route53_record" "brukskvalitet-CNAME" {
+  zone_id = var.tld_zone_id
+  name    = "brukskvalitet"
+  type    = "CNAME"
+  ttl     = "3600"
+  records = ["alias.zeit.co"]
+}
+
+resource "aws_route53_record" "brukskvalitetsplattform-ndla-no-CNAME" {
+  zone_id = var.tld_zone_id
+  name    = "brukskvalitetsplattform"
+  type    = "CNAME"
+  ttl     = "3600"
+  records = ["alias.zeit.co"]
 }
 
 resource "aws_route53_record" "www-om-ndla-no-CNAME" {
