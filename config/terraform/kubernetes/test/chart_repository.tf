@@ -64,7 +64,7 @@ POLICY
 
   tags = {
     Customer = "NDLA"
-    Name = "chart-repository.ndla"
+    Name     = "chart-repository.ndla"
   }
 }
 

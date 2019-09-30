@@ -25,7 +25,7 @@ POLICY
 }
 
 resource "aws_iam_role" "release_role" {
-  name = "releaseAccess"
+  name               = "releaseAccess"
   assume_role_policy = <<POLICY
 {
   "Version": "2012-10-17",
@@ -85,5 +85,5 @@ resource "aws_iam_role_policy" "ecr_repo_access_for_release" {
     ]
 }
 POLICY
-  role = aws_iam_role.release_role.name
+  role   = aws_iam_role.release_role.name
 }

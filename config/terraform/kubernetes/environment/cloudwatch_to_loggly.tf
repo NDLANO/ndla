@@ -102,7 +102,7 @@ EOF
 }
 
 resource "aws_iam_role_policy_attachment" "lambda_cloudwatch_full_access" {
-  role = module.cloudwatch_to_loggly.iam_role_name
+  role       = module.cloudwatch_to_loggly.iam_role_name
   policy_arn = aws_iam_policy.cloudwatch_full_access.arn
 }
 

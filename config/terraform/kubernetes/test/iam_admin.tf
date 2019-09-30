@@ -1,15 +1,9 @@
 variable "usernames" {
-  type = list(string)
+  type = set(string)
   default = [
-    "christian.peter",
-    "sebjar",
+    "gv",
     "jonnat",
     "torgeha",
-    "gv",
-    "tale",
-    "ali",
-    "bartek",
-    "katrinewi",
   ]
 }
 
@@ -60,9 +54,9 @@ POLICY
   name = "travisci-assumerole-policy"
 }
 
-resource "aws_iam_user" "users" {
-  count = length(var.usernames)
-  name = var.usernames[count.index]
+resource "aws_iam_user" "iam-users" {
+  for_each = var.usernames
+  name     = each.key
 }
 
 resource "aws_iam_group" "admin" {
@@ -70,14 +64,14 @@ resource "aws_iam_group" "admin" {
 }
 
 resource "aws_iam_group_membership" "admin" {
-  name = "admin"
-  users = aws_iam_user.users.*.name
+  name  = "admin"
+  users = keys(aws_iam_user.iam-users)
   group = aws_iam_group.admin.name
 }
 
 resource "aws_iam_group_policy" "prod_access" {
-  name = "AccessNDLAProd"
-  group = aws_iam_group.admin.id
+  name   = "AccessNDLAProd"
+  group  = aws_iam_group.admin.id
   policy = <<POLICY
 {
     "Version": "2012-10-17",
@@ -108,11 +102,11 @@ POLICY
 }
 
 resource "aws_iam_group_policy_attachment" "admin" {
-group = aws_iam_group.admin.id
-policy_arn = "arn:aws:iam::aws:policy/AdministratorAccess"
+  group      = aws_iam_group.admin.id
+  policy_arn = "arn:aws:iam::aws:policy/AdministratorAccess"
 }
 
 resource "aws_iam_account_alias" "alias" {
-account_alias = "ndlano"
+  account_alias = "ndlano"
 }
 
