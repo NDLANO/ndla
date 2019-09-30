@@ -14,7 +14,7 @@ variable "security_group_id" {
 }
 
 variable "subnet_ids" {
-  type        = "list(string)"
+  type        = list(string)
   description = "A list of VPC subnet ids"
 }
 

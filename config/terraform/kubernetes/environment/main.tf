@@ -39,43 +39,13 @@ locals {
       group    = "system:masters"
     },
     {
-      user_arn = "arn:aws:iam::784120951859:user/christian.peter"
-      username = "christian.peter"
-      group    = "system:masters"
-    },
-    {
       user_arn = "arn:aws:iam::784120951859:user/gv"
       username = "gv"
       group    = "system:masters"
     },
     {
-      user_arn = "arn:aws:iam::784120951859:user/tale"
-      username = "tale"
-      group    = "system:masters"
-    },
-    {
       user_arn = "arn:aws:iam::784120951859:user/torgeha"
       username = "torgeha"
-      group    = "system:masters"
-    },
-    {
-      user_arn = "arn:aws:iam::784120951859:user/sebjar"
-      username = "sebjar"
-      group    = "system:masters"
-    },
-    {
-      user_arn = "arn:aws:iam::784120951859:user/ali"
-      username = "ali"
-      group    = "system:masters"
-    },
-    {
-      user_arn = "arn:aws:iam::784120951859:user/bartek"
-      username = "bartek"
-      group    = "system:masters"
-    },
-    {
-      user_arn = "arn:aws:iam::784120951859:user/katrinewi"
-      username = "katrinewi"
       group    = "system:masters"
     },
     {

@@ -1,7 +1,7 @@
 # A bucket for terraform state files, shared between accounts
 resource "aws_s3_bucket" "terraform_state_files" {
   bucket = "terraform-state-files.ndla"
-  acl = "private"
+  acl    = "private"
   versioning {
     enabled = true
   }
@@ -30,6 +30,6 @@ POLICY
 
   tags {
     Customer = "NDLA"
-    Name = "terraform-state-files.ndla"
+    Name     = "terraform-state-files.ndla"
   }
 }
