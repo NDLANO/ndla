@@ -22,7 +22,6 @@ module "test" {
     article_api_instance_type = "db.t3.micro"
   }
 
-  users                         = aws_iam_user.iam-users
   domain_name                   = local.domain_name
   ingress_domain_name           = local.ingress_domain_name
   dashboard_ingress_domain_name = local.dashboard_ingress_domain_name

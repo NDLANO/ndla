@@ -3,10 +3,6 @@ variable "aws_region" {
   description = "The aws region terraform is targeting"
 }
 
-variable "users" {
-  description = "aws_iam_user's fetched from test environment"
-}
-
 variable "env_name" {
   type        = string
   description = "The name to give the environment"
