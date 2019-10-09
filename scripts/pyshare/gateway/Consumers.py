@@ -41,7 +41,7 @@ class Consumers:
     def __init__(self, env, api_gateway):
         self.env = env
         self.api_gateway = api_gateway
-        self.redis_host = self.__get_redis_host()
+        self.redis_host = self.__get_redis_host() if env != "local" else None
 
     def print_consumers(self, pretty):
         self.api_gateway.wait_for_api_gateway_to_become_available()
@@ -211,17 +211,29 @@ class Consumers:
                 consumer.username, generate_jwt_response.status_code, generate_jwt_response.text))
 
         # Adding rate_limiting for consumer
-        rate_limit_response = self.api_gateway.post("/plugins", {
-            "name": "rate-limiting",
-            "config": {
-                "policy": "redis",
-                "redis_host": self.redis_host,
-                "second": consumer.rate_second,
-                "minute": consumer.rate_minute,
-                "hour": consumer.rate_hour
-            },
-            "consumer": {"id": consumer_id},
-        })
+        if env == "local":
+            rate_limit_response = self.api_gateway.post("/plugins", {
+                "name": "rate-limiting",
+                "config": {
+                    "policy": "local",
+                    "second": consumer.rate_second,
+                    "minute": consumer.rate_minute,
+                    "hour": consumer.rate_hour
+                },
+                "consumer": {"id": consumer_id},
+            })
+        else:
+            rate_limit_response = self.api_gateway.post("/plugins", {
+                "name": "rate-limiting",
+                "config": {
+                    "policy": "redis",
+                    "redis_host": self.redis_host,
+                    "second": consumer.rate_second,
+                    "minute": consumer.rate_minute,
+                    "hour": consumer.rate_hour
+                },
+                "consumer": {"id": consumer_id},
+            })
 
         if not rate_limit_response.status_code == 201:
             raise Exception("Error defining rate-limiting for user {}. Received status {} and response {}".format(
