@@ -792,6 +792,8 @@ personal_roles:
         - concept:write
         - drafts:write
         - drafts:html
+        - drafts:publish
+        - articles:write
         - taxonomy:write
         - taxonomy:admin
         - learningpath:write
@@ -802,6 +804,8 @@ personal_roles:
         - concept:write
         - drafts:write
         - drafts:html
+        - drafts:publish
+        - articles:write
         - taxonomy:write
         - taxonomy:admin
         - learningpath:write
