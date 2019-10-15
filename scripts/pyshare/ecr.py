@@ -31,7 +31,7 @@ class ECR(object):
             "Sid" : "adminAccess",
             "Effect" : "Allow",
             "Principal" : {
-              "AWS": ["arn:aws:iam::{account_id}:root".format(account_id=acc_id) for acc_id in aws_accounts.values()]
+              "AWS": ["arn:aws:iam::{account_id}:root".format(account_id=acc_id) for acc_id in set(aws_accounts.values())]
             },
             "Action" : [ "ecr:GetDownloadUrlForLayer", "ecr:BatchGetImage", "ecr:BatchCheckLayerAvailability", "ecr:DescribeRepositories", "ecr:ListImages", "ecr:DescribeImages" ]
           } ]

@@ -38,6 +38,17 @@ clients:
         - https://explanations-app-prod-863092824.eu-west-1.elb.amazonaws.com/login/success
         - https://explanations-app-prod-863092824.eu-west-1.elb.amazonaws.com/login/silent-callback
         - https://api.ndla.no/static/oauth2-redirect.html
+
+        # ff environment
+        - https://learningpath-frontend.ff.api.ndla.no/login/success
+        - https://learningpath-frontend.ff.api.ndla.no/login/silent-callback
+        - https://stier.ff.api.ndla.no/login/success
+        - https://stier.ff.api.ndla.no/login/silent-callback
+        - https://stier.ff.ndla.no/login/success
+        - https://stier.ff.ndla.no/login/silent-callback
+        - https://ed.ff.ndla.no/login/success
+        - https://ed.ff.ndla.no/login/silent-callback
+        - https://ff.api.ndla.no/static/oauth2-redirect.html
       staging:
         - https://learningpath-frontend.staging.api.ndla.no/login/success
         - https://learningpath-frontend.staging.api.ndla.no/login/silent-callback
@@ -101,6 +112,15 @@ clients:
         - https://explanations-app-prod-863092824.eu-west-1.elb.amazonaws.com
         - https://api.ndla.no
         - https://*.ndla.sh
+
+        # ff environment
+        - https://editorial-frontend.ff.api.ndla.no
+        - https://ed.ff.api.ndla.no
+        - https://learningpath-frontend.ff.api.ndla.no
+        - https://stier.ff.api.ndla.no
+        - https://stier.ff.ndla.no
+        - https://ed.ff.ndla.no
+        - https://ff.api.ndla.no
       staging:
         - https://editorial-frontend.staging.api.ndla.no
         - https://ed.staging.api.ndla.no
@@ -133,6 +153,20 @@ clients:
         - https://editorial-frontend.api.ndla.no/
         - https://editorial-frontend.api.ndla.no/login
         - https://explanations-frontend.api.ndla.no
+
+        # ff environment
+        - https://learningpath-frontend.ff.api.ndla.no/login
+        - https://learningpath-frontend.ff.api.ndla.no/
+        - https://stier.ff.ndla.no/login
+        - https://stier.ff.ndla.no/
+        - https://stier.api.ff.ndla.no/login
+        - https://stier.api.ff.ndla.no/
+        - https://ed.ff.ndla.no/
+        - https://ed.ff.ndla.no/login
+        - https://ed.ff.api.ndla.no/
+        - https://ed.ff.api.ndla.no/login
+        - https://editorial-frontend.ff.api.ndla.no/
+        - https://editorial-frontend.ff.api.ndla.no/login
       staging:
         - https://learningpath-frontend.staging.api.ndla.no/login
         - https://learningpath-frontend.staging.api.ndla.no/
@@ -674,6 +708,7 @@ available_environments:
   - test
   - brukertest
   - staging
+  - ff
   - prod
 
 personal_roles:

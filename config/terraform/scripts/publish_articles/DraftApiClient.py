@@ -6,6 +6,7 @@ draft_api_host = os.environ.get("DRAFT_API_HOST", "draft-api.ndla-local")
 env = os.environ.get("NDLA_ENVIRONMENT")
 auth0_host = {
     'prod': 'ndla.eu.auth0.com',
+    'ff': 'ndla.eu.auth0.com',
     'staging': 'ndla-staging.eu.auth0.com',
 }.get(env, 'ndla-test.eu.auth0.com')
 

@@ -36,7 +36,7 @@ from .s3 import S3
 from base64 import b64decode
 from .ecr import ECR
 from .ssh_utils import NDLASSHTunnel, get_running_ec2_instances, format_server_list, PortForward
-from .Terraform import TerraformOutput, TerraformWorkspace
+from .Terraform import TerraformOutput
 from . import grafana
 from . import docker_version
 from .kubectl import Secrets as K8SSecrets, ConfigMaps, Pods, Kubectl
@@ -106,12 +106,8 @@ def _handle_domain(env_name, action, dns_name=None):
         milestone_message('Did {} the dns-name {} in prod-dns'.format(action, dns_name))
 
 
-def _get_terraform_dir(environment):
-    return os.path.join(settings.terraform_env_dir(environment), environment)
-
-
 def _initialize_local_state(env_name):
-    with cd(_get_terraform_dir(env_name), verbose=True):
+    with cd(settings.terraform_env_dir(env_name), verbose=True):
         call(["terraform", "init"])
 
 
@@ -145,7 +141,7 @@ def _call_terraform_on_env(command, env_name, new_components, skip_terraform=Fal
             warning_message("Skipping terraform execution...")
             return_code = 0
         else:
-            with cd(_get_terraform_dir(env_name), verbose=True):
+            with cd(settings.terraform_env_dir(env_name), verbose=True):
                 call(shlex.split("terraform get"))
                 return_code = call(shlex.split(f"terraform {command}"))
 
@@ -174,13 +170,27 @@ def _make_initial_chart_deployments(env):
 
     skip_for_all = [settings.specific_env_deployments[e] for e in settings.specific_env_deployments]
     skip_for_all_flat = set([x for y in skip_for_all for x in y])
-    skip_in_env = [x for x in skip_for_all_flat if x not in settings.specific_env_deployments.get(env, [])]
+    blacklisted_in_env = settings.blacklisted_deployments.get(env, [])
+    skip_in_env = set(
+        [x for x in skip_for_all_flat if x not in settings.specific_env_deployments.get(env, [])] + blacklisted_in_env
+    )
 
-    deployed = Helm(env).list()
+    helm_cli = Helm(env)
+    deployed = helm_cli.list()
     deployed_charts = list(map(lambda c: "-".join(c.get("Chart").split("-")[:-1]), deployed))
 
     all_charts = map(lambda path: os.path.basename(path), glob(os.path.join(settings.charts_path, "*")))
     not_deployed = [x for x in all_charts if x not in deployed_charts and x not in skip_in_env]
+
+    deployed_blacklisted = [chart for chart in deployed if
+                            "-".join(chart.get('Chart').split('-')[:-1]) in blacklisted_in_env]
+    if deployed_blacklisted:
+        warning_message(
+            "Found blacklisted deployments in environment '{}': '{}'".format(env, "', '".join(deployed_blacklisted)))
+        if confirm("Do you want this script to attempt purging the releases?", default=False):
+            for chart in deployed_blacklisted:
+                if not helm_cli.purge_release_name(chart.get('Name')):
+                    error_message(f"Purging {chart.get('Chart')} failed...")
 
     if not_deployed:
         warning_message("Found not deployed charts in environment '{}': '{}'".format(env, "', '".join(not_deployed)))
