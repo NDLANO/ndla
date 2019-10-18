@@ -3,8 +3,8 @@ locals {
   aws_region = "eu-west-1"
 
   domain_name                   = "${local.env_name}.api.ndla.no"
-  ingress_domain_name           = ""
-  dashboard_ingress_domain_name = ""
+  ingress_domain_name           = "ada2601b7ef2511e99b220a9bf7678df-628452150.eu-west-1.elb.amazonaws.com"
+  dashboard_ingress_domain_name = "ad5e01948ef2311e99b220a9bf7678df-1682241310.eu-west-1.elb.amazonaws.com"
 
   spot_price                    = "0.0456"
   instance_type                 = "t3.medium"
