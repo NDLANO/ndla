@@ -73,6 +73,10 @@ def get_required_repositories():
         HelmRepositoryInfo(
             "jetstack", "https://charts.jetstack.io",
             description="Used for ndla-cert-manager dependency."
+        ),
+        HelmRepositoryInfo(
+            "incubator", "https://kubernetes-charts-incubator.storage.googleapis.com",
+            description="Used for fluentd-cloudwatch"
         )
     ]
 
