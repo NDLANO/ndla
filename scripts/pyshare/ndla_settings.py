@@ -97,7 +97,8 @@ blacklisted_deployments = {
         "ndla-frontend",
         "listing-api",
         "listing-frontend",
-        "article-import"
+        "article-import",
+        "learningpath-frontend"
     ]
 }
 
