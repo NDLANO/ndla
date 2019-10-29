@@ -54,8 +54,6 @@ def _generate_lambda_function_zip_files(env_name):
         with cd(rds_cloudwatch_path):
             call("pip install -r requirements.txt -t .".split(" "))
         make_archive(rds_cloudwatch_path, "zip", rds_cloudwatch_path)
-        loggly_cloudwatch_path = "cloudwatch_logs_to_loggly"
-        make_archive(loggly_cloudwatch_path, "zip", loggly_cloudwatch_path)
 
     with cd(settings.config_path + "/terraform/scripts"):
         pdf_path = "pdf"
