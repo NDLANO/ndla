@@ -1,10 +1,10 @@
 locals {
-  env_name   = "brukertest"
+  env_name   = "ff"
   aws_region = "eu-west-1"
 
   domain_name                   = "${local.env_name}.api.ndla.no"
-  ingress_domain_name           = "ae9d6f545715511e9816f0661ffbebb7-1616799532.eu-west-1.elb.amazonaws.com"
-  dashboard_ingress_domain_name = "a5bdf7548d87311e98ecf0aebbef1a60-212513781.eu-west-1.elb.amazonaws.com"
+  ingress_domain_name           = "ada2601b7ef2511e99b220a9bf7678df-628452150.eu-west-1.elb.amazonaws.com"
+  dashboard_ingress_domain_name = "ad5e01948ef2311e99b220a9bf7678df-1682241310.eu-west-1.elb.amazonaws.com"
 
   spot_price                    = "0.0456"
   instance_type                 = "t3.medium"
@@ -13,14 +13,10 @@ locals {
   min_worker_instances          = 3
 }
 
-module "brukertest" {
+module "ff" {
   source     = "../environment"
   env_name   = local.env_name
   aws_region = local.aws_region
-
-  db_components = {
-    article_api_instance_type = "db.t3.micro"
-  }
 
   domain_name                   = local.domain_name
   ingress_domain_name           = local.ingress_domain_name

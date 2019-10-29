@@ -107,6 +107,14 @@ class Helm:
 
         return repos
 
+    def purge_release_name(self, release_name):
+        cmd = self.__build_command(f"delete --purge {release_name}")
+
+        p = self._execute_command(cmd, hide_output=False)
+        if p.wait() != 0:
+            return False
+        return True
+
     def add_repositories_if_missing(self, quiet=False):
         if self.env == local_environment:
             return

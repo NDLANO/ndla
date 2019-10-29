@@ -83,6 +83,13 @@ def _deploy_to_server(component_info, skip_pact_verification):
         error_message("Environment is not correctly set up. Cant deploy")
         return
 
+    if component_info.component_name in settings.blacklisted_deployments.get(component_info.environment, []):
+        error_message(
+            "The following components are blacklisted in environment: '{}': [{}]".format(
+                component_info.environment,
+                ", ".join(settings.blacklisted_deployments.get(component_info.environment))))
+        return
+
     _validate_branch(component_info)
 
     component_version = component_info.tag

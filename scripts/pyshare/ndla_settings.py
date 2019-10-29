@@ -8,6 +8,7 @@ import logging
 
 aws_accounts = {
     'prod': 950645517739,
+    'ff': 950645517739,
     'staging': 360689109834,
     'test': 784120951859
 }
@@ -36,7 +37,7 @@ chart_museum_url = "https://charts.test.api.ndla.no"
 
 
 def terraform_env_dir(env):
-    return os.path.join(config_path, "terraform/kubernetes") if config_path is not None else None
+    return os.path.join(config_path, "terraform/kubernetes", env) if config_path is not None else None
 
 
 batch_path = os.path.join(config_path, "batch") if config_path is not None else None
@@ -45,6 +46,7 @@ snapshot_tag = "SNAPSHOT"
 latest_tag = "latest"
 local_environment = "local"
 production_environment = "prod"
+ff_environment = "ff"
 ndla_allowed_hosts = ["*.ndla.no", "api-gateway.ndla-local", "api-gateway"]
 local_allowed_hosts = ["localhost", "local.ndla.no", "api-gateway.ndla-local", "api-gateway"]
 route53_top_domain = "api.ndla.no."
@@ -89,6 +91,17 @@ common_configmap_name = "common"  # a configmap containing configuration common 
 # If a chart appears in this dictionary it will only be (initially) deployed in the environment it is specified under.
 specific_env_deployments = {"test": ["ndla-chartmuseum"]}
 
+# If a chart appears in this dictionary, deployment will be refused in the environment it is specified under.
+blacklisted_deployments = {
+    "ff": [
+        "ndla-frontend",
+        "listing-api",
+        "listing-frontend",
+        "article-import",
+        "learningpath-frontend"
+    ]
+}
+
 
 def ndla_frontend_host(env):
     return "ndla.no" if env == "prod" else "www.{}.api.ndla.no".format(env)
@@ -103,7 +116,7 @@ def aws_spole_batch_job_que_name(env):
 
 
 def import_client_creds(env):
-    if env == "prod":
+    if env == "prod" or env == "ff":
         return "***REMOVED***", "***REMOVED***"
     elif env == "staging":
         return "***REMOVED***", "***REMOVED***"

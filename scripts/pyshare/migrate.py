@@ -26,7 +26,7 @@ def main(main_args):
             description="Script performing migration related tasks. From old aws environments to k8s environments.",
             epilog="""Examples: 
             $ {prog} lock test -c audio-api -c image-api # Will lock databases for audio-api and image-api in test environment.
-            $ {prog} db test brukertest -c audio-api -c image-api # Will migrate databases for audio-api and image-api from test to brukertest.
+            $ {prog} db test ff -c audio-api -c image-api # Will migrate databases for audio-api and image-api from test to ff.
             """.format(prog=prog),
             formatter_class=argparse.RawDescriptionHelpFormatter
         )
