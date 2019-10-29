@@ -145,9 +145,9 @@ This just needs exist on your PATH.
 
   You can use `kubectl config view --raw` to combine these into one file by doing (After creating kube folder: `mkdir ~/.kube`).
 
-  Ex for `test`,`brukertest`,`staging` and `prod` environments:
+  Ex for `test`,`staging`,`ff` and `prod` environments:
   ```
-  KUBECONFIG=$NDLA_DEPLOY/config/terraform/kubernetes/test/kubeconfig_test-eks-cluster:$NDLA_DEPLOY/config/terraform/kubernetes/brukertest/kubeconfig_brukertest-eks-cluster:$NDLA_DEPLOY/config/terraform/kubernetes/staging/kubeconfig_staging-eks-cluster:$NDLA_DEPLOY/config/terraform/kubernetes/prod/kubeconfig_prod-eks-cluster kubectl config view --raw > ~/.kube/config
+  KUBECONFIG=$NDLA_DEPLOY/config/terraform/kubernetes/test/kubeconfig_test-eks-cluster:$NDLA_DEPLOY/config/terraform/kubernetes/ff/kubeconfig_ff-eks-cluster:$NDLA_DEPLOY/config/terraform/kubernetes/staging/kubeconfig_staging-eks-cluster:$NDLA_DEPLOY/config/terraform/kubernetes/prod/kubeconfig_prod-eks-cluster kubectl config view --raw > ~/.kube/config
   ```
 </details>
 
