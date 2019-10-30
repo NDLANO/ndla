@@ -73,63 +73,6 @@ def _create_new_release_directory():
     return release_dir
 
 
-def old__prepare_release(component, component_dir, release_name):
-    release_file_name = "{}/{}.zip".format(component, release_name)
-
-    if S3(settings.s3_bucket_codedeploy_name).file_exists(release_file_name):
-        fail_with_message(
-            "A version with the same git hash has already been released. In order to avoid rollback-collisions every "
-            "release has to have a unique name and thus only one release pr. git-hash")
-
-    release_dir = _create_new_release_directory()
-    return_code = 0
-    with cd(component_dir):
-        milestone_message("Building component {}".format(component))
-
-        if not _image_exists_locally(f"ndla/{component}:{release_name}"):
-            return_code += subprocess.call(
-                shlex.split("./build.sh {}".format(release_name)))  # Commit id of HEAD as tag
-        else:
-            info_message("Image has already been built, skipping build step.")
-
-        return_code += subprocess.call(
-            shlex.split("docker save -o {}/image.tar ndla/{}:{}".format(release_dir, component, release_name)))
-        return_code += subprocess.call(shlex.split("gzip -f {}/image.tar".format(release_dir)))
-
-        with open("{}/deploy_environment.env".format(release_dir), "w") as f:
-            f.write("TAG=%s\n" % release_name)
-            f.write("COMPONENT_NAME=%s\n" % component)
-
-        return_code += subprocess.call(shlex.split(
-            "cp {}.yml {}/docker-compose.yml".format(os.path.join(settings.remote_docker_config_folder, component),
-                                                     release_dir)))
-        return_code += subprocess.call(shlex.split(
-            "cp {}/standard-component.yml {}/standard-component.yml".format(settings.remote_docker_config_folder,
-                                                                            release_dir)))
-
-    if return_code != 0:
-        subprocess.call(shlex.split("rm -rf {}".format(release_dir)))
-        raise Exception("Failed to build release!")
-
-    return release_dir
-
-
-def old__upload_release_to_s3(release_dir, release_name, branch_name):
-    tf = tempfile.TemporaryFile("w+b")
-
-    with ZipFile(tf, "w", allowZip64=True) as zf, cd(release_dir):
-        for dirname, subdirs, files in os.walk("./"):
-            zf.write(dirname)
-            for filename in files:
-                zf.write(os.path.join(dirname, filename))
-
-    tf.seek(0)
-
-    with AWSClient("test") as client:
-        client.s3.put_object(Bucket=settings.s3_bucket_codedeploy_name, Key=release_name, Body=tf,
-                             Metadata={"branch": branch_name})
-
-
 def _prepare_migration_api_release(component, component_dir, release_name):
     release_file_name = "{}/{}.zip".format(component, release_name)
 

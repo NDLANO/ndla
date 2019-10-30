@@ -24,6 +24,7 @@ import difflib
 from .ndla_settings import runtime_env, logger
 from . import ndla_settings as settings
 
+
 def get_local_bind_port(component):
     with open(settings.local_docker_config_file, 'r') as stream:
         yamlcontent = yaml.load(stream)
@@ -76,11 +77,6 @@ def get_all_local_components():
     return list(components_config["services"].keys())
 
 
-def get_all_aws_components():
-    return [name.partition(".")[0] for name in os.listdir(settings.remote_docker_config_folder) if
-            not name in ['standard-component.yml', 'migration-api.yml']]
-
-
 def get_component_in_current_dir():
     curdir = os.getcwd()
     containingdir = os.path.dirname(curdir)
@@ -120,6 +116,7 @@ def run_local(command, env_vars=None, print_stderr=False):
     print(output)
     return output
 
+
 # host_string with format user@host:port
 def run_remote(command, host_string):
     with Connection(host_string) as c:
@@ -129,8 +126,10 @@ def run_remote(command, host_string):
 def password_with_length(length):
     return ''.join(random.choice(string.ascii_letters + string.digits) for _ in list(range(length)))
 
+
 def random_string(length):
     return password_with_length(length)
+
 
 def fail_with_message(message):
     print(colored(">>> {}".format(message), "red"))
@@ -168,9 +167,9 @@ def info_message(message, bold=False):
 
 def print_json(message, verbose):
     if verbose:
-        print (json.dumps(message, indent=2, separators=(',', ': ')))
+        print(json.dumps(message, indent=2, separators=(',', ': ')))
     else:
-        print (json.dumps(message))
+        print(json.dumps(message))
 
 
 class cd:
@@ -235,16 +234,19 @@ class ProgressReport:
     def __str__(self):
         duration = time() - self.__start
         tempo = self.__items_processed / duration
-        estimate = datetime.datetime.now() + datetime.timedelta(seconds=((self.__total_num_items - self.__items_processed) / tempo))
+        estimate = datetime.datetime.now() + datetime.timedelta(
+            seconds=((self.__total_num_items - self.__items_processed) / tempo))
 
         if self.__finished():
-            return "Imported {} items in {:.1f} seconds. Finished on {}".format(self.__total_num_items, duration, datetime.datetime.now())
+            return "Imported {} items in {:.1f} seconds. Finished on {}".format(self.__total_num_items, duration,
+                                                                                datetime.datetime.now())
 
-        return "Imported {}/{} items in {:.1f} seconds. {:.2f} items per second. Estimated end time is {}".format(self.__items_processed,
-                                                                                                                  self.__total_num_items,
-                                                                                                                  duration,
-                                                                                                                  tempo,
-                                                                                                                  estimate)
+        return "Imported {}/{} items in {:.1f} seconds. {:.2f} items per second. Estimated end time is {}".format(
+            self.__items_processed,
+            self.__total_num_items,
+            duration,
+            tempo,
+            estimate)
 
 
 # Make the user select a number in the range start-end.
@@ -298,7 +300,7 @@ def read_csv_file(filename):
 
 
 def get_ndla_source_host(env):
-    return "red.ndla.no" # all environments uses red as source
+    return "red.ndla.no"  # all environments uses red as source
 
 
 # prints a bullet list to stream from a list.
@@ -319,10 +321,12 @@ def print_bullet_list(lst, stream=sys.stdout, bullet_string="* ", depth=0):
         bullet_point = "{indent}{bullet}{data}".format(indent=" " * (depth * 4), bullet=bullet_string, data=ent)
         print(bullet_point, file=stream)
 
+
 def confirm(msg, default=False):
     default_str = "Y/n" if default else "y/N"
     res = input("{msg} [{default}]: ".format(msg=msg, default=default_str)).lower()
     return res == "yes" or res == "y" or res == "" and default
+
 
 def verify_env_variables_are_set():
     """Validates that necessary environment variables are set"""
@@ -359,6 +363,7 @@ def environment_is_correctly_set_up():
 
     return not (is_missing_env_vars or is_missing_programs or is_missing_helm_plugins)
 
+
 def unified_diff(before, after, filename):
     diff = difflib.unified_diff(before, after, fromfile=filename, tofile=filename)
     for line in diff:
@@ -370,5 +375,3 @@ def unified_diff(before, after, filename):
             yield colored(line, "blue")
         else:
             yield line
-
-

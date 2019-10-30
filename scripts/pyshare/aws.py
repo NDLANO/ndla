@@ -124,11 +124,6 @@ def _call_terraform_on_env(command, env_name, new_components, skip_terraform=Fal
     with AWSClient(env_name) as client:
         _initialize_local_state(env_name)
 
-        if command != 'apply':
-            new_components = []
-        else:
-            new_components = _massage_new_components_list(client, env_name, new_components)
-
         # TODO
         # old_dns_name = ''
         # if command == 'destroy':
