@@ -18,6 +18,7 @@ from termcolor import colored
 from time import time
 from shutil import make_archive, copytree, copy, rmtree, which
 from subprocess import call, Popen, PIPE, STDOUT
+import subprocess
 from fabric.connection import Connection
 import difflib
 
@@ -76,6 +77,8 @@ def get_all_local_components():
     components_config = yaml.load(open(settings.local_docker_config_file, "r"))
     return list(components_config["services"].keys())
 
+def get_all_chart_components():
+    return next(os.walk(settings.charts_path))[1]
 
 def get_component_in_current_dir():
     curdir = os.getcwd()
@@ -109,12 +112,15 @@ def generate_batch_zip(paths_file, zip_target):
 def run_local(command, env_vars=None, print_stderr=False):
     if not env_vars:
         env_vars = {}
-    stderr_pipe = STDOUT if print_stderr else PIPE
-    proc = Popen(shlex.split(command), stdout=PIPE, stderr=stderr_pipe, env={**os.environ, **env_vars})
+    proc = Popen(shlex.split(command), stdout=PIPE, stderr=PIPE, env={**os.environ, **env_vars})
+    out, err = proc.communicate()
+    out, err = (str(out, 'utf-8'), str(err, 'utf-8'))
 
-    output = proc.stdout.read().decode("utf-8")
-    print(output)
-    return output
+    if out:
+        print(out)
+    if print_stderr:
+        print(err)
+    return proc.returncode
 
 
 # host_string with format user@host:port
