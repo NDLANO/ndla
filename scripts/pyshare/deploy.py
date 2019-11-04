@@ -11,15 +11,19 @@ import sys
 import tabulate
 import json
 import time
+import docker
 
 from .s3 import S3
+from base64 import b64decode
 from .ndla_boto3 import AWSClient
+from .ecr import ECR
 from . import ndla_settings as settings
 from .componentinfo import ComponentInfo, get_repoless_component
 from .pacts.CanIDeploy import is_verified, is_pacticipant
 from .pacts.PactBroker import PactBroker
 from .helm import Helm, get_branch_of_component
 from .ndla_utils import \
+    get_all_chart_components, \
     get_all_local_components, \
     milestone_message, \
     warning_message, \
@@ -139,35 +143,40 @@ def _build_snapshot_component(component_info):
     return {tag_key: component_info.tag}
 
 
-def _fetch_released_component(key):
-    destination_file_path = "/tmp/%s" % key
-    destination_directory_path = os.path.dirname(destination_file_path)
+def _pull_docker_image(image_name, tag):
+    cli = docker.from_env()
+    image = "ndla/{}:{}".format(image_name, tag)
+    repo_url = "{account_id}.dkr.ecr.eu-central-1.amazonaws.com/{image}".format(
+        account_id=settings.aws_accounts["prod"], image=image)
 
-    if not os.path.exists(destination_directory_path):
-        os.makedirs(destination_directory_path)
+    auth_token = ECR().get_login_token()
+    username, password = b64decode(auth_token["authorizationToken"]).decode("utf-8").split(":")
+    auth_config = {
+        "username": username,
+        "password": password,
+        "registry": auth_token["proxyEndpoint"]
+    }
 
-    if not os.path.isfile(destination_file_path):
-        milestone_message("Fetching release %s" % key)
-        S3(settings.s3_bucket_codedeploy_name).download_file(key, destination_file_path)
+    info_message("Pulling docker image '{}'".format(repo_url))
+    info_message("This might take some time...")
+    pulled_image = cli.images.pull(repo_url, auth_config=auth_config)
 
-    image_name = "image.tar.gz"
-    with cd(destination_directory_path), ZipFile(destination_file_path) as zip:
-        zip.extract(image_name)
+    pulled_image.tag(image)
 
-    return os.path.join(destination_directory_path, image_name)
+    if pulled_image:
+        milestone_message("Docker image '{}' pulled successfully...".format(repo_url))
 
 
 def _fetch_and_load_component(component_info):
-    key = "{}/{}.zip".format(component_info.component_name, component_info.tag)
     if component_info.is_latest_tag():
-        key = component_info.get_latest_release_key()
+        version = component_info.get_latest_release_key()
+    else:
+        version = component_info.tag
 
-    file_name = _fetch_released_component(key)
-    run_local("docker load -i %s" % file_name)
+    _pull_docker_image(component_info.component_name, version)
 
-    component_name, tag = re.search('^(.*)/(.*).zip$', key).groups()
-    tag_key = "%s_TAG" % component_name.upper().replace("-", "_")
-    return {tag_key: tag}
+    tag_key = "%s_TAG" % component_info.component_name.upper().replace("-", "_")
+    return {tag_key: version}
 
 
 def _fetch_and_load_all_components():
@@ -185,7 +194,8 @@ def _deploy_to_local(component_info):
     if component_info.is_full_deployment():
         env_vars = _fetch_and_load_all_components()
         run_local("docker-compose -f {} stop".format(component_info.all_compose_file), env_vars)
-        run_local("docker-compose -f {} up -d".format(component_info.all_compose_file), env_vars)
+        if run_local("docker-compose -f {} up -d".format(component_info.all_compose_file), env_vars):
+            milestone_message("Successfully deployed all components")
         return
 
     if component_info.is_ndla_component():
@@ -196,10 +206,21 @@ def _deploy_to_local(component_info):
     else:
         env_vars = {}
 
-    run_local("docker-compose -f {} stop {}".format(component_info.all_compose_file, component_info.component_name),
-              env_vars)
-    run_local("docker-compose -f {} up -d --no-deps {}".format(component_info.all_compose_file,
-                                                               component_info.component_name), env_vars)
+    run_local(
+        "docker-compose -f {} stop {}".format(
+            component_info.all_compose_file,
+            component_info.component_name
+        ), env_vars
+    )
+    up_return_code = run_local(
+        "docker-compose -f {} up -d --no-deps {}".format(
+            component_info.all_compose_file,
+            component_info.component_name
+        ), env_vars
+    )
+
+    if up_return_code == 0:
+        milestone_message("Successfully deployed {}".format(component_info))
 
 
 def send_ndla_slack_message(component_info):
