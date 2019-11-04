@@ -29,7 +29,7 @@ from .database import Database
 from .deploy import deploy
 from .ndla_boto3 import AWSClient
 from .ndla_utils import milestone_message, env_folders, autocomplete, fail_with_message, \
-    warning_message, password_with_length, error_message, cd, get_all_aws_components, \
+    warning_message, password_with_length, error_message, cd, get_all_chart_components, \
     get_selection, check_deploy_branch, info_message, generate_batch_zip, confirm, verify_env_variables_are_set, \
     environment_is_correctly_set_up
 from .s3 import S3
@@ -198,94 +198,6 @@ def _make_initial_chart_deployments(env):
                             "\tIf you to ignore a chart for deploy every time this script is ran, it should be added to the settings.")
     else:
         info_message("All charts has a deployment.")
-
-
-def _massage_new_components_list(aws_client, env_name, new_components):
-    calculated_new_components = new_components
-
-    if 'all' in calculated_new_components:
-        calculated_new_components = get_all_aws_components()
-    calculated_new_components = _filter_component_list(aws_client, calculated_new_components, env_name)
-
-    return calculated_new_components
-
-
-def _filter_component_list(aws_client, components, env_name):
-    applications = aws_client.codedeploy.list_applications()['applications']
-    filtered_components = []
-    for component in components:
-        component_name = component.replace("ndla/", "")
-        application_name = env_name + '.' + component_name
-        if application_name in applications:
-            dep_groups = aws_client.codedeploy.list_deployment_groups(
-                applicationName=application_name)['deploymentGroups']
-            if dep_groups:
-                deployment_ids = \
-                    aws_client.codedeploy.list_deployments(applicationName=application_name,
-                                                           deploymentGroupName=dep_groups[0],
-                                                           includeOnlyStatuses=['Created', 'Queued', 'InProgress',
-                                                                                'Succeeded'])['deployments']
-                if deployment_ids:
-                    deployments = aws_client.codedeploy.batch_get_deployments(deploymentIds=deployment_ids)
-                    dep_statuses = list(set([x['status'] for x in deployments['deploymentsInfo']]))
-                    warning_message(
-                        "Deployment(s) with status(es) {} found for {}. Not doing any initial deployments for it.".format(
-                            dep_statuses, component))
-                    continue
-        filtered_components.append(component_name)
-    return filtered_components
-
-
-def _verify_elb_healthchecks(aws_client, env_name):
-    info_message("\nVerifying all components in environment {} have ELB health checks".format(env_name), bold=True)
-    auto_scaling_data = aws_client.autoscaling.describe_auto_scaling_groups()['AutoScalingGroups']
-    env_auto_scaling_data = [x for x in auto_scaling_data if _env_tag(x['Tags'], env_name)]
-    for auto_scaling_group in env_auto_scaling_data:
-        if not auto_scaling_group['HealthCheckType'] == 'ELB':
-            fail_with_message(
-                "Autoscaling group with name {} doesn't have ELB health check (it has {}). Can't handle that.\nAborting...".format(
-                    auto_scaling_group['AutoScalingGroupName'], auto_scaling_group['HealthCheckType']))
-    milestone_message("All autoscaling groups in environment {} are set up with ELB health checks".format(env_name))
-
-
-def _env_tag(tags, env_name):
-    for tag in tags:
-        if tag['Key'] == 'Environment' and tag['Value'] == env_name:
-            return True
-    return False
-
-
-def _make_initial_deploys(aws_client, env_name, components):
-    info_message("\nMaking initial deployments for {}".format(components), bold=True)
-    applications = aws_client.codedeploy.list_applications()['applications']
-    for component in components:
-        component_name = component.replace("ndla/", "")
-        application_name = env_name + '.' + component_name
-        autoscaling_group_name = env_name + "-" + component_name
-        if application_name in applications:
-            milestone_message("Deploying component {} in environment {}".format(component, env_name))
-            deploy(ComponentInfo(env_name, component, 'latest'))
-            milestone_message(
-                "Enabling ELB-healthcheck for component {} in environment {}".format(component, env_name))
-            autoscaling_data = aws_client.autoscaling.describe_auto_scaling_groups(
-                AutoScalingGroupNames=[autoscaling_group_name])
-            aws_client.autoscaling.update_auto_scaling_group(AutoScalingGroupName=autoscaling_group_name,
-                                                             HealthCheckType='ELB',
-                                                             HealthCheckGracePeriod=
-                                                             autoscaling_data['AutoScalingGroups'][0][
-                                                                 'HealthCheckGracePeriod'])
-        else:
-            elbs = aws_client.elb.describe_load_balancers()['LoadBalancerDescriptions']
-            elb_names = [x['LoadBalancerName'] for x in elbs]
-            if application_name in elb_names:
-                fail_with_message(
-                    "Could not find described component {} in application list for environment {} {}."
-                    "\nBut ELB named {} is found... Something is wrong."
-                    "\nAborting...".format(component_name, env_name, applications, application_name))
-            else:
-                warning_message(
-                    "Could not find described component {} in application list for environment {} {}. No ELB named {} found in list of ELB's either {}... Continuing...".format(
-                        component_name, env_name, applications, application_name, elb_names))
 
 
 def _print_accountinfo(aws_client, env_name):
@@ -482,7 +394,7 @@ def _validate_args(args, available_commands):
             fail_with_message(
                 "Invalid component list: {}. If using 'all' it must be the only item.".format(args.components))
     else:
-        available_components = get_all_aws_components()
+        available_components = get_all_chart_components()
         for component in args.components:
             if component not in available_components:
                 fail_with_message(
@@ -562,7 +474,7 @@ def _get_container_versions(env, with_commit_message, release_date, components):
 def main(main_args):
     available_commands = ['plan', 'apply', 'refresh', 'destroy', 'killserver', 'versions', 'assumerole']
     available_envs = _remote_env_folders()
-    components = get_all_aws_components()
+    components = get_all_chart_components()
 
     def parse_args(args):
         prog = "ndla aws"

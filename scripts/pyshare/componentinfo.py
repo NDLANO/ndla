@@ -58,14 +58,15 @@ def cert_manager_pre_deploy(environment):
     # cert-manager needs a few manual changes before deployment
     # https://docs.cert-manager.io/en/latest/getting-started/install/kubernetes.html
     ctl = Kubectl(environment)
-    ctl.execute_raw("apply -f https://raw.githubusercontent.com/jetstack/cert-manager/release-0.8/deploy/manifests/00-crds.yaml")
+    ctl.execute_raw(
+        "apply -f https://raw.githubusercontent.com/jetstack/cert-manager/release-0.8/deploy/manifests/00-crds.yaml")
 
     # Create cert-manager namespace
     ctl.apply({
         "apiVersion": "v1",
         "kind": "Namespace",
         "metadata": {
-            "labels": { "certmanager.k8s.io/disable-validation": "true" },
+            "labels": {"certmanager.k8s.io/disable-validation": "true"},
             "name": "cert-manager"
         }
     })
@@ -73,16 +74,22 @@ def cert_manager_pre_deploy(environment):
 
 def get_repoless_components():
     return [
-    RepolessComponent("cronjob-index-search-api", dockerfile_path=os.path.join(settings.config_path, "terraform", "scripts", "index_searchapi")),
-    RepolessComponent("cronjob-publish-articles", dockerfile_path=os.path.join(settings.config_path, "terraform", "scripts", "publish_articles")),
-    RepolessComponent("cronjob-sitemap", dockerfile_path=os.path.join(settings.config_path, "terraform", "scripts", "sitemap"), build_context=os.path.join(settings.ndla_deploy_path)),
-    RepolessComponent("prometheus-adapter"),
-    RepolessComponent("ndla-cert-manager", namespace="cert-manager", pre_deploy_function=cert_manager_pre_deploy),
-    RepolessComponent("ndla-fluentd-cloudwatch"),
-    RepolessComponent("ndla-metrics-server"),
-    RepolessComponent("ndla-ingress"),
-    RepolessComponent("linkerd-dashboard-ingress", namespace="linkerd")
-]
+        RepolessComponent("cronjob-index-search-api",
+                          dockerfile_path=os.path.join(settings.config_path, "terraform", "scripts",
+                                                       "index_searchapi")),
+        RepolessComponent("cronjob-publish-articles",
+                          dockerfile_path=os.path.join(settings.config_path, "terraform", "scripts",
+                                                       "publish_articles")),
+        RepolessComponent("cronjob-sitemap",
+                          dockerfile_path=os.path.join(settings.config_path, "terraform", "scripts", "sitemap"),
+                          build_context=os.path.join(settings.ndla_deploy_path)),
+        RepolessComponent("prometheus-adapter"),
+        RepolessComponent("ndla-cert-manager", namespace="cert-manager", pre_deploy_function=cert_manager_pre_deploy),
+        RepolessComponent("ndla-fluentd-cloudwatch"),
+        RepolessComponent("ndla-metrics-server"),
+        RepolessComponent("ndla-ingress"),
+        RepolessComponent("linkerd-dashboard-ingress", namespace="linkerd")
+    ]
 
 
 class ComponentInfo(object):
@@ -105,6 +112,9 @@ class ComponentInfo(object):
 
         elif not self.is_production_env():
             return self._get_latest_tag()
+
+    def __str__(self):
+        return "{}:{}".format(self.component_name, self.tag)
 
     @property
     def environment(self):
