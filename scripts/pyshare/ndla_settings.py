@@ -94,11 +94,9 @@ specific_env_deployments = {"test": ["ndla-chartmuseum"]}
 # If a chart appears in this dictionary, deployment will be refused in the environment it is specified under.
 blacklisted_deployments = {
     "ff": [
-        "ndla-frontend",
         "listing-api",
         "listing-frontend",
         "article-import",
-        "learningpath-frontend"
     ]
 }
 
