@@ -15,8 +15,7 @@ locals {
     "--system-reserved=\"cpu=500m,memory=1Gi\"",
     "--kube-reserved=\"cpu=1000m,memory=1Gi\"",
     "--kube-reserved-cgroup=/kube.slice",
-    "--system-reserved-cgroup=/system.slice",
-    "--enforce-node-allocatable=pods,kube-reserved,system-reserved"
+    "--system-reserved-cgroup=/system.slice"
   ])
 }
 

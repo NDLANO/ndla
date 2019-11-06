@@ -111,7 +111,7 @@ def _initialize_local_state(env_name):
         call(["terraform", "init"])
 
 
-def _call_terraform_on_env(command, env_name, new_components, skip_terraform=False):
+def _call_terraform_on_env(command, env_name, new_components, skip_terraform=False, only_terraform=False):
     if not environment_is_correctly_set_up():
         error_message("Environment is not correctly set up. Bailing out")
         return
@@ -143,7 +143,7 @@ def _call_terraform_on_env(command, env_name, new_components, skip_terraform=Fal
         if return_code != 0:
             fail_with_message("Terraform terminated with non-zero exit-code.")
 
-        if command == "apply":
+        if command == "apply" and not only_terraform:
             _setup_servicemesh(env_name)
             db_secrets = _prepare_databases(env_name)
             _prepare_secrets(env_name, db_secrets, None)
@@ -507,6 +507,10 @@ def main(main_args):
                             help="Skip terraform execution for {prog} apply <env>.\n"
                                  "Useful for debugging commands ran after terraform apply.".format(prog=prog),
                             action="store_true")
+        parser.add_argument("--only-terraform", "-t",
+                            help="Execute only terraform.\n"
+                                 "Useful for terraform applying without waiting for other operations.".format(prog=prog),
+                            action="store_true")
         parser.add_argument("-r", "--release-date",
                             help="Only used for {prog} versions <env>. This takes precedence over '-w'.".format(
                                 prog=prog), action="store_false")
@@ -538,7 +542,7 @@ def main(main_args):
         _get_container_versions(args.env, args.with_commit_message, args.release_date, args.components)
 
     else:
-        _call_terraform_on_env(args.command, args.env, args.components, args.skip_terraform)
+        _call_terraform_on_env(args.command, args.env, args.components, args.skip_terraform, args.only_terraform)
 
 
 if __name__ == '__main__':
