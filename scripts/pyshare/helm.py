@@ -5,7 +5,7 @@ import requests
 import yaml
 from requests.auth import HTTPBasicAuth
 from subprocess import Popen, PIPE
-from .ndla_utils import confirm, error_message, warning_message, info_message, milestone_message, cd
+from .ndla_utils import confirm, error_message, warning_message, info_message, milestone_message, cd, fail_with_message
 from .ndla_settings import charts_path, chart_repo_name, local_environment, chart_museum_url
 from .kubectl import Secrets, get_config_env
 
@@ -150,7 +150,6 @@ class Helm:
         return shlex.split(cmd)
 
     def upgrade(self, component_info, version):
-        self.repo_update()
         component_name = component_info.component_name
         release = self.get_release(component_name)
         if len(release) > 1:
@@ -162,17 +161,22 @@ class Helm:
         release = release[0]
 
         component_option_str = _generate_component_option_string(component_info)
+        timeout_seconds = 300
 
-        cmd = self.__build_command(f"upgrade "
-                                   f"--set env={self.env} {component_option_str} {release['Name']} "
-                                   f"{chart_repo_name}/{component_name} --version {version}")
+        cmd = self.__build_command(
+            f"upgrade "
+            f"--atomic --timeout {timeout_seconds} "
+            f"--set env={self.env} {component_option_str} {release['Name']} "
+            f"{chart_repo_name}/{component_name} --version {version}"
+        )
+
+        info_message(f"Running atomic upgrade, upgrade will fail and rollback if not successful after {timeout_seconds} seconds...")
 
         p = self._execute_command(cmd, hide_output=False)
         if p.wait() != 0:
-            raise Exception("Failed to upgrade helm release")
+            fail_with_message("Failed to upgrade helm release")
 
     def install(self, component_info, version):
-        self.repo_update()
         component_name = component_info.component_name
         release = self.get_release(component_name)
         if len(release) != 0:
@@ -180,12 +184,20 @@ class Helm:
                 info_message("Aborting install..")
 
         component_option_str = _generate_component_option_string(component_info)
+        timeout_seconds = 300
 
-        cmd = self.__build_command(f"install --set env={self.env} {component_option_str} "
-                                   f"{chart_repo_name}/{component_name} --version {version}")
+        cmd = self.__build_command(
+            f"install "
+            f"--atomic --timeout {timeout_seconds} "
+            f"--set env={self.env} {component_option_str} "
+            f"{chart_repo_name}/{component_name} --version {version}"
+        )
+
+        info_message(f"Running atomic install, install will fail and be purged if not successful after {timeout_seconds} seconds...")
+
         p = self._execute_command(cmd, hide_output=False)
         if p.wait() != 0:
-            raise Exception("Failed to install helm release")
+            fail_with_message("Failed to install helm release")
 
     def push(self, chart_name):
         with cd(charts_path):
@@ -194,10 +206,9 @@ class Helm:
             if p.wait() != 0:
                 raise Exception("Failed to push helm chart!")
 
-    def repo_update(self):
+    def repo_update(self, hide_output=True):
         cmd = self.__build_command("repo update")
-        stdout = None if self.verbose else PIPE
-        p = self._execute_command(cmd, hide_output=False)
+        p = self._execute_command(cmd, hide_output=hide_output)
         if p.wait() != 0:
             raise Exception("Failed to push helm chart!")
 

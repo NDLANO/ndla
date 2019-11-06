@@ -263,7 +263,6 @@ def _write_yaml_file(filename, content):
 
 def _get_latest_chart_version(component_name):
     helm = Helm(settings.chart_repo_environment)
-    helm.repo_update()
     releases = helm.list_releases(component_name)
 
     if len(releases) > 0:
