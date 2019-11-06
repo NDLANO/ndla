@@ -57,7 +57,7 @@ def _deploy_migration_api(component_info):
 
 def get_helm_chart_version(env, component_name, version_str):
     versions = []
-    for version_ent in Helm(env, verbose=True).list_releases(component_name):
+    for version_ent in Helm(env, verbose=False).list_releases(component_name):
         if version_str in [version_ent["chart_version"], version_ent["app_version"]]:
             versions.append(version_ent)
 
