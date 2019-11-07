@@ -192,7 +192,7 @@ resource "aws_route53_record" "h5p-ff-ndla-no-A" {
   name    = "h5p-ff"
   type    = "A"
   ttl     = "3600"
-  records = ["134.90.151.150","134.90.151.149"]
+  records = ["134.90.151.150", "134.90.151.149"]
 }
 
 resource "aws_route53_record" "h5p-ff-ndla-no-AAAA" {
@@ -200,7 +200,7 @@ resource "aws_route53_record" "h5p-ff-ndla-no-AAAA" {
   name    = "h5p-ff"
   type    = "AAAA"
   ttl     = "3600"
-  records = ["2a02:20c8:2020:1::26","2a02:20c8:2020:1::25"]
+  records = ["2a02:20c8:2020:1::26", "2a02:20c8:2020:1::25"]
 }
 
 resource "aws_route53_record" "contacts-ndla-no-CNAME" {

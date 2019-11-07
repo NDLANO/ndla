@@ -1,16 +1,22 @@
 locals {
-  env_name   = "prod"
-  aws_region = "eu-west-1"
-
+  env_name                      = "prod"
+  aws_region                    = "eu-west-1"
   domain_name                   = "api.ndla.no"
   ingress_domain_name           = "a4822fa89c23811e9b4db06527ec6619-1517856553.eu-west-1.elb.amazonaws.com"
   dashboard_ingress_domain_name = "ad0a009cddf8011e98c4a06b2e9a89fd-1850785247.eu-west-1.elb.amazonaws.com"
-
   spot_price                    = "0.214"
   instance_type                 = "m5.xlarge"
-  additional_kubelet_extra_args = "--kube-reserved memory=1Gi,ephemeral-storage=1Gi --system-reserved memory=1Gi,ephemeral-storage=1Gi --eviction-hard memory.available<500Mi,nodefs.available<10%"
   max_worker_instances          = 40
   min_worker_instances          = 5
+
+  additional_kubelet_extra_args = join(" ", [
+    "--runtime-cgroups=/kube.slice",
+    "--eviction-hard=\"memory.available<500Mi,nodefs.available<10%,nodefs.inodesFree<5%\"",
+    "--system-reserved=\"cpu=500m,memory=1Gi\"",
+    "--kube-reserved=\"cpu=1000m,memory=1Gi\"",
+    "--kube-reserved-cgroup=/kube.slice",
+    "--system-reserved-cgroup=/system.slice"
+  ])
 }
 
 module "prod" {

@@ -133,7 +133,7 @@ module "eks" {
       autoscaling_enabled   = true
       protect_from_scale_in = true
       key_name              = aws_key_pair.worker_node_key_pair.key_name
-      kubelet_extra_args    = "--node-labels=\"node-role.kubernetes.io/worker=true\" --register-with-taints=\"node-role.kubernetes.io/worker=true:PreferNoSchedule\" ${var.additional_kubelet_extra_args}"
+      kubelet_extra_args    = "--node-labels=\"node-role.kubernetes.io/worker=true\" --register-with-taints=\"node-role.kubernetes.io/worker=true:PreferNoSchedule,custom/worker-ready=true\" ${var.additional_kubelet_extra_args}"
     },
     {
       // Spot group, this should hopefully be the one that is used
@@ -146,7 +146,7 @@ module "eks" {
       protect_from_scale_in = true
       key_name              = aws_key_pair.worker_node_key_pair.key_name
       spot_price            = var.spot_price
-      kubelet_extra_args    = "--node-labels=\"kubernetes.io/lifecycle=spot,node-role.kubernetes.io/spot-worker=true\" ${var.additional_kubelet_extra_args}"
+      kubelet_extra_args    = "--node-labels=\"kubernetes.io/lifecycle=spot,node-role.kubernetes.io/spot-worker=true,custom/worker-ready=true\" ${var.additional_kubelet_extra_args}"
     }
   ]
 }

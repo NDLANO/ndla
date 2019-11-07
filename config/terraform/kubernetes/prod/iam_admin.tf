@@ -30,12 +30,12 @@ resource "aws_iam_user" "guttorm_hveem" {
 
 resource "aws_iam_user_policy_attachment" "guttorm_hveem_policy" {
   policy_arn = "arn:aws:iam::aws:policy/CloudWatchReadOnlyAccess"
-  user = aws_iam_user.guttorm_hveem.name
+  user       = aws_iam_user.guttorm_hveem.name
 }
 
 resource "aws_iam_user_policy_attachment" "guttorm_hveem_change_password" {
   policy_arn = "arn:aws:iam::aws:policy/IAMUserChangePassword"
-  user = aws_iam_user.guttorm_hveem.name
+  user       = aws_iam_user.guttorm_hveem.name
 }
 
 
