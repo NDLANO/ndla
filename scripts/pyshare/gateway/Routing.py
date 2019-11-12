@@ -126,9 +126,11 @@ class Routing(object):
                     if host_from_tf:
                         tfenv = "test" if self.env_name == settings.local_environment else self.env_name
                         host = TerraformOutput(tfenv).get(host_from_tf)
+                    elif service_name == "response_caching":
+                        host = "localhost"
                     else:
-                        host = item.get("upstream-host", {}).get(self.env_name, "{}.{}".format(service_name,
-                                                                                               settings.kubernetes_domain)) if service_name != "response_caching" else "localhost"
+                        apex_domain = settings.kubernetes_domain if self.env_name != settings.local_environment else "ndla-local"
+                        host = item.get("upstream-host", {}).get(self.env_name, "{}.{}".format(service_name, apex_domain))
                     port = item.get("port", 80 if service_name != "response_caching" else 8080)
                     scheme = item.get("scheme", "http")
 
