@@ -8,7 +8,14 @@ locals {
 
   spot_price                    = "0.0456"
   instance_type                 = "t3.medium"
-  additional_kubelet_extra_args = "--kube-reserved memory=0.3Gi,ephemeral-storage=1Gi --system-reserved memory=0.2Gi,ephemeral-storage=1Gi --eviction-hard memory.available<200Mi,nodefs.available<10%"
+  additional_kubelet_extra_args = join(" ", [
+    "--runtime-cgroups=/kube.slice",
+    "--eviction-hard=\"memory.available<500Mi,nodefs.available<10%,nodefs.inodesFree<5%\"",
+    "--system-reserved=\"cpu=100m,memory=0.2Gi\"",
+    "--kube-reserved=\"cpu=100m,memory=0.3Gi\"",
+    "--kube-reserved-cgroup=/kube.slice",
+    "--system-reserved-cgroup=/system.slice"
+  ])
   max_worker_instances          = 15
   min_worker_instances          = 3
 }
