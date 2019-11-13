@@ -8,9 +8,6 @@
 **/.cache
 **/*.tfstate.backup
 **/.terraform
-/keyrings/live/pubring.gpg~
-/keyrings/live/pubring.kbx~
-/keyrings/live/secring.gpg
 /general_environment/blackbox-test.txt
 /general_environment/NDLA_ROOT.pem
 /environments
@@ -31,3 +28,4 @@ config/terraform/environment/.terraform
 /.blackbox/pubring.gpg~
 /.blackbox/pubring.kbx~
 /.blackbox/secring.gpg
+/.blackbox/S.gpg-agent*
