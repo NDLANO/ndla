@@ -5,7 +5,7 @@ locals {
 
 resource "aws_s3_bucket" "sitemaps" {
   bucket = local.sitemap-bucket-name
-  acl = "public-read"
+  acl    = "public-read"
   policy = <<POLICY
 {
     "Version": "2012-10-17",
@@ -42,6 +42,6 @@ POLICY
 
   tags = {
     Customer = "NDLA"
-    Name = local.sitemap-bucket-name
+    Name     = local.sitemap-bucket-name
   }
 }

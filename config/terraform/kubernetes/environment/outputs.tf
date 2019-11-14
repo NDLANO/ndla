@@ -10,6 +10,10 @@ output "route53_zone_id" {
   value = aws_route53_zone.public.id
 }
 
+output "route53_env_zone_id" {
+  value = aws_route53_zone.env-ndla-no.id
+}
+
 output "route53_name_servers" {
   value = aws_route53_zone.public.name_servers
 }
