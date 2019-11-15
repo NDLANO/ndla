@@ -29,7 +29,7 @@ resource "aws_route53_record" "root_record" {
 }
 
 resource "aws_route53_record" "root_record_env" {
-  count   = local.create_dns_records ? 1 : 0
+  count   = local.create_dns_records && var.env_name != "prod" ? 1 : 0
   zone_id = aws_route53_zone.env-ndla-no.id
   name    = "api"
   type    = "A"

@@ -28,7 +28,7 @@ resource "aws_route53_record" "dashboard_domain_name" {
 }
 
 resource "aws_route53_record" "dashboard_domain_name_env" {
-  count   = local.create_dashboard_dns_records ? 1 : 0
+  count   = local.create_dashboard_dns_records && var.env_name != "prod" ? 1 : 0
   zone_id = aws_route53_zone.env-ndla-no.zone_id
   name    = "dashboard"
   type    = "A"
@@ -41,6 +41,7 @@ resource "aws_route53_record" "dashboard_domain_name_env" {
 }
 
 resource "aws_route53_zone" "env-ndla-no" {
+  count             = local.create_dns_records && var.env_name != "prod" ? 1 : 0
   name              = "${var.env_name}.ndla.no"
   delegation_set_id = aws_route53_delegation_set.main.id
   comment           = "${var.env_name}.ndla.no"
