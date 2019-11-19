@@ -28,6 +28,19 @@ resource "aws_route53_record" "root_record" {
   }
 }
 
+resource "aws_route53_record" "root_record_env" {
+  count   = local.create_dns_records && var.env_name != "prod" ? 1 : 0
+  zone_id = aws_route53_zone.env-ndla-no.id
+  name    = "api"
+  type    = "A"
+
+  alias {
+    name                   = var.ingress_domain_name
+    zone_id                = local.elb_route_53_zone_ids[local.aws_region]
+    evaluate_target_health = true
+  }
+}
+
 resource "aws_elasticache_subnet_group" "api-gateway-redis-subnet" {
   name       = "redis-subnet-${var.env_name}"
   subnet_ids = module.vpc.private_subnets
