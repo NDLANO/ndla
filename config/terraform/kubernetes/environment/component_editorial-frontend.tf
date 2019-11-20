@@ -13,7 +13,7 @@ resource "aws_route53_record" "ed" {
 
 resource "aws_route53_record" "ed-env" {
   count   = local.create_dns_records && var.env_name != "prod" ? 1 : 0
-  zone_id = aws_route53_zone.env-ndla-no.zone_id
+  zone_id = aws_route53_zone.env-ndla-no[count.index].id
   name    = "ed"
   type    = "A"
 

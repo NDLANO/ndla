@@ -6,13 +6,13 @@ locals {
   ingress_domain_name           = "ada2601b7ef2511e99b220a9bf7678df-628452150.eu-west-1.elb.amazonaws.com"
   dashboard_ingress_domain_name = "ad5e01948ef2311e99b220a9bf7678df-1682241310.eu-west-1.elb.amazonaws.com"
 
-  spot_price    = "0.0456"
-  instance_type = "t3.medium"
+  spot_price    = "0.107"
+  instance_type = "m5.large"
   additional_kubelet_extra_args = join(" ", [
     "--runtime-cgroups=/kube.slice",
     "--eviction-hard=\"memory.available<500Mi,nodefs.available<10%,nodefs.inodesFree<5%\"",
-    "--system-reserved=\"cpu=100m,memory=0.2Gi\"",
-    "--kube-reserved=\"cpu=100m,memory=0.3Gi\"",
+    "--system-reserved=\"cpu=300m,memory=1Gi\"",
+    "--kube-reserved=\"cpu=500m,memory=1Gi\"",
     "--kube-reserved-cgroup=/kube.slice",
     "--system-reserved-cgroup=/system.slice"
   ])

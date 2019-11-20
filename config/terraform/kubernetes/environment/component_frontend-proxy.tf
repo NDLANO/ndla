@@ -53,7 +53,7 @@ resource "aws_route53_record" "ndla-frontend-old" {
 
 resource "aws_route53_record" "www-env" {
   count   = local.create_dns_records && var.env_name != "prod" ? 1 : 0
-  zone_id = aws_route53_zone.env-ndla-no.zone_id
+  zone_id = aws_route53_zone.env-ndla-no[count.index].id
   name    = "www"
   type    = "A"
 
@@ -66,7 +66,7 @@ resource "aws_route53_record" "www-env" {
 
 resource "aws_route53_record" "learningpath-frontend-friendly-env" {
   count   = local.create_dns_records && var.env_name != "prod" ? 1 : 0
-  zone_id = aws_route53_zone.env-ndla-no.zone_id
+  zone_id = aws_route53_zone.env-ndla-no[count.index].id
   name    = "stier"
   type    = "A"
 
@@ -79,7 +79,7 @@ resource "aws_route53_record" "learningpath-frontend-friendly-env" {
 
 resource "aws_route53_record" "learningpath-frontend-env" {
   count   = local.create_dns_records && var.env_name != "prod" ? 1 : 0
-  zone_id = aws_route53_zone.env-ndla-no.zone_id
+  zone_id = aws_route53_zone.env-ndla-no[count.index].id
   name    = "learningpath-frontend"
   type    = "A"
 
@@ -92,7 +92,7 @@ resource "aws_route53_record" "learningpath-frontend-env" {
 
 resource "aws_route53_record" "ndla-frontend-old-env" {
   count   = local.create_dns_records && var.env_name != "prod" ? 1 : 0
-  zone_id = aws_route53_zone.env-ndla-no.zone_id
+  zone_id = aws_route53_zone.env-ndla-no[count.index].id
   name    = "ndla-frontend"
   type    = "A"
 
@@ -105,7 +105,7 @@ resource "aws_route53_record" "ndla-frontend-old-env" {
 
 resource "aws_route53_record" "friendly-tld-env" {
   count   = local.create_dns_records && var.env_name != "prod" ? 1 : 0
-  zone_id = aws_route53_zone.env-ndla-no.zone_id
+  zone_id = aws_route53_zone.env-ndla-no[count.index].zone_id
   name    = ""
   type    = "A"
 
