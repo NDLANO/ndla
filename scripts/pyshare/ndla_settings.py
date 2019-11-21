@@ -95,8 +95,7 @@ specific_env_deployments = {"test": ["ndla-chartmuseum"]}
 blacklisted_deployments = {
     "ff": [
         "listing-api",
-        "listing-frontend",
-        "article-import",
+        "listing-frontend"
     ]
 }
 
