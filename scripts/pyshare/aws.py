@@ -12,6 +12,7 @@ import re
 import docker
 import string
 import tabulate
+import multiprocessing.dummy
 from subprocess import call, check_output
 import subprocess
 from shutil import make_archive, which
@@ -318,41 +319,48 @@ def _prepare_configmaps(env_name):
     prepare_common_configmap()
 
 
+def _prepare_database(env_name__db_name__db_details):
+    env_name, db_name, db_details = env_name__db_name__db_details
+
+    user_password = password_with_length(15)
+    component_name = db_name
+
+    info_message(f"Preparing database for '{component_name}'")
+
+    db_host = re.sub(":\d+$", "", db_details["host"])  # strip port from hostname
+
+    with PortForward(env_name, db_host, db_details["port"]) as tunnel:
+        database = Database(tunnel.local_bind_address, tunnel.local_bind_port, db_details["database"],
+                            db_details["user"],
+                            db_details["password"])
+        user_created = database.create_schema_and_user_if_not_existing(db_details["schema"], user_password)
+
+    if user_created:
+        milestone_message("Database initialized for {}".format(db_name))
+
+        return {
+            "component_name": component_name,
+            "secrets": {
+                "META_USER_NAME": db_details["schema"],
+                "META_PASSWORD": user_password,
+                "META_RESOURCE": db_details["database"],
+                "META_SERVER": db_host,
+                "META_PORT": db_details["port"],
+                "META_SCHEMA": db_details["schema"],
+            }
+        }
+
+
 def _prepare_databases(env_name):
-    db_properties = []
+
     info_message("Preparing databases", bold=True)
     databases = TerraformOutput(env_name).databases()
 
-    for db_name, db_details in list(databases.items()):
-        user_password = password_with_length(15)
-        component_name = db_name
+    dbs_with_env = list(map(lambda x: (env_name,) + x, databases.items()))
+    with multiprocessing.dummy.Pool(len(databases)) as p:
+        db_properties = p.map(_prepare_database, dbs_with_env)
 
-        info_message(f"Preparing database for '{component_name}'")
-
-        db_host = re.sub(":\d+$", "", db_details["host"])  # strip port from hostname
-
-        with PortForward(env_name, db_host, db_details["port"], 9000) as tunnel:
-            database = Database(tunnel.local_bind_address, tunnel.local_bind_port, db_details["database"],
-                                db_details["user"],
-                                db_details["password"])
-            user_created = database.create_schema_and_user_if_not_existing(db_details["schema"], user_password)
-
-        if user_created:
-            milestone_message("Database initialized for {}".format(db_name))
-
-            db_properties.append({
-                "component_name": component_name,
-                "secrets": {
-                    "META_USER_NAME": db_details["schema"],
-                    "META_PASSWORD": user_password,
-                    "META_RESOURCE": db_details["database"],
-                    "META_SERVER": db_host,
-                    "META_PORT": db_details["port"],
-                    "META_SCHEMA": db_details["schema"],
-                }
-            })
-
-    return db_properties
+    return filter(lambda x: x is not None, db_properties)
 
 
 def _get_component_secrets(env_name):
