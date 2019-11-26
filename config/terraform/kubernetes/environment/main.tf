@@ -34,24 +34,24 @@ locals {
   # Additional IAM users to add to the k8s aws-auth configmap.
   map_users = [
     {
-      user_arn = "arn:aws:iam::784120951859:user/jonnat"
+      userarn  = "arn:aws:iam::784120951859:user/jonnat"
       username = "jonnat"
-      group    = "system:masters"
+      groups   = ["system:masters"]
     },
     {
-      user_arn = "arn:aws:iam::784120951859:user/gv"
+      userarn  = "arn:aws:iam::784120951859:user/gv"
       username = "gv"
-      group    = "system:masters"
+      groups   = ["system:masters"]
     },
     {
-      user_arn = "arn:aws:iam::784120951859:user/torgeha"
+      userarn  = "arn:aws:iam::784120951859:user/torgeha"
       username = "torgeha"
-      group    = "system:masters"
+      groups   = ["system:masters"]
     },
     {
-      user_arn = "arn:aws:iam::784120951859:user/travisci-release"
+      userarn  = "arn:aws:iam::784120951859:user/travisci-release"
       username = "travisci-release"
-      group    = "system:masters"
+      groups   = ["system:masters"]
     }
   ]
 
@@ -68,7 +68,7 @@ resource "aws_iam_service_linked_role" "es" {
 
 module "vpc" {
   source  = "terraform-aws-modules/vpc/aws"
-  version = "2.7.0"
+  version = "2.18.0"
 
   name = local.vpc_name
   cidr = "10.1.0.0/16"
@@ -84,8 +84,6 @@ module "vpc" {
     "10.1.102.0/24",
     "10.1.103.0/24",
   ]
-
-  assign_generated_ipv6_cidr_block = true
 
   enable_nat_gateway = true
   enable_vpn_gateway = false
@@ -107,7 +105,7 @@ module "vpc" {
 
 module "eks" {
   source  = "terraform-aws-modules/eks/aws"
-  version = "5.0.0"
+  version = "7.0.0"
 
   cluster_version = "1.14"
 
