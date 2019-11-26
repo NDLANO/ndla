@@ -3,7 +3,9 @@ locals {
   domain_name = "${replace(var.env_name, "_", "-")}-${var.component_name}"
 }
 
+# TODO: Delete aws_elasticsearch_domain from config if all environments are migrated
 resource "aws_elasticsearch_domain" "es" {
+  count                 = var.keep_old_elasticsearch ? 1 : 0
   domain_name           = local.domain_name
   elasticsearch_version = var.elasticsearch_version
 
@@ -43,4 +45,22 @@ resource "aws_elasticsearch_domain" "es" {
       ]
   }
   CONFIG
+}
+
+resource "helm_release" "helm-es" {
+  namespace  = var.elasticsearch_namespace
+  chart      = "elasticsearch"
+  repository = var.helm_repo_name
+  name       = "${local.domain_name}-elasticsearch"
+  timeout    = "600"
+
+  set {
+    name  = "clusterName"
+    value = local.domain_name
+  }
+
+  set {
+    name  = "imageTag"
+    value = "6.8.4"
+  }
 }

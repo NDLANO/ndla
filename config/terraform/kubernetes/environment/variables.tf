@@ -71,3 +71,9 @@ variable "additional_kubelet_extra_args" {
   description = "Additional args to send to kubelet. Usually used for adding node label to allow use of spot instance."
 }
 
+variable "keep_old_elasticsearch" {
+  type        = bool
+  description = "Keep old aws elasticsearch domains intact. Useful for migrating to internal elasticsearch instances without downtime."
+  default     = true
+}
+
