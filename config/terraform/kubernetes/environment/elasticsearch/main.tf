@@ -3,7 +3,9 @@ locals {
   domain_name = "${replace(var.env_name, "_", "-")}-${var.component_name}"
 }
 
+# TODO: Delete aws_elasticsearch_domain from config if all environments are migrated
 resource "aws_elasticsearch_domain" "es" {
+  count                 = var.keep_old_elasticsearch ? 1 : 0
   domain_name           = local.domain_name
   elasticsearch_version = var.elasticsearch_version
 

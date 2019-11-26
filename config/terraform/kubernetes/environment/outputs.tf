@@ -40,19 +40,6 @@ output "cluster_name" {
 }
 
 # All elasticsearch endpoints must be added to this map in order for kubernetes configmaps to be automatically generated
-output "elasticsearch_hostnames-old" {
-  value = {
-    "image-api"        = module.image-api-elasticsearch.old-endpoint
-    "audio-api"        = module.audio-api-elasticsearch.old-endpoint
-    "learningpath-api" = module.learningpath-api-elasticsearch.old-endpoint
-    "listing-api"      = module.listing-api-elasticsearch.old-endpoint
-    "draft-api"        = module.draft-api-elasticsearch.old-endpoint
-    "article-api"      = module.article-api-elasticsearch.old-endpoint
-    "search-api"       = module.search-api-elasticsearch.old-endpoint
-    "concept-api"      = module.concept-api-elasticsearch.old-endpoint
-  }
-}
-
 output "elasticsearch_hostnames" {
   value = {
     "image-api"        = module.image-api-elasticsearch.endpoint
