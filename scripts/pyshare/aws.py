@@ -198,7 +198,7 @@ def _make_initial_chart_deployments(env):
             warning_message("The environment will be 'incomplete' until the components are deployed.\n"
                             "\tIf you to ignore a chart for deploy every time this script is ran, it should be added to the settings.")
     else:
-        info_message("All charts has a deployment.")
+        milestone_message("All charts has a deployment.")
 
 
 def _print_accountinfo(aws_client, env_name):

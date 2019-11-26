@@ -82,9 +82,15 @@ class Kubectl(object):
             info_message(f"Kubectl: Applying object {name}")
 
             cmd = self._build_command("apply -f {filename}".format(filename=tmp.name))
-            p = self._execute_command(cmd)
-            if p.wait() != 0:
-                print("kubectl: failed to apply object: {}".format(p.stdout.read() + p.stderr.read()))
+            p = self._execute_command(cmd, stdout=PIPE, stderr=PIPE)
+            out, err = p.communicate()
+
+            if p.returncode != 0:
+                warning_message("kubectl: failed to apply object: ")
+                if out:
+                    warning_message(f"\t{str(out, 'utf-8')}")
+                if err:
+                    warning_message(f"\t{str(err, 'utf-8')}")
                 return False
 
             return True

@@ -44,3 +44,21 @@ resource "aws_elasticsearch_domain" "es" {
   }
   CONFIG
 }
+
+resource "helm_release" "helm-es" {
+  namespace  = var.elasticsearch_namespace
+  chart      = "elasticsearch"
+  repository = var.helm_repo_name
+  name       = "${local.domain_name}-elasticsearch"
+  timeout    = "600"
+
+  set {
+    name  = "clusterName"
+    value = local.domain_name
+  }
+
+  set {
+    name  = "imageTag"
+    value = "6.8.4"
+  }
+}

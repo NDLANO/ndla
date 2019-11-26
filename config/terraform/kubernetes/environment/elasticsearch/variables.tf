@@ -34,3 +34,11 @@ variable "elasticsearch_version" {
   default = "6.3"
 }
 
+variable "elasticsearch_namespace" {
+  description = "Kubernetes namespace to install elasticsearch deployments in."
+}
+
+variable "helm_repo_name" {
+  description = "Helm repo to fetch elasticsearch from."
+}
+
