@@ -1,5 +1,5 @@
 terraform {
-  required_version = "= 0.12.9"
+  required_version = "= 0.12.16"
   backend "s3" {
     bucket  = "terraform-state-files.ndla"
     key     = "kubernetes/ff-terraform.tfstate"
