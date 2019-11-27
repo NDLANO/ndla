@@ -10,18 +10,18 @@ variable "keep_old_elasticsearch" {
 }
 
 variable "subnet_id" {
-  type        = "list"
+  type        = list(string)
   description = "VPC Subnet ID for the Elasticsearch domain endpoints to be created in."
 }
 
 variable "security_group_ids" {
-  type        = "list"
+  type        = list(string)
   description = "List of VPC Security Group IDs to be applied to the Elasticsearch domain endpoints"
 }
 
 variable "instance_type" {
   description = "Instance type of data nodes in the cluster"
-  type        = "string"
+  type        = string
   default     = "t2.small.elasticsearch"
 }
 
