@@ -8,6 +8,7 @@ from .migrating.db import MigrateDB
 from .migrating.s3 import MigrateS3Command
 from .migrating.dns import MigrateDNS
 from .migrating.nodes import ReplaceK8sNodes
+from .migrating.deployments import MigrateDeployments
 
 
 def main(main_args):
@@ -17,7 +18,8 @@ def main(main_args):
         "db": MigrateDB,
         "s3": MigrateS3Command,
         "dns": MigrateDNS,
-        "nodes": ReplaceK8sNodes
+        "nodes": ReplaceK8sNodes,
+        "deployments": MigrateDeployments
     }
 
     def parse_args(arguments):
@@ -27,6 +29,7 @@ def main(main_args):
             epilog="""Examples: 
             $ {prog} lock test -c audio-api -c image-api # Will lock databases for audio-api and image-api in test environment.
             $ {prog} db test ff -c audio-api -c image-api # Will migrate databases for audio-api and image-api from test to ff.
+            $ {prog} deployments test staging -c audio-api -c image-api # Deploy the versions deployed in test to the staging environment.
             """.format(prog=prog),
             formatter_class=argparse.RawDescriptionHelpFormatter
         )
