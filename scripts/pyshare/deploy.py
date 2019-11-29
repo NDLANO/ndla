@@ -129,7 +129,7 @@ def _deploy_to_server(component_info, skip_pact_verification):
     else:
         helm.install(component_info, chart_version)
 
-    if component_info.is_production_env() and component_info.component_name in settings.ndla_slack_apps:
+    if component_info.is_production_env():
         send_ndla_slack_message(component_info)
 
     PactBroker().update_environment_tag(component_info)
