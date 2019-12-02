@@ -12,9 +12,9 @@ locals {
   min_worker_instances = 4
   additional_kubelet_extra_args = join(" ", [
     "--runtime-cgroups=/kube.slice",
-    "--eviction-hard=\"memory.available<500Mi,nodefs.available<10%,nodefs.inodesFree<5%\"",
-    "--system-reserved=\"cpu=100m,memory=0.2Gi\"",
-    "--kube-reserved=\"cpu=100m,memory=0.3Gi\"",
+    "--eviction-hard=memory.available<500Mi,nodefs.available<10%,nodefs.inodesFree<5%",
+    "--system-reserved=cpu=100m,memory=0.2Gi",
+    "--kube-reserved=cpu=100m,memory=0.3Gi",
     "--kube-reserved-cgroup=/kube.slice",
     "--system-reserved-cgroup=/system.slice"
   ])

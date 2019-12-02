@@ -10,9 +10,9 @@ locals {
   instance_type = "m5.large"
   additional_kubelet_extra_args = join(" ", [
     "--runtime-cgroups=/kube.slice",
-    "--eviction-hard=\"memory.available<500Mi,nodefs.available<10%,nodefs.inodesFree<5%\"",
-    "--system-reserved=\"cpu=300m,memory=1Gi\"",
-    "--kube-reserved=\"cpu=500m,memory=1Gi\"",
+    "--eviction-hard=memory.available<500Mi,nodefs.available<10%,nodefs.inodesFree<5%",
+    "--system-reserved=cpu=300m,memory=1Gi",
+    "--kube-reserved=cpu=500m,memory=1Gi",
     "--kube-reserved-cgroup=/kube.slice",
     "--system-reserved-cgroup=/system.slice"
   ])
