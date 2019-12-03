@@ -82,11 +82,13 @@ class ReusedTopicArticles(MigrateCommand):
                     self.logger.log(f"Dry run: Would clone article '{article_id}'", milestone_message)
 
                 if not self.args.dry_run:
-                    self.logger.log(f"Updating contentUri of '{topic.get('id')}' to copied article '{copied_article_id}' (Originally '{article_id}')")
                     taxonomy_res = self.taxonomy_client.update_topic(topic.get('id'), {**topic, 'contentUri': f'urn:article:{copied_article_id}'})
 
                     if taxonomy_res.status_code not in range(200, 300):
                         self.logger.log(f"Could not update contentUri of '{topic.get('id')}'", error_message)
+                        continue
+
+                    self.logger.log(f"Updated contentUri of '{topic.get('id')}' to copied article '{copied_article_id}' (Originally '{article_id}')", milestone_message)
                 else:
                     self.logger.log(
                         f"Dry run: Would update contentUri of '{topic.get('id')}' to copied article of '{article_id}'",
@@ -114,7 +116,6 @@ class ReusedTopicArticles(MigrateCommand):
             reused_articles = self.get_reused_articles()
             for article_urn, topics in reused_articles.items():
                 self.handle_article(article_urn, topics)
-                import pdb;pdb.set_trace()
         return 0
 
     @staticmethod
