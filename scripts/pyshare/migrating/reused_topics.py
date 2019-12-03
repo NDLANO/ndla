@@ -11,6 +11,7 @@ from ..ndla_utils import \
 from .. import ndla_settings as settings
 from ..ApiClients.TaxonomyClient import TaxonomyApiClient
 from ..ApiClients.DraftApiClient import DraftApiClient
+from multiprocessing import Pool
 
 
 class ReusedTopicLogging:
@@ -71,7 +72,7 @@ class ReusedTopicArticles(MigrateCommand):
         for idx, topic in enumerate(topics):
             if idx != 0:  # Skip first topic since that can keep original.
                 if not self.args.dry_run:
-                    copied_article_id = self.clone_article(article_id)
+                    copied_article_id = self.clone_and_publish_article(article_id)
                     if not copied_article_id:
                         self.logger.log(f"Could not clone '{article_urn}' to use for '{topic.get('id')}'", error_message)
                         continue
@@ -91,12 +92,17 @@ class ReusedTopicArticles(MigrateCommand):
                         f"Dry run: Would update contentUri of '{topic.get('id')}' to copied article of '{article_id}'",
                         milestone_message)
 
-    def clone_article(self, article_id):
+    def clone_and_publish_article(self, article_id):
         cloned_res = self.draft_client.copy_article(article_id)
         if cloned_res.status_code not in range(200, 300):
             return
 
         copied_article_id = cloned_res.json().get('id')
+
+        published_res = self.draft_client.publish_article(copied_article_id)
+        if published_res.status_code not in range(200, 300):
+            return
+
         return copied_article_id
 
     def start(self):
@@ -108,6 +114,7 @@ class ReusedTopicArticles(MigrateCommand):
             reused_articles = self.get_reused_articles()
             for article_urn, topics in reused_articles.items():
                 self.handle_article(article_urn, topics)
+                import pdb;pdb.set_trace()
         return 0
 
     @staticmethod
