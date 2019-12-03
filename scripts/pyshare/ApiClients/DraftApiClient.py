@@ -1,5 +1,6 @@
-from .ApiClientBase import InternApiClientBase
+from .ApiClientBase import InternApiClientBase, ApiClientBase
 from ..ndla_utils import fail_with_message
+
 
 class DraftApiInternClient(InternApiClientBase):
     def __init__(self, env):
@@ -13,4 +14,17 @@ class DraftApiInternClient(InternApiClientBase):
                 "Failed to retrieve node ids from article api. The error was: {}".format(str(json_response)))
         return json_response
 
+
+class DraftApiClient(ApiClientBase):
+    def __init__(self, env):
+        ApiClientBase.__init__(self, env)
+
+    def copy_article(self, article_id):
+        return self.post(
+            f"/draft-api/v1/drafts/clone/{article_id}",
+            params={
+                "copied-title-postfix": False,
+                "fallback": True
+            }
+        )
 
