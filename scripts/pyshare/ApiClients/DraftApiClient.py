@@ -29,5 +29,4 @@ class DraftApiClient(ApiClientBase):
         )
 
     def publish_article(self, article_id):
-        return self.put(f"/draft-api/v1/drafts/{article_id}/status/PUBLISHED", data={})
-
+        return self.put(f"/draft-api/v1/drafts/{article_id}/status/PUBLISHED", data={}, params={"import_publish": True})

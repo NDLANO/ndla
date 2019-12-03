@@ -97,12 +97,14 @@ class ReusedTopicArticles(MigrateCommand):
     def clone_and_publish_article(self, article_id):
         cloned_res = self.draft_client.copy_article(article_id)
         if cloned_res.status_code not in range(200, 300):
+            self.logger.log(f"Got status: '{cloned_res.status_code}' and body '{cloned_res.text}' when cloning article {article_id}.", error_message)
             return
 
         copied_article_id = cloned_res.json().get('id')
 
         published_res = self.draft_client.publish_article(copied_article_id)
         if published_res.status_code not in range(200, 300):
+            self.logger.log(f"Got status: '{published_res.status_code}' and body '{published_res.text}' when publishing cloned article '{copied_article_id}' (Originally '{article_id}').", error_message)
             return
 
         return copied_article_id
