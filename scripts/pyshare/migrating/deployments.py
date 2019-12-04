@@ -88,8 +88,8 @@ class MigrateDeployments(MigrateCommand):
     @staticmethod
     def add_args(parser):
         parser.description = MigrateDeployments.help()
-        parser.add_argument("from_environment", help="Environment to dump database from.")
-        parser.add_argument("to_environment", help="Environment to restore the database in.")
+        parser.add_argument("from_environment", help="Environment to get versions of components to deploy.")
+        parser.add_argument("to_environment", help="Environment to deploy components in.")
 
         parser.add_argument("-c",
                             "--component",

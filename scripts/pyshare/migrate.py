@@ -9,6 +9,7 @@ from .migrating.s3 import MigrateS3Command
 from .migrating.dns import MigrateDNS
 from .migrating.nodes import ReplaceK8sNodes
 from .migrating.deployments import MigrateDeployments
+from .migrating.reused_topics import ReusedTopicArticles
 
 
 def main(main_args):
@@ -19,7 +20,8 @@ def main(main_args):
         "s3": MigrateS3Command,
         "dns": MigrateDNS,
         "nodes": ReplaceK8sNodes,
-        "deployments": MigrateDeployments
+        "deployments": MigrateDeployments,
+        "reused-topics": ReusedTopicArticles
     }
 
     def parse_args(arguments):
