@@ -1,18 +1,37 @@
 import sys
 import argparse
-import json
-from .ndla_utils import get_all_local_components, env_folders, check_deploy_branch, autocomplete
-from .s3 import S3
+from .ndla_utils import get_all_local_components, env_folders, check_deploy_branch, autocomplete, milestone_message
+from .kubectl import Secrets, ConfigMaps
 
-def _list_secrets(env):
-    bucket = "%s.secrets.ndla" % env
-    for object in S3(bucket, env).list_objects():
-        print(object["Key"])
 
-def _get_secrets(env, component):
-    bucket = "%s.secrets.ndla" % env
-    obj = S3(bucket, env).download_as_json("{}.secrets".format(component))
-    print(json.dumps(obj, indent=2))
+def _list_secrets(env, skip_secrets, skip_configmaps):
+    if not skip_secrets:
+        milestone_message("Secrets:")
+        cli = Secrets(env)
+        for secret_name in cli.list():
+            print(secret_name)
+
+    if not skip_configmaps:
+        milestone_message("ConfigMaps:")
+        cli = ConfigMaps(env)
+        for cm_name in cli.list():
+            print(cm_name)
+
+
+def _get_secrets(env, regex, skip_secrets, skip_configmaps):
+    if not skip_secrets:
+        cli = Secrets(env)
+        for x in cli.get_multiple(regex):
+            print(f"{x['name']}:")
+            for secret_key, secret_value in x['data'].items():
+                print(f"\t{secret_key}={secret_value}")
+    if not skip_configmaps:
+        cli = ConfigMaps(env)
+        for x in cli.get_multiple(regex):
+            print(f"{x['name']}:")
+            for cm_key, cm_value in x['data'].items():
+                print(f"\t{cm_key}={cm_value}")
+
 
 def main(main_args):
     components = get_all_local_components()
@@ -29,8 +48,12 @@ def main(main_args):
             formatter_class=argparse.RawDescriptionHelpFormatter
         )
         parser.add_argument('environment', help="Environment for the component")
-        parser.add_argument('-c", "--component', action="store", dest="component", help="Component to list secrests for")
-        parser.add_argument('-l', '--list', action="store_true", help="List all components with secrets")
+        parser.add_argument('--regex', '-r', help="Regex of secrets to display")
+        parser.add_argument('--skip-configmap', '-s', action="store_true",
+                            help="Skip configmaps (Useful for listing only secrets)")
+        parser.add_argument('--skip-secrets', '-c', action="store_true",
+                            help="Skip secrets (Useful for listing only configmaps)")
+        parser.add_argument('--list', '-l', action="store_true", help="List all components with secrets")
         return parser.parse_args(args)
 
     if '--complete' in main_args:
@@ -39,9 +62,9 @@ def main(main_args):
         check_deploy_branch()
         args = parse_args(main_args[1:])
         if args.list:
-            _list_secrets(args.environment)
+            _list_secrets(args.environment, args.skip_secrets, args.skip_configmap)
         else:
-            _get_secrets(args.environment, args.component)
+            _get_secrets(args.environment, args.regex, args.skip_secrets, args.skip_configmap)
 
 
 if __name__ == '__main__':

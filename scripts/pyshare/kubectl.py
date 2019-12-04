@@ -8,6 +8,7 @@ import traceback
 import socket
 import os
 import glob
+import re
 from .ndla_boto3 import AWSClient
 from time import sleep
 from subprocess import Popen, PIPE
@@ -261,6 +262,26 @@ class ConfigMaps(Kubectl):
     def __init__(self, context, verbose=False):
         super().__init__(context, verbose)
 
+    def list(self):
+        cmd = self._build_command(f"get configmaps -o json")
+        p = self._execute_command(cmd)
+        try:
+            configmaps = json.loads(p.stdout.read())
+            return [(s['metadata']['name']) for s in configmaps['items']]
+        except json.decoder.JSONDecodeError:
+            return []
+
+    def get_multiple(self, regex):
+        cmd = self._build_command(f"get configmaps -o json")
+        p = self._execute_command(cmd)
+        try:
+            configmaps = json.loads(p.stdout.read())
+
+            filtered = filter(lambda cm: re.search(regex, cm.get('metadata', {}).get('name', "")), configmaps['items'])
+            return [{"name": cm['metadata']['name'], "data": cm.get('data')} for cm in filtered]
+        except json.decoder.JSONDecodeError:
+            return []
+
     def get(self, name):
         cmd = shlex.split("kubectl get configmaps {} -o json".format(name))
         p = self._execute_command(cmd)
@@ -288,6 +309,26 @@ class ConfigMaps(Kubectl):
 class Secrets(Kubectl):
     def __init__(self, context, verbose=False):
         super().__init__(context, verbose)
+
+    def list(self):
+        cmd = self._build_command(f"get secret -o json")
+        p = self._execute_command(cmd)
+        try:
+            secret = json.loads(p.stdout.read())
+            return [(s['metadata']['name']) for s in secret['items']]
+        except json.decoder.JSONDecodeError:
+            return []
+
+    def get_multiple(self, regex):
+        cmd = self._build_command(f"get secret -o json")
+        p = self._execute_command(cmd)
+        try:
+            secrets = json.loads(p.stdout.read())
+
+            filtered = filter(lambda s: re.search(regex, s.get('metadata', {}).get('name', "")), secrets['items'])
+            return [{"name": s['metadata']['name'], "data": Secrets.decode(s.get('data', {}))} for s in filtered]
+        except json.decoder.JSONDecodeError:
+            return []
 
     def get(self, name):
         cmd = self._build_command(f"get secret {name} -o json")
