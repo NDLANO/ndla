@@ -9,6 +9,7 @@ resource "aws_iam_policy" "k8s_worker_policy" {
         "s3:Get*",
         "s3:List*",
         "s3:Put*",
+        "s3:DeleteObject*",
         "cloudwatch:Put*",
         "cloudwatch:List*",
         "logs:*",
