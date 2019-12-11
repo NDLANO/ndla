@@ -39,7 +39,6 @@ from .ecr import ECR
 from .ssh_utils import NDLASSHTunnel, get_running_ec2_instances, format_server_list, PortForward
 from .Terraform import TerraformOutput
 from . import grafana
-from . import docker_version
 from .kubectl import Secrets as K8SSecrets, ConfigMaps, Pods, Kubectl
 from .helm import Helm
 from io import BytesIO
