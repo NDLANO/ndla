@@ -408,6 +408,7 @@ clients:
             - drafts:write
             - drafts:publish
             - drafts:admin
+            - taxonomy:write
       staging:
         - grant_api: ndla_system
           scope:
@@ -417,6 +418,7 @@ clients:
             - drafts:write
             - drafts:publish
             - drafts:admin
+            - taxonomy:write
       test:
         - grant_api: ndla_system
           scope:
@@ -426,6 +428,7 @@ clients:
             - drafts:write
             - drafts:publish
             - drafts:admin
+            - taxonomy:write
 
   editorial-frontend:
     name: editorial-frontend
