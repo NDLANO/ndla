@@ -34,11 +34,16 @@ clients:
         - https://stier.ndla.no/login/success
 
         # ff environment
+        - https://api.ff.ndla.no/static/oauth2-redirect.html
         - https://ed.ff.api.ndla.no/login/silent-callback
         - https://ed.ff.api.ndla.no/login/success
         - https://ed.ff.ndla.no/login/silent-callback
         - https://ed.ff.ndla.no/login/success
         - https://ff.api.ndla.no/static/oauth2-redirect.html
+        - https://learningpath-frontend.ff.api.ndla.no/login/silent-callback
+        - https://learningpath-frontend.ff.api.ndla.no/login/success
+        - https://learningpath-frontend.ff.ndla.no/login/silent-callback
+        - https://learningpath-frontend.ff.ndla.no/login/success
         - https://stier.ff.api.ndla.no/login/silent-callback
         - https://stier.ff.api.ndla.no/login/success
         - https://stier.ff.ndla.no/login/silent-callback
@@ -107,6 +112,8 @@ clients:
         - https://ff.ndla.no
         - https://stier.ff.api.ndla.no
         - https://stier.ff.ndla.no
+        - https://learningpath-frontend.ff.api.ndla.no
+        - https://learningpath-frontend.ff.ndla.no
       staging:
         - https://*.ndla.sh
         - https://ed.staging.api.ndla.no
