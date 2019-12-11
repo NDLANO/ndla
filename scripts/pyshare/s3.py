@@ -47,10 +47,15 @@ class S3(object):
 
     def list_objects(self, prefix=""):
         def s3_objects_sort_by_date(lst, newest_first=True):
-            return sorted(lst.get("Contents", []), key=lambda x: time.mktime(x['LastModified'].timetuple()), reverse=newest_first)
+            return sorted(lst, key=lambda x: time.mktime(x['LastModified'].timetuple()), reverse=newest_first)
 
         with AWSClient(self.env_name) as client:
-            return s3_objects_sort_by_date(client.s3.list_objects_v2(Bucket=self.bucket_name, Prefix=prefix))
+            paginator = client.s3.get_paginator("list_objects_v2")
+            objects = []
+            for page in paginator.paginate(Bucket=self.bucket_name, Prefix=prefix):
+                objects.extend(page.get("Contents", []))
+
+            return s3_objects_sort_by_date(objects)
 
     def download_file(self, filename, destination):
         with AWSClient(self.env_name) as client:

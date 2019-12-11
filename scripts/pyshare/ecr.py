@@ -16,13 +16,19 @@ class ECR(object):
 
     def get_repositories(self):
         with AWSClient(self.env_name, self.region) as client:
-            repos = client.ecr.describe_repositories()
-            return repos["repositories"]
+            paginator = client.ecr.get_paginator('describe_repositories')
+            repos = []
+            for page in paginator.paginate():
+                repos.extend(page['repositories'])
+            return repos
 
     def get_images(self, repo):
         with AWSClient(self.env_name, self.region) as client:
-            resp = client.ecr.describe_images(repositoryName=repo)
-            return resp["imageDetails"]
+            image_details = []
+            paginator = client.ecr.get_paginator("describe_images")
+            for page in paginator.paginate(repositoryName=repo):
+                image_details.extend(page['imageDetails'])
+            return image_details
 
     def create_repository(self, name):
         policy_document = {
