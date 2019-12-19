@@ -64,15 +64,23 @@ class MigrateDeployments(MigrateCommand):
 
         components_to_migrate = self.args.component
 
-        all_from_deployments = {"-".join(chart['Chart'].split('-')[:-1]): chart for chart in Helm(self.from_env).list()}
+        if not self.from_env or self.from_env == "latest":
+            all_from_deployments = Helm(self.to_env).get_all_latest()
+            from_deployments = {name: chart for name, chart in all_from_deployments.items() if
+                                name in components_to_migrate}
+        else:
+            all_from_deployments = {"-".join(chart['Chart'].split('-')[:-1]): chart for chart in
+                                    Helm(self.from_env).list()}
+            from_deployments = {name: chart for name, chart in all_from_deployments.items() if
+                                name in components_to_migrate}
+
         all_to_deployments = {"-".join(chart['Chart'].split('-')[:-1]): chart for chart in Helm(self.to_env).list()}
 
-        from_deployments = {name: chart for name, chart in all_from_deployments.items() if name in components_to_migrate}
         to_deployments = {name: chart for name, chart in all_to_deployments.items() if name in components_to_migrate}
 
         info_message(f"Deploying the following versions to {self.to_env}", bold=True)
         tabs = self.generate_version_table(from_deployments, to_deployments)
-        print('\n'+tabs+'\n')
+        print('\n' + tabs + '\n')
 
         if confirm("Are you sure you would like to continue?", default=False) or self.args.yes:
             milestone_message(f"Deploying the to {self.to_env}...")
@@ -88,7 +96,8 @@ class MigrateDeployments(MigrateCommand):
     @staticmethod
     def add_args(parser):
         parser.description = MigrateDeployments.help()
-        parser.add_argument("from_environment", help="Environment to get versions of components to deploy.")
+        parser.add_argument("from_environment", nargs='?',
+                            help="Environment to get versions of components to deploy. Skip this or use 'latest' to deploy latest version to to_environment.")
         parser.add_argument("to_environment", help="Environment to deploy components in.")
 
         parser.add_argument("-c",

@@ -246,3 +246,28 @@ class Helm:
                 "description": line[3].strip()
             })
         return versions
+
+    def get_all_latest(self):
+        self.repo_update()
+        cmd = self.__build_command(f"search {chart_repo_name}/")
+        p = self._execute_command(cmd)
+        if p.wait() != 0:
+            raise Exception(f"Failed to list latest releases: {cmd}")
+
+        lines = p.stdout.read().splitlines()[1:]
+        components = {}
+        for line in lines:
+            line = line.decode("utf-8").split("\t")
+            component_name = line[0].split('/')[-1].strip()
+            chart_version = line[1].strip()
+            app_version = line[2].strip()
+            description = line[3].strip()
+
+            components[component_name] = {
+                "Name": component_name,
+                "Chart": f"{component_name}-{chart_version}",
+                "ChartVersion": chart_version,
+                "AppVersion": app_version,
+                "Description": description
+            }
+        return components
