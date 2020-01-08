@@ -47,20 +47,25 @@ resource "aws_elasticsearch_domain" "es" {
   CONFIG
 }
 
-resource "helm_release" "helm-es" {
+resource "helm_release" "helm-es-np" {
   namespace  = var.elasticsearch_namespace
   chart      = "elasticsearch"
   repository = var.helm_repo_name
-  name       = "${local.domain_name}-elasticsearch"
+  name       = "${local.domain_name}-np-elasticsearch"
   timeout    = "600"
 
   set {
     name  = "clusterName"
-    value = local.domain_name
+    value = "${local.domain_name}-np"
   }
 
   set {
     name  = "imageTag"
     value = "6.8.4"
+  }
+
+  set {
+    name = "persistence.enabled"
+    value = "false"
   }
 }
