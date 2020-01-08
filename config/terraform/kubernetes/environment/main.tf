@@ -105,7 +105,7 @@ module "vpc" {
 
 module "eks" {
   source  = "terraform-aws-modules/eks/aws"
-  version = "7.0.0"
+  version = "7.0.1"
 
   cluster_version = "1.14"
 

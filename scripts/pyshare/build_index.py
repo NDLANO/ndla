@@ -56,7 +56,7 @@ def main(main_args):
         )
         parser.add_argument("action", choices=actions, help="Build or delete indexes")
         parser.add_argument('environment', help="Environment")
-        parser.add_argument('component', help="Component")
+        parser.add_argument('component', help="Component", nargs='+')
         return parser.parse_args(args)
 
     if '--complete' in main_args:
@@ -64,7 +64,8 @@ def main(main_args):
     else:
         check_deploy_branch()
         args = parse_args(main_args[1:])
-        _index(ComponentInfo(args.environment, args.component, None), delete=args.action == "delete_all")
+        for component in args.component:
+            _index(ComponentInfo(args.environment, component, None), delete=args.action == "delete_all")
 
 
 if __name__ == '__main__':
