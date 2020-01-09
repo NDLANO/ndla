@@ -5,7 +5,7 @@ resource "aws_iam_user" "arnes_billing_user" {
 
 resource "aws_iam_user_policy" "billing_full_access" {
   name = "Billing_Full_Access"
-  user = "${aws_iam_user.arnes_billing_user.name}"
+  user = aws_iam_user.arnes_billing_user.name
 
   policy = <<POLICY
 {
