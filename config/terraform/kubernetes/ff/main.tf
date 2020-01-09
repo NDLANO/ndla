@@ -16,7 +16,7 @@ locals {
     "--kube-reserved-cgroup=/kube.slice",
     "--system-reserved-cgroup=/system.slice"
   ])
-  max_worker_instances = 15
+  max_worker_instances = 30
   min_worker_instances = 3
 }
 
@@ -28,6 +28,7 @@ module "ff" {
   domain_name                   = local.domain_name
   ingress_domain_name           = local.ingress_domain_name
   dashboard_ingress_domain_name = local.dashboard_ingress_domain_name
+  keep_old_elasticsearch        = false
 
   instance_type                 = local.instance_type
   spot_price                    = local.spot_price
