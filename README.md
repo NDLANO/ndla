@@ -167,6 +167,12 @@ Install python & dependencies
 The project requires python 3.x with python dependencies found in `scripts/pyshare/requirements.txt`
 After python is installed on your system you can install (Preferably in a [virtualenv](https://pypi.org/project/virtualenv/)) them by running `pip install -r $NDLA_DEPLOY/scripts/pyshare/requirements.txt`.
 
+(You might get the following error while installing python requirements: `Error: pg_config executable not found` This is due to pg_config requiring python-dev dependencies. On Ubuntu you can solve this error by running:
+
+    sudo apt install libpq-dev python3-dev
+
+and installing python requirements again)
+
 If you have setup all dependencies natively you can execute commands using `ndlan` rather than `ndla`.
 
 ### Run a ndla-script
