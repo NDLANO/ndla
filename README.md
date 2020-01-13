@@ -69,7 +69,7 @@ IDs and keys must be generated / obtained by someone with access.
     export AWS_SECRET_ACCESS_KEY=<your secret aws key here>
 
     # The default region for amazon
-    export AWS_DEFAULT_REGION=eu-central-1
+    export AWS_DEFAULT_REGION=eu-west-1
 
     # Setup script tab-completion for ndla-scripts
     eval "$($NDLA_DEPLOY/scripts/bin/ndla init -)"
