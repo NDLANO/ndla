@@ -77,11 +77,6 @@ IDs and keys must be generated / obtained by someone with access.
     # Set the url to artifact manager
     export NEXUS_HOST=https://nexus.knowit.no/nexus/
 
-Some functionality depends on a Personal Access Token from GitHub. You can create one [here](https://github.com/settings/tokens).  
-Copy the new token, and add it to your `~./bash_profile`
-
-    export GITHUB_NDLANO_TOKEN=<your token here>
-
 Download and install sbt
 
     # http://www.scala-sbt.org/download.html
