@@ -806,6 +806,9 @@ personal_roles:
         - articles:write
     emails:
       - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
 
   advisers:
     roles:
@@ -844,6 +847,8 @@ personal_roles:
         - learningpath:write
         - learningpath:admin
     emails:
+      - ***REMOVED***
+      - ***REMOVED***
       - ***REMOVED***
       - ***REMOVED***
       - ***REMOVED***
