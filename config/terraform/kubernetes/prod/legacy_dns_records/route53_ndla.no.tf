@@ -1,3 +1,10 @@
+resource "aws_route53_record" "github-verify-TXT" {
+  zone_id = var.tld_zone_id
+  name    = "_github-challenge-NDLANO"
+  type    = "TXT"
+  ttl     = "3600"
+  records = ["19cecc1276"]
+}
 
 resource "aws_route53_record" "bing-verify-CNAME" {
   zone_id = var.tld_zone_id
