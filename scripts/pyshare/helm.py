@@ -2,7 +2,7 @@ import os
 import json
 import shlex
 import requests
-import yaml
+from ruamel import yaml
 from requests.auth import HTTPBasicAuth
 from subprocess import Popen, PIPE
 from .ndla_utils import confirm, error_message, warning_message, info_message, milestone_message, cd, fail_with_message
@@ -42,7 +42,7 @@ def get_all_charts_for_component(component):
     if index_resp.status_code != 200:
         warning_message("Fetching helm index failed, branches will not be included...")
 
-    index = yaml.load(index_resp.text)
+    index = yaml.safe_load(index_resp.text)
     return {chart.get('appVersion'): chart for chart in index.get('entries', {}).get(component, [])}
 
 

@@ -9,7 +9,7 @@ import string
 import datetime
 import sys
 import shlex
-import yaml
+from ruamel import yaml
 import json
 import tempfile
 import traceback
@@ -28,7 +28,7 @@ from . import ndla_settings as settings
 
 def get_local_bind_port(component):
     with open(settings.local_docker_config_file, 'r') as stream:
-        yamlcontent = yaml.load(stream)
+        yamlcontent = yaml.safe_load(stream)
         return yamlcontent["services"][component.component_name]["ports"][0].split(":")[0]
 
 
@@ -74,7 +74,7 @@ def environment_state_path(environment):
 
 
 def get_all_local_components():
-    components_config = yaml.load(open(settings.local_docker_config_file, "r"))
+    components_config = yaml.safe_load(open(settings.local_docker_config_file, "r"))
     return list(components_config["services"].keys())
 
 def get_all_chart_components():

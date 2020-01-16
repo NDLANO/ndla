@@ -1,6 +1,6 @@
 import argparse
 import sys
-import yaml
+from ruamel import yaml
 
 from .auth0.Auth0 import Auth0
 from .auth0.Clients import Clients
@@ -36,7 +36,7 @@ def config(dry_run, verbose, env):
 
 def get_all_tenant_settings():
     with open(auth0_config_file, "r") as f:
-        return yaml.load(f)["tenants"]
+        return yaml.safe_load(f)["tenants"]
 
 def get_available_environments():
     return get_all_tenant_settings().keys()

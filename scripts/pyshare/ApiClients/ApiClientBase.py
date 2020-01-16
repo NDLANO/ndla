@@ -1,4 +1,4 @@
-import yaml
+from ruamel import yaml
 from .. import ndla_settings as settings
 from ..ApiClientWithAuth import ApiClientWithAuth
 from ..ssh_utils import NDLASSHTunnel
@@ -8,7 +8,7 @@ from ..kubectl import Pods
 
 def _get_auth0_tenant(env):
     with open(auth0_config_file, "r") as f:
-        tenants = yaml.load(f)["tenants"]
+        tenants = yaml.safe_load(f)["tenants"]
     return tenants.get(env) or tenants.get("test")
 
 

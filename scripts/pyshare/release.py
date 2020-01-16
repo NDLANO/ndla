@@ -15,7 +15,8 @@ import random
 import string
 import docker
 from docker.errors import ImageNotFound
-import yaml
+from ruamel import yaml
+from ruamel.yaml.scalarstring import SingleQuotedScalarString
 import json
 from tqdm import tqdm
 from base64 import b64decode
@@ -248,7 +249,7 @@ def _build_and_push_docker_image(component, component_dir, release_name):
 
 def _load_yaml_file(filename):
     with open(filename, "r") as f:
-        yaml_content = yaml.load(f)
+        yaml_content = yaml.safe_load(f)
         f.seek(0)
         file_content = f.read().splitlines(keepends=True)
         return yaml_content, file_content
@@ -256,7 +257,7 @@ def _load_yaml_file(filename):
 
 def _write_yaml_file(filename, content):
     with open(filename, "w+") as f:
-        yaml.dump(content, f, default_flow_style=False)
+        yaml.round_trip_dump(content, f, default_flow_style=False)
         f.seek(0)
         return f.read().splitlines(keepends=True)
 
@@ -289,8 +290,9 @@ def _prepare_and_push_helm_chart(component_name, release_version, release_branch
         info_message(f"Updating {chart_file}")
 
         chart_config, old_chart_contents = _load_yaml_file(chart_file)
-        chart_config["appVersion"] = release_version
-        chart_config["version"] = ".".join(map(str, latest_version))
+        # This need to be quouted since some git hashes can actually be represented as scientific numbers and that is bad in this case.
+        chart_config["appVersion"] = SingleQuotedScalarString(release_version)
+        chart_config["version"] = SingleQuotedScalarString(".".join(map(str, latest_version)))
         chart_config['keywords'] = chart_config.get('keywords', []) + [f"branch={release_branch}"]
 
         new_chart_contents = _write_yaml_file(chart_file, chart_config)
@@ -305,7 +307,8 @@ def _prepare_and_push_helm_chart(component_name, release_version, release_branch
             info_message(f"Updating {values_file}")
 
             values_config, old_values_contents = _load_yaml_file(values_file)
-            values_config["image"]["tag"] = release_version
+            # This need to be quouted since some git hashes can actually be represented as scientific numbers and that is bad in this case.
+            values_config["image"]["tag"] = SingleQuotedScalarString(release_version)
             new_values_contents = _write_yaml_file(values_file, values_config)
 
             values_diff = unified_diff(old_values_contents, new_values_contents, values_file)
@@ -326,11 +329,11 @@ def _prepare_and_push_helm_chart(component_name, release_version, release_branch
     helm.repo_update()
 
     with cd(chart_dir):
-        old_chart_yaml = yaml.load("\n".join(old_chart_contents))
+        old_chart_yaml = yaml.safe_load("\n".join(old_chart_contents))
         _write_yaml_file(chart_file, old_chart_yaml)
 
         if should_update_chart_image:
-            old_values_yaml = yaml.load("\n".join(old_values_contents))
+            old_values_yaml = yaml.safe_load("\n".join(old_values_contents))
             _write_yaml_file(values_file, old_values_yaml)
 
     return True

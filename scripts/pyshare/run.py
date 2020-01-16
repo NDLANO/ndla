@@ -13,7 +13,7 @@ from .componentinfo import ComponentInfo
 from . import ndla_settings as settings
 import os
 import sys
-import yaml
+from ruamel import yaml
 from . import deploy
 
 
@@ -129,7 +129,7 @@ def main(main_args):
 
     args = parse_args(main_args[1:])
     component_info = ComponentInfo("local", args.component, None)
-    local_config = yaml.load(file(component_info.all_compose_file)).get("services", {}).get(args.component)
+    local_config = yaml.safe_load(file(component_info.all_compose_file)).get("services", {}).get(args.component)
 
     if not component_info:
         return

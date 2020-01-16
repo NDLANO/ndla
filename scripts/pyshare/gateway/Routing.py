@@ -1,5 +1,5 @@
 import json
-import yaml
+from ruamel import yaml
 from urllib.parse import urlparse
 
 from .. import ndla_settings as settings
@@ -116,7 +116,7 @@ class Routing(object):
 
     def read_service_list(self):
         with open(settings.kong_config_file, 'r') as stream:
-            yml = yaml.load(stream)
+            yml = yaml.safe_load(stream)
             if yml and yml["services"]:
                 services = dict(yml["services"])
                 for service_name, item in services.items():
@@ -138,7 +138,7 @@ class Routing(object):
 
     def read_route_list(self):
         with open(settings.kong_config_file, 'r') as stream:
-            routes = yaml.load(stream).get("routes")
+            routes = yaml.safe_load(stream).get("routes")
             if not routes:
                 return
 
@@ -178,7 +178,7 @@ class Routing(object):
 
     def __read_anonymous_access_config(self):
         with open(settings.kong_config_file, 'r') as stream:
-            yml = yaml.load(stream)
+            yml = yaml.safe_load(stream)
             if yml:
                 return yml.get("anonymous_access", {})
         return None
