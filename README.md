@@ -18,36 +18,9 @@ https://docs.docker.com/install/
 And docker-compose (Only required for deploying natively):
 https://docs.docker.com/compose/install/
 
-#### Setup in docker
-
-To avoid forcing every developer to maintain the dependencies we use in this repository we created a `Dockerfile`.
-Building the docker container is done on your local machine and obviously requires `docker` and a few variables.
-
-The following needs to be added to your `~/.bash_profile`.  
-IDs and keys must be generated / obtained by someone with access.
-
-    # Path to where NDLA-repos are located. E.g:
-    export NDLA_HOME=/home/user/sandboxes/ndla
-
-    # Path to the deploy repo. E.g:
-    export NDLA_DEPLOY=$NDLA_HOME/deploy
-
-    # AWS credentials
-    export AWS_ACCESS_KEY_ID=<your aws key here>
-    export AWS_SECRET_ACCESS_KEY=<your secret aws key here>
-    export AWS_DEFAULT_REGION=eu-west-1
-
-    # Setup script tab-completion for ndla-scripts
-    eval "$($NDLA_DEPLOY/scripts/bin/ndla init -)"
-
-Some functionality depends on a Personal Access Token from GitHub. You can create one [here](https://github.com/settings/tokens).  
-Copy the new token, and add it to your `~./bash_profile`
-
-    export GITHUB_NDLANO_TOKEN=<your token here>
-
-Now you are done configuring the environment.
-If you want to configure the setup natively for whatever reason you can follow the next [header](#setup-natively).
-
+<details>
+  <summary>Setup natively `$ ndlan ...` (Preferred)</summary>
+    
 #### Setup natively
 
 For sbt to work as expected with nexus etc. use Java 8.
@@ -76,6 +49,8 @@ IDs and keys must be generated / obtained by someone with access.
 
     # Set the url to artifact manager
     export NEXUS_HOST=https://nexus.knowit.no/nexus/
+
+Managing versions of installed dependencies can be annoying, we recommend using a version manager, like [asdf](https://asdf-vm.com)
 
 Download and install sbt
 
@@ -120,6 +95,7 @@ Install terraform
     # Download .zip file from https://www.terraform.io/downloads.html
     # Unpack and install (/usr/local/, maybe?)
     # Update PATH
+    
 
 Install kubectl
 
@@ -175,12 +151,50 @@ and installing python requirements again)
 
 If you have setup all dependencies natively you can execute commands using `ndlan` rather than `ndla`.
 
-### Run a ndla-script
+</details>
 
-    # Deploy image-api to the test environment
-    ndla deploy test image-api <version/latest>
+<details>
+  <summary>Setup in docker `$ ndla ...` (Discouraged)</summary>
+    
+#### Setup in docker
+If you want a better developer experience follow the next [native setup instead](#setup-natively).
 
-### Release a component
+To avoid forcing every developer to maintain the dependencies we use in this repository we tried to create a `Dockerfile`.
+The experience isn't the best so we suggest installing dependencies natively instead. This is however still used on travis-ci.
+
+Building the docker container is done on your local machine and requires `docker` and a few variables.
+
+The following needs to be added to your `~/.bash_profile`.  
+IDs and keys must be generated / obtained by someone with access.
+
+    # Path to where NDLA-repos are located. E.g:
+    export NDLA_HOME=/home/user/sandboxes/ndla
+
+    # Path to the deploy repo. E.g:
+    export NDLA_DEPLOY=$NDLA_HOME/deploy
+
+    # AWS credentials
+    export AWS_ACCESS_KEY_ID=<your aws key here>
+    export AWS_SECRET_ACCESS_KEY=<your secret aws key here>
+    export AWS_DEFAULT_REGION=eu-west-1
+
+    # Setup script tab-completion for ndla-scripts
+    eval "$($NDLA_DEPLOY/scripts/bin/ndla init -)"
+
+Some functionality depends on a Personal Access Token from GitHub. You can create one [here](https://github.com/settings/tokens).  
+Copy the new token, and add it to your `~./bash_profile`
+
+    export GITHUB_NDLANO_TOKEN=<your token here>
+
+Now you are done configuring the environment.
+
+</details>
+
+### Common commands
+<details>
+  <summary>Common commands</summary>
+
+### Release a component (This should automatically happen when pushed to master)
 
     # Release image api
     ndla release image-api
@@ -215,9 +229,20 @@ If you have setup all dependencies natively you can execute commands using `ndla
     ndla index build <environment> <component>
 
 ### Set up api-gateway before first use
-
-    ndla gateway migrate local -f
+    ndla deploy local api-gateway
+    ndla gateway migrate local --init
     ndla gateway configure local
+
+### Upgrading api-gateway without downtime
+    ndla gateway migrate <env>
+    # deploy new version
+    ndla gateway migrate <env> --finish
+    
+### Copying remote database to local (requires `pg_dump`, `pg_restore` and a local postgres running)
+    ndla migrate db test local -c article-api -c draft-api # Use -c for each component you want to copy database from
+    
+</details>
+
 
 #### Helm variables
 
@@ -330,9 +355,10 @@ The update procedure is this:
    0.11, 0.12, 0.13, and 0.14.
 5. Release the new version of api-gateway (`$ ndla release api-gateway`)
 6. Deploy the new version (`$ ndla deploy <environment> api-gateway latest`)
-7. When the deployment has finished, and you have verified that ~~nothing is on fire~~ everything seems fine, run `$ ndla gateway configure <environment>`
-8. Verify that everything is working as it should
-9. Undo the changes you did for autoscaling in step 1
+7. When the deployment has finished you can run `$ ndla gateway migrate <environment> --finish` to finalize the migration.
+8. When the deployment has finished, and you have verified that ~~nothing is on fire~~ everything seems fine, run `$ ndla gateway configure <environment>`
+9. Verify that everything is working as it should
+10. Undo the changes you did for autoscaling in step 1
 
 ### Auth0
 
@@ -408,6 +434,10 @@ You now should have a new DB Instance in the list of instances.
    security group the db instance will not be connectable.
 4. Reboot the entire instance or redeploy/restart the application that uses the db instance as is fitting for the current circumstances. \*Be mindfull of db changes that trigger Flyway migration. The restored db and the code may not match, and a earlier version of the application may need to be deployed, or the db schema_version table needs adjustments so that det state of the db and the flyway migration scripts match.
 
+#### New terraform infrastructure documentation
+
+See [kubernetes/README.md](./config/terraform/kubernetes/README.md)
+
 ## Windows setup
 
 All configuration above applies, but here are some tips for windows users.
@@ -427,6 +457,3 @@ programming tools in windows, but still use the scripts in this repository from 
 The docker daemon does not run inside bash, but have to run as a service in windows. Configure your environment using
 this page: https://blog.jayway.com/2017/04/19/running-docker-on-bash-on-windows/
 
-#### New terraform infrastructure docuknentation
-
-See [kubernetes/README.md](./config/terraform/kubernetes/README.md)
