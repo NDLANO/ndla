@@ -157,7 +157,7 @@ If you have setup all dependencies natively you can execute commands using `ndla
   <summary>Setup in docker `$ ndla ...` (Discouraged)</summary>
     
 #### Setup in docker
-If you want a better developer experience follow the next [native setup instead](#setup-natively).
+If you want a better developer experience follow the previous [native setup instead](#setup-natively).
 
 To avoid forcing every developer to maintain the dependencies we use in this repository we tried to create a `Dockerfile`.
 The experience isn't the best so we suggest installing dependencies natively instead. This is however still used on travis-ci.
@@ -456,4 +456,3 @@ programming tools in windows, but still use the scripts in this repository from 
 
 The docker daemon does not run inside bash, but have to run as a service in windows. Configure your environment using
 this page: https://blog.jayway.com/2017/04/19/running-docker-on-bash-on-windows/
-
