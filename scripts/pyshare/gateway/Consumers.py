@@ -1,5 +1,5 @@
 import json
-import yaml
+from ruamel import yaml
 from .. import ndla_settings as settings
 from ..ndla_utils import milestone_message, warning_message, print_json
 from ..Terraform import TerraformOutput
@@ -128,7 +128,7 @@ class Consumers:
 
     def __read_anonymous_access_config(self):
         with open(settings.kong_config_file, 'r') as stream:
-            yml = yaml.load(stream)
+            yml = yaml.safe_load(stream)
             if yml:
                 return yml.get("anonymous_access", {})
         return None
@@ -159,7 +159,7 @@ class Consumers:
     def read_consumers(self, env):
         consumer_list = []
         with open(settings.kong_config_file, 'r') as stream:
-            yml = yaml.load(stream)
+            yml = yaml.safe_load(stream)
             if yml and yml["consumers"]:
                 consumer_config = yml["consumers"]
                 rate_limits = consumer_config["rate_limit"]

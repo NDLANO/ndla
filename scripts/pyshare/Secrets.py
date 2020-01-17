@@ -1,4 +1,4 @@
-import yaml
+from ruamel import yaml
 from os import listdir
 from os.path import isfile, join, isdir
 
@@ -20,4 +20,4 @@ class Secrets:
     def get_secrets(self):
         for secrets_file_name in self.secrets_file_names:
             with open(join(secrets_path, secrets_file_name), "r") as f:
-                yield secrets_file_name.replace(".secrets.yml", ""), yaml.load(f)
+                yield secrets_file_name.replace(".secrets.yml", ""), yaml.safe_load(f)

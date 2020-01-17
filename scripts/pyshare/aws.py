@@ -7,7 +7,7 @@ import os
 import shlex
 import sys
 import json
-import yaml
+from ruamel import yaml
 import re
 import docker
 import string

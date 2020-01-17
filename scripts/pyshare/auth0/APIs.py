@@ -1,5 +1,5 @@
 import json
-import yaml
+from ruamel import yaml
 import sys
 import pprint
 
@@ -147,7 +147,7 @@ class APIs:
     def __read_apis_from_spec(self, file):
         apis = []
         with open(file, 'r') as stream:
-            yml = yaml.load(stream)
+            yml = yaml.safe_load(stream)
             if yml and yml["api"]:
                 api = dict(yml["api"])
                 name = api.get("name")

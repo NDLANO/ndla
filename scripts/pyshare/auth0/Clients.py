@@ -1,6 +1,6 @@
 import json
 import pprint
-import yaml
+from ruamel import yaml
 import sys
 
 from ..ndla_utils import confirm
@@ -263,7 +263,7 @@ class Clients:
 
     def __read_clients_from_spec(self, file):
         with open(file, 'r') as stream:
-            yml = yaml.load(stream)
+            yml = yaml.safe_load(stream)
             if yml and yml["clients"]:
                 clients = dict(yml["clients"])
                 for client_name in list(clients.keys()):

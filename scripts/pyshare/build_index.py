@@ -2,7 +2,7 @@
 # coding:utf-8
 
 import argparse
-import yaml
+from ruamel import yaml
 import sys
 from os import path
 from . import ndla_settings as settings
@@ -30,7 +30,7 @@ def _index(component_info, delete=False):
 def _get_available_components():
     local_environment_dir = environment_state_path(settings.local_environment)
     with open(path.join(local_environment_dir, settings.local_docker_config_file)) as stream:
-        yamlcontent = yaml.load(stream)
+        yamlcontent = yaml.safe_load(stream)
 
     def component_depends_on(component_name, dependency_component):
         component_config = yamlcontent["services"][component_name]

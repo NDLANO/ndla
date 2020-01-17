@@ -1,7 +1,7 @@
 import requests
 import sys
 import time
-import yaml
+from ruamel import yaml
 import shlex
 from .. import ndla_settings as settings
 from ..ndla_utils import warning_message, run_local, run_remote, info_message
@@ -82,7 +82,7 @@ class ApiGateway(object):
 
     def migrate(self, environment, init, finish):
         with open(settings.kong_config_file, 'r') as stream:
-            yml = yaml.load(stream)
+            yml = yaml.safe_load(stream)
             version = 0
             if yml and yml["kong"]:
                 version = yml["kong"].get("version")
@@ -119,7 +119,7 @@ class ApiGateway(object):
     def old__get_secrets(self, environment):
         if environment == "local":
             with open(settings.local_docker_config_file, 'r') as stream:
-                yml = yaml.load(stream)
+                yml = yaml.safe_load(stream)
                 variables = yml["services"]["api-gateway"]["environment"]
                 secrets = {
                     "META_SERVER": self.old__get_variable(variables, "KONG_PG_HOST"),
@@ -222,7 +222,7 @@ class ApiGateway(object):
     def _get_secrets(self, environment):
         if environment == "local":
             with open(settings.local_docker_config_file, 'r') as stream:
-                yml = yaml.load(stream)
+                yml = yaml.safe_load(stream)
                 variables = yml["services"]["api-gateway"]["environment"]
                 secrets = {
                     "META_SERVER": self._get_variable(variables, "KONG_PG_HOST"),

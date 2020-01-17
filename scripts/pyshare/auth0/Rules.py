@@ -1,7 +1,7 @@
 import json
 import re
 
-import yaml
+from ruamel import yaml
 import sys
 import pprint
 
@@ -76,7 +76,7 @@ class Rules:
     def __read_roles_from_spec(self, env, file):
         roles_spec = []
         with open(file, 'r') as stream:
-            yml = yaml.load(stream)
+            yml = yaml.safe_load(stream)
             if yml and yml["personal_roles"]:
                 roles = dict(yml["personal_roles"])
                 for key in list(roles.keys()):
@@ -90,7 +90,7 @@ class Rules:
     def __read_rules_from_spec(self, file):
         rules_spec = []
         with open(file, 'r') as stream:
-            yml = yaml.load(stream)
+            yml = yaml.safe_load(stream)
             if yml and yml["rules"]:
                 rules = dict(yml["rules"])
                 for rule_no in list(rules.keys()):
@@ -105,7 +105,7 @@ class Rules:
     def __read_available_environments_from_spec(self, file):
         available_envs = []
         with open(file, 'r') as stream:
-            yml = yaml.load(stream)
+            yml = yaml.safe_load(stream)
             if yml and yml["available_environments"]:
                 available_envs = yml["available_environments"]
         return available_envs
