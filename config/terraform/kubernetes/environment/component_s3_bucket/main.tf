@@ -31,4 +31,13 @@ POLICY
     Environment = var.env_name
     Name        = local.bucket_name
   }
+
+  dynamic cors_rule {
+    for_each = var.cors_rules
+    content {
+      allowed_methods = cors_rule.value.allowed_methods
+      allowed_headers = cors_rule.value.allowed_headers
+      allowed_origins = cors_rule.value.allowed_origins
+    }
+  }
 }
