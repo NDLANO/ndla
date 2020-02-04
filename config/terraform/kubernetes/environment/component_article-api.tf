@@ -36,6 +36,14 @@ module "article-api-attachments-s3" {
   bucket_name = "article-attachments.2.ndla"
 
   force_destroy = false
+
+  cors_rules = [
+    {
+      allowed_methods = ["HEAD"]
+      allowed_origins = ["*"]
+      allowed_headers = []
+    }
+  ]
 }
 
 output "article-api-attachments-s3-bucket-name" {

@@ -23,6 +23,12 @@ resource "aws_s3_bucket" "local_article_attachments_bucket" {
     Environment = "local"
     Name        = "local.article-attachments.ndla"
   }
+
+  cors_rule {
+    allowed_methods = ["HEAD"]
+    allowed_headers = ["*"]
+    allowed_origins = ["*"]
+  }
 }
 
 resource "aws_s3_bucket" "local_audio_s3_bucket" {

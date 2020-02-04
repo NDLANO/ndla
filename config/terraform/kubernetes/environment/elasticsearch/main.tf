@@ -65,7 +65,7 @@ resource "helm_release" "helm-es-np" {
   }
 
   set {
-    name = "persistence.enabled"
+    name  = "persistence.enabled"
     value = "false"
   }
 }

@@ -1,38 +1,38 @@
 resource "aws_route53_record" "zendesk-mail1-CNAME" {
-  name = "zendesk1"
-  type = "CNAME"
+  name    = "zendesk1"
+  type    = "CNAME"
   zone_id = var.tld_zone_id
   ttl     = "3600"
   records = ["mail1.zendesk.com"]
 }
 
 resource "aws_route53_record" "zendesk-mail2-CNAME" {
-  name = "zendesk2"
-  type = "CNAME"
+  name    = "zendesk2"
+  type    = "CNAME"
   zone_id = var.tld_zone_id
   ttl     = "3600"
   records = ["mail2.zendesk.com"]
 }
 
 resource "aws_route53_record" "zendesk-mail3-CNAME" {
-  name = "zendesk3"
-  type = "CNAME"
+  name    = "zendesk3"
+  type    = "CNAME"
   zone_id = var.tld_zone_id
   ttl     = "3600"
   records = ["mail3.zendesk.com"]
 }
 
 resource "aws_route53_record" "zendesk-mail4-CNAME" {
-  name = "zendesk4"
-  type = "CNAME"
+  name    = "zendesk4"
+  type    = "CNAME"
   zone_id = var.tld_zone_id
   ttl     = "3600"
   records = ["mail4.zendesk.com"]
 }
 
 resource "aws_route53_record" "zendeskverification-TXXT" {
-  name = "zendeskverification"
-  type = "TXT"
+  name    = "zendeskverification"
+  type    = "TXT"
   zone_id = var.tld_zone_id
   ttl     = "3600"
   records = ["d54afe514aff4794"]

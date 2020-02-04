@@ -69,10 +69,10 @@ POLICY
 }
 
 resource "helm_release" "ndla-chart-museum" {
-  name = "honest-quokka"
+  name       = "honest-quokka"
   repository = module.test.helm_stable_repository_name
-  chart = "chartmuseum"
-  version = "2.7.0"
+  chart      = "chartmuseum"
+  version    = "2.7.0"
 
   values = [
     <<EOF
