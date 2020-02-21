@@ -587,7 +587,14 @@ clients:
       test:
         - grant_api: ndla_system
           scope:
+            - taxonomy:write
+            - taxonomy:admin
+            - articles:write
+            - concept:write
             - drafts:write
+            - drafts:html
+            - drafts:publish
+            - drafts:admin
     allowed_cors_origins:
       - http://localhost:6006
       - https://designmanual.ndla.sh
