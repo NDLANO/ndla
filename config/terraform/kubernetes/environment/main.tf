@@ -63,6 +63,11 @@ locals {
       username = "brd"
       groups   = ["system:masters"]
     },
+    {
+      userarn  = "arn:aws:iam::784120951859:user/hakon"
+      username = "hakon"
+      groups   = ["system:masters"]
+    },
   ]
 
   # Additional AWS account numbers to add to the aws-auth configmap.
