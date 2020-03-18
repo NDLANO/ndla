@@ -779,6 +779,7 @@ personal_roles:
         - drafts:write
         - drafts:html
         - drafts:publish
+        - drafts:admin
         - learningpath:admin
         - learningpath:publish
         - learningpath:write
@@ -792,6 +793,7 @@ personal_roles:
         - drafts:write
         - drafts:html
         - drafts:publish
+        - drafts:admin
         - learningpath:admin
         - learningpath:publish
         - learningpath:write
@@ -805,6 +807,7 @@ personal_roles:
         - drafts:write
         - drafts:html
         - drafts:publish
+        - drafts:admin
         - learningpath:admin
         - learningpath:publish
         - learningpath:write
