@@ -6,8 +6,15 @@ locals {
   ingress_domain_name           = "a5363cb4d553811e9a13a0a9b634f8bb-2051421160.eu-west-1.elb.amazonaws.com"
   dashboard_ingress_domain_name = "a359e3a76ddc511e9b5ca0646a9ff738-978555064.eu-west-1.elb.amazonaws.com"
 
-  spot_price           = "0.1824"
-  instance_type        = "t3.xlarge"
+  spot_price = "0.282"
+  instance_type_list = [
+    "t3a.xlarge",
+    "m5a.xlarge",
+    "m5.xlarge",
+    "t3.xlarge",
+    "r5a.xlarge",
+    "r5.xlarge"
+  ]
   max_worker_instances = 15
   min_worker_instances = 4
   additional_kubelet_extra_args = join(" ", [
@@ -35,7 +42,7 @@ module "test" {
   ingress_domain_name           = local.ingress_domain_name
   dashboard_ingress_domain_name = local.dashboard_ingress_domain_name
 
-  instance_type                 = local.instance_type
+  instance_type_list            = local.instance_type_list
   spot_price                    = local.spot_price
   additional_kubelet_extra_args = local.additional_kubelet_extra_args
   max_worker_instances          = local.max_worker_instances

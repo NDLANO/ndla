@@ -19,6 +19,7 @@ from shutil import make_archive, which
 from termcolor import colored
 from zipfile import ZipFile
 from glob import glob
+from urllib.parse import urlparse
 
 from . import ndla_settings as settings
 from .Secrets import Secrets
@@ -283,9 +284,17 @@ def _prepare_configmaps(env_name):
         region = configs["region"]
         for component_name in endpoints.keys():
             config_name = "{}-search".format(component_name)
+            search_host = endpoints[component_name]
+            search_server = "http://{}".format(search_host)
+
+            parsed = urlparse(search_server)
+            explicit_port = parsed.port or 80
+            search_server_with_explicit_port = parsed._replace(netloc=f'{parsed.hostname}:{explicit_port}').geturl()
+
             config = {
                 "SEARCH_REGION": region,
-                "SEARCH_SERVER": "http://{}".format(endpoints[component_name]),
+                "SEARCH_SERVER": search_server_with_explicit_port,
+                "RUN_WITH_SIGNED_SEARCH_REQUESTS": "false"
             }
             ConfigMaps(env_name).apply(config_name, config)
 
