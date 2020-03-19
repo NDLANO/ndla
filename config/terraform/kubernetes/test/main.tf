@@ -9,9 +9,9 @@ locals {
   spot_price = "0.282"
   instance_type_list = [
     "t3a.xlarge",
+    "t3.xlarge",
     "m5a.xlarge",
     "m5.xlarge",
-    "t3.xlarge",
     "r5a.xlarge",
     "r5.xlarge"
   ]
