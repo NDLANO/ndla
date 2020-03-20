@@ -159,7 +159,6 @@ module "eks" {
     {
       // Spot group, this should hopefully be the one that is used
       name = "spotscalinggroup"
-      # instance_type         = var.instance_type
       override_instance_types = var.instance_type_list
       asg_desired_capacity    = var.min_worker_instances
       asg_max_size            = var.max_worker_instances
