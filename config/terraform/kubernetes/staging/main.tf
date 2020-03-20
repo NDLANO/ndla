@@ -4,10 +4,18 @@ locals {
   domain_name                   = "${local.env_name}.api.ndla.no"
   ingress_domain_name           = "af2a8837c0c3311ea9feb0a4dba3b87b-2028501238.eu-west-1.elb.amazonaws.com"
   dashboard_ingress_domain_name = "aa96387b8ddd711e99feb0a4dba3b87b-349531064.eu-west-1.elb.amazonaws.com"
-  spot_price                    = "0.214"
-  instance_type                 = "m5.xlarge"
-  max_worker_instances          = 15
-  min_worker_instances          = 5
+
+  spot_price = "0.282"
+  instance_type_list = [
+    "t3a.xlarge",
+    "m5a.xlarge",
+    "m5.xlarge",
+    "t3.xlarge",
+    "r5a.xlarge",
+    "r5.xlarge"
+  ]
+  max_worker_instances = 15
+  min_worker_instances = 5
 
   additional_kubelet_extra_args = join(" ", [
     "--runtime-cgroups=/kube.slice",
@@ -38,7 +46,7 @@ module "staging" {
   ingress_domain_name           = local.ingress_domain_name
   dashboard_ingress_domain_name = local.dashboard_ingress_domain_name
 
-  instance_type                 = local.instance_type
+  instance_type_list            = local.instance_type_list
   spot_price                    = local.spot_price
   max_worker_instances          = local.max_worker_instances
   min_worker_instances          = local.min_worker_instances

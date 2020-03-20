@@ -8,9 +8,9 @@ variable "env_name" {
   description = "The name to give the environment"
 }
 
-variable "instance_type" {
-  type        = string
-  description = "The EC2 instance type to use for worker nodes in the K8s cluster"
+variable "instance_type_list" {
+  type        = list(string)
+  description = "List of EC2 instance type to use for worker nodes in the K8s cluster"
 }
 
 variable "max_worker_instances" {

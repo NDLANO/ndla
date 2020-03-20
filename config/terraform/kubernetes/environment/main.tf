@@ -144,7 +144,7 @@ module "eks" {
     {
       // On demand group in case spot group is too expensive
       name                  = "ondemandscalinggroup"
-      instance_type         = var.instance_type
+      instance_type         = var.instance_type_list[0]
       asg_desired_capacity  = var.min_worker_instances
       asg_max_size          = var.max_worker_instances
       asg_min_size          = 0
@@ -152,19 +152,22 @@ module "eks" {
       protect_from_scale_in = true
       key_name              = aws_key_pair.worker_node_key_pair.key_name
       kubelet_extra_args    = "--node-labels=node-role.kubernetes.io/worker=true --register-with-taints=node-role.kubernetes.io/worker=true:PreferNoSchedule,custom/worker-ready=true ${var.additional_kubelet_extra_args}"
-    },
+    }
+  ]
+
+  worker_groups_launch_template = [
     {
       // Spot group, this should hopefully be the one that is used
-      name                  = "spotscalinggroup"
-      instance_type         = var.instance_type
-      asg_desired_capacity  = var.min_worker_instances
-      asg_max_size          = var.max_worker_instances
-      asg_min_size          = var.min_worker_instances
-      autoscaling_enabled   = true
-      protect_from_scale_in = true
-      key_name              = aws_key_pair.worker_node_key_pair.key_name
-      spot_price            = var.spot_price
-      kubelet_extra_args    = "--node-labels=kubernetes.io/lifecycle=spot,node-role.kubernetes.io/spot-worker=true,custom/worker-ready=true ${var.additional_kubelet_extra_args}"
+      name = "spotscalinggroup"
+      override_instance_types = var.instance_type_list
+      asg_desired_capacity    = var.min_worker_instances
+      asg_max_size            = var.max_worker_instances
+      asg_min_size            = var.min_worker_instances
+      autoscaling_enabled     = true
+      protect_from_scale_in   = true
+      key_name                = aws_key_pair.worker_node_key_pair.key_name
+      max_spot_price          = var.spot_price
+      kubelet_extra_args      = "--node-labels=kubernetes.io/lifecycle=spot,node-role.kubernetes.io/spot-worker=true,custom/worker-ready=true ${var.additional_kubelet_extra_args}"
     }
   ]
 }

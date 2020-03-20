@@ -6,8 +6,15 @@ locals {
   ingress_domain_name           = "ada2601b7ef2511e99b220a9bf7678df-628452150.eu-west-1.elb.amazonaws.com"
   dashboard_ingress_domain_name = "ad5e01948ef2311e99b220a9bf7678df-1682241310.eu-west-1.elb.amazonaws.com"
 
-  spot_price    = "0.107"
-  instance_type = "m5.large"
+  spot_price = "0.282"
+  instance_type_list = [
+    "m5.xlarge",
+    "t3a.xlarge",
+    "m5a.xlarge",
+    "t3.xlarge",
+    "r5a.xlarge",
+    "r5.xlarge"
+  ]
   additional_kubelet_extra_args = join(" ", [
     "--runtime-cgroups=/kube.slice",
     "--eviction-hard=memory.available<500Mi,nodefs.available<10%,nodefs.inodesFree<5%",
@@ -30,7 +37,7 @@ module "ff" {
   dashboard_ingress_domain_name = local.dashboard_ingress_domain_name
   keep_old_elasticsearch        = false
 
-  instance_type                 = local.instance_type
+  instance_type_list            = local.instance_type_list
   spot_price                    = local.spot_price
   max_worker_instances          = local.max_worker_instances
   min_worker_instances          = local.min_worker_instances
