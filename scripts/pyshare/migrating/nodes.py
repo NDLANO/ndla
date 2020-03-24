@@ -17,12 +17,13 @@ class EC2Instance:
         self.state = state
 
     def __repr__(self):
-        return "\tInstanceID: {}\n\tInstanceType: {}\n\tEnvironment: {}\n\tState: {}\n\tDNSName/NodeID: {}".format(
+        return "\tInstanceID: {}\n\tInstanceType: {}\n\tEnvironment: {}\n\tState: {}\n\tDNSName/NodeID: {}\n\tAutoscalingGroup: {}".format(
             self.instance_id,
             self.instance_type,
             self.tags.get('Environment', 'Unknown'),
             self.state,
-            self.dns_name
+            self.dns_name,
+            self.tags.get('aws:autoscaling:groupName', 'Unkown/Missing')
         )
 
 
