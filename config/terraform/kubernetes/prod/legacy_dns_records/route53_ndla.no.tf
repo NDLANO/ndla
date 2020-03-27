@@ -432,20 +432,16 @@ resource "aws_route53_record" "brukskvalitetsplattform-ndla-no-CNAME" {
   records = ["alias.zeit.co"]
 }
 
-resource "aws_route53_record" "www-om-ndla-no-CNAME" {
+resource "aws_route53_record" "om-ndla-no-NS" {
   zone_id = var.tld_zone_id
-  name    = "www.om.ndla.no."
-  type    = "CNAME"
-  ttl     = "3600"
-  records = ["om.ndla.no."]
-}
-
-resource "aws_route53_record" "om-ndla-no-A" {
-  zone_id = var.tld_zone_id
-  name    = "om.ndla.no."
-  type    = "CNAME"
-  ttl     = "3600"
-  records = ["ndla467744354.wordpress.com"]
+  name    = "om"
+  type    = "NS"
+  ttl     = "300"
+  records = [
+    "ns1.wordpress.com",
+    "ns2.wordpress.com",
+    "ns3.wordpress.com"
+  ]
 }
 
 resource "aws_route53_record" "cm-ndla-no-CNAME" {
