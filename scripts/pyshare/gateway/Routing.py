@@ -39,9 +39,22 @@ class ServiceRouting(object):
     upstream_url = None
     add_jwt = None
     allow_cors = None
+    response_caching = None
 
-    def __init__(self, service_name, route_name, type, paths, strip_path, upstream_url, add_jwt, allow_cors,
-                 add_correlation_id, response_caching, preserve_host):
+    def __init__(
+            self,
+            service_name,
+            route_name,
+            type,
+            paths,
+            strip_path,
+            upstream_url,
+            add_jwt,
+            allow_cors,
+            add_correlation_id,
+            response_caching,
+            preserve_host
+    ):
         self.service_name = service_name
         self.route_name = route_name
         self.type = type
@@ -53,6 +66,12 @@ class ServiceRouting(object):
         self.add_correlation_id = add_correlation_id
         self.response_caching = response_caching
         self.preserve_host = preserve_host
+
+    def response_caching_service_name(self):
+        if self.response_caching and self.response_caching == 'long':
+            return 'response_caching_long'
+        elif self.response_caching:
+            return 'response_caching'
 
 
 class Routing(object):
@@ -122,16 +141,18 @@ class Routing(object):
                 for service_name, item in services.items():
                     prod_enabled = item.get("prod-enabled")
 
-                    host_from_tf = item.get("upstream-host", {}).get("tf-output")
-                    if host_from_tf:
+                    host = item.get("upstream-host", {})
+
+                    upstream_is_string = type(host) is str
+
+                    if not upstream_is_string and host.get("tf-output"):
                         tfenv = "test" if self.env_name == settings.local_environment else self.env_name
-                        host = TerraformOutput(tfenv).get(host_from_tf)
-                    elif service_name == "response_caching":
-                        host = "localhost"
-                    else:
+                        host = TerraformOutput(tfenv).get(host.get("tf-output"))
+                    elif not upstream_is_string:
                         apex_domain = settings.kubernetes_domain if self.env_name != settings.local_environment else "ndla-local"
-                        host = item.get("upstream-host", {}).get(self.env_name, "{}.{}".format(service_name, apex_domain))
-                    port = item.get("port", 80 if service_name != "response_caching" else 8080)
+                        host = host.get(self.env_name, "{}.{}".format(service_name, apex_domain))
+
+                    port = item.get("port", 80)
                     scheme = item.get("scheme", "http")
 
                     self.services[service_name] = Service(service_name, scheme, host, port, None, prod_enabled)
@@ -161,9 +182,20 @@ class Routing(object):
                     add_correlation_id = True
                     response_caching = route.get("response-caching", True) if self.env_name != "local" else False
                     preserve_host = route.get("preserve-host", False)
-                    self.routes[route_paths[0]] = ServiceRouting(service_name, route_paths[0], route_type, route_paths,
-                                                                 strip_path, upstream_url, add_jwt, cors_allowed,
-                                                                 add_correlation_id, response_caching, preserve_host)
+
+                    self.routes[route_paths[0]] = ServiceRouting(
+                        service_name,
+                        route_paths[0],
+                        route_type,
+                        route_paths,
+                        strip_path,
+                        upstream_url,
+                        add_jwt,
+                        cors_allowed,
+                        add_correlation_id,
+                        response_caching,
+                        preserve_host
+                    )
 
     def __get_consumer_id_for_anononymous_access(self):
         resp = self.api_gateway.get("/consumers")
@@ -202,7 +234,8 @@ class Routing(object):
 
         for routing_details in routes:
             if routing_details.response_caching:
-                service_id = self.get_registered_service("response_caching")["id"]
+                rc_name = routing_details.response_caching_service_name()
+                service_id = self.get_registered_service(rc_name)["id"]
             else:
                 service_id = main_service_id
 
@@ -343,5 +376,9 @@ class Routing(object):
     def services_names_in_environment(self):
         service_names = list(
             {k: v for k, v in iter(self.services.items()) if v.enabled_for_environment(self.env_name)}.keys())
-        service_names.remove("response_caching")
-        return ["response_caching"] + service_names  # response_caching ***MUST*** to be created first
+
+        prerequisites = ["response_caching", "response_caching_long"] # Some services like response_caching must be created before others
+        for pre in prerequisites:
+            service_names.remove(pre)
+
+        return prerequisites + service_names
