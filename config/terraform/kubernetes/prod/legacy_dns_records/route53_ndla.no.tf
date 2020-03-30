@@ -982,3 +982,11 @@ resource "aws_route53_record" "ndla-no-MX" {
     "1 ASPMX.L.GOOGLE.COM.",
   ]
 }
+
+resource "aws_route53_record" "status-ndla-no-CNAME" {
+  zone_id = var.tld_zone_id
+  name    = "status.ndla.no."
+  type    = "CNAME"
+  ttl     = "3600"
+  records = ["uptime.statuscake.com"]
+}
