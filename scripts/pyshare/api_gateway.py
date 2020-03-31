@@ -3,8 +3,6 @@ import argparse
 
 from . import ndla_settings as settings
 from .ndla_utils import milestone_message, error_message, env_folders, autocomplete, check_deploy_branch
-from .ssh_utils import NDLASSHTunnel
-from .Terraform import TerraformOutput
 from .gateway import Consumers, Routing, ApiGateway
 from .kubectl import Pods
 
@@ -76,11 +74,11 @@ def print_config(args):
 def migrate(args):
     env_name = args.env
     if env_name == settings.local_environment:
-        ApiGateway(args.env, Mocktunnel()).migrate(env_name, args.init, args.finish)
+        ApiGateway(args.env, Mocktunnel()).migrate(env_name, args.init, args.finish, args.new_version)
     else:
         try:
             with Pods.PortForward(env_name, "api-gateway", 8001) as tunnel:
-                ApiGateway(env_name, tunnel).migrate(env_name, args.init, args.finish)
+                ApiGateway(env_name, tunnel).migrate(env_name, args.init, args.finish, args.new_version)
         except:
             error_message('Could not migrate api-gateway correctly. Aborting...')
             raise
@@ -111,6 +109,7 @@ def main(main_args):
         parser.add_argument("-p", "--pretty", action="store_true", help="Pretty print json")
         parser.add_argument("-i", "--init", action="store_true", help="Initializes the datastore for running the current version. Used before deploying the gateway for the first time.")
         parser.add_argument("-f", "--finish", action="store_true", help="Signifies that the migration is complete. Prevents old cluster from creating new nodes. Should be ran after migration.")
+        parser.add_argument("-n", "--new-version", help="Override version set in {}. May only be used with migrate command.".format(settings.kong_config_file))
         return parser.parse_args(args)
 
     if '--complete' in main_args:

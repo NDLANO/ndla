@@ -80,12 +80,11 @@ class ApiGateway(object):
         except:
             return 0
 
-    def migrate(self, environment, init, finish):
-        with open(settings.kong_config_file, 'r') as stream:
-            yml = yaml.safe_load(stream)
-            version = 0
-            if yml and yml["kong"]:
-                version = yml["kong"].get("version")
+    def migrate(self, environment, init, finish, version):
+        if not version:
+            with open(settings.kong_config_file, 'r') as stream:
+                yml = yaml.safe_load(stream)
+                version = yml.get("kong", {}).get("version", 0)
 
         deployed = self.__get_deployed_version_if_up()
 
