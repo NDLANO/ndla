@@ -1047,8 +1047,12 @@ personal_roles:
       staging:
         - images:write
         - audio:write
+        - articles:write
+        - concept:write
         - drafts:write
         - drafts:html
+        - drafts:publish
+        - drafts:admin
         - taxonomy:write
         - taxonomy:admin
         - learningpath:write
@@ -1056,6 +1060,8 @@ personal_roles:
       test:
         - images:write
         - audio:write
+        - articles:write
+        - concept:write
         - drafts:write
         - drafts:html
         - drafts:publish
@@ -1065,6 +1071,8 @@ personal_roles:
         - learningpath:write
         - learningpath:admin
     emails:
+      - ***REMOVED***
+      - ***REMOVED***
       - ***REMOVED***
       - ***REMOVED***
       - ***REMOVED***
