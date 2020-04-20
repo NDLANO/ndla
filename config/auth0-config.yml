@@ -819,6 +819,7 @@ personal_roles:
       - ***REMOVED***
       - ***REMOVED***
       - ***REMOVED***
+      - ***REMOVED***
 
   advisers:
     roles:
@@ -864,6 +865,7 @@ personal_roles:
       - ***REMOVED***
       - ***REMOVED***
       - ***REMOVED***
+      - ***REMOVED***
 
   editors:
     roles:
@@ -889,6 +891,7 @@ personal_roles:
         - learningpath:write
         - taxonomy:write
     emails:
+      - ***REMOVED***
       - ***REMOVED***
       - ***REMOVED***
       - ***REMOVED***
