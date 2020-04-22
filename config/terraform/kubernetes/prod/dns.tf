@@ -90,7 +90,7 @@ resource "aws_route53_record" "stier-ndla-no-A" {
 resource "aws_route53_record" "static-transfer-host" {
   zone_id = aws_route53_zone.ndla-no.zone_id
 
-  name    = "static-ftp"
+  name    = "statisk-ftp"
   type    = "CNAME"
   ttl     = 3600
   records = [module.prod.static_transfer_server_endpoint]
