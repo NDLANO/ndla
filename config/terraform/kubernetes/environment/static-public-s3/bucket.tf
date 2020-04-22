@@ -1,0 +1,33 @@
+locals {
+  domain_name = replace("statisk.${var.env_name}.ndla.no", "prod.", "")
+}
+
+resource "aws_s3_bucket" "static-uploaded-bucket" {
+  bucket = local.domain_name
+  acl    = "public-read"
+  policy = <<POLICY
+{
+  "Version": "2012-10-17",
+  "Id": "S3PolicyId1",
+  "Statement": [
+      {
+          "Sid": "IPAllow",
+          "Effect": "Allow",
+          "Principal": "*",
+          "Action": "s3:Get*",
+          "Resource": "arn:aws:s3:::${local.domain_name}/*"
+      }
+  ]
+}
+POLICY
+
+  tags = {
+    Customer    = "NDLA"
+    Environment = var.env_name
+    Name        = local.domain_name
+  }
+
+  website {
+    index_document = "index.html"
+  }
+}

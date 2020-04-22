@@ -86,3 +86,25 @@ resource "aws_route53_record" "stier-ndla-no-A" {
     evaluate_target_health = true
   }
 }
+
+resource "aws_route53_record" "static-transfer-host" {
+  zone_id = aws_route53_zone.ndla-no.zone_id
+
+  name    = "statisk-ftp"
+  type    = "CNAME"
+  ttl     = 3600
+  records = [module.prod.static_transfer_server_endpoint]
+}
+
+resource "aws_route53_record" "static-host" {
+  zone_id = aws_route53_zone.ndla-no.zone_id
+
+  name = "statisk"
+  type = "A"
+
+  alias {
+    evaluate_target_health = false
+    name                   = module.prod.static_cloudfront_domain_name
+    zone_id                = module.prod.static_cloudfront_hosted_zone_id
+  }
+}
