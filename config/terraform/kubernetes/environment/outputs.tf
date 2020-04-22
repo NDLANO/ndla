@@ -34,6 +34,18 @@ output "public_services_hostnames" {
   }
 }
 
+output "static_cloudfront_domain_name" {
+  value = module.static-host-with-ftp.cloudfront_domain_name
+}
+
+output "static_cloudfront_hosted_zone_id" {
+  value = module.static-host-with-ftp.cloudfront_hosted_zone_id
+}
+
+output "static_transfer_server_endpoint" {
+  value = module.static-host-with-ftp.transfer_server_endpoint
+}
+
 output "cluster_name" {
   description = "EKS cluster name"
   value       = local.cluster_name
