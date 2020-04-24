@@ -52,13 +52,13 @@ class TaxonomyApiClient(ApiClientBase):
         return self.put("/taxonomy/v1/topics/{}".format(urn), topic)
 
     def get_subjects(self):
-        return self.get("/taxonomy/v1/subjects/")
+        return self.get("/taxonomy/v1/subjects/?includeMetadata=true")
 
     def get_subject_resources(self, urn):
-        return self.get("/taxonomy/v1/subjects/{}/resources".format(urn))
+        return self.get("/taxonomy/v1/subjects/{}/resources/?includeMetadata=true".format(urn))
 
     def get_subject_topics(self, urn):
-        return self.get("/taxonomy/v1/subjects/{}/topics?recursive=true".format(urn))
+        return self.get("/taxonomy/v1/subjects/{}/topics?recursive=true&includeMetadata=true".format(urn))
 
     def update_subject(self, urn, data):
         return self.put("/taxonomy/v1/subjects/{}".format(urn), data)
