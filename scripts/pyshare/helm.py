@@ -95,7 +95,10 @@ class Helm:
     def __get_repo_dict(self):
         cmd = self.__build_command("repo list")
         p = self._execute_command(cmd)
-        if p.wait() != 0:
+        code = p.wait()
+        if code == 1:
+            return {}
+        if code != 0:
             raise Exception("Failed to get repositories")
 
         output = str(p.stdout.read(), 'utf-8')
@@ -141,7 +144,7 @@ class Helm:
                 if p.wait() != 0:
                     error_message(f"Failed adding '{repo.name}' repository. See previous output.")
                 else:
-                    milestone_message(f"Successfully added '{repo.name}'' repository.")
+                    milestone_message(f"Successfully added '{repo.name}' repository.")
 
     def __build_command(self, args):
         cmd = f"helm --kube-context {self.env} {args}"
