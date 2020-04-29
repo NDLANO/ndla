@@ -153,7 +153,7 @@ class Helm:
         component_name = component_info.component_name
         release = self.get_release(component_name)
         if len(release) > 1:
-            releases = ", ".join(map(lambda x: x["Chart"], release))
+            releases = ", ".join(map(lambda x: x["chart"], release))
             raise Exception(f"Found multiple releases of component {component_name}: {releases}")
         if len(release) == 0:
             raise Exception(f"Could not find any releases of component {component_name}")
@@ -161,16 +161,16 @@ class Helm:
         release = release[0]
 
         component_option_str = _generate_component_option_string(component_info)
-        timeout_seconds = 300
+        timeout = "5m0s"
 
         cmd = self.__build_command(
             f"upgrade "
-            f"--atomic --timeout {timeout_seconds} "
-            f"--set env={self.env} {component_option_str} {release['Name']} "
+            f"--atomic --timeout {timeout} "
+            f"--set env={self.env} {component_option_str} {release['name']} "
             f"{chart_repo_name}/{component_name} --version {version}"
         )
 
-        info_message(f"Running atomic upgrade, upgrade will fail and rollback if not successful after {timeout_seconds} seconds...")
+        info_message(f"Running atomic upgrade, upgrade will fail and rollback if not successful after {timeout}...")
 
         p = self._execute_command(cmd, hide_output=False)
         if p.wait() != 0:
@@ -184,16 +184,16 @@ class Helm:
                 info_message("Aborting install..")
 
         component_option_str = _generate_component_option_string(component_info)
-        timeout_seconds = 300
+        timeout = "5m0s"
 
         cmd = self.__build_command(
             f"install "
-            f"--atomic --timeout {timeout_seconds} "
+            f"--atomic --timeout {timeout} "
             f"--set env={self.env} {component_option_str} "
             f"{chart_repo_name}/{component_name} --version {version}"
         )
 
-        info_message(f"Running atomic install, install will fail and be purged if not successful after {timeout_seconds} seconds...")
+        info_message(f"Running atomic install, install will fail and be purged if not successful after {timeout}...")
 
         p = self._execute_command(cmd, hide_output=False)
         if p.wait() != 0:
@@ -216,21 +216,23 @@ class Helm:
         return len(self.get_release(component)) > 0
 
     def get_release(self, component_name):
-        return [release for release in self.list() if component_name == release["Chart"].rsplit('-', 1)[0]]
+        return [release for release in self.list() if component_name == release["chart"].rsplit('-', 1)[0]]
 
     def list(self):
-        cmd = self.__build_command("list -c --output json")
+        cmd = self.__build_command("list -aA --output json")
         p = self._execute_command(cmd)
 
         if p.wait() != 0:
             raise Exception("Failed to list helm releases")
 
-        json_string = p.stdout.read() or "{}"
-        return json.loads(json_string).get("Releases", [])
+        json_string = p.stdout.read() or "[]"
+        l = json.loads(json_string)
+        l.sort(key=lambda e: e['chart'])
+        return l
 
     def list_releases(self, component_name):
         self.repo_update()
-        cmd = self.__build_command(f"search {chart_repo_name}/{component_name} -l")
+        cmd = self.__build_command(f"search repo {chart_repo_name}/{component_name} -l")
         p = self._execute_command(cmd)
         if p.wait() != 0:
             raise Exception(f"Failed to list releases for {component_name}: {cmd}")
@@ -264,10 +266,10 @@ class Helm:
             description = line[3].strip()
 
             components[component_name] = {
-                "Name": component_name,
-                "Chart": f"{component_name}-{chart_version}",
-                "ChartVersion": chart_version,
-                "AppVersion": app_version,
-                "Description": description
+                "name": component_name,
+                "chart": f"{component_name}-{chart_version}",
+                "chart_version": chart_version,
+                "app_version": app_version,
+                "description": description
             }
         return components

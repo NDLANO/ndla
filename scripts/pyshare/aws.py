@@ -173,20 +173,20 @@ def _make_initial_chart_deployments(env):
 
     helm_cli = Helm(env)
     deployed = helm_cli.list()
-    deployed_charts = list(map(lambda c: "-".join(c.get("Chart").split("-")[:-1]), deployed))
+    deployed_charts = list(map(lambda c: "-".join(c.get("chart").split("-")[:-1]), deployed))
 
     all_charts = map(lambda path: os.path.basename(path), glob(os.path.join(settings.charts_path, "*")))
     not_deployed = [x for x in all_charts if x not in deployed_charts and x not in skip_in_env]
 
     deployed_blacklisted = [chart for chart in deployed if
-                            "-".join(chart.get('Chart').split('-')[:-1]) in blacklisted_in_env]
+                            "-".join(chart.get('chart').split('-')[:-1]) in blacklisted_in_env]
     if deployed_blacklisted:
         warning_message(
             "Found blacklisted deployments in environment '{}': '{}'".format(env, "', '".join(deployed_blacklisted)))
         if confirm("Do you want this script to attempt purging the releases?", default=False):
             for chart in deployed_blacklisted:
-                if not helm_cli.purge_release_name(chart.get('Name')):
-                    error_message(f"Purging {chart.get('Chart')} failed...")
+                if not helm_cli.purge_release_name(chart.get('name')):
+                    error_message(f"Purging {chart.get('chart')} failed...")
 
     if not_deployed:
         warning_message("Found not deployed charts in environment '{}': '{}'".format(env, "', '".join(not_deployed)))
@@ -469,18 +469,18 @@ def _get_container_versions(env, with_commit_message, release_date, components):
 
     formatted_release_rows = []
     for idx, release in enumerate(releases):
-        component_name = "-".join(release['Chart'].split('-')[:-1])
-        image_version = release['AppVersion']
+        component_name = "-".join(release['chart'].split('-')[:-1])
+        image_version = release['app_version']
 
         formatted_release_rows.append([
             idx,
             component_name,
-            release['Name'],
-            release['Revision'],
-            release['Status'],
+            release['name'],
+            release['revision'],
+            release['status'],
             image_version,
-            release['Chart'].split('-')[-1],
-            release['Updated']
+            release['chart'].split('-')[-1],
+            release['updated']
         ])
 
     formatted_string = tabulate.tabulate(formatted_release_rows, headers, tablefmt="plain")
