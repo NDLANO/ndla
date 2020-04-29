@@ -49,10 +49,9 @@ RUN curl -L https://amazon-eks.s3-us-west-2.amazonaws.com/1.12.7/2019-03-27/bin/
     chmod +x /usr/bin/aws-iam-authenticator
 
 # Install helm and push plugin
-RUN curl -L https://storage.googleapis.com/kubernetes-helm/helm-v2.13.1-linux-amd64.tar.gz > /tmp/helm.tar.gz && \
+RUN curl -L https://get.helm.sh/helm-v3.2.0-linux-amd64.tar.gz > /tmp/helm.tar.gz && \
     tar xvzf /tmp/helm.tar.gz -C /tmp/ && mv /tmp/linux-amd64/helm /usr/bin && \
     chmod +x /usr/bin/helm && \
-    helm init --client-only && \
     helm plugin install https://github.com/chartmuseum/helm-push
 
 # Install terraform
