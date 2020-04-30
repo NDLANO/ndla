@@ -36,9 +36,7 @@ module "prod" {
     article_api_instance_type = "db.t3.micro"
   }
 
-  elasticsearch_instance_types = {
-    "search-api" = "c4.large.elasticsearch"
-  }
+  keep_old_elasticsearch = false
 
   domain_name                   = local.domain_name
   ingress_domain_name           = local.ingress_domain_name

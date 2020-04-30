@@ -55,6 +55,11 @@ resource "helm_release" "helm-es-np" {
   timeout    = "600"
 
   set {
+    name  = "updateStrategy"
+    value = "OnDelete"
+  }
+
+  set {
     name  = "clusterName"
     value = "${local.domain_name}-np"
   }
