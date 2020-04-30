@@ -29,16 +29,16 @@ class MigrateDeployments(MigrateCommand):
 
         for name, deployment in from_deployments.items():
 
-            existing_chart = to_deployments.get(name, {}).get('Chart', "n/a").split('-')[-1]
-            existing_version = to_deployments.get(name, {}).get('AppVersion')
+            existing_chart = to_deployments.get(name, {}).get('chart', "n/a").split('-')[-1]
+            existing_version = to_deployments.get(name, {}).get('app_version')
 
             if not existing_version:
                 existing_version_display = colored("MISSING (There might be a reason for this)", "yellow")
             else:
                 existing_version_display = colored(existing_version + " ({})".format(existing_chart), attrs=['dark'])
 
-            new_version = deployment.get('AppVersion')
-            new_chart = deployment.get('Chart', "").split('-')[-1]
+            new_version = deployment.get('app_version')
+            new_chart = deployment.get('chart', "").split('-')[-1]
 
             if new_version == existing_version and new_chart == existing_chart:
                 new_version_display = "ALREADY DEPLOYED (Skipping deployment)"
@@ -52,7 +52,7 @@ class MigrateDeployments(MigrateCommand):
             rows.append(row)
 
         for name, deployment in unavailable.items():
-            row = [name, deployment.get('AppVersion'), "->", "MISSING (Skipping deployment)"]
+            row = [name, deployment.get('app_version'), "->", "MISSING (Skipping deployment)"]
             rows.append([colored(item, 'red') for item in row])
 
         tabs = tabulate.tabulate(rows, headers, tablefmt="plain")
@@ -69,12 +69,12 @@ class MigrateDeployments(MigrateCommand):
             from_deployments = {name: chart for name, chart in all_from_deployments.items() if
                                 name in components_to_migrate}
         else:
-            all_from_deployments = {"-".join(chart['Chart'].split('-')[:-1]): chart for chart in
+            all_from_deployments = {"-".join(chart['chart'].split('-')[:-1]): chart for chart in
                                     Helm(self.from_env).list()}
             from_deployments = {name: chart for name, chart in all_from_deployments.items() if
                                 name in components_to_migrate}
 
-        all_to_deployments = {"-".join(chart['Chart'].split('-')[:-1]): chart for chart in Helm(self.to_env).list()}
+        all_to_deployments = {"-".join(chart['chart'].split('-')[:-1]): chart for chart in Helm(self.to_env).list()}
 
         to_deployments = {name: chart for name, chart in all_to_deployments.items() if name in components_to_migrate}
 
@@ -86,7 +86,7 @@ class MigrateDeployments(MigrateCommand):
             milestone_message(f"Deploying the to {self.to_env}...")
 
             for name, component in from_deployments.items():
-                info = ComponentInfo(self.to_env, name, component['AppVersion'])
+                info = ComponentInfo(self.to_env, name, component['app_version'])
                 deploy(info, skip_pact_verification=True)
 
             milestone_message("Deployments finished!")

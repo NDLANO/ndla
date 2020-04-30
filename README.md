@@ -122,7 +122,7 @@ This just needs exist on your PATH.
   ```
 </details>
 
-Another requirement for deploying and releasing components is [Helm](https://helm.sh/):
+Another requirement for deploying and releasing components is [Helm (v3)](https://helm.sh/):
 
 Our charts are stored in a [chartmuseum](https://github.com/helm/chartmuseum) repository.
 Add the repository to your helm configuration like so:
