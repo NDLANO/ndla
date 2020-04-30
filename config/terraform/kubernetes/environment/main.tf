@@ -3,12 +3,14 @@ provider "aws" {
 }
 
 provider "helm" {
+  version = "1.0.0"
   kubernetes {
     config_path = "${path.root}/kubeconfig_${var.env_name}-eks-cluster"
   }
 }
 
 provider "kubernetes" {
+  version     = "1.11.1"
   config_path = "${path.root}/kubeconfig_${var.env_name}-eks-cluster"
 }
 
