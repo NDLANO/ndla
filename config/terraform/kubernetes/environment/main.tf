@@ -5,13 +5,15 @@ provider "aws" {
 provider "helm" {
   version = "1.0.0"
   kubernetes {
-    config_path = "${path.root}/kubeconfig_${var.env_name}-eks-cluster"
+    config_path    = "${path.root}/kubeconfig_${var.env_name}-eks-cluster"
+    config_context = var.env_name
   }
 }
 
 provider "kubernetes" {
-  version     = "1.11.1"
-  config_path = "${path.root}/kubeconfig_${var.env_name}-eks-cluster"
+  version        = "1.11.1"
+  config_path    = "${path.root}/kubeconfig_${var.env_name}-eks-cluster"
+  config_context = var.env_name
 }
 
 locals {
@@ -27,6 +29,8 @@ locals {
   create_dashboard_dns_records = var.dashboard_ingress_domain_name != ""
 
   user_data_path = "../../scripts/cloudinit_instance.sh"
+
+  env_ndla_no_zone_id = var.env-zone-id-override != null ? var.env-zone-id-override : aws_route53_zone.env-ndla-no.0.zone_id
 
   // https://docs.aws.amazon.com/general/latest/gr/rande.html
   elb_route_53_zone_ids = {

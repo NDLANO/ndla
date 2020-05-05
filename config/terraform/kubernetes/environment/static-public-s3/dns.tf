@@ -1,5 +1,4 @@
 resource "aws_route53_record" "static-transfer-host" {
-  count   = var.create_dns_records && var.env_name != "prod" ? 1 : 0
   zone_id = var.zone_id
 
   name    = "statisk-ftp"
@@ -9,7 +8,6 @@ resource "aws_route53_record" "static-transfer-host" {
 }
 
 resource "aws_route53_record" "static-host" {
-  count   = var.create_dns_records && var.env_name != "prod" ? 1 : 0
   zone_id = var.zone_id
 
   name = "statisk"

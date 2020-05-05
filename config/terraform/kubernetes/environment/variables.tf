@@ -77,3 +77,9 @@ variable "keep_old_elasticsearch" {
   default     = true
 }
 
+variable "env-zone-id-override" {
+  type        = string
+  description = "The zone-id to use for env.ndla.no / ndla.no domain to use. Should only need to be overidden in tld environment (for ndla.no)"
+  default     = null
+}
+
