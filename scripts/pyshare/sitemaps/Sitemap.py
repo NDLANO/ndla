@@ -21,11 +21,15 @@ class Sitemap:
         if environment == "prod":
             self.__base_url = self.base.format("") + "{}"
         else:
-            self.__base_url = self.base.format("www.{}.api.".format(url_environment)) + "{}"
+            self.__base_url = self.base.format("{}.".format(url_environment)) + "{}"
 
     def send_to_s3(self, filename, data):
         print("sending {} to s3".format(filename))
         self.s3.upload_as_file(filename, data)
+
+    def delete_old_sitemaps(self):
+        print("deleting old sitemaps")
+        self.s3.delete_files("sitemap-urn")
 
     def fetch_subjects(self):
         taxonomy_subjects = self.__taxonomy.get_subjects().json()
@@ -36,6 +40,8 @@ class Sitemap:
     def build_sitemaps_index(self):
         root_url = self.__base_url.format("")
         sitemap_data = self.sitemap_header
+        if not self.__dry_run:
+            self.delete_old_sitemaps()
         self.fetch_subjects()
         for subject in self.subjects:
             filename = "sitemap-{}.txt".format(subject.replace(":", "-"))
@@ -53,11 +59,13 @@ class Sitemap:
         taxonomy_topics = self.__taxonomy.get_subject_topics(subject).json()
         for tax_topics in taxonomy_topics:
             if tax_topics["metadata"]["visible"]:
-                sitemap_data += root_url.format(tax_topics["path"]) + "\n"
+                if tax_topics["path"]:
+                    sitemap_data += root_url.format(tax_topics["path"]) + "\n"
         taxonomy_resources = self.__taxonomy.get_subject_resources(subject).json()
         for tax_resource in taxonomy_resources:
             if tax_resource["metadata"]["visible"]:
-                sitemap_data += root_url.format(tax_resource["path"]) + "\n"
+                if tax_resource["path"]:
+                    sitemap_data += root_url.format(tax_resource["path"]) + "\n"
         if self.__dry_run:
             print(sitemap_data)
         else:

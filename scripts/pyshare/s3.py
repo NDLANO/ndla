@@ -73,3 +73,13 @@ class S3(object):
                 Key=remote_file_name,
                 ServerSideEncryption="AES256")
 
+    def delete_files(self, prefix):
+        with AWSClient(self.env_name) as client:
+            objects = client.s3.list_objects(
+                Bucket=self.bucket_name,
+                Prefix=prefix)
+            for object in objects.get("Contents"):
+                client.s3.delete_object(
+                    Bucket=self.bucket_name,
+                    Key=object["Key"])
+
