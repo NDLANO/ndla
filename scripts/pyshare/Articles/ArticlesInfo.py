@@ -54,17 +54,12 @@ class ArticlesInfo:
         if not urls:
             return
 
-        nid = urlparse(article["oldNdlaUrl"]).path.split("/")[-1]
-        subject_names = set([x["title"] for x in self.migration_cli.get_subjects_for_node(nid)])
-
         supported_lang = article["supportedLanguages"][0]
         supported_lang = supported_lang if supported_lang != "unknown" else "nb"
         return {
             "embed_urls": ", ".join(urls),
-            "old_ndla_url": "https:{}".format(article["oldNdlaUrl"]),
-            "new_name_url": "https://{}/{}/article/{}".format(ndla_frontend_host(self.env), supported_lang, article["id"]),
-            "subjects": subject_names,
-            "nid": nid
+            "article_url": "https://{}/{}/article/{}".format(ndla_frontend_host(self.env), supported_lang, article["id"]),
+            "article_id": ["{}".format(article["id"])]
         }
 
     # input = {"key": [1, 2], "url": "https://url.no"}
@@ -79,16 +74,15 @@ class ArticlesInfo:
             embeds = self._get_embeds(article, embeds)
             if not embeds:
                 continue
+            urls += self.transform_dict(embeds, "article_id")
 
-            urls += self.transform_dict(embeds, "subjects")
+        sorted_urls = sorted(urls, key=lambda x: x["article_id"])
+        grouped_by_article = groupby(sorted_urls, lambda x: x["article_id"])
 
-        sorted_urls = sorted(urls, key=lambda x: x["subjects"])
-        grouped_by_subject = groupby(sorted_urls, lambda x: x["subjects"])
-
-        for subject, urls in grouped_by_subject:
-            print(subject.encode("utf-8"))
+        for article_id, urls in grouped_by_article:
+            print("Artikkel: {}".format(article_id))
             for url in urls:
-                print("    {}, {}, {}".format(url["new_name_url"], url["nid"], url["embed_urls"]))
+                print("    {}".format(url["embed_urls"]))
 
     def _query_string_content(self, content, query):
         return BeautifulSoup(content, "html.parser").select(query)
