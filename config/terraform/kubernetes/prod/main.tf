@@ -37,6 +37,7 @@ module "prod" {
   }
 
   keep_old_elasticsearch = false
+  env-zone-id-override   = aws_route53_zone.ndla-no.zone_id
 
   domain_name                   = local.domain_name
   ingress_domain_name           = local.ingress_domain_name
