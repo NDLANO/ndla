@@ -34,7 +34,7 @@ class Sitemap:
     def fetch_subjects(self):
         taxonomy_subjects = self.__taxonomy.get_subjects().json()
         for subject in taxonomy_subjects:
-            if subject.get("metadata").get("visible"):
+            if subject.get("metadata", {}).get("visible"):
                 self.subjects.append(subject["id"])
 
     def build_sitemaps_index(self):
@@ -70,5 +70,4 @@ class Sitemap:
             print(sitemap_data)
         else:
             self.send_to_s3(filename, sitemap_data)
-
 
