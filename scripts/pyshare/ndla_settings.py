@@ -99,7 +99,7 @@ blacklisted_deployments = {
 
 
 def ndla_frontend_host(env):
-    return "ndla.no" if env == "prod" else "www.{}.api.ndla.no".format(env)
+    return "ndla.no" if env == "prod" else "{}.ndla.no".format(env)
 
 
 def cloud_spoling_s3_bucket(env):

@@ -1,9 +1,8 @@
 from ruamel import yaml
 from .. import ndla_settings as settings
 from ..ApiClientWithAuth import ApiClientWithAuth
-from ..ssh_utils import NDLASSHTunnel
+from ..ssh_utils import PortForward
 from ..ndla_settings import runtime_env, auth0_config_file
-from ..kubectl import Pods
 
 
 def _get_auth0_tenant(env):
@@ -62,12 +61,12 @@ class InternApiClientBase(ApiClientWithAuth):
         )
 
     def __setup_tunnel(self):
-        tunnel = Pods.PortForward(self.env, self.component_name, self.remote_port)
+        tunnel = PortForward(self.env, self.component_name, self.remote_port)
         return tunnel
 
     def __start_tunnel(self):
         self.tunnel = self.__setup_tunnel()
-        self.tunnel.__enter__()
+        self.tunnel.start()
         self.__tunnel_started = True
         self._set_base_url(f"http://localhost:{self.tunnel.local_bind_port}")
 
