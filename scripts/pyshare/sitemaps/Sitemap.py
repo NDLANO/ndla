@@ -58,7 +58,7 @@ class Sitemap:
         sitemap_data = root_url.format(subject.replace("urn:", "/") + "\n")
         taxonomy_topics = self.__taxonomy.get_subject_topics(subject).json()
         for tax_topics in taxonomy_topics:
-            if tax_topics.get("metadata").get("visible"):
+            if tax_topics.get("metadata", {}).get("visible"):
                 if tax_topics.get("path"):
                     sitemap_data += root_url.format(tax_topics.get("path")) + "\n"
         taxonomy_resources = self.__taxonomy.get_subject_resources(subject).json()
@@ -70,4 +70,3 @@ class Sitemap:
             print(sitemap_data)
         else:
             self.send_to_s3(filename, sitemap_data)
-
