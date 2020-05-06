@@ -39,6 +39,7 @@ clients:
         - https://ed.ff.api.ndla.no/login/success
         - https://ed.ff.ndla.no/login/silent-callback
         - https://ed.ff.ndla.no/login/success
+        - https://ff.api.ndla.no/static/oauth2-redirect.html
         - https://learningpath-frontend.ff.api.ndla.no/login/silent-callback
         - https://learningpath-frontend.ff.api.ndla.no/login/success
         - https://learningpath-frontend.ff.ndla.no/login/silent-callback
@@ -61,6 +62,7 @@ clients:
         - https://learningpath-frontend.staging.api.ndla.no/login/success
         - https://learningpath-frontend.staging.ndla.no/login/silent-callback
         - https://learningpath-frontend.staging.ndla.no/login/success
+        - https://staging.api.ndla.no/static/oauth2-redirect.html
         - https://stier.staging.api.ndla.no/login/silent-callback
         - https://stier.staging.api.ndla.no/login/success
         - https://stier.staging.ndla.no/login/silent-callback
@@ -91,6 +93,7 @@ clients:
         - https://stier.test.api.ndla.no/login/success
         - https://stier.test.ndla.no/login/silent-callback
         - https://stier.test.ndla.no/login/success
+        - https://test.api.ndla.no/static/oauth2-redirect.html
     allowed_web_origins:
       prod:
         - https://*.ndla.sh
@@ -122,6 +125,7 @@ clients:
         - https://editorial-frontend.staging.ndla.no
         - https://learningpath-frontend.staging.api.ndla.no
         - https://learningpath-frontend.staging.ndla.no
+        - https://staging.api.ndla.no
         - https://stier.staging.api.ndla.no
         - https://stier.staging.ndla.no
       test:
@@ -137,6 +141,7 @@ clients:
         - https://learningpath-frontend.test.ndla.no
         - https://stier.test.api.ndla.no
         - https://stier.test.ndla.no
+        - https://test.api.ndla.no
 
     allowed_logout_urls:
       prod:
@@ -158,6 +163,8 @@ clients:
         - https://ed.ff.ndla.no/login
         - https://editorial-frontend.ff.api.ndla.no/
         - https://editorial-frontend.ff.api.ndla.no/login
+        - https://ff.api.ndla.no/
+        - https://ff.api.ndla.no/login
         - https://stier.ff.api.ndla.no/
         - https://stier.ff.api.ndla.no/login
         - https://stier.ff.ndla.no/
@@ -180,6 +187,8 @@ clients:
         - https://stier.staging.api.ndla.no/login
         - https://stier.staging.ndla.no/
         - https://stier.staging.ndla.no/login
+        - https://staging.api.ndla.no/
+        - https://staging.api.ndla.no/login
       test:
         - http://localhost:3000
         - http://localhost:3000/
@@ -205,6 +214,8 @@ clients:
         - https://stier.test.api.ndla.no/login
         - https://stier.test.ndla.no/
         - https://stier.test.ndla.no/login
+        - https://test.api.ndla.no/
+        - https://test.api.ndla.no/login
 
   management_client:
     # If this client gets deleted your in for a catch22, since it's this client the script is using to gain access, and it cannot create it's own client.
