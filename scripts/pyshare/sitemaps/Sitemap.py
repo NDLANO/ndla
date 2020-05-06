@@ -63,7 +63,7 @@ class Sitemap:
                     sitemap_data += root_url.format(tax_topics.get("path")) + "\n"
         taxonomy_resources = self.__taxonomy.get_subject_resources(subject).json()
         for tax_resource in taxonomy_resources:
-            if tax_resource.get("metadata").get("visible"):
+            if tax_resource.get("metadata", {}).get("visible"):
                 if tax_resource.get("path"):
                     sitemap_data += root_url.format(tax_resource.get("path")) + "\n"
         if self.__dry_run:
