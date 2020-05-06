@@ -34,7 +34,7 @@ class Sitemap:
     def fetch_subjects(self):
         taxonomy_subjects = self.__taxonomy.get_subjects().json()
         for subject in taxonomy_subjects:
-            if subject["metadata"]["visible"]:
+            if subject.get("metadata").get("visible"):
                 self.subjects.append(subject["id"])
 
     def build_sitemaps_index(self):
@@ -58,14 +58,14 @@ class Sitemap:
         sitemap_data = root_url.format(subject.replace("urn:", "/") + "\n")
         taxonomy_topics = self.__taxonomy.get_subject_topics(subject).json()
         for tax_topics in taxonomy_topics:
-            if tax_topics["metadata"]["visible"]:
-                if tax_topics["path"]:
-                    sitemap_data += root_url.format(tax_topics["path"]) + "\n"
+            if tax_topics.get("metadata").get("visible"):
+                if tax_topics.get("path"):
+                    sitemap_data += root_url.format(tax_topics.get("path")) + "\n"
         taxonomy_resources = self.__taxonomy.get_subject_resources(subject).json()
         for tax_resource in taxonomy_resources:
-            if tax_resource["metadata"]["visible"]:
-                if tax_resource["path"]:
-                    sitemap_data += root_url.format(tax_resource["path"]) + "\n"
+            if tax_resource.get("metadata").get("visible"):
+                if tax_resource.get("path"):
+                    sitemap_data += root_url.format(tax_resource.get("path")) + "\n"
         if self.__dry_run:
             print(sitemap_data)
         else:
