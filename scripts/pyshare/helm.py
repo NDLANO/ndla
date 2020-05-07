@@ -38,12 +38,11 @@ def get_branch_of_component(component, version):
 
 def get_all_charts_for_component(component):
     repo_info = get_required_repositories()[0]
-    index_resp = requests.get(f"{repo_info.url}/index.yaml", auth=HTTPBasicAuth(repo_info.username, repo_info.password))
+    index_resp = requests.get(f"{repo_info.url}/api/charts/{component}", auth=HTTPBasicAuth(repo_info.username, repo_info.password))
     if index_resp.status_code != 200:
         warning_message("Fetching helm index failed, branches will not be included...")
 
-    index = yaml.safe_load(index_resp.text)
-    return {chart.get('appVersion'): chart for chart in index.get('entries', {}).get(component, [])}
+    return {chart.get('appVersion'): chart for chart in index_resp.json() or []}
 
 
 class HelmRepositoryInfo:
