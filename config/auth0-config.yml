@@ -106,7 +106,6 @@ clients:
         - https://stier.ndla.no
 
         # ff environment
-        - https://*.ndla.sh
         - https://api.ff.ndla.no
         - https://ed.ff.api.ndla.no
         - https://ed.ff.ndla.no
