@@ -83,7 +83,7 @@ class MigrateDeployments(MigrateCommand):
         print('\n' + tabs + '\n')
 
         if confirm("Are you sure you would like to continue?", default=False) or self.args.yes:
-            milestone_message(f"Deploying the to {self.to_env}...")
+            milestone_message(f"Deploying the following versions to {self.to_env}...")
 
             for name, component in from_deployments.items():
                 info = ComponentInfo(self.to_env, name, component['app_version'])
