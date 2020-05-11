@@ -1028,6 +1028,7 @@ personal_roles:
         - audio:write
         - articles:write
         - concept:write
+        - concept:admin
         - drafts:write
         - drafts:html
         - drafts:publish
@@ -1043,6 +1044,7 @@ personal_roles:
         - audio:write
         - articles:write
         - concept:write
+        - concept:admin
         - drafts:write
         - drafts:html
         - drafts:publish
@@ -1054,7 +1056,6 @@ personal_roles:
         - taxonomy:write
         - taxonomy:admin
     emails:
-      - ***REMOVED***
       - ***REMOVED***
       - ***REMOVED***
       - ***REMOVED***
