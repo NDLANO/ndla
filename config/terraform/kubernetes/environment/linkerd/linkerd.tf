@@ -35,6 +35,8 @@ resource "helm_release" "linkerd-dashboard" {
 
   namespace = "linkerd"
 
+  version = "0.0.11"
+
   repository          = var.repositories.ndla-charts.url
   repository_username = var.repositories.ndla-charts.username
   repository_password = var.repositories.ndla-charts.password
@@ -46,6 +48,7 @@ resource "helm_release" "linkerd-dashboard" {
 }
 
 data "kubernetes_service" "dashboard_service" {
+  depends_on = [helm_release.linkerd-dashboard]
   metadata {
     name = "dashboard-ingress-nginx-ingress-controller"
     namespace = "linkerd"
