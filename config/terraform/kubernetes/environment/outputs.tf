@@ -51,8 +51,8 @@ output "cluster_name" {
   value       = local.cluster_name
 }
 
-output helm_stable_repository_name {
-  value = data.helm_repository.stable.metadata.0.name
+output helm_repositories {
+  value = local.helm_repositories
 }
 
 # All elasticsearch endpoints must be added to this map in order for kubernetes configmaps to be automatically generated
