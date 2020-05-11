@@ -35,7 +35,7 @@ resource "helm_release" "linkerd-dashboard" {
 
   namespace = "linkerd"
 
-  version = "0.0.11"
+  version = "0.0.13"
 
   repository          = var.repositories.ndla-charts.url
   repository_username = var.repositories.ndla-charts.username
