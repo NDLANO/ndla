@@ -1,5 +1,6 @@
 #!/usr/bin/python
 
+import pprint
 from ..s3 import S3
 from ..ApiClients import TaxonomyApiClient
 
@@ -56,17 +57,41 @@ class Sitemap:
     def populate_sitemap_file(self, subject, filename):
         root_url = self.__base_url.format("subjects{}")
         sitemap_data = root_url.format(subject.replace("urn:", "/") + "\n")
-        taxonomy_topics = self.__taxonomy.get_subject_topics(subject).json()
-        for tax_topics in taxonomy_topics:
-            if tax_topics.get("metadata", {}).get("visible"):
-                if tax_topics.get("path"):
-                    sitemap_data += root_url.format(tax_topics.get("path")) + "\n"
-        taxonomy_resources = self.__taxonomy.get_subject_resources(subject).json()
-        for tax_resource in taxonomy_resources:
-            if tax_resource.get("metadata", {}).get("visible"):
-                if tax_resource.get("path"):
-                    sitemap_data += root_url.format(tax_resource.get("path")) + "\n"
+        topics = self.__taxonomy.get_subject_topics(subject).json()
+        resources = self.__taxonomy.get_subject_resources(subject).json()
+        taxonomy = self.order_taxonomy(subject, topics, resources)
+        for topic in taxonomy.get("topics"):
+            sitemap_data += self.add_path_to_sitemap(root_url, topic)
         if self.__dry_run:
             print(sitemap_data)
         else:
             self.send_to_s3(filename, sitemap_data)
+
+    def order_taxonomy(self,subject, topics, resources):
+        taxonomy = {}
+        root_topics = [topic for topic in topics if topic.get("parent") == subject]
+        for topic in root_topics:
+            self.add_topics_to_topic(topic, topics, resources)
+        taxonomy["topics"] = root_topics
+        return taxonomy
+
+    def add_topics_to_topic(self, parent, topics, resources):
+        child_topics = [topic for topic in topics if topic.get("parent") == parent.get("id")]
+        child_resources = [resource for resource in resources if resource.get("topicId") == parent.get("id")]
+        parent["topics"] = child_topics
+        parent["resources"] = child_resources
+        for topic in child_topics:
+            self.add_topics_to_topic(topic, topics, resources)
+
+    def add_path_to_sitemap(self, root_url, tax_element):
+        url = ""
+        if tax_element.get("metadata", {}).get("visible"):
+            if tax_element.get("path"):
+                url += f"{root_url.format(tax_element.get('path'))}\n"
+            if tax_element.get("topics"):
+                for topic in tax_element.get("topics"):
+                    url += self.add_path_to_sitemap(root_url, topic)
+            if tax_element.get("resources"):
+                for resource in tax_element.get("resources"):
+                    url += self.add_path_to_sitemap(root_url, resource)
+        return url
