@@ -1,6 +1,5 @@
 #!/usr/bin/python
 
-import pprint
 from ..s3 import S3
 from ..ApiClients import TaxonomyApiClient
 
