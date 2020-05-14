@@ -26,7 +26,6 @@ locals {
   domain_name         = replace(var.domain_name, "_", "-")
 
   create_dns_records           = var.ingress_domain_name != ""
-  create_dashboard_dns_records = var.dashboard_ingress_domain_name != ""
 
   user_data_path = "../../scripts/cloudinit_instance.sh"
 

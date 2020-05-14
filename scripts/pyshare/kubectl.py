@@ -42,9 +42,9 @@ class Kubectl(object):
 
     def run(self, pod_name, image_name, command):
         cmd = self._build_command(
-            "run --generator=run-pod/v1 {name} --image {image} --command {cmd} -o json".format(name=pod_name,
-                                                                                               image=image_name,
-                                                                                               cmd=command))
+            "run {name} --image {image} --command {cmd} -o json".format(name=pod_name,
+                                                                        image=image_name,
+                                                                        cmd=command))
         p = self._execute_command(cmd)
 
         if p.wait() != 0:

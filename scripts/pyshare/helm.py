@@ -190,6 +190,7 @@ class Helm:
 
         cmd = self.__build_command(
             f"install "
+            f"--generate-name "
             f"--atomic --timeout {timeout} "
             f"--set env={self.env} {component_option_str} "
             f"{chart_repo_name}/{component_name} --version {version}"
