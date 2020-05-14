@@ -33,3 +33,14 @@ class LearningpathInternApiClient(InternApiClientBase):
                 if c.status_code == 200:
                     language_dict[lang] = c.json().get("title", {}).get("title")
         return language_dict
+
+    def search_learningpaths(self, query, page, page_size=100, ids=[]):
+        c = self.get("/learningpath-api/v2/learningpaths/",
+                     params={
+                         "language": "all",
+                         "page-size": page_size,
+                         "page": page,
+                         "query": query,
+                         "ids": ids
+                     })
+        return c
