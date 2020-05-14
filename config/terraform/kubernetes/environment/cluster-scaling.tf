@@ -1,7 +1,7 @@
 // This attempts to reschedule pods from on-demand instances to spot instances if possible
 resource "helm_release" "spot-rescheduler" {
   name       = "spot-rescheduler"
-  repository = data.helm_repository.stable.metadata.0.name
+  repository = local.helm_repositories.stable.url
   chart      = "k8s-spot-rescheduler"
   namespace  = "kube-system"
   version    = "0.4.2"
@@ -10,7 +10,7 @@ resource "helm_release" "spot-rescheduler" {
 // Gracefully drain nodes when workers recieve spot termination warnings
 resource "helm_release" "spot-termination-handler" {
   name       = "spot-termination-handler"
-  repository = data.helm_repository.stable.metadata.0.name
+  repository = local.helm_repositories.stable.url
   chart      = "k8s-spot-termination-handler"
   namespace  = "kube-system"
   version    = "1.4.3"
@@ -19,7 +19,7 @@ resource "helm_release" "spot-termination-handler" {
 // Scale cluster nodes automatically
 resource "helm_release" "cluster-autoscaler" {
   name       = "cluster-autoscaler"
-  repository = data.helm_repository.stable.metadata.0.name
+  repository = local.helm_repositories.stable.url
   chart      = "cluster-autoscaler"
   namespace  = "kube-system"
   version    = "3.2.0"

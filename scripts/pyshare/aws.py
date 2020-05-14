@@ -125,11 +125,6 @@ def _call_terraform_on_env(command, env_name, new_components, skip_terraform=Fal
     with AWSClient(env_name) as client:
         _initialize_local_state(env_name)
 
-        # TODO
-        # old_dns_name = ''
-        # if command == 'destroy':
-        #     old_dns_name = TerraformOutput(env_name).get('public_dns_name')
-
         if command in ["plan", "apply"]:
             _generate_lambda_function_zip_files(env_name)
 
@@ -152,10 +147,7 @@ def _call_terraform_on_env(command, env_name, new_components, skip_terraform=Fal
             _make_initial_chart_deployments(env_name)
             _setup_api_gateway(env_name)
             # TODO: _handle_domain(env_name, 'UPSERT')
-        # TODO
-        #     grafana.add_data_source(env_name)
-        # elif command == "destroy":
-        #     _handle_domain(env_name, 'DELETE', old_dns_name)
+            # TODO: grafana.add_data_source(env_name)
 
         _print_accountinfo(client, env_name)
         milestone_message('Time: {}'.format(datetime.datetime.now().time().isoformat()))
@@ -245,36 +237,24 @@ def _get_elasticsearch_configs(env_name):
 
 
 def _setup_servicemesh(env_name):
-    info_message("Applying linkerd service mesh", bold=True)
-    linkerd_yaml_str = __get_linkerd_install_config(env_name)
-    if linkerd_yaml_str:
+    ok = __check_linkerd_installation(env_name)
+    if ok:
+        info_message("Annotating default namespace for linkerd service mesh sidecar injection", bold=True)
         ctl = Kubectl(env_name)
-        ctl.apply_raw(linkerd_yaml_str)
         ctl.execute_raw("annotate --overwrite namespace default linkerd.io/inject=enabled")
 
 
-def __get_linkerd_install_config(env):
+def __check_linkerd_installation(env):
     if which("linkerd"):
         check_code = call(["linkerd", "--context", env, "check"], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         if check_code == 0:
-            info_message("Linkerd seems successfully installed.")
+            info_message("Linkerd check was successful.")
+            return True
         else:
-            warning_message("Linkerd installation not found.")
-            if confirm("Do you want this script to attempt installation?", default=False):
-                try:
-                    output = check_output(["linkerd", "--context", env, "install"])
-                    return str(output, 'utf-8')
-                except subprocess.CalledProcessError as e:
-                    try:
-                        info_message("Linkerd seems to already be installed, attempting upgrade.")
-                        output = check_output(["linkerd", "--context", env, "upgrade"])
-                        return str(output, 'utf-8')
-                    except subprocess.CalledProcessError as e:
-                        warning_message(
-                            "Something went wrong when installing/upgrading linkerd, check config or run in docker...")
+            warning_message("Linkerd check was not successful.")
     else:
         warning_message("Could not check linkerd installation, because 'linkerd' cli was missing from path.")
-    return None
+    return False
 
 
 def _prepare_configmaps(env_name):
