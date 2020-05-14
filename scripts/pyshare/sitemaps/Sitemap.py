@@ -88,7 +88,6 @@ class Sitemap:
         found_article_ids = list(map(lambda a: a.get("id"), article_search))
         learningpath_search = self.search_paginated(self.__learningpath_api.search_learningpaths, learningpath_ids)
         found_learningpath_ids = list(map(lambda a: a.get("id"), learningpath_search))
-        # import pdb; pdb.set_trace()
 
         # set path to none for missing content to avoid inclusion in sitemap
         for element in tax_elements:
