@@ -1,7 +1,7 @@
 #!/usr/bin/python
 
 from ..s3 import S3
-from ..ApiClients import TaxonomyApiClient
+from ..ApiClients import TaxonomyApiClient, ArticleApiClient, LearningpathInternApiClient
 
 
 class Sitemap:
@@ -17,7 +17,10 @@ class Sitemap:
         url_environment = environment.replace("_", "-")
         self.s3 = S3("{}.sitemap.ndla".format(url_environment), environment)
         self.__taxonomy = TaxonomyApiClient(url_environment)
+        self.__article_api = ArticleApiClient(url_environment)
+        self.__learningpath_api = LearningpathInternApiClient(url_environment)
         self.__dry_run = dry_run
+        self.__metadata = {"visible": "true"}
         if environment == "prod":
             self.__base_url = self.base.format("") + "{}"
         else:
@@ -34,7 +37,7 @@ class Sitemap:
     def fetch_subjects(self):
         taxonomy_subjects = self.__taxonomy.get_subjects().json()
         for subject in taxonomy_subjects:
-            if subject.get("metadata", {}).get("visible"):
+            if subject.get("metadata", self.__metadata).get("visible"):
                 self.subjects.append(subject["id"])
 
     def build_sitemaps_index(self):
@@ -56,17 +59,87 @@ class Sitemap:
     def populate_sitemap_file(self, subject, filename):
         root_url = self.__base_url.format("subjects{}")
         sitemap_data = root_url.format(subject.replace("urn:", "/") + "\n")
-        taxonomy_topics = self.__taxonomy.get_subject_topics(subject).json()
-        for tax_topics in taxonomy_topics:
-            if tax_topics.get("metadata", {}).get("visible"):
-                if tax_topics.get("path"):
-                    sitemap_data += root_url.format(tax_topics.get("path")) + "\n"
-        taxonomy_resources = self.__taxonomy.get_subject_resources(subject).json()
-        for tax_resource in taxonomy_resources:
-            if tax_resource.get("metadata", {}).get("visible"):
-                if tax_resource.get("path"):
-                    sitemap_data += root_url.format(tax_resource.get("path")) + "\n"
+        topics = self.filter_missing_elements(self.__taxonomy.get_subject_topics(subject).json())
+        resources = self.filter_missing_elements(self.__taxonomy.get_subject_resources(subject).json())
+        taxonomy = self.create_taxonomy_tree(subject, topics, resources)
+        for topic in taxonomy.get("topics"):
+            sitemap_data += self.add_path_to_sitemap(root_url, topic)
         if self.__dry_run:
             print(sitemap_data)
         else:
             self.send_to_s3(filename, sitemap_data)
+
+    def filter_missing_elements(self, tax_elements):
+        article_id = lambda a: a.replace("urn:article:", "").replace("undefined", "0")
+        learningpath_id = lambda a: a.replace("urn:learningpath:", "").replace("undefined", "0")
+
+        article_ids = []
+        learningpath_ids = []
+        # get all ids
+        for element in tax_elements:
+            if element.get("contentUri") is not None:
+                urn = element.get("contentUri")
+                if urn.startswith("urn:article"):
+                    article_ids.append(article_id(urn))
+                else:
+                    learningpath_ids.append(learningpath_id(urn))
+
+        article_search = self.search_paginated(self.__article_api.search_articles, article_ids)
+        found_article_ids = list(map(lambda a: a.get("id"), article_search))
+        learningpath_search = self.search_paginated(self.__learningpath_api.search_learningpaths, learningpath_ids)
+        found_learningpath_ids = list(map(lambda a: a.get("id"), learningpath_search))
+
+        # set path to none for missing content to avoid inclusion in sitemap
+        for element in tax_elements:
+            if element.get("contentUri") is None:
+                element["path"] = None
+            else:
+                urn = element.get("contentUri")
+                if urn.startswith("urn:article"):
+                    if int(article_id(urn)) not in found_article_ids:
+                        element["path"] = None
+                else:
+                    if int(learningpath_id(urn)) not in found_learningpath_ids:
+                        element["path"] = None
+
+        return tax_elements
+
+    def search_paginated(self, search_function, search_ids):
+        results=[]
+        if len(search_ids) > 0:
+            count = len(search_ids)
+            iterations = count / 100
+            for x in range(int(iterations)+1):
+                index = 100 * x
+                ids = search_ids[index:index + 100]
+                results += search_function("", 1, 100, ",".join(ids)).json().get("results",[])
+        return results
+
+    def create_taxonomy_tree(self, subject, topics, resources):
+        taxonomy = {}
+        root_topics = [topic for topic in topics if topic.get("parent") == subject]
+        for topic in root_topics:
+            self.add_topics_to_topic(topic, topics, resources)
+        taxonomy["topics"] = root_topics
+        return taxonomy
+
+    def add_topics_to_topic(self, parent, topics, resources):
+        child_topics = [topic for topic in topics if topic.get("parent") == parent.get("id")]
+        child_resources = [resource for resource in resources if resource.get("topicId") == parent.get("id")]
+        parent["topics"] = child_topics
+        parent["resources"] = child_resources
+        for topic in child_topics:
+            self.add_topics_to_topic(topic, topics, resources)
+
+    def add_path_to_sitemap(self, root_url, tax_element):
+        url = ""
+        if tax_element.get("metadata", self.__metadata).get("visible"):
+            if tax_element.get("path"):
+                url += f"{root_url.format(tax_element.get('path'))}\n"
+            if tax_element.get("topics"):
+                for topic in tax_element.get("topics"):
+                    url += self.add_path_to_sitemap(root_url, topic)
+            if tax_element.get("resources"):
+                for resource in tax_element.get("resources"):
+                    url += self.add_path_to_sitemap(root_url, resource)
+        return url

@@ -51,15 +51,17 @@ class ArticleApiClient(ApiClientBase):
                     language_dict[lang] = c.json().get("title", {}).get("title")
         return language_dict
 
-    def search_articles(self, query, page, page_size=100):
+    def search_articles(self, query, page, page_size=100, ids=""):
         c = self.get("/article-api/v2/articles/",
                      params={
                          "language": "all",
                          "page-size": page_size,
                          "page": page,
-                         "query": query
+                         "query": query,
+                         "ids": ids
                      })
         return c
+
 
 
 class ArticleApiInternClient(InternApiClientBase):
