@@ -49,7 +49,7 @@ resource "helm_release" "linkerd-dashboard" {
 
 data "kubernetes_service" "dashboard_service" {
   metadata {
-    name = "dashboard-ingress-nginx-ingress-controller"
+    name      = "dashboard-ingress-nginx-ingress-controller"
     namespace = "linkerd"
   }
 }

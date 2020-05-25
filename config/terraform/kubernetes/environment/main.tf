@@ -25,7 +25,7 @@ locals {
   default_domain_name = "${var.env_name}.api.ndla.no"
   domain_name         = replace(var.domain_name, "_", "-")
 
-  create_dns_records           = var.ingress_domain_name != ""
+  create_dns_records = var.ingress_domain_name != ""
 
   user_data_path = "../../scripts/cloudinit_instance.sh"
 

@@ -2,8 +2,8 @@ locals {
   env_name   = "ff"
   aws_region = "eu-west-1"
 
-  domain_name                   = "${local.env_name}.api.ndla.no"
-  ingress_domain_name           = "ada2601b7ef2511e99b220a9bf7678df-628452150.eu-west-1.elb.amazonaws.com"
+  domain_name         = "${local.env_name}.api.ndla.no"
+  ingress_domain_name = "ada2601b7ef2511e99b220a9bf7678df-628452150.eu-west-1.elb.amazonaws.com"
 
   spot_price = "0.282"
   instance_type_list = [
@@ -31,9 +31,9 @@ module "ff" {
   env_name   = local.env_name
   aws_region = local.aws_region
 
-  domain_name                   = local.domain_name
-  ingress_domain_name           = local.ingress_domain_name
-  keep_old_elasticsearch        = false
+  domain_name            = local.domain_name
+  ingress_domain_name    = local.ingress_domain_name
+  keep_old_elasticsearch = false
 
   instance_type_list            = local.instance_type_list
   spot_price                    = local.spot_price
