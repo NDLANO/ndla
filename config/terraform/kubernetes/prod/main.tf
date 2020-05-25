@@ -1,8 +1,8 @@
 locals {
-  env_name                      = "prod"
-  aws_region                    = "eu-west-1"
-  domain_name                   = "api.ndla.no"
-  ingress_domain_name           = "a4822fa89c23811e9b4db06527ec6619-1517856553.eu-west-1.elb.amazonaws.com"
+  env_name            = "prod"
+  aws_region          = "eu-west-1"
+  domain_name         = "api.ndla.no"
+  ingress_domain_name = "a4822fa89c23811e9b4db06527ec6619-1517856553.eu-west-1.elb.amazonaws.com"
 
   spot_price = "0.282"
   instance_type_list = [
@@ -38,8 +38,8 @@ module "prod" {
   keep_old_elasticsearch = false
   env-zone-id-override   = aws_route53_zone.ndla-no.zone_id
 
-  domain_name                   = local.domain_name
-  ingress_domain_name           = local.ingress_domain_name
+  domain_name         = local.domain_name
+  ingress_domain_name = local.ingress_domain_name
 
   instance_type_list            = local.instance_type_list
   spot_price                    = local.spot_price
