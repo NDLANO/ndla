@@ -13,6 +13,9 @@ class ImageApiInternClient(InternApiClientBase):
         raise Exception("Failed to import node {}: HTTP status code={}, message from server={}".format(
             node_id, response.status_code, response.text))
 
+    def get_sorted_dump(self, content_type='image', page_size=1000):
+        super().get_sorted_dump(content_type, page_size)
+
     def get_id_from_external_id(self, node_id):
         resp = self.get("/intern/extern/{}".format(node_id))
         if resp.status_code != 200:

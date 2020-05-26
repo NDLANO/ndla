@@ -10,6 +10,7 @@ from .migrating.dns import MigrateDNS
 from .migrating.nodes import ReplaceK8sNodes
 from .migrating.deployments import MigrateDeployments
 from .migrating.reused_topics import ReusedTopicArticles
+from .migrating.images import MigrateImages
 
 
 def main(main_args):
@@ -21,7 +22,8 @@ def main(main_args):
         "dns": MigrateDNS,
         "nodes": ReplaceK8sNodes,
         "deployments": MigrateDeployments,
-        "reused-topics": ReusedTopicArticles
+        "reused-topics": ReusedTopicArticles,
+        "images": MigrateImages
     }
 
     def parse_args(arguments):

@@ -3,6 +3,10 @@ from .. import ndla_settings as settings
 from ..ApiClientWithAuth import ApiClientWithAuth
 from ..ssh_utils import PortForward
 from ..ndla_settings import runtime_env, auth0_config_file
+from ..ndla_utils import error_message, warning_message, info_message, milestone_message
+import math
+from multiprocessing.dummy import Pool
+import time
 
 
 def _get_auth0_tenant(env):
@@ -102,3 +106,56 @@ class InternApiClientBase(ApiClientWithAuth):
     def put(self, path, data, timeout=None):
         self.__make_sure_tunnel_started()
         return super(InternApiClientBase, self).put(path, data, timeout)
+
+    def get_dump(self, page, page_size, content_type):
+        res =  self.get(f"/intern/dump/{content_type}/", params={
+            "page": page,
+            "page-size": page_size
+        })
+
+        if res.status_code == 200:
+            info_message(f"Fetched page {page} of {content_type}'s with page size of {page_size} successfully!")
+        else:
+            warning_message(f"Failed fetched page {page} of {content_type}'s with page size of {page_size}, got code: {res.status_code}")
+        return res
+
+    def get_entire_dump(self, content_type, page_size=1000):
+        start_time = time.time()
+        initial_response = self.get_dump(0, 0, content_type)
+
+        if initial_response.status_code != 200:
+            error_message(f"Something went wrong when fetching initial {content_type} dump.")
+            if initial_response.status_code == 404:
+                error_message(f'Could not find /intern/dump/{content_type}/ endpoint, make sure correct version is deployed in {self.env}')
+            return None
+
+        total_count = initial_response.json().get('totalCount', 0)
+        if total_count < 1:
+            warning_message(f"Total {content_type} count in {self.env} was < 1. There could be something wrong. Are there any {content_type}'s?")
+            return None
+
+        num_pages_to_fetch = math.ceil(total_count / page_size)
+        milestone_message(f"Fetching all {total_count} {content_type}'s in {num_pages_to_fetch} pages with a page size of {page_size}, this could take some time...")
+
+        p = Pool(num_pages_to_fetch)
+        results = p.map(lambda x: self.get_dump(x, page_size, content_type), range(1, num_pages_to_fetch + 1))
+
+        status_codes = set([x.status_code for x in results])
+        if status_codes != {200}:
+            return None
+
+        nested = [res.json().get('results', []) for res in results]
+        flattened = [item for sublist in nested for item in sublist]
+
+        if len(flattened) != total_count:
+            warning_message(f"Number of fetched {content_type}'s ({len(flattened)}) does not match total count of initial request ({total_count})")
+            return None
+
+        milestone_message(f"Successfully got dump of all {total_count} {content_type}'s in {time.time() - start_time}!")
+        return flattened
+
+    def get_sorted_dump(self, content_type, page_size = 1000):
+        dump = self.get_entire_dump(content_type, page_size)
+        s = sorted(dump, key=lambda x: x.get('id', 0))
+        return s
+
