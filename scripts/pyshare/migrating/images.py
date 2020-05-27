@@ -1,5 +1,6 @@
 from .MigrateCommand import MigrateCommand
 from ..ApiClients.ImageApiInternClient import ImageApiInternClient
+from ..ndla_utils import env_folders
 
 
 class MigrateImages(MigrateCommand):
@@ -32,6 +33,6 @@ class MigrateImages(MigrateCommand):
     @staticmethod
     def completion():
         return (
-            [],  # Auto-completing environment is difficult
-            [],
+            env_folders(),
+            env_folders()
         )

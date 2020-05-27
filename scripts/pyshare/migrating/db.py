@@ -1,6 +1,6 @@
 from .MigrateCommand import MigrateCommand
 from ..ndla_utils import get_all_local_components, milestone_message, warning_message, info_message, confirm, \
-    fail_with_message
+    fail_with_message, env_folders
 from ..ssh_utils import DbTunnel
 from ..ndla_utils import cd
 from .. import ndla_settings as settings
@@ -331,6 +331,6 @@ class MigrateDB(MigrateCommand):
     @staticmethod
     def completion():
         return (
-            [],  # Auto-completing environment is difficult
-            []
+            env_folders(),
+            env_folders()
         )

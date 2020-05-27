@@ -1,6 +1,6 @@
 from .MigrateCommand import MigrateCommand
 from ..ndla_utils import get_all_local_components, milestone_message, warning_message, info_message, confirm, \
-    fail_with_message
+    fail_with_message, env_folders
 from .. import ndla_settings as settings
 import os
 import subprocess
@@ -117,6 +117,6 @@ class MigrateDeployments(MigrateCommand):
     @staticmethod
     def completion():
         return (
-            [],  # Auto-completing environment is difficult
-            []
+            env_folders(),
+            env_folders()
         )
