@@ -14,7 +14,10 @@ class ImageApiInternClient(InternApiClientBase):
             node_id, response.status_code, response.text))
 
     def get_sorted_dump(self, content_type='image', page_size=1000):
-        super().get_sorted_dump(content_type, page_size)
+        return super().get_sorted_dump(content_type, page_size)
+
+    def post_dump(self, dump, content_type='image'):
+        return super().post_dump(dump, content_type)
 
     def get_id_from_external_id(self, node_id):
         resp = self.get("/intern/extern/{}".format(node_id))

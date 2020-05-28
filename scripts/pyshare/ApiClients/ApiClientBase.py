@@ -119,6 +119,14 @@ class InternApiClientBase(ApiClientWithAuth):
             warning_message(f"Failed fetched page {page} of {content_type}'s with page size of {page_size}, got code: {res.status_code}")
         return res
 
+    def get_single_dump(self, res_id, content_type):
+        res = self.get(f"/intern/dump/{content_type}/{res_id}")
+        if res.status_code == 200:
+            info_message(f"Fetched {content_type} with id '{res_id}' successfully!")
+        else:
+            warning_message(f"Failed to fetch {content_type} with id '{res_id}', got code: {res.status_code}")
+        return res
+
     def get_entire_dump(self, content_type, page_size=1000):
         start_time = time.time()
         initial_response = self.get_dump(0, 0, content_type)
@@ -158,4 +166,7 @@ class InternApiClientBase(ApiClientWithAuth):
         dump = self.get_entire_dump(content_type, page_size)
         s = sorted(dump, key=lambda x: x.get('id', 0))
         return s
+
+    def post_dump(self, dump, content_type):
+        return self.post(f'/intern/dump/{content_type}/', data=dump)
 

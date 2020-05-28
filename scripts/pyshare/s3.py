@@ -1,7 +1,11 @@
 import json
 import time
+import io
 
 from .ndla_boto3 import AWSClient
+from botocore.exceptions import ClientError
+import random
+import string
 
 
 class S3(object):
@@ -20,7 +24,8 @@ class S3(object):
             json_document = self._merge_with_existing_document(existing_json_document, json_document)
 
         with AWSClient(self.env_name) as client:
-            client.s3.put_object(Body=bytes(json.dumps(json_document), "utf-8"), Bucket=bucket, Key=remote_file_name, ServerSideEncryption="AES256")
+            client.s3.put_object(Body=bytes(json.dumps(json_document), "utf-8"), Bucket=bucket, Key=remote_file_name,
+                                 ServerSideEncryption="AES256")
 
     @staticmethod
     def _merge_with_existing_document(existing_json_document, new_json_document):
@@ -36,10 +41,17 @@ class S3(object):
                 return {}
 
     def file_exists(self, key):
-        for object in self.list_objects():
-            if object["Key"] == key:
-                return True
-        return False
+        def get_code(response):
+            return response.get('ResponseMetadata', {}).get('HTTPStatusCode')
+
+        try:
+            resp = self.get_object_meta(key)
+            return get_code(resp) == 200
+        except ClientError as err:
+            code = get_code(err.response)
+            if code == 404:
+                return False
+            raise err
 
     def get_object_meta(self, key):
         with AWSClient(self.env_name) as client:
@@ -60,6 +72,18 @@ class S3(object):
     def download_file(self, filename, destination):
         with AWSClient(self.env_name) as client:
             client.s3.download_file(self.bucket_name, filename, destination)
+
+    def download_fileobj(self, filename):
+        obj = io.BytesIO()
+        with AWSClient(self.env_name) as client:
+            client.s3.download_fileobj(self.bucket_name, filename, obj)
+            return obj
+
+
+    def upload_fileobj(self, filename, bytes_obj, content_type="binary/octet-stream"):
+        bytes_obj.seek(0)  # This is to make sure the entire bytes object is uploaded
+        with AWSClient(self.env_name) as client:
+            client.s3.upload_fileobj(bytes_obj, self.bucket_name, filename, ExtraArgs={"ContentType": content_type})
 
     def upload_file(self, src_filepath, dest_key, content_type="binary/octet-stream"):
         with AWSClient(self.env_name) as client:
@@ -82,4 +106,3 @@ class S3(object):
                 client.s3.delete_object(
                     Bucket=self.bucket_name,
                     Key=object["Key"])
-
