@@ -67,7 +67,7 @@ class AwsBatch:
     def __init__(self, env):
         with AWSClient(env) as client:
             self.env = env
-            self.client = boto3.client("batch", **client.aws_creds)
+            self.client = boto3.client("batch", **client.aws_credentials)
 
     def list_job_definitions(self):
         with AWSClient(self.env):

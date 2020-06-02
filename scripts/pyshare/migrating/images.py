@@ -4,8 +4,8 @@ import string
 
 from .MigrateCommand import MigrateCommand
 from ..ApiClients.ImageApiInternClient import ImageApiInternClient
-from ..ApiClients.ImageApiClient import ImageApiClient
-from ..ndla_utils import env_folders, info_message, warning_message, error_message
+from ..ndla_boto3 import AWSClient
+from ..ndla_utils import env_folders, milestone_message, info_message, warning_message, error_message
 from multiprocessing.dummy import Pool
 from ..kubectl import ConfigMaps
 from ..s3 import S3
@@ -43,8 +43,6 @@ class MigrateImages(MigrateCommand):
     from_env = None
     to_env = None
 
-    # TODO: Test to/from another account like staging
-
     def __init__(self, args):
         super().__init__(args)
         self.from_env = self.args.from_environment
@@ -64,16 +62,14 @@ class MigrateImages(MigrateCommand):
     def help():
         return "Migrate images between environments"
 
-    def import_single_dump(self, api_cli, dump):
+    def import_single_dump(self, api_cli, dump, from_aws_credentials, to_aws_credentials):
         old_id = dump.get('id')
 
         try:
-            from_s3_cli = S3(self.from_s3, self.from_env) # TODO: Kanskje gjøre så disse ikke lager en session hver gang? Det er ikke lov å dele klient, men credentials må vel være lov å dele, så denne kan kanskje ta inn credentials?
-            to_s3_cli = S3(self.to_s3, self.to_env)
+            from_s3_cli = S3(self.from_s3, self.from_env, aws_credentials=from_aws_credentials)
+            to_s3_cli = S3(self.to_s3, self.to_env, aws_credentials=to_aws_credentials)
 
             image_url = urllib.parse.unquote(dump.get('imageUrl'))
-
-            info_message(f"Importing dump {old_id} -> {image_url}")
 
             filename = image_url[1:] if image_url.startswith('/') else image_url
             downloaded = from_s3_cli.download_fileobj(filename)
@@ -97,8 +93,11 @@ class MigrateImages(MigrateCommand):
                     }
                 }
 
-            return {'from_id': old_id, 'to_id': posted.json().get('id')}
+            new_id = posted.json().get('id')
+            milestone_message(f"Successfully imported dump {old_id} -> {new_id}")
+            return {'from_id': old_id, 'to_id': new_id}
         except Exception as e:
+            error_message(f"Failed importing dump {old_id} because of exception '{e.__repr__()}...")
             return {
                 'from_id': old_id,
                 'error': {
@@ -110,8 +109,12 @@ class MigrateImages(MigrateCommand):
     def import_dumps(self, dumps):
         upload_cli = ImageApiInternClient(self.to_env)
 
+        # Fetching the credentials first is good so
+        from_creds = AWSClient(self.from_env).login()
+        to_creds = AWSClient(self.to_env).login()
+
         p = Pool(100)
-        results = p.map(lambda dump: self.import_single_dump(upload_cli, dump), dumps)
+        results = p.map(lambda dump: self.import_single_dump(upload_cli, dump, from_creds, to_creds), dumps)
         return results
 
     def start(self):

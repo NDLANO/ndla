@@ -5,11 +5,12 @@ from . import ndla_settings as settings
 
 
 class AWSClient:
-    def __init__(self, environment, region=None):
+    def __init__(self, environment, region=None, aws_credentials=None):
         self.env = environment
         self.region = region
+        self.aws_credentials = aws_credentials
 
-        self.original_creds = {
+        self.environment_aws_credentials = {
             "AWS_ACCESS_KEY_ID": os.environ.get("AWS_ACCESS_KEY_ID"),
             "AWS_SESSION_TOKEN": os.environ.get("AWS_SESSION_TOKEN"),
             "AWS_SECRET_ACCESS_KEY": os.environ.get("AWS_SECRET_ACCESS_KEY")
@@ -20,7 +21,6 @@ class AWSClient:
         self._s3 = None
         self._sts = None
         self._ec2 = None
-        self.aws_creds = None
         self._ec2_resource = None
         self._autoscaling = None
         self._iam = None
@@ -29,11 +29,16 @@ class AWSClient:
 
     def login(self):
         """Called in order to login to separate AWS accounts.
-        Necessary before applying terraform commands as well, and thus separated into an own function rather than including in __init__"""
+        This will not change environment, but only create a session/update credentials in self.aws_credentials.
+        """
+
+        if self.aws_credentials:
+            return self.aws_credentials
+
         if settings.runtime_env != "local":
             # Run on server, use IAM-role
             session = boto3.session.Session()
-            self.aws_creds = dict(
+            self.aws_credentials = dict(
                 aws_access_key_id=session.get_credentials().access_key,
                 aws_secret_access_key=session.get_credentials().secret_key,
                 aws_session_token=session.get_credentials().token
@@ -44,34 +49,37 @@ class AWSClient:
             role_arn = "arn:aws:iam::{}:role/{}".format(settings.aws_accounts.get(self.env), role_name)
             client = boto3.client('sts')
             response = client.assume_role(RoleArn=role_arn, RoleSessionName=os.environ.get('AWS_ACCESS_KEY_ID'))
-            self.aws_creds = dict(
+            self.aws_credentials = dict(
                 aws_access_key_id=response.get('Credentials').get('AccessKeyId'),
                 aws_secret_access_key=response.get('Credentials').get('SecretAccessKey'),
                 aws_session_token=response.get('Credentials').get('SessionToken')
             )
         else:
             # Use credentials the process was started with to 'log' into envs without account
-            self.aws_creds = dict(
+            self.aws_credentials = dict(
                 aws_access_key_id=settings.ORIGINAL_ENV.get('AWS_ACCESS_KEY_ID'),
                 aws_secret_access_key=settings.ORIGINAL_ENV.get('AWS_SECRET_ACCESS_KEY'),
                 aws_session_token=settings.ORIGINAL_ENV.get('AWS_SESSION_TOKEN', '')
             )
 
+        return self.aws_credentials
+
     @property
     def env_vars(self):
         return {
-            "AWS_ACCESS_KEY_ID": self.aws_creds.get('aws_access_key_id'),
-            "AWS_SESSION_TOKEN": self.aws_creds.get('aws_session_token'),
-            "AWS_SECRET_ACCESS_KEY": self.aws_creds.get('aws_secret_access_key')
+            "AWS_ACCESS_KEY_ID": self.aws_credentials.get('aws_access_key_id'),
+            "AWS_SESSION_TOKEN": self.aws_credentials.get('aws_session_token'),
+            "AWS_SECRET_ACCESS_KEY": self.aws_credentials.get('aws_secret_access_key')
         }
 
     def _role_to_use(self):
-        if self.env == "prod" and settings.travis_aws_release_client_id == self.original_creds["AWS_ACCESS_KEY_ID"]:
+        if self.env == "prod" and settings.travis_aws_release_client_id == self.environment_aws_credentials["AWS_ACCESS_KEY_ID"]:
             return "releaseAccess"
         else:
             return "adminAccess"
 
     def __enter__(self):
+        """Calls login and actually updates os.environ with credentials. Not thread safe."""
         self.login()
 
         os.environ = {
@@ -82,7 +90,7 @@ class AWSClient:
         return self
 
     def __exit__(self, exc_type, exc_val, exc_tb):
-        for key, value in self.original_creds.items():
+        for key, value in self.environment_aws_credentials.items():
             if key in os.environ.keys() and not value:
                 del os.environ[key]
             elif key in os.environ.keys() and value:
@@ -155,9 +163,9 @@ class AWSClient:
 
     def _connect(self, service):
         try:
-            client = boto3.client(service, region_name=self.region, **self.aws_creds)
+            client = boto3.client(service, region_name=self.region, **self.aws_credentials)
         except TypeError:
-            if self.aws_creds is None:
+            if not self.aws_credentials:
                 raise Exception("You have to login using AWSClient.login before referencing any of the clients.")
             else:
                 raise
@@ -165,9 +173,9 @@ class AWSClient:
 
     def _connect_resource(self, service):
         try:
-            resource = boto3.resource(service, region_name=self.region, **self.aws_creds)
+            resource = boto3.resource(service, region_name=self.region, **self.aws_credentials)
         except TypeError:
-            if self.aws_creds is None:
+            if not self.aws_credentials:
                 raise Exception(
                     "You have to login using AWSClient.login before referencing any of the clients or resources.")
             else:

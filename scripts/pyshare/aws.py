@@ -429,7 +429,7 @@ def _kill_server(env):
 
 def _assume_role(env):
     with AWSClient(env) as client:
-        creds = client.aws_creds
+        creds = client.aws_credentials
         for key in creds:
             print("export {}={}".format(key.upper(), creds[key]))
 

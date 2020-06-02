@@ -12,10 +12,10 @@ class S3(object):
     env_name = None
     bucket_name = None
 
-    def __init__(self, bucket_name, env_name=None):
+    def __init__(self, bucket_name, env_name=None, aws_credentials=None):
         self.env_name = env_name
         self.bucket_name = bucket_name
-        self.aws_client = AWSClient(self.env_name)
+        self.aws_client = AWSClient(self.env_name, aws_credentials=aws_credentials)
         self.aws_client.login()
 
     def upload_as_json(self, remote_file_name, json_document, keep_existing_values=True):
