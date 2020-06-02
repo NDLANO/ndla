@@ -165,7 +165,6 @@ class InternApiClientBase(ApiClientWithAuth):
 
     def get_sorted_dump(self, content_type=None, page_size = 1000):
         ct = content_type or self.default_content_type
-        import pdb;pdb.set_trace()
         dump = self._get_entire_dump(ct, page_size)
         s = sorted(dump, key=lambda x: x.get('id', 0))
         return s
