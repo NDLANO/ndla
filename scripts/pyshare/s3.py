@@ -15,6 +15,8 @@ class S3(object):
     def __init__(self, bucket_name, env_name=None):
         self.env_name = env_name
         self.bucket_name = bucket_name
+        self.aws_client = AWSClient(self.env_name)
+        self.aws_client.login()
 
     def upload_as_json(self, remote_file_name, json_document, keep_existing_values=True):
         bucket = self.bucket_name
@@ -23,9 +25,9 @@ class S3(object):
             existing_json_document = self.download_as_json(remote_file_name)
             json_document = self._merge_with_existing_document(existing_json_document, json_document)
 
-        with AWSClient(self.env_name) as client:
-            client.s3.put_object(Body=bytes(json.dumps(json_document), "utf-8"), Bucket=bucket, Key=remote_file_name,
-                                 ServerSideEncryption="AES256")
+        self.aws_client.s3.put_object(Body=bytes(json.dumps(json_document), "utf-8"), Bucket=bucket,
+                                      Key=remote_file_name,
+                                      ServerSideEncryption="AES256")
 
     @staticmethod
     def _merge_with_existing_document(existing_json_document, new_json_document):
@@ -54,55 +56,48 @@ class S3(object):
             raise err
 
     def get_object_meta(self, key):
-        with AWSClient(self.env_name) as client:
-            return client.s3.head_object(Bucket=self.bucket_name, Key=key)
+        return self.aws_client.s3.head_object(Bucket=self.bucket_name, Key=key)
 
     def list_objects(self, prefix=""):
         def s3_objects_sort_by_date(lst, newest_first=True):
             return sorted(lst, key=lambda x: time.mktime(x['LastModified'].timetuple()), reverse=newest_first)
 
-        with AWSClient(self.env_name) as client:
-            paginator = client.s3.get_paginator("list_objects_v2")
-            objects = []
-            for page in paginator.paginate(Bucket=self.bucket_name, Prefix=prefix):
-                objects.extend(page.get("Contents", []))
+        paginator = self.aws_client.s3.get_paginator("list_objects_v2")
+        objects = []
+        for page in paginator.paginate(Bucket=self.bucket_name, Prefix=prefix):
+            objects.extend(page.get("Contents", []))
 
-            return s3_objects_sort_by_date(objects)
+        return s3_objects_sort_by_date(objects)
 
     def download_file(self, filename, destination):
-        with AWSClient(self.env_name) as client:
-            client.s3.download_file(self.bucket_name, filename, destination)
+        self.aws_client.s3.download_file(self.bucket_name, filename, destination)
 
     def download_fileobj(self, filename):
         obj = io.BytesIO()
-        with AWSClient(self.env_name) as client:
-            client.s3.download_fileobj(self.bucket_name, filename, obj)
-            return obj
-
+        self.aws_client.s3.download_fileobj(self.bucket_name, filename, obj)
+        return obj
 
     def upload_fileobj(self, filename, bytes_obj, content_type="binary/octet-stream"):
         bytes_obj.seek(0)  # This is to make sure the entire bytes object is uploaded
-        with AWSClient(self.env_name) as client:
-            client.s3.upload_fileobj(bytes_obj, self.bucket_name, filename, ExtraArgs={"ContentType": content_type})
+        self.aws_client.s3.upload_fileobj(bytes_obj, self.bucket_name, filename,
+                                          ExtraArgs={"ContentType": content_type})
 
     def upload_file(self, src_filepath, dest_key, content_type="binary/octet-stream"):
-        with AWSClient(self.env_name) as client:
-            client.s3.upload_file(src_filepath, self.bucket_name, dest_key, ExtraArgs={"ContentType": content_type})
+        self.aws_client.s3.upload_file(src_filepath, self.bucket_name, dest_key,
+                                       ExtraArgs={"ContentType": content_type})
 
     def upload_as_file(self, remote_file_name, document):
-        with AWSClient(self.env_name) as client:
-            client.s3.put_object(
-                Body=bytes(document, "utf-8"),
-                Bucket=self.bucket_name,
-                Key=remote_file_name,
-                ServerSideEncryption="AES256")
+        self.aws_client.s3.put_object(
+            Body=bytes(document, "utf-8"),
+            Bucket=self.bucket_name,
+            Key=remote_file_name,
+            ServerSideEncryption="AES256")
 
     def delete_files(self, prefix):
-        with AWSClient(self.env_name) as client:
-            objects = client.s3.list_objects(
+        objects = self.aws_client.s3.list_objects(
+            Bucket=self.bucket_name,
+            Prefix=prefix)
+        for object in objects.get("Contents"):
+            self.aws_client.s3.delete_object(
                 Bucket=self.bucket_name,
-                Prefix=prefix)
-            for object in objects.get("Contents"):
-                client.s3.delete_object(
-                    Bucket=self.bucket_name,
-                    Key=object["Key"])
+                Key=object["Key"])

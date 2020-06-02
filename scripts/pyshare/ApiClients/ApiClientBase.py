@@ -125,7 +125,7 @@ class InternApiClientBase(ApiClientWithAuth):
             info_message(f"Fetched {content_type} with id '{res_id}' successfully!")
         else:
             warning_message(f"Failed to fetch {content_type} with id '{res_id}', got code: {res.status_code}")
-        return res
+        return res.json()
 
     def get_entire_dump(self, content_type, page_size=1000):
         start_time = time.time()

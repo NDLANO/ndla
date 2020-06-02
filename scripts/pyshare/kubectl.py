@@ -32,7 +32,6 @@ class Kubectl(object):
 
     def _build_command(self, args_string):
         cmd = "{kubectl} {args}".format(kubectl=self.kubectl_cmd, args=args_string)
-        print(cmd)
         return shlex.split(cmd)
 
     def _execute_command(self, cmd, stdout=PIPE, stderr=None):

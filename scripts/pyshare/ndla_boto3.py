@@ -33,29 +33,37 @@ class AWSClient:
         if settings.runtime_env != "local":
             # Run on server, use IAM-role
             session = boto3.session.Session()
-            self.aws_creds = dict(aws_access_key_id=session.get_credentials().access_key,
-                                  aws_secret_access_key=session.get_credentials().secret_key,
-                                  aws_session_token=session.get_credentials().token)
-        elif self.env != "test" and settings.aws_accounts.get(self.env):
-                role_name = self._role_to_use()
-                role_arn = "arn:aws:iam::{}:role/{}".format(settings.aws_accounts.get(self.env), role_name)
-                client = boto3.client('sts')
-                response = client.assume_role(RoleArn=role_arn, RoleSessionName=os.environ.get('AWS_ACCESS_KEY_ID'))
-                os.environ['AWS_ACCESS_KEY_ID'] = response.get('Credentials').get('AccessKeyId')
-                os.environ['AWS_SESSION_TOKEN'] = response.get('Credentials').get('SessionToken')
-                os.environ['AWS_SECRET_ACCESS_KEY'] = response.get('Credentials').get('SecretAccessKey')
+            self.aws_creds = dict(
+                aws_access_key_id=session.get_credentials().access_key,
+                aws_secret_access_key=session.get_credentials().secret_key,
+                aws_session_token=session.get_credentials().token
+            )
 
+        elif self.env != "test" and settings.aws_accounts.get(self.env):
+            role_name = self._role_to_use()
+            role_arn = "arn:aws:iam::{}:role/{}".format(settings.aws_accounts.get(self.env), role_name)
+            client = boto3.client('sts')
+            response = client.assume_role(RoleArn=role_arn, RoleSessionName=os.environ.get('AWS_ACCESS_KEY_ID'))
+            self.aws_creds = dict(
+                aws_access_key_id=response.get('Credentials').get('AccessKeyId'),
+                aws_secret_access_key=response.get('Credentials').get('SecretAccessKey'),
+                aws_session_token=response.get('Credentials').get('SessionToken')
+            )
         else:
             # Use credentials the process was started with to 'log' into envs without account
-            os.environ['AWS_ACCESS_KEY_ID'] = settings.ORIGINAL_ENV.get('AWS_ACCESS_KEY_ID')
-            os.environ['AWS_SESSION_TOKEN'] = settings.ORIGINAL_ENV.get('AWS_SESSION_TOKEN', '')
-            os.environ['AWS_SECRET_ACCESS_KEY'] = settings.ORIGINAL_ENV.get('AWS_SECRET_ACCESS_KEY')
+            self.aws_creds = dict(
+                aws_access_key_id=settings.ORIGINAL_ENV.get('AWS_ACCESS_KEY_ID'),
+                aws_secret_access_key=settings.ORIGINAL_ENV.get('AWS_SECRET_ACCESS_KEY'),
+                aws_session_token=settings.ORIGINAL_ENV.get('AWS_SESSION_TOKEN', '')
+            )
 
-        self.aws_creds = dict(aws_access_key_id=os.environ.get('AWS_ACCESS_KEY_ID'),
-                              aws_secret_access_key=os.environ.get('AWS_SECRET_ACCESS_KEY'),
-                              aws_session_token=os.environ.get('AWS_SESSION_TOKEN'))
-
-
+    @property
+    def env_vars(self):
+        return {
+            "AWS_ACCESS_KEY_ID": self.aws_creds.get('aws_access_key_id'),
+            "AWS_SESSION_TOKEN": self.aws_creds.get('aws_session_token'),
+            "AWS_SECRET_ACCESS_KEY": self.aws_creds.get('aws_secret_access_key')
+        }
 
     def _role_to_use(self):
         if self.env == "prod" and settings.travis_aws_release_client_id == self.original_creds["AWS_ACCESS_KEY_ID"]:
@@ -65,6 +73,12 @@ class AWSClient:
 
     def __enter__(self):
         self.login()
+
+        os.environ = {
+            **self.env_vars,
+            **os.environ
+        }
+
         return self
 
     def __exit__(self, exc_type, exc_val, exc_tb):
