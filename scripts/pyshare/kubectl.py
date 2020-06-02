@@ -18,10 +18,9 @@ from .ndla_settings import config_path
 
 
 def get_config_env(env):
-    with AWSClient(env) as cli:
-        tf_dir = os.path.join(config_path, "terraform/kubernetes")
-        config_paths = glob.glob(os.path.join(tf_dir, './*/kubeconfig_*-eks-cluster'))
-        return {**os.environ, "KUBECONFIG": ":".join(config_paths)}
+    tf_dir = os.path.join(config_path, "terraform/kubernetes")
+    config_paths = glob.glob(os.path.join(tf_dir, './*/kubeconfig_*-eks-cluster'))
+    return {**os.environ, "KUBECONFIG": ":".join(config_paths)}
 
 
 class Kubectl(object):
@@ -38,7 +37,8 @@ class Kubectl(object):
         if self.verbose:
             print("'{}'".format("' '".join(cmd)))
 
-        p = Popen(cmd, stdout=stdout, stderr=stderr, env=get_config_env(self.context))
+        env_dict = get_config_env(self.context)
+        p = Popen(cmd, stdout=stdout, stderr=stderr, env=env_dict)
         return p
 
     def run(self, pod_name, image_name, command):
