@@ -8,6 +8,18 @@ import random
 import string
 
 
+def random_string(string_length=8):
+    letters = string.ascii_lowercase
+    return ''.join(random.choice(letters) for i in range(string_length))
+
+
+def with_extension(fn, ext):
+    if not ext:
+        return fn
+    else:
+        return f'{fn}.{ext}'
+
+
 class S3(object):
     env_name = None
     bucket_name = None
@@ -101,3 +113,9 @@ class S3(object):
             self.aws_client.s3.delete_object(
                 Bucket=self.bucket_name,
                 Key=object["Key"])
+
+    def get_unused_filename(self, extension):
+        attempt = None
+        while not attempt or self.file_exists(attempt):
+            attempt = with_extension(random_string(15), extension)
+        return attempt

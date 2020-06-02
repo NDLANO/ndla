@@ -119,15 +119,16 @@ class InternApiClientBase(ApiClientWithAuth):
             warning_message(f"Failed fetched page {page} of {content_type}'s with page size of {page_size}, got code: {res.status_code}")
         return res
 
-    def get_single_dump(self, res_id, content_type):
-        res = self.get(f"/intern/dump/{content_type}/{res_id}")
+    def get_single_dump(self, res_id, content_type=None):
+        ct = content_type or self.default_content_type
+        res = self.get(f"/intern/dump/{ct}/{res_id}")
         if res.status_code == 200:
-            info_message(f"Fetched {content_type} with id '{res_id}' successfully!")
+            info_message(f"Fetched {ct} with id '{res_id}' successfully!")
         else:
-            warning_message(f"Failed to fetch {content_type} with id '{res_id}', got code: {res.status_code}")
+            warning_message(f"Failed to fetch {ct} with id '{res_id}', got code: {res.status_code}")
         return res.json()
 
-    def get_entire_dump(self, content_type, page_size=1000):
+    def _get_entire_dump(self, content_type, page_size=1000):
         start_time = time.time()
         initial_response = self.get_dump(0, 0, content_type)
 
@@ -162,11 +163,14 @@ class InternApiClientBase(ApiClientWithAuth):
         milestone_message(f"Successfully got dump of all {total_count} {content_type}'s in {time.time() - start_time}!")
         return flattened
 
-    def get_sorted_dump(self, content_type, page_size = 1000):
-        dump = self.get_entire_dump(content_type, page_size)
+    def get_sorted_dump(self, content_type=None, page_size = 1000):
+        ct = content_type or self.default_content_type
+        import pdb;pdb.set_trace()
+        dump = self._get_entire_dump(ct, page_size)
         s = sorted(dump, key=lambda x: x.get('id', 0))
         return s
 
-    def post_dump(self, dump, content_type):
-        return self.post(f'/intern/dump/{content_type}/', data=dump)
+    def post_dump(self, dump, content_type=None):
+        ct = content_type or self.default_content_type
+        return self.post(f'/intern/dump/{ct}/', data=dump)
 
