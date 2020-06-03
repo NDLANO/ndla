@@ -73,7 +73,8 @@ class AWSClient:
         }
 
     def _role_to_use(self):
-        if self.env == "prod" and settings.travis_aws_release_client_id == self.environment_aws_credentials["AWS_ACCESS_KEY_ID"]:
+        is_travis_key = settings.travis_aws_release_client_id == self.environment_aws_credentials["AWS_ACCESS_KEY_ID"]
+        if self.env == "prod" and is_travis_key:
             return "releaseAccess"
         else:
             return "adminAccess"
@@ -82,10 +83,9 @@ class AWSClient:
         """Calls login and actually updates os.environ with credentials. Not thread safe."""
         self.login()
 
-        os.environ = {
-            **self.env_vars,
-            **os.environ
-        }
+        os.environ['AWS_ACCESS_KEY_ID'] = self.aws_credentials.get('aws_access_key_id')
+        os.environ['AWS_SESSION_TOKEN'] = self.aws_credentials.get('aws_session_token',)
+        os.environ['AWS_SECRET_ACCESS_KEY'] = self.aws_credentials.get('aws_secret_access_key')
 
         return self
 

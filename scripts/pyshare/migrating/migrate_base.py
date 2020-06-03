@@ -21,6 +21,7 @@ class MigrateContentBase(MigrateCommand):
     to_env = None
     dump_cli = None
     upload_cli = None
+    ids_in_file = None
 
     def __init__(self, args, s3_bucket_name, local_s3):
         super().__init__(args)
@@ -35,7 +36,7 @@ class MigrateContentBase(MigrateCommand):
 
         id_above_lower_limit = (not self.args.from_id) or (self.args.from_id and dump_id >= self.args.from_id)
         id_below_upper_limit = (not self.args.to_id) or (self.args.to_id and dump_id <= self.args.to_id)
-        id_in_file = (not self.args.ids_in_file) or (dump_id in self.args.ids_in_file)
+        id_in_file = (not self.ids_in_file) or (dump_id in self.ids_in_file)
 
         should_include &= id_above_lower_limit
         should_include &= id_below_upper_limit
@@ -109,12 +110,15 @@ class MigrateContentBase(MigrateCommand):
 
             if self.args.id_file:
                 with open(self.args.id_file, 'r') as id_file:
-                    self.ids_in_file = id_file.read().splitlines()
+                    self.ids_in_file = list(map(int, id_file.read().splitlines()))
 
+            import pdb;pdb.set_trace()
             to_import = list(filter(self.should_include_id, dumps))
 
             if self.ids_in_file:
-                import pdb;pdb.set_trace()
+                if len(self.ids_in_file) != len(to_import):
+                    import pdb;pdb.set_trace()
+                    warning_message(f"{len(self.ids_in_file)} was found in file, but {len(to_import)} was found in dump.")
 
         imported = self.import_dumps(to_import)
 
