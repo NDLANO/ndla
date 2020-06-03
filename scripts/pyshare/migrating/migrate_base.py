@@ -32,13 +32,42 @@ class MigrateContentBase(MigrateCommand):
     def should_include_id(self, dump):
         dump_id = dump['id']
         should_include = True
-        should_include &= not self.args.from_id or dump_id >= self.args.from_id
-        should_include &= not self.args.to_id or dump_id <= self.args.to_id
+
+        id_above_lower_limit = (not self.args.from_id) or (self.args.from_id and dump_id >= self.args.from_id)
+        id_below_upper_limit = (not self.args.to_id) or (self.args.to_id and dump_id <= self.args.to_id)
+        id_in_file = (not self.args.ids_in_file) or (dump_id in self.args.ids_in_file)
+
+        should_include &= id_above_lower_limit
+        should_include &= id_below_upper_limit
+        should_include &= id_in_file
+
         return should_include
 
     @abc.abstractmethod
     def import_single_dump(self, api_cli, dump, from_aws_credentials, to_aws_credentials):
         raise NotImplementedError("Abstract method not implemented")
+
+    @staticmethod
+    def add_args(parser):
+        parser.add_argument("from_environment", help="Environment to migrate images from.")
+        parser.add_argument("to_environment", help="Environment to migrate images to.")
+        parser.add_argument("--output-file", "-o", help="File to output results to. Formatted as json.")
+        parser.add_argument("--from-id",
+                            "-f",
+                            type=int,
+                            help="ID of image to start at (Inclusive). Defaults to the first image.")
+        parser.add_argument("--to-id",
+                            "-t",
+                            type=int,
+                            help="ID of image to end at (Inclusive). Defaults to the last image.")
+        parser.add_argument("--id",
+                            "-i",
+                            type=int,
+                            help="ID of image to import explicitly. Can be specified multiple times.",
+                            action='append')
+        parser.add_argument("--id-file",
+                            "-c",
+                            help="File with one id pr line to import from one environment to another.")
 
     def import_dumps(self, dumps):
         # Fetching the credentials first is good so we don't need to fetch AWSCredentials for every call.
@@ -77,7 +106,15 @@ class MigrateContentBase(MigrateCommand):
             to_import = [self.dump_cli.get_single_dump(i) for i in explicit_ids]
         else:
             dumps = self.dump_cli.get_sorted_dump()
+
+            if self.args.id_file:
+                with open(self.args.id_file, 'r') as id_file:
+                    self.ids_in_file = id_file.read().splitlines()
+
             to_import = list(filter(self.should_include_id, dumps))
+
+            if self.ids_in_file:
+                import pdb;pdb.set_trace()
 
         imported = self.import_dumps(to_import)
 

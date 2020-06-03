@@ -69,17 +69,8 @@ class MigrateAudios(MigrateContentBase):
 
     @staticmethod
     def add_args(parser):
+        MigrateContentBase.add_args(parser)
         parser.description = MigrateAudios.help()
-        parser.add_argument("from_environment", help="Environment to migrate audios from.")
-        parser.add_argument("to_environment", help="Environment to migrate audios to.")
-        parser.add_argument("--dry-run", "-d", help="Don't modify anything", action="store_true")
-        parser.add_argument("--output-file", "-o", help="File to output results to. Formatted as json.")
-        parser.add_argument("--from-id", "-f", type=int,
-                            help="ID of audio to start at (Inclusive). Defaults to the first audio.")
-        parser.add_argument("--to-id", "-t", type=int,
-                            help="ID of audio to end at (Inclusive). Defaults to the last audio.")
-        parser.add_argument("--id", "-i", type=int,
-                            help="ID of audio to import explicitly. Can be specified multiple times.", action='append')
 
     @staticmethod
     def completion():

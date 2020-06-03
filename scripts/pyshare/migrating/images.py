@@ -65,17 +65,8 @@ class MigrateImages(MigrateContentBase):
 
     @staticmethod
     def add_args(parser):
+        MigrateContentBase.add_args(parser)
         parser.description = MigrateImages.help()
-        parser.add_argument("from_environment", help="Environment to migrate images from.")
-        parser.add_argument("to_environment", help="Environment to migrate images to.")
-        parser.add_argument("--dry-run", "-d", help="Don't modify anything", action="store_true")
-        parser.add_argument("--output-file", "-o", help="File to output results to. Formatted as json.")
-        parser.add_argument("--from-id", "-f", type=int,
-                            help="ID of image to start at (Inclusive). Defaults to the first image.")
-        parser.add_argument("--to-id", "-t", type=int,
-                            help="ID of image to end at (Inclusive). Defaults to the last image.")
-        parser.add_argument("--id", "-i", type=int,
-                            help="ID of image to import explicitly. Can be specified multiple times.", action='append')
 
     @staticmethod
     def completion():
