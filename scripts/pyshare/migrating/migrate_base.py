@@ -112,12 +112,10 @@ class MigrateContentBase(MigrateCommand):
                 with open(self.args.id_file, 'r') as id_file:
                     self.ids_in_file = list(map(int, id_file.read().splitlines()))
 
-            import pdb;pdb.set_trace()
             to_import = list(filter(self.should_include_id, dumps))
 
             if self.ids_in_file:
                 if len(self.ids_in_file) != len(to_import):
-                    import pdb;pdb.set_trace()
                     warning_message(f"{len(self.ids_in_file)} was found in file, but {len(to_import)} was found in dump.")
 
         imported = self.import_dumps(to_import)
