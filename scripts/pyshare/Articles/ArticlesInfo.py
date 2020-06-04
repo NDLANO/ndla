@@ -90,7 +90,7 @@ class ArticlesInfo:
     def query_search_articles_range(self, query_string, page, page_size, results, thread_id):
         articles = self.cli.get_article_dumps(page, page_size)
         query_results = []
-        for article in articles["results"]:
+        for article in articles.get("results", []):
             res = self._query_string_content(article["content"]["content"], query_string)
             query_results += [(res, article)]
 
