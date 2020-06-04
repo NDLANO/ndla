@@ -9,7 +9,7 @@ from io import BytesIO
 
 from .PactCommand import PactCommand
 from ..ndla_settings import pact_broker_url, pact_broker_username, pact_broker_password
-from ..ndla_utils import get_all_local_components, milestone_message, error_message, fail_with_message
+from ..ndla_utils import get_all_local_components, milestone_message, error_message, fail_with_message, env_folders
 from ..componentinfo import ComponentInfo
 
 
@@ -98,7 +98,7 @@ class CanIDeploy(PactCommand):
     @staticmethod
     def completion():
         return (
-            [],  # Auto-completing tags/environment is difficult
+            env_folders(),
             get_all_local_components(),
             ["latest"]
         )

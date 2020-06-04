@@ -1,0 +1,131 @@
+import abc
+import json
+from multiprocessing.dummy import Pool
+from pprint import pprint
+
+from .MigrateCommand import MigrateCommand
+from ..kubectl import ConfigMaps
+from ..ndla_boto3 import AWSClient
+from ..ndla_utils import info_message, warning_message
+
+
+def get_extension(fn):
+    splitted = fn.split('.')
+    if len(splitted) < 2:
+        return None
+    return splitted[-1]
+
+
+class MigrateContentBase(MigrateCommand):
+    from_env = None
+    to_env = None
+    dump_cli = None
+    upload_cli = None
+    ids_in_file = None
+
+    def __init__(self, args, s3_bucket_name, local_s3):
+        super().__init__(args)
+        self.from_env = self.args.from_environment
+        self.to_env = self.args.to_environment
+        self.to_s3 = ConfigMaps(self.to_env).get_common_key(s3_bucket_name) or local_s3
+        self.from_s3 = ConfigMaps(self.from_env).get_common_key(s3_bucket_name) or local_s3
+
+    def should_include_id(self, dump):
+        dump_id = dump['id']
+        should_include = True
+
+        id_above_lower_limit = (not self.args.from_id) or (self.args.from_id and dump_id >= self.args.from_id)
+        id_below_upper_limit = (not self.args.to_id) or (self.args.to_id and dump_id <= self.args.to_id)
+        id_in_file = (not self.ids_in_file) or (dump_id in self.ids_in_file)
+
+        should_include &= id_above_lower_limit
+        should_include &= id_below_upper_limit
+        should_include &= id_in_file
+
+        return should_include
+
+    @abc.abstractmethod
+    def import_single_dump(self, api_cli, dump, from_aws_credentials, to_aws_credentials):
+        raise NotImplementedError("Abstract method not implemented")
+
+    @staticmethod
+    def add_args(parser):
+        parser.add_argument("from_environment", help="Environment to migrate images from.")
+        parser.add_argument("to_environment", help="Environment to migrate images to.")
+        parser.add_argument("--output-file", "-o", help="File to output results to. Formatted as json.")
+        parser.add_argument("--from-id",
+                            "-f",
+                            type=int,
+                            help="ID of image to start at (Inclusive). Defaults to the first image.")
+        parser.add_argument("--to-id",
+                            "-t",
+                            type=int,
+                            help="ID of image to end at (Inclusive). Defaults to the last image.")
+        parser.add_argument("--id",
+                            "-i",
+                            type=int,
+                            help="ID of image to import explicitly. Can be specified multiple times.",
+                            action='append')
+        parser.add_argument("--id-file",
+                            "-c",
+                            help="File with one id pr line to import from one environment to another.")
+
+    def import_dumps(self, dumps):
+        # Fetching the credentials first is good so we don't need to fetch AWSCredentials for every call.
+        from_environment_credentials = AWSClient(self.from_env).login()
+        to_environment_credentials = AWSClient(self.to_env).login()
+
+        def import_func(dump):
+            return self.import_single_dump(
+                self.upload_cli,
+                dump,
+                from_environment_credentials,
+                to_environment_credentials
+            )
+
+        p = Pool(100)
+        results = p.map(import_func, dumps)
+        return results
+
+    def dump_good_file(self, id_mapping, filename):
+        obj = {
+            'from_env': self.from_env,
+            'to_env': self.to_env,
+            'results': id_mapping
+        }
+
+        with open(filename, 'w') as out_file:
+            json.dump(obj, out_file)
+
+        return 0
+
+    def start(self):
+        explicit_ids = self.args.id
+
+        if explicit_ids:
+            info_message(f"Fetching only explicitly specified ids: [{','.join(map(str, explicit_ids))}]")
+            to_import = [self.dump_cli.get_single_dump(i) for i in explicit_ids]
+        else:
+            dumps = self.dump_cli.get_sorted_dump()
+
+            if self.args.id_file:
+                with open(self.args.id_file, 'r') as id_file:
+                    self.ids_in_file = list(map(int, id_file.read().splitlines()))
+
+            to_import = list(filter(self.should_include_id, dumps))
+
+            if self.ids_in_file:
+                if len(self.ids_in_file) != len(to_import):
+                    warning_message(f"{len(self.ids_in_file)} was found in file, but {len(to_import)} was found in dump.")
+
+        imported = self.import_dumps(to_import)
+
+        # Print errors
+        for result in imported:
+            err = result.get('error')
+            if err:
+                warning_message(f"Got error for {result.get('from_id')}:")
+                pprint(result)
+
+        if self.args.output_file:
+            self.dump_good_file(imported, self.args.output_file)

@@ -18,3 +18,4 @@ mock
 python-magic
 tqdm
 pytz
+ruamel.yaml==0.16.5

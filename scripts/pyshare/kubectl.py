@@ -18,10 +18,9 @@ from .ndla_settings import config_path
 
 
 def get_config_env(env):
-    with AWSClient(env) as cli:
-        tf_dir = os.path.join(config_path, "terraform/kubernetes")
-        config_paths = glob.glob(os.path.join(tf_dir, './*/kubeconfig_*-eks-cluster'))
-        return {**os.environ, "KUBECONFIG": ":".join(config_paths)}
+    tf_dir = os.path.join(config_path, "terraform/kubernetes")
+    config_paths = glob.glob(os.path.join(tf_dir, './*/kubeconfig_*-eks-cluster'))
+    return {**os.environ, "KUBECONFIG": ":".join(config_paths)}
 
 
 class Kubectl(object):
@@ -31,13 +30,15 @@ class Kubectl(object):
         self.kubectl_cmd = "kubectl --context {}".format(context)
 
     def _build_command(self, args_string):
-        return shlex.split("{kubectl} {args}".format(kubectl=self.kubectl_cmd, args=args_string))
+        cmd = "{kubectl} {args}".format(kubectl=self.kubectl_cmd, args=args_string)
+        return shlex.split(cmd)
 
     def _execute_command(self, cmd, stdout=PIPE, stderr=None):
         if self.verbose:
             print("'{}'".format("' '".join(cmd)))
 
-        p = Popen(cmd, stdout=stdout, stderr=stderr, env=get_config_env(self.context))
+        env_dict = get_config_env(self.context)
+        p = Popen(cmd, stdout=stdout, stderr=stderr, env=env_dict)
         return p
 
     def run(self, pod_name, image_name, command):
@@ -283,9 +284,9 @@ class ConfigMaps(Kubectl):
             return []
 
     def get(self, name):
-        cmd = shlex.split("kubectl get configmaps {} -o json".format(name))
+        cmd = self._build_command("get configmaps {} -o json".format(name))
         p = self._execute_command(cmd)
-        configmap = json.loads(p.stdout.read())
+        configmap = json.loads(p.stdout.read() or '{}')
 
         if not configmap:
             return
@@ -304,6 +305,11 @@ class ConfigMaps(Kubectl):
             },
             "data": data
         })
+
+    def get_common_key(self, key):
+        cm = self.get('common')
+        if cm:
+            return cm.get('data', {}).get(key)
 
 
 class Secrets(Kubectl):

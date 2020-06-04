@@ -7,7 +7,7 @@ from ..ndla_utils import \
     error_message, \
     info_message, \
     confirm, \
-    fail_with_message
+    fail_with_message, env_folders
 from .. import ndla_settings as settings
 from ..ApiClients.TaxonomyClient import TaxonomyApiClient
 from ..ApiClients.DraftApiClient import DraftApiClient
@@ -132,5 +132,5 @@ class ReusedTopicArticles(MigrateCommand):
     @staticmethod
     def completion():
         return (
-            [],  # Auto-completing environment is difficult
+            env_folders()
         )

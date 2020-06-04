@@ -1,3 +1,4 @@
+from ndla_utils import env_folders
 from .ConceptCommand import ConceptCommand
 from ..ApiClients.ConceptApiClient import ConceptInternClient
 
@@ -29,5 +30,5 @@ class MigrateConcepts(ConceptCommand):
     @staticmethod
     def completion():
         return (
-            [],  # Auto-completing environment is difficult
+            env_folders()
         )

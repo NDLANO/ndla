@@ -65,8 +65,8 @@ def check_deploy_branch():
 
 
 def env_folders():
-    return [name for name in os.listdir(settings.environments_path) if not name == 'config' and
-            os.path.isdir(os.path.join(settings.environments_path, name))]
+    return [name for name in os.listdir(settings.terraform_kubernetes_dir) if not name == 'environment' and
+            os.path.isdir(os.path.join(settings.terraform_kubernetes_dir, name))]
 
 
 def environment_state_path(environment):

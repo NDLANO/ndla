@@ -35,9 +35,11 @@ chart_repo_environment = "test"
 chart_repo_name = "ndla-charts"
 chart_museum_url = "https://charts.test.api.ndla.no"
 
+terraform_kubernetes_dir = os.path.join(config_path, "terraform/kubernetes") if config_path is not None else None
+
 
 def terraform_env_dir(env):
-    return os.path.join(config_path, "terraform/kubernetes", env) if config_path is not None else None
+    return os.path.join(terraform_kubernetes_dir, env) if config_path is not None else None
 
 
 batch_path = os.path.join(config_path, "batch") if config_path is not None else None
