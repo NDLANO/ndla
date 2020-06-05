@@ -1,4 +1,5 @@
 resource "helm_release" "linkerd-install" {
+  count = var.enabled == true ? 1 : 0
   name       = "linkerd"
   chart      = "linkerd2"
   repository = "https://helm.linkerd.io/stable"
@@ -30,6 +31,7 @@ resource "helm_release" "linkerd-install" {
 }
 
 resource "helm_release" "linkerd-dashboard" {
+  count = var.enabled == true ? 1 : 0
   name  = "dashboard-ingress"
   chart = "linkerd-dashboard-ingress"
 
@@ -48,6 +50,7 @@ resource "helm_release" "linkerd-dashboard" {
 }
 
 data "kubernetes_service" "dashboard_service" {
+  count = var.enabled == true ? 1 : 0
   metadata {
     name      = "dashboard-ingress-nginx-ingress-controller"
     namespace = "linkerd"
