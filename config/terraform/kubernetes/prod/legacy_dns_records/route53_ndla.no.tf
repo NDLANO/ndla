@@ -234,6 +234,22 @@ resource "aws_route53_record" "h5p-test-ndla-no-CNAME" {
   records = ["facadeapi-test-2055867592.eu-west-1.elb.amazonaws.com."]
 }
 
+resource "aws_route53_record" "h5p-staging-ndla-no-A" {
+  zone_id = var.tld_zone_id
+  name    = "h5p-staging"
+  type    = "A"
+  ttl     = "3600"
+  records = ["134.90.151.149", "134.90.151.150"]
+}
+
+resource "aws_route53_record" "h5p-staging-ndla-no-AAAA" {
+  zone_id = var.tld_zone_id
+  name    = "h5p-staging"
+  type    = "AAAA"
+  ttl     = "3600"
+  records = ["2a02:20c8:2020:1::25", "2a02:20c8:2020:1::26"]
+}
+
 resource "aws_route53_record" "h5p-ff-ndla-no-A" {
   zone_id = var.tld_zone_id
   name    = "h5p-ff"
