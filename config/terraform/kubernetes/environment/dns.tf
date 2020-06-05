@@ -15,6 +15,7 @@ resource "aws_route53_zone" "public" {
 
 
 resource "aws_route53_record" "dashboard_domain_name" {
+  count   = local.enable_linkerd ? 1 : 0
   zone_id = local.env_ndla_no_zone_id
   name    = "dashboard"
   type    = "A"

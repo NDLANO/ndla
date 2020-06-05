@@ -77,3 +77,8 @@ variable "env-zone-id-override" {
   default     = null
 }
 
+variable "enable_linkerd" {
+  description = "Whether to enable linkerd installation in environment"
+  default     = false
+}
+

@@ -35,6 +35,8 @@ module "test" {
     article_api_instance_type = "db.t3.micro"
   }
 
+  enable_linkerd = true
+
   keep_old_elasticsearch = false
 
   domain_name         = local.domain_name
