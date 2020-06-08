@@ -95,7 +95,7 @@ class Sitemap:
         for element in tax_elements:
             paths = element.get("paths", [element.get("path")])
             for path in paths:
-                if path.split("/")[0] == subject_path:
+                if path.split("/")[1] == subject_path:
                     element["path"] = path
                     break
 
