@@ -59,8 +59,8 @@ class Sitemap:
     def populate_sitemap_file(self, subject, filename):
         root_url = self.__base_url.format("subjects{}")
         sitemap_data = root_url.format(subject.replace("urn:", "/") + "\n")
-        topics = self.filter_missing_elements(self.__taxonomy.get_subject_topics(subject).json())
-        resources = self.filter_missing_elements(self.__taxonomy.get_subject_resources(subject).json())
+        topics = self.filter_missing_elements(self.__taxonomy.get_subject_topics(subject).json(), subject)
+        resources = self.filter_missing_elements(self.__taxonomy.get_subject_resources(subject).json(), subject)
         taxonomy = self.create_taxonomy_tree(subject, topics, resources)
         for topic in taxonomy.get("topics"):
             sitemap_data += self.add_path_to_sitemap(root_url, topic)
@@ -69,9 +69,10 @@ class Sitemap:
         else:
             self.send_to_s3(filename, sitemap_data)
 
-    def filter_missing_elements(self, tax_elements):
+    def filter_missing_elements(self, tax_elements, subject):
         article_id = lambda a: a.replace("urn:article:", "").replace("undefined", "0")
         learningpath_id = lambda a: a.replace("urn:learningpath:", "").replace("undefined", "0")
+        subject_path = subject.replace("urn:", "")
 
         article_ids = []
         learningpath_ids = []
@@ -88,6 +89,15 @@ class Sitemap:
         found_article_ids = list(map(lambda a: a.get("id"), article_search))
         learningpath_search = self.search_paginated(self.__learningpath_api.search_learningpaths, learningpath_ids)
         found_learningpath_ids = list(map(lambda a: a.get("id"), learningpath_search))
+
+        # pick correct path for current subject
+        # topic does not have paths so default is list of path
+        for element in tax_elements:
+            paths = element.get("paths", [element.get("path")])
+            for path in paths:
+                if path.split("/")[0] == subject_path:
+                    element["path"] = path
+                    break
 
         # set path to none for missing content to avoid inclusion in sitemap
         for element in tax_elements:
