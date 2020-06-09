@@ -1,7 +1,7 @@
 from bs4 import BeautifulSoup
 from threading import Thread
 from urllib.parse import urlparse
-from itertools import groupby
+from itertools import groupby, chain
 
 from ..ApiClients import ArticleApiInternClient, MigrationApiClient
 from ..ndla_utils import error_message
@@ -54,11 +54,9 @@ class ArticlesInfo:
         if not urls:
             return
 
-        supported_lang = article["supportedLanguages"][0]
-        supported_lang = supported_lang if supported_lang != "unknown" else "nb"
         return {
             "embed_urls": ", ".join(urls),
-            "article_url": "https://{}/{}/article/{}".format(ndla_frontend_host(self.env), supported_lang, article["id"]),
+            "article_url": "https://{}/article/{}".format(ndla_frontend_host(self.env), article["id"]),
             "article_id": ["{}".format(article["id"])]
         }
 
@@ -90,9 +88,12 @@ class ArticlesInfo:
     def query_search_articles_range(self, query_string, page, page_size, results, thread_id):
         articles = self.cli.get_article_dumps(page, page_size)
         query_results = []
-        for article in articles.get("results", []):
-            res = self._query_string_content(article["content"]["content"], query_string)
-            query_results += [(res, article)]
+        if articles is not None:
+            for article in articles.get("results", []):
+                contents = [content["content"] for content in article["content"]]
+                # visual_element = [content["visualElement"] for content in article["visualElement"]]
+                res = self._query_string_content("".join(contents), query_string)
+                query_results += [(res, article)]
 
         results[thread_id] = query_results
 
