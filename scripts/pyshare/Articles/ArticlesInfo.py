@@ -13,6 +13,7 @@ class ArticlesInfo:
         return {
             "listembeds": ArticlesInfo.list_embeds,
             "listh5p": ArticlesInfo.list_h5p,
+            "listfiles": ArticlesInfo.list_files,
             "querysearch": ArticlesInfo.querysearch,
         }
 
@@ -35,6 +36,7 @@ class ArticlesInfo:
         required_task_params = {
             "listembeds": [],
             "listh5p": [],
+            "listfiles": [],
             "querysearch": ["query-string"]
         }
         num_errors = 0
@@ -49,8 +51,7 @@ class ArticlesInfo:
 
     def _get_embeds(self, article, embeds, attribute="data-url"):
         def not_empty(x):
-            host = urlparse(x).netloc
-            return host not in [None, ""]
+            return x not in [None, ""]
 
         urls = list(filter(not_empty, [x.attrs[attribute] for x in embeds]))
         if not urls:
@@ -72,6 +73,9 @@ class ArticlesInfo:
 
     def list_h5p(self):
         self._get_embed_list("embed[data-resource='h5p']", "data-path")
+
+    def list_files(self):
+        self._get_embed_list("embed[data-resource='file']", "data-path")
 
     def _get_embed_list(self, query, attribute):
         results = self._querysearch(query)
