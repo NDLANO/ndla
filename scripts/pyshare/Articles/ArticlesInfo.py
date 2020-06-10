@@ -122,13 +122,14 @@ class ArticlesInfo:
         result = []
         for thread_nr, t in enumerate(threads):
             t.join()
-            for res, article in results[thread_nr]:
-                if len(res) < 1:
-                    continue
+            if results[thread_nr] is not None:
+                for res, article in results[thread_nr]:
+                    if len(res) < 1:
+                        continue
 
-                result += [(article, res)]
-                if cb:
-                    cb(article, res)
+                    result += [(article, res)]
+                    if cb:
+                        cb(article, res)
         return result
 
     @staticmethod
