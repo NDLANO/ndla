@@ -46,11 +46,11 @@ class ArticlesInfo:
         return self.tasks()[self.task_name](self)
 
     def _get_embeds(self, article, embeds):
-        def not_h5p_or_empty(x):
+        def not_empty(x):
             host = urlparse(x).netloc
-            return host not in ["h5p-test.ndla.no", None, ""]
+            return host not in [None, ""]
 
-        urls = list(filter(not_h5p_or_empty, [x.attrs["data-url"] for x in embeds]))
+        urls = list(filter(not_empty, [x.attrs["data-url"] for x in embeds]))
         if not urls:
             return
 
@@ -91,8 +91,8 @@ class ArticlesInfo:
         if articles is not None:
             for article in articles.get("results", []):
                 contents = [content["content"] for content in article["content"]]
-                # visual_element = [content["visualElement"] for content in article["visualElement"]]
-                res = self._query_string_content("".join(contents), query_string)
+                visual_element = [content.get("visualElement", '') for content in article.get("visualElement",[])]
+                res = self._query_string_content("".join(contents + visual_element), query_string)
                 query_results += [(res, article)]
 
         results[thread_id] = query_results
