@@ -1,7 +1,7 @@
 from bs4 import BeautifulSoup
 from threading import Thread
 from urllib.parse import urlparse
-from itertools import groupby, chain
+from itertools import groupby
 
 from ..ApiClients import ArticleApiInternClient, MigrationApiClient
 from ..ndla_utils import error_message
@@ -11,7 +11,8 @@ class ArticlesInfo:
     @staticmethod
     def tasks():
         return {
-            "listembeds": ArticlesInfo.get_embed_list,
+            "listembeds": ArticlesInfo.list_embeds,
+            "listh5p": ArticlesInfo.list_h5p,
             "querysearch": ArticlesInfo.querysearch,
         }
 
@@ -33,6 +34,7 @@ class ArticlesInfo:
     def _verify_settings(self, settings):
         required_task_params = {
             "listembeds": [],
+            "listh5p": [],
             "querysearch": ["query-string"]
         }
         num_errors = 0
@@ -45,12 +47,12 @@ class ArticlesInfo:
     def __call__(self):
         return self.tasks()[self.task_name](self)
 
-    def _get_embeds(self, article, embeds):
+    def _get_embeds(self, article, embeds, attribute="data-url"):
         def not_empty(x):
             host = urlparse(x).netloc
             return host not in [None, ""]
 
-        urls = list(filter(not_empty, [x.attrs["data-url"] for x in embeds]))
+        urls = list(filter(not_empty, [x.attrs[attribute] for x in embeds]))
         if not urls:
             return
 
@@ -65,11 +67,17 @@ class ArticlesInfo:
     def transform_dict(self, d, key):
         return [dict(list(d.items()) + [(key, v)]) for v in d[key]]
 
-    def get_embed_list(self):
-        results = self._querysearch("embed[data-resource='external'],embed[data-resource='iframe'],embed[data-resource='nrk']")
+    def list_embeds(self):
+        self._get_embed_list("embed[data-resource='external'],embed[data-resource='iframe'],embed[data-resource='nrk']", "data-url")
+
+    def list_h5p(self):
+        self._get_embed_list("embed[data-resource='h5p']", "data-path")
+
+    def _get_embed_list(self, query, attribute):
+        results = self._querysearch(query)
         urls = []
         for article, embeds in results:
-            embeds = self._get_embeds(article, embeds)
+            embeds = self._get_embeds(article, embeds, attribute)
             if not embeds:
                 continue
             urls += self.transform_dict(embeds, "article_id")
