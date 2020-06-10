@@ -104,7 +104,7 @@ class ArticleApiInternClient(InternApiClientBase):
         return None
 
     def get_article_dumps(self, page_no, page_size):
-        got = self.get("/intern/dump/article", {"page": page_no, "page-size": page_size})
-        if got.status_code == 200:
-            return got.json()
+        c = self.get("/intern/dump/article", {"page": page_no, "page-size": page_size})
+        if c.status_code == 200:
+            return c.json()
         return None
