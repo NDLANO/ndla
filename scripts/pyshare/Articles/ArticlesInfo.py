@@ -49,7 +49,7 @@ class ArticlesInfo:
     def __call__(self):
         return self.tasks()[self.task_name](self)
 
-    def _get_embeds(self, article, embeds, attribute="data-url"):
+    def _get_embeds(self, article, embeds, attribute):
         def not_empty(x):
             return x not in [None, ""]
 
@@ -69,7 +69,7 @@ class ArticlesInfo:
         return [dict(list(d.items()) + [(key, v)]) for v in d[key]]
 
     def list_embeds(self):
-        self._get_embed_list("embed[data-resource='external'],embed[data-resource='iframe'],embed[data-resource='nrk']", "data-url")
+        self._get_embed_list("embed[data-resource='external'],embed[data-resource='iframe'],embed[data-resource='nrk']")
 
     def list_h5p(self):
         self._get_embed_list("embed[data-resource='h5p']", "data-path")
@@ -77,7 +77,7 @@ class ArticlesInfo:
     def list_files(self):
         self._get_embed_list("embed[data-resource='file']", "data-path")
 
-    def _get_embed_list(self, query, attribute):
+    def _get_embed_list(self, query, attribute="data-url"):
         results = self._querysearch(query)
         urls = []
         for article, embeds in results:
