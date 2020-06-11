@@ -23,12 +23,13 @@ class MigrateContentBase(MigrateCommand):
     upload_cli = None
     ids_in_file = None
 
-    def __init__(self, args, s3_bucket_name, local_s3):
+    def __init__(self, args, s3_bucket_name=None, local_s3=None):
         super().__init__(args)
         self.from_env = self.args.from_environment
         self.to_env = self.args.to_environment
-        self.to_s3 = ConfigMaps(self.to_env).get_common_key(s3_bucket_name) or local_s3
-        self.from_s3 = ConfigMaps(self.from_env).get_common_key(s3_bucket_name) or local_s3
+        if s3_bucket_name and local_s3:
+            self.to_s3 = ConfigMaps(self.to_env).get_common_key(s3_bucket_name) or local_s3
+            self.from_s3 = ConfigMaps(self.from_env).get_common_key(s3_bucket_name) or local_s3
 
     def should_include_id(self, dump):
         dump_id = dump['id']
@@ -84,7 +85,7 @@ class MigrateContentBase(MigrateCommand):
             )
 
         p = Pool(100)
-        results = p.map(import_func, dumps)
+        results = list(map(import_func, dumps))
         return results
 
     def dump_good_file(self, id_mapping, filename):
@@ -116,7 +117,8 @@ class MigrateContentBase(MigrateCommand):
 
             if self.ids_in_file:
                 if len(self.ids_in_file) != len(to_import):
-                    warning_message(f"{len(self.ids_in_file)} was found in file, but {len(to_import)} was found in dump.")
+                    warning_message(
+                        f"{len(self.ids_in_file)} was found in file, but {len(to_import)} was found in dump.")
 
         imported = self.import_dumps(to_import)
 

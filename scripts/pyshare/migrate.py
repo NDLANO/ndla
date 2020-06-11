@@ -12,6 +12,7 @@ from .migrating.deployments import MigrateDeployments
 from .migrating.reused_topics import ReusedTopicArticles
 from .migrating.images import MigrateImages
 from .migrating.audios import MigrateAudios
+from .migrating.concepts import MigrateConcepts
 
 
 def main(main_args):
@@ -25,7 +26,8 @@ def main(main_args):
         "deployments": MigrateDeployments,
         "reused-topics": ReusedTopicArticles,
         "images": MigrateImages,
-        "audios": MigrateAudios
+        "audios": MigrateAudios,
+        "concepts": MigrateConcepts
     }
 
     def parse_args(arguments):
