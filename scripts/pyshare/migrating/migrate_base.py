@@ -85,7 +85,7 @@ class MigrateContentBase(MigrateCommand):
             )
 
         p = Pool(100)
-        results = list(map(import_func, dumps))
+        results = p.map(import_func, dumps)
         return results
 
     def dump_good_file(self, id_mapping, filename):

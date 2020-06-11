@@ -1,8 +1,9 @@
-import os
 import json
-from .migrate_base import MigrateContentBase, get_extension
+import os
+
+from .migrate_base import MigrateContentBase
 from ..ApiClients.ConceptApiClient import ConceptInternClient
-from ..ndla_utils import env_folders, milestone_message, warning_message, error_message
+from ..ndla_utils import env_folders, warning_message, error_message
 
 
 class MigrateConcepts(MigrateContentBase):
