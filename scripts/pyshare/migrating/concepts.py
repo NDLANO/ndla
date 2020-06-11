@@ -114,22 +114,7 @@ class MigrateConcepts(MigrateContentBase):
                     f"Failed importing dump {old_id} because we encountered error '{json.dumps(error)}' when converting meta images.")
                 return error
 
-            posted = api_cli.post_dump(new_dump)
-            if posted.status_code != 200:
-                error_message(
-                    f"Posting updated domain for {old_id} failed with code: '{posted.status_code}'")
-                return {
-                    'from_id': old_id,
-                    'to_id': None,
-                    'error': {
-                        'reason': f'Posting dump failed with code \'{posted.status_code}\'',
-                        'body': posted.text
-                    }
-                }
-
-            new_id = posted.json().get('id')
-            milestone_message(f"Successfully imported dump {old_id} -> {new_id}")
-            return {'from_id': old_id, 'to_id': new_id}
+            return self.post_domain_dump(api_cli, old_id, new_dump)
         except Exception as e:
             error_message(f"Failed importing dump {old_id} because of exception '{e.__repr__()}...")
             return {

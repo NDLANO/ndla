@@ -6,7 +6,7 @@ from pprint import pprint
 from .MigrateCommand import MigrateCommand
 from ..kubectl import ConfigMaps
 from ..ndla_boto3 import AWSClient
-from ..ndla_utils import info_message, warning_message
+from ..ndla_utils import info_message, warning_message, milestone_message, error_message
 
 
 def get_extension(fn):
@@ -99,6 +99,25 @@ class MigrateContentBase(MigrateCommand):
             json.dump(obj, out_file)
 
         return 0
+
+    @staticmethod
+    def post_domain_dump(api_cli, old_id, new_dump):
+        posted = api_cli.post_dump(new_dump)
+        if posted.status_code != 200:
+            error_message(
+                f"Posting updated domain for {old_id} failed with code: '{posted.status_code}'")
+            return {
+                'from_id': old_id,
+                'to_id': None,
+                'error': {
+                    'reason': f'Posting dump failed with code \'{posted.status_code}\'',
+                    'body': posted.text
+                }
+            }
+
+        new_id = posted.json().get('id')
+        milestone_message(f"Successfully imported dump {old_id} -> {new_id}")
+        return {'from_id': old_id, 'to_id': new_id}
 
     def start(self):
         explicit_ids = self.args.id
