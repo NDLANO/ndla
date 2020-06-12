@@ -6,7 +6,7 @@ from pprint import pprint
 from .MigrateCommand import MigrateCommand
 from ..kubectl import ConfigMaps
 from ..ndla_boto3 import AWSClient
-from ..ndla_utils import info_message, warning_message
+from ..ndla_utils import info_message, warning_message, milestone_message, error_message
 
 
 def get_extension(fn):
@@ -23,12 +23,13 @@ class MigrateContentBase(MigrateCommand):
     upload_cli = None
     ids_in_file = None
 
-    def __init__(self, args, s3_bucket_name, local_s3):
+    def __init__(self, args, s3_bucket_name=None, local_s3=None):
         super().__init__(args)
         self.from_env = self.args.from_environment
         self.to_env = self.args.to_environment
-        self.to_s3 = ConfigMaps(self.to_env).get_common_key(s3_bucket_name) or local_s3
-        self.from_s3 = ConfigMaps(self.from_env).get_common_key(s3_bucket_name) or local_s3
+        if s3_bucket_name and local_s3:
+            self.to_s3 = ConfigMaps(self.to_env).get_common_key(s3_bucket_name) or local_s3
+            self.from_s3 = ConfigMaps(self.from_env).get_common_key(s3_bucket_name) or local_s3
 
     def should_include_id(self, dump):
         dump_id = dump['id']
@@ -99,6 +100,25 @@ class MigrateContentBase(MigrateCommand):
 
         return 0
 
+    @staticmethod
+    def post_domain_dump(api_cli, old_id, new_dump):
+        posted = api_cli.post_dump(new_dump)
+        if posted.status_code != 200:
+            error_message(
+                f"Posting updated domain for {old_id} failed with code: '{posted.status_code}'")
+            return {
+                'from_id': old_id,
+                'to_id': None,
+                'error': {
+                    'reason': f'Posting dump failed with code \'{posted.status_code}\'',
+                    'body': posted.text
+                }
+            }
+
+        new_id = posted.json().get('id')
+        milestone_message(f"Successfully imported dump {old_id} -> {new_id}")
+        return {'from_id': old_id, 'to_id': new_id}
+
     def start(self):
         explicit_ids = self.args.id
 
@@ -116,7 +136,8 @@ class MigrateContentBase(MigrateCommand):
 
             if self.ids_in_file:
                 if len(self.ids_in_file) != len(to_import):
-                    warning_message(f"{len(self.ids_in_file)} was found in file, but {len(to_import)} was found in dump.")
+                    warning_message(
+                        f"{len(self.ids_in_file)} was found in file, but {len(to_import)} was found in dump.")
 
         imported = self.import_dumps(to_import)
 
