@@ -2,6 +2,8 @@ from .ApiClientBase import InternApiClientBase
 
 
 class ConceptInternClient(InternApiClientBase):
+    default_content_type = 'draft-concept'
+
     def __init__(self, env):
         InternApiClientBase.__init__(self, env, "concept-api", 80, 30018)
 
