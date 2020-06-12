@@ -5,91 +5,109 @@ class TaxonomyApiClient(ApiClientBase):
     def __init__(self, env):
         ApiClientBase.__init__(self, env)
         self.__env = env
-        self.base_url = "/taxonomy/v1"
+        self.tax_path = "/taxonomy/v1"
 
     def get_resource(self, urn):
-        return self.get(f"{self.base_url}/resources/{urn}")
+        return self.get(f"{self.tax_path}/resources/{urn}")
+
+    def create_resource(self, resource):
+        return self.post(f"{self.tax_path}/resources/", data=resource)
 
     def get_resources(self):
-        return self.get(f"{self.base_url}/resources").json()
+        return self.get(f"{self.tax_path}/resources").json()
 
     def get_resource_resourcetypes(self):
-        return self.get(f"{self.base_url}/resource-resourcetypes").json()
+        return self.get(f"{self.tax_path}/resource-resourcetypes").json()
 
     def update_resource(self, urn, resource):
-        return self.put(f"{self.base_url}/resources/{urn}", resource, timeout=10)
+        return self.put(f"{self.tax_path}/resources/{urn}", resource, timeout=10)
+
+    def create_resource_filter(self, connection):
+        return self.post(f"{self.tax_path}/resource-filters/", data=connection)
 
     def put_resource_translation(self, urn, language, name):
-        return self.put(f"{self.base_url}/resources/{urn}/translations/{language}", data={
+        return self.put(f"{self.tax_path}/resources/{urn}/translations/{language}", data={
             "name": name
         }, timeout=10)
 
     def put_topic_translation(self, urn, language, name):
-        return self.put(f"{self.base_url}/topics/{urn}/translations/{language}", data={
+        return self.put(f"{self.tax_path}/topics/{urn}/translations/{language}", data={
             "name": name
         }, timeout=10)
 
     def get_resource_translations(self, urn):
-        return self.get(f"{self.base_url}/resources/{urn}/translations/")
+        return self.get(f"{self.tax_path}/resources/{urn}/translations/")
 
     def get_topic_translations(self, urn):
-        return self.get(f"{self.base_url}/topics/{urn}/translations/")
+        return self.get(f"{self.tax_path}/topics/{urn}/translations/")
 
     def delete_resource_translation(self, urn, language):
         print(f"delete lang {language} for urn {urn}")
-        return self.delete(f"{self.base_url}/resources/{urn}/translations/{language}")
+        return self.delete(f"{self.tax_path}/resources/{urn}/translations/{language}")
 
     def delete_topic_translation(self, urn, language):
         print("delete lang {} for urn {}".format(language, urn))
-        return self.delete(f"{self.base_url}/topics/{urn}/translations/{language}")
+        return self.delete(f"{self.tax_path}/topics/{urn}/translations/{language}")
 
     def get_topics(self):
-        return self.get(f"{self.base_url}/topics").json()
+        return self.get(f"{self.tax_path}/topics").json()
 
     def get_topic(self, urn):
-        return self.get(f"{self.base_url}/topics/{urn}")
+        return self.get(f"{self.tax_path}/topics/{urn}")
 
     def create_topic(self, topic):
-        return self.post(f"{self.base_url}/topics/", data=topic)
+        return self.post(f"{self.tax_path}/topics/", data=topic)
 
     def get_topic_subtopic(self, urn):
-        return self.get(f"{self.base_url}/topic-subtopics/{urn}")
+        return self.get(f"{self.tax_path}/topic-subtopics/{urn}")
 
-    def create_topic_subtopic(self, connection):
-        return self.post(f"{self.base_url}/topic-subtopics/", data=connection)
+    def connect_topic_subtopic(self, connection):
+        return self.post(f"{self.tax_path}/topic-subtopics/", data=connection)
 
     def update_topic(self, urn, topic):
-        return self.put(f"{self.base_url}/topics/{urn}", topic)
+        return self.put(f"{self.tax_path}/topics/{urn}", topic)
+
+    def get_topic_resource(self, urn):
+        return self.get(f"{self.tax_path}/topic-resources/{urn}")
+
+    def connect_topic_resource(self, connection):
+        return self.post(f"{self.tax_path}/topic-resources/", data=connection)
+
+    def create_topic_filter(self, connection):
+        return self.post(f"{self.tax_path}/topic-filters/", data=connection)
 
     def get_filter(self, urn):
-        return self.get(f"{self.base_url}/filters/{urn}")
+        return self.get(f"{self.tax_path}/filters/{urn}")
 
     def create_filter(self, tax_filter):
-        return self.post(f"{self.base_url}/filters/", data=tax_filter)
+        return self.post(f"{self.tax_path}/filters/", data=tax_filter)
 
     def get_subject(self, urn):
-        return self.get(f"{self.base_url}/subjects/{urn}?includeMetadata=true")
+        return self.get(f"{self.tax_path}/subjects/{urn}?includeMetadata=true")
+
+    def create_subject(self, subject):
+        return self.post(f"{self.tax_path}/subjects/", data=subject)
 
     def get_subject_topic(self, urn):
-        return self.get(f"{self.base_url}/subject-topics/{urn}")
+        return self.get(f"{self.tax_path}/subject-topics/{urn}")
 
-    def create_subject_topic(self, connection):
-        return self.post(f"{self.base_url}/subject-topics/", data=connection)
+    def connect_subject_topic(self, connection):
+        return self.post(f"{self.tax_path}/subject-topics/", data=connection)
 
     def get_subjects(self):
-        return self.get(f"{self.base_url}/subjects/?includeMetadata=true")
+        return self.get(f"{self.tax_path}/subjects/?includeMetadata=true")
 
     def get_subject_resources(self, urn):
-        return self.get(f"{self.base_url}/subjects/{urn}/resources/?includeMetadata=true")
+        return self.get(f"{self.tax_path}/subjects/{urn}/resources/?includeMetadata=true")
 
     def get_subject_topics(self, urn):
-        return self.get(f"{self.base_url}/subjects/{urn}/topics?recursive=true&includeMetadata=true")
+        return self.get(f"{self.tax_path}/subjects/{urn}/topics?recursive=true&includeMetadata=true")
 
     def update_subject(self, urn, data):
-        return self.put(f"{self.base_url}/subjects/{urn}", data)
+        return self.put(f"{self.tax_path}/subjects/{urn}", data)
 
     def get_subject_filters(self, urn):
-        return self.get(f"{self.base_url}/subjects/{urn}/filters")
+        return self.get(f"{self.tax_path}/subjects/{urn}/filters")
 
     def get_subject_tree(self, urn):
         subject = self.get_subject(urn).json()

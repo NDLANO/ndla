@@ -37,22 +37,7 @@ class MigrateImages(MigrateContentBase):
             to_s3_cli.upload_fileobj(new_filename, downloaded, downloaded_content_type)
 
             dump['imageUrl'] = new_filename
-            posted = api_cli.post_dump(dump)
-            if posted.status_code != 200:
-                error_message(
-                    f"Posting updated domain for {dump.get('id', -1)} failed with code: '{posted.status_code}'")
-                return {
-                    'from_id': old_id,
-                    'to_id': None,
-                    'error': {
-                        'reason': f'Posting dump failed with code \'{posted.status_code}\'',
-                        'body': posted.text
-                    }
-                }
-
-            new_id = posted.json().get('id')
-            milestone_message(f"Successfully imported dump {old_id} -> {new_id}")
-            return {'from_id': old_id, 'to_id': new_id}
+            return self.post_domain_dump(api_cli, old_id, dump)
         except Exception as e:
             error_message(f"Failed importing dump {old_id} because of exception '{e.__repr__()}...")
             return {
