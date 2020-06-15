@@ -138,6 +138,7 @@ class MigrateContentBase(MigrateCommand):
                 if len(self.ids_in_file) != len(to_import):
                     warning_message(
                         f"{len(self.ids_in_file)} was found in file, but {len(to_import)} was found in dump.")
+            import pdb;pdb.set_trace()
 
         imported = self.import_dumps(to_import)
 

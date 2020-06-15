@@ -137,7 +137,8 @@ class MigrateConcepts(MigrateContentBase):
         parser.add_argument(
             "--without-image-mapping-file",
             "-w",
-            help="Skips converting imageIds by not supplying the mapping file."
+            help="Skips converting imageIds by not supplying the mapping file.",
+            action='store_true'
         )
         parser.description = MigrateConcepts.help()
 
