@@ -101,7 +101,7 @@ class MigrateSubject(MigrateCommand):
 
         topic_exists = self.upload_cli.get_topic(topic.get("id"))
         if topic_exists.status_code == 404:
-            info_message(f"creating new topic {topic.get('id')}")
+            info_message(f"creating topic {topic.get('id')}")
             new_topic = self._clean_tax_element(topic)
             subject_connection = get_connection_function(topic.get("connectionId")).json()
             if not self.dryRun:
