@@ -61,7 +61,7 @@ class MigrateSubject(MigrateCommand):
         if self.subjectUrn is None:
             error_message("You have forgot the subject urn. Shame!")
             return
-        import pdb
+
         subject = self.dump_cli.get_subject_tree(self.subjectUrn)
 
         existing_subject = self.upload_cli.get_subject(self.subjectUrn)
