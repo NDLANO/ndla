@@ -106,6 +106,47 @@ class MigrateArticles(MigrateContentBase):
 
         return dump, None
 
+    @staticmethod
+    def delete_empty_images(meta_images):
+        def delete_empty_image(img):
+            has_id = img.get('imageId')
+            has_alt = img.get('altText')
+            should_keep = has_id and has_alt
+            return should_keep
+
+        return list(filter(delete_empty_image, meta_images))
+
+    def convert_meta_images(self, dump):
+        old_dump_id = dump.get('id')
+
+        # No reason to keep metaImages that doesn't have id or alttext
+        tmp_meta_images = self.delete_empty_images(dump.get('metaImages', []))
+
+        for metaImage in tmp_meta_images:
+            try:
+                img_id = int(metaImage.get('imageId'))
+                new_img = self.image_mapping.get(img_id, {})
+                if new_img.get('error'):
+                    return None, {
+                        'from_id': old_dump_id,
+                        'error': {
+                            'reason': ''
+                        }
+                    }
+
+                metaImage['imageId'] = str(new_img.get('to_id', img_id))
+
+            except Exception as e:
+                return None, {
+                    'from_id': old_dump_id,
+                    'error': {
+                        'reason': f'Converting metaImage \'{json.dumps(metaImage)}\' failed with exception: \'{e.__repr__()}\''
+                    }
+                }
+
+        dump['metaImage'] = tmp_meta_images
+        return dump, None
+
     def convert_embed_string(self, html_string):
         html = BeautifulSoup(
             html_string,
@@ -137,12 +178,12 @@ class MigrateArticles(MigrateContentBase):
         """
         for id_field in ['data-resource-id', 'data-resource_id']:
             if embed.get(id_field):
-                new_id, error = self.convert_id(embed.get(id_field), mapping)
+                new_id, error = self.convert_id(embed.get(id_field), mapping, embed)
                 if error:
                     return error
                 embed[id_field] = new_id
 
-    def convert_id(self, id_to_convert, mapping):
+    def convert_id(self, id_to_convert, mapping, embed):
         new_id_obj = mapping.get(id_to_convert, {})
         err = new_id_obj.get('error')
         if err:
@@ -165,14 +206,21 @@ class MigrateArticles(MigrateContentBase):
         old_id = dump.get('id')
 
         try:
-            tmp_dump, error = self.convert_embeds(dump)
-            new_dump = self.convert_status(tmp_dump)
-            if error:
+            dump_with_converted_embeds, embed_error = self.convert_embeds(dump)
+            if embed_error:
                 error_message(
-                    f"Failed importing dump {old_id} because we encountered error '{json.dumps(error)}' when converting meta images.")
-                return error
+                    f"Failed importing dump {old_id} because we encountered error '{json.dumps(embed_error)}' when converting meta images.")
+                return embed_error
 
-            return self.post_domain_dump(api_cli, old_id, new_dump)
+            dump_with_converted_metaimage, metaimage_error = self.convert_meta_images(dump_with_converted_embeds)
+            if metaimage_error:
+                error_message(
+                    f"Failed importing dump {old_id} because we encountered error '{json.dumps(metaimage_error)}' when converting meta images.")
+                return metaimage_error
+
+            final_dump = self.convert_status(dump_with_converted_metaimage)
+
+            return self.post_domain_dump(api_cli, old_id, final_dump)
         except Exception as e:
             error_message(f"Failed importing dump {old_id} because of exception '{e.__repr__()}...")
             return {
