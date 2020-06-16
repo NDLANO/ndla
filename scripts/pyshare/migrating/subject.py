@@ -149,7 +149,7 @@ class MigrateSubject(MigrateCommand):
 
         for resource_type in resource.get("resourceTypes"):
             self.upload_cli.connect_resource_resourcetype({
-                "resourceId": existing_resource.get("id"),
+                "resourceId": resource.get("id"),
                 "resourceTypeId": resource_type.get("id")
             })
         for resource_filter in resource.get("filters"):
@@ -160,7 +160,7 @@ class MigrateSubject(MigrateCommand):
             })
 
     def _convert_content_uri(self, content_uri):
-        if content_uri is not None:
+        if content_uri is not None and "urn:article:" in content_uri:
             article_id = int(content_uri.replace("urn:article:", ""))
             article_mapping = self.mapping.get(article_id, {})
             if article_mapping.get("error"):
