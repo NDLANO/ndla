@@ -791,7 +791,7 @@ personal_roles:
         - images:write
         - audio:write
         - concept:write
-        - concept:publish
+        - concept:admin
         - drafts:write
         - drafts:html
         - drafts:publish
@@ -806,7 +806,7 @@ personal_roles:
         - images:write
         - audio:write
         - concept:write
-        - concept:publish
+        - concept:admin
         - drafts:write
         - drafts:html
         - drafts:publish
@@ -821,7 +821,7 @@ personal_roles:
         - images:write
         - audio:write
         - concept:write
-        - concept:publish
+        - concept:admin
         - drafts:write
         - drafts:html
         - drafts:publish
