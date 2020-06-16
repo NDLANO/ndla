@@ -61,20 +61,23 @@ class MigrateSubject(MigrateCommand):
         if self.subjectUrn is None:
             error_message("You have forgot the subject urn. Shame!")
             return
+        import pdb
+        subject = self.dump_cli.get_subject_tree(self.subjectUrn)
 
-        taxonomy = self.dump_cli.get_subject_tree(self.subjectUrn)
-
-        subject = self.upload_cli.get_subject(self.subjectUrn)
-        if subject.status_code == 404:
-            info_message(f"Creating new subject {taxonomy.get('name')}")
+        existing_subject = self.upload_cli.get_subject(self.subjectUrn)
+        if existing_subject.status_code == 404:
+            info_message(f"Creating new subject {subject.get('name')}")
             new_subject = {
                 "id": self.subjectUrn,
-                "name": taxonomy.get("name")
+                "name": subject.get("name")
             }
             self.upload_cli.create_subject(new_subject)
+            self.upload_cli.update_subject_metadata(subject.get("id"), subject.get("metadata"))
+        else:
+            self.upload_cli.update_subject_metadata(subject.get("id"), subject.get("metadata"))
 
         # create filters in new environment
-        for old_filter in taxonomy.get("filters", []):
+        for old_filter in subject.get("filters", []):
             filter_exists = self.upload_cli.get_filter(old_filter.get("id"))
             if filter_exists.status_code == 404:
                 old_filter["subjectId"] = self.subjectUrn
@@ -84,7 +87,7 @@ class MigrateSubject(MigrateCommand):
                     info_message(f"creating filter: {old_filter.get('name')}")
 
         # recursive create/update topic and resources
-        for root_topic in taxonomy.get("topics"):
+        for root_topic in subject.get("topics"):
             self._migrate_topic(root_topic, True)
 
     def _migrate_topic(self, topic: dict, is_root: bool):
@@ -104,6 +107,7 @@ class MigrateSubject(MigrateCommand):
                 new_topic["contentUri"] = self._convert_content_uri(new_topic.get("contentUri"))
                 self.upload_cli.create_topic(new_topic)
                 connect_function(subject_connection)
+                self.upload_cli.update_topic_metadata(topic.get("id"), topic.get("metadata"))
                 for topic_filter in topic.get("filters", []):
                     # connect filters to new topic
                     self.upload_cli.create_topic_filter({
@@ -121,6 +125,7 @@ class MigrateSubject(MigrateCommand):
             if not self.dryRun:
                 existing_topic["contentUri"] = self._convert_content_uri(existing_topic.get("contentUri"))
                 self.upload_cli.update_topic(existing_topic.get("id"), existing_topic)
+                self.upload_cli.update_topic_metadata(existing_topic.get("id"), existing_topic.get("metadata"))
 
         # Migrate subtopics
         for topics in topic.get("topics", []):
@@ -139,6 +144,7 @@ class MigrateSubject(MigrateCommand):
                 new_resource["contentUri"] = self._convert_content_uri(new_resource.get("contentUri"))
                 self.upload_cli.create_resource(new_resource)
                 self.upload_cli.connect_topic_resource(topic_connection)
+                self.upload_cli.update_resource_metadata(resource.get("id"), resource.get("metadata"))
         else:
             info_message(f"updating resource {resource.get('id')}")
             existing_resource = resource_exists.json()
@@ -146,6 +152,7 @@ class MigrateSubject(MigrateCommand):
                 existing_resource["contentUri"] = self._convert_content_uri(resource.get("contentUri"))
                 self.upload_cli.update_resource(existing_resource.get("id"), existing_resource)
                 self.upload_cli.connect_topic_resource(topic_connection)
+                self.upload_cli.update_resource_metadata(existing_resource.get("id"), existing_resource.get("metadata"))
 
         for resource_type in resource.get("resourceTypes"):
             self.upload_cli.connect_resource_resourcetype({

@@ -25,6 +25,9 @@ class TaxonomyApiClient(ApiClientBase):
     def update_resource(self, urn, resource):
         return self.put(f"{self.tax_path}/resources/{urn}", resource, timeout=10)
 
+    def update_resource_metadata(self, urn, metadata):
+        return self.put(f"{self.tax_path}/resources/{urn}/metadata", metadata)
+
     def create_resource_filter(self, connection):
         return self.post(f"{self.tax_path}/resource-filters/", data=connection)
 
@@ -70,6 +73,9 @@ class TaxonomyApiClient(ApiClientBase):
     def update_topic(self, urn, topic):
         return self.put(f"{self.tax_path}/topics/{urn}", topic)
 
+    def update_topic_metadata(self, urn, metadata):
+        return self.put(f"{self.tax_path}/topics/{urn}/metadata", metadata)
+
     def get_topic_resource(self, urn):
         return self.get(f"{self.tax_path}/topic-resources/{urn}")
 
@@ -108,6 +114,9 @@ class TaxonomyApiClient(ApiClientBase):
 
     def update_subject(self, urn, data):
         return self.put(f"{self.tax_path}/subjects/{urn}", data)
+
+    def update_subject_metadata(self, urn, metadata):
+        return self.put(f"{self.tax_path}/subjects/{urn}/metadata", metadata)
 
     def get_subject_filters(self, urn):
         return self.get(f"{self.tax_path}/subjects/{urn}/filters")
