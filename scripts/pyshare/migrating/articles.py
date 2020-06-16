@@ -24,39 +24,6 @@ class MigrateArticles(MigrateContentBase):
     def help():
         return "Migrate articles between environments"
 
-    def get_mapping_file(self, mapping_file_path):
-        try:
-            with open(mapping_file_path) as fobj:
-                mapping_obj = json.load(fobj)
-
-                if mapping_obj.get('from_env') != self.from_env:
-                    warning_message(
-                        f"From environment specified '{self.from_env}' does not equal from environment from file '{mapping_obj.get('from_env')}'.")
-
-                if mapping_obj.get('to_env') != self.to_env:
-                    warning_message(
-                        f"To environment specified '{self.to_env}' does not equal to environment from file '{mapping_obj.get('to_env')}'.")
-
-                mapping = {
-                    res['from_id']: {
-                        'to_id': res.get('to_id'),
-                        'error': res.get('error')
-                    } for res in mapping_obj['results']
-                }
-                return mapping
-        except:
-            warning_message(f"Could not use '{mapping_file_path}'")
-            return None
-
-    def load_mapping_file(self, file_path, name):
-        if not file_path:
-            fail_with_message(
-                f"You did not specify a {name} mapping file. "
-                "If you want to run without, use '-w' flag (You probably don't)."
-            )
-        else:
-            return self.get_mapping_file(file_path)
-
     def start(self):
         image_file = self.args.image_mapping_file
         audio_file = self.args.audio_mapping_file
