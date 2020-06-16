@@ -126,7 +126,7 @@ class MigrateContentBase(MigrateCommand):
             info_message(f"Fetching only explicitly specified ids: [{','.join(map(str, explicit_ids))}]")
             to_import = [self.dump_cli.get_single_dump(i) for i in explicit_ids]
         else:
-            dumps = self.dump_cli.get_sorted_dump()
+            dumps = self.dump_cli.get_sorted_dump(page_size=100)
 
             if self.args.id_file:
                 with open(self.args.id_file, 'r') as id_file:
