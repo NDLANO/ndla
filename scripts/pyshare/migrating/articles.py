@@ -184,7 +184,7 @@ class MigrateArticles(MigrateContentBase):
                 embed[id_field] = new_id
 
     def convert_id(self, id_to_convert, mapping, embed):
-        new_id_obj = mapping.get(id_to_convert, {})
+        new_id_obj = mapping.get(int(id_to_convert), {})
         err = new_id_obj.get('error')
         if err:
             warning_message(f"Converting id had error {json.dumps(err)}")
@@ -227,7 +227,6 @@ class MigrateArticles(MigrateContentBase):
                 'from_id': old_id,
                 'error': {
                     'reason': f'Exception \'{e.__repr__()}\' was thrown.'
-
                 }
             }
 
