@@ -3,7 +3,8 @@ import os
 
 from .migrate_base import MigrateContentBase
 from ..ApiClients.DraftApiClient import DraftApiInternClient
-from ..ndla_utils import env_folders, warning_message, error_message
+from ..ndla_utils import env_folders, warning_message, error_message, fail_with_message
+from bs4 import BeautifulSoup
 
 
 class MigrateArticles(MigrateContentBase):
@@ -23,68 +24,132 @@ class MigrateArticles(MigrateContentBase):
     def help():
         return "Migrate articles between environments"
 
+    def get_mapping_file(self, mapping_file_path):
+        try:
+            with open(mapping_file_path) as fobj:
+                mapping_obj = json.load(fobj)
+
+                if mapping_obj.get('from_env') != self.from_env:
+                    warning_message(
+                        f"From environment specified '{self.from_env}' does not equal from environment from file '{mapping_obj.get('from_env')}'.")
+
+                if mapping_obj.get('to_env') != self.to_env:
+                    warning_message(
+                        f"To environment specified '{self.to_env}' does not equal to environment from file '{mapping_obj.get('to_env')}'.")
+
+                mapping = {
+                    res['from_id']: {
+                        'to_id': res.get('to_id'),
+                        'error': res.get('error')
+                    } for res in mapping_obj['results']
+                }
+                return mapping
+        except:
+            warning_message(f"Could not use '{mapping_file_path}'")
+            return None
+
+    def load_mapping_file(self, file_path, name):
+        if not file_path:
+            fail_with_message(
+                f"You did not specify a {name} mapping file. "
+                "If you want to run without, use '-w' flag (You probably don't)."
+            )
+        else:
+            return self.get_mapping_file(file_path)
+
     def start(self):
         image_file = self.args.image_mapping_file
         audio_file = self.args.audio_mapping_file
         concept_file = self.args.concept_mapping_file
+        skip_missing_files = self.args.without_mapping_files
 
-        if not self.args.without_mapping_files:
-            missing_file = False
-            if not audio_file:
-                error_message(
-                    "You did not specify a audio mapping file. "
-                    "If you want to run without, use '-w' flag (You probably don't)."
-                )
-                missing_file = True
-            if not concept_file:
-                error_message(
-                    "You did not specify a concept mapping file. "
-                    "If you want to run without, use '-w' flag (You probably don't)."
-                )
-                missing_file = True
-            if not image_file:
-                error_message(
-                    "You did not specify a image mapping file. "
-                    "If you want to run without, use '-w' flag (You probably don't)."
-                )
-                missing_file = True
-            if not os.path.exists(audio_file):
-                error_message("Could not find specified audio mapping file.")
-                missing_file = True
-            if not os.path.exists(concept_file):
-                error_message("Could not find specified concept mapping file.")
-                missing_file = True
-            if not os.path.exists(image_file):
-                error_message("Could not find specified image mapping file.")
-                missing_file = True
+        self.audio_mapping = self.load_mapping_file(audio_file, 'audio')
+        self.concept_mapping = self.load_mapping_file(concept_file, 'concept')
+        self.image_mapping = self.load_mapping_file(image_file, 'image')
 
-            if missing_file:
-                return
-            # TODO: Generic mapping file resolving
-        # elif not self.args.without_image_mapping_file and os.path.exists(image_file):
-        #     with open(image_file) as image_fobj:
-        #         mapping_obj = json.load(image_fobj)
+        all_mappings_ok = bool(self.audio_mapping) and bool(self.concept_mapping) and bool(self.image_mapping)
 
-                # if mapping_obj.get('from_env') != self.from_env:
-                #     warning_message(
-                #         f"From environment specified '{self.from_env}' does not equal from environment from file '{mapping_obj.get('from_env')}'.")
-
-                # if mapping_obj.get('to_env') != self.to_env:
-                #     warning_message(
-                #         f"To environment specified '{self.to_env}' does not equal to environment from file '{mapping_obj.get('to_env')}'.")
-
-            # self.image_mapping = {
-            #     img['from_id']: {
-            #         'to_id': img.get('to_id'),
-            #         'error': img.get('error')
-            #     }
-            #     for img in mapping_obj['results']
-            # }
+        if not skip_missing_files and not all_mappings_ok:
+            return
 
         super().start()
 
     def convert_embeds(self, dump):
-        return dump
+        contents = dump.get('content', [])
+        visual_elements = dump.get('visualElement', [])
+
+        new_contents = []
+        new_visual_elements = []
+
+        for c in contents:
+            converted, err = self.convert_embed_string(c.get('content', ''))
+            if err:
+                return None, err
+
+            new_contents.append({
+                **c,
+                'content': converted
+            })
+
+        for v in visual_elements:
+            converted, err = self.convert_embed_string(v.get('resource', ''))
+            if err:
+                return None, err
+
+            new_visual_elements.append({
+                **v,
+                'resource': converted
+            })
+
+        dump['content'] = new_contents
+        dump['visualElement'] = new_visual_elements
+
+        return dump, None
+
+    def convert_embed_string(self, html_string):
+        html = BeautifulSoup(
+            html_string,
+            "html.parser"
+        )
+
+        errors = list(filter(None, [
+            self.replace_embeds_for_query(html, "embed[data-resource='audio']", self.audio_mapping),
+            self.replace_embeds_for_query(html, "embed[data-resource='concept']", self.concept_mapping),
+            self.replace_embeds_for_query(html, "embed[data-resource='image']", self.image_mapping)
+        ]))
+        err = next(iter(errors), None)
+
+        if err:
+            return None, err
+        return str(html), None
+
+    def replace_embeds_for_query(self, html, query, mapping):
+        embeds = html.select(query)
+        for embed in embeds:
+            err = self.replace_embed_id(embed, mapping)
+            if err:
+                return err
+
+    def replace_embed_id(self, embed, mapping):
+        """
+        Mutates embed using the provided mapping dict
+        Returns `None` on success and an error dict on error.
+        """
+        for id_field in ['data-resource-id', 'data-resource_id']:
+            if embed.get(id_field):
+                new_id, error = self.convert_id(embed.get(id_field), mapping)
+                if error:
+                    return error
+                embed[id_field] = new_id
+
+    def convert_id(self, id_to_convert, mapping):
+        new_id_obj = mapping.get(id_to_convert, {})
+        err = new_id_obj.get('error')
+        if err:
+            warning_message(f"Converting id had error {json.dumps(err)}")
+            return None, err
+        else:
+            return new_id_obj.get('to_id', id_to_convert), None
 
     @staticmethod
     def convert_status(dump):
@@ -107,7 +172,7 @@ class MigrateArticles(MigrateContentBase):
                     f"Failed importing dump {old_id} because we encountered error '{json.dumps(error)}' when converting meta images.")
                 return error
 
-            return #self.post_domain_dump(api_cli, old_id, new_dump)
+            return self.post_domain_dump(api_cli, old_id, new_dump)
         except Exception as e:
             error_message(f"Failed importing dump {old_id} because of exception '{e.__repr__()}...")
             return {
