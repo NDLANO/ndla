@@ -117,8 +117,10 @@ class MigrateContentBase(MigrateCommand):
                 to_environment_credentials
             )
 
-        p = Pool(100)
-        results = p.map(import_func, dumps)
+        # TODO: When draft-api doesn't have race conditions when creating articles
+        # TODO: p = Pool(100)
+        # TODO: results = p.map(import_func, dumps)
+        results = list(map(import_func, dumps))
         return results
 
     def dump_good_file(self, id_mapping, filename):

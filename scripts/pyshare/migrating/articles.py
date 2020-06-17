@@ -87,7 +87,7 @@ class MigrateArticles(MigrateContentBase):
         old_dump_id = dump.get('id')
 
         # No reason to keep metaImages that doesn't have id or alttext
-        tmp_meta_images = self.delete_empty_images(dump.get('metaImages', []))
+        tmp_meta_images = self.delete_empty_images(dump.get('metaImage', []))
 
         for metaImage in tmp_meta_images:
             try:
@@ -162,8 +162,7 @@ class MigrateArticles(MigrateContentBase):
     @staticmethod
     def convert_status(dump):
         status = dump.get('status', {})
-        cur_status = status.get('current', 'DRAFT')
-        status['current'] = 'QUALITY_ASSURED' if cur_status == 'PUBLISHED' else cur_status
+        status['current'] = 'QUALITY_ASSURED'
         status['other'] = list(filter(lambda s: s != 'PUBLISHED', status.get('other', [])))
         dump['status'] = status
 
