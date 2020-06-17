@@ -35,7 +35,7 @@ class MigrateConcepts(MigrateContentBase):
         def delete_empty_image(img):
             has_id = img.get('imageId')
             has_alt = img.get('altText')
-            should_keep = has_id and has_alt
+            should_keep = has_id or has_alt
             return should_keep
 
         return list(filter(delete_empty_image, meta_images))
