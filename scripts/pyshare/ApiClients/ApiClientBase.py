@@ -108,7 +108,7 @@ class InternApiClientBase(ApiClientWithAuth):
         return super(InternApiClientBase, self).put(path, data, timeout)
 
     def get_dump(self, page, page_size, content_type):
-        res =  self.get(f"/intern/dump/{content_type}/", params={
+        res = self.get(f"/intern/dump/{content_type}/", params={
             "page": page,
             "page-size": page_size
         })
@@ -116,7 +116,8 @@ class InternApiClientBase(ApiClientWithAuth):
         if res.status_code == 200:
             info_message(f"Fetched page {page} of {content_type}'s with page size of {page_size} successfully!")
         else:
-            warning_message(f"Failed fetched page {page} of {content_type}'s with page size of {page_size}, got code: {res.status_code}")
+            warning_message(
+                f"Failed fetched page {page} of {content_type}'s with page size of {page_size}, got code: {res.status_code}")
         return res
 
     def get_single_dump(self, res_id, content_type=None):
@@ -135,18 +136,21 @@ class InternApiClientBase(ApiClientWithAuth):
         if initial_response.status_code != 200:
             error_message(f"Something went wrong when fetching initial {content_type} dump.")
             if initial_response.status_code == 404:
-                error_message(f'Could not find /intern/dump/{content_type}/ endpoint, make sure correct version is deployed in {self.env}')
+                error_message(
+                    f'Could not find /intern/dump/{content_type}/ endpoint, make sure correct version is deployed in {self.env}')
             return None
 
         total_count = initial_response.json().get('totalCount', 0)
         if total_count < 1:
-            warning_message(f"Total {content_type} count in {self.env} was < 1. There could be something wrong. Are there any {content_type}'s?")
+            warning_message(
+                f"Total {content_type} count in {self.env} was < 1. There could be something wrong. Are there any {content_type}'s?")
             return None
 
         num_pages_to_fetch = math.ceil(total_count / page_size)
-        milestone_message(f"Fetching all {total_count} {content_type}'s in {num_pages_to_fetch} pages with a page size of {page_size}, this could take some time...")
+        milestone_message(
+            f"Fetching all {total_count} {content_type}'s in {num_pages_to_fetch} pages with a page size of {page_size}, this could take some time...")
 
-        p = Pool(num_pages_to_fetch)
+        p = Pool(min(num_pages_to_fetch, 20))
         results = p.map(lambda x: self.get_dump(x, page_size, content_type), range(1, num_pages_to_fetch + 1))
 
         status_codes = set([x.status_code for x in results])
@@ -156,14 +160,19 @@ class InternApiClientBase(ApiClientWithAuth):
         nested = [res.json().get('results', []) for res in results]
         flattened = [item for sublist in nested for item in sublist]
 
-        if len(flattened) != total_count:
-            warning_message(f"Number of fetched {content_type}'s ({len(flattened)}) does not match total count of initial request ({total_count})")
+        # Filter out duplicates. Some edge cases cause some dumps to appear on multiple pages.
+        seen_ids = set()
+        unique = [seen_ids.add(x['id']) or x for x in flattened if not x['id'] in seen_ids]
+
+        if len(unique) != total_count:
+            warning_message(
+                f"Number of fetched {content_type}'s ({len(unique)}) does not match total count of initial request ({total_count})")
             return None
 
         milestone_message(f"Successfully got dump of all {total_count} {content_type}'s in {time.time() - start_time}!")
-        return flattened
+        return unique
 
-    def get_sorted_dump(self, content_type=None, page_size = 1000):
+    def get_sorted_dump(self, content_type=None, page_size=1000):
         ct = content_type or self.default_content_type
         dump = self._get_entire_dump(ct, page_size)
         s = sorted(dump, key=lambda x: x.get('id', 0))
@@ -172,4 +181,3 @@ class InternApiClientBase(ApiClientWithAuth):
     def post_dump(self, dump, content_type=None):
         ct = content_type or self.default_content_type
         return self.post(f'/intern/dump/{ct}/', data=dump)
-
