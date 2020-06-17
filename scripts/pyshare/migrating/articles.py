@@ -91,7 +91,10 @@ class MigrateArticles(MigrateContentBase):
 
         for metaImage in tmp_meta_images:
             try:
-                img_id = int(metaImage.get('imageId'))
+                try:
+                    img_id = int(metaImage.get('imageId'))
+                except ValueError:
+                    img_id = ''
                 new_img = self.image_mapping.get(img_id, {})
                 if new_img.get('error'):
                     return None, {
