@@ -11,8 +11,8 @@ class MigrateSubject(MigrateCommand):
     to_env = None
     dump_cli = None
     upload_cli = None
-    dryRun = False
-    subjectUrn = None
+    dry_run = False
+    subject_urn = None
     mapping = {}
 
     def start(self):
@@ -20,8 +20,8 @@ class MigrateSubject(MigrateCommand):
         self.to_env = self.args.to_environment
         self.dump_cli = TaxonomyApiClient(self.from_env)
         self.upload_cli = TaxonomyApiClient(self.to_env)
-        self.subjectUrn = self.args.subjectUrn
-        self.dryRun = self.args.dryRun
+        self.subject_urn = self.args.subject_urn
+        self.dry_run = self.args.dry_run
 
         mapping_file = self.args.mapping_file
         if not mapping_file and not self.args.without_mapping_file:
@@ -58,24 +58,24 @@ class MigrateSubject(MigrateCommand):
         self.migrate_subject()
 
     def migrate_subject(self):
-        if self.subjectUrn is None:
+        if self.subject_urn is None:
             error_message("You have forgot the subject urn. Shame!")
             return
 
-        subject = self.dump_cli.get_subject_tree(self.subjectUrn)
+        subject = self.dump_cli.get_subject_tree(self.subject_urn)
 
-        existing_subject = self.upload_cli.get_subject(self.subjectUrn)
+        existing_subject = self.upload_cli.get_subject(self.subject_urn)
         if existing_subject.status_code == 404:
             info_message(f"Creating new subject {subject.get('name')}")
-            if not self.dryRun:
+            if not self.dry_run:
                 self.upload_cli.create_subject({
-                    "id": self.subjectUrn,
+                    "id": self.subject_urn,
                     "name": subject.get("name")
                 })
                 self.upload_cli.update_subject_metadata(subject.get("id"), subject.get("metadata"))
         else:
             info_message(f"Updating subject {subject.get('name')}")
-            if not self.dryRun:
+            if not self.dry_run:
                 self.upload_cli.update_subject_metadata(subject.get("id"), subject.get("metadata"))
 
         # create filters in new environment
@@ -83,8 +83,8 @@ class MigrateSubject(MigrateCommand):
             filter_exists = self.upload_cli.get_filter(old_filter.get("id"))
             if filter_exists.status_code == 404:
                 info_message(f"creating filter: {old_filter.get('name')}")
-                old_filter["subjectId"] = self.subjectUrn
-                if not self.dryRun:
+                old_filter["subjectId"] = self.subject_urn
+                if not self.dry_run:
                     self.upload_cli.create_filter(old_filter)
 
         # recursive create/update topic and resources
@@ -104,7 +104,7 @@ class MigrateSubject(MigrateCommand):
             info_message(f"creating topic {topic.get('id')}")
             new_topic = self._clean_tax_element(topic)
             subject_connection = get_connection_function(topic.get("connectionId")).json()
-            if not self.dryRun:
+            if not self.dry_run:
                 new_topic["contentUri"] = self._convert_content_uri(new_topic.get("contentUri"))
                 self.upload_cli.create_topic(new_topic)
                 connect_function(subject_connection)
@@ -112,13 +112,13 @@ class MigrateSubject(MigrateCommand):
         else:
             info_message(f"updating topic {topic.get('id')}")
             existing_topic = topic_exists.json()
-            if not self.dryRun:
+            if not self.dry_run:
                 existing_topic["contentUri"] = self._convert_content_uri(existing_topic.get("contentUri"))
                 self.upload_cli.update_topic(existing_topic.get("id"), existing_topic)
                 self.upload_cli.update_topic_metadata(existing_topic.get("id"), existing_topic.get("metadata"))
 
         # connect filters to topic
-        if not self.dryRun:
+        if not self.dry_run:
             for topic_filter in topic.get("filters", []):
                 # connect filters to new topic
                 self.upload_cli.create_topic_filter({
@@ -139,7 +139,7 @@ class MigrateSubject(MigrateCommand):
         if resource_exists.status_code == 404:
             info_message(f"creating resource {resource.get('id')}")
             new_resource = self._clean_tax_element(resource)
-            if not self.dryRun:
+            if not self.dry_run:
                 new_resource["contentUri"] = self._convert_content_uri(new_resource.get("contentUri"))
                 self.upload_cli.create_resource(new_resource)
                 self.upload_cli.connect_topic_resource(topic_connection)
@@ -147,19 +147,19 @@ class MigrateSubject(MigrateCommand):
         else:
             info_message(f"updating resource {resource.get('id')}")
             existing_resource = resource_exists.json()
-            if not self.dryRun:
+            if not self.dry_run:
                 existing_resource["contentUri"] = self._convert_content_uri(resource.get("contentUri"))
                 self.upload_cli.update_resource(existing_resource.get("id"), existing_resource)
                 self.upload_cli.connect_topic_resource(topic_connection)
                 self.upload_cli.update_resource_metadata(existing_resource.get("id"), existing_resource.get("metadata"))
 
-        if not self.dryRun:
+        if not self.dry_run:
             for resource_type in resource.get("resourceTypes"):
                 self.upload_cli.connect_resource_resourcetype({
                     "resourceId": resource.get("id"),
                     "resourceTypeId": resource_type.get("id")
                 })
-        if not self.dryRun:
+        if not self.dry_run:
             for resource_filter in resource.get("filters"):
                 self.upload_cli.create_resource_filter({
                     "filterId": resource_filter.get("id"),
@@ -181,7 +181,6 @@ class MigrateSubject(MigrateCommand):
     @staticmethod
     def _clean_tax_element(element: dict):
         new_element = element.copy()
-        # del new_element["connectionId"]
         if new_element.get("topics") is not None:
             del new_element["topics"]
         if new_element.get("resources") is not None:
@@ -197,10 +196,8 @@ class MigrateSubject(MigrateCommand):
     @staticmethod
     def add_args(parser):
         parser.description = MigrateSubject.help()
-        parser.add_argument("from_environment", nargs='?',
-                            help="Environment to get versions of components to deploy. " +
-                                 "Skip this or use 'latest' to deploy latest version to to_environment.")
-        parser.add_argument("to_environment", help="Environment to deploy components in.")
+        parser.add_argument("from_environment", help="Environment to get subject from.")
+        parser.add_argument("to_environment", help="Environment to update subject in.")
         parser.add_argument(
             "mapping_file",
             help="Path to mapping file that includes mapping from old id to new id to use for contentUri.",
@@ -211,8 +208,8 @@ class MigrateSubject(MigrateCommand):
             "-w",
             help="Skips converting contentUri by not supplying the mapping file.", action="store_true"
         )
-        parser.add_argument("--subjectUrn", "-s", help="taxonomy subject to migrate.")
-        parser.add_argument("--dryRun",
+        parser.add_argument("--subject-urn", "-s", help="taxonomy subject to migrate.")
+        parser.add_argument("--dry-run",
                             "-d",
                             help="Dry run. Do not create elements in to_environment.", action="store_true")
 
