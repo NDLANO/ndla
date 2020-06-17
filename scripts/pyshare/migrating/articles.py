@@ -143,7 +143,7 @@ class MigrateArticles(MigrateContentBase):
         Mutates embed using the provided mapping dict
         Returns `None` on success and an error dict on error.
         """
-        for id_field in ['data-resource-id', 'data-resource_id']:
+        for id_field in ['data-content-id', 'data-resource_id']:
             if embed.get(id_field):
                 new_id, error = self.convert_id(embed.get(id_field), mapping, embed)
                 if error:
