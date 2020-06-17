@@ -101,7 +101,7 @@ class MigrateSubject(MigrateCommand):
 
         topic_exists = self.upload_cli.get_topic(topic.get("id"))
         if topic_exists.status_code == 404:
-            info_message(f"creating topic {topic.get('id')}")
+            info_message(f"creating topic {topic.get('id')} {topic.get('name')} {topic.get('path')}")
             new_topic = self._clean_tax_element(topic)
             subject_connection = get_connection_function(topic.get("connectionId")).json()
             if not self.dry_run:
@@ -110,7 +110,7 @@ class MigrateSubject(MigrateCommand):
                 connect_function(subject_connection)
                 self.upload_cli.update_topic_metadata(topic.get("id"), topic.get("metadata"))
         else:
-            info_message(f"updating topic {topic.get('id')}")
+            info_message(f"updating topic {topic.get('id')} {topic.get('name')} {topic.get('path')}")
             existing_topic = topic_exists.json()
             if not self.dry_run:
                 existing_topic["contentUri"] = self._convert_content_uri(existing_topic.get("contentUri"))
@@ -137,7 +137,7 @@ class MigrateSubject(MigrateCommand):
         resource_exists = self.upload_cli.get_resource(resource.get("id"))
         topic_connection = self.dump_cli.get_topic_resource(resource.get("connectionId")).json()
         if resource_exists.status_code == 404:
-            info_message(f"creating resource {resource.get('id')}")
+            info_message(f"creating resource {resource.get('id')} {resource.get('name')} {resource.get('path')}")
             new_resource = self._clean_tax_element(resource)
             if not self.dry_run:
                 new_resource["contentUri"] = self._convert_content_uri(new_resource.get("contentUri"))
@@ -145,7 +145,7 @@ class MigrateSubject(MigrateCommand):
                 self.upload_cli.connect_topic_resource(topic_connection)
                 self.upload_cli.update_resource_metadata(resource.get("id"), resource.get("metadata"))
         else:
-            info_message(f"updating resource {resource.get('id')}")
+            info_message(f"updating resource {resource.get('id')} {resource.get('name')} {resource.get('path')}")
             existing_resource = resource_exists.json()
             if not self.dry_run:
                 existing_resource["contentUri"] = self._convert_content_uri(resource.get("contentUri"))
@@ -175,6 +175,7 @@ class MigrateSubject(MigrateCommand):
                 return content_uri
             new_id = article_mapping.get("to_id")
             if new_id is not None:
+                info_message(f"changing contentUri from  urn:article:{article_id} to urn:article:{new_id}")
                 return f"urn:article:{new_id}"
         return content_uri
 
