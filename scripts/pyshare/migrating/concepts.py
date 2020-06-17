@@ -22,34 +22,11 @@ class MigrateConcepts(MigrateContentBase):
 
     def start(self):
         image_file = self.args.image_mapping_file
-        if not image_file and not self.args.without_image_mapping_file:
-            error_message(
-                "You did not specify a image mapping file. "
-                "If you want to run without, use '-w' flag (You probably don't)."
-            )
+        self.image_mapping = self.load_mapping_file(image_file, 'image')
+        skip_missing_files = self.args.without_mapping_files
+
+        if not skip_missing_files and not bool(self.image_mapping):
             return
-        elif not self.args.without_image_mapping_file and not os.path.exists(image_file):
-            error_message("Could not find specified image mapping file.")
-            return
-        elif not self.args.without_image_mapping_file and os.path.exists(image_file):
-            with open(image_file) as image_fobj:
-                mapping_obj = json.load(image_fobj)
-
-                if mapping_obj.get('from_env') != self.from_env:
-                    warning_message(
-                        f"From environment specified '{self.from_env}' does not equal from environment from file '{mapping_obj.get('from_env')}'.")
-
-                if mapping_obj.get('to_env') != self.to_env:
-                    warning_message(
-                        f"To environment specified '{self.to_env}' does not equal to environment from file '{mapping_obj.get('to_env')}'.")
-
-            self.image_mapping = {
-                img['from_id']: {
-                    'to_id': img.get('to_id'),
-                    'error': img.get('error')
-                }
-                for img in mapping_obj['results']
-            }
 
         super().start()
 
@@ -137,7 +114,8 @@ class MigrateConcepts(MigrateContentBase):
         parser.add_argument(
             "--without-image-mapping-file",
             "-w",
-            help="Skips converting imageIds by not supplying the mapping file."
+            help="Skips converting imageIds by not supplying the mapping file.",
+            action='store_true'
         )
         parser.description = MigrateConcepts.help()
 

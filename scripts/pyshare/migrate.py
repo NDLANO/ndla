@@ -13,6 +13,7 @@ from .migrating.reused_topics import ReusedTopicArticles
 from .migrating.images import MigrateImages
 from .migrating.audios import MigrateAudios
 from .migrating.concepts import MigrateConcepts
+from .migrating.articles import MigrateArticles
 from .migrating.subject import MigrateSubject
 
 
@@ -29,6 +30,7 @@ def main(main_args):
         "images": MigrateImages,
         "audios": MigrateAudios,
         "concepts": MigrateConcepts,
+        "articles": MigrateArticles,
         "subject": MigrateSubject
     }
 

@@ -3,6 +3,7 @@ from ..ndla_utils import fail_with_message
 
 
 class DraftApiInternClient(InternApiClientBase):
+    default_content_type = 'article'
     def __init__(self, env):
         InternApiClientBase.__init__(self, env, "draft-api", 80, 30022)
 
