@@ -85,7 +85,7 @@ travis_aws_release_client_id = "***REMOVED***"
 travis_aws_release_client_secret = "***REMOVED***"
 
 ndla_slack_token = "***REMOVED***"
-ndla_slack_username = "ndla-publisering"
+ndla_slack_username = "knowit-deploy"
 
 common_configmap_name = "common"  # a configmap containing configuration common for all components
 
