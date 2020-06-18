@@ -2,9 +2,9 @@ import sys
 from .ApiClients import DraftApiClient	
 
 def main(main_args):
-	file_path = main_args[1]
+	env = main_args[1]
+	file_path = main_args[2]
 	file = open(file_path,'r')
-	env = 'test'
 
 	client = DraftApiClient.DraftApiClient(env=env)
 	
