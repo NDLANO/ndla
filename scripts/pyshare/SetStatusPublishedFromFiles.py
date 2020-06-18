@@ -8,16 +8,13 @@ def main(main_args):
 
 	client = DraftApiClient.DraftApiClient(env=env)
 	
-	failed = []
-	print(client.base_url+'/draft-api/v1/drafts/{article_id}/status/PUBLISHED')
 	for id in file:
-		response = client.publish_article(id.strip())
+		response = client.publish_article(id.strip(),False)
 		if response.ok :
 			continue
-		failed.append({'id':id.strip(),'response':response.text})
+		print('------------------ \n ID {} FAILED \n --------------- \n REASON: \n {}'.format(id.strip(),response.text))
 
-	for f in failed:
-		print('------------------ \n ID {} FAILED \n --------------- \n REASON: \n {}'.format(f['id'],f['response']))
+		
 
 	sys.exit(1)
 	
