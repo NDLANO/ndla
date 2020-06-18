@@ -78,7 +78,7 @@ class MigrateArticles(MigrateContentBase):
         def delete_empty_image(img):
             has_id = img.get('imageId')
             has_alt = img.get('altText')
-            should_keep = has_id and has_alt
+            should_keep = has_id or has_alt
             return should_keep
 
         return list(filter(delete_empty_image, meta_images))
@@ -91,7 +91,10 @@ class MigrateArticles(MigrateContentBase):
 
         for metaImage in tmp_meta_images:
             try:
-                img_id = int(metaImage.get('imageId'))
+                try:
+                    img_id = int(metaImage.get('imageId'))
+                except ValueError:
+                    img_id = ''
                 new_img = self.image_mapping.get(img_id, {})
                 if new_img.get('error'):
                     return None, {
@@ -143,7 +146,7 @@ class MigrateArticles(MigrateContentBase):
         Mutates embed using the provided mapping dict
         Returns `None` on success and an error dict on error.
         """
-        for id_field in ['data-resource-id', 'data-resource_id']:
+        for id_field in ['data-content-id', 'data-resource_id']:
             if embed.get(id_field):
                 new_id, error = self.convert_id(embed.get(id_field), mapping, embed)
                 if error:
