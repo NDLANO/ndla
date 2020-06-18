@@ -127,6 +127,9 @@ class TaxonomyApiClient(ApiClientBase):
         topics = self.get_subject_topics(urn).json()
         resources = self.get_subject_resources(urn).json()
 
+        self._pick_correct_path(topics, urn)
+        self._pick_correct_path(resources, urn)
+
         root_topics = [topic for topic in topics if topic.get("parent") == urn]
         for topic in root_topics:
             self._add_topics_to_topic(topic, topics, resources)
@@ -141,3 +144,11 @@ class TaxonomyApiClient(ApiClientBase):
         parent["resources"] = child_resources
         for topic in child_topics:
             self._add_topics_to_topic(topic, topics, resources)
+
+    def _pick_correct_path(self, elements, urn):
+        for element in elements:
+            paths = element.get("paths", [element.get("path")])
+            for path in paths:
+                if path.split("/")[1] == urn:
+                    element["path"] = path
+                    break
