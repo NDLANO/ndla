@@ -9,15 +9,15 @@ def main(main_args):
 
 	client = DraftApiClient.DraftApiClient(env=env)
 	for line in file:
-		id = line.strip()
-		response = client.publish_article(id,False)
+		article_id = line.strip()
+		response = client.publish_article(article_id,False)
 
 		if response.ok:
-			info_message('Article with ID {} was successfully published'.format(id))
+			info_message(f'Article with ID {article_id} was successfully published')
 		else:
 			warning_message(
-	                'Could not publish ID {}. Failed with response: \n {}'
-	                .format(id,response.text))
+	                f'Could not publish ID {article_id}. Failed with response: \n {response.text}'
+	                )
 		
 	sys.exit(1)
 			
