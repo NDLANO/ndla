@@ -263,7 +263,7 @@ resource "aws_route53_record" "h5p-ff-ndla-no-A" {
   name    = "h5p-ff"
   type    = "A"
   ttl     = "3600"
-  records = ["134.90.151.150", "134.90.151.149"]
+  records = ["134.90.151.149", "134.90.151.150"]
 }
 
 resource "aws_route53_record" "h5p-ff-ndla-no-AAAA" {
@@ -271,7 +271,23 @@ resource "aws_route53_record" "h5p-ff-ndla-no-AAAA" {
   name    = "h5p-ff"
   type    = "AAAA"
   ttl     = "3600"
-  records = ["2a02:20c8:2020:1::26", "2a02:20c8:2020:1::25"]
+  records = ["2a02:20c8:2020:1::25", "2a02:20c8:2020:1::26"]
+}
+
+resource "aws_route53_record" "h5p-ndla-no-A" {
+  zone_id = var.tld_zone_id
+  name    = "h5p"
+  type    = "A"
+  ttl     = "3600"
+  records = ["134.90.151.149", "134.90.151.150"]
+}
+
+resource "aws_route53_record" "h5p-ndla-no-AAAA" {
+  zone_id = var.tld_zone_id
+  name    = "h5p"
+  type    = "AAAA"
+  ttl     = "3600"
+  records = ["2a02:20c8:2020:1::25", "2a02:20c8:2020:1::26"]
 }
 
 resource "aws_route53_record" "contacts-ndla-no-CNAME" {
@@ -363,14 +379,6 @@ resource "aws_route53_record" "grep-ndla-no-CNAME" {
   type    = "CNAME"
   ttl     = "3600"
   records = ["revproxy1.ndla.no."]
-}
-
-resource "aws_route53_record" "h5p-ndla-no-CNAME" {
-  zone_id = var.tld_zone_id
-  name    = "h5p.ndla.no."
-  type    = "CNAME"
-  ttl     = "3600"
-  records = ["facadeapi-prod-1664760036.eu-west-1.elb.amazonaws.com."]
 }
 
 resource "aws_route53_record" "bamboo-ndla-no-CNAME" {
