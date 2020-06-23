@@ -133,7 +133,7 @@ class MigrateDB(MigrateCommand):
         if len(schema_with_schemaname) != 0:
             warning_message(f"Found {schema} in database '{db}' already.")
             if not self.args.yes:
-                if not confirm("Would like to rename existing schema and proceed with restore?", default=False):
+                if not confirm("Would you like to rename existing schema and proceed with restore?", default=False):
                     fail_with_message("Quitting...")
 
             new_schema_name = f"{schema}_backup_{int(time.time())}"
