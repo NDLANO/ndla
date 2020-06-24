@@ -11,7 +11,7 @@ def main(main_args):
 	client = DraftApiClient.DraftApiClient(env=env)
 	for line in file:
 		article_id = line.strip()
-		response = client.publish_article(article_id, True)
+		response = client.publish_article(article_id, False)
 
 		if response.ok:
 			info_message(f'Article with ID {article_id} was successfully published')
