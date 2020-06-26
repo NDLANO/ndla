@@ -103,6 +103,12 @@ class MigrateContentBase(MigrateCommand):
         parser.add_argument("--id-file",
                             "-c",
                             help="File with one id pr line to import from one environment to another.")
+        parser.add_argument(
+            "--without-mapping-files",
+            "-w",
+            help="Skips converting the missing mapping files by not supplying the mapping file.",
+            action='store_true'
+        )
 
     def import_dumps(self, dumps):
         # Fetching the credentials first is good so we don't need to fetch AWSCredentials for every call.

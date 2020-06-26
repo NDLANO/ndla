@@ -15,6 +15,7 @@ from .migrating.audios import MigrateAudios
 from .migrating.concepts import MigrateConcepts
 from .migrating.articles import MigrateArticles
 from .migrating.subject import MigrateSubject
+from .migrating.learningpaths import MigrateLearningpaths
 
 
 def main(main_args):
@@ -31,6 +32,7 @@ def main(main_args):
         "audios": MigrateAudios,
         "concepts": MigrateConcepts,
         "articles": MigrateArticles,
+        "learningpaths": MigrateLearningpaths,
         "subject": MigrateSubject
     }
 

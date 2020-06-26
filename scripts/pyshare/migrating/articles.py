@@ -217,12 +217,6 @@ class MigrateArticles(MigrateContentBase):
             help="Path to mapping file that includes mapping from old imageId to new imageId to use for embedded images.",
             nargs='?'
         )
-        parser.add_argument(
-            "--without-mapping-files",
-            "-w",
-            help="Skips converting the missing mapping files by not supplying the mapping file.",
-            action='store_true'
-        )
         parser.description = MigrateArticles.help()
 
     @staticmethod

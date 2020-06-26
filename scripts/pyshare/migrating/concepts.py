@@ -114,12 +114,6 @@ class MigrateConcepts(MigrateContentBase):
             help="Path to mapping file that includes mapping from old imageId to new imageId to use for meta images.",
             nargs='?'
         )
-        parser.add_argument(
-            "--without-image-mapping-file",
-            "-w",
-            help="Skips converting imageIds by not supplying the mapping file.",
-            action='store_true'
-        )
         parser.description = MigrateConcepts.help()
 
     @staticmethod
