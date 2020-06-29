@@ -3,6 +3,8 @@ from .ApiClientBase import InternApiClientBase
 
 class LearningpathInternApiClient(InternApiClientBase):
     default_content_type = 'learningpath'
+    dump_params = {'only-published': 'false'}
+
     def __init__(self, env):
         InternApiClientBase.__init__(self, env, "learningpath-api", 80, 30008)
 

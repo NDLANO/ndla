@@ -35,6 +35,7 @@ class ApiClientBase(ApiClientWithAuth):
 
 
 class InternApiClientBase(ApiClientWithAuth):
+    dump_params = {}
     def __init__(self, env, component_name, dest_port=80, local_port=30002):
         self.env = env
         self.component_name = component_name
@@ -108,10 +109,13 @@ class InternApiClientBase(ApiClientWithAuth):
         return super(InternApiClientBase, self).put(path, data, timeout)
 
     def get_dump(self, page, page_size, content_type):
-        res = self.get(f"/intern/dump/{content_type}/", params={
+        params = {
             "page": page,
-            "page-size": page_size
-        })
+            "page-size": page_size,
+            **self.dump_params
+        }
+
+        res = self.get(f"/intern/dump/{content_type}/", params=params)
 
         if res.status_code == 200:
             info_message(f"Fetched page {page} of {content_type}'s with page size of {page_size} successfully!")
