@@ -3,7 +3,7 @@ from threading import Thread
 from urllib.parse import urlparse
 from itertools import groupby
 
-from ..ApiClients import ArticleApiInternClient, MigrationApiClient
+from ..ApiClients import ArticleApiInternClient, MigrationApiClient, DraftApiInternClient
 from ..ndla_utils import error_message
 from ..ndla_settings import ndla_frontend_host
 
@@ -28,7 +28,7 @@ class ArticlesInfo:
         self.env = settings["env"]
         self.subject_id = settings.get("subject_id")
         self.query_string = settings.get("query-string")
-        self.cli = ArticleApiInternClient(self.env)
+        self.cli = DraftApiInternClient(self.env) if settings.get('drafts') else ArticleApiInternClient(self.env)
         self.migration_cli = MigrationApiClient()
         self.verbose = settings["verbose"]
 
