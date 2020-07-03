@@ -15,6 +15,12 @@ class DraftApiInternClient(InternApiClientBase):
                 "Failed to retrieve node ids from article api. The error was: {}".format(str(json_response)))
         return json_response
 
+    def get_article_dumps(self, page_no, page_size):
+        c = self.get("/intern/dump/article", {"page": page_no, "page-size": page_size})
+        if c.status_code == 200:
+            return c.json()
+        return None
+
 
 class DraftApiClient(ApiClientBase):
     def __init__(self, env):
