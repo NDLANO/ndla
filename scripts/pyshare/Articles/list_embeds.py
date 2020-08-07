@@ -1,4 +1,4 @@
-from .LegacyArticlesBase import LegacyArticlesBase
+from .QuerysearchSubCommand import QuerysearchSubCommand
 
 data_resource_types = [
     "external",
@@ -7,7 +7,7 @@ data_resource_types = [
 ]
 
 
-class ListEmbeds(LegacyArticlesBase):
+class ListEmbeds(QuerysearchSubCommand):
 
     def start(self):
         query_string_parts = []

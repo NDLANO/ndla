@@ -1,7 +1,7 @@
-from .LegacyArticlesBase import LegacyArticlesBase
+from .QuerysearchSubCommand import QuerysearchSubCommand
 
 
-class ListFiles(LegacyArticlesBase):
+class ListFiles(QuerysearchSubCommand):
     def start(self):
         self._get_embed_list("embed[data-resource='file']", "data-path")
 

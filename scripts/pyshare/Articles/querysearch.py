@@ -1,24 +1,30 @@
-from .LegacyArticlesBase import LegacyArticlesBase
+from .QuerysearchSubCommand import QuerysearchSubCommand
 
 
-class QuerySearch(LegacyArticlesBase):
+class QuerySearch(QuerysearchSubCommand):
     @staticmethod
     def add_args(parser):
-        LegacyArticlesBase.add_args(parser)
-        parser.add_argument("query_string", help="A beautifulsoup query string. F.ex: \"embed[data-resource='footnote']\". For documentation, see: https://www.crummy.com/software/BeautifulSoup/bs4/doc/#css-selectors")
+        QuerysearchSubCommand.add_args(parser)
+        parser.add_argument("query_string",
+                            help="A beautifulsoup query string. F.ex: \"embed[data-resource='footnote']\". For documentation, see: https://www.crummy.com/software/BeautifulSoup/bs4/doc/#css-selectors")
 
     @staticmethod
     def help():
         return "Search articles in environment with css selector. (see: https://www.crummy.com/software/BeautifulSoup/bs4/doc/#css-selectors)"
 
     def start(self):
-        def print_cb(article, res):
-            if self.verbose:
+        if self.verbose:
+            def print_cb(article, res):
                 print("Matched in article with id {}: {}".format(article["id"], res))
-            else:
+        else:
+            def print_cb(article, res):
                 paths = ", ".join(map(self.get_html_path_to_tag, res))
-                print("Found {} match(es) in {} article with id {}: {}".format(len(res), article["articleType"],
-                                                                               article["id"], paths))
+                print("Found {} match(es) in {} article with id {}: {}".format(
+                    len(res),
+                    article["articleType"],
+                    article["id"],
+                    paths
+                ))
 
         self._querysearch(self.query_string, print_cb)
 

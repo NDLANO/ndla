@@ -5,6 +5,7 @@ from .Articles.list_h5p import ListH5P
 from .Articles.list_files import ListFiles
 from .Articles.list_embeds import ListEmbeds
 from .Articles.querysearch import QuerySearch
+from .Articles.unpublished_field import UnpublishedField
 
 
 def main(main_args):
@@ -14,6 +15,7 @@ def main(main_args):
         "listh5p": ListH5P,
         "listfiles": ListFiles,
         "querysearch": QuerySearch,
+        "unpublishedfield": UnpublishedField
     }
 
     def parse_args(arguments):

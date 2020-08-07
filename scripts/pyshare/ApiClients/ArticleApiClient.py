@@ -65,6 +65,7 @@ class ArticleApiClient(ApiClientBase):
 
 
 class ArticleApiInternClient(InternApiClientBase):
+    default_content_type = 'article'
     def __init__(self, env):
         InternApiClientBase.__init__(self, env, "article-api", 80, 30002)
 
