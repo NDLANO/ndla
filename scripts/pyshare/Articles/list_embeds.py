@@ -18,4 +18,4 @@ class ListEmbeds(QuerysearchSubCommand):
 
     @staticmethod
     def help():
-        return f"Generate list of embeds in environment (specifically data-resources of types: {','.join(data_resource_types)})"
+        return f"Generate list of embeds in environment (specifically data-resources of types: {','.join(data_resource_types)})."

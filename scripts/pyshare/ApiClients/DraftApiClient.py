@@ -26,6 +26,9 @@ class DraftApiClient(ApiClientBase):
     def __init__(self, env):
         ApiClientBase.__init__(self, env)
 
+    def partial_publish_articles(self, article_ids):
+        return self.post("/draft-api/v1/drafts/partial-publish/", data=article_ids)
+
     def copy_article(self, article_id):
         return self.post(
             f"/draft-api/v1/drafts/clone/{article_id}",

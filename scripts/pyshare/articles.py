@@ -6,6 +6,7 @@ from .Articles.list_files import ListFiles
 from .Articles.list_embeds import ListEmbeds
 from .Articles.querysearch import QuerySearch
 from .Articles.unpublished_field import UnpublishedField
+from .Articles.partialpublish import PartialPublish
 
 
 def main(main_args):
@@ -15,7 +16,8 @@ def main(main_args):
         "listh5p": ListH5P,
         "listfiles": ListFiles,
         "querysearch": QuerySearch,
-        "unpublishedfield": UnpublishedField
+        "unpublishedfield": UnpublishedField,
+        "partialpublish": PartialPublish
     }
 
     def parse_args(arguments):
@@ -23,7 +25,8 @@ def main(main_args):
             prog=prog,
             description="scripts related to searching articles",
             epilog="""Examples: 
-            $ {prog} querysearch test 'embed[data-resource=concept]' # Search for articles containing concept embeds in test environment
+            $ {prog} querysearch test 'embed[data-resource=concept]' # Search for articles containing concept embeds in test environment.
+            $ {prog} unpublishedfield test -f grepCodes -n unpublished-grep-codes.json # Generate a list of article-ids which have unpublished changes in the grepCodes field and store it to json file.
             """.format(prog=prog),
             formatter_class=argparse.RawDescriptionHelpFormatter
         )

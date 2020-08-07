@@ -10,7 +10,7 @@ class QuerySearch(QuerysearchSubCommand):
 
     @staticmethod
     def help():
-        return "Search articles in environment with css selector. (see: https://www.crummy.com/software/BeautifulSoup/bs4/doc/#css-selectors)"
+        return "Search articles in environment with css selector. (see: https://www.crummy.com/software/BeautifulSoup/bs4/doc/#css-selectors)."
 
     def start(self):
         if self.verbose:

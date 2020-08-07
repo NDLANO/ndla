@@ -7,4 +7,4 @@ class ListFiles(QuerysearchSubCommand):
 
     @staticmethod
     def help():
-        return "Generate list of file embeds in environment"
+        return "Generate list of file embeds in environment."

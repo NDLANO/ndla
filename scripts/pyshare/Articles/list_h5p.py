@@ -7,4 +7,4 @@ class ListH5P(QuerysearchSubCommand):
 
     @staticmethod
     def help():
-        return "Generate list of h5p embeds in environment"
+        return "Generate list of h5p embeds in environment."
