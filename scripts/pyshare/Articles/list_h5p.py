@@ -1,0 +1,10 @@
+from .QuerysearchSubCommand import QuerysearchSubCommand
+
+
+class ListH5P(QuerysearchSubCommand):
+    def start(self):
+        self._get_embed_list("embed[data-resource='h5p']", "data-path")
+
+    @staticmethod
+    def help():
+        return "Generate list of h5p embeds in environment."
