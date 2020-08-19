@@ -785,6 +785,8 @@ personal_roles:
       - ***REMOVED***
       - ***REMOVED***
       - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
 
   publishers:
     roles:
@@ -834,6 +836,13 @@ personal_roles:
         - taxonomy:admin
         - articles:write
     emails:
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
       - ***REMOVED***
       - ***REMOVED***
       - ***REMOVED***
