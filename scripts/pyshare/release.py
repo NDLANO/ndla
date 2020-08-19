@@ -422,7 +422,7 @@ def _list_releases(component):
 
 
 def _get_releasable_components():
-    return [name for name in get_all_local_components() if name not in ['postgres', 'search-engine']]
+    return [name for name in get_all_local_components() if name not in ['postgres']]
 
 
 def main(main_args):

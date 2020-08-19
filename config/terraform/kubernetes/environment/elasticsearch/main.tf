@@ -65,8 +65,13 @@ resource "helm_release" "helm-es-np" {
   }
 
   set {
+    name = "image"
+    value = "950645517739.dkr.ecr.eu-central-1.amazonaws.com/ndla/search-engine"
+  }
+
+  set {
     name  = "imageTag"
-    value = "6.8.4"
+    value = "d63726c"
   }
 
   set {
