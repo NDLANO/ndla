@@ -102,3 +102,5 @@ RUN for config in `find /ndla-deploy -name "kubeconfig*eks-cluster"`; do \
 # Write a merged version of the kube configs to ~/.kube/config
 RUN KUBECONFIG=$(cat kubeconfigs | paste -sd ":" -) kubectl config view --raw > ~/.kube/config
 
+# Set docker version to be used for release
+ENV DOCKER_API_VERSION='1.38'
