@@ -1,7 +1,4 @@
 from itertools import groupby
-from threading import Thread
-from multiprocessing import Pool
-
 from bs4 import BeautifulSoup
 
 from .SubCommand import SubCommand
