@@ -144,7 +144,7 @@ def _build_snapshot_component(component_info):
 
 
 def _pull_docker_image(image_name, tag):
-    cli = docker.from_env()
+    cli = docker.from_env(version="auto")
     image = "ndla/{}:{}".format(image_name, tag)
     repo_url = "{account_id}.dkr.ecr.eu-central-1.amazonaws.com/{image}".format(
         account_id=settings.aws_accounts["prod"], image=image)

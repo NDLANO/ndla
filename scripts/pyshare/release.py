@@ -144,7 +144,7 @@ def _build_in_repo_component(repoless_component, release_version):
         info_message(f"Component '{repoless_component.name}' has no specified dockerfile, skipping build step...")
         return False
 
-    docker_client = docker.from_env()
+    docker_client = docker.from_env(version="auto")
     docker_tag = f"ndla/{repoless_component.name}:{release_version}"
 
     dockerfile_path = os.path.join(repoless_component.dockerfile_path, "Dockerfile")
@@ -155,7 +155,7 @@ def _build_in_repo_component(repoless_component, release_version):
 
 
 def _image_exists_locally(image_name_with_tag_and_prefix):
-    cli = docker.from_env()
+    cli = docker.from_env(version="auto")
     try:
         local_image = cli.images.get(image_name_with_tag_and_prefix)
         return image_name_with_tag_and_prefix in local_image.tags
@@ -164,7 +164,7 @@ def _image_exists_locally(image_name_with_tag_and_prefix):
 
 
 def _push_image(image_name, tag):
-    cli = docker.from_env()
+    cli = docker.from_env(version="auto")
     image = "{}:{}".format(image_name, tag)
     repo_url = "{account_id}.dkr.ecr.eu-central-1.amazonaws.com/{image}".format(
         account_id=settings.aws_accounts["prod"], image=image)
