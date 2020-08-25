@@ -1,29 +1,38 @@
 import json
 import os
 
+from requests import Response
+
 from .MigrateCommand import MigrateCommand
 from ..ApiClients.TaxonomyClient import TaxonomyApiClient
-from ..ndla_utils import env_folders, info_message, warning_message, error_message
+from ..ApiClients.DraftApiClient import DraftApiClient
+from ..ApiClients.LearningpathInternApiClient import LearningpathApiClient
+from ..ndla_utils import env_folders, info_message, warning_message, error_message, fail_with_message
+from typing import Callable
 
 
 class CloneSubject(MigrateCommand):
     env = None
     tax_cli = None
+    draft_cli = None
+    learningpath_cli = None
     dry_run = False
     subject_urn = None
 
     def start(self):
         self.env = self.args.environment
         self.tax_cli = TaxonomyApiClient(self.env)
+        self.draft_cli = DraftApiClient(self.env)
+        self.learningpath_cli = LearningpathApiClient(self.env)
         self.subject_urn = self.args.subject_urn
         self.dry_run = self.args.dry_run
 
         self.clone_subject()
 
-    def update_subject_translations(self, urn: str, translations: list):
+    def update_translations(self, urn: str, translations: list, update_trans_func: Callable[[str, str, str], Response]):
         for translation in translations:
             if all(k in translation for k in ['name', 'language']):
-                self.tax_cli.put_subject_translation(urn, translation['language'], translation['name'])
+                update_trans_func(urn, translation['language'], translation['name'])
             else:
                 warning_message(f"Found invalid translation: '{translation}' when updating new subject.")
 
@@ -55,7 +64,7 @@ class CloneSubject(MigrateCommand):
                 error_message("Something went wrong when fetching subject translations...")
                 return
 
-            self.update_subject_translations(new_subject_id, translations_resp.json())
+            self.update_translations(new_subject_id, translations_resp.json(), self.tax_cli.put_subject_translation)
 
         self._clone_filters(existing_subject.get('filters', []), new_subject_id)
 
@@ -71,7 +80,7 @@ class CloneSubject(MigrateCommand):
                 old_filter.pop("id", None)  # Remove id field from filter dict if it exists to create a clone
                 self.tax_cli.create_filter(old_filter)
 
-    def _clone_topic(self, topic: dict, is_root: bool, parent_subject_id: str, parent_topic_id: str = None):
+    def _clone_topic(self, existing_topic: dict, is_root: bool, parent_subject_id: str, parent_topic_id: str = None):
         if is_root:
             get_connection_function = self.tax_cli.get_subject_topic
             connect_function = self.tax_cli.connect_subject_topic
@@ -79,12 +88,15 @@ class CloneSubject(MigrateCommand):
             get_connection_function = self.tax_cli.get_topic_subtopic
             connect_function = self.tax_cli.connect_topic_subtopic
 
-        info_message(f"Cloning topic {topic.get('id')} {topic.get('name')} {topic.get('path')}")
-        new_topic = self._clean_tax_element(topic)
+        info_message(
+            f"Cloning topic {existing_topic.get('id')} {existing_topic.get('name')} {existing_topic.get('path')}")
+        new_topic = self._clean_tax_element(existing_topic)
         new_topic.pop('id', None)  # Remove id field if it exists to create a clone
         created_topic_id = None
 
-        connection = get_connection_function(topic.get("connectionId")).json()
+        translations = self.tax_cli.get_resource_translations(existing_topic.get('id'))
+
+        connection = get_connection_function(existing_topic.get("connectionId")).json()
         connection.pop('id', None)
         connection.pop('subjectid', None)
         connection.pop('topicid', None)
@@ -95,6 +107,8 @@ class CloneSubject(MigrateCommand):
 
             created_topic_id = created_topic.headers.get('Location').split('/')[-1]
 
+            self.update_translations(created_topic_id, translations.json(), self.tax_cli.put_topic_translation)
+
             if is_root:
                 connection['subjectid'] = parent_subject_id
                 connection['topicid'] = created_topic_id
@@ -103,48 +117,58 @@ class CloneSubject(MigrateCommand):
                 connection['subtopicid'] = created_topic_id
 
             connect_function(connection)
-            self.tax_cli.update_topic_metadata(created_topic_id, topic.get("metadata"))
+            self.tax_cli.update_topic_metadata(created_topic_id, existing_topic.get("metadata"))
 
         # connect filters to topic
         if not self.dry_run:
-            for topic_filter in topic.get("filters", []):
+            for topic_filter in existing_topic.get("filters", []):
+                topic_filter['subjectid'] = parent_subject_id
+                topic_filter.pop('id', None)
+
+                new_topic_filter = self.tax_cli.create_filter(topic_filter)
+                new_topic_filter_id = new_topic_filter.headers.get('Location').split('/')[-1]
                 # connect filters to new topic
                 self.tax_cli.create_topic_filter({
-                    "filterId": topic_filter.get("id"),
+                    "filterId": new_topic_filter_id,
                     "relevanceId": topic_filter.get("relevanceId"),
                     "topicId": created_topic_id
                 })
         # Migrate subtopics
-        for topics in topic.get("topics", []):
+        for topics in existing_topic.get("topics", []):
             self._clone_topic(topics, False, parent_subject_id, created_topic_id)
         # Migrate resources
-        for resources in topic.get("resources", []):
+        for resources in existing_topic.get("resources", []):
             self._clone_resource(resources, parent_subject_id, created_topic_id)
 
-    def _clone_resource(self, resource: dict, parent_subject_id: str, parent_topic_id: str):
-        topic_connection = self.tax_cli.get_topic_resource(resource.get("connectionId")).json()
+    def _clone_resource(self, existing_resource: dict, parent_subject_id: str, parent_topic_id: str):
+        topic_connection = self.tax_cli.get_topic_resource(existing_resource.get("connectionId")).json()
         topic_connection['topicid'] = parent_topic_id
-        info_message(f"Cloning resource {resource.get('id')} {resource.get('name')} {resource.get('path')}")
-        new_resource = self._clean_tax_element(resource)
+
+        translations = self.tax_cli.get_resource_translations(existing_resource.get('id'))
+        info_message(
+            f"Cloning resource {existing_resource.get('id')} {existing_resource.get('name')} {existing_resource.get('path')}")
+        new_resource = self._clean_tax_element(existing_resource)
         new_resource.pop('id', None)
         created_resource_id = None
         if not self.dry_run:
             new_resource["contentUri"] = self._clone_content_uri(new_resource.get("contentUri"))
             created_resource = self.tax_cli.create_resource(new_resource)
             created_resource_id = created_resource.headers.get('Location').split('/')[-1]
+
+            self.update_translations(created_resource_id, translations.json(), self.tax_cli.put_resource_translation)
+
             topic_connection['resourceid'] = created_resource_id
             self.tax_cli.connect_topic_resource(topic_connection)
-            self.tax_cli.update_resource_metadata(created_resource_id, resource.get("metadata"))
+            self.tax_cli.update_resource_metadata(created_resource_id, existing_resource.get("metadata"))
 
         if not self.dry_run:
-            for resource_type in resource.get("resourceTypes"):
+            for resource_type in existing_resource.get("resourceTypes"):
                 self.tax_cli.connect_resource_resourcetype({
                     "resourceId": created_resource_id,
                     "resourceTypeId": resource_type.get("id")
                 })
         if not self.dry_run:
-            for resource_filter in resource.get("filters"):
-
+            for resource_filter in existing_resource.get("filters"):
                 resource_filter['subjectid'] = parent_subject_id
                 resource_filter.pop('id', None)
 
@@ -157,20 +181,39 @@ class CloneSubject(MigrateCommand):
                     "resourceId": created_resource_id
                 })
 
-    def _clone_content_uri(self, content_uri):
-        # TODO: This was mapping from old to new article before
-        # TODO: Now i think this should clone articles/learningpaths correct?
-        return content_uri
+    def _clone_content_uri(self, content_uri: str):
+        try:
+            _, content_type, content_id = content_uri.split(':')
+        except ValueError:
+            error_message(f"Could not understand content type and id of '{content_uri}'")
+            return None
+
+        info_message(f"Cloning '{content_type}' with id '{content_id}'...")
+        if content_type == 'article':
+            res = self.draft_cli.copy_article(content_id)
+            if res.status_code not in range(200, 300):
+                error_message(
+                    f"Something went wrong when cloning '{content_uri}' got {res.status_code} with '{res.text}'")
+            new_id = res.json().get('id')
+
+            return f"urn:article:{new_id}"
+        elif content_type == 'learningpath':
+            res = self.learningpath_cli.copy_with_current_title(content_id)
+            if res.status_code not in range(200, 300):
+                error_message(
+                    f"Something went wrong when cloning '{content_uri}' got {res.status_code} with '{res.text}'")
+            new_id = res.json().get('id')
+            return f"urn:learningpath:{new_id}"
+        else:
+            error_message(f"Can't clone content type of '{content_type}' for id '{content_id}'")
+            return None
 
     @staticmethod
     def _clean_tax_element(element: dict):
         new_element = element.copy()
-        if new_element.get("topics") is not None:
-            del new_element["topics"]
-        if new_element.get("resources") is not None:
-            del new_element["resources"]
-        if new_element.get("filters") is not None:
-            del new_element["filters"]
+        new_element.pop('topics', None)
+        new_element.pop('resources', None)
+        new_element.pop('filters', None)
         return new_element
 
     @staticmethod
@@ -182,7 +225,8 @@ class CloneSubject(MigrateCommand):
         parser.description = CloneSubject.help()
         parser.add_argument("environment", help="Environment to clone subject in.")
         parser.add_argument("subject_urn", help="Taxonomy subject to clone..")
-        parser.add_argument("--dry-run", "-d", help="Dry run. Do not create elements in to_environment.", action="store_true")
+        parser.add_argument("--dry-run", "-d", help="Dry run. Do not create elements in to_environment.",
+                            action="store_true")
 
     @staticmethod
     def completion():

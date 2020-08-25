@@ -1,4 +1,24 @@
-from .ApiClientBase import InternApiClientBase
+from .ApiClientBase import InternApiClientBase, ApiClientBase
+
+
+class LearningpathApiClient(ApiClientBase):
+    def __init__(self, env):
+        ApiClientBase.__init__(self, env)
+
+    def copy_with_current_title(self, learningpath_id):
+        lp = self.get(f'/learningpath-api/v2/learningpaths/{learningpath_id}')
+        if lp.status_code == 200:
+            title_obj = lp.json().get('title')
+            title = title_obj.get('title')
+            language = title_obj.get('language')
+            return self.copy_learningpath(learningpath_id, title, language)
+        return lp
+
+    def copy_learningpath(self, learningpath_id, title, language):
+        self.post(f'/learningpath-api/v2/learningpaths/{learningpath_id}/copy/', data={
+            'title': title,
+            'language': language
+        })
 
 
 class LearningpathInternApiClient(InternApiClientBase):
