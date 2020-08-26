@@ -15,7 +15,7 @@ class LearningpathApiClient(ApiClientBase):
         return lp
 
     def copy_learningpath(self, learningpath_id, title, language):
-        self.post(f'/learningpath-api/v2/learningpaths/{learningpath_id}/copy/', data={
+        return self.post(f'/learningpath-api/v2/learningpaths/{learningpath_id}/copy/', data={
             'title': title,
             'language': language
         })
