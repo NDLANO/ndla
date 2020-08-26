@@ -1,6 +1,3 @@
-import json
-import os
-
 from requests import Response
 
 from .MigrateCommand import MigrateCommand
@@ -9,6 +6,32 @@ from ..ApiClients.DraftApiClient import DraftApiClient
 from ..ApiClients.LearningpathInternApiClient import LearningpathApiClient
 from ..ndla_utils import env_folders, info_message, warning_message, error_message, fail_with_message, milestone_message
 from typing import Callable, Union
+
+
+def get_id_from_response(response: Response) -> Union[None, str]:
+    def error():
+        warning_message(
+            f"Could not get new id from response with code {response.status_code} and '{response.text}'")
+        return None
+
+    path = response.headers.get('Location')
+    if not path:
+        return error()
+    split = path.split('/')
+    if len(split) < 1:
+        return error()
+
+    return split[-1]
+
+
+def update_translations(urn: str, translations: list, update_trans_func: Callable[[str, str, str], Response]):
+    for translation in translations:
+        if all(k in translation for k in ['name', 'language']):
+            res = update_trans_func(urn, translation['language'], translation['name'])
+            if res.status_code in range(200, 300):
+                milestone_message(f"\tSuccessfully updated translation '{translation['language']}' for '{urn}")
+        else:
+            warning_message(f"Found invalid translation: '{translation}' when updating '{urn}'.")
 
 
 class CloneSubject(MigrateCommand):
@@ -30,16 +53,16 @@ class CloneSubject(MigrateCommand):
 
         self.clone_subject()
 
-    def update_translations(self, urn: str, translations: list, update_trans_func: Callable[[str, str, str], Response]):
-        for translation in translations:
-            if all(k in translation for k in ['name', 'language']):
-                res = update_trans_func(urn, translation['language'], translation['name'])
-                if res.status_code in range(200, 300):
-                    milestone_message(f"\tSuccessfully updated translation '{translation['language']}' for '{urn}")
-            else:
-                import pdb;
-                pdb.set_trace()
-                warning_message(f"Found invalid translation: '{translation}' when updating '{urn}'.")
+    def create_new_subject(self, name):
+        new_subject_response = self.tax_cli.create_subject({
+            "name": name
+        })
+
+        if new_subject_response.status_code not in range(200, 300):
+            error_message("Something went wrong when creating cloned subject...")
+            return
+
+        return get_id_from_response(new_subject_response)
 
     def clone_subject(self):
         existing_subject = self.tax_cli.get_subject_tree(self.subject_urn)
@@ -47,16 +70,8 @@ class CloneSubject(MigrateCommand):
 
         info_message(f"Creating new subject {existing_subject.get('name')}")
         if not self.dry_run:
-            new_subject_response = self.tax_cli.create_subject({
-                "name": existing_subject.get("name")
-            })
-
-            if new_subject_response.status_code not in range(200, 300):
-                error_message("Something went wrong when creating cloned subject...")
-                return
-
-            new_subject_path = new_subject_response.headers.get('Location')
-            new_subject_id = new_subject_path.split('/')[-1]
+            if not new_subject_id:
+                new_subject_id = self.create_new_subject(existing_subject.get('name'))
 
             if not new_subject_id:
                 warning_message("Could not get id of cloned subject")
@@ -75,7 +90,7 @@ class CloneSubject(MigrateCommand):
             else:
                 translations = translations_resp.json()
 
-            self.update_translations(new_subject_id, translations, self.tax_cli.put_subject_translation)
+            update_translations(new_subject_id, translations, self.tax_cli.put_subject_translation)
 
         self.filter_mapping = self._clone_filters(existing_subject.get('filters', []), new_subject_id)
 
@@ -93,7 +108,7 @@ class CloneSubject(MigrateCommand):
                 resp = self.tax_cli.create_filter(old_filter)
                 if resp.status_code not in range(200, 300):
                     error_message(f"Something went wrong when cloning '{old_id}'")
-                new_filter_id = resp.headers.get('Location').split('/')[-1]
+                new_filter_id = get_id_from_response(resp)
                 filter_mapping[old_id] = new_filter_id
         return filter_mapping
 
@@ -119,7 +134,7 @@ class CloneSubject(MigrateCommand):
 
         translations_resp = self.tax_cli.get_topic_translations(existing_topic.get('id'))
         if translations_resp.status_code not in range(200, 300):
-            error_message("Something went wrong when fetching subject translations...")
+            error_message("Something went wrong when fetching topic translations...")
             return
         elif translations_resp.status_code == 404:
             translations = []
@@ -135,9 +150,9 @@ class CloneSubject(MigrateCommand):
             new_topic["contentUri"] = self._clone_content_uri(new_topic.get("contentUri"))
             created_topic = self.tax_cli.create_topic(new_topic)
 
-            created_topic_id = created_topic.headers.get('Location').split('/')[-1]
+            created_topic_id = get_id_from_response(created_topic)
 
-            self.update_translations(created_topic_id, translations, self.tax_cli.put_topic_translation)
+            update_translations(created_topic_id, translations, self.tax_cli.put_topic_translation)
 
             if is_root:
                 connection['subjectid'] = parent_subject_id
@@ -176,7 +191,7 @@ class CloneSubject(MigrateCommand):
 
         translations_resp = self.tax_cli.get_resource_translations(existing_resource.get('id'))
         if translations_resp.status_code not in range(200, 300):
-            error_message("Something went wrong when fetching subject translations...")
+            error_message("Something went wrong when fetching resource translations...")
             return
         elif translations_resp.status_code == 404:
             translations = []
@@ -194,9 +209,9 @@ class CloneSubject(MigrateCommand):
             if created_resource.status_code not in range(200, 300):
                 error_message(f"Something went wrong when cloning '{existing_resource.get('id')}'")
                 return
-            created_resource_id = created_resource.headers.get('Location').split('/')[-1]
 
-            self.update_translations(created_resource_id, translations, self.tax_cli.put_resource_translation)
+            created_resource_id = get_id_from_response(created_resource)
+            update_translations(created_resource_id, translations, self.tax_cli.put_resource_translation)
 
             topic_connection['resourceid'] = created_resource_id
             self.tax_cli.connect_topic_resource(topic_connection)
@@ -270,7 +285,8 @@ class CloneSubject(MigrateCommand):
     def add_args(parser):
         parser.description = CloneSubject.help()
         parser.add_argument("environment", help="Environment to clone subject in.")
-        parser.add_argument("subject_urn", help="Taxonomy subject to clone..")
+        parser.add_argument("subject_urn", help="Taxonomy subject to clone.")
+        parser.add_argument("target_subject_urn", help="Taxonomy subject to clone into. May be omitted.", nargs='?')
         parser.add_argument("--dry-run", "-d", help="Dry run. Do not create elements in to_environment.",
                             action="store_true")
 
