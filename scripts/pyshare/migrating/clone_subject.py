@@ -41,6 +41,7 @@ class CloneSubject(MigrateCommand):
     learningpath_cli = None
     dry_run = False
     subject_urn = None
+    target_subject_urn = None
     filter_mapping = None
 
     def start(self):
@@ -49,6 +50,7 @@ class CloneSubject(MigrateCommand):
         self.draft_cli = DraftApiClient(self.env)
         self.learningpath_cli = LearningpathApiClient(self.env)
         self.subject_urn = self.args.subject_urn
+        self.target_subject_urn = self.args.target_subject_urn
         self.dry_run = self.args.dry_run
 
         self.clone_subject()
@@ -66,12 +68,17 @@ class CloneSubject(MigrateCommand):
 
     def clone_subject(self):
         existing_subject = self.tax_cli.get_subject_tree(self.subject_urn)
-        new_subject_id = None
+        new_subject_id = self.target_subject_urn
 
         info_message(f"Creating new subject {existing_subject.get('name')}")
         if not self.dry_run:
             if not new_subject_id:
                 new_subject_id = self.create_new_subject(existing_subject.get('name'))
+            else:
+                target_sub = self.tax_cli.get_subject(new_subject_id)
+                if target_sub.status_code not in range(200, 300):
+                    error_message(f"Target subject urn '{new_subject_id}' got {target_sub.status_code} with body '{target_sub.text}' when fetching")
+                    return
 
             if not new_subject_id:
                 warning_message("Could not get id of cloned subject")
