@@ -16,6 +16,7 @@ from .migrating.concepts import MigrateConcepts
 from .migrating.articles import MigrateArticles
 from .migrating.subject import MigrateSubject
 from .migrating.learningpaths import MigrateLearningpaths
+from .migrating.clone_subject import CloneSubject
 
 
 def main(main_args):
@@ -33,7 +34,8 @@ def main(main_args):
         "concepts": MigrateConcepts,
         "articles": MigrateArticles,
         "learningpaths": MigrateLearningpaths,
-        "subject": MigrateSubject
+        "subject": MigrateSubject,
+        "clone_subject": CloneSubject
     }
 
     def parse_args(arguments):

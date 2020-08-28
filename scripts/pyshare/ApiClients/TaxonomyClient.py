@@ -1,4 +1,5 @@
 from .ApiClientBase import ApiClientBase
+from requests.models import Response
 
 
 class TaxonomyApiClient(ApiClientBase):
@@ -93,6 +94,14 @@ class TaxonomyApiClient(ApiClientBase):
 
     def get_subject(self, urn):
         return self.get(f"{self.tax_path}/subjects/{urn}?includeMetadata=true")
+
+    def get_subject_translations(self, urn) -> Response:
+        return self.get(f"{self.tax_path}/subjects/{urn}/translations")
+
+    def put_subject_translation(self, urn, language, name):
+        return self.put(f"{self.tax_path}/subjects/{urn}/translations/{language}", data={
+            name: name
+        })
 
     def create_subject(self, subject):
         return self.post(f"{self.tax_path}/subjects/", data=subject)
