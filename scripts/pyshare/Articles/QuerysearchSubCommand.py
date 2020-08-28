@@ -75,7 +75,7 @@ class QuerysearchSubCommand(SubCommand):
         if articles is not None:
             for article in articles:
                 contents = [content["content"] for content in article["content"]]
-                visual_element = [content.get("visualElement", '') for content in article.get("visualElement", [])]
+                visual_element = [content.get("resource", '') for content in article.get("visualElement", [])]
                 res = _query_string_content("".join(contents + visual_element), query_string)
                 query_results += [(res, article)]
 
