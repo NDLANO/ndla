@@ -182,7 +182,7 @@ def _fetch_and_load_component(component_info):
 def _fetch_and_load_all_components():
     component_tags = {}
     all_components = [component_name for component_name in get_all_local_components() if
-                      component_name not in ["postgres", "search-engine"]]
+                      component_name not in ["postgres"]]
     for component in all_components:
         tag_key, tag = list(_fetch_and_load_component(
             ComponentInfo(settings.local_environment, component, settings.latest_tag)).items())[0]
