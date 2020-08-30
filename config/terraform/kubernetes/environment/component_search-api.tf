@@ -9,6 +9,5 @@ module "search-api-elasticsearch" {
   instance_type           = lookup(var.elasticsearch_instance_types, "search-api", "t2.small.elasticsearch")
   elasticsearch_namespace = kubernetes_namespace.elasticsearch-ns.metadata.0.name
   helm_repo_name          = local.helm_repositories.elastic.url
-  keep_old_elasticsearch  = var.keep_old_elasticsearch
 }
 

@@ -4,11 +4,6 @@ variable "aws_region" {}
 
 variable "component_name" {}
 
-variable "keep_old_elasticsearch" {
-  type        = bool
-  description = "Keep old aws elasticsearch domains intact. Useful for migrating to internal elasticsearch instances without downtime."
-}
-
 variable "subnet_id" {
   type        = list(string)
   description = "VPC Subnet ID for the Elasticsearch domain endpoints to be created in."

@@ -1,5 +1,5 @@
 resource "helm_release" "linkerd-install" {
-  count = var.enabled == true ? 1 : 0
+  count      = var.enabled == true ? 1 : 0
   name       = "linkerd"
   chart      = "linkerd2"
   repository = "https://helm.linkerd.io/stable"
