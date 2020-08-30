@@ -115,7 +115,7 @@ class InternApiClientBase(ApiClientWithAuth):
             **self.dump_params
         }
 
-        res = self.get(f"/intern/dump/{content_type}", params=params)
+        res = self.get(f"/intern/dump/{content_type}/", params=params)
 
         if res.status_code == 200:
             info_message(f"Fetched page {page} of {content_type}'s with page size of {page_size} successfully!")
