@@ -133,7 +133,7 @@ class InternApiClientBase(ApiClientWithAuth):
             warning_message(f"Failed to fetch {ct} with id '{res_id}', got code: {res.status_code}")
         return res.json()
 
-    def _get_entire_dump(self, content_type, page_size=1000):
+    def get_entire_dump(self, content_type, page_size=1000):
         start_time = time.time()
         initial_response = self.get_dump(0, 0, content_type)
 
@@ -178,7 +178,7 @@ class InternApiClientBase(ApiClientWithAuth):
 
     def get_sorted_dump(self, content_type=None, page_size=1000):
         ct = content_type or self.default_content_type
-        dump = self._get_entire_dump(ct, page_size)
+        dump = self.get_entire_dump(ct, page_size)
         s = sorted(dump, key=lambda x: x.get('id', 0))
         return s
 

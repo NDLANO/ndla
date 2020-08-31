@@ -26,7 +26,7 @@ class QuerySearch(QuerysearchSubCommand):
                     paths
                 ))
 
-        self._querysearch(self.query_string, print_cb)
+        self._querysearch(self.args.query_string, print_cb)
 
     @staticmethod
     def get_html_path_to_tag(match):

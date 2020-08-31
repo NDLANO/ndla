@@ -31,7 +31,7 @@ def is_verified(tag, pacticipant, version):
         RUN gem install pact_broker-client
         """
     )
-    docker_client = docker.from_env()
+    docker_client = docker.from_env(version="auto")
     docker_tag = "pactbrokerclient"
 
     image, _ = docker_client.images.build(fileobj=dockerfile, tag=docker_tag)

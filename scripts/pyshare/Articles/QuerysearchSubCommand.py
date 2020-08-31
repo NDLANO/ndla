@@ -1,6 +1,4 @@
 from itertools import groupby
-from threading import Thread
-
 from bs4 import BeautifulSoup
 
 from .SubCommand import SubCommand
@@ -35,7 +33,6 @@ class QuerysearchSubCommand(SubCommand):
 
         self.env = args.environment
         self.subject_id = args.subject_id
-        self.query_string = args.query_string
         self.cli = DraftApiInternClient(self.env) if args.drafts else ArticleApiInternClient(self.env)
         self.verbose = args.verbose
 
@@ -70,39 +67,28 @@ class QuerysearchSubCommand(SubCommand):
             for url in urls:
                 print("    {}".format(url["embed_urls"]))
 
-    def query_search_articles_range(self, query_string, page, page_size, results, thread_id):
-        articles = self.cli.get_article_dumps(page, page_size)
+    def query_search_articles_range(self, query_string, articles):
         query_results = []
         if articles is not None:
-            for article in articles.get("results", []):
+            for article in articles:
                 contents = [content["content"] for content in article["content"]]
-                visual_element = [content.get("visualElement", '') for content in article.get("visualElement", [])]
+                visual_element = [content.get("resource", '') for content in article.get("visualElement", [])]
                 res = _query_string_content("".join(contents + visual_element), query_string)
                 query_results += [(res, article)]
 
-        results[thread_id] = query_results
+        return query_results
+
+    def _article_dump(self, page, page_size):
+        return self.cli.get_article_dumps(page, page_size)
 
     def _querysearch(self, query_string, cb=None):
-        total_articles = self.cli.get_article_dumps(0, 0)["totalCount"]
-        page_size = 50
-        num_threads = (total_articles // page_size) + 1
-
-        results = [None] * num_threads
-        threads = [
-            Thread(target=self.query_search_articles_range, args=(query_string, page, page_size, results, page - 1)) for
-            page in range(1, num_threads + 1)]
-        for t in threads:
-            t.start()
-
+        dump = self.cli.get_entire_dump("article", 100)
         result = []
-        for thread_nr, t in enumerate(threads):
-            t.join()
-            if results[thread_nr] is not None:
-                for res, article in results[thread_nr]:
-                    if len(res) < 1:
-                        continue
+        for r, article in self.query_search_articles_range(query_string, dump):
+            if len(r) < 1:
+                continue
 
-                    result += [(article, res)]
-                    if cb:
-                        cb(article, res)
+            result += [(article, r)]
+            if cb:
+                cb(article, r)
         return result
