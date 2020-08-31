@@ -1,6 +1,6 @@
 provider "aws" {
   version = "2.70.0"
-  region = "eu-west-1"
+  region  = "eu-west-1"
 }
 
 provider "helm" {
@@ -28,7 +28,7 @@ locals {
 
   create_dns_records = var.ingress_domain_name != ""
 
-  enable_linkerd     = var.enable_linkerd
+  enable_linkerd = var.enable_linkerd
 
   user_data_path = "../../scripts/cloudinit_instance.sh"
 
