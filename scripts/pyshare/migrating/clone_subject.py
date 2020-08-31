@@ -220,7 +220,7 @@ class CloneSubject(MigrateCommand):
             created_resource_id = get_id_from_response(created_resource)
             update_translations(created_resource_id, translations, self.tax_cli.put_resource_translation)
 
-            topic_connection['resourceid'] = created_resource_id
+            topic_connection['resourceId'] = created_resource_id
             self.tax_cli.connect_topic_resource(topic_connection)
             self.tax_cli.update_resource_metadata(created_resource_id, existing_resource.get("metadata"))
 
@@ -258,6 +258,7 @@ class CloneSubject(MigrateCommand):
             if res.status_code not in range(200, 300):
                 error_message(
                     f"Something went wrong when cloning '{content_uri}' got {res.status_code} with '{res.text}'")
+                return None
             new_id = res.json().get('id')
             new_uri = f"urn:article:{new_id}"
 
@@ -268,6 +269,7 @@ class CloneSubject(MigrateCommand):
             if res.status_code not in range(200, 300):
                 error_message(
                     f"Something went wrong when cloning '{content_uri}' got {res.status_code} with '{res.text}'")
+                return None
             new_id = res.json().get('id')
             new_uri = f"urn:learningpath:{new_id}"
             milestone_message(f"Cloned learningpath '{content_uri}' to '{new_uri}'...")
