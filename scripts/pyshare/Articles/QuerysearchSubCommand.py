@@ -27,15 +27,12 @@ class QuerysearchSubCommand(SubCommand):
         parser.add_argument("-v", "--verbose", action="store_true", help="Be more verbose")
         parser.add_argument("-d", "--drafts", action="store_true",
                             help="Use draft-api instead of article-api when fetching embeds")
-        parser.add_argument("query_string", default="",
-                            help="A beautifulsoup query string. F.ex: \"embed[data-resource='footnote']\". For documentation, see: https://www.crummy.com/software/BeautifulSoup/bs4/doc/#css-selectors")
 
     def __init__(self, args):
         super().__init__(args)
 
         self.env = args.environment
         self.subject_id = args.subject_id
-        self.query_string = args.query_string
         self.cli = DraftApiInternClient(self.env) if args.drafts else ArticleApiInternClient(self.env)
         self.verbose = args.verbose
 
