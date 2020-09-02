@@ -168,7 +168,7 @@ class InternApiClientBase(ApiClientWithAuth):
         seen_ids = set()
         unique = [seen_ids.add(x['id']) or x for x in flattened if not x['id'] in seen_ids]
 
-        if len(unique) != total_count:
+        if len(unique) < total_count:
             warning_message(
                 f"Number of fetched {content_type}'s ({len(unique)}) does not match total count of initial request ({total_count})")
             return None
