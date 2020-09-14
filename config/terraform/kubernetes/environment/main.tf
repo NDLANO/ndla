@@ -3,18 +3,31 @@ provider "aws" {
   region  = "eu-west-1"
 }
 
+data "aws_eks_cluster" "cluster" {
+  name = module.eks.cluster_id
+}
+
+data "aws_eks_cluster_auth" "cluster" {
+  name = module.eks.cluster_id
+}
+
 provider "helm" {
   version = "1.0.0"
   kubernetes {
-    config_path    = "${path.root}/kubeconfig_${var.env_name}-eks-cluster"
-    config_context = var.env_name
+    host                   = data.aws_eks_cluster.cluster.endpoint
+    cluster_ca_certificate = base64decode(data.aws_eks_cluster.cluster.certificate_authority.0.data)
+    token                  = data.aws_eks_cluster_auth.cluster.token
+    load_config_file       = false
   }
 }
 
+
 provider "kubernetes" {
   version        = "1.11.1"
-  config_path    = "${path.root}/kubeconfig_${var.env_name}-eks-cluster"
-  config_context = var.env_name
+  host                   = data.aws_eks_cluster.cluster.endpoint
+  cluster_ca_certificate = base64decode(data.aws_eks_cluster.cluster.certificate_authority.0.data)
+  token                  = data.aws_eks_cluster_auth.cluster.token
+  load_config_file       = false
 }
 
 locals {
@@ -143,9 +156,9 @@ module "vpc" {
 
 module "eks" {
   source  = "terraform-aws-modules/eks/aws"
-  version = "7.0.1"
+  version = "12.2.0"
 
-  cluster_version = "1.14"
+  cluster_version = "1.15"
 
   cluster_name    = local.cluster_name
   kubeconfig_name = var.env_name

@@ -7,7 +7,7 @@ resource "helm_release" "spot-rescheduler" {
   version    = "0.4.2"
 }
 
-// Gracefully drain nodes when workers recieve spot termination warnings
+// Gracefully drain nodes when workers receive spot termination warnings
 resource "helm_release" "spot-termination-handler" {
   name       = "spot-termination-handler"
   repository = local.helm_repositories.stable.url

@@ -29,7 +29,7 @@ resource "helm_release" "helm-es-np" {
 
   set {
     name  = "imageTag"
-    value = "602e501"
+    value = "d63726c"
   }
 
   set {
