@@ -12,7 +12,7 @@ data "aws_eks_cluster_auth" "cluster" {
 }
 
 provider "helm" {
-  version = "1.0.0"
+  version = "1.3.0"
   kubernetes {
     host                   = data.aws_eks_cluster.cluster.endpoint
     cluster_ca_certificate = base64decode(data.aws_eks_cluster.cluster.certificate_authority.0.data)
@@ -23,7 +23,7 @@ provider "helm" {
 
 
 provider "kubernetes" {
-  version        = "1.11.1"
+  version                = "1.11.1"
   host                   = data.aws_eks_cluster.cluster.endpoint
   cluster_ca_certificate = base64decode(data.aws_eks_cluster.cluster.certificate_authority.0.data)
   token                  = data.aws_eks_cluster_auth.cluster.token
