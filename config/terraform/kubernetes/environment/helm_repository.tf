@@ -18,6 +18,10 @@ locals {
       url = "https://helm.elastic.co"
     }
 
+    jetstack = {
+      url = "https://charts.jetstack.io"
+    }
+
     ndla-charts = {
       url      = "https://charts.test.api.ndla.no"
       username = local.repo_username
