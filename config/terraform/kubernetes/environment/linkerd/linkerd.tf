@@ -65,7 +65,7 @@ resource "helm_release" "linkerd-dashboard-ingress" {
   repository_username = var.repositories.ndla-charts.username
   repository_password = var.repositories.ndla-charts.password
 
-  version = "0.0.16"
+  version = "0.0.17"
 
   set {
     name = "env"
