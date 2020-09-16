@@ -52,7 +52,7 @@ resource "helm_release" "cluster-issuer" {
 }
 
 locals {
-  letsencrypt_env = "staging" # TODO: prod
+  letsencrypt_env = "prod"
   ingressReplicaCount = var.env_name == "test" ? "2" : "10"
 }
 
@@ -62,6 +62,8 @@ resource "helm_release" "ndla-ingress" {
   repository = local.helm_repositories.ndla-charts.url
   repository_username = local.helm_repositories.ndla-charts.username
   repository_password = local.helm_repositories.ndla-charts.password
+
+  version = "0.0.22"
 
   set {
     name = "env"
