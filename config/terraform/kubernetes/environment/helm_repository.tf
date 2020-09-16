@@ -10,6 +10,10 @@ locals {
       url = "https://kubernetes-charts.storage.googleapis.com"
     }
 
+    incubator = {
+      url = "https://kubernetes-charts-incubator.storage.googleapis.com"
+    }
+
     autoscaler = {
       url = "https://kubernetes.github.io/autoscaler"
     }
