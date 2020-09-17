@@ -119,7 +119,7 @@ resource "aws_iam_service_linked_role" "es" {
 
 module "vpc" {
   source  = "terraform-aws-modules/vpc/aws"
-  version = "2.18.0"
+  version = "2.51.0"
 
   name = local.vpc_name
   cidr = "10.1.0.0/16"
@@ -158,7 +158,7 @@ module "eks" {
   source  = "terraform-aws-modules/eks/aws"
   version = "12.2.0"
 
-  cluster_version = "1.15"
+  cluster_version = "1.16"
 
   cluster_name    = local.cluster_name
   kubeconfig_name = var.env_name
@@ -182,7 +182,8 @@ module "eks" {
       autoscaling_enabled   = true
       protect_from_scale_in = true
       key_name              = aws_key_pair.worker_node_key_pair.key_name
-      kubelet_extra_args    = "--node-labels=node-role.kubernetes.io/worker=true --register-with-taints=node-role.kubernetes.io/worker=true:PreferNoSchedule,custom/worker-ready=true ${var.additional_kubelet_extra_args}"
+      subnets               = module.vpc.private_subnets
+      kubelet_extra_args    = "--node-labels=node.kubernetes.io/worker=true --register-with-taints=node.kubernetes.io/worker=true:PreferNoSchedule,custom/worker-ready=true ${var.additional_kubelet_extra_args}"
     }
   ]
 
@@ -198,7 +199,8 @@ module "eks" {
       protect_from_scale_in   = true
       key_name                = aws_key_pair.worker_node_key_pair.key_name
       max_spot_price          = var.spot_price
-      kubelet_extra_args      = "--node-labels=kubernetes.io/lifecycle=spot,node-role.kubernetes.io/spot-worker=true,custom/worker-ready=true ${var.additional_kubelet_extra_args}"
+      subnets                 = module.vpc.private_subnets
+      kubelet_extra_args      = "--node-labels=node.kubernetes.io/lifecycle=spot,node.kubernetes.io/spot-worker=true,custom/worker-ready=true ${var.additional_kubelet_extra_args}"
     }
   ]
 }

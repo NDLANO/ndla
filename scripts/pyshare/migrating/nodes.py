@@ -97,10 +97,10 @@ class ReplaceK8sNodes(MigrateCommand):
                 if instance.state == 'running' and instance.tags.get('Environment', 'Unknown') == self.env:
                     node = self.node_names.get(instance.dns_name, {})
                     labels = node.get('metadata', {}).get('labels', {})
-                    spot = True if labels.get('kubernetes.io/lifecycle') == 'spot' else False
+                    spot = True if labels.get('node.kubernetes.io/lifecycle') == 'spot' else False
                     spotcolor = "green" if spot else "red"
                     roles = [key.split('/')[-1] for key, val in labels.items() if
-                             key.startswith("node-role.kubernetes.io") and val == "true"]
+                             key.startswith("node.kubernetes.io") and val == "true"]
                     kubeVersion = node.get('status', {}).get('nodeInfo', {}).get('kubeletVersion', 'UNKNOWN')
 
                     info_message(
