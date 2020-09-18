@@ -19,10 +19,10 @@ resource "helm_release" "spot-termination-handler" {
 // Scale cluster nodes automatically
 resource "helm_release" "cluster-autoscaler" {
   name       = "cluster-autoscaler"
-  repository = local.helm_repositories.stable.url
-  chart      = "cluster-autoscaler"
+  repository = local.helm_repositories.autoscaler.url
+  chart      = "cluster-autoscaler-chart"
   namespace  = "kube-system"
-  version    = "7.0.0"
+  version    = "1.0.3"
 
   values = [
     file("${path.module}/cluster-autoscaler-values.yaml")
@@ -35,7 +35,7 @@ resource "helm_release" "cluster-autoscaler" {
 
   set {
     name  = "image.tag"
-    value = "v1.16.0"
+    value = "v1.17.3"
   }
 
   set {
