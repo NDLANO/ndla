@@ -16,9 +16,11 @@ resource "aws_iam_policy" "k8s_worker_policy" {
         "cloudwatch:DescribeAlarms",
         "autoscaling:DescribeAutoScalingGroups",
         "autoscaling:DescribeAutoScalingInstances",
+        "autoscaling:DescribeLaunchConfigurations",
         "autoscaling:DescribeTags",
         "autoscaling:SetDesiredCapacity",
         "autoscaling:TerminateInstanceInAutoScalingGroup",
+        "ec2:DescribeLaunchTemplateVersions",
         "route53:GetChange",
         "route53:ChangeResourceRecordSets",
         "route53:ListHostedZonesByName"

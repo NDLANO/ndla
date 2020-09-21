@@ -3,18 +3,31 @@ provider "aws" {
   region  = "eu-west-1"
 }
 
+data "aws_eks_cluster" "cluster" {
+  name = module.eks.cluster_id
+}
+
+data "aws_eks_cluster_auth" "cluster" {
+  name = module.eks.cluster_id
+}
+
 provider "helm" {
-  version = "1.0.0"
+  version = "1.3.0"
   kubernetes {
-    config_path    = "${path.root}/kubeconfig_${var.env_name}-eks-cluster"
-    config_context = var.env_name
+    host                   = data.aws_eks_cluster.cluster.endpoint
+    cluster_ca_certificate = base64decode(data.aws_eks_cluster.cluster.certificate_authority.0.data)
+    token                  = data.aws_eks_cluster_auth.cluster.token
+    load_config_file       = false
   }
 }
 
+
 provider "kubernetes" {
-  version        = "1.11.1"
-  config_path    = "${path.root}/kubeconfig_${var.env_name}-eks-cluster"
-  config_context = var.env_name
+  version                = "1.11.1"
+  host                   = data.aws_eks_cluster.cluster.endpoint
+  cluster_ca_certificate = base64decode(data.aws_eks_cluster.cluster.certificate_authority.0.data)
+  token                  = data.aws_eks_cluster_auth.cluster.token
+  load_config_file       = false
 }
 
 locals {
@@ -106,7 +119,7 @@ resource "aws_iam_service_linked_role" "es" {
 
 module "vpc" {
   source  = "terraform-aws-modules/vpc/aws"
-  version = "2.18.0"
+  version = "2.51.0"
 
   name = local.vpc_name
   cidr = "10.1.0.0/16"
@@ -143,15 +156,17 @@ module "vpc" {
 
 module "eks" {
   source  = "terraform-aws-modules/eks/aws"
-  version = "7.0.1"
+  version = "12.2.0"
 
-  cluster_version = "1.14"
+  cluster_version = "1.17"
 
   cluster_name    = local.cluster_name
   kubeconfig_name = var.env_name
   subnets         = concat(module.vpc.private_subnets, module.vpc.public_subnets)
   tags = {
     Environment = var.env_name
+    "k8s.io/cluster-autoscaler/enabled" = "true"
+    "k8s.io/cluster-autoscaler/${local.cluster_name}" = "enabled"
   }
   vpc_id = module.vpc.vpc_id
 
@@ -169,7 +184,12 @@ module "eks" {
       autoscaling_enabled   = true
       protect_from_scale_in = true
       key_name              = aws_key_pair.worker_node_key_pair.key_name
-      kubelet_extra_args    = "--node-labels=node-role.kubernetes.io/worker=true --register-with-taints=node-role.kubernetes.io/worker=true:PreferNoSchedule,custom/worker-ready=true ${var.additional_kubelet_extra_args}"
+      subnets               = module.vpc.private_subnets
+      kubelet_extra_args    = join(" ", [
+        "--node-labels=node.kubernetes.io/worker=true",
+        "--register-with-taints=node.kubernetes.io/worker=true:PreferNoSchedule,custom/worker-ready=true",
+        var.additional_kubelet_extra_args
+      ])
     }
   ]
 
@@ -185,7 +205,11 @@ module "eks" {
       protect_from_scale_in   = true
       key_name                = aws_key_pair.worker_node_key_pair.key_name
       max_spot_price          = var.spot_price
-      kubelet_extra_args      = "--node-labels=kubernetes.io/lifecycle=spot,node-role.kubernetes.io/spot-worker=true,custom/worker-ready=true ${var.additional_kubelet_extra_args}"
+      subnets                 = module.vpc.private_subnets
+      kubelet_extra_args      = join(" ", [
+        "--node-labels=node.kubernetes.io/lifecycle=spot,node.kubernetes.io/spot-worker=true,custom/worker-ready=true",
+        var.additional_kubelet_extra_args
+      ])
     }
   ]
 }

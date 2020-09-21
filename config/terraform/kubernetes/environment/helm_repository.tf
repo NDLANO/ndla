@@ -10,8 +10,20 @@ locals {
       url = "https://kubernetes-charts.storage.googleapis.com"
     }
 
+    incubator = {
+      url = "https://kubernetes-charts-incubator.storage.googleapis.com"
+    }
+
+    autoscaler = {
+      url = "https://kubernetes.github.io/autoscaler"
+    }
+
     elastic = {
       url = "https://helm.elastic.co"
+    }
+
+    jetstack = {
+      url = "https://charts.jetstack.io"
     }
 
     ndla-charts = {

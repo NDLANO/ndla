@@ -4,25 +4,25 @@ resource "helm_release" "spot-rescheduler" {
   repository = local.helm_repositories.stable.url
   chart      = "k8s-spot-rescheduler"
   namespace  = "kube-system"
-  version    = "0.4.2"
+  version    = "0.4.4"
 }
 
-// Gracefully drain nodes when workers recieve spot termination warnings
+// Gracefully drain nodes when workers receive spot termination warnings
 resource "helm_release" "spot-termination-handler" {
   name       = "spot-termination-handler"
   repository = local.helm_repositories.stable.url
   chart      = "k8s-spot-termination-handler"
   namespace  = "kube-system"
-  version    = "1.4.3"
+  version    = "1.4.9"
 }
 
 // Scale cluster nodes automatically
 resource "helm_release" "cluster-autoscaler" {
   name       = "cluster-autoscaler"
-  repository = local.helm_repositories.stable.url
-  chart      = "cluster-autoscaler"
+  repository = local.helm_repositories.autoscaler.url
+  chart      = "cluster-autoscaler-chart"
   namespace  = "kube-system"
-  version    = "3.2.0"
+  version    = "1.0.3"
 
   values = [
     file("${path.module}/cluster-autoscaler-values.yaml")
@@ -35,7 +35,7 @@ resource "helm_release" "cluster-autoscaler" {
 
   set {
     name  = "image.tag"
-    value = "v1.16.0"
+    value = "v1.17.3"
   }
 
   set {
@@ -61,5 +61,17 @@ resource "kubernetes_config_map" "autoscaler-expander-map" {
 10:
   - .*ondemandscalinggroup.*
 PRI
+  }
+}
+
+resource "helm_release" "metrics-server" {
+  name = "metrics-server"
+  repository = local.helm_repositories.stable.url
+  chart = "metrics-server"
+  version = "2.11.2"
+
+  set {
+    name = "args"
+    value = "{--kubelet-preferred-address-types=InternalIP}" #  Wrapped in {} for making array
   }
 }

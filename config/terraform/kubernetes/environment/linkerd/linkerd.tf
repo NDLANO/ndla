@@ -30,29 +30,37 @@ resource "helm_release" "linkerd-install" {
   ]
 }
 
-resource "helm_release" "linkerd-dashboard" {
-  count = var.enabled == true ? 1 : 0
-  name  = "dashboard-ingress"
-  chart = "linkerd-dashboard-ingress"
-
-  namespace = "linkerd"
-
-  version = "0.0.15"
-
-  repository          = var.repositories.ndla-charts.url
-  repository_username = var.repositories.ndla-charts.username
-  repository_password = var.repositories.ndla-charts.password
-
-  set {
-    name  = "env"
-    value = var.env_name
-  }
-}
-
 data "kubernetes_service" "dashboard_service" {
   count = var.enabled == true ? 1 : 0
   metadata {
-    name      = "dashboard-ingress-nginx-ingress-controller"
+    name      = "linkerd-dashingress-nginx-ingress-controller"
     namespace = "linkerd"
+  }
+}
+
+resource "helm_release" "linkerd-dashboard-ingress" {
+  count = var.enabled == true ? 1 : 0
+  chart = "linkerd-dashboard-ingress"
+  name = "linkerd-dashingress"
+  namespace = "linkerd"
+  repository = var.repositories.ndla-charts.url
+  repository_username = var.repositories.ndla-charts.username
+  repository_password = var.repositories.ndla-charts.password
+
+  version = "0.0.17"
+
+  set {
+    name = "env"
+    value = var.env_name
+  }
+
+  set {
+    name = "secretName"
+    value = "linkerd-dashboard-certificate"
+  }
+
+  set {
+    name = "clusterIssuerName"
+    value = "letsencrypt-prod-cluster-issuer"
   }
 }
