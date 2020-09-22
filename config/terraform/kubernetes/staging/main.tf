@@ -2,7 +2,7 @@ locals {
   env_name            = "staging"
   aws_region          = "eu-west-1"
   domain_name         = "${local.env_name}.api.ndla.no"
-  ingress_domain_name = "af2a8837c0c3311ea9feb0a4dba3b87b-2028501238.eu-west-1.elb.amazonaws.com"
+  ingress_domain_name = "af3226be8af9b4fa4a8381f93ad0772f-21604198.eu-west-1.elb.amazonaws.com"
 
   spot_price = "0.282"
   instance_type_list = [
