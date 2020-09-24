@@ -1,4 +1,4 @@
-from locust import HttpLocust, TaskSet
+from locust import HttpLocust, TaskSet, between
 import random
 import string
 import os
@@ -61,14 +61,44 @@ def search_with_write_lapsed(l):
     ) as response:
         write_res_log(response)
 
+def image_search_with_write_lapsed(l):
+    q = "ViErEnApeKatt"
+    with l.client.get(
+            "/image-api/v2/images/?query={}".format(q),
+            headers={"Cache-control": "no-cache"},
+            catch_response=True
+    ) as response:
+        write_res_log(response)
+
+def imagemeta_fetching_with_write_lapsed(l):
+    id_to_fetch = 10445
+    with l.client.get(
+            f"/image-api/v2/images/{id_to_fetch}",
+            headers={"Cache-control": "no-cache"},
+            catch_response=True
+    ) as response:
+        write_res_log(response)
+
+def image_fetching_with_write_lapsed(l):
+    id_to_fetch = 10445
+    with l.client.get(
+            f"/image-api/raw/id/{id_to_fetch}?width=400",
+            headers={"Cache-control": "no-cache"},
+            catch_response=True
+    ) as response:
+        write_res_log(response)
+
 
 class UserBehavior(TaskSet):
     tasks = {
-        index: 3,
-        get_article: 2,
-        search: 1,
-        searchapi: 1,
-        search_with_write_lapsed: 0
+        index: 0,
+        get_article: 0,
+        search: 0,
+        searchapi: 0,
+        search_with_write_lapsed: 0,
+        image_search_with_write_lapsed: 1,
+        image_fetching_with_write_lapsed: 1,
+        imagemeta_fetching_with_write_lapsed: 1
     }
 
     def on_start(self):
@@ -83,5 +113,4 @@ class UserBehavior(TaskSet):
 class WebsiteUser(HttpLocust):
     host = api_domain
     task_set = UserBehavior
-    min_wait = 0
-    max_wait = 1
+    wait_time = between(0, 1)
