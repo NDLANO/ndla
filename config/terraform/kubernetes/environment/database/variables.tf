@@ -110,12 +110,12 @@ variable "swap_usage_threshold" {
 
 variable "apply_immediately" {
   type = bool
-  default = true
+  default = false
   description = "Specifies whether any database modifications are applied immediately, or during the next maintenance window"
 }
 
 variable "allow_major_version_upgrade" {
   type = bool
-  default = true
+  default = false
   description = "Indicates that major version upgrades are allowed."
 }
