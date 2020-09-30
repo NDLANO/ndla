@@ -27,19 +27,19 @@ variable "multi_az" {
 variable "major_engine_version" {
   type        = string
   description = "The major database engine version"
-  default     = "11"
+  default     = "12"
 }
 
 variable "engine_version" {
   type        = string
   description = "The database engine version"
-  default     = "11.1"
+  default     = "12.4"
 }
 
 variable "db_family" {
   type        = string
   description = "The family of the DB parameter group"
-  default     = "postgres11"
+  default     = "postgres12"
 }
 
 variable "instance_class" {
