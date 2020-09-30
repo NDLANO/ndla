@@ -18,6 +18,11 @@ variable "subnet_ids" {
   description = "A list of VPC subnet ids"
 }
 
+variable "multi_az" {
+  type        = bool
+  description = "Whether or not the rds deployment should be multi-az or not"
+  default     = false
+}
 
 variable "major_engine_version" {
   type        = string
@@ -101,4 +106,16 @@ variable "swap_usage_threshold" {
   default     = 256000000
 
   # 256 Megabyte in Byte
+}
+
+variable "apply_immediately" {
+  type = bool
+  default = false
+  description = "Specifies whether any database modifications are applied immediately, or during the next maintenance window"
+}
+
+variable "allow_major_version_upgrade" {
+  type = bool
+  default = false
+  description = "Indicates that major version upgrades are allowed."
 }

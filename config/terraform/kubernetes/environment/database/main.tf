@@ -10,7 +10,7 @@ resource "random_string" "password" {
 
 module "db" {
   source  = "terraform-aws-modules/rds/aws"
-  version = "2.2.0"
+  version = "2.18.0"
 
   name       = "data_${var.env_name}_${replace(var.name, "-", "_")}_ndla"
   identifier = "${var.env_name}-${var.name}-rds"
@@ -20,8 +20,14 @@ module "db" {
   instance_class    = var.instance_class
   allocated_storage = 8
 
+  multi_az = var.multi_az
+
   username = "data_master"
   password = random_string.password.result
+
+  apply_immediately = var.apply_immediately
+  allow_major_version_upgrade = var.allow_major_version_upgrade
+
 
   port = "5432"
 

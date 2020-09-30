@@ -4,6 +4,13 @@ module "learningpath-api-postgres" {
   name     = "learningpath-api"
   env_name = var.env_name
 
+  multi_az = true
+  allow_major_version_upgrade = true
+  apply_immediately = true
+  engine_version = "11.1"
+  major_engine_version = "11"
+  db_family = "postgres11"
+
   subnet_ids        = module.vpc.private_subnets
   security_group_id = module.eks.worker_security_group_id
 
