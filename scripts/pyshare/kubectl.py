@@ -7,8 +7,10 @@ import time
 import traceback
 import socket
 import os
+import tabulate
 import glob
 import re
+import subprocess
 from .ndla_boto3 import AWSClient
 from time import sleep
 from subprocess import Popen, PIPE
@@ -23,6 +25,12 @@ def get_config_env(env):
     return {**os.environ, "KUBECONFIG": ":".join(config_paths)}
 
 
+def format_pod_list(pods):
+    headers = ["#"] + list(pods[0].keys())
+    rows = [[num] + list(pod.values()) for num, pod in enumerate(pods)]
+    return tabulate.tabulate(rows, headers, tablefmt="plain")
+
+
 class Kubectl(object):
     def __init__(self, context, verbose=False):
         self.context = context
@@ -33,12 +41,12 @@ class Kubectl(object):
         cmd = "{kubectl} {args}".format(kubectl=self.kubectl_cmd, args=args_string)
         return shlex.split(cmd)
 
-    def _execute_command(self, cmd, stdout=PIPE, stderr=None):
+    def _execute_command(self, cmd, stdout=PIPE, stderr=None, shell=False):
         if self.verbose:
             print("'{}'".format("' '".join(cmd)))
 
         env_dict = get_config_env(self.context)
-        p = Popen(cmd, stdout=stdout, stderr=stderr, env=env_dict)
+        p = Popen(cmd, stdout=stdout, stderr=stderr, env=env_dict, shell=shell)
         return p
 
     def run(self, pod_name, image_name, command):
@@ -189,6 +197,11 @@ class Pods(Kubectl):
             ret.append(entry)
 
         return ret
+
+    def exec(self, pod_name, command='sh'):
+        cmd = self._build_command(f"exec -it {pod_name} -- {command}")
+        p = subprocess.call(cmd)
+        return p
 
     def delete(self, pod_name, wait_for_termination=True):
         cmd = self._build_command("delete pod {}".format(pod_name))

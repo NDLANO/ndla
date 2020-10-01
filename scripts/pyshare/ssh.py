@@ -7,6 +7,8 @@ from subprocess import call
 
 from .ndla_utils import env_folders, autocomplete, get_selection, check_deploy_branch
 from .ssh_utils import get_servers, find_jumpserver, build_ssh_into_component_server_command, format_server_list
+from .ndla_utils import settings
+from .kubectl import Pods, format_pod_list
 
 
 def main(args):
@@ -31,38 +33,23 @@ def main(args):
                         help="Specifies that the given port on the local (client) host is to be forwarded to the given host and port on the remote side (equivalent to ssh -L).")
     args = parser.parse_args()
 
-    servers = get_servers(args.environment, args.force_update)
+    if args.environment == settings.local_environment:
+        print("Only for remote servers. Use docker ps to get local servers.")
+        return
 
-    # Find the jumpserver entry, exit if not found
-    jumpserver = find_jumpserver(servers)
-    if not jumpserver:
-        print("Could not find jumpserver for environment %s" % (args.environment))
-        return 1
-
-    if not args.listen:
-        extra_params = []
-    else:
-        extra_params = []
-        list(map(lambda x: extra_params.extend(["-L", x]), args.listen))
-
-    if args.jumpserver:
-        return call(["ssh"] + extra_params + ["ndla@{}".format(jumpserver["public_ip"])])
+    cli = Pods(args.environment)
+    pods = cli.get()
 
     # Only display relevant services (if service_name is set)
     if args.service_name:
-        servers = [x for x in servers if args.service_name in x["name"]]
+        pods = [x for x in pods if args.service_name in x["name"]]
+    print(format_pod_list(pods))
 
-    if args.random:
-        selection = randint(0, len(servers) - 1)
-    else:
-        print(format_server_list(servers))
-        selection = get_selection("Select server", 0, len(servers) - 1)
+    selection = get_selection("Select pod", 0, len(pods) - 1)
 
-    print("Selected", servers[selection])
-    return call(build_ssh_into_component_server_command(jumpserver["public_ip"],
-                                                        servers[selection]["private_ip"],
-                                                        extra_params))
-
+    print("Selected", pods[selection].get('name'))
+    print("Use ctrl-d (or `exit`) to terminate shell...")
+    cli.exec(pods[selection].get('name'), command='sh')
 
 if __name__ == "__main__":
     sys.exit(main(args))
