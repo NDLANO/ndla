@@ -1,34 +1,12 @@
 #!/usr/bin/env python
 
 import argparse
-import requests
+import random
 import sys
 
 from . import ndla_settings as settings
-from .ndla_boto3 import AWSClient
-from .ndla_utils import milestone_message, error_message, env_folders, autocomplete, get_selection, check_deploy_branch
-from .ssh_utils import get_servers, format_server_list
-from .ssh_utils import NDLASSHTunnel
-
-
-def setup_tunnel(env_name, server, server_number):
-    milestone_message("Setting up tunnel to server {} at {} for environment {}".format(server["name"], server["private_ip"], env_name))
-
-    with AWSClient(env_name):
-        try:
-            with NDLASSHTunnel(env_name, server["name"], "localhost", 80, server_number) as tunnel:
-                print("Open browser at address http://{}:{}/monitoring to view javamelody data.".format(tunnel.local_bind_address, tunnel.local_bind_port))
-                print("Use ctrl-c to disconnect tunnel.")
-                tunnel.process.wait()
-
-        except requests.exceptions.Timeout:
-            error_message('Connection to server timed out')
-            raise
-        except requests.exceptions.ConnectionError:
-            error_message('Failed to reach server')
-            raise
-        except:
-            milestone_message('Closed tunnel to remote server.')
+from .kubectl import Pods, format_pod_list
+from .ndla_utils import env_folders, autocomplete, get_selection, check_deploy_branch
 
 
 def main(args):
@@ -54,18 +32,27 @@ def main(args):
         print("Only for remote servers. Use docker ps to get local servers.")
         return
 
-    servers = get_servers(args.environment, args.force_update)
+    cli = Pods(args.environment)
+    pods = cli.get()
 
     # Only display relevant services (if service_name is set)
     if args.service_name:
-        servers = [x for x in servers if args.service_name in x["name"]]
+        pods = [x for x in pods if args.service_name in x["name"]]
+    print(format_pod_list(pods))
 
-    print(format_server_list(servers))
-    selection = get_selection("Select server", 0, len(servers) - 1)
+    selection = get_selection("Select pod", 0, len(pods) - 1)
 
-    print("Selected", servers[selection])
-    setup_tunnel(args.environment, servers[selection], servers[selection] in enumerate(servers))
+    print("Selected", pods[selection].get('name'))
 
+    local_port = random.randint(20000, 40000)
+
+    tunnel_process = cli.port_forward(local_port, pods[selection].get('name'), 80)
+    print("Open browser at address http://{}:{}/monitoring to view javamelody data.".format("localhost", local_port))
+    print("Use ctrl-c to disconnect tunnel.")
+    try:
+        tunnel_process.wait()
+    except KeyboardInterrupt:
+        print("Closed tunnel...")
 
 if __name__ == "__main__":
     main(sys.argv[1:])
