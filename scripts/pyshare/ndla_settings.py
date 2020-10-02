@@ -80,7 +80,7 @@ pact_broker_writeusername = "KNRXVuMCUhmoyRJcvISSI9ker5uTIDHk"
 pact_broker_writepassword = "***REMOVED***"
 github_token_for_travis_release = "***REMOVED***"
 
-travis_api_token = "***REMOVED***"  # Travis-CI token for ndla_at_knowit github user.
+travis_api_token = "***REMOVED***"
 travis_aws_release_client_id = "***REMOVED***"
 travis_aws_release_client_secret = "***REMOVED***"
 

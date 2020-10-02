@@ -26,7 +26,7 @@ class Webhooks(PactCommand):
             }],
             "request": {
                 "method": "POST",
-                "url": "https://api.travis-ci.org/repo/NDLANO%2F${pactbroker.providerName}/requests",
+                "url": "https://api.travis-ci.com/repo/NDLANO%2F${pactbroker.providerName}/requests",
                 "headers": {
                     "Content-Type": "application/json",
                     "Accept": "application/json",
