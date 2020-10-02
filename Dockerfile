@@ -67,7 +67,7 @@ RUN curl -L https://github.com/linkerd/linkerd2/releases/download/stable-2.6.0/l
 COPY ./config/sbt_credentials_plugin /root/.sbt/1.0/plugins/credentials.sbt
 COPY ./config/sbt_credentials /root/.sbt/.credentials
 COPY ./config/sbt_repositories /root/.sbt/repositories
-RUN curl -L https://piccolo.link/sbt-1.2.8.tgz > /opt/sbt.tgz && \
+RUN curl -L https://github.com/sbt/sbt/releases/download/v1.2.8/sbt-1.2.8.tgz > /opt/sbt.tgz && \
     tar xvf /opt/sbt.tgz -C /opt/ && \
     rm -rf /opt/sbt.tgz
 ENV PATH="/opt/sbt/bin:${PATH}"
