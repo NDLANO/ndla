@@ -8,7 +8,7 @@ from .PactCommand import PactCommand
 from .. import ndla_settings as settings
 from ..ndla_utils import warning_message, info_message, milestone_message, error_message
 
-TRAVIS_API_HOST = "https://api.travis-ci.org"
+TRAVIS_API_HOST = "https://api.travis-ci.com"
 
 travis_secrets = {
     "TRAVIS_RELEASE_GITHUB_TOKEN": settings.github_token_for_travis_release,
