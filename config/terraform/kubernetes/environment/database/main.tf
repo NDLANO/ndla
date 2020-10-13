@@ -25,7 +25,7 @@ module "db" {
   username = "data_master"
   password = random_string.password.result
 
-  apply_immediately = var.apply_immediately
+  apply_immediately           = var.apply_immediately
   allow_major_version_upgrade = var.allow_major_version_upgrade
 
 

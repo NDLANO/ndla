@@ -32,7 +32,7 @@ module "prod" {
   aws_region = local.aws_region
 
   db_components = {
-    article_api_instance_type = "db.t3.micro"
+    draft_api_instance_type   = "db.t3.small"
   }
 
   keep_old_elasticsearch = false

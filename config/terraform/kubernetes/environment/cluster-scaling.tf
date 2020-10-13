@@ -65,13 +65,13 @@ PRI
 }
 
 resource "helm_release" "metrics-server" {
-  name = "metrics-server"
+  name       = "metrics-server"
   repository = local.helm_repositories.stable.url
-  chart = "metrics-server"
-  version = "2.11.2"
+  chart      = "metrics-server"
+  version    = "2.11.2"
 
   set {
-    name = "args"
+    name  = "args"
     value = "{--kubelet-preferred-address-types=InternalIP}" #  Wrapped in {} for making array
   }
 }
