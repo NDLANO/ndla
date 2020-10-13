@@ -164,8 +164,8 @@ module "eks" {
   kubeconfig_name = var.env_name
   subnets         = concat(module.vpc.private_subnets, module.vpc.public_subnets)
   tags = {
-    Environment = var.env_name
-    "k8s.io/cluster-autoscaler/enabled" = "true"
+    Environment                                       = var.env_name
+    "k8s.io/cluster-autoscaler/enabled"               = "true"
     "k8s.io/cluster-autoscaler/${local.cluster_name}" = "enabled"
   }
   vpc_id = module.vpc.vpc_id
@@ -185,7 +185,7 @@ module "eks" {
       protect_from_scale_in = true
       key_name              = aws_key_pair.worker_node_key_pair.key_name
       subnets               = module.vpc.private_subnets
-      kubelet_extra_args    = join(" ", [
+      kubelet_extra_args = join(" ", [
         "--node-labels=node.kubernetes.io/worker=true",
         "--register-with-taints=node.kubernetes.io/worker=true:PreferNoSchedule,custom/worker-ready=true",
         var.additional_kubelet_extra_args
@@ -206,7 +206,7 @@ module "eks" {
       key_name                = aws_key_pair.worker_node_key_pair.key_name
       max_spot_price          = var.spot_price
       subnets                 = module.vpc.private_subnets
-      kubelet_extra_args      = join(" ", [
+      kubelet_extra_args = join(" ", [
         "--node-labels=node.kubernetes.io/lifecycle=spot,node.kubernetes.io/spot-worker=true,custom/worker-ready=true",
         var.additional_kubelet_extra_args
       ])

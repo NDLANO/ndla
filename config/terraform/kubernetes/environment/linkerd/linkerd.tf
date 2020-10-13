@@ -39,28 +39,28 @@ data "kubernetes_service" "dashboard_service" {
 }
 
 resource "helm_release" "linkerd-dashboard-ingress" {
-  count = var.enabled == true ? 1 : 0
-  chart = "linkerd-dashboard-ingress"
-  name = "linkerd-dashingress"
-  namespace = "linkerd"
-  repository = var.repositories.ndla-charts.url
+  count               = var.enabled == true ? 1 : 0
+  chart               = "linkerd-dashboard-ingress"
+  name                = "linkerd-dashingress"
+  namespace           = "linkerd"
+  repository          = var.repositories.ndla-charts.url
   repository_username = var.repositories.ndla-charts.username
   repository_password = var.repositories.ndla-charts.password
 
   version = "0.0.17"
 
   set {
-    name = "env"
+    name  = "env"
     value = var.env_name
   }
 
   set {
-    name = "secretName"
+    name  = "secretName"
     value = "linkerd-dashboard-certificate"
   }
 
   set {
-    name = "clusterIssuerName"
+    name  = "clusterIssuerName"
     value = "letsencrypt-prod-cluster-issuer"
   }
 }
