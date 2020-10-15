@@ -2,6 +2,7 @@ from ruamel import yaml
 from .. import ndla_settings as settings
 from ..ApiClientWithAuth import ApiClientWithAuth
 from ..ssh_utils import PortForward
+from ..kubectl import Pods
 from ..ndla_settings import runtime_env, auth0_config_file
 from ..ndla_utils import error_message, warning_message, info_message, milestone_message
 import math
@@ -66,7 +67,7 @@ class InternApiClientBase(ApiClientWithAuth):
         )
 
     def __setup_tunnel(self):
-        tunnel = PortForward(self.env, self.component_name, self.remote_port)
+        tunnel = Pods.PortForward(self.env, self.component_name, self.remote_port)
         return tunnel
 
     def __start_tunnel(self):

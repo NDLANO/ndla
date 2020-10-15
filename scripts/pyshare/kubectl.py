@@ -105,6 +105,28 @@ class Kubectl(object):
 
             return True
 
+    def delete(self, apply_object):
+        with tempfile.NamedTemporaryFile(suffix=".json") as tmp:
+            tmp.write(bytes(json.dumps(apply_object, indent=2), "utf-8"))
+            tmp.flush()
+
+            name = apply_object.get("metadata", {}).get("name", "unknown")
+            info_message(f"Kubectl: Deleting object {name}")
+
+            cmd = self._build_command("delete -f {filename}".format(filename=tmp.name))
+            p = self._execute_command(cmd, stdout=PIPE, stderr=PIPE)
+            out, err = p.communicate()
+
+            if p.returncode != 0:
+                warning_message("kubectl: failed to apply object: ")
+                if out:
+                    warning_message(f"\t{str(out, 'utf-8')}")
+                if err:
+                    warning_message(f"\t{str(err, 'utf-8')}")
+                return False
+
+            return True
+
     def execute_raw(self, command):
         cmd = self._build_command(command)
         info_message("Executing command: '{}'".format(" ".join(cmd)))
@@ -229,8 +251,9 @@ class Pods(Kubectl):
             self.pod_port = pod_port
             self.local_bind_port = local_port or random.randint(20000, 40000)
             self.local_bind_address = "localhost"
+            self.pod_obj = Pods(self.env_name)
 
-            # These are just here for compability with PortForward in ssh_utils
+            # These are just here for compatibility with PortForward in ssh_utils
             self.remote_host = self.pod_name
             self.remote_port = self.pod_port
 
@@ -243,8 +266,24 @@ class Pods(Kubectl):
                 print(exc_val)
             self.close()
 
+        def __retry_until_running(self, retry_limit=20):
+            if retry_limit < 1:
+                msg = f"Failed to port-forward {self}..."
+                warning_message(msg)
+                raise Exception(msg)
+
+            self.p = self.pod_obj.port_forward(self.local_bind_port, self.pod_name, self.pod_port)
+            sleep(2)
+            returned = self.p.poll()
+
+            if returned != None:
+                info_message(
+                    f"Got '{returned}' exit code from port-forwarding command, retrying {retry_limit} more times...")
+                return self.__retry_until_running(retry_limit - 1)
+            return True
+
         def start(self):
-            self.p = Pods(self.env_name).port_forward(self.local_bind_port, self.pod_name, self.pod_port)
+            self.__retry_until_running()
             self.__wait_for_socket_to_open()
             return self
 
