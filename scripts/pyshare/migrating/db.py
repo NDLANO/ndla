@@ -119,7 +119,7 @@ class MigrateDB(MigrateCommand):
             cmd = 'pg_dump -Fc -h localhost -U {username} -n {schema} {database} -p {port}' \
                 .format(username=username, schema=schema, port=port, database=db)
 
-            popen = subprocess.Popen(cmd, stdout=f, stderr=subprocess.PIPE, shell=True)
+            popen = subprocess.Popen(cmd, stdout=f, shell=True)
             popen.wait()
             f.flush()
         return filename
