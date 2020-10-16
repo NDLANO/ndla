@@ -49,71 +49,6 @@ def get_version_from_environment(helm_cli, component_info):
     return component_info
 
 
-def generate_manifest(deploy_name, image, component_name, tag):
-    return {
-        'apiVersion': 'apps/v1',
-        'kind': 'Deployment',
-        'metadata': {
-            'name': deploy_name,
-            'labels': {
-                'name': deploy_name,
-                'component': component_name,
-                'version': tag
-            }
-        },
-        'spec': {
-            'selector': {
-                'matchLabels': {
-                    'name': deploy_name
-                }
-            },
-            'template': {
-                'metadata': {
-                    'labels': {
-                        'name': deploy_name,
-                        'component': component_name,
-                        'version': tag
-                    }
-                },
-                'spec': {
-                    'containers': [
-                        {
-                            'name': deploy_name,
-                            'image': f'{image}:{tag}',
-                            'ports': [
-                                {'name': 'http', 'containerPort': 80}
-                            ],
-                            'envFrom': [
-                                {
-                                    'configMapRef': {
-                                        'name': 'common'
-                                    }
-                                },
-                                {
-                                    'configMapRef': {
-                                        'name': f'{component_name}-search'
-                                    }
-                                }
-                            ],
-                            'readinessProbe': {
-                                'httpGet': {
-                                    'port': 80,
-                                    'path': '/health'
-                                },
-                                'initialDelaySeconds': 5,
-                                'successThreshold': 1,
-                                'failureThreshold': 5,
-                                'periodSeconds': 5,
-                                'timeoutSeconds': 3
-                            }
-                        }
-                    ]
-                }
-            }
-        }
-    }
-
-
 def _index(component_info, spawn_new_instance, get_version_from_env, delete):
     milestone_message("Indexing %s in %s" % (component_info.component_name, component_info.environment))
 
@@ -146,8 +81,10 @@ def _index(component_info, spawn_new_instance, get_version_from_env, delete):
                 get_local_bind_port(component_info)
         ) as client:
             pf = client.tunnel
-            milestone_message(f"Forwarding {pf.pod_name}:{pf.remote_port} -> {pf.local_bind_address}:{pf.local_bind_port}...")
-            info_message(f"See 'kubectl logs {pf.pod_name}' to monitor logs...")
+            milestone_message(
+                f"Forwarding {pf.pod_name}:{pf.remote_port} -> {pf.local_bind_address}:{pf.local_bind_port}...")
+            info_message(
+                f"See 'kubectl --context={component_info.environment} logs {pf.pod_name} {pod_to_forward} -f' to monitor logs...")
             response = client.index(delete)
             if response.status_code != 200:
                 error_message("Failed to index {}. Status code = {}, message = {}".format(
