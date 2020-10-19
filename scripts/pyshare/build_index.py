@@ -68,7 +68,7 @@ def _index(component_info, spawn_new_instance, get_version_from_env, delete):
             component_info=component_info,
             version=chart_version,
             name=release_name,
-            values={'singlePod': 'true'}
+            values={'standaloneDeployment': 'true'}
         )
     else:
         pod_to_forward = component_info.component_name
