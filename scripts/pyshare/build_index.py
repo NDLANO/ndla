@@ -49,6 +49,7 @@ def _index(component_info, spawn_new_instance, get_version_from_env, delete):
     milestone_message("Indexing %s in %s" % (component_info.component_name, component_info.environment))
 
     helm_cli = Helm(component_info.environment)
+    release_name = None
 
     if get_version_from_env:
         component_info = get_version_from_environment(helm_cli, component_info)
@@ -91,8 +92,8 @@ def _index(component_info, spawn_new_instance, get_version_from_env, delete):
             else:
                 milestone_message(response.text)
     finally:
-        if spawn_new_instance:
-            helm_cli.uninstall(pod_to_forward)
+        if release_name:
+            helm_cli.uninstall(release_name)
 
 
 def _get_available_components():
