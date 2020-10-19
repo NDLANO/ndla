@@ -5,6 +5,8 @@ import argparse
 from ruamel import yaml
 import sys
 from os import path
+
+from .deploy import get_helm_chart_version
 from . import ndla_settings as settings
 from .componentinfo import ComponentInfo
 from .helm import Helm
@@ -22,12 +24,6 @@ from .ndla_utils import \
     fail_with_message, \
     confirm, random_string, info_message
 from .ApiClients.InternApiIndexClient import InternApiIndexClient
-
-
-def spawn_unrelated_component(component_info):
-    import pdb;
-    pdb.set_trace()
-    return
 
 
 def get_version_from_environment(helm_cli, component_info):
@@ -53,24 +49,26 @@ def _index(component_info, spawn_new_instance, get_version_from_env, delete):
     milestone_message("Indexing %s in %s" % (component_info.component_name, component_info.environment))
 
     helm_cli = Helm(component_info.environment)
-    kubecli = Kubectl(component_info.environment)
-    kubernetes_manifest = None
 
     if get_version_from_env:
         component_info = get_version_from_environment(helm_cli, component_info)
 
     if spawn_new_instance:
-        image = f'950645517739.dkr.ecr.eu-central-1.amazonaws.com/ndla/{component_info.component_name}'
-        pod_to_forward = f'temporary-{component_info.component_name}-indexing-service-{random_string(5).lower()}'
+        release_name = f'tmp-{component_info.component_name}-indexjob-{random_string(5).lower()}'
+        pod_to_forward = f'{component_info.component_name}-{release_name}'
 
-        kubernetes_manifest = generate_manifest(
-            pod_to_forward,
-            image,
+        chart_version = get_helm_chart_version(
+            component_info.environment,
             component_info.component_name,
             component_info.tag
         )
 
-        kubecli.apply(kubernetes_manifest)
+        helm_cli.install(
+            component_info=component_info,
+            version=chart_version,
+            name=release_name,
+            values={'singlePod': 'true'}
+        )
     else:
         pod_to_forward = component_info.component_name
 
@@ -80,11 +78,9 @@ def _index(component_info, spawn_new_instance, get_version_from_env, delete):
                 pod_to_forward,
                 get_local_bind_port(component_info)
         ) as client:
-            pf = client.tunnel
-            milestone_message(
-                f"Forwarding {pf.pod_name}:{pf.remote_port} -> {pf.local_bind_address}:{pf.local_bind_port}...")
+            milestone_message(f"Forwarding {client.tunnel.pod_name}:{client.tunnel.remote_port} -> {client.tunnel.local_bind_address}:{client.tunnel.local_bind_port}...")
             info_message(
-                f"See 'kubectl --context={component_info.environment} logs {pf.pod_name} {pod_to_forward} -f' to monitor logs...")
+                f"See 'kubectl --context={component_info.environment} logs {client.tunnel.pod_name} {pod_to_forward} -f' to monitor logs...")
             response = client.index(delete)
             if response.status_code != 200:
                 error_message("Failed to index {}. Status code = {}, message = {}".format(
@@ -95,8 +91,8 @@ def _index(component_info, spawn_new_instance, get_version_from_env, delete):
             else:
                 milestone_message(response.text)
     finally:
-        if kubernetes_manifest:
-            kubecli.delete(kubernetes_manifest)
+        if spawn_new_instance:
+            helm_cli.uninstall(pod_to_forward)
 
 
 def _get_available_components():
