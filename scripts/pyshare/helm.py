@@ -38,7 +38,8 @@ def get_branch_of_component(component, version):
 
 def get_all_charts_for_component(component):
     repo_info = get_required_repositories()[0]
-    index_resp = requests.get(f"{repo_info.url}/api/charts/{component}", auth=HTTPBasicAuth(repo_info.username, repo_info.password))
+    index_resp = requests.get(f"{repo_info.url}/api/charts/{component}",
+                              auth=HTTPBasicAuth(repo_info.username, repo_info.password))
     if index_resp.status_code != 200:
         warning_message("Fetching helm index failed, branches will not be included...")
 
@@ -178,21 +179,31 @@ class Helm:
         if p.wait() != 0:
             fail_with_message("Failed to upgrade helm release")
 
-    def install(self, component_info, version):
+    def install(self, component_info, version, name=None, values=None):
         component_name = component_info.component_name
         release = self.get_release(component_name)
         if len(release) != 0:
-            if not confirm(f"{component_name} has already been deployed. Are you sure you want to install a new copy?"):
+            if name:
+                num = {'1': 'st', '2': 'nd', '3': 'rd'}
+                suffix = num.get(str(len(release))[-1], 'th')
+                info_message(f"Installing {len(release)}{suffix} release of {component_info.component_name} because name ({name}) was supplied...")
+            elif not confirm(f"{component_name} has already been deployed. Are you sure you want to install a new copy?"):
                 info_message("Aborting install..")
 
         component_option_str = _generate_component_option_string(component_info)
         timeout = "5m0s"
 
+        if not name:
+            name = "--generate-name"
+
+        values_str = " ".join([f"--set {k}={v}" for k, v in (values or {}).items()])
+
         cmd = self.__build_command(
             f"install "
-            f"--generate-name "
             f"--atomic --timeout {timeout} "
             f"--set env={self.env} {component_option_str} "
+            f"{values_str} "
+            f"{name} "
             f"{chart_repo_name}/{component_name} --version {version}"
         )
 
@@ -201,6 +212,17 @@ class Helm:
         p = self._execute_command(cmd, hide_output=False)
         if p.wait() != 0:
             fail_with_message("Failed to install helm release")
+
+    def uninstall(self, release_name):
+        cmd = self.__build_command(
+            f"uninstall {release_name}"
+        )
+
+        info_message(f"Removing helm release '{release_name}'...")
+
+        p = self._execute_command(cmd, hide_output=False)
+        if p.wait() != 0:
+            fail_with_message(f"Failed to uninstall helm release '{release_name}'")
 
     def push(self, chart_name):
         with cd(charts_path):

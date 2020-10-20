@@ -94,49 +94,6 @@ class ApiGateway(object):
         else:
             self._run_remote_kong_migrations(environment, version, init, finish)
 
-    def old__run_kong_migrations(self, environment, version, init, finish):
-        secrets = self.old__get_secrets(environment)
-        local_param = ''
-        if environment == "local":
-            local_param = "--link postgres:postgres --net local_ndla-network"
-
-        command = ("docker run --rm {}".format(local_param) +
-                   " -e \"KONG_DATABASE=postgres\"" +
-                   " -e \"KONG_PG_HOST={}\"".format(secrets["META_SERVER"]) +
-                   " -e \"KONG_PG_PORT={}\"".format(secrets["META_PORT"]) +
-                   " -e \"KONG_PG_DATABASE={}\"".format(secrets["META_RESOURCE"]) +
-                   " -e \"KONG_PG_USER={}\"".format(secrets["META_USER_NAME"]) +
-                   " -e \"KONG_PG_PASSWORD={}\"".format(secrets["META_PASSWORD"]) +
-                   " kong:{ver} {cmd}".format(ver=version, cmd=self._get_kong_cmd(init, finish)))
-
-        if environment == "local":
-            run_local(command, None)
-        else:
-            with NDLASSHTunnel(environment, "api-gateway", "localhost", 22) as ssh_tunnel:
-                run_remote(command, "ndla@localhost:{}".format(ssh_tunnel.local_bind_port))
-
-    def old__get_secrets(self, environment):
-        if environment == "local":
-            with open(settings.local_docker_config_file, 'r') as stream:
-                yml = yaml.safe_load(stream)
-                variables = yml["services"]["api-gateway"]["environment"]
-                secrets = {
-                    "META_SERVER": self.old__get_variable(variables, "KONG_PG_HOST"),
-                    "META_RESOURCE": self.old__get_variable(variables, "KONG_PG_DATABASE"),
-                    "META_SCHEMA": self.old__get_variable(variables, "KONG_PG_SCHEMA"),
-                    "META_PORT": self.old__get_variable(variables, "KONG_PG_PORT"),
-                    "META_USER_NAME": self.old__get_variable(variables, "KONG_PG_USER"),
-                    "META_PASSWORD": self.old__get_variable(variables, "KONG_PG_PASSWORD")
-                }
-        else:
-            secrets = S3("{}.secrets.ndla".format(environment), environment).download_as_json("api-gateway.secrets")
-        return secrets
-
-    def old__get_variable(self, list, name):
-        for variable in list:
-            if variable.startswith(name):
-                return variable[len(name) + 1:len(variable)]
-
     def _run_remote_kong_migrations(self, environment, version, init, finish):
         def env_from_secret(env_name, secret_key):
             return {

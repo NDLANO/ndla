@@ -5,26 +5,95 @@ import argparse
 from ruamel import yaml
 import sys
 from os import path
+
+from .deploy import get_helm_chart_version
 from . import ndla_settings as settings
 from .componentinfo import ComponentInfo
-from .ndla_utils import get_all_local_components, get_local_bind_port, env_folders, autocomplete, error_message, \
+from .helm import Helm
+from .kubectl import Kubectl, Pods
+from .ndla_utils import \
+    get_all_local_components, \
+    get_local_bind_port, \
+    env_folders, \
+    autocomplete, \
+    error_message, \
     milestone_message, \
-    environment_state_path, check_deploy_branch
+    environment_state_path, \
+    check_deploy_branch, \
+    warning_message, \
+    fail_with_message, \
+    confirm, random_string, info_message
 from .ApiClients.InternApiIndexClient import InternApiIndexClient
 
 
-def _index(component_info, delete=False):
+def get_version_from_environment(helm_cli, component_info):
+    release = helm_cli.get_release(component_info.component_name)
+    try:
+        found_version = release[0]['app_version']
+    except (IndexError, KeyError):
+        found_version = None
+        warning_message("Could not find release version in environment...")
+        if not confirm("Continue using latest version?", default=False):
+            fail_with_message("Quitting...")
+
+    if found_version:
+        milestone_message(f"Using version from environment '{found_version}' for indexing process...")
+        component_info._tag = found_version
+    else:
+        milestone_message(f"Using version '{component_info.tag}' for indexing process...")
+
+    return component_info
+
+
+def _index(component_info, spawn_new_instance, get_version_from_env, delete):
     milestone_message("Indexing %s in %s" % (component_info.component_name, component_info.environment))
 
-    x = InternApiIndexClient(component_info.environment, component_info.component_name,
-                             get_local_bind_port(component_info))
-    response = x.index(delete)
+    helm_cli = Helm(component_info.environment)
+    release_name = None
 
-    if response.status_code != 200:
-        error_message("Failed to index {}. Status code = {}, message = {}".format(component_info.component_name,
-                                                                                  response.status_code, response.text))
+    if get_version_from_env:
+        component_info = get_version_from_environment(helm_cli, component_info)
+
+    if spawn_new_instance:
+        release_name = f'tmp-{component_info.component_name}-indexjob-{random_string(5).lower()}'
+        pod_to_forward = f'{component_info.component_name}-{release_name}'
+
+        chart_version = get_helm_chart_version(
+            component_info.environment,
+            component_info.component_name,
+            component_info.tag
+        )
+
+        helm_cli.install(
+            component_info=component_info,
+            version=chart_version,
+            name=release_name,
+            values={'standaloneDeployment': 'true'}
+        )
     else:
-        milestone_message(response.text)
+        pod_to_forward = component_info.component_name
+
+    try:
+        with InternApiIndexClient(
+                component_info.environment,
+                pod_to_forward,
+                get_local_bind_port(component_info)
+        ) as client:
+            milestone_message(f"Forwarding {client.tunnel.pod_name}:{client.tunnel.remote_port} -> {client.tunnel.local_bind_address}:{client.tunnel.local_bind_port}...")
+            info_message(
+                f"See 'kubectl --context={component_info.environment} logs {client.tunnel.pod_name} {pod_to_forward} -f' to monitor logs...")
+            response = client.index(delete)
+            if response.status_code != 200:
+                error_message("Failed to index {}. Status code = {}, message = {}".format(
+                    component_info.component_name,
+                    response.status_code,
+                    response.text
+                ))
+            else:
+                milestone_message(response.text)
+    finally:
+        if release_name:
+            helm_cli.uninstall(release_name)
 
 
 def _get_available_components():
@@ -54,9 +123,14 @@ def main(main_args):
         """.format(prog=prog),
             formatter_class=argparse.RawDescriptionHelpFormatter
         )
-        parser.add_argument("action", choices=actions, help="Build or delete indexes")
-        parser.add_argument('environment', help="Environment")
-        parser.add_argument('component', help="Component", nargs='+')
+        parser.add_argument('action', choices=actions, help='Build or delete indexes')
+        parser.add_argument('environment', help='Environment')
+        parser.add_argument('component', help='Component', nargs='+')
+        parser.add_argument('--existing-container',
+                            help='Will use existing container for indexing rather than start separate one. This may affect performance of the used container.',
+                            action='store_true', default=False)
+        parser.add_argument('--version',
+                            help='Version of component to start, by default the version already running in the environment is used (Does not work with --existing-container).')
         return parser.parse_args(args)
 
     if '--complete' in main_args:
@@ -65,7 +139,12 @@ def main(main_args):
         check_deploy_branch()
         args = parse_args(main_args[1:])
         for component in args.component:
-            _index(ComponentInfo(args.environment, component, None), delete=args.action == "delete_all")
+            _index(
+                ComponentInfo(args.environment, component, args.version),
+                spawn_new_instance=not args.existing_container,
+                get_version_from_env=not bool(args.version),
+                delete=args.action == "delete_all"
+            )
 
 
 if __name__ == '__main__':
