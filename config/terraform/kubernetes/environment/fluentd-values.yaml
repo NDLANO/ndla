@@ -187,13 +187,6 @@ data:
       use_tag_as_stream true
     </match>
 
-    <match **listing-api**>
-      @type cloudwatch_logs
-      log_group_name "#{ENV['NDLA_ENVIRONMENT']}-listing-api"
-      auto_create_stream true
-      use_tag_as_stream true
-    </match>
-
     <match **image-api**>
       @type cloudwatch_logs
       log_group_name "#{ENV['NDLA_ENVIRONMENT']}-image-api"

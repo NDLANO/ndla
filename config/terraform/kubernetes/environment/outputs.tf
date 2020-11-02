@@ -61,7 +61,6 @@ output "elasticsearch_hostnames" {
     "image-api"        = module.image-api-elasticsearch.endpoint
     "audio-api"        = module.audio-api-elasticsearch.endpoint
     "learningpath-api" = module.learningpath-api-elasticsearch.endpoint
-    "listing-api"      = module.listing-api-elasticsearch.endpoint
     "draft-api"        = module.draft-api-elasticsearch.endpoint
     "article-api"      = module.article-api-elasticsearch.endpoint
     "search-api"       = module.search-api-elasticsearch.endpoint
@@ -76,7 +75,6 @@ output "postgres_configs" {
     "image-api"        = module.image-api-postgres.database-details
     "audio-api"        = module.audio-api-postgres.database-details
     "learningpath-api" = module.learningpath-api-postgres.database-details
-    "listing-api"      = module.listing-api-postgres.database-details
     "draft-api"        = module.draft-api-postgres.database-details
     "article-api"      = module.article-api-postgres.database-details
     "frontpage-api"    = module.frontpage-api-postgres.database-details

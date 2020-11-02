@@ -18,7 +18,6 @@ def main(main_args):
         "import_images": ImageImporter,
         "import_audio": AudioImporter,
         "import_learningpaths": LearningpathImporter,
-        "import_covers": ListingImporter,
         "taxonomy_mapping": TaxonomyMapping,
         "frontpage_import": FrontpageImporter,
         "import_schemas": SchemaImporter,

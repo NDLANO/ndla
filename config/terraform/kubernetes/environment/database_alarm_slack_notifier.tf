@@ -25,7 +25,6 @@ module "rds_cloudwatch_sns_alarm" {
     module.frontpage-api-postgres.db_instance_id,
     module.image-api-postgres.db_instance_id,
     module.learningpath-api-postgres.db_instance_id,
-    module.listing-api-postgres.db_instance_id,
   ]
 }
 

@@ -1,7 +1,6 @@
 """
 Inneholder klienter for apier
 """
-from .ListingApiClient import ListingApiClient
 from .ArticleApiClient import ArticleApiClient, ArticleApiInternClient
 from .ArticleConverterClient import ArticleConverterClient, ArticleConverterInternClient
 from .MigrationApiClient import MigrationApiClient
@@ -15,8 +14,7 @@ from .ArticleImportClient import ArticleImportInternClient
 from .FrontpageInternApiClient import FrontpageInternApiClient
 from .BrightcoveApiClient import BrightcoveApiClient
 
-__all__ = ["ListingApiClient",
-           "ArticleApiClient",
+__all__ = ["ArticleApiClient",
            "ArticleApiInternClient",
            "ArticleConverterClient",
            "ArticleConverterInternClient",
