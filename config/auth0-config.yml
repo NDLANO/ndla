@@ -309,7 +309,6 @@ clients:
             - drafts:write
             - drafts:publish
             - drafts:admin
-            - listing:write
             - taxonomy:write
             - taxonomy:admin
             - learningpath:admin
@@ -326,7 +325,6 @@ clients:
             - drafts:write
             - drafts:publish
             - drafts:admin
-            - listing:write
             - taxonomy:write
             - taxonomy:admin
             - learningpath:admin
@@ -357,7 +355,6 @@ clients:
             - drafts:write
             - drafts:publish
             - drafts:admin
-            - listing:write
             - taxonomy:write
             - taxonomy:admin
             - learningpath:admin
@@ -374,7 +371,6 @@ clients:
             - drafts:write
             - drafts:publish
             - drafts:admin
-            - listing:write
             - taxonomy:write
             - taxonomy:admin
             - learningpath:admin
@@ -391,7 +387,6 @@ clients:
             - drafts:write
             - drafts:publish
             - drafts:admin
-            - listing:write
             - taxonomy:write
             - taxonomy:admin
             - learningpath:admin
@@ -1091,7 +1086,6 @@ personal_roles:
         - drafts:html
         - drafts:publish
         - drafts:admin
-        - listing:write
         - learningpath:admin
         - learningpath:publish
         - learningpath:write
@@ -1107,7 +1101,6 @@ personal_roles:
         - drafts:html
         - drafts:publish
         - drafts:admin
-        - listing:write
         - learningpath:admin
         - learningpath:publish
         - learningpath:write
@@ -1313,7 +1306,6 @@ api:
     drafts:html: HTML-editor access in editorial-frontend
     drafts:publish: Access to publish a draft article
     drafts:admin: Admin rights in draft-api // TO BE REMOVED
-    listing:write: Write access to listing-api
     taxonomy:write: Write access to taxonomy-api
     taxonomy:admin: Admin access to taxonomy-api
     learningpath:admin: Admin access to learningpath-api

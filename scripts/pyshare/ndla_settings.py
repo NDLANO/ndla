@@ -90,7 +90,16 @@ ndla_slack_username = "knowit-deploy"
 common_configmap_name = "common"  # a configmap containing configuration common for all components
 
 # If a chart appears in this dictionary it will only be (initially) deployed in the environment it is specified under.
-specific_env_deployments = {"test": ["ndla-chartmuseum"]}
+specific_env_deployments = {
+    "test": ["ndla-chartmuseum"],
+    "otherwise-managed": [
+        # "otherwise-managed" means that chart should not be deployed by script in any environment
+        # Usually deployed by terraform
+        "ndla-ingress",
+        "ndla-cert-manager",
+        "linkerd-dashboard-ingress"
+    ]
+}
 
 # If a chart appears in this dictionary, deployment will be refused in the environment it is specified under.
 blacklisted_deployments = {

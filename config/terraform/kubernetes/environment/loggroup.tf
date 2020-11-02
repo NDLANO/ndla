@@ -18,10 +18,6 @@ resource "aws_cloudwatch_log_group" "article_api_log_group" {
   name = "${var.env_name}-article-api"
 }
 
-resource "aws_cloudwatch_log_group" "listing_api_log_group" {
-  name = "${var.env_name}-listing-api"
-}
-
 resource "aws_cloudwatch_log_group" "image_api_log_group" {
   name = "${var.env_name}-image-api"
 }
