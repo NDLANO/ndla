@@ -46,32 +46,38 @@ def get_version_from_environment(helm_cli, component_info):
 
 
 def _index(component_info, spawn_new_instance, get_version_from_env, delete):
-    milestone_message("Indexing %s in %s" % (component_info.component_name, component_info.environment))
+    milestone_message(f"Indexing {component_info.component_name} in '{component_info.environment}' environment...")
 
-    helm_cli = Helm(component_info.environment)
+    helm_cli = None
     release_name = None
 
-    if get_version_from_env:
-        component_info = get_version_from_environment(helm_cli, component_info)
-
-    if spawn_new_instance:
-        release_name = f'tmp-{component_info.component_name}-indexjob-{random_string(5).lower()}'
-        pod_to_forward = f'{component_info.component_name}-{release_name}'
-
-        chart_version = get_helm_chart_version(
-            component_info.environment,
-            component_info.component_name,
-            component_info.tag
-        )
-
-        helm_cli.install(
-            component_info=component_info,
-            version=chart_version,
-            name=release_name,
-            values={'standaloneDeployment': 'true'}
-        )
-    else:
+    if component_info.environment == settings.local_environment:
+        info_message("Using deployed version when running locally...")
         pod_to_forward = component_info.component_name
+    else:
+        helm_cli = Helm(component_info.environment)
+
+        if get_version_from_env:
+            component_info = get_version_from_environment(helm_cli, component_info)
+
+        if spawn_new_instance:
+            release_name = f'tmp-{component_info.component_name}-indexjob-{random_string(5).lower()}'
+            pod_to_forward = f'{component_info.component_name}-{release_name}'
+
+            chart_version = get_helm_chart_version(
+                component_info.environment,
+                component_info.component_name,
+                component_info.tag
+            )
+
+            helm_cli.install(
+                component_info=component_info,
+                version=chart_version,
+                name=release_name,
+                values={'standaloneDeployment': 'true'}
+            )
+        else:
+            pod_to_forward = component_info.component_name
 
     try:
         with InternApiIndexClient(
@@ -79,12 +85,18 @@ def _index(component_info, spawn_new_instance, get_version_from_env, delete):
                 pod_to_forward,
                 get_local_bind_port(component_info)
         ) as client:
-            milestone_message(f"Forwarding {client.tunnel.pod_name}:{client.tunnel.remote_port} -> {client.tunnel.local_bind_address}:{client.tunnel.local_bind_port}...")
-            info_message(
-                f"See 'kubectl --context={component_info.environment} logs {client.tunnel.pod_name} {pod_to_forward} -f' to monitor logs...")
+            if client.tunnel:
+                milestone_message(
+                    f"Forwarding {client.tunnel.pod_name}:{client.tunnel.remote_port} -> {client.tunnel.local_bind_address}:{client.tunnel.local_bind_port}...")
+                info_message(
+                    f"See 'kubectl --context={component_info.environment} logs {client.tunnel.pod_name} {pod_to_forward} -f' to monitor logs...")
+
+            elif component_info.environment == settings.local_environment:
+                info_message(f"See 'docker logs {component_info.component_name} -f' to monitor logs...")
+
             response = client.index(delete)
             if response.status_code != 200:
-                error_message("Failed to index {}. Status code = {}, message = {}".format(
+                error_message("Failed to index '{}'. \nStatus code = '{}'\nMessage = {}".format(
                     component_info.component_name,
                     response.status_code,
                     response.text
