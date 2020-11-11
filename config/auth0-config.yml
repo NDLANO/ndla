@@ -1244,6 +1244,7 @@ rules:
       function (user, context, callback) {
         context.accessToken = context.accessToken || {};
         context.accessToken['https://ndla.no/user_name'] = user.name;
+        context.accessToken['https://ndla.no/email'] = user.email;
         callback(null, user, context);
       }
 
