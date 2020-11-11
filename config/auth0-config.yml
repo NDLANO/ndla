@@ -1239,7 +1239,7 @@ rules:
       }
 
   3:
-    name: Add user name to access token
+    name: Add user name and email to access token
     script: |+
       function (user, context, callback) {
         context.accessToken = context.accessToken || {};
