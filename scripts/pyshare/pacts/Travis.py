@@ -17,7 +17,8 @@ travis_secrets = {
     "PACT_BROKER_PASSWORD": settings.pact_broker_writepassword,
     "AWS_DEFAULT_REGION": "eu-west-1",
     "AWS_ACCESS_KEY_ID": settings.travis_aws_release_client_id,
-    "AWS_SECRET_ACCESS_KEY": settings.travis_aws_release_client_secret
+    "AWS_SECRET_ACCESS_KEY": settings.travis_aws_release_client_secret,
+    "NDLA_RELEASES": settings.nexus_releases
 }
 
 auth_header = {"Authorization": f"token {settings.travis_api_token}", "Travis-API-Version": "3"}

@@ -84,6 +84,9 @@ travis_api_token = "***REMOVED***"
 travis_aws_release_client_id = "***REMOVED***"
 travis_aws_release_client_secret = "***REMOVED***"
 
+nexus_releases = "https://nexus.knowit.no/nexus/content/repositories/ndla-releases/"
+nexus_snapshots = "https://nexus.knowit.no/nexus/content/repositories/ndla-snapshots/"
+
 ndla_slack_token = "***REMOVED***"
 ndla_slack_username = "knowit-deploy"
 
