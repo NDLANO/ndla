@@ -9,7 +9,8 @@ variable "usernames" {
     "hakon",
     "eleand",
     "ingeborgsteel",
-    "mapoken"
+    "mapoken",
+    "aod"
   ]
 }
 
