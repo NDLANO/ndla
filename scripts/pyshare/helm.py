@@ -67,7 +67,7 @@ def get_required_repositories():
             password=Secrets("test").get("ndla-chartmuseum-secrets")["data"]["BASIC_AUTH_PASSWORD"]
         ),
         HelmRepositoryInfo(
-            "stable", "https://kubernetes-charts.storage.googleapis.com",
+            "stable", "https://charts.helm.sh/stable",
             description="Default chart repository."
         ),
         HelmRepositoryInfo(
@@ -75,7 +75,7 @@ def get_required_repositories():
             description="Used for ndla-cert-manager dependency."
         ),
         HelmRepositoryInfo(
-            "incubator", "https://kubernetes-charts-incubator.storage.googleapis.com",
+            "incubator", "https://charts.helm.sh/incubator",
             description="Used for fluentd-cloudwatch"
         )
     ]
