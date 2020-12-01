@@ -720,6 +720,30 @@ clients:
       staging:
         - grant_api: ndla_system
 
+  zendesk:
+    name: Zendesk
+    description: SSO Client for zendesk.
+    app_type: zendesk
+    jwt_lifetime_seconds: 36000
+    jwt_alg: RS256
+    token_endpoint_auth_method: client_secret_post
+    grant_types:
+      - 'authorization_code'
+      - 'implicit'
+      - 'refresh_token'
+      - 'client_credentials'
+    callbacks:
+      test:
+        - "https://edndla.zendesk.com/access/saml"
+      staging:
+        - "https://edndla.zendesk.com/access/saml"
+      prod:
+      - "https://edndla.zendesk.com/access/saml"
+    addons:
+      zendesk:
+        accountName: edndla
+
+
 available_environments:
   # The environments which are allowed in roles, and thus the list of environments a role without environment suffix are "exploded" to
   - test

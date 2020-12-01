@@ -18,9 +18,11 @@ class RateLimiter:
 
         return cls(client)
 
+
 def _ratelimit_me(func):
     func.ratelimit_me = True
     return func
+
 
 class Auth0(ApiClientWithAuth):
     class ResourceServer(RateLimiter):
@@ -34,19 +36,31 @@ class Auth0(ApiClientWithAuth):
                 "name": name,
             })
             if resp.status_code != 201:
-                raise Exception("Error creating api '{}'. Received status {} and response {}".format(name, resp.status_code, resp.json()))
+                raise Exception(
+                    "Error creating api '{}'. Received status {} and response {}".format(name, resp.status_code,
+                                                                                         resp.json()))
 
         @_ratelimit_me
-        def update(self, id, name, signing_alg, skip_consent_for_verifiable_first_party_clients, allow_offline_access, token_lifetime, token_lifetime_for_web, scopes):
+        def update(
+                self,
+                id,
+                name,
+                signing_alg,
+                skip_consent_for_verifiable_first_party_clients,
+                allow_offline_access,
+                token_lifetime,
+                token_lifetime_for_web,
+                scopes
+        ):
             resp = self.client.patch("/api/v2/resource-servers/{id}".format(id=id), {
-                       "name": name,
-                       "signing_alg": signing_alg,
-                       "skip_consent_for_verifiable_first_party_clients": skip_consent_for_verifiable_first_party_clients,
-                       "allow_offline_access": allow_offline_access,
-                       "token_lifetime": token_lifetime,
-                       "token_lifetime_for_web": token_lifetime_for_web,
-                       "scopes": scopes,
-                   })
+                "name": name,
+                "signing_alg": signing_alg,
+                "skip_consent_for_verifiable_first_party_clients": skip_consent_for_verifiable_first_party_clients,
+                "allow_offline_access": allow_offline_access,
+                "token_lifetime": token_lifetime,
+                "token_lifetime_for_web": token_lifetime_for_web,
+                "scopes": scopes,
+            })
             if resp.status_code != 200:
                 raise Exception("Error updating resource server '{}'. Received status {} and response {}".format(
                     name, resp.status_code, resp.json()))
@@ -55,14 +69,18 @@ class Auth0(ApiClientWithAuth):
         def get_all(self):
             resp = self.client.get("/api/v2/resource-servers")
             if resp.status_code != 200:
-                raise Exception("Error getting registered apis. Received status {} and response {}".format(resp.status_code, resp.json()))
+                raise Exception(
+                    "Error getting registered apis. Received status {} and response {}".format(resp.status_code,
+                                                                                               resp.json()))
             return resp.json()
 
         @_ratelimit_me
         def delete(self, id):
             resp = self.client.delete("/api/v2/resource-servers/{id}".format(id=id))
             if resp.status_code != 204:
-                raise Exception("Error deleting resource server. Received status {} and reponse {}".format(resp.status_code, resp.json()))
+                raise Exception(
+                    "Error deleting resource server. Received status {} and reponse {}".format(resp.status_code,
+                                                                                               resp.json()))
 
     class Clients(RateLimiter):
         def __init__(self, client):
@@ -76,27 +94,48 @@ class Auth0(ApiClientWithAuth):
 
             resp = self.client.get("/api/v2/clients", params=params)
             if resp.status_code != 200:
-                raise Exception("Error fetching clients. Received status {} and response {}".format(resp.status_code, resp.json()))
+                raise Exception(
+                    "Error fetching clients. Received status {} and response {}".format(resp.status_code, resp.json()))
             return resp.json()
 
         @_ratelimit_me
         def delete(self, client_id):
             resp = self.client.delete("/api/v2/clients/{id}".format(id=client_id))
             if resp.status_code != 204:
-                raise Exception("Error deleting client. Received status {} and response {}".format(resp.status_code, resp.json()))
+                raise Exception(
+                    "Error deleting client. Received status {} and response {}".format(resp.status_code, resp.json()))
 
         @_ratelimit_me
         def create(self, name):
             resp = self.client.post("/api/v2/clients", data={"name": name})
             if resp.status_code != 201:
-                raise Exception("Error creating client '{}'. Received status {} and response {}".format(name, resp.status_code, resp.json()))
+                raise Exception(
+                    "Error creating client '{}'. Received status {} and response {}".format(name, resp.status_code,
+                                                                                            resp.json()))
 
         @_ratelimit_me
-        def update(self, client_id, jwt_lifetime_seconds, jwt_algorithm, description, app_type, token_endpoint_auth_method, callbacks, allowed_logout_urls, allowed_cors_origins, grant_types, allowed_web_origins):
+        def update(
+                self,
+                client_id,
+                jwt_lifetime_seconds,
+                jwt_algorithm,
+                description,
+                app_type,
+                token_endpoint_auth_method,
+                callbacks,
+                allowed_logout_urls,
+                allowed_cors_origins,
+                grant_types,
+                allowed_web_origins,
+                addons
+        ):
+            import pdb; pdb.set_trace()
+
             resp = self.client.patch("/api/v2/clients/{id}".format(id=client_id), {
                 "jwt_configuration": {
                     "lifetime_in_seconds": jwt_lifetime_seconds,
-                    "alg": jwt_algorithm},
+                    "alg": jwt_algorithm
+                },
                 "description": description,
                 "app_type": app_type,
                 "token_endpoint_auth_method": token_endpoint_auth_method,
@@ -104,7 +143,8 @@ class Auth0(ApiClientWithAuth):
                 "allowed_logout_urls": allowed_logout_urls,
                 "allowed_origins": allowed_cors_origins,
                 "grant_types": grant_types,
-                "web_origins": allowed_web_origins
+                "web_origins": allowed_web_origins,
+                "addons": addons
             })
             if resp.status_code != 200:
                 raise Exception("Error updating client '{}'. Received status {} and response {}".format(
@@ -118,7 +158,9 @@ class Auth0(ApiClientWithAuth):
         def get_all(self):
             resp = self.client.get("/api/v2/client-grants")
             if resp.status_code != 200:
-                raise Exception("Error fetching client grants. Received status {} and response {}".format(resp.status_code, resp.json()))
+                raise Exception(
+                    "Error fetching client grants. Received status {} and response {}".format(resp.status_code,
+                                                                                              resp.json()))
             return resp.json()
 
         @_ratelimit_me
@@ -129,13 +171,18 @@ class Auth0(ApiClientWithAuth):
                 "scope": scope
             })
             if resp.status_code != 201:
-                raise Exception("Error creating client_grant for '{}'. Received status {} and response {}".format(client_id, resp.status_code, resp.text))
+                raise Exception(
+                    "Error creating client_grant for '{}'. Received status {} and response {}".format(client_id,
+                                                                                                      resp.status_code,
+                                                                                                      resp.text))
 
         @_ratelimit_me
         def delete(self, client_grant_id):
             resp = self.client.delete("/api/v2/client-grants/{id}".format(id=client_grant_id))
             if resp.status_code != 204:
-                raise Exception("Error deleting client grant. Received status {} and response {}".format(resp.status_code, resp.text1))
+                raise Exception(
+                    "Error deleting client grant. Received status {} and response {}".format(resp.status_code,
+                                                                                             resp.text1))
 
     class Rules(RateLimiter):
         def __init__(self, client):
@@ -150,14 +197,18 @@ class Auth0(ApiClientWithAuth):
         def get_all(self):
             resp = self.client.get(self.__url())
             if resp.status_code != 200:
-                raise Exception("Error getting registered rules. Received status {} and response {}".format(resp.status_code, resp.json()))
+                raise Exception(
+                    "Error getting registered rules. Received status {} and response {}".format(resp.status_code,
+                                                                                                resp.json()))
             return resp.json()
 
         @_ratelimit_me
         def delete(self, rule_id):
             resp = self.client.delete(self.__url(rule_id))
             if resp.status_code != 204:
-                raise Exception("Error deleting rule with id {}. Received status {} and response {}".format(rule_id, resp.status_code, resp.json()))
+                raise Exception("Error deleting rule with id {}. Received status {} and response {}".format(rule_id,
+                                                                                                            resp.status_code,
+                                                                                                            resp.json()))
 
         @_ratelimit_me
         def create(self, name, script, order, enabled=True):
@@ -168,11 +219,14 @@ class Auth0(ApiClientWithAuth):
                 "enabled": enabled
             })
             if resp.status_code != 201:
-                raise Exception("Error creating rule '{}'. Received status {} and response {}".format(name, resp.status_code, resp.json()))
+                raise Exception(
+                    "Error creating rule '{}'. Received status {} and response {}".format(name, resp.status_code,
+                                                                                          resp.json()))
 
     def __init__(self, management_audience, base_url, env):
         secrets = self.__read_secrets(env)
-        ApiClientWithAuth.__init__(self, base_url, secrets["management_client_id"], secrets["management_client_secret"], management_audience, base_url)
+        ApiClientWithAuth.__init__(self, base_url, secrets["management_client_id"], secrets["management_client_secret"],
+                                   management_audience, base_url)
 
         ONE_SECOND = 1
         rate_limit_for_env = {
@@ -192,9 +246,11 @@ class Auth0(ApiClientWithAuth):
         filepath = "scripts/pyshare/auth0/auth0_management_secrets.json"
         with cd(settings.ndla_deploy_path):
             try:
-                content = subprocess.check_output("blackbox_cat {}".format(filepath), shell=True, stderr=open(os.devnull, 'w'), close_fds=True)
+                content = subprocess.check_output("blackbox_cat {}".format(filepath), shell=True,
+                                                  stderr=open(os.devnull, 'w'), close_fds=True)
             except subprocess.CalledProcessError as e:
-                error_message("Got error when trying to access blackbox. You have it installed? (see the Secrets section of ReadMe.md for details)")
+                error_message(
+                    "Got error when trying to access blackbox. You have it installed? (see the Secrets section of ReadMe.md for details)")
                 raise e
 
         return json.loads(content)[env]
