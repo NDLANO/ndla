@@ -738,7 +738,7 @@ clients:
       staging:
         - "https://edndla.zendesk.com/access/saml"
       prod:
-      - "https://edndla.zendesk.com/access/saml"
+        - "https://edndla.zendesk.com/access/saml"
     addons:
       zendesk:
         accountName: edndla

@@ -129,8 +129,6 @@ class Auth0(ApiClientWithAuth):
                 allowed_web_origins,
                 addons
         ):
-            import pdb; pdb.set_trace()
-
             resp = self.client.patch("/api/v2/clients/{id}".format(id=client_id), {
                 "jwt_configuration": {
                     "lifetime_in_seconds": jwt_lifetime_seconds,
