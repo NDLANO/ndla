@@ -42,7 +42,8 @@ class ClientDetail:
                  allowed_cors_origins,
                  grant_types,
                  grants,
-                 allowed_web_origins):
+                 allowed_web_origins,
+                 addons):
         self.name = client_name
         self.description = description
         self.app_type = app_type
@@ -55,9 +56,10 @@ class ClientDetail:
         self.allowed_cors_origins = allowed_cors_origins or []
         self.grants = grants
         self.allowed_web_origins = allowed_web_origins or []
+        self.addons = addons or {}
 
     def __repr__(self):
-        return "{}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}".format(
+        return "{}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}".format(
             self.name,
             self.description,
             self.app_type,
@@ -69,7 +71,8 @@ class ClientDetail:
             self.callbacks,
             self.allowed_cors_origins,
             self.grants,
-            self.allowed_web_origins
+            self.allowed_web_origins,
+            self.addons
         )
 
 
@@ -153,7 +156,8 @@ class Clients:
                                   client.allowed_logout_urls,
                                   client.allowed_cors_origins,
                                   client.grant_types,
-                                  client.allowed_web_origins)
+                                  client.allowed_web_origins,
+                                  client.addons)
         milestone_message("Updated client '{}'".format(client.name))
 
     def __update_client_grant_from_specification(self, client, client_id):
@@ -288,6 +292,7 @@ class Clients:
                     jwt_alg = item.get("jwt_alg")
                     grant_types = item.get("grant_types")
                     allowed_cors_origins = item.get("allowed_cors_origins")
+                    addons = item.get('addons')
 
                     self.client_details.append(
                         ClientDetail(name,
@@ -301,7 +306,8 @@ class Clients:
                                      allowed_cors_origins,
                                      grant_types,
                                      client_grants,
-                                     allowed_web_origins))
+                                     allowed_web_origins,
+                                     addons))
 
     def __validate_client_names(self):
         for client in self.client_details:
