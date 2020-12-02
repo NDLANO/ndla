@@ -64,7 +64,7 @@ resource "helm_release" "ndla-ingress" {
   repository_username = local.helm_repositories.ndla-charts.username
   repository_password = local.helm_repositories.ndla-charts.password
 
-  version = "0.0.22"
+  version = "0.0.24"
 
   set {
     name  = "env"
@@ -72,12 +72,12 @@ resource "helm_release" "ndla-ingress" {
   }
 
   set {
-    name  = "nginx-ingress.defaultBackend.replicaCount"
+    name  = "ingress-nginx.defaultBackend.replicaCount"
     value = local.ingressReplicaCount
   }
 
   set {
-    name  = "nginx-ingress.controller.replicaCount"
+    name  = "ingress-nginx.controller.replicaCount"
     value = local.ingressReplicaCount
   }
 
