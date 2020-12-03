@@ -57,6 +57,7 @@ locals {
   ingressReplicaCount = var.env_name == "test" ? "2" : "10"
 }
 
+# TODO: Delete this when dns is moved to new ingress
 resource "helm_release" "ndla-ingress" {
   chart               = "ndla-ingress"
   name                = "ndla-mainingress"
@@ -84,6 +85,41 @@ resource "helm_release" "ndla-ingress" {
   set {
     name  = "secretName"
     value = "letsencrypt-secret-${local.letsencrypt_env}-cluster-issuer"
+  }
+
+  set {
+    name  = "clusterIssuerName"
+    value = "letsencrypt-${local.letsencrypt_env}-cluster-issuer"
+  }
+}
+
+resource "helm_release" "ingress" {
+  chart               = "ndla-ingress"
+  name                = "ndla-ingress-nginx"
+  repository          = local.helm_repositories.ndla-charts.url
+  repository_username = local.helm_repositories.ndla-charts.username
+  repository_password = local.helm_repositories.ndla-charts.password
+
+  version = "0.0.28"
+
+  set {
+    name  = "env"
+    value = var.env_name
+  }
+
+  set {
+    name  = "ingress-nginx.defaultBackend.replicaCount"
+    value = local.ingressReplicaCount
+  }
+
+  set {
+    name  = "ingress-nginx.controller.replicaCount"
+    value = local.ingressReplicaCount
+  }
+
+  set {
+    name  = "secretName"
+    value = "letsencrypt-secret-${local.letsencrypt_env}-cert-secret"
   }
 
   set {
