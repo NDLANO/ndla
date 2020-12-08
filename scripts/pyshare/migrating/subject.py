@@ -121,12 +121,12 @@ class MigrateSubject(MigrateCommand):
                         "id": self.subject_urn,
                         "name": subject.get("name")
                     })
-                self.tax_mapping[self.subject_urn] = new_subject_id
+                self.tax_mapping[subject.get("id")] = new_subject_id
                 self.upload_cli.update_subject_metadata(new_subject_id, subject.get("metadata"))
         else:
             info_message(f"Updating subject {subject.get('name')}")
             if not self.dry_run:
-                self.tax_mapping[new_subject_urn] = new_subject_urn
+                self.tax_mapping[subject.get("id")] = new_subject_urn
                 self.upload_cli.update_subject_metadata(subject.get("id"), subject.get("metadata"))
 
         # create filters in new environment
@@ -135,16 +135,16 @@ class MigrateSubject(MigrateCommand):
                 if not self.dry_run:
                     new_filter_id = self.create_new_element(self.upload_cli.create_filter, {
                         "name": old_filter.get('name'),
-                        "subjectId": new_subject_id
+                        "subjectId": self.tax_mapping.get(subject.get("id"))
                     })
                     self.tax_mapping[old_filter.get('id')] = new_filter_id
             else:
                 filter_exists = self.upload_cli.get_filter(old_filter.get("id"))
                 if filter_exists.status_code == 404:
                     info_message(f"creating filter: {old_filter.get('name')}")
-                    old_filter["subjectId"] = new_subject_id
+                    old_filter["subjectId"] = self.tax_mapping.get(subject.get("id"))
                     if not self.dry_run:
-                        new_filter_id = self.create_new_element(self.upload_cli.create_filter,old_filter)
+                        new_filter_id = self.create_new_element(self.upload_cli.create_filter, old_filter)
                         self.tax_mapping[old_filter.get('id')] = new_filter_id
                 else:
                     self.tax_mapping[old_filter.get('id')] = old_filter.get('id')
