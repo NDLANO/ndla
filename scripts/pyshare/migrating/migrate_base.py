@@ -51,7 +51,7 @@ class MigrateContentBase(MigrateCommand):
 
     def load_mapping_file(self, file_path, name):
         if not file_path:
-            fail_with_message(
+            warning_message(
                 f"You did not specify a {name} mapping file. "
                 "If you want to run without, use '-w' flag (You probably don't)."
             )
