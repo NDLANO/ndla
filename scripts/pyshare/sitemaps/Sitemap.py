@@ -5,7 +5,7 @@ from ..ApiClients import TaxonomyApiClient, ArticleApiClient, LearningpathIntern
 
 
 class Sitemap:
-    base = 'https://{}ndla.no/'
+    base = 'https://{}ndla.no'
     sitemap_header = '<?xml version="1.0" encoding="UTF-8"?>\n\
     <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     sitemap_template = '    <sitemap><loc>{}</loc></sitemap>\n'
@@ -57,7 +57,7 @@ class Sitemap:
             self.send_to_s3('sitemap.xml', sitemap_data)
 
     def populate_sitemap_file(self, subject, filename):
-        root_url = self.__base_url.format("subjects{}")
+        root_url = self.__base_url.format("{}")
         sitemap_data = root_url.format(subject.replace("urn:", "/") + "\n")
         topics = self.filter_missing_elements(self.__taxonomy.get_subject_topics(subject).json(), subject)
         resources = self.filter_missing_elements(self.__taxonomy.get_subject_resources(subject).json(), subject)
