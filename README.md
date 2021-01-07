@@ -102,7 +102,7 @@ Install kubectl
 To be able to release and deploy components to the kubernetes environments you will need to setup [Kubectl](https://kubernetes.io/docs/reference/kubectl/kubectl/)
 
 An installation guide can be found [here](https://kubernetes.io/docs/tasks/tools/install-kubectl/).
-Make sure you install maximum 1 version above the kubernetes version we are targeting (We are currently targeting 1.14).
+Make sure you install maximum 1 version above the kubernetes version we are targeting (Ex: We are currently targeting 1.17, so 1.18 can be installed).
 
 Kubectl also requires [aws-iam-authenticator](https://docs.aws.amazon.com/eks/latest/userguide/install-aws-iam-authenticator.html).
 This just needs exist on your PATH.
