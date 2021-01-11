@@ -429,7 +429,7 @@ resource "aws_route53_record" "mycurriculum-ndla-no-CNAME" {
   name    = "mycurriculum.ndla.no."
   type    = "CNAME"
   ttl     = "3600"
-  records = ["revproxy1.ndla.no."]
+  records = ["revproxy-external1.cerpus.net."]
 }
 
 resource "aws_route53_record" "zeit-verify-CNAME" {
