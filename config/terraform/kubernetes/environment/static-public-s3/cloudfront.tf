@@ -32,7 +32,7 @@ resource "aws_cloudfront_distribution" "s3_cloudfront" {
     }
 
     min_ttl     = 0
-    default_ttl = 86400
+    default_ttl = 1800
     max_ttl     = 31536000
     compress    = true
   }
