@@ -31,9 +31,7 @@ class Publish(SubCommand):
             if code not in range(200, 300):
                 error_message(f"Got status-code: '{code}' when publishing ({res.text})...")
                 return
-
-        milestone_message("Successfully published, got response:")
-        print(json.dumps(res.json(), indent=2))
+            milestone_message(f"Successfully published article {id_to_publish}")
 
     @staticmethod
     def add_args(parser):
