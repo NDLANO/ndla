@@ -30,9 +30,9 @@ class MigrateArticles(MigrateContentBase):
         concept_file = self.args.concept_mapping_file
         skip_missing_files = self.args.without_mapping_files
 
-        self.audio_mapping = self.load_mapping_file(audio_file, 'audio')
-        self.concept_mapping = self.load_mapping_file(concept_file, 'concept')
-        self.image_mapping = self.load_mapping_file(image_file, 'image')
+        self.audio_mapping = self.load_mapping_file(audio_file, 'audio') or {}
+        self.concept_mapping = self.load_mapping_file(concept_file, 'concept') or {}
+        self.image_mapping = self.load_mapping_file(image_file, 'image') or {}
 
         all_mappings_ok = bool(self.audio_mapping) and bool(self.concept_mapping) and bool(self.image_mapping)
 
