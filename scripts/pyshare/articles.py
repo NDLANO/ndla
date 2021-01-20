@@ -7,6 +7,7 @@ from .Articles.list_embeds import ListEmbeds
 from .Articles.querysearch import QuerySearch
 from .Articles.unpublished_field import UnpublishedField
 from .Articles.partialpublish import PartialPublish
+from .Articles.publish import Publish
 
 
 def main(main_args):
@@ -17,7 +18,8 @@ def main(main_args):
         "listfiles": ListFiles,
         "querysearch": QuerySearch,
         "unpublishedfield": UnpublishedField,
-        "partialpublish": PartialPublish
+        "partialpublish": PartialPublish,
+        "publish": Publish
     }
 
     def parse_args(arguments):
