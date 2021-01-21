@@ -17,6 +17,9 @@ class TaxonomyApiClient(ApiClientBase):
     def get_resources(self):
         return self.get(f"{self.tax_path}/resources").json()
 
+    def get_resources_by_content_uri(self, content_uri):
+        return self.get(f"{self.tax_path}/resources?contentURI={content_uri}").json()
+
     def get_resource_resourcetypes(self):
         return self.get(f"{self.tax_path}/resource-resourcetypes").json()
 
