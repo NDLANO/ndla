@@ -26,12 +26,16 @@ class Publish(SubCommand):
     def start(self):
         ids_to_publish = self.derive_ids()
         for id_to_publish in ids_to_publish:
-            res = self.draft_cli.publish_article(id_to_publish)
+            res = self.draft_cli.publish_article(id_to_publish, False)
             code = res.status_code
+            if code == 400:
+                # Validation error try with lax validation
+                res = self.draft_cli.publish_article(id_to_publish)
+                code = res.status_code
             if code not in range(200, 300):
-                error_message(f"Got status-code: '{code}' when publishing ({res.text})...")
-                return
-            milestone_message(f"Successfully published article {id_to_publish}")
+                warning_message(f"Got status-code: '{code}' when publishing {id_to_publish}: ({res.text})...")
+            else:
+                milestone_message(f"Successfully published article {id_to_publish}")
 
     @staticmethod
     def add_args(parser):
