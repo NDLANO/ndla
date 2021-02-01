@@ -817,7 +817,7 @@ resource "aws_route53_record" "red-ndla-no-CNAME" {
   name    = "red.ndla.no."
   type    = "CNAME"
   ttl     = "3600"
-  records = ["revproxy1.ndla.no."]
+  records = ["legacy-red.ndlah5p.com"]
 }
 
 resource "aws_route53_record" "sync-ndla-no-CNAME" {
@@ -988,7 +988,7 @@ resource "aws_route53_record" "ndla-no-TXT" {
   records = [
     "google-site-verification=d9oK3HixHGsU9IMsDP_xN17PqiAMbX6xzHBqK0Mpfw0",
     "facebook-domain-verification=2eq8la02awym5oztmznyv5zvm73ciu",
-    "v=spf1 include:_spf.google.com include:servers.mcsv.net a:bug.ndla.no ip4:5.226.160.192/26 ip4:5.226.160.11",
+    "v=spf1 include:_spf.google.com include:servers.mcsv.net a:bug.ndla.no ip4:5.226.160.192/26 ip4:5.226.160.11 ip4:146.192.239.64/26 ip4:146.192.239.128/26 ip4:146.192.239.4 ~all",
   ]
 }
 
