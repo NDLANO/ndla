@@ -18,7 +18,9 @@ travis_secrets = {
     "AWS_DEFAULT_REGION": "eu-west-1",
     "AWS_ACCESS_KEY_ID": settings.travis_aws_release_client_id,
     "AWS_SECRET_ACCESS_KEY": settings.travis_aws_release_client_secret,
-    "NDLA_RELEASES": settings.nexus_releases
+    "NDLA_RELEASES": settings.nexus_releases,
+    "DOCKER_HUB_USERNAME": settings.dockerhub_username,
+    "DOCKER_HUB_PASSWORD": settings.dockerhub_travis_token
 }
 
 auth_header = {"Authorization": f"token {settings.travis_api_token}", "Travis-API-Version": "3"}

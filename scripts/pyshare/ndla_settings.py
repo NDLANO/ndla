@@ -35,6 +35,9 @@ chart_repo_environment = "test"
 chart_repo_name = "ndla-charts"
 chart_museum_url = "https://charts.test.api.ndla.no"
 
+dockerhub_username = "ndlaknowit"
+dockerhub_travis_token = "***REMOVED***"
+
 terraform_kubernetes_dir = os.path.join(config_path, "terraform/kubernetes") if config_path is not None else None
 
 
