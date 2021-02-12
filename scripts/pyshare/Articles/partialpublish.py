@@ -12,20 +12,32 @@ class PartialPublish(SubCommand):
         self.env = args.environment
         self.draft_cli = DraftApiClient(self.env)
 
-    def derive_ids(self):
+    def derive_payload_object(self):
         ids = self.args.id or []
+        fields = self.args.field or []
         if self.args.filename:
             with open(self.args.filename, 'r') as jf:
-                ids_from_file = json.load(jf)
-                if type(ids_from_file) != list and all(isinstance(x, int) for x in ids_from_file):
-                    warning_message("JSON file did not contain list of ids...")
+                file = json.load(jf)
+                ids_from_file = file["articleIds"]
+                fields_from_file = file["fields"]
+                ids_are_not_ints = type(ids_from_file) != list and all(isinstance(x, int) for x in ids_from_file)
+                fields_are_not_strings = type(fields_from_file) != list and all(isinstance(x, str) for x in fields_from_file)
+
+                if ids_are_not_ints or fields_are_not_strings:
+                    warning_message("JSON file did not contain object with list of ids or list of fields...")
                     return
             ids.extend(ids_from_file)
-        return list(set(ids))
+            fields.extend(fields_from_file)
+        return {"articleIds": list(set(ids)), "fields": list(set(fields))}
 
     def start(self):
-        ids_to_partialpublish = self.derive_ids()
-        res = self.draft_cli.partial_publish_articles(ids_to_partialpublish)
+        payload = self.derive_payload_object()
+
+        if len(payload["articleIds"]) == 0 or len(payload["fields"]) == 0:
+            error_message("Either articleIds or fields are empty, can't update with empty arguments")
+            return
+
+        res = self.draft_cli.partial_publish_articles(payload)
         code = res.status_code
         if code not in range(200, 300):
             error_message(f"Got status-code: '{code}' when partialpublishing ({res.text})...")
@@ -37,7 +49,8 @@ class PartialPublish(SubCommand):
     @staticmethod
     def add_args(parser):
         parser.add_argument("environment", help="The target environment")
-        parser.add_argument("--filename", "-n", help="Json file containing a list of ids to partial publish")
+        parser.add_argument("--filename", "-n", help="Json file containing an object with list of ids(articleIds) and list of fields(fields) to partial publish")
+        parser.add_argument("--field", "-f", help="Fields to partial-publish, can be specified multiple times. Possible fields are: availability/grepCodes/license/metaDescription/tags", action='append')
         parser.add_argument(
             "--id",
             "-i",

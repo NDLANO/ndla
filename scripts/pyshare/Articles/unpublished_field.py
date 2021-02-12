@@ -15,8 +15,10 @@ class UnpublishedField(SubCommand):
         self.article_cli = ArticleApiInternClient(self.env)
         self.draft_cli = DraftApiInternClient(self.env)
 
-    def compare_dumps(self, draft, published):
-        for field in self.fields_to_compare:
+    def compare_dumps(self, draft, published, fields_to_compare):
+        dump_unchanged = True
+
+        for field in fields_to_compare:
             draft_field = (draft or {}).get(field)
             published_field = (published or {}).get(field)
 
@@ -31,9 +33,8 @@ class UnpublishedField(SubCommand):
             if is_different:
                 print(
                     f"Field '{field}' was different for id '{draft.get('id')}' -> '{draft_serialized}' != '{published_serialized}'")
-                return False
-        else:
-            return True
+                dump_unchanged = False
+        return dump_unchanged
 
     def start(self):
         filename = self.args.filename
@@ -41,6 +42,12 @@ class UnpublishedField(SubCommand):
             warning_message("No filename provided, will not save ids on finish...")
             if not confirm("Continue anyway?"):
                 return
+
+        # Article field is named copyright but we want to partially-publish the license, hence the swap
+        fields_to_compare = self.fields_to_compare[:]
+        if "license" in fields_to_compare:
+            fields_to_compare.remove("license")
+            fields_to_compare.append("copyright")
 
         draft_dumps = self.draft_cli.get_sorted_dump(page_size=100)
         published_dumps = self.article_cli.get_sorted_dump(page_size=100)
@@ -50,20 +57,21 @@ class UnpublishedField(SubCommand):
         ids_with_mismatch = []
 
         for draft in draft_dumps:
-            res = self.compare_dumps(draft, published_dumps_dict.get(draft['id']))
+            res = self.compare_dumps(draft, published_dumps_dict.get(draft['id']), fields_to_compare)
             if not res:
                 ids_with_mismatch.append(draft['id'])
 
         if filename:
+            save_data = {"articleIds": ids_with_mismatch, "fields": self.fields_to_compare}
             with open(filename, 'w') as jf:
-                json.dump(ids_with_mismatch, jf)
+                json.dump(save_data, jf)
                 milestone_message(
                     f"Saved ids with unpublished changes for '{','.join(self.fields_to_compare)}' to {filename}!")
 
     @staticmethod
     def add_args(parser):
         parser.add_argument("environment", help="The target environment")
-        parser.add_argument("--field", "-f", help="Fields to compare, can be specified multiple times", action='append')
+        parser.add_argument("--field", "-f", help="Fields to compare, can be specified multiple times. Possible fields are: availability/grepCodes/license/metaDescription/tags", action='append')
         parser.add_argument("--filename", "-n", help="Filename to save ids to in a json list")
 
     @staticmethod
