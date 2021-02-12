@@ -20,8 +20,10 @@ class PartialPublish(SubCommand):
                 file = json.load(jf)
                 ids_from_file = file["articleIds"]
                 fields_from_file = file["fields"]
-                if (type(ids_from_file) != list and all(isinstance(x, int) for x in ids_from_file))\
-                        or (type(fields_from_file) != list and all(isinstance(x, str) for x in fields_from_file)):
+                ids_are_not_ints = type(ids_from_file) != list and all(isinstance(x, int) for x in ids_from_file)
+                fields_are_not_strings = type(fields_from_file) != list and all(isinstance(x, str) for x in fields_from_file)
+
+                if ids_are_not_ints or fields_are_not_strings:
                     warning_message("JSON file did not contain object with list of ids or list of fields...")
                     return
             ids.extend(ids_from_file)
