@@ -1102,8 +1102,6 @@ personal_roles:
       - ***REMOVED***
       - ***REMOVED***
       - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
 
   knowit:
     roles:
@@ -1189,6 +1187,43 @@ personal_roles:
     emails:
       - ***REMOVED***
       - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+
+  evry:
+    roles:
+      prod:
+        - drafts:write
+        - taxonomy:write
+        - taxonomy:admin
+      staging:
+        - images:write
+        - audio:write
+        - articles:write
+        - concept:write
+        - drafts:write
+        - drafts:html
+        - drafts:publish
+        - drafts:admin
+        - taxonomy:write
+        - taxonomy:admin
+        - learningpath:write
+        - learningpath:admin
+      test:
+        - images:write
+        - audio:write
+        - articles:write
+        - concept:write
+        - drafts:write
+        - drafts:html
+        - drafts:publish
+        - drafts:admin
+        - taxonomy:write
+        - taxonomy:admin
+        - learningpath:write
+        - learningpath:admin
+    emails:
       - ***REMOVED***
       - ***REMOVED***
       - ***REMOVED***
