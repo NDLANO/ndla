@@ -27,18 +27,6 @@ resource "aws_route53_record" "api-ndla-no-NS" {
   records = module.prod.route53_name_servers
 }
 
-resource "aws_route53_record" "explanation-frontend-prod-A" {
-  zone_id = module.prod.route53_zone_id
-  name    = "explanations-frontend"
-  type    = "A"
-
-  alias {
-    evaluate_target_health = false
-    name                   = "explanations-app-prod-863092824.eu-west-1.elb.amazonaws.com"
-    zone_id                = module.prod.elb_route53_zone_ids[local.aws_region]
-  }
-}
-
 resource "aws_route53_record" "ndla-no-A" {
   zone_id = aws_route53_zone.ndla-no.zone_id
   name    = "ndla.no"
