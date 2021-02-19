@@ -441,10 +441,18 @@ resource "aws_route53_record" "status-ndla-no-CNAME" {
   records = ["uptime.statuscake.com"]
 }
 
-resource "aws_route53_record" "revproxy1-ndla-no-CNAME" {
+resource "aws_route53_record" "revproxy1-ndla-no-A" {
   zone_id = var.tld_zone_id
   name    = "revproxy1"
   type    = "A"
   ttl     = "3600"
   records = ["146.192.239.83"]
+}
+
+resource "aws_route53_record" "status-ndla-no-CNAME" {
+  zone_id = var.tld_zone_id
+  name    = "arena"
+  type    = "CNAME"
+  ttl     = "3600"
+  records = ["arenandla.wordpress.com"]
 }
