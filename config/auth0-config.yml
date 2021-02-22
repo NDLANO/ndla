@@ -876,8 +876,8 @@ personal_roles:
         - images:write
         - audio:write
         - concept:write
-        - drafts:write
         - drafts:html
+        - drafts:write
         - taxonomy:write
         - taxonomy:admin
         - learningpath:write
@@ -886,9 +886,10 @@ personal_roles:
         - images:write
         - audio:write
         - concept:write
-        - drafts:write
+        - drafts:admin
         - drafts:html
         - drafts:publish
+        - drafts:write
         - articles:write
         - taxonomy:write
         - taxonomy:admin
@@ -898,9 +899,10 @@ personal_roles:
         - images:write
         - audio:write
         - concept:write
-        - drafts:write
+        - drafts:admin
         - drafts:html
         - drafts:publish
+        - drafts:write
         - articles:write
         - taxonomy:write
         - taxonomy:admin
