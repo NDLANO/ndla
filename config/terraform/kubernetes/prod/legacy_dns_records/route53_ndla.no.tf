@@ -434,7 +434,7 @@ resource "aws_route53_record" "revproxy1-ndla-no-A" {
   records = ["146.192.239.83"]
 }
 
-resource "aws_route53_record" "status-ndla-no-CNAME" {
+resource "aws_route53_record" "arena-ndla-no-CNAME" {
   zone_id = var.tld_zone_id
   name    = "arena"
   type    = "CNAME"
