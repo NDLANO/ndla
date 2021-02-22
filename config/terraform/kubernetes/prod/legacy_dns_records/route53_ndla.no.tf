@@ -283,14 +283,6 @@ resource "aws_route53_record" "fyr-ndla-no-CNAME" {
   records = ["revproxy1.ndla.no."]
 }
 
-resource "aws_route53_record" "bamboo-ndla-no-CNAME" {
-  zone_id = var.tld_zone_id
-  name    = "bamboo.ndla.no."
-  type    = "CNAME"
-  ttl     = "3600"
-  records = ["revproxy1.ndla.no."]
-}
-
 resource "aws_route53_record" "mycurriculum-ndla-no-CNAME" {
   zone_id = var.tld_zone_id
   name    = "mycurriculum.ndla.no."
@@ -343,14 +335,6 @@ resource "aws_route53_record" "om-ndla-no-NS" {
   ]
 }
 
-resource "aws_route53_record" "trafikk-ndla-no-A" {
-  zone_id = var.tld_zone_id
-  name    = "trafikk.ndla.no."
-  type    = "A"
-  ttl     = "3600"
-  records = ["146.192.239.104"]
-}
-
 resource "aws_route53_record" "knowitapi-ndla-no-CNAME" {
   zone_id = var.tld_zone_id
   name    = "knowitapi.ndla.no."
@@ -359,28 +343,12 @@ resource "aws_route53_record" "knowitapi-ndla-no-CNAME" {
   records = ["ndlap4knowit01v.ndlap4.ndla.no."]
 }
 
-resource "aws_route53_record" "wiki-ndla-no-CNAME" {
-  zone_id = var.tld_zone_id
-  name    = "wiki.ndla.no."
-  type    = "CNAME"
-  ttl     = "600"
-  records = ["revproxy1.ndla.no."]
-}
-
 resource "aws_route53_record" "auth-ndla-no-A" {
   zone_id = var.tld_zone_id
   name    = "auth.ndla.no."
   type    = "A"
   ttl     = "3600"
   records = ["146.192.239.74"]
-}
-
-resource "aws_route53_record" "bug-ndla-no-CNAME" {
-  zone_id = var.tld_zone_id
-  name    = "bug.ndla.no."
-  type    = "CNAME"
-  ttl     = "600"
-  records = ["revproxy1.ndla.no."]
 }
 
 resource "aws_route53_record" "deling-ndla-no-A" {
@@ -399,28 +367,12 @@ resource "aws_route53_record" "google6bb0d0e41f284fef-ndla-no-CNAME" {
   records = ["google.com."]
 }
 
-resource "aws_route53_record" "crowd-ndla-no-CNAME" {
-  zone_id = var.tld_zone_id
-  name    = "crowd.ndla.no."
-  type    = "CNAME"
-  ttl     = "600"
-  records = ["revproxy1.ndla.no."]
-}
-
 resource "aws_route53_record" "red-ndla-no-CNAME" {
   zone_id = var.tld_zone_id
   name    = "red.ndla.no."
   type    = "CNAME"
   ttl     = "3600"
   records = ["legacy-red.ndlah5p.com"]
-}
-
-resource "aws_route53_record" "static-ndla-no-A" {
-  zone_id = var.tld_zone_id
-  name    = "static.ndla.no."
-  type    = "A"
-  ttl     = "3600"
-  records = ["146.192.239.104"]
 }
 
 resource "aws_route53_record" "f893fde9b029b8b43f3c45f6799d6fb7-ndla-no-CNAME" {
