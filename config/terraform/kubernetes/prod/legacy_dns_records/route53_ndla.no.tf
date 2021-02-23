@@ -441,3 +441,19 @@ resource "aws_route53_record" "arena-ndla-no-CNAME" {
   ttl     = "3600"
   records = ["arenandla.wordpress.com"]
 }
+
+resource "aws_route53_record" "solr-ndla-no-CNAME" {
+  zone_id = var.tld_zone_id
+  name    = "solr"
+  type    = "CNAME"
+  ttl     = "3600"
+  records = ["revproxy1.ndla.no"]
+}
+
+resource "aws_route53_record" "search-ndla-no-CNAME" {
+  zone_id = var.tld_zone_id
+  name    = "search"
+  type    = "CNAME"
+  ttl     = "3600"
+  records = ["revproxy1.ndla.no"]
+}
