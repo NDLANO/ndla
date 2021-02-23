@@ -54,7 +54,7 @@ resource "aws_route53_record" "solr-ndlap4-ndla-no-CNAME" {
   name    = "solr.ndlap4.ndla.no."
   type    = "CNAME"
   ttl     = "3600"
-  records = ["revproxy1.ndla.no."]
+  records = ["revproxy1.ndla.no"]
 }
 
 resource "aws_route53_record" "search-ndlap4-ndla-no-CNAME" {
@@ -62,5 +62,5 @@ resource "aws_route53_record" "search-ndlap4-ndla-no-CNAME" {
   name    = "search.ndlap4.ndla.no."
   type    = "CNAME"
   ttl     = "3600"
-  records = ["revproxy1.ndla.no."]
+  records = ["revproxy1.ndla.no"]
 }

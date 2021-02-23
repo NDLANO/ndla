@@ -434,12 +434,16 @@ resource "aws_route53_record" "revproxy1-ndla-no-A" {
   records = ["146.192.239.83"]
 }
 
-resource "aws_route53_record" "arena-ndla-no-CNAME" {
+resource "aws_route53_record" "arena-ndla-no-NS" {
   zone_id = var.tld_zone_id
   name    = "arena"
-  type    = "CNAME"
+  type    = "NS"
   ttl     = "3600"
-  records = ["arenandla.wordpress.com"]
+  records = [
+    "ns1.wordpress.com",
+    "ns2.wordpress.com",
+    "ns3.wordpress.com"
+  ]
 }
 
 resource "aws_route53_record" "solr-ndla-no-CNAME" {
