@@ -75,9 +75,34 @@ resource "aws_route53_record" "stier-ndla-no-A" {
   }
 }
 
+resource "aws_route53_zone" "ff-ndla-no-zone" {
+  name              = "ff.ndla.no"
+  delegation_set_id = module.prod.route53_delegation_set_id
+  comment           = "ff.ndla.no (for redirects)"
+  tags = {
+    Customer    = "NDLA"
+    Environment = local.env_name
+    Name        = "ff.ndla.no"
+  }
+}
+
+resource "aws_route53_record" "ff-ndla-no-NS-records" {
+  name    = "ff.ndla.no"
+  type    = "NS"
+  zone_id = aws_route53_zone.ndla-no.zone_id
+  ttl     = 300
+
+  records = [
+    aws_route53_zone.ff-ndla-no-zone.name_servers[0],
+    aws_route53_zone.ff-ndla-no-zone.name_servers[1],
+    aws_route53_zone.ff-ndla-no-zone.name_servers[2],
+    aws_route53_zone.ff-ndla-no-zone.name_servers[3],
+  ]
+}
+
 # Domains for ff-environment redirect
 resource "aws_route53_record" "ff-ndla-no-A" {
-  zone_id = aws_route53_zone.ndla-no.zone_id
+  zone_id = aws_route53_zone.ff-ndla-no-zone.zone_id
   name    = "ff.ndla.no"
   type    = "A"
 
@@ -89,7 +114,7 @@ resource "aws_route53_record" "ff-ndla-no-A" {
 }
 
 resource "aws_route53_record" "stier-ff-ndla-no-A" {
-  zone_id = aws_route53_zone.ndla-no.zone_id
+  zone_id = aws_route53_zone.ff-ndla-no-zone.zone_id
   name    = "stier.ff.ndla.no"
   type    = "A"
 
@@ -101,7 +126,7 @@ resource "aws_route53_record" "stier-ff-ndla-no-A" {
 }
 
 resource "aws_route53_record" "liste-ff-ndla-no-A" {
-  zone_id = aws_route53_zone.ndla-no.zone_id
+  zone_id = aws_route53_zone.ff-ndla-no-zone.zone_id
   name    = "liste.ff.ndla.no"
   type    = "A"
 
@@ -113,7 +138,7 @@ resource "aws_route53_record" "liste-ff-ndla-no-A" {
 }
 
 resource "aws_route53_record" "ed-ff-ndla-no-A" {
-  zone_id = aws_route53_zone.ndla-no.zone_id
+  zone_id = aws_route53_zone.ff-ndla-no-zone.zone_id
   name    = "ed.ff.ndla.no"
   type    = "A"
 
