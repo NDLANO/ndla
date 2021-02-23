@@ -62,6 +62,41 @@ POLICY
   name = "travisci-assumerole-policy"
 }
 
+resource "aws_iam_user" "statisk-release" {
+  name = "statisk-release"
+}
+
+resource "aws_iam_user_policy" "statisk-s3-policy" {
+  policy = <<POLICY
+{
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+          "Sid": "AllowS3ListGet",
+          "Effect": "Allow",
+          "Action": [
+            "s3:ListBucket"
+          ],
+          "Resource": "arn:aws:s3:::statisk.test.ndla.no"
+      },
+      {
+          "Sid": "AllowS3PutObjectRelease",
+          "Effect": "Allow",
+          "Action": [
+            "s3:PutObject",
+            "s3:GetObject",
+            "s3:DeleteObject"
+          ],
+          "Resource": "arn:aws:s3:::statisk.test.ndla.no/*"
+      }
+    ]
+}
+POLICY
+
+  user = aws_iam_user.statisk-release.name
+  name = "statisk-s3-policy"
+}
+
 resource "aws_iam_user" "iam-users" {
   for_each = var.usernames
   name     = each.key
