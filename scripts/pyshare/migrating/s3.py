@@ -7,8 +7,6 @@ import tempfile
 import os
 import json
 import time
-import shlex
-import sys
 
 _s3_temp_file = os.path.join(tempfile.gettempdir(), "ndla-tmp-s3buckets.json")
 
@@ -27,7 +25,7 @@ class MigrateS3Command(MigrateCommand):
         from_bucket = f"s3://{self.args.from_bucket}/{self.args.folder or ''}"
         to_bucket = f"s3://{self.args.to_bucket}/{self.args.folder or ''}"
 
-        command = f"aws s3 sync {from_bucket} {to_bucket}"
+        command = f"aws s3 sync {from_bucket} {to_bucket} {'--acl public-read' if self.args.public else ''}"
         print(command)
         if not self.args.yes:
             if not confirm("Executing '$ {}' do you want to proceed?".format(command), default=True):
@@ -43,6 +41,10 @@ class MigrateS3Command(MigrateCommand):
         parser.add_argument("to_bucket", help="Bucket to migrate to.")
 
         parser.add_argument("--folder", "-f", help="Folder to copy. May be omitted.", nargs="?")
+        parser.add_argument("--public",
+                            "-p",
+                            action="store_true",
+                            help="Make files in bucket publicly available.")
         parser.add_argument("--yes",
                             "-y",
                             action="store_true",
