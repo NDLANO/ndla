@@ -102,38 +102,3 @@ resource "aws_iam_role_policy" "ecr_repo_access_for_release" {
 POLICY
   role   = aws_iam_role.release_role.name
 }
-
-resource "aws_iam_user" "statisk-release" {
-  name = "statisk-release"
-}
-
-resource "aws_iam_user_policy" "statisk-s3-policy" {
-  policy = <<POLICY
-{
-    "Version": "2012-10-17",
-    "Statement": [
-      {
-          "Sid": "AllowS3ListGet",
-          "Effect": "Allow",
-          "Action": [
-            "s3:ListBucket"
-          ],
-          "Resource": "arn:aws:s3:::statisk.ndla.no"
-      },
-      {
-          "Sid": "AllowS3PutObjectRelease",
-          "Effect": "Allow",
-          "Action": [
-            "s3:PutObject",
-            "s3:GetObject",
-            "s3:DeleteObject"
-          ],
-          "Resource": "arn:aws:s3:::statisk.ndla.no/*"
-      }
-    ]
-}
-POLICY
-
-  user = aws_iam_user.statisk-release.name
-  name = "statisk-s3-policy"
-}
