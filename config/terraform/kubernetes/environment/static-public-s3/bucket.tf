@@ -16,6 +16,19 @@ resource "aws_s3_bucket" "static-uploaded-bucket" {
           "Principal": "*",
           "Action": "s3:Get*",
           "Resource": "arn:aws:s3:::${local.domain_name}/*"
+      },
+      {
+        "Sid": "AccountAllow",
+        "Effect": "Allow",
+        "Principal": {
+          "AWS": [
+            "arn:aws:iam::784120951859:root"
+          ]
+        },
+        "Action": "s3:*",
+        "Resource": [
+          "arn:aws:s3:::${local.domain_name}/*"
+        ]
       }
   ]
 }
