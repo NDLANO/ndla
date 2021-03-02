@@ -152,7 +152,7 @@ class Helm:
             info_message(cmd)
         return shlex.split(cmd)
 
-    def upgrade(self, component_info, version):
+    def upgrade(self, component_info, version, timeout="5m0s"):
         component_name = component_info.component_name
         release = self.get_release(component_name)
         if len(release) > 1:
@@ -164,7 +164,6 @@ class Helm:
         release = release[0]
 
         component_option_str = _generate_component_option_string(component_info)
-        timeout = "5m0s"
 
         cmd = self.__build_command(
             f"upgrade "
@@ -179,7 +178,7 @@ class Helm:
         if p.wait() != 0:
             fail_with_message("Failed to upgrade helm release")
 
-    def install(self, component_info, version, name=None, values=None):
+    def install(self, component_info, version, name=None, values=None, timeout="5m0s"):
         component_name = component_info.component_name
         release = self.get_release(component_name)
         if len(release) != 0:
@@ -191,7 +190,6 @@ class Helm:
                 info_message("Aborting install..")
 
         component_option_str = _generate_component_option_string(component_info)
-        timeout = "5m0s"
 
         if not name:
             name = "--generate-name"
