@@ -14,6 +14,8 @@ data "aws_eks_cluster_auth" "cluster" {
 provider "helm" {
   version = "1.3.0"
   kubernetes {
+    config_context         = var.env_name
+    config_path            = "kubeconfig_${var.env_name}-eks-cluster"
     host                   = data.aws_eks_cluster.cluster.endpoint
     cluster_ca_certificate = base64decode(data.aws_eks_cluster.cluster.certificate_authority.0.data)
     token                  = data.aws_eks_cluster_auth.cluster.token
@@ -23,11 +25,12 @@ provider "helm" {
 
 
 provider "kubernetes" {
-  version                = "1.11.1"
+  version                = "2.0.2"
+  config_path            = "kubeconfig_${var.env_name}-eks-cluster"
+  config_context         = var.env_name
   host                   = data.aws_eks_cluster.cluster.endpoint
   cluster_ca_certificate = base64decode(data.aws_eks_cluster.cluster.certificate_authority.0.data)
   token                  = data.aws_eks_cluster_auth.cluster.token
-  load_config_file       = false
 }
 
 locals {

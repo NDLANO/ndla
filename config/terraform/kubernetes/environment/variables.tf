@@ -48,6 +48,12 @@ variable "db_components" {
   default     = {}
 }
 
+variable "num_pod_replicas" {
+  type        = map(map(number))
+  description = "A map containing overriding replica settings for all components, key is component name and value is map with min and max values"
+  default     = {}
+}
+
 variable "elasticsearch_instance_types" {
   type        = map(string)
   description = "A map component_name -> elasticsearch_instance_type"
