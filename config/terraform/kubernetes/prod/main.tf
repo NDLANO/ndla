@@ -48,57 +48,18 @@ module "prod" {
   additional_kubelet_extra_args = local.additional_kubelet_extra_args
 
   num_pod_replicas = {
-    api-gateway = {
-      min = 7
-      max = 15
-    }
-
-    article-api = {
-      min = 4
-    }
-
-    article-converter = {
-      min = 6
-    }
-
-    audio-api = {
-      min = 4
-    }
-
-    concept-api = {
-      min = 4
-    }
-
-    frontpage-api = {
-      min = 5
-    }
-
-    graphql-api = {
-      min = 5
-    }
-
-    image-api = {
-      min = 6
-    }
-
-    learningpath-api = {
-      min = 4
-    }
-
-    ndla-frontend = {
-      min = 6
-    }
-
-    oembed-proxy = {
-      min = 4
-    }
-
-    proxy = {
-      min = 6
-    }
-
-    search-api = {
-      min = 6
-    }
+    api-gateway       = { min = 7, max = 15 }
+    article-api       = { min = 4 }
+    article-converter = { min = 6 }
+    audio-api         = { min = 4 }
+    concept-api       = { min = 4 }
+    frontpage-api     = { min = 5 }
+    graphql-api       = { min = 5 }
+    image-api         = { min = 6 }
+    learningpath-api  = { min = 4 }
+    ndla-frontend     = { min = 6 }
+    oembed-proxy      = { min = 4 }
+    proxy             = { min = 6 }
+    search-api        = { min = 6 }
   }
 }
