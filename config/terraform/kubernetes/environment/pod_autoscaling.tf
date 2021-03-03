@@ -4,7 +4,7 @@ module "api-gateway-autoscaler" {
   service_name          = "api-gateway"
   target_cpu_util       = "50"
   target_memory_avg_val = "500Mi"
-  replica_override_map  = var.num_pod_replicas
+  replica_override_map  = var.num_pod_replica_overrides
 }
 
 module "article-api-autoscaler" {
@@ -12,7 +12,7 @@ module "article-api-autoscaler" {
   service_name          = "article-api"
   target_cpu_util       = "50"
   target_memory_avg_val = "800Mi"
-  replica_override_map  = var.num_pod_replicas
+  replica_override_map  = var.num_pod_replica_overrides
 }
 
 module "article-converter-autoscaler" {
@@ -20,7 +20,7 @@ module "article-converter-autoscaler" {
   service_name          = "article-converter"
   target_cpu_util       = "50"
   target_memory_avg_val = "350Mi"
-  replica_override_map  = var.num_pod_replicas
+  replica_override_map  = var.num_pod_replica_overrides
 }
 
 module "audio-api-autoscaler" {
@@ -28,7 +28,7 @@ module "audio-api-autoscaler" {
   service_name          = "audio-api"
   target_cpu_util       = "50"
   target_memory_avg_val = "500Mi"
-  replica_override_map  = var.num_pod_replicas
+  replica_override_map  = var.num_pod_replica_overrides
 }
 
 module "concept-api-autoscaler" {
@@ -36,7 +36,7 @@ module "concept-api-autoscaler" {
   service_name          = "concept-api"
   target_cpu_util       = "50"
   target_memory_avg_val = "500Mi"
-  replica_override_map  = var.num_pod_replicas
+  replica_override_map  = var.num_pod_replica_overrides
 }
 
 module "draft-api-autoscaler" {
@@ -44,7 +44,7 @@ module "draft-api-autoscaler" {
   service_name          = "draft-api"
   target_cpu_util       = "50"
   target_memory_avg_val = "500Mi"
-  replica_override_map  = var.num_pod_replicas
+  replica_override_map  = var.num_pod_replica_overrides
 }
 
 module "editorial-frontend-autoscaler" {
@@ -52,7 +52,7 @@ module "editorial-frontend-autoscaler" {
   service_name          = "editorial-frontend"
   target_cpu_util       = "50"
   target_memory_avg_val = "300Mi"
-  replica_override_map  = var.num_pod_replicas
+  replica_override_map  = var.num_pod_replica_overrides
 }
 
 module "frontpage-api-autoscaler" {
@@ -60,7 +60,7 @@ module "frontpage-api-autoscaler" {
   service_name          = "frontpage-api"
   target_cpu_util       = "50"
   target_memory_avg_val = "300Mi"
-  replica_override_map  = var.num_pod_replicas
+  replica_override_map  = var.num_pod_replica_overrides
 }
 
 module "graphql-api-autoscaler" {
@@ -68,7 +68,7 @@ module "graphql-api-autoscaler" {
   service_name          = "graphql-api"
   target_cpu_util       = "50"
   target_memory_avg_val = "1500Mi"
-  replica_override_map  = var.num_pod_replicas
+  replica_override_map  = var.num_pod_replica_overrides
 }
 
 module "image-api-autoscaler" {
@@ -76,7 +76,7 @@ module "image-api-autoscaler" {
   service_name          = "image-api"
   target_cpu_util       = "50"
   target_memory_avg_val = "3500Mi"
-  replica_override_map  = var.num_pod_replicas
+  replica_override_map  = var.num_pod_replica_overrides
 }
 
 module "learningpath-api-autoscaler" {
@@ -84,7 +84,7 @@ module "learningpath-api-autoscaler" {
   service_name          = "learningpath-api"
   target_cpu_util       = "50"
   target_memory_avg_val = "600Mi"
-  replica_override_map  = var.num_pod_replicas
+  replica_override_map  = var.num_pod_replica_overrides
 }
 
 module "learningpath-frontend-autoscaler" {
@@ -92,7 +92,7 @@ module "learningpath-frontend-autoscaler" {
   service_name          = "learningpath-frontend"
   target_cpu_util       = "50"
   target_memory_avg_val = "600Mi"
-  replica_override_map  = var.num_pod_replicas
+  replica_override_map  = var.num_pod_replica_overrides
 }
 
 module "listing-frontend-autoscaler" {
@@ -100,7 +100,7 @@ module "listing-frontend-autoscaler" {
   service_name          = "listing-frontend"
   target_cpu_util       = "50"
   target_memory_avg_val = "100Mi"
-  replica_override_map  = var.num_pod_replicas
+  replica_override_map  = var.num_pod_replica_overrides
 }
 
 module "ndla-frontend-autoscaler" {
@@ -108,7 +108,7 @@ module "ndla-frontend-autoscaler" {
   service_name          = "ndla-frontend"
   target_cpu_util       = "50"
   target_memory_avg_val = "550Mi"
-  replica_override_map  = var.num_pod_replicas
+  replica_override_map  = var.num_pod_replica_overrides
 }
 
 module "oembed-proxy-autoscaler" {
@@ -116,7 +116,7 @@ module "oembed-proxy-autoscaler" {
   service_name          = "oembed-proxy"
   target_cpu_util       = "50"
   target_memory_avg_val = "220Mi"
-  replica_override_map  = var.num_pod_replicas
+  replica_override_map  = var.num_pod_replica_overrides
 }
 
 module "proxy-autoscaler" {
@@ -124,7 +124,7 @@ module "proxy-autoscaler" {
   service_name          = "proxy"
   target_cpu_util       = "50"
   target_memory_avg_val = "150Mi"
-  replica_override_map  = var.num_pod_replicas
+  replica_override_map  = var.num_pod_replica_overrides
 }
 
 module "search-api-autoscaler" {
@@ -132,5 +132,5 @@ module "search-api-autoscaler" {
   service_name          = "search-api"
   target_cpu_util       = "50"
   target_memory_avg_val = "1150Mi"
-  replica_override_map  = var.num_pod_replicas
+  replica_override_map  = var.num_pod_replica_overrides
 }

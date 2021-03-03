@@ -47,7 +47,7 @@ module "prod" {
   min_worker_instances          = local.min_worker_instances
   additional_kubelet_extra_args = local.additional_kubelet_extra_args
 
-  num_pod_replicas = {
+  num_pod_replica_overrides = {
     api-gateway       = { min = 7, max = 15 }
     article-api       = { min = 4 }
     article-converter = { min = 6 }
