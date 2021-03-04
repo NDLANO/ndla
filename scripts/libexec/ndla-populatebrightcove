@@ -1,0 +1,14 @@
+#!/usr/bin/env python3
+
+# Patch brightcove videos with texting from static.ndla.no/videotekster
+
+import sys
+from os import path
+
+me = path.abspath(__file__)
+script_directory = path.dirname(path.dirname(me))
+sys.path.insert(0, script_directory)
+
+import pyshare.patch_brightcove_with_texting
+
+sys.exit(pyshare.patch_brightcove_with_texting.main([path.basename(__file__).replace('-', ' ')] + sys.argv[1:]))
