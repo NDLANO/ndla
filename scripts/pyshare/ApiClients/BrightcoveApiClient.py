@@ -6,7 +6,7 @@ class BrightcoveApiClient:
     def __init__(self):
         self.__renew_token()
         self.__base_url = f'https://cms.api.brightcove.com/v1/accounts/' \
-                          f'{ndla_settings.ndla_brightcove_account_id}/videos/ '
+                          f'{ndla_settings.ndla_brightcove_account_id}/videos/'
 
     def __renew_token(self):
         params = {
