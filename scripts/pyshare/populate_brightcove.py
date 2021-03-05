@@ -2,8 +2,8 @@ import json
 import re
 import boto3
 
-from scripts.pyshare.ApiClients import BrightcoveApiClient
-from scripts.pyshare.ndla_utils import warning_message, info_message
+from .ApiClients import BrightcoveApiClient
+from .ndla_utils import warning_message, info_message
 
 s3_client = boto3.client('s3')
 brightcove_client = BrightcoveApiClient()
@@ -47,6 +47,7 @@ def _patch_brightcove(video_id, text_tracks):
     if resp.ok:
         info_message(f'Video with ID {video_id} was successfully patched with text')
     else:
+        print(resp.status_code)
         warning_message(f'Could not patch video with ID {video_id}. Failed with response: \n {resp.text}')
 
 
