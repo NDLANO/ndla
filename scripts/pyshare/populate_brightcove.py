@@ -49,7 +49,6 @@ def _patch_brightcove(video_id, text_tracks):
     if resp.ok:
         info_message(f'Video with ID {video_id} was successfully patched with text')
     else:
-        print(resp.status_code)
         warning_message(f'Could not patch video with ID {video_id}. Failed with response: \n {resp.text}')
 
 
