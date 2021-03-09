@@ -87,7 +87,7 @@ class MigrateDeployments(MigrateCommand):
 
             for name, component in from_deployments.items():
                 info = ComponentInfo(self.to_env, name, component['app_version'])
-                deploy(info, skip_pact_verification=True)
+                deploy(info, skip_pact_verification=True, timeout=self.args.timeout)
 
             milestone_message("Deployments finished!")
 
@@ -111,8 +111,12 @@ class MigrateDeployments(MigrateCommand):
         parser.add_argument("--yes",
                             "-y",
                             action="store_true",
-                            help="Skip interactive checks to make sure you know what you are doing.\n"
-                                 "It is recommended that Christian does not use this :)")
+                            help="Skip interactive checks to make sure you know what you are doing.")
+
+        parser.add_argument("--timeout",
+                            "-t",
+                            help="Timeout before rollback if atomic upgrade not finished, defaults to: 5m0s",
+                            default="5m0s")
 
     @staticmethod
     def completion():
