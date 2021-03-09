@@ -34,6 +34,12 @@ resource "aws_s3_bucket" "static-uploaded-bucket" {
 }
 POLICY
 
+  cors_rule {
+    allowed_headers = ["*"]
+    allowed_methods = ["GET"]
+    allowed_origins = ["*"]
+  }
+
   tags = {
     Customer    = "NDLA"
     Environment = var.env_name
