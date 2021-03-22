@@ -56,7 +56,6 @@ if [ -z "$print" ]; then
 fi
 
 echo "export PATH=\"\${PATH}:${_NDLA_ROOT}/bin\""
-echo "source ${_NDLA_ROOT}/docker/docker_func.sh"
 
 case "$shell" in
 bash )
@@ -84,3 +83,4 @@ _ndla_wrapper() {
 EOS
 
 echo "alias ndlan=_ndla_wrapper"
+echo "alias ndla=_ndla_wrapper"
