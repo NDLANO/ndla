@@ -84,7 +84,7 @@ class AWSClient:
         self.login()
 
         os.environ['AWS_ACCESS_KEY_ID'] = self.aws_credentials.get('aws_access_key_id')
-        os.environ['AWS_SESSION_TOKEN'] = self.aws_credentials.get('aws_session_token',)
+        os.environ['AWS_SESSION_TOKEN'] = self.aws_credentials.get('aws_session_token')
         os.environ['AWS_SECRET_ACCESS_KEY'] = self.aws_credentials.get('aws_secret_access_key')
 
         return self

@@ -143,6 +143,8 @@ class ComponentInfo(object):
         return (self._tag or "latest") == settings.latest_tag
 
     def _get_latest_tag(self):
+        if self.is_full_deployment():
+            return "latest"
         if self.repoless_component:
             return self._get_latest_tag_helm()
 

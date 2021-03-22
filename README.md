@@ -18,10 +18,7 @@ https://docs.docker.com/install/
 And docker-compose (Only required for deploying natively):
 https://docs.docker.com/compose/install/
 
-<details>
-  <summary>Setup natively `$ ndlan ...` (Preferred)</summary>
-    
-#### Setup natively
+#### Setup
 
 For sbt to work as expected with nexus etc. use Java 8.
 
@@ -148,47 +145,6 @@ After python is installed on your system you can install (Preferably in a [virtu
     sudo apt install libpq-dev python3-dev
 
 and installing python requirements again)
-
-If you have setup all dependencies natively you can execute commands using `ndlan` rather than `ndla`.
-
-</details>
-
-<details>
-  <summary>Setup in docker `$ ndla ...` (Discouraged)</summary>
-    
-#### Setup in docker
-If you want a better developer experience follow the previous [native setup instead](#setup-natively).
-
-To avoid forcing every developer to maintain the dependencies we use in this repository we tried to create a `Dockerfile`.
-The experience isn't the best so we suggest installing dependencies natively instead. This is however still used on travis-ci.
-
-Building the docker container is done on your local machine and requires `docker` and a few variables.
-
-The following needs to be added to your `~/.bash_profile`.  
-IDs and keys must be generated / obtained by someone with access.
-
-    # Path to where NDLA-repos are located. E.g:
-    export NDLA_HOME=/home/user/sandboxes/ndla
-
-    # Path to the deploy repo. E.g:
-    export NDLA_DEPLOY=$NDLA_HOME/deploy
-
-    # AWS credentials
-    export AWS_ACCESS_KEY_ID=<your aws key here>
-    export AWS_SECRET_ACCESS_KEY=<your secret aws key here>
-    export AWS_DEFAULT_REGION=eu-west-1
-
-    # Setup script tab-completion for ndla-scripts
-    eval "$($NDLA_DEPLOY/scripts/bin/ndla init -)"
-
-Some functionality depends on a Personal Access Token from GitHub. You can create one [here](https://github.com/settings/tokens).  
-Copy the new token, and add it to your `~./bash_profile`
-
-    export GITHUB_NDLANO_TOKEN=<your token here>
-
-Now you are done configuring the environment.
-
-</details>
 
 ### Common commands
 <details>
