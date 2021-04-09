@@ -879,6 +879,7 @@ personal_roles:
         - concept:write
         - drafts:html
         - drafts:write
+        - articles:write
         - taxonomy:write
         - taxonomy:admin
         - learningpath:write
@@ -928,6 +929,7 @@ personal_roles:
         - images:write
         - audio:write
         - drafts:write
+        - articles:write
         - concept:write
         - learningpath:write
         - taxonomy:write
@@ -1111,6 +1113,7 @@ personal_roles:
       prod:
         - drafts:write
         - drafts:html
+        - articles:write
         - taxonomy:write
         - taxonomy:admin
       staging:
