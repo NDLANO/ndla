@@ -7,7 +7,7 @@ from .ndla_utils import warning_message, info_message
 
 s3_client = boto3.client('s3')
 brightcove_client = BrightcoveApiClient()
-languages = {'nb-NO': 'Bokmål', 'nn-NO': 'Nynorsk', 'de-DE': 'Deutsch', 'EN': 'English'}
+languages = {'nb-NO': 'Bokmål', 'nn-NO': 'Nynorsk', 'sma-NO': 'Samisk', 'de-DE': 'Deutsch', 'en': 'English'}
 
 
 def _get_video_text_paths(prefix, bucket, client=s3_client):
