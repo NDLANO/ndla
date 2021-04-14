@@ -31,6 +31,7 @@ data "kubernetes_service" "kubeservice" {
 }
 
 resource "kubernetes_horizontal_pod_autoscaler" "kubepodautoscaler" {
+  count = data.kubernetes_service.kubeservice.spec == null ? 0 : 1
   metadata {
     name = "${var.service_name}-autoscaler"
   }

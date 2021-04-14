@@ -362,6 +362,9 @@ def _get_component_secrets(env_name):
 
 
 def _setup_api_gateway(env_name):
+    if not confirm("Do you want to proceed with api-gateway configuration (This will result in a short hiccup)..."):
+        return
+
     try:
         with Pods.PortForward(env_name, "api-gateway", 8001) as tunnel:
             api_gateway = ApiGateway(env_name, tunnel)
