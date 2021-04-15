@@ -99,7 +99,7 @@ def forward_to_db(env, string, dbeaver, master_credentials, tunnel_idx):
 
 def open_dbeaver(data, local_port):
     command = [
-        "io.dbeaver.DBeaverCommunity",
+        "dbeaver",
         "-con",
         f"name=NDLA-{data.get('META_SCHEMA')}-{data.get('META_RESOURCE')}-{data.get('META_USER_NAME')}|driver=postgresql|host=localhost|port={local_port}|database={data.get('META_RESOURCE')}|openConsole=true|user={data.get('META_USER_NAME')}|password={data.get('META_PASSWORD')}"
     ]
