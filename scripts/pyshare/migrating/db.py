@@ -27,6 +27,34 @@ def get_tables_and_owner_in_schema(cursor, schema):
     return list(map(lambda x: (x[0], x[1]), cursor.fetchall()))
 
 
+def get_sequences_in_schema(cursor, schema):
+    cursor.execute("select sequence_name from information_schema.sequences where sequence_schema=%s", [schema])
+    fetched = list(map(lambda x: x[0], cursor.fetchall()))
+    return fetched
+
+
+def lock_sequence(db_cursor, schema, sequence, master_user):
+    info_message(f"Locking sequence {schema}.{sequence}")
+    sql = ("alter sequence {schema_name}.{sequence_name} owner to {owner}".format(
+        schema_name=schema,
+        sequence_name=sequence,
+        owner=master_user
+    ))
+
+    db_cursor.execute(sql)
+
+
+def unlock_sequence(db_cursor, schema, sequence, api_user):
+    info_message(f"Unlocking sequence {schema}.{sequence}")
+    sql = ("alter sequence {schema_name}.{sequence_name} owner to {owner}".format(
+        schema_name=schema,
+        sequence_name=sequence,
+        owner=api_user
+    ))
+
+    db_cursor.execute(sql)
+
+
 def lock_table(db_cursor, schema, table, master_user, api_user):
     info_message(f"Locking {schema}.{table}")
     sql = ("alter table {schema_name}.{table_name} owner to {owner};"
@@ -55,6 +83,9 @@ def db_schema_lock(host, port, db_name, db_schema, db_master_user, db_master_pas
 
     for table, _ in get_tables_and_owner_in_schema(cur, db_schema):
         lock_table(cur, db_schema, table, db_master_user, api_user)
+
+    for sequence in get_sequences_in_schema(cur, db_schema):
+        lock_sequence(cur, db_schema, sequence, db_master_user)
     conn.commit()
 
 
@@ -64,6 +95,10 @@ def db_schema_unlock(host, port, db_name, db_schema, db_master_user, db_master_p
 
     for table, _ in get_tables_and_owner_in_schema(cur, db_schema):
         unlock_table(cur, db_schema, table, api_user)
+
+    for sequence in get_sequences_in_schema(cur, db_schema):
+        unlock_sequence(cur, db_schema, sequence, api_user)
+
     conn.commit()
 
 
