@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 import argparse
+import subprocess
 import sys
 import time
 
+from .Terraform import TerraformOutput
 from .kubectl import Pods, Secrets
 from .ndla_utils import warning_message, error_message, milestone_message
 from .ssh_utils import PortForward
@@ -55,39 +57,72 @@ def forward_to_host(env, pod_string):
     return tunnel
 
 
-def forward_to_db(env, string):
-    parsed = parse_connect_string(string, default_ports=(5555, 5432))
+def forward_to_db(env, string, dbeaver, master_credentials, tunnel_idx):
+    default_local_port = 5555 + tunnel_idx  # Dumb but functional way to have multiple default ports
+    parsed = parse_connect_string(string, default_ports=(default_local_port, 5432))
 
     if not parsed:
         return None
 
     local_port, name, _ = parsed
     cli = Secrets(env)
-    database_secrets = cli.get(f"{name}-database")
-    if not database_secrets:
-        warning_message(f"Could not get db secrets for {name}, skipping...")
-        return None
+    component_master_creds = (master_credentials or {}).get(name)
+    if component_master_creds:
+        data = {
+            'META_PASSWORD': component_master_creds.get('password'),
+            'META_PORT': component_master_creds.get('port'),
+            'META_RESOURCE': component_master_creds.get('database'),
+            'META_SCHEMA': component_master_creds.get('schema'),
+            'META_SERVER': ":".join(component_master_creds.get('host').split(':')[:-1]),
+            'META_USER_NAME': component_master_creds.get('user')
+        }
+    else:
+        database_secrets = cli.get(f"{name}-database")
+        if not database_secrets:
+            warning_message(f"Could not get db secrets for {name}, skipping...")
+            return None
 
-    data = database_secrets.get('data', {})
+        data = database_secrets.get('data', {})
     host = data.get("META_SERVER")
     remote_port = data.get("META_PORT", "5432")
     print(f"Printing {name} database credentials for simplicity:")
     for name, value in data.items():
         print(f"\t{name}={value}")
 
-    return forward_to_host(env, f"{local_port}:{host}:{remote_port}")
+    forwarded = forward_to_host(env, f"{local_port}:{host}:{remote_port}")
+
+    if dbeaver:
+        open_dbeaver(data, local_port)
+
+    return forwarded
+
+
+def open_dbeaver(data, local_port):
+    command = [
+        "dbeaver",
+        "-con",
+        f"name=NDLA-{data.get('META_SCHEMA')}-{data.get('META_RESOURCE')}-{data.get('META_USER_NAME')}|driver=postgresql|host=localhost|port={local_port}|database={data.get('META_RESOURCE')}|openConsole=true|user={data.get('META_USER_NAME')}|password={data.get('META_PASSWORD')}"
+    ]
+    subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+
+
+def get_db_credentials_from_terraform(environment):
+    master_secrets = TerraformOutput(environment).databases()
+    return master_secrets
 
 
 def main(main_args):
     prog = "ndla forward"
+
     def parse_arguments():
         parser = argparse.ArgumentParser(
             prog=prog,
             description="",
             epilog="""Examples:
-    $ {prog} test -d 5555:article-api   # Open tunnel from local port 5555 to article-api's database
-    $ {prog} test -c 5555:image-api:80  # Open tunnel from local port 5555 image-api pod port 80
-    $ {prog} test -r 5555:some-url:80   # Open tunnel from local port 5555 some-url's port 80 from inside the cluster.
+    $ {prog} test -d 5555:article-api            # Open tunnel from local port 5555 to article-api's database
+    $ {prog} test -c 5555:image-api:80           # Open tunnel from local port 5555 image-api pod port 80
+    $ {prog} test -r 5555:some-url:80            # Open tunnel from local port 5555 some-url's port 80 from inside the cluster
+    $ {prog} test -b -d draft-api -d article-api # Open tunnels on default ports for draft-api & article-api and launch dbeaver with connections
             """.format(prog=prog),
             formatter_class=argparse.RawDescriptionHelpFormatter
         )
@@ -104,6 +139,10 @@ def main(main_args):
                             help="Forward port to the database of component in the format of "
                                  "<localport>:<component-name> "
                                  "Can be specified multiple times.")
+        parser.add_argument("--dbeaver", "-b", action="store_true",
+                            help="Open database connections in dbeaver (Requires dbeaver to be on path as 'io.dbeaver.DBeaverCommunity')")
+        parser.add_argument("--data-master", "-m", action="store_true",
+                            help="Use data_master credentials for database connections")
 
         return parser.parse_args(main_args[1:])
 
@@ -122,8 +161,14 @@ def main(main_args):
                 f"Tunnel {t.local_bind_port}:{t.remote_host}:{t.remote_port} in {args.environment} established")
             tunnels.append(t)
 
+    if args.data_master:
+        data_master_credentials = get_db_credentials_from_terraform(args.environment)
+    else:
+        data_master_credentials = None
+
+
     for d in args.database or []:
-        t = forward_to_db(args.environment, d)
+        t = forward_to_db(args.environment, d, args.dbeaver, data_master_credentials, len(tunnels))
         if t:
             milestone_message(
                 f"Tunnel {t.local_bind_port}:{t.remote_host}:{t.remote_port} in {args.environment} established")
