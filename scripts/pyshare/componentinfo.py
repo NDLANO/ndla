@@ -74,9 +74,6 @@ def cert_manager_pre_deploy(environment):
 
 def get_repoless_components():
     return [
-        RepolessComponent("cronjob-index-search-api",
-                          dockerfile_path=os.path.join(settings.config_path, "terraform", "scripts",
-                                                       "index_searchapi")),
         RepolessComponent("cronjob-publish-articles",
                           dockerfile_path=os.path.join(settings.config_path, "terraform", "scripts",
                                                        "publish_articles")),
