@@ -86,8 +86,6 @@ def _patch_brightcove(video_id, text_tracks):
     :param video_id: for brightcove video
     :param text_tracks: list of text tracks
     """
-    # Reset tracks first.
-    brightcove_client.patch_video_with_body(video_id, json.dumps({'text_tracks': []}))
     json_body = json.dumps({'text_tracks': text_tracks})
     resp = brightcove_client.patch_video_with_body(video_id, json_body)
     if resp.ok:
