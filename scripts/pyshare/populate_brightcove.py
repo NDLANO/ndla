@@ -7,7 +7,7 @@ import boto3
 from botocore.exceptions import ClientError
 
 from .ApiClients import BrightcoveApiClient
-from .ndla_utils import warning_message, info_message
+from .ndla_utils import warning_message, info_message, error_message
 
 s3_client = boto3.client('s3')
 brightcove_client = BrightcoveApiClient()
@@ -41,13 +41,16 @@ def _get_and_upload_files_from_dir(path, prefix, bucket):
     :return: names of files successfully uploaded
     """
     uploaded_files = []
-    with os.scandir(path) as text_files:
-        for entry in text_files:
-            if entry.name.endswith('.vtt'):
-                if _upload_file_to_s3_bucket(path, entry.name, prefix, bucket):
-                    uploaded_files.append(entry.name)
-            else:
-                warning_message(f'Did not upload file {entry.name}. Incorrect file ending.')
+    try:
+        with os.scandir(path) as text_files:
+            for entry in text_files:
+                if entry.name.endswith('.vtt'):
+                    if _upload_file_to_s3_bucket(path, entry.name, prefix, bucket):
+                        uploaded_files.append(entry.name)
+                else:
+                    warning_message(f'Did not upload file {entry.name}. Incorrect file ending.')
+    except FileNotFoundError as e:
+        sys.exit(error_message(e))
     return uploaded_files
 
 
@@ -93,7 +96,7 @@ def _patch_brightcove(video_id, text_tracks):
         warning_message(f'Could not patch video with ID {video_id}. Failed with response: \n {resp.text}')
 
 
-def _create_and_patch_text_tracks(files):
+def _create_and_patch_text_tracks(files, prefix, bucket):
     """
     :param files: list of video text files sorted by ids and language prioritized by global list languages
     """
@@ -107,7 +110,7 @@ def _create_and_patch_text_tracks(files):
                 text_tracks = []
             current_id = video_id
         default = True if text_tracks == [] else False
-        text_tracks.append({"src": f'https://statisk.ndla.no/videotekster/{file}',
+        text_tracks.append({"src": f'https://{bucket}/{prefix}/{file}',
                             "srclang": srclang,
                             "label": languages[srclang],
                             "kind": "captions",
@@ -126,9 +129,9 @@ def main(main_args):
             prog=prog,
             description="Update brightcove videos with text files",
             epilog="""Example:
-        $ {prog} <path> # Uploads text files from local directory to statisk.ndla.no/videotekster and populates the relevant videos
-        $ {prog} # Runs through all files at statisk.ndla.no/videotekster and populates the relevant videos
-            """.format(prog=prog),
+        $ {prog} <path> # Uploads text files from local directory to {bucket}/{prefix} and populates the relevant videos
+        $ {prog} # Runs through all files at {bucket}/{prefix} and populates the relevant videos
+            """.format(prog=prog, bucket=bucket, prefix=prefix),
             formatter_class=argparse.RawDescriptionHelpFormatter
         )
         parser.add_argument("path", help="Path to local directory containing video text files", nargs="?")
@@ -142,7 +145,7 @@ def main(main_args):
         file_names = _get_and_upload_files_from_dir(args.path, prefix, bucket)
 
     file_names.sort(key=lambda i: (i, languages[i.split('.')[1]]))
-    _create_and_patch_text_tracks(file_names)
+    _create_and_patch_text_tracks(file_names, prefix, bucket)
 
 
 if __name__ == "__main__":
