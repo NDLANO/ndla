@@ -1,6 +1,9 @@
 import json
+import os
 import re
+import sys
 import boto3
+from botocore.exceptions import ClientError
 
 from .ApiClients import BrightcoveApiClient
 from .ndla_utils import warning_message, info_message
@@ -8,6 +11,42 @@ from .ndla_utils import warning_message, info_message
 s3_client = boto3.client('s3')
 brightcove_client = BrightcoveApiClient()
 languages = {'nb-NO': 'Bokmål', 'nn-NO': 'Nynorsk', 'sma-NO': 'Samisk', 'de-DE': 'Deutsch', 'en': 'English'}
+
+
+def _upload_file(directory, file_name, prefix, bucket):
+    """
+    :param directory: path to directory containing the file
+    :param file_name: file to upload
+    :param prefix: pattern to match in s3
+    :param bucket: s3 bucket with target contents
+    :returns: True if file was uploaded, else False
+    """
+    object_name = f'{prefix}/{file_name}'
+    try:
+        response = s3_client.upload_file(f'{directory}/{file_name}', bucket, object_name)
+    except ClientError as e:
+        warning_message(f'Could not upload file {file_name}. Failed with ClientError: \n {e.response}')
+        return False
+    info_message(f'File {file_name} was successfully uploaded to statisk.ndla.no/{prefix}')
+    return True
+
+
+def _upload_files_from_dir(path, prefix, bucket):
+    """
+    :param path: path to directory containing the text files
+    :param prefix: pattern to match in s3
+    :param bucket: s3 bucket with target contents
+    :return: paths to files uploaded
+    """
+    uploaded_files = []
+    with os.scandir(path) as text_files:
+        for entry in text_files:
+            if entry.name.endswith('.vtt'):
+                if _upload_file(path, entry.name, prefix, bucket):
+                    uploaded_files.append(entry.name)
+            else:
+                warning_message(f'Did not upload file {entry.name}. Incorrect file ending.')
+    return uploaded_files
 
 
 def _get_video_text_paths(prefix, bucket, client=s3_client):
