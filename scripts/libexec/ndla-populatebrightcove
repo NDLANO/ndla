@@ -11,4 +11,4 @@ sys.path.insert(0, script_directory)
 
 import pyshare.populate_brightcove
 
-sys.exit(pyshare.populate_brightcove.main())
+sys.exit(pyshare.populate_brightcove.main(sys.argv[1:]))

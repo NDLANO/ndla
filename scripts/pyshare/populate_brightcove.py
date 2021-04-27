@@ -1,3 +1,4 @@
+import argparse
 import json
 import os
 import re
@@ -71,7 +72,7 @@ def _get_video_text_paths(prefix, bucket, client=s3_client):
         for i in contents:
             k = i.get('Key')
             if k[-1] != '/':
-                keys.append(k)
+                keys.append(k.split('/')[1])
             next_token = results.get('NextContinuationToken')
     return keys
 
@@ -98,7 +99,7 @@ def _create_and_patch_text_tracks(paths):
     text_tracks = []
     current_id = ''
     for path in paths:
-        s3_directory, video_id, srclang, file_ending = re.split('[/|.]', path)
+        video_id, srclang, file_ending = re.split('[.]', path)
         if current_id != video_id:
             if current_id != '':
                 _patch_brightcove(current_id, text_tracks)
@@ -114,11 +115,34 @@ def _create_and_patch_text_tracks(paths):
     _patch_brightcove(current_id, text_tracks)
 
 
-def main():
-    paths = _get_video_text_paths('videotekster', 'statisk.ndla.no')
+def main(main_args):
+    prefix = 'videotekster'
+    bucket = 'statisk.ndla.no'
+
+    def parse_args(args):
+        prog = "ndla populatebrightcove"
+        parser = argparse.ArgumentParser(
+            prog=prog,
+            description="Update brightcove videos with text files",
+            epilog="""Example:
+        $ {prog} <path> # Uploads text files from local directory to statisk.ndla.no/videotekster and populates the relevant videos
+        $ {prog} # Runs through all files at statisk.ndla.no/videotekster and populates the relevant videos
+            """.format(prog=prog),
+            formatter_class=argparse.RawDescriptionHelpFormatter
+        )
+        parser.add_argument("path", help="Path to local directory containing video text files", nargs="?")
+        return parser.parse_args(args)
+
+    args = parse_args(main_args)
+
+    if args.path is None:
+        paths = _get_video_text_paths(prefix, bucket)
+    else:
+        paths = _upload_files_from_dir(args.path, prefix, bucket)
+
     paths.sort(key=lambda i: (i, languages[i.split('.')[1]]))
     _create_and_patch_text_tracks(paths)
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:])
