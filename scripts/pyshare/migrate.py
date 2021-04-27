@@ -37,7 +37,7 @@ def main(main_args):
         "learningpaths": MigrateLearningpaths,
         "subject": MigrateSubject,
         "clone_subject": CloneSubject,
-        "subject_topic_filters": SubjectTopicFilters
+        "filters": SubjectTopicFilters
     }
 
     def parse_args(arguments):
