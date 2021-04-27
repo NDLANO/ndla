@@ -22,13 +22,14 @@ def _upload_file(directory, file_name, prefix, bucket):
     :param bucket: s3 bucket with target contents
     :returns: True if file was uploaded, else False
     """
+    file_path = f'{directory}/{file_name}'
     object_name = f'{prefix}/{file_name}'
     try:
-        response = s3_client.upload_file(f'{directory}/{file_name}', bucket, object_name)
+        s3_client.upload_file(file_path, bucket, object_name)
     except ClientError as e:
         warning_message(f'Could not upload file {file_name}. Failed with ClientError: \n {e.response}')
         return False
-    info_message(f'File {file_name} was successfully uploaded to statisk.ndla.no/{prefix}')
+    info_message(f'File {file_name} was successfully uploaded to {bucket}/{prefix}')
     return True
 
 
