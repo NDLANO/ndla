@@ -121,8 +121,9 @@ class TaxonomyApiClient(ApiClientBase):
     def get_subject_resources(self, urn):
         return self.get(f"{self.tax_path}/subjects/{urn}/resources/?includeMetadata=true")
 
-    def get_subject_topics(self, urn):
-        return self.get(f"{self.tax_path}/subjects/{urn}/topics?recursive=true&includeMetadata=true")
+    def get_subject_topics(self, urn, is_recursive=True):
+        recursive = "&recursive=true" if is_recursive else ""
+        return self.get(f"{self.tax_path}/subjects/{urn}/topics?includeMetadata=true{recursive}")
 
     def update_subject(self, urn, data):
         return self.put(f"{self.tax_path}/subjects/{urn}", data)
