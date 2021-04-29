@@ -11,6 +11,7 @@ from .ndla_utils import warning_message, info_message, error_message
 
 s3_client = boto3.client('s3')
 brightcove_client = BrightcoveApiClient()
+
 languages = {'nb-NO': 'Bokmål', 'nn-NO': 'Nynorsk', 'sma-NO': 'Samisk', 'de-DE': 'Deutsch', 'en': 'English'}
 
 
@@ -25,7 +26,7 @@ def _upload_file_to_s3_bucket(directory, file_name, prefix, bucket):
     file_path = f'{directory}/{file_name}'
     object_name = f'{prefix}/{file_name}'
     try:
-        s3_client.upload_file(file_path, bucket, object_name)
+        s3_client.upload_file(file_path, bucket, object_name, ExtraArgs={'ACL': 'public-read'})
     except ClientError as e:
         warning_message(f'Could not upload file {file_name}. Failed with ClientError: \n {e.response}')
         return False
