@@ -7,7 +7,7 @@ from botocore.exceptions import ClientError
 
 from .ndla_boto3 import AWSClient
 from .ApiClients import BrightcoveApiClient
-from .ndla_settings import static_s3_bucket
+from .ndla_settings import static_s3_bucket, production_environment
 from .ndla_utils import warning_message, info_message, error_message
 from .s3 import S3
 
@@ -40,7 +40,6 @@ def _get_and_upload_files_from_dir(s3, path):
     :return: names of files successfully uploaded
     """
     uploaded_files = []
-    print(path)
     try:
         with os.scandir(path) as text_files:
             for entry in text_files:
@@ -107,8 +106,8 @@ def main(main_args):
         return parser.parse_args(args)
 
     args = parse_args(main_args)
-    environment_credentials = AWSClient("prod").login()
-    s3 = S3(static_s3_bucket(), "prod", environment_credentials)
+    environment_credentials = AWSClient(production_environment).login()
+    s3 = S3(static_s3_bucket(), production_environment, environment_credentials)
 
     if args.path is None:
         all_videotexts = s3.list_objects(videotext_prefix)
