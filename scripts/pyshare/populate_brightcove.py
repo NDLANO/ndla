@@ -98,18 +98,17 @@ def main(main_args):
             prog=prog,
             description="Update brightcove videos with text files",
             epilog="""Example:
-        $ {prog} <environment> <path> # Uploads text files from local directory to {bucket}/{prefix} and populates the relevant videos
-        $ {prog} <environment> # Runs through all files at {bucket}/{prefix} and populates the relevant videos
+        $ {prog} <path> # Uploads text files from local directory to {bucket}/{prefix} and populates the relevant videos
+        $ {prog} # Runs through all files at {bucket}/{prefix} and populates the relevant videos
             """.format(prog=prog, bucket=static_s3_bucket(), prefix=videotext_prefix),
             formatter_class=argparse.RawDescriptionHelpFormatter
         )
-        parser.add_argument("environment", help="The target environment")
         parser.add_argument("path", help="Path to local directory containing video text files", nargs="?")
         return parser.parse_args(args)
 
     args = parse_args(main_args)
-    environment_credentials = AWSClient(args.environment).login()
-    s3 = S3(static_s3_bucket(), args.environment, environment_credentials)
+    environment_credentials = AWSClient("prod").login()
+    s3 = S3(static_s3_bucket(), "prod", environment_credentials)
 
     if args.path is None:
         all_videotexts = s3.list_objects(videotext_prefix)
