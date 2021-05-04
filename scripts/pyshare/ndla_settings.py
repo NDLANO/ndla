@@ -122,6 +122,9 @@ def ndla_frontend_host(env):
 def cloud_spoling_s3_bucket(env):
     return "{env}-spoling.ndla".format(env=env)
 
+def static_s3_bucket():
+    return "statisk.ndla.no"
+
 
 def aws_spole_batch_job_que_name(env):
     return "{}-ndla-batch-job-queue".format(env)
