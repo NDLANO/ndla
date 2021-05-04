@@ -1,0 +1,17 @@
+#!/usr/bin/env python3
+
+# Summary: link local packages from frontend-packages to target application
+# Usage: ndla link
+# Provide ndla completions
+
+import sys
+from os import path
+
+me = path.abspath(__file__)
+script_directory = path.dirname(path.dirname(me))
+sys.path.insert(0, script_directory)
+
+import pyshare.link
+import pyshare.ndla_settings
+
+sys.exit(pyshare.link.main([path.basename(__file__).replace('-', ' ')] + sys.argv[1:]))
