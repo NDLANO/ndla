@@ -5,9 +5,10 @@ import sys
 import time
 
 from .Terraform import TerraformOutput
-from .kubectl import Pods, Secrets
+from .kubectl import Pods, Secrets, ConfigMaps
 from .ndla_utils import warning_message, error_message, milestone_message
 from .ssh_utils import PortForward
+from urllib.parse import urlparse
 
 
 def parse_connect_string(pod_string, default_ports=(8080, 80)):
@@ -96,6 +97,26 @@ def forward_to_db(env, string, dbeaver, master_credentials, tunnel_idx):
 
     return forwarded
 
+def forward_to_elasticsearch(env, string):
+    parsed = parse_connect_string(string, default_ports=(9999, 9200))
+
+    if not parsed:
+        return None
+
+    local_port, name, _ = parsed
+
+    cli = ConfigMaps(env)
+    config = cli.get(f'{name}-search')
+    server = config.get('data', {}).get('SEARCH_SERVER')
+
+    if not server:
+        return
+
+    parsed_server = urlparse(server)
+    forwarded = forward_to_host(env, f"{local_port}:{parsed_server.hostname}:{parsed_server.port}")
+
+    return forwarded
+
 
 def open_dbeaver(data, local_port):
     command = [
@@ -122,6 +143,7 @@ def main(main_args):
     $ {prog} test -d 5555:article-api            # Open tunnel from local port 5555 to article-api's database
     $ {prog} test -c 5555:image-api:80           # Open tunnel from local port 5555 image-api pod port 80
     $ {prog} test -r 5555:some-url:80            # Open tunnel from local port 5555 some-url's port 80 from inside the cluster
+    $ {prog} test -e 5555:article-api            # Open tunnel from local port 5555 article-api's elasticsearch cluster
     $ {prog} test -b -d draft-api -d article-api # Open tunnels on default ports for draft-api & article-api and launch dbeaver with connections
             """.format(prog=prog),
             formatter_class=argparse.RawDescriptionHelpFormatter
@@ -130,6 +152,10 @@ def main(main_args):
         parser.add_argument("--component", "-c", action="append",
                             help="Forward port directly to a pod of a component in the format of "
                                  "<localport>:<component-name>:<remoteport> "
+                                 "Can be specified multiple times.")
+        parser.add_argument("--elasticsearch", "-e", action="append",
+                            help="Forward port directly to an elasticsearch pod related to a component in the format of "
+                                 "<localport>:<component-name> "
                                  "Can be specified multiple times.")
         parser.add_argument("--remote-host", "-r", action="append",
                             help="Forward port to a remote host in the kubernetes environment."
@@ -159,6 +185,12 @@ def main(main_args):
         if t:
             milestone_message(
                 f"Tunnel {t.local_bind_port}:{t.remote_host}:{t.remote_port} in {args.environment} established")
+            tunnels.append(t)
+
+    for e in args.elasticsearch or []:
+        t = forward_to_elasticsearch(args.environment, e)
+        if t:
+            milestone_message(f"Tunnel {t.local_bind_port}:{t.pod_name}:{t.pod_port} in {args.environment} established")
             tunnels.append(t)
 
     if args.data_master:
