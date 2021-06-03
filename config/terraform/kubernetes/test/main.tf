@@ -31,8 +31,6 @@ module "test" {
   env_name   = local.env_name
   aws_region = local.aws_region
 
-  enable_linkerd = true
-
   keep_old_elasticsearch = false
 
   domain_name         = local.domain_name
