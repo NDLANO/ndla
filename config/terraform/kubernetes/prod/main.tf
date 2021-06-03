@@ -33,6 +33,7 @@ module "prod" {
 
   db_components = {
     draft_api_instance_type = "db.t3.small"
+    article_api_instance_type = "db.t3.small"
   }
 
   keep_old_elasticsearch = false
