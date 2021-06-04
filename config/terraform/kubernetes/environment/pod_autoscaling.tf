@@ -139,7 +139,7 @@ module "taxonomy-api-autoscaler" {
   source                = "./pod_autoscaler"
   service_name          = "taxonomy-api"
   target_cpu_util       = "50"
-  target_memory_avg_val = "800Mi"
+  target_memory_avg_val = "1200Mi"
   replica_override_map  = var.num_pod_replica_overrides
 }
 

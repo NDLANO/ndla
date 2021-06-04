@@ -33,6 +33,7 @@ module "staging" {
 
   db_components = {
     draft_api_instance_type = "db.t3.small"
+    article_api_instance_type = "db.t3.small"
   }
 
   elasticsearch_instance_types = {
