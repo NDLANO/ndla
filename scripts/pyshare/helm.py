@@ -5,6 +5,8 @@ import requests
 from ruamel import yaml
 from requests.auth import HTTPBasicAuth
 from subprocess import Popen, PIPE
+
+from .ndla_boto3 import AWSClient
 from .ndla_utils import confirm, error_message, warning_message, info_message, milestone_message, cd, fail_with_message
 from .ndla_settings import charts_path, chart_repo_name, local_environment, chart_museum_url
 from .kubectl import Secrets, get_config_env
@@ -59,12 +61,16 @@ class HelmRepositoryInfo:
 
 
 def get_required_repositories():
+    with AWSClient("test"):
+        scli = Secrets("test")
+        cm_user = scli.get("ndla-chartmuseum-secrets")["data"]["BASIC_AUTH_USERNAME"]
+        cm_pass = scli.get("ndla-chartmuseum-secrets")["data"]["BASIC_AUTH_PASSWORD"]
     return [
         HelmRepositoryInfo(
             chart_repo_name, chart_museum_url,
             description="Repository for NDLA charts.",
-            username=Secrets("test").get("ndla-chartmuseum-secrets")["data"]["BASIC_AUTH_USERNAME"],
-            password=Secrets("test").get("ndla-chartmuseum-secrets")["data"]["BASIC_AUTH_PASSWORD"]
+            username=cm_user,
+            password=cm_pass
         ),
         HelmRepositoryInfo(
             "stable", "https://charts.helm.sh/stable",
