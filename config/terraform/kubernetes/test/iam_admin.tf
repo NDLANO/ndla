@@ -3,7 +3,6 @@ variable "usernames" {
   default = [
     "gv",
     "jonnat",
-    "torgeha",
     "bartra",
     "brd",
     "hakon",
