@@ -11,7 +11,10 @@ variable "usernames" {
     "ingeborgsteel",
     "mapoken",
     "aod",
-    "hliodden"
+    "hliodden",
+    "joncar",
+    "marhaa",
+    "signum",
   ]
 }
 
