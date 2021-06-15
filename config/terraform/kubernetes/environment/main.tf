@@ -116,6 +116,21 @@ locals {
       userarn  = "arn:aws:iam::784120951859:user/hliodden"
       username = "hliodden"
       groups   = ["system:masters"]
+    },
+    {
+      userarn  = "arn:aws:iam::784120951859:user/joncar"
+      username = "joncar"
+      groups   = ["system:masters"]
+    },
+    {
+      userarn  = "arn:aws:iam::784120951859:user/marhaa"
+      username = "marhaa"
+      groups   = ["system:masters"]
+    },
+    {
+      userarn  = "arn:aws:iam::784120951859:user/signum"
+      username = "signum"
+      groups   = ["system:masters"]
     }
   ]
 

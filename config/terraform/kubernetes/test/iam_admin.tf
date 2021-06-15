@@ -3,7 +3,6 @@ variable "usernames" {
   default = [
     "gv",
     "jonnat",
-    "torgeha",
     "bartra",
     "brd",
     "hakon",
@@ -11,7 +10,10 @@ variable "usernames" {
     "ingeborgsteel",
     "mapoken",
     "aod",
-    "hliodden"
+    "hliodden",
+    "joncar",
+    "marhaa",
+    "signum",
   ]
 }
 
