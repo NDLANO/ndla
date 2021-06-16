@@ -22,10 +22,13 @@ module "rds_cloudwatch_sns_alarm" {
     module.api-gateway-postgres.db_instance_id,
     module.article-api-postgres.db_instance_id,
     module.audio-api-postgres.db_instance_id,
+    module.concept-api-postgres.db_instance_id,
     module.draft-api-postgres.db_instance_id,
     module.frontpage-api-postgres.db_instance_id,
     module.image-api-postgres.db_instance_id,
     module.learningpath-api-postgres.db_instance_id,
+    module.taxonomy-api-postgres.db_instance_id,
+    module.taxonomy-metadata-postgres.db_instance_id,
   ]
 }
 
