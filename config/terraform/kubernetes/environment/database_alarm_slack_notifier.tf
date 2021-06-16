@@ -6,6 +6,7 @@ module "database_alarm_slack_notifier" {
   description = "A function that relays RDS cloudwatch alarms to a slack channel"
   filepath    = "../../scripts/cloudwatch_rds_alarm.zip"
   entry_point = "rds_alarm_service.lambda_handler"
+  runtime     = "python3.8"
 
   environment_vars = {
     SLACK_TOKEN      = "***REMOVED***"
@@ -21,10 +22,13 @@ module "rds_cloudwatch_sns_alarm" {
     module.api-gateway-postgres.db_instance_id,
     module.article-api-postgres.db_instance_id,
     module.audio-api-postgres.db_instance_id,
+    module.concept-api-postgres.db_instance_id,
     module.draft-api-postgres.db_instance_id,
     module.frontpage-api-postgres.db_instance_id,
     module.image-api-postgres.db_instance_id,
     module.learningpath-api-postgres.db_instance_id,
+    module.taxonomy-api-postgres.db_instance_id,
+    module.taxonomy-metadata-postgres.db_instance_id,
   ]
 }
 

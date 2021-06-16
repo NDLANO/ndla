@@ -53,17 +53,8 @@ def _generate_lambda_function_zip_files(env_name):
     with cd(settings.config_path + "/terraform/scripts"):
         rds_cloudwatch_path = "cloudwatch_rds_alarm"
         with cd(rds_cloudwatch_path):
-            call("pip install -r requirements.txt -t .".split(" "))
+            call("pip3 install -r requirements.txt -t .".split(" "))
         make_archive(rds_cloudwatch_path, "zip", rds_cloudwatch_path)
-
-    with cd(settings.config_path + "/terraform/scripts"):
-        pdf_path = "pdf"
-        with cd(pdf_path):
-            call(shlex.split("npm install"))
-            print("Delete npm files.")
-            call("rm -rf ./node_modules/eslint*", shell=True)
-            call("rm -rf ./node_modules/puppeteer/.local-chromium/*", shell=True)
-        make_archive(pdf_path, "zip", pdf_path)
 
 
 def _generate_sitemap_zip_file():
