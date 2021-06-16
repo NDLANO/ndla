@@ -5,7 +5,6 @@ output "elasticsearch_hostnames" { value = module.prod.elasticsearch_hostnames }
 output "route53_zone_name" { value = module.prod.route53_zone_name }
 output "route53_name_servers" { value = module.prod.route53_name_servers }
 output "api_gateway_redis_host" { value = module.prod.api_gateway_redis_host }
-// output "pdf-export-host" { value = module.prod.pdf-export-host }
 output "article-api-attachments-s3-bucket-name" { value = module.prod.article-api-attachments-s3-bucket-name }
 output "audio-api-s3-bucket-name" { value = module.prod.audio-api-s3-bucket-name }
 output "image-api-s3-bucket-name" { value = module.prod.image-api-s3-bucket-name }
