@@ -45,8 +45,9 @@ def main(args):
     print("Selected", pods[selection].get('name'))
 
     local_port = random.randint(20000, 40000)
+    remote_port = 5000 if "taxonomy" in args.service_name else 80
 
-    tunnel_process = cli.port_forward(local_port, pods[selection].get('name'), 80)
+    tunnel_process = cli.port_forward(local_port, pods[selection].get('name'), remote_port)
     print("Open browser at address http://{}:{}/monitoring to view javamelody data.".format("localhost", local_port))
     print("Use ctrl-c to disconnect tunnel.")
     try:
