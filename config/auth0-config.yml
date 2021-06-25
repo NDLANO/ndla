@@ -1112,7 +1112,6 @@ personal_roles:
       - ***REMOVED***
       - ***REMOVED***
       - ***REMOVED***
-      - ***REMOVED***
 
   knowit:
     roles:
@@ -1153,6 +1152,61 @@ personal_roles:
         - taxonomy:write
         - taxonomy:admin
     emails:
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+
+  cerpus:
+    roles:
+      prod:
+        - drafts:write
+        - drafts:html
+        - articles:write
+        - taxonomy:write
+        - taxonomy:admin
+      staging:
+        - images:write
+        - audio:write
+        - articles:write
+        - concept:write
+        - concept:admin
+        - drafts:write
+        - drafts:html
+        - drafts:publish
+        - drafts:admin
+        - learningpath:admin
+        - learningpath:publish
+        - learningpath:write
+        - taxonomy:write
+        - taxonomy:admin
+      test:
+        - images:write
+        - audio:write
+        - articles:write
+        - concept:write
+        - concept:admin
+        - drafts:write
+        - drafts:html
+        - drafts:publish
+        - drafts:admin
+        - learningpath:admin
+        - learningpath:publish
+        - learningpath:write
+        - taxonomy:write
+        - taxonomy:admin
+    emails:
+      - ***REMOVED***
+      - ***REMOVED***
       - ***REMOVED***
       - ***REMOVED***
       - ***REMOVED***
@@ -1239,6 +1293,28 @@ personal_roles:
         - learningpath:write
         - learningpath:admin
     emails:
+      - ***REMOVED***
+      - ***REMOVED***
+      - ***REMOVED***
+
+  # Testusers. Does not have to be google-accounts, but must be created in auth0 dashboard.
+  testusers:
+    roles:
+      test:
+        - images:write
+        - audio:write
+        - articles:write
+        - concept:write
+        - drafts:write
+        - drafts:html
+        - drafts:publish
+        - drafts:admin
+        - taxonomy:write
+        - taxonomy:admin
+        - learningpath:write
+        - learningpath:admin
+    emails:
+      - ***REMOVED***
       - ***REMOVED***
       - ***REMOVED***
       - ***REMOVED***
