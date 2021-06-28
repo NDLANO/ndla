@@ -284,7 +284,7 @@ class Routing(object):
                                     "Cache-Control",
                                     "Content-Type",
                                     "Authorization",
-                                    "Use-Taxonomy2"],
+                                    "FeideAuthorization"],
                         "methods": ["GET",
                                     "POST",
                                     "PUT",
