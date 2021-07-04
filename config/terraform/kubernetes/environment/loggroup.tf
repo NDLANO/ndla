@@ -94,6 +94,14 @@ resource "aws_cloudwatch_log_group" "proxy_log_group" {
   name = "${var.env_name}-proxy"
 }
 
+resource "aws_cloudwatch_log_group" "taxonomy_api_log_group" {
+  name = "${var.env_name}-taxonomy-api"
+}
+
+resource "aws_cloudwatch_log_group" "taxonomy_metadata_log_group" {
+  name = "${var.env_name}-taxonomy-metadata"
+}
+
 resource "aws_cloudwatch_log_group" "kubernetes_rest_log_group" {
   name = "${var.env_name}-kubernetes-rest"
 }
