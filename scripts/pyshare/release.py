@@ -376,7 +376,7 @@ def _release(component_name, update_chart):
         _release_migration_api(release_dir, release_version)
         return
 
-    if not _build_and_push_docker_image(component_name.replace("beta-", ""), component_dir, release_version):
+    if not _build_and_push_docker_image(component_name.replace('beta-', ''), component_dir, release_version):
         warning_message("Failed to release component. Aborting.")
         return
 
