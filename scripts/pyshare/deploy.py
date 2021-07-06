@@ -312,9 +312,6 @@ def main(main_args):
                             "-t",
                             help="Timeout before rollback if atomic upgrade not finished, defaults to: 5m0s",
                             default="5m0s")
-        parser.add_argument("--beta", "-b",
-                            help="Sets beta=true argument for deployments. Probably only works for editorial-frontend",
-                            action="store_true")
         return parser.parse_args(args)
 
     if '--complete' in main_args:
