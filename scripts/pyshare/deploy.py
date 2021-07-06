@@ -82,7 +82,7 @@ def _validate_branch(component_info):
             fail_with_message("Canceled by user...")
 
 
-def _deploy_to_server(component_info, skip_pact_verification, timeout, beta_mode):
+def _deploy_to_server(component_info, skip_pact_verification, timeout):
     if not environment_is_correctly_set_up():
         error_message("Environment is not correctly set up. Cant deploy")
         return
@@ -128,12 +128,10 @@ def _deploy_to_server(component_info, skip_pact_verification, timeout, beta_mode
 
     helm = Helm(component_info.environment, verbose=False)
 
-    values = {"beta": "true"} if beta_mode else None
-
     if helm.component_is_deployed(component_info.component_name):
-        helm.upgrade(component_info, chart_version, values=values, timeout=timeout)
+        helm.upgrade(component_info, chart_version, timeout=timeout)
     else:
-        helm.install(component_info, chart_version, values=values, timeout=timeout)
+        helm.install(component_info, chart_version, timeout=timeout)
 
     if component_info.is_production_env():
         send_ndla_slack_message(component_info)
@@ -272,7 +270,7 @@ def send_ndla_slack_message(component_info):
             "Failed to publish results to slack: response ({}) body was '{}'".format(resp.status_code, resp.text))
 
 
-def deploy(component_info, skip_pact_verification=False, timeout="5m0s", beta_mode=False):
+def deploy(component_info, skip_pact_verification=False, timeout="5m0s"):
     component_info.verify_for_deployment()
     milestone_message(
         "Deploying {}:{} to {}".format(component_info.component_name, component_info.tag, component_info.environment))
@@ -282,7 +280,7 @@ def deploy(component_info, skip_pact_verification=False, timeout="5m0s", beta_mo
     elif component_info.component_name == "migration-api":
         _deploy_migration_api(component_info)
     else:
-        _deploy_to_server(component_info, skip_pact_verification, timeout, beta_mode)
+        _deploy_to_server(component_info, skip_pact_verification, timeout)
 
 
 def main(main_args):
@@ -326,8 +324,11 @@ def main(main_args):
         check_deploy_branch()
         args = parse_args(main_args[1:])
         args.component = get_component_in_current_dir() if args.component is None else args.component
-        deploy(ComponentInfo(args.environment, args.component, args.tag), not args.do_pact_verification,
-               timeout=args.timeout, beta_mode=args.beta)
+        deploy(
+            ComponentInfo(args.environment, args.component, args.tag),
+            not args.do_pact_verification,
+            timeout=args.timeout
+        )
 
 
 if __name__ == '__main__':
