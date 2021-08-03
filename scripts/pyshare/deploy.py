@@ -115,8 +115,11 @@ def _deploy_to_server(component_info, skip_pact_verification, timeout):
                 "Component {} is not a pacticipant, so pact verification is skipped! :)".format(
                     component_info.component_name))
 
-    chart_version = get_helm_chart_version(component_info.environment, component_info.component_name,
-                                           component_info.tag)
+    chart_version = get_helm_chart_version(
+        component_info.environment,
+        component_info.component_name,
+        component_info.tag
+    )
 
     repoless = get_repoless_component(component_info.component_name)
     if repoless and repoless.pre_deploy_function:
@@ -124,6 +127,7 @@ def _deploy_to_server(component_info, skip_pact_verification, timeout):
         repoless.pre_deploy_function(component_info.environment)
 
     helm = Helm(component_info.environment, verbose=False)
+
     if helm.component_is_deployed(component_info.component_name):
         helm.upgrade(component_info, chart_version, timeout=timeout)
     else:
@@ -313,10 +317,15 @@ def main(main_args):
     if '--complete' in main_args:
         print(' '.join(autocomplete(main_args[1:], {1: environments, 2: components})))
     else:
+
         check_deploy_branch()
         args = parse_args(main_args[1:])
         args.component = get_component_in_current_dir() if args.component is None else args.component
-        deploy(ComponentInfo(args.environment, args.component, args.tag), not args.do_pact_verification, timeout=args.timeout)
+        deploy(
+            ComponentInfo(args.environment, args.component, args.tag),
+            not args.do_pact_verification,
+            timeout=args.timeout
+        )
 
 
 if __name__ == '__main__':

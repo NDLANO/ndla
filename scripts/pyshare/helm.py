@@ -158,7 +158,7 @@ class Helm:
             info_message(cmd)
         return shlex.split(cmd)
 
-    def upgrade(self, component_info, version, timeout="5m0s"):
+    def upgrade(self, component_info, version, values=None, timeout="5m0s"):
         component_name = component_info.component_name
         release = self.get_release(component_name)
         if len(release) > 1:
@@ -171,10 +171,13 @@ class Helm:
 
         component_option_str = _generate_component_option_string(component_info)
 
+        values_str = " ".join([f"--set {k}={v}" for k, v in (values or {}).items()])
+
         cmd = self.__build_command(
             f"upgrade "
             f"--atomic --timeout {timeout} "
             f"--set env={self.env} {component_option_str} {release['name']} "
+            f"{values_str} "
             f"{chart_repo_name}/{component_name} --version {version}"
         )
 
