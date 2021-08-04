@@ -33,3 +33,4 @@ config/terraform/environment/.terraform
 /config/docker/local/all.yml
 /config/secrets/article-api.secrets.yml
 /config/secrets/article-converter.secrets.yml
+/config/secrets/article-import.secrets.yml
