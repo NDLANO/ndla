@@ -46,3 +46,4 @@ config/terraform/environment/.terraform
 /config/secrets/linkerd-dashboard.secrets.yml
 /config/secrets/listing-frontend.secrets.yml
 /config/secrets/ndla-chartmuseum.secrets.yml
+/config/secrets/ndla-frontend.secrets.yml
