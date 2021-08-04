@@ -55,3 +55,4 @@ config/terraform/environment/.terraform
 /config/terraform/kubernetes/prod/kubeconfig_prod-eks-cluster
 /config/terraform/kubernetes/environment/linkerd/certificate/ca.crt
 /config/terraform/kubernetes/environment/linkerd/certificate/ca.key
+/config/terraform/kubernetes/environment/linkerd/certificate/issuer.crt
