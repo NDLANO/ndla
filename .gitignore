@@ -49,3 +49,4 @@ config/terraform/environment/.terraform
 /config/secrets/ndla-frontend.secrets.yml
 /config/secrets/pact-broker.secrets.yml
 /config/secrets/sbt_credentials
+/config/secrets/taxonomy-api.secrets.yml
