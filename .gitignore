@@ -31,3 +31,4 @@ config/terraform/environment/.terraform
 /.blackbox/S.gpg-agent*
 /config/docker/remote/migration-api.yml
 /config/docker/local/all.yml
+/config/secrets/article-api.secrets.yml
