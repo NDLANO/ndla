@@ -41,3 +41,4 @@ config/terraform/environment/.terraform
 /config/secrets/draft-api.secrets.yml
 /config/secrets/editorial-frontend.secrets.yml
 /config/secrets/image-api.secrets.yml
+/config/secrets/learningpath-api.secrets.yml
