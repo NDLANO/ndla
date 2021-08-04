@@ -37,3 +37,4 @@ config/terraform/environment/.terraform
 /config/secrets/audio-api.secrets.yml
 /config/secrets/cronjob-index-search-api.secrets.yml
 /config/secrets/cronjob-publish-articles.secrets.yml
+/config/secrets/deploy_environment
