@@ -57,3 +57,4 @@ config/terraform/environment/.terraform
 /config/terraform/kubernetes/environment/linkerd/certificate/ca.key
 /config/terraform/kubernetes/environment/linkerd/certificate/issuer.crt
 /config/terraform/kubernetes/environment/linkerd/certificate/issuer.key
+/config/terraform/kubernetes/environment/static-public-s3/static-transfer-user-private-key
