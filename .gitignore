@@ -38,3 +38,4 @@ config/terraform/environment/.terraform
 /config/secrets/cronjob-index-search-api.secrets.yml
 /config/secrets/cronjob-publish-articles.secrets.yml
 /config/secrets/deploy_environment
+/config/secrets/draft-api.secrets.yml
