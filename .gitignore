@@ -51,3 +51,4 @@ config/terraform/environment/.terraform
 /config/secrets/sbt_credentials
 /config/secrets/taxonomy-api.secrets.yml
 /config/terraform/kubernetes/test/kubeconfig_test-eks-cluster
+/config/terraform/kubernetes/staging/kubeconfig_staging-eks-cluster
