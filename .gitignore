@@ -47,3 +47,4 @@ config/terraform/environment/.terraform
 /config/secrets/listing-frontend.secrets.yml
 /config/secrets/ndla-chartmuseum.secrets.yml
 /config/secrets/ndla-frontend.secrets.yml
+/config/secrets/pact-broker.secrets.yml
