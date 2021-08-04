@@ -5,13 +5,32 @@ General settings for use in NDLA-scripts
 
 import os
 import logging
+import subprocess
+
 import dotenv
-
-
 
 ndla_deploy_path = os.environ.get("NDLA_DEPLOY")
 ndla_home_path = os.environ.get("NDLA_HOME")
 runtime_env = os.environ.get("NDLA_ENVIRONMENT", "local")
+
+
+def __decrypt_encrypted_files():
+    """Decrypt all files encrypted with blackbox"""
+    try:
+        subprocess.call(
+            ["blackbox_decrypt_all_files"],
+            cwd=ndla_deploy_path,
+            stdout=open(os.devnull, 'w'),
+            stderr=open(os.devnull, 'w'),
+            close_fds=True
+        )
+    except subprocess.CalledProcessError as e:
+        print(
+            "Got error when trying to access blackbox. You have it installed? (see the Secrets section of README.md for details)")
+        raise e
+
+
+__decrypt_encrypted_files()
 
 DEPLOY_ENVIRONMENT_FILE = os.path.join(ndla_deploy_path, "config", "secrets", "deploy_environment")
 dotenv.load_dotenv(DEPLOY_ENVIRONMENT_FILE)
