@@ -53,3 +53,4 @@ config/terraform/environment/.terraform
 /config/terraform/kubernetes/test/kubeconfig_test-eks-cluster
 /config/terraform/kubernetes/staging/kubeconfig_staging-eks-cluster
 /config/terraform/kubernetes/prod/kubeconfig_prod-eks-cluster
+/config/terraform/kubernetes/environment/linkerd/certificate/ca.crt
