@@ -1,4 +1,5 @@
-#!/usr/bin/env python
+#!/usr/bin/env pytho
+n
 # coding:utf-8
 
 import requests
@@ -7,7 +8,7 @@ from termcolor import cprint
 from . import ndla_settings as settings
 from .ndla_utils import milestone_message, error_message
 
-_username, _password = "admin", "***REMOVED***"
+_username, _password = settings.grafana_username, settings.grafana_password
 
 
 def _api_get(resource):

@@ -41,20 +41,6 @@ from .ndla_utils import \
     get_selection
 
 
-def _deploy_migration_api(component_info):
-    user_at_host = "%s@%s" % (settings.migration_user, settings.migration_host)
-    remote_release_path = "%s/%s" % (settings.migration_releases_directory, component_info.tag)
-
-    with Connection(user_at_host) as c:
-        with c.cd(remote_release_path):
-            release_id = c.run("basename $(pwd -P)").stdout.strip()
-            c.run("docker load -i %s" % ("image.tar.gz",))
-            c.run("docker rm -f migration-api")
-            c.run("TAG=%s docker-compose -f ./docker-compose.yml up -d" % release_id)
-
-    milestone_message("Successfully deployed migration-api:%s" % release_id)
-
-
 def get_helm_chart_version(env, component_name, version_str):
     versions = []
     for version_ent in Helm(env, verbose=False).list_releases(component_name):
@@ -277,8 +263,6 @@ def deploy(component_info, skip_pact_verification=False, timeout="5m0s"):
 
     if component_info.is_local_env():
         _deploy_to_local(component_info)
-    elif component_info.component_name == "migration-api":
-        _deploy_migration_api(component_info)
     else:
         _deploy_to_server(component_info, skip_pact_verification, timeout)
 
