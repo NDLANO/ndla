@@ -44,3 +44,4 @@ config/terraform/environment/.terraform
 /config/secrets/learningpath-api.secrets.yml
 /config/secrets/learningpath-frontend.secrets.yml
 /config/secrets/linkerd-dashboard.secrets.yml
+/config/secrets/listing-frontend.secrets.yml
