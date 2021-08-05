@@ -1,5 +1,4 @@
-#!/usr/bin/env pytho
-n
+#!/usr/bin/env python
 # coding:utf-8
 
 import requests
