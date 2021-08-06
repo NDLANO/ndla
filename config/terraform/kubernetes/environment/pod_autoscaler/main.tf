@@ -20,7 +20,7 @@ variable "replica_override_map" {
 
 locals {
   min_replicas = lookup(lookup(var.replica_override_map, var.service_name, {}), "min", 2)
-  max_replicas = lookup(lookup(var.replica_override_map, var.service_name, {}), "max", 8)
+  max_replicas = lookup(lookup(var.replica_override_map, var.service_name, {}), "max", 6)
 }
 
 
