@@ -26,11 +26,7 @@ resource "aws_cloudfront_distribution" "s3_cloudfront" {
 
     forwarded_values {
       query_string = false
-      headers = [
-        "Origin",
-        "Access-Control-Request-Headers",
-        "Access-Control-Request-Method"
-      ]
+      headers = ["Origin"]
       cookies {
         forward = "none"
       }
