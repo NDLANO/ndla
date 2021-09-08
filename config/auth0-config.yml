@@ -592,7 +592,8 @@ clients:
             - drafts:admin
     allowed_cors_origins:
       - http://localhost:6006
-      - https://designmanual.ndla.sh
+      - https://*.ndla.sh
+      - https://designmanual.ndla.no
 
   ndla-frontend:
     name: ndla-frontend
@@ -718,15 +719,14 @@ clients:
       - 'client_credentials'
     callbacks:
       test:
-        - "https://edndla.zendesk.com/access/saml"
+        - 'https://edndla.zendesk.com/access/saml'
       staging:
-        - "https://edndla.zendesk.com/access/saml"
+        - 'https://edndla.zendesk.com/access/saml'
       prod:
-        - "https://edndla.zendesk.com/access/saml"
+        - 'https://edndla.zendesk.com/access/saml'
     addons:
       zendesk:
         accountName: edndla
-
 
 available_environments:
   # The environments which are allowed in roles, and thus the list of environments a role without environment suffix are "exploded" to
