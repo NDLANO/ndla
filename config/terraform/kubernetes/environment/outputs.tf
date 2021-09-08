@@ -70,6 +70,7 @@ output "elasticsearch_hostnames" {
 
 # All database configurations must be added to this map in order for kubernetes secrets to be automatically generated
 output "postgres_configs" {
+  sensitive = true
   value = {
     "api-gateway"       = module.api-gateway-postgres.database-details
     "image-api"         = module.image-api-postgres.database-details

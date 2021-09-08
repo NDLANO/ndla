@@ -1,6 +1,9 @@
 output "cluster_name" { value = module.staging.cluster_name }
 output "aws_region" { value = module.staging.aws_region }
-output "postgres_configs" { value = module.staging.postgres_configs }
+output "postgres_configs" {
+  sensitive = true
+  value = module.staging.postgres_configs
+}
 output "elasticsearch_hostnames" { value = module.staging.elasticsearch_hostnames }
 output "route53_zone_name" { value = module.staging.route53_zone_name }
 output "route53_name_servers" { value = module.staging.route53_name_servers }
