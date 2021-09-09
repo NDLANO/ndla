@@ -166,7 +166,18 @@ resource "aws_s3_bucket" "fyr-ndla-no" {
   bucket = "fyr.ndla.no"
   acl    = "public-read"
   website {
-    redirect_all_requests_to = "https://om.ndla.no/deling-og-fyr/"
+    index_document = "index.html"
+    routing_rules  = <<EOF
+[
+    {
+        "Redirect": {
+            "Protocol": "https",
+            "HostName": "om.ndla.no",
+            "ReplaceKeyWith": "deling-og-fyr"
+        }
+    }
+]
+EOF
   }
 }
 
@@ -195,7 +206,18 @@ resource "aws_s3_bucket" "deling-ndla-no" {
   bucket = "deling.ndla.no"
   acl    = "public-read"
   website {
-    redirect_all_requests_to = "https://om.ndla.no/deling-og-fyr/"
+    index_document = "index.html"
+    routing_rules  = <<EOF
+[
+    {
+        "Redirect": {
+            "Protocol": "https",
+            "HostName": "om.ndla.no",
+            "ReplaceKeyWith": "deling-og-fyr"
+        }
+    }
+]
+EOF
   }
 }
 
