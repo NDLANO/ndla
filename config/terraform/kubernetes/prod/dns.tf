@@ -160,3 +160,19 @@ resource "aws_route53_record" "ed-ff-api-ndla-no-A" {
     evaluate_target_health = true
   }
 }
+
+resource "aws_s3_bucket" "fyr-ndla-no" {
+  bucket = "fyr.ndla.no"
+  acl    = "public-read"
+  website {
+    redirect_all_requests_to = "https://om.ndla.no/deling-og-fyr/"
+  }
+}
+
+resource "aws_s3_bucket" "deling-ndla-no" {
+  bucket = "deling.ndla.no"
+  acl    = "public-read"
+  website {
+    redirect_all_requests_to = "https://om.ndla.no/deling-og-fyr/"
+  }
+}
