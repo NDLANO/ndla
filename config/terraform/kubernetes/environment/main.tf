@@ -181,7 +181,7 @@ module "vpc" {
 
 module "eks" {
   source  = "terraform-aws-modules/eks/aws"
-  version = "12.2.0"
+  version = "17.18.0"
 
   cluster_version = "1.18"
 
