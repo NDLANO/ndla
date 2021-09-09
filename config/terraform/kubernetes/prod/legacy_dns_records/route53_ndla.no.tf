@@ -275,14 +275,6 @@ resource "aws_route53_record" "wildcard-h5p-ndla-no-AAAA" {
   records = ["2a02:20c8:2020:1::25", "2a02:20c8:2020:1::26"]
 }
 
-resource "aws_route53_record" "fyr-ndla-no-CNAME" {
-  zone_id = var.tld_zone_id
-  name    = "fyr.ndla.no."
-  type    = "CNAME"
-  ttl     = "3600"
-  records = ["revproxy1.ndla.no."]
-}
-
 resource "aws_route53_record" "mycurriculum-ndla-no-CNAME" {
   zone_id = var.tld_zone_id
   name    = "mycurriculum.ndla.no."
@@ -349,14 +341,6 @@ resource "aws_route53_record" "auth-ndla-no-A" {
   type    = "A"
   ttl     = "3600"
   records = ["146.192.239.74"]
-}
-
-resource "aws_route53_record" "deling-ndla-no-A" {
-  zone_id = var.tld_zone_id
-  name    = "deling.ndla.no."
-  type    = "A"
-  ttl     = "3600"
-  records = ["146.192.239.83"]
 }
 
 resource "aws_route53_record" "google6bb0d0e41f284fef-ndla-no-CNAME" {
