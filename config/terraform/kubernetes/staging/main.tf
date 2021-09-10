@@ -32,7 +32,7 @@ module "staging" {
   aws_region = local.aws_region
 
   db_components = {
-    draft_api_instance_type = "db.t3.small"
+    draft_api_instance_type   = "db.t3.small"
     article_api_instance_type = "db.t3.small"
   }
 

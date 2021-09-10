@@ -51,7 +51,7 @@ output "cluster_name" {
   value       = local.cluster_name
 }
 
-output helm_repositories {
+output "helm_repositories" {
   value = local.helm_repositories
 }
 

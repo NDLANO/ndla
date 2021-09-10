@@ -1,4 +1,4 @@
-resource aws_route53_delegation_set "legacy_delegation_set" {}
+resource "aws_route53_delegation_set" "legacy_delegation_set" {}
 
 
 module "legacy_records" {
