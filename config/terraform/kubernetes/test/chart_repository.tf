@@ -16,7 +16,6 @@ resource "aws_route53_record" "chart-repository-dns" {
 resource "aws_s3_bucket" "chart-repository-bucket" {
   bucket = "chart-repository.ndla"
   acl    = "private"
-  region = "eu-west-1"
 
   versioning {
     enabled = true

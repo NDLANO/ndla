@@ -1,6 +1,5 @@
 provider "aws" {
-  version = "2.70.0"
-  region  = "eu-west-1"
+  region = "eu-west-1"
 }
 
 data "aws_eks_cluster" "cluster" {
@@ -12,7 +11,6 @@ data "aws_eks_cluster_auth" "cluster" {
 }
 
 provider "helm" {
-  version = "1.3.0"
   kubernetes {
     config_context         = var.env_name
     config_path            = "kubeconfig_${var.env_name}-eks-cluster"
@@ -25,7 +23,6 @@ provider "helm" {
 
 
 provider "kubernetes" {
-  version                = "2.0.2"
   config_path            = "kubeconfig_${var.env_name}-eks-cluster"
   config_context         = var.env_name
   host                   = data.aws_eks_cluster.cluster.endpoint
@@ -147,7 +144,7 @@ resource "aws_iam_service_linked_role" "es" {
 
 module "vpc" {
   source  = "terraform-aws-modules/vpc/aws"
-  version = "2.51.0"
+  version = "3.7.0"
 
   name = local.vpc_name
   cidr = "10.1.0.0/16"

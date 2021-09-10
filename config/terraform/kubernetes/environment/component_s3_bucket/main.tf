@@ -32,7 +32,7 @@ POLICY
     Name        = local.bucket_name
   }
 
-  dynamic cors_rule {
+  dynamic "cors_rule" {
     for_each = var.cors_rules
     content {
       allowed_methods = cors_rule.value.allowed_methods
