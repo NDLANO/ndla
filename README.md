@@ -83,7 +83,7 @@ The following header should be present in the top of all source-code files:
 
     See LICENSE
 
-Install terraform
+Install terraform (Make sure to get the version specified in the [environment files](./config/terraform/kubernetes/test/config.tf))
 
     # OSX
     brew install terraform
