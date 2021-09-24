@@ -29,8 +29,8 @@ module "learningpath-api-elasticsearch" {
 }
 
 module "learningpath-api-index-cronjob" {
-  source = "./index_api"
-  component_name = "learningpath-api"
+  source            = "./index_api"
+  component_name    = "learningpath-api"
   api_host_variable = "LEARNINGPATH_API_HOST"
-  repositories = local.helm_repositories
+  repositories      = local.helm_repositories
 }

@@ -50,8 +50,8 @@ output "article-api-attachments-s3-bucket-name" {
 }
 
 module "article-api-index-cronjob" {
-  source = "./index_api"
-  component_name = "article-api"
+  source            = "./index_api"
+  component_name    = "article-api"
   api_host_variable = "ARTICLE_API_HOST"
-  repositories = local.helm_repositories
+  repositories      = local.helm_repositories
 }
