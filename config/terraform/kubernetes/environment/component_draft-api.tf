@@ -24,3 +24,9 @@ module "draft-api-elasticsearch" {
   helm_repo_name          = local.helm_repositories.elastic.url
 }
 
+module "draft-api-index-cronjob" {
+  source            = "./index_api"
+  component_name    = "draft-api"
+  api_host_variable = "DRAFT_API_HOST"
+  repositories      = local.helm_repositories
+}
