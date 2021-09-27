@@ -28,3 +28,9 @@ module "concept-api-elasticsearch" {
   helm_repo_name          = local.helm_repositories.elastic.url
 }
 
+module "concept-api-index-cronjob" {
+  source            = "./index_api"
+  component_name    = "concept-api"
+  api_host_variable = "CONCEPT_API_HOST"
+  repositories      = local.helm_repositories
+}

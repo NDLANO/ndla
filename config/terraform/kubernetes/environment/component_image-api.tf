@@ -36,3 +36,10 @@ module "image-api-s3" {
 output "image-api-s3-bucket-name" {
   value = module.image-api-s3.bucket-name
 }
+
+module "image-api-index-cronjob" {
+  source            = "./index_api"
+  component_name    = "image-api"
+  api_host_variable = "IMAGE_API_HOST"
+  repositories      = local.helm_repositories
+}
