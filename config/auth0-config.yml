@@ -753,6 +753,7 @@ personal_roles:
         - taxonomy:write
         - taxonomy:admin
         - articles:write
+        - frontpage:write
       staging:
         - images:write
         - audio:write
@@ -768,6 +769,7 @@ personal_roles:
         - taxonomy:write
         - taxonomy:admin
         - articles:write
+        - frontpage:write
       test:
         - images:write
         - audio:write
@@ -783,6 +785,7 @@ personal_roles:
         - taxonomy:write
         - taxonomy:admin
         - articles:write
+        - frontpage:write
     emails:
       - ***REMOVED***
       - ***REMOVED***
@@ -809,6 +812,7 @@ personal_roles:
         - taxonomy:write
         - taxonomy:admin
         - articles:write
+        - frontpage:write
       staging:
         - images:write
         - audio:write
@@ -824,6 +828,7 @@ personal_roles:
         - taxonomy:write
         - taxonomy:admin
         - articles:write
+        - frontpage:write
       test:
         - images:write
         - audio:write
@@ -839,6 +844,7 @@ personal_roles:
         - taxonomy:write
         - taxonomy:admin
         - articles:write
+        - frontpage:write
     emails:
       - ***REMOVED***
       - ***REMOVED***
@@ -867,6 +873,7 @@ personal_roles:
         - taxonomy:admin
         - learningpath:write
         - learningpath:admin
+        - frontpage:write
       staging:
         - images:write
         - audio:write
@@ -880,6 +887,7 @@ personal_roles:
         - taxonomy:admin
         - learningpath:write
         - learningpath:admin
+        - frontpage:write
       test:
         - images:write
         - audio:write
@@ -893,6 +901,7 @@ personal_roles:
         - taxonomy:admin
         - learningpath:write
         - learningpath:admin
+        - frontpage:write
     emails:
       - ***REMOVED***
       - ***REMOVED***
@@ -917,6 +926,7 @@ personal_roles:
         - concept:write
         - learningpath:write
         - taxonomy:write
+        - frontpage:write
       staging:
         - images:write
         - audio:write
@@ -924,6 +934,7 @@ personal_roles:
         - drafts:write
         - learningpath:write
         - taxonomy:write
+        - frontpage:write
       test:
         - images:write
         - audio:write
@@ -931,6 +942,7 @@ personal_roles:
         - drafts:write
         - learningpath:write
         - taxonomy:write
+        - frontpage:write
     emails:
       - ***REMOVED***
       - ***REMOVED***
@@ -1131,6 +1143,7 @@ personal_roles:
         - learningpath:write
         - taxonomy:write
         - taxonomy:admin
+        - frontpage:write
       test:
         - images:write
         - audio:write
@@ -1146,6 +1159,7 @@ personal_roles:
         - learningpath:write
         - taxonomy:write
         - taxonomy:admin
+        - frontpage:write
     emails:
       - ***REMOVED***
       - ***REMOVED***
@@ -1184,6 +1198,7 @@ personal_roles:
         - learningpath:write
         - taxonomy:write
         - taxonomy:admin
+        - frontpage:write
       test:
         - images:write
         - audio:write
@@ -1199,6 +1214,7 @@ personal_roles:
         - learningpath:write
         - taxonomy:write
         - taxonomy:admin
+        - frontpage:write
     emails:
       - ***REMOVED***
       - ***REMOVED***
@@ -1235,6 +1251,7 @@ personal_roles:
         - taxonomy:admin
         - learningpath:write
         - learningpath:admin
+        - frontpage:write
       test:
         - images:write
         - audio:write
@@ -1248,6 +1265,7 @@ personal_roles:
         - taxonomy:admin
         - learningpath:write
         - learningpath:admin
+        - frontpage:write
     emails:
       - ***REMOVED***
       - ***REMOVED***
@@ -1274,6 +1292,7 @@ personal_roles:
         - taxonomy:admin
         - learningpath:write
         - learningpath:admin
+        - frontpage:write
       test:
         - images:write
         - audio:write
@@ -1287,6 +1306,7 @@ personal_roles:
         - taxonomy:admin
         - learningpath:write
         - learningpath:admin
+        - frontpage:write
     emails:
       - ***REMOVED***
       - ***REMOVED***
@@ -1308,6 +1328,7 @@ personal_roles:
         - taxonomy:admin
         - learningpath:write
         - learningpath:admin
+        - frontpage:write
     emails:
       - ***REMOVED***
       - ***REMOVED***
@@ -1475,3 +1496,4 @@ api:
     learningpath:publish: Publish access to learningpath-api
     concept:write: Write access to concept-api
     concept:admin: Admin access to concept-api
+    frontpage:write: Access to create and edit frontpage-api pages
