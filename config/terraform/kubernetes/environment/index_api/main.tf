@@ -4,7 +4,7 @@ resource "helm_release" "index-cron-job" {
   repository          = var.repositories.ndla-charts.url
   repository_username = var.repositories.ndla-charts.username
   repository_password = var.repositories.ndla-charts.password
-  version             = "0.0.1"
+  version             = "0.0.2"
   set {
     name  = "ApiHostVariable"
     value = var.api_host_variable
