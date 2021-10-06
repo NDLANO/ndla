@@ -2,6 +2,7 @@ from os import environ
 import json
 import time
 import requests
+import sys
 
 slack_channel = "ndla-indexing-errors"
 slack_token = environ["SLACK_TOKEN"]
@@ -52,15 +53,16 @@ def send_slack(attachment):
     requests.post(slack_url, data=payload)
 
 
-def lambda_handler(event, context):
-    status = index_search_api() 
-    print(json.dumps(status, indent=2))
+status = index_search_api()
+print(json.dumps(status, indent=2))
 
-    if "code" in status and status["code"] == "error":
-        attachment = create_attachment(
-            "#ff0000",
-            time.time(),
-            "{} {}".format(component_name, environ.get("NDLA_ENVIRONMENT")),
-            status.get("message") or "Something went wrong when indexing...",
-        )
-        return send_slack(attachment)
+if "code" in status and status["code"] == "error":
+    attachment = create_attachment(
+        "#ff0000",
+        time.time(),
+        "{} {}".format(component_name, environ.get("NDLA_ENVIRONMENT")),
+        status.get("message") or "Something went wrong when indexing...",
+    )
+    send_slack(attachment)
+    sys.exit(1)
+sys.exit(0)
