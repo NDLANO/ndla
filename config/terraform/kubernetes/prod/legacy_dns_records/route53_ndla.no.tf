@@ -191,36 +191,17 @@ resource "aws_route53_record" "h5p-test-ndla-no-NS" {
   ]
 }
 
-resource "aws_route53_record" "h5p-staging-ndla-no-A" {
+resource "aws_route53_record" "h5p-staging-ndla-no-NS" {
   zone_id = var.tld_zone_id
   name    = "h5p-staging"
-  type    = "A"
-  ttl     = "3600"
-  records = ["134.90.151.149", "134.90.151.150"]
-}
-
-resource "aws_route53_record" "h5p-staging-ndla-no-AAAA" {
-  zone_id = var.tld_zone_id
-  name    = "h5p-staging"
-  type    = "AAAA"
-  ttl     = "3600"
-  records = ["2a02:20c8:2020:1::25", "2a02:20c8:2020:1::26"]
-}
-
-resource "aws_route53_record" "wildcard-h5p-staging-ndla-no-A" {
-  zone_id = var.tld_zone_id
-  name    = "*.h5p-staging"
-  type    = "A"
-  ttl     = "3600"
-  records = ["134.90.151.149", "134.90.151.150"]
-}
-
-resource "aws_route53_record" "wildcard-h5p-staging-ndla-no-AAAA" {
-  zone_id = var.tld_zone_id
-  name    = "*.h5p-staging"
-  type    = "AAAA"
-  ttl     = "3600"
-  records = ["2a02:20c8:2020:1::25", "2a02:20c8:2020:1::26"]
+  type    = "NS"
+  ttl     = "300"
+  records = [
+    "ns-940.awsdns-53.net",
+    "ns-1669.awsdns-16.co.uk",
+    "ns-350.awsdns-43.com",
+    "ns-1442.awsdns-52.org"
+  ]
 }
 
 resource "aws_route53_record" "h5p-ndla-no-A" {
