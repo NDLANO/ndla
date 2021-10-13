@@ -739,53 +739,53 @@ personal_roles:
   admins:
     roles:
       prod:
-        - articles:write
+        - images:write
         - audio:write
         - concept:admin
         - concept:write
-        - drafts:admin
+        - drafts:write
         - drafts:html
         - drafts:publish
-        - drafts:write
-        - frontpage:write
-        - images:write
+        - drafts:admin
         - learningpath:admin
         - learningpath:publish
         - learningpath:write
-        - taxonomy:admin
         - taxonomy:write
+        - taxonomy:admin
+        - articles:write
+        - frontpage:write
       staging:
-        - articles:write
+        - images:write
         - audio:write
         - concept:admin
         - concept:write
-        - drafts:admin
+        - drafts:write
         - drafts:html
         - drafts:publish
-        - drafts:write
-        - frontpage:write
-        - images:write
+        - drafts:admin
         - learningpath:admin
         - learningpath:publish
         - learningpath:write
-        - taxonomy:admin
         - taxonomy:write
+        - taxonomy:admin
+        - articles:write
+        - frontpage:write
       test:
-        - articles:write
+        - images:write
         - audio:write
         - concept:admin
         - concept:write
-        - drafts:admin
+        - drafts:write
         - drafts:html
         - drafts:publish
-        - drafts:write
-        - frontpage:write
-        - images:write
+        - drafts:admin
         - learningpath:admin
         - learningpath:publish
         - learningpath:write
-        - taxonomy:admin
         - taxonomy:write
+        - taxonomy:admin
+        - articles:write
+        - frontpage:write
     emails:
       - ***REMOVED***
       - ***REMOVED***
@@ -798,53 +798,53 @@ personal_roles:
   publishers:
     roles:
       prod:
-        - articles:write
+        - images:write
         - audio:write
-        - concept:admin
         - concept:write
-        - drafts:admin
+        - concept:admin
+        - drafts:write
         - drafts:html
         - drafts:publish
-        - drafts:write
-        - frontpage:write
-        - images:write
+        - drafts:admin
         - learningpath:admin
         - learningpath:publish
         - learningpath:write
-        - taxonomy:admin
         - taxonomy:write
+        - taxonomy:admin
+        - articles:write
+        - frontpage:write
       staging:
-        - articles:write
+        - images:write
         - audio:write
-        - concept:admin
         - concept:write
-        - drafts:admin
+        - concept:admin
+        - drafts:write
         - drafts:html
         - drafts:publish
-        - drafts:write
-        - frontpage:write
-        - images:write
+        - drafts:admin
         - learningpath:admin
         - learningpath:publish
         - learningpath:write
-        - taxonomy:admin
         - taxonomy:write
+        - taxonomy:admin
+        - articles:write
+        - frontpage:write
       test:
-        - articles:write
+        - images:write
         - audio:write
-        - concept:admin
         - concept:write
-        - drafts:admin
+        - concept:admin
+        - drafts:write
         - drafts:html
         - drafts:publish
-        - drafts:write
-        - frontpage:write
-        - images:write
+        - drafts:admin
         - learningpath:admin
         - learningpath:publish
         - learningpath:write
-        - taxonomy:admin
         - taxonomy:write
+        - taxonomy:admin
+        - articles:write
+        - frontpage:write
     emails:
       - ***REMOVED***
       - ***REMOVED***
@@ -863,45 +863,45 @@ personal_roles:
   advisers:
     roles:
       prod:
-        - articles:write
+        - images:write
         - audio:write
         - concept:write
         - drafts:html
         - drafts:write
-        - frontpage:write
-        - images:write
-        - learningpath:admin
-        - learningpath:write
-        - taxonomy:admin
+        - articles:write
         - taxonomy:write
+        - taxonomy:admin
+        - learningpath:write
+        - learningpath:admin
+        - frontpage:write
       staging:
-        - articles:write
+        - images:write
         - audio:write
         - concept:write
         - drafts:admin
         - drafts:html
         - drafts:publish
         - drafts:write
-        - frontpage:write
-        - images:write
-        - learningpath:admin
-        - learningpath:write
-        - taxonomy:admin
+        - articles:write
         - taxonomy:write
+        - taxonomy:admin
+        - learningpath:write
+        - learningpath:admin
+        - frontpage:write
       test:
-        - articles:write
+        - images:write
         - audio:write
         - concept:write
         - drafts:admin
         - drafts:html
         - drafts:publish
         - drafts:write
-        - frontpage:write
-        - images:write
-        - learningpath:admin
-        - learningpath:write
-        - taxonomy:admin
+        - articles:write
         - taxonomy:write
+        - taxonomy:admin
+        - learningpath:write
+        - learningpath:admin
+        - frontpage:write
     emails:
       - ***REMOVED***
       - ***REMOVED***
@@ -919,30 +919,30 @@ personal_roles:
   editors:
     roles:
       prod:
+        - images:write
+        - audio:write
+        - drafts:write
         - articles:write
-        - audio:write
         - concept:write
-        - drafts:write
-        - frontpage:write
-        - images:write
         - learningpath:write
         - taxonomy:write
+        - frontpage:write
       staging:
+        - images:write
         - audio:write
         - concept:write
         - drafts:write
-        - frontpage:write
-        - images:write
         - learningpath:write
         - taxonomy:write
+        - frontpage:write
       test:
+        - images:write
         - audio:write
         - concept:write
         - drafts:write
-        - frontpage:write
-        - images:write
         - learningpath:write
         - taxonomy:write
+        - frontpage:write
     emails:
       - ***REMOVED***
       - ***REMOVED***
@@ -1123,45 +1123,46 @@ personal_roles:
   knowit:
     roles:
       prod:
-        - articles:write
-        - drafts:html
         - drafts:write
-        - frontpage:write
-        - taxonomy:admin
+        - drafts:html
+        - articles:write
         - taxonomy:write
+        - taxonomy:admin
       staging:
-        - articles:write
+        - images:write
         - audio:write
-        - concept:admin
+        - articles:write
         - concept:write
-        - drafts:admin
+        - concept:admin
+        - drafts:write
         - drafts:html
         - drafts:publish
-        - drafts:write
-        - frontpage:write
-        - images:write
+        - drafts:admin
         - learningpath:admin
         - learningpath:publish
         - learningpath:write
-        - taxonomy:admin
         - taxonomy:write
+        - taxonomy:admin
+        - frontpage:write
       test:
-        - articles:write
+        - images:write
         - audio:write
-        - concept:admin
+        - articles:write
         - concept:write
-        - drafts:admin
+        - concept:admin
+        - drafts:write
         - drafts:html
         - drafts:publish
-        - drafts:write
-        - frontpage:write
-        - images:write
+        - drafts:admin
         - learningpath:admin
         - learningpath:publish
         - learningpath:write
-        - taxonomy:admin
         - taxonomy:write
+        - taxonomy:admin
+        - frontpage:write
     emails:
+      - ***REMOVED***
+      - ***REMOVED***
       - ***REMOVED***
       - ***REMOVED***
       - ***REMOVED***
@@ -1177,43 +1178,43 @@ personal_roles:
   cerpus:
     roles:
       prod:
-        - articles:write
-        - drafts:html
         - drafts:write
-        - taxonomy:admin
+        - drafts:html
+        - articles:write
         - taxonomy:write
+        - taxonomy:admin
       staging:
-        - articles:write
+        - images:write
         - audio:write
-        - concept:admin
+        - articles:write
         - concept:write
-        - drafts:admin
+        - concept:admin
+        - drafts:write
         - drafts:html
         - drafts:publish
-        - drafts:write
-        - frontpage:write
-        - images:write
+        - drafts:admin
         - learningpath:admin
         - learningpath:publish
         - learningpath:write
-        - taxonomy:admin
         - taxonomy:write
+        - taxonomy:admin
+        - frontpage:write
       test:
-        - articles:write
+        - images:write
         - audio:write
-        - concept:admin
+        - articles:write
         - concept:write
-        - drafts:admin
+        - concept:admin
+        - drafts:write
         - drafts:html
         - drafts:publish
-        - drafts:write
-        - frontpage:write
-        - images:write
+        - drafts:admin
         - learningpath:admin
         - learningpath:publish
         - learningpath:write
-        - taxonomy:admin
         - taxonomy:write
+        - taxonomy:admin
+        - frontpage:write
     emails:
       - ***REMOVED***
       - ***REMOVED***
@@ -1238,33 +1239,33 @@ personal_roles:
         - taxonomy:write
         - taxonomy:admin
       staging:
-        - articles:write
+        - images:write
         - audio:write
+        - articles:write
         - concept:write
-        - drafts:admin
+        - drafts:write
         - drafts:html
         - drafts:publish
-        - drafts:write
-        - frontpage:write
-        - images:write
-        - learningpath:admin
-        - learningpath:write
-        - taxonomy:admin
+        - drafts:admin
         - taxonomy:write
+        - taxonomy:admin
+        - learningpath:write
+        - learningpath:admin
+        - frontpage:write
       test:
-        - articles:write
+        - images:write
         - audio:write
+        - articles:write
         - concept:write
-        - drafts:admin
+        - drafts:write
         - drafts:html
         - drafts:publish
-        - drafts:write
-        - frontpage:write
-        - images:write
-        - learningpath:admin
-        - learningpath:write
-        - taxonomy:admin
+        - drafts:admin
         - taxonomy:write
+        - taxonomy:admin
+        - learningpath:write
+        - learningpath:admin
+        - frontpage:write
     emails:
       - ***REMOVED***
       - ***REMOVED***
@@ -1279,33 +1280,33 @@ personal_roles:
         - taxonomy:write
         - taxonomy:admin
       staging:
-        - articles:write
+        - images:write
         - audio:write
+        - articles:write
         - concept:write
-        - drafts:admin
+        - drafts:write
         - drafts:html
         - drafts:publish
-        - drafts:write
-        - frontpage:write
-        - images:write
-        - learningpath:admin
-        - learningpath:write
-        - taxonomy:admin
+        - drafts:admin
         - taxonomy:write
+        - taxonomy:admin
+        - learningpath:write
+        - learningpath:admin
+        - frontpage:write
       test:
-        - articles:write
+        - images:write
         - audio:write
+        - articles:write
         - concept:write
-        - drafts:admin
+        - drafts:write
         - drafts:html
         - drafts:publish
-        - drafts:write
-        - frontpage:write
-        - images:write
-        - learningpath:admin
-        - learningpath:write
-        - taxonomy:admin
+        - drafts:admin
         - taxonomy:write
+        - taxonomy:admin
+        - learningpath:write
+        - learningpath:admin
+        - frontpage:write
     emails:
       - ***REMOVED***
       - ***REMOVED***
@@ -1315,19 +1316,19 @@ personal_roles:
   testusers:
     roles:
       test:
-        - articles:write
+        - images:write
         - audio:write
+        - articles:write
         - concept:write
-        - drafts:admin
+        - drafts:write
         - drafts:html
         - drafts:publish
-        - drafts:write
-        - frontpage:write
-        - images:write
-        - learningpath:admin
-        - learningpath:write
-        - taxonomy:admin
+        - drafts:admin
         - taxonomy:write
+        - taxonomy:admin
+        - learningpath:write
+        - learningpath:admin
+        - frontpage:write
     emails:
       - ***REMOVED***
       - ***REMOVED***
@@ -1495,4 +1496,4 @@ api:
     learningpath:publish: Publish access to learningpath-api
     concept:write: Write access to concept-api
     concept:admin: Admin access to concept-api
-    frontpage:write: Write access to frontpage-api
+    frontpage:write: Access to create and edit frontpage-api pages
