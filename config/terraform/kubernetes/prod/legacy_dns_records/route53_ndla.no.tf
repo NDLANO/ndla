@@ -204,36 +204,17 @@ resource "aws_route53_record" "h5p-staging-ndla-no-NS" {
   ]
 }
 
-resource "aws_route53_record" "h5p-ndla-no-A" {
+resource "aws_route53_record" "h5p-ndla-no-NS" {
   zone_id = var.tld_zone_id
   name    = "h5p"
-  type    = "A"
-  ttl     = "3600"
-  records = ["134.90.151.149", "134.90.151.150"]
-}
-
-resource "aws_route53_record" "h5p-ndla-no-AAAA" {
-  zone_id = var.tld_zone_id
-  name    = "h5p"
-  type    = "AAAA"
-  ttl     = "3600"
-  records = ["2a02:20c8:2020:1::25", "2a02:20c8:2020:1::26"]
-}
-
-resource "aws_route53_record" "wildcard-h5p-ndla-no-A" {
-  zone_id = var.tld_zone_id
-  name    = "*.h5p"
-  type    = "A"
-  ttl     = "3600"
-  records = ["134.90.151.149", "134.90.151.150"]
-}
-
-resource "aws_route53_record" "wildcard-h5p-ndla-no-AAAA" {
-  zone_id = var.tld_zone_id
-  name    = "*.h5p"
-  type    = "AAAA"
-  ttl     = "3600"
-  records = ["2a02:20c8:2020:1::25", "2a02:20c8:2020:1::26"]
+  type    = "NS"
+  ttl     = "300"
+  records = [
+    "ns-550.awsdns-04.net",
+    "ns-1522.awsdns-62.org",
+    "ns-343.awsdns-42.com",
+    "ns-1862.awsdns-40.co.uk"
+  ]
 }
 
 resource "aws_route53_record" "mycurriculum-ndla-no-CNAME" {
