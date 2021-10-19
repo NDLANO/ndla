@@ -23,16 +23,17 @@ class SubjectContenturi(MigrateCommand):
     def migrate_subject_contenturi(self):
         subjects = self.dump_cli.get_subjects().json()
         for subject in subjects:
-            existing_subject = self.upload_cli.get_subject(subject.get("id"))
-            if existing_subject.status_code == 404:
+            existing = self.upload_cli.get_subject(subject.get("id"))
+            if existing.status_code == 404:
                 info_message(f"Subject not found, skipping {subject.get('name')}")
             else:
-                if subject.get("contentUri") is not None:
+                existing_subject = existing.json()
+                if subject.get("contentUri") is not None and existing_subject.get("contentUri") != subject.get("contentUri"):
                     if self.dry_run:
                         info_message(f"Updating subject {subject.get('name')} contentUri {subject.get('contentUri')}")
                     else:
                         info_message(f"Updating subject {subject.get('name')} contentUri {subject.get('contentUri')}")
-                        self.upload_cli.update_subject(existing_subject.id, {
+                        self.upload_cli.update_subject(subject.get("id"), {
                             "name": subject.get("name"),
                             "contentUri": subject.get("contentUri")
                         })
