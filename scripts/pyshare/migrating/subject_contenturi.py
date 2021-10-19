@@ -1,0 +1,58 @@
+from .MigrateCommand import MigrateCommand
+from ..ApiClients.TaxonomyClient import TaxonomyApiClient
+from ..ndla_utils import env_folders, info_message
+
+
+class SubjectContenturi(MigrateCommand):
+    from_env = None
+    to_env = None
+    dump_cli = None
+    upload_cli = None
+    dry_run = False
+    tax_mapping = {}
+
+    def start(self):
+        self.from_env = self.args.from_environment
+        self.to_env = self.args.to_environment
+        self.dump_cli = TaxonomyApiClient(self.from_env)
+        self.upload_cli = TaxonomyApiClient(self.to_env)
+        self.dry_run = self.args.dry_run
+
+        self.migrate_subject_contenturi()
+
+    def migrate_subject_contenturi(self):
+        subjects = self.dump_cli.get_subjects().json()
+        for subject in subjects:
+            existing_subject = self.upload_cli.get_subject(subject.get("id"))
+            if existing_subject.status_code == 404:
+                info_message(f"Subject not found, skipping {subject.get('name')}")
+            else:
+                if subject.get("contentUri") is not None:
+                    if self.dry_run:
+                        info_message(f"Updating subject {subject.get('name')} contentUri {subject.get('contentUri')}")
+                    else:
+                        info_message(f"Updating subject {subject.get('name')} contentUri {subject.get('contentUri')}")
+                        self.upload_cli.update_subject(existing_subject.id, {
+                            "name": subject.get("name"),
+                            "contentUri": subject.get("contentUri")
+                        })
+
+    @staticmethod
+    def help():
+        return "Migrate taxonomy subject contenturi between environments"
+
+    @staticmethod
+    def add_args(parser):
+        parser.description = SubjectContenturi.help()
+        parser.add_argument("from_environment", help="Environment to get subject from.")
+        parser.add_argument("to_environment", help="Environment to update subject in.")
+        parser.add_argument("--dry-run",
+                            "-d",
+                            help="Dry run. Do not create elements in to_environment.", action="store_true")
+
+    @staticmethod
+    def completion():
+        return (
+            env_folders(),
+            env_folders()
+        )
