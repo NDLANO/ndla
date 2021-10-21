@@ -41,6 +41,8 @@ module "test" {
   additional_kubelet_extra_args = local.additional_kubelet_extra_args
   max_worker_instances          = local.max_worker_instances
   min_worker_instances          = local.min_worker_instances
+
+  enable_matomo = true
 }
 
 

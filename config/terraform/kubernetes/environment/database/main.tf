@@ -15,7 +15,7 @@ module "db" {
   name       = "data_${var.env_name}_${replace(var.name, "-", "_")}_ndla"
   identifier = "${var.env_name}-${var.name}-rds"
 
-  engine            = "postgres"
+  engine            = var.engine
   engine_version    = var.engine_version
   instance_class    = var.instance_class
   allocated_storage = 8
@@ -29,7 +29,7 @@ module "db" {
   allow_major_version_upgrade = var.allow_major_version_upgrade
 
 
-  port = "5432"
+  port = var.port
 
   vpc_security_group_ids = [var.security_group_id]
 
