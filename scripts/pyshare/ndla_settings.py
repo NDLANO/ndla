@@ -69,6 +69,7 @@ grafana_host = "test.api.ndla.no/monitoring"
 
 ndla_brightcove_account_id = 4806596774001
 ndla_brightcove_player_id = "BkLm8fT"
+ndla_brightcove_player_id = "oB5bDFv99"
 brightcove_api_client_id = "***REMOVED***"
 brightcove_api_client_secret = "***REMOVED***"
 
