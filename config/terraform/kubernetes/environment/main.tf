@@ -65,11 +65,6 @@ locals {
       groups   = ["system:masters"]
     },
     {
-      userarn  = "arn:aws:iam::784120951859:user/torgeha"
-      username = "torgeha"
-      groups   = ["system:masters"]
-    },
-    {
       userarn  = "arn:aws:iam::784120951859:user/travisci-release"
       username = "travisci-release"
       groups   = ["system:masters"]
@@ -82,26 +77,6 @@ locals {
     {
       userarn  = "arn:aws:iam::784120951859:user/brd"
       username = "brd"
-      groups   = ["system:masters"]
-    },
-    {
-      userarn  = "arn:aws:iam::784120951859:user/hakon"
-      username = "hakon"
-      groups   = ["system:masters"]
-    },
-    {
-      userarn  = "arn:aws:iam::784120951859:user/eleand"
-      username = "eleand"
-      groups   = ["system:masters"]
-    },
-    {
-      userarn  = "arn:aws:iam::784120951859:user/ingeborgsteel"
-      username = "ingeborgsteel"
-      groups   = ["system:masters"]
-    },
-    {
-      userarn  = "arn:aws:iam::784120951859:user/mapoken"
-      username = "mapoken"
       groups   = ["system:masters"]
     },
     {
@@ -119,16 +94,6 @@ locals {
       username = "joncar"
       groups   = ["system:masters"]
     },
-    {
-      userarn  = "arn:aws:iam::784120951859:user/marhaa"
-      username = "marhaa"
-      groups   = ["system:masters"]
-    },
-    {
-      userarn  = "arn:aws:iam::784120951859:user/signum"
-      username = "signum"
-      groups   = ["system:masters"]
-    }
   ]
 
   # Additional AWS account numbers to add to the aws-auth configmap.
