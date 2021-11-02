@@ -41,9 +41,10 @@ resource "aws_ebs_volume" "matomo-persistent-volume" {
   tags = {
     Name = "${var.env_name}-matomo-persistent-volume"
   }
-  type              = "gp2"
-  size              = 30
-  availability_zone = local.matomo_zone
+  type                 = "gp2"
+  size                 = 30
+  availability_zone    = local.matomo_zone
+  multi_attach_enabled = true
 }
 
 resource "kubernetes_deployment" "matomo-deployment" {
