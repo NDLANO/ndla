@@ -1,3 +1,8 @@
+locals {
+  matomo_namespace = "default"
+  matomo_zone      = "eu-west-1a"
+}
+
 module "matomo-mysql" {
   source = "../database"
 
@@ -13,23 +18,9 @@ module "matomo-mysql" {
   port = "3306"
 
   engine               = "mysql"
-  engine_version       = "8.0.20"
+  engine_version       = "8.0.23"
   db_family            = "mysql8.0"
   major_engine_version = "8.0"
-}
-
-
-resource "kubernetes_namespace" "matomo-namespace" {
-  metadata {
-    name = "matomo"
-    labels = {
-      "app.kubernetes.io/managed-by" = "Terraform"
-    }
-  }
-}
-
-locals {
-  matomo_namespace = "default"
 }
 
 resource "kubernetes_config_map" "matomo-configmap" {
@@ -44,6 +35,15 @@ resource "kubernetes_config_map" "matomo-configmap" {
   data = {
     "nginx.conf" = file("${path.module}/nginx.conf")
   }
+}
+
+resource "aws_ebs_volume" "matomo-persistent-volume" {
+  tags = {
+    Name = "${var.env_name}-matomo-persistent-volume"
+  }
+  type              = "gp2"
+  size              = 30
+  availability_zone = local.matomo_zone
 }
 
 resource "kubernetes_deployment" "matomo-deployment" {
@@ -69,12 +69,65 @@ resource "kubernetes_deployment" "matomo-deployment" {
         }
       }
       spec {
+        // This affinity block is required so we only deploy pods on
+        // nodes that is in the same zone as the persistent volume.
+        affinity {
+          node_affinity {
+            required_during_scheduling_ignored_during_execution {
+              node_selector_term {
+                match_expressions {
+                  key      = "topology.kubernetes.io/zone"
+                  operator = "In"
+                  values   = [local.matomo_zone]
+                }
+              }
+            }
+          }
+        }
 
         container {
           name              = "matomo-nginx"
           image             = "nginx:alpine"
           image_pull_policy = "IfNotPresent"
 
+          port {
+            name           = "http"
+            container_port = 80
+            protocol       = "TCP"
+          }
+
+          volume_mount {
+            mount_path = "/config"
+            name       = "config"
+          }
+          volume_mount {
+            mount_path = "/var/www/html"
+            name       = "html-vol"
+          }
+
+          command = ["nginx", "-g", "daemon off;", "-c", "/config/nginx.conf"]
+        }
+
+        container {
+          name              = "matomo"
+          image             = "matomo:4.5-fpm-alpine"
+          image_pull_policy = "IfNotPresent"
+
+          port {
+            name           = "http"
+            container_port = 9000
+            protocol       = "TCP"
+          }
+
+          volume_mount {
+            mount_path = "/var/www/html"
+            name       = "html-vol"
+          }
+
+          env {
+            name  = "MATOMO_DATABASE_HOST"
+            value = module.matomo-mysql.database-details["host"]
+          }
           env {
             name  = "MATOMO_DATABASE_ADAPTER"
             value = "mysql"
@@ -95,38 +148,6 @@ resource "kubernetes_deployment" "matomo-deployment" {
             name  = "MATOMO_DATABASE_DBNAME"
             value = module.matomo-mysql.database-details["database"]
           }
-
-          port {
-            name           = "http"
-            container_port = 80
-            protocol       = "TCP"
-          }
-
-          volume_mount {
-            mount_path = "/config"
-            name       = "config"
-          }
-          volume_mount {
-            mount_path = "/var/www/html"
-            name       = "html-files"
-          }
-
-          command = ["nginx", "-g", "daemon off;", "-c", "/config/nginx.conf"]
-        }
-
-        container {
-          name              = "matomo"
-          image             = "matomo:4.5-fpm-alpine"
-          image_pull_policy = "IfNotPresent"
-          port {
-            name           = "http"
-            container_port = 9000
-            protocol       = "TCP"
-          }
-          volume_mount {
-            mount_path = "/var/www/html"
-            name       = "html-files"
-          }
         }
 
         volume {
@@ -137,11 +158,12 @@ resource "kubernetes_deployment" "matomo-deployment" {
         }
 
         volume {
-          name = "html-files"
-          empty_dir {}
+          name = "html-vol"
+          aws_elastic_block_store {
+            volume_id = aws_ebs_volume.matomo-persistent-volume.id
+            fs_type   = "ext4"
+          }
         }
-
-
       }
     }
   }
