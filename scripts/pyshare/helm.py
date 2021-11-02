@@ -266,10 +266,11 @@ class Helm:
         self.repo_update()
         cmd = self.__build_command(f"search repo {chart_repo_name}/{component_name} -l")
         p = self._execute_command(cmd)
+        outs, errs = p.communicate(timeout=15)
         if p.wait() != 0:
             raise Exception(f"Failed to list releases for {component_name}: {cmd}")
 
-        lines = p.stdout.read().splitlines()[1:]
+        lines = outs.splitlines()[1:]
         versions = []
         for line in lines:
             line = line.decode("utf-8").split("\t")
