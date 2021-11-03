@@ -37,3 +37,10 @@ output "audio-api-s3-bucket-name" {
   value = module.audio-api-s3.bucket-name
 }
 
+module "audio-api-index-cronjob" {
+  source            = "./index_api"
+  component_name    = "audio-api"
+  api_host_variable = "AUDIO_API_HOST"
+  repositories      = local.helm_repositories
+}
+

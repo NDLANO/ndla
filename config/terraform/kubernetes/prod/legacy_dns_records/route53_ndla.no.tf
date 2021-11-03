@@ -178,109 +178,43 @@ resource "aws_route53_record" "localhost-ndla-no-A" {
   records = ["127.0.0.1"]
 }
 
-resource "aws_route53_record" "h5p-test-ndla-no-A" {
+resource "aws_route53_record" "h5p-test-ndla-no-NS" {
   zone_id = var.tld_zone_id
   name    = "h5p-test"
-  type    = "A"
-  ttl     = "3600"
-  records = ["134.90.151.149", "134.90.151.150"]
+  type    = "NS"
+  ttl     = "300"
+  records = [
+    "ns-785.awsdns-34.net",
+    "ns-1441.awsdns-52.org",
+    "ns-139.awsdns-17.com",
+    "ns-1812.awsdns-34.co.uk"
+  ]
 }
 
-resource "aws_route53_record" "h5p-test-ndla-no-AAAA" {
-  zone_id = var.tld_zone_id
-  name    = "h5p-test"
-  type    = "AAAA"
-  ttl     = "3600"
-  records = ["2a02:20c8:2020:1::25", "2a02:20c8:2020:1::26"]
-}
-
-resource "aws_route53_record" "wildcard-h5p-test-ndla-no-A" {
-  zone_id = var.tld_zone_id
-  name    = "*.h5p-test"
-  type    = "A"
-  ttl     = "3600"
-  records = ["134.90.151.149", "134.90.151.150"]
-}
-
-resource "aws_route53_record" "wildcard-h5p-test-ndla-no-AAAA" {
-  zone_id = var.tld_zone_id
-  name    = "*.h5p-test"
-  type    = "AAAA"
-  ttl     = "3600"
-  records = ["2a02:20c8:2020:1::25", "2a02:20c8:2020:1::26"]
-}
-
-
-resource "aws_route53_record" "h5p-staging-ndla-no-A" {
+resource "aws_route53_record" "h5p-staging-ndla-no-NS" {
   zone_id = var.tld_zone_id
   name    = "h5p-staging"
-  type    = "A"
-  ttl     = "3600"
-  records = ["134.90.151.149", "134.90.151.150"]
+  type    = "NS"
+  ttl     = "300"
+  records = [
+    "ns-940.awsdns-53.net",
+    "ns-1669.awsdns-16.co.uk",
+    "ns-350.awsdns-43.com",
+    "ns-1442.awsdns-52.org"
+  ]
 }
 
-resource "aws_route53_record" "h5p-staging-ndla-no-AAAA" {
-  zone_id = var.tld_zone_id
-  name    = "h5p-staging"
-  type    = "AAAA"
-  ttl     = "3600"
-  records = ["2a02:20c8:2020:1::25", "2a02:20c8:2020:1::26"]
-}
-
-resource "aws_route53_record" "wildcard-h5p-staging-ndla-no-A" {
-  zone_id = var.tld_zone_id
-  name    = "*.h5p-staging"
-  type    = "A"
-  ttl     = "3600"
-  records = ["134.90.151.149", "134.90.151.150"]
-}
-
-resource "aws_route53_record" "wildcard-h5p-staging-ndla-no-AAAA" {
-  zone_id = var.tld_zone_id
-  name    = "*.h5p-staging"
-  type    = "AAAA"
-  ttl     = "3600"
-  records = ["2a02:20c8:2020:1::25", "2a02:20c8:2020:1::26"]
-}
-
-resource "aws_route53_record" "h5p-ndla-no-A" {
+resource "aws_route53_record" "h5p-ndla-no-NS" {
   zone_id = var.tld_zone_id
   name    = "h5p"
-  type    = "A"
-  ttl     = "3600"
-  records = ["134.90.151.149", "134.90.151.150"]
-}
-
-resource "aws_route53_record" "h5p-ndla-no-AAAA" {
-  zone_id = var.tld_zone_id
-  name    = "h5p"
-  type    = "AAAA"
-  ttl     = "3600"
-  records = ["2a02:20c8:2020:1::25", "2a02:20c8:2020:1::26"]
-}
-
-resource "aws_route53_record" "wildcard-h5p-ndla-no-A" {
-  zone_id = var.tld_zone_id
-  name    = "*.h5p"
-  type    = "A"
-  ttl     = "3600"
-  records = ["134.90.151.149", "134.90.151.150"]
-}
-
-resource "aws_route53_record" "wildcard-h5p-ndla-no-AAAA" {
-  zone_id = var.tld_zone_id
-  name    = "*.h5p"
-  type    = "AAAA"
-  ttl     = "3600"
-  records = ["2a02:20c8:2020:1::25", "2a02:20c8:2020:1::26"]
-}
-
-resource "aws_route53_record" "fyr-ndla-no-CNAME" {
-  zone_id = var.tld_zone_id
-  name    = "fyr.ndla.no."
-  type    = "CNAME"
-  ttl     = "3600"
-  records = ["revproxy1.ndla.no."]
+  type    = "NS"
+  ttl     = "300"
+  records = [
+    "ns-550.awsdns-04.net",
+    "ns-1522.awsdns-62.org",
+    "ns-343.awsdns-42.com",
+    "ns-1862.awsdns-40.co.uk"
+  ]
 }
 
 resource "aws_route53_record" "mycurriculum-ndla-no-CNAME" {
@@ -349,14 +283,6 @@ resource "aws_route53_record" "auth-ndla-no-A" {
   type    = "A"
   ttl     = "3600"
   records = ["146.192.239.74"]
-}
-
-resource "aws_route53_record" "deling-ndla-no-A" {
-  zone_id = var.tld_zone_id
-  name    = "deling.ndla.no."
-  type    = "A"
-  ttl     = "3600"
-  records = ["146.192.239.83"]
 }
 
 resource "aws_route53_record" "google6bb0d0e41f284fef-ndla-no-CNAME" {

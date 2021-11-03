@@ -1,6 +1,9 @@
 output "cluster_name" { value = module.prod.cluster_name }
 output "aws_region" { value = module.prod.aws_region }
-output "postgres_configs" { value = module.prod.postgres_configs }
+output "postgres_configs" {
+  sensitive = true
+  value     = module.prod.postgres_configs
+}
 output "elasticsearch_hostnames" { value = module.prod.elasticsearch_hostnames }
 output "route53_zone_name" { value = module.prod.route53_zone_name }
 output "route53_name_servers" { value = module.prod.route53_name_servers }

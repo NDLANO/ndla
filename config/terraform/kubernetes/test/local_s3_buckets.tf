@@ -5,7 +5,6 @@ provider "aws" {
 }
 resource "aws_s3_bucket" "local_images_s3_bucket" {
   provider = aws.central
-  region   = "eu-central-1"
   bucket   = "local.images.ndla"
   tags = {
     Customer    = "NDLA"
@@ -15,7 +14,6 @@ resource "aws_s3_bucket" "local_images_s3_bucket" {
 }
 resource "aws_s3_bucket" "local_article_attachments_bucket" {
   provider = aws.central
-  region   = "eu-central-1"
   bucket   = "local.article-attachments.ndla"
 
   tags = {
@@ -33,7 +31,6 @@ resource "aws_s3_bucket" "local_article_attachments_bucket" {
 
 resource "aws_s3_bucket" "local_audio_s3_bucket" {
   provider = aws.central
-  region   = "eu-central-1"
   bucket   = "local.audio.ndla"
 
   tags = {

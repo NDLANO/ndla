@@ -10,7 +10,7 @@ resource "random_string" "password" {
 
 module "db" {
   source  = "terraform-aws-modules/rds/aws"
-  version = "2.18.0"
+  version = "3.4.0"
 
   name       = "data_${var.env_name}_${replace(var.name, "-", "_")}_ndla"
   identifier = "${var.env_name}-${var.name}-rds"
