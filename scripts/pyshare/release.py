@@ -43,28 +43,6 @@ def _verify_clean_git_repo(component_dir):
         raise RuntimeError("{} has uncommitted changes. Aborting release.".format(component_dir))
 
 
-def _release_migration_api(release_dir, head_commit_id):
-    oldcwd = os.getcwd()
-    os.chdir(release_dir)
-
-    with SFTPClient(settings.migration_host, settings.migration_user) as sftp:
-        sftp.chdir(settings.migration_releases_directory)
-
-        current_release_destination_dir = head_commit_id
-        sftp.mkdir(current_release_destination_dir)
-        sftp.chdir(current_release_destination_dir)
-
-        milestone_message("Uploading...")
-        sftp.put("./docker-compose.yml", "./docker-compose.yml")
-        sftp.put("./image.tar.gz", "./image.tar.gz")
-
-        sftp.chdir("..")
-        sftp.remove("latest")
-        sftp.symlink(current_release_destination_dir, "latest")
-
-    os.chdir(oldcwd)
-
-
 def _create_new_release_directory():
     tempdir = tempfile.gettempdir()
     target_dir = ''.join(random.choices(string.ascii_uppercase + string.digits, k=20))
@@ -73,40 +51,6 @@ def _create_new_release_directory():
     shutil.copytree(settings.codedeploy_path, "{}/".format(release_dir))
     return release_dir
 
-
-def _prepare_migration_api_release(component, component_dir, release_name):
-    release_file_name = "{}/{}.zip".format(component, release_name)
-
-    if S3(settings.s3_bucket_codedeploy_name).file_exists(release_file_name):
-        fail_with_message(
-            "A version with the same git hash has already been released. In order to avoid rollback-collisions every "
-            "release has to have a unique name and thus only one release pr. git-hash")
-
-    release_dir = _create_new_release_directory()
-    return_code = 0
-    with cd(component_dir):
-        milestone_message("Building component {}".format(component))
-        return_code += subprocess.call(shlex.split("./build.sh {}".format(release_name)))  # Commit id of HEAD as tag
-        return_code += subprocess.call(
-            shlex.split("docker save -o {}/image.tar ndla/{}:{}".format(release_dir, component, release_name)))
-        return_code += subprocess.call(shlex.split("gzip -f {}/image.tar".format(release_dir)))
-
-        with open("{}/deploy_environment.env".format(release_dir), "w") as f:
-            f.write("TAG=%s\n" % release_name)
-            f.write("COMPONENT_NAME=%s\n" % component)
-
-        return_code += subprocess.call(shlex.split(
-            "cp {}.yml {}/docker-compose.yml".format(os.path.join(settings.remote_docker_config_folder, component),
-                                                     release_dir)))
-        return_code += subprocess.call(shlex.split(
-            "cp {}/standard-component.yml {}/standard-component.yml".format(settings.remote_docker_config_folder,
-                                                                            release_dir)))
-
-    if return_code != 0:
-        subprocess.call(shlex.split("rm -rf {}".format(release_dir)))
-        raise Exception("Failed to build release!")
-
-    return release_dir
 
 
 def _build_release(component, component_dir, release_name):
@@ -369,12 +313,6 @@ def _release(component_name, update_chart):
     _verify_clean_git_repo(component_dir)
 
     release_version, release_branch = __get_release_info(component_dir)
-
-    if component_name == "migration-api":
-        milestone_message("Releasing component {}".format(component_name))
-        release_dir = _prepare_migration_api_release(component_name, component_dir, release_version)
-        _release_migration_api(release_dir, release_version)
-        return
 
     if not _build_and_push_docker_image(component_name.replace('beta-', ''), component_dir, release_version):
         warning_message("Failed to release component. Aborting.")

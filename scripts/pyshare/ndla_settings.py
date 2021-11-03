@@ -5,19 +5,42 @@ General settings for use in NDLA-scripts
 
 import os
 import logging
+import subprocess
 
-aws_accounts = {
-    'prod': 950645517739,
-    'ff': 950645517739,
-    'staging': 360689109834,
-    'test': 784120951859
-}
-
-ORIGINAL_ENV = os.environ.copy()
+import dotenv
 
 ndla_deploy_path = os.environ.get("NDLA_DEPLOY")
 ndla_home_path = os.environ.get("NDLA_HOME")
 runtime_env = os.environ.get("NDLA_ENVIRONMENT", "local")
+
+
+def __decrypt_encrypted_files():
+    """Decrypt all files encrypted with blackbox"""
+    try:
+        subprocess.call(
+            ["blackbox_decrypt_all_files"],
+            cwd=ndla_deploy_path,
+            stdout=open(os.devnull, 'w'),
+            stderr=open(os.devnull, 'w'),
+            close_fds=True
+        )
+    except subprocess.CalledProcessError as e:
+        print(
+            "Got error when trying to access blackbox. You have it installed? (see the Secrets section of README.md for details)")
+        raise e
+
+
+__decrypt_encrypted_files()
+
+DEPLOY_ENVIRONMENT_FILE = os.path.join(ndla_deploy_path, "config", "secrets", "deploy_environment")
+dotenv.load_dotenv(DEPLOY_ENVIRONMENT_FILE)
+ORIGINAL_ENV = os.environ.copy()
+
+aws_accounts = {
+    'prod': os.environ['PROD_AWS_ACCOUNT_ID'],
+    'staging': os.environ['STAGING_AWS_ACCOUNT_ID'],
+    'test': os.environ['TEST_AWS_ACCOUNT_ID']
+}
 
 environments_path = os.path.join(ndla_deploy_path, "environments") if ndla_deploy_path is not None else None
 if environments_path is not None and not os.path.exists(environments_path):
@@ -35,8 +58,8 @@ chart_repo_environment = "test"
 chart_repo_name = "ndla-charts"
 chart_museum_url = "https://charts.test.api.ndla.no"
 
-dockerhub_username = "ndlaknowit"
-dockerhub_travis_token = "***REMOVED***"
+dockerhub_username = os.environ["DOCKERHUB_CI_USERNAME"]
+dockerhub_travis_token = os.environ["DOCKERHUB_CI_TOKEN"]
 
 terraform_kubernetes_dir = os.path.join(config_path, "terraform/kubernetes") if config_path is not None else None
 
@@ -54,44 +77,38 @@ production_environment = "prod"
 ff_environment = "ff"
 ndla_allowed_hosts = ["*.ndla.no", "api-gateway.ndla-local", "api-gateway"]
 local_allowed_hosts = ["localhost", "local.ndla.no", "api-gateway.ndla-local", "api-gateway"]
-route53_top_domain = "api.ndla.no."
 kubernetes_domain = "default.svc.cluster.local"
 
-s3_bucket_codedeploy_name = "codedeploy.releases.ndla"
-s3_bucket_terraform_state_files_name = "terraform-state-files.ndla"
-
-migration_user = "knowit"
-migration_host = "ndlap4knowit01v.ndlap4.ndla.no"
 migration_db_source = "red"
-migration_releases_directory = "/home/%s/migration-api_releases" % migration_user
-
 grafana_host = "test.api.ndla.no/monitoring"
+grafana_username = os.environ['NDLA_GRAFANA_USERNAME']
+grafana_password = os.environ['NDLA_GRAFANA_PASSWORD']
 
-ndla_brightcove_account_id = 4806596774001
-ndla_brightcove_player_id = "BkLm8fT"
-brightcove_api_client_id = "***REMOVED***"
-brightcove_api_client_secret = "***REMOVED***"
+ndla_brightcove_account_id = os.environ['BRIGHTCOVE_ACCOUNT_ID']
+ndla_brightcove_player_id = os.environ['BRIGHTCOVE_PLAYER_ID']
+brightcove_api_client_id = os.environ['BRIGHTCOVE_API_CLIENT_ID']
+brightcove_api_client_secret = os.environ['BRIGHTCOVE_API_CLIENT_SECRET']
 
 auth0_config_file = os.path.join(config_path, "auth0-config.yml") if config_path is not None else os.path.join(
     os.path.realpath('.'), "pyshare/auth0-config.yml")
 auth0_jwt_key_claim_name = "azp"
 
-pact_broker_url = "https://ndla.pact.dius.com.au"
-pact_broker_username = "adbnos7AI27Xpfm70HmOvSGZhpggkd"
-pact_broker_password = "***REMOVED***"
-pact_broker_writeusername = "KNRXVuMCUhmoyRJcvISSI9ker5uTIDHk"
-pact_broker_writepassword = "***REMOVED***"
-github_token_for_travis_release = "***REMOVED***"
+pact_broker_url = os.environ['PACT_BROKER_URL']
+pact_broker_username = os.environ['PACT_BROKER_USERNAME']
+pact_broker_password = os.environ['PACT_BROKER_PASSWORD']
+pact_broker_writeusername = os.environ['PACT_BROKER_WRITEUSERNAME']
+pact_broker_writepassword = os.environ['PACT_BROKER_WRITEPASSWORD']
+github_token_for_travis_release = os.environ['GITHUB_TOKEN_FOR_TRAVIS_RELEASE']
 
-travis_api_token = "***REMOVED***"
-travis_aws_release_client_id = "***REMOVED***"
-travis_aws_release_client_secret = "***REMOVED***"
+travis_api_token = os.environ['TRAVIS_API_TOKEN']
+travis_aws_release_client_id = os.environ['TRAVIS_AWS_RELEASE_CLIENT_ID']
+travis_aws_release_client_secret = os.environ['TRAVIS_AWS_RELEASE_CLIENT_SECRET']
 
-nexus_releases = "https://nexus.knowit.no/nexus/content/repositories/ndla-releases/"
-nexus_snapshots = "https://nexus.knowit.no/nexus/content/repositories/ndla-snapshots/"
+nexus_releases = os.environ['NEXUS_RELEASES']
+nexus_snapshots = os.environ['NEXUS_SNAPSHOTS']
 
-ndla_slack_token = "***REMOVED***"
-ndla_slack_username = "knowit-deploy"
+ndla_slack_token = os.environ['NDLA_SLACK_TOKEN']
+ndla_slack_username = os.environ['NDLA_SLACK_USERNAME']
 
 common_configmap_name = "common"  # a configmap containing configuration common for all components
 
@@ -122,6 +139,7 @@ def ndla_frontend_host(env):
 def cloud_spoling_s3_bucket(env):
     return "{env}-spoling.ndla".format(env=env)
 
+
 def static_s3_bucket():
     return "statisk.ndla.no"
 
@@ -132,11 +150,11 @@ def aws_spole_batch_job_que_name(env):
 
 def import_client_creds(env):
     if env == "prod" or env == "ff":
-        return "***REMOVED***", "***REMOVED***"
+        return os.environ['PROD_IMPORT_CLIENT_ID'], os.environ['PROD_IMPORT_CLIENT_SECRET']
     elif env == "staging":
-        return "***REMOVED***", "***REMOVED***"
+        return os.environ['STAGING_IMPORT_CLIENT_ID'], os.environ['STAGING_IMPORT_CLIENT_SECRET']
     else:
-        return "***REMOVED***", "***REMOVED***"
+        return os.environ['TEST_IMPORT_CLIENT_ID'], os.environ['TEST_IMPORT_CLIENT_SECRET']
 
 
 def ___setup_logging():
