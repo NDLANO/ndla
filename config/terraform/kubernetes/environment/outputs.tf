@@ -90,3 +90,15 @@ output "api_gateway_redis_host" {
   value       = aws_elasticache_cluster.api_gateway_redis.cache_nodes[0].address
 }
 
+output "kubernetes_provider_info" {
+  description = "Info to use with kubernetes providers"
+  value = {
+    config_path            = "kubeconfig_${var.env_name}-eks-cluster"
+    config_context         = var.env_name
+    host                   = data.aws_eks_cluster.cluster.endpoint
+    cluster_ca_certificate = base64decode(data.aws_eks_cluster.cluster.certificate_authority.0.data)
+    token                  = data.aws_eks_cluster_auth.cluster.token
+  }
+
+}
+

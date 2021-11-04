@@ -24,6 +24,12 @@ variable "multi_az" {
   default     = true
 }
 
+variable "engine" {
+  type        = string
+  description = "Database engine to use"
+  default     = "postgres"
+}
+
 variable "major_engine_version" {
   type        = string
   description = "The major database engine version"
@@ -118,4 +124,10 @@ variable "allow_major_version_upgrade" {
   type        = bool
   default     = false
   description = "Indicates that major version upgrades are allowed."
+}
+
+variable "port" {
+  type        = string
+  default     = "5432"
+  description = "Port for db to listen on"
 }

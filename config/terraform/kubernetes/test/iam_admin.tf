@@ -5,15 +5,9 @@ variable "usernames" {
     "jonnat",
     "bartra",
     "brd",
-    "hakon",
-    "eleand",
-    "ingeborgsteel",
-    "mapoken",
     "aod",
     "hliodden",
     "joncar",
-    "marhaa",
-    "signum",
   ]
 }
 
