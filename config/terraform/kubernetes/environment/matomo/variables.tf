@@ -3,7 +3,6 @@ variable "env_name" {
   description = "The name of the environment in which the database will be created"
 }
 
-
 variable "db_vpc_private_subnets" {
   type        = list(string)
   description = "A list of VPC subnet ids"
