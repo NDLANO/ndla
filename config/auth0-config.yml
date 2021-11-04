@@ -1461,8 +1461,9 @@ rules:
           if (err) {
             callback(err);
           } else {
+            // This is user supplied. This needs to be validated to be used
             var scope = context.request.query.scope || "";
-            context.accessToken.scope = roles.join(' ').concat(' ' + scope);
+            context.accessToken.scope = roles.join(' ');
             user.app_metadata.roles = roles;
             auth0.users.updateAppMetadata(user.user_id, user.app_metadata)
               .then(function () {
