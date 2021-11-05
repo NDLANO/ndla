@@ -62,3 +62,4 @@ config/terraform/environment/.terraform
 /config/terraform/kubernetes/environment/static-public-s3/static-transfer-admin-private-key
 /config/terraform/kubernetes/environment/knowit-slack-token.txt
 /config/terraform/kubernetes/environment/worker_private_key
+/config/terraform/kubernetes/test/ndla-terraform-private-key.pem
