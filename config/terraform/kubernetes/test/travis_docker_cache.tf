@@ -15,8 +15,8 @@ resource "aws_ecr_repository_policy" "travis_ci_docker_cache_policy" {
             "Effect": "Allow",
             "Principal": {
               "AWS": [
-                "arn:aws:iam::784120951859:user/${aws_iam_user.travisci-release.name}",
-                "arn:aws:iam::784120951859:root"
+                "arn:aws:iam::784120951859:root",
+                "arn:aws:iam::784120951859:user/${aws_iam_user.travisci-release.name}"
               ]
             },
             "Action": [
