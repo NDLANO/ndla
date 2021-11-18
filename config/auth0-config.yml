@@ -16,7 +16,7 @@ clients:
     description: Personal authentication
     app_type: spa
     token_endpoint_auth_method: none
-    jwt_lifetime_seconds: 3600
+    jwt_lifetime_seconds: 14400
     jwt_alg: RS256
     grant_types:
       - implicit
@@ -62,6 +62,8 @@ clients:
         - http://localhost/static/oauth2-redirect.html
         - http://localhost:3000/login/silent-callback
         - http://localhost:3000/login/success
+        - http://localhost:30007/login/silent-callback
+        - http://localhost:30007/login/success
         - http://localhost:30019/login/silent-callback
         - http://localhost:30019/login/success
         - https://*.ndla.sh/login/silent-callback
