@@ -1482,8 +1482,8 @@ api:
   # Api is used for creating an "audience" for clients to query in order to get an access token with applicable grants (coded as scopes using hook and rules above)
   name: NDLA system auth
   identifier: ndla_system
-  token_expiration: 3600
-  token_expiration_browser_flows: 3600
+  token_expiration: 14400
+  token_expiration_browser_flows: 14400
   scopes:
     articles:publish: Access to publish articles to article-api via draft-api
     articles:write: Write access to article-api (internal endpoints)
