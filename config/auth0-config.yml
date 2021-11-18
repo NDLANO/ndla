@@ -16,6 +16,7 @@ clients:
     description: Personal authentication
     app_type: spa
     token_endpoint_auth_method: none
+    # TODO: Lower this once we sort out rate-limited management api on login
     jwt_lifetime_seconds: 14400
     jwt_alg: RS256
     grant_types:
@@ -1473,6 +1474,7 @@ api:
   # Api is used for creating an "audience" for clients to query in order to get an access token with applicable grants (coded as scopes using hook and rules above)
   name: NDLA system auth
   identifier: ndla_system
+  # TODO: Lower these once we sort out rate-limited management api on login
   token_expiration: 14400
   token_expiration_browser_flows: 14400
   scopes:
