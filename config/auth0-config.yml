@@ -16,7 +16,8 @@ clients:
     description: Personal authentication
     app_type: spa
     token_endpoint_auth_method: none
-    jwt_lifetime_seconds: 3600
+    # TODO: Lower this once we sort out rate-limited management api on login
+    jwt_lifetime_seconds: 14400
     jwt_alg: RS256
     grant_types:
       - implicit
@@ -62,6 +63,8 @@ clients:
         - http://localhost/static/oauth2-redirect.html
         - http://localhost:3000/login/silent-callback
         - http://localhost:3000/login/success
+        - http://localhost:30007/login/silent-callback
+        - http://localhost:30007/login/success
         - http://localhost:30019/login/silent-callback
         - http://localhost:30019/login/success
         - https://*.ndla.sh/login/silent-callback
@@ -1435,7 +1438,7 @@ rules:
       }
 
   5:
-    name: Add roles to user
+    name: Add roles to user token
     # Content of userRoles is generated when script is uploaded, filling in information from roles-section
     script_override_roles: true
     script: |+
@@ -1462,17 +1465,8 @@ rules:
           if (err) {
             callback(err);
           } else {
-            // This is user supplied. This needs to be validated to be used
-            var scope = context.request.query.scope || "";
             context.accessToken.scope = roles.join(' ');
-            user.app_metadata.roles = roles;
-            auth0.users.updateAppMetadata(user.user_id, user.app_metadata)
-              .then(function () {
-                callback(null, user, context);
-              })
-              .catch(function (err) {
-                callback(err);
-              });
+            callback(null, user, context);
           }
         });
       }
@@ -1480,8 +1474,9 @@ api:
   # Api is used for creating an "audience" for clients to query in order to get an access token with applicable grants (coded as scopes using hook and rules above)
   name: NDLA system auth
   identifier: ndla_system
-  token_expiration: 3600
-  token_expiration_browser_flows: 3600
+  # TODO: Lower these once we sort out rate-limited management api on login
+  token_expiration: 14400
+  token_expiration_browser_flows: 14400
   scopes:
     articles:publish: Access to publish articles to article-api via draft-api
     articles:write: Write access to article-api (internal endpoints)
