@@ -1437,7 +1437,7 @@ rules:
       }
 
   5:
-    name: Add roles to user
+    name: Add roles to user token
     # Content of userRoles is generated when script is uploaded, filling in information from roles-section
     script_override_roles: true
     script: |+
@@ -1464,17 +1464,8 @@ rules:
           if (err) {
             callback(err);
           } else {
-            // This is user supplied. This needs to be validated to be used
-            var scope = context.request.query.scope || "";
             context.accessToken.scope = roles.join(' ');
-            user.app_metadata.roles = roles;
-            auth0.users.updateAppMetadata(user.user_id, user.app_metadata)
-              .then(function () {
-                callback(null, user, context);
-              })
-              .catch(function (err) {
-                callback(err);
-              });
+            callback(null, user, context);
           }
         });
       }
