@@ -308,13 +308,13 @@ def _release(component_name, update_chart):
         return
 
     component_dir = settings.ndla_deploy_path if get_repoless_component(component_name) else os.path.join(
-        settings.ndla_home_path, component_name.replace('beta-', ''))
+        settings.ndla_home_path, component_name)
 
     _verify_clean_git_repo(component_dir)
 
     release_version, release_branch = __get_release_info(component_dir)
 
-    if not _build_and_push_docker_image(component_name.replace('beta-', ''), component_dir, release_version):
+    if not _build_and_push_docker_image(component_name, component_dir, release_version):
         warning_message("Failed to release component. Aborting.")
         return
 
