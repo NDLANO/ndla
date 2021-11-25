@@ -1,0 +1,159 @@
+import json
+import os
+import time
+
+from ruamel import yaml
+from .. import ndla_settings as settings
+from ..ndla_utils import info_message, milestone_message
+
+
+class ActionDetail:
+    def __init__(self, action, file, env):
+        config_directory = os.path.dirname(file)
+        script_path = os.path.join(config_directory, action['script_path'])
+
+        self.script = open(script_path, 'r').read()
+        self.name = action.get('name')
+        self.runtime = action.get('runtime')
+        self.dependencies = action.get('dependencies', [])
+        self.supported_triggers = action.get('supported_triggers')
+        self.secrets = action.get('secrets', [])
+
+        if action.get('use_auth0_management_secrets'):
+            with open(os.path.join(settings.ndla_deploy_path, 'scripts/pyshare/auth0/auth0_management_secrets.json')) as fp:
+                secrets = json.load(fp)
+                self.management_secrets = secrets[env]
+                for name, values in self.management_secrets.items():
+                    self.secrets.append({"name": name, "value": values})
+
+    def __repr__(self):
+        return "{}, {}, {}, {}, {}".format(self.name, self.runtime, self.dependencies, self.supported_triggers,
+                                           self.script)
+
+
+class Actions:
+    auth0 = None
+    action_specs = []
+    registered_actions = []
+    kill_list = []
+    keep_list = []
+
+    def __init__(self, env, auth0):
+        self.env = env
+        self.auth0 = auth0
+
+    def config(self, dry_run):
+        self.registered_actions = self.auth0.actions.get_actions()
+        self.action_specs = self.read_actions_from_spec(settings.auth0_config_file)
+        self.kill_list = self.get_actions_to_delete(self.registered_actions['actions'], self.action_specs)
+        self.keep_list = self.get_actions_to_keep(self.registered_actions['actions'], self.action_specs)
+
+        if dry_run:
+            info_message("--- Dry run, not doing anything ---")
+        else:
+            self.__unbound_actions()
+            self.__delete_actions_not_in_config(self.kill_list)
+            self.__initialize_actions(self.action_specs)
+
+    def get_actions_to_delete(self, registered_actions, action_specs):
+        action_spec_names = [action.name for action in action_specs]
+        return [action for action in registered_actions if not action.get('name') in action_spec_names]
+
+    def get_actions_to_keep(self, registered_actions, action_specs):
+        action_spec_names = [action.name for action in action_specs]
+        registered_actions_names = [action['name'] for action in registered_actions if action.get('name') in action_spec_names]
+        return [action for action in action_specs if action.name in registered_actions_names]
+
+    def __unbound_actions(self):
+        # This is the only way as of 25.11.21 to unbound actions.
+        # We send a list of actions that we want to keep to auth0 and that unbounds the other actions.
+        self.update_trigger_bindings(self.keep_list)
+
+    def __delete_actions_not_in_config(self, actions_to_delete):
+        for action in actions_to_delete:
+            self.auth0.actions.delete(action.get('id'))
+
+    def __initialize_actions(self, action_specs):
+        action_ids = self.create_or_update_actions(action_specs)
+        self.deploy_actions(action_ids)
+        self.update_trigger_bindings(action_specs)
+
+    def create_or_update_actions(self, action_specs):
+        action_ids = []
+        registered_actions = self.auth0.actions.get_actions()['actions']
+        milestone_message("Creating actions")
+
+        for new_action in action_specs:
+            old_action = next(filter(lambda a: a['name'] == new_action.name, registered_actions), None)
+            if old_action:
+                action_id = self.auth0.actions.update(old_action.get('id'), new_action)['id']
+                action_ids.append(action_id)
+            else:
+                action_id = self.auth0.actions.create(new_action)['id']
+                action_ids.append(action_id)
+
+        return action_ids
+
+    def __get_empty_trigger_bindings_from_action_spec(self):
+        bindings = {}
+        for action in self.action_specs:
+            for trigger_binding in action.supported_triggers:
+                bindings.update({trigger_binding['id']: []})
+        return bindings
+
+    def convert_action_spec_to_auth0_trigger_binding_template(self, action_specs):
+        bindings = {}
+        if action_specs:
+            for action_spec in action_specs:
+                action = {'ref': {'type': "action_name", 'value': action_spec.name}, 'display_name': action_spec.name}
+                for trigger in action_spec.supported_triggers:
+                    prev_bindings = bindings.get(trigger['id'])
+                    if prev_bindings:
+                        prev_bindings.append(action)
+                        bindings.update({trigger['id']: prev_bindings})
+                    else:
+                        bindings.update({trigger['id']: [action]})
+        else:
+            # Since action_specs is empty we asume that we should delete all bindings.
+            bindings = self.__get_empty_trigger_bindings_from_action_spec()
+
+        return bindings
+
+    def update_trigger_bindings(self, actions_spec):
+        bindings = self.convert_action_spec_to_auth0_trigger_binding_template(actions_spec)
+        for binding in bindings:
+            self.auth0.actions.update_trigger_bindings(binding, bindings[binding])
+
+    def deploy_actions(self, action_ids):
+        milestone_message("Deploying actions")
+        self.wait_for_status_transition()
+        for action_id in action_ids:
+            self.auth0.actions.deploy(action_id)
+
+    def wait_for_status_transition(self):
+        ready_actions_count = 0
+        allowed_statuses = ['built', 'deployed']
+        actions_data = self.auth0.actions.get_actions()
+        while ready_actions_count != actions_data['total']:
+            ready_actions_count = 0
+            time.sleep(0.5)
+            actions_data = self.auth0.actions.get_actions()
+            for action in actions_data['actions']:
+                if action['status'] in allowed_statuses:
+                    ready_actions_count += 1
+
+    def read_actions_from_spec(self, file):
+        actions_spec = []
+        with open(file, 'r') as stream:
+            yml = yaml.safe_load(stream)
+            if yml and yml["actions"]:
+                actions = yml["actions"]
+                for action in actions:
+                    actions_spec.append(ActionDetail(action, file, self.env))
+        return actions_spec
+
+    def print_config(self):
+        all_actions = self.auth0.actions.get_actions()
+        print()
+        print("Actions:")
+        print(json.dumps(all_actions))

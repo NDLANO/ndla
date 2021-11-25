@@ -170,3 +170,20 @@ hook:
 api:
   name: EtSpekketNavn
   identifier: EnSpekketIdentifier
+
+actions:
+  - name: Action1
+    script_path: test.js
+    runtime: node16
+    dependencies:
+      - name: uid-safe
+        version: 2.1.5
+    supported_triggers:
+      - id: post-login
+        version: v2
+  - name: Action2
+    script_path: test.js
+    runtime: node16
+    supported_triggers:
+      - id: pre-login
+        version: v2

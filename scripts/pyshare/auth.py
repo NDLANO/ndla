@@ -6,6 +6,7 @@ from .auth0.Auth0 import Auth0
 from .auth0.Clients import Clients
 from .auth0.Rules import Rules
 from .auth0.APIs import APIs
+from .auth0.Actions import Actions
 from .ndla_utils import autocomplete, milestone_message, info_message, confirm
 from .ndla_settings import auth0_config_file
 
@@ -30,9 +31,10 @@ def config(dry_run, verbose, env):
     base_url, management_audience = tenant["base_url"], tenant["management_audience"]
     auth0_client = Auth0(management_audience, base_url, env)
 
-    APIs(auth0_client).config(dry_run, verbose)
-    Clients(env, auth0_client, management_audience).config(dry_run, verbose)
-    Rules(env, auth0_client).config(dry_run, verbose)
+    # APIs(auth0_client).config(dry_run, verbose)
+    # Clients(env, auth0_client, management_audience).config(dry_run, verbose)
+    # Rules(env, auth0_client).config(dry_run, verbose)
+    Actions(env, auth0_client).config(dry_run)
 
 def get_all_tenant_settings():
     with open(auth0_config_file, "r") as f:

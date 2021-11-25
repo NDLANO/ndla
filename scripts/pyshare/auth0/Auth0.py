@@ -221,8 +221,89 @@ class Auth0(ApiClientWithAuth):
                     "Error creating rule '{}'. Received status {} and response {}".format(name, resp.status_code,
                                                                                           resp.json()))
 
+    class Actions(RateLimiter):
+        def __init__(self, client):
+            self.client = client
+
+        def __url(self, id=None):
+            if id:
+                return "/api/v2/actions/actions/{id}".format(id=id)
+            return "/api/v2/actions/actions"
+
+        @_ratelimit_me
+        def get_actions(self):
+            resp = self.client.get(self.__url())
+            if resp.status_code // 100 != 2:
+                raise Exception(
+                    "Error getting registered actions. Received status {} and response {}".format(resp.status_code,
+                                                                                                resp.json()))
+            return resp.json()
+
+        @_ratelimit_me
+        def delete(self, action_id):
+            resp = self.client.delete(self.__url(action_id))
+            if resp.status_code // 100 != 2:
+                raise Exception("Error deleting action with id {}. Received status {} and response {}".format(action_id,
+                                                                                                            resp.status_code,
+                                                                                                            resp.json()))
+
+        @_ratelimit_me
+        def create(self, action):
+            resp = self.client.post(self.__url(), {
+                "name": action.name,
+                "supported_triggers": action.supported_triggers,
+                "code": action.script,
+                "dependencies": action.dependencies,
+                "runtime": action.runtime,
+                "secrets": action.secrets
+            })
+            if resp.status_code // 100 != 2:
+                raise Exception(
+                    "Error creating action '{}'. Received status {} and response {}".format(action.name, resp.status_code,
+                                                                                          resp.json()))
+            return resp.json()
+
+        @_ratelimit_me
+        def update(self, action_id, action):
+            resp = self.client.patch(self.__url(action_id), {
+                "name": action.name,
+                "code": action.script,
+                "dependencies": action.dependencies,
+                "runtime": action.runtime,
+                "secrets": action.secrets
+            })
+            if resp.status_code // 100 != 2:
+                raise Exception(
+                    "Error updating action with id {}. Received status {} and response {}".format(action_id, resp.status_code,
+                                                                                            resp.json()))
+            return resp.json()
+
+        @_ratelimit_me
+        def deploy(self, action_id):
+            resp = self.client.post(self.__url(os.path.join(action_id, 'deploy')))
+            if resp.status_code // 100 != 2:
+                raise Exception("Error deploying action with id {}. Received status {} and response {}".format(action_id,
+                                                                                                              resp.status_code,
+                                                                                                              resp.json()))
+
+        @_ratelimit_me
+        def update_trigger_bindings(self, trigger_id, bindings):
+            resp = self.client.patch("/api/v2/actions/triggers/{}/bindings".format(trigger_id), {
+                "bindings": bindings
+            })
+            if resp.status_code // 100 != 2:
+                raise Exception("Error updating binding. Received status {} and response {}".format(resp.status_code, resp.json()))
+
+            return resp.json()
+
+        @_ratelimit_me
+        def get_trigger_bindings(self, trigger_id):
+            resp = self.client.get("/api/v2/actions/triggers/{}/bindings".format(trigger_id))
+            if resp.status_code // 100 != 2:
+                raise Exception("Error retrieving bindings. Received status {} and response {}".format(resp.status_code, resp.json()))
+
     def __init__(self, management_audience, base_url, env):
-        secrets = self.__read_secrets(env)
+        secrets = self.read_secrets(env)
         ApiClientWithAuth.__init__(self, base_url, secrets["management_client_id"], secrets["management_client_secret"],
                                    management_audience, base_url)
 
@@ -239,8 +320,9 @@ class Auth0(ApiClientWithAuth):
         self.clients = self.Clients.with_rate_limiter(self, ratelimiter)
         self.client_grants = self.ClientGrants.with_rate_limiter(self, ratelimiter)
         self.rules = self.Rules.with_rate_limiter(self, ratelimiter)
+        self.actions = self.Actions.with_rate_limiter(self, ratelimiter)
 
-    def __read_secrets(self, env):
+    def read_secrets(self, env):
         filepath = "scripts/pyshare/auth0/auth0_management_secrets.json"
         with cd(settings.ndla_deploy_path):
             try:

@@ -238,6 +238,14 @@ clients:
             - update:clients
             - delete:clients
             - create:clients
+            - read:client_keys
+            - update:client_keys
+            - delete:client_keys
+            - create:client_keys
+            - read:connections
+            - update:connections
+            - delete:connections
+            - create:connections
             - read:resource_servers
             - update:resource_servers
             - delete:resource_servers
@@ -246,6 +254,48 @@ clients:
             - update:rules
             - delete:rules
             - create:rules
+            - read:hooks
+            - update:hooks
+            - delete:hooks
+            - create:hooks
+            - read:rules_configs
+            - update:rules_configs
+            - delete:rules_configs
+            - read:actions
+            - update:actions
+            - delete:actions
+            - create:actions
+            - read:email_provider
+            - update:email_provider
+            - delete:email_provider
+            - create:email_provider
+            - read:tenant_settings
+            - update:tenant_settings
+            - read:grants
+            - delete:grants
+            - read:guardian_factors
+            - update:guardian_factors
+            - read:mfa_policies
+            - update:mfa_policies
+            - read:email_templates
+            - create:email_templates
+            - update:email_templates
+            - read:roles
+            - update:roles
+            - delete:roles
+            - create:roles
+            - read:prompts
+            - update:prompts
+            - read:branding
+            - update:branding
+            - read:organizations
+            - update:organizations
+            - create:organizations
+            - delete:organizations
+            - create:organization_connections
+            - read:organization_connections
+            - update:organization_connections
+            - delete:organization_connections
 
   test-client:
     name: test-client
@@ -1317,6 +1367,25 @@ personal_roles:
       - ***REMOVED***
       - ***REMOVED***
 
+actions:
+  - name: Add custom data to access token
+    script_path: auth0/actions/add_custom_data_to_access_token.js
+    runtime: node16
+    supported_triggers:
+      - id: post-login
+        version: v2
+  - name: Add custom data to user
+    script_path: auth0/actions/add_custom_data_to_user.js
+    runtime: node16
+    dependencies:
+      - name: uid-safe
+        version: 2.1.5
+    supported_triggers:
+      - id: pre-user-registration
+        version: v2
+    use_auth0_management_secrets: true
+
+
 rules:
   # Rule keys must be numerical ordered from 1 upwards, and represents the order in which they are evaluated
   1:
@@ -1395,6 +1464,7 @@ rules:
       }
 
   3:
+    enabled: false
     name: Add user name and email to access token
     script: |+
       function (user, context, callback) {
