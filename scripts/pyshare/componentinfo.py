@@ -73,7 +73,7 @@ def cert_manager_pre_deploy(environment):
 
 
 def get_repoless_components():
-    return [        
+    return [
         RepolessComponent("cronjob-index-api",
                           dockerfile_path=os.path.join(settings.config_path, "terraform", "scripts",
                                                        "index_api")),
@@ -149,7 +149,7 @@ class ComponentInfo(object):
             return self._get_latest_tag_helm()
 
         ecr = ECR()
-        images = ecr.get_images("ndla/{}".format(self.component_name.replace('beta-', '')))
+        images = ecr.get_images("ndla/{}".format(self.component_name))
         images.sort(key=lambda x: x["imagePushedAt"], reverse=True)
         image = images[0]  # first element should be latest after it was sorted
         tag = image.get("imageTags", ["?"])[0]
