@@ -33,6 +33,24 @@ def _upload_file_to_s3_bucket(s3, directory, file_name):
     return True
 
 
+def _all_registered_files_for_video(s3, file_name):
+    """
+    :param s3: s3 client
+    :param file_name: file to filter bucket with
+    :return: names of all registered files for same video
+    """
+    registered_files = []
+    try:
+        video_id, _, _ = re.split('[/.]', file_name)
+        files = s3.list_objects(f'{videotext_prefix}/{video_id}')
+        for file in files:
+            registered_files.append(file.get('Key'))
+    except ClientError:
+        # Dafaults to provided file
+        registered_files.append(f'{videotext_prefix}/{file_name}')
+    return registered_files
+
+
 def _get_and_upload_files_from_dir(s3, path):
     """
     :param s3: s3 client
@@ -45,7 +63,7 @@ def _get_and_upload_files_from_dir(s3, path):
             for entry in text_files:
                 if entry.name.endswith('.vtt'):
                     if _upload_file_to_s3_bucket(s3, path, entry.name):
-                        uploaded_files.append(f'{videotext_prefix}/{entry.name}')
+                        uploaded_files.extend(_all_registered_files_for_video(s3, entry.name))
                 else:
                     warning_message(f'Did not upload file {entry.name}. Incorrect file ending.')
     except FileNotFoundError as e:
