@@ -68,7 +68,7 @@ def _get_and_upload_files_from_dir(s3, path):
                     warning_message(f'Did not upload file {entry.name}. Incorrect file ending.')
     except FileNotFoundError as e:
         sys.exit(error_message(e))
-    return uploaded_files
+    return list(set(uploaded_files))
 
 
 def _patch_brightcove(video_id, text_tracks):
