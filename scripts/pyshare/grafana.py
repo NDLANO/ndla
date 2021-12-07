@@ -30,7 +30,7 @@ def _get_grafana_data_sources():
 
 def _build_data_source_for(env_name):
     jsonData = {"defaultRegion": "eu-central-1"}
-    if env_name is not "test":
+    if env_name != "test":
         jsonData["assumeRoleArn"] = "arn:aws:iam::{}:role/cloudwatchAccess".format(settings.aws_accounts.get(env_name))
 
     return {
