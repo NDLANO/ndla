@@ -5,6 +5,7 @@ from ..ssh_utils import DbTunnel
 from ..ndla_utils import cd
 from .. import ndla_settings as settings
 from ..kubectl import Secrets as K8sSecrets
+from termcolor import colored
 from ..s3 import S3
 from ..Terraform import TerraformOutput
 import psycopg2
@@ -159,6 +160,38 @@ class MigrateDB(MigrateCommand):
             f.flush()
         return filename
 
+    @staticmethod
+    def sort_backup_name_key(name):
+        """Sort schema name in the format of name_backup_timestamp by the timestamp"""
+        return int(name.split('_')[-1])
+
+    def delete_old_backups(self, cursor, schema, keep=2):
+        cursor.execute("SELECT schema_name from information_schema.schemata where schema_name like '{}_backup_%';".format(schema))
+        backup_schemas = [x[0] for x in cursor.fetchall()]
+        schema_names = []
+        for bschema in backup_schemas:
+            if len(bschema) > 0:
+                schema_names.append(bschema)
+        schema_names.sort(key=self.sort_backup_name_key)
+
+        schemas_to_delete = schema_names[:-keep]
+
+        if len(schemas_to_delete) < 1:
+            return
+
+        if not self.args.yes:
+            info_message(f"Found {len(backup_schemas)} backup-schemas (RED to be deleted):")
+            for idx, s in enumerate(backup_schemas):
+                color = "green" if idx >= len(backup_schemas) - 2 else "red"
+                print(colored(f"\t'{s}'", color))
+            if not confirm(f"Would you like to delete all but the last {keep} of these?", default=True):
+                warning_message("Backups will be left alone.")
+                return
+
+        for to_delete in schemas_to_delete:
+            info_message(f"Deleting old schema backup: {to_delete}")
+            cursor.execute(f"DROP SCHEMA IF EXISTS {to_delete} CASCADE")
+
     def restore_db(self, host, port, db, schema, username, password, dump_path, api_user):
         con, cur = get_db_connection(host, port, db, username, password)
 
@@ -204,6 +237,9 @@ class MigrateDB(MigrateCommand):
             "GRANT USAGE ON SCHEMA {schema_name} TO {user_name};".format(schema_name=schema, user_name=api_user))
         cur.execute(
             "GRANT CREATE ON SCHEMA {schema_name} to {user_name};".format(schema_name=schema, user_name=api_user))
+
+        self.delete_old_backups(cur, schema)
+
         con.commit()
 
     @staticmethod
