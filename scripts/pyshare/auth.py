@@ -7,6 +7,7 @@ from .auth0.Clients import Clients
 from .auth0.Rules import Rules
 from .auth0.APIs import APIs
 from .auth0.Actions import Actions
+from .auth0.Roles import Roles
 from .ndla_utils import autocomplete, milestone_message, info_message, confirm
 from .ndla_settings import auth0_config_file
 
@@ -34,6 +35,9 @@ def config(dry_run, verbose, env):
     # APIs(auth0_client).config(dry_run, verbose)
     # Clients(env, auth0_client, management_audience).config(dry_run, verbose)
     # Rules(env, auth0_client).config(dry_run, verbose)
+
+    # Actions depend on Roles, so we need Roles to run before Actions.
+    Roles(env, auth0_client).config(dry_run)
     Actions(env, auth0_client).config(dry_run)
 
 def get_all_tenant_settings():
