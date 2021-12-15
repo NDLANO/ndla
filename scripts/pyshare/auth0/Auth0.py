@@ -297,10 +297,142 @@ class Auth0(ApiClientWithAuth):
             return resp.json()
 
         @_ratelimit_me
-        def get_trigger_bindings(self, trigger_id):
-            resp = self.client.get("/api/v2/actions/triggers/{}/bindings".format(trigger_id))
+        def get_triggers(self):
+            resp = self.client.get("/api/v2/actions/triggers")
             if resp.status_code // 100 != 2:
                 raise Exception("Error retrieving bindings. Received status {} and response {}".format(resp.status_code, resp.json()))
+
+            return resp.json()
+
+    class Roles(RateLimiter):
+        def __init__(self, client):
+            self.client = client
+
+        def __url(self, id=None):
+            if id:
+                return "/api/v2/roles/{id}".format(id=id)
+            return "/api/v2/roles"
+
+        @_ratelimit_me
+        def get_roles(self):
+            resp = self.client.get(self.__url())
+            if resp.status_code // 100 != 2:
+                raise Exception(
+                    "Error getting roles. Received status {} and response {}".format(resp.status_code, resp.json()))
+            return resp.json()
+
+        @_ratelimit_me
+        def create(self, role):
+            resp = self.client.post(self.__url(), {
+                "name": role.name,
+                "description": role.description,
+            })
+            if resp.status_code // 100 != 2:
+                raise Exception(
+                    "Error creating role '{}'. Received status {} and response {}".format(role.name, resp.status_code,
+                                                                                          resp.json()))
+            return resp.json()
+
+        @_ratelimit_me
+        def update(self, role_id, role):
+            resp = self.client.patch(self.__url(role_id), {
+                "name": role.name,
+                "description": role.description,
+            })
+            if resp.status_code // 100 != 2:
+                raise Exception(
+                    "Error updating role with id {}. Received status {} and response {}".format(role_id, resp.status_code,
+                                                                                                resp.json()))
+            return resp.json()
+
+        @_ratelimit_me
+        def delete(self, role_id):
+            resp = self.client.delete(self.__url(role_id))
+            if resp.status_code // 100 != 2:
+                raise Exception("Error deleting role with id {}. Received status {} and response {}".format(role_id,
+                                                                                                            resp.status_code,
+                                                                                                            resp.json()))
+
+        @_ratelimit_me
+        def get_permissions_from_role(self, role_id):
+            resp = self.client.get(self.__url(os.path.join(role_id, 'permissions')))
+            if resp.status_code // 100 != 2:
+                raise Exception(
+                    "Error getting permissions with role id {}. Received status {} and response {}".format(role_id, resp.status_code,
+                                                                                                             resp.json()))
+            return resp.json()
+
+        @_ratelimit_me
+        def add_permissions_to_role(self, role_id, permissions):
+            resp = self.client.post(self.__url(os.path.join(role_id, 'permissions')), {"permissions": permissions})
+            if resp.status_code // 100 != 2:
+                raise Exception(
+                    "Error adding permissions to role with id {}. Received status {} and response {}".format(role_id, resp.status_code,
+                                                                                                resp.json()))
+
+        @_ratelimit_me
+        def remove_permissions_from_role(self, role_id, permissions):
+            resp = self.client.delete(self.__url(os.path.join(role_id, 'permissions')), {"permissions": permissions})
+            if resp.status_code // 100 != 2:
+                raise Exception(
+                    "Error adding permissions to role with id {}. Received status {} and response {}".format(role_id, resp.status_code,
+                                                                                                             resp.json()))
+
+        @_ratelimit_me
+        def assign_users_to_role(self, role_id, users):
+            resp = self.client.post(self.__url(os.path.join(role_id, 'users')), {"users": users})
+            if resp.status_code // 100 != 2:
+                raise Exception(
+                    "Error assigning users to role with id {}. Received status {} and response {}".format(role_id, resp.status_code,
+                                                                                                          resp.json()))
+
+        @_ratelimit_me
+        def get_users_associated_with_a_role(self, role_id):
+            resp = self.client.get(self.__url(os.path.join(role_id, 'users')))
+            if resp.status_code // 100 != 2:
+                raise Exception(
+                    "Error getting users associated with a role with id {}. Received status {} and response {}".format(role_id, resp.status_code,
+                                                                                                          resp.json()))
+            return resp.json()
+
+    class Users(RateLimiter):
+        def __init__(self, client):
+            self.client = client
+
+        def __url(self, id=None):
+            if id:
+                return "/api/v2/users/{id}".format(id=id)
+            return "/api/v2/users"
+
+        @_ratelimit_me
+        def search_users(self, query):
+            search_params = {"q": query, "search_engine": "v3"}
+            resp = self.client.get(self.__url(), params=search_params)
+            if resp.status_code // 100 != 2:
+                raise Exception(
+                    "Error getting users. Received status {} and response {}".format(resp.status_code, resp.json()))
+            return resp.json()
+
+        @_ratelimit_me
+        def get_user_by_email(self, search_params):
+            search_params_dict = {
+                "fields": search_params.get("fields"),
+                "include_fields": search_params.get("include_fields"),
+                "email": search_params.get("email")
+            }
+            resp = self.client.get("/api/v2/users-by-email", params=search_params_dict)
+            if resp.status_code // 100 != 2:
+                raise Exception(
+                    "Error getting users. Received status {} and response {}".format(resp.status_code, resp.json()))
+            return resp.json()
+
+        @_ratelimit_me
+        def remove_roles_from_user(self, user_id, roles):
+            resp = self.client.delete(self.__url(os.path.join(user_id, 'roles')), {"roles": roles})
+            if resp.status_code // 100 != 2:
+                raise Exception(
+                    "Error removing roles from user. Received status {} and response {}".format(resp.status_code, resp.json()))
+
 
     def __init__(self, management_audience, base_url, env):
         secrets = self.read_secrets(env)
@@ -321,6 +453,8 @@ class Auth0(ApiClientWithAuth):
         self.client_grants = self.ClientGrants.with_rate_limiter(self, ratelimiter)
         self.rules = self.Rules.with_rate_limiter(self, ratelimiter)
         self.actions = self.Actions.with_rate_limiter(self, ratelimiter)
+        self.roles = self.Roles.with_rate_limiter(self, ratelimiter)
+        self.users = self.Users.with_rate_limiter(self, ratelimiter)
 
     def read_secrets(self, env):
         filepath = "scripts/pyshare/auth0/auth0_management_secrets.json"
