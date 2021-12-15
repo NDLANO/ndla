@@ -5,6 +5,7 @@ import time
 from ruamel import yaml
 from .. import ndla_settings as settings
 from ..ndla_utils import info_message, milestone_message
+from .Roles import Roles
 
 
 class ActionDetail:
@@ -18,9 +19,11 @@ class ActionDetail:
         self.dependencies = action.get('dependencies', [])
         self.supported_triggers = action.get('supported_triggers')
         self.secrets = action.get('secrets', [])
+        self.script_override_roles = action.get('script_override_roles', False)
 
         if action.get('use_auth0_management_secrets'):
-            with open(os.path.join(settings.ndla_deploy_path, 'scripts/pyshare/auth0/auth0_management_secrets.json')) as fp:
+            with open(os.path.join(settings.ndla_deploy_path,
+                                   'scripts/pyshare/auth0/auth0_management_secrets.json')) as fp:
                 secrets = json.load(fp)
                 self.management_secrets = secrets[env]
                 for name, values in self.management_secrets.items():
@@ -61,7 +64,8 @@ class Actions:
 
     def get_actions_to_keep(self, registered_actions, action_specs):
         action_spec_names = [action.name for action in action_specs]
-        registered_actions_names = [action['name'] for action in registered_actions if action.get('name') in action_spec_names]
+        registered_actions_names = [action['name'] for action in registered_actions if
+                                    action.get('name') in action_spec_names]
         return [action for action in action_specs if action.name in registered_actions_names]
 
     def __unbound_actions(self):
@@ -74,6 +78,7 @@ class Actions:
             self.auth0.actions.delete(action.get('id'))
 
     def __initialize_actions(self, action_specs):
+        self.replace_info_in_script()
         action_ids = self.create_or_update_actions(action_specs)
         self.deploy_actions(action_ids)
         self.update_trigger_bindings(action_specs)
@@ -121,8 +126,12 @@ class Actions:
 
     def update_trigger_bindings(self, actions_spec):
         bindings = self.convert_action_spec_to_auth0_trigger_binding_template(actions_spec)
-        for binding in bindings:
-            self.auth0.actions.update_trigger_bindings(binding, bindings[binding])
+        action_triggers = self.auth0.actions.get_triggers()['triggers']
+        current_triggers = [trigger for trigger in action_triggers if trigger['status'] == 'CURRENT']
+        for trigger in current_triggers:
+            trigger_id = trigger['id']
+            payload = bindings.get(trigger_id) or []
+            self.auth0.actions.update_trigger_bindings(trigger_id, payload)
 
     def deploy_actions(self, action_ids):
         milestone_message("Deploying actions")
@@ -141,6 +150,24 @@ class Actions:
             for action in actions_data['actions']:
                 if action['status'] in allowed_statuses:
                     ready_actions_count += 1
+
+    def replace_info_in_script(self):
+        actions = [action for action in self.action_specs if action.script_override_roles]
+        spec_roles = Roles(self.env, self.auth0).read_roles_from_spec(settings.auth0_config_file, self.env)
+        auth0_roles = self.auth0.roles.get_roles()
+        role_list = []
+
+        for role in spec_roles:
+            _role = next(filter(lambda r: r['name'] == role.name, auth0_roles), None)
+            if _role:
+                formatted_role = str({'id': _role['id'], 'emails': role.emails})
+                role_list.append(formatted_role)
+            else:
+                raise Exception("Role with name: {}, has no ID".format(role.name))
+
+        for action in actions:
+            action.script = action.script.replace("// Inserting generated list from role definitions here",
+                                                  ',\n      '.join(role_list))
 
     def read_actions_from_spec(self, file):
         actions_spec = []
