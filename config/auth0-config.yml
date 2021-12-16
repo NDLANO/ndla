@@ -1442,7 +1442,14 @@ rules:
             callback(err);
           } else {
             context.accessToken.scope = roles.join(' ');
-            callback(null, user, context);
+            user.app_metadata.roles = roles;
+            auth0.users.updateAppMetadata(user.user_id, user.app_metadata)
+              .then(function () {
+                callback(null, user, context);
+              })
+              .catch(function (err) {
+                callback(err);
+              });
           }
         });
       }
