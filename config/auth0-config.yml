@@ -178,7 +178,7 @@ clients:
         - https://test.api.ndla.no/login
 
   management_client:
-    # If this client gets deleted your in for a catch22, since it's this client the script is using to gain access, and it cannot create it's own client.
+    # If this client gets deleted you're in for a catch22, since it's this client the script is using to gain access, and it cannot create it's own client.
     # Thus, in that case you have to create it manually with the correct grants, and update the client_id and secret in the appropriate place.
     name: management_client
     description: Admin access
@@ -869,7 +869,6 @@ available_environments:
   # The environments which are allowed in roles, and thus the list of environments a role without environment suffix are "exploded" to
   - test
   - staging
-  - ff
   - prod
 
 personal_roles:
