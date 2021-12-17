@@ -180,13 +180,33 @@ class ComponentInfo(object):
         return settings.local_docker_config_file
 
     @property
+    def is_backend_monorepo(self):
+        component_directory = self._component.replace('ndla/', '')
+        return os.path.exists(os.path.join(self.backend_monorepo_path, component_directory))
+
+    @property
+    def backend_monorepo_path(self):
+        monorepo_path = os.path.join(settings.ndla_home_path, 'backend')
+        return os.path.join(monorepo_path)
+
+    @property
     def build_directory(self):
-        return os.path.join(settings.ndla_home_path, self._component.replace("ndla/", ""))
+        if self.is_backend_monorepo:
+            return self.backend_monorepo_path
+
+        component_directory = self._component.replace("ndla/", "")
+        regular_component_path = os.path.join(settings.ndla_home_path, component_directory)
+        return regular_component_path
 
     @property
     def build_command(self):
+        if self.is_backend_monorepo:
+            return [
+                os.path.join(self.backend_monorepo_path, 'build.sh'),
+                self.component_name.replace('ndla/', '')
+            ]
         shell_build = os.path.join(self.build_directory, "build.sh")
         if os.path.exists(shell_build):
-            return shell_build
+            return [shell_build]
         else:
             raise RuntimeError("Component has no build.sh")
