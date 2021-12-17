@@ -31,45 +31,48 @@ class Roles:
         self.role_specs = self.read_roles_from_spec(settings.auth0_config_file, self.env)
         self.kill_list = self.get_roles_to_delete(self.registered_roles, self.role_specs)
 
+        self.delete_roles_not_in_config(self.kill_list, dry_run)
+        role_dict = self.create_or_update_roles(self.role_specs, dry_run)
+        self.remove_old_permissions_and_apply_new_ones_from_config(role_dict, dry_run)
+        auth0_users = self.get_auth0_users_by_email()
+        self.connect_roles_to_users(auth0_users, dry_run)
+        self.detach_roles_from_users(dry_run)
+
+    def detach_roles_from_users(self, dry_run):
         if dry_run:
-            info_message("--- Dry run, not doing anything ---")
+            info_message("--- Dry run, detaching roles from users ---")
         else:
-            self.delete_roles_not_in_config(self.kill_list)
-            role_dict = self.create_or_update_roles(self.role_specs)
-            self.remove_old_permissions_and_apply_new_ones_from_config(role_dict)
-            auth0_users = self.get_auth0_users_by_email()
-            self.connect_roles_to_users(auth0_users)
-            self.detach_roles_from_users()
+            for role in self.role_specs:
+                user_ids = []
+                role_id = next(filter(lambda r: r.get('name') == role.name, self.registered_roles), None)['id']
+                users_from_role = self.auth0.roles.get_users_associated_with_a_role(role_id)
+                emails_from_auth0 = set([user['email'] for user in users_from_role])
+                emails_from_config = set(role.emails)
+                emails_to_detach = emails_from_auth0 - emails_from_config
 
-    def detach_roles_from_users(self):
-        for role in self.role_specs:
-            user_ids = []
-            role_id = next(filter(lambda r: r.get('name') == role.name, self.registered_roles), None)['id']
-            users_from_role = self.auth0.roles.get_users_associated_with_a_role(role_id)
-            emails_from_auth0 = set([user['email'] for user in users_from_role])
-            emails_from_config = set(role.emails)
-            emails_to_detach = emails_from_auth0 - emails_from_config
+                for email in emails_to_detach:
+                    auth0_users = self.auth0.users.get_user_by_email({"email": email})
+                    if auth0_users:
+                        for user in auth0_users:
+                            user_ids.append(user['user_id'])
 
-            for email in emails_to_detach:
-                auth0_users = self.auth0.users.get_user_by_email({"email": email})
-                if auth0_users:
-                    for user in auth0_users:
+                for user_id in user_ids:
+                    self.auth0.users.remove_roles_from_user(user_id, [role_id])
+
+    def connect_roles_to_users(self, users, dry_run):
+        if dry_run:
+            info_message(f"--- Dry run, connecting roles to users: {[u.get('name') for u in users]} ---")
+        else:
+            milestone_message("Connecting roles to users")
+            for role in self.role_specs:
+                user_ids = []
+                role_id = next(filter(lambda r: r.get('name') == role.name, self.registered_roles), None)['id']
+                for email in role.emails:
+                    user = next(filter(lambda u: u.get('email') == email, users), None)
+                    if user:
                         user_ids.append(user['user_id'])
 
-            for user_id in user_ids:
-                self.auth0.users.remove_roles_from_user(user_id, [role_id])
-
-    def connect_roles_to_users(self, users):
-        milestone_message("Connecting roles to users")
-        for role in self.role_specs:
-            user_ids = []
-            role_id = next(filter(lambda r: r.get('name') == role.name, self.registered_roles), None)['id']
-            for email in role.emails:
-                user = next(filter(lambda u: u.get('email') == email, users), None)
-                if user:
-                    user_ids.append(user['user_id'])
-
-            self.auth0.roles.assign_users_to_role(role_id, user_ids)
+                self.auth0.roles.assign_users_to_role(role_id, user_ids)
 
     def get_auth0_users_by_email(self):
         users = []
@@ -107,37 +110,45 @@ class Roles:
         role_spec_names = [role.name for role in role_specs]
         return [role for role in registered_roles if not role.get('name') in role_spec_names]
 
-    def create_or_update_roles(self, role_specs):
-        role_ids_and_content = {}
-        milestone_message("Creating roles")
+    def create_or_update_roles(self, role_specs, dry_run):
+        if dry_run:
+            info_message("--- Dry run, creating or updating roles ---")
+        else:
+            role_ids_and_content = {}
+            milestone_message("Creating roles")
 
-        for new_role in role_specs:
-            old_role = next(filter(lambda r: r.get('name') == new_role.name, self.registered_roles), None)
-            if old_role:
-                role_id = self.auth0.roles.update(old_role.get('id'), new_role)['id']
-                role_ids_and_content.update({role_id: new_role})
-            else:
-                role_id = self.auth0.roles.create(new_role)['id']
-                role_ids_and_content.update({role_id: new_role})
+            for new_role in role_specs:
+                old_role = next(filter(lambda r: r.get('name') == new_role.name, self.registered_roles), None)
+                if old_role:
+                    role_id = self.auth0.roles.update(old_role.get('id'), new_role)['id']
+                    role_ids_and_content.update({role_id: new_role})
+                else:
+                    role_id = self.auth0.roles.create(new_role)['id']
+                    role_ids_and_content.update({role_id: new_role})
 
-        self.registered_roles = self.auth0.roles.get_roles()
-        return role_ids_and_content
+            self.registered_roles = self.auth0.roles.get_roles()
+            return role_ids_and_content
 
-    def remove_old_permissions_and_apply_new_ones_from_config(self, role_dict):
-        for role_id, role_content in role_dict.items():
-            response = self.auth0.roles.get_permissions_from_role(role_id)
-            old_role_permissions = [{
-                "resource_server_identifier": r["resource_server_identifier"],
-                "permission_name": r["permission_name"]} for r in response]
-            self.auth0.roles.remove_permissions_from_role(role_id, old_role_permissions)
-            self.auth0.roles.add_permissions_to_role(role_id, role_content.permissions)
+    def remove_old_permissions_and_apply_new_ones_from_config(self, role_dict, dry_run):
+        if dry_run:
+            info_message("--- Dry run, applying new permissions from config ---")
+        else:
+            for role_id, role_content in role_dict.items():
+                response = self.auth0.roles.get_permissions_from_role(role_id)
+                old_role_permissions = [{
+                    "resource_server_identifier": r["resource_server_identifier"],
+                    "permission_name": r["permission_name"]} for r in response]
+                self.auth0.roles.remove_permissions_from_role(role_id, old_role_permissions)
+                self.auth0.roles.add_permissions_to_role(role_id, role_content.permissions)
 
-    def delete_roles_not_in_config(self, roles_to_delete):
-        milestone_message("Removing roles not defined in the config-file")
-        for role in roles_to_delete:
-            self.auth0.roles.delete(role.get('id'))
-
-        self.registered_roles = self.auth0.roles.get_roles()
+    def delete_roles_not_in_config(self, roles_to_delete, dry_run):
+        if dry_run:
+            info_message(f"--- Dry run, roles to delete: {[r.get('name') for r in roles_to_delete]} ---")
+        else:
+            milestone_message("Removing roles not defined in the config-file")
+            for role in roles_to_delete:
+                self.auth0.roles.delete(role.get('id'))
+            self.registered_roles = self.auth0.roles.get_roles()
 
     def read_roles_from_spec(self, file, env):
         roles_spec = []

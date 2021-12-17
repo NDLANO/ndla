@@ -51,12 +51,9 @@ class Actions:
         self.kill_list = self.get_actions_to_delete(self.registered_actions['actions'], self.action_specs)
         self.keep_list = self.get_actions_to_keep(self.registered_actions['actions'], self.action_specs)
 
-        if dry_run:
-            info_message("--- Dry run, not doing anything ---")
-        else:
-            self.__unbound_actions()
-            self.__delete_actions_not_in_config(self.kill_list)
-            self.__initialize_actions(self.action_specs)
+        self.__unbound_actions(dry_run)
+        self.__delete_actions_not_in_config(self.kill_list, dry_run)
+        self.__initialize_actions(self.action_specs, dry_run)
 
     def get_actions_to_delete(self, registered_actions, action_specs):
         action_spec_names = [action.name for action in action_specs]
@@ -68,36 +65,47 @@ class Actions:
                                     action.get('name') in action_spec_names]
         return [action for action in action_specs if action.name in registered_actions_names]
 
-    def __unbound_actions(self):
-        # This is the only way as of 25.11.21 to unbound actions.
-        # We send a list of actions that we want to keep to auth0 and that unbounds the other actions.
-        self.update_trigger_bindings(self.keep_list)
+    def __unbound_actions(self, dry_run):
+        if dry_run:
+            info_message(f"--- Dry run, keeping actions: {[action.name for action in self.keep_list]} ---")
+        else:
+            # This is the only way as of 25.11.21 to unbound actions.
+            # We send a list of actions that we want to keep to auth0 and that unbounds the other actions.
+            self.update_trigger_bindings(self.keep_list, dry_run)
 
-    def __delete_actions_not_in_config(self, actions_to_delete):
-        for action in actions_to_delete:
-            self.auth0.actions.delete(action.get('id'))
+    def __delete_actions_not_in_config(self, actions_to_delete, dry_run):
+        if dry_run:
+            info_message(f"--- Dry run, actions to delete: {[a.get('name') for a in actions_to_delete]} ---")
+        else:
+            for action in actions_to_delete:
+                self.auth0.actions.delete(action.get('id'))
+        self.registered_actions = self.auth0.actions.get_actions()
 
-    def __initialize_actions(self, action_specs):
-        self.replace_info_in_script()
-        action_ids = self.create_or_update_actions(action_specs)
-        self.deploy_actions(action_ids)
-        self.update_trigger_bindings(action_specs)
+    def __initialize_actions(self, action_specs, dry_run):
+        self.replace_info_in_script(dry_run)
+        action_ids = self.create_or_update_actions(action_specs, dry_run)
+        self.deploy_actions(action_ids, dry_run)
+        self.update_trigger_bindings(action_specs, dry_run)
 
-    def create_or_update_actions(self, action_specs):
-        action_ids = []
-        registered_actions = self.auth0.actions.get_actions()['actions']
-        milestone_message("Creating actions")
+    def create_or_update_actions(self, action_specs, dry_run):
+        if dry_run:
+            info_message("--- Dry run, creating or updating actions ---")
+        else:
+            action_ids = []
+            registered_actions = self.registered_actions['actions']
+            milestone_message("Creating actions")
 
-        for new_action in action_specs:
-            old_action = next(filter(lambda a: a['name'] == new_action.name, registered_actions), None)
-            if old_action:
-                action_id = self.auth0.actions.update(old_action.get('id'), new_action)['id']
-                action_ids.append(action_id)
-            else:
-                action_id = self.auth0.actions.create(new_action)['id']
-                action_ids.append(action_id)
+            for new_action in action_specs:
+                old_action = next(filter(lambda a: a['name'] == new_action.name, registered_actions), None)
+                if old_action:
+                    action_id = self.auth0.actions.update(old_action.get('id'), new_action)['id']
+                    action_ids.append(action_id)
+                else:
+                    action_id = self.auth0.actions.create(new_action)['id']
+                    action_ids.append(action_id)
 
-        return action_ids
+            self.registered_actions = self.auth0.actions.get_actions()
+            return action_ids
 
     def __get_empty_trigger_bindings_from_action_spec(self):
         bindings = {}
@@ -124,20 +132,27 @@ class Actions:
 
         return bindings
 
-    def update_trigger_bindings(self, actions_spec):
+    def update_trigger_bindings(self, actions_spec, dry_run):
         bindings = self.convert_action_spec_to_auth0_trigger_binding_template(actions_spec)
-        action_triggers = self.auth0.actions.get_triggers()['triggers']
-        current_triggers = [trigger for trigger in action_triggers if trigger['status'] == 'CURRENT']
-        for trigger in current_triggers:
-            trigger_id = trigger['id']
-            payload = bindings.get(trigger_id) or []
-            self.auth0.actions.update_trigger_bindings(trigger_id, payload)
+        if dry_run:
+            info_message(
+                f"--- Dry run, trigger bindings to update: {[binding_name for binding_name, _ in bindings.items()]} ---")
+        else:
+            action_triggers = self.auth0.actions.get_triggers()['triggers']
+            current_triggers = [trigger for trigger in action_triggers if trigger['status'] == 'CURRENT']
+            for trigger in current_triggers:
+                trigger_id = trigger['id']
+                payload = bindings.get(trigger_id) or []
+                self.auth0.actions.update_trigger_bindings(trigger_id, payload)
 
-    def deploy_actions(self, action_ids):
-        milestone_message("Deploying actions")
-        self.wait_for_status_transition()
-        for action_id in action_ids:
-            self.auth0.actions.deploy(action_id)
+    def deploy_actions(self, action_ids, dry_run):
+        if dry_run:
+            info_message("--- Dry run, deploying actions ---")
+        else:
+            milestone_message("Deploying actions")
+            self.wait_for_status_transition()
+            for action_id in action_ids:
+                self.auth0.actions.deploy(action_id)
 
     def wait_for_status_transition(self):
         ready_actions_count = 0
@@ -151,23 +166,26 @@ class Actions:
                 if action['status'] in allowed_statuses:
                     ready_actions_count += 1
 
-    def replace_info_in_script(self):
+    def replace_info_in_script(self, dry_run):
         actions = [action for action in self.action_specs if action.script_override_roles]
-        spec_roles = Roles(self.env, self.auth0).read_roles_from_spec(settings.auth0_config_file, self.env)
-        auth0_roles = self.auth0.roles.get_roles()
-        role_list = []
+        if dry_run:
+            info_message(f"--- Dry run, replacing script in actions: {[a.name for a in actions]} ---")
+        else:
+            spec_roles = Roles(self.env, self.auth0).read_roles_from_spec(settings.auth0_config_file, self.env)
+            auth0_roles = self.auth0.roles.get_roles()
+            role_list = []
 
-        for role in spec_roles:
-            _role = next(filter(lambda r: r['name'] == role.name, auth0_roles), None)
-            if _role:
-                formatted_role = str({'id': _role['id'], 'emails': role.emails})
-                role_list.append(formatted_role)
-            else:
-                raise Exception("Role with name: {}, has no ID".format(role.name))
+            for role in spec_roles:
+                _role = next(filter(lambda r: r['name'] == role.name, auth0_roles), None)
+                if _role:
+                    formatted_role = str({'id': _role['id'], 'emails': role.emails})
+                    role_list.append(formatted_role)
+                else:
+                    raise Exception("Role with name: {}, has no ID".format(role.name))
 
-        for action in actions:
-            action.script = action.script.replace("// Inserting generated list from role definitions here",
-                                                  ',\n      '.join(role_list))
+            for action in actions:
+                action.script = action.script.replace("// Inserting generated list from role definitions here",
+                                                      ',\n      '.join(role_list))
 
     def read_actions_from_spec(self, file):
         actions_spec = []
