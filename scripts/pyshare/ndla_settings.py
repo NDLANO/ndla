@@ -9,8 +9,8 @@ import subprocess
 
 import dotenv
 
-ndla_deploy_path = os.environ.get("NDLA_DEPLOY")
-ndla_home_path = os.environ.get("NDLA_HOME")
+ndla_deploy_path = os.environ["NDLA_DEPLOY"]
+ndla_home_path = os.environ["NDLA_HOME"]
 runtime_env = os.environ.get("NDLA_ENVIRONMENT", "local")
 
 

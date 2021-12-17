@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 import subprocess
 from ..ndla_boto3 import AWSClient
-from . import MigrateCommand
 from ..ndla_utils import cd
 from .MigrateCommand import MigrateCommand
 from .. import ndla_settings as settings
