@@ -1500,7 +1500,7 @@ actions:
       - name: uid-safe
         version: 2.1.5
     supported_triggers:
-      - id: pre-user-registration
+      - id: post-login
         version: v2
   - name: Add roles to new users
     script_path: auth0/actions/add_roles_to_new_user.js
