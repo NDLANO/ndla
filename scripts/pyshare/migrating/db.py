@@ -1,3 +1,5 @@
+import shutil
+
 from .MigrateCommand import MigrateCommand
 from ..ndla_utils import get_all_local_components, milestone_message, warning_message, info_message, confirm, \
     fail_with_message, env_folders
@@ -6,14 +8,12 @@ from ..ndla_utils import cd
 from .. import ndla_settings as settings
 from ..kubectl import Secrets as K8sSecrets
 from termcolor import colored
-from ..s3 import S3
 from ..Terraform import TerraformOutput
 import psycopg2
 import os
 import subprocess
 import time
 import tempfile
-from ..ndla_boto3 import AWSClient
 from shutil import which
 
 
@@ -140,7 +140,7 @@ class MigrateDB(MigrateCommand):
 
     from_env = None
     to_env = None
-    tmpDir = None
+    tmp_dir = None
     from_db_secrets = {}
     to_db_secrets = {}
     dumps_to_restore = []
@@ -303,13 +303,13 @@ class MigrateDB(MigrateCommand):
             if not confirm("Are you sure you want to proceed?", default=False):
                 return -1
 
-        self.tmpDir = tempfile.TemporaryDirectory(prefix="ndla_database_dumps_")
-        info_message(f"Using local temporary directory: '{self.tmpDir.name}'")
+        self.tmp_dir = tempfile.mkdtemp(prefix="ndla_database_dumps_")
+        info_message(f"Using local temporary directory: '{self.tmp_dir}'")
 
         self.from_db_secrets = self.__get_db_secrets(components_to_migrate, self.from_env)
         self.dumps_to_restore = []
 
-        with cd(self.tmpDir.name) as tmpPath:
+        with cd(self.tmp_dir) as tmpPath:
             for component in components_to_migrate:
                 db_secrets = self.from_db_secrets.get(component)
                 with DbTunnel(self.from_env, component, db_secrets) as tunnel:
@@ -333,7 +333,7 @@ class MigrateDB(MigrateCommand):
             self.to_db_secrets = self.__get_db_secrets(components_to_migrate, self.to_env)
 
             if not self.args.skip_restore:
-                info_message(f"Restoring dumps from temporary directory '{self.tmpDir.name}'")
+                info_message(f"Restoring dumps from temporary directory '{self.tmp_dir}'")
                 for component_name, dump_path in self.dumps_to_restore:
                     db_secrets = self.to_db_secrets.get(component_name)
                     with DbTunnel(self.to_env, component_name, db_secrets) as tunnel:
@@ -364,9 +364,17 @@ class MigrateDB(MigrateCommand):
                                              db_secrets['master_password'],
                                              db_secrets['api_username'])
 
-        if not self.args.no_cleanup:
-            self.tmpDir.cleanup()
+        self.cleanup()
+
         return 0
+
+    def cleanup(self):
+        if self.args.no_cleanup:
+            return
+
+        if os.path.exists(self.tmp_dir):
+            shutil.rmtree(self.tmp_dir)
+
 
     @staticmethod
     def add_args(parser):

@@ -86,7 +86,14 @@ class MigrateDeployments(MigrateCommand):
             milestone_message(f"Deploying the following versions to {self.to_env}...")
 
             for name, component in from_deployments.items():
-                info = ComponentInfo(self.to_env, name, component['app_version'])
+                new_version = component['app_version']
+                info = ComponentInfo(self.to_env, name, new_version)
+                old_version = to_deployments.get(name, {}).get('app_version')
+                if old_version == new_version:
+                    msg = f"Skipping deploy of {info} since {info} is already deployed in '{self.to_env}' environment"
+                    milestone_message(msg)
+                    continue
+
                 deploy(info, skip_pact_verification=True, timeout=self.args.timeout)
 
             milestone_message("Deployments finished!")
