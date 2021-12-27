@@ -12,7 +12,7 @@ exports.onExecutePostLogin = async (event, api) => {
     // Inserting generated list from role definitions here
   ];
 
-  const userRoles = roles.filter(role => role.emails.includes(userEmail))
+  const userRoles = roles.filter(role => role.emails.includes(userEmail.toLowerCase()))
   if(userRoles.length === 0) return;
 
   const userRolesFromAuth0 = await management.getUserRoles({id: userId});
