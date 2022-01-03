@@ -28,15 +28,16 @@ from .ndla_boto3 import AWSClient
 from .ndla_utils import get_all_local_components, fail_with_message, milestone_message, autocomplete, \
     check_deploy_branch, cd, confirm, warning_message, info_message, error_message, environment_is_correctly_set_up, \
     unified_diff
-from .componentinfo import get_repoless_component, get_repoless_components
+from .componentinfo import get_repoless_component, get_repoless_components, ComponentInfo
 from .s3 import S3
 from .ecr import ECR
 from .ssh_utils import SFTPClient
 from .helm import Helm
 from .helm import get_all_charts_for_component, get_branch_from_chart
+from typing import Tuple
 
 
-def _verify_clean_git_repo(component_dir):
+def _verify_clean_git_repo(component_dir: str) -> None:
     repo = git.Repo(component_dir)
     diff = repo.index.diff(None) + repo.index.diff('HEAD')
     if len(diff) > 0:
@@ -52,30 +53,31 @@ def _create_new_release_directory():
     return release_dir
 
 
+def _build_release(component: ComponentInfo, release_name: str) -> bool:
+    component_name = component.component_name
 
-def _build_release(component, component_dir, release_name):
-    if not os.path.isfile(os.path.join(component_dir, "build.sh")):
-        fail_with_message("Could not find file %s!" % (os.path.join(component_dir, "build.sh")))
+    if not os.path.isfile(os.path.join(component.build_directory, "build.sh")):
+        fail_with_message("Could not find file %s!" % (os.path.join(component.build_directory, "build.sh")))
 
     try:
-        existing_releases = [image.get("imageTags", [""])[0] for image in _get_releases(component)]
+        existing_releases = [image.get("imageTags", [""])[0] for image in _get_releases(component_name)]
     except:
         warning_message(
-            f"Could not find existing releases for '{component}', if this is the first time the component is released this is expected.")
+            f"Could not find existing releases for '{component_name}', if this is the first time the component is released this is expected.")
         existing_releases = []
 
     if release_name in existing_releases:
-        warning_message(f"A version of '{component}:{release_name}' already exists...")
+        warning_message(f"A version of '{component_name}:{release_name}' already exists...")
         if not confirm("Would you like to skip build step and continue with the rest of the release process?",
                        default=False):
             fail_with_message("Aborting release...")
         else:
             return False
 
-    if not _image_exists_locally(f"ndla/{component}:{release_name}"):
-        with cd(component_dir):
-            milestone_message("Building component {}".format(component))
-            subprocess.call(shlex.split("./build.sh {}".format(release_name)))  # Commit id of HEAD as tag
+    if not _image_exists_locally(f"ndla/{component_name}:{release_name}"):
+        with cd(component.build_directory):
+            milestone_message("Building component {}".format(component_name))
+            subprocess.call(component.build_command([release_name]))  # Commit id of HEAD as tag
     else:
         info_message("Image has already been built, skipping build step.")
 
@@ -164,21 +166,22 @@ def _create_repository(repo_name):
     info_message("Created repository with name {}".format(resp["repositoryName"]), bold=True)
 
 
-def _build_and_push_docker_image(component, component_dir, release_name):
-    component_with_prefix = "ndla/{}".format(component)
+def _build_and_push_docker_image(component_info: ComponentInfo, release_name: str) -> bool:
+    component_name = component_info.component_name
+    component_with_prefix = "ndla/{}".format(component_name)
 
-    repoless_component = get_repoless_component(component)
+    repoless_component = get_repoless_component(component_name)
 
-    if component not in _get_releasable_components() + list(map(lambda c: c.name, get_repoless_components())):
+    if component_name not in _get_releasable_components() + list(map(lambda c: c.name, get_repoless_components())):
         fail_with_message("Component name {} is not releasable. "
-                          "Component has to be one of these: {}".format(component, _get_releasable_components()))
+                          "Component has to be one of these: {}".format(component_name, _get_releasable_components()))
 
-    milestone_message("Releasing component {}".format(component))
+    milestone_message("Releasing component {}".format(component_name))
 
     if repoless_component:
         should_push = _build_in_repo_component(repoless_component, release_name)
     else:
-        should_push = _build_release(component, component_dir, release_name)
+        should_push = _build_release(component_info, release_name)
 
     if should_push:
         repos = [repo["repositoryName"] for repo in ECR().get_repositories()]
@@ -283,7 +286,7 @@ def _prepare_and_push_helm_chart(component_name, release_version, release_branch
     return True
 
 
-def __get_release_info(component_dir):
+def __get_release_info(component_dir: str) -> Tuple[str, str]:
     """Gets release commit, and the branch we're releasing from. Also handles branch name if on travis."""
     repo = git.Repo(component_dir)
     full_release_hash = repo.head.commit.hexsha
@@ -302,19 +305,17 @@ def __get_release_info(component_dir):
     return release_name, release_branch
 
 
-def _release(component_name, update_chart):
+def _release(component_name: str, update_chart: bool) -> None:
     if not environment_is_correctly_set_up():
         error_message("Environment is not correctly set up. Cant release")
         return
 
-    component_dir = settings.ndla_deploy_path if get_repoless_component(component_name) else os.path.join(
-        settings.ndla_home_path, component_name)
+    component_info = ComponentInfo(None, component_name, None)
 
-    _verify_clean_git_repo(component_dir)
+    _verify_clean_git_repo(component_info.build_directory)
+    release_version, release_branch = __get_release_info(component_info.build_directory)
 
-    release_version, release_branch = __get_release_info(component_dir)
-
-    if not _build_and_push_docker_image(component_name, component_dir, release_version):
+    if not _build_and_push_docker_image(component_info, release_version):
         warning_message("Failed to release component. Aborting.")
         return
 
