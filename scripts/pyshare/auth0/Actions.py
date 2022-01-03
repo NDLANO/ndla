@@ -69,9 +69,18 @@ class Actions:
         if dry_run:
             info_message(f"--- Dry run, keeping actions: {[action.name for action in self.keep_list]} ---")
         else:
-            # This is the only way as of 25.11.21 to unbound actions.
-            # We send a list of actions that we want to keep to auth0 and that unbounds the other actions.
-            self.update_trigger_bindings(self.keep_list, dry_run)
+            # There is no way as of 03.01.2022 to update action trigger. If the action trigger has been updated
+            # we have to unbound that action, delete it and create it again with the new trigger value.
+            for local_action in self.action_specs:
+                auth0_action = next(filter(lambda new_action: local_action.name == new_action['name'], self.registered_actions['actions']), None)
+                if auth0_action and auth0_action['supported_triggers'] != local_action.supported_triggers:
+                    local_action_triggers = set([trigger['id'] for trigger in local_action.supported_triggers])
+                    auth0_action_triggers = set([trigger['id'] for trigger in auth0_action['supported_triggers']])
+                    triggers_to_unbound = auth0_action_triggers - local_action_triggers
+
+                    for trigger in triggers_to_unbound:
+                        self.auth0.actions.update_trigger_bindings(trigger, [])
+                    self.kill_list.append(auth0_action)
 
     def __delete_actions_not_in_config(self, actions_to_delete, dry_run):
         if dry_run:
@@ -107,13 +116,6 @@ class Actions:
             self.registered_actions = self.auth0.actions.get_actions()
             return action_ids
 
-    def __get_empty_trigger_bindings_from_action_spec(self):
-        bindings = {}
-        for action in self.action_specs:
-            for trigger_binding in action.supported_triggers:
-                bindings.update({trigger_binding['id']: []})
-        return bindings
-
     def convert_action_spec_to_auth0_trigger_binding_template(self, action_specs):
         bindings = {}
         if action_specs:
@@ -126,9 +128,6 @@ class Actions:
                         bindings.update({trigger['id']: prev_bindings})
                     else:
                         bindings.update({trigger['id']: [action]})
-        else:
-            # Since action_specs is empty we asume that we should delete all bindings.
-            bindings = self.__get_empty_trigger_bindings_from_action_spec()
 
         return bindings
 

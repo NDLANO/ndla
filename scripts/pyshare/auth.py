@@ -37,7 +37,7 @@ def config(dry_run, verbose, env):
     # Rules(env, auth0_client).config(dry_run, verbose)
 
     # Actions depend on Roles, so we need Roles to run before Actions.
-    Roles(env, auth0_client).config(dry_run)
+    # Roles(env, auth0_client).config(dry_run)
     Actions(env, auth0_client).config(dry_run)
 
 def get_all_tenant_settings():
