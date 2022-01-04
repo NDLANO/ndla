@@ -135,7 +135,7 @@ class Sitemap:
 
     def add_topics_to_topic(self, parent, topics, resources):
         child_topics = [topic for topic in topics if topic.get("parent") == parent.get("id")]
-        child_resources = [resource for resource in resources if resource.get("topicId") == parent.get("id")]
+        child_resources = [resource for resource in resources if resource.get("parentId") == parent.get("id") or resource.get("nodeId") == parent.get("id")] # TODO use parentId
         parent["topics"] = child_topics
         parent["resources"] = child_resources
         for topic in child_topics:

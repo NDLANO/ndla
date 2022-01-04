@@ -39,7 +39,7 @@ class LearningpathInternApiClient(InternApiClientBase):
             node_id, response.status_code, response.text))
 
     def get_languages(self, id):
-        c = self.get("/learningpath-api/v2/learningpaths/{}".format(id), params={"language": "all"})
+        c = self.get("/learningpath-api/v2/learningpaths/{}".format(id), params={"language": "*"})
         if c.status_code == 200:
             json = c.json()
             language_dict = {lang: None for lang in json.get("supportedLanguages", [])}
@@ -60,7 +60,7 @@ class LearningpathInternApiClient(InternApiClientBase):
     def search_learningpaths(self, query, page, page_size=100, ids=""):
         c = self.get("/learningpath-api/v2/learningpaths/",
                      params={
-                         "language": "all",
+                         "language": "*",
                          "page-size": page_size,
                          "page": page,
                          "query": query,
