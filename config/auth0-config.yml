@@ -1489,6 +1489,16 @@ personal_roles:
         - ***REMOVED***
 
 actions:
+  - name: Link accounts with same email address
+    script_path: auth0/actions/link_accounts_with_the_same_email_address.js
+    runtime: node16
+    dependencies:
+      - name: auth0
+        version: 2.37.0
+    supported_triggers:
+      - id: post-login
+        version: v2
+    use_auth0_management_secrets: true
   - name: Add custom data to access token
     script_path: auth0/actions/add_custom_data_to_access_token.js
     runtime: node16
