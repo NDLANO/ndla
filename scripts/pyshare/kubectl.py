@@ -410,7 +410,7 @@ class Secrets(Kubectl):
 
         p = self._execute_command(cmd)
         if p.wait() != 0:
-            print("Failed to update secret: ".format(p.stdout.read()))
+            print("Failed to update secret: {}".format(p.stdout.read()))
 
     def apply(self, name, data, namespace="default"):
         return super().apply({

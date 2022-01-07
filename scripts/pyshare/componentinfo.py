@@ -8,6 +8,7 @@ from .ecr import ECR
 from .helm import Helm
 from .Terraform import TerraformOutput
 from .kubectl import Kubectl
+from typing import Optional, List
 
 
 # Releasable components that are contained in this repository or no repository at all
@@ -50,7 +51,7 @@ class RepolessComponent:
             return []
 
 
-def get_repoless_component(name):
+def get_repoless_component(name: str) -> Optional[RepolessComponent]:
     return next(filter(lambda x: x.name == name, get_repoless_components()), None)
 
 
@@ -180,13 +181,40 @@ class ComponentInfo(object):
         return settings.local_docker_config_file
 
     @property
-    def build_directory(self):
-        return os.path.join(settings.ndla_home_path, self._component.replace("ndla/", ""))
+    def is_backend_monorepo(self):
+        component_directory = self._component.replace('ndla/', '')
+        return os.path.exists(os.path.join(self.backend_monorepo_path, component_directory))
 
     @property
-    def build_command(self):
+    def backend_monorepo_path(self):
+        monorepo_path = os.path.join(settings.ndla_home_path, 'backend')
+        return os.path.join(monorepo_path)
+
+    @property
+    def build_directory(self):
+        if self.is_backend_monorepo:
+            return self.backend_monorepo_path
+
+        if self.repoless_component:
+            return settings.ndla_deploy_path
+
+        component_directory = self._component.replace("ndla/", "")
+        regular_component_path = os.path.join(settings.ndla_home_path, component_directory)
+        return regular_component_path
+
+    def build_command(self, args: Optional[List[str]] = None):
+        if args is None:
+            args = []
+
+        if self.is_backend_monorepo:
+            cmd = [
+                os.path.join(self.backend_monorepo_path, 'build.sh'),
+                self.component_name.replace('ndla/', '')
+            ]
+            return cmd + args
+
         shell_build = os.path.join(self.build_directory, "build.sh")
         if os.path.exists(shell_build):
-            return shell_build
+            return [shell_build] + args
         else:
             raise RuntimeError("Component has no build.sh")

@@ -127,7 +127,7 @@ def _deploy_to_server(component_info, skip_pact_verification, timeout):
 
 def _build_snapshot_component(component_info):
     with cd(component_info.build_directory):
-        subprocess.call(component_info.build_command)
+        subprocess.call(component_info.build_command())
 
     tag_key = "%s_TAG" % component_info.component_name.upper().replace("-", "_")
     return {tag_key: component_info.tag}
