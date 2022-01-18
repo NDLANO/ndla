@@ -18,7 +18,7 @@ module "db" {
   engine            = var.engine
   engine_version    = var.engine_version
   instance_class    = var.instance_class
-  allocated_storage = 8
+  allocated_storage = 20
 
   multi_az = var.multi_az
 
