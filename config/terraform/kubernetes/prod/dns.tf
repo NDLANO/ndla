@@ -240,3 +240,42 @@ resource "aws_route53_record" "deling-ndla-no-A" {
     zone_id                = module.cloudfront-distribution-deling.cloudfront_hosted_zone_id
   }
 }
+
+resource "aws_s3_bucket" "intranett-ndla-no" {
+  bucket = "i.ndla.no"
+  acl    = "public-read"
+  website {
+    index_document = "index.html"
+    routing_rules  = <<EOF
+[
+    {
+        "Redirect": {
+            "Protocol": "https",
+            "HostName": "sites.google.com",
+            "ReplaceKeyWith": "ndla.no/intranett/"
+        }
+    }
+]
+EOF
+  }
+}
+
+module "cloudfront-distribution-intranett" {
+  source = "../../kubernetes/environment/cloudfront_distribution"
+
+  domain_name     = "i.ndla.no"
+  domain_endpoint = aws_s3_bucket.intranett-ndla-no.website_endpoint
+  zone_id         = aws_route53_zone.ndla-no.zone_id
+  env_name        = "prod"
+}
+
+resource "aws_route53_record" "i-ndla-no-A" {
+  zone_id = aws_route53_zone.ndla-no.zone_id
+  name    = "i.ndla.no."
+  type    = "A"
+  alias {
+    evaluate_target_health = false
+    name                   = module.cloudfront-distribution-intranett.cloudfront_domain_name
+    zone_id                = module.cloudfront-distribution-intranett.cloudfront_hosted_zone_id
+  }
+}
