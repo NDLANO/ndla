@@ -50,7 +50,9 @@ class Auth0(ApiClientWithAuth):
                 allow_offline_access,
                 token_lifetime,
                 token_lifetime_for_web,
-                scopes
+                scopes,
+                enforce_policies,
+                token_dialect
         ):
             resp = self.client.patch("/api/v2/resource-servers/{id}".format(id=id), {
                 "name": name,
@@ -60,6 +62,8 @@ class Auth0(ApiClientWithAuth):
                 "token_lifetime": token_lifetime,
                 "token_lifetime_for_web": token_lifetime_for_web,
                 "scopes": scopes,
+                "enforce_policies": enforce_policies,
+                "token_dialect": token_dialect
             })
             if resp.status_code != 200:
                 raise Exception("Error updating resource server '{}'. Received status {} and response {}".format(
