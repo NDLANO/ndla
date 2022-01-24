@@ -32,9 +32,9 @@ def config(dry_run, verbose, env):
     base_url, management_audience = tenant["base_url"], tenant["management_audience"]
     auth0_client = Auth0(management_audience, base_url, env)
 
-    # APIs(auth0_client).config(dry_run, verbose)
-    # Clients(env, auth0_client, management_audience).config(dry_run, verbose)
-    # Rules(env, auth0_client).config(dry_run, verbose)
+    APIs(auth0_client).config(dry_run, verbose)
+    Clients(env, auth0_client, management_audience).config(dry_run, verbose)
+    Rules(env, auth0_client).config(dry_run, verbose)
 
     # Actions depend on Roles, so we need Roles to run before Actions.
     Roles(env, auth0_client).config(dry_run)

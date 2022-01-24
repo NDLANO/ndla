@@ -1533,6 +1533,7 @@ rules:
   # Rule keys must be numerical ordered from 1 upwards, and represents the order in which they are evaluated
   1:
     name: Link Accounts with Same Email Address
+    enabled: false
     script: |+
       function (user, context, callback) {
         var request = require('request@2.56.0');
@@ -1590,6 +1591,7 @@ rules:
 
   2:
     name: Add NDLA-ID to user
+    enabled: false
     script: |+
       function (user, context, callback) {
         user.app_metadata = user.app_metadata || {};
@@ -1619,6 +1621,7 @@ rules:
 
   4:
     name: Add client id to access token
+    enabled: false
     script: |+
       function (user, context, callback) {
         context.accessToken = context.accessToken || {};
