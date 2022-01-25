@@ -10,18 +10,11 @@ resource "helm_release" "helm-es-np" {
   name       = "${local.domain_name}-np-elasticsearch"
   timeout    = "600"
 
-  version = "7.16.2"
+  version = "6.8.12"
 
   set {
     name  = "updateStrategy"
     value = "OnDelete"
-  }
-
-  // The default limit in `values.yaml` file of the chart is 2G
-  // See: https://github.com/elastic/helm-charts/blob/7.16/elasticsearch/values.yaml#L83
-  set {
-    name  = "esJavaOpts"
-    value = "-Xmx2g -Xms2g"
   }
 
   set {
@@ -36,11 +29,30 @@ resource "helm_release" "helm-es-np" {
 
   set {
     name  = "imageTag"
-    value = "9062bdb"
+    value = "d63726c"
   }
 
   set {
     name  = "persistence.enabled"
     value = "false"
+  }
+}
+
+resource "helm_release" "helm-es-7" {
+  namespace  = var.elasticsearch_namespace
+  chart      = "elasticsearch"
+  repository = var.helm_repo_name
+  name       = "${local.domain_name}-7-elasticsearch"
+  timeout    = "600"
+
+  version = "7.16.2"
+
+  values = [
+    file("${path.module}/elasticsearch-values.yaml")
+  ]
+
+  set {
+    name  = "clusterName"
+    value = "${local.domain_name}-7"
   }
 }
