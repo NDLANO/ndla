@@ -2,6 +2,8 @@
 # coding:utf-8
 
 import argparse
+from typing import Optional
+
 from ruamel import yaml
 import sys
 from os import path
@@ -45,7 +47,7 @@ def get_version_from_environment(helm_cli, component_info):
     return component_info
 
 
-def _index(component_info, spawn_new_instance, get_version_from_env, delete):
+def _index(component_info: ComponentInfo, spawn_new_instance: bool, get_version_from_env: bool, delete: bool, search_server: Optional[str]) -> None:
     milestone_message(f"Indexing {component_info.component_name} in '{component_info.environment}' environment...")
 
     helm_cli = None
@@ -70,11 +72,16 @@ def _index(component_info, spawn_new_instance, get_version_from_env, delete):
                 component_info.tag
             )
 
+            deploy_values = {'standaloneDeployment': 'true'}
+            if search_server:
+                deploy_values['extraEnvs[0].name'] = "SEARCH_SERVER"
+                deploy_values['extraEnvs[0].value'] = search_server
+
             helm_cli.install(
                 component_info=component_info,
                 version=chart_version,
                 name=release_name,
-                values={'standaloneDeployment': 'true'}
+                values=deploy_values
             )
         else:
             pod_to_forward = component_info.component_name
@@ -143,6 +150,7 @@ def main(main_args):
                             action='store_true', default=False)
         parser.add_argument('--version',
                             help='Version of component to start, by default the version already running in the environment is used (Does not work with --existing-container).')
+        parser.add_argument('--search-server', help='Override search-server url. Useful for doing blue-green deployments of search-components (Must be reachable from within cluster).')
         return parser.parse_args(args)
 
     if '--complete' in main_args:
@@ -155,7 +163,8 @@ def main(main_args):
                 ComponentInfo(args.environment, component, args.version),
                 spawn_new_instance=not args.existing_container,
                 get_version_from_env=not bool(args.version),
-                delete=args.action == "delete_all"
+                delete=args.action == "delete_all",
+                search_server=args.search_server
             )
 
 
