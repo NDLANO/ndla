@@ -37,6 +37,18 @@ class Roles:
         auth0_users = self.get_auth0_users_by_email()
         self.connect_roles_to_users(auth0_users, dry_run)
         self.detach_roles_from_users(dry_run)
+        self.update_user_app_metadata_with_permissions(auth0_users, dry_run)
+
+    def update_user_app_metadata_with_permissions(self, users, dry_run):
+        if dry_run:
+            info_message("--- Dry run, updating user app_metadata with permissions ---")
+        else:
+            milestone_message("Updating users app_metadata with permissions")
+            for user in users:
+                roles = [r for r in self.role_specs if user['email'] in r.emails]
+                permissions = list(set([p['permission_name'] for role in roles for p in role.permissions]))
+                user_payload = {"app_metadata": {"permissions": permissions}}
+                self.auth0.users.update(user['user_id'], user_payload)
 
     def detach_roles_from_users(self, dry_run):
         if dry_run:
@@ -44,20 +56,26 @@ class Roles:
         else:
             for role in self.role_specs:
                 user_ids = []
-                role_id = next(filter(lambda r: r.get('name') == role.name, self.registered_roles), None)['id']
-                users_from_role = self.auth0.roles.get_users_associated_with_a_role(role_id)
-                emails_from_auth0 = set([user['email'] for user in users_from_role])
-                emails_from_config = set(role.emails)
-                emails_to_detach = emails_from_auth0 - emails_from_config
+                _role = next(filter(lambda r: r.get('name') == role.name, self.registered_roles), None)
+                if _role:
+                    role_id = _role['id']
+                    users_from_role = self.auth0.roles.get_users_associated_with_a_role(role_id)
+                    emails_from_auth0 = set([user['email'] for user in users_from_role])
+                    emails_from_config = set(role.emails)
+                    emails_to_detach = emails_from_auth0 - emails_from_config
 
-                for email in emails_to_detach:
-                    auth0_users = self.auth0.users.get_user_by_email({"email": email})
-                    if auth0_users:
-                        for user in auth0_users:
-                            user_ids.append(user['user_id'])
+                    for email in emails_to_detach:
+                        auth0_users = self.auth0.users.get_user_by_email({"email": email})
+                        if auth0_users:
+                            for user in auth0_users:
+                                user_ids.append(user['user_id'])
 
-                for user_id in user_ids:
-                    self.auth0.users.remove_roles_from_user(user_id, [role_id])
+                    for user_id in user_ids:
+                        self.auth0.users.remove_roles_from_user(user_id, [role_id])
+                else:
+                    raise Exception("This is a bug of some sort. create_or_update_roles() function should be done " +
+                                    "executing at this point and create the same amount of Roles in Auth0 that are " +
+                                    "defined in auth0-config.yaml")
 
     def connect_roles_to_users(self, users, dry_run):
         if dry_run:
@@ -66,13 +84,19 @@ class Roles:
             milestone_message("Connecting roles to users")
             for role in self.role_specs:
                 user_ids = []
-                role_id = next(filter(lambda r: r.get('name') == role.name, self.registered_roles), None)['id']
-                for email in role.emails:
-                    user = next(filter(lambda u: u.get('email') == email, users), None)
-                    if user:
-                        user_ids.append(user['user_id'])
+                _role = next(filter(lambda r: r.get('name') == role.name, self.registered_roles), None)
+                if _role:
+                    role_id = _role['id']
+                    for email in role.emails:
+                        user = next(filter(lambda u: u.get('email') == email, users), None)
+                        if user:
+                            user_ids.append(user['user_id'])
 
-                self.auth0.roles.assign_users_to_role(role_id, user_ids)
+                    self.auth0.roles.assign_users_to_role(role_id, user_ids)
+                else:
+                    raise Exception("This is a bug of some sort. create_or_update_roles() function should be done " +
+                                    "executing at this point and create the same amount of Roles in Auth0 that are " +
+                                    "defined in auth0-config.yaml")
 
     def get_auth0_users_by_email(self):
         users = []

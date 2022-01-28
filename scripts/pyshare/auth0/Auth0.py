@@ -431,6 +431,16 @@ class Auth0(ApiClientWithAuth):
             return resp.json()
 
         @_ratelimit_me
+        def update(self, user_id, user_data):
+            resp = self.client.patch(self.__url(user_id), {
+                "app_metadata": user_data['app_metadata']
+            })
+            if resp.status_code not in range(200, 300):
+                raise Exception(
+                    "Error getting users. Received status {} and response {}".format(resp.status_code, resp.json()))
+            return resp.json()
+
+        @_ratelimit_me
         def remove_roles_from_user(self, user_id, roles):
             resp = self.client.delete(self.__url(os.path.join(user_id, 'roles')), {"roles": roles})
             if resp.status_code not in range(200, 300):
