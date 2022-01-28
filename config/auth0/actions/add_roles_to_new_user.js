@@ -1,6 +1,6 @@
 exports.onExecutePostLogin = async (event, api) => {
   const ManagementClient = require('auth0').ManagementClient;
-  const userEmail = event.user.email;
+  const userEmail = event.user.email.toLowerCase();
   const userId = event.user.user_id;
   const management = new ManagementClient({
     domain: event.secrets.domain,
@@ -8,18 +8,23 @@ exports.onExecutePostLogin = async (event, api) => {
     clientSecret: event.secrets.management_client_secret,
   });
 
-  const roles = [
-    // Inserting generated list from role definitions here
-  ];
+  const roles = {
+    // Inserting generated role-list from role definitions here
+  };
 
-  const userRoles = roles.filter(role => role.emails.includes(userEmail.toLowerCase()))
-  if(userRoles.length === 0) return;
+  const users = {
+    // Inserting generated user-list from role definitions here
+  };
+
+  if(!(userEmail in users)) return;
 
   const userRolesFromAuth0 = await management.getUserRoles({id: userId});
   if(userRolesFromAuth0.length > 0) return;
 
-  const params =  { id : userId};
-  const data = { "roles" : userRoles.map(role => role.id)};
+  const params = {id : userId};
+  const data = {"roles" : users[userEmail]};
+  const userPermissions = [...new Set(users[userEmail].flatMap(userRole => roles[userRole]))];
+  api.user.setAppMetadata("permissions", userPermissions);
 
   try {
     management.assignRolestoUser(params, data)

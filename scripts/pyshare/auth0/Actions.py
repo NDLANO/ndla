@@ -179,19 +179,36 @@ class Actions:
         else:
             spec_roles = Roles(self.env, self.auth0).read_roles_from_spec(settings.auth0_config_file, self.env)
             auth0_roles = self.auth0.roles.get_roles()
-            role_list = []
+            role_list = self.__get_user_roles_with_permissions(spec_roles, auth0_roles)
+            user_list = []
+            all_emails = set([email for role in spec_roles for email in role.emails])
 
-            for role in spec_roles:
-                _role = next(filter(lambda r: r['name'] == role.name, auth0_roles), None)
-                if _role:
-                    formatted_role = str({'id': _role['id'], 'emails': role.emails})
-                    role_list.append(formatted_role)
-                else:
-                    raise Exception("Role with name: {}, has no ID".format(role.name))
+            for email in all_emails:
+                user_role_ids = []
+                roles_with_given_email = [role for role in spec_roles if email in role.emails]
+                for role in roles_with_given_email:
+                    _role = next(filter(lambda r: r['name'] == role.name, auth0_roles), None)
+                    if _role:
+                        user_role_ids.append(_role['id'])
+                    else:
+                        raise Exception("Role with name: {}, has no ID".format(role.name))
+                user_list.append(f"'{email}':{user_role_ids}")
 
             for action in actions:
-                action.script = action.script.replace("// Inserting generated list from role definitions here",
-                                                      ',\n      '.join(role_list))
+                action.script = action.script.replace("// Inserting generated role-list from role definitions here",
+                                                      ',\n    '.join(role_list))
+                action.script = action.script.replace("// Inserting generated user-list from role definitions here",
+                                                      ',\n    '.join(user_list))
+
+    def __get_user_roles_with_permissions(self, spec_roles, auth0_roles):
+        role_list = []
+        for role in spec_roles:
+            _role = next(filter(lambda r: r['name'] == role.name, auth0_roles), None)
+            if _role:
+                role_list.append(f"'{_role['id']}':{[r['permission_name'] for r in role.permissions]}")
+            else:
+                raise Exception("Role with name: {}, has no ID".format(role.name))
+        return role_list
 
     def read_actions_from_spec(self, file):
         actions_spec = []
