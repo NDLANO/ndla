@@ -37,3 +37,22 @@ resource "helm_release" "helm-es-np" {
     value = "false"
   }
 }
+
+resource "helm_release" "helm-es-7" {
+  namespace  = var.elasticsearch_namespace
+  chart      = "elasticsearch"
+  repository = var.helm_repo_name
+  name       = "${local.domain_name}-7-elasticsearch"
+  timeout    = "600"
+
+  version = "7.16.2"
+
+  values = [
+    file("${path.module}/elasticsearch-values.yaml")
+  ]
+
+  set {
+    name  = "clusterName"
+    value = "${local.domain_name}-7"
+  }
+}

@@ -2,6 +2,8 @@
 # coding:utf-8
 import os
 import argparse
+from typing import Optional, List, Dict
+
 from fabric import Connection
 from zipfile import ZipFile
 import subprocess
@@ -68,7 +70,7 @@ def _validate_branch(component_info):
             fail_with_message("Canceled by user...")
 
 
-def _deploy_to_server(component_info, skip_pact_verification, timeout):
+def _deploy_to_server(component_info, skip_pact_verification, timeout, values):
     if not environment_is_correctly_set_up():
         error_message("Environment is not correctly set up. Cant deploy")
         return
@@ -115,9 +117,9 @@ def _deploy_to_server(component_info, skip_pact_verification, timeout):
     helm = Helm(component_info.environment, verbose=False)
 
     if helm.component_is_deployed(component_info.component_name):
-        helm.upgrade(component_info, chart_version, timeout=timeout)
+        helm.upgrade(component_info, chart_version, timeout=timeout, values=values)
     else:
-        helm.install(component_info, chart_version, timeout=timeout)
+        helm.install(component_info, chart_version, timeout=timeout, values=values)
 
     if component_info.is_production_env():
         send_ndla_slack_message(component_info)
@@ -256,7 +258,7 @@ def send_ndla_slack_message(component_info):
             "Failed to publish results to slack: response ({}) body was '{}'".format(resp.status_code, resp.text))
 
 
-def deploy(component_info, skip_pact_verification=False, timeout="5m0s"):
+def deploy(component_info, skip_pact_verification=False, timeout="5m0s", values={}):
     component_info.verify_for_deployment()
     milestone_message(
         "Deploying {}:{} to {}".format(component_info.component_name, component_info.tag, component_info.environment))
@@ -264,7 +266,24 @@ def deploy(component_info, skip_pact_verification=False, timeout="5m0s"):
     if component_info.is_local_env():
         _deploy_to_local(component_info)
     else:
-        _deploy_to_server(component_info, skip_pact_verification, timeout)
+        _deploy_to_server(component_info, skip_pact_verification, timeout, values)
+
+
+def get_values(extra_env: Optional[List[str]]) -> Dict[str, str]:
+    if not extra_env:
+        return {}
+
+    d: Dict[str, str] = {}
+    for idx, key_and_value in enumerate(extra_env):
+        split = key_and_value.split('=')
+        if len(split) != 2:
+            warning_message(f"'{key_and_value}' format is incorrect, it should be '--extra-env KEY=VALUE'")
+            continue
+        key, value = split
+        d[f'extraEnvs[{idx}].name'] = key
+        d[f'extraEnvs[{idx}].value'] = value
+
+    return d
 
 
 def main(main_args):
@@ -296,19 +315,22 @@ def main(main_args):
                             "-t",
                             help="Timeout before rollback if atomic upgrade not finished, defaults to: 5m0s",
                             default="5m0s")
+        parser.add_argument("--extra-env", "-e", help="Extra environment variable to add to deployment", action="append")
         return parser.parse_args(args)
 
     if '--complete' in main_args:
         print(' '.join(autocomplete(main_args[1:], {1: environments, 2: components})))
     else:
-
         check_deploy_branch()
         args = parse_args(main_args[1:])
         args.component = get_component_in_current_dir() if args.component is None else args.component
+        values = get_values(args.extra_env)
+
         deploy(
             ComponentInfo(args.environment, args.component, args.tag),
             not args.do_pact_verification,
-            timeout=args.timeout
+            timeout=args.timeout,
+            values=values
         )
 
 
