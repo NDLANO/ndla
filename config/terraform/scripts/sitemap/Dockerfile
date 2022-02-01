@@ -1,21 +1,29 @@
 FROM python:3
 
-RUN mkdir /pyshare
+ENV NDLA_HOME=/ndla
+ENV NDLA_DEPLOY=/ndla/deploy
+ENV NDLA_DISABLE_DECRYPT=true
 
-COPY config/auth0-config.yml /pyshare
-COPY scripts/pyshare/__init__.py /pyshare
-COPY scripts/pyshare/sitemap.py /pyshare
-COPY scripts/pyshare/s3.py /pyshare
-COPY scripts/pyshare/ndla_settings.py /pyshare
-COPY scripts/pyshare/ndla_utils.py /pyshare
-COPY scripts/pyshare/ndla_boto3.py /pyshare
-COPY scripts/pyshare/ssh_utils.py /pyshare
-COPY scripts/pyshare/kubectl.py /pyshare
-COPY scripts/pyshare/ApiClientWithAuth.py /pyshare
+RUN mkdir -p /ndla/deploy/config/secrets && \
+    mkdir -p /ndla/deploy/scripts/pyshare
 
-COPY scripts/pyshare/sitemaps/ /pyshare/sitemaps/
-COPY scripts/pyshare/ApiClients/ /pyshare/ApiClients/
+WORKDIR /ndla/deploy
 
-COPY config/terraform/scripts/sitemap/requirements.txt /
+COPY config/secrets/deploy_environment ./config/secrets
+COPY config/auth0-config.yml ./config
+COPY scripts/pyshare/__init__.py ./scripts/pyshare
+COPY scripts/pyshare/sitemap.py ./scripts/pyshare
+COPY scripts/pyshare/s3.py ./scripts/pyshare
+COPY scripts/pyshare/ndla_settings.py ./scripts/pyshare
+COPY scripts/pyshare/ndla_utils.py ./scripts/pyshare
+COPY scripts/pyshare/ndla_boto3.py ./scripts/pyshare
+COPY scripts/pyshare/ssh_utils.py ./scripts/pyshare
+COPY scripts/pyshare/kubectl.py ./scripts/pyshare
+COPY scripts/pyshare/ApiClientWithAuth.py ./scripts/pyshare
+
+COPY scripts/pyshare/sitemaps/ ./scripts/pyshare/sitemaps
+COPY scripts/pyshare/ApiClients/ ./scripts/pyshare/ApiClients
+
+COPY scripts/pyshare/requirements.txt .
 
 RUN pip install -r requirements.txt

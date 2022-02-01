@@ -30,7 +30,8 @@ def __decrypt_encrypted_files():
         raise e
 
 
-__decrypt_encrypted_files()
+if not os.environ.get("NDLA_DISABLE_DECRYPT") == 'true':
+    __decrypt_encrypted_files()
 
 DEPLOY_ENVIRONMENT_FILE = os.path.join(ndla_deploy_path, "config", "secrets", "deploy_environment")
 dotenv.load_dotenv(DEPLOY_ENVIRONMENT_FILE)
