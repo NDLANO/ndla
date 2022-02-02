@@ -5,7 +5,7 @@ from ratelimit import limits, sleep_and_retry
 
 from .. import ndla_settings as settings
 from ..ApiClientWithAuth import ApiClientWithAuth
-from ..ndla_utils import cd, error_message
+from ..ndla_utils import cd, error_message, warning_message
 
 
 class RateLimiter:
@@ -295,6 +295,9 @@ class Auth0(ApiClientWithAuth):
             resp = self.client.patch("/api/v2/actions/triggers/{}/bindings".format(trigger_id), {
                 "bindings": bindings
             })
+            if resp.status_code == 404:
+                warning_message(f"Trigger id: '{trigger_id}' was not found, this is probably because this is the first time you are running the script, otherwise investigate :^)")
+                return None
             if resp.status_code not in range(200, 300):
                 raise Exception("Error updating binding. Received status {} and response {}".format(resp.status_code, resp.json()))
 

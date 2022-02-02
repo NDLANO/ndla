@@ -186,14 +186,17 @@ class Rules:
 
         order_matches = registered_rule.get("order") == rule.order
         script_matches = registered_rule.get("script") == rule.script
+        enabled_matches = registered_rule.get("enabled") == rule.enabled
 
-        all_match = order_matches and script_matches
+        all_match = order_matches and script_matches and enabled_matches
 
         if verbose and not all_match:
             if not order_matches:
                 self.__print_discrepancy("Order", rule.order, registered_rule.get("order"), verbose)
             if not script_matches:
                 self.__print_discrepancy("Script", rule.script, registered_rule.get("script"), verbose)
+            if not enabled_matches:
+                self.__print_discrepancy("Enabled", rule.enabled, registered_rule.get("enabled"), verbose)
 
         return all_match
 
