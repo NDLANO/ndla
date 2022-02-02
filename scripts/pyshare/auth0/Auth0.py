@@ -50,7 +50,9 @@ class Auth0(ApiClientWithAuth):
                 allow_offline_access,
                 token_lifetime,
                 token_lifetime_for_web,
-                scopes
+                scopes,
+                enforce_policies,
+                token_dialect
         ):
             resp = self.client.patch("/api/v2/resource-servers/{id}".format(id=id), {
                 "name": name,
@@ -60,6 +62,8 @@ class Auth0(ApiClientWithAuth):
                 "token_lifetime": token_lifetime,
                 "token_lifetime_for_web": token_lifetime_for_web,
                 "scopes": scopes,
+                "enforce_policies": enforce_policies,
+                "token_dialect": token_dialect
             })
             if resp.status_code != 200:
                 raise Exception("Error updating resource server '{}'. Received status {} and response {}".format(
@@ -221,8 +225,231 @@ class Auth0(ApiClientWithAuth):
                     "Error creating rule '{}'. Received status {} and response {}".format(name, resp.status_code,
                                                                                           resp.json()))
 
+    class Actions(RateLimiter):
+        def __init__(self, client):
+            self.client = client
+
+        def __url(self, id=None):
+            if id:
+                return "/api/v2/actions/actions/{id}".format(id=id)
+            return "/api/v2/actions/actions"
+
+        @_ratelimit_me
+        def get_actions(self):
+            resp = self.client.get(self.__url())
+            if resp.status_code not in range(200, 300):
+                raise Exception(
+                    "Error getting registered actions. Received status {} and response {}".format(resp.status_code,
+                                                                                                resp.json()))
+            return resp.json()
+
+        @_ratelimit_me
+        def delete(self, action_id):
+            resp = self.client.delete(self.__url(action_id))
+            if resp.status_code not in range(200, 300):
+                raise Exception("Error deleting action with id {}. Received status {} and response {}".format(action_id,
+                                                                                                            resp.status_code,
+                                                                                                            resp.json()))
+
+        @_ratelimit_me
+        def create(self, action):
+            resp = self.client.post(self.__url(), {
+                "name": action.name,
+                "supported_triggers": action.supported_triggers,
+                "code": action.script,
+                "dependencies": action.dependencies,
+                "runtime": action.runtime,
+                "secrets": action.secrets
+            })
+            if resp.status_code not in range(200, 300):
+                raise Exception(
+                    "Error creating action '{}'. Received status {} and response {}".format(action.name, resp.status_code,
+                                                                                          resp.json()))
+            return resp.json()
+
+        @_ratelimit_me
+        def update(self, action_id, action):
+            resp = self.client.patch(self.__url(action_id), {
+                "name": action.name,
+                "code": action.script,
+                "dependencies": action.dependencies,
+                "runtime": action.runtime,
+                "secrets": action.secrets
+            })
+            if resp.status_code not in range(200, 300):
+                raise Exception(
+                    "Error updating action with id {}. Received status {} and response {}".format(action_id, resp.status_code,
+                                                                                            resp.json()))
+            return resp.json()
+
+        @_ratelimit_me
+        def deploy(self, action_id):
+            resp = self.client.post(self.__url(os.path.join(action_id, 'deploy')))
+            if resp.status_code not in range(200, 300):
+                raise Exception("Error deploying action with id {}. Received status {} and response {}".format(action_id,
+                                                                                                              resp.status_code,
+                                                                                                              resp.json()))
+
+        @_ratelimit_me
+        def update_trigger_bindings(self, trigger_id, bindings):
+            resp = self.client.patch("/api/v2/actions/triggers/{}/bindings".format(trigger_id), {
+                "bindings": bindings
+            })
+            if resp.status_code not in range(200, 300):
+                raise Exception("Error updating binding. Received status {} and response {}".format(resp.status_code, resp.json()))
+
+            return resp.json()
+
+        @_ratelimit_me
+        def get_triggers(self):
+            resp = self.client.get("/api/v2/actions/triggers")
+            if resp.status_code not in range(200, 300):
+                raise Exception("Error retrieving bindings. Received status {} and response {}".format(resp.status_code, resp.json()))
+
+            return resp.json()
+
+    class Roles(RateLimiter):
+        def __init__(self, client):
+            self.client = client
+
+        def __url(self, id=None):
+            if id:
+                return "/api/v2/roles/{id}".format(id=id)
+            return "/api/v2/roles"
+
+        @_ratelimit_me
+        def get_roles(self):
+            resp = self.client.get(self.__url())
+            if resp.status_code not in range(200, 300):
+                raise Exception(
+                    "Error getting roles. Received status {} and response {}".format(resp.status_code, resp.json()))
+            return resp.json()
+
+        @_ratelimit_me
+        def create(self, role):
+            resp = self.client.post(self.__url(), {
+                "name": role.name,
+                "description": role.description,
+            })
+            if resp.status_code not in range(200, 300):
+                raise Exception(
+                    "Error creating role '{}'. Received status {} and response {}".format(role.name, resp.status_code,
+                                                                                          resp.json()))
+            return resp.json()
+
+        @_ratelimit_me
+        def update(self, role_id, role):
+            resp = self.client.patch(self.__url(role_id), {
+                "name": role.name,
+                "description": role.description,
+            })
+            if resp.status_code not in range(200, 300):
+                raise Exception(
+                    "Error updating role with id {}. Received status {} and response {}".format(role_id, resp.status_code,
+                                                                                                resp.json()))
+            return resp.json()
+
+        @_ratelimit_me
+        def delete(self, role_id):
+            resp = self.client.delete(self.__url(role_id))
+            if resp.status_code not in range(200, 300):
+                raise Exception("Error deleting role with id {}. Received status {} and response {}".format(role_id,
+                                                                                                            resp.status_code,
+                                                                                                            resp.json()))
+
+        @_ratelimit_me
+        def get_permissions_from_role(self, role_id):
+            resp = self.client.get(self.__url(os.path.join(role_id, 'permissions')))
+            if resp.status_code not in range(200, 300):
+                raise Exception(
+                    "Error getting permissions with role id {}. Received status {} and response {}".format(role_id, resp.status_code,
+                                                                                                             resp.json()))
+            return resp.json()
+
+        @_ratelimit_me
+        def add_permissions_to_role(self, role_id, permissions):
+            resp = self.client.post(self.__url(os.path.join(role_id, 'permissions')), {"permissions": permissions})
+            if resp.status_code not in range(200, 300):
+                raise Exception(
+                    "Error adding permissions to role with id {}. Received status {} and response {}".format(role_id, resp.status_code,
+                                                                                                resp.json()))
+
+        @_ratelimit_me
+        def remove_permissions_from_role(self, role_id, permissions):
+            resp = self.client.delete(self.__url(os.path.join(role_id, 'permissions')), {"permissions": permissions})
+            if resp.status_code not in range(200, 300):
+                raise Exception(
+                    "Error adding permissions to role with id {}. Received status {} and response {}".format(role_id, resp.status_code,
+                                                                                                             resp.json()))
+
+        @_ratelimit_me
+        def assign_users_to_role(self, role_id, users):
+            resp = self.client.post(self.__url(os.path.join(role_id, 'users')), {"users": users})
+            if resp.status_code not in range(200, 300):
+                raise Exception(
+                    "Error assigning users to role with id {}. Received status {} and response {}".format(role_id, resp.status_code,
+                                                                                                          resp.json()))
+
+        @_ratelimit_me
+        def get_users_associated_with_a_role(self, role_id):
+            resp = self.client.get(self.__url(os.path.join(role_id, 'users')))
+            if resp.status_code not in range(200, 300):
+                raise Exception(
+                    "Error getting users associated with a role with id {}. Received status {} and response {}".format(role_id, resp.status_code,
+                                                                                                          resp.json()))
+            return resp.json()
+
+    class Users(RateLimiter):
+        def __init__(self, client):
+            self.client = client
+
+        def __url(self, id=None):
+            if id:
+                return "/api/v2/users/{id}".format(id=id)
+            return "/api/v2/users"
+
+        @_ratelimit_me
+        def search_users(self, query):
+            search_params = {"q": query, "search_engine": "v3"}
+            resp = self.client.get(self.__url(), params=search_params)
+            if resp.status_code not in range(200, 300):
+                raise Exception(
+                    "Error getting users. Received status {} and response {}".format(resp.status_code, resp.json()))
+            return resp.json()
+
+        @_ratelimit_me
+        def get_user_by_email(self, search_params):
+            search_params_dict = {
+                "fields": search_params.get("fields"),
+                "include_fields": search_params.get("include_fields"),
+                "email": search_params.get("email")
+            }
+            resp = self.client.get("/api/v2/users-by-email", params=search_params_dict)
+            if resp.status_code not in range(200, 300):
+                raise Exception(
+                    "Error getting users. Received status {} and response {}".format(resp.status_code, resp.json()))
+            return resp.json()
+
+        @_ratelimit_me
+        def update(self, user_id, user_data):
+            resp = self.client.patch(self.__url(user_id), {
+                "app_metadata": user_data['app_metadata']
+            })
+            if resp.status_code not in range(200, 300):
+                raise Exception(
+                    "Error getting users. Received status {} and response {}".format(resp.status_code, resp.json()))
+            return resp.json()
+
+        @_ratelimit_me
+        def remove_roles_from_user(self, user_id, roles):
+            resp = self.client.delete(self.__url(os.path.join(user_id, 'roles')), {"roles": roles})
+            if resp.status_code not in range(200, 300):
+                raise Exception(
+                    "Error removing roles from user. Received status {} and response {}".format(resp.status_code, resp.json()))
+
+
     def __init__(self, management_audience, base_url, env):
-        secrets = self.__read_secrets(env)
+        secrets = self.read_secrets(env)
         ApiClientWithAuth.__init__(self, base_url, secrets["management_client_id"], secrets["management_client_secret"],
                                    management_audience, base_url)
 
@@ -239,8 +466,11 @@ class Auth0(ApiClientWithAuth):
         self.clients = self.Clients.with_rate_limiter(self, ratelimiter)
         self.client_grants = self.ClientGrants.with_rate_limiter(self, ratelimiter)
         self.rules = self.Rules.with_rate_limiter(self, ratelimiter)
+        self.actions = self.Actions.with_rate_limiter(self, ratelimiter)
+        self.roles = self.Roles.with_rate_limiter(self, ratelimiter)
+        self.users = self.Users.with_rate_limiter(self, ratelimiter)
 
-    def __read_secrets(self, env):
+    def read_secrets(self, env):
         filepath = "scripts/pyshare/auth0/auth0_management_secrets.json"
         with cd(settings.ndla_deploy_path):
             try:

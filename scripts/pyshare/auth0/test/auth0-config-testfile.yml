@@ -34,19 +34,31 @@ available_environments:
   - prod
 
 personal_roles:
-  admins:
-    roles:
-      - images-staging:write
-      - articles-staging:write
-    emails:
-      - ***REMOVED***
-      - ***REMOVED***
-  publishers:
-    roles:
-      - articles:publish
-    emails:
-      - ***REMOVED***
-      - ***REMOVED***
+  api_identifier: ndla_system
+  roles:
+    admins:
+      description: Collection of permissions for the Admin role
+      permissions:
+        test:
+          - images:write
+          - articles:write
+        prod:
+          - images:write
+          - articles:admin
+          - articles:write
+      emails:
+        - ***REMOVED***
+        - ***REMOVED***
+    publishers:
+      description: Collection of permissions for the Publisher role
+      permissions:
+        test:
+          - articles:publish
+      emails:
+        - ***REMOVED***
+        - ***REMOVED***
+        - yes@maybe.no
+
 system_roles:
   swagger:
     roles:
@@ -170,3 +182,20 @@ hook:
 api:
   name: EtSpekketNavn
   identifier: EnSpekketIdentifier
+
+actions:
+  - name: Action1
+    script_path: test.js
+    runtime: node16
+    dependencies:
+      - name: uid-safe
+        version: 2.1.5
+    supported_triggers:
+      - id: post-login
+        version: v2
+  - name: Action2
+    script_path: test.js
+    runtime: node16
+    supported_triggers:
+      - id: pre-login
+        version: v2

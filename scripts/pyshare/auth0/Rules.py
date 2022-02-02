@@ -10,11 +10,12 @@ from ..ndla_utils import warning_message, info_message, milestone_message, unifi
 
 
 class RuleDetail:
-    def __init__(self, name, order, script, script_override_roles):
+    def __init__(self, name, order, script, script_override_roles, enabled):
         self.name = name
         self.script = script
         self.order = order
         self.script_override_roles = script_override_roles
+        self.enabled = enabled
 
     def __repr__(self):
         return "{}, {}, {}, {}".format(self.name, self.order, self.script_override_roles, self.script)
@@ -78,13 +79,13 @@ class Rules:
         with open(file, 'r') as stream:
             yml = yaml.safe_load(stream)
             if yml and yml["personal_roles"]:
-                roles = dict(yml["personal_roles"])
+                roles = dict(yml["personal_roles"]["roles"])
                 for key in list(roles.keys()):
                     item = roles[key]
-                    user_roles = item.get("roles", {}).get(env)
-                    if user_roles:
+                    permissions = item.get("permissions", {}).get(env)
+                    if permissions:
                         users = item.get("emails")
-                        roles_spec.append(UserRoleDetail(user_roles, users))
+                        roles_spec.append(UserRoleDetail(permissions, users))
         return roles_spec
 
     def __read_rules_from_spec(self, file):
@@ -98,8 +99,9 @@ class Rules:
                     name = item.get("name")
                     script = item.get("script")
                     script_override_roles = item.get("script_override_roles")
+                    enabled = item.get("enabled", True)
 
-                    rules_spec.append(RuleDetail(name, rule_no, script, script_override_roles))
+                    rules_spec.append(RuleDetail(name, rule_no, script, script_override_roles, enabled))
         return rules_spec
 
     def __read_available_environments_from_spec(self, file):
@@ -214,7 +216,7 @@ class Rules:
             return registered_rule[0]
 
     def __create_rule(self, rule):
-        self.auth0.rules.create(rule.name, rule.script, rule.order)
+        self.auth0.rules.create(rule.name, rule.script, rule.order, rule.enabled)
 
     def print_config(self):
         rules_response = self.auth0.rules.get_all()
