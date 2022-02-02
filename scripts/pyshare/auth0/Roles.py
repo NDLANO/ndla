@@ -91,8 +91,8 @@ class Roles:
                         user = next(filter(lambda u: u.get('email') == email, users), None)
                         if user:
                             user_ids.append(user['user_id'])
-
-                    self.auth0.roles.assign_users_to_role(role_id, user_ids)
+                    if len(user_ids) > 0:
+                        self.auth0.roles.assign_users_to_role(role_id, user_ids)
                 else:
                     raise Exception("This is a bug of some sort. create_or_update_roles() function should be done " +
                                     "executing at this point and create the same amount of Roles in Auth0 that are " +
@@ -159,10 +159,11 @@ class Roles:
         else:
             for role_id, role_content in role_dict.items():
                 response = self.auth0.roles.get_permissions_from_role(role_id)
-                old_role_permissions = [{
-                    "resource_server_identifier": r["resource_server_identifier"],
-                    "permission_name": r["permission_name"]} for r in response]
-                self.auth0.roles.remove_permissions_from_role(role_id, old_role_permissions)
+                if len(response) > 0:
+                    old_role_permissions = [{
+                        "resource_server_identifier": r["resource_server_identifier"],
+                        "permission_name": r["permission_name"]} for r in response]
+                    self.auth0.roles.remove_permissions_from_role(role_id, old_role_permissions)
                 self.auth0.roles.add_permissions_to_role(role_id, role_content.permissions)
 
     def delete_roles_not_in_config(self, roles_to_delete, dry_run):
