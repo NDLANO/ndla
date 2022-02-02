@@ -706,6 +706,29 @@ clients:
       zendesk:
         accountName: edndla
 
+  h5pedlib:
+    name: H5p_edlib
+    description: H5p library
+    app_type: non_interactive
+    jwt_lifetime_seconds: 36000
+    jwt_alg: RS256
+    token_endpoint_auth_method: client_secret_post
+    grant_types:
+      - client_credentials
+    grants:
+      prod:
+        - grant_api: ndla_system
+          scope:
+            - edlib:superadmin
+      staging:
+        - grant_api: ndla_system
+          scope:
+            - edlib:superadmin
+      test:
+        - grant_api: ndla_system
+          scope:
+            - edlib:superadmin
+
 available_environments:
   # The environments which are allowed in roles, and thus the list of environments a role without environment suffix are "exploded" to
   - test
@@ -732,6 +755,7 @@ personal_roles:
         - learningpath:write
         - taxonomy:admin
         - taxonomy:write
+        - edlib:superadmin
       staging:
         - articles:write
         - audio:write
@@ -791,6 +815,7 @@ personal_roles:
         - learningpath:write
         - taxonomy:admin
         - taxonomy:write
+        - edlib:superadmin
       staging:
         - articles:write
         - audio:write
@@ -1130,6 +1155,7 @@ personal_roles:
         - learningpath:write
         - taxonomy:admin
         - taxonomy:write
+        - edlib:superadmin
       test:
         - articles:write
         - audio:write
@@ -1146,6 +1172,7 @@ personal_roles:
         - learningpath:write
         - taxonomy:admin
         - taxonomy:write
+        - edlib:superadmin
     emails:
       - ***REMOVED***
       - ***REMOVED***
