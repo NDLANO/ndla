@@ -145,7 +145,7 @@ class Actions:
                 f"--- Dry run, trigger bindings to update: {[binding_name for binding_name, _ in bindings.items()]} ---")
         else:
             action_triggers = self.auth0.actions.get_triggers()['triggers']
-            current_triggers = [trigger for trigger in action_triggers if trigger['status'] == 'CURRENT']
+            current_triggers = [trigger for trigger in action_triggers if trigger['status'] == 'CURRENT']  # FIXME: Use version from config :^)
             for trigger in current_triggers:
                 trigger_id = trigger['id']
                 payload = bindings.get(trigger_id) or []
