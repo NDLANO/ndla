@@ -1,6 +1,6 @@
 from ruamel import yaml
 from .. import ndla_settings as settings
-from ..ndla_utils import info_message, milestone_message
+from ..ndla_utils import info_message, milestone_message, get_evenly_spaced_chunks
 
 
 class RoleDetail:
@@ -92,7 +92,9 @@ class Roles:
                         if user:
                             user_ids.append(user['user_id'])
                     if len(user_ids) > 0:
-                        self.auth0.roles.assign_users_to_role(role_id, user_ids)
+                        user_ids_chunks = get_evenly_spaced_chunks(user_ids, 100)
+                        for chunk in user_ids_chunks:
+                            self.auth0.roles.assign_users_to_role(role_id, chunk)
                 else:
                     raise Exception("This is a bug of some sort. create_or_update_roles() function should be done " +
                                     "executing at this point and create the same amount of Roles in Auth0 that are " +
