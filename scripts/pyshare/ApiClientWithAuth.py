@@ -68,9 +68,10 @@ class ApiClientWithAuth(object):
                                 headers={'Authorization': 'Bearer {}'.format(self.access_token())},
                                 params=params)
 
-    def delete(self, path):
+    def delete(self, path, data=None):
         return self.session.delete(self.__url(path),
-                                   headers={'Authorization': 'Bearer {}'.format(self.access_token())})
+                                   headers={'Authorization': 'Bearer {}'.format(self.access_token())},
+                                   json=data)
 
     def put(self, path, data, timeout=None, params=None):
         return self.session.put(self.__url(path),

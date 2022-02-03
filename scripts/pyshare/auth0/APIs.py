@@ -19,6 +19,8 @@ class APIDetail:
         self.token_lifetime = token_exp or 1800
         self.token_lifetime_for_web = token_exp_browser or 600
         self.scopes = scopes
+        self.enforce_policies = True                # Enables RBAC
+        self.token_dialect = "access_token_authz"   # Is used to add permissions in the Access Token
 
     def __str__(self):
         return "{}, {}, {}, {}, {}, {}, {}, {}".format(self.name, self.identifier, self.signing_alg,
@@ -80,7 +82,7 @@ class APIs:
     def __update_api_from_specification(self, api, identifier):
         self.auth0.resource_server.update(identifier, api.name, api.signing_alg,
                                           api.skip_consent_for_verifiable_first_party_clients, api.allow_offline_access,
-                                          api.token_lifetime, api.token_lifetime_for_web, api.scopes)
+                                          api.token_lifetime, api.token_lifetime_for_web, api.scopes,api.enforce_policies, api.token_dialect)
         milestone_message("Updated API '{}'".format(api.name))
 
     def __api_correct(self, api, verbose):
@@ -96,8 +98,10 @@ class APIs:
         token_lifetime_matches = registered_api.get("token_lifetime") == api.token_lifetime
         token_lifetime_for_web_matches = registered_api.get("token_lifetime_for_web") == api.token_lifetime_for_web
         scopes_matches = registered_api.get("scopes") == api.scopes
+        enforce_policies_matches = registered_api.get("enforce_policies") == api.enforce_policies
+        token_dialect_matches = registered_api.get("token_dialect") == api.token_dialect
 
-        all_match = name_matches and signing_alg_matches and skip_consent_matches and allow_offline_access_matches and token_lifetime_matches and token_lifetime_for_web_matches and scopes_matches
+        all_match = name_matches and signing_alg_matches and skip_consent_matches and allow_offline_access_matches and token_lifetime_matches and token_lifetime_for_web_matches and scopes_matches and enforce_policies_matches and token_dialect_matches
 
         if verbose and not all_match:
             if not name_matches:
@@ -119,6 +123,10 @@ class APIs:
                                          registered_api.get("token_lifetime_for_web"), verbose)
             if not scopes_matches:
                 self.__print_discrepancy("Scopes", api.scopes, registered_api.get("scopes"), verbose)
+            if not token_dialect_matches:
+                self.__print_discrepancy("Enforce_policies", api.enforce_policies, registered_api.get("enforce_policies"), verbose)
+            if not token_dialect_matches:
+                self.__print_discrepancy("Token_dialect", api.token_dialect, registered_api.get("token_dialect"), verbose)
         return all_match
 
     def __print_discrepancy(self, value, specified, registered, verbose):
