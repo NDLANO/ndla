@@ -13,7 +13,7 @@ locals {
     "r5a.xlarge",
     "r5.xlarge"
   ]
-  max_worker_instances = 15
+  max_worker_instances = 20
   min_worker_instances = 5
 
   additional_kubelet_extra_args = join(" ", [
