@@ -1704,6 +1704,7 @@ api:
     drafts:html: HTML-editor access in editorial-frontend
     drafts:publish: Access to publish a draft article
     drafts:write: Write access to draft-api
+    edlib:superadmin: Admin access to h5p
     frontpage:write: Access to create and edit frontpage-api pages
     images:write: Write access to image-api
     learningpath:admin: Admin access to learningpath-api
