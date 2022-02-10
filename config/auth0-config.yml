@@ -1009,8 +1009,6 @@ personal_roles:
         - ***REMOVED***
         - ***REMOVED***
         - ***REMOVED***
-        - ***REMOVED***
-        - ***REMOVED***
 
     advisers:
       description: Collection of permissions for the Adviser role
@@ -1068,7 +1066,6 @@ personal_roles:
         - ***REMOVED***
         - ***REMOVED***
         - ***REMOVED***
-        - ***REMOVED***
 
     editors:
       description: Collection of permissions for the Editor role
@@ -1099,15 +1096,6 @@ personal_roles:
           - learningpath:write
           - taxonomy:write
       emails:
-        - ***REMOVED***
-        - ***REMOVED***
-        - ***REMOVED***
-        - ***REMOVED***
-        - ***REMOVED***
-        - ***REMOVED***
-        - ***REMOVED***
-        - ***REMOVED***
-        - ***REMOVED***
         - ***REMOVED***
         - ***REMOVED***
         - ***REMOVED***
@@ -1330,12 +1318,6 @@ personal_roles:
         - ***REMOVED***
         - ***REMOVED***
         - ***REMOVED***
-        - ***REMOVED***
-        - ***REMOVED***
-        - ***REMOVED***
-        - ***REMOVED***
-        - ***REMOVED***
-        - ***REMOVED***
 
     cerpus:
       description: Collection of permissions for the Cerpus role
@@ -1382,15 +1364,6 @@ personal_roles:
           - taxonomy:admin
           - taxonomy:write
       emails:
-        - ***REMOVED***
-        - ***REMOVED***
-        - ***REMOVED***
-        - ***REMOVED***
-        - ***REMOVED***
-        - ***REMOVED***
-        - ***REMOVED***
-        - ***REMOVED***
-        - ***REMOVED***
         - ***REMOVED***
         - ***REMOVED***
         - ***REMOVED***
