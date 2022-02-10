@@ -1387,7 +1387,6 @@ personal_roles:
           - drafts:html
           - drafts:publish
           - drafts:write
-          - edlib:superadmin
           - frontpage:write
           - images:write
           - learningpath:admin
@@ -1402,7 +1401,6 @@ personal_roles:
           - drafts:html
           - drafts:publish
           - drafts:write
-          - edlib:superadmin
           - frontpage:write
           - images:write
           - learningpath:admin
@@ -1431,7 +1429,6 @@ personal_roles:
           - drafts:html
           - drafts:publish
           - drafts:write
-          - edlib:superadmin
           - frontpage:write
           - images:write
           - learningpath:admin
@@ -1446,7 +1443,6 @@ personal_roles:
           - drafts:html
           - drafts:publish
           - drafts:write
-          - edlib:superadmin
           - frontpage:write
           - images:write
           - learningpath:admin
