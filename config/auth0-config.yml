@@ -21,6 +21,7 @@ clients:
     jwt_alg: RS256
     grant_types:
       - implicit
+      - authorization_code
 
     callbacks:
       prod:
@@ -1359,6 +1360,7 @@ personal_roles:
           - drafts:html
           - drafts:publish
           - drafts:write
+          - edlib:superadmin
           - frontpage:write
           - images:write
           - learningpath:admin
@@ -1375,6 +1377,7 @@ personal_roles:
           - drafts:html
           - drafts:publish
           - drafts:write
+          - edlib:superadmin
           - frontpage:write
           - images:write
           - learningpath:admin
@@ -1415,6 +1418,7 @@ personal_roles:
           - drafts:html
           - drafts:publish
           - drafts:write
+          - edlib:superadmin
           - frontpage:write
           - images:write
           - learningpath:admin
@@ -1429,6 +1433,7 @@ personal_roles:
           - drafts:html
           - drafts:publish
           - drafts:write
+          - edlib:superadmin
           - frontpage:write
           - images:write
           - learningpath:admin
@@ -1457,6 +1462,7 @@ personal_roles:
           - drafts:html
           - drafts:publish
           - drafts:write
+          - edlib:superadmin
           - frontpage:write
           - images:write
           - learningpath:admin
@@ -1471,6 +1477,7 @@ personal_roles:
           - drafts:html
           - drafts:publish
           - drafts:write
+          - edlib:superadmin
           - frontpage:write
           - images:write
           - learningpath:admin
@@ -1675,7 +1682,7 @@ rules:
           if (err) {
             callback(err);
           } else {
-            context.accessToken.scope = roles.join(' ');
+            context.accessToken.scope = roles.join(' ').concat(' openid');
             user.app_metadata.roles = roles;
             auth0.users.updateAppMetadata(user.user_id, user.app_metadata)
               .then(function () {
