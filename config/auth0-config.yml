@@ -21,9 +21,11 @@ clients:
     jwt_alg: RS256
     grant_types:
       - implicit
+      - authorization_code
 
     callbacks:
       prod:
+        - https://api.h5p.ndla.no/admin/login/callback
         - https://api.ndla.no/static/oauth2-redirect.html
         - https://ed.ndla.no/login/silent-callback
         - https://ed.ndla.no/login/success
@@ -34,6 +36,7 @@ clients:
         - https://stier.ndla.no/login/silent-callback
         - https://stier.ndla.no/login/success
       staging:
+        - https://api.h5p-staging.ndla.no/admin/login/callback
         - https://api.staging.ndla.no/static/oauth2-redirect.html
         - https://ed.staging.api.ndla.no/login/silent-callback
         - https://ed.staging.api.ndla.no/login/success
@@ -53,6 +56,7 @@ clients:
         - https://stier.staging.ndla.no/login/silent-callback
         - https://stier.staging.ndla.no/login/success
       test:
+        - https://api.h5p-test.ndla.no/admin/login/callback
         - http://localhost/
         - http://localhost/static/oauth2-redirect.html
         - http://localhost:3000/login/silent-callback
@@ -84,6 +88,7 @@ clients:
     allowed_web_origins:
       prod:
         - https://*.ndla.sh
+        - https://api.h5p.ndla.no
         - https://api.ndla.no
         - https://ed.api.ndla.no
         - https://ed.ndla.no
@@ -93,6 +98,7 @@ clients:
         - https://stier.ndla.no
       staging:
         - https://*.ndla.sh
+        - https://api.h5p-staging.ndla.no
         - https://api.staging.ndla.no
         - https://ed.staging.api.ndla.no
         - https://ed.staging.ndla.no
@@ -107,6 +113,7 @@ clients:
         - http://localhost
         - http://localhost:3000
         - https://*.ndla.sh
+        - https://api.h5p-test.ndla.no
         - https://api.test.ndla.no
         - https://ed.test.api.ndla.no
         - https://ed.test.ndla.no
@@ -120,6 +127,7 @@ clients:
 
     allowed_logout_urls:
       prod:
+        - https://api.h5p.ndla.no/admin/logout/callback
         - https://api.ndla.no
         - https://ed.ndla.no/
         - https://ed.ndla.no/login
@@ -130,6 +138,7 @@ clients:
         - https://stier.ndla.no/
         - https://stier.ndla.no/login
       staging:
+        - https://api.h5p-staging.ndla.no/admin/logout/callback
         - https://api.staging.ndla.no
         - https://ed.staging.api.ndla.no/
         - https://ed.staging.api.ndla.no/login
@@ -157,6 +166,7 @@ clients:
         - http://localhost:30019/
         - http://localhost:30019/login
         - https://*.ndla.sh/
+        - https://api.h5p-test.ndla.no/admin/logout/callback
         - https://api.test.ndla.no
         - https://ed.test.api.ndla.no/
         - https://ed.test.api.ndla.no/login
@@ -886,6 +896,7 @@ personal_roles:
           - drafts:html
           - drafts:publish
           - drafts:write
+          - edlib:superadmin
           - frontpage:write
           - images:write
           - learningpath:admin
@@ -902,6 +913,7 @@ personal_roles:
           - drafts:html
           - drafts:publish
           - drafts:write
+          - edlib:superadmin
           - frontpage:write
           - images:write
           - learningpath:admin
@@ -918,6 +930,7 @@ personal_roles:
           - drafts:html
           - drafts:publish
           - drafts:write
+          - edlib:superadmin
           - frontpage:write
           - images:write
           - learningpath:admin
@@ -996,8 +1009,6 @@ personal_roles:
         - ***REMOVED***
         - ***REMOVED***
         - ***REMOVED***
-        - ***REMOVED***
-        - ***REMOVED***
 
     advisers:
       description: Collection of permissions for the Adviser role
@@ -1055,7 +1066,6 @@ personal_roles:
         - ***REMOVED***
         - ***REMOVED***
         - ***REMOVED***
-        - ***REMOVED***
 
     editors:
       description: Collection of permissions for the Editor role
@@ -1086,15 +1096,6 @@ personal_roles:
           - learningpath:write
           - taxonomy:write
       emails:
-        - ***REMOVED***
-        - ***REMOVED***
-        - ***REMOVED***
-        - ***REMOVED***
-        - ***REMOVED***
-        - ***REMOVED***
-        - ***REMOVED***
-        - ***REMOVED***
-        - ***REMOVED***
         - ***REMOVED***
         - ***REMOVED***
         - ***REMOVED***
@@ -1317,12 +1318,6 @@ personal_roles:
         - ***REMOVED***
         - ***REMOVED***
         - ***REMOVED***
-        - ***REMOVED***
-        - ***REMOVED***
-        - ***REMOVED***
-        - ***REMOVED***
-        - ***REMOVED***
-        - ***REMOVED***
 
     cerpus:
       description: Collection of permissions for the Cerpus role
@@ -1331,6 +1326,7 @@ personal_roles:
           - articles:write
           - drafts:html
           - drafts:write
+          - edlib:superadmin
           - taxonomy:admin
           - taxonomy:write
         staging:
@@ -1342,6 +1338,7 @@ personal_roles:
           - drafts:html
           - drafts:publish
           - drafts:write
+          - edlib:superadmin
           - frontpage:write
           - images:write
           - learningpath:admin
@@ -1358,6 +1355,7 @@ personal_roles:
           - drafts:html
           - drafts:publish
           - drafts:write
+          - edlib:superadmin
           - frontpage:write
           - images:write
           - learningpath:admin
@@ -1366,15 +1364,6 @@ personal_roles:
           - taxonomy:admin
           - taxonomy:write
       emails:
-        - ***REMOVED***
-        - ***REMOVED***
-        - ***REMOVED***
-        - ***REMOVED***
-        - ***REMOVED***
-        - ***REMOVED***
-        - ***REMOVED***
-        - ***REMOVED***
-        - ***REMOVED***
         - ***REMOVED***
         - ***REMOVED***
         - ***REMOVED***
@@ -1658,7 +1647,7 @@ rules:
           if (err) {
             callback(err);
           } else {
-            context.accessToken.scope = roles.join(' ');
+            context.accessToken.scope = roles.join(' ').concat(' openid');
             user.app_metadata.roles = roles;
             auth0.users.updateAppMetadata(user.user_id, user.app_metadata)
               .then(function () {
@@ -1687,6 +1676,7 @@ api:
     drafts:html: HTML-editor access in editorial-frontend
     drafts:publish: Access to publish a draft article
     drafts:write: Write access to draft-api
+    edlib:superadmin: Admin access to h5p
     frontpage:write: Access to create and edit frontpage-api pages
     images:write: Write access to image-api
     learningpath:admin: Admin access to learningpath-api
