@@ -896,7 +896,6 @@ personal_roles:
           - drafts:html
           - drafts:publish
           - drafts:write
-          - edlib:superadmin
           - frontpage:write
           - images:write
           - learningpath:admin
@@ -913,7 +912,6 @@ personal_roles:
           - drafts:html
           - drafts:publish
           - drafts:write
-          - edlib:superadmin
           - frontpage:write
           - images:write
           - learningpath:admin
@@ -930,7 +928,6 @@ personal_roles:
           - drafts:html
           - drafts:publish
           - drafts:write
-          - edlib:superadmin
           - frontpage:write
           - images:write
           - learningpath:admin
@@ -944,6 +941,19 @@ personal_roles:
         - ***REMOVED***
         - ***REMOVED***
         - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+
+    edlib-admin:
+      description: Collection of permissions for the H5P superadmin role
+      permissions:
+        prod:
+          - edlib:superadmin
+        staging:
+          - edlib:superadmin
+        test:
+          - edlib:superadmin
+      emails:
         - ***REMOVED***
         - ***REMOVED***
 
