@@ -18,3 +18,8 @@ resources:
   limits:
     cpu: "1000m"
     memory: "4Gi"
+
+# Explicitly disable xpack.security.enabled to silence warnings in logs about security not being enabled.
+extraEnvs:
+  - name: "xpack.security.enabled"
+    value: "false"
