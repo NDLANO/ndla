@@ -54,12 +54,6 @@ variable "num_pod_replica_overrides" {
   default     = {}
 }
 
-variable "elasticsearch_instance_types" {
-  type        = map(string)
-  description = "A map component_name -> elasticsearch_instance_type"
-  default     = {}
-}
-
 variable "spot_price" {
   type        = string
   description = ""
@@ -69,12 +63,6 @@ variable "spot_price" {
 variable "additional_kubelet_extra_args" {
   type        = string
   description = "Additional args to send to kubelet. Usually used for adding node label to allow use of spot instance."
-}
-
-variable "keep_old_elasticsearch" {
-  type        = bool
-  description = "Keep old aws elasticsearch domains intact. Useful for migrating to internal elasticsearch instances without downtime."
-  default     = true
 }
 
 variable "env-zone-id-override" {
