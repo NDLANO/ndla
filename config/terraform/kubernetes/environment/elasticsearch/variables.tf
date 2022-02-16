@@ -1,37 +1,10 @@
 variable "env_name" {}
 
-variable "aws_region" {}
-
 variable "component_name" {}
-
-variable "subnet_id" {
-  type        = list(string)
-  description = "VPC Subnet ID for the Elasticsearch domain endpoints to be created in."
-}
-
-variable "security_group_ids" {
-  type        = list(string)
-  description = "List of VPC Security Group IDs to be applied to the Elasticsearch domain endpoints"
-}
-
-variable "instance_type" {
-  description = "Instance type of data nodes in the cluster"
-  type        = string
-  default     = "t2.small.elasticsearch"
-}
 
 variable "instance_count" {
   description = "Number of instances in the cluster"
   default     = 3
-}
-
-variable "volume_size" {
-  description = "The size of EBS volumes attached to data nodes (in GB)"
-  default     = 10
-}
-
-variable "elasticsearch_version" {
-  default = "6.3"
 }
 
 variable "elasticsearch_namespace" {
@@ -42,3 +15,33 @@ variable "helm_repo_name" {
   description = "Helm repo to fetch elasticsearch from."
 }
 
+variable "num-cluster-pods" {
+  description = "Number of pods to spawn in the elasticsearch cluster"
+  type        = number
+  default     = 3
+}
+
+variable "es-java-opts" {
+  description = "Java opts to pass to the JVM, useful for specifying memory limits (Coordinate with resources variable)"
+  type        = string
+  default     = "-Xmx2g -Xms2g"
+}
+
+variable "resources" {
+  description = "Resources dedicated to a node in the cluster"
+  type = object(
+    {
+      requests = object({ cpu = string, memory = string }),
+      limits   = object({ cpu = string, memory = string })
+    }
+  )
+
+  default = {
+    requests = {
+      cpu    = "1"
+      memory = "2.5Gi"
+    }
+
+    limits = null
+  }
+}
