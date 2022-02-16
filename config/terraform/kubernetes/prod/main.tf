@@ -36,7 +36,6 @@ module "prod" {
     article_api_instance_type = "db.t3.small"
   }
 
-  keep_old_elasticsearch = false
   env-zone-id-override   = aws_route53_zone.ndla-no.zone_id
 
   domain_name         = local.domain_name
