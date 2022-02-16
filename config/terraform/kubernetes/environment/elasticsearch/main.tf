@@ -13,11 +13,22 @@ resource "helm_release" "helm-es-7" {
   version = "7.16.2"
 
   values = [
-    file("${path.module}/elasticsearch-values.yaml")
+    file("${path.module}/elasticsearch-values.yaml"),
+    jsonencode({ resources = var.resources })
   ]
 
   set {
     name  = "clusterName"
     value = "${local.domain_name}-7"
+  }
+
+  set {
+    name  = "replicas"
+    value = var.num-cluster-pods
+  }
+
+  set {
+    name  = "esJavaOpts"
+    value = var.es-java-opts
   }
 }

@@ -5,5 +5,16 @@ module "search-api-elasticsearch" {
   component_name          = "search-api"
   elasticsearch_namespace = kubernetes_namespace.elasticsearch-ns.metadata.0.name
   helm_repo_name          = local.helm_repositories.elastic.url
+
+  num-cluster-pods = 5
+
+  resources = {
+    requests = {
+      cpu    = "2"
+      memory = "2.5Gi"
+    }
+    limits = null
+  }
+
 }
 
