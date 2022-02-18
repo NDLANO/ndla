@@ -68,7 +68,7 @@ resource "helm_release" "metrics-server" {
   name       = "metrics-server"
   repository = local.helm_repositories.stable.url
   chart      = "metrics-server"
-  version    = "2.11.2"
+  version    = "2.11.4"
 
   set {
     name  = "args"
