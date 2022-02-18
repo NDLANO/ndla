@@ -163,7 +163,7 @@ module "eks" {
   source  = "terraform-aws-modules/eks/aws"
   version = "17.18.0"
 
-  cluster_version = "1.20"
+  cluster_version = "1.21"
 
   cluster_name    = local.cluster_name
   kubeconfig_name = var.env_name
@@ -219,19 +219,17 @@ module "eks" {
   ]
 }
 
-# TODO: Uncomment on v1.21
-#resource "aws_eks_addon" "kube-proxy-addon" {
-#  cluster_name = local.cluster_name
-#  addon_name   = "kube-proxy"
-#  addon_version = "v1.21.2-eksbuild.2"
-#}
+resource "aws_eks_addon" "kube-proxy-addon" {
+  cluster_name = local.cluster_name
+  addon_name   = "kube-proxy"
+  addon_version = "v1.21.2-eksbuild.2"
+}
 
 resource "aws_eks_addon" "coredns-addon" {
   cluster_name = local.cluster_name
   addon_name   = "coredns"
-  addon_version = "v1.8.3-eksbuild.1"
   resolve_conflicts = "OVERWRITE"
-  # addon_version = "v1.21.2-eksbuild.2" # TODO: This version with v1.21
+  addon_version = "v1.8.4-eksbuild.1"
 }
 
 resource "aws_eks_addon" "vpc-cni-addon" {
