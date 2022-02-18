@@ -90,6 +90,23 @@ locals {
   map_accounts = [
     "784120951859",
   ]
+
+  control_plane_private_subnets = [
+    module.vpc.private_subnets[0],
+    module.vpc.private_subnets[1],
+    module.vpc.private_subnets[2]
+  ]
+  control_plane_public_subnets = [
+    module.vpc.public_subnets[0],
+    module.vpc.public_subnets[1],
+    module.vpc.public_subnets[2]
+  ]
+
+  worker_private_subnets = [
+    module.vpc.private_subnets[3],
+    module.vpc.private_subnets[4],
+    module.vpc.private_subnets[5]
+  ]
 }
 
 // https://github.com/terraform-providers/terraform-provider-aws/issues/5218
@@ -104,16 +121,24 @@ module "vpc" {
   name = local.vpc_name
   cidr = "10.1.0.0/16"
 
-  azs = var.vpc_availabilitie_zones
+  azs = var.vpc_availability_zones
   private_subnets = [
+    // CONTROL PLANE SUBNETS
     "10.1.1.0/24",
     "10.1.2.0/24",
     "10.1.3.0/24",
+
+    // WORKER SUBNETS
+    "10.1.16.0/20",
+    "10.1.32.0/20",
+    "10.1.48.0/20"
   ]
+
   public_subnets = [
+    // CONTROL PLANE SUBNETS
     "10.1.101.0/24",
     "10.1.102.0/24",
-    "10.1.103.0/24",
+    "10.1.103.0/24"
   ]
 
   enable_nat_gateway = true
@@ -124,7 +149,7 @@ module "vpc" {
   tags = {
     Terraform   = "true"
     Environment = var.env_name
-    // See this for an explaination of why we need this tag
+    // See this for an explanation of why we need this tag
     // https://docs.aws.amazon.com/eks/latest/userguide/network_reqs.html
     "kubernetes.io/cluster/${local.cluster_name}" = "shared"
   }
@@ -142,7 +167,7 @@ module "eks" {
 
   cluster_name    = local.cluster_name
   kubeconfig_name = var.env_name
-  subnets         = concat(module.vpc.private_subnets, module.vpc.public_subnets)
+  subnets         = concat(local.control_plane_private_subnets, local.control_plane_public_subnets)
   tags = {
     Environment                                       = var.env_name
     "k8s.io/cluster-autoscaler/enabled"               = "true"
@@ -164,7 +189,7 @@ module "eks" {
       autoscaling_enabled   = true
       protect_from_scale_in = true
       key_name              = aws_key_pair.worker_node_key_pair.key_name
-      subnets               = module.vpc.private_subnets
+      subnets               = local.worker_private_subnets
       kubelet_extra_args = join(" ", [
         "--node-labels=node.kubernetes.io/worker=true",
         "--register-with-taints=node.kubernetes.io/worker=true:PreferNoSchedule,custom/worker-ready=true",
@@ -185,7 +210,7 @@ module "eks" {
       protect_from_scale_in   = true
       key_name                = aws_key_pair.worker_node_key_pair.key_name
       max_spot_price          = var.spot_price
-      subnets                 = module.vpc.private_subnets
+      subnets                 = local.worker_private_subnets
       kubelet_extra_args = join(" ", [
         "--node-labels=node.kubernetes.io/lifecycle=spot,node.kubernetes.io/spot-worker=true,custom/worker-ready=true",
         var.additional_kubelet_extra_args
