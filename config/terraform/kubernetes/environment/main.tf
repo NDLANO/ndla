@@ -219,5 +219,24 @@ module "eks" {
   ]
 }
 
+# TODO: Uncomment on v1.21
+#resource "aws_eks_addon" "kube-proxy-addon" {
+#  cluster_name = local.cluster_name
+#  addon_name   = "kube-proxy"
+#  addon_version = "v1.21.2-eksbuild.2"
+#}
 
+resource "aws_eks_addon" "coredns-addon" {
+  cluster_name = local.cluster_name
+  addon_name   = "coredns"
+  addon_version = "v1.8.3-eksbuild.1"
+  resolve_conflicts = "OVERWRITE"
+  # addon_version = "v1.21.2-eksbuild.2" # TODO: This version with v1.21
+}
 
+resource "aws_eks_addon" "vpc-cni-addon" {
+  cluster_name = local.cluster_name
+  addon_name   = "vpc-cni"
+  addon_version = "v1.10.2-eksbuild.1"
+  resolve_conflicts = "OVERWRITE"
+}
