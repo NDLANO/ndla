@@ -36,7 +36,7 @@ variable "domain_name" {
   description = "Override the automatically created domain name for this environment"
 }
 
-variable "vpc_availabilitie_zones" {
+variable "vpc_availability_zones" {
   type        = list(string)
   description = "Availability zones for the VPC"
   default     = ["eu-west-1a", "eu-west-1b", "eu-west-1c"]

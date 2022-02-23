@@ -4,25 +4,25 @@ resource "helm_release" "spot-rescheduler" {
   repository = local.helm_repositories.stable.url
   chart      = "k8s-spot-rescheduler"
   namespace  = "kube-system"
-  version    = "0.4.4"
+  version    = "0.4.6"
 }
 
 // Gracefully drain nodes when workers receive spot termination warnings
 resource "helm_release" "spot-termination-handler" {
-  name       = "spot-termination-handler"
-  repository = local.helm_repositories.stable.url
-  chart      = "k8s-spot-termination-handler"
+  name       = "node-termination-handler"
+  repository = local.helm_repositories.eks.url
+  chart      = "aws-node-termination-handler"
   namespace  = "kube-system"
-  version    = "1.4.9"
+  version    = "0.17.0"
 }
 
 // Scale cluster nodes automatically
 resource "helm_release" "cluster-autoscaler" {
   name       = "cluster-autoscaler"
   repository = local.helm_repositories.autoscaler.url
-  chart      = "cluster-autoscaler-chart"
+  chart      = "cluster-autoscaler"
   namespace  = "kube-system"
-  version    = "1.0.3"
+  version    = "9.13.1"
 
   values = [
     file("${path.module}/cluster-autoscaler-values.yaml")
@@ -66,9 +66,14 @@ PRI
 
 resource "helm_release" "metrics-server" {
   name       = "metrics-server"
-  repository = local.helm_repositories.stable.url
+  repository = local.helm_repositories.metrics-server.url
   chart      = "metrics-server"
-  version    = "2.11.2"
+  version    = "3.8.1"
+
+  set {
+    name  = "replicas"
+    value = "2"
+  }
 
   set {
     name  = "args"
