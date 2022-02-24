@@ -4,8 +4,6 @@ variable "usernames" {
     "gv",
     "jonnat",
     "bartra",
-    "brd",
-    "aod",
     "hliodden",
     "joncar",
   ]

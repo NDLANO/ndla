@@ -7,11 +7,11 @@ locals {
 
   helm_repositories = {
     stable = {
-      url = "https://kubernetes-charts.storage.googleapis.com"
+      url = "https://charts.helm.sh/stable"
     }
 
     incubator = {
-      url = "https://kubernetes-charts-incubator.storage.googleapis.com"
+      url = "https://charts.helm.sh/incubator"
     }
 
     autoscaler = {
@@ -30,6 +30,15 @@ locals {
       url      = "https://charts.test.api.ndla.no"
       username = local.repo_username
       password = local.repo_password
+    }
+
+    eks = {
+      url = "https://aws.github.io/eks-charts/"
+    }
+
+    metrics-server = {
+      url = "https://kubernetes-sigs.github.io/metrics-server/"
+
     }
   }
 }
