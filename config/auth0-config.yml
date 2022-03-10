@@ -1381,6 +1381,8 @@ personal_roles:
         - ***REMOVED***
         - ***REMOVED***
         - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
 
     keyteq:
       description: Collection of permissions for the Keyteq role
