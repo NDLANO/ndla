@@ -349,7 +349,7 @@ resource "aws_route53_record" "status-ndla-no-CNAME" {
   name    = "status.ndla.no."
   type    = "CNAME"
   ttl     = "3600"
-  records = ["uptime.statuscake.com"]
+  records = ["ndlano.github.io"]
 }
 
 resource "aws_route53_record" "revproxy1-ndla-no-A" {
