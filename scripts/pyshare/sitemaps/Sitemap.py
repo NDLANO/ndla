@@ -43,7 +43,7 @@ class Sitemap:
     def build_sitemaps_index(self):
         root_url = self.__base_url.format("/")
         sitemap_data = self.sitemap_header
-        sitemap_data += self.sitemap_template.format(root_url + "sitemap-utdanningsprogram.txt")
+        sitemap_data += self.sitemap_template.format(root_url + "utdanningsprogram-sitemap.txt")
         if not self.__dry_run:
             self.delete_old_sitemaps()
         self.fetch_subjects()
