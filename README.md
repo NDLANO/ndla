@@ -15,18 +15,18 @@ The scripts follows the [sub pattern from 37 signals](https://github.com/basecam
 Setup docker:
 <details>
     <summary>Linux</summary>
-    Følg den vanlige setup guiden på https://docs.docker.com/install/
+    Follow the regular install guide at https://docs.docker.com/install/
 </details>
 
 <details>
     <summary>MacOS</summary>
-    For å slippe å betale for docker-desktop lisenser så går vi for en litt "vanskeligere løsning" som fortsatt ikke er så veldig vanskelig.
-    Installer podman og docker-cli'et med:
+    To avoid paying for docker-desktop licenses we recommend using "podman" as a virtual machine manager.
+    Install podman and the docker-cli with:
     ```
     brew install podman docker
     ```
     
-    Etter dette er installert så må man få podman til å sette opp en vm. Vi trenger rot-tilgang i noen av containerene så kommandoen kan se sånn ca sånn her ut: 
+    After the install finishes you can tell podman to initialize a virtual machine. We need root-access in some of our containers so the commands can look something like this:
     ```
     podman machine init --cpus 4 --memory 8192 --rootful --now
     ```
@@ -34,8 +34,8 @@ Setup docker:
 
 <details>
     <summary>Windows</summary>
-    På windows så anbefaler vi å bruke WSL2 og følge den vanlige installasjonsguiden for linux.
-    Og evt bruke `DOCKER_HOST` miljøvariablen til å linke windows docker-cli'et mot wsl vm'en.
+    For windows we recommend to use WSL2 and follow the regular install guide for linux.
+    You can point the windows-cli to the WSL virtual machine with the `DOCKER_HOST` environment variable if you need it to work.
 </details>
 
 
