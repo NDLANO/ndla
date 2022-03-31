@@ -13,7 +13,31 @@ The scripts follows the [sub pattern from 37 signals](https://github.com/basecam
 ### Setup docker
 
 Setup docker:
-https://docs.docker.com/install/
+<details>
+    <summary>Linux</summary>
+    Følg den vanlige setup guiden på https://docs.docker.com/install/
+</details>
+
+<details>
+    <summary>MacOS</summary>
+    For å slippe å betale for docker-desktop lisenser så går vi for en litt "vanskeligere løsning" som fortsatt ikke er så veldig vanskelig.
+    Installer podman og docker-cli'et med:
+    ```
+    brew install podman docker
+    ```
+    
+    Etter dette er installert så må man få podman til å sette opp en vm. Vi trenger rot-tilgang i noen av containerene så kommandoen kan se sånn ca sånn her ut: 
+    ```
+    podman machine init --cpus 4 --memory 8192 --rootful --now
+    ```
+</details>
+
+<details>
+    <summary>Windows</summary>
+    På windows så anbefaler vi å bruke WSL2 og følge den vanlige installasjonsguiden for linux.
+    Og evt bruke `DOCKER_HOST` miljøvariablen til å linke windows docker-cli'et mot wsl vm'en.
+</details>
+
 
 And docker-compose (Only required for deploying natively):
 https://docs.docker.com/compose/install/
