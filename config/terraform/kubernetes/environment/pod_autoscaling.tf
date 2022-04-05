@@ -142,11 +142,3 @@ module "taxonomy-api-autoscaler" {
   target_memory_avg_val = "1200Mi"
   replica_override_map  = var.num_pod_replica_overrides
 }
-
-module "taxonomy-metadata-autoscaler" {
-  source                = "./pod_autoscaler"
-  service_name          = "taxonomy-metadata"
-  target_cpu_util       = "50"
-  target_memory_avg_val = "800Mi"
-  replica_override_map  = var.num_pod_replica_overrides
-}
