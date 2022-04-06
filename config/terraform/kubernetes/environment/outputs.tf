@@ -81,7 +81,6 @@ output "postgres_configs" {
     "frontpage-api"     = module.frontpage-api-postgres.database-details
     "concept-api"       = module.concept-api-postgres.database-details
     "taxonomy-api"      = module.taxonomy-api-postgres.database-details
-    "taxonomy-metadata" = module.taxonomy-metadata-postgres.database-details
   }
 }
 
