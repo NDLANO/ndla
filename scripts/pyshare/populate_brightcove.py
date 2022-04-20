@@ -41,7 +41,7 @@ def _all_registered_files_for_video(s3, file_name):
     """
     registered_files = []
     try:
-        video_id, _, _ = re.split('[/.]', file_name)
+        video_id, _, _ = re.split('[/.|_]', file_name)
         files = s3.list_objects(f'{videotext_prefix}/{video_id}')
         for file in files:
             registered_files.append(file.get('Key'))
@@ -92,7 +92,7 @@ def _create_and_patch_text_tracks(files):
     text_tracks = []
     current_id = ''
     for file in files:
-        prefix, video_id, srclang, file_ending = re.split('[/.]', file)
+        prefix, video_id, srclang, file_ending = re.split('[/.|_]', file)
         if current_id != video_id:
             if current_id != '':
                 _patch_brightcove(current_id, text_tracks)
