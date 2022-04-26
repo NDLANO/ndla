@@ -12,7 +12,7 @@ from .ndla_utils import warning_message, info_message, error_message
 from .s3 import S3
 
 videotext_prefix = 'videotekster'
-languages = {'nb-NO': 'Bokmål', 'nn-NO': 'Nynorsk', 'sma-NO': 'Samisk', 'de-DE': 'Deutsch', 'en': 'English'}
+languages = {'nb-NO': 'Bokmål', 'nn-NO': 'Nynorsk', 'sma-NO': 'Samisk', 'de-DE': 'Deutsch', 'en': 'English', 'ukr': 'Ukrainian'}
 
 
 def _upload_file_to_s3_bucket(s3, directory, file_name):
