@@ -20,16 +20,14 @@ Setup docker:
 
 <details>
     <summary>MacOS</summary>
-    To avoid paying for docker-desktop licenses we recommend using "podman" as a virtual machine manager.
-    Install podman and the docker-cli with:
+    To avoid paying for docker-desktop licenses we recommend using "rancher" as a virtual machine manager.
+    Install rancher and the docker-cli with:
     ```
-    brew install podman docker
+    brew install --cask rancher
+    brew install docker
     ```
     
-    After the install finishes you can tell podman to initialize a virtual machine. We need root-access in some of our containers so the commands can look something like this:
-    ```
-    podman machine init --cpus 4 --memory 8192 --rootful --now
-    ```
+    Open the "Rancher Desktop" program and use the `dockerd` runtime (Others may also work, but `dockerd` is tested).
 </details>
 
 <details>
