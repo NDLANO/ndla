@@ -2,6 +2,8 @@
 # coding:utf-8
 import os
 import argparse
+from typing import Optional, List, Dict
+
 from fabric import Connection
 from zipfile import ZipFile
 import subprocess
@@ -41,20 +43,6 @@ from .ndla_utils import \
     get_selection
 
 
-def _deploy_migration_api(component_info):
-    user_at_host = "%s@%s" % (settings.migration_user, settings.migration_host)
-    remote_release_path = "%s/%s" % (settings.migration_releases_directory, component_info.tag)
-
-    with Connection(user_at_host) as c:
-        with c.cd(remote_release_path):
-            release_id = c.run("basename $(pwd -P)").stdout.strip()
-            c.run("docker load -i %s" % ("image.tar.gz",))
-            c.run("docker rm -f migration-api")
-            c.run("TAG=%s docker-compose -f ./docker-compose.yml up -d" % release_id)
-
-    milestone_message("Successfully deployed migration-api:%s" % release_id)
-
-
 def get_helm_chart_version(env, component_name, version_str):
     versions = []
     for version_ent in Helm(env, verbose=False).list_releases(component_name):
@@ -82,7 +70,7 @@ def _validate_branch(component_info):
             fail_with_message("Canceled by user...")
 
 
-def _deploy_to_server(component_info, skip_pact_verification, timeout):
+def _deploy_to_server(component_info, skip_pact_verification, timeout, values):
     if not environment_is_correctly_set_up():
         error_message("Environment is not correctly set up. Cant deploy")
         return
@@ -115,8 +103,11 @@ def _deploy_to_server(component_info, skip_pact_verification, timeout):
                 "Component {} is not a pacticipant, so pact verification is skipped! :)".format(
                     component_info.component_name))
 
-    chart_version = get_helm_chart_version(component_info.environment, component_info.component_name,
-                                           component_info.tag)
+    chart_version = get_helm_chart_version(
+        component_info.environment,
+        component_info.component_name,
+        component_info.tag
+    )
 
     repoless = get_repoless_component(component_info.component_name)
     if repoless and repoless.pre_deploy_function:
@@ -124,10 +115,11 @@ def _deploy_to_server(component_info, skip_pact_verification, timeout):
         repoless.pre_deploy_function(component_info.environment)
 
     helm = Helm(component_info.environment, verbose=False)
+
     if helm.component_is_deployed(component_info.component_name):
-        helm.upgrade(component_info, chart_version, timeout=timeout)
+        helm.upgrade(component_info, chart_version, timeout=timeout, values=values)
     else:
-        helm.install(component_info, chart_version, timeout=timeout)
+        helm.install(component_info, chart_version, timeout=timeout, values=values)
 
     if component_info.is_production_env():
         send_ndla_slack_message(component_info)
@@ -137,7 +129,7 @@ def _deploy_to_server(component_info, skip_pact_verification, timeout):
 
 def _build_snapshot_component(component_info):
     with cd(component_info.build_directory):
-        subprocess.call(component_info.build_command)
+        subprocess.call(component_info.build_command())
 
     tag_key = "%s_TAG" % component_info.component_name.upper().replace("-", "_")
     return {tag_key: component_info.tag}
@@ -266,17 +258,32 @@ def send_ndla_slack_message(component_info):
             "Failed to publish results to slack: response ({}) body was '{}'".format(resp.status_code, resp.text))
 
 
-def deploy(component_info, skip_pact_verification=False, timeout="5m0s"):
+def deploy(component_info, skip_pact_verification=False, timeout="5m0s", values={}):
     component_info.verify_for_deployment()
     milestone_message(
         "Deploying {}:{} to {}".format(component_info.component_name, component_info.tag, component_info.environment))
 
     if component_info.is_local_env():
         _deploy_to_local(component_info)
-    elif component_info.component_name == "migration-api":
-        _deploy_migration_api(component_info)
     else:
-        _deploy_to_server(component_info, skip_pact_verification, timeout)
+        _deploy_to_server(component_info, skip_pact_verification, timeout, values)
+
+
+def get_values(extra_env: Optional[List[str]]) -> Dict[str, str]:
+    if not extra_env:
+        return {}
+
+    d: Dict[str, str] = {}
+    for idx, key_and_value in enumerate(extra_env):
+        split = key_and_value.split('=')
+        if len(split) != 2:
+            warning_message(f"'{key_and_value}' format is incorrect, it should be '--extra-env KEY=VALUE'")
+            continue
+        key, value = split
+        d[f'extraEnvs[{idx}].name'] = key
+        d[f'extraEnvs[{idx}].value'] = value
+
+    return d
 
 
 def main(main_args):
@@ -308,6 +315,7 @@ def main(main_args):
                             "-t",
                             help="Timeout before rollback if atomic upgrade not finished, defaults to: 5m0s",
                             default="5m0s")
+        parser.add_argument("--extra-env", "-e", help="Extra environment variable to add to deployment", action="append")
         return parser.parse_args(args)
 
     if '--complete' in main_args:
@@ -316,7 +324,14 @@ def main(main_args):
         check_deploy_branch()
         args = parse_args(main_args[1:])
         args.component = get_component_in_current_dir() if args.component is None else args.component
-        deploy(ComponentInfo(args.environment, args.component, args.tag), not args.do_pact_verification, timeout=args.timeout)
+        values = get_values(args.extra_env)
+
+        deploy(
+            ComponentInfo(args.environment, args.component, args.tag),
+            not args.do_pact_verification,
+            timeout=args.timeout,
+            values=values
+        )
 
 
 if __name__ == '__main__':

@@ -1,0 +1,12 @@
+updateStrategy: "OnDelete"
+
+image: "950645517739.dkr.ecr.eu-central-1.amazonaws.com/ndla/search-engine"
+imageTag: "9062bdb"
+
+persistence:
+  enabled: false
+
+# Explicitly disable xpack.security.enabled to silence warnings in logs about security not being enabled.
+extraEnvs:
+  - name: "xpack.security.enabled"
+    value: "false"

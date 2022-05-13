@@ -16,13 +16,16 @@ clients:
     description: Personal authentication
     app_type: spa
     token_endpoint_auth_method: none
-    jwt_lifetime_seconds: 3600
+    # TODO: Lower this once we sort out rate-limited management api on login
+    jwt_lifetime_seconds: 14400
     jwt_alg: RS256
     grant_types:
       - implicit
+      - authorization_code
 
     callbacks:
       prod:
+        - https://api.h5p.ndla.no/admin/login/callback
         - https://api.ndla.no/static/oauth2-redirect.html
         - https://ed.ndla.no/login/silent-callback
         - https://ed.ndla.no/login/success
@@ -32,23 +35,8 @@ clients:
         - https://stier.api.ndla.no/login/success
         - https://stier.ndla.no/login/silent-callback
         - https://stier.ndla.no/login/success
-
-        # ff environment
-        - https://api.ff.ndla.no/static/oauth2-redirect.html
-        - https://ed.ff.api.ndla.no/login/silent-callback
-        - https://ed.ff.api.ndla.no/login/success
-        - https://ed.ff.ndla.no/login/silent-callback
-        - https://ed.ff.ndla.no/login/success
-        - https://ff.api.ndla.no/static/oauth2-redirect.html
-        - https://learningpath-frontend.ff.api.ndla.no/login/silent-callback
-        - https://learningpath-frontend.ff.api.ndla.no/login/success
-        - https://learningpath-frontend.ff.ndla.no/login/silent-callback
-        - https://learningpath-frontend.ff.ndla.no/login/success
-        - https://stier.ff.api.ndla.no/login/silent-callback
-        - https://stier.ff.api.ndla.no/login/success
-        - https://stier.ff.ndla.no/login/silent-callback
-        - https://stier.ff.ndla.no/login/success
       staging:
+        - https://api.h5p-staging.ndla.no/admin/login/callback
         - https://api.staging.ndla.no/static/oauth2-redirect.html
         - https://ed.staging.api.ndla.no/login/silent-callback
         - https://ed.staging.api.ndla.no/login/success
@@ -68,10 +56,13 @@ clients:
         - https://stier.staging.ndla.no/login/silent-callback
         - https://stier.staging.ndla.no/login/success
       test:
+        - https://api.h5p-test.ndla.no/admin/login/callback
         - http://localhost/
         - http://localhost/static/oauth2-redirect.html
         - http://localhost:3000/login/silent-callback
         - http://localhost:3000/login/success
+        - http://localhost:30007/login/silent-callback
+        - http://localhost:30007/login/success
         - http://localhost:30019/login/silent-callback
         - http://localhost:30019/login/success
         - https://*.ndla.sh/login/silent-callback
@@ -97,6 +88,7 @@ clients:
     allowed_web_origins:
       prod:
         - https://*.ndla.sh
+        - https://api.h5p.ndla.no
         - https://api.ndla.no
         - https://ed.api.ndla.no
         - https://ed.ndla.no
@@ -104,19 +96,9 @@ clients:
         - https://learningpath-frontend.api.ndla.no
         - https://stier.api.ndla.no
         - https://stier.ndla.no
-
-        # ff environment
-        - https://api.ff.ndla.no
-        - https://ed.ff.api.ndla.no
-        - https://ed.ff.ndla.no
-        - https://ff.api.ndla.no
-        - https://ff.ndla.no
-        - https://stier.ff.api.ndla.no
-        - https://stier.ff.ndla.no
-        - https://learningpath-frontend.ff.api.ndla.no
-        - https://learningpath-frontend.ff.ndla.no
       staging:
         - https://*.ndla.sh
+        - https://api.h5p-staging.ndla.no
         - https://api.staging.ndla.no
         - https://ed.staging.api.ndla.no
         - https://ed.staging.ndla.no
@@ -131,6 +113,7 @@ clients:
         - http://localhost
         - http://localhost:3000
         - https://*.ndla.sh
+        - https://api.h5p-test.ndla.no
         - https://api.test.ndla.no
         - https://ed.test.api.ndla.no
         - https://ed.test.ndla.no
@@ -144,6 +127,7 @@ clients:
 
     allowed_logout_urls:
       prod:
+        - https://api.h5p.ndla.no/admin/logout/callback
         - https://api.ndla.no
         - https://ed.ndla.no/
         - https://ed.ndla.no/login
@@ -153,22 +137,8 @@ clients:
         - https://learningpath-frontend.api.ndla.no/login
         - https://stier.ndla.no/
         - https://stier.ndla.no/login
-
-        # ff environment
-        - https://api.ff.ndla.no
-        - https://ed.ff.api.ndla.no/
-        - https://ed.ff.api.ndla.no/login
-        - https://ed.ff.ndla.no/
-        - https://ed.ff.ndla.no/login
-        - https://editorial-frontend.ff.api.ndla.no/
-        - https://editorial-frontend.ff.api.ndla.no/login
-        - https://ff.api.ndla.no/
-        - https://ff.api.ndla.no/login
-        - https://stier.ff.api.ndla.no/
-        - https://stier.ff.api.ndla.no/login
-        - https://stier.ff.ndla.no/
-        - https://stier.ff.ndla.no/login
       staging:
+        - https://api.h5p-staging.ndla.no/admin/logout/callback
         - https://api.staging.ndla.no
         - https://ed.staging.api.ndla.no/
         - https://ed.staging.api.ndla.no/login
@@ -196,6 +166,7 @@ clients:
         - http://localhost:30019/
         - http://localhost:30019/login
         - https://*.ndla.sh/
+        - https://api.h5p-test.ndla.no/admin/logout/callback
         - https://api.test.ndla.no
         - https://ed.test.api.ndla.no/
         - https://ed.test.api.ndla.no/login
@@ -217,7 +188,7 @@ clients:
         - https://test.api.ndla.no/login
 
   management_client:
-    # If this client gets deleted your in for a catch22, since it's this client the script is using to gain access, and it cannot create it's own client.
+    # If this client gets deleted you're in for a catch22, since it's this client the script is using to gain access, and it cannot create it's own client.
     # Thus, in that case you have to create it manually with the correct grants, and update the client_id and secret in the appropriate place.
     name: management_client
     description: Admin access
@@ -239,6 +210,14 @@ clients:
             - update:clients
             - delete:clients
             - create:clients
+            - read:client_keys
+            - update:client_keys
+            - delete:client_keys
+            - create:client_keys
+            - read:connections
+            - update:connections
+            - delete:connections
+            - create:connections
             - read:resource_servers
             - update:resource_servers
             - delete:resource_servers
@@ -247,6 +226,51 @@ clients:
             - update:rules
             - delete:rules
             - create:rules
+            - read:hooks
+            - update:hooks
+            - delete:hooks
+            - create:hooks
+            - read:rules_configs
+            - update:rules_configs
+            - delete:rules_configs
+            - read:actions
+            - update:actions
+            - delete:actions
+            - create:actions
+            - read:email_provider
+            - update:email_provider
+            - delete:email_provider
+            - create:email_provider
+            - read:tenant_settings
+            - update:tenant_settings
+            - read:grants
+            - delete:grants
+            - read:guardian_factors
+            - update:guardian_factors
+            - read:mfa_policies
+            - update:mfa_policies
+            - read:email_templates
+            - create:email_templates
+            - update:email_templates
+            - read:roles
+            - update:roles
+            - delete:roles
+            - create:roles
+            - read:prompts
+            - update:prompts
+            - read:branding
+            - update:branding
+            - read:organizations
+            - update:organizations
+            - create:organizations
+            - delete:organizations
+            - create:organization_connections
+            - read:organization_connections
+            - update:organization_connections
+            - delete:organization_connections
+            - read:users
+            - update:users
+            - delete:role_members
       staging:
         - grant_api: https://ndla-staging.eu.auth0.com/api/v2/
           scope:
@@ -258,6 +282,14 @@ clients:
             - update:clients
             - delete:clients
             - create:clients
+            - read:client_keys
+            - update:client_keys
+            - delete:client_keys
+            - create:client_keys
+            - read:connections
+            - update:connections
+            - delete:connections
+            - create:connections
             - read:resource_servers
             - update:resource_servers
             - delete:resource_servers
@@ -266,6 +298,51 @@ clients:
             - update:rules
             - delete:rules
             - create:rules
+            - read:hooks
+            - update:hooks
+            - delete:hooks
+            - create:hooks
+            - read:rules_configs
+            - update:rules_configs
+            - delete:rules_configs
+            - read:actions
+            - update:actions
+            - delete:actions
+            - create:actions
+            - read:email_provider
+            - update:email_provider
+            - delete:email_provider
+            - create:email_provider
+            - read:tenant_settings
+            - update:tenant_settings
+            - read:grants
+            - delete:grants
+            - read:guardian_factors
+            - update:guardian_factors
+            - read:mfa_policies
+            - update:mfa_policies
+            - read:email_templates
+            - create:email_templates
+            - update:email_templates
+            - read:roles
+            - update:roles
+            - delete:roles
+            - create:roles
+            - read:prompts
+            - update:prompts
+            - read:branding
+            - update:branding
+            - read:organizations
+            - update:organizations
+            - create:organizations
+            - delete:organizations
+            - create:organization_connections
+            - read:organization_connections
+            - update:organization_connections
+            - delete:organization_connections
+            - read:users
+            - update:users
+            - delete:role_members
       test:
         - grant_api: https://ndla-test.eu.auth0.com/api/v2/
           scope:
@@ -277,6 +354,14 @@ clients:
             - update:clients
             - delete:clients
             - create:clients
+            - read:client_keys
+            - update:client_keys
+            - delete:client_keys
+            - create:client_keys
+            - read:connections
+            - update:connections
+            - delete:connections
+            - create:connections
             - read:resource_servers
             - update:resource_servers
             - delete:resource_servers
@@ -285,6 +370,51 @@ clients:
             - update:rules
             - delete:rules
             - create:rules
+            - read:hooks
+            - update:hooks
+            - delete:hooks
+            - create:hooks
+            - read:rules_configs
+            - update:rules_configs
+            - delete:rules_configs
+            - read:actions
+            - update:actions
+            - delete:actions
+            - create:actions
+            - read:email_provider
+            - update:email_provider
+            - delete:email_provider
+            - create:email_provider
+            - read:tenant_settings
+            - update:tenant_settings
+            - read:grants
+            - delete:grants
+            - read:guardian_factors
+            - update:guardian_factors
+            - read:mfa_policies
+            - update:mfa_policies
+            - read:email_templates
+            - create:email_templates
+            - update:email_templates
+            - read:roles
+            - update:roles
+            - delete:roles
+            - create:roles
+            - read:prompts
+            - update:prompts
+            - read:branding
+            - update:branding
+            - read:organizations
+            - update:organizations
+            - create:organizations
+            - delete:organizations
+            - create:organization_connections
+            - read:organization_connections
+            - update:organization_connections
+            - delete:organization_connections
+            - read:users
+            - update:users
+            - delete:role_members
 
   test-client:
     name: test-client
@@ -301,35 +431,35 @@ clients:
       staging:
         - grant_api: ndla_system
           scope:
-            - images:write
-            - audio:write
-            - articles:write
             - articles:publish
+            - articles:write
+            - audio:write
             - concept:write
-            - drafts:write
-            - drafts:publish
             - drafts:admin
-            - taxonomy:write
-            - taxonomy:admin
+            - drafts:publish
+            - drafts:write
+            - images:write
             - learningpath:admin
-            - learningpath:write
             - learningpath:publish
+            - learningpath:write
+            - taxonomy:admin
+            - taxonomy:write
       test:
         - grant_api: ndla_system
           scope:
-            - images:write
-            - audio:write
-            - articles:write
             - articles:publish
+            - articles:write
+            - audio:write
             - concept:write
-            - drafts:write
-            - drafts:publish
             - drafts:admin
-            - taxonomy:write
-            - taxonomy:admin
+            - drafts:publish
+            - drafts:write
+            - images:write
             - learningpath:admin
-            - learningpath:write
             - learningpath:publish
+            - learningpath:write
+            - taxonomy:admin
+            - taxonomy:write
         - grant_api: https://ndla-test.eu.auth0.com/api/v2/
           scope:
             - read:users
@@ -347,51 +477,51 @@ clients:
       prod:
         - grant_api: ndla_system
           scope:
-            - images:write
-            - audio:write
-            - articles:write
             - articles:publish
+            - articles:write
+            - audio:write
             - concept:write
-            - drafts:write
-            - drafts:publish
             - drafts:admin
-            - taxonomy:write
-            - taxonomy:admin
+            - drafts:publish
+            - drafts:write
+            - images:write
             - learningpath:admin
             - learningpath:publish
             - learningpath:write
+            - taxonomy:admin
+            - taxonomy:write
       staging:
         - grant_api: ndla_system
           scope:
-            - images:write
-            - audio:write
-            - articles:write
             - articles:publish
+            - articles:write
+            - audio:write
             - concept:write
-            - drafts:write
-            - drafts:publish
             - drafts:admin
-            - taxonomy:write
-            - taxonomy:admin
+            - drafts:publish
+            - drafts:write
+            - images:write
             - learningpath:admin
             - learningpath:publish
             - learningpath:write
+            - taxonomy:admin
+            - taxonomy:write
       test:
         - grant_api: ndla_system
           scope:
-            - images:write
-            - audio:write
-            - articles:write
             - articles:publish
+            - articles:write
+            - audio:write
             - concept:write
-            - drafts:write
-            - drafts:publish
             - drafts:admin
-            - taxonomy:write
-            - taxonomy:admin
+            - drafts:publish
+            - drafts:write
+            - images:write
             - learningpath:admin
             - learningpath:publish
             - learningpath:write
+            - taxonomy:admin
+            - taxonomy:write
 
   frontpage-import-validation:
     name: frontpage-import-validation
@@ -419,32 +549,32 @@ clients:
       prod:
         - grant_api: ndla_system
           scope:
-            - articles:write
             - articles:publish
+            - articles:write
             - concept:write
-            - drafts:write
-            - drafts:publish
             - drafts:admin
+            - drafts:publish
+            - drafts:write
             - taxonomy:write
       staging:
         - grant_api: ndla_system
           scope:
-            - articles:write
             - articles:publish
+            - articles:write
             - concept:write
-            - drafts:write
-            - drafts:publish
             - drafts:admin
+            - drafts:publish
+            - drafts:write
             - taxonomy:write
       test:
         - grant_api: ndla_system
           scope:
-            - articles:write
             - articles:publish
+            - articles:write
             - concept:write
-            - drafts:write
-            - drafts:publish
             - drafts:admin
+            - drafts:publish
+            - drafts:write
             - taxonomy:write
 
   editorial-frontend:
@@ -599,17 +729,18 @@ clients:
       test:
         - grant_api: ndla_system
           scope:
-            - taxonomy:write
-            - taxonomy:admin
             - articles:write
             - concept:write
-            - drafts:write
+            - drafts:admin
             - drafts:html
             - drafts:publish
-            - drafts:admin
+            - drafts:write
+            - taxonomy:admin
+            - taxonomy:write
     allowed_cors_origins:
       - http://localhost:6006
-      - https://designmanual.ndla.sh
+      - https://*.ndla.sh
+      - https://designmanual.ndla.no
 
   ndla-frontend:
     name: ndla-frontend
@@ -656,19 +787,19 @@ clients:
       staging:
         - grant_api: ndla_system
           scope:
-            - images:write
             - audio:write
-            - drafts:write
-            - drafts:publish
             - drafts:admin
+            - drafts:publish
+            - drafts:write
+            - images:write
       test:
         - grant_api: ndla_system
           scope:
-            - images:write
             - audio:write
-            - drafts:write
-            - drafts:publish
             - drafts:admin
+            - drafts:publish
+            - drafts:write
+            - images:write
 
   tv2:
     name: tv2
@@ -735,597 +866,678 @@ clients:
       - 'client_credentials'
     callbacks:
       test:
-        - "https://edndla.zendesk.com/access/saml"
+        - 'https://edndla.zendesk.com/access/saml'
       staging:
-        - "https://edndla.zendesk.com/access/saml"
+        - 'https://edndla.zendesk.com/access/saml'
       prod:
-        - "https://edndla.zendesk.com/access/saml"
+        - 'https://edndla.zendesk.com/access/saml'
     addons:
       zendesk:
         accountName: edndla
-
 
 available_environments:
   # The environments which are allowed in roles, and thus the list of environments a role without environment suffix are "exploded" to
   - test
   - staging
-  - ff
   - prod
 
 personal_roles:
-  admins:
-    roles:
-      prod:
-        - images:write
-        - audio:write
-        - concept:admin
-        - concept:write
-        - drafts:write
-        - drafts:html
-        - drafts:publish
-        - drafts:admin
-        - learningpath:admin
-        - learningpath:publish
-        - learningpath:write
-        - taxonomy:write
-        - taxonomy:admin
-        - articles:write
-      staging:
-        - images:write
-        - audio:write
-        - concept:admin
-        - concept:write
-        - drafts:write
-        - drafts:html
-        - drafts:publish
-        - drafts:admin
-        - learningpath:admin
-        - learningpath:publish
-        - learningpath:write
-        - taxonomy:write
-        - taxonomy:admin
-        - articles:write
-      test:
-        - images:write
-        - audio:write
-        - concept:admin
-        - concept:write
-        - drafts:write
-        - drafts:html
-        - drafts:publish
-        - drafts:admin
-        - learningpath:admin
-        - learningpath:publish
-        - learningpath:write
-        - taxonomy:write
-        - taxonomy:admin
-        - articles:write
-    emails:
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
+  api_identifier: ndla_system
+  roles:
+    admins:
+      description: Collection of permissions for the Admin role
+      permissions:
+        prod:
+          - articles:write
+          - audio:write
+          - concept:admin
+          - concept:write
+          - drafts:admin
+          - drafts:html
+          - drafts:publish
+          - drafts:write
+          - frontpage:write
+          - images:write
+          - learningpath:admin
+          - learningpath:publish
+          - learningpath:write
+          - taxonomy:admin
+          - taxonomy:write
+        staging:
+          - articles:write
+          - audio:write
+          - concept:admin
+          - concept:write
+          - drafts:admin
+          - drafts:html
+          - drafts:publish
+          - drafts:write
+          - frontpage:write
+          - images:write
+          - learningpath:admin
+          - learningpath:publish
+          - learningpath:write
+          - taxonomy:admin
+          - taxonomy:write
+        test:
+          - articles:write
+          - audio:write
+          - concept:admin
+          - concept:write
+          - drafts:admin
+          - drafts:html
+          - drafts:publish
+          - drafts:write
+          - frontpage:write
+          - images:write
+          - learningpath:admin
+          - learningpath:publish
+          - learningpath:write
+          - taxonomy:admin
+          - taxonomy:write
+      emails:
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
 
-  publishers:
-    roles:
-      prod:
-        - images:write
-        - audio:write
-        - concept:write
-        - concept:admin
-        - drafts:write
-        - drafts:html
-        - drafts:publish
-        - drafts:admin
-        - learningpath:admin
-        - learningpath:publish
-        - learningpath:write
-        - taxonomy:write
-        - taxonomy:admin
-        - articles:write
-      staging:
-        - images:write
-        - audio:write
-        - concept:write
-        - concept:admin
-        - drafts:write
-        - drafts:html
-        - drafts:publish
-        - drafts:admin
-        - learningpath:admin
-        - learningpath:publish
-        - learningpath:write
-        - taxonomy:write
-        - taxonomy:admin
-        - articles:write
-      test:
-        - images:write
-        - audio:write
-        - concept:write
-        - concept:admin
-        - drafts:write
-        - drafts:html
-        - drafts:publish
-        - drafts:admin
-        - learningpath:admin
-        - learningpath:publish
-        - learningpath:write
-        - taxonomy:write
-        - taxonomy:admin
-        - articles:write
-    emails:
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
+    edlib-admin:
+      description: Collection of permissions for the H5P superadmin role
+      permissions:
+        prod:
+          - edlib:superadmin
+        staging:
+          - edlib:superadmin
+        test:
+          - edlib:superadmin
+      emails:
+        - ***REMOVED***
+        - ***REMOVED***
 
-  advisers:
-    roles:
-      prod:
-        - images:write
-        - audio:write
-        - concept:write
-        - drafts:html
-        - drafts:write
-        - articles:write
-        - taxonomy:write
-        - taxonomy:admin
-        - learningpath:write
-        - learningpath:admin
-      staging:
-        - images:write
-        - audio:write
-        - concept:write
-        - drafts:admin
-        - drafts:html
-        - drafts:publish
-        - drafts:write
-        - articles:write
-        - taxonomy:write
-        - taxonomy:admin
-        - learningpath:write
-        - learningpath:admin
-      test:
-        - images:write
-        - audio:write
-        - concept:write
-        - drafts:admin
-        - drafts:html
-        - drafts:publish
-        - drafts:write
-        - articles:write
-        - taxonomy:write
-        - taxonomy:admin
-        - learningpath:write
-        - learningpath:admin
-    emails:
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
+    publishers:
+      description: Collection of permissions for the Publisher role
+      permissions:
+        prod:
+          - articles:write
+          - audio:write
+          - concept:admin
+          - concept:write
+          - drafts:admin
+          - drafts:html
+          - drafts:publish
+          - drafts:write
+          - frontpage:write
+          - images:write
+          - learningpath:admin
+          - learningpath:publish
+          - learningpath:write
+          - taxonomy:admin
+          - taxonomy:write
+        staging:
+          - articles:write
+          - audio:write
+          - concept:admin
+          - concept:write
+          - drafts:admin
+          - drafts:html
+          - drafts:publish
+          - drafts:write
+          - frontpage:write
+          - images:write
+          - learningpath:admin
+          - learningpath:publish
+          - learningpath:write
+          - taxonomy:admin
+          - taxonomy:write
+        test:
+          - articles:write
+          - audio:write
+          - concept:admin
+          - concept:write
+          - drafts:admin
+          - drafts:html
+          - drafts:publish
+          - drafts:write
+          - frontpage:write
+          - images:write
+          - learningpath:admin
+          - learningpath:publish
+          - learningpath:write
+          - taxonomy:admin
+          - taxonomy:write
+      emails:
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
 
-  editors:
-    roles:
-      prod:
-        - images:write
-        - audio:write
-        - drafts:write
-        - articles:write
-        - concept:write
-        - learningpath:write
-        - taxonomy:write
-      staging:
-        - images:write
-        - audio:write
-        - concept:write
-        - drafts:write
-        - learningpath:write
-        - taxonomy:write
-      test:
-        - images:write
-        - audio:write
-        - concept:write
-        - drafts:write
-        - learningpath:write
-        - taxonomy:write
-    emails:
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
+    advisers:
+      description: Collection of permissions for the Adviser role
+      permissions:
+        prod:
+          - articles:write
+          - audio:write
+          - concept:write
+          - drafts:html
+          - drafts:write
+          - frontpage:write
+          - images:write
+          - learningpath:admin
+          - learningpath:write
+          - taxonomy:admin
+          - taxonomy:write
+        staging:
+          - articles:write
+          - audio:write
+          - concept:write
+          - drafts:admin
+          - drafts:html
+          - drafts:publish
+          - drafts:write
+          - frontpage:write
+          - images:write
+          - learningpath:admin
+          - learningpath:write
+          - taxonomy:admin
+          - taxonomy:write
+        test:
+          - articles:write
+          - audio:write
+          - concept:write
+          - drafts:admin
+          - drafts:html
+          - drafts:publish
+          - drafts:write
+          - frontpage:write
+          - images:write
+          - learningpath:admin
+          - learningpath:write
+          - taxonomy:admin
+          - taxonomy:write
+      emails:
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
 
-  knowit:
-    roles:
-      prod:
-        - drafts:write
-        - drafts:html
-        - articles:write
-        - taxonomy:write
-        - taxonomy:admin
-      staging:
-        - images:write
-        - audio:write
-        - articles:write
-        - concept:write
-        - concept:admin
-        - drafts:write
-        - drafts:html
-        - drafts:publish
-        - drafts:admin
-        - learningpath:admin
-        - learningpath:publish
-        - learningpath:write
-        - taxonomy:write
-        - taxonomy:admin
-      test:
-        - images:write
-        - audio:write
-        - articles:write
-        - concept:write
-        - concept:admin
-        - drafts:write
-        - drafts:html
-        - drafts:publish
-        - drafts:admin
-        - learningpath:admin
-        - learningpath:publish
-        - learningpath:write
-        - taxonomy:write
-        - taxonomy:admin
-    emails:
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
+    editors:
+      description: Collection of permissions for the Editor role
+      permissions:
+        prod:
+          - articles:write
+          - audio:write
+          - concept:write
+          - drafts:write
+          - frontpage:write
+          - images:write
+          - learningpath:write
+          - taxonomy:write
+        staging:
+          - audio:write
+          - concept:write
+          - drafts:write
+          - frontpage:write
+          - images:write
+          - learningpath:write
+          - taxonomy:write
+        test:
+          - audio:write
+          - concept:write
+          - drafts:write
+          - frontpage:write
+          - images:write
+          - learningpath:write
+          - taxonomy:write
+      emails:
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
 
-  cerpus:
-    roles:
-      prod:
-        - drafts:write
-        - drafts:html
-        - articles:write
-        - taxonomy:write
-        - taxonomy:admin
-      staging:
-        - images:write
-        - audio:write
-        - articles:write
-        - concept:write
-        - concept:admin
-        - drafts:write
-        - drafts:html
-        - drafts:publish
-        - drafts:admin
-        - learningpath:admin
-        - learningpath:publish
-        - learningpath:write
-        - taxonomy:write
-        - taxonomy:admin
-      test:
-        - images:write
-        - audio:write
-        - articles:write
-        - concept:write
-        - concept:admin
-        - drafts:write
-        - drafts:html
-        - drafts:publish
-        - drafts:admin
-        - learningpath:admin
-        - learningpath:publish
-        - learningpath:write
-        - taxonomy:write
-        - taxonomy:admin
-    emails:
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
+    knowit:
+      description: Collection of permissions for the Knowit role
+      permissions:
+        prod:
+          - articles:write
+          - drafts:html
+          - drafts:write
+          - taxonomy:admin
+          - taxonomy:write
+        staging:
+          - articles:write
+          - audio:write
+          - concept:admin
+          - concept:write
+          - drafts:admin
+          - drafts:html
+          - drafts:publish
+          - drafts:write
+          - frontpage:write
+          - images:write
+          - learningpath:admin
+          - learningpath:publish
+          - learningpath:write
+          - taxonomy:admin
+          - taxonomy:write
+        test:
+          - articles:write
+          - audio:write
+          - concept:admin
+          - concept:write
+          - drafts:admin
+          - drafts:html
+          - drafts:publish
+          - drafts:write
+          - frontpage:write
+          - images:write
+          - learningpath:admin
+          - learningpath:publish
+          - learningpath:write
+          - taxonomy:admin
+          - taxonomy:write
+      emails:
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
 
-  keyteq:
-    roles:
-      prod:
-        - drafts:write
-        - taxonomy:write
-        - taxonomy:admin
-      staging:
-        - images:write
-        - audio:write
-        - articles:write
-        - concept:write
-        - drafts:write
-        - drafts:html
-        - drafts:publish
-        - drafts:admin
-        - taxonomy:write
-        - taxonomy:admin
-        - learningpath:write
-        - learningpath:admin
-      test:
-        - images:write
-        - audio:write
-        - articles:write
-        - concept:write
-        - drafts:write
-        - drafts:html
-        - drafts:publish
-        - drafts:admin
-        - taxonomy:write
-        - taxonomy:admin
-        - learningpath:write
-        - learningpath:admin
-    emails:
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
+    cerpus:
+      description: Collection of permissions for the Cerpus role
+      permissions:
+        prod:
+          - articles:write
+          - drafts:html
+          - drafts:write
+          - edlib:superadmin
+          - taxonomy:admin
+          - taxonomy:write
+        staging:
+          - articles:write
+          - audio:write
+          - concept:admin
+          - concept:write
+          - drafts:admin
+          - drafts:html
+          - drafts:publish
+          - drafts:write
+          - edlib:superadmin
+          - frontpage:write
+          - images:write
+          - learningpath:admin
+          - learningpath:publish
+          - learningpath:write
+          - taxonomy:admin
+          - taxonomy:write
+        test:
+          - articles:write
+          - audio:write
+          - concept:admin
+          - concept:write
+          - drafts:admin
+          - drafts:html
+          - drafts:publish
+          - drafts:write
+          - edlib:superadmin
+          - frontpage:write
+          - images:write
+          - learningpath:admin
+          - learningpath:publish
+          - learningpath:write
+          - taxonomy:admin
+          - taxonomy:write
+      emails:
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
 
-  evry:
-    roles:
-      prod:
-        - drafts:write
-        - taxonomy:write
-        - taxonomy:admin
-      staging:
-        - images:write
-        - audio:write
-        - articles:write
-        - concept:write
-        - drafts:write
-        - drafts:html
-        - drafts:publish
-        - drafts:admin
-        - taxonomy:write
-        - taxonomy:admin
-        - learningpath:write
-        - learningpath:admin
-      test:
-        - images:write
-        - audio:write
-        - articles:write
-        - concept:write
-        - drafts:write
-        - drafts:html
-        - drafts:publish
-        - drafts:admin
-        - taxonomy:write
-        - taxonomy:admin
-        - learningpath:write
-        - learningpath:admin
-    emails:
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
+    keyteq:
+      description: Collection of permissions for the Keyteq role
+      permissions:
+        prod:
+          - drafts:write
+          - taxonomy:admin
+          - taxonomy:write
+        staging:
+          - articles:write
+          - audio:write
+          - concept:write
+          - drafts:admin
+          - drafts:html
+          - drafts:publish
+          - drafts:write
+          - frontpage:write
+          - images:write
+          - learningpath:admin
+          - learningpath:write
+          - taxonomy:admin
+          - taxonomy:write
+        test:
+          - articles:write
+          - audio:write
+          - concept:write
+          - drafts:admin
+          - drafts:html
+          - drafts:publish
+          - drafts:write
+          - frontpage:write
+          - images:write
+          - learningpath:admin
+          - learningpath:write
+          - taxonomy:admin
+          - taxonomy:write
+      emails:
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
 
-  # Testusers. Does not have to be google-accounts, but must be created in auth0 dashboard.
-  testusers:
-    roles:
-      test:
-        - images:write
-        - audio:write
-        - articles:write
-        - concept:write
-        - drafts:write
-        - drafts:html
-        - drafts:publish
-        - drafts:admin
-        - taxonomy:write
-        - taxonomy:admin
-        - learningpath:write
-        - learningpath:admin
-    emails:
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
-      - ***REMOVED***
+    evry:
+      description: Collection of permissions for the Evry role
+      permissions:
+        prod:
+          - drafts:write
+          - taxonomy:admin
+          - taxonomy:write
+        staging:
+          - articles:write
+          - audio:write
+          - concept:write
+          - drafts:admin
+          - drafts:html
+          - drafts:publish
+          - drafts:write
+          - frontpage:write
+          - images:write
+          - learningpath:admin
+          - learningpath:write
+          - taxonomy:admin
+          - taxonomy:write
+        test:
+          - articles:write
+          - audio:write
+          - concept:write
+          - drafts:admin
+          - drafts:html
+          - drafts:publish
+          - drafts:write
+          - frontpage:write
+          - images:write
+          - learningpath:admin
+          - learningpath:write
+          - taxonomy:admin
+          - taxonomy:write
+      emails:
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+
+    # Testusers. Does not have to be google-accounts, but must be created in auth0 dashboard.
+    testusers:
+      description: Collection of permissions for the Testuser role
+      permissions:
+        test:
+          - articles:write
+          - audio:write
+          - concept:write
+          - drafts:admin
+          - drafts:html
+          - drafts:publish
+          - drafts:write
+          - frontpage:write
+          - images:write
+          - learningpath:admin
+          - learningpath:write
+          - taxonomy:admin
+          - taxonomy:write
+      emails:
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+
+actions:
+  - name: Link accounts with same email address
+    script_path: auth0/actions/link_accounts_with_the_same_email_address.js
+    runtime: node16
+    dependencies:
+      - name: auth0
+        version: 2.37.0
+    supported_triggers:
+      - id: post-login
+        version: v2
+    use_auth0_management_secrets: true
+  - name: Add custom data to access token
+    script_path: auth0/actions/add_custom_data_to_access_token.js
+    runtime: node16
+    supported_triggers:
+      - id: post-login
+        version: v2
+  - name: Add custom data to user
+    script_path: auth0/actions/add_custom_data_to_user.js
+    runtime: node16
+    dependencies:
+      - name: uid-safe
+        version: 2.1.5
+    supported_triggers:
+      - id: post-login
+        version: v2
+  - name: Add roles to new users
+    script_path: auth0/actions/add_roles_to_new_user.js
+    runtime: node16
+    dependencies:
+      - name: auth0
+        version: 2.37.0
+    supported_triggers:
+      - id: post-login
+        version: v2
+    use_auth0_management_secrets: true
+    script_override_roles: true
+
 
 rules:
   # Rule keys must be numerical ordered from 1 upwards, and represents the order in which they are evaluated
   1:
     name: Link Accounts with Same Email Address
+    enabled: false
     script: |+
       function (user, context, callback) {
         var request = require('request@2.56.0');
@@ -1383,6 +1595,7 @@ rules:
 
   2:
     name: Add NDLA-ID to user
+    enabled: false
     script: |+
       function (user, context, callback) {
         user.app_metadata = user.app_metadata || {};
@@ -1400,6 +1613,7 @@ rules:
       }
 
   3:
+    enabled: false
     name: Add user name and email to access token
     script: |+
       function (user, context, callback) {
@@ -1411,6 +1625,7 @@ rules:
 
   4:
     name: Add client id to access token
+    enabled: false
     script: |+
       function (user, context, callback) {
         context.accessToken = context.accessToken || {};
@@ -1419,7 +1634,7 @@ rules:
       }
 
   5:
-    name: Add roles to user
+    name: Add roles to user token
     # Content of userRoles is generated when script is uploaded, filling in information from roles-section
     script_override_roles: true
     script: |+
@@ -1446,8 +1661,7 @@ rules:
           if (err) {
             callback(err);
           } else {
-            var scope = context.request.query.scope || "";
-            context.accessToken.scope = roles.join(' ').concat(' ' + scope);
+            context.accessToken.scope = roles.join(' ').concat(' openid');
             user.app_metadata.roles = roles;
             auth0.users.updateAppMetadata(user.user_id, user.app_metadata)
               .then(function () {
@@ -1463,21 +1677,24 @@ api:
   # Api is used for creating an "audience" for clients to query in order to get an access token with applicable grants (coded as scopes using hook and rules above)
   name: NDLA system auth
   identifier: ndla_system
-  token_expiration: 3600
-  token_expiration_browser_flows: 3600
+  # TODO: Lower these once we sort out rate-limited management api on login
+  token_expiration: 14400
+  token_expiration_browser_flows: 14400
   scopes:
-    images:write: Write access to image-api
-    audio:write: Write access to audio-api
-    articles:write: Write access to article-api (internal endpoints)
     articles:publish: Access to publish articles to article-api via draft-api
-    drafts:write: Write access to draft-api
+    articles:write: Write access to article-api (internal endpoints)
+    audio:write: Write access to audio-api
+    concept:admin: Admin access to concept-api
+    concept:write: Write access to concept-api
+    drafts:admin: Admin rights in draft-api // TO BE REMOVED
     drafts:html: HTML-editor access in editorial-frontend
     drafts:publish: Access to publish a draft article
-    drafts:admin: Admin rights in draft-api // TO BE REMOVED
-    taxonomy:write: Write access to taxonomy-api
-    taxonomy:admin: Admin access to taxonomy-api
+    drafts:write: Write access to draft-api
+    edlib:superadmin: Admin access to h5p
+    frontpage:write: Access to create and edit frontpage-api pages
+    images:write: Write access to image-api
     learningpath:admin: Admin access to learningpath-api
-    learningpath:write: Write access to learningpath-api in exam periods
     learningpath:publish: Publish access to learningpath-api
-    concept:write: Write access to concept-api
-    concept:admin: Admin access to concept-api
+    learningpath:write: Write access to learningpath-api in exam periods
+    taxonomy:admin: Admin access to taxonomy-api
+    taxonomy:write: Write access to taxonomy-api

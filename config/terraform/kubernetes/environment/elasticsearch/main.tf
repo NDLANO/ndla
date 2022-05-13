@@ -3,37 +3,32 @@ locals {
   domain_name = "${replace(var.env_name, "_", "-")}-${var.component_name}"
 }
 
-resource "helm_release" "helm-es-np" {
+resource "helm_release" "helm-es-7" {
   namespace  = var.elasticsearch_namespace
   chart      = "elasticsearch"
   repository = var.helm_repo_name
-  name       = "${local.domain_name}-np-elasticsearch"
+  name       = "${local.domain_name}-7-elasticsearch"
   timeout    = "600"
 
-  version = "6.8.12"
+  version = "7.16.2"
 
-  set {
-    name  = "updateStrategy"
-    value = "OnDelete"
-  }
+  values = [
+    file("${path.module}/elasticsearch-values.yaml"),
+    jsonencode({ resources = var.resources })
+  ]
 
   set {
     name  = "clusterName"
-    value = "${local.domain_name}-np"
+    value = "${local.domain_name}-7"
   }
 
   set {
-    name  = "image"
-    value = "950645517739.dkr.ecr.eu-central-1.amazonaws.com/ndla/search-engine"
+    name  = "replicas"
+    value = var.num-cluster-pods
   }
 
   set {
-    name  = "imageTag"
-    value = "d63726c"
-  }
-
-  set {
-    name  = "persistence.enabled"
-    value = "false"
+    name  = "esJavaOpts"
+    value = var.es-java-opts
   }
 }

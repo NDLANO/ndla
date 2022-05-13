@@ -27,7 +27,7 @@ class ArticleApiClient(ApiClientBase):
         return self.__get_by_language(c["content"], lang).get("content", None)
 
     def get_languages(self, id):
-        c = self.get("/article-api/v2/articles/{}".format(id), params={"language": "all"})
+        c = self.get("/article-api/v2/articles/{}".format(id), params={"language": "*"})
         if c.status_code == 200:
             json = c.json()
             language_dict = {lang: None for lang in json.get("supportedLanguages", [])}
@@ -54,7 +54,7 @@ class ArticleApiClient(ApiClientBase):
     def search_articles(self, query, page, page_size=100, ids=""):
         c = self.get("/article-api/v2/articles/",
                      params={
-                         "language": "all",
+                         "language": "*",
                          "page-size": page_size,
                          "page": page,
                          "query": query,
@@ -87,7 +87,7 @@ class ArticleApiInternClient(InternApiClientBase):
         return None
 
     def get_introduction(self, id, lang):
-        c = self.get("/article-api/v2/articles/{}".format(id), params={"language": "all"})
+        c = self.get("/article-api/v2/articles/{}".format(id), params={"language": "*"})
         if c.status_code == 200:
             return c.json().get("introduction", {}).get("introduction", None)
         return None

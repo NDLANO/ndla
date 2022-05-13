@@ -40,6 +40,7 @@ class Database(object):
             user_created = True
 
         cur.execute("GRANT CONNECT ON DATABASE {} to {};".format(self.db_name, user_schema))
+        cur.execute("GRANT CREATE ON DATABASE {} to {};".format(self.db_name, user_schema))
         cur.execute("GRANT USAGE ON SCHEMA {} to {};".format(user_schema, user_schema))
         cur.execute("GRANT CREATE ON SCHEMA {} to {};".format(user_schema, user_schema))
 

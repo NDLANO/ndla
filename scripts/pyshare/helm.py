@@ -1,6 +1,8 @@
 import os
 import json
 import shlex
+from typing import Optional, Dict
+
 import requests
 from ruamel import yaml
 from requests.auth import HTTPBasicAuth
@@ -158,7 +160,7 @@ class Helm:
             info_message(cmd)
         return shlex.split(cmd)
 
-    def upgrade(self, component_info, version, timeout="5m0s"):
+    def upgrade(self, component_info, version, values=None, timeout="5m0s"):
         component_name = component_info.component_name
         release = self.get_release(component_name)
         if len(release) > 1:
@@ -171,10 +173,13 @@ class Helm:
 
         component_option_str = _generate_component_option_string(component_info)
 
+        values_str = " ".join([f"--set {k}={v}" for k, v in (values or {}).items()])
+
         cmd = self.__build_command(
             f"upgrade "
             f"--atomic --timeout {timeout} "
             f"--set env={self.env} {component_option_str} {release['name']} "
+            f"{values_str} "
             f"{chart_repo_name}/{component_name} --version {version}"
         )
 
@@ -184,15 +189,24 @@ class Helm:
         if p.wait() != 0:
             fail_with_message("Failed to upgrade helm release")
 
-    def install(self, component_info, version, name=None, values=None, timeout="5m0s"):
+    def install(
+            self,
+            component_info,
+            version: str,
+            name: Optional[str] = None,
+            values: Optional[Dict[str, str]] = None,
+            timeout: str = "5m0s"
+    ) -> None:
         component_name = component_info.component_name
         release = self.get_release(component_name)
         if len(release) != 0:
             if name:
                 num = {'1': 'st', '2': 'nd', '3': 'rd'}
                 suffix = num.get(str(len(release))[-1], 'th')
-                info_message(f"Installing {len(release)}{suffix} release of {component_info.component_name} because name ({name}) was supplied...")
-            elif not confirm(f"{component_name} has already been deployed. Are you sure you want to install a new copy?"):
+                info_message(
+                    f"Installing {len(release)}{suffix} release of {component_info.component_name} because name ({name}) was supplied...")
+            elif not confirm(
+                    f"{component_name} has already been deployed. Are you sure you want to install a new copy?"):
                 info_message("Aborting install..")
 
         component_option_str = _generate_component_option_string(component_info)
@@ -217,7 +231,7 @@ class Helm:
         if p.wait() != 0:
             fail_with_message("Failed to install helm release")
 
-    def uninstall(self, release_name):
+    def uninstall(self, release_name: str) -> None:
         cmd = self.__build_command(
             f"uninstall {release_name}"
         )
@@ -263,10 +277,11 @@ class Helm:
         self.repo_update()
         cmd = self.__build_command(f"search repo {chart_repo_name}/{component_name} -l")
         p = self._execute_command(cmd)
+        outs, errs = p.communicate(timeout=15)
         if p.wait() != 0:
             raise Exception(f"Failed to list releases for {component_name}: {cmd}")
 
-        lines = p.stdout.read().splitlines()[1:]
+        lines = outs.splitlines()[1:]
         versions = []
         for line in lines:
             line = line.decode("utf-8").split("\t")

@@ -109,7 +109,7 @@ class S3(object):
         objects = self.aws_client.s3.list_objects(
             Bucket=self.bucket_name,
             Prefix=prefix)
-        for object in objects.get("Contents"):
+        for object in objects.get("Contents", []):
             self.aws_client.s3.delete_object(
                 Bucket=self.bucket_name,
                 Key=object["Key"])

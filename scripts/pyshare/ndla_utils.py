@@ -381,3 +381,8 @@ def unified_diff(before, after, filename):
             yield colored(line, "blue")
         else:
             yield line
+
+
+def get_evenly_spaced_chunks(big_array, chunks_length):
+    n = max(1, chunks_length)
+    return [big_array[i:i+n] for i in range(0, len(big_array), n)]

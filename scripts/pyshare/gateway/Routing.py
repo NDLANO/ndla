@@ -150,12 +150,14 @@ class Routing(object):
                         host = TerraformOutput(tfenv).get(host.get("tf-output"))
                     elif not upstream_is_string:
                         apex_domain = settings.kubernetes_domain if self.env_name != settings.local_environment else "ndla-local"
-                        host = host.get(self.env_name, "{}.{}".format(service_name, apex_domain))
+                        hostname = item.get('hostname', service_name)
+                        host = host.get(self.env_name, "{}.{}".format(hostname, apex_domain))
 
                     port = item.get("port", 80)
                     scheme = item.get("scheme", "http")
+                    path = item.get("path", None)
 
-                    self.services[service_name] = Service(service_name, scheme, host, port, None, prod_enabled)
+                    self.services[service_name] = Service(service_name, scheme, host, port, path, prod_enabled)
 
     def read_route_list(self):
         with open(settings.kong_config_file, 'r') as stream:
@@ -284,7 +286,8 @@ class Routing(object):
                                     "Cache-Control",
                                     "Content-Type",
                                     "Authorization",
-                                    "FeideAuthorization"],
+                                    "FeideAuthorization",
+                                    "VersionHash"],
                         "methods": ["GET",
                                     "POST",
                                     "PUT",

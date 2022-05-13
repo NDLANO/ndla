@@ -1,6 +1,9 @@
 output "cluster_name" { value = module.test.cluster_name }
 output "aws_region" { value = module.test.aws_region }
-output "postgres_configs" { value = module.test.postgres_configs }
+output "postgres_configs" {
+  sensitive = true
+  value     = module.test.postgres_configs
+}
 output "elasticsearch_hostnames" { value = module.test.elasticsearch_hostnames }
 output "route53_zone_name" { value = module.test.route53_zone_name }
 output "route53_name_servers" { value = module.test.route53_name_servers }

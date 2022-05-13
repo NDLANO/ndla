@@ -13,7 +13,29 @@ The scripts follows the [sub pattern from 37 signals](https://github.com/basecam
 ### Setup docker
 
 Setup docker:
-https://docs.docker.com/install/
+<details>
+    <summary>Linux</summary>
+    Follow the regular install guide at https://docs.docker.com/install/
+</details>
+
+<details>
+    <summary>MacOS</summary>
+    To avoid paying for docker-desktop licenses we recommend using "rancher" as a virtual machine manager.
+    Install rancher and the docker-cli with:
+    ```
+    brew install --cask rancher
+    brew install docker
+    ```
+    
+    Open the "Rancher Desktop" program and use the `dockerd` runtime (Others may also work, but `dockerd` is tested).
+</details>
+
+<details>
+    <summary>Windows</summary>
+    For windows we recommend to use WSL2 and follow the regular install guide for linux.
+    You can point the windows-cli to the WSL virtual machine with the `DOCKER_HOST` environment variable if you need it to work.
+</details>
+
 
 And docker-compose (Only required for deploying natively):
 https://docs.docker.com/compose/install/
@@ -63,12 +85,12 @@ Create the sbt-repositories file: ~/.sbt/repositories
       sbt: https://repo.typesafe.com/typesafe/ivy-releases/, [organization]/[module]/(scala_[scalaVersion]/)(sbt_[sbtVersion]/)[revision]/[type]s/[artifact](-[classifier]).[ext]
       maven-central: https://repo1.maven.org/maven2/
 
-Create the credentials file for sbt: ~/.sbt/.credentials
+Create the credentials file for sbt: ~/.sbt/.credentials (An working example for knowit can be found [here](./config/secrets/sbt_credentials)
 
     realm=Sonatype Nexus Repository Manager
     host=nexus.knowit.no
     user=ndla
-    password=***REMOVED***
+    password=<password>
 
 Tell sbt to use the credentials file: ~/.sbt/1.0/plugins/credentials.sbt
 
@@ -83,7 +105,7 @@ The following header should be present in the top of all source-code files:
 
     See LICENSE
 
-Install terraform
+Install terraform (Make sure to get the version specified in the [environment files](./config/terraform/kubernetes/test/config.tf))
 
     # OSX
     brew install terraform
@@ -113,9 +135,9 @@ This just needs exist on your PATH.
 
   You can use `kubectl config view --raw` to combine these into one file by doing (After creating kube folder: `mkdir ~/.kube`).
 
-  Ex for `test`,`staging`,`ff` and `prod` environments:
+  Ex for `test`,`staging` and `prod` environments:
   ```
-  KUBECONFIG=$NDLA_DEPLOY/config/terraform/kubernetes/test/kubeconfig_test-eks-cluster:$NDLA_DEPLOY/config/terraform/kubernetes/ff/kubeconfig_ff-eks-cluster:$NDLA_DEPLOY/config/terraform/kubernetes/staging/kubeconfig_staging-eks-cluster:$NDLA_DEPLOY/config/terraform/kubernetes/prod/kubeconfig_prod-eks-cluster kubectl config view --raw > ~/.kube/config
+  KUBECONFIG=$NDLA_DEPLOY/config/terraform/kubernetes/test/kubeconfig_test-eks-cluster:$NDLA_DEPLOY/config/terraform/kubernetes/staging/kubeconfig_staging-eks-cluster:$NDLA_DEPLOY/config/terraform/kubernetes/prod/kubeconfig_prod-eks-cluster kubectl config view --raw > ~/.kube/config
   ```
 </details>
 

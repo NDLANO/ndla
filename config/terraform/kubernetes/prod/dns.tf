@@ -1,4 +1,4 @@
-resource aws_route53_delegation_set "legacy_delegation_set" {}
+resource "aws_route53_delegation_set" "legacy_delegation_set" {}
 
 
 module "legacy_records" {
@@ -158,5 +158,124 @@ resource "aws_route53_record" "ed-ff-api-ndla-no-A" {
     name                   = local.ingress_domain_name
     zone_id                = module.prod.elb_route53_zone_ids[local.aws_region]
     evaluate_target_health = true
+  }
+}
+
+// S3 buckets for old urls
+resource "aws_s3_bucket" "fyr-ndla-no" {
+  bucket = "fyr.ndla.no"
+  acl    = "public-read"
+  website {
+    index_document = "index.html"
+    routing_rules  = <<EOF
+[
+    {
+        "Redirect": {
+            "Protocol": "https",
+            "HostName": "om.ndla.no",
+            "ReplaceKeyWith": "deling-og-fyr"
+        }
+    }
+]
+EOF
+  }
+}
+
+module "cloudfront-distribution-fyr" {
+  source = "../../kubernetes/environment/cloudfront_distribution"
+
+  domain_name     = "fyr.ndla.no"
+  domain_endpoint = aws_s3_bucket.fyr-ndla-no.website_endpoint
+  zone_id         = aws_route53_zone.ndla-no.zone_id
+  env_name        = "prod"
+}
+
+resource "aws_route53_record" "fyr-ndla-no-A" {
+  zone_id = aws_route53_zone.ndla-no.zone_id
+  name    = "fyr.ndla.no."
+
+  type = "A"
+  alias {
+    evaluate_target_health = false
+    name                   = module.cloudfront-distribution-fyr.cloudfront_domain_name
+    zone_id                = module.cloudfront-distribution-fyr.cloudfront_hosted_zone_id
+  }
+}
+
+resource "aws_s3_bucket" "deling-ndla-no" {
+  bucket = "deling.ndla.no"
+  acl    = "public-read"
+  website {
+    index_document = "index.html"
+    routing_rules  = <<EOF
+[
+    {
+        "Redirect": {
+            "Protocol": "https",
+            "HostName": "om.ndla.no",
+            "ReplaceKeyWith": "deling-og-fyr"
+        }
+    }
+]
+EOF
+  }
+}
+
+module "cloudfront-distribution-deling" {
+  source = "../../kubernetes/environment/cloudfront_distribution"
+
+  domain_name     = "deling.ndla.no"
+  domain_endpoint = aws_s3_bucket.deling-ndla-no.website_endpoint
+  zone_id         = aws_route53_zone.ndla-no.zone_id
+  env_name        = "prod"
+}
+
+resource "aws_route53_record" "deling-ndla-no-A" {
+  zone_id = aws_route53_zone.ndla-no.zone_id
+  name    = "deling.ndla.no."
+  type    = "A"
+  alias {
+    evaluate_target_health = false
+    name                   = module.cloudfront-distribution-deling.cloudfront_domain_name
+    zone_id                = module.cloudfront-distribution-deling.cloudfront_hosted_zone_id
+  }
+}
+
+resource "aws_s3_bucket" "intranett-ndla-no" {
+  bucket = "i.ndla.no"
+  acl    = "public-read"
+  website {
+    index_document = "index.html"
+    routing_rules  = <<EOF
+[
+    {
+        "Redirect": {
+            "Protocol": "https",
+            "HostName": "sites.google.com",
+            "ReplaceKeyWith": "ndla.no/intranett/"
+        }
+    }
+]
+EOF
+  }
+}
+
+module "cloudfront-distribution-intranett" {
+  source = "../../kubernetes/environment/cloudfront_distribution"
+
+  domain_name     = "i.ndla.no"
+  domain_endpoint = aws_s3_bucket.intranett-ndla-no.website_endpoint
+  zone_id         = aws_route53_zone.ndla-no.zone_id
+  env_name        = "prod"
+}
+
+resource "aws_route53_record" "i-ndla-no-A" {
+  zone_id = aws_route53_zone.ndla-no.zone_id
+  name    = "i.ndla.no."
+  type    = "A"
+  alias {
+    evaluate_target_health = false
+    name                   = module.cloudfront-distribution-intranett.cloudfront_domain_name
+    zone_id                = module.cloudfront-distribution-intranett.cloudfront_hosted_zone_id
   }
 }

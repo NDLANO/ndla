@@ -1,0 +1,37 @@
+module "matomo" {
+  source = "./matomo"
+
+  count    = var.enable_matomo ? 1 : 0
+  env_name = var.env_name
+
+  db_alarms_sns_topic_arn         = module.rds_cloudwatch_sns_alarm.sns_topic_arn
+  db_eks_worker_security_group_id = module.eks.worker_security_group_id
+  db_vpc_private_subnets          = module.vpc.private_subnets
+}
+
+
+resource "aws_route53_record" "analytics" {
+  count   = local.create_dns_records && var.enable_matomo ? 1 : 0
+  zone_id = aws_route53_zone.public.zone_id
+  name    = "analytics"
+  type    = "A"
+
+  alias {
+    name                   = var.ingress_domain_name
+    zone_id                = local.elb_route_53_zone_ids[local.aws_region]
+    evaluate_target_health = true
+  }
+}
+
+resource "aws_route53_record" "analytics-env" {
+  count   = local.create_dns_records && var.enable_matomo && var.env_name != "prod" ? 1 : 0
+  zone_id = aws_route53_zone.env-ndla-no[count.index].id
+  name    = "analytics"
+  type    = "A"
+
+  alias {
+    name                   = var.ingress_domain_name
+    zone_id                = local.elb_route_53_zone_ids[local.aws_region]
+    evaluate_target_health = true
+  }
+}

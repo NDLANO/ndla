@@ -1,6 +1,5 @@
 provider "aws" {
-  version = "2.70.0"
-  region  = "eu-west-1"
+  region = "eu-west-1"
 }
 
 data "aws_eks_cluster" "cluster" {
@@ -12,7 +11,6 @@ data "aws_eks_cluster_auth" "cluster" {
 }
 
 provider "helm" {
-  version = "1.3.0"
   kubernetes {
     config_context         = var.env_name
     config_path            = "kubeconfig_${var.env_name}-eks-cluster"
@@ -25,7 +23,6 @@ provider "helm" {
 
 
 provider "kubernetes" {
-  version                = "2.0.2"
   config_path            = "kubeconfig_${var.env_name}-eks-cluster"
   config_context         = var.env_name
   host                   = data.aws_eks_cluster.cluster.endpoint
@@ -68,11 +65,6 @@ locals {
       groups   = ["system:masters"]
     },
     {
-      userarn  = "arn:aws:iam::784120951859:user/torgeha"
-      username = "torgeha"
-      groups   = ["system:masters"]
-    },
-    {
       userarn  = "arn:aws:iam::784120951859:user/travisci-release"
       username = "travisci-release"
       groups   = ["system:masters"]
@@ -80,36 +72,6 @@ locals {
     {
       userarn  = "arn:aws:iam::784120951859:user/bartra"
       username = "bartra"
-      groups   = ["system:masters"]
-    },
-    {
-      userarn  = "arn:aws:iam::784120951859:user/brd"
-      username = "brd"
-      groups   = ["system:masters"]
-    },
-    {
-      userarn  = "arn:aws:iam::784120951859:user/hakon"
-      username = "hakon"
-      groups   = ["system:masters"]
-    },
-    {
-      userarn  = "arn:aws:iam::784120951859:user/eleand"
-      username = "eleand"
-      groups   = ["system:masters"]
-    },
-    {
-      userarn  = "arn:aws:iam::784120951859:user/ingeborgsteel"
-      username = "ingeborgsteel"
-      groups   = ["system:masters"]
-    },
-    {
-      userarn  = "arn:aws:iam::784120951859:user/mapoken"
-      username = "mapoken"
-      groups   = ["system:masters"]
-    },
-    {
-      userarn  = "arn:aws:iam::784120951859:user/aod"
-      username = "aod"
       groups   = ["system:masters"]
     },
     {
@@ -122,21 +84,28 @@ locals {
       username = "joncar"
       groups   = ["system:masters"]
     },
-    {
-      userarn  = "arn:aws:iam::784120951859:user/marhaa"
-      username = "marhaa"
-      groups   = ["system:masters"]
-    },
-    {
-      userarn  = "arn:aws:iam::784120951859:user/signum"
-      username = "signum"
-      groups   = ["system:masters"]
-    }
   ]
 
   # Additional AWS account numbers to add to the aws-auth configmap.
   map_accounts = [
     "784120951859",
+  ]
+
+  control_plane_private_subnets = [
+    module.vpc.private_subnets[0],
+    module.vpc.private_subnets[1],
+    module.vpc.private_subnets[2]
+  ]
+  control_plane_public_subnets = [
+    module.vpc.public_subnets[0],
+    module.vpc.public_subnets[1],
+    module.vpc.public_subnets[2]
+  ]
+
+  worker_private_subnets = [
+    module.vpc.private_subnets[3],
+    module.vpc.private_subnets[4],
+    module.vpc.private_subnets[5]
   ]
 }
 
@@ -147,21 +116,29 @@ resource "aws_iam_service_linked_role" "es" {
 
 module "vpc" {
   source  = "terraform-aws-modules/vpc/aws"
-  version = "2.51.0"
+  version = "3.7.0"
 
   name = local.vpc_name
   cidr = "10.1.0.0/16"
 
-  azs = var.vpc_availabilitie_zones
+  azs = var.vpc_availability_zones
   private_subnets = [
+    // CONTROL PLANE SUBNETS
     "10.1.1.0/24",
     "10.1.2.0/24",
     "10.1.3.0/24",
+
+    // WORKER SUBNETS
+    "10.1.16.0/20",
+    "10.1.32.0/20",
+    "10.1.48.0/20"
   ]
+
   public_subnets = [
+    // CONTROL PLANE SUBNETS
     "10.1.101.0/24",
     "10.1.102.0/24",
-    "10.1.103.0/24",
+    "10.1.103.0/24"
   ]
 
   enable_nat_gateway = true
@@ -172,7 +149,7 @@ module "vpc" {
   tags = {
     Terraform   = "true"
     Environment = var.env_name
-    // See this for an explaination of why we need this tag
+    // See this for an explanation of why we need this tag
     // https://docs.aws.amazon.com/eks/latest/userguide/network_reqs.html
     "kubernetes.io/cluster/${local.cluster_name}" = "shared"
   }
@@ -184,13 +161,13 @@ module "vpc" {
 
 module "eks" {
   source  = "terraform-aws-modules/eks/aws"
-  version = "12.2.0"
+  version = "17.18.0"
 
-  cluster_version = "1.17"
+  cluster_version = "1.21"
 
   cluster_name    = local.cluster_name
   kubeconfig_name = var.env_name
-  subnets         = concat(module.vpc.private_subnets, module.vpc.public_subnets)
+  subnets         = concat(local.control_plane_private_subnets, local.control_plane_public_subnets)
   tags = {
     Environment                                       = var.env_name
     "k8s.io/cluster-autoscaler/enabled"               = "true"
@@ -212,7 +189,7 @@ module "eks" {
       autoscaling_enabled   = true
       protect_from_scale_in = true
       key_name              = aws_key_pair.worker_node_key_pair.key_name
-      subnets               = module.vpc.private_subnets
+      subnets               = local.worker_private_subnets
       kubelet_extra_args = join(" ", [
         "--node-labels=node.kubernetes.io/worker=true",
         "--register-with-taints=node.kubernetes.io/worker=true:PreferNoSchedule,custom/worker-ready=true",
@@ -233,7 +210,7 @@ module "eks" {
       protect_from_scale_in   = true
       key_name                = aws_key_pair.worker_node_key_pair.key_name
       max_spot_price          = var.spot_price
-      subnets                 = module.vpc.private_subnets
+      subnets                 = local.worker_private_subnets
       kubelet_extra_args = join(" ", [
         "--node-labels=node.kubernetes.io/lifecycle=spot,node.kubernetes.io/spot-worker=true,custom/worker-ready=true",
         var.additional_kubelet_extra_args
@@ -242,5 +219,22 @@ module "eks" {
   ]
 }
 
+resource "aws_eks_addon" "kube-proxy-addon" {
+  cluster_name = local.cluster_name
+  addon_name   = "kube-proxy"
+  addon_version = "v1.21.2-eksbuild.2"
+}
 
+resource "aws_eks_addon" "coredns-addon" {
+  cluster_name = local.cluster_name
+  addon_name   = "coredns"
+  resolve_conflicts = "OVERWRITE"
+  addon_version = "v1.8.4-eksbuild.1"
+}
 
+resource "aws_eks_addon" "vpc-cni-addon" {
+  cluster_name = local.cluster_name
+  addon_name   = "vpc-cni"
+  addon_version = "v1.10.2-eksbuild.1"
+  resolve_conflicts = "OVERWRITE"
+}

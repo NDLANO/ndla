@@ -7,7 +7,7 @@ from termcolor import cprint
 from . import ndla_settings as settings
 from .ndla_utils import milestone_message, error_message
 
-_username, _password = "admin", "***REMOVED***"
+_username, _password = settings.grafana_username, settings.grafana_password
 
 
 def _api_get(resource):
@@ -30,7 +30,7 @@ def _get_grafana_data_sources():
 
 def _build_data_source_for(env_name):
     jsonData = {"defaultRegion": "eu-central-1"}
-    if env_name is not "test":
+    if env_name != "test":
         jsonData["assumeRoleArn"] = "arn:aws:iam::{}:role/cloudwatchAccess".format(settings.aws_accounts.get(env_name))
 
     return {

@@ -13,7 +13,7 @@ locals {
     "r5a.xlarge",
     "r5.xlarge"
   ]
-  max_worker_instances = 15
+  max_worker_instances = 20
   min_worker_instances = 5
 
   additional_kubelet_extra_args = join(" ", [
@@ -32,15 +32,9 @@ module "staging" {
   aws_region = local.aws_region
 
   db_components = {
-    draft_api_instance_type = "db.t3.small"
+    draft_api_instance_type   = "db.t3.small"
     article_api_instance_type = "db.t3.small"
   }
-
-  elasticsearch_instance_types = {
-    "search-api" = "c4.large.elasticsearch"
-  }
-
-  keep_old_elasticsearch = false
 
   domain_name         = local.domain_name
   ingress_domain_name = local.ingress_domain_name

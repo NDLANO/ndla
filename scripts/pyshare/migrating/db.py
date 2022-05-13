@@ -1,3 +1,5 @@
+import shutil
+
 from .MigrateCommand import MigrateCommand
 from ..ndla_utils import get_all_local_components, milestone_message, warning_message, info_message, confirm, \
     fail_with_message, env_folders
@@ -5,14 +7,13 @@ from ..ssh_utils import DbTunnel
 from ..ndla_utils import cd
 from .. import ndla_settings as settings
 from ..kubectl import Secrets as K8sSecrets
-from ..s3 import S3
+from termcolor import colored
 from ..Terraform import TerraformOutput
 import psycopg2
 import os
 import subprocess
 import time
 import tempfile
-from ..ndla_boto3 import AWSClient
 from shutil import which
 
 
@@ -139,7 +140,7 @@ class MigrateDB(MigrateCommand):
 
     from_env = None
     to_env = None
-    tmpDir = None
+    tmp_dir = None
     from_db_secrets = {}
     to_db_secrets = {}
     dumps_to_restore = []
@@ -158,6 +159,38 @@ class MigrateDB(MigrateCommand):
             popen.wait()
             f.flush()
         return filename
+
+    @staticmethod
+    def sort_backup_name_key(name):
+        """Sort schema name in the format of name_backup_timestamp by the timestamp"""
+        return int(name.split('_')[-1])
+
+    def delete_old_backups(self, cursor, schema, keep=2):
+        cursor.execute("SELECT schema_name from information_schema.schemata where schema_name like '{}_backup_%';".format(schema))
+        backup_schemas = [x[0] for x in cursor.fetchall()]
+        schema_names = []
+        for bschema in backup_schemas:
+            if len(bschema) > 0:
+                schema_names.append(bschema)
+        schema_names.sort(key=self.sort_backup_name_key)
+
+        schemas_to_delete = schema_names[:-keep]
+
+        if len(schemas_to_delete) < 1:
+            return
+
+        if not self.args.yes:
+            info_message(f"Found {len(backup_schemas)} backup-schemas (RED to be deleted):")
+            for idx, s in enumerate(backup_schemas):
+                color = "green" if idx >= len(backup_schemas) - 2 else "red"
+                print(colored(f"\t'{s}'", color))
+            if not confirm(f"Would you like to delete all but the last {keep} of these?", default=True):
+                warning_message("Backups will be left alone.")
+                return
+
+        for to_delete in schemas_to_delete:
+            info_message(f"Deleting old schema backup: {to_delete}")
+            cursor.execute(f"DROP SCHEMA IF EXISTS {to_delete} CASCADE")
 
     def restore_db(self, host, port, db, schema, username, password, dump_path, api_user):
         con, cur = get_db_connection(host, port, db, username, password)
@@ -204,6 +237,9 @@ class MigrateDB(MigrateCommand):
             "GRANT USAGE ON SCHEMA {schema_name} TO {user_name};".format(schema_name=schema, user_name=api_user))
         cur.execute(
             "GRANT CREATE ON SCHEMA {schema_name} to {user_name};".format(schema_name=schema, user_name=api_user))
+
+        self.delete_old_backups(cur, schema)
+
         con.commit()
 
     @staticmethod
@@ -267,13 +303,13 @@ class MigrateDB(MigrateCommand):
             if not confirm("Are you sure you want to proceed?", default=False):
                 return -1
 
-        self.tmpDir = tempfile.TemporaryDirectory(prefix="ndla_database_dumps_")
-        info_message(f"Using local temporary directory: '{self.tmpDir.name}'")
+        self.tmp_dir = tempfile.mkdtemp(prefix="ndla_database_dumps_")
+        info_message(f"Using local temporary directory: '{self.tmp_dir}'")
 
         self.from_db_secrets = self.__get_db_secrets(components_to_migrate, self.from_env)
         self.dumps_to_restore = []
 
-        with cd(self.tmpDir.name) as tmpPath:
+        with cd(self.tmp_dir) as tmpPath:
             for component in components_to_migrate:
                 db_secrets = self.from_db_secrets.get(component)
                 with DbTunnel(self.from_env, component, db_secrets) as tunnel:
@@ -297,7 +333,7 @@ class MigrateDB(MigrateCommand):
             self.to_db_secrets = self.__get_db_secrets(components_to_migrate, self.to_env)
 
             if not self.args.skip_restore:
-                info_message(f"Restoring dumps from temporary directory '{self.tmpDir.name}'")
+                info_message(f"Restoring dumps from temporary directory '{self.tmp_dir}'")
                 for component_name, dump_path in self.dumps_to_restore:
                     db_secrets = self.to_db_secrets.get(component_name)
                     with DbTunnel(self.to_env, component_name, db_secrets) as tunnel:
@@ -328,9 +364,17 @@ class MigrateDB(MigrateCommand):
                                              db_secrets['master_password'],
                                              db_secrets['api_username'])
 
-        if not self.args.no_cleanup:
-            self.tmpDir.cleanup()
+        self.cleanup()
+
         return 0
+
+    def cleanup(self):
+        if self.args.no_cleanup:
+            return
+
+        if os.path.exists(self.tmp_dir):
+            shutil.rmtree(self.tmp_dir)
+
 
     @staticmethod
     def add_args(parser):

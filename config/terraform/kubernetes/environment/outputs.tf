@@ -51,7 +51,7 @@ output "cluster_name" {
   value       = local.cluster_name
 }
 
-output helm_repositories {
+output "helm_repositories" {
   value = local.helm_repositories
 }
 
@@ -70,6 +70,7 @@ output "elasticsearch_hostnames" {
 
 # All database configurations must be added to this map in order for kubernetes secrets to be automatically generated
 output "postgres_configs" {
+  sensitive = true
   value = {
     "api-gateway"       = module.api-gateway-postgres.database-details
     "image-api"         = module.image-api-postgres.database-details
@@ -80,12 +81,23 @@ output "postgres_configs" {
     "frontpage-api"     = module.frontpage-api-postgres.database-details
     "concept-api"       = module.concept-api-postgres.database-details
     "taxonomy-api"      = module.taxonomy-api-postgres.database-details
-    "taxonomy-metadata" = module.taxonomy-metadata-postgres.database-details
   }
 }
 
 output "api_gateway_redis_host" {
   description = "Host for redis used for api-gateway redis"
   value       = aws_elasticache_cluster.api_gateway_redis.cache_nodes[0].address
+}
+
+output "kubernetes_provider_info" {
+  description = "Info to use with kubernetes providers"
+  value = {
+    config_path            = "kubeconfig_${var.env_name}-eks-cluster"
+    config_context         = var.env_name
+    host                   = data.aws_eks_cluster.cluster.endpoint
+    cluster_ca_certificate = base64decode(data.aws_eks_cluster.cluster.certificate_authority.0.data)
+    token                  = data.aws_eks_cluster_auth.cluster.token
+  }
+
 }
 

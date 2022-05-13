@@ -43,6 +43,7 @@ class Sitemap:
     def build_sitemaps_index(self):
         root_url = self.__base_url.format("/")
         sitemap_data = self.sitemap_header
+        sitemap_data += self.sitemap_template.format(root_url + "utdanningsprogram-sitemap.txt")
         if not self.__dry_run:
             self.delete_old_sitemaps()
         self.fetch_subjects()
@@ -135,7 +136,7 @@ class Sitemap:
 
     def add_topics_to_topic(self, parent, topics, resources):
         child_topics = [topic for topic in topics if topic.get("parent") == parent.get("id")]
-        child_resources = [resource for resource in resources if resource.get("topicId") == parent.get("id")]
+        child_resources = [resource for resource in resources if resource.get("parentId") == parent.get("id") or resource.get("nodeId") == parent.get("id")] # TODO use parentId
         parent["topics"] = child_topics
         parent["resources"] = child_resources
         for topic in child_topics:

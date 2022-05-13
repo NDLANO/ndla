@@ -36,7 +36,7 @@ variable "domain_name" {
   description = "Override the automatically created domain name for this environment"
 }
 
-variable "vpc_availabilitie_zones" {
+variable "vpc_availability_zones" {
   type        = list(string)
   description = "Availability zones for the VPC"
   default     = ["eu-west-1a", "eu-west-1b", "eu-west-1c"]
@@ -54,12 +54,6 @@ variable "num_pod_replica_overrides" {
   default     = {}
 }
 
-variable "elasticsearch_instance_types" {
-  type        = map(string)
-  description = "A map component_name -> elasticsearch_instance_type"
-  default     = {}
-}
-
 variable "spot_price" {
   type        = string
   description = ""
@@ -69,12 +63,6 @@ variable "spot_price" {
 variable "additional_kubelet_extra_args" {
   type        = string
   description = "Additional args to send to kubelet. Usually used for adding node label to allow use of spot instance."
-}
-
-variable "keep_old_elasticsearch" {
-  type        = bool
-  description = "Keep old aws elasticsearch domains intact. Useful for migrating to internal elasticsearch instances without downtime."
-  default     = true
 }
 
 variable "env-zone-id-override" {
@@ -88,3 +76,8 @@ variable "enable_linkerd" {
   default     = false
 }
 
+variable "enable_matomo" {
+  description = "Whether to deploy matomo analytics in environment or not"
+  type        = bool
+  default     = false
+}

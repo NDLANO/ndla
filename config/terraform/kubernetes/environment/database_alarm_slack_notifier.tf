@@ -9,7 +9,7 @@ module "database_alarm_slack_notifier" {
   runtime     = "python3.8"
 
   environment_vars = {
-    SLACK_TOKEN      = "***REMOVED***"
+    SLACK_TOKEN      = file("${path.module}/knowit-slack-token.txt")
     NDLA_ENVIRONMENT = var.env_name
   }
 }
@@ -18,7 +18,7 @@ module "rds_cloudwatch_sns_alarm" {
   source              = "./rds_cloudwatch_sns_alarm"
   env_name            = var.env_name
   lambda_function_arn = module.database_alarm_slack_notifier.arn
-  db_instance_ids = [
+  db_instance_ids = concat([
     module.api-gateway-postgres.db_instance_id,
     module.article-api-postgres.db_instance_id,
     module.audio-api-postgres.db_instance_id,
@@ -28,7 +28,8 @@ module "rds_cloudwatch_sns_alarm" {
     module.image-api-postgres.db_instance_id,
     module.learningpath-api-postgres.db_instance_id,
     module.taxonomy-api-postgres.db_instance_id,
-    module.taxonomy-metadata-postgres.db_instance_id,
-  ]
+    ],
+    module.matomo[*].db_instance_id
+  )
 }
 
