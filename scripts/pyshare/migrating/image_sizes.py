@@ -1,19 +1,24 @@
+import json
+import threading
+import time
 import urllib.parse
-from typing import Dict, Tuple
+from multiprocessing.pool import ThreadPool
+from threading import Thread
+from typing import Tuple
 
+import PIL
+from PIL import Image
 from botocore.exceptions import ClientError
-from .migrate_base import MigrateContentBase, get_extension
+from tqdm import tqdm
+
 from .MigrateCommand import MigrateCommand
+from .db import _get_component_db_secrets, get_db_connection
 from .. import ndla_settings as settings
 from ..Terraform import TerraformOutput
 from ..forward import forward_to_db
-from ..ssh_utils import DbTunnel
-from ..ApiClients.ImageApiInternClient import ImageApiInternClient
-from ..ndla_utils import env_folders, milestone_message, error_message, warning_message, info_message
+from ..ndla_utils import env_folders, error_message, warning_message, info_message
 from ..s3 import S3
-from .db import _get_component_db_secrets, db_schema_lock, db_schema_unlock, get_db_connection
-from PIL import Image
-import json
+from ..ssh_utils import DbTunnel
 
 
 class MigrateImageSizes(MigrateCommand):
@@ -52,7 +57,6 @@ class MigrateImageSizes(MigrateCommand):
         return urllib.parse.unquote(image_url)
 
     def add_image_size(self, schema: str, cur, con, row, size: Tuple[int, int]):
-        new_cur = con.cursor()
         image_id = row[0]
         new_document = row[1]
         new_document['imageDimensions'] = {
@@ -60,9 +64,12 @@ class MigrateImageSizes(MigrateCommand):
             'height': size[1]
         }
 
-        new_cur.execute(f"UPDATE {schema}.imagemetadata SET metadata=%s WHERE id=%s", (json.dumps(new_document), image_id))
+        cur.execute(
+            f"UPDATE {schema}.imagemetadata SET metadata=%s WHERE id=%s",
+            (json.dumps(new_document), image_id)
+        )
+
         con.commit()
-        info_message(f"Updated: {image_id} with size: {size}")
 
     def handle_image(self, schema: str, cur, con, row):
         image_key = self.build_image_key(row[1]['imageUrl'])
@@ -71,19 +78,31 @@ class MigrateImageSizes(MigrateCommand):
             image = self.s3_client.download_fileobj(image_key)
             pillow_image = Image.open(image)
             size = pillow_image.size
-            if len(size):
+            if len(size) == 2:
                 self.add_image_size(schema, cur, con, row, size)
             else:
-                warning_message(f"Could not derive size from id '{image_id}': '{image_key}', could be a svg?")
+                warning_message(f"Could not derive size from id '{image_id}': '{image_key}', this is weird :^)")
         except ClientError as ce:
             error_message(f"Something went wrong when fetching id '{image_id}': '{image_key}': {ce}")
+        except PIL.UnidentifiedImageError as uie:
+            warning_message(f"Pillow could not open image '{image_id}' ('{image_key}'), maybe an svg?: {uie}")
+        except Exception as e:
+            error_message(f"Unexpected error when downloading or parsing id '{image_id}' ({image_key}): {e}")
 
     def iterate_images(self, host: str, port: int, db: str, schema: str, username: str, password: str) -> None:
         con, cur = get_db_connection(host, port, db, username, password)
+        update_cursor = con.cursor()
 
-        cur.execute(f"SELECT id, metadata from {schema}.imagemetadata where metadata is not NULL;")
-        for image_row in cur:
-            self.handle_image(schema, cur, con, image_row)
+        cur.execute(f"SELECT count(*) from {schema}.imagemetadata where metadata is not NULL;");
+        count = cur.fetchone()[0]
+
+        cur.execute(f"SELECT id, metadata from {schema}.imagemetadata where metadata is not NULL ORDER BY id;")
+
+        def func(r):
+            self.handle_image(schema, update_cursor, con, r)
+
+        p = ThreadPool(20)
+        list(tqdm(p.imap(func, cur), total=count))
 
     def __get_s3_bucket(self) -> str:
         if self.env == settings.local_environment:
@@ -110,7 +129,7 @@ class MigrateImageSizes(MigrateCommand):
 
     @staticmethod
     def help():
-        return "Adds image dimensions to database meta"
+        return "Adds image dimensions to database metadata based on what exists in S3"
 
     @staticmethod
     def add_args(parser):
