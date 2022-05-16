@@ -1,13 +1,9 @@
 import json
-import threading
-import time
 import urllib.parse
 from multiprocessing.pool import ThreadPool
-from threading import Thread
 from typing import Tuple
 
-import PIL
-from PIL import Image
+from PIL import Image, UnidentifiedImageError
 from botocore.exceptions import ClientError
 from tqdm import tqdm
 
@@ -16,7 +12,7 @@ from .db import _get_component_db_secrets, get_db_connection
 from .. import ndla_settings as settings
 from ..Terraform import TerraformOutput
 from ..forward import forward_to_db
-from ..ndla_utils import env_folders, error_message, warning_message, info_message
+from ..ndla_utils import env_folders, error_message, warning_message
 from ..s3 import S3
 from ..ssh_utils import DbTunnel
 
@@ -84,7 +80,7 @@ class MigrateImageSizes(MigrateCommand):
                 warning_message(f"Could not derive size from id '{image_id}': '{image_key}', this is weird :^)")
         except ClientError as ce:
             error_message(f"Something went wrong when fetching id '{image_id}': '{image_key}': {ce}")
-        except PIL.UnidentifiedImageError as uie:
+        except UnidentifiedImageError as uie:
             warning_message(f"Pillow could not open image '{image_id}' ('{image_key}'), maybe an svg?: {uie}")
         except Exception as e:
             error_message(f"Unexpected error when downloading or parsing id '{image_id}' ({image_key}): {e}")
