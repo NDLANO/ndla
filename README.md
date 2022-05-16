@@ -14,26 +14,27 @@ The scripts follows the [sub pattern from 37 signals](https://github.com/basecam
 
 Setup docker:
 <details>
-    <summary>Linux</summary>
-    Follow the regular install guide at https://docs.docker.com/install/
+   <summary>Linux</summary>
+   Follow the regular install guide at https://docs.docker.com/install/
 </details>
 
 <details>
-    <summary>MacOS</summary>
-    To avoid paying for docker-desktop licenses we recommend using "rancher" as a virtual machine manager.
-    Install rancher and the docker-cli with:
-    ```
-    brew install --cask rancher
-    brew install docker
-    ```
-    
-    Open the "Rancher Desktop" program and use the `dockerd` runtime (Others may also work, but `dockerd` is tested).
+   <summary>MacOS</summary>
+   To avoid paying for docker-desktop licenses we recommend using "rancher" as a virtual machine manager.
+   Install rancher and the docker-cli with:
+
+   Open the "Rancher Desktop" program and use the `dockerd` runtime (Others may also work, but `dockerd` is tested).
+
+   ```
+   brew install --cask rancher
+   brew install docker
+   ```
 </details>
 
 <details>
-    <summary>Windows</summary>
-    For windows we recommend to use WSL2 and follow the regular install guide for linux.
-    You can point the windows-cli to the WSL virtual machine with the `DOCKER_HOST` environment variable if you need it to work.
+   <summary>Windows</summary>
+   For windows we recommend to use WSL2 and follow the regular install guide for linux.
+   You can point the windows-cli to the WSL virtual machine with the `DOCKER_HOST` environment variable if you need it to work.
 </details>
 
 
