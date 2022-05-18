@@ -19,6 +19,7 @@ from .migrating.learningpaths import MigrateLearningpaths
 from .migrating.clone_subject import CloneSubject
 from .migrating.subject_contenturi import SubjectContenturi
 from .SubjectTopicFilters import SubjectTopicFilters
+from .migrating.image_sizes import MigrateImageSizes
 
 
 def main(main_args):
@@ -39,7 +40,8 @@ def main(main_args):
         "subject": MigrateSubject,
         "clone_subject": CloneSubject,
         "filters": SubjectTopicFilters,
-        "subject-contenturi": SubjectContenturi
+        "subject-contenturi": SubjectContenturi,
+        "image-dimensions": MigrateImageSizes
     }
 
     def parse_args(arguments):
