@@ -320,6 +320,13 @@ data:
       use_tag_as_stream true
     </match>
 
+    <match **taxonomy-api**>
+      @type cloudwatch_logs
+      log_group_name "#{ENV['NDLA_ENVIRONMENT']}-taxonomy-api"
+      auto_create_stream true
+      use_tag_as_stream true
+    </match>
+
     <match **>
       @type cloudwatch_logs
       log_group_name "#{ENV['NDLA_ENVIRONMENT']}-kubernetes-rest"
