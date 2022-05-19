@@ -84,7 +84,6 @@ def get_repoless_components():
         RepolessComponent("cronjob-sitemap",
                           dockerfile_path=os.path.join(settings.config_path, "terraform", "scripts", "sitemap"),
                           build_context=os.path.join(settings.ndla_deploy_path)),
-        RepolessComponent("prometheus-adapter"),
         RepolessComponent("ndla-cert-manager", namespace="cert-manager", pre_deploy_function=cert_manager_pre_deploy),
         RepolessComponent("ndla-fluentd-cloudwatch"),
         RepolessComponent("ndla-metrics-server"),
