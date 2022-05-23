@@ -43,7 +43,7 @@ https://docs.docker.com/compose/install/
 
 #### Setup
 
-For sbt to work as expected with nexus etc. use Java 8.
+For sbt to work as expected with nexus etc. use Java 11.
 
 The following needs to be added to your `~/.bash_profile`.  
 IDs and keys must be generated / obtained by someone with access.  
