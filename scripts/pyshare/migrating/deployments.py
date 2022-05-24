@@ -94,7 +94,7 @@ class MigrateDeployments(MigrateCommand):
                     milestone_message(msg)
                     continue
 
-                deploy(info, skip_pact_verification=True, timeout=self.args.timeout)
+                deploy(info, timeout=self.args.timeout)
 
             milestone_message("Deployments finished!")
 

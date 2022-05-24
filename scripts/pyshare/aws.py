@@ -147,7 +147,7 @@ def _make_initial_chart_deployments(env):
         if confirm("Do you want the latest version(s) to be attempted deployed by the script?", default=False):
             for chart in not_deployed:
                 component = ComponentInfo(env, chart, "latest")
-                deploy(component, skip_pact_verification=True)
+                deploy(component)
         else:
             warning_message("The environment will be 'incomplete' until the components are deployed.\n"
                             "\tIf you to ignore a chart for deploy every time this script is ran, it should be added to the settings.")
