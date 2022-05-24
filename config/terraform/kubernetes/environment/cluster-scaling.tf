@@ -1,12 +1,3 @@
-// This attempts to reschedule pods from on-demand instances to spot instances if possible
-resource "helm_release" "spot-rescheduler" {
-  name       = "spot-rescheduler"
-  repository = local.helm_repositories.stable.url
-  chart      = "k8s-spot-rescheduler"
-  namespace  = "kube-system"
-  version    = "0.4.6"
-}
-
 // Gracefully drain nodes when workers receive spot termination warnings
 resource "helm_release" "spot-termination-handler" {
   name       = "node-termination-handler"

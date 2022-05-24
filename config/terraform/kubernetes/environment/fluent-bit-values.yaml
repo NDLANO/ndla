@@ -1,0 +1,202 @@
+env:
+  - name: NDLA_ENVIRONMENT
+    valueFrom:
+      configMapKeyRef:
+        name: common
+        key: NDLA_ENVIRONMENT
+
+firehose:
+  enabled: false
+kinesis:
+  enabled: false
+elasticsearch:
+  enabled: false
+
+cloudWatch:
+  enabled: false
+
+additionalOutputs: |
+  
+  [OUTPUT]
+      Name cloudwatch
+      Match **article-api**
+      region eu-west-1
+      log_group_name ${NDLA_ENVIRONMENT}-article-api
+      log_stream_prefix fluentbit-
+      auto_create_group true
+  
+  [OUTPUT]
+      Name cloudwatch
+      Match **learningpath-frontend**
+      region eu-west-1
+      log_group_name ${NDLA_ENVIRONMENT}-learningpath-frontend
+      log_stream_prefix fluentbit-
+      auto_create_group true
+  
+  [OUTPUT]
+      Name cloudwatch
+      Match **listing-frontend**
+      region eu-west-1
+      log_group_name ${NDLA_ENVIRONMENT}-listing-frontend
+      log_stream_prefix fluentbit-
+      auto_create_group true
+  
+  [OUTPUT]
+      Name cloudwatch
+      Match **draft-api**
+      region eu-west-1
+      log_group_name ${NDLA_ENVIRONMENT}-draft-api
+      log_stream_prefix fluentbit-
+      auto_create_group true
+  
+  [OUTPUT]
+      Name cloudwatch
+      Match **graphql-api**
+      region eu-west-1
+      log_group_name ${NDLA_ENVIRONMENT}-graphql-api
+      log_stream_prefix fluentbit-
+      auto_create_group true
+  
+  [OUTPUT]
+      Name cloudwatch
+      Match **image-api**
+      region eu-west-1
+      log_group_name ${NDLA_ENVIRONMENT}-image-api
+      log_stream_prefix fluentbit-
+      auto_create_group true
+  
+  [OUTPUT]
+      Name cloudwatch
+      Match **ndla-chartmuseum**
+      region eu-west-1
+      log_group_name ${NDLA_ENVIRONMENT}-ndla-chartmuseum
+      log_stream_prefix fluentbit-
+      auto_create_group true
+  
+  [OUTPUT]
+      Name cloudwatch
+      Match **search-api**
+      region eu-west-1
+      log_group_name ${NDLA_ENVIRONMENT}-search-api
+      log_stream_prefix fluentbit-
+      auto_create_group true
+  
+  [OUTPUT]
+      Name cloudwatch
+      Match **ndla-frontend**
+      region eu-west-1
+      log_group_name ${NDLA_ENVIRONMENT}-ndla-frontend
+      log_stream_prefix fluentbit-
+      auto_create_group true
+  
+  [OUTPUT]
+      Name cloudwatch
+      Match **article-converter**
+      region eu-west-1
+      log_group_name ${NDLA_ENVIRONMENT}-article-converter
+      log_stream_prefix fluentbit-
+      auto_create_group true
+  
+  [OUTPUT]
+      Name cloudwatch
+      Match **cronjob-sitemap**
+      region eu-west-1
+      log_group_name ${NDLA_ENVIRONMENT}-cronjob-sitemap
+      log_stream_prefix fluentbit-
+      auto_create_group true
+  
+  [OUTPUT]
+      Name cloudwatch
+      Match **frontpage-api**
+      region eu-west-1
+      log_group_name ${NDLA_ENVIRONMENT}-frontpage-api
+      log_stream_prefix fluentbit-
+      auto_create_group true
+  
+  [OUTPUT]
+      Name cloudwatch
+      Match **learningpath-api**
+      region eu-west-1
+      log_group_name ${NDLA_ENVIRONMENT}-learningpath-api
+      log_stream_prefix fluentbit-
+      auto_create_group true
+  
+  [OUTPUT]
+      Name cloudwatch
+      Match **editorial-frontend**
+      region eu-west-1
+      log_group_name ${NDLA_ENVIRONMENT}-editorial-frontend
+      log_stream_prefix fluentbit-
+      auto_create_group true
+  
+  [OUTPUT]
+      Name cloudwatch
+      Match **api-gateway**
+      region eu-west-1
+      log_group_name ${NDLA_ENVIRONMENT}-api-gateway
+      log_stream_prefix fluentbit-
+      auto_create_group true
+  
+  [OUTPUT]
+      Name cloudwatch
+      Match **ndla-ingress**
+      region eu-west-1
+      log_group_name ${NDLA_ENVIRONMENT}-ndla-ingress
+      log_stream_prefix fluentbit-
+      auto_create_group true
+  
+  [OUTPUT]
+      Name cloudwatch
+      Match **ndla-cert-manager**
+      region eu-west-1
+      log_group_name ${NDLA_ENVIRONMENT}-ndla-cert-manager
+      log_stream_prefix fluentbit-
+      auto_create_group true
+  
+  [OUTPUT]
+      Name cloudwatch
+      Match **api-documentation**
+      region eu-west-1
+      log_group_name ${NDLA_ENVIRONMENT}-api-documentation
+      log_stream_prefix fluentbit-
+      auto_create_group true
+  
+  [OUTPUT]
+      Name cloudwatch
+      Match **audio-api**
+      region eu-west-1
+      log_group_name ${NDLA_ENVIRONMENT}-audio-api
+      log_stream_prefix fluentbit-
+      auto_create_group true
+  
+  [OUTPUT]
+      Name cloudwatch
+      Match **oembed-proxy**
+      region eu-west-1
+      log_group_name ${NDLA_ENVIRONMENT}-oembed-proxy
+      log_stream_prefix fluentbit-
+      auto_create_group true
+  
+  [OUTPUT]
+      Name cloudwatch
+      Match **proxy**
+      region eu-west-1
+      log_group_name ${NDLA_ENVIRONMENT}-proxy
+      log_stream_prefix fluentbit-
+      auto_create_group true
+  
+  [OUTPUT]
+      Name cloudwatch
+      Match **taxonomy-api**
+      region eu-west-1
+      log_group_name ${NDLA_ENVIRONMENT}-taxonomy-api
+      log_stream_prefix fluentbit-
+      auto_create_group true
+  
+  [OUTPUT]
+      Name cloudwatch
+      Match **
+      region eu-west-1
+      log_group_name ${NDLA_ENVIRONMENT}-kubernetes-rest
+      log_stream_prefix fluentbit-
+      auto_create_group true
