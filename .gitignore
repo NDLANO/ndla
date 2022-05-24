@@ -49,7 +49,6 @@ config/terraform/environment/.terraform
 /config/secrets/listing-frontend.secrets.yml
 /config/secrets/ndla-chartmuseum.secrets.yml
 /config/secrets/ndla-frontend.secrets.yml
-/config/secrets/pact-broker.secrets.yml
 /config/secrets/sbt_credentials
 /config/secrets/taxonomy-api.secrets.yml
 /config/terraform/kubernetes/test/kubeconfig_test-eks-cluster
