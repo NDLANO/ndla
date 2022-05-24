@@ -85,7 +85,6 @@ def get_repoless_components():
                           dockerfile_path=os.path.join(settings.config_path, "terraform", "scripts", "sitemap"),
                           build_context=os.path.join(settings.ndla_deploy_path)),
         RepolessComponent("ndla-cert-manager", namespace="cert-manager", pre_deploy_function=cert_manager_pre_deploy),
-        RepolessComponent("ndla-fluentd-cloudwatch"),
         RepolessComponent("ndla-metrics-server"),
         RepolessComponent("ndla-ingress"),
         RepolessComponent("linkerd-dashboard-ingress", namespace="linkerd")

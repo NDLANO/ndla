@@ -16,7 +16,7 @@ metadata:
 
 A simple way to restart all applications in a namespace to allow for autoinjection after installation or an upgrade is using the rollout command in kubectl:
 `kubectl -n default rollout restart deployment`
-Keep in mind that this only restarts deployments and not statefulsets or daemonsets (Ex: fluentd-cloudwatch daemonset).
+Keep in mind that this only restarts deployments and not statefulsets or daemonsets.
 
 ## Updating linkerd
 - https://linkerd.io/2/tasks/upgrade/
