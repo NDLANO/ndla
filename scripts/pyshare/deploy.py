@@ -21,8 +21,6 @@ from .ndla_boto3 import AWSClient
 from .ecr import ECR
 from . import ndla_settings as settings
 from .componentinfo import ComponentInfo, get_repoless_component
-from .pacts.CanIDeploy import is_verified, is_pacticipant
-from .pacts.PactBroker import PactBroker
 from .helm import Helm, get_branch_of_component
 from .ndla_utils import \
     get_all_chart_components, \
@@ -70,7 +68,7 @@ def _validate_branch(component_info):
             fail_with_message("Canceled by user...")
 
 
-def _deploy_to_server(component_info, skip_pact_verification, timeout, values):
+def _deploy_to_server(component_info, timeout, values):
     if not environment_is_correctly_set_up():
         error_message("Environment is not correctly set up. Cant deploy")
         return
@@ -83,25 +81,6 @@ def _deploy_to_server(component_info, skip_pact_verification, timeout, values):
         return
 
     _validate_branch(component_info)
-
-    component_version = component_info.tag
-
-    if skip_pact_verification:
-        pass
-        # TODO: Uncomment this when most releases are tagging the pact-broker with their environment
-        # if not confirm(colored("Skipping pact verification, are you 100% sure you know what you are doing?", "yellow")):
-        #     milestone_message("Aborted deployment of {}:{} to {}".format(component_info.component_name,
-        #                                                                  component_info.tag,
-        #                                                                  component_info.environment))
-        #     return
-    else:
-        if is_pacticipant(component_info.component_name):
-            if not is_verified(component_info.environment, component_info.component_name, component_version):
-                fail_with_message("Deployment was not successfully verified at the broker.")
-        else:
-            info_message(
-                "Component {} is not a pacticipant, so pact verification is skipped! :)".format(
-                    component_info.component_name))
 
     chart_version = get_helm_chart_version(
         component_info.environment,
@@ -123,8 +102,6 @@ def _deploy_to_server(component_info, skip_pact_verification, timeout, values):
 
     if component_info.is_production_env():
         send_ndla_slack_message(component_info)
-
-    PactBroker().update_environment_tag(component_info)
 
 
 def _build_snapshot_component(component_info):
@@ -258,7 +235,7 @@ def send_ndla_slack_message(component_info):
             "Failed to publish results to slack: response ({}) body was '{}'".format(resp.status_code, resp.text))
 
 
-def deploy(component_info, skip_pact_verification=False, timeout="5m0s", values={}):
+def deploy(component_info, timeout="5m0s", values={}):
     component_info.verify_for_deployment()
     milestone_message(
         "Deploying {}:{} to {}".format(component_info.component_name, component_info.tag, component_info.environment))
@@ -266,7 +243,7 @@ def deploy(component_info, skip_pact_verification=False, timeout="5m0s", values=
     if component_info.is_local_env():
         _deploy_to_local(component_info)
     else:
-        _deploy_to_server(component_info, skip_pact_verification, timeout, values)
+        _deploy_to_server(component_info, timeout, values)
 
 
 def get_values(extra_env: Optional[List[str]]) -> Dict[str, str]:
@@ -305,12 +282,6 @@ def main(main_args):
         parser.add_argument('environment', help="Environment")
         parser.add_argument('component', nargs='?', help="Component to deploy. Pass 'all' to deploy all")
         parser.add_argument('tag', nargs='?', help="Revision of component to deploy")
-        # TODO: Replace --do-pact-verification with --skip-pact-verification when most releases are tagging the pact-broker with their environment
-        # parser.add_argument("--skip-pact-verification", "-s",
-        #                     action="store_true",
-        #                     help="Skips verifying deployment at pact-broker.")
-        parser.add_argument("--do-pact-verification", "-d", action="store_true",
-                            help="Does pact verification with pact-broker.")
         parser.add_argument("--timeout",
                             "-t",
                             help="Timeout before rollback if atomic upgrade not finished, defaults to: 5m0s",
@@ -326,12 +297,7 @@ def main(main_args):
         args.component = get_component_in_current_dir() if args.component is None else args.component
         values = get_values(args.extra_env)
 
-        deploy(
-            ComponentInfo(args.environment, args.component, args.tag),
-            not args.do_pact_verification,
-            timeout=args.timeout,
-            values=values
-        )
+        deploy(ComponentInfo(args.environment, args.component, args.tag), timeout=args.timeout, values=values)
 
 
 if __name__ == '__main__':

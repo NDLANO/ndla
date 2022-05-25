@@ -94,11 +94,6 @@ auth0_config_file = os.path.join(config_path, "auth0-config.yml") if config_path
     os.path.realpath('.'), "pyshare/auth0-config.yml")
 auth0_jwt_key_claim_name = "azp"
 
-pact_broker_url = os.environ['PACT_BROKER_URL']
-pact_broker_username = os.environ['PACT_BROKER_USERNAME']
-pact_broker_password = os.environ['PACT_BROKER_PASSWORD']
-pact_broker_writeusername = os.environ['PACT_BROKER_WRITEUSERNAME']
-pact_broker_writepassword = os.environ['PACT_BROKER_WRITEPASSWORD']
 github_token_for_travis_release = os.environ['GITHUB_TOKEN_FOR_TRAVIS_RELEASE']
 
 travis_api_token = os.environ['TRAVIS_API_TOKEN']
