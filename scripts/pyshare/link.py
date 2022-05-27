@@ -91,7 +91,8 @@ def run_unlink_packages(args, default_packages):
 def _cleanse_me_oh_father_for_i_have_sinned():
 
     if not os.path.isdir(f"{user_home_path}/.config/yarn/link"):
-        utils.milestone_message("Your symlink folder is empty. Nothing to cleanse.")
+        utils.milestone_message(
+            "Your symlink folder is empty. Nothing to cleanse.")
         return
 
     utils.info_message("Symlinks found in your folder: ")
@@ -101,20 +102,26 @@ def _cleanse_me_oh_father_for_i_have_sinned():
     if not utils.confirm("Continue anyway?"):
         return
 
-    subprocess.call(["rm", "-r", "link/"], cwd=f"{user_home_path}/.config/yarn")
+    subprocess.call(["rm", "-r", "link/"],
+                    cwd=f"{user_home_path}/.config/yarn")
 
 
 def main(main_args):
-    node_modules_packages = ["react", "react-dom", "react-router", "react-router-dom"]
+    node_modules_packages = ["react", "react-dom"]
+    routing_packages = [
+        "react-router",
+        "react-router-dom",
+        "react-helmet-async"
+    ]
     types = [f"@types/{x}" for x in node_modules_packages]
-    default_packages = node_modules_packages + types
+    default_packages = node_modules_packages + routing_packages + types
 
     def parse_args(args):
         prog = "ndla link"
         parser = argparse.ArgumentParser(
             prog=prog,
             description="Script for linking frontend-packages locally. Default packages linked are: react, react-dom, "
-                        "react-router, react-router-dom and their @types equivalents",
+                        "react-router, react-router-dom, react-helmet-async",
             epilog="""Examples:
         $ {prog} <target> -l <package-1> -l <package-2> ...
         $ {prog} editorial-frontend -l button -l ndla-modal -l ndla-i18n
