@@ -111,7 +111,9 @@ def main(main_args):
     routing_packages = [
         "react-router",
         "react-router-dom",
-        "react-helmet-async"
+        "react-helmet-async",
+        "i18next",
+        "react-i18next"
     ]
     types = [f"@types/{x}" for x in node_modules_packages]
     default_packages = node_modules_packages + routing_packages + types
