@@ -6,6 +6,8 @@ variable "usernames" {
     "bartra",
     "hliodden",
     "joncar",
+    "holtet",
+    "milla"
   ]
 }
 
