@@ -68,22 +68,29 @@ class MigrateImageSizes(MigrateCommand):
         con.commit()
 
     def handle_image(self, schema: str, cur, con, row):
-        image_key = self.build_image_key(row[1]['imageUrl'])
         image_id = row[0]
+        image_key = self.build_image_key(row[1]['imageUrl'])
+        skip_image = True
         try:
-            image = self.s3_client.download_fileobj(image_key)
-            pillow_image = Image.open(image)
-            size = pillow_image.size
-            if len(size) == 2:
-                self.add_image_size(schema, cur, con, row, size)
-            else:
-                warning_message(f"Could not derive size from id '{image_id}': '{image_key}', this is weird :^)")
-        except ClientError as ce:
-            error_message(f"Something went wrong when fetching id '{image_id}': '{image_key}': {ce}")
-        except UnidentifiedImageError as uie:
-            warning_message(f"Pillow could not open image '{image_id}' ('{image_key}'), maybe an svg?: {uie}")
-        except Exception as e:
-            error_message(f"Unexpected error when downloading or parsing id '{image_id}' ({image_key}): {e}")
+            image_dimensions = row[1]['imageDimensions']
+        except KeyError as ke:
+            # No dimensions
+            skip_image = False
+        if not skip_image:
+            try:
+                image = self.s3_client.download_fileobj(image_key)
+                pillow_image = Image.open(image)
+                size = pillow_image.size
+                if len(size) == 2:
+                    self.add_image_size(schema, cur, con, row, size)
+                else:
+                    warning_message(f"Could not derive size from id '{image_id}': '{image_key}', this is weird :^)")
+            except ClientError as ce:
+                error_message(f"Something went wrong when fetching id '{image_id}': '{image_key}': {ce}")
+            except UnidentifiedImageError as uie:
+                    warning_message(f"Pillow could not open image '{image_id}' ('{image_key}'), maybe an svg?: {uie}")
+            except Exception as e:
+                error_message(f"Unexpected error when downloading or parsing id '{image_id}' ({image_key}): {e}")
 
     def iterate_images(self, host: str, port: int, db: str, schema: str, username: str, password: str) -> None:
         con, cur = get_db_connection(host, port, db, username, password)
