@@ -1100,7 +1100,6 @@ personal_roles:
         test:
           - audio:write
           - concept:write
-          - drafts:admin
           - drafts:write
           - frontpage:write
           - images:write
