@@ -33,19 +33,19 @@ variable "engine" {
 variable "major_engine_version" {
   type        = string
   description = "The major database engine version"
-  default     = "12"
+  default     = "13"
 }
 
 variable "engine_version" {
   type        = string
   description = "The database engine version"
-  default     = "12.8"
+  default     = "13.6"
 }
 
 variable "db_family" {
   type        = string
   description = "The family of the DB parameter group"
-  default     = "postgres12"
+  default     = "postgres13"
 }
 
 variable "instance_class" {
@@ -116,13 +116,13 @@ variable "swap_usage_threshold" {
 
 variable "apply_immediately" {
   type        = bool
-  default     = false
+  default     = true
   description = "Specifies whether any database modifications are applied immediately, or during the next maintenance window"
 }
 
 variable "allow_major_version_upgrade" {
   type        = bool
-  default     = false
+  default     = true
   description = "Indicates that major version upgrades are allowed."
 }
 
