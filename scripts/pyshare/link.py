@@ -32,6 +32,8 @@ def _clean_install_packages(path):
 
 
 def run_link_packages(args, default_packages):
+    if not args.target:
+        utils.fail_with_message("Linking requires a target")
     target_path = f"{ndla_home_path}/{args.target}"
 
     # step 1:
@@ -130,11 +132,12 @@ def main(main_args):
         $ {prog} editorial-frontend -u button -u ndla-modal -u ndla-i18n
         $ {prog} ndla-frontend -l button -l ndla-i18n -n apollo -n is-number # Link 2 packages from frontend-packages and link 2 additional packages from node_modules
         $ {prog} ndla-frontend -u button -u ndla-i18n -n apollo -n is-number # Unlink 2 packages from frontend-packages and unlink those additional 2 packages from node_modules
-        $ {prog} asd -c # Target is discarded with this command, hence the asd
+        $ {prog} -c
         """.format(prog=prog),
             formatter_class=argparse.RawDescriptionHelpFormatter
         )
         parser.add_argument('target',
+                            nargs='?',
                             help='Target application, ex: editorial-frontend | ndla-frontend | listing-frontend')
         parser.add_argument('-l', '--link',
                             help='NDLA Packages to link, ex: button | ndla-ui | ndla-i18n. Can be specified multiple times.',
