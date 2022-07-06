@@ -156,7 +156,7 @@ The username and password can be found in [secrets/ndla-chartmuseum.secrets.yml]
 To be able to publish charts to the repository we recommend using the [helm push plugin](https://github.com/chartmuseum/helm-push)
 Which can be installed by running:
 
-    helm plugin install https://github.com/chartmuseum/helm-push
+    helm plugin install https://github.com/chartmuseum/helm-push --version 0.9.0
 
 Install python & dependencies
 
