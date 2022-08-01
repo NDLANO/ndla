@@ -145,15 +145,34 @@ class MigrateDB(MigrateCommand):
     to_db_secrets = {}
     dumps_to_restore = []
 
+    def get_schemas(self, host, port, db, schema, username, password) -> List[str]:
+        if schema != 'taxonomy_api':
+            return [schema]
+
+        con, cur = get_db_connection(host, port, db, username, password)
+        cur.execute("SELECT schema_name from information_schema.schemata;")
+
+        schemas = []
+
+        for s in cur.fetchall():
+            if s[0].startswith(schema) and not s[0].startswith(f'{schema}_backup'):
+                schemas.append(s[0])
+
+        return schemas
+
+
     def dump_db(self, host, port, db, schema, username, password):
         milestone_message(f"Starting dump of {schema}@{db} - {host}:{port}")
+
+        schemas = self.get_schemas(host, port, db, schema, username, password)
+        schema_string = " ".join([f"-n {s}" for s in schemas])
 
         os.environ["PGPASSWORD"] = password
         filename = '{}-{}.dump'.format(db, int(time.time()))
         info_message("\rBacking up {db} to {fn}\r".format(db=db, fn=filename))
         with open(filename, 'wb') as f:
-            cmd = 'pg_dump -Fc -h localhost -U {username} -n {schema} {database} -p {port}' \
-                .format(username=username, schema=schema, port=port, database=db)
+            cmd = 'pg_dump -Fc -h localhost -U {username} {schema_string} {database} -p {port}' \
+                .format(username=username, schema_string=schema_string, port=port, database=db)
 
             popen = subprocess.Popen(cmd, stdout=f, shell=True)
             popen.wait()
