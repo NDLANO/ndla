@@ -179,21 +179,25 @@ class MigrateDB(MigrateCommand):
             f.flush()
         return filename
 
-    @staticmethod
-    def sort_backup_name_key(name):
-        """Sort schema name in the format of name_backup_timestamp by the timestamp"""
-        return int(name.split('_')[-1])
+    def get_schemas_to_delete(self, backup_schemas: List[str], keep: int) -> List[str]:
+        backups: Dict[int, List[str]] = {}
+        for bschema in backup_schemas:
+            if len(bschema) > 0:
+                ts = int(bschema.split('_')[-1])
+                backups[ts] = backups.get(ts, []) + [bschema]
+
+        keys_to_keep = list(backups.keys())
+        keys_to_keep.sort()
+        keys_to_delete = keys_to_keep[:-keep]
+        schemas_to_delete = []
+        for s in keys_to_delete:
+            schemas_to_delete.extend(backups.get(s, []))
+        return schemas_to_delete
 
     def delete_old_backups(self, cursor, schema, keep=2):
         cursor.execute("SELECT schema_name from information_schema.schemata where schema_name like '{}_backup_%';".format(schema))
         backup_schemas = [x[0] for x in cursor.fetchall()]
-        schema_names = []
-        for bschema in backup_schemas:
-            if len(bschema) > 0:
-                schema_names.append(bschema)
-        schema_names.sort(key=self.sort_backup_name_key)
-
-        schemas_to_delete = schema_names[:-keep]
+        schemas_to_delete = self.get_schemas_to_delete(backup_schemas, keep)
 
         if len(schemas_to_delete) < 1:
             return
