@@ -5,13 +5,14 @@ import os
 from . import ndla_settings as settings
 from .ndla_utils import cd, warning_message
 from .ndla_boto3 import AWSClient
+from typing import Optional, Dict, Any
 
 
 class TerraformOutput(object):
-    env = None
+    env: Optional[str] = None
     _all_cached = None
 
-    def __init__(self, env):
+    def __init__(self, env: str):
         self.env = env
 
     def _all(self):
@@ -29,7 +30,7 @@ class TerraformOutput(object):
         self._all_cached = output_dict
         return output_dict
 
-    def get(self, variable):
+    def get(self, variable: str):
         return self._all().get(variable)
 
     def databases(self):

@@ -15,26 +15,27 @@ import subprocess
 import time
 import tempfile
 from shutil import which
+from typing import Any, Tuple, List, Dict, Set
 
 
-def get_db_connection(host, port, db, username, password):
+def get_db_connection(host: str, port: str, db: str, username: str, password) -> Tuple[(Any, Any)]:
     info_message(f"Connecting to {username}@{db} -> {host}:{port}")
     connection = psycopg2.connect(host=host, port=port, dbname=db, user=username, password=password)
     return connection, connection.cursor()
 
 
-def get_tables_and_owner_in_schema(cursor, schema):
+def get_tables_and_owner_in_schema(cursor: Any, schema: str) -> List[Tuple[str, str]]:
     cursor.execute("select tablename, tableowner from pg_tables where schemaname = %s;", [schema])
     return list(map(lambda x: (x[0], x[1]), cursor.fetchall()))
 
 
-def get_sequences_in_schema(cursor, schema):
+def get_sequences_in_schema(cursor: Any, schema: str) -> List[str]:
     cursor.execute("select sequence_name from information_schema.sequences where sequence_schema=%s", [schema])
     fetched = list(map(lambda x: x[0], cursor.fetchall()))
     return fetched
 
 
-def lock_sequence(db_cursor, schema, sequence, master_user):
+def lock_sequence(db_cursor: Any, schema: str, sequence: str, master_user: str) -> None:
     info_message(f"Locking sequence {schema}.{sequence}")
     sql = ("alter sequence {schema_name}.{sequence_name} owner to {owner}".format(
         schema_name=schema,
@@ -45,7 +46,7 @@ def lock_sequence(db_cursor, schema, sequence, master_user):
     db_cursor.execute(sql)
 
 
-def unlock_sequence(db_cursor, schema, sequence, api_user):
+def unlock_sequence(db_cursor: Any, schema: str, sequence: str, api_user: str) -> None:
     info_message(f"Unlocking sequence {schema}.{sequence}")
     sql = ("alter sequence {schema_name}.{sequence_name} owner to {owner}".format(
         schema_name=schema,
@@ -56,7 +57,7 @@ def unlock_sequence(db_cursor, schema, sequence, api_user):
     db_cursor.execute(sql)
 
 
-def lock_table(db_cursor, schema, table, master_user, api_user):
+def lock_table(db_cursor: Any, schema: str, table: str, master_user: str, api_user: str) -> None:
     info_message(f"Locking {schema}.{table}")
     sql = ("alter table {schema_name}.{table_name} owner to {owner};"
            "grant select on {schema_name}.{table_name} to {read_user};").format(
@@ -68,7 +69,7 @@ def lock_table(db_cursor, schema, table, master_user, api_user):
     db_cursor.execute(sql)
 
 
-def unlock_table(db_cursor, schema, table, api_user):
+def unlock_table(db_cursor: Any, schema: str, table: str, api_user: str) -> None:
     info_message(f"Unlocking {schema}.{table}")
     sql = "alter table {schema_name}.{table_name} owner to {owner};".format(
         schema_name=schema,
@@ -78,7 +79,7 @@ def unlock_table(db_cursor, schema, table, api_user):
     db_cursor.execute(sql)
 
 
-def db_schema_lock(host, port, db_name, db_schema, db_master_user, db_master_pass, api_user):
+def db_schema_lock(host: str, port: str, db_name: str, db_schema: str, db_master_user: str, db_master_pass: str, api_user: str) -> None:
     info_message(f"Locking tables in schema '{db_schema}'", bold=True)
     conn, cur = get_db_connection(host, port, db_name, db_master_user, db_master_pass)
 
@@ -90,7 +91,7 @@ def db_schema_lock(host, port, db_name, db_schema, db_master_user, db_master_pas
     conn.commit()
 
 
-def db_schema_unlock(host, port, db_name, db_schema, db_master_user, db_master_pass, api_user):
+def db_schema_unlock(host: str, port: str, db_name: str, db_schema: str, db_master_user: str, db_master_pass: str, api_user: str):
     info_message(f"Unlocking tables in schema '{db_schema}'", bold=True)
     conn, cur = get_db_connection(host, port, db_name, db_master_user, db_master_pass)
 
@@ -103,7 +104,7 @@ def db_schema_unlock(host, port, db_name, db_schema, db_master_user, db_master_p
     conn.commit()
 
 
-def _get_component_db_secrets(environment, component):
+def _get_component_db_secrets(environment: str, component: str) -> Dict[str, str]:
     master_secrets = TerraformOutput(environment).databases().get(component)
     api_secrets = K8sSecrets(environment).get(f"{component}-database").get('data')
 
@@ -120,17 +121,16 @@ def _get_component_db_secrets(environment, component):
         }
     except (TypeError, KeyError):
         fail_with_message(f"Could not find all database secrets for '{component}' in '{environment}'.")
+        return {}
 
 
-def _get_owners_in_schema(host, port, db, schema, username, password):
+def _get_owners_in_schema(host: str, port: str, db: str, schema: str, username: str, password: str) -> Set[str]:
     con, cur = get_db_connection(host, port, db, username, password)
     try:
         _, owners = zip(*get_tables_and_owner_in_schema(cur, schema))
-        owners = set(owners)
+        return set(owners)
     except ValueError:
-        owners = set()
-
-    return owners
+        return set()
 
 
 class MigrateDB(MigrateCommand):
