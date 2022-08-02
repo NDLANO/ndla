@@ -15,26 +15,27 @@ import subprocess
 import time
 import tempfile
 from shutil import which
+from typing import Any, Tuple, List, Dict, Set
 
 
-def get_db_connection(host, port, db, username, password):
+def get_db_connection(host: str, port: str, db: str, username: str, password) -> Tuple[(Any, Any)]:
     info_message(f"Connecting to {username}@{db} -> {host}:{port}")
     connection = psycopg2.connect(host=host, port=port, dbname=db, user=username, password=password)
     return connection, connection.cursor()
 
 
-def get_tables_and_owner_in_schema(cursor, schema):
+def get_tables_and_owner_in_schema(cursor: Any, schema: str) -> List[Tuple[str, str]]:
     cursor.execute("select tablename, tableowner from pg_tables where schemaname = %s;", [schema])
     return list(map(lambda x: (x[0], x[1]), cursor.fetchall()))
 
 
-def get_sequences_in_schema(cursor, schema):
+def get_sequences_in_schema(cursor: Any, schema: str) -> List[str]:
     cursor.execute("select sequence_name from information_schema.sequences where sequence_schema=%s", [schema])
     fetched = list(map(lambda x: x[0], cursor.fetchall()))
     return fetched
 
 
-def lock_sequence(db_cursor, schema, sequence, master_user):
+def lock_sequence(db_cursor: Any, schema: str, sequence: str, master_user: str) -> None:
     info_message(f"Locking sequence {schema}.{sequence}")
     sql = ("alter sequence {schema_name}.{sequence_name} owner to {owner}".format(
         schema_name=schema,
@@ -45,7 +46,7 @@ def lock_sequence(db_cursor, schema, sequence, master_user):
     db_cursor.execute(sql)
 
 
-def unlock_sequence(db_cursor, schema, sequence, api_user):
+def unlock_sequence(db_cursor: Any, schema: str, sequence: str, api_user: str) -> None:
     info_message(f"Unlocking sequence {schema}.{sequence}")
     sql = ("alter sequence {schema_name}.{sequence_name} owner to {owner}".format(
         schema_name=schema,
@@ -56,7 +57,7 @@ def unlock_sequence(db_cursor, schema, sequence, api_user):
     db_cursor.execute(sql)
 
 
-def lock_table(db_cursor, schema, table, master_user, api_user):
+def lock_table(db_cursor: Any, schema: str, table: str, master_user: str, api_user: str) -> None:
     info_message(f"Locking {schema}.{table}")
     sql = ("alter table {schema_name}.{table_name} owner to {owner};"
            "grant select on {schema_name}.{table_name} to {read_user};").format(
@@ -68,7 +69,7 @@ def lock_table(db_cursor, schema, table, master_user, api_user):
     db_cursor.execute(sql)
 
 
-def unlock_table(db_cursor, schema, table, api_user):
+def unlock_table(db_cursor: Any, schema: str, table: str, api_user: str) -> None:
     info_message(f"Unlocking {schema}.{table}")
     sql = "alter table {schema_name}.{table_name} owner to {owner};".format(
         schema_name=schema,
@@ -78,7 +79,7 @@ def unlock_table(db_cursor, schema, table, api_user):
     db_cursor.execute(sql)
 
 
-def db_schema_lock(host, port, db_name, db_schema, db_master_user, db_master_pass, api_user):
+def db_schema_lock(host: str, port: str, db_name: str, db_schema: str, db_master_user: str, db_master_pass: str, api_user: str) -> None:
     info_message(f"Locking tables in schema '{db_schema}'", bold=True)
     conn, cur = get_db_connection(host, port, db_name, db_master_user, db_master_pass)
 
@@ -90,7 +91,7 @@ def db_schema_lock(host, port, db_name, db_schema, db_master_user, db_master_pas
     conn.commit()
 
 
-def db_schema_unlock(host, port, db_name, db_schema, db_master_user, db_master_pass, api_user):
+def db_schema_unlock(host: str, port: str, db_name: str, db_schema: str, db_master_user: str, db_master_pass: str, api_user: str):
     info_message(f"Unlocking tables in schema '{db_schema}'", bold=True)
     conn, cur = get_db_connection(host, port, db_name, db_master_user, db_master_pass)
 
@@ -103,7 +104,7 @@ def db_schema_unlock(host, port, db_name, db_schema, db_master_user, db_master_p
     conn.commit()
 
 
-def _get_component_db_secrets(environment, component):
+def _get_component_db_secrets(environment: str, component: str) -> Dict[str, str]:
     master_secrets = TerraformOutput(environment).databases().get(component)
     api_secrets = K8sSecrets(environment).get(f"{component}-database").get('data')
 
@@ -120,17 +121,16 @@ def _get_component_db_secrets(environment, component):
         }
     except (TypeError, KeyError):
         fail_with_message(f"Could not find all database secrets for '{component}' in '{environment}'.")
+        return {}
 
 
-def _get_owners_in_schema(host, port, db, schema, username, password):
+def _get_owners_in_schema(host: str, port: str, db: str, schema: str, username: str, password: str) -> Set[str]:
     con, cur = get_db_connection(host, port, db, username, password)
     try:
         _, owners = zip(*get_tables_and_owner_in_schema(cur, schema))
-        owners = set(owners)
+        return set(owners)
     except ValueError:
-        owners = set()
-
-    return owners
+        return set()
 
 
 class MigrateDB(MigrateCommand):
@@ -145,46 +145,71 @@ class MigrateDB(MigrateCommand):
     to_db_secrets = {}
     dumps_to_restore = []
 
+    def get_schemas(self, host, port, db, schema, username, password) -> List[str]:
+        if schema != 'taxonomy_api':
+            return [schema]
+
+        con, cur = get_db_connection(host, port, db, username, password)
+        cur.execute("SELECT schema_name from information_schema.schemata;")
+
+        schemas = []
+
+        for s in cur.fetchall():
+            if s[0].startswith(schema) and not s[0].startswith(f'{schema}_backup'):
+                schemas.append(s[0])
+
+        return schemas
+
+
     def dump_db(self, host, port, db, schema, username, password):
         milestone_message(f"Starting dump of {schema}@{db} - {host}:{port}")
+
+        schemas = self.get_schemas(host, port, db, schema, username, password)
+        schema_string = " ".join([f"-n {s}" for s in schemas])
 
         os.environ["PGPASSWORD"] = password
         filename = '{}-{}.dump'.format(db, int(time.time()))
         info_message("\rBacking up {db} to {fn}\r".format(db=db, fn=filename))
         with open(filename, 'wb') as f:
-            cmd = 'pg_dump -Fc -h localhost -U {username} -n {schema} {database} -p {port}' \
-                .format(username=username, schema=schema, port=port, database=db)
+            cmd = 'pg_dump -Fc -h localhost -U {username} {schema_string} {database} -p {port}' \
+                .format(username=username, schema_string=schema_string, port=port, database=db)
 
             popen = subprocess.Popen(cmd, stdout=f, shell=True)
             popen.wait()
             f.flush()
         return filename
 
-    @staticmethod
-    def sort_backup_name_key(name):
-        """Sort schema name in the format of name_backup_timestamp by the timestamp"""
-        return int(name.split('_')[-1])
-
-    def delete_old_backups(self, cursor, schema, keep=2):
-        cursor.execute("SELECT schema_name from information_schema.schemata where schema_name like '{}_backup_%';".format(schema))
-        backup_schemas = [x[0] for x in cursor.fetchall()]
-        schema_names = []
+    def __get_schemas_to_delete(self, backup_schemas: List[str], keep: int) -> List[str]:
+        backups: Dict[int, List[str]] = {}
         for bschema in backup_schemas:
             if len(bschema) > 0:
-                schema_names.append(bschema)
-        schema_names.sort(key=self.sort_backup_name_key)
+                ts = int(bschema.split('_')[-1])
+                backups[ts] = backups.get(ts, []) + [bschema]
 
-        schemas_to_delete = schema_names[:-keep]
+        keys_to_keep = list(backups.keys())
+        keys_to_keep.sort()
+        keys_to_delete = keys_to_keep[:-keep]
+        schemas_to_delete = []
+        for s in keys_to_delete:
+            schemas_to_delete.extend(backups.get(s, []))
+        return schemas_to_delete
+
+    def delete_old_backups(self, cursor, schema, keep=2):
+        cursor.execute("SELECT schema_name from information_schema.schemata where schema_name like '{}%_backup_%';".format(schema))
+        backup_schemas = [x[0] for x in cursor.fetchall()]
+        schemas_to_delete = self.__get_schemas_to_delete(backup_schemas, keep)
 
         if len(schemas_to_delete) < 1:
             return
 
+
         if not self.args.yes:
             info_message(f"Found {len(backup_schemas)} backup-schemas (RED to be deleted):")
-            for idx, s in enumerate(backup_schemas):
-                color = "green" if idx >= len(backup_schemas) - 2 else "red"
+            for s in backup_schemas:
+                color = "green" if s not in schemas_to_delete else "red"
                 print(colored(f"\t'{s}'", color))
-            if not confirm(f"Would you like to delete all but the last {keep} of these?", default=True):
+
+            if not confirm(f"Would you like to delete all the red backups in the list?", default=True):
                 warning_message("Backups will be left alone.")
                 return
 
@@ -192,23 +217,33 @@ class MigrateDB(MigrateCommand):
             info_message(f"Deleting old schema backup: {to_delete}")
             cursor.execute(f"DROP SCHEMA IF EXISTS {to_delete} CASCADE")
 
-    def restore_db(self, host, port, db, schema, username, password, dump_path, api_user):
-        con, cur = get_db_connection(host, port, db, username, password)
+    def __rename_conflicting_tables(self, con, cur, db, schema):
+        cur.execute("""
+            SELECT schema_name
+            FROM information_schema.schemata
+            WHERE schema_name = '{}'
+            OR (schema_name like '{}_%' AND schema_name not like '{}%_backup%');
+            """.format(schema, schema, schema))
+        conflict_schemas = cur.fetchall()
 
-        cur.execute("SELECT schema_name from information_schema.schemata where schema_name = '{}';".format(schema))
-        schema_with_schemaname = cur.fetchall()
+        backup_time = int(time.time())
 
-        if len(schema_with_schemaname) != 0:
-            warning_message(f"Found {schema} in database '{db}' already.")
+        for conflict_schema_tuple in conflict_schemas:
+            conflict_schema = conflict_schema_tuple[0]
+            warning_message(f"Found {conflict_schema} in database '{db}' already.")
             if not self.args.yes:
                 if not confirm("Would you like to rename existing schema and proceed with restore?", default=False):
                     fail_with_message("Quitting...")
 
-            new_schema_name = f"{schema}_backup_{int(time.time())}"
-            info_message(f"Renaming old schema '{schema}' to '{new_schema_name}")
+            new_schema_name = f"{conflict_schema}_backup_{backup_time}"
+            info_message(f"Renaming old schema '{conflict_schema}' to '{new_schema_name}")
             cur.execute("ALTER SCHEMA {old_schema_name} "
-                        "RENAME TO {new_schema_name};".format(old_schema_name=schema, new_schema_name=new_schema_name))
+                        "RENAME TO {new_schema_name};".format(old_schema_name=conflict_schema, new_schema_name=new_schema_name))
             con.commit()
+
+    def restore_db(self, host, port, db, schema, username, password, dump_path, api_user):
+        con, cur = get_db_connection(host, port, db, username, password)
+        self.__rename_conflicting_tables(con, cur, db, schema)
 
         milestone_message(f"Starting restore of dump '{dump_path}' to database '{db}' in '{host}:{port}'")
         os.environ['PGPASSWORD'] = password
