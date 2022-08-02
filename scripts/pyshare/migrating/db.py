@@ -179,7 +179,7 @@ class MigrateDB(MigrateCommand):
             f.flush()
         return filename
 
-    def get_schemas_to_delete(self, backup_schemas: List[str], keep: int) -> List[str]:
+    def __get_schemas_to_delete(self, backup_schemas: List[str], keep: int) -> List[str]:
         backups: Dict[int, List[str]] = {}
         for bschema in backup_schemas:
             if len(bschema) > 0:
@@ -195,19 +195,21 @@ class MigrateDB(MigrateCommand):
         return schemas_to_delete
 
     def delete_old_backups(self, cursor, schema, keep=2):
-        cursor.execute("SELECT schema_name from information_schema.schemata where schema_name like '{}_backup_%';".format(schema))
+        cursor.execute("SELECT schema_name from information_schema.schemata where schema_name like '{}%_backup_%';".format(schema))
         backup_schemas = [x[0] for x in cursor.fetchall()]
-        schemas_to_delete = self.get_schemas_to_delete(backup_schemas, keep)
+        schemas_to_delete = self.__get_schemas_to_delete(backup_schemas, keep)
 
         if len(schemas_to_delete) < 1:
             return
 
+
         if not self.args.yes:
             info_message(f"Found {len(backup_schemas)} backup-schemas (RED to be deleted):")
-            for idx, s in enumerate(backup_schemas):
-                color = "green" if idx >= len(backup_schemas) - 2 else "red"
+            for s in backup_schemas:
+                color = "green" if s not in schemas_to_delete else "red"
                 print(colored(f"\t'{s}'", color))
-            if not confirm(f"Would you like to delete all but the last {keep} of these?", default=True):
+
+            if not confirm(f"Would you like to delete all the red backups in the list?", default=True):
                 warning_message("Backups will be left alone.")
                 return
 
@@ -215,23 +217,33 @@ class MigrateDB(MigrateCommand):
             info_message(f"Deleting old schema backup: {to_delete}")
             cursor.execute(f"DROP SCHEMA IF EXISTS {to_delete} CASCADE")
 
-    def restore_db(self, host, port, db, schema, username, password, dump_path, api_user):
-        con, cur = get_db_connection(host, port, db, username, password)
+    def __rename_conflicting_tables(self, con, cur, db, schema):
+        cur.execute("""
+            SELECT schema_name
+            FROM information_schema.schemata
+            WHERE schema_name = '{}'
+            OR (schema_name like '{}_%' AND schema_name not like '{}%_backup%');
+            """.format(schema, schema, schema))
+        conflict_schemas = cur.fetchall()
 
-        cur.execute("SELECT schema_name from information_schema.schemata where schema_name = '{}';".format(schema))
-        schema_with_schemaname = cur.fetchall()
+        backup_time = int(time.time())
 
-        if len(schema_with_schemaname) != 0:
-            warning_message(f"Found {schema} in database '{db}' already.")
+        for conflict_schema_tuple in conflict_schemas:
+            conflict_schema = conflict_schema_tuple[0]
+            warning_message(f"Found {conflict_schema} in database '{db}' already.")
             if not self.args.yes:
                 if not confirm("Would you like to rename existing schema and proceed with restore?", default=False):
                     fail_with_message("Quitting...")
 
-            new_schema_name = f"{schema}_backup_{int(time.time())}"
-            info_message(f"Renaming old schema '{schema}' to '{new_schema_name}")
+            new_schema_name = f"{conflict_schema}_backup_{backup_time}"
+            info_message(f"Renaming old schema '{conflict_schema}' to '{new_schema_name}")
             cur.execute("ALTER SCHEMA {old_schema_name} "
-                        "RENAME TO {new_schema_name};".format(old_schema_name=schema, new_schema_name=new_schema_name))
+                        "RENAME TO {new_schema_name};".format(old_schema_name=conflict_schema, new_schema_name=new_schema_name))
             con.commit()
+
+    def restore_db(self, host, port, db, schema, username, password, dump_path, api_user):
+        con, cur = get_db_connection(host, port, db, username, password)
+        self.__rename_conflicting_tables(con, cur, db, schema)
 
         milestone_message(f"Starting restore of dump '{dump_path}' to database '{db}' in '{host}:{port}'")
         os.environ['PGPASSWORD'] = password
