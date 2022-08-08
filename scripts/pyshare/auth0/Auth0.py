@@ -412,8 +412,8 @@ class Auth0(ApiClientWithAuth):
             return "/api/v2/users"
 
         @_ratelimit_me
-        def search_users(self, query):
-            search_params = {"q": query, "search_engine": "v3"}
+        def search_users(self, query, include_totals=False, page=0, page_size=50):
+            search_params = {"q": query, "search_engine": "v3", "include_totals": str(include_totals).lower() , "page": page, "per_page": page_size}
             resp = self.client.get(self.__url(), params=search_params)
             if resp.status_code not in range(200, 300):
                 raise Exception(

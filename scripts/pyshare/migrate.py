@@ -20,6 +20,7 @@ from .migrating.clone_subject import CloneSubject
 from .migrating.subject_contenturi import SubjectContenturi
 from .SubjectTopicFilters import SubjectTopicFilters
 from .migrating.image_sizes import MigrateImageSizes
+from .migrating.users import MigrateUsers
 
 
 def main(main_args):
@@ -41,7 +42,8 @@ def main(main_args):
         "clone_subject": CloneSubject,
         "filters": SubjectTopicFilters,
         "subject-contenturi": SubjectContenturi,
-        "image-dimensions": MigrateImageSizes
+        "image-dimensions": MigrateImageSizes,
+        "users": MigrateUsers
     }
 
     def parse_args(arguments):
@@ -50,7 +52,7 @@ def main(main_args):
             description="Script performing migration related tasks. From old aws environments to k8s environments.",
             epilog="""Examples: 
             $ {prog} lock test -c audio-api -c image-api # Will lock databases for audio-api and image-api in test environment.
-            $ {prog} db test ff -c audio-api -c image-api # Will migrate databases for audio-api and image-api from test to ff.
+            $ {prog} db test local -c audio-api -c image-api # Will migrate databases for audio-api and image-api from test to local.
             $ {prog} deployments test staging -c audio-api -c image-api # Deploy the versions deployed in test to the staging environment.
             """.format(prog=prog),
             formatter_class=argparse.RawDescriptionHelpFormatter
