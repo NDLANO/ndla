@@ -43,8 +43,8 @@ class MigrateUsers(MigrateCommand):
 
     def migrate_users(self):
         info_message("Migrating users")
-        from_users = self.get_all_users()
-        for user in from_users:
+        users = self.get_all_users()
+        for user in users:
             name = user["name"]
             ndla_id = user["app_metadata"]["ndla_id"]
             email = user["email"]
@@ -75,7 +75,7 @@ class MigrateUsers(MigrateCommand):
 
     @staticmethod
     def help():
-        return "Migrate Autn0 user ndla-ids between environments"
+        return "Migrate Auth0 user ndla-ids between environments"
 
     @staticmethod
     def add_args(parser):
