@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
 import subprocess
+import time
+import kubernetes
+import re
+
 from ..ndla_boto3 import AWSClient
 from .MigrateCommand import MigrateCommand
 from .. import ndla_settings as settings
@@ -81,8 +85,88 @@ class ReplaceK8sNodes(MigrateCommand):
             if not confirm("Continue?", default=False):
                 fail_with_message("Canceled by user...")
 
+    def check_statefulset_state(self) -> bool:
+        statefuls = kubernetes.client.AppsV1Api().list_stateful_set_for_all_namespaces()
+        for stateful in statefuls.items:
+            avail = stateful.status.available_replicas
+            ready = stateful.status.ready_replicas
+            expected = stateful.status.replicas
+            if avail != expected or ready != expected:
+                return False
+        return True
+
+    def check_daemonset_state(self) -> bool:
+        daemonsets = kubernetes.client.AppsV1Api().list_daemon_set_for_all_namespaces()
+        for daemon in daemonsets.items:
+            s = daemon.status
+            expected = s.desired_number_scheduled
+            if expected == 0:
+                return True
+            if s.current_number_scheduled != expected or s.number_available != expected or s.number_ready != expected:
+                return False
+        return True
+
+    def check_pod_state(self) -> bool:
+        pods = kubernetes.client.CoreV1Api().list_pod_for_all_namespaces()
+        for pod in pods.items:
+            cs = pod.status.container_statuses
+            if pod.status.phase not in ['Running', 'Succeeded']:
+                return False
+            if not cs:
+                return False
+        return True
+
+    def ask_next_node(self, version: str) -> bool:
+        """Ask if we should delete node.
+           If `--auto` is specified, check for state of pods until all states are good.
+           If `--keep-version` is specified, versions other than the specified ones are skipped.
+           """
+        if not self.check_version(version):
+            return False
+
+        if not self.args.auto:
+            return confirm("Do you want to drain and delete this node?", default=True)
+
+        required_goods_in_a_row = 3
+        good_in_a_row = 0
+
+        while True:
+            print(".")
+
+            if good_in_a_row == 0:
+                time.sleep(1)
+            else:
+                time.sleep(3)
+
+            if good_in_a_row >= required_goods_in_a_row:
+                break
+            if not self.check_statefulset_state():
+                good_in_a_row = 0
+                continue
+            if not self.check_daemonset_state():
+                good_in_a_row = 0
+                continue
+            if not self.check_pod_state():
+                good_in_a_row = 0
+                continue
+
+            good_in_a_row += 1
+
+        info_message("All checked states was good, moving on")
+        return True
+
+    def check_version(self, version: str) -> bool:
+        if not self.args.keep_version:
+            return True
+
+        is_keep_version = self.args.keep_version in version
+        return not is_keep_version
+
     def start(self):
         self.env = self.args.environment
+
+        kubernetes.config.load_kube_config(context=self.env)
+
         nodecli = Nodes(self.env, verbose=True)
         nodes = nodecli.list()
         self.node_names = {node['metadata']['name']: node for node in nodes}
@@ -101,12 +185,12 @@ class ReplaceK8sNodes(MigrateCommand):
                     spotcolor = "green" if spot else "red"
                     roles = [key.split('/')[-1] for key, val in labels.items() if
                              key.startswith("node.kubernetes.io") and val == "true"]
-                    kubeVersion = node.get('status', {}).get('nodeInfo', {}).get('kubeletVersion', 'UNKNOWN')
+                    kube_version = node.get('status', {}).get('nodeInfo', {}).get('kubeletVersion', 'UNKNOWN')
 
                     info_message(
-                        f"Node was found both in AWS and K8s: \n\tNodeID: '{instance.dns_name}'\n\tRoles: [{','.join(roles)}]\n\tKubeVersion: {kubeVersion}\n\t" + colored(
+                        f"Node was found both in AWS and K8s: \n\tNodeID: '{instance.dns_name}'\n\tRoles: [{','.join(roles)}]\n\tKubeVersion: {kube_version}\n\t" + colored(
                             f"SpotInstance: {spot}", spotcolor) + f"\n{instance}")
-                    if confirm("Do you want to drain and delete this node?", default=True):
+                    if self.ask_next_node(kube_version):
                         self.attempt_drain(nodecli, instance.dns_name)
                         self.attempt_delete(nodecli, instance.dns_name)
                         self.terminate_aws_instance(awscli, instance)
@@ -120,6 +204,8 @@ class ReplaceK8sNodes(MigrateCommand):
     def add_args(parser):
         parser.description = ReplaceK8sNodes.help()
         parser.add_argument("environment", help="Environment to remove nodes in.")
+        parser.add_argument("--auto", action="store_true", help="Automatically delete next node if every pod/statefulset/daemonset seems to be fine.")
+        parser.add_argument("--keep-version", help="Specify version to skip killing nodes with specified number")
 
     @staticmethod
     def completion():
