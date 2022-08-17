@@ -12,7 +12,7 @@ resource "helm_release" "cert-manager" {
   name       = "cert-manager"
   namespace  = "cert-manager"
   repository = local.helm_repositories.jetstack.url
-  version    = "v1.0.1"
+  version    = "v1.9.1"
 
   set {
     name  = "installCRDs"
