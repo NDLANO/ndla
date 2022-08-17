@@ -64,7 +64,7 @@ resource "helm_release" "ingress" {
   repository_username = local.helm_repositories.ndla-charts.username
   repository_password = local.helm_repositories.ndla-charts.password
 
-  version = "0.0.34"
+  version = "0.0.37"
 
   set {
     name  = "env"
