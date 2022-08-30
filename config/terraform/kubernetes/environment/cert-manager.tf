@@ -12,7 +12,7 @@ resource "helm_release" "cert-manager" {
   name       = "cert-manager"
   namespace  = "cert-manager"
   repository = local.helm_repositories.jetstack.url
-  version    = "v1.0.1"
+  version    = "v1.9.1"
 
   set {
     name  = "installCRDs"
@@ -64,7 +64,7 @@ resource "helm_release" "ingress" {
   repository_username = local.helm_repositories.ndla-charts.username
   repository_password = local.helm_repositories.ndla-charts.password
 
-  version = "0.0.34"
+  version = "0.0.37"
 
   set {
     name  = "env"
