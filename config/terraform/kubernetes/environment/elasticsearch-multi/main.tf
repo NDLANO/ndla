@@ -1,7 +1,7 @@
 data "aws_caller_identity" "current" {}
 locals {
-  domain_name = "${replace(var.env_name, "_", "-")}-${var.component_name}"
-  cluster_name = "${local.domain_name}-multi"
+  domain_name   = "${replace(var.env_name, "_", "-")}-${var.component_name}"
+  cluster_name  = "${local.domain_name}-multi"
   chart_version = "7.17.3"
 }
 

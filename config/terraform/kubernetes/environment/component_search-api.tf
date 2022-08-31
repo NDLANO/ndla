@@ -19,7 +19,7 @@ module "search-api-elasticsearch" {
 }
 
 module "search-api-multi-elasticsearch" {
-  source = "./elasticsearch-multi"
+  source                  = "./elasticsearch-multi"
   env_name                = var.env_name
   component_name          = "search-api"
   elasticsearch_namespace = kubernetes_namespace.elasticsearch-ns.metadata.0.name
