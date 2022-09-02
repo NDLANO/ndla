@@ -7,6 +7,8 @@ roles:
   ml: "false"
   remote_cluster_client: "false"
 
+persistence:
+  enabled: false
 
 updateStrategy: "OnDelete"
 
