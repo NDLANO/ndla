@@ -188,6 +188,8 @@ module "eks" {
       asg_min_size          = 0
       autoscaling_enabled   = true
       protect_from_scale_in = true
+      enable_monitoring     = false
+      root_volume_size      = "20"
       key_name              = aws_key_pair.worker_node_key_pair.key_name
       subnets               = local.worker_private_subnets
       kubelet_extra_args = join(" ", [
@@ -208,6 +210,8 @@ module "eks" {
       asg_min_size            = var.min_worker_instances
       autoscaling_enabled     = true
       protect_from_scale_in   = true
+      enable_monitoring       = false
+      root_volume_size        = "20"
       key_name                = aws_key_pair.worker_node_key_pair.key_name
       max_spot_price          = var.spot_price
       subnets                 = local.worker_private_subnets

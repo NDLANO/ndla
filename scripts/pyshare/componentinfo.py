@@ -54,25 +54,6 @@ class RepolessComponent:
 def get_repoless_component(name: str) -> Optional[RepolessComponent]:
     return next(filter(lambda x: x.name == name, get_repoless_components()), None)
 
-
-def cert_manager_pre_deploy(environment):
-    # cert-manager needs a few manual changes before deployment
-    # https://docs.cert-manager.io/en/latest/getting-started/install/kubernetes.html
-    ctl = Kubectl(environment)
-    ctl.execute_raw(
-        "apply -f https://raw.githubusercontent.com/jetstack/cert-manager/release-0.8/deploy/manifests/00-crds.yaml")
-
-    # Create cert-manager namespace
-    ctl.apply({
-        "apiVersion": "v1",
-        "kind": "Namespace",
-        "metadata": {
-            "labels": {"certmanager.k8s.io/disable-validation": "true"},
-            "name": "cert-manager"
-        }
-    })
-
-
 def get_repoless_components():
     return [
         RepolessComponent("cronjob-index-api",
@@ -84,8 +65,7 @@ def get_repoless_components():
         RepolessComponent("cronjob-sitemap",
                           dockerfile_path=os.path.join(settings.config_path, "terraform", "scripts", "sitemap"),
                           build_context=os.path.join(settings.ndla_deploy_path)),
-        RepolessComponent("ndla-cert-manager", namespace="cert-manager", pre_deploy_function=cert_manager_pre_deploy),
-        RepolessComponent("ndla-metrics-server"),
+        RepolessComponent("ndla-cert-manager", namespace="cert-manager"),
         RepolessComponent("ndla-ingress"),
         RepolessComponent("linkerd-dashboard-ingress", namespace="linkerd")
     ]
