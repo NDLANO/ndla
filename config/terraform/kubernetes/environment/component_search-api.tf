@@ -25,6 +25,8 @@ module "search-api-multi-elasticsearch" {
   elasticsearch_namespace = kubernetes_namespace.elasticsearch-ns.metadata.0.name
   helm_repo_name          = local.helm_repositories.elastic.url
 
+  data_node_count = 3
+
   resources = {
     requests = {
       cpu    = "2"

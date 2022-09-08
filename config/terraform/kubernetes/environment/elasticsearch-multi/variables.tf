@@ -2,9 +2,9 @@ variable "env_name" {}
 
 variable "component_name" {}
 
-variable "instance_count" {
-  description = "Number of instances in the cluster"
-  default     = 3
+variable "data_node_count" {
+  description = "Number of data nodes in the cluster"
+  default     = 2
 }
 
 variable "elasticsearch_namespace" {

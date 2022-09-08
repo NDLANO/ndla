@@ -56,7 +56,7 @@ resource "helm_release" "helm-es-7-data-nodes" {
 
   set {
     name  = "replicas"
-    value = 2
+    value = var.data_node_count
   }
 
   set {
