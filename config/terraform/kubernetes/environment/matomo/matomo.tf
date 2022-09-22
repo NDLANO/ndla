@@ -18,7 +18,7 @@ module "matomo-mysql" {
   port = "3306"
 
   engine               = "mysql"
-  engine_version       = "8.0.23"
+  engine_version       = "8.0"
   db_family            = "mysql8.0"
   major_engine_version = "8.0"
 }
