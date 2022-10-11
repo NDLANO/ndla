@@ -1341,8 +1341,8 @@ personal_roles:
         - ***REMOVED***
         - ***REMOVED***
 
-    keyteq:
-      description: Collection of permissions for the Keyteq role
+    bouvet:
+      description: Collection of permissions for the Bouvet role
       permissions:
         prod:
           - drafts:write
@@ -1377,8 +1377,6 @@ personal_roles:
           - taxonomy:admin
           - taxonomy:write
       emails:
-        - ***REMOVED***
-        - ***REMOVED***
         - ***REMOVED***
         - ***REMOVED***
         - ***REMOVED***
