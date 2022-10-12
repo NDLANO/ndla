@@ -63,7 +63,7 @@ output "elasticsearch_hostnames" {
     "learningpath-api" = module.learningpath-api-elasticsearch.endpoint
     "draft-api"        = module.draft-api-elasticsearch.endpoint
     "article-api"      = module.article-api-elasticsearch.endpoint
-    "search-api"       = module.search-api-elasticsearch.endpoint
+    "search-api"       = module.search-api-multi-elasticsearch.endpoint
     "concept-api"      = module.concept-api-elasticsearch.endpoint
   }
 }
