@@ -6,7 +6,7 @@ terraform {
 
     aws = {
       source  = "hashicorp/aws"
-      version = "3.57.0"
+      version = "4.34.0"
     }
 
     kubernetes = {
