@@ -110,7 +110,7 @@ class ComponentInfo(object):
         return self._environment == settings.production_environment or self._environment == settings.ff_environment
 
     def is_ndla_component(self):
-        return self.component_name not in ["postgres"]
+        return self.component_name not in ["postgres", "redis"]
 
     def is_full_deployment(self):
         return self.component_name == "all"
