@@ -942,7 +942,6 @@ personal_roles:
         - ***REMOVED***
         - ***REMOVED***
         - ***REMOVED***
-        - ***REMOVED***
 
     edlib-admin:
       description: Collection of permissions for the H5P superadmin role
@@ -1009,6 +1008,9 @@ personal_roles:
           - taxonomy:admin
           - taxonomy:write
       emails:
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
         - ***REMOVED***
         - ***REMOVED***
         - ***REMOVED***
@@ -1105,8 +1107,6 @@ personal_roles:
           - learningpath:write
           - taxonomy:write
       emails:
-        - ***REMOVED***
-        - ***REMOVED***
         - ***REMOVED***
         - ***REMOVED***
         - ***REMOVED***
