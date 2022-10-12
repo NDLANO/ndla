@@ -6,12 +6,12 @@ locals {
 
   spot_price = "0.282"
   instance_type_list = [
-    "t3a.xlarge",
-    "m5a.xlarge",
-    "m5.xlarge",
-    "t3.xlarge",
-    "r5a.xlarge",
-    "r5.xlarge"
+    "t3a.2xlarge",
+    "t3.2xlarge",
+    "m5a.2xlarge",
+    "m5.2xlarge",
+    "r5a.2xlarge",
+    "r5.2xlarge"
   ]
   max_worker_instances = 20
   min_worker_instances = 5
