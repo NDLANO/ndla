@@ -21,7 +21,7 @@ terraform {
 
     github = {
       source  = "integrations/github"
-      version = "4.16.0"
+      version = "5.4.0"
     }
 
   }
