@@ -1,27 +1,27 @@
 
 terraform {
-  required_version = ">= 1.0.6"
+  required_version = ">= 1.3.2"
 
   required_providers {
 
     aws = {
       source  = "hashicorp/aws"
-      version = "3.57.0"
+      version = "4.34.0"
     }
 
     kubernetes = {
       source  = "hashicorp/kubernetes"
-      version = "2.0.2"
+      version = "2.14.0"
     }
 
     helm = {
       source  = "hashicorp/helm"
-      version = "1.3.0"
+      version = "2.7.1"
     }
 
     github = {
       source  = "integrations/github"
-      version = "4.16.0"
+      version = "5.4.0"
     }
 
   }
