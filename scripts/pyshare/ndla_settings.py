@@ -3,19 +3,43 @@
 General settings for use in NDLA-scripts
 """
 
-import os
-import logging
-import subprocess
+from git import Repo
 
 import dotenv
+import json
+import logging
+import os
+import subprocess
 
 ndla_deploy_path = os.environ["NDLA_DEPLOY"]
 ndla_home_path = os.environ["NDLA_HOME"]
 runtime_env = os.environ.get("NDLA_ENVIRONMENT", "local")
 
+encrypted_version_path = os.path.join(ndla_deploy_path, '.decrypted_version')
+
+def __should_attempt_skip_decrypt():
+    if not os.path.exists(encrypted_version_path):
+        return False
+    if os.environ.get("NDLA_ALWAYS_DECRYPT") == 'true':
+        return False
+
+    return True
+
 
 def __decrypt_encrypted_files():
     """Decrypt all files encrypted with blackbox"""
+    if os.environ.get("NDLA_DISABLE_DECRYPT") == 'true':
+        return
+
+    repo = Repo(path=ndla_deploy_path)
+    current_git_version = repo.head.commit.hexsha
+
+    if __should_attempt_skip_decrypt():
+        with open(encrypted_version_path) as enc:
+            encrypted_version = json.load(enc)
+        if encrypted_version.get('version') == current_git_version:
+            return
+
     try:
         subprocess.call(
             ["blackbox_decrypt_all_files"],
@@ -24,14 +48,19 @@ def __decrypt_encrypted_files():
             stderr=open(os.devnull, 'w'),
             close_fds=True
         )
+
+        with open(encrypted_version_path, 'w') as enc:
+            encrypted_version = {'version': current_git_version}
+            json.dump(encrypted_version, enc)
+
+
     except subprocess.CalledProcessError as e:
         print(
             "Got error when trying to access blackbox. You have it installed? (see the Secrets section of README.md for details)")
         raise e
 
 
-if not os.environ.get("NDLA_DISABLE_DECRYPT") == 'true':
-    __decrypt_encrypted_files()
+__decrypt_encrypted_files()
 
 DEPLOY_ENVIRONMENT_FILE = os.path.join(ndla_deploy_path, "config", "secrets", "deploy_environment")
 dotenv.load_dotenv(DEPLOY_ENVIRONMENT_FILE)
