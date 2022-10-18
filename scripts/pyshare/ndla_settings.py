@@ -156,6 +156,8 @@ blacklisted_deployments = {
     ]
 }
 
+custom_components = ["postgres", "redis"]
+
 
 def ndla_frontend_host(env):
     return "ndla.no" if env == "prod" else "{}.ndla.no".format(env)

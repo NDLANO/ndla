@@ -21,6 +21,7 @@ resource "kubernetes_config_map" "redis-endpoint" {
     namespace = "default"
   }
   data = {
-    redis_endpoint = aws_elasticache_cluster.backend-redis.cache_nodes[0].address
+    REDIS_HOST = aws_elasticache_cluster.backend-redis.cache_nodes[0].address
+    REDIS_PORT = aws_elasticache_cluster.backend-redis.cache_nodes[0].port
   }
 }
