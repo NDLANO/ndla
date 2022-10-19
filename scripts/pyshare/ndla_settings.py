@@ -93,10 +93,8 @@ dockerhub_travis_token = os.environ["DOCKERHUB_CI_TOKEN"]
 
 terraform_kubernetes_dir = os.path.join(config_path, "terraform/kubernetes") if config_path is not None else None
 
-
 def terraform_env_dir(env):
     return os.path.join(terraform_kubernetes_dir, env) if config_path is not None else None
-
 
 batch_path = os.path.join(config_path, "batch") if config_path is not None else None
 cloud_spoling_source_code_directory = os.path.join(config_path, "batch/src") if config_path is not None else None
@@ -104,7 +102,6 @@ snapshot_tag = "SNAPSHOT"
 latest_tag = "latest"
 local_environment = "local"
 production_environment = "prod"
-ff_environment = "ff"
 ndla_allowed_hosts = ["*.ndla.no", "api-gateway.ndla-local", "api-gateway"]
 local_allowed_hosts = ["localhost", "local.ndla.no", "api-gateway.ndla-local", "api-gateway"]
 kubernetes_domain = "default.svc.cluster.local"
@@ -134,6 +131,7 @@ nexus_snapshots = os.environ['NEXUS_SNAPSHOTS']
 
 ndla_slack_token = os.environ['NDLA_SLACK_TOKEN']
 ndla_slack_username = os.environ['NDLA_SLACK_USERNAME']
+ndla_backend_services = ["article-api", "audio-api", "concept-api", "draft-api", "frontpage-api", "image-api", "learningpath-api", "oembed-proxy", "search-api"]
 
 common_configmap_name = "common"  # a configmap containing configuration common for all components
 
