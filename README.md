@@ -8,6 +8,19 @@ Windows users, see bottom of page.
 Contains scripts used for administrative tasks for the ndla components.
 The scripts follows the [sub pattern from 37 signals](https://github.com/basecamp/sub)
 
+## New devloper
+
+### Add AWS user
+
+1. Someone with administrative access adds a new username in the file [iam_admin.tf](/config/terraform/kubernetes/test/iam_admin.tf) and [iam_admin.tf](/config/terraform/kubernetes/environment/main.tf)
+2. Run `ndla aws plan test`
+3. Run `ndla aws apply test`
+4. Give new user a password in iam-console [IAM Console](https://us-east-1.console.aws.amazon.com/iamv2/home?region=eu-west-1#/users).
+
+- ![Fill out the form like the following](/img/add_pwd_to_user.png)
+
+5. Tell user to create access-keys in the IAM Console for use as environment variables
+
 ### Setup environment
 
 ### Setup docker
@@ -346,57 +359,6 @@ The file `config/auth0-config.yml` defines the configuration of the authenticati
 
 To configure Auth= run the following command `ndla auth -h` to see available commands.
 
-### Database restore - Amazone RDS
-
-How to restore db from point in time backup or from snapshot in the RDS (Amazone Relational Database Service) console.
-
-_tl;dr;
-Make a restore. Rename the original. Rename the restore to the original name. Reboot instance or restart/redeploy
-application that uses the db._
-
-Link to Amazon's user guide:
-http://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithAutomatedBackups.html
-http://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_PIT.html
-http://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/MySQL.Procedural.Importing.html
-
-Go to the RDS console: https://eu-central-1.console.aws.amazon.com/rds/home?region=eu-central-1
-
-**Be patient, let every operation finish before you start doing other operations especially renaming instances.**
-
-1. Find the wanted backup either by snapshot or point in time:
-
-###### Snapshot:
-
-Go to the `snapshot` menu https://eu-central-1.console.aws.amazon.com/rds/home?region=eu-central-1#db-snapshots:
-
-1. Find the wanted snapshot, and choose it.
-2. `Snapshot Actions` > `Restore snapshot`
-3. Give it a unique `DB Instance Identifier*` name e.g. [currentname]-restore
-4. Check the Subnet Group is correct for this db
-5. Check `Apply Immediately`
-6. Click `Restore DB Instance`
-
-###### Point in time:
-
-Got to the `Instances` menu https://eu-central-1.console.aws.amazon.com/rds/home?region=eu-central-1#dbinstances:
-
-1. Choose the DB Instance to be restored
-2. `Instance Actions` > `Restore to point in time`
-3. Choose restore time.
-4. Give it a unique `DB Instance Identifier*` name e.g. [currentname]-restore
-5. Check the Subnet Group is correct for this db
-6. Check `Apply Immediately`
-7. Click `Launch DB Instance`
-
-You now should have a new DB Instance in the list of instances.
-
-2. Rename the original db instance, aka the db that needs the restore.
-   Choose it in the instance list. `Instance Actions` > `Modify`. Change the `DB Instance Identifier` to e.g. [currentname]-original
-3. Modify the restored db instance. Change to the [currentname], so that the original endpoint is the same.
-   Check the Security Group setting, restored instances get the default choice here. If not set to a non-default
-   security group the db instance will not be connectable.
-4. Reboot the entire instance or redeploy/restart the application that uses the db instance as is fitting for the current circumstances. \*Be mindfull of db changes that trigger Flyway migration. The restored db and the code may not match, and a earlier version of the application may need to be deployed, or the db schema_version table needs adjustments so that det state of the db and the flyway migration scripts match.
-
 #### New terraform infrastructure documentation
 
 See [kubernetes/README.md](./config/terraform/kubernetes/README.md)
@@ -405,17 +367,17 @@ See [kubernetes/README.md](./config/terraform/kubernetes/README.md)
 
 All configuration above applies, but here are some tips for windows users.
 
-##### Use Bash for Windows, or any linux distro available on the windows store!
+### Use Bash for Windows, or any linux distro available on the windows store!
 
 The code in this repo will not work on regular windows. You even have to check out this repository using bash to get the
 scripts to work, because of a symlink in the scripts/bin directory.
 
-##### Symlink your code from windows to linux
+### Symlink your code from windows to linux
 
 If you create a symlink to your code repository in the windows filesystem from the linux filesystem, you can use your favourite
 programming tools in windows, but still use the scripts in this repository from bash.
 
-##### Install Docker for windows.
+### Install Docker for windows.
 
 The docker daemon does not run inside bash, but have to run as a service in windows. Configure your environment using
 this page: https://blog.jayway.com/2017/04/19/running-docker-on-bash-on-windows/
