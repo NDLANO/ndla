@@ -110,7 +110,7 @@ class ComponentInfo(object):
         return self._environment == settings.production_environment
 
     def is_ndla_component(self):
-        return self.component_name not in ["postgres"]
+        return self.component_name not in settings.custom_components
 
     def is_backend_component(self):
         return self.component_name in settings.ndla_backend_services
