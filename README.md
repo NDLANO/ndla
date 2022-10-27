@@ -8,7 +8,7 @@ Windows users, see bottom of page.
 Contains scripts used for administrative tasks for the ndla components.
 The scripts follows the [sub pattern from 37 signals](https://github.com/basecamp/sub)
 
-## New devloper
+## New developer
 
 ### Add AWS user
 
@@ -128,59 +128,48 @@ Install terraform (Make sure to get the version specified in the [environment fi
     # Download .zip file from https://www.terraform.io/downloads.html
     # Unpack and install (/usr/local/, maybe?)
     # Update PATH
-    
+
+Install python & dependencies
+
+The project requires python 3.x with python dependencies found in `scripts/pyshare/requirements.txt`
+After python is installed on your system you can install them by running `pip install -r $NDLA_DEPLOY/scripts/pyshare/requirements.txt`
+(Preferably in a [virtualenv](https://pypi.org/project/virtualenv/), or some other python environment manager).
+
+<details>
+    <summary>pg_config executable not found</summary>
+    (You might get the following error while installing python requirements: `Error: pg_config executable not found` This is due to pg_config requiring python-dev dependencies. On Ubuntu you can solve this error by running:
+
+        sudo apt install libpq-dev python3-dev
+
+    and installing python requirements again)
+</details>
 
 Install kubectl
 
 To be able to release and deploy components to the kubernetes environments you will need to setup [Kubectl](https://kubernetes.io/docs/reference/kubectl/kubectl/)
 
 An installation guide can be found [here](https://kubernetes.io/docs/tasks/tools/install-kubectl/).
-Make sure you install maximum 1 version above the kubernetes version we are targeting (Ex: We are currently targeting 1.17, so 1.18 can be installed).
+Make sure you install maximum 1 version above the kubernetes version we are targeting (Ex: We are currently targeting 1.22, so 1.23 can be installed).
 
 Kubectl also requires [aws-iam-authenticator](https://docs.aws.amazon.com/eks/latest/userguide/install-aws-iam-authenticator.html).
 This just needs exist on your PATH.
 
+Another requirement for deploying and releasing components is [Helm (v3)](https://helm.sh/):
+
 
 <details>
-  <summary>Configuring kubectl</summary>
+  <summary>Configuring kubectl & helm</summary>
   
-  Kubectl configs are not strictly necessary, since they are automatically used from within the repo, but if you want to use `kubectl` or `helm` directly, they can be found in:
-  `config/terraform/kubernetes/<env>/kubeconfig_<env>-eks-cluster`.
+  Kube configs are not strictly necessary, since they are automatically used from within the repo, but if you want to use `kubectl` or `helm` directly, they can be useful.
+  We have a command for setting up the kubectl configuration. 
+  This requires the python dependencies to be installed, as well as [awscli v2](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html).
 
-  You can use `kubectl config view --raw` to combine these into one file by doing (After creating kube folder: `mkdir ~/.kube`).
-
-  Ex for `test`,`staging` and `prod` environments:
   ```
-  KUBECONFIG=$NDLA_DEPLOY/config/terraform/kubernetes/test/kubeconfig_test-eks-cluster:$NDLA_DEPLOY/config/terraform/kubernetes/staging/kubeconfig_staging-eks-cluster:$NDLA_DEPLOY/config/terraform/kubernetes/prod/kubeconfig_prod-eks-cluster kubectl config view --raw > ~/.kube/config
+  $ ndla env kubeconfig
   ```
 </details>
 
-Another requirement for deploying and releasing components is [Helm (v3)](https://helm.sh/):
 
-Our charts are stored in a [chartmuseum](https://github.com/helm/chartmuseum) repository.
-Add the repository to your helm configuration like so:
-
-    helm repo add ndla-charts https://charts.test.api.ndla.no \
-        --username <username> \
-        --password <password>
-
-The username and password can be found in [secrets/ndla-chartmuseum.secrets.yml](./config/secrets/ndla-chartmuseum.secrets.yml)
-
-To be able to publish charts to the repository we recommend using the [helm push plugin](https://github.com/chartmuseum/helm-push)
-Which can be installed by running:
-
-    helm plugin install https://github.com/chartmuseum/helm-push --version 0.9.0
-
-Install python & dependencies
-
-The project requires python 3.x with python dependencies found in `scripts/pyshare/requirements.txt`
-After python is installed on your system you can install (Preferably in a [virtualenv](https://pypi.org/project/virtualenv/)) them by running `pip install -r $NDLA_DEPLOY/scripts/pyshare/requirements.txt`.
-
-(You might get the following error while installing python requirements: `Error: pg_config executable not found` This is due to pg_config requiring python-dev dependencies. On Ubuntu you can solve this error by running:
-
-    sudo apt install libpq-dev python3-dev
-
-and installing python requirements again)
 
 ### Common commands
 <details>

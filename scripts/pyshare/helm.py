@@ -126,6 +126,45 @@ class Helm:
             return False
         return True
 
+    def get_plugin_list(self):
+        cmd = self.__build_command("plugin list")
+        p = self._execute_command(cmd)
+        p.wait()
+
+        output = str(p.stdout.read(), 'utf-8')
+        plugins = {}
+
+        for line in output.splitlines()[1:]:
+            plugin_name, plugin_version, _ = [x.strip() for x in line.split('\t')]
+            plugins[plugin_name] = plugin_version
+
+        return plugins
+
+    def add_push_plugin_if_missing(self):
+        required_push_plugin_version = "0.9.0"
+
+        plugins = self.get_plugin_list()
+        push_plugin_version = plugins.get("push")
+        if not push_plugin_version:
+            info_message("Helm push plugin not installed, attempting install...")
+            cmd = self.__build_command("plugin install https://github.com/chartmuseum/helm-push --version 0.9.0")
+            p = self._execute_command(cmd, hide_output=False)
+            code = p.wait()
+
+            if code == 0:
+                milestone_message("Helm push plugin installed!")
+                return True
+
+            error_message("Something went wrong when installing helm push plugin, see output.")
+            return False
+
+        if push_plugin_version != required_push_plugin_version:
+            error_message("Wrong version installed, but we are too scared to do something about it.")
+            error_message("If you feel safe, delete the plugin with `helm plugin remove push` and try again.")
+            return False
+
+        return True
+
     def add_repositories_if_missing(self, quiet=False):
         if self.env == local_environment:
             return
