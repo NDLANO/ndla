@@ -263,6 +263,12 @@ def get_values(extra_env: Optional[List[str]]) -> Dict[str, str]:
 
     return d
 
+def get_timeout(timeout: Optional[str], migration: Optional[bool]) -> str:
+    if timeout:
+        return timeout
+    if migration:
+        return "60m0s"
+    return "5m0s"
 
 def main(main_args):
     components = get_all_local_components()
@@ -283,11 +289,18 @@ def main(main_args):
         parser.add_argument('environment', help="Environment")
         parser.add_argument('component', nargs='?', help="Component to deploy. Pass 'all' to deploy all")
         parser.add_argument('tag', nargs='?', help="Revision of component to deploy")
-        parser.add_argument("--timeout",
-                            "-t",
-                            help="Timeout before rollback if atomic upgrade not finished, defaults to: 5m0s",
-                            default="5m0s")
+        parser.add_argument(
+            "--timeout",
+            "-t",
+            help="Timeout before rollback if atomic upgrade not finished, defaults to: 5m0s"
+        )
         parser.add_argument("--extra-env", "-e", help="Extra environment variable to add to deployment", action="append")
+        parser.add_argument(
+            "--migration",
+            "-m",
+            help="Pass migration environment variable to chart, this will disable liveness health checks and allow deployment to take a long time.",
+            action="store_true"
+        )
         return parser.parse_args(args)
 
     if '--complete' in main_args:
@@ -296,9 +309,19 @@ def main(main_args):
         check_deploy_branch()
         args = parse_args(main_args[1:])
         args.component = get_component_in_current_dir() if args.component is None else args.component
-        values = get_values(args.extra_env)
 
-        deploy(ComponentInfo(args.environment, args.component, args.tag), timeout=args.timeout, values=values)
+        extra_env_values = get_values(args.extra_env)
+        migration_values = {'disableLivenessProbe': 'true'} if args.migration else {}
+
+        timeout = get_timeout(args.timeout, args.migration)
+
+        deploy(ComponentInfo(args.environment, args.component, args.tag), timeout=timeout, values={**extra_env_values, **migration_values})
+
+        if args.migration:
+            milestone_message("Redeploying without migration variables...")
+            deploy(ComponentInfo(args.environment, args.component, args.tag), timeout=timeout, values=extra_env_values)
+
+
 
 
 if __name__ == '__main__':
