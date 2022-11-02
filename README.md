@@ -12,7 +12,7 @@ The scripts follows the [sub pattern from 37 signals](https://github.com/basecam
 
 ### Add AWS user
 
-1. Someone with administrative access adds a new username in the file [iam_admin.tf](/config/terraform/kubernetes/test/iam_admin.tf) and [iam_admin.tf](/config/terraform/kubernetes/environment/main.tf)
+1. Someone with administrative access adds a new username in the file [iam_admin.tf](/config/terraform/kubernetes/test/iam_admin.tf) and [main.tf](/config/terraform/kubernetes/environment/main.tf)
 2. Run `ndla aws plan test`
 3. Run `ndla aws apply test`
 4. Give new user a password in iam-console [IAM Console](https://us-east-1.console.aws.amazon.com/iamv2/home?region=eu-west-1#/users).
