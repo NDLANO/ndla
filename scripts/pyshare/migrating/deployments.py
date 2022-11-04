@@ -129,8 +129,7 @@ class MigrateDeployments(MigrateCommand):
 
         parser.add_argument("--timeout",
                             "-t",
-                            help="Timeout before rollback if atomic upgrade not finished, defaults to: 5m0s",
-                            default="5m0s")
+                            help="Timeout before rollback if atomic upgrade not finished, defaults to: 5m0s")
         parser.add_argument("--extra-env", "-e", help="Extra environment variable to add to deployment", action="append")
         parser.add_argument(
             "--migration",
