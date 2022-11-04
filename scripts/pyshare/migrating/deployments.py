@@ -10,7 +10,7 @@ from ..helm import Helm
 from shutil import which
 import tabulate
 from termcolor import colored
-from ..deploy import deploy
+from ..deploy import deploy, get_values, get_timeout
 from ..componentinfo import ComponentInfo
 
 
@@ -94,7 +94,14 @@ class MigrateDeployments(MigrateCommand):
                     milestone_message(msg)
                     continue
 
-                deploy(info, timeout=self.args.timeout)
+                extra_env_values = get_values(self.args.extra_env)
+                migration_values = {'disableLivenessProbe': 'true'} if self.args.migration else {}
+                timeout = get_timeout(self.args.timeout, self.args.migration)
+
+                deploy(info, timeout=timeout, values={**extra_env_values, **migration_values})
+
+                if self.args.migration:
+                    deploy(info, timeout=timeout, values=extra_env_values)
 
             milestone_message("Deployments finished!")
 
@@ -124,6 +131,13 @@ class MigrateDeployments(MigrateCommand):
                             "-t",
                             help="Timeout before rollback if atomic upgrade not finished, defaults to: 5m0s",
                             default="5m0s")
+        parser.add_argument("--extra-env", "-e", help="Extra environment variable to add to deployment", action="append")
+        parser.add_argument(
+            "--migration",
+            "-l",
+            help="Pass migration environment variable to chart, this will disable liveness health checks and allow deployment to take a long time.",
+            action="store_true"
+        )
 
     @staticmethod
     def completion():
