@@ -15,9 +15,17 @@ class TerraformOutput(object):
     def __init__(self, env: str):
         self.env = env
 
+    def __terraform_init(self):
+        with cd(settings.terraform_env_dir(self.env)):
+            with AWSClient(self.env):
+                subprocess.call("terraform init", shell=True)
+
     def _all(self):
         if self._all_cached:
             return self._all_cached
+
+        self.__terraform_init()
+
         output_dict = {}
         with cd(settings.terraform_env_dir(self.env)):
             with AWSClient(self.env):
