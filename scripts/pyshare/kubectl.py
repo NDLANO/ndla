@@ -20,9 +20,7 @@ from .ndla_settings import config_path
 
 
 def get_config_env(env):
-    tf_dir = os.path.join(config_path, "terraform/kubernetes")
-    config_paths = glob.glob(os.path.join(tf_dir, './*/kubeconfig_*-eks-cluster'))
-    return {**os.environ, "KUBECONFIG": ":".join(config_paths)}
+    return os.environ
 
 
 def format_pod_list(pods):
