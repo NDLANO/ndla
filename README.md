@@ -160,11 +160,13 @@ Another requirement for deploying and releasing components is [Helm (v3)](https:
 <details>
   <summary>Configuring kubectl & helm</summary>
   
-  Kube configs are not strictly necessary, since they are automatically used from within the repo, but if you want to use `kubectl` or `helm` directly, they can be useful.
   We have a command for setting up the kubectl configuration. 
   This requires the python dependencies to be installed, as well as [awscli v2](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html).
 
   ```
+  # If using asdf
+  $ asdf plugin-add awscli && asdf install awscli 2.8.2 && asdf global awscli
+
   $ ndla env kubeconfig
   ```
 </details>
