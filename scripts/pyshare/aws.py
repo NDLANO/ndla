@@ -260,7 +260,9 @@ def _prepare_configmaps(env_name):
             "ARTICLE_IMPORT_HOST": "article-import",
             "ARTICLE_ATTACHMENT_S3_BUCKET": attachment_bucket,
             "AUDIO_FILE_S3_BUCKET": audio_bucket,
-            "IMAGE_FILE_S3_BUCKET": image_bucket
+            "IMAGE_FILE_S3_BUCKET": image_bucket,
+            "CONTACT_EMAIL": "hjelp+api@ndla.no",
+            "CONTACT_URL": "https://ndla.no"
         }
         ConfigMaps(env_name).apply(settings.common_configmap_name, config)
 
