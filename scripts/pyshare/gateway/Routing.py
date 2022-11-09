@@ -219,12 +219,16 @@ class Routing(object):
 
     def create_service(self, service_name):
         service_details = self.services[service_name]
+        service_timeout = 300 * 1000
         create_service = self.api_gateway.post("/services", {
             "name": service_name,
             "protocol": service_details.protocol,
             "host": service_details.host,
             "port": service_details.port,
             "path": service_details.path,
+            "connect_timeout": service_timeout,
+            "write_timeout": service_timeout,
+            "read_timeout": service_timeout,
         })
 
         if not create_service.status_code == 201:
