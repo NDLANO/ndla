@@ -10,7 +10,7 @@ from subprocess import Popen, PIPE
 
 from .ndla_boto3 import AWSClient
 from .ndla_utils import confirm, error_message, warning_message, info_message, milestone_message, cd, fail_with_message
-from .ndla_settings import charts_path, chart_repo_name, local_environment, chart_museum_url
+from .ndla_settings import charts_path, chart_repo_name, local_environment, chart_museum_url, secrets_path
 from .kubectl import Secrets, get_config_env
 
 
@@ -63,10 +63,11 @@ class HelmRepositoryInfo:
 
 
 def get_required_repositories():
-    with AWSClient("test"):
-        scli = Secrets("test")
-        cm_user = scli.get("ndla-chartmuseum-secrets")["data"]["BASIC_AUTH_USERNAME"]
-        cm_pass = scli.get("ndla-chartmuseum-secrets")["data"]["BASIC_AUTH_PASSWORD"]
+    chart_museum_secret_path = os.path.join(secrets_path, 'ndla-chartmuseum.secrets.yml')
+    with open(chart_museum_secret_path) as secret:
+        chart_museum_secrets = yaml.safe_load(secret)
+        cm_user = chart_museum_secrets['test']['BASIC_AUTH_USERNAME']
+        cm_pass = chart_museum_secrets['test']['BASIC_AUTH_PASSWORD']
     return [
         HelmRepositoryInfo(
             chart_repo_name, chart_museum_url,

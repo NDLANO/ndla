@@ -33,6 +33,11 @@ class KubeConfig(EnvCommand):
     @staticmethod
     def add_args(parser):
         parser.description = KubeConfig.help()
+        parser.add_argument(
+            "environment",
+            nargs='*',
+            help="Environments to generate config for, can be specified multiple times"
+        )
 
     @staticmethod
     def completion():
@@ -40,7 +45,10 @@ class KubeConfig(EnvCommand):
 
     def handle_kubeconfigs(self):
         # The last added context will become the default, lets just end with test
-        envs = ["prod", "staging", "test"]
+        if self.args.environment:
+            envs = self.args.environment
+        else:
+            envs = ["prod", "staging", "test"]
 
         for env in envs:
             self.handle_kubeconfig(env)

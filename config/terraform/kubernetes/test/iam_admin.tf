@@ -48,6 +48,16 @@ resource "aws_iam_user_policy" "travisci-assumerole-policy" {
           "Effect": "Allow",
           "Action": "ecr:GetAuthorizationToken",
           "Resource": "*"
+      },
+      {
+          "Sid": "AllowKubeConfigGeneration",
+          "Effect": "Allow",
+          "Action": [
+            "eks:ListClusters",
+            "eks:AccessKubernetesApi",
+            "eks:DescribeCluster"
+          ],
+          "Resource": "*"
       }
     ]
 }
