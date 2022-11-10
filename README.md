@@ -361,7 +361,7 @@ All configuration above applies, but here are some tips for windows users.
 ### Use Bash for Windows, or any linux distro available on the windows store!
 
 The code in this repo will not work on regular windows. You even have to check out this repository using bash to get the
-scripts to work, because of a symlink in the scripts/bin directory.
+scripts to work, because of a symlink in the scripts/bin directory. It is recommended to use vscode if you are using WSL.
 
 ### Symlink your code from windows to linux
 
