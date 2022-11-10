@@ -384,6 +384,18 @@ resource "aws_route53_record" "utforske-ndla-no-NS" {
   ]
 }
 
+resource "aws_route53_record" "explore-ndla-no-NS" {
+  zone_id = var.tld_zone_id
+  name    = "explore"
+  type    = "NS"
+  ttl     = "3600"
+  records = [
+    "ns1.wordpress.com",
+    "ns2.wordpress.com",
+    "ns3.wordpress.com"
+  ]
+}
+
 resource "aws_route53_record" "solr-ndla-no-CNAME" {
   zone_id = var.tld_zone_id
   name    = "solr"
