@@ -30,7 +30,7 @@ def get_tables_and_owner_in_schema(cursor: Any, schema: str) -> List[Tuple[str, 
 
 
 def get_sequences_in_schema(cursor: Any, schema: str) -> List[str]:
-    cursor.execute("select sequence_name from information_schema.sequences where sequence_schema=%s", [schema])
+    cursor.execute("select sequencename from pg_sequences where schemaname=%s", [schema])
     fetched = list(map(lambda x: x[0], cursor.fetchall()))
     return fetched
 
