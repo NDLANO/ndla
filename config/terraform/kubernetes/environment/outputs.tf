@@ -58,13 +58,13 @@ output "helm_repositories" {
 # All elasticsearch endpoints must be added to this map in order for kubernetes configmaps to be automatically generated
 output "elasticsearch_hostnames" {
   value = {
-    "image-api"        = module.image-api-multi-elasticsearch.endpoint
-    "audio-api"        = module.audio-api-multi-elasticsearch.endpoint
-    "learningpath-api" = module.learningpath-api-multi-elasticsearch.endpoint
-    "draft-api"        = module.draft-api-multi-elasticsearch.endpoint
     "article-api"      = module.article-api-multi-elasticsearch.endpoint
-    "search-api"       = module.search-api-multi-elasticsearch.endpoint
+    "audio-api"        = module.audio-api-multi-elasticsearch.endpoint
     "concept-api"      = module.concept-api-multi-elasticsearch.endpoint
+    "draft-api"        = module.draft-api-multi-elasticsearch.endpoint
+    "image-api"        = module.image-api-multi-elasticsearch.endpoint
+    "learningpath-api" = module.learningpath-api-multi-elasticsearch.endpoint
+    "search-api"       = module.search-api-multi-elasticsearch.endpoint
   }
 }
 
@@ -73,13 +73,13 @@ output "postgres_configs" {
   sensitive = true
   value = {
     "api-gateway"      = module.api-gateway-postgres.database-details
-    "image-api"        = module.image-api-postgres.database-details
-    "audio-api"        = module.audio-api-postgres.database-details
-    "learningpath-api" = module.learningpath-api-postgres.database-details
-    "draft-api"        = module.draft-api-postgres.database-details
     "article-api"      = module.article-api-postgres.database-details
-    "frontpage-api"    = module.frontpage-api-postgres.database-details
+    "audio-api"        = module.audio-api-postgres.database-details
     "concept-api"      = module.concept-api-postgres.database-details
+    "draft-api"        = module.draft-api-postgres.database-details
+    "frontpage-api"    = module.frontpage-api-postgres.database-details
+    "image-api"        = module.image-api-postgres.database-details
+    "learningpath-api" = module.learningpath-api-postgres.database-details
     "taxonomy-api"     = module.taxonomy-api-postgres.database-details
   }
 }
