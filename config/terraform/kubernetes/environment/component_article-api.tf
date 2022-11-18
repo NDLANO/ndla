@@ -24,6 +24,15 @@ module "article-api-elasticsearch" {
   helm_repo_name          = local.helm_repositories.elastic.url
 }
 
+module "article-api-multi-elasticsearch" {
+  source                  = "./elasticsearch-multi"
+  
+  env_name                = var.env_name
+  component_name          = "article-api"
+  elasticsearch_namespace = kubernetes_namespace.elasticsearch-ns.metadata.0.name
+  helm_repo_name          = local.helm_repositories.elastic.url
+}
+
 module "article-api-attachments-s3" {
   source = "./component_s3_bucket"
 

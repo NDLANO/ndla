@@ -20,6 +20,15 @@ module "audio-api-elasticsearch" {
   helm_repo_name          = local.helm_repositories.elastic.url
 }
 
+module "audio-api-multi-elasticsearch" {
+  source                  = "./elasticsearch-multi"
+
+  env_name                = var.env_name
+  component_name          = "audio-api"
+  elasticsearch_namespace = kubernetes_namespace.elasticsearch-ns.metadata.0.name
+  helm_repo_name          = local.helm_repositories.elastic.url
+}
+
 module "audio-api-s3" {
   source = "./component_s3_bucket"
 
