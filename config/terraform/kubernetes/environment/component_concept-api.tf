@@ -25,7 +25,7 @@ module "concept-api-elasticsearch" {
 }
 
 module "concept-api-multi-elasticsearch" {
-  source                  = "./elasticsearch-multi"
+  source = "./elasticsearch-multi"
 
   env_name                = var.env_name
   component_name          = "concept-api"
