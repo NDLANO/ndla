@@ -21,7 +21,7 @@ module "image-api-elasticsearch" {
 }
 
 module "image-api-multi-elasticsearch" {
-  source                  = "./elasticsearch-multi"
+  source = "./elasticsearch-multi"
 
   env_name                = var.env_name
   component_name          = "image-api"

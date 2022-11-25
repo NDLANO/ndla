@@ -240,34 +240,7 @@ def _prepare_configmaps(env_name):
             }
             ConfigMaps(env_name).apply(config_name, config)
 
-    def prepare_common_configmap():
-        tf_out = TerraformOutput(env_name)
-        attachment_bucket = tf_out.get("article-api-attachments-s3-bucket-name")
-        audio_bucket = tf_out.get("audio-api-s3-bucket-name")
-        image_bucket = tf_out.get("image-api-s3-bucket-name")
-
-        config = {
-            "NDLA_ENVIRONMENT": env_name,
-            "NDLA_IS_KUBERNETES": "henrik",
-            "AUDIO_API_HOST": "audio-api",
-            "IMAGE_API_HOST": "image-api",
-            "ARTICLE_API_HOST": "article-api",
-            "DRAFT_API_HOST": "draft-api",
-            "SEARCH_API_HOST": "search-api",
-            "LEARNINGPATH_API_HOST": "learningpath-api",
-            "CONCEPT_API_HOST": "concept-api",
-            "API_GATEWAY_HOST": "api-gateway",
-            "ARTICLE_IMPORT_HOST": "article-import",
-            "ARTICLE_ATTACHMENT_S3_BUCKET": attachment_bucket,
-            "AUDIO_FILE_S3_BUCKET": audio_bucket,
-            "IMAGE_FILE_S3_BUCKET": image_bucket,
-            "CONTACT_EMAIL": "hjelp+api@ndla.no",
-            "CONTACT_URL": "https://ndla.no"
-        }
-        ConfigMaps(env_name).apply(settings.common_configmap_name, config)
-
     prepare_elasticsearch_configmaps()
-    prepare_common_configmap()
 
 
 def _prepare_database(env_name__db_name__db_details):

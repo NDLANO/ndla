@@ -17,7 +17,7 @@ resource "aws_elasticache_cluster" "backend-redis" {
 
 resource "kubernetes_config_map" "redis-endpoint" {
   metadata {
-    name = "backend-redis-config"
+    name      = "backend-redis-config"
     namespace = "default"
   }
   data = {

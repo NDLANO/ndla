@@ -21,7 +21,7 @@ module "audio-api-elasticsearch" {
 }
 
 module "audio-api-multi-elasticsearch" {
-  source                  = "./elasticsearch-multi"
+  source = "./elasticsearch-multi"
 
   env_name                = var.env_name
   component_name          = "audio-api"

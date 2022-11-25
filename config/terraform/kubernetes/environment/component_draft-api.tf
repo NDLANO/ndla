@@ -21,7 +21,7 @@ module "draft-api-elasticsearch" {
 }
 
 module "draft-api-multi-elasticsearch" {
-  source                  = "./elasticsearch-multi"
+  source = "./elasticsearch-multi"
 
   env_name                = var.env_name
   component_name          = "draft-api"

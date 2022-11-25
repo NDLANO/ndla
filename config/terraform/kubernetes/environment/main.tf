@@ -230,3 +230,26 @@ resource "aws_eks_addon" "ebs-csi-driver-addon" {
   addon_version     = "v1.10.0-eksbuild.1"
   resolve_conflicts = "OVERWRITE"
 }
+
+resource "kubernetes_config_map" "common" {
+  metadata {
+    name      = "common"
+    namespace = "default"
+  }
+  data = {
+    API_GATEWAY_HOST : "api-gateway"
+    ARTICLE_API_HOST : "article-api"
+    ARTICLE_ATTACHMENT_S3_BUCKET : module.article-api-attachments-s3.bucket-name
+    ARTICLE_IMPORT_HOST : "article-import"
+    AUDIO_API_HOST : "audio-api"
+    AUDIO_FILE_S3_BUCKET : module.audio-api-s3.bucket-name
+    CONCEPT_API_HOST : "concept-api"
+    DRAFT_API_HOST : "draft-api"
+    IMAGE_API_HOST : "image-api"
+    IMAGE_FILE_S3_BUCKET : module.image-api-s3.bucket-name
+    LEARNINGPATH_API_HOST : "learningpath-api"
+    NDLA_ENVIRONMENT : var.env_name
+    NDLA_IS_KUBERNETES : "obviously"
+    SEARCH_API_HOST : "search-api"
+  }
+}
