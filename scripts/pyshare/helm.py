@@ -335,7 +335,7 @@ class Helm:
 
     def get_all_latest(self):
         self.repo_update()
-        cmd = self.__build_command(f"search {chart_repo_name}/")
+        cmd = self.__build_command(f"search repo {chart_repo_name}/")
         p = self._execute_command(cmd)
         if p.wait() != 0:
             raise Exception(f"Failed to list latest releases: {cmd}")
