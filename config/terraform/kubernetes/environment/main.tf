@@ -232,7 +232,7 @@ resource "aws_eks_addon" "vpc-cni-addon" {
 resource "aws_eks_addon" "ebs-csi-driver-addon" {
   cluster_name      = local.cluster_name
   addon_name        = "aws-ebs-csi-driver"
-  addon_version     = "v1.10.0-eksbuild.1"
+  addon_version     = "v1.13.0-eksbuild.2"
   resolve_conflicts = "OVERWRITE"
 }
 
