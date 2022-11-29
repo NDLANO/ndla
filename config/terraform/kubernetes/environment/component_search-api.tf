@@ -14,6 +14,6 @@ module "search-api-multi-elasticsearch" {
     }
     limits = null
   }
+  point_to_new = var.new_elasticsearch
 
 }
-

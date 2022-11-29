@@ -62,4 +62,5 @@ module "prod" {
     proxy             = { min = 6, max = 30 }
     search-api        = { min = 6 }
   }
+  new_elasticsearch = var.new_elasticsearch
 }

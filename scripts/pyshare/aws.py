@@ -74,7 +74,7 @@ def _initialize_local_state(env_name):
         call(["terraform", "init"])
 
 
-def _call_terraform_on_env(command, env_name, new_components, skip_terraform=False, only_terraform=False):
+def _call_terraform_on_env(command, env_name, new_components, skip_terraform=False, only_terraform=False, tfenvs=[]):
     if not environment_is_correctly_set_up():
         error_message("Environment is not correctly set up. Bailing out")
         return
@@ -96,7 +96,9 @@ def _call_terraform_on_env(command, env_name, new_components, skip_terraform=Fal
         else:
             with cd(settings.terraform_env_dir(env_name), verbose=True):
                 call(shlex.split("terraform get"))
-                return_code = call(shlex.split(f"terraform {command}"))
+                varcmd = "".join([f" -var {var}" for var in tfenvs])
+                built_command = f"terraform {command}{varcmd}"
+                return_code = call(shlex.split(built_command))
 
         if return_code != 0:
             fail_with_message("Terraform terminated with non-zero exit-code.")
@@ -105,7 +107,6 @@ def _call_terraform_on_env(command, env_name, new_components, skip_terraform=Fal
             _setup_servicemesh(env_name)
             db_secrets = _prepare_databases(env_name)
             _prepare_secrets(env_name, db_secrets, None)
-            _prepare_configmaps(env_name)
             _make_initial_chart_deployments(env_name)
             _setup_api_gateway(env_name)
             # TODO: _handle_domain(env_name, 'UPSERT')
@@ -194,10 +195,6 @@ def _prepare_secrets(env_name, db_secrets, monitoring_secrets):
         K8SSecrets(env_name).apply(secret_name, secrets, namespace)
 
 
-def _get_elasticsearch_configs(env_name):
-    return TerraformOutput(env_name).elasticsearch_endpoints()
-
-
 def _setup_servicemesh(env_name):
     ok = __check_linkerd_installation(env_name)
     if ok:
@@ -217,30 +214,6 @@ def __check_linkerd_installation(env):
     else:
         warning_message("Could not check linkerd installation, because 'linkerd' cli was missing from path.")
     return False
-
-
-def _prepare_configmaps(env_name):
-    def prepare_elasticsearch_configmaps():
-        configs = _get_elasticsearch_configs(env_name)
-        endpoints = configs["endpoints"]
-        region = configs["region"]
-        for component_name in endpoints.keys():
-            config_name = "{}-search".format(component_name)
-            search_host = endpoints[component_name]
-            search_server = "http://{}".format(search_host)
-
-            parsed = urlparse(search_server)
-            explicit_port = parsed.port or 80
-            search_server_with_explicit_port = parsed._replace(netloc=f'{parsed.hostname}:{explicit_port}').geturl()
-
-            config = {
-                "SEARCH_REGION": region,
-                "SEARCH_SERVER": search_server_with_explicit_port,
-                "RUN_WITH_SIGNED_SEARCH_REQUESTS": "false"
-            }
-            ConfigMaps(env_name).apply(config_name, config)
-
-    prepare_elasticsearch_configmaps()
 
 
 def _prepare_database(env_name__db_name__db_details):
@@ -449,6 +422,7 @@ def main(main_args):
         parser.add_argument("-r", "--release-date",
                             help="Only used for {prog} versions <env>. This takes precedence over '-w'.".format(
                                 prog=prog), action="store_false")
+        parser.add_argument("-e", "--tfvar", action="append", help="Pass some variable to terraform.", nargs='?')
         return parser.parse_args(args)
 
     if '--complete' in main_args:
@@ -477,7 +451,7 @@ def main(main_args):
         _get_container_versions(args.env, args.with_commit_message, args.release_date, args.components)
 
     else:
-        _call_terraform_on_env(args.command, args.env, args.components, args.skip_terraform, args.only_terraform)
+        _call_terraform_on_env(args.command, args.env, args.components, args.skip_terraform, args.only_terraform, args.tfvar)
 
 
 if __name__ == '__main__':
