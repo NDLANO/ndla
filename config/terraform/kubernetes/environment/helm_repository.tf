@@ -26,6 +26,10 @@ locals {
       url = "https://charts.jetstack.io"
     }
 
+    prometheus_community = {
+      url = "https://prometheus-community.github.io/helm-charts"
+    }
+
     ndla-charts = {
       url      = "https://charts.test.api.ndla.no"
       username = local.repo_username
