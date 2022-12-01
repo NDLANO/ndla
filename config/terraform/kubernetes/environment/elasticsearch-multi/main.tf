@@ -1,6 +1,6 @@
 locals {
   image               = "950645517739.dkr.ecr.eu-central-1.amazonaws.com/ndla/search-engine"
-  version             = "41cd2e6"
+  version             = "3ca7147"
   es_version          = "8.5.2"
   elasticsearch_image = "${local.image}:${local.version}"
   cluster_name        = "eck-${var.component_name}-${var.env_name}"
