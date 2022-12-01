@@ -64,6 +64,11 @@ locals {
       userarn  = "arn:aws:iam::784120951859:user/katrinewist"
       username = "katrinewist"
       groups   = ["system:masters"]
+    },
+    {
+      userarn  = "arn:aws:iam::784120951859:user/mapoken"
+      username = "mapoken"
+      groups   = ["system:masters"]
     }
   ]
 
