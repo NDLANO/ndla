@@ -1,5 +1,5 @@
 locals {
-  config_endpoint = var.point_to_new ? local.endpoint : local.old_endpoint
+  config_endpoint = local.endpoint
 }
 
 resource "kubernetes_config_map" "search-config-map" {

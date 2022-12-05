@@ -15,15 +15,6 @@ module "concept-api-postgres" {
   alarms_sns_topic_arn = module.rds_cloudwatch_sns_alarm.sns_topic_arn
 }
 
-module "concept-api-elasticsearch" {
-  source = "./elasticsearch"
-
-  env_name                = var.env_name
-  component_name          = "concept-api"
-  elasticsearch_namespace = kubernetes_namespace.elasticsearch-ns.metadata.0.name
-  helm_repo_name          = local.helm_repositories.elastic.url
-}
-
 module "concept-api-multi-elasticsearch" {
   source = "./elasticsearch-multi"
 
