@@ -96,7 +96,7 @@ def _call_terraform_on_env(command, env_name, new_components, skip_terraform=Fal
         else:
             with cd(settings.terraform_env_dir(env_name), verbose=True):
                 call(shlex.split("terraform get"))
-                varcmd = "".join([f" -var {var}" for var in tfenvs])
+                varcmd = "".join([f" -var {var}" for var in tfenvs or []])
                 built_command = f"terraform {command}{varcmd}"
                 return_code = call(shlex.split(built_command))
 
