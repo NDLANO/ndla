@@ -42,14 +42,60 @@ resource "helm_release" "cert-manager" {
 
 }
 
-resource "helm_release" "cluster-issuer" {
-  chart               = "ndla-cert-manager"
-  name                = "cluster-issuer"
-  namespace           = "cert-manager"
-  repository          = local.helm_repositories.ndla-charts.url
-  repository_username = local.helm_repositories.ndla-charts.username
-  repository_password = local.helm_repositories.ndla-charts.password
-  version             = "0.0.14"
+resource "kubernetes_manifest" "staging-cluster-issuer" {
+  manifest = {
+    "apiVersion" = "cert-manager.io/v1"
+    "kind"       = "ClusterIssuer"
+    "metadata" = {
+      "name" = "letsencrypt-staging-cluster-issuer"
+    }
+    "spec" = {
+      "acme" = {
+        "email" = "ndla@knowit.no"
+        "privateKeySecretRef" = {
+          "name" = "letsencrypt-secret-staging-cluster-issuer"
+        }
+        "server" = "https://acme-staging-v02.api.letsencrypt.org/directory"
+        "solvers" = [
+          {
+            "dns01" = {
+              "route53" = {
+                "region" = "eu-west-1"
+              }
+            }
+          },
+        ]
+      }
+    }
+  }
+}
+
+resource "kubernetes_manifest" "prod-cluster-issuer" {
+  manifest = {
+    "apiVersion" = "cert-manager.io/v1"
+    "kind"       = "ClusterIssuer"
+    "metadata" = {
+      "name" = "letsencrypt-prod-cluster-issuer"
+    }
+    "spec" = {
+      "acme" = {
+        "email" = "ndla@knowit.no"
+        "privateKeySecretRef" = {
+          "name" = "letsencrypt-secret-prod-cluster-issuer"
+        }
+        "server" = "https://acme-v02.api.letsencrypt.org/directory"
+        "solvers" = [
+          {
+            "dns01" = {
+              "route53" = {
+                "region" = "eu-west-1"
+              }
+            }
+          },
+        ]
+      }
+    }
+  }
 }
 
 locals {

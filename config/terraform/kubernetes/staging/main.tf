@@ -44,5 +44,7 @@ module "staging" {
   max_worker_instances          = local.max_worker_instances
   min_worker_instances          = local.min_worker_instances
   additional_kubelet_extra_args = local.additional_kubelet_extra_args
+
+  new_elasticsearch = var.new_elasticsearch
 }
 

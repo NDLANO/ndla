@@ -44,25 +44,5 @@ class TerraformOutput(object):
     def databases(self):
         return self.get("postgres_configs")
 
-    def elasticsearch_endpoints(self):
-        outputs = self._all()
-        return {
-            "region": outputs.get("aws_region", "eu-central-1"),
-            "endpoints": outputs.get("elasticsearch_hostnames")
-        }
-
-    def endpoints(self):
-        warning_message(
-            "Since kubernetes setup requires no infrastructure setup for standalone components, endpoints should be generated from services rather than terraform.")
-        return {}
-
     def grafana(self):
         return {key: value for key, value in list(self._all().items()) if "grafana_access" in key and len(value) > 0}
-
-    def is_root_module(self, module):
-        path = module["path"]
-        return len(path) <= 3
-
-    @staticmethod
-    def outputs_from_module(x):
-        return x["outputs"]

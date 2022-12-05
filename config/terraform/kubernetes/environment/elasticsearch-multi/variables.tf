@@ -15,6 +15,10 @@ variable "helm_repo_name" {
   description = "Helm repo to fetch elasticsearch from."
 }
 
+variable "point_to_new" {
+  description = "Whether the configmap should point to old or new elasticsearch"
+}
+
 variable "es-java-opts" {
   description = "Java opts to pass to the JVM, useful for specifying memory limits (Coordinate with resources variable)"
   type        = string
