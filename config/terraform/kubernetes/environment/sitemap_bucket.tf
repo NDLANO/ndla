@@ -5,7 +5,19 @@ locals {
 
 resource "aws_s3_bucket" "sitemaps" {
   bucket = local.sitemap-bucket-name
+  tags = {
+    Customer = "NDLA"
+    Name     = local.sitemap-bucket-name
+  }
+}
+
+resource "aws_s3_bucket_acl" "sitemap-acl" {
+  bucket = local.sitemap-bucket-name
   acl    = "public-read"
+}
+
+resource "aws_s3_bucket_policy" "sitemaps-policy" {
+  bucket = local.sitemap-bucket-name
   policy = <<POLICY
 {
     "Version": "2012-10-17",
@@ -40,10 +52,6 @@ resource "aws_s3_bucket" "sitemaps" {
 }
 POLICY
 
-  tags = {
-    Customer = "NDLA"
-    Name     = local.sitemap-bucket-name
-  }
 }
 
 resource "helm_release" "sitemap-cronjob" {
