@@ -35,6 +35,7 @@ module "article-api-attachments-s3" {
 
   cors_rules = [
     {
+      cors_name       = "allow_head"
       allowed_methods = ["HEAD"]
       allowed_origins = ["*"]
       allowed_headers = []

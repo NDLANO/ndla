@@ -1,7 +1,8 @@
 locals {
   bucket_name = "${replace(var.env_name, "_", "-")}.${var.bucket_name}"
 }
-resource "aws_s3_bucket" "s3_bucket" {
+
+resource "aws_s3_bucket_policy" "s3_bucket_policy" {
   bucket = local.bucket_name
   policy = <<POLICY
 {
@@ -25,19 +26,25 @@ resource "aws_s3_bucket" "s3_bucket" {
   ]
 }
 POLICY
+}
+
+resource "aws_s3_bucket" "s3_bucket" {
+  bucket = local.bucket_name
 
   tags = {
     Customer    = "NDLA"
     Environment = var.env_name
     Name        = local.bucket_name
   }
+}
 
-  dynamic "cors_rule" {
-    for_each = var.cors_rules
-    content {
-      allowed_methods = cors_rule.value.allowed_methods
-      allowed_headers = cors_rule.value.allowed_headers
-      allowed_origins = cors_rule.value.allowed_origins
-    }
+resource "aws_s3_bucket_cors_configuration" "s3_bucket_cors_configuration" {
+  for_each = {for c in var.cors_rules: c.cors_name => c}
+  bucket = local.bucket_name
+
+  cors_rule {
+    allowed_methods = each.value.allowed_methods
+    allowed_origins = each.value.allowed_origins
+    allowed_headers = each.value.allowed_headers
   }
 }
