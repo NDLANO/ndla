@@ -29,7 +29,7 @@ resource "aws_s3_bucket" "local_article_attachments_bucket" {
 
 resource "aws_s3_bucket_cors_configuration" "local_article_attachments_bucket_cors_configuration" {
   provider = aws.central
-  bucket = local.local_article_attachments_bucket
+  bucket   = local.local_article_attachments_bucket
   cors_rule {
     allowed_methods = ["HEAD"]
     allowed_headers = ["*"]

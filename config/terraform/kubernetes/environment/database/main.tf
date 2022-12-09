@@ -10,20 +10,22 @@ resource "random_string" "password" {
 
 module "db" {
   source  = "terraform-aws-modules/rds/aws"
-  version = "3.4.0"
+  version = "5.2.0"
 
-  name       = "data_${var.env_name}_${replace(var.name, "-", "_")}_ndla"
+  db_name    = "data_${var.env_name}_${replace(var.name, "-", "_")}_ndla"
   identifier = "${var.env_name}-${var.name}-rds"
 
   engine            = var.engine
   engine_version    = var.engine_version
   instance_class    = var.instance_class
   allocated_storage = 20
+  storage_encrypted = false
 
   multi_az = var.multi_az
 
-  username = "data_master"
-  password = random_string.password.result
+  username               = "data_master"
+  password               = random_string.password.result
+  create_random_password = false
 
   apply_immediately           = var.apply_immediately
   allow_major_version_upgrade = var.allow_major_version_upgrade
@@ -34,10 +36,18 @@ module "db" {
 
   vpc_security_group_ids = [var.security_group_id]
 
-  skip_final_snapshot       = false
-  final_snapshot_identifier = "final-snapshot-${replace(var.env_name, "_", "-")}-${var.name}"
-  copy_tags_to_snapshot     = true
-  backup_retention_period   = 7 # The number of days that automated backups are retained before deletion
+  skip_final_snapshot              = false
+  final_snapshot_identifier_prefix = "final-snapshot-${replace(var.env_name, "_", "-")}-${var.name}"
+  copy_tags_to_snapshot            = true
+  backup_retention_period          = 7 # The number of days that automated backups are retained before deletion
+
+  timeouts = {
+    "create" = "40m"
+    "delete" = "40m"
+    "update" = "80m"
+  }
+
+  create_db_subnet_group = true
 
   tags = {
     Component   = var.name

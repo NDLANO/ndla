@@ -39,8 +39,8 @@ resource "aws_s3_bucket" "s3_bucket" {
 }
 
 resource "aws_s3_bucket_cors_configuration" "s3_bucket_cors_configuration" {
-  for_each = {for c in var.cors_rules: c.cors_name => c}
-  bucket = local.bucket_name
+  for_each = { for c in var.cors_rules : c.cors_name => c }
+  bucket   = local.bucket_name
 
   cors_rule {
     allowed_methods = each.value.allowed_methods

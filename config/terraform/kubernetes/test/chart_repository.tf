@@ -27,7 +27,7 @@ resource "aws_s3_bucket" "chart-repository-bucket" {
 }
 
 resource "aws_s3_bucket_versioning" "chart-repository-bucket-versioning" {
-  bucket =local.bucket_name
+  bucket = local.bucket_name
   versioning_configuration {
     status = "Enabled"
   }
