@@ -12,15 +12,34 @@ resource "aws_route53_record" "chart-repository-dns" {
   }
 }
 
+locals {
+  bucket_name = "chart-repository.ndla"
+}
+
 # S3 Bucket to host chart files in
 resource "aws_s3_bucket" "chart-repository-bucket" {
-  bucket = "chart-repository.ndla"
-  acl    = "private"
+  bucket = local.bucket_name
 
-  versioning {
-    enabled = true
+  tags = {
+    Customer = "NDLA"
+    Name     = "chart-repository.ndla"
   }
+}
 
+resource "aws_s3_bucket_versioning" "chart-repository-bucket-versioning" {
+  bucket =local.bucket_name
+  versioning_configuration {
+    status = "Enabled"
+  }
+}
+
+resource "aws_s3_bucket_acl" "chart-repository-bucket-acl" {
+  bucket = local.bucket_name
+  acl    = "private"
+}
+
+resource "aws_s3_bucket_policy" "chart-repository-bucket-policy" {
+  bucket = local.bucket_name
   # Deny på putobject for å hindre andre kontoer i å lagre objekter som "morkontoen" ikke kan lese
   policy = <<POLICY
 {
@@ -59,12 +78,6 @@ resource "aws_s3_bucket" "chart-repository-bucket" {
 	]
 }
 POLICY
-
-
-  tags = {
-    Customer = "NDLA"
-    Name     = "chart-repository.ndla"
-  }
 }
 
 resource "helm_release" "ndla-chart-museum" {
