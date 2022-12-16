@@ -256,5 +256,6 @@ resource "kubernetes_config_map" "common" {
     NDLA_ENVIRONMENT : var.env_name
     NDLA_IS_KUBERNETES : "obviously"
     SEARCH_API_HOST : "search-api"
+    TAXONOMY_API_HOST : "taxonomy-api"
   }
 }
