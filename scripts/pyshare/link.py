@@ -150,6 +150,8 @@ def main(main_args):
                             action="append")
         parser.add_argument('-c', '--cleanse',
                             help='Removes all symlinks that have been made by yarn-link.', action="store_true")
+        parser.add_argument('-a', '--all',
+                            help="Links all packages", action="store_true")
 
         return parser.parse_args(args)
 
@@ -166,6 +168,13 @@ def main(main_args):
 
     if args.cleanse:
         _cleanse_me_oh_father_for_i_have_sinned()
+
+    if args.all:
+        path = f"{fp_path}/packages"
+        packages = [x for x in os.listdir(
+            path) if os.path.isdir(os.path.join(path, x)) and x != "eslint-config-ndla"]
+        args.link = packages
+        run_link_packages(args, default_packages)
 
 
 if __name__ == '__main__':

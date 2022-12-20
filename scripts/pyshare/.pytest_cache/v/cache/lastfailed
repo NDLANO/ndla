@@ -1,0 +1,6 @@
+{
+  "auth0/test/test_apis.py": true,
+  "auth0/test/test_clients.py": true,
+  "auth0/test/test_rules.py": true,
+  "gateway/test/test_routing.py": true
+}
