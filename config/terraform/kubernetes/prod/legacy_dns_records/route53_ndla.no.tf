@@ -170,14 +170,6 @@ resource "aws_route53_record" "arkiv-ndla-no-A" {
   records = ["146.192.239.104"]
 }
 
-resource "aws_route53_record" "localhost-ndla-no-A" {
-  zone_id = var.tld_zone_id
-  name    = "localhost.ndla.no."
-  type    = "A"
-  ttl     = "3600"
-  records = ["127.0.0.1"]
-}
-
 resource "aws_route53_record" "h5p-test-ndla-no-NS" {
   zone_id = var.tld_zone_id
   name    = "h5p-test"
