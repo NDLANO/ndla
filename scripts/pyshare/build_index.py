@@ -72,7 +72,7 @@ def _index(component_info: ComponentInfo, spawn_new_instance: bool, get_version_
                 component_info.tag
             )
 
-            deploy_values = {'standaloneDeployment': 'true'}
+            deploy_values = {'standaloneDeployment': 'true', 'resources.limits.cpu': '3'}
             if search_server:
                 deploy_values['extraEnvs[0].name'] = "SEARCH_SERVER"
                 deploy_values['extraEnvs[0].value'] = search_server
