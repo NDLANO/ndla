@@ -82,30 +82,15 @@ IDs and keys must be generated / obtained by someone with access.
 
 Managing versions of installed dependencies can be annoying, we recommend using a version manager, like [asdf](https://asdf-vm.com)
 
-Download and install sbt
-
-    # http://www.scala-sbt.org/download.html
+Download and install sbt from http://www.scala-sbt.org/download.html
 
 Create the sbt-repositories file: ~/.sbt/repositories
 
     [repositories]
       local
-      ndla-snapshots: https://nexus.knowit.no/nexus/content/repositories/ndla-snapshots/
-      ndla-releases: https://nexus.knowit.no/nexus/content/repositories/ndla-releases/
       other: https://nexus.knowit.no/nexus/content/groups/public/
       sbt: https://repo.typesafe.com/typesafe/ivy-releases/, [organization]/[module]/(scala_[scalaVersion]/)(sbt_[sbtVersion]/)[revision]/[type]s/[artifact](-[classifier]).[ext]
       maven-central: https://repo1.maven.org/maven2/
-
-Create the credentials file for sbt: ~/.sbt/.credentials (An working example for knowit can be found [here](./config/secrets/sbt_credentials)
-
-    realm=Sonatype Nexus Repository Manager
-    host=nexus.knowit.no
-    user=ndla
-    password=<password>
-
-Tell sbt to use the credentials file: ~/.sbt/1.0/plugins/credentials.sbt
-
-    credentials += Credentials(Path.userHome / ".sbt" / ".credentials")
 
 Remember to use correct License-header for every source file
 The following header should be present in the top of all source-code files:
