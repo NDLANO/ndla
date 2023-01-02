@@ -233,22 +233,6 @@ resource "aws_route53_record" "designmanual-CNAME" {
   records = ["alias.zeit.co"]
 }
 
-resource "aws_route53_record" "brukskvalitet-CNAME" {
-  zone_id = var.tld_zone_id
-  name    = "brukskvalitet"
-  type    = "CNAME"
-  ttl     = "3600"
-  records = ["alias.zeit.co"]
-}
-
-resource "aws_route53_record" "brukskvalitetsplattform-ndla-no-CNAME" {
-  zone_id = var.tld_zone_id
-  name    = "brukskvalitetsplattform"
-  type    = "CNAME"
-  ttl     = "3600"
-  records = ["alias.zeit.co"]
-}
-
 resource "aws_route53_record" "om-ndla-no-NS" {
   zone_id = var.tld_zone_id
   name    = "om"
