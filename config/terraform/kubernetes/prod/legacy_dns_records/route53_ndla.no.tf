@@ -98,78 +98,6 @@ resource "aws_route53_record" "www-ndla-no-CNAME" {
   records = ["ndla.no."]
 }
 
-resource "aws_route53_record" "dns-2009-arkiv-ndla-no-A" {
-  zone_id = var.tld_zone_id
-  name    = "2009.arkiv.ndla.no."
-  type    = "A"
-  ttl     = "3600"
-  records = ["146.192.239.104"]
-}
-
-resource "aws_route53_record" "dns-2017-arkiv-ndla-no-A" {
-  zone_id = var.tld_zone_id
-  name    = "2017.arkiv.ndla.no."
-  type    = "A"
-  ttl     = "3600"
-  records = ["146.192.239.104"]
-}
-
-resource "aws_route53_record" "dns-2015-arkiv-ndla-no-CNAME" {
-  zone_id = var.tld_zone_id
-  name    = "2015.arkiv.ndla.no."
-  type    = "CNAME"
-  ttl     = "3600"
-  records = ["revproxy1.ndla.no."]
-}
-
-resource "aws_route53_record" "dns-2014-arkiv-ndla-no-CNAME" {
-  zone_id = var.tld_zone_id
-  name    = "2014.arkiv.ndla.no."
-  type    = "CNAME"
-  ttl     = "3600"
-  records = ["revproxy1.ndla.no."]
-}
-
-resource "aws_route53_record" "dns-2013-arkiv-ndla-no-CNAME" {
-  zone_id = var.tld_zone_id
-  name    = "2013.arkiv.ndla.no."
-  type    = "CNAME"
-  ttl     = "3600"
-  records = ["revproxy1.ndla.no."]
-}
-
-resource "aws_route53_record" "dns-2012-arkiv-ndla-no-A" {
-  zone_id = var.tld_zone_id
-  name    = "2012.arkiv.ndla.no."
-  type    = "A"
-  ttl     = "3600"
-  records = ["146.192.239.104"]
-}
-
-resource "aws_route53_record" "dns-2011-arkiv-ndla-no-A" {
-  zone_id = var.tld_zone_id
-  name    = "2011.arkiv.ndla.no."
-  type    = "A"
-  ttl     = "3600"
-  records = ["146.192.239.104"]
-}
-
-resource "aws_route53_record" "dns-2010-arkiv-ndla-no-A" {
-  zone_id = var.tld_zone_id
-  name    = "2010.arkiv.ndla.no."
-  type    = "A"
-  ttl     = "3600"
-  records = ["146.192.239.104"]
-}
-
-resource "aws_route53_record" "arkiv-ndla-no-A" {
-  zone_id = var.tld_zone_id
-  name    = "arkiv.ndla.no."
-  type    = "A"
-  ttl     = "3600"
-  records = ["146.192.239.104"]
-}
-
 resource "aws_route53_record" "h5p-test-ndla-no-NS" {
   zone_id = var.tld_zone_id
   name    = "h5p-test"
@@ -209,14 +137,6 @@ resource "aws_route53_record" "h5p-ndla-no-NS" {
   ]
 }
 
-resource "aws_route53_record" "mycurriculum-ndla-no-CNAME" {
-  zone_id = var.tld_zone_id
-  name    = "mycurriculum.ndla.no."
-  type    = "CNAME"
-  ttl     = "3600"
-  records = ["revproxy-external1.cerpus.net."]
-}
-
 resource "aws_route53_record" "zeit-verify-CNAME" {
   zone_id = var.tld_zone_id
   name    = "_now"
@@ -243,22 +163,6 @@ resource "aws_route53_record" "om-ndla-no-NS" {
     "ns2.wordpress.com",
     "ns3.wordpress.com"
   ]
-}
-
-resource "aws_route53_record" "knowitapi-ndla-no-CNAME" {
-  zone_id = var.tld_zone_id
-  name    = "knowitapi.ndla.no."
-  type    = "CNAME"
-  ttl     = "3600"
-  records = ["ndlap4knowit01v.ndlap4.ndla.no."]
-}
-
-resource "aws_route53_record" "auth-ndla-no-A" {
-  zone_id = var.tld_zone_id
-  name    = "auth.ndla.no."
-  type    = "A"
-  ttl     = "3600"
-  records = ["146.192.239.74"]
 }
 
 resource "aws_route53_record" "google6bb0d0e41f284fef-ndla-no-CNAME" {
@@ -328,14 +232,6 @@ resource "aws_route53_record" "status-ndla-no-CNAME" {
   records = ["ndlano.github.io"]
 }
 
-resource "aws_route53_record" "revproxy1-ndla-no-A" {
-  zone_id = var.tld_zone_id
-  name    = "revproxy1"
-  type    = "A"
-  ttl     = "3600"
-  records = ["146.192.239.83"]
-}
-
 resource "aws_route53_record" "arena-ndla-no-NS" {
   zone_id = var.tld_zone_id
   name    = "arena"
@@ -370,20 +266,4 @@ resource "aws_route53_record" "explore-ndla-no-NS" {
     "ns2.wordpress.com",
     "ns3.wordpress.com"
   ]
-}
-
-resource "aws_route53_record" "solr-ndla-no-CNAME" {
-  zone_id = var.tld_zone_id
-  name    = "solr"
-  type    = "CNAME"
-  ttl     = "3600"
-  records = ["revproxy1.ndla.no"]
-}
-
-resource "aws_route53_record" "search-ndla-no-CNAME" {
-  zone_id = var.tld_zone_id
-  name    = "search"
-  type    = "CNAME"
-  ttl     = "3600"
-  records = ["revproxy1.ndla.no"]
 }
