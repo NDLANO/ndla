@@ -38,10 +38,11 @@ Setup docker:
 
    Open the "Rancher Desktop" program and use the `dockerd` runtime (Others may also work, but `dockerd` is tested).
 
-   ```
+   ```sh
    brew install --cask rancher
    brew install docker
    ```
+
 </details>
 
 <details>
@@ -49,7 +50,6 @@ Setup docker:
    For windows we recommend to use WSL2 and follow the regular install guide for linux.
    You can point the windows-cli to the WSL virtual machine with the `DOCKER_HOST` environment variable if you need it to work.
 </details>
-
 
 And docker-compose (Only required for deploying natively):
 https://docs.docker.com/compose/install/
@@ -80,35 +80,17 @@ IDs and keys must be generated / obtained by someone with access.
     # Setup script tab-completion for ndla-scripts
     eval "$($NDLA_DEPLOY/scripts/bin/ndla init -)"
 
-    # Set the url to artifact manager
-    export NEXUS_HOST=https://nexus.knowit.no/nexus/
-
 Managing versions of installed dependencies can be annoying, we recommend using a version manager, like [asdf](https://asdf-vm.com)
 
-Download and install sbt
-
-    # http://www.scala-sbt.org/download.html
+Download and install sbt from http://www.scala-sbt.org/download.html
 
 Create the sbt-repositories file: ~/.sbt/repositories
 
     [repositories]
       local
-      ndla-snapshots: https://nexus.knowit.no/nexus/content/repositories/ndla-snapshots/
-      ndla-releases: https://nexus.knowit.no/nexus/content/repositories/ndla-releases/
       other: https://nexus.knowit.no/nexus/content/groups/public/
       sbt: https://repo.typesafe.com/typesafe/ivy-releases/, [organization]/[module]/(scala_[scalaVersion]/)(sbt_[sbtVersion]/)[revision]/[type]s/[artifact](-[classifier]).[ext]
       maven-central: https://repo1.maven.org/maven2/
-
-Create the credentials file for sbt: ~/.sbt/.credentials (An working example for knowit can be found [here](./config/secrets/sbt_credentials)
-
-    realm=Sonatype Nexus Repository Manager
-    host=nexus.knowit.no
-    user=ndla
-    password=<password>
-
-Tell sbt to use the credentials file: ~/.sbt/1.0/plugins/credentials.sbt
-
-    credentials += Credentials(Path.userHome / ".sbt" / ".credentials")
 
 Remember to use correct License-header for every source file
 The following header should be present in the top of all source-code files:
@@ -128,6 +110,9 @@ Install terraform (Make sure to get the version specified in the [environment fi
     # Download .zip file from https://www.terraform.io/downloads.html
     # Unpack and install (/usr/local/, maybe?)
     # Update PATH
+
+    # Using asdf
+    $ asdf plugin add terraform && asdf install terraform 1.3.2 && asdf global terraform
 
 Install python & dependencies
 
@@ -163,12 +148,13 @@ Another requirement for deploying and releasing components is [Helm (v3)](https:
   We have a command for setting up the kubectl configuration. 
   This requires the python dependencies to be installed, as well as [awscli v2](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html).
 
-  ```
+  ```sh
   # If using asdf
   $ asdf plugin-add awscli && asdf install awscli 2.8.2 && asdf global awscli
 
   $ ndla env kubeconfig
   ```
+
 </details>
 
 
@@ -226,7 +212,6 @@ Another requirement for deploying and releasing components is [Helm (v3)](https:
     
 </details>
 
-
 #### Helm variables
 
 When installing preexisting charts from a helm repo we sometimes want to override some variables.
@@ -259,6 +244,7 @@ _Note: It may be run from any folder as it will search for tests recursively in 
 In order to get tab-completion for arguments in your script, handling of the parameter `--complete` is necessary.
 The following is an example for how this is done in the `ndla-deploy` script:
 
+```sh
     if [ "$1" = "--complete" ]; then                                                    # Check if --complete is given to script
       if [ "$#" = "1" ]; then                                                           # If only 1 argument is given, we should ..
         echo `ls -d $NDLA_DEPLOY/environments/*/ | rev | cut -d'/' -f2 | rev`           # .. list the available environments
@@ -267,6 +253,7 @@ The following is an example for how this is done in the `ndla-deploy` script:
       fi
       exit 0                                                                            # Exit the script (do not run actual script until all arguments are completed)
     fi
+```
 
 ## Environments
 
@@ -302,11 +289,11 @@ In order to encrypt a new file you need to run `blackbox_register_new_file FILEN
 
 The first time you use blackbox, you need to be enrolled as a user:
 
-1. Install blackbox (https://github.com/StackExchange/blackbox#installation-instructions)
+1. [Install blackbox](https://github.com/StackExchange/blackbox#installation-instructions)
 2. Generate a gpg-key if you don't have any.
    - On mac install gpg (`brew cask install gpgtools`, `brew install gpg`), run `gpg --gen-key`
    - Note. Be sure to use gpg version 2.1.21 or newer...
-3. Follow the rest of the steps in the documentation: (https://github.com/StackExchange/blackbox#how-to-indoctrinate-a-new-user-into-the-system) WITH THE FOLLOWING CHANGE:
+3. Follow the rest of the steps in the [documentation](https://github.com/StackExchange/blackbox#how-to-indoctrinate-a-new-user-into-the-system) WITH THE FOLLOWING CHANGE:
    - In GPG ver.2.1 the `pubring.gpg` file format was abandoned in favor of `pubring.kbx` (https://www.gnupg.org/faq/whats-new-in-2.1.html)
      Because gpg doesn't import the `kbx` format natively, you have to use this combination in order to import the keys: `gpg --keyring .blackbox/pubring.kbx --export | gpg --import` (ref. https://github.com/StackExchange/blackbox/issues/184#issuecomment-286592059)
 
@@ -371,4 +358,4 @@ programming tools in windows, but still use the scripts in this repository from 
 ### Install Docker for windows.
 
 The docker daemon does not run inside bash, but have to run as a service in windows. Configure your environment using
-this page: https://blog.jayway.com/2017/04/19/running-docker-on-bash-on-windows/
+[this page](https://blog.jayway.com/2017/04/19/running-docker-on-bash-on-windows/)
