@@ -1,11 +1,7 @@
-resource "aws_route53_delegation_set" "legacy_delegation_set" {}
-
-
 module "legacy_records" {
   source            = "./legacy_dns_records"
   env_name          = local.env_name
   tld_zone_id       = aws_route53_zone.ndla-no.zone_id
-  delegation_set_id = aws_route53_delegation_set.legacy_delegation_set.id
 }
 
 resource "aws_route53_zone" "ndla-no" {
@@ -277,5 +273,83 @@ resource "aws_route53_record" "i-ndla-no-A" {
     evaluate_target_health = false
     name                   = module.cloudfront-distribution-intranett.cloudfront_domain_name
     zone_id                = module.cloudfront-distribution-intranett.cloudfront_hosted_zone_id
+  }
+}
+
+resource "aws_s3_bucket" "brukskvalitet-ndla-no" {
+  bucket = "brukskvalitet.ndla.no"
+  acl    = "public-read"
+  website {
+    index_document = "index.html"
+    routing_rules  = <<EOF
+[
+    {
+        "Redirect": {
+            "Protocol": "https",
+            "HostName": "ndla.zendesk.com",
+            "ReplaceKeyWith": "hc/no/categories/4405379912082-Plattform-for-brukskvalitet"
+        }
+    }
+]
+EOF
+  }
+}
+
+module "cloudfront-distribution-brukskvalitet" {
+  source = "../../kubernetes/environment/cloudfront_distribution"
+
+  domain_name     = "brukskvalitet.ndla.no"
+  domain_endpoint = aws_s3_bucket.brukskvalitet-ndla-no.website_endpoint
+  zone_id         = aws_route53_zone.ndla-no.zone_id
+  env_name        = "prod"
+}
+
+resource "aws_route53_record" "brukskvalitet-ndla-no-A" {
+  zone_id = aws_route53_zone.ndla-no.zone_id
+  name    = "brukskvalitet.ndla.no."
+  type    = "A"
+  alias {
+    evaluate_target_health = false
+    name                   = module.cloudfront-distribution-brukskvalitet.cloudfront_domain_name
+    zone_id                = module.cloudfront-distribution-brukskvalitet.cloudfront_hosted_zone_id
+  }
+}
+
+resource "aws_s3_bucket" "brukskvalitetsplattform-ndla-no" {
+  bucket = "brukskvalitetsplattform.ndla.no"
+  acl    = "public-read"
+  website {
+    index_document = "index.html"
+    routing_rules  = <<EOF
+[
+    {
+        "Redirect": {
+            "Protocol": "https",
+            "HostName": "ndla.zendesk.com",
+            "ReplaceKeyWith": "hc/no/categories/4405379912082-Plattform-for-brukskvalitet"
+        }
+    }
+]
+EOF
+  }
+}
+
+module "cloudfront-distribution-brukskvalitetsplattform" {
+  source = "../../kubernetes/environment/cloudfront_distribution"
+
+  domain_name     = "brukskvalitetsplattform.ndla.no"
+  domain_endpoint = aws_s3_bucket.brukskvalitetsplattform-ndla-no.website_endpoint
+  zone_id         = aws_route53_zone.ndla-no.zone_id
+  env_name        = "prod"
+}
+
+resource "aws_route53_record" "brukskvalitetsplattform-ndla-no-A" {
+  zone_id = aws_route53_zone.ndla-no.zone_id
+  name    = "brukskvalitetsplattform.ndla.no."
+  type    = "A"
+  alias {
+    evaluate_target_health = false
+    name                   = module.cloudfront-distribution-brukskvalitetsplattform.cloudfront_domain_name
+    zone_id                = module.cloudfront-distribution-brukskvalitetsplattform.cloudfront_hosted_zone_id
   }
 }
