@@ -153,13 +153,12 @@ module "vpc" {
 
 module "eks" {
   source  = "terraform-aws-modules/eks/aws"
-  version = "17.18.0"
+  version = "18.28.0"
 
   cluster_version = "1.22"
 
   cluster_name    = local.cluster_name
-  kubeconfig_name = var.env_name
-  subnets         = concat(local.control_plane_private_subnets, local.control_plane_public_subnets)
+  subnet_ids      = concat(local.control_plane_private_subnets, local.control_plane_public_subnets)
   tags = {
     Environment                                       = var.env_name
     "k8s.io/cluster-autoscaler/enabled"               = "true"
@@ -170,48 +169,43 @@ module "eks" {
   map_users    = local.map_users
   map_accounts = local.map_accounts
 
-  worker_groups = [
-    {
-      // On demand group in case spot group is too expensive
-      name                  = "ondemandscalinggroup"
-      instance_type         = var.instance_type_list[0]
-      asg_desired_capacity  = var.min_worker_instances
-      asg_max_size          = var.max_worker_instances
-      asg_min_size          = 0
-      autoscaling_enabled   = true
-      protect_from_scale_in = true
-      enable_monitoring     = false
-      root_volume_size      = "20"
-      key_name              = aws_key_pair.worker_node_key_pair.key_name
-      subnets               = local.worker_private_subnets
-      kubelet_extra_args = join(" ", [
+  self_managed_node_group_defaults = {
+    instance_type         = var.instance_type_list[0]
+    autoscaling_enabled   = true
+    protect_from_scale_in = true
+    enable_monitoring     = false
+    root_volume_size      = "20"
+    key_name              = aws_key_pair.worker_node_key_pair.key_name
+    subnet_ids            = local.worker_private_subnets
+  }
+
+  self_managed_node_groups = [
+  {
+    on_demand = {
+      name = "ondemandscalinggroup"
+      desired_size          = var.min_worker_instances
+      max_size              = var.max_worker_instances
+      min_size              = 0
+      bootlet_extra_args    = join(" ", [
+        "kubelet_extra_args =",
         "--node-labels=node.kubernetes.io/worker=true",
         "--register-with-taints=node.kubernetes.io/worker=true:PreferNoSchedule,custom/worker-ready=true",
         var.additional_kubelet_extra_args
       ])
-    }
-  ]
-
-  worker_groups_launch_template = [
-    {
-      // Spot group, this should hopefully be the one that is used
-      name                    = "spotscalinggroup"
-      override_instance_types = var.instance_type_list
-      asg_desired_capacity    = var.min_worker_instances
-      asg_max_size            = var.max_worker_instances
-      asg_min_size            = var.min_worker_instances
-      autoscaling_enabled     = true
-      protect_from_scale_in   = true
-      enable_monitoring       = false
-      root_volume_size        = "20"
-      key_name                = aws_key_pair.worker_node_key_pair.key_name
-      max_spot_price          = var.spot_price
-      subnets                 = local.worker_private_subnets
-      kubelet_extra_args = join(" ", [
+    },
+    spot_group = {
+      name = "spotscalinggroup"
+      desired_size          = var.min_worker_instances
+      max_size              = var.max_worker_instances
+      min_size              = var.min_worker_instances
+      max_spot_price        = var.spot_price
+      bootlet_extra_args    = join(" ", [
+        "kubelet_extra_args =",
         "--node-labels=node.kubernetes.io/lifecycle=spot,node.kubernetes.io/spot-worker=true,custom/worker-ready=true",
         var.additional_kubelet_extra_args
       ])
     }
+  },
   ]
 }
 
