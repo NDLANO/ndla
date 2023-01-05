@@ -166,8 +166,9 @@ module "eks" {
   }
   vpc_id = module.vpc.vpc_id
 
-  map_users    = local.map_users
-  map_accounts = local.map_accounts
+  manage_aws_auth_configmap = true
+  aws_auth_users    = local.map_users
+  aws_auth_accounts = local.map_accounts
 
   self_managed_node_group_defaults = {
     instance_type         = var.instance_type_list[0]
