@@ -1,3 +1,4 @@
+import math
 from ruamel import yaml
 from .. import ndla_settings as settings
 from ..ndla_utils import info_message, milestone_message, get_evenly_spaced_chunks
@@ -34,7 +35,7 @@ class Roles:
         self.delete_roles_not_in_config(self.kill_list, dry_run)
         role_dict = self.create_or_update_roles(self.role_specs, dry_run)
         self.remove_old_permissions_and_apply_new_ones_from_config(role_dict, dry_run)
-        auth0_users = self.get_auth0_users_by_email()
+        auth0_users = self.get_auth0_users()
         self.connect_roles_to_users(auth0_users, dry_run)
         self.detach_roles_from_users(dry_run)
         self.update_user_app_metadata_with_permissions(auth0_users, dry_run)
@@ -100,16 +101,13 @@ class Roles:
                                     "executing at this point and create the same amount of Roles in Auth0 that are " +
                                     "defined in auth0-config.yaml")
 
-    def get_auth0_users_by_email(self):
+    def get_auth0_users(self):
         users = []
-        all_emails = set([email for role in self.role_specs for email in role.emails])
-        email_strings = self.build_queries(all_emails, 3500)
-
-        for email in email_strings:
-            formatted_email = "email:{}".format(email)
-            auth0_users = self.auth0.users.search_users(formatted_email)
-            users += auth0_users
-
+        auth0_result = self.auth0.users.search_users('name=*', include_totals=True, page=0, page_size=0)
+        pages = math.ceil(auth0_result['total'] / 50)
+        for page in range(pages):
+            users += self.auth0.users.search_users('name=*', page=page, page_size=50)
+        
         return users
 
     def build_queries(self, emails, length_boundary, email_limit=50):
