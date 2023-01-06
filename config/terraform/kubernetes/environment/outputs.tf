@@ -101,3 +101,17 @@ output "kubernetes_provider_info" {
 
 }
 
+output "matomo-persistent-volume_id" {
+  description = "ID of the matomo-persistent-volume ID for the kubernetes deployment mount"
+  value = module.matomo-mysql.aws_ebs_volume.matomo-persistent-volume.id
+}
+
+output "redis_cache_address" {
+  description = "Output of the redis_cache node address"
+  value = aws_elasticache_cluster.backend-redis.cache_nodes[0].address
+}
+
+output "redis_cache_port" {
+  description = "Output of the redis_cache node port"
+  value = aws_elasticache_cluster.backend-redis.cache_nodes[0].port
+}

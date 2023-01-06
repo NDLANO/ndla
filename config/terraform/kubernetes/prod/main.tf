@@ -47,6 +47,13 @@ module "prod" {
   max_worker_instances          = local.max_worker_instances
   min_worker_instances          = local.min_worker_instances
   additional_kubelet_extra_args = local.additional_kubelet_extra_args
+}
+
+module "kubernetes" {
+  source     = "../kubernetes"
+  env_name   = local.env_name
+
+  new_elasticsearch = var.new_elasticsearch
 
   num_pod_replica_overrides = {
     api-gateway       = { min = 7, max = 15 }
@@ -63,5 +70,4 @@ module "prod" {
     proxy             = { min = 6, max = 30 }
     search-api        = { min = 6 }
   }
-  new_elasticsearch = var.new_elasticsearch
 }

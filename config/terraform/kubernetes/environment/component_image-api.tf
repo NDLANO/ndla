@@ -11,16 +11,6 @@ module "image-api-postgres" {
   alarms_sns_topic_arn = module.rds_cloudwatch_sns_alarm.sns_topic_arn
 }
 
-module "image-api-multi-elasticsearch" {
-  source = "./elasticsearch-multi"
-
-  env_name                = var.env_name
-  component_name          = "image-api"
-  elasticsearch_namespace = kubernetes_namespace.elasticsearch-ns.metadata.0.name
-  helm_repo_name          = local.helm_repositories.elastic.url
-  point_to_new            = var.new_elasticsearch
-}
-
 module "image-api-s3" {
   source = "./component_s3_bucket"
 
@@ -32,11 +22,4 @@ module "image-api-s3" {
 
 output "image-api-s3-bucket-name" {
   value = module.image-api-s3.bucket-name
-}
-
-module "image-api-index-cronjob" {
-  source            = "./index_api"
-  component_name    = "image-api"
-  api_host_variable = "IMAGE_API_HOST"
-  repositories      = local.helm_repositories
 }

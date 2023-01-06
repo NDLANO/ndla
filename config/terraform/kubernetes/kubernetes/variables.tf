@@ -1,0 +1,20 @@
+variable "env_name" {
+  type        = string
+  description = "The name to give the environment"
+}
+
+variable "num_pod_replica_overrides" {
+  type        = map(map(number))
+  description = "A map containing overriding replica settings for all components, key is component name and value is map with min and max values"
+  default     = {}
+}
+
+variable "enable_matomo" {
+  description = "Whether to deploy matomo analytics in environment or not"
+  type        = bool
+  default     = false
+}
+
+variable "new_elasticsearch" {
+  description = "Whether or not to use the new elasticsearch containers :^)"
+}
