@@ -1,5 +1,5 @@
 module "kubernetes" {
-  source     = "../kubernetes"
+  source     = "../../kubernetes"
   env_name   = local.env_name
 
   enable_matomo     = true
