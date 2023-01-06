@@ -45,10 +45,3 @@ module "staging" {
   min_worker_instances          = local.min_worker_instances
   additional_kubelet_extra_args = local.additional_kubelet_extra_args
 }
-
-module "kubernetes" {
-  source     = "../kubernetes"
-  env_name   = local.env_name
-
-  new_elasticsearch = var.new_elasticsearch
-}
