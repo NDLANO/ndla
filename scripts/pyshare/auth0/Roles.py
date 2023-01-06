@@ -103,10 +103,10 @@ class Roles:
 
     def get_auth0_users(self):
         users = []
-        auth0_result = self.auth0.users.search_users('name=*', include_totals=True, page=0, page_size=0)
+        auth0_result = self.auth0.users.search_users('app_metadata.permissions:"drafts:write"', include_totals=True, page=0, page_size=0)
         pages = math.ceil(auth0_result['total'] / 50)
         for page in range(pages):
-            users += self.auth0.users.search_users('name=*', page=page, page_size=50)
+            users += self.auth0.users.search_users('app_metadata.permissions:"drafts:write"', page=page, page_size=50)
         
         return users
 
