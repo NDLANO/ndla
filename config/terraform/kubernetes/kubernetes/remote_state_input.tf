@@ -3,7 +3,7 @@ data "terraform_remote_state" "environment" {
 
   config = {
     bucket  = "terraform-state-files.ndla"
-    key     = "kubernetes/${env}-terraform.tfstate"
+    key     = "kubernetes/${var.env_name}-terraform.tfstate"
     region  = "eu-central-1"
   }
 }
