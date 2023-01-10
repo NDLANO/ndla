@@ -889,6 +889,7 @@ personal_roles:
       permissions:
         prod:
           - articles:write
+          - audio:admin
           - audio:write
           - concept:admin
           - concept:write
@@ -905,6 +906,7 @@ personal_roles:
           - taxonomy:write
         staging:
           - articles:write
+          - audio:admin
           - audio:write
           - concept:admin
           - concept:write
@@ -921,6 +923,7 @@ personal_roles:
           - taxonomy:write
         test:
           - articles:write
+          - audio:admin
           - audio:write
           - concept:admin
           - concept:write
@@ -961,6 +964,7 @@ personal_roles:
       permissions:
         prod:
           - articles:write
+          - audio:admin
           - audio:write
           - concept:admin
           - concept:write
@@ -977,6 +981,7 @@ personal_roles:
           - taxonomy:write
         staging:
           - articles:write
+          - audio:admin
           - audio:write
           - concept:admin
           - concept:write
@@ -993,6 +998,7 @@ personal_roles:
           - taxonomy:write
         test:
           - articles:write
+          - audio:admin
           - audio:write
           - concept:admin
           - concept:write
@@ -1257,6 +1263,7 @@ personal_roles:
           - taxonomy:write
         staging:
           - articles:write
+          - audio:admin
           - audio:write
           - concept:admin
           - concept:write
@@ -1273,6 +1280,7 @@ personal_roles:
           - taxonomy:write
         test:
           - articles:write
+          - audio:admin
           - audio:write
           - concept:admin
           - concept:write
@@ -1309,6 +1317,7 @@ personal_roles:
           - taxonomy:write
         staging:
           - articles:write
+          - audio:admin
           - audio:write
           - concept:admin
           - concept:write
@@ -1326,6 +1335,7 @@ personal_roles:
           - taxonomy:write
         test:
           - articles:write
+          - audio:admin
           - audio:write
           - concept:admin
           - concept:write
@@ -1361,7 +1371,9 @@ personal_roles:
           - taxonomy:write
         staging:
           - articles:write
+          - audio:admin
           - audio:write
+          - concept:admin
           - concept:write
           - drafts:admin
           - drafts:html
@@ -1375,7 +1387,9 @@ personal_roles:
           - taxonomy:write
         test:
           - articles:write
+          - audio:admin
           - audio:write
+          - concept:admin
           - concept:write
           - drafts:admin
           - drafts:html
@@ -1401,6 +1415,7 @@ personal_roles:
           - taxonomy:write
         staging:
           - articles:write
+          - audio:admin
           - audio:write
           - concept:write
           - drafts:admin
@@ -1415,6 +1430,7 @@ personal_roles:
           - taxonomy:write
         test:
           - articles:write
+          - audio:admin
           - audio:write
           - concept:write
           - drafts:admin
@@ -1439,7 +1455,9 @@ personal_roles:
       permissions:
         test:
           - articles:write
+          - audio:admin
           - audio:write
+          - concept:admin
           - concept:write
           - drafts:admin
           - drafts:html
@@ -1649,10 +1667,11 @@ api:
   scopes:
     articles:publish: Access to publish articles to article-api via draft-api
     articles:write: Write access to article-api (internal endpoints)
+    audio:admin: Admin access to audio-api
     audio:write: Write access to audio-api
     concept:admin: Admin access to concept-api
     concept:write: Write access to concept-api
-    drafts:admin: Admin rights in draft-api // TO BE REMOVED
+    drafts:admin: Admin access in draft-api // TO BE REMOVED
     drafts:html: HTML-editor access in editorial-frontend
     drafts:publish: Access to publish a draft article
     drafts:write: Write access to draft-api
