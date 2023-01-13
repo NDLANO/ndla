@@ -82,6 +82,6 @@ variable "enable_matomo" {
   default     = false
 }
 
-variable "new_elasticsearch" {
-  description = "Whether or not to use the new elasticsearch containers :^)"
-}
+#variable "new_elasticsearch" {
+#  description = "Whether or not to use the new elasticsearch containers :^)"
+#}
