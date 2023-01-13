@@ -1,3 +1,8 @@
+
+locals {
+  env_name   = "test"
+}
+
 module "kubernetes" {
   source     = "../../kubernetes"
   env_name   = local.env_name
@@ -8,7 +13,7 @@ module "kubernetes" {
 
 resource "helm_release" "ndla-chart-museum" {
   name       = "honest-quokka"
-  repository = module.test.helm_repositories.stable.url
+  repository = module.kubernetes.helm_repositories.stable.url
   chart      = "chartmuseum"
   version    = "2.7.0"
 

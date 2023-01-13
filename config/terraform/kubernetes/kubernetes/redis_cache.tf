@@ -4,7 +4,7 @@ resource "kubernetes_config_map" "redis-endpoint" {
     namespace = "default"
   }
   data = {
-    REDIS_HOST = data.terraform_remote_state.redis_cache_address
-    REDIS_PORT = data.terraform_remote_state.redis_cache_port
+    REDIS_HOST = data.terraform_remote_state.environment.outputs.redis_cache_address
+    REDIS_PORT = data.terraform_remote_state.environment.outputs.redis_cache_port
   }
 }

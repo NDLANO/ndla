@@ -1,4 +1,7 @@
 // Gracefully drain nodes when workers receive spot termination warnings
+locals {
+  cluster_name        = "${var.env_name}-eks-cluster"
+}
 resource "helm_release" "spot-termination-handler" {
   name       = "node-termination-handler"
   repository = local.helm_repositories.eks.url

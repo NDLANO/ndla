@@ -6,14 +6,14 @@ resource "kubernetes_config_map" "common" {
   data = {
     API_GATEWAY_HOST : "api-gateway"
     ARTICLE_API_HOST : "article-api"
-    ARTICLE_ATTACHMENT_S3_BUCKET : module.article-api-attachments-s3.bucket-name
+    ARTICLE_ATTACHMENT_S3_BUCKET : data.terraform_remote_state.environment.outputs.article-api-attachments-s3-bucket-name
     ARTICLE_IMPORT_HOST : "article-import"
     AUDIO_API_HOST : "audio-api"
-    AUDIO_FILE_S3_BUCKET : module.audio-api-s3.bucket-name
+    AUDIO_FILE_S3_BUCKET : data.terraform_remote_state.environment.outputs.audio-api-s3-bucket-name
     CONCEPT_API_HOST : "concept-api"
     DRAFT_API_HOST : "draft-api"
     IMAGE_API_HOST : "image-api"
-    IMAGE_FILE_S3_BUCKET : module.image-api-s3.bucket-name
+    IMAGE_FILE_S3_BUCKET : data.terraform_remote_state.environment.outputs.image-api-s3-bucket-name
     LEARNINGPATH_API_HOST : "learningpath-api"
     NDLA_ENVIRONMENT : var.env_name
     NDLA_IS_KUBERNETES : "obviously"

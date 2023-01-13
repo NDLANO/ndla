@@ -18,3 +18,8 @@ variable "enable_matomo" {
 variable "new_elasticsearch" {
   description = "Whether or not to use the new elasticsearch containers :^)"
 }
+
+variable "enable_linkerd" {
+  description = "Whether to enable linkerd installation in environment"
+  default     = false
+}

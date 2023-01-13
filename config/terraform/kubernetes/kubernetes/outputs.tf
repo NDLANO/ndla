@@ -15,7 +15,3 @@ output "helm_repositories" {
   value = local.helm_repositories
 }
 
-output "matomo-persistent-volume_id" {
-  description = "ID of the matomo-persistent-volume ID for the kubernetes deployment mount"
-  value = module.matomo-mysql.aws_ebs_volume.matomo-persistent-volume.id
-}

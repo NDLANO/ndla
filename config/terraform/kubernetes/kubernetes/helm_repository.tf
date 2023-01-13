@@ -1,5 +1,5 @@
 locals {
-  repo_secret_path = "${path.root}/../../../secrets/ndla-chartmuseum.secrets.yml"
+  repo_secret_path = "${path.root}/../../../../secrets/ndla-chartmuseum.secrets.yml"
   repo_secret_yaml = yamldecode(file(local.repo_secret_path))
 
   repo_username = local.repo_secret_yaml.test.BASIC_AUTH_USERNAME

@@ -93,3 +93,5 @@ output "redis_cache_port" {
   description = "Output of the redis_cache node port"
   value = aws_elasticache_cluster.backend-redis.cache_nodes[0].port
 }
+output "matomo-persistent-volume_id" { value = module.matomo[0].matomo-persistent-volume_id}
+output "database-details" { value = module.matomo[0].database-details}
