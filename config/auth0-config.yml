@@ -602,6 +602,7 @@ clients:
       test:
         - grant_api: ndla_system
           scope:
+            - concept:write
             - drafts:admin
             - drafts:html
             - drafts:write
