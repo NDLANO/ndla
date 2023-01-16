@@ -1,3 +1,11 @@
+data "aws_eks_cluster_new" "cluster" {
+  name = module.eks_cluster.cluster_id
+}
+
+data "aws_eks_cluster_auth_new" "cluster" {
+  name = module.eks_cluster.cluster_id
+}
+
 data "aws_eks_cluster" "cluster" {
   name = module.eks.cluster_id
 }
@@ -215,7 +223,7 @@ module "eks" {
   ]
 }
 
-/* module "eks" {
+ module "eks_cluster" {
   source  = "terraform-aws-modules/eks/aws"
   version = "19.5.1"
 
@@ -273,7 +281,7 @@ module "eks" {
   },
   ]
 }
- */
+
 resource "aws_eks_addon" "kube-proxy-addon" {
   cluster_name  = local.cluster_name
   addon_name    = "kube-proxy"

@@ -5,7 +5,7 @@ module "api-gateway-postgres" {
   env_name = var.env_name
 
   subnet_ids        = module.vpc.private_subnets
-  security_group_id = module.eks.worker_security_group_id
+  security_group_id = [module.eks.worker_security_group_id, module.eks_cluster.worker_security_group_id]
 
   instance_class = lookup(
     var.db_components,
@@ -55,6 +55,6 @@ resource "aws_elasticache_cluster" "api_gateway_redis" {
   engine_version       = "5.0.0"
   port                 = 6379
   subnet_group_name    = aws_elasticache_subnet_group.api-gateway-redis-subnet.name
-  security_group_ids   = [module.eks.worker_security_group_id]
+  security_group_ids   = [module.eks.worker_security_group_id, module.eks_cluster.worker_security_group_id]
 }
 

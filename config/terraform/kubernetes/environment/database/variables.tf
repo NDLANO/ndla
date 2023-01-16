@@ -9,7 +9,7 @@ variable "env_name" {
 }
 
 variable "security_group_id" {
-  type        = string
+  type        = list(string)
   description = "The id of the security group ids to associate"
 }
 

@@ -51,9 +51,9 @@ config/terraform/environment/.terraform
 /config/secrets/ndla-frontend.secrets.yml
 /config/secrets/sbt_credentials
 /config/secrets/taxonomy-api.secrets.yml
-/config/terraform/kubernetes/test/kubeconfig_test-eks-cluster
-/config/terraform/kubernetes/staging/kubeconfig_staging-eks-cluster
-/config/terraform/kubernetes/prod/kubeconfig_prod-eks-cluster
+/config/terraform/kubernetes/test/main/kubeconfig_test-eks-cluster
+/config/terraform/kubernetes/staging/main/kubeconfig_staging-eks-cluster
+/config/terraform/kubernetes/prod/main/kubeconfig_prod-eks-cluster
 /config/terraform/kubernetes/kubernetes/linkerd/certificate/ca.crt
 /config/terraform/kubernetes/kubernetes/linkerd/certificate/ca.key
 /config/terraform/kubernetes/kubernetes/linkerd/certificate/issuer.crt

@@ -84,6 +84,18 @@ output "kubernetes_provider_info" {
 
 }
 
+output "kubernetes_provider_info_cluster" {
+  description = "Info to use with kubernetes providers"
+  value = {
+    config_path            = "kubeconfig_${var.env_name}-eks-cluster"
+    config_context         = var.env_name
+    host                   = data.aws_eks_cluster_new.cluster.endpoint
+    cluster_ca_certificate = base64decode(data.aws_eks_cluster_new.cluster.certificate_authority.0.data)
+    token                  = data.aws_eks_cluster_auth_new.cluster.token
+  }
+
+}
+
 output "redis_cache_address" {
   description = "Output of the redis_cache node address"
   value = aws_elasticache_cluster.backend-redis.cache_nodes[0].address
