@@ -21,6 +21,12 @@ output "kubernetes_provider_info" {
   sensitive = true
   value = module.test.kubernetes_provider_info
 }
+
+output "kubernetes_provider_info_cluster" { 
+  sensitive = true
+  value = module.test.kubernetes_provider_info_cluster
+}
+
 output "kubernetes_provider_info_host" {
   value = module.test.kubernetes_provider_info.host
 }
