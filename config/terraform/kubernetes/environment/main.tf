@@ -1,9 +1,9 @@
 data "aws_eks_cluster" "cluster_new" {
-  name = module.eks_cluster.cluster_id
+  name = module.eks_cluster.cluster_name
 }
 
 data "aws_eks_cluster_auth" "cluster_new" {
-  name = module.eks_cluster.cluster_id
+  name = module.eks_cluster.cluster_name
 }
 
 data "aws_eks_cluster" "cluster" {
@@ -229,7 +229,7 @@ module "eks" {
 
   cluster_version = "1.22"
 
-  cluster_name    = local.cluster_name
+  cluster_name    = "${local.cluster_name}-new"
   subnet_ids      = concat(local.control_plane_private_subnets, local.control_plane_public_subnets)
   tags = {
     Environment                                       = var.env_name
@@ -251,13 +251,13 @@ module "eks" {
     root_volume_size      = "20"
     key_name              = aws_key_pair.worker_node_key_pair.key_name
     subnet_ids            = local.worker_private_subnets
-    vpc_security_group_ids = aws_security_group.worker_group_sg.id
+    vpc_security_group_ids = [aws_security_group.worker_group_sg.id]
   }
 
   self_managed_node_groups = {
     on_demand = {
-      name = "ondemandscalinggroup"
-      desired_size          = var.min_worker_instances
+      name = "ondemandscalinggroup-new"
+      desired_size          = 0
       max_size              = var.max_worker_instances
       min_size              = 0
       bootlet_extra_args    = join(" ", [
@@ -268,7 +268,7 @@ module "eks" {
       ])
     },
     spot_group = {
-      name = "spotscalinggroup"
+      name = "spotscalinggroup-new"
       desired_size          = var.min_worker_instances
       max_size              = var.max_worker_instances
       min_size              = var.min_worker_instances
