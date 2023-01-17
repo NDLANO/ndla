@@ -1,8 +1,8 @@
-data "aws_eks_cluster_new" "cluster" {
+data "aws_eks_cluster" "cluster_new" {
   name = module.eks_cluster.cluster_id
 }
 
-data "aws_eks_cluster_auth_new" "cluster" {
+data "aws_eks_cluster_auth" "cluster_new" {
   name = module.eks_cluster.cluster_id
 }
 
@@ -241,6 +241,7 @@ module "eks" {
   manage_aws_auth_configmap = true
   aws_auth_users    = local.map_users
   aws_auth_accounts = local.map_accounts
+  cluster_additional_security_group_ids = [aws_security_group.node_group_sg.id]
 
   self_managed_node_group_defaults = {
     instance_type         = var.instance_type_list[0]
@@ -250,10 +251,10 @@ module "eks" {
     root_volume_size      = "20"
     key_name              = aws_key_pair.worker_node_key_pair.key_name
     subnet_ids            = local.worker_private_subnets
+    vpc_security_group_ids = aws_security_group.worker_group_sg.id
   }
 
-  self_managed_node_groups = [
-  {
+  self_managed_node_groups = {
     on_demand = {
       name = "ondemandscalinggroup"
       desired_size          = var.min_worker_instances
@@ -278,8 +279,8 @@ module "eks" {
         var.additional_kubelet_extra_args
       ])
     }
-  },
-  ]
+  }
+  
 }
 
 resource "aws_eks_addon" "kube-proxy-addon" {
@@ -307,4 +308,67 @@ resource "aws_eks_addon" "ebs-csi-driver-addon" {
   addon_name        = "aws-ebs-csi-driver"
   addon_version     = "v1.13.0-eksbuild.2"
   resolve_conflicts = "OVERWRITE"
+}
+
+resource "aws_security_group" "worker_group_sg" {
+  vpc_id      = module.vpc.vpc_id
+  ingress {
+    from_port = 22
+    to_port   = 22
+    protocol  = "TCP"
+    cidr_blocks = ["***REMOVED***/32"]
+  }
+  /* ingress {
+    from_port = 0
+    to_port   = 0
+    protocol  = -1
+    security_groups = ELB sg
+  } */
+  ingress {
+    from_port = 0
+    to_port   = 0
+    protocol  = -1
+    self = true
+  }
+  /* ingress {
+    from_port = 1025
+    to_port   = 65535
+    protocol  = "TCP"
+    security_groups = ELB sg
+  } */
+  egress {
+    from_port = 0
+    to_port   = 0
+    protocol  = -1
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+}
+
+resource "aws_security_group_rule" "worker_node_rule" {
+  type      = "ingress"
+  from_port = 443
+  to_port   = 443
+  protocol  = "TCP"
+  source_security_group_id =  aws_security_group.node_group_sg.id
+  security_group_id = aws_security_group.worker_group_sg.id
+}
+
+resource "aws_security_group" "node_group_sg" {
+  vpc_id      = module.vpc.vpc_id
+
+  egress {
+    from_port = 0
+    to_port   = 0
+    protocol  = -1
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+}
+
+resource "aws_security_group_rule" "node_worker_rule" {
+  type              = "ingress"
+  from_port = 443
+  to_port   = 443
+  protocol  = "TCP"
+  security_group_id =  aws_security_group.node_group_sg.id
+  source_security_group_id = aws_security_group.worker_group_sg.id
 }

@@ -89,9 +89,9 @@ output "kubernetes_provider_info_cluster" {
   value = {
     config_path            = "kubeconfig_${var.env_name}-eks-cluster"
     config_context         = var.env_name
-    host                   = data.aws_eks_cluster_new.cluster.endpoint
-    cluster_ca_certificate = base64decode(data.aws_eks_cluster_new.cluster.certificate_authority.0.data)
-    token                  = data.aws_eks_cluster_auth_new.cluster.token
+    host                   = data.aws_eks_cluster.cluster_new.endpoint
+    cluster_ca_certificate = base64decode(data.aws_eks_cluster.cluster_new.certificate_authority.0.data)
+    token                  = data.aws_eks_cluster_auth.cluster_new.token
   }
 
 }

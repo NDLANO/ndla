@@ -9,7 +9,7 @@ variable "db_vpc_private_subnets" {
 }
 
 variable "db_eks_worker_security_group_id" {
-  type        = string
+  type        = list(string)
   description = "The id of the security group ids to associate"
 }
 

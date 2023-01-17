@@ -36,7 +36,7 @@ POLICY
 
 resource "aws_iam_policy_attachment" "k8s_worker_policy_attachment" {
   name       = "k8s_worker_policy_attachment-${var.env_name}"
-  roles      = [module.eks.worker_security_group_id, module.eks_cluster.worker_security_group_id]
+  roles      = [module.eks.worker_security_group_id, aws_security_group.worker_group_sg.id]
   policy_arn = aws_iam_policy.k8s_worker_policy.arn
 }
 

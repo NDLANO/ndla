@@ -34,7 +34,7 @@ module "db" {
 
   port = var.port
 
-  vpc_security_group_ids = [var.security_group_id]
+  vpc_security_group_ids = var.security_group_id
 
   skip_final_snapshot              = false
   final_snapshot_identifier_prefix = "final-snapshot-${replace(var.env_name, "_", "-")}-${var.name}"
