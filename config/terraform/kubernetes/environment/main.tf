@@ -263,6 +263,9 @@ module "eks" {
     key_name              = aws_key_pair.worker_node_key_pair.key_name
     subnet_ids            = local.worker_private_subnets
     vpc_security_group_ids = [aws_security_group.worker_group_sg.id]
+    iam_role_additional_policies = {
+      additional = aws_iam_policy.k8s_worker_policy.arn
+    }
   }
 
   self_managed_node_groups = {
