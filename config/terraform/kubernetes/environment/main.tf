@@ -86,6 +86,18 @@ locals {
 
   ]
 
+  kms_list = [
+    "arn:aws:iam::784120951859:user/jonnat",
+    "arn:aws:iam::784120951859:user/gv",
+    "arn:aws:iam::784120951859:user/travisci-release",
+    "arn:aws:iam::784120951859:user/bartra",
+    "arn:aws:iam::784120951859:user/hliodden",
+    "arn:aws:iam::784120951859:user/joncar",
+    "arn:aws:iam::784120951859:user/katrinewist",
+    "arn:aws:iam::784120951859:user/mapoken",
+    "arn:aws:iam::784120951859:user/evejoh"
+    ]
+
   # Additional AWS account numbers to add to the aws-auth configmap.
   map_accounts = [
     "784120951859",
@@ -238,9 +250,8 @@ module "eks" {
   }
   vpc_id = module.vpc.vpc_id
 
-  #manage_aws_auth_configmap = true
-  #aws_auth_users    = local.map_users
-  #aws_auth_accounts = local.map_accounts
+  kms_key_owners = local.kms_list
+
   cluster_additional_security_group_ids = [aws_security_group.node_group_sg.id]
 
   self_managed_node_group_defaults = {
@@ -280,7 +291,7 @@ module "eks" {
       ])
     }
   }
-  
+
 }
 
 resource "aws_eks_addon" "kube-proxy-addon" {
