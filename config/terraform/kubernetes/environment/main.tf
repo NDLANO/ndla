@@ -257,7 +257,7 @@ module "eks" {
   self_managed_node_groups = {
     on_demand = {
       name = "ondemandscalinggroup-new"
-      desired_size          = 0
+      desired_size          = var.min_worker_instances
       max_size              = var.max_worker_instances
       min_size              = 0
       bootlet_extra_args    = join(" ", [
