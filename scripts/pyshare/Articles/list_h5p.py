@@ -3,7 +3,7 @@ from .QuerysearchSubCommand import QuerysearchSubCommand
 
 class ListH5P(QuerysearchSubCommand):
     def start(self):
-        self._get_embed_list("embed[data-resource='h5p']", "data-path")
+        self._get_embed_list("ndlaembed[data-resource='h5p']", "data-path")
 
     @staticmethod
     def help():
