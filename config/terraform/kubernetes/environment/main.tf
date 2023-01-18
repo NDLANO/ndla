@@ -238,9 +238,9 @@ module "eks" {
   }
   vpc_id = module.vpc.vpc_id
 
-  manage_aws_auth_configmap = true
-  aws_auth_users    = local.map_users
-  aws_auth_accounts = local.map_accounts
+  #manage_aws_auth_configmap = true
+  #aws_auth_users    = local.map_users
+  #aws_auth_accounts = local.map_accounts
   cluster_additional_security_group_ids = [aws_security_group.node_group_sg.id]
 
   self_managed_node_group_defaults = {
@@ -257,7 +257,7 @@ module "eks" {
   self_managed_node_groups = {
     on_demand = {
       name = "ondemandscalinggroup-new"
-      desired_size          = var.min_worker_instances
+      desired_size          = 0
       max_size              = var.max_worker_instances
       min_size              = 0
       bootlet_extra_args    = join(" ", [
