@@ -252,6 +252,9 @@ module "eks" {
 
   kms_key_owners = local.kms_list
 
+  cluster_endpoint_public_access = true
+  cluster_endpoint_private_access = false
+
   cluster_additional_security_group_ids = [aws_security_group.node_group_sg.id]
 
   self_managed_node_group_defaults = {

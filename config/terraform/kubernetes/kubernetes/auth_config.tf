@@ -71,12 +71,12 @@ map_users = [
 }
   resource "kubernetes_config_map" "auth_aws" {
   metadata {
-    name = "auth_aws"
+    name = "auth-aws"
   }
 
   data = {
-    mapAccounts = local.map_accounts
-    mapUsers = local.map_users
-    mapRoles = local.map_roles
+    mapAccounts = local.map_accounts[0]
+    mapUsers = jsonencode(local.map_users)
+    mapRoles = jsonencode(local.map_roles)
   }
 }

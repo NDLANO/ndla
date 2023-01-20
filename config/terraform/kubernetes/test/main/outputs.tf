@@ -33,3 +33,4 @@ output "kubernetes_provider_info_host" {
 output "kubernetes_provider_info_cluster_ca_certificate" {
   value = module.test.kubernetes_provider_info.cluster_ca_certificate
 }
+output "eks_role_name" { value = module.test.eks_role_name}
