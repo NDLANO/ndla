@@ -13,6 +13,7 @@ resource "helm_release" "cert-manager" {
   namespace  = "cert-manager"
   repository = local.helm_repositories.jetstack.url
   version    = "v1.9.1"
+  wait = true
 
   set {
     name  = "installCRDs"
@@ -43,6 +44,7 @@ resource "helm_release" "cert-manager" {
 }
 
 resource "kubernetes_manifest" "staging-cluster-issuer" {
+  count = var.crd_applied ? 1 :0
   manifest = {
     "apiVersion" = "cert-manager.io/v1"
     "kind"       = "ClusterIssuer"
@@ -71,6 +73,7 @@ resource "kubernetes_manifest" "staging-cluster-issuer" {
 }
 
 resource "kubernetes_manifest" "prod-cluster-issuer" {
+  count = 0
   manifest = {
     "apiVersion" = "cert-manager.io/v1"
     "kind"       = "ClusterIssuer"

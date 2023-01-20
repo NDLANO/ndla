@@ -7,6 +7,7 @@ module "search-api-multi-elasticsearch" {
 
   data_node_count = 3
 
+  eck_status = var.crd_applied
   resources = {
     requests = {
       cpu    = "2"

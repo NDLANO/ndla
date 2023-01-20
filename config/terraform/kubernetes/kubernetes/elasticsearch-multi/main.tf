@@ -56,7 +56,11 @@ locals {
   }
 }
 
+variable eck_status {
+}
+
 resource "kubernetes_manifest" "elasticsearch-resource" {
+  count = var.eck_status ? 1 : 0
   manifest = {
     apiVersion = "elasticsearch.k8s.elastic.co/v1"
     kind : "Elasticsearch"
