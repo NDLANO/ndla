@@ -57,12 +57,12 @@ map_users = [
 
  map_roles = [
     {
-      userarn  = data.terraform_remote_state.environment.outputs.eks_role_name
+      rolearn  = data.terraform_remote_state.environment.outputs.eks_role_name
       username = "system:node:{{EC2PrivateDNSName}}"
       groups   = ["system:masters"]
     },
     {
-      userarn  = data.terraform_remote_state.environment.outputs.eks_role_name
+      rolearn  = data.terraform_remote_state.environment.outputs.eks_role_name
       username = "system:node:{{EC2PrivateDNSName}}"
       groups   = ["system:bootstrappers", "system:nodes"]
     },

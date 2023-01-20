@@ -107,4 +107,4 @@ output "redis_cache_port" {
 }
 output "matomo-persistent-volume_id" { value = module.matomo[0].matomo-persistent-volume_id}
 output "database-details" { value = module.matomo[0].database-details}
-output "eks_role_name" { value = module.eks_cluster.cluster_iam_role_name}
+output "eks_role_name" { value = module.eks_cluster.cluster_iam_role_arn}
