@@ -277,11 +277,12 @@ module "eks" {
       desired_size          = 0
       max_size              = var.max_worker_instances
       min_size              = 0
-      bootlet_extra_args    = join(" ", [
-        "kubelet_extra_args =",
+      bootstrap_extra_args  = join(" ", [
+        "--kubelet_extra_args '",
         "--node-labels=node.kubernetes.io/worker=true",
         "--register-with-taints=node.kubernetes.io/worker=true:PreferNoSchedule,custom/worker-ready=true",
-        var.additional_kubelet_extra_args
+        var.additional_kubelet_extra_args,
+        "'"
       ])
     },
     spot_group = {
@@ -290,10 +291,11 @@ module "eks" {
       max_size              = var.max_worker_instances
       min_size              = var.min_worker_instances
       max_spot_price        = var.spot_price
-      bootlet_extra_args    = join(" ", [
-        "kubelet_extra_args =",
+      bootstrap_extra_args  = join(" ", [
+        "--kubelet_extra_args '",
         "--node-labels=node.kubernetes.io/lifecycle=spot,node.kubernetes.io/spot-worker=true,custom/worker-ready=true",
-        var.additional_kubelet_extra_args
+        var.additional_kubelet_extra_args,
+        "'"
       ])
     }
   }
