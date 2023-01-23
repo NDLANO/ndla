@@ -71,7 +71,8 @@ map_users = [
 }
   resource "kubernetes_config_map" "auth_aws" {
   metadata {
-    name = "auth-aws"
+    name = "aws-auth"
+    namespace = "kube-system"
   }
 
   data = {
