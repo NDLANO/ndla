@@ -107,6 +107,11 @@ locals {
 }
 
 resource "helm_release" "ingress" {
+
+  depends_on = [
+    helm_release.cert-manager
+  ]
+
   chart               = "ndla-ingress"
   name                = "ndla-ingress-nginx"
   repository          = local.helm_repositories.ndla-charts.url
