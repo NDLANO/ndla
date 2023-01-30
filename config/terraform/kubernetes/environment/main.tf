@@ -244,16 +244,19 @@ module "eks" {
   cluster_name    = "${local.cluster_name}-new"
   subnet_ids      = concat(local.control_plane_private_subnets, local.control_plane_public_subnets)
   tags = {
-    Environment                                       = var.env_name
-    "k8s.io/cluster-autoscaler/enabled"               = "true"
-    "k8s.io/cluster-autoscaler/${local.cluster_name}" = "enabled"
+    Environment                                           = var.env_name
+    "k8s.io/cluster-autoscaler/enabled"                   = "true"
+    "k8s.io/cluster-autoscaler/${local.cluster_name}-new" = "enabled"
   }
   vpc_id = module.vpc.vpc_id
 
-  kms_key_owners = local.kms_list
+  #kms_key_owners = local.kms_list
+
+  create_kms_key = false
+  cluster_encryption_config = {}
 
   cluster_endpoint_public_access = true
-  cluster_endpoint_private_access = false
+  cluster_endpoint_private_access = true
 
   cluster_additional_security_group_ids = [aws_security_group.node_group_sg.id]
 
@@ -266,14 +269,13 @@ module "eks" {
     key_name              = aws_key_pair.worker_node_key_pair.key_name
     subnet_ids            = local.worker_private_subnets
     vpc_security_group_ids = [aws_security_group.worker_group_sg.id]
-    iam_role_additional_policies = {
-      additional = aws_iam_policy.k8s_worker_policy.arn
-    }
   }
 
   self_managed_node_groups = {
     on_demand = {
       name = "ondemandscalinggroup-new"
+      iam_role_name = "ondemandscalinggroup-new-node-role"
+      iam_role_use_name_prefix = false
       desired_size          = 0
       max_size              = var.max_worker_instances
       min_size              = 0
@@ -284,9 +286,14 @@ module "eks" {
         var.additional_kubelet_extra_args,
         "'"
       ])
+      iam_role_additional_policies = {
+        additional = aws_iam_policy.k8s_worker_policy.arn
+      }
     },
     spot_group = {
       name = "spotscalinggroup-new"
+      iam_role_name = "spotscalinggroup-new-node-role"
+      iam_role_use_name_prefix = false
       desired_size          = var.min_worker_instances
       max_size              = var.max_worker_instances
       min_size              = var.min_worker_instances
@@ -297,6 +304,9 @@ module "eks" {
         var.additional_kubelet_extra_args,
         "'"
       ])
+      iam_role_additional_policies = {
+        additional = aws_iam_policy.k8s_worker_policy.arn
+      }
     }
   }
 
@@ -324,6 +334,33 @@ resource "aws_eks_addon" "vpc-cni-addon" {
 
 resource "aws_eks_addon" "ebs-csi-driver-addon" {
   cluster_name      = local.cluster_name
+  addon_name        = "aws-ebs-csi-driver"
+  addon_version     = "v1.13.0-eksbuild.2"
+  resolve_conflicts = "OVERWRITE"
+}
+
+resource "aws_eks_addon" "kube-proxy-addon-new" {
+  cluster_name  = "${local.cluster_name}-new"
+  addon_name    = "kube-proxy"
+  addon_version = "v1.21.14-eksbuild.2"
+}
+
+resource "aws_eks_addon" "coredns-addon-new" {
+  cluster_name      = "${local.cluster_name}-new"
+  addon_name        = "coredns"
+  resolve_conflicts = "OVERWRITE"
+  addon_version     = "v1.8.4-eksbuild.1"
+}
+
+resource "aws_eks_addon" "vpc-cni-addon-new" {
+  cluster_name      = "${local.cluster_name}-new"
+  addon_name        = "vpc-cni"
+  addon_version     = "v1.11.2-eksbuild.1"
+  resolve_conflicts = "OVERWRITE"
+}
+
+resource "aws_eks_addon" "ebs-csi-driver-addon-new" {
+  cluster_name      = "${local.cluster_name}-new"
   addon_name        = "aws-ebs-csi-driver"
   addon_version     = "v1.13.0-eksbuild.2"
   resolve_conflicts = "OVERWRITE"
