@@ -57,18 +57,37 @@ map_users = [
 
  map_roles = [
     {
-      rolearn  = data.terraform_remote_state.environment.outputs.eks_role_name
+      rolearn  = data.aws_iam_role.spotscalinggroup-new-node-role.arn
       username = "system:node:{{EC2PrivateDNSName}}"
       groups   = ["system:masters"]
     },
     {
-      rolearn  = data.terraform_remote_state.environment.outputs.eks_role_name
+      rolearn  = data.aws_iam_role.spotscalinggroup-new-node-role.arn
+      username = "system:node:{{EC2PrivateDNSName}}"
+      groups   = ["system:bootstrappers", "system:nodes"]
+    },
+    {
+      rolearn  = data.aws_iam_role.ondemandscalinggroup-new-node-role.arn
+      username = "system:node:{{EC2PrivateDNSName}}"
+      groups   = ["system:masters"]
+    },
+    {
+      rolearn  = data.aws_iam_role.ondemandscalinggroup-new-node-role.arn
       username = "system:node:{{EC2PrivateDNSName}}"
       groups   = ["system:bootstrappers", "system:nodes"]
     },
  ]
 
 }
+
+data "aws_iam_role" "spotscalinggroup-new-node-role" {
+  name = "spotscalinggroup-new-node-role"
+}
+
+data "aws_iam_role" "ondemandscalinggroup-new-node-role" {
+  name = "ondemandscalinggroup-new-node-role"
+}
+
   resource "kubernetes_config_map" "auth_aws" {
   metadata {
     name = "aws-auth"
