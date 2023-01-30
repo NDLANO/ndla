@@ -66,3 +66,4 @@ config/terraform/environment/.terraform
 /config/terraform/kubernetes/test/main/github-actions-secrets.tf
 /config/secrets/graphql-api.secrets.yml
 .decrypted_version
+/config/terraform/kubernetes/test/kubernetes-new/secrets.tf
