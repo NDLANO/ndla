@@ -15,7 +15,7 @@ locals {
     "r5.2xlarge"
   ]
   max_worker_instances = 20
-  min_worker_instances = 4
+  min_worker_instances = 6
   additional_kubelet_extra_args = join(" ", [
     "--runtime-cgroups=/kube.slice",
     "--eviction-hard=memory.available<500Mi,nodefs.available<10%,nodefs.inodesFree<5%",
