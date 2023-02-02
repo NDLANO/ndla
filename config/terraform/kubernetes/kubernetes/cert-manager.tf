@@ -44,7 +44,6 @@ resource "helm_release" "cert-manager" {
 }
 
 resource "kubernetes_manifest" "staging-cluster-issuer" {
-  count = var.crd_applied ? 1 :0
   manifest = {
     "apiVersion" = "cert-manager.io/v1"
     "kind"       = "ClusterIssuer"
@@ -73,7 +72,6 @@ resource "kubernetes_manifest" "staging-cluster-issuer" {
 }
 
 resource "kubernetes_manifest" "prod-cluster-issuer" {
-  count = 0
   manifest = {
     "apiVersion" = "cert-manager.io/v1"
     "kind"       = "ClusterIssuer"
