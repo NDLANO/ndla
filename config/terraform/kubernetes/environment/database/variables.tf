@@ -54,6 +54,12 @@ variable "instance_class" {
   default     = "db.t2.micro"
 }
 
+variable "storage_size" {
+  type        = number
+  description = "Database storage size"
+  default     = 20
+}
+
 variable "deletion_protection" {
   type        = string
   description = "The database can't be deleted when this value is set to true"
