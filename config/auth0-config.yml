@@ -1259,6 +1259,7 @@ personal_roles:
       permissions:
         prod:
           - articles:write
+          - concept:write
           - drafts:html
           - drafts:write
           - taxonomy:admin
@@ -1312,6 +1313,7 @@ personal_roles:
       permissions:
         prod:
           - articles:write
+          - concept:write
           - drafts:html
           - drafts:write
           - edlib:superadmin
@@ -1368,6 +1370,7 @@ personal_roles:
       description: Collection of permissions for the Bouvet role
       permissions:
         prod:
+          - concept:write
           - drafts:write
           - taxonomy:admin
           - taxonomy:write
@@ -1412,6 +1415,7 @@ personal_roles:
       description: Collection of permissions for the Evry role
       permissions:
         prod:
+          - concept:write
           - drafts:write
           - taxonomy:admin
           - taxonomy:write
