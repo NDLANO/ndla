@@ -1,0 +1,146 @@
+from typing import Any, Tuple, List, Dict, Set
+
+import psycopg2
+
+from .. import ndla_settings as settings
+from ..Terraform import TerraformOutput
+from ..kubectl import Secrets as K8sSecrets
+from ..ndla_utils import info_message, fail_with_message
+
+
+def get_db_connection(host: str, port: str, db: str, username: str, password) -> Tuple[Any, Any]:
+    info_message(f"Connecting to {username}@{db} -> {host}:{port}")
+    connection = psycopg2.connect(host=host, port=port, dbname=db, user=username, password=password)
+    return connection, connection.cursor()
+
+
+def get_tables_and_owner_in_schema(cursor: Any, schema: str) -> List[Tuple[str, str]]:
+    cursor.execute("select tablename, tableowner from pg_tables where schemaname = %s;", [schema])
+    return list(map(lambda x: (x[0], x[1]), cursor.fetchall()))
+
+
+def get_sequences_in_schema(cursor: Any, schema: str) -> List[str]:
+    cursor.execute("select sequencename from pg_sequences where schemaname=%s", [schema])
+    fetched = list(map(lambda x: x[0], cursor.fetchall()))
+    return fetched
+
+
+def lock_sequence(db_cursor: Any, schema: str, sequence: str, master_user: str) -> None:
+    info_message(f"Locking sequence {schema}.{sequence}")
+    sql = ("alter sequence {schema_name}.{sequence_name} owner to {owner}".format(
+        schema_name=schema,
+        sequence_name=sequence,
+        owner=master_user
+    ))
+
+    db_cursor.execute(sql)
+
+
+def unlock_sequence(db_cursor: Any, schema: str, sequence: str, api_user: str) -> None:
+    info_message(f"Unlocking sequence {schema}.{sequence}")
+    sql = ("alter sequence {schema_name}.{sequence_name} owner to {owner}".format(
+        schema_name=schema,
+        sequence_name=sequence,
+        owner=api_user
+    ))
+
+    db_cursor.execute(sql)
+
+
+def lock_table(db_cursor: Any, schema: str, table: str, master_user: str, api_user: str) -> None:
+    info_message(f"Locking {schema}.{table}")
+    sql = ("alter table {schema_name}.{table_name} owner to {owner};"
+           "grant select on {schema_name}.{table_name} to {read_user};").format(
+        schema_name=schema,
+        table_name=table,
+        owner=master_user,
+        read_user=api_user)
+
+    db_cursor.execute(sql)
+
+
+def unlock_table(db_cursor: Any, schema: str, table: str, api_user: str) -> None:
+    info_message(f"Unlocking {schema}.{table}")
+    sql = "alter table {schema_name}.{table_name} owner to {owner};".format(
+        schema_name=schema,
+        table_name=table,
+        owner=api_user)
+
+    db_cursor.execute(sql)
+
+
+def db_schema_lock(host: str, port: str, db_name: str, db_schema: str, db_master_user: str, db_master_pass: str,
+                   api_user: str) -> None:
+    info_message(f"Locking tables in schema '{db_schema}'", bold=True)
+    conn, cur = get_db_connection(host, port, db_name, db_master_user, db_master_pass)
+
+    for table, _ in get_tables_and_owner_in_schema(cur, db_schema):
+        lock_table(cur, db_schema, table, db_master_user, api_user)
+
+    for sequence in get_sequences_in_schema(cur, db_schema):
+        lock_sequence(cur, db_schema, sequence, db_master_user)
+    conn.commit()
+
+
+def db_schema_unlock(host: str, port: str, db_name: str, db_schema: str, db_master_user: str, db_master_pass: str,
+                     api_user: str):
+    info_message(f"Unlocking tables in schema '{db_schema}'", bold=True)
+    conn, cur = get_db_connection(host, port, db_name, db_master_user, db_master_pass)
+
+    for table, _ in get_tables_and_owner_in_schema(cur, db_schema):
+        unlock_table(cur, db_schema, table, api_user)
+
+    for sequence in get_sequences_in_schema(cur, db_schema):
+        unlock_sequence(cur, db_schema, sequence, api_user)
+
+    conn.commit()
+
+
+def _get_component_db_secrets(environment: str, component: str) -> Dict[str, str]:
+    master_secrets = TerraformOutput(environment).databases().get(component)
+    api_secrets = K8sSecrets(environment).get(f"{component}-database").get('data')
+
+    try:
+        return {
+            'schema': master_secrets['schema'],
+            'database': master_secrets['database'],
+            'host': ":".join(master_secrets['host'].split(':')[:-1]),
+            'port': master_secrets['port'],
+            'master_username': master_secrets['user'],
+            'master_password': master_secrets['password'],
+            'api_username': api_secrets['META_USER_NAME'],
+            'api_password': api_secrets['META_PASSWORD']
+        }
+    except (TypeError, KeyError):
+        fail_with_message(f"Could not find all database secrets for '{component}' in '{environment}'.")
+        return {}
+
+
+def _get_owners_in_schema(host: str, port: str, db: str, schema: str, username: str, password: str) -> Set[str]:
+    con, cur = get_db_connection(host, port, db, username, password)
+    try:
+        _, owners = zip(*get_tables_and_owner_in_schema(cur, schema))
+        return set(owners)
+    except ValueError:
+        return set()
+
+
+def _get_db_secrets(components, env):
+    d = {}
+    if env == settings.local_environment:
+        for c in components:
+            d[c] = {
+                'schema': c.replace('-', '_'),
+                'database': 'postgres',
+                'host': 'localhost',
+                'port': '5432',
+                'master_username': 'postgres',
+                'master_password': 'hemmelig',
+                'api_username': 'postgres',
+                'api_password': 'hemmelig'
+            }
+    else:
+        for c in components:
+            d[c] = _get_component_db_secrets(env, c)
+    return d
+
