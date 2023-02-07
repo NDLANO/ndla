@@ -43,7 +43,7 @@ def send_slack(icon_emoji, attachment):
     requests.post(slack_url, data=payload)
 
 def parse_event(event):
-    event_message = json.loads(event["Message"])
+    event_message = event["Message"]
     new_state = event_message.get("NewStateValue")
     old_state = event_message.get("OldStateValue")
 
