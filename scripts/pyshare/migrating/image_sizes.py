@@ -8,7 +8,7 @@ from botocore.exceptions import ClientError
 from tqdm import tqdm
 
 from .MigrateCommand import MigrateCommand
-from .db import _get_component_db_secrets, get_db_connection
+from .db_util import _get_component_db_secrets, get_db_connection
 from .. import ndla_settings as settings
 from ..Terraform import TerraformOutput
 from ..forward import forward_to_db
