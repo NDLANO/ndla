@@ -112,7 +112,7 @@ def _create_and_patch_text_tracks(files):
                             "srclang": srclang,
                             "label": languages[srclang],
                             "kind": "captions",
-                            "mime_type": None,
+                            "mime_type": "text/vtt",
                             "default": default})
     _patch_brightcove(current_id, text_tracks)
 
