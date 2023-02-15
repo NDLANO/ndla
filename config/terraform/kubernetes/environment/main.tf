@@ -269,6 +269,12 @@ module "eks" {
     key_name              = aws_key_pair.worker_node_key_pair.key_name
     subnet_ids            = local.worker_private_subnets
     vpc_security_group_ids = [aws_security_group.worker_group_sg.id]
+    iam_role_additional_policies = {
+        additional = aws_iam_policy.k8s_worker_policy.arn
+      }
+    metadata_options = {
+      http_tokens = "optional", # To enable IMDSv1 
+    }
   }
 
   self_managed_node_groups = {
@@ -286,9 +292,6 @@ module "eks" {
         var.additional_kubelet_extra_args,
         "'"
       ])
-      iam_role_additional_policies = {
-        additional = aws_iam_policy.k8s_worker_policy.arn
-      }
     },
     spot_group = {
       name = "spotscalinggroup-new"
@@ -304,9 +307,6 @@ module "eks" {
         var.additional_kubelet_extra_args,
         "'"
       ])
-      iam_role_additional_policies = {
-        additional = aws_iam_policy.k8s_worker_policy.arn
-      }
     }
   }
 
