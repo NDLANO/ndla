@@ -1029,7 +1029,6 @@ personal_roles:
         - ***REMOVED***
         - ***REMOVED***
         - ***REMOVED***
-        - ***REMOVED***
 
     advisers:
       description: Collection of permissions for the Adviser role
@@ -1116,8 +1115,6 @@ personal_roles:
           - learningpath:write
           - taxonomy:write
       emails:
-        - ***REMOVED***
-        - ***REMOVED***
         - ***REMOVED***
         - ***REMOVED***
         - ***REMOVED***
@@ -1359,10 +1356,6 @@ personal_roles:
           - taxonomy:admin
           - taxonomy:write
       emails:
-        - ***REMOVED***
-        - ***REMOVED***
-        - ***REMOVED***
-        - ***REMOVED***
         - ***REMOVED***
         - ***REMOVED***
         - ***REMOVED***
