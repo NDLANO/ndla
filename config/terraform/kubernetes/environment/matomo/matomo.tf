@@ -21,6 +21,7 @@ module "matomo-mysql" {
   engine_version       = "8.0"
   db_family            = "mysql8.0"
   major_engine_version = "8.0"
+  performance_insights = false
 }
 
 resource "aws_ebs_volume" "matomo-persistent-volume" {
