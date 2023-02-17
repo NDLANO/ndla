@@ -36,7 +36,7 @@ module "prod" {
   db_components = {
     draft_api_instance_type    = "db.t3.small"
     article_api_instance_type  = "db.t3.small"
-    taxonomy_api_instance_type = "db.t3.xlarge"
+    taxonomy_api_instance_type = "***REMOVED***"
   }
 
   env-zone-id-override = aws_route53_zone.ndla-no.zone_id
