@@ -164,6 +164,7 @@ module "vpc" {
     // See this for an explanation of why we need this tag
     // https://docs.aws.amazon.com/eks/latest/userguide/network_reqs.html
     "kubernetes.io/cluster/${local.cluster_name}" = "shared"
+    "kubernetes.io/cluster/${local.cluster_name}-new" = "shared"
   }
 
   private_subnet_tags = {
