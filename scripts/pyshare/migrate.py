@@ -5,6 +5,7 @@ import argparse
 from .ndla_utils import autocomplete, check_deploy_branch
 from .migrating.lock import DbLockCommand
 from .migrating.db import MigrateDB
+from .migrating.db_restore import RestoreDB
 from .migrating.s3 import MigrateS3Command
 from .migrating.dns import MigrateDNS
 from .migrating.nodes import ReplaceK8sNodes
@@ -28,6 +29,7 @@ def main(main_args):
     available_commands = {
         "lock": DbLockCommand,
         "db": MigrateDB,
+        "db-restore": RestoreDB,
         "s3": MigrateS3Command,
         "dns": MigrateDNS,
         "nodes": ReplaceK8sNodes,

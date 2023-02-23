@@ -18,7 +18,7 @@ module "db" {
   engine            = var.engine
   engine_version    = var.engine_version
   instance_class    = var.instance_class
-  allocated_storage = 20
+  allocated_storage = var.storage_size
   storage_encrypted = false
 
   multi_az = var.multi_az

@@ -12,7 +12,7 @@ class ListEmbeds(QuerysearchSubCommand):
     def start(self):
         query_string_parts = []
         for type in data_resource_types:
-            query_string_parts.append(f"embed[data-resource='{type}']")
+            query_string_parts.append(f"ndlaembed[data-resource='{type}']")
 
         self._get_embed_list(",".join(query_string_parts))
 

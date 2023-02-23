@@ -31,10 +31,12 @@ module "prod" {
   env_name   = local.env_name
   aws_region = local.aws_region
 
+  enable_matomo = true
+
   db_components = {
     draft_api_instance_type    = "db.t3.small"
     article_api_instance_type  = "db.t3.small"
-    taxonomy_api_instance_type = "db.t3.xlarge"
+    taxonomy_api_instance_type = "***REMOVED***"
   }
 
   env-zone-id-override = aws_route53_zone.ndla-no.zone_id

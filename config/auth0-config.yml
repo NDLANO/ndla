@@ -438,6 +438,7 @@ clients:
             - drafts:admin
             - drafts:publish
             - drafts:write
+            - frontpage:write
             - images:write
             - learningpath:admin
             - learningpath:publish
@@ -454,6 +455,7 @@ clients:
             - drafts:admin
             - drafts:publish
             - drafts:write
+            - frontpage:write
             - images:write
             - learningpath:admin
             - learningpath:publish
@@ -602,6 +604,7 @@ clients:
       test:
         - grant_api: ndla_system
           scope:
+            - concept:write
             - drafts:admin
             - drafts:html
             - drafts:write
@@ -1026,7 +1029,6 @@ personal_roles:
         - ***REMOVED***
         - ***REMOVED***
         - ***REMOVED***
-        - ***REMOVED***
 
     advisers:
       description: Collection of permissions for the Adviser role
@@ -1257,6 +1259,7 @@ personal_roles:
       permissions:
         prod:
           - articles:write
+          - concept:write
           - drafts:html
           - drafts:write
           - taxonomy:admin
@@ -1310,6 +1313,7 @@ personal_roles:
       permissions:
         prod:
           - articles:write
+          - concept:write
           - drafts:html
           - drafts:write
           - edlib:superadmin
@@ -1352,10 +1356,6 @@ personal_roles:
           - taxonomy:admin
           - taxonomy:write
       emails:
-        - ***REMOVED***
-        - ***REMOVED***
-        - ***REMOVED***
-        - ***REMOVED***
         - ***REMOVED***
         - ***REMOVED***
         - ***REMOVED***
@@ -1366,6 +1366,7 @@ personal_roles:
       description: Collection of permissions for the Bouvet role
       permissions:
         prod:
+          - concept:write
           - drafts:write
           - taxonomy:admin
           - taxonomy:write
@@ -1405,11 +1406,13 @@ personal_roles:
         - ***REMOVED***
         - ***REMOVED***
         - ***REMOVED***
+        - ***REMOVED***
 
     evry:
       description: Collection of permissions for the Evry role
       permissions:
         prod:
+          - concept:write
           - drafts:write
           - taxonomy:admin
           - taxonomy:write
@@ -1470,6 +1473,7 @@ personal_roles:
           - taxonomy:admin
           - taxonomy:write
       emails:
+        - ***REMOVED***
         - ***REMOVED***
         - ***REMOVED***
         - ***REMOVED***

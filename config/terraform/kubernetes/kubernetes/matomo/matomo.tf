@@ -81,7 +81,7 @@ resource "kubernetes_deployment" "matomo-deployment" {
 
         container {
           name              = "matomo"
-          image             = "matomo:4.5-fpm-alpine"
+          image             = "matomo:4.13-fpm-alpine"
           image_pull_policy = "IfNotPresent"
 
           port {

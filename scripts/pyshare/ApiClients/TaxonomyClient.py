@@ -1,12 +1,16 @@
-from .ApiClientBase import ApiClientBase
+from .ApiClientBase import InternApiClientBase
 from requests.models import Response
 
 
-class TaxonomyApiClient(ApiClientBase):
+class TaxonomyApiClient(InternApiClientBase):
     def __init__(self, env):
-        ApiClientBase.__init__(self, env)
-        self.__env = env
-        self.tax_path = "/taxonomy/v1"
+        super().__init__(
+            env,
+            "taxonomy-api",
+            dest_port=5000,
+            local_port=30030
+        )
+        self.tax_path = "/v1"
 
     def get_resource(self, urn):
         return self.get(f"{self.tax_path}/resources/{urn}")
@@ -96,7 +100,7 @@ class TaxonomyApiClient(ApiClientBase):
         return self.post(f"{self.tax_path}/filters/", data=tax_filter)
 
     def get_subject(self, urn):
-        return self.get(f"{self.tax_path}/subjects/{urn}?includeMetadata=true")
+        return self.get(f"{self.tax_path}/subjects/{urn}")
 
     def get_subject_translations(self, urn) -> Response:
         return self.get(f"{self.tax_path}/subjects/{urn}/translations")
@@ -116,14 +120,14 @@ class TaxonomyApiClient(ApiClientBase):
         return self.post(f"{self.tax_path}/subject-topics/", data=connection)
 
     def get_subjects(self):
-        return self.get(f"{self.tax_path}/subjects/?includeMetadata=true")
+        return self.get(f"{self.tax_path}/subjects/")
 
     def get_subject_resources(self, urn):
-        return self.get(f"{self.tax_path}/subjects/{urn}/resources/?includeMetadata=true")
+        return self.get(f"{self.tax_path}/subjects/{urn}/resources/")
 
     def get_subject_topics(self, urn, is_recursive=True):
-        recursive = "&recursive=true" if is_recursive else ""
-        return self.get(f"{self.tax_path}/subjects/{urn}/topics?includeMetadata=true{recursive}")
+        recursive = "?recursive=true" if is_recursive else ""
+        return self.get(f"{self.tax_path}/subjects/{urn}/topics{recursive}")
 
     def update_subject(self, urn, data):
         return self.put(f"{self.tax_path}/subjects/{urn}", data)

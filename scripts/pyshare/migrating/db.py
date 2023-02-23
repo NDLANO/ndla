@@ -1,136 +1,21 @@
+import os
 import shutil
+import subprocess
+import tempfile
+import time
+from shutil import which
+from typing import List, Dict
+
+from termcolor import colored
 
 from .MigrateCommand import MigrateCommand
+from .db_restore import RestoreDB
+from .db_util import get_db_connection, _get_owners_in_schema, _get_db_secrets
+from .. import ndla_settings as settings
+from ..ndla_utils import cd
 from ..ndla_utils import get_all_local_components, milestone_message, warning_message, info_message, confirm, \
     fail_with_message, env_folders
 from ..ssh_utils import DbTunnel
-from ..ndla_utils import cd
-from .. import ndla_settings as settings
-from ..kubectl import Secrets as K8sSecrets
-from termcolor import colored
-from ..Terraform import TerraformOutput
-import psycopg2
-import os
-import subprocess
-import time
-import tempfile
-from shutil import which
-from typing import Any, Tuple, List, Dict, Set
-
-
-def get_db_connection(host: str, port: str, db: str, username: str, password) -> Tuple[(Any, Any)]:
-    info_message(f"Connecting to {username}@{db} -> {host}:{port}")
-    connection = psycopg2.connect(host=host, port=port, dbname=db, user=username, password=password)
-    return connection, connection.cursor()
-
-
-def get_tables_and_owner_in_schema(cursor: Any, schema: str) -> List[Tuple[str, str]]:
-    cursor.execute("select tablename, tableowner from pg_tables where schemaname = %s;", [schema])
-    return list(map(lambda x: (x[0], x[1]), cursor.fetchall()))
-
-
-def get_sequences_in_schema(cursor: Any, schema: str) -> List[str]:
-    cursor.execute("select sequencename from pg_sequences where schemaname=%s", [schema])
-    fetched = list(map(lambda x: x[0], cursor.fetchall()))
-    return fetched
-
-
-def lock_sequence(db_cursor: Any, schema: str, sequence: str, master_user: str) -> None:
-    info_message(f"Locking sequence {schema}.{sequence}")
-    sql = ("alter sequence {schema_name}.{sequence_name} owner to {owner}".format(
-        schema_name=schema,
-        sequence_name=sequence,
-        owner=master_user
-    ))
-
-    db_cursor.execute(sql)
-
-
-def unlock_sequence(db_cursor: Any, schema: str, sequence: str, api_user: str) -> None:
-    info_message(f"Unlocking sequence {schema}.{sequence}")
-    sql = ("alter sequence {schema_name}.{sequence_name} owner to {owner}".format(
-        schema_name=schema,
-        sequence_name=sequence,
-        owner=api_user
-    ))
-
-    db_cursor.execute(sql)
-
-
-def lock_table(db_cursor: Any, schema: str, table: str, master_user: str, api_user: str) -> None:
-    info_message(f"Locking {schema}.{table}")
-    sql = ("alter table {schema_name}.{table_name} owner to {owner};"
-           "grant select on {schema_name}.{table_name} to {read_user};").format(
-        schema_name=schema,
-        table_name=table,
-        owner=master_user,
-        read_user=api_user)
-
-    db_cursor.execute(sql)
-
-
-def unlock_table(db_cursor: Any, schema: str, table: str, api_user: str) -> None:
-    info_message(f"Unlocking {schema}.{table}")
-    sql = "alter table {schema_name}.{table_name} owner to {owner};".format(
-        schema_name=schema,
-        table_name=table,
-        owner=api_user)
-
-    db_cursor.execute(sql)
-
-
-def db_schema_lock(host: str, port: str, db_name: str, db_schema: str, db_master_user: str, db_master_pass: str, api_user: str) -> None:
-    info_message(f"Locking tables in schema '{db_schema}'", bold=True)
-    conn, cur = get_db_connection(host, port, db_name, db_master_user, db_master_pass)
-
-    for table, _ in get_tables_and_owner_in_schema(cur, db_schema):
-        lock_table(cur, db_schema, table, db_master_user, api_user)
-
-    for sequence in get_sequences_in_schema(cur, db_schema):
-        lock_sequence(cur, db_schema, sequence, db_master_user)
-    conn.commit()
-
-
-def db_schema_unlock(host: str, port: str, db_name: str, db_schema: str, db_master_user: str, db_master_pass: str, api_user: str):
-    info_message(f"Unlocking tables in schema '{db_schema}'", bold=True)
-    conn, cur = get_db_connection(host, port, db_name, db_master_user, db_master_pass)
-
-    for table, _ in get_tables_and_owner_in_schema(cur, db_schema):
-        unlock_table(cur, db_schema, table, api_user)
-
-    for sequence in get_sequences_in_schema(cur, db_schema):
-        unlock_sequence(cur, db_schema, sequence, api_user)
-
-    conn.commit()
-
-
-def _get_component_db_secrets(environment: str, component: str) -> Dict[str, str]:
-    master_secrets = TerraformOutput(environment).databases().get(component)
-    api_secrets = K8sSecrets(environment).get(f"{component}-database").get('data')
-
-    try:
-        return {
-            'schema': master_secrets['schema'],
-            'database': master_secrets['database'],
-            'host': ":".join(master_secrets['host'].split(':')[:-1]),
-            'port': master_secrets['port'],
-            'master_username': master_secrets['user'],
-            'master_password': master_secrets['password'],
-            'api_username': api_secrets['META_USER_NAME'],
-            'api_password': api_secrets['META_PASSWORD']
-        }
-    except (TypeError, KeyError):
-        fail_with_message(f"Could not find all database secrets for '{component}' in '{environment}'.")
-        return {}
-
-
-def _get_owners_in_schema(host: str, port: str, db: str, schema: str, username: str, password: str) -> Set[str]:
-    con, cur = get_db_connection(host, port, db, username, password)
-    try:
-        _, owners = zip(*get_tables_and_owner_in_schema(cur, schema))
-        return set(owners)
-    except ValueError:
-        return set()
 
 
 class MigrateDB(MigrateCommand):
@@ -159,7 +44,6 @@ class MigrateDB(MigrateCommand):
                 schemas.append(s[0])
 
         return schemas
-
 
     def dump_db(self, host, port, db, schema, username, password):
         milestone_message(f"Starting dump of {schema}@{db} - {host}:{port}")
@@ -195,13 +79,13 @@ class MigrateDB(MigrateCommand):
         return schemas_to_delete
 
     def delete_old_backups(self, cursor, schema, keep=2):
-        cursor.execute("SELECT schema_name from information_schema.schemata where schema_name like '{}%_backup_%';".format(schema))
+        cursor.execute(
+            "SELECT schema_name from information_schema.schemata where schema_name like '{}%_backup_%';".format(schema))
         backup_schemas = [x[0] for x in cursor.fetchall()]
         schemas_to_delete = self.__get_schemas_to_delete(backup_schemas, keep)
 
         if len(schemas_to_delete) < 1:
             return
-
 
         if not self.args.yes:
             info_message(f"Found {len(backup_schemas)} backup-schemas (RED to be deleted):")
@@ -237,8 +121,7 @@ class MigrateDB(MigrateCommand):
 
             new_schema_name = f"{conflict_schema}_backup_{backup_time}"
             info_message(f"Renaming old schema '{conflict_schema}' to '{new_schema_name}")
-            cur.execute("ALTER SCHEMA {old_schema_name} "
-                        "RENAME TO {new_schema_name};".format(old_schema_name=conflict_schema, new_schema_name=new_schema_name))
+            cur.execute(f"ALTER SCHEMA {conflict_schema} RENAME TO {new_schema_name};")
             con.commit()
 
     def restore_db(self, host, port, db, schema, username, password, dump_path, api_user):
@@ -248,8 +131,7 @@ class MigrateDB(MigrateCommand):
         milestone_message(f"Starting restore of dump '{dump_path}' to database '{db}' in '{host}:{port}'")
         os.environ['PGPASSWORD'] = password
 
-        cmd = "pg_restore --no-password --host {host} " \
-              "--username {username} --dbname {db_name} --port {port} --no-acl --no-owner {dump_filename}".format(
+        cmd = "pg_restore --no-password --host {host} --username {username} --dbname {db_name} --port {port} --no-acl --no-owner {dump_filename}".format(
             host=host,
             username=username,
             db_name=db,
@@ -296,26 +178,6 @@ class MigrateDB(MigrateCommand):
                     return username, password
             fail_with_message(f"Could not find credentials for owner '{owner}', of tables in schema '{schema}'.")
 
-    @staticmethod
-    def __get_db_secrets(components, env):
-        d = {}
-        if env == settings.local_environment:
-            for c in components:
-                d[c] = {
-                    'schema': c.replace('-', '_'),
-                    'database': 'postgres',
-                    'host': 'localhost',
-                    'port': '5432',
-                    'master_username': 'postgres',
-                    'master_password': 'hemmelig',
-                    'api_username': 'postgres',
-                    'api_password': 'hemmelig'
-                }
-        else:
-            for c in components:
-                d[c] = _get_component_db_secrets(env, c)
-        return d
-
     def start(self):
         self.from_env = self.args.from_environment
         self.to_env = self.args.to_environment
@@ -341,63 +203,43 @@ class MigrateDB(MigrateCommand):
         self.tmp_dir = tempfile.mkdtemp(prefix="ndla_database_dumps_")
         info_message(f"Using local temporary directory: '{self.tmp_dir}'")
 
-        self.from_db_secrets = self.__get_db_secrets(components_to_migrate, self.from_env)
+        self.from_db_secrets = _get_db_secrets(components_to_migrate, self.from_env)
         self.dumps_to_restore = []
 
         with cd(self.tmp_dir) as tmpPath:
             for component in components_to_migrate:
                 db_secrets = self.from_db_secrets.get(component)
                 with DbTunnel(self.from_env, component, db_secrets) as tunnel:
-                    dump_username, dump_password = self.__user_to_dump_with(tunnel.local_bind_address,
-                                                                            tunnel.local_bind_port,
-                                                                            db_secrets['database'],
-                                                                            db_secrets['schema'],
-                                                                            db_secrets['master_username'],
-                                                                            db_secrets['master_password'],
-                                                                            (db_secrets['api_username'],
-                                                                             db_secrets['api_password']))
+                    dump_username, dump_password = self.__user_to_dump_with(
+                        tunnel.local_bind_address,
+                        tunnel.local_bind_port,
+                        db_secrets['database'],
+                        db_secrets['schema'],
+                        db_secrets['master_username'],
+                        db_secrets['master_password'],
+                        (db_secrets['api_username'], db_secrets['api_password'])
+                    )
 
-                    dump_filename = self.dump_db(tunnel.local_bind_address,
-                                                 tunnel.local_bind_port,
-                                                 db_secrets['database'],
-                                                 db_secrets['schema'],
-                                                 dump_username, dump_password)
+                    dump_filename = self.dump_db(
+                        tunnel.local_bind_address,
+                        tunnel.local_bind_port,
+                        db_secrets['database'],
+                        db_secrets['schema'],
+                        dump_username, dump_password
+                    )
 
                     self.dumps_to_restore.append((component, os.path.join(tmpPath.path, dump_filename)))
 
-            self.to_db_secrets = self.__get_db_secrets(components_to_migrate, self.to_env)
+            self.to_db_secrets = _get_db_secrets(components_to_migrate, self.to_env)
 
             if not self.args.skip_restore:
                 info_message(f"Restoring dumps from temporary directory '{self.tmp_dir}'")
                 for component_name, dump_path in self.dumps_to_restore:
-                    db_secrets = self.to_db_secrets.get(component_name)
-                    with DbTunnel(self.to_env, component_name, db_secrets) as tunnel:
-                        self.restore_db(tunnel.local_bind_address,
-                                        tunnel.local_bind_port,
-                                        db_secrets['database'],
-                                        db_secrets['schema'],
-                                        db_secrets['master_username'],
-                                        db_secrets['master_password'],
-                                        dump_path,
-                                        db_secrets['api_username'])
-
-                        if self.args.locked_state:
-                            db_schema_lock(tunnel.local_bind_address,
-                                           tunnel.local_bind_port,
-                                           db_secrets['database'],
-                                           db_secrets['schema'],
-                                           db_secrets['master_username'],
-                                           db_secrets['master_password'],
-                                           db_secrets['api_username'])
-                        else:
-
-                            db_schema_unlock(tunnel.local_bind_address,
-                                             tunnel.local_bind_port,
-                                             db_secrets['database'],
-                                             db_secrets['schema'],
-                                             db_secrets['master_username'],
-                                             db_secrets['master_password'],
-                                             db_secrets['api_username'])
+                    restore_cmd = RestoreDB(self.args)
+                    restore_cmd.to_env = self.to_env
+                    restore_cmd.component_name = component_name
+                    restore_cmd.dump_path = dump_path
+                    restore_cmd.start()
 
         self.cleanup()
 
@@ -409,7 +251,6 @@ class MigrateDB(MigrateCommand):
 
         if os.path.exists(self.tmp_dir):
             shutil.rmtree(self.tmp_dir)
-
 
     @staticmethod
     def add_args(parser):

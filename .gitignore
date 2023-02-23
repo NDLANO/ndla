@@ -14,7 +14,6 @@
 /config/batch/*.zip
 
 /config/terraform/scripts/index_searchapi/*
-/config/terraform/scripts/publish_articles/*
 /config/terraform/scripts/cloudwatch_rds_alarm/*
 /config/terraform/scripts/*.zip
 
