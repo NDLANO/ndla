@@ -35,10 +35,11 @@ class Roles:
         self.delete_roles_not_in_config(self.kill_list, dry_run)
         role_dict = self.create_or_update_roles(self.role_specs, dry_run)
         self.remove_old_permissions_and_apply_new_ones_from_config(role_dict, dry_run)
-        auth0_users = self.get_auth0_users()
-        self.connect_roles_to_users(auth0_users, dry_run)
+        auth0_users_from_config = self.get_auth0_users_from_config()
+        self.connect_roles_to_users(auth0_users_from_config, dry_run)
         self.detach_roles_from_users(dry_run)
-        self.update_user_app_metadata_with_permissions(auth0_users, dry_run)
+        auth0_users_with_permissions = self.get_auth0_users_with_permissions()
+        self.update_user_app_metadata_with_permissions(auth0_users_with_permissions, dry_run)
 
     def update_user_app_metadata_with_permissions(self, users, dry_run):
         if dry_run:
@@ -55,6 +56,7 @@ class Roles:
         if dry_run:
             info_message("--- Dry run, detaching roles from users ---")
         else:
+            milestone_message("Detaching users from role")
             for role in self.role_specs:
                 user_ids = []
                 _role = next(filter(lambda r: r.get('name') == role.name, self.registered_roles), None)
@@ -63,7 +65,7 @@ class Roles:
                     users_from_role = self.auth0.roles.get_users_associated_with_a_role(role_id)
                     emails_from_auth0 = set([user['email'] for user in users_from_role])
                     emails_from_config = set(role.emails)
-                    emails_to_detach = emails_from_auth0 - emails_from_config
+                    emails_to_detach = emails_from_auth0 ^ emails_from_config
 
                     for email in emails_to_detach:
                         auth0_users = self.auth0.users.get_user_by_email({"email": email})
@@ -101,7 +103,19 @@ class Roles:
                                     "executing at this point and create the same amount of Roles in Auth0 that are " +
                                     "defined in auth0-config.yaml")
 
-    def get_auth0_users(self):
+    def get_auth0_users_from_config(self):
+        users = []
+        all_emails = set([email for role in self.role_specs for email in role.emails])
+        email_strings = self.build_queries(all_emails, 3500)
+
+        for email in email_strings:
+            formatted_email = "email:{}".format(email)
+            auth0_users = self.auth0.users.search_users(formatted_email)
+            users += auth0_users
+        
+        return users
+
+    def get_auth0_users_with_permissions(self):
         users = []
         auth0_result = self.auth0.users.search_users('app_metadata.permissions:"drafts:write"', include_totals=True, page=0, page_size=0)
         pages = math.ceil(auth0_result['total'] / 50)
