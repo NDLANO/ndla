@@ -17,7 +17,7 @@ provider "helm" {
 
 // Kanskje problem?
 // https://itnext.io/terraform-dont-use-kubernetes-provider-with-your-cluster-resource-d8ec5319d14a
-provider "kubernetes" {
+/* provider "kubernetes" {
   host                   = module.test.kubernetes_provider_info.host
   cluster_ca_certificate = module.test.kubernetes_provider_info.cluster_ca_certificate
 
@@ -26,8 +26,8 @@ provider "kubernetes" {
     args        = ["--region", "eu-west-1", "eks", "get-token", "--cluster-name", "${local.env_name}-eks-cluster"]
     command     = "aws"
   }
-}
-/* provider "kubernetes" {
+} */
+provider "kubernetes" {
   host                   = module.test.kubernetes_provider_info_cluster.host
   cluster_ca_certificate = module.test.kubernetes_provider_info_cluster.cluster_ca_certificate
 
@@ -36,4 +36,4 @@ provider "kubernetes" {
     args        = ["--region", "eu-west-1", "eks", "get-token", "--cluster-name", "${local.env_name}-eks-cluster-new"]
     command     = "aws"
   }
-} */
+} 
