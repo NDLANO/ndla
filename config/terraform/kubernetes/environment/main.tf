@@ -6,13 +6,13 @@ data "aws_eks_cluster_auth" "cluster_new" {
   name = module.eks_cluster.cluster_name
 }
 
-/* data "aws_eks_cluster" "cluster" {
+data "aws_eks_cluster" "cluster" {
   name = module.eks.cluster_id
-} */
+}
 
-/* data "aws_eks_cluster_auth" "cluster" {
+data "aws_eks_cluster_auth" "cluster" {
   name = module.eks.cluster_id
-} */
+}
 
 locals {
   aws_region          = var.aws_region
@@ -86,7 +86,6 @@ locals {
     "arn:aws:iam::784120951859:user/gv",
     "arn:aws:iam::784120951859:user/travisci-release",
     "arn:aws:iam::784120951859:user/bartra",
-    "arn:aws:iam::784120951859:user/hliodden",
     "arn:aws:iam::784120951859:user/joncar",
     "arn:aws:iam::784120951859:user/katrinewist",
     "arn:aws:iam::784120951859:user/mapoken",
