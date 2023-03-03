@@ -17,20 +17,20 @@ output "database-details" {
   sensitive = true
   value = module.test.database-details
 }
-/* output "kubernetes_provider_info" { 
+output "kubernetes_provider_info" { 
   sensitive = true
   value = module.test.kubernetes_provider_info
-} */
+}
 
 output "kubernetes_provider_info_cluster" { 
   sensitive = true
   value = module.test.kubernetes_provider_info_cluster
 }
 
-/* output "kubernetes_provider_info_host" {
+output "kubernetes_provider_info_host" {
   value = module.test.kubernetes_provider_info.host
 }
 output "kubernetes_provider_info_cluster_ca_certificate" {
   value = module.test.kubernetes_provider_info.cluster_ca_certificate
-} */
+}
 output "eks_role_name" { value = module.test.eks_role_name}

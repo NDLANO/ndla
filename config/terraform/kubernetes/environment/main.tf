@@ -172,7 +172,7 @@ module "vpc" {
   }
 }
 
-/* module "eks" {
+module "eks" {
   source  = "terraform-aws-modules/eks/aws"
   version = "17.18.0"
 
@@ -234,7 +234,7 @@ module "vpc" {
       ])
     }
   ]
-} */
+} 
 
  module "eks_cluster" {
   source  = "terraform-aws-modules/eks/aws"

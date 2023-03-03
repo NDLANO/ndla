@@ -12,6 +12,6 @@ resource "aws_elasticache_cluster" "backend-redis" {
   node_type            = "cache.t3.micro"
   num_cache_nodes      = 1
   subnet_group_name    = aws_elasticache_subnet_group.backend-redis-subnet.name
-  #security_group_ids   = [module.eks.worker_security_group_id, aws_security_group.worker_group_sg.id]
-  security_group_ids   = [aws_security_group.worker_group_sg.id]
+  security_group_ids   = [module.eks.worker_security_group_id, aws_security_group.worker_group_sg.id]
+  #security_group_ids   = [aws_security_group.worker_group_sg.id]
 }
