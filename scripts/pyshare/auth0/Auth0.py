@@ -1,6 +1,7 @@
+import json
+import math
 import os
 import subprocess
-import json
 from ratelimit import limits, sleep_and_retry
 
 from .. import ndla_settings as settings
@@ -394,13 +395,23 @@ class Auth0(ApiClientWithAuth):
                                                                                                           resp.json()))
 
         @_ratelimit_me
-        def get_users_associated_with_a_role(self, role_id):
-            resp = self.client.get(self.__url(os.path.join(role_id, 'users')))
+        def get_user_page(self, url, include_totals=False, page=0, page_size=50):
+            params = {"include_totals": str(include_totals).lower(), "page": page, "per_page": page_size}
+            resp = self.client.get(url, params=params)
             if resp.status_code not in range(200, 300):
                 raise Exception(
-                    "Error getting users associated with a role with id {}. Received status {} and response {}".format(role_id, resp.status_code,
-                                                                                                          resp.json()))
+                    "Error getting page of users. Received status {} and response {}".format(resp.status_code, resp.json()))
             return resp.json()
+
+        @_ratelimit_me
+        def get_users_associated_with_a_role(self, role_id):
+            url = self.__url(os.path.join(role_id, 'users'))
+            response = self.get_user_page(url, True, 0, 50)
+            result = response['users']
+            pages = math.ceil(response['total'] / 50)
+            for i in range(1, pages):
+                result += self.get_user_page(url, False, i, 50)
+            return result
 
     class Users(RateLimiter):
         def __init__(self, client):
