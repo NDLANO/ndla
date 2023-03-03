@@ -36,6 +36,14 @@ clients:
         - https://stier.ndla.no/login/silent-callback
         - https://stier.ndla.no/login/success
       staging:
+        - http://localhost/
+        - http://localhost/static/oauth2-redirect.html
+        - http://localhost:3000/login/silent-callback
+        - http://localhost:3000/login/success
+        - http://localhost:30007/login/silent-callback
+        - http://localhost:30007/login/success
+        - http://localhost:30019/login/silent-callback
+        - http://localhost:30019/login/success
         - https://api.h5p-staging.ndla.no/admin/login/callback
         - https://api.staging.ndla.no/static/oauth2-redirect.html
         - https://ed.staging.api.ndla.no/login/silent-callback
@@ -97,6 +105,8 @@ clients:
         - https://stier.api.ndla.no
         - https://stier.ndla.no
       staging:
+        - http://localhost
+        - http://localhost:3000
         - https://*.ndla.sh
         - https://api.h5p-staging.ndla.no
         - https://api.staging.ndla.no
@@ -138,6 +148,12 @@ clients:
         - https://stier.ndla.no/
         - https://stier.ndla.no/login
       staging:
+        - http://localhost:3000
+        - http://localhost:3000/
+        - http://localhost:3000/login
+        - http://localhost:30019
+        - http://localhost:30019/
+        - http://localhost:30019/login
         - https://api.h5p-staging.ndla.no/admin/logout/callback
         - https://api.staging.ndla.no
         - https://ed.staging.api.ndla.no/
@@ -1253,6 +1269,7 @@ personal_roles:
         - ***REMOVED***
         - ***REMOVED***
         - ***REMOVED***
+        - ***REMOVED***
 
     knowit:
       description: Collection of permissions for the Knowit role
@@ -1299,7 +1316,6 @@ personal_roles:
           - taxonomy:admin
           - taxonomy:write
       emails:
-        - ***REMOVED***
         - ***REMOVED***
         - ***REMOVED***
         - ***REMOVED***
