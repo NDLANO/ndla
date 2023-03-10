@@ -24,7 +24,8 @@ resource "helm_release" "cluster-autoscaler" {
 
   set {
     name  = "autoDiscovery.clusterName"
-    value = local.cluster_name
+    #value = local.cluster_name-new
+    value = "${local.cluster_name}-new"
   }
 
   set {

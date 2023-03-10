@@ -14,7 +14,7 @@ locals {
     "r5.2xlarge"
   ]
   max_worker_instances = 20
-  min_worker_instances = 5
+  min_worker_instances = 8
 
   additional_kubelet_extra_args = join(" ", [
     "--runtime-cgroups=/kube.slice",
@@ -27,7 +27,7 @@ locals {
 }
 
 module "staging" {
-  source     = "../environment"
+  source     = "../../environment"
   env_name   = local.env_name
   aws_region = local.aws_region
 

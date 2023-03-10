@@ -26,5 +26,5 @@ variable "enable_linkerd" {
 
 variable "crd_applied" {
   description = "Whether the CRD's from the helm charts has been applied or not"
-  default = true
+  default = false
 }
