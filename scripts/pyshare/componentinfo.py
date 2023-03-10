@@ -64,7 +64,8 @@ def get_repoless_components():
                           build_context=os.path.join(settings.ndla_deploy_path)),
         RepolessComponent("ndla-cert-manager", namespace="cert-manager"),
         RepolessComponent("ndla-ingress"),
-        RepolessComponent("linkerd-dashboard-ingress", namespace="linkerd")
+        RepolessComponent("linkerd-dashboard-ingress", namespace="linkerd"),
+        RepolessComponent("bookstack")
     ]
 
 

@@ -26,3 +26,4 @@ output "kubernetes_provider_info_cluster" {
 }
 
 output "eks_role_name" { value = module.staging.eks_role_name}
+output "bookstack-data" { value = module.staging.bookstack-data }

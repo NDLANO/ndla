@@ -18,8 +18,12 @@ output "database-details" {
   value = module.test.database-details
 }
 
-output "kubernetes_provider_info_cluster" { 
+output "kubernetes_provider_info_cluster" {
   sensitive = true
   value = module.test.kubernetes_provider_info_cluster
 }
 output "eks_role_name" { value = module.test.eks_role_name}
+output "bookstack-data" {
+  sensitive = true
+  value = module.test.bookstack-data
+}

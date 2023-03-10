@@ -6,8 +6,8 @@ variable "databases" {
     "audio-api",
     "concept-api",
     "draft-api",
-    "frontpage-api",  
-    "image-api",   
+    "frontpage-api",
+    "image-api",
     "learningpath-api",
     "taxonomy-api"
   ]
@@ -26,5 +26,5 @@ resource "kubernetes_secret" "database-secrets" {
     META_SCHEMA: data.terraform_remote_state.kubernetes.outputs.postgres_configs[each.value].schema,
     META_SERVER: join("", slice(split(":", data.terraform_remote_state.kubernetes.outputs.postgres_configs[each.value].host), 0, 1)),
     META_USER_NAME: data.terraform_remote_state.kubernetes.outputs.postgres_configs[each.value].schema,
-  } 
+  }
 }

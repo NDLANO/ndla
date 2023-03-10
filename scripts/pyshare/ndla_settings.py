@@ -93,9 +93,6 @@ dockerhub_travis_token = os.environ["DOCKERHUB_CI_TOKEN"]
 
 terraform_kubernetes_dir = os.path.join(config_path, "terraform/kubernetes") if config_path is not None else None
 
-def terraform_env_dir(env):
-    return os.path.join(terraform_kubernetes_dir, env) if config_path is not None else None
-
 batch_path = os.path.join(config_path, "batch") if config_path is not None else None
 cloud_spoling_source_code_directory = os.path.join(config_path, "batch/src") if config_path is not None else None
 snapshot_tag = "SNAPSHOT"
@@ -141,7 +138,8 @@ specific_env_deployments = {
         # Usually deployed by terraform
         "ndla-ingress",
         "ndla-cert-manager",
-        "linkerd-dashboard-ingress"
+        "linkerd-dashboard-ingress",
+        "bookstack"
     ]
 }
 

@@ -38,6 +38,7 @@ from .s3 import S3
 from base64 import b64decode
 from .ecr import ECR
 from .ssh_utils import NDLASSHTunnel, get_running_ec2_instances, format_server_list, PortForward
+from . import terraform_utils
 from .Terraform import TerraformOutput
 from . import grafana
 from .kubectl import Secrets as K8SSecrets, ConfigMaps, Pods, Kubectl
@@ -70,11 +71,11 @@ def _get_name_tag(tags):
 
 
 def _initialize_local_state(env_name):
-    with cd(settings.terraform_env_dir(env_name), verbose=True):
-        call(["terraform", "init"])
+    for path in terraform_utils.terraform_env_dirs(env_name):
+        terraform_utils.initialize_terraform(path)
 
 
-def _call_terraform_on_env(command, env_name, new_components, skip_terraform=False, only_terraform=False, tfenvs=[]):
+def _call_terraform_on_env(command, env_name, skip_terraform=False, only_terraform=False, tfenvs=[]):
     if not environment_is_correctly_set_up():
         error_message("Environment is not correctly set up. Bailing out")
         return
@@ -92,16 +93,8 @@ def _call_terraform_on_env(command, env_name, new_components, skip_terraform=Fal
 
         if skip_terraform:
             warning_message("Skipping terraform execution...")
-            return_code = 0
         else:
-            with cd(settings.terraform_env_dir(env_name), verbose=True):
-                call(shlex.split("terraform get"))
-                varcmd = "".join([f" -var {var}" for var in tfenvs or []])
-                built_command = f"terraform {command}{varcmd}"
-                return_code = call(shlex.split(built_command))
-
-        if return_code != 0:
-            fail_with_message("Terraform terminated with non-zero exit-code.")
+            _call_terraform_for_all_states(command, env_name, tfenvs)
 
         if command == "apply" and not only_terraform:
             _setup_servicemesh(env_name)
@@ -109,11 +102,21 @@ def _call_terraform_on_env(command, env_name, new_components, skip_terraform=Fal
             _prepare_secrets(env_name, db_secrets, None)
             _make_initial_chart_deployments(env_name)
             _setup_api_gateway(env_name)
-            # TODO: _handle_domain(env_name, 'UPSERT')
-            # TODO: grafana.add_data_source(env_name)
-
         _print_accountinfo(client, env_name)
         milestone_message('Time: {}'.format(datetime.datetime.now().time().isoformat()))
+
+
+def _call_terraform_for_all_states(command, env_name, tfenvs):
+    for path in terraform_utils.terraform_env_dirs(env_name):
+        with cd(path, verbose=True):
+            call(shlex.split("terraform get"))
+
+            variable_command = "".join([f" -var {var}" for var in tfenvs or []])
+            built_command = f"terraform {command}{variable_command}"
+
+            return_code = call(shlex.split(built_command))
+            if return_code != 0:
+                fail_with_message("Terraform terminated with non-zero exit-code.")
 
 
 def _make_initial_chart_deployments(env):
@@ -249,7 +252,6 @@ def _prepare_database(env_name__db_name__db_details):
 
 
 def _prepare_databases(env_name):
-
     info_message("Preparing databases", bold=True)
     databases = TerraformOutput(env_name).databases()
 
@@ -451,7 +453,7 @@ def main(main_args):
         _get_container_versions(args.env, args.with_commit_message, args.release_date, args.components)
 
     else:
-        _call_terraform_on_env(args.command, args.env, args.components, args.skip_terraform, args.only_terraform, args.tfvar)
+        _call_terraform_on_env(args.command, args.env, args.skip_terraform, args.only_terraform, args.tfvar)
 
 
 if __name__ == '__main__':

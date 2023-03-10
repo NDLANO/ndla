@@ -24,6 +24,12 @@ variable "multi_az" {
   default     = true
 }
 
+variable "availability_zone" {
+  type        = string
+  description = "The Availability Zone of the RDS instance"
+  default     = null
+}
+
 variable "engine" {
   type        = string
   description = "Database engine to use"

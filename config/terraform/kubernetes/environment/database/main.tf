@@ -21,7 +21,8 @@ module "db" {
   allocated_storage = var.storage_size
   storage_encrypted = false
 
-  multi_az = var.multi_az
+  multi_az          = var.multi_az
+  availability_zone = var.availability_zone
 
   username               = "data_master"
   password               = random_string.password.result

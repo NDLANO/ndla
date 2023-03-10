@@ -2,7 +2,7 @@ import json
 import subprocess
 import os
 
-from . import ndla_settings as settings
+from . import terraform_utils
 from .ndla_utils import cd, warning_message
 from .ndla_boto3 import AWSClient
 from typing import Optional, Dict, Any
@@ -16,9 +16,9 @@ class TerraformOutput(object):
         self.env = env
 
     def __terraform_init(self):
-        with cd(settings.terraform_env_dir(self.env)):
-            with AWSClient(self.env):
-                subprocess.call("terraform init", shell=True)
+        with AWSClient(self.env):
+            for path in terraform_utils.terraform_env_dirs(self.env):
+                terraform_utils.initialize_terraform(path)
 
     def _all(self):
         if self._all_cached:
@@ -27,13 +27,13 @@ class TerraformOutput(object):
         self.__terraform_init()
 
         output_dict = {}
-        with cd(settings.terraform_env_dir(self.env)):
-            with AWSClient(self.env):
-                out = subprocess.check_output("terraform output -json", shell=True)
-            outputs = json.loads(out)
-
-        for output_name, output_body in outputs.items():
-            output_dict[output_name] = output_body.get('value')
+        with AWSClient(self.env):
+            for path in terraform_utils.terraform_env_dirs(self.env):
+                with cd(path):
+                    out = subprocess.check_output("terraform output -json", shell=True)
+                    outputs = json.loads(out)
+                    for output_name, output_body in outputs.items():
+                        output_dict[output_name] = output_body.get('value')
 
         self._all_cached = output_dict
         return output_dict
