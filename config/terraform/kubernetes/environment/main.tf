@@ -337,6 +337,7 @@ resource "aws_eks_addon" "ebs-csi-driver-addon" {
 resource "aws_eks_addon" "kube-proxy-addon-new" {
   cluster_name  = "${local.cluster_name}-new"
   addon_name    = "kube-proxy"
+  resolve_conflicts = "OVERWRITE"
   addon_version = "v1.21.14-eksbuild.2"
 }
 
