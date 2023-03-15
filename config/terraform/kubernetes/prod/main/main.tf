@@ -27,7 +27,7 @@ locals {
 }
 
 module "prod" {
-  source     = "../environment"
+  source     = "../../environment"
   env_name   = local.env_name
   aws_region = local.aws_region
 
