@@ -124,6 +124,11 @@ resource "helm_release" "ingress" {
   }
 
   set {
+    name  = "enableMatomo"
+    value = var.enable_matomo ? "true" : "false"
+  }
+
+  set {
     name  = "ingress-nginx.defaultBackend.replicaCount"
     value = local.ingressReplicaCount
   }

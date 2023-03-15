@@ -319,8 +319,9 @@ def _release(component_name: str, update_chart: bool) -> None:
         warning_message("Failed to release component. Aborting.")
         return
 
-    if not _prepare_and_push_helm_chart(component_name, release_version, release_branch, update_chart):
-        return
+    if component_info.is_helm_component():
+        if not _prepare_and_push_helm_chart(component_name, release_version, release_branch, update_chart):
+            return
 
     milestone_message("Component released")
 

@@ -1,6 +1,8 @@
 locals {
   matomo_namespace = "default"
   matomo_zone      = "eu-west-1a"
+  migrated_envs    = ["test"]
+  is_migrated      = contains(local.migrated_envs, var.env_name)
 }
 
 module "matomo-mysql" {
@@ -13,6 +15,9 @@ module "matomo-mysql" {
   security_group_id = var.db_eks_worker_security_group_id
   instance_class       = lookup(var.db_components, "matomo_instance_type", "db.t3.medium")
   alarms_sns_topic_arn = var.db_alarms_sns_topic_arn
+
+  availability_zone = local.matomo_zone
+  multi_az          = false
 
   port = "3306"
 

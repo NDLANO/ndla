@@ -15,7 +15,7 @@ from typing import Optional, List
 # Useful for cronjobs, external helm charts and other stuff that does not need its own repository.
 class RepolessComponent:
     def __init__(self, name, dockerfile_path=None, build_context=None, get_deploy_options_function=None,
-                 namespace="default", pre_deploy_function=None):
+                 namespace="default", pre_deploy_function=None, helm=True):
         """get_deploy_options_function has to be a function which generates a list of options in a style of
            'a.key.we.want=thevaluewewant'. The function has to take exactly one argument (The environment name)."""
         self.name = name
@@ -24,6 +24,7 @@ class RepolessComponent:
         self.options_func = get_deploy_options_function
         self.namespace = namespace
         self.pre_deploy_function = pre_deploy_function
+        self.helm = helm
 
         if not self.dockerfile_path:
             self.should_build = False
@@ -65,7 +66,11 @@ def get_repoless_components():
         RepolessComponent("ndla-cert-manager", namespace="cert-manager"),
         RepolessComponent("ndla-ingress"),
         RepolessComponent("linkerd-dashboard-ingress", namespace="linkerd"),
-        RepolessComponent("bookstack")
+        RepolessComponent(
+            "matomo",
+            dockerfile_path=os.path.join(settings.config_path, "terraform", "scripts", "matomo"),
+            helm=False
+        )
     ]
 
 
@@ -92,6 +97,10 @@ class ComponentInfo(object):
 
     def __str__(self):
         return "{}:{}".format(self.component_name, self.tag)
+
+    def is_helm_component(self):
+        if self.repoless_component:
+            self.repoless_component
 
     @property
     def environment(self):
