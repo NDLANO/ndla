@@ -1,6 +1,6 @@
 // Gracefully drain nodes when workers receive spot termination warnings
 locals {
-  cluster_name        = "${var.env_name}-eks-cluster"
+  cluster_name        = "${var.env_name}-eks-cluster-new"
 }
 resource "helm_release" "spot-termination-handler" {
   name       = "node-termination-handler"
@@ -25,7 +25,7 @@ resource "helm_release" "cluster-autoscaler" {
   set {
     name  = "autoDiscovery.clusterName"
     #value = local.cluster_name-new
-    value = "${local.cluster_name}-new"
+    value = "${local.cluster_name}"
   }
 
   set {

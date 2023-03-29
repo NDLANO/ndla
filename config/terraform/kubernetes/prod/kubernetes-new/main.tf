@@ -1,3 +1,6 @@
+locals {
+  env_name = "prod"
+}
 module "kubernetes" {
   source     = "../../kubernetes"
   env_name   = local.env_name

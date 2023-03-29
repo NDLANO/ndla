@@ -190,7 +190,7 @@ EOF
 }
 
 module "cloudfront-distribution-fyr" {
-  source = "../../kubernetes/environment/cloudfront_distribution"
+  source = "../../../kubernetes/environment/cloudfront_distribution"
 
   domain_name     = "fyr.ndla.no"
   domain_endpoint = aws_s3_bucket.fyr-ndla-no.website_endpoint
@@ -230,7 +230,7 @@ EOF
 }
 
 module "cloudfront-distribution-deling" {
-  source = "../../kubernetes/environment/cloudfront_distribution"
+  source = "../../../kubernetes/environment/cloudfront_distribution"
 
   domain_name     = "deling.ndla.no"
   domain_endpoint = aws_s3_bucket.deling-ndla-no.website_endpoint
@@ -269,7 +269,7 @@ EOF
 }
 
 module "cloudfront-distribution-intranett" {
-  source = "../../kubernetes/environment/cloudfront_distribution"
+  source = "../../../kubernetes/environment/cloudfront_distribution"
 
   domain_name     = "i.ndla.no"
   domain_endpoint = aws_s3_bucket.intranett-ndla-no.website_endpoint
@@ -308,7 +308,7 @@ EOF
 }
 
 module "cloudfront-distribution-brukskvalitet" {
-  source = "../../kubernetes/environment/cloudfront_distribution"
+  source = "../../../kubernetes/environment/cloudfront_distribution"
 
   domain_name     = "brukskvalitet.ndla.no"
   domain_endpoint = aws_s3_bucket.brukskvalitet-ndla-no.website_endpoint
@@ -347,7 +347,7 @@ EOF
 }
 
 module "cloudfront-distribution-brukskvalitetsplattform" {
-  source = "../../kubernetes/environment/cloudfront_distribution"
+  source = "../../../kubernetes/environment/cloudfront_distribution"
 
   domain_name     = "brukskvalitetsplattform.ndla.no"
   domain_endpoint = aws_s3_bucket.brukskvalitetsplattform-ndla-no.website_endpoint
