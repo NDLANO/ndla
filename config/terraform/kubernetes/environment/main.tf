@@ -376,7 +376,14 @@ resource "aws_security_group" "worker_group_sg" {
     from_port = 0
     to_port   = 0
     protocol  = -1
+    description = ""
     self = true
+  }
+  ingress {
+    from_port = 443
+    to_port = 443
+    protocol = "TCP"
+    security_groups = [aws_security_group.node_group_sg.id]
   }
   egress {
     from_port = 0
