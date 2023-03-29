@@ -158,69 +158,6 @@ module "vpc" {
   }
 }
 
-#module "eks" {
-#  source  = "terraform-aws-modules/eks/aws"
-#  version = "17.18.0"
-#
-#  cluster_version = "1.22"
-#
-#  cluster_name    = local.cluster_name
-#  kubeconfig_name = var.env_name
-#  subnets         = concat(local.control_plane_private_subnets, local.control_plane_public_subnets)
-#  tags = {
-#    Environment                                       = var.env_name
-#    "k8s.io/cluster-autoscaler/enabled"               = "true"
-#    "k8s.io/cluster-autoscaler/${local.cluster_name}" = "enabled"
-#  }
-#  vpc_id = module.vpc.vpc_id
-#
-#  map_users    = local.map_users
-#  map_accounts = local.map_accounts
-#
-#  worker_groups = [
-#    {
-#      // On demand group in case spot group is too expensive
-#      name                  = "ondemandscalinggroup"
-#      instance_type         = var.instance_type_list[0]
-#      asg_desired_capacity  = var.min_worker_instances
-#      asg_max_size          = var.max_worker_instances
-#      asg_min_size          = 0
-#      autoscaling_enabled   = true
-#      protect_from_scale_in = true
-#      enable_monitoring     = false
-#      root_volume_size      = "20"
-#      key_name              = aws_key_pair.worker_node_key_pair.key_name
-#      subnets               = local.worker_private_subnets
-#      kubelet_extra_args = join(" ", [
-#        "--node-labels=node.kubernetes.io/worker=true",
-#        "--register-with-taints=node.kubernetes.io/worker=true:PreferNoSchedule,custom/worker-ready=true",
-#        var.additional_kubelet_extra_args
-#      ])
-#    }
-#  ]
-#
-#  worker_groups_launch_template = [
-#    {
-#      // Spot group, this should hopefully be the one that is used
-#      name                    = "spotscalinggroup"
-#      override_instance_types = var.instance_type_list
-#      asg_desired_capacity    = var.min_worker_instances
-#      asg_max_size            = var.max_worker_instances
-#      asg_min_size            = var.min_worker_instances
-#      autoscaling_enabled     = true
-#      protect_from_scale_in   = true
-#      enable_monitoring       = false
-#      root_volume_size        = "20"
-#      key_name                = aws_key_pair.worker_node_key_pair.key_name
-#      max_spot_price          = var.spot_price
-#      subnets                 = local.worker_private_subnets
-#      kubelet_extra_args = join(" ", [
-#        "--node-labels=node.kubernetes.io/lifecycle=spot,node.kubernetes.io/spot-worker=true,custom/worker-ready=true",
-#        var.additional_kubelet_extra_args
-#      ])
-#    }
-#  ]
-#} 
 
  module "eks_cluster" {
   source  = "terraform-aws-modules/eks/aws"
@@ -298,33 +235,6 @@ module "vpc" {
   }
 
 }
-
-#resource "aws_eks_addon" "kube-proxy-addon" {
-#  cluster_name  = local.cluster_name
-#  addon_name    = "kube-proxy"
-#  addon_version = "v1.21.14-eksbuild.2"
-#}
-#
-#resource "aws_eks_addon" "coredns-addon" {
-#  cluster_name      = local.cluster_name
-#  addon_name        = "coredns"
-#  resolve_conflicts = "OVERWRITE"
-#  addon_version     = "v1.8.4-eksbuild.1"
-#}
-#
-#resource "aws_eks_addon" "vpc-cni-addon" {
-#  cluster_name      = local.cluster_name
-#  addon_name        = "vpc-cni"
-#  addon_version     = "v1.11.2-eksbuild.1"
-#  resolve_conflicts = "OVERWRITE"
-#}
-#
-#resource "aws_eks_addon" "ebs-csi-driver-addon" {
-#  cluster_name      = local.cluster_name
-#  addon_name        = "aws-ebs-csi-driver"
-#  addon_version     = "v1.13.0-eksbuild.2"
-#  resolve_conflicts = "OVERWRITE"
-#}
 
 resource "aws_eks_addon" "kube-proxy-addon-new" {
   cluster_name  = "${local.cluster_name}-new"
