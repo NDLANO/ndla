@@ -5,8 +5,7 @@ module "matomo" {
   env_name = var.env_name
 
   db_alarms_sns_topic_arn         = module.rds_cloudwatch_sns_alarm.sns_topic_arn
-  db_eks_worker_security_group_id = [module.eks.worker_security_group_id, aws_security_group.worker_group_sg.id]
-  #db_eks_worker_security_group_id = [aws_security_group.worker_group_sg.id]
+  db_eks_worker_security_group_id = [aws_security_group.worker_group_sg.id]
   db_vpc_private_subnets          = module.vpc.private_subnets
 }
 
