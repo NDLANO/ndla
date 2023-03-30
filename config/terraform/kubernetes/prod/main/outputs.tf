@@ -19,10 +19,6 @@ output "database-details" {
   sensitive = true
   value = module.prod.database-details
 }
-output "kubernetes_provider_info" { 
-  sensitive = true
-  value = module.prod.kubernetes_provider_info
-}
 
 output "kubernetes_provider_info_cluster" { 
   sensitive = true
