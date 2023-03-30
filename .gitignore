@@ -70,3 +70,4 @@ config/terraform/environment/.terraform
 /config/terraform/kubernetes/staging/kubernetes-new/secrets.tf
 /config/terraform/kubernetes/prod/kubernetes-new/secrets.tf
 /config/terraform/kubernetes/prod/kubernetes/secrets.tf
+/config/terraform/kubernetes/staging/kubernetes/secrets.tf
