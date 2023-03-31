@@ -73,16 +73,6 @@ locals {
 
   ]
 
-  kms_list = [
-    "arn:aws:iam::784120951859:user/jonnat",
-    "arn:aws:iam::784120951859:user/gv",
-    "arn:aws:iam::784120951859:user/travisci-release",
-    "arn:aws:iam::784120951859:user/bartra",
-    "arn:aws:iam::784120951859:user/joncar",
-    "arn:aws:iam::784120951859:user/katrinewist",
-    "arn:aws:iam::784120951859:user/mapoken",
-    "arn:aws:iam::784120951859:user/evejoh"
-    ]
 
   # Additional AWS account numbers to add to the aws-auth configmap.
   map_accounts = [
@@ -173,8 +163,6 @@ module "vpc" {
     "k8s.io/cluster-autoscaler/${local.cluster_name}-new" = "enabled"
   }
   vpc_id = module.vpc.vpc_id
-
-  #kms_key_owners = local.kms_list
 
   create_kms_key = false
   cluster_encryption_config = {}
@@ -267,13 +255,6 @@ resource "aws_eks_addon" "ebs-csi-driver-addon-new" {
 resource "aws_security_group" "worker_group_sg" {
   vpc_id      = module.vpc.vpc_id
   
-  // TODO: If cluster cant connect to LB we might need this rule connected to ELB SG
-  /*ingress {
-    from_port = 0
-    to_port   = 0
-    protocol  = -1
-    security_groups = ELB sg
-  }   */
   ingress {
     from_port = 0
     to_port   = 0

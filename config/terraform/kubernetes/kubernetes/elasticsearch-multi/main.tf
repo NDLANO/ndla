@@ -56,9 +56,6 @@ locals {
   }
 }
 
-variable eck_status {
-}
-
 resource "kubernetes_manifest" "elasticsearch-resource" {
   count = var.eck_status ? 1 : 0
   manifest = {

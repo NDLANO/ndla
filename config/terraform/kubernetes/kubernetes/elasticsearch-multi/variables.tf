@@ -43,3 +43,8 @@ variable "resources" {
     limits = null
   }
 }
+
+variable eck_status {
+  description = "Are the elasticsearch resources required installed"
+  type = bool
+}
