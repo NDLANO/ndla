@@ -4,12 +4,12 @@ module "database_alarm_slack_notifier" {
   name        = "DatabaseAlarmSlackNotifier-k8s"
   env_name    = var.env_name
   description = "A function that relays RDS cloudwatch alarms to a slack channel"
-  filepath    = "../../scripts/cloudwatch_rds_alarm.zip"
+  filepath    = "../../../scripts/cloudwatch_rds_alarm.zip"
   entry_point = "rds_alarm_service.lambda_handler"
   runtime     = "python3.8"
 
   environment_vars = {
-    SLACK_TOKEN      = file("${path.module}/knowit-slack-token.txt")
+    SLACK_TOKEN      = chomp(file("${path.module}/knowit-slack-token.txt"))
     NDLA_ENVIRONMENT = var.env_name
   }
 }

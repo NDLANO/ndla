@@ -51,23 +51,6 @@ output "cluster_name" {
   value       = local.cluster_name
 }
 
-output "helm_repositories" {
-  value = local.helm_repositories
-}
-
-# All elasticsearch endpoints must be added to this map in order for kubernetes configmaps to be automatically generated
-output "elasticsearch_hostnames" {
-  value = {
-    "article-api"      = module.article-api-multi-elasticsearch.endpoint
-    "audio-api"        = module.audio-api-multi-elasticsearch.endpoint
-    "concept-api"      = module.concept-api-multi-elasticsearch.endpoint
-    "draft-api"        = module.draft-api-multi-elasticsearch.endpoint
-    "image-api"        = module.image-api-multi-elasticsearch.endpoint
-    "learningpath-api" = module.learningpath-api-multi-elasticsearch.endpoint
-    "search-api"       = module.search-api-multi-elasticsearch.endpoint
-  }
-}
-
 # All database configurations must be added to this map in order for kubernetes secrets to be automatically generated
 output "postgres_configs" {
   sensitive = true
@@ -89,15 +72,32 @@ output "api_gateway_redis_host" {
   value       = aws_elasticache_cluster.api_gateway_redis.cache_nodes[0].address
 }
 
-output "kubernetes_provider_info" {
+
+output "kubernetes_provider_info_cluster" {
   description = "Info to use with kubernetes providers"
   value = {
-    config_path            = "kubeconfig_${var.env_name}-eks-cluster"
+    config_path            = "kubeconfig_${var.env_name}-eks-cluster-new"
     config_context         = var.env_name
-    host                   = data.aws_eks_cluster.cluster.endpoint
-    cluster_ca_certificate = base64decode(data.aws_eks_cluster.cluster.certificate_authority.0.data)
-    token                  = data.aws_eks_cluster_auth.cluster.token
+    host                   = data.aws_eks_cluster.cluster_new.endpoint
+    cluster_ca_certificate = base64decode(data.aws_eks_cluster.cluster_new.certificate_authority.0.data)
+    token                  = data.aws_eks_cluster_auth.cluster_new.token
   }
 
 }
 
+output "redis_cache_address" {
+  description = "Output of the redis_cache node address"
+  value = aws_elasticache_cluster.backend-redis.cache_nodes[0].address
+}
+
+output "redis_cache_port" {
+  description = "Output of the redis_cache node port"
+  value = aws_elasticache_cluster.backend-redis.cache_nodes[0].port
+}
+output "matomo-persistent-volume_id" { 
+  value = try(module.matomo[0].matomo-persistent-volume_id, {})
+}
+output "database-details" { 
+  value = try(module.matomo[0].database-details, {})
+}
+output "eks_role_name" { value = module.eks_cluster.cluster_iam_role_arn}

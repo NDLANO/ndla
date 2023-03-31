@@ -9,7 +9,7 @@ variable "env_name" {
 }
 
 variable "security_group_id" {
-  type        = string
+  type        = list(string)
   description = "The id of the security group ids to associate"
 }
 
@@ -136,4 +136,10 @@ variable "port" {
   type        = string
   default     = "5432"
   description = "Port for db to listen on"
+}
+
+variable "performance_insights" {
+  type    = bool
+  default = true
+  description = "Whether we turn on performance_insight on the database"
 }

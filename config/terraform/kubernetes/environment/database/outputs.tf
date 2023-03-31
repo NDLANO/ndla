@@ -7,6 +7,7 @@ output "database-details" {
     "port"     = module.db.db_instance_port,
     "database" = module.db.db_instance_name,
     "schema"   = replace(var.name, "-", "_")
+    "user_password" = random_password.database-userpassword.result
   }
 }
 
