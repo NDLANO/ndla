@@ -14,6 +14,9 @@ module "matomo-mysql" {
   instance_class       = lookup(var.db_components, "matomo_instance_type", "db.t3.medium")
   alarms_sns_topic_arn = var.db_alarms_sns_topic_arn
 
+  availability_zone = local.matomo_zone
+  multi_az          = false
+
   port = "3306"
 
   engine               = "mysql"

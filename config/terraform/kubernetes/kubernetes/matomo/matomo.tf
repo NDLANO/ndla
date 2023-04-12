@@ -1,6 +1,18 @@
 locals {
   matomo_namespace = "default"
   matomo_zone      = "eu-west-1a"
+  matomo_persistent_volume_id = data.terraform_remote_state.matomo.outputs.matomo-persistent-volume_id
+
+  matomo_database = {
+    host = data.terraform_remote_state.matomo.outputs.database-details["host"]
+    adapter = "mysql"
+    tables_prefix = "matomo_"
+    username = data.terraform_remote_state.matomo.outputs.database-details["user"]
+    password = data.terraform_remote_state.matomo.outputs.database-details["password"]
+    dbname = data.terraform_remote_state.matomo.outputs.database-details["database"]
+  }
+  matomo_docker_tag   = "d5194cd"
+  matomo_docker_image = "950645517739.dkr.ecr.eu-central-1.amazonaws.com/ndla/matomo"
 }
 
 resource "kubernetes_config_map" "matomo-configmap" {
@@ -27,6 +39,11 @@ resource "kubernetes_deployment" "matomo-deployment" {
   }
   spec {
     replicas = 1
+
+    strategy {
+      type = "Recreate"
+    }
+
     selector {
       match_labels = {
         app = "matomo"
@@ -81,7 +98,7 @@ resource "kubernetes_deployment" "matomo-deployment" {
 
         container {
           name              = "matomo"
-          image             = "matomo:4.13-fpm-alpine"
+          image             = "${local.matomo_docker_image}:${local.matomo_docker_tag}"
           image_pull_policy = "IfNotPresent"
 
           port {
@@ -97,27 +114,27 @@ resource "kubernetes_deployment" "matomo-deployment" {
 
           env {
             name  = "MATOMO_DATABASE_HOST"
-            value = data.terraform_remote_state.matomo.outputs.database-details["host"]
+            value = local.matomo_database.host
           }
           env {
             name  = "MATOMO_DATABASE_ADAPTER"
-            value = "mysql"
+            value = local.matomo_database.adapter
           }
           env {
             name  = "MATOMO_DATABASE_TABLES_PREFIX"
-            value = "matomo_"
+            value = local.matomo_database.tables_prefix
           }
           env {
             name  = "MATOMO_DATABASE_USERNAME"
-            value = data.terraform_remote_state.matomo.outputs.database-details["user"]
+            value = local.matomo_database.username
           }
           env {
             name  = "MATOMO_DATABASE_PASSWORD"
-            value = data.terraform_remote_state.matomo.outputs.database-details["password"]
+            value = local.matomo_database.password
           }
           env {
             name  = "MATOMO_DATABASE_DBNAME"
-            value = data.terraform_remote_state.matomo.outputs.database-details["database"]
+            value = local.matomo_database.dbname
           }
         }
 
@@ -131,8 +148,7 @@ resource "kubernetes_deployment" "matomo-deployment" {
         volume {
           name = "html-vol"
           aws_elastic_block_store {
-            volume_id = data.terraform_remote_state.matomo.outputs.matomo-persistent-volume_id
-            fs_type   = "ext4"
+            volume_id = local.matomo_persistent_volume_id
           }
         }
       }

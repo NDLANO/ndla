@@ -79,5 +79,4 @@ variable "enable_linkerd" {
 variable "enable_matomo" {
   description = "Whether to deploy matomo analytics in environment or not"
   type        = bool
-  default     = false
 }
