@@ -1,8 +1,6 @@
 locals {
   matomo_namespace = "default"
   matomo_zone      = "eu-west-1a"
-  migrated_envs    = ["test"]
-  is_migrated      = contains(local.migrated_envs, var.env_name)
 }
 
 module "matomo-mysql" {
