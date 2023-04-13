@@ -64,7 +64,6 @@ config/terraform/environment/.terraform
 /config/terraform/kubernetes/environment/worker_private_key
 /config/terraform/kubernetes/test/main/ndla-terraform-private-key.pem
 /config/terraform/kubernetes/test/main/github-actions-secrets.tf
-/config/terraform/kubernetes/test/kubernetes-new/secrets.tf
 /config/secrets/graphql-api.secrets.yml
 .decrypted_version
 /config/terraform/kubernetes/prod/kubernetes/secrets.tf
