@@ -1,15 +1,13 @@
 import json
 import subprocess
-import os
 
 from . import terraform_utils
-from .ndla_utils import cd, warning_message
+from .ndla_utils import cd
 from .ndla_boto3 import AWSClient
-from typing import Optional, Dict, Any
 
 
 class TerraformOutput(object):
-    env: Optional[str] = None
+    env: str | None = None
     _all_cached = None
 
     def __init__(self, env: str):

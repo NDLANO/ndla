@@ -16,11 +16,6 @@ class DbLockCommand(MigrateCommand):
     def start(self):
         self.env = self.args.environment
 
-        self.execute_lock()
-
-        return 0
-
-    def execute_lock(self):
         if self.env == settings.local_environment:
             fail_with_message("Locking database for local environment is not supported...")
         components_to_lock = list(filter(lambda x: x in get_all_local_components(), self.args.component))
@@ -35,13 +30,15 @@ class DbLockCommand(MigrateCommand):
                 for component_to_lock_for in components_to_lock:
                     db_secrets = self.db_secrets.get(component_to_lock_for)
                     with DbTunnel(self.env, component_to_lock_for, db_secrets) as tunnel:
-                        db_schema_lock(tunnel.local_bind_address,
-                                       tunnel.local_bind_port,
-                                       db_secrets['database'],
-                                       db_secrets['schema'],
-                                       db_secrets['master_username'],
-                                       db_secrets['master_password'],
-                                       db_secrets['api_username'])
+                        db_schema_lock(
+                            tunnel.local_bind_address,
+                            tunnel.local_bind_port,
+                            db_secrets['database'],
+                            db_secrets['schema'],
+                            db_secrets['master_username'],
+                            db_secrets['master_password'],
+                            db_secrets['api_username']
+                        )
 
                 # Wait for a keypress if unlocking as well
                 if will_unlock:
@@ -51,13 +48,16 @@ class DbLockCommand(MigrateCommand):
                 for component_to_unlock_for in components_to_lock:
                     db_secrets = self.db_secrets.get(component_to_unlock_for)
                     with DbTunnel(self.env, component_to_unlock_for, db_secrets) as tunnel:
-                        db_schema_unlock(tunnel.local_bind_address,
-                                         tunnel.local_bind_port,
-                                         db_secrets['database'],
-                                         db_secrets['schema'],
-                                         db_secrets['master_username'],
-                                         db_secrets['master_password'],
-                                         db_secrets['api_username'])
+                        db_schema_unlock(
+                            tunnel.local_bind_address,
+                            tunnel.local_bind_port,
+                            db_secrets['database'],
+                            db_secrets['schema'],
+                            db_secrets['master_username'],
+                            db_secrets['master_password'],
+                            db_secrets['api_username']
+                        )
+        return 0
 
     def __get_db_secrets(self, components):
         d = {}

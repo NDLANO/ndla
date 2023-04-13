@@ -8,6 +8,7 @@
 **/.cache
 **/*.tfstate.backup
 **/.terraform
+**/.mypy_cache/
 /general_environment/blackbox-test.txt
 /general_environment/NDLA_ROOT.pem
 /environments
