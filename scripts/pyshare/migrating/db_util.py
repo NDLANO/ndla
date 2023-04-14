@@ -1,3 +1,5 @@
+import re
+
 from typing import Any, Tuple, List, Dict, Set
 
 import psycopg2
@@ -23,6 +25,23 @@ def get_sequences_in_schema(cursor: Any, schema: str) -> List[str]:
     cursor.execute("select sequencename from pg_sequences where schemaname=%s", [schema])
     fetched = list(map(lambda x: x[0], cursor.fetchall()))
     return fetched
+
+
+def get_schemas_in_database(host, port, db, schema, username, password) -> list[str]:
+    if schema != 'taxonomy_api':
+        return [schema]
+
+    con, cur = get_db_connection(host, port, db, username, password)
+    cur.execute("SELECT schema_name from information_schema.schemata;")
+
+    schemas = []
+    for s in cur.fetchall():
+        value = s[0]
+        is_related_schema = value.startswith(schema)
+        is_backup_schema = re.search(fr"{schema}(.*)_backup(.*)", value)
+        if is_related_schema and not is_backup_schema:
+            schemas.append(s[0])
+    return schemas
 
 
 def lock_sequence(db_cursor: Any, schema: str, sequence: str, master_user: str) -> None:
@@ -69,29 +88,50 @@ def unlock_table(db_cursor: Any, schema: str, table: str, api_user: str) -> None
     db_cursor.execute(sql)
 
 
-def db_schema_lock(host: str, port: str, db_name: str, db_schema: str, db_master_user: str, db_master_pass: str,
-                   api_user: str) -> None:
-    info_message(f"Locking tables in schema '{db_schema}'", bold=True)
+def db_schema_lock(
+        host: str,
+        port: str,
+        db_name: str,
+        db_schema: str,
+        db_master_user: str,
+        db_master_pass: str,
+        api_user: str
+) -> None:
+    info_message(f"Locking tables in database {db_name}", bold=True)
     conn, cur = get_db_connection(host, port, db_name, db_master_user, db_master_pass)
 
-    for table, _ in get_tables_and_owner_in_schema(cur, db_schema):
-        lock_table(cur, db_schema, table, db_master_user, api_user)
+    db_schemas = get_schemas_in_database(host, port, db_name, db_schema, db_master_user, db_master_pass)
 
-    for sequence in get_sequences_in_schema(cur, db_schema):
-        lock_sequence(cur, db_schema, sequence, db_master_user)
+    for schema in db_schemas:
+        for table, _ in get_tables_and_owner_in_schema(cur, schema):
+            lock_table(cur, schema, table, db_master_user, api_user)
+
+        for sequence in get_sequences_in_schema(cur, schema):
+            lock_sequence(cur, schema, sequence, db_master_user)
+
     conn.commit()
 
 
-def db_schema_unlock(host: str, port: str, db_name: str, db_schema: str, db_master_user: str, db_master_pass: str,
-                     api_user: str):
-    info_message(f"Unlocking tables in schema '{db_schema}'", bold=True)
+def db_schema_unlock(
+        host: str,
+        port: str,
+        db_name: str,
+        db_schema: str,
+        db_master_user: str,
+        db_master_pass: str,
+        api_user: str
+):
+    info_message(f"Unlocking tables in database {db_name}", bold=True)
     conn, cur = get_db_connection(host, port, db_name, db_master_user, db_master_pass)
 
-    for table, _ in get_tables_and_owner_in_schema(cur, db_schema):
-        unlock_table(cur, db_schema, table, api_user)
+    db_schemas = get_schemas_in_database(host, port, db_name, db_schema, db_master_user, db_master_pass)
 
-    for sequence in get_sequences_in_schema(cur, db_schema):
-        unlock_sequence(cur, db_schema, sequence, api_user)
+    for schema in db_schemas:
+        for table, _ in get_tables_and_owner_in_schema(cur, schema):
+            unlock_table(cur, schema, table, api_user)
+
+        for sequence in get_sequences_in_schema(cur, schema):
+            unlock_sequence(cur, schema, sequence, api_user)
 
     conn.commit()
 
@@ -143,4 +183,3 @@ def _get_db_secrets(components, env):
         for c in components:
             d[c] = _get_component_db_secrets(env, c)
     return d
-

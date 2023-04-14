@@ -4,13 +4,9 @@ import subprocess
 import tempfile
 import time
 from shutil import which
-from typing import List, Dict
-
-from termcolor import colored
-
 from .MigrateCommand import MigrateCommand
 from .db_restore import RestoreDB
-from .db_util import get_db_connection, _get_owners_in_schema, _get_db_secrets
+from .db_util import _get_owners_in_schema, _get_db_secrets, get_schemas_in_database
 from .. import ndla_settings as settings
 from ..ndla_utils import cd
 from ..ndla_utils import get_all_local_components, milestone_message, warning_message, info_message, confirm, \
@@ -30,25 +26,10 @@ class MigrateDB(MigrateCommand):
     to_db_secrets = {}
     dumps_to_restore = []
 
-    def get_schemas(self, host, port, db, schema, username, password) -> List[str]:
-        if schema != 'taxonomy_api':
-            return [schema]
-
-        con, cur = get_db_connection(host, port, db, username, password)
-        cur.execute("SELECT schema_name from information_schema.schemata;")
-
-        schemas = []
-
-        for s in cur.fetchall():
-            if s[0].startswith(schema) and not s[0].startswith(f'{schema}_backup'):
-                schemas.append(s[0])
-
-        return schemas
-
     def dump_db(self, host, port, db, schema, username, password):
         milestone_message(f"Starting dump of {schema}@{db} - {host}:{port}")
 
-        schemas = self.get_schemas(host, port, db, schema, username, password)
+        schemas = get_schemas_in_database(host, port, db, schema, username, password)
         schema_string = " ".join([f"-n {s}" for s in schemas])
 
         os.environ["PGPASSWORD"] = password
@@ -62,102 +43,6 @@ class MigrateDB(MigrateCommand):
             popen.wait()
             f.flush()
         return filename
-
-    def __get_schemas_to_delete(self, backup_schemas: List[str], keep: int) -> List[str]:
-        backups: Dict[int, List[str]] = {}
-        for bschema in backup_schemas:
-            if len(bschema) > 0:
-                ts = int(bschema.split('_')[-1])
-                backups[ts] = backups.get(ts, []) + [bschema]
-
-        keys_to_keep = list(backups.keys())
-        keys_to_keep.sort()
-        keys_to_delete = keys_to_keep[:-keep]
-        schemas_to_delete = []
-        for s in keys_to_delete:
-            schemas_to_delete.extend(backups.get(s, []))
-        return schemas_to_delete
-
-    def delete_old_backups(self, cursor, schema, keep=2):
-        cursor.execute(
-            "SELECT schema_name from information_schema.schemata where schema_name like '{}%_backup_%';".format(schema))
-        backup_schemas = [x[0] for x in cursor.fetchall()]
-        schemas_to_delete = self.__get_schemas_to_delete(backup_schemas, keep)
-
-        if len(schemas_to_delete) < 1:
-            return
-
-        if not self.args.yes:
-            info_message(f"Found {len(backup_schemas)} backup-schemas (RED to be deleted):")
-            for s in backup_schemas:
-                color = "green" if s not in schemas_to_delete else "red"
-                print(colored(f"\t'{s}'", color))
-
-            if not confirm(f"Would you like to delete all the red backups in the list?", default=True):
-                warning_message("Backups will be left alone.")
-                return
-
-        for to_delete in schemas_to_delete:
-            info_message(f"Deleting old schema backup: {to_delete}")
-            cursor.execute(f"DROP SCHEMA IF EXISTS {to_delete} CASCADE")
-
-    def __rename_conflicting_tables(self, con, cur, db, schema):
-        cur.execute("""
-            SELECT schema_name
-            FROM information_schema.schemata
-            WHERE schema_name = '{}'
-            OR (schema_name like '{}_%' AND schema_name not like '{}%_backup%');
-            """.format(schema, schema, schema))
-        conflict_schemas = cur.fetchall()
-
-        backup_time = int(time.time())
-
-        for conflict_schema_tuple in conflict_schemas:
-            conflict_schema = conflict_schema_tuple[0]
-            warning_message(f"Found {conflict_schema} in database '{db}' already.")
-            if not self.args.yes:
-                if not confirm("Would you like to rename existing schema and proceed with restore?", default=False):
-                    fail_with_message("Quitting...")
-
-            new_schema_name = f"{conflict_schema}_backup_{backup_time}"
-            info_message(f"Renaming old schema '{conflict_schema}' to '{new_schema_name}")
-            cur.execute(f"ALTER SCHEMA {conflict_schema} RENAME TO {new_schema_name};")
-            con.commit()
-
-    def restore_db(self, host, port, db, schema, username, password, dump_path, api_user):
-        con, cur = get_db_connection(host, port, db, username, password)
-        self.__rename_conflicting_tables(con, cur, db, schema)
-
-        milestone_message(f"Starting restore of dump '{dump_path}' to database '{db}' in '{host}:{port}'")
-        os.environ['PGPASSWORD'] = password
-
-        cmd = "pg_restore --no-password --host {host} --username {username} --dbname {db_name} --port {port} --no-acl --no-owner {dump_filename}".format(
-            host=host,
-            username=username,
-            db_name=db,
-            port=port,
-            dump_filename=dump_path
-        )
-
-        popen = subprocess.Popen(cmd, shell=True)
-        popen.wait()
-
-        exit_code = popen.returncode
-
-        if exit_code == 0:
-            milestone_message(f"Sucessfully restored schema '{schema}' to database '{db}'!")
-        else:
-            warning_message(f"pg_restore exited with a non-zero exit code({exit_code}). \n"
-                            f"This is *probably* harmless, but please look at the above output and the database before moving on.")
-
-        cur.execute(
-            "GRANT USAGE ON SCHEMA {schema_name} TO {user_name};".format(schema_name=schema, user_name=api_user))
-        cur.execute(
-            "GRANT CREATE ON SCHEMA {schema_name} to {user_name};".format(schema_name=schema, user_name=api_user))
-
-        self.delete_old_backups(cur, schema)
-
-        con.commit()
 
     @staticmethod
     def __user_to_dump_with(host, port, db, schema, master_user, master_password, *other_credentials):

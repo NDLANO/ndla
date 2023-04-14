@@ -100,7 +100,8 @@ class ComponentInfo(object):
 
     def is_helm_component(self):
         if self.repoless_component:
-            self.repoless_component
+            return self.repoless_component.helm
+        return True
 
     @property
     def environment(self):
