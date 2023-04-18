@@ -27,3 +27,9 @@ variable "crd_applied" {
   description = "Whether the CRD's from the helm charts has been applied or not"
   default = true
 }
+
+variable "enable_nodebb" {
+  description = "Whether nodebb should be installed or not"
+  type = bool
+  default = true
+}
