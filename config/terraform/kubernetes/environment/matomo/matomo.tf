@@ -1,6 +1,6 @@
 locals {
   matomo_namespace = "default"
-  matomo_zone      = "eu-west-1a"
+  matomo_zone      = "eu-west-1c"
 }
 
 module "matomo-mysql" {
@@ -28,7 +28,7 @@ module "matomo-mysql" {
 
 resource "aws_ebs_volume" "matomo-persistent-volume" {
   tags = {
-    Name = "${var.env_name}-matomo-persistent-volume"
+    Name = "${var.env_name}-matomo-ebs-volume"
   }
   type                 = "gp3"
   size                 = 30

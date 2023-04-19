@@ -22,4 +22,5 @@ module "kubernetes" {
     proxy             = { min = 6, max = 30 }
     search-api        = { min = 6 }
   }
+  enable_matomo = true
 }

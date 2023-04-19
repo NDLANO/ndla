@@ -19,7 +19,12 @@ output "database-details" {
   value = module.prod.database-details
 }
 
-output "kubernetes_provider_info_cluster" { 
+output "kubernetes_provider_info_cluster" {
   sensitive = true
   value = module.prod.kubernetes_provider_info_cluster
+}
+output "eks_role_name" { value = module.prod.eks_role_name}
+output "bookstack-data" {
+  sensitive = true
+  value = module.prod.bookstack-data
 }

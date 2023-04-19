@@ -1,6 +1,6 @@
 locals {
   matomo_namespace = "default"
-  matomo_zone      = "eu-west-1a"
+  matomo_zone      = "eu-west-1c"
   matomo_persistent_volume_id = data.terraform_remote_state.matomo.outputs.matomo-persistent-volume_id
 
   matomo_database = {
