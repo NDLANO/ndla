@@ -2,6 +2,16 @@ locals {
   nodebb_namespace = "default"
 }
 
+data "terraform_remote_state" "environment_nodebb" {
+  backend = "s3"
+
+  config = {
+    bucket  = "terraform-state-files.ndla"
+    key     = "kubernetes/${var.env_name}-environment.tfstate"
+    region  = "eu-central-1"
+  }
+}
+
 resource "kubernetes_deployment" "nodebb" {
   metadata {
     name = "nodebb"
@@ -22,10 +32,11 @@ resource "kubernetes_deployment" "nodebb" {
       spec {
         container {
           name  = "nodebb"
-          image = "nodebb/docker:2.8" # Replace with your desired NodeBB image
+          image = "ghcr.io/nodebb/nodebb" # Replace with your desired NodeBB image
           #env {
           #  name  = "DATABASE_URL"
-          #  value = "postgresql://nodebb:password@nodebb-database:5432/nodebb" # Replace with your PostgreSQL connection string
+          #  value = data.terraform_remote_state.environment_nodebb.outputs.postgres_configs["nodebb"].host
+          #  #value = join("", slice(split(":", data.terraform_remote_state.environment_nodebb.outputs.postgres_configs[nodebb].host), 0, 1)) # Replace with your PostgreSQL connection string
           #}
           #env {
           #  name  = "REDIS_URL"
@@ -33,7 +44,7 @@ resource "kubernetes_deployment" "nodebb" {
           #}
           #env {
           #  name  = "S3_ENDPOINT"
-          #  value = "s3.us-west-2.amazonaws.com" # Replace with your desired S3 endpoint
+          #  value = "http://nodebb-uploads.${var.env_name}.ndla.no.s3-website-eu-west-1.amazonaws.com" # Replace with your desired S3 endpoint
           #}
           #env {
           #  name  = "S3_BUCKET"
@@ -61,7 +72,7 @@ resource "kubernetes_service" "nodebb-service" {
     type = "ClusterIP"
     port {
       port        = 80
-      target_port = "http"
+      target_port = 4567
       protocol    = "TCP"
       name        = "http"
     }

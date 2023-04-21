@@ -64,6 +64,7 @@ output "postgres_configs" {
     "image-api"        = module.image-api-postgres.database-details
     "learningpath-api" = module.learningpath-api-postgres.database-details
     "taxonomy-api"     = module.taxonomy-api-postgres.database-details
+    "nodebb"           = module.nodebb-postgres.database-details
   }
 }
 
