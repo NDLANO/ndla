@@ -102,3 +102,11 @@ output "database-details" {
   value = try(module.matomo[0].database-details, {})
 }
 output "eks_role_name" { value = module.eks_cluster.cluster_iam_role_arn}
+
+output "nodebb-data" {
+  sensitive =  true
+  value = {
+    nodebb_availability_zone = local.nodebb_availability_zone
+    nodebb_persistent_volume = aws_ebs_volume.nodebb-persistent-volume.id
+  }
+}

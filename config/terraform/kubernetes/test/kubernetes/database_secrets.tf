@@ -9,7 +9,8 @@ variable "databases" {
     "frontpage-api",
     "image-api",
     "learningpath-api",
-    "taxonomy-api"
+    "taxonomy-api",
+    "nodebb"
   ]
 }
 
