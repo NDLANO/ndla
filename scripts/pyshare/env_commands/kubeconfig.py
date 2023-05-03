@@ -60,7 +60,7 @@ class KubeConfig(EnvCommand):
         # NOTE: A slightly more robust approach could be to either query the
         #       aws api, or terraform state to extract the cluster-name
         #       but this is the fastest :^)
-        eks_cluster_name = f"{env}-eks-cluster"
+        eks_cluster_name = f"{env}-eks-cluster-new"
 
         subprocess.call(
             [
