@@ -10,3 +10,7 @@ output "matomo-persistent-volume_id" {
 output "database-details" {
   value = module.matomo-mysql.database-details
 }
+
+output "metabase-database-details" {
+  value = module.metabase-postgres.database-details
+}

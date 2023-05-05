@@ -40,5 +40,5 @@ module "test" {
   max_worker_instances          = local.max_worker_instances
   min_worker_instances          = local.min_worker_instances
 
-  enable_matomo     = false
+  enable_matomo     = true
 }

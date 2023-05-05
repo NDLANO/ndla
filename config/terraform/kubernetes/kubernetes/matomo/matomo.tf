@@ -1,18 +1,25 @@
 locals {
   matomo_namespace = "default"
   matomo_zone      = "eu-west-1c"
-  matomo_persistent_volume_id = data.terraform_remote_state.matomo.outputs.matomo-persistent-volume_id
+  matomo_persistent_volume_id = data.terraform_remote_state.matomo.outputs.matomo.persistent-volume-id
 
+  matomo_database_details = data.terraform_remote_state.matomo.outputs.matomo.matomo-database-details
   matomo_database = {
-    host = data.terraform_remote_state.matomo.outputs.database-details["host"]
+    host = local.matomo_database_details["host"]
     adapter = "mysql"
     tables_prefix = "matomo_"
-    username = data.terraform_remote_state.matomo.outputs.database-details["user"]
-    password = data.terraform_remote_state.matomo.outputs.database-details["password"]
-    dbname = data.terraform_remote_state.matomo.outputs.database-details["database"]
+    username = local.matomo_database_details["user"]
+    password = local.matomo_database_details["password"]
+    dbname = local.matomo_database_details["database"]
   }
+
   matomo_docker_tag   = "d5194cd"
   matomo_docker_image = "950645517739.dkr.ecr.eu-central-1.amazonaws.com/ndla/matomo"
+
+  metabase_details = data.terraform_remote_state.matomo.outputs.matomo.metabase-database-details
+  metabase_database = {
+
+  }
 }
 
 resource "kubernetes_config_map" "matomo-configmap" {

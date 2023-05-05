@@ -13,11 +13,9 @@ output "audio-api-s3-bucket-name" { value = module.staging.audio-api-s3-bucket-n
 output "image-api-s3-bucket-name" { value = module.staging.image-api-s3-bucket-name }
 output "redis_cache_port" { value = module.staging.redis_cache_port }
 output "redis_cache_address" { value = module.staging.redis_cache_address }
-output "matomo-persistent-volume_id" { value = module.staging.matomo-persistent-volume_id}
-
-output "database-details" {
+output "matomo" {
   sensitive = true
-  value = module.staging.database-details
+  value = module.staging.matomo
 }
 
 output "kubernetes_provider_info_cluster" { 

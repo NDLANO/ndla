@@ -12,12 +12,10 @@ output "audio-api-s3-bucket-name" { value = module.test.audio-api-s3-bucket-name
 output "image-api-s3-bucket-name" { value = module.test.image-api-s3-bucket-name }
 output "redis_cache_port" { value = module.test.redis_cache_port }
 output "redis_cache_address" { value = module.test.redis_cache_address }
-output "matomo-persistent-volume_id" { value = module.test.matomo-persistent-volume_id}
-output "database-details" {
+output "matomo" {
   sensitive = true
-  value = module.test.database-details
+  value = module.test.matomo
 }
-
 output "kubernetes_provider_info_cluster" {
   sensitive = true
   value = module.test.kubernetes_provider_info_cluster
