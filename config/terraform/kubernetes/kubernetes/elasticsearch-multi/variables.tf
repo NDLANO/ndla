@@ -44,7 +44,7 @@ variable "resources" {
   }
 }
 
-variable eck_status {
+variable "eck_status" {
   description = "Are the elasticsearch resources required installed"
-  type = bool
+  type        = bool
 }

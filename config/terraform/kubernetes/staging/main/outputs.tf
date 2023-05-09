@@ -15,13 +15,13 @@ output "redis_cache_port" { value = module.staging.redis_cache_port }
 output "redis_cache_address" { value = module.staging.redis_cache_address }
 output "matomo" {
   sensitive = true
-  value = module.staging.matomo
+  value     = module.staging.matomo
 }
 
-output "kubernetes_provider_info_cluster" { 
+output "kubernetes_provider_info_cluster" {
   sensitive = true
-  value = module.staging.kubernetes_provider_info_cluster
+  value     = module.staging.kubernetes_provider_info_cluster
 }
 
-output "eks_role_name" { value = module.staging.eks_role_name}
+output "eks_role_name" { value = module.staging.eks_role_name }
 output "bookstack-data" { value = module.staging.bookstack-data }

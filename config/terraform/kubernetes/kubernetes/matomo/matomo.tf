@@ -1,16 +1,16 @@
 locals {
-  matomo_namespace = "default"
-  matomo_zone      = "eu-west-1c"
+  matomo_namespace            = "default"
+  matomo_zone                 = "eu-west-1c"
   matomo_persistent_volume_id = data.terraform_remote_state.matomo.outputs.matomo.persistent-volume-id
 
   matomo_database_details = data.terraform_remote_state.matomo.outputs.matomo.matomo-database-details
   matomo_database = {
-    host = local.matomo_database_details["host"]
-    adapter = "mysql"
+    host          = local.matomo_database_details["host"]
+    adapter       = "mysql"
     tables_prefix = "matomo_"
-    username = local.matomo_database_details["user"]
-    password = local.matomo_database_details["password"]
-    dbname = local.matomo_database_details["database"]
+    username      = local.matomo_database_details["user"]
+    password      = local.matomo_database_details["password"]
+    dbname        = local.matomo_database_details["database"]
   }
 
   matomo_docker_tag   = "d5194cd"
@@ -21,11 +21,11 @@ locals {
 
   metabase_details = data.terraform_remote_state.matomo.outputs.matomo.metabase-database-details
   metabase_database = {
-    host = local.metabase_details["address"]
-    port = 5432
+    host     = local.metabase_details["address"]
+    port     = 5432
     username = local.metabase_details["user"]
     password = local.metabase_details["password"]
-    dbname = local.metabase_details["database"]
+    dbname   = local.metabase_details["database"]
 
   }
 }
@@ -274,7 +274,7 @@ resource "kubernetes_deployment" "metabase-deployment" {
           }
 
           env {
-            name = "MB_DB_HOST"
+            name  = "MB_DB_HOST"
             value = local.metabase_database.host
           }
         }

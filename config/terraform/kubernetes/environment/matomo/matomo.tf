@@ -9,8 +9,8 @@ module "matomo-mysql" {
   name     = "matomo"
   env_name = var.env_name
 
-  subnet_ids        = var.db_vpc_private_subnets
-  security_group_id = var.db_eks_worker_security_group_id
+  subnet_ids           = var.db_vpc_private_subnets
+  security_group_id    = var.db_eks_worker_security_group_id
   instance_class       = lookup(var.db_components, "matomo_instance_type", "db.t3.medium")
   alarms_sns_topic_arn = var.db_alarms_sns_topic_arn
 

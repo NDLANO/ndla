@@ -14,14 +14,14 @@ output "redis_cache_port" { value = module.test.redis_cache_port }
 output "redis_cache_address" { value = module.test.redis_cache_address }
 output "matomo" {
   sensitive = true
-  value = module.test.matomo
+  value     = module.test.matomo
 }
 output "kubernetes_provider_info_cluster" {
   sensitive = true
-  value = module.test.kubernetes_provider_info_cluster
+  value     = module.test.kubernetes_provider_info_cluster
 }
-output "eks_role_name" { value = module.test.eks_role_name}
+output "eks_role_name" { value = module.test.eks_role_name }
 output "bookstack-data" {
   sensitive = true
-  value = module.test.bookstack-data
+  value     = module.test.bookstack-data
 }
