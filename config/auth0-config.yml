@@ -1044,7 +1044,6 @@ personal_roles:
         - ***REMOVED***
         - ***REMOVED***
         - ***REMOVED***
-        - ***REMOVED***
 
     advisers:
       description: Collection of permissions for the Adviser role
