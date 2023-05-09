@@ -21,7 +21,7 @@ locals {
 
   metabase_details = data.terraform_remote_state.matomo.outputs.matomo.metabase-database-details
   metabase_database = {
-    host = local.metabase_details["host"]
+    host = local.metabase_details["address"]
     port = 5432
     username = local.metabase_details["user"]
     password = local.metabase_details["password"]
