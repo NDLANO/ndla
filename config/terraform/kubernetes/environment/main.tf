@@ -139,7 +139,7 @@ module "vpc" {
     Environment = var.env_name
     // See this for an explanation of why we need this tag
     // https://docs.aws.amazon.com/eks/latest/userguide/network_reqs.html
-    "kubernetes.io/cluster/${local.cluster_name}" = "shared"
+    "kubernetes.io/cluster/${local.cluster_name}"     = "shared"
     "kubernetes.io/cluster/${local.cluster_name}-new" = "shared"
   }
 
@@ -149,14 +149,14 @@ module "vpc" {
 }
 
 
- module "eks_cluster" {
+module "eks_cluster" {
   source  = "terraform-aws-modules/eks/aws"
   version = "19.5.1"
 
   cluster_version = "1.22"
 
-  cluster_name    = "${local.cluster_name}-new"
-  subnet_ids      = concat(local.control_plane_private_subnets, local.control_plane_public_subnets)
+  cluster_name = "${local.cluster_name}-new"
+  subnet_ids   = concat(local.control_plane_private_subnets, local.control_plane_public_subnets)
   tags = {
     Environment                                           = var.env_name
     "k8s.io/cluster-autoscaler/enabled"                   = "true"
@@ -164,26 +164,26 @@ module "vpc" {
   }
   vpc_id = module.vpc.vpc_id
 
-  create_kms_key = false
+  create_kms_key            = false
   cluster_encryption_config = {}
 
-  cluster_endpoint_public_access = true
+  cluster_endpoint_public_access  = true
   cluster_endpoint_private_access = true
 
   cluster_additional_security_group_ids = [aws_security_group.node_group_sg.id]
 
   self_managed_node_group_defaults = {
-    instance_type         = var.instance_type_list[0]
-    autoscaling_enabled   = true
-    protect_from_scale_in = true
-    enable_monitoring     = false
-    root_volume_size      = "20"
-    key_name              = aws_key_pair.worker_node_key_pair.key_name
-    subnet_ids            = local.worker_private_subnets
+    instance_type          = var.instance_type_list[0]
+    autoscaling_enabled    = true
+    protect_from_scale_in  = true
+    enable_monitoring      = false
+    root_volume_size       = "20"
+    key_name               = aws_key_pair.worker_node_key_pair.key_name
+    subnet_ids             = local.worker_private_subnets
     vpc_security_group_ids = [aws_security_group.worker_group_sg.id]
     iam_role_additional_policies = {
-        additional = aws_iam_policy.k8s_worker_policy.arn
-      }
+      additional = aws_iam_policy.k8s_worker_policy.arn
+    }
     metadata_options = {
       http_tokens = "optional", # To enable IMDSv1 
     }
@@ -191,13 +191,13 @@ module "vpc" {
 
   self_managed_node_groups = {
     on_demand = {
-      name = "ondemandscalinggroup-new"
-      iam_role_name = "ondemandscalinggroup-new-node-role"
+      name                     = "ondemandscalinggroup-new"
+      iam_role_name            = "ondemandscalinggroup-new-node-role"
       iam_role_use_name_prefix = false
-      desired_size          = 0
-      max_size              = var.max_worker_instances
-      min_size              = 0
-      bootstrap_extra_args  = join(" ", [
+      desired_size             = 0
+      max_size                 = var.max_worker_instances
+      min_size                 = 0
+      bootstrap_extra_args = join(" ", [
         "--kubelet_extra_args '",
         "--node-labels=node.kubernetes.io/worker=true",
         "--register-with-taints=node.kubernetes.io/worker=true:PreferNoSchedule,custom/worker-ready=true",
@@ -206,14 +206,14 @@ module "vpc" {
       ])
     },
     spot_group = {
-      name = "spotscalinggroup-new"
-      iam_role_name = "spotscalinggroup-new-node-role"
+      name                     = "spotscalinggroup-new"
+      iam_role_name            = "spotscalinggroup-new-node-role"
       iam_role_use_name_prefix = false
-      desired_size          = var.min_worker_instances
-      max_size              = var.max_worker_instances
-      min_size              = var.min_worker_instances
-      max_spot_price        = var.spot_price
-      bootstrap_extra_args  = join(" ", [
+      desired_size             = var.min_worker_instances
+      max_size                 = var.max_worker_instances
+      min_size                 = var.min_worker_instances
+      max_spot_price           = var.spot_price
+      bootstrap_extra_args = join(" ", [
         "--kubelet_extra_args '",
         "--node-labels=node.kubernetes.io/lifecycle=spot,node.kubernetes.io/spot-worker=true,custom/worker-ready=true",
         var.additional_kubelet_extra_args,
@@ -225,10 +225,10 @@ module "vpc" {
 }
 
 resource "aws_eks_addon" "kube-proxy-addon-new" {
-  cluster_name  = "${local.cluster_name}-new"
-  addon_name    = "kube-proxy"
+  cluster_name      = "${local.cluster_name}-new"
+  addon_name        = "kube-proxy"
   resolve_conflicts = "OVERWRITE"
-  addon_version = "v1.22.11-eksbuild.2"
+  addon_version     = "v1.22.11-eksbuild.2"
 }
 
 resource "aws_eks_addon" "coredns-addon-new" {
@@ -253,45 +253,45 @@ resource "aws_eks_addon" "ebs-csi-driver-addon-new" {
 }
 
 resource "aws_security_group" "worker_group_sg" {
-  vpc_id      = module.vpc.vpc_id
-  
+  vpc_id = module.vpc.vpc_id
+
   ingress {
-    from_port = 0
-    to_port   = 0
-    protocol  = -1
+    from_port   = 0
+    to_port     = 0
+    protocol    = -1
     description = ""
-    self = true
+    self        = true
   }
   ingress {
-    from_port = 443
-    to_port = 443
-    protocol = "TCP"
+    from_port       = 443
+    to_port         = 443
+    protocol        = "TCP"
     security_groups = [aws_security_group.node_group_sg.id]
   }
   egress {
-    from_port = 0
-    to_port   = 0
-    protocol  = -1
+    from_port   = 0
+    to_port     = 0
+    protocol    = -1
     cidr_blocks = ["0.0.0.0/0"]
   }
 }
 
 resource "aws_security_group_rule" "worker_node_rule" {
-  type      = "ingress"
-  from_port = 443
-  to_port   = 443
-  protocol  = "TCP"
-  source_security_group_id =  aws_security_group.node_group_sg.id
-  security_group_id = aws_security_group.worker_group_sg.id
+  type                     = "ingress"
+  from_port                = 443
+  to_port                  = 443
+  protocol                 = "TCP"
+  source_security_group_id = aws_security_group.node_group_sg.id
+  security_group_id        = aws_security_group.worker_group_sg.id
 }
 
 resource "aws_security_group" "node_group_sg" {
-  vpc_id      = module.vpc.vpc_id
+  vpc_id = module.vpc.vpc_id
 
   egress {
-    from_port = 0
-    to_port   = 0
-    protocol  = -1
+    from_port   = 0
+    to_port     = 0
+    protocol    = -1
     cidr_blocks = ["0.0.0.0/0"]
   }
 }
@@ -305,11 +305,11 @@ resource "aws_security_group_rule" "node_worker_rule" {
   security_group_id =  aws_security_group.node_group_sg.id
 }
 
-resource "aws_security_group_rule" "worker_cluster_control_plane_rule" { 
-  type      = "ingress"
-  from_port = 1025
-  to_port   = 65535
-  protocol  = "TCP"
-  security_group_id =  aws_security_group.node_group_sg.id
+resource "aws_security_group_rule" "worker_cluster_control_plane_rule" {
+  type                     = "ingress"
+  from_port                = 1025
+  to_port                  = 65535
+  protocol                 = "TCP"
+  security_group_id        = aws_security_group.node_group_sg.id
   source_security_group_id = aws_security_group.worker_group_sg.id
 } 

@@ -1,7 +1,7 @@
 locals {
 
-    
-map_users = [
+
+  map_users = [
     {
       userarn  = "arn:aws:iam::784120951859:user/jonnat"
       username = "jonnat"
@@ -50,7 +50,7 @@ map_users = [
     "784120951859",
   ]
 
- map_roles = [
+  map_roles = [
     {
       rolearn  = data.aws_iam_role.spotscalinggroup-new-node-role.arn
       username = "system:node:{{EC2PrivateDNSName}}"
@@ -71,7 +71,7 @@ map_users = [
       username = "system:node:{{EC2PrivateDNSName}}"
       groups   = ["system:bootstrappers", "system:nodes"]
     },
- ]
+  ]
 
 }
 
@@ -83,15 +83,15 @@ data "aws_iam_role" "ondemandscalinggroup-new-node-role" {
   name = "ondemandscalinggroup-new-node-role"
 }
 
-  resource "kubernetes_config_map" "auth_aws" {
+resource "kubernetes_config_map" "auth_aws" {
   metadata {
-    name = "aws-auth"
+    name      = "aws-auth"
     namespace = "kube-system"
   }
 
   data = {
     mapAccounts = local.map_accounts[0]
-    mapUsers = jsonencode(local.map_users)
-    mapRoles = jsonencode(local.map_roles)
+    mapUsers    = jsonencode(local.map_users)
+    mapRoles    = jsonencode(local.map_roles)
   }
 }

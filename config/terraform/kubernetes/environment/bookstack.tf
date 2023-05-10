@@ -63,10 +63,10 @@ resource "aws_route53_record" "kvalitet-bookstack-prod" {
 }
 
 output "bookstack-data" {
-  sensitive =  true
+  sensitive = true
   value = {
     bookstack_availability_zone = local.bookstack_availability_zone
     bookstack_persistent_volume = aws_ebs_volume.bookstack-persistent-volume.id
-    database = module.bookstack-mysql.database-details
+    database                    = module.bookstack-mysql.database-details
   }
 }
