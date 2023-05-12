@@ -2,6 +2,9 @@ locals {
   nodebb_namespace = "default"
   persistent_volume_id = data.terraform_remote_state.environment_nodebb.outputs.nodebb-data.nodebb_persistent_volume
   nodebb_zone = data.terraform_remote_state.environment_nodebb.outputs.nodebb-data.nodebb_availability_zone
+
+  matomo_docker_tag   = ""
+  matomo_docker_image = "950645517739.dkr.ecr.eu-central-1.amazonaws.com/ndla/nodebb"
 }
 
 data "terraform_remote_state" "environment_nodebb" {
