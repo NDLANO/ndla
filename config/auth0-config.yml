@@ -450,6 +450,7 @@ clients:
             - articles:publish
             - articles:write
             - audio:write
+            - concept:admin
             - concept:write
             - drafts:admin
             - drafts:publish
@@ -467,6 +468,7 @@ clients:
             - articles:publish
             - articles:write
             - audio:write
+            - concept:admin
             - concept:write
             - drafts:admin
             - drafts:publish
