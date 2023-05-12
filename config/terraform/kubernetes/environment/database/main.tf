@@ -78,7 +78,7 @@ resource "random_password" "database-userpassword" {
   special          = true
   override_special = "!#$%&*()-_=+[]{}<>:?"
 
-   lifecycle {
+  lifecycle {
     ignore_changes = [
       length,
       lower,

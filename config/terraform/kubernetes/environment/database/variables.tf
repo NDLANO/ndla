@@ -145,7 +145,7 @@ variable "port" {
 }
 
 variable "performance_insights" {
-  type    = bool
-  default = true
+  type        = bool
+  default     = true
   description = "Whether we turn on performance_insight on the database"
 }
