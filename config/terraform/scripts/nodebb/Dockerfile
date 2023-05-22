@@ -9,6 +9,7 @@ RUN mkdir -p /data
 WORKDIR /usr/src/app
 
 RUN apk add --no-cache wget \
+    && apk add bash \
     && apk add --no-cache git  \ 
     && wget https://github.com/NodeBB/NodeBB/archive/refs/tags/v3.1.1.tar.gz -O nodebb.tar.gz \ 
     && tar xzf nodebb.tar.gz --strip-components 1 \
