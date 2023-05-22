@@ -70,6 +70,11 @@ def get_repoless_components():
             "matomo",
             dockerfile_path=os.path.join(settings.config_path, "terraform", "scripts", "matomo"),
             helm=False
+        ),
+        RepolessComponent(
+            "nodebb",
+            dockerfile_path=os.path.join(settings.config_path, "terraform", "scripts", "nodebb"),
+            helm=False
         )
     ]
 

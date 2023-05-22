@@ -9,8 +9,8 @@ if ! [ -e /data/config.json ]; then
             url=$URL database=$DATABASE redis__database=$DB_NAME redis__password=$DB_PASSWORD redis__host=$DB_HOST redis__port=$DB_PORT node app --setup --series
         elif [ "$DATABASE" == "mongo" ]; then
             url=$URL database=$DATABASE mongo__username=$DB_USER mongo__password=$DB_PASSWORD mongo__host=$DB_HOST mongo__port=$DB_PORT node app --setup --series
-        elif [ "$DATABASE" == "posgres"]; then 
-            url=$URL database=$DATABASE posgres__username=$DB_USER posgres__password=$DB_PASSWORD posgres__host=$DB_HOST posgres__port=$DB_PORT node app --setup --series
+        elif [ "$DATABASE" == "postgres"]; then 
+            url=$URL database=$DATABASE postgres__username=$DB_USER postgres__password=$DB_PASSWORD postgres__host=$DB_HOST postgres__port=$DB_PORT node app --setup --series
         fi
 
     else
