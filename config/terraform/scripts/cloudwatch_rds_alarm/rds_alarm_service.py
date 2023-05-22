@@ -42,19 +42,20 @@ def send_slack(icon_emoji, attachment):
 
     requests.post(slack_url, data=payload)
 
-def parse_event(event):
-    new_state = event["historyData"]["newState"]["stateValue"]
-    old_state = event["historyData"]["oldState"]["stateValue"]
+def parse_event(event_json):
+    sns_event = event_json["Records"][0]["Sns"]
+    new_state = json.loads(sns_event['Message'])['NewStateValue']
+    old_state = json.loads(sns_event['Message'])['OldStateValue']
 
     # We only care about the event if there is a change in state
     if new_state == old_state:
         return None, None
 
-    metric = event.get("alarmName")
-    summary = event.get("historySummary")
-    reason = event["historyData"]["newState"]["stateReason"]
+    metric = json.loads(sns_event['Message'])['AlarmName']
+    summary = f"The alarm has changed from {old_state} to {new_state}"
+    reason = json.loads(sns_event['Message'])['NewStateReason']
 
-    timestamp = to_timestamp(event.get("timestamp"))
+    timestamp = to_timestamp(sns_event['Timestamp'])
     title = "{metric} - {summary}".format(metric=metric, summary=summary)
     if new_state == "OK":
         message = "{new_state}\n{reason}".format(new_state=new_state, reason=reason)

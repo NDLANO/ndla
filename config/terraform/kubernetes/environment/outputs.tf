@@ -88,18 +88,20 @@ output "kubernetes_provider_info_cluster" {
 
 output "redis_cache_address" {
   description = "Output of the redis_cache node address"
-  value = aws_elasticache_cluster.backend-redis.cache_nodes[0].address
+  value       = aws_elasticache_cluster.backend-redis.cache_nodes[0].address
 }
 
 output "redis_cache_port" {
   description = "Output of the redis_cache node port"
-  value = aws_elasticache_cluster.backend-redis.cache_nodes[0].port
+  value       = aws_elasticache_cluster.backend-redis.cache_nodes[0].port
 }
-output "matomo-persistent-volume_id" { 
-  value = try(module.matomo[0].matomo-persistent-volume_id, {})
-}
-output "database-details" { 
-  value = try(module.matomo[0].database-details, {})
+
+output "matomo" {
+  value = {
+    persistent-volume-id      = try(module.matomo[0].matomo-persistent-volume_id, {})
+    matomo-database-details   = try(module.matomo[0].database-details, {})
+    metabase-database-details = try(module.matomo[0].metabase-database-details, {})
+  }
 }
 output "eks_role_name" { value = module.eks_cluster.cluster_iam_role_arn}
 

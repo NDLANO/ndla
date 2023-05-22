@@ -1,16 +1,16 @@
 locals {
   bookstack_namespace = "default"
-  bookstack_zone = data.terraform_remote_state.environment.outputs.bookstack-data.bookstack_availability_zone
+  bookstack_zone      = data.terraform_remote_state.environment.outputs.bookstack-data.bookstack_availability_zone
 
   persistent_volume_id = data.terraform_remote_state.environment.outputs.bookstack-data.bookstack_persistent_volume
 
-  META_PASSWORD  = data.terraform_remote_state.environment.outputs.bookstack-data.database.password
-  META_PORT      = data.terraform_remote_state.environment.outputs.bookstack-data.database.port
-  META_RESOURCE  = data.terraform_remote_state.environment.outputs.bookstack-data.database.database
-  META_SCHEMA    = data.terraform_remote_state.environment.outputs.bookstack-data.database.schema
-  META_SERVER    = join("", slice(split(":", data.terraform_remote_state.environment.outputs.bookstack-data.database.host), 0, 1))
-  META_USER_NAME = data.terraform_remote_state.environment.outputs.bookstack-data.database.user
-  bookstack_domain    = replace("kvalitet.${var.env_name}.ndla.no", "prod.", "")
+  META_PASSWORD    = data.terraform_remote_state.environment.outputs.bookstack-data.database.password
+  META_PORT        = data.terraform_remote_state.environment.outputs.bookstack-data.database.port
+  META_RESOURCE    = data.terraform_remote_state.environment.outputs.bookstack-data.database.database
+  META_SCHEMA      = data.terraform_remote_state.environment.outputs.bookstack-data.database.schema
+  META_SERVER      = join("", slice(split(":", data.terraform_remote_state.environment.outputs.bookstack-data.database.host), 0, 1))
+  META_USER_NAME   = data.terraform_remote_state.environment.outputs.bookstack-data.database.user
+  bookstack_domain = replace("kvalitet.${var.env_name}.ndla.no", "prod.", "")
   whitelisted_domains = [
     "https://figma.com/",
     "https://www.figma.com/",
@@ -26,13 +26,13 @@ locals {
 
 resource "kubernetes_deployment" "bookstack-deployment" {
   metadata {
-    name = "bookstack-bookstack"
+    name      = "bookstack-bookstack"
     namespace = local.bookstack_namespace
     labels = {
       "app.kubernetes.io/managed-by" = "Terraform"
-      app = "bookstack-bookstack"
-      name = "bookstack-bookstack"
-      component = "bookstack"
+      app                            = "bookstack-bookstack"
+      name                           = "bookstack-bookstack"
+      component                      = "bookstack"
     }
   }
   spec {
@@ -45,8 +45,8 @@ resource "kubernetes_deployment" "bookstack-deployment" {
     template {
       metadata {
         labels = {
-          app = "bookstack-bookstack"
-          name = "bookstack-bookstack"
+          app       = "bookstack-bookstack"
+          name      = "bookstack-bookstack"
           component = "bookstack"
         }
       }
@@ -80,7 +80,7 @@ resource "kubernetes_deployment" "bookstack-deployment" {
 
           resources {
             requests = {
-              cpu = "100m"
+              cpu    = "100m"
               memory = "300Mi"
             }
           }
@@ -117,21 +117,21 @@ resource "kubernetes_deployment" "bookstack-deployment" {
 
 resource "kubernetes_service" "bookstack-service" {
   metadata {
-    name = "bookstack"
+    name      = "bookstack"
     namespace = local.bookstack_namespace
     labels = {
       "app.kubernetes.io/managed-by" = "Terraform"
-      app = "bookstack"
-      name = "bookstack-bookstack"
+      app                            = "bookstack"
+      name                           = "bookstack-bookstack"
     }
   }
   spec {
     type = "ClusterIP"
     port {
-      port = 80
+      port        = 80
       target_port = "http"
-      protocol = "TCP"
-      name = "http"
+      protocol    = "TCP"
+      name        = "http"
     }
     selector = {
       name = "bookstack-bookstack"
@@ -150,15 +150,15 @@ resource "kubernetes_secret" "bookstack-secret" {
 
     APP_URL = "https://${local.bookstack_domain}"
 
-    DB_HOST = local.META_SERVER
-    DB_PORT = local.META_PORT
-    DB_USER = local.META_USER_NAME
-    DB_PASS = local.META_PASSWORD
+    DB_HOST     = local.META_SERVER
+    DB_PORT     = local.META_PORT
+    DB_USER     = local.META_USER_NAME
+    DB_PASS     = local.META_PASSWORD
     DB_DATABASE = local.META_RESOURCE
 
-    MAIL_DRIVER = "smtp"
-    MAIL_HOST = "smtp.gmail.com"
-    MAIL_PORT = "587"
+    MAIL_DRIVER     = "smtp"
+    MAIL_HOST       = "smtp.gmail.com"
+    MAIL_PORT       = "587"
     MAIL_ENCRYPTION = "tls"
 
     MAIL_USERNAME  = local.bookstack_gmail_username

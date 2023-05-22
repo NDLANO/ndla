@@ -2,8 +2,8 @@ locals {
   env_name = "prod"
 }
 module "kubernetes" {
-  source     = "../../kubernetes"
-  env_name   = local.env_name
+  source   = "../../kubernetes"
+  env_name = local.env_name
 
   new_elasticsearch = var.new_elasticsearch
 
@@ -22,4 +22,5 @@ module "kubernetes" {
     proxy             = { min = 6, max = 30 }
     search-api        = { min = 6 }
   }
+  enable_matomo = true
 }

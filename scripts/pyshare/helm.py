@@ -142,18 +142,18 @@ class Helm:
         return plugins
 
     def add_push_plugin_if_missing(self):
-        required_push_plugin_version = "0.9.0"
+        required_push_plugin_version = "0.10.1"
 
         plugins = self.get_plugin_list()
-        push_plugin_version = plugins.get("push")
+        push_plugin_version = plugins.get("cm-push")
         if not push_plugin_version:
-            info_message("Helm push plugin not installed, attempting install...")
-            cmd = self.__build_command("plugin install https://github.com/chartmuseum/helm-push --version 0.9.0")
+            info_message("Helm cm-push plugin not installed, attempting install...")
+            cmd = self.__build_command(f"plugin install https://github.com/chartmuseum/helm-push --version {required_push_plugin_version}")
             p = self._execute_command(cmd, hide_output=False)
             code = p.wait()
 
             if code == 0:
-                milestone_message("Helm push plugin installed!")
+                milestone_message("Helm cm-push plugin installed!")
                 return True
 
             error_message("Something went wrong when installing helm push plugin, see output.")
@@ -161,7 +161,7 @@ class Helm:
 
         if push_plugin_version != required_push_plugin_version:
             error_message("Wrong version installed, but we are too scared to do something about it.")
-            error_message("If you feel safe, delete the plugin with `helm plugin remove push` and try again.")
+            error_message("If you feel safe, delete the plugin with `helm plugin remove cm-push` and try again.")
             return False
 
         return True
@@ -284,7 +284,7 @@ class Helm:
 
     def push(self, chart_name):
         with cd(charts_path):
-            cmd = self.__build_command(f"push {chart_name} {chart_repo_name}")
+            cmd = self.__build_command(f"cm-push {chart_name} {chart_repo_name}")
             p = self._execute_command(cmd, hide_output=False)
             if p.wait() != 0:
                 raise Exception("Failed to push helm chart!")

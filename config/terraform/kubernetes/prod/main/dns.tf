@@ -1,7 +1,7 @@
 module "legacy_records" {
-  source            = "./legacy_dns_records"
-  env_name          = local.env_name
-  tld_zone_id       = aws_route53_zone.ndla-no.zone_id
+  source      = "./legacy_dns_records"
+  env_name    = local.env_name
+  tld_zone_id = aws_route53_zone.ndla-no.zone_id
 }
 
 resource "aws_route53_zone" "ndla-no" {

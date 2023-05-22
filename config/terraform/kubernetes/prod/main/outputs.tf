@@ -12,14 +12,17 @@ output "audio-api-s3-bucket-name" { value = module.prod.audio-api-s3-bucket-name
 output "image-api-s3-bucket-name" { value = module.prod.image-api-s3-bucket-name }
 output "redis_cache_port" { value = module.prod.redis_cache_port }
 output "redis_cache_address" { value = module.prod.redis_cache_address }
-output "matomo-persistent-volume_id" { value = module.prod.matomo-persistent-volume_id}
-
-output "database-details" {
+output "matomo" {
   sensitive = true
-  value = module.prod.database-details
+  value     = module.prod.matomo
 }
 
-output "kubernetes_provider_info_cluster" { 
+output "kubernetes_provider_info_cluster" {
   sensitive = true
-  value = module.prod.kubernetes_provider_info_cluster
+  value     = module.prod.kubernetes_provider_info_cluster
+}
+output "eks_role_name" { value = module.prod.eks_role_name }
+output "bookstack-data" {
+  sensitive = true
+  value     = module.prod.bookstack-data
 }

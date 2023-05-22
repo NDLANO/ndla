@@ -55,6 +55,6 @@ resource "aws_elasticache_cluster" "api_gateway_redis" {
   engine_version       = "5.0.6"
   port                 = 6379
   subnet_group_name    = aws_elasticache_subnet_group.api-gateway-redis-subnet.name
-  security_group_ids = [aws_security_group.worker_group_sg.id]
+  security_group_ids   = [aws_security_group.worker_group_sg.id]
 }
 

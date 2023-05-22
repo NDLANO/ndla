@@ -360,7 +360,7 @@ def environment_is_correctly_set_up():
             return False
 
         plugins = {row.decode("utf-8").split("\t")[0] for row in p.stdout.read().splitlines()[1:]}
-        required_helm_plugins = {"push"}
+        required_helm_plugins = {"cm-push"}
         missing_helm_plugins = required_helm_plugins - plugins
 
         is_missing_helm_plugins = len(missing_helm_plugins) > 0

@@ -1,6 +1,6 @@
 locals {
   matomo_namespace = "default"
-  matomo_zone      = "eu-west-1a"
+  matomo_zone      = "eu-west-1c"
 }
 
 module "matomo-mysql" {
@@ -9,9 +9,15 @@ module "matomo-mysql" {
   name     = "matomo"
   env_name = var.env_name
 
+<<<<<<< HEAD
   subnet_ids        = var.db_vpc_private_subnets
   security_group_id = var.db_eks_worker_security_group_id
   instance_class       = lookup(var.db_components, "matomo_instance_type", "db.t3.micro")
+=======
+  subnet_ids           = var.db_vpc_private_subnets
+  security_group_id    = var.db_eks_worker_security_group_id
+  instance_class       = lookup(var.db_components, "matomo_instance_type", "db.t3.medium")
+>>>>>>> master
   alarms_sns_topic_arn = var.db_alarms_sns_topic_arn
 
   availability_zone = local.matomo_zone
@@ -28,10 +34,28 @@ module "matomo-mysql" {
 
 resource "aws_ebs_volume" "matomo-persistent-volume" {
   tags = {
-    Name = "${var.env_name}-matomo-persistent-volume"
+    Name = "${var.env_name}-matomo-ebs-volume"
   }
   type                 = "gp3"
   size                 = 30
   availability_zone    = local.matomo_zone
   multi_attach_enabled = false
+}
+
+
+module "metabase-postgres" {
+  source = "../database"
+
+  name     = "metabase"
+  env_name = var.env_name
+
+  subnet_ids        = var.db_vpc_private_subnets
+  security_group_id = var.db_eks_worker_security_group_id
+
+  instance_class = lookup(
+    var.db_components,
+    "metabase_instance_type",
+    "db.t3.micro",
+  )
+  alarms_sns_topic_arn = var.db_alarms_sns_topic_arn
 }
