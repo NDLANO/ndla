@@ -228,20 +228,20 @@ resource "aws_eks_addon" "kube-proxy-addon-new" {
   cluster_name      = "${local.cluster_name}-new"
   addon_name        = "kube-proxy"
   resolve_conflicts = "OVERWRITE"
-  addon_version     = "v1.21.14-eksbuild.2"
+  addon_version     = "v1.22.11-eksbuild.2"
 }
 
 resource "aws_eks_addon" "coredns-addon-new" {
   cluster_name      = "${local.cluster_name}-new"
   addon_name        = "coredns"
   resolve_conflicts = "OVERWRITE"
-  addon_version     = "v1.8.4-eksbuild.1"
+  addon_version     = "v1.8.4-eksbuild.2"
 }
 
 resource "aws_eks_addon" "vpc-cni-addon-new" {
   cluster_name      = "${local.cluster_name}-new"
   addon_name        = "vpc-cni"
-  addon_version     = "v1.11.2-eksbuild.1"
+  addon_version     = "v1.11.4-eksbuild.1"
   resolve_conflicts = "OVERWRITE"
 }
 
@@ -297,12 +297,12 @@ resource "aws_security_group" "node_group_sg" {
 }
 
 resource "aws_security_group_rule" "node_worker_rule" {
-  type                     = "ingress"
-  from_port                = 443
-  to_port                  = 443
-  protocol                 = "TCP"
-  security_group_id        = aws_security_group.node_group_sg.id
+  type      = "ingress"
+  from_port = 443
+  to_port   = 443
+  protocol  = "TCP"
   source_security_group_id = aws_security_group.worker_group_sg.id
+  security_group_id =  aws_security_group.node_group_sg.id
 }
 
 resource "aws_security_group_rule" "worker_cluster_control_plane_rule" {
