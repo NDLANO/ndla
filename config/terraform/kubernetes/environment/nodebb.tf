@@ -29,13 +29,6 @@ module "nodebb-postgres" {
   instance_class       = lookup(var.db_components, "image_api_instance_type", "db.t3.micro")
   alarms_sns_topic_arn = module.rds_cloudwatch_sns_alarm.sns_topic_arn
 }
-resource "aws_s3_bucket" "nodebb" {
-  bucket = local.nodebb-bucket-name
-  tags = {
-    Customer = "NDLA"
-    Name     = local.nodebb-bucket-name
-  }
-}
 resource "aws_ebs_volume" "nodebb-persistent-volume" {
   tags = {
     Name = "${var.env_name}-nodebb-persistent-volume"
