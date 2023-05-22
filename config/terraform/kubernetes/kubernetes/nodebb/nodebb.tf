@@ -3,7 +3,7 @@ locals {
   persistent_volume_id = data.terraform_remote_state.environment_nodebb.outputs.nodebb-data.nodebb_persistent_volume
   nodebb_zone         = data.terraform_remote_state.environment_nodebb.outputs.nodebb-data.nodebb_availability_zone
 
-  nodebb_docker_tag   = "05dd021"
+  nodebb_docker_tag   = "1b9bf7b"
   nodebb_docker_image = "950645517739.dkr.ecr.eu-central-1.amazonaws.com/ndla/nodebb"
 }
 
@@ -53,7 +53,7 @@ resource "kubernetes_deployment" "nodebb" {
           name  = "nodebb"
           image =  "${local.nodebb_docker_image}:${local.nodebb_docker_tag}"
           env {
-            name  = "database"
+            name  = "DATABASE"
             value = "postgres"
           }
           env {
@@ -61,24 +61,24 @@ resource "kubernetes_deployment" "nodebb" {
             value = "grupper.test.ndla.no"
           }
           env {
-            name  = "postgres_port"
+            name  = "DB_PORT"
             value = data.terraform_remote_state.environment_nodebb.outputs.postgres_configs["nodebb"].port
           }
           env {
-            name  = "postgres_host"
+            name  = "DB_HOST"
             value = join("", slice(split(":", data.terraform_remote_state.environment_nodebb.outputs.postgres_configs["nodebb"].host), 0, 1))
             #value = join("", slice(split(":", data.terraform_remote_state.environment_nodebb.outputs.postgres_configs[nodebb].host), 0, 1)) # Replace with your PostgreSQL connection string
           }
           env {
-            name  = "postgres_username"
+            name  = "DB_USERNAME"
             value = data.terraform_remote_state.environment_nodebb.outputs.postgres_configs["nodebb"].user
           }
           env {
-            name  = "postgres_password"
+            name  = "DB_PASSWORD"
             value = data.terraform_remote_state.environment_nodebb.outputs.postgres_configs["nodebb"].password
           }
           env {
-            name  = "database"
+            name  = "DB_NAME"
             value = data.terraform_remote_state.environment_nodebb.outputs.postgres_configs["nodebb"].database
           }
           
