@@ -10,7 +10,7 @@ if ! [ -e /data/config.json ]; then
         elif [ "$DATABASE" == "mongo" ]; then
             url=$URL database=$DATABASE mongo__username=$DB_USER mongo__password=$DB_PASSWORD mongo__host=$DB_HOST mongo__port=$DB_PORT node app --setup --series
         elif [ "$DATABASE" == "postgres" ]; then 
-            url=$URL database=$DATABASE postgres__username=$DB_USER postgres__password=$DB_PASSWORD postgres__host=$DB_HOST postgres__port=$DB_PORT node app --setup --series
+            url=$URL database=$DATABASE postgres__username=$DB_USER postgres__password=$DB_PASSWORD postgres__host=$DB_HOST postgres__port=$DB_PORT admin__username=$ADMIN_USERNAME admin__password=$ADMIN_PASSWORD admin__email=$ADMIN_EMAIL node app --setup --series
         fi
 
     else
