@@ -1,10 +1,10 @@
 locals {
   nodebb_namespace = "default"
   persistent_volume_id = data.terraform_remote_state.environment_nodebb.outputs.nodebb-data.nodebb_persistent_volume
-  nodebb_zone = data.terraform_remote_state.environment_nodebb.outputs.nodebb-data.nodebb_availability_zone
+  nodebb_zone         = data.terraform_remote_state.environment_nodebb.outputs.nodebb-data.nodebb_availability_zone
 
-  matomo_docker_tag   = ""
-  matomo_docker_image = "950645517739.dkr.ecr.eu-central-1.amazonaws.com/ndla/nodebb"
+  nodebb_docker_tag   = "05dd021"
+  nodebb_docker_image = "950645517739.dkr.ecr.eu-central-1.amazonaws.com/ndla/nodebb"
 }
 
 data "terraform_remote_state" "environment_nodebb" {
@@ -12,7 +12,7 @@ data "terraform_remote_state" "environment_nodebb" {
 
   config = {
     bucket  = "terraform-state-files.ndla"
-    key     = "kubernetes/${var.env_name}-terraform.tfstate"
+    key     = "kubernetes/${var.env_name}-environment.tfstate"
     region  = "eu-central-1"
   }
 }
@@ -51,9 +51,41 @@ resource "kubernetes_deployment" "nodebb" {
         }
         container {
           name  = "nodebb"
-          image = "ghcr.io/nodebb/nodebb" # Replace with your desired NodeBB image
-          #command = ["/bin/bash"]
-          #args = ["-c", "./nodebb setup && ./nodebb start"]
+          image =  "${local.nodebb_docker_image}:${local.nodebb_docker_tag}"
+          env {
+            name  = "database"
+            value = "postgres"
+          }
+          env {
+            name  = "URL"
+            value = "grupper.test.ndla.no"
+          }
+          env {
+            name  = "postgres_port"
+            value = data.terraform_remote_state.environment_nodebb.outputs.postgres_configs["nodebb"].port
+          }
+          env {
+            name  = "postgres_host"
+            value = join("", slice(split(":", data.terraform_remote_state.environment_nodebb.outputs.postgres_configs["nodebb"].host), 0, 1))
+            #value = join("", slice(split(":", data.terraform_remote_state.environment_nodebb.outputs.postgres_configs[nodebb].host), 0, 1)) # Replace with your PostgreSQL connection string
+          }
+          env {
+            name  = "postgres_username"
+            value = data.terraform_remote_state.environment_nodebb.outputs.postgres_configs["nodebb"].user
+          }
+          env {
+            name  = "postgres_password"
+            value = data.terraform_remote_state.environment_nodebb.outputs.postgres_configs["nodebb"].password
+          }
+          env {
+            name  = "database"
+            value = data.terraform_remote_state.environment_nodebb.outputs.postgres_configs["nodebb"].database
+          }
+          
+          volume_mount {
+            mount_path = "/data"
+            name       = "nodebb-persistent-storage"
+          }
           port {
             container_port = 4567 # Replace with your desired NodeBB port
           }
