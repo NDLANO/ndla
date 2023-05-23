@@ -153,7 +153,7 @@ module "eks_cluster" {
   source  = "terraform-aws-modules/eks/aws"
   version = "19.5.1"
 
-  cluster_version = "1.22"
+  cluster_version = "1.23"
 
   cluster_name = "${local.cluster_name}-new"
   subnet_ids   = concat(local.control_plane_private_subnets, local.control_plane_public_subnets)
