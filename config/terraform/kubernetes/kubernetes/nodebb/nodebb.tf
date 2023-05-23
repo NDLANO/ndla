@@ -3,7 +3,7 @@ locals {
   persistent_volume_id = data.terraform_remote_state.environment_nodebb.outputs.nodebb-data.nodebb_persistent_volume
   nodebb_zone         = data.terraform_remote_state.environment_nodebb.outputs.nodebb-data.nodebb_availability_zone
 
-  nodebb_docker_tag   = "fa3486d"
+  nodebb_docker_tag   = "d948a3f"
   nodebb_docker_image = "950645517739.dkr.ecr.eu-central-1.amazonaws.com/ndla/nodebb"
 }
 
@@ -90,7 +90,7 @@ resource "kubernetes_deployment" "nodebb" {
             value = "cake123456"
           }
           env {
-            name = "ADMIN_PASSWORD"
+            name = "ADMIN_EMAIL"
             value = "***REMOVED***"
           }
           volume_mount {
