@@ -22,15 +22,15 @@ if ! [ -e /data/config.json ]; then
             export MONGO_PORT=$DB_PORT
             node app --setup --series
         elif [ "$DATABASE" == "postgres" ]; then 
-            export url=$URL
-            export database=$DATABASE
-            export POSTGRES_USERNAME=$DB_USER
-            export POSTGRES_PASSWORD=$DB_PASSWORD
-            export POSTGRES_HOST=$DB_HOST
-            export POSTGRES_PORT=$DB_PORT
-            export ADMIN_USERNAME=$ADMIN_USERNAME
-            export ADMIN_PASSWORD=$ADMIN_PASSWORD
-            export ADMIN_EMAIL=$ADMIN_EMAIL
+            export NODEBB_URL=$URL
+            export NODEBB_DB=$DATABASE
+            export NODEBB_DB_USERNAME=$DB_USER
+            export NODEBB_DB_PASSWORD=$DB_PASSWORD
+            export NODEBB_DB_HOST=$DB_HOST
+            export NODEBB_DB_PORT=$DB_PORT
+            export NODEBB_ADMIN_USERNAME=$ADMIN_USERNAME
+            export NODEBB_ADMIN_PASSWORD=$ADMIN_PASSWORD
+            export NODEBB_ADMIN_EMAIL=$ADMIN_EMAIL
             node app --setup --series
         fi
 
