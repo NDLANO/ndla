@@ -10,29 +10,47 @@ locals {
   client_count = 2
   data_count   = var.data_node_count
 
-  pod_template = {
-    spec = {
-      initContainers = [
-        {
-          name = "sysctl"
-          securityContext = {
-            privileged = true
-            runAsUser  = 0
+  init_container_spec = {
+    initContainers = [
+      {
+        name = "sysctl"
+        securityContext = {
+          privileged = true
+          runAsUser  = 0
+        }
+        command = ["sh", "-c", "sysctl -w vm.max_map_count=262144"]
+      }
+    ]
+  }
+
+  data_container_spec = {
+    containers = [
+      {
+        name = "elasticsearch"
+        resources = var.resources
+        env = [
+          {
+            name  = "ES_JAVA_OPTS"
+            value = var.es-java-opts
           }
-          command = ["sh", "-c", "sysctl -w vm.max_map_count=262144"]
-        }
-      ]
-      containers = [
-        {
-          name = "elasticsearch"
-          env = [
-            {
-              name  = "ES_JAVA_OPTS"
-              value = var.es-java-opts
-            }
-          ]
-        }
-      ]
+        ]
+      }
+    ]
+  }
+
+  default_pod_template = {
+    podTemplate = {
+      spec = local.init_container_spec
+    }
+  }
+
+
+  data_pod_template = {
+    podTemplate = {
+      spec = merge(
+        local.init_container_spec,
+        local.data_container_spec
+      )
     }
   }
 
@@ -57,6 +75,9 @@ locals {
 }
 
 resource "kubernetes_manifest" "elasticsearch-resource" {
+  field_manager {
+    force_conflicts = true
+  }
   count = var.eck_status ? 1 : 0
   manifest = {
     apiVersion = "elasticsearch.k8s.elastic.co/v1"
@@ -83,7 +104,8 @@ resource "kubernetes_manifest" "elasticsearch-resource" {
             "node.roles"       = ["master"]
             "xpack.ml.enabled" = false
           } },
-          local.storage_object
+          local.storage_object,
+          local.default_pod_template
         ),
         merge({
           name  = "client"
@@ -99,7 +121,8 @@ resource "kubernetes_manifest" "elasticsearch-resource" {
               }
             }
           } },
-          local.storage_object
+          local.storage_object,
+          local.default_pod_template
         ),
         merge({
           name  = "data"
@@ -108,7 +131,8 @@ resource "kubernetes_manifest" "elasticsearch-resource" {
             "node.roles"       = ["data", "ingest"]
             "xpack.ml.enabled" = false
           } },
-          local.storage_object
+          local.storage_object,
+          local.data_pod_template
         )
       ]
     }

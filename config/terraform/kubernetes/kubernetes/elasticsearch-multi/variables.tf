@@ -29,8 +29,8 @@ variable "resources" {
   description = "Resources dedicated to a node in the cluster"
   type = object(
     {
-      requests = object({ cpu = string, memory = string }),
-      limits   = object({ cpu = string, memory = string })
+      requests = object({ cpu = optional(string), memory = optional(string) }),
+      limits   = object({ cpu = optional(string), memory = optional(string) })
     }
   )
 
