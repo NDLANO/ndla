@@ -28,6 +28,7 @@ if ! [ -e /data/config.json ]; then
             export NODEBB_DB_PASSWORD=$DB_PASSWORD
             export NODEBB_DB_HOST=$DB_HOST
             export NODEBB_DB_PORT=$DB_PORT
+            export NODEBB_DB_NAME=$DB_NAME
             export NODEBB_ADMIN_USERNAME=$ADMIN_USERNAME
             export NODEBB_ADMIN_PASSWORD=$ADMIN_PASSWORD
             export NODEBB_ADMIN_EMAIL=$ADMIN_EMAIL
