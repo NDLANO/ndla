@@ -6,12 +6,50 @@ if ! [ -e /data/config.json ]; then
     if [ -n "$DATABASE" ]; then
 
         if [ "$DATABASE" == "redis" ]; then
-            url=$URL database=$DATABASE redis__database=$DB_NAME redis__password=$DB_PASSWORD redis__host=$DB_HOST redis__port=$DB_PORT node app --setup --series
+            export url=$URL
+            export database=$DATABASE
+            export REDIS_DATABASE=$DB_NAME
+            export REDIS_PASSWORD=$DB_PASSWORD
+            export REDIS_HOST=$DB_HOST
+            export REDIS_PORT=$DB_PORT
+            node app --setup --series
         elif [ "$DATABASE" == "mongo" ]; then
-            url=$URL database=$DATABASE mongo__username=$DB_USER mongo__password=$DB_PASSWORD mongo__host=$DB_HOST mongo__port=$DB_PORT node app --setup --series
+            export url=$URL
+            export database=$DATABASE
+            export MONGO_USERNAME=$DB_USER
+            export MONGO_PASSWORD=$DB_PASSWORD
+            export MONGO_HOST=$DB_HOST
+            export MONGO_PORT=$DB_PORT
+            node app --setup --series
         elif [ "$DATABASE" == "postgres" ]; then 
-            url=$URL database=$DATABASE postgres__username=$DB_USER postgres__password=$DB_PASSWORD postgres__host=$DB_HOST postgres__port=$DB_PORT admin__username=$ADMIN_USERNAME admin__password=$ADMIN_PASSWORD admin__email=$ADMIN_EMAIL node app --setup --series
+            export url=$URL
+            export database=$DATABASE
+            export POSTGRES_USERNAME=$DB_USER
+            export POSTGRES_PASSWORD=$DB_PASSWORD
+            export POSTGRES_HOST=$DB_HOST
+            export POSTGRES_PORT=$DB_PORT
+            export ADMIN_USERNAME=$ADMIN_USERNAME
+            export ADMIN_PASSWORD=$ADMIN_PASSWORD
+            export ADMIN_EMAIL=$ADMIN_EMAIL
+            node app --setup --series
         fi
+
+    fi
+fi
+In this modified version, the conditional block checks if the config.json file is missing in the /data directory. If it is missing, it proceeds to execute the appropriate setup command based on the specified database type ($DATABASE) and the corresponding environmental variables.
+
+The environmental variables are set using the export command to make them available for the NodeBB application. The setup commands for each database type pass the required environment variables accordingly.
+
+Please ensure that the environmental variable names (REDIS_DATABASE, REDIS_PASSWORD, REDIS_HOST, REDIS_PORT, MONGO_USERNAME, MONGO_PASSWORD, MONGO_HOST, MONGO_PORT, POSTGRES_USERNAME, POSTGRES_PASSWORD, POSTGRES_HOST, POSTGRES_PORT, ADMIN_USERNAME, ADMIN_PASSWORD, ADMIN_EMAIL) match the ones expected by the NodeBB application for the specific database setups.
+
+Remember to adjust the values assigned to these variables to match your desired configuration and environment.
+
+
+
+
+
+
+Regenerate
 
     else
         echo "Database setting is invalid"
