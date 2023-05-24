@@ -24,7 +24,7 @@ if ! [ -e /data/config.json ]; then
         elif [ "$DATABASE" == "postgres" ]; then 
             export NODEBB_URL=$URL
             export NODEBB_DB=$DATABASE
-            export NODEBB_DB_USERNAME=$DB_USER
+            export NODEBB_DB_USER=$DB_USER
             export NODEBB_DB_PASSWORD=$DB_PASSWORD
             export NODEBB_DB_HOST=$DB_HOST
             export NODEBB_DB_PORT=$DB_PORT
@@ -38,7 +38,6 @@ if ! [ -e /data/config.json ]; then
     else
         echo "Database setting is invalid"
     fi
-    cat config.json
     mv config.json /data/config.json \
     && ln -s /data/config.json /usr/src/app/config.json
 else
