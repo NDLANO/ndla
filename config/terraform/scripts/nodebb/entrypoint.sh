@@ -38,7 +38,7 @@ if ! [ -e /data/config.json ]; then
     else
         echo "Database setting is invalid"
     fi
-
+    cat config.json
     mv config.json /data/config.json \
     && ln -s /data/config.json /usr/src/app/config.json
 else
