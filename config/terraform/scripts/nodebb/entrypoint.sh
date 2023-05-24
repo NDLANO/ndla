@@ -34,23 +34,6 @@ if ! [ -e /data/config.json ]; then
             node app --setup --series
         fi
 
-    fi
-fi
-In this modified version, the conditional block checks if the config.json file is missing in the /data directory. If it is missing, it proceeds to execute the appropriate setup command based on the specified database type ($DATABASE) and the corresponding environmental variables.
-
-The environmental variables are set using the export command to make them available for the NodeBB application. The setup commands for each database type pass the required environment variables accordingly.
-
-Please ensure that the environmental variable names (REDIS_DATABASE, REDIS_PASSWORD, REDIS_HOST, REDIS_PORT, MONGO_USERNAME, MONGO_PASSWORD, MONGO_HOST, MONGO_PORT, POSTGRES_USERNAME, POSTGRES_PASSWORD, POSTGRES_HOST, POSTGRES_PORT, ADMIN_USERNAME, ADMIN_PASSWORD, ADMIN_EMAIL) match the ones expected by the NodeBB application for the specific database setups.
-
-Remember to adjust the values assigned to these variables to match your desired configuration and environment.
-
-
-
-
-
-
-Regenerate
-
     else
         echo "Database setting is invalid"
     fi
