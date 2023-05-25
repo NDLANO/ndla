@@ -3,7 +3,7 @@ locals {
   persistent_volume_id = data.terraform_remote_state.environment_nodebb.outputs.nodebb-data.nodebb_persistent_volume
   nodebb_zone         = data.terraform_remote_state.environment_nodebb.outputs.nodebb-data.nodebb_availability_zone
 
-  nodebb_docker_tag   = "d948a3f"
+  nodebb_docker_tag   = "e4ac5ed"
   nodebb_docker_image = "950645517739.dkr.ecr.eu-central-1.amazonaws.com/ndla/nodebb"
 }
 
@@ -70,7 +70,7 @@ resource "kubernetes_deployment" "nodebb" {
             #value = join("", slice(split(":", data.terraform_remote_state.environment_nodebb.outputs.postgres_configs[nodebb].host), 0, 1)) # Replace with your PostgreSQL connection string
           }
           env {
-            name  = "DB_USERNAME"
+            name  = "DB_USER"
             value = data.terraform_remote_state.environment_nodebb.outputs.postgres_configs["nodebb"].user
           }
           env {
