@@ -61,6 +61,10 @@ resource "kubernetes_deployment" "nodebb" {
             value = "grupper.test.ndla.no"
           }
           env {
+            name  = "PORT"
+            value = "4567"
+          }
+          env {
             name  = "DB_PORT"
             value = data.terraform_remote_state.environment_nodebb.outputs.postgres_configs["nodebb"].port
           }

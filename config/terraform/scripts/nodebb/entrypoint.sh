@@ -23,6 +23,7 @@ if ! [ -e /data/config.json ]; then
             node app --setup --series
         elif [ "$DATABASE" == "postgres" ]; then 
             export NODEBB_URL=$URL
+            export NODEBB_PORT=$PORT
             export NODEBB_DB=$DATABASE
             export NODEBB_DB_USER=$DB_USER
             export NODEBB_DB_PASSWORD=$DB_PASSWORD
