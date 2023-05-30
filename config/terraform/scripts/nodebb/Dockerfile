@@ -1,4 +1,4 @@
-FROM node:20.2
+FROM node:18.15.0
 
 ENV NODE_ENV=production \
     daemon=false \
