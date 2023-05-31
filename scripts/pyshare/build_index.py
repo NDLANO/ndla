@@ -47,7 +47,7 @@ def get_version_from_environment(helm_cli, component_info):
     return component_info
 
 
-def _index(component_info: ComponentInfo, spawn_new_instance: bool, get_version_from_env: bool, delete: bool, search_server: Optional[str]) -> None:
+def _index(component_info: ComponentInfo, spawn_new_instance: bool, get_version_from_env: bool, delete: bool, search_server: Optional[str], num_shards: Optional[int]) -> None:
     milestone_message(f"Indexing {component_info.component_name} in '{component_info.environment}' environment...")
 
     helm_cli = None
@@ -101,7 +101,7 @@ def _index(component_info: ComponentInfo, spawn_new_instance: bool, get_version_
             elif component_info.environment == settings.local_environment:
                 info_message(f"See 'docker logs {component_info.component_name} -f' to monitor logs...")
 
-            response = client.index(delete)
+            response = client.index(delete, num_shards)
             if response.status_code != 200:
                 error_message("Failed to index '{}'. \nStatus code = '{}'\nMessage = {}".format(
                     component_info.component_name,
@@ -151,6 +151,7 @@ def main(main_args):
         parser.add_argument('--version',
                             help='Version of component to start, by default the version already running in the environment is used (Does not work with --existing-container).')
         parser.add_argument('--search-server', help='Override search-server url. Useful for doing blue-green deployments of search-components (Must be reachable from within cluster).')
+        parser.add_argument('--num-shards', help="number of shards :^)")
         return parser.parse_args(args)
 
     if '--complete' in main_args:
@@ -158,13 +159,19 @@ def main(main_args):
     else:
         check_deploy_branch()
         args = parse_args(main_args[1:])
+        if args.num_shards:
+            args.num_shards.isnumeric()
+            num_shards = int(args.num_shards)
+        else:
+            num_shards = None
         for component in args.component:
             _index(
                 ComponentInfo(args.environment, component, args.version),
                 spawn_new_instance=not args.existing_container,
                 get_version_from_env=not bool(args.version),
                 delete=args.action == "delete_all",
-                search_server=args.search_server
+                search_server=args.search_server,
+                num_shards=num_shards
             )
 
 
