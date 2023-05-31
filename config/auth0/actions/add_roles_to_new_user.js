@@ -27,6 +27,8 @@ exports.onExecutePostLogin = async (event, api) => {
   api.user.setAppMetadata("permissions", userPermissions);
 
   try {
+    // https://auth0.github.io/node-auth0/ManagementClient.html#assignRolestoUser
+    // `assignRolestoUser` is correct (with the small `to`)
     management.assignRolestoUser(params, data)
   } catch (e) {
     console.log(e)
