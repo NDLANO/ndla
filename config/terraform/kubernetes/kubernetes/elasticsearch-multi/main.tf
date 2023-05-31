@@ -75,9 +75,6 @@ locals {
 }
 
 resource "kubernetes_manifest" "elasticsearch-resource" {
-  field_manager {
-    force_conflicts = true
-  }
   count = var.eck_status ? 1 : 0
   manifest = {
     apiVersion = "elasticsearch.k8s.elastic.co/v1"
