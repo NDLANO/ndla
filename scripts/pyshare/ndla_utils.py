@@ -381,6 +381,11 @@ def unified_diff(before, after, filename):
             yield colored(line, "blue")
         else:
             yield line
+def bool_diff(value: str, before: bool, after: bool):
+    old = f"{colored(f'- {value}: {before}', 'red')}"
+    new = f"{colored(f'+ {value}: {after}', 'green')}"
+    return f"{old}\n{new}"
+
 
 
 def get_evenly_spaced_chunks(big_array, chunks_length):

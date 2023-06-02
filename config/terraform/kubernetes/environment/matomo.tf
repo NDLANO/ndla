@@ -52,7 +52,7 @@ resource "aws_route53_record" "metabase-env" {
 
 resource "aws_route53_record" "metabase" {
   count   = local.create_dns_records && var.enable_matomo ? 1 : 0
-  zone_id = aws_route53_zone.public.zone_id
+  zone_id = local.env_ndla_no_zone_id
   name    = "metabase"
   type    = "A"
 

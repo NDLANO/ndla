@@ -6,7 +6,7 @@ import sys
 import pprint
 
 from .. import ndla_settings as settings
-from ..ndla_utils import warning_message, info_message, milestone_message, unified_diff
+from ..ndla_utils import warning_message, info_message, milestone_message, unified_diff, bool_diff
 
 
 class RuleDetail:
@@ -207,8 +207,12 @@ class Rules:
             print(("Registered value: \n{}\nSpecified value: \n{}".format(registered, specified)))
         elif verbose > 0:
             print("Registered / Specified diff:")
-            d = unified_diff(registered.splitlines(keepends=True), specified.splitlines(keepends=True), value)
-            sys.stdout.writelines(d)
+            if type(registered) == bool and type(specified) == bool:
+                bd = bool_diff(value, registered, specified)
+                print(bd)
+            else:
+                d = unified_diff(registered.splitlines(keepends=True), specified.splitlines(keepends=True), value)
+                sys.stdout.writelines(d)
             print()
 
     def __corresponding_registered_rule(self, rule):

@@ -1582,6 +1582,7 @@ rules:
 
   5:
     name: Add roles to user token
+    enabled: false
     # Content of userRoles is generated when script is uploaded, filling in information from roles-section
     script_override_roles: true
     script: |+

@@ -51,7 +51,7 @@ resource "aws_route53_record" "kvalitet-bookstack" {
 
 resource "aws_route53_record" "kvalitet-bookstack-prod" {
   count   = local.create_dns_records && var.env_name == "prod" ? 1 : 0
-  zone_id = aws_route53_zone.public.id
+  zone_id = local.env_ndla_no_zone_id
   name    = "kvalitet"
   type    = "A"
 

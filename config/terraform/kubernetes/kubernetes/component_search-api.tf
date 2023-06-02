@@ -8,13 +8,16 @@ module "search-api-multi-elasticsearch" {
   data_node_count = 3
 
   eck_status = var.crd_applied
+  point_to_new = var.new_elasticsearch
+
+  es-java-opts = "-Xmx4g -Xms4g"
   resources = {
     requests = {
-      cpu    = "2"
-      memory = "2.5Gi"
+      memory = "4.5Gi"
     }
-    limits = null
+    limits = {
+      memory = "5Gi"
+    }
   }
-  point_to_new = var.new_elasticsearch
 
 }
