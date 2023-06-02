@@ -11,6 +11,7 @@ import tabulate
 import glob
 import re
 import subprocess
+from ruamel import yaml
 from .ndla_boto3 import AWSClient
 from time import sleep
 from subprocess import Popen, PIPE
@@ -480,3 +481,15 @@ class Logs(Kubectl):
         p = self._execute_command(cmd)
         p.wait()
         return p.stdout.read().decode("utf-8")
+
+class Elasticsearch(Kubectl):
+    def __init__(self, context, verbose=False):
+        super().__init__(context, verbose)
+
+    def get_yaml(self):
+        cmd = self._build_command("--namespace elasticsearch get elasticsearch -o yaml")
+        p = self._execute_command(cmd)
+        p.wait()
+        decoded = yaml.safe_load(p.stdout.read())
+        return decoded
+
