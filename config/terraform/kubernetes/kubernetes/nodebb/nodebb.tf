@@ -3,7 +3,7 @@ locals {
   persistent_volume_id = data.terraform_remote_state.environment_nodebb.outputs.nodebb-data.nodebb_persistent_volume
   nodebb_zone         = data.terraform_remote_state.environment_nodebb.outputs.nodebb-data.nodebb_availability_zone
 
-  nodebb_docker_tag   = "5a44337"
+  nodebb_docker_tag   = "8b1bef1"
   nodebb_docker_image = "950645517739.dkr.ecr.eu-central-1.amazonaws.com/ndla/nodebb"
 }
 
@@ -97,6 +97,35 @@ resource "kubernetes_deployment" "nodebb" {
             name = "ADMIN_EMAIL"
             value = "***REMOVED***"
           }
+          /* env {
+            name = "ADMIN_EMAIL"
+            value_from {
+              secret_key_ref {
+                name = kubernetes_secret.nodebb-admin-secret.metadata[0].name
+                key  = "ADMIN_EMAIL"
+              }
+            }
+          }
+
+          env {
+            name = "ADMIN_PASSWORD"
+            value_from {
+              secret_key_ref {
+                name = kubernetes_secret.nodebb-admin-secret.metadata[0].name
+                key  = "ADMIN_PASSWORD"
+              }
+            }
+          }
+
+          env {
+            name = "ADMIN_USERNAME"
+            value_from {
+              secret_key_ref {
+                name = kubernetes_secret.nodebb-admin-secret.metadata[0].name
+                key  = "ADMIN_USERNAME"
+              }
+            }
+          } */
           volume_mount {
             mount_path = "/data"
             name       = "nodebb-persistent-storage"
