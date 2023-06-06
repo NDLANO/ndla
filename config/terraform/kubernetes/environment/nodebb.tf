@@ -1,5 +1,5 @@
 locals {
-  nodebb-bucket-name = "${replace(var.env_name, "_", "-")}.nodebb.ndla"
+  nodebb-bucket-name       = "${replace(var.env_name, "_", "-")}.nodebb.ndla"
   nodebb_availability_zone = "eu-west-1c"
 }
 
@@ -25,7 +25,7 @@ module "nodebb-postgres" {
   subnet_ids        = module.vpc.private_subnets
   security_group_id = [aws_security_group.worker_group_sg.id]
   availability_zone = local.nodebb_availability_zone
-  multi_az = false
+  multi_az          = false
 
   instance_class       = lookup(var.db_components, "image_api_instance_type", "db.t3.micro")
   alarms_sns_topic_arn = module.rds_cloudwatch_sns_alarm.sns_topic_arn
