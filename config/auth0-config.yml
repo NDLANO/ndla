@@ -917,6 +917,7 @@ personal_roles:
           - drafts:admin
           - drafts:html
           - drafts:publish
+          - drafts:responsible
           - drafts:write
           - frontpage:write
           - images:write
@@ -934,6 +935,7 @@ personal_roles:
           - drafts:admin
           - drafts:html
           - drafts:publish
+          - drafts:responsible
           - drafts:write
           - frontpage:write
           - images:write
@@ -951,6 +953,7 @@ personal_roles:
           - drafts:admin
           - drafts:html
           - drafts:publish
+          - drafts:responsible
           - drafts:write
           - frontpage:write
           - images:write
@@ -992,6 +995,7 @@ personal_roles:
           - drafts:admin
           - drafts:html
           - drafts:publish
+          - drafts:responsible
           - drafts:write
           - frontpage:write
           - images:write
@@ -1009,6 +1013,7 @@ personal_roles:
           - drafts:admin
           - drafts:html
           - drafts:publish
+          - drafts:responsible
           - drafts:write
           - frontpage:write
           - images:write
@@ -1026,6 +1031,7 @@ personal_roles:
           - drafts:admin
           - drafts:html
           - drafts:publish
+          - drafts:responsible
           - drafts:write
           - frontpage:write
           - images:write
@@ -1056,6 +1062,7 @@ personal_roles:
           - audio:write
           - concept:write
           - drafts:html
+          - drafts:responsible
           - drafts:write
           - frontpage:write
           - images:write
@@ -1070,6 +1077,7 @@ personal_roles:
           - drafts:admin
           - drafts:html
           - drafts:publish
+          - drafts:responsible
           - drafts:write
           - frontpage:write
           - images:write
@@ -1084,6 +1092,7 @@ personal_roles:
           - drafts:admin
           - drafts:html
           - drafts:publish
+          - drafts:responsible
           - drafts:write
           - frontpage:write
           - images:write
@@ -1107,6 +1116,7 @@ personal_roles:
           - articles:write
           - audio:write
           - concept:write
+          - drafts:responsible
           - drafts:write
           - frontpage:write
           - images:write
@@ -1115,6 +1125,7 @@ personal_roles:
         staging:
           - audio:write
           - concept:write
+          - drafts:responsible
           - drafts:write
           - frontpage:write
           - images:write
@@ -1123,6 +1134,7 @@ personal_roles:
         test:
           - audio:write
           - concept:write
+          - drafts:responsible
           - drafts:write
           - frontpage:write
           - images:write
@@ -1232,6 +1244,7 @@ personal_roles:
           - drafts:admin
           - drafts:html
           - drafts:publish
+          - drafts:responsible
           - drafts:write
           - frontpage:write
           - images:write
@@ -1249,6 +1262,7 @@ personal_roles:
           - drafts:admin
           - drafts:html
           - drafts:publish
+          - drafts:responsible
           - drafts:write
           - frontpage:write
           - images:write
@@ -1287,6 +1301,7 @@ personal_roles:
           - drafts:admin
           - drafts:html
           - drafts:publish
+          - drafts:responsible
           - drafts:write
           - edlib:superadmin
           - frontpage:write
@@ -1305,6 +1320,7 @@ personal_roles:
           - drafts:admin
           - drafts:html
           - drafts:publish
+          - drafts:responsible
           - drafts:write
           - edlib:superadmin
           - frontpage:write
@@ -1340,6 +1356,7 @@ personal_roles:
           - drafts:html
           - drafts:publish
           - drafts:write
+          - drafts:responsible
           - frontpage:write
           - images:write
           - learningpath:admin
@@ -1355,6 +1372,7 @@ personal_roles:
           - drafts:admin
           - drafts:html
           - drafts:publish
+          - drafts:responsible
           - drafts:write
           - frontpage:write
           - images:write
@@ -1385,6 +1403,7 @@ personal_roles:
           - drafts:admin
           - drafts:html
           - drafts:publish
+          - drafts:responsible
           - drafts:write
           - frontpage:write
           - images:write
@@ -1400,6 +1419,7 @@ personal_roles:
           - drafts:admin
           - drafts:html
           - drafts:publish
+          - drafts:responsible
           - drafts:write
           - frontpage:write
           - images:write
@@ -1640,6 +1660,7 @@ api:
     drafts:admin: Admin access in draft-api // TO BE REMOVED
     drafts:html: HTML-editor access in editorial-frontend
     drafts:publish: Access to publish a draft article
+    drafts:responsible: Access to be set as responsible
     drafts:write: Write access to draft-api
     edlib:superadmin: Admin access to h5p
     frontpage:write: Access to create and edit frontpage-api pages
