@@ -7,7 +7,8 @@ variable "usernames" {
     "joncar",
     "katrinewist",
     "mapoken",
-    "evejoh"
+    "evejoh",
+    "synnove.halle",
   ]
 }
 
