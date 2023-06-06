@@ -913,6 +913,7 @@ personal_roles:
           - audio:admin
           - audio:write
           - concept:admin
+          - concept:responsible
           - concept:write
           - drafts:admin
           - drafts:html
@@ -931,6 +932,7 @@ personal_roles:
           - audio:admin
           - audio:write
           - concept:admin
+          - concept:responsible
           - concept:write
           - drafts:admin
           - drafts:html
@@ -949,6 +951,7 @@ personal_roles:
           - audio:admin
           - audio:write
           - concept:admin
+          - concept:responsible
           - concept:write
           - drafts:admin
           - drafts:html
@@ -991,6 +994,7 @@ personal_roles:
           - audio:admin
           - audio:write
           - concept:admin
+          - concept:responsible
           - concept:write
           - drafts:admin
           - drafts:html
@@ -1009,6 +1013,7 @@ personal_roles:
           - audio:admin
           - audio:write
           - concept:admin
+          - concept:responsible
           - concept:write
           - drafts:admin
           - drafts:html
@@ -1027,6 +1032,7 @@ personal_roles:
           - audio:admin
           - audio:write
           - concept:admin
+          - concept:responsible
           - concept:write
           - drafts:admin
           - drafts:html
@@ -1060,6 +1066,7 @@ personal_roles:
         prod:
           - articles:write
           - audio:write
+          - concept:responsible
           - concept:write
           - drafts:html
           - drafts:responsible
@@ -1073,6 +1080,7 @@ personal_roles:
         staging:
           - articles:write
           - audio:write
+          - concept:responsible
           - concept:write
           - drafts:admin
           - drafts:html
@@ -1088,6 +1096,7 @@ personal_roles:
         test:
           - articles:write
           - audio:write
+          - concept:responsible
           - concept:write
           - drafts:admin
           - drafts:html
@@ -1115,6 +1124,7 @@ personal_roles:
         prod:
           - articles:write
           - audio:write
+          - concept:responsible
           - concept:write
           - drafts:responsible
           - drafts:write
@@ -1124,6 +1134,7 @@ personal_roles:
           - taxonomy:write
         staging:
           - audio:write
+          - concept:responsible
           - concept:write
           - drafts:responsible
           - drafts:write
@@ -1133,6 +1144,7 @@ personal_roles:
           - taxonomy:write
         test:
           - audio:write
+          - concept:responsible
           - concept:write
           - drafts:responsible
           - drafts:write
@@ -1240,6 +1252,7 @@ personal_roles:
           - audio:admin
           - audio:write
           - concept:admin
+          - concept:responsible
           - concept:write
           - drafts:admin
           - drafts:html
@@ -1258,6 +1271,7 @@ personal_roles:
           - audio:admin
           - audio:write
           - concept:admin
+          - concept:responsible
           - concept:write
           - drafts:admin
           - drafts:html
@@ -1297,6 +1311,7 @@ personal_roles:
           - audio:admin
           - audio:write
           - concept:admin
+          - concept:responsible
           - concept:write
           - drafts:admin
           - drafts:html
@@ -1316,6 +1331,7 @@ personal_roles:
           - audio:admin
           - audio:write
           - concept:admin
+          - concept:responsible
           - concept:write
           - drafts:admin
           - drafts:html
@@ -1351,6 +1367,7 @@ personal_roles:
           - audio:admin
           - audio:write
           - concept:admin
+          - concept:responsible
           - concept:write
           - drafts:admin
           - drafts:html
@@ -1368,6 +1385,7 @@ personal_roles:
           - audio:admin
           - audio:write
           - concept:admin
+          - concept:responsible
           - concept:write
           - drafts:admin
           - drafts:html
@@ -1399,6 +1417,7 @@ personal_roles:
           - articles:write
           - audio:admin
           - audio:write
+          - concept:responsible
           - concept:write
           - drafts:admin
           - drafts:html
@@ -1415,6 +1434,7 @@ personal_roles:
           - articles:write
           - audio:admin
           - audio:write
+          - concept:responsible
           - concept:write
           - drafts:admin
           - drafts:html
@@ -1656,11 +1676,12 @@ api:
     audio:admin: Admin access to audio-api
     audio:write: Write access to audio-api
     concept:admin: Admin access to concept-api
+    concept:responsible: Access to be set as responsible for concept
     concept:write: Write access to concept-api
     drafts:admin: Admin access in draft-api // TO BE REMOVED
     drafts:html: HTML-editor access in editorial-frontend
     drafts:publish: Access to publish a draft article
-    drafts:responsible: Access to be set as responsible
+    drafts:responsible: Access to be set as responsible for draft
     drafts:write: Write access to draft-api
     edlib:superadmin: Admin access to h5p
     frontpage:write: Access to create and edit frontpage-api pages
