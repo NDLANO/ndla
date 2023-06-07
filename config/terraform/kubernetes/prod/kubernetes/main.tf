@@ -20,7 +20,7 @@ module "kubernetes" {
     ndla-frontend     = { min = 6, max = 30 }
     oembed-proxy      = { min = 4 }
     proxy             = { min = 6, max = 30 }
-    search-api        = { min = 6 }
+    search-api        = { min = 6, max = 20 }
   }
   enable_matomo = true
 }
