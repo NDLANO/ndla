@@ -22,7 +22,6 @@ from .migrating.subject_contenturi import SubjectContenturi
 from .SubjectTopicFilters import SubjectTopicFilters
 from .migrating.image_sizes import MigrateImageSizes
 from .migrating.users import MigrateUsers
-from .migrating.elasticsearch_config import MigrateElasticsearchConfig
 
 
 def main(main_args):
@@ -46,8 +45,7 @@ def main(main_args):
         "filters": SubjectTopicFilters,
         "subject-contenturi": SubjectContenturi,
         "image-dimensions": MigrateImageSizes,
-        "users": MigrateUsers,
-        "elastic-config": MigrateElasticsearchConfig,
+        "users": MigrateUsers
     }
 
     def parse_args(arguments):
