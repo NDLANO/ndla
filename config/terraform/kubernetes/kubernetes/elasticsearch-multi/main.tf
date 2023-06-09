@@ -80,48 +80,6 @@ locals {
       }
     ]
   }
-
-  squait = {
-   nodeSets = [
-    merge({
-      name  = "master"
-      count = local.master_count
-      config = {
-        "node.roles"       = ["master"]
-        "xpack.ml.enabled" = false
-      } },
-      local.storage_object,
-      local.default_pod_template
-    ),
-    merge({
-      name  = "client"
-      count = local.client_count
-      config = {
-        "node.roles"       = []
-        "xpack.ml.enabled" = false
-        "xpack.security.authc" = {
-          anonymous = {
-            username        = "anonymous"
-            roles           = "superuser"
-            authz_exception = false
-          }
-        }
-      } },
-      local.storage_object,
-      local.default_pod_template
-    ),
-    merge({
-      name  = "data"
-      count = local.data_count
-      config = {
-        "node.roles"       = ["data", "ingest"]
-        "xpack.ml.enabled" = false
-      } },
-      local.storage_object,
-      local.data_pod_template
-    )
-  ]
-  }
 }
 
 resource "kubectl_manifest" "elasticsearch-cluster-resource" {
