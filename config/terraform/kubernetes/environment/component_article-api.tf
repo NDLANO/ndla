@@ -12,7 +12,7 @@ module "article-api-postgres" {
     "article_api_instance_type",
     "db.t3.micro",
   )
-  alarms_sns_topic_arn = module.rds_cloudwatch_sns_alarm.sns_topic_arn
+  alarms_sns_topic_arn      = module.rds_cloudwatch_sns_alarm.sns_topic_arn
   freeable_memory_threshold = 40000000
 }
 
