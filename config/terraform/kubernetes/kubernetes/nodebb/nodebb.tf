@@ -54,36 +54,75 @@ resource "kubernetes_deployment" "nodebb" {
           image = "${local.nodebb_docker_image}:${local.nodebb_docker_tag}"
           env {
             name  = "DATABASE"
-            value = "postgres"
+            value_from {
+              secret_key_ref {
+                name = kubernetes_secret.nodebb-admin-secret.metadata[0].name
+                key  = "DATABASE"
+              }
+            }
           }
           env {
             name  = "URL"
-            value = "grupper.test.ndla.no"
+            value_from {
+              secret_key_ref {
+                name = kubernetes_secret.nodebb-admin-secret.metadata[0].name
+                key  = "URL"
+              }
+            }
           }
           env {
             name  = "PORT"
-            value = "4567"
+            value_from {
+              secret_key_ref {
+                name = kubernetes_secret.nodebb-admin-secret.metadata[0].name
+                key  = "PORT"
+              }
+            }
           }
           env {
             name  = "DB_PORT"
-            value = data.terraform_remote_state.environment_nodebb.outputs.postgres_configs["nodebb"].port
+            value_from {
+              secret_key_ref {
+                name = kubernetes_secret.nodebb-admin-secret.metadata[0].name
+                key  = "DB_PORT"
+              }
+            }
           }
           env {
             name  = "DB_HOST"
-            value = join("", slice(split(":", data.terraform_remote_state.environment_nodebb.outputs.postgres_configs["nodebb"].host), 0, 1))
-            #value = join("", slice(split(":", data.terraform_remote_state.environment_nodebb.outputs.postgres_configs[nodebb].host), 0, 1)) # Replace with your PostgreSQL connection string
+            value_from {
+              secret_key_ref {
+                name = kubernetes_secret.nodebb-admin-secret.metadata[0].name
+                key  = "DB_HOST"
+              }
+            }
           }
           env {
             name  = "DB_USER"
-            value = data.terraform_remote_state.environment_nodebb.outputs.postgres_configs["nodebb"].user
+            value_from {
+              secret_key_ref {
+                name = kubernetes_secret.nodebb-admin-secret.metadata[0].name
+                key  = "DB_USER"
+              }
+            }
           }
           env {
             name  = "DB_PASSWORD"
-            value = data.terraform_remote_state.environment_nodebb.outputs.postgres_configs["nodebb"].password
+            value_from {
+              secret_key_ref {
+                name = kubernetes_secret.nodebb-admin-secret.metadata[0].name
+                key  = "DB_PASSWORD"
+              }
+            }
           }
           env {
             name  = "DB_NAME"
-            value = data.terraform_remote_state.environment_nodebb.outputs.postgres_configs["nodebb"].database
+            value_from {
+              secret_key_ref {
+                name = kubernetes_secret.nodebb-admin-secret.metadata[0].name
+                key  = "DB_NAME"
+              }
+            }
           }
           env {
             name = "ADMIN_EMAIL"
