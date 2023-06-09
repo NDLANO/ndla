@@ -15,8 +15,6 @@ if ! [ -e /data/config.json ]; then
             export NODEBB_ADMIN_USERNAME=$ADMIN_USERNAME
             export NODEBB_ADMIN_PASSWORD=$ADMIN_PASSWORD
             export NODEBB_ADMIN_EMAIL=$ADMIN_EMAIL
-        fi
-
     else
         echo "Database setting is invalid"
     fi
