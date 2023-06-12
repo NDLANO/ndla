@@ -82,7 +82,7 @@ class Roles:
 
     def connect_roles_to_users(self, users, dry_run):
         if dry_run:
-            info_message(f"--- Dry run, connecting roles to users: {[u.get('name') for u in users]} ---")
+            info_message(f"--- Dry run, connecting roles to {len(users)} users ---")
         else:
             milestone_message("Connecting roles to users")
             for role in self.role_specs:
@@ -112,7 +112,7 @@ class Roles:
             formatted_email = "email:{}".format(email)
             auth0_users = self.auth0.users.search_users(formatted_email)
             users += auth0_users
-        
+
         return users
 
     def get_auth0_users_with_permissions(self):
@@ -121,7 +121,7 @@ class Roles:
         pages = math.ceil(auth0_result['total'] / 50)
         for page in range(pages):
             users += self.auth0.users.search_users('app_metadata.permissions:"drafts:write"', page=page, page_size=50)
-        
+
         return users
 
     def build_queries(self, emails, length_boundary, email_limit=50):
