@@ -64,6 +64,7 @@ output "postgres_configs" {
     "image-api"        = module.image-api-postgres.database-details
     "learningpath-api" = module.learningpath-api-postgres.database-details
     "taxonomy-api"     = module.taxonomy-api-postgres.database-details
+    "nodebb"           = module.nodebb-postgres.database-details
   }
 }
 
@@ -102,5 +103,12 @@ output "matomo" {
     metabase-database-details = try(module.matomo[0].metabase-database-details, {})
   }
 }
+output "eks_role_name" { value = module.eks_cluster.cluster_iam_role_arn}
 
-output "eks_role_name" { value = module.eks_cluster.cluster_iam_role_arn }
+output "nodebb-data" {
+  sensitive =  true
+  value = {
+    nodebb_availability_zone = local.nodebb_availability_zone
+    nodebb_persistent_volume = aws_ebs_volume.nodebb-persistent-volume.id
+  }
+}
