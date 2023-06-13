@@ -23,7 +23,10 @@ module "matomo-mysql" {
   engine_version       = "8.0"
   db_family            = "mysql8.0"
   major_engine_version = "8.0"
-  performance_insights = false
+  performance_insights = true
+
+  storage_size         = 100 
+  swap_usage_threshold = 400000000
 }
 
 resource "aws_ebs_volume" "matomo-persistent-volume" {

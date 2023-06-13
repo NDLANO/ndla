@@ -5,9 +5,9 @@ module "search-api-multi-elasticsearch" {
   elasticsearch_namespace = kubernetes_namespace.elasticsearch-ns.metadata.0.name
   helm_repo_name          = local.helm_repositories.elastic.url
 
-  data_node_count = 3
+  data_node_count = 5
 
-  eck_status = var.crd_applied
+  eck_status   = var.crd_applied
   point_to_new = var.new_elasticsearch
 
   es-java-opts = "-Xmx4g -Xms4g"

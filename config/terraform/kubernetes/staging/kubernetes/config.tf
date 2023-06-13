@@ -6,4 +6,11 @@ terraform {
     region  = "eu-central-1"
     encrypt = true
   }
+
+  required_providers {
+    kubectl = {
+      source  = "gavinbunney/kubectl"
+      version = ">= 1.14.0"
+    }
+  }
 }

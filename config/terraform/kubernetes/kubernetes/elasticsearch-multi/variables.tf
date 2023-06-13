@@ -26,21 +26,11 @@ variable "es-java-opts" {
 }
 
 variable "resources" {
-  description = "Resources dedicated to a node in the cluster"
-  type = object(
-    {
-      requests = object({ cpu = optional(string), memory = optional(string) }),
-      limits   = object({ cpu = optional(string), memory = optional(string) })
-    }
-  )
-
+  description = "Resources dedicated to a data node in the elasticsearch cluster. Format should be kubernetes resource format (https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/#requests-and-limits)."
   default = {
     requests = {
-      cpu    = "1"
       memory = "2.5Gi"
     }
-
-    limits = null
   }
 }
 

@@ -913,10 +913,12 @@ personal_roles:
           - audio:admin
           - audio:write
           - concept:admin
+          - concept:responsible
           - concept:write
           - drafts:admin
           - drafts:html
           - drafts:publish
+          - drafts:responsible
           - drafts:write
           - frontpage:write
           - images:write
@@ -930,10 +932,12 @@ personal_roles:
           - audio:admin
           - audio:write
           - concept:admin
+          - concept:responsible
           - concept:write
           - drafts:admin
           - drafts:html
           - drafts:publish
+          - drafts:responsible
           - drafts:write
           - frontpage:write
           - images:write
@@ -947,10 +951,12 @@ personal_roles:
           - audio:admin
           - audio:write
           - concept:admin
+          - concept:responsible
           - concept:write
           - drafts:admin
           - drafts:html
           - drafts:publish
+          - drafts:responsible
           - drafts:write
           - frontpage:write
           - images:write
@@ -988,10 +994,12 @@ personal_roles:
           - audio:admin
           - audio:write
           - concept:admin
+          - concept:responsible
           - concept:write
           - drafts:admin
           - drafts:html
           - drafts:publish
+          - drafts:responsible
           - drafts:write
           - frontpage:write
           - images:write
@@ -1005,10 +1013,12 @@ personal_roles:
           - audio:admin
           - audio:write
           - concept:admin
+          - concept:responsible
           - concept:write
           - drafts:admin
           - drafts:html
           - drafts:publish
+          - drafts:responsible
           - drafts:write
           - frontpage:write
           - images:write
@@ -1022,10 +1032,12 @@ personal_roles:
           - audio:admin
           - audio:write
           - concept:admin
+          - concept:responsible
           - concept:write
           - drafts:admin
           - drafts:html
           - drafts:publish
+          - drafts:responsible
           - drafts:write
           - frontpage:write
           - images:write
@@ -1054,8 +1066,10 @@ personal_roles:
         prod:
           - articles:write
           - audio:write
+          - concept:responsible
           - concept:write
           - drafts:html
+          - drafts:responsible
           - drafts:write
           - frontpage:write
           - images:write
@@ -1066,10 +1080,12 @@ personal_roles:
         staging:
           - articles:write
           - audio:write
+          - concept:responsible
           - concept:write
           - drafts:admin
           - drafts:html
           - drafts:publish
+          - drafts:responsible
           - drafts:write
           - frontpage:write
           - images:write
@@ -1080,10 +1096,12 @@ personal_roles:
         test:
           - articles:write
           - audio:write
+          - concept:responsible
           - concept:write
           - drafts:admin
           - drafts:html
           - drafts:publish
+          - drafts:responsible
           - drafts:write
           - frontpage:write
           - images:write
@@ -1106,7 +1124,9 @@ personal_roles:
         prod:
           - articles:write
           - audio:write
+          - concept:responsible
           - concept:write
+          - drafts:responsible
           - drafts:write
           - frontpage:write
           - images:write
@@ -1114,7 +1134,9 @@ personal_roles:
           - taxonomy:write
         staging:
           - audio:write
+          - concept:responsible
           - concept:write
+          - drafts:responsible
           - drafts:write
           - frontpage:write
           - images:write
@@ -1122,7 +1144,9 @@ personal_roles:
           - taxonomy:write
         test:
           - audio:write
+          - concept:responsible
           - concept:write
+          - drafts:responsible
           - drafts:write
           - frontpage:write
           - images:write
@@ -1228,10 +1252,12 @@ personal_roles:
           - audio:admin
           - audio:write
           - concept:admin
+          - concept:responsible
           - concept:write
           - drafts:admin
           - drafts:html
           - drafts:publish
+          - drafts:responsible
           - drafts:write
           - frontpage:write
           - images:write
@@ -1245,10 +1271,12 @@ personal_roles:
           - audio:admin
           - audio:write
           - concept:admin
+          - concept:responsible
           - concept:write
           - drafts:admin
           - drafts:html
           - drafts:publish
+          - drafts:responsible
           - drafts:write
           - frontpage:write
           - images:write
@@ -1283,10 +1311,12 @@ personal_roles:
           - audio:admin
           - audio:write
           - concept:admin
+          - concept:responsible
           - concept:write
           - drafts:admin
           - drafts:html
           - drafts:publish
+          - drafts:responsible
           - drafts:write
           - edlib:superadmin
           - frontpage:write
@@ -1301,10 +1331,12 @@ personal_roles:
           - audio:admin
           - audio:write
           - concept:admin
+          - concept:responsible
           - concept:write
           - drafts:admin
           - drafts:html
           - drafts:publish
+          - drafts:responsible
           - drafts:write
           - edlib:superadmin
           - frontpage:write
@@ -1335,11 +1367,13 @@ personal_roles:
           - audio:admin
           - audio:write
           - concept:admin
+          - concept:responsible
           - concept:write
           - drafts:admin
           - drafts:html
           - drafts:publish
           - drafts:write
+          - drafts:responsible
           - frontpage:write
           - images:write
           - learningpath:admin
@@ -1351,10 +1385,12 @@ personal_roles:
           - audio:admin
           - audio:write
           - concept:admin
+          - concept:responsible
           - concept:write
           - drafts:admin
           - drafts:html
           - drafts:publish
+          - drafts:responsible
           - drafts:write
           - frontpage:write
           - images:write
@@ -1381,10 +1417,12 @@ personal_roles:
           - articles:write
           - audio:admin
           - audio:write
+          - concept:responsible
           - concept:write
           - drafts:admin
           - drafts:html
           - drafts:publish
+          - drafts:responsible
           - drafts:write
           - frontpage:write
           - images:write
@@ -1396,10 +1434,12 @@ personal_roles:
           - articles:write
           - audio:admin
           - audio:write
+          - concept:responsible
           - concept:write
           - drafts:admin
           - drafts:html
           - drafts:publish
+          - drafts:responsible
           - drafts:write
           - frontpage:write
           - images:write
@@ -1480,149 +1520,6 @@ actions:
         version: v2
     use_auth0_management_secrets: true
     script_override_roles: true
-
-
-rules:
-  # Rule keys must be numerical ordered from 1 upwards, and represents the order in which they are evaluated
-  1:
-    name: Link Accounts with Same Email Address
-    enabled: false
-    script: |+
-      function (user, context, callback) {
-        var request = require('request@2.56.0');
-        // Check if email is verified, we shouldn't automatically
-        // merge accounts if this is not the case.
-        if (!user.email_verified) {
-          return callback(null, user, context);
-        }
-        var userApiUrl = auth0.baseUrl + '/users';
-
-        request({
-         url: userApiUrl,
-         headers: {
-           Authorization: 'Bearer ' + auth0.accessToken
-         },
-         qs: {
-           search_engine: 'v3',
-           q: 'email:"' + user.email + '" -user_id:"' + user.user_id + '"',
-         }
-        },
-        function(err, response, body) {
-          if (err) return callback(err);
-          if (response.statusCode !== 200) return callback(new Error(body));
-
-          var data = JSON.parse(body);
-          if (data.length > 0) {
-            async.each(data, function(targetUser, cb) {
-              if (targetUser.email_verified) {
-                var aryTmp = targetUser.user_id.split('|');
-                var provider = aryTmp[0];
-                var targetUserId = aryTmp[1];
-                request.post({
-                  url: userApiUrl + '/' + user.user_id + '/identities',
-                  headers: {
-                    Authorization: 'Bearer ' + auth0.accessToken
-                  },
-                  json: { provider: provider, user_id: targetUserId }
-                }, function(err, response, body) {
-                    if (response.statusCode >= 400) {
-                     cb(new Error('Error linking account: ' + response.statusMessage));
-                    }
-                  cb(err);
-                });
-              } else {
-                cb();
-              }
-            }, function(err) {
-              callback(err, user, context);
-            });
-          } else {
-            callback(null, user, context);
-          }
-        });
-      }
-
-  2:
-    name: Add NDLA-ID to user
-    enabled: false
-    script: |+
-      function (user, context, callback) {
-        user.app_metadata = user.app_metadata || {};
-        user.app_metadata.ndla_id = user.app_metadata.ndla_id || require('uid-safe').sync(18);
-        context.accessToken = context.accessToken || {};
-        context.accessToken['https://ndla.no/ndla_id'] = user.app_metadata.ndla_id;
-
-        auth0.users.updateAppMetadata(user.user_id, user.app_metadata)
-          .then(function(){
-              callback(null, user, context);
-          })
-          .catch(function(err){
-              callback(err);
-          });
-      }
-
-  3:
-    enabled: false
-    name: Add user name and email to access token
-    script: |+
-      function (user, context, callback) {
-        context.accessToken = context.accessToken || {};
-        context.accessToken['https://ndla.no/user_name'] = user.name;
-        context.accessToken['https://ndla.no/user_email'] = user.email;
-        callback(null, user, context);
-      }
-
-  4:
-    name: Add client id to access token
-    enabled: false
-    script: |+
-      function (user, context, callback) {
-        context.accessToken = context.accessToken || {};
-        context.accessToken['https://ndla.no/client_id'] = context.clientID;
-        callback(null, user, context);
-      }
-
-  5:
-    name: Add roles to user token
-    enabled: false
-    # Content of userRoles is generated when script is uploaded, filling in information from roles-section
-    script_override_roles: true
-    script: |+
-      function (user, context, callback) {
-        user.app_metadata = user.app_metadata || {};
-
-        var addRolesToUser = function (user, cb) {
-          var userRoles = [
-            // Inserting generated list from role definitions here
-          ];
-
-          var userRole = userRoles.find(function (key) {
-            return key.email.toLowerCase() === user.email.toLowerCase();
-          });
-
-          if (userRole) {
-            cb(null, userRole.roles);
-          } else {
-            cb(null, []);
-          }
-        };
-
-        addRolesToUser(user, function (err, roles) {
-          if (err) {
-            callback(err);
-          } else {
-            context.accessToken.scope = roles.join(' ').concat(' openid');
-            user.app_metadata.roles = roles;
-            auth0.users.updateAppMetadata(user.user_id, user.app_metadata)
-              .then(function () {
-                callback(null, user, context);
-              })
-              .catch(function (err) {
-                callback(err);
-              });
-          }
-        });
-      }
 api:
   # Api is used for creating an "audience" for clients to query in order to get an access token with applicable grants (coded as scopes using hook and rules above)
   name: NDLA system auth
@@ -1636,10 +1533,12 @@ api:
     audio:admin: Admin access to audio-api
     audio:write: Write access to audio-api
     concept:admin: Admin access to concept-api
+    concept:responsible: Access to be set as responsible for concept
     concept:write: Write access to concept-api
     drafts:admin: Admin access in draft-api // TO BE REMOVED
     drafts:html: HTML-editor access in editorial-frontend
     drafts:publish: Access to publish a draft article
+    drafts:responsible: Access to be set as responsible for draft
     drafts:write: Write access to draft-api
     edlib:superadmin: Admin access to h5p
     frontpage:write: Access to create and edit frontpage-api pages
