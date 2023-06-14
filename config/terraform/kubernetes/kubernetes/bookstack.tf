@@ -20,7 +20,9 @@ locals {
     "https://*.ndla.no",
     "https://nrk.no",
     "https://*.nrk.no",
-    "https://www.nrk.no/skole"
+    "https://www.nrk.no/skole",
+    "https://vimeo.com",
+    "https://*.vimeo.com"
   ]
 }
 
