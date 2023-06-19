@@ -15,10 +15,13 @@ elasticsearch:
 cloudWatch:
   enabled: false
 
+cloudWatchLogs:
+  enabled: false
+
 additionalOutputs: |
   
   [OUTPUT]
-      Name cloudwatch
+      Name cloudwatch_logs
       Match **article-api**
       region eu-west-1
       log_group_name ${NDLA_ENVIRONMENT}-article-api
@@ -26,7 +29,7 @@ additionalOutputs: |
       auto_create_group true
   
   [OUTPUT]
-      Name cloudwatch
+      Name cloudwatch_logs
       Match **learningpath-frontend**
       region eu-west-1
       log_group_name ${NDLA_ENVIRONMENT}-learningpath-frontend
@@ -34,7 +37,7 @@ additionalOutputs: |
       auto_create_group true
   
   [OUTPUT]
-      Name cloudwatch
+      Name cloudwatch_logs
       Match **listing-frontend**
       region eu-west-1
       log_group_name ${NDLA_ENVIRONMENT}-listing-frontend
@@ -42,7 +45,7 @@ additionalOutputs: |
       auto_create_group true
   
   [OUTPUT]
-      Name cloudwatch
+      Name cloudwatch_logs
       Match **draft-api**
       region eu-west-1
       log_group_name ${NDLA_ENVIRONMENT}-draft-api
@@ -50,7 +53,7 @@ additionalOutputs: |
       auto_create_group true
   
   [OUTPUT]
-      Name cloudwatch
+      Name cloudwatch_logs
       Match **graphql-api**
       region eu-west-1
       log_group_name ${NDLA_ENVIRONMENT}-graphql-api
@@ -58,7 +61,7 @@ additionalOutputs: |
       auto_create_group true
   
   [OUTPUT]
-      Name cloudwatch
+      Name cloudwatch_logs
       Match **image-api**
       region eu-west-1
       log_group_name ${NDLA_ENVIRONMENT}-image-api
@@ -66,7 +69,7 @@ additionalOutputs: |
       auto_create_group true
   
   [OUTPUT]
-      Name cloudwatch
+      Name cloudwatch_logs
       Match **ndla-chartmuseum**
       region eu-west-1
       log_group_name ${NDLA_ENVIRONMENT}-ndla-chartmuseum
@@ -74,7 +77,7 @@ additionalOutputs: |
       auto_create_group true
   
   [OUTPUT]
-      Name cloudwatch
+      Name cloudwatch_logs
       Match **search-api**
       region eu-west-1
       log_group_name ${NDLA_ENVIRONMENT}-search-api
@@ -82,7 +85,7 @@ additionalOutputs: |
       auto_create_group true
   
   [OUTPUT]
-      Name cloudwatch
+      Name cloudwatch_logs
       Match **ndla-frontend**
       region eu-west-1
       log_group_name ${NDLA_ENVIRONMENT}-ndla-frontend
@@ -90,7 +93,7 @@ additionalOutputs: |
       auto_create_group true
   
   [OUTPUT]
-      Name cloudwatch
+      Name cloudwatch_logs
       Match **article-converter**
       region eu-west-1
       log_group_name ${NDLA_ENVIRONMENT}-article-converter
@@ -98,7 +101,7 @@ additionalOutputs: |
       auto_create_group true
   
   [OUTPUT]
-      Name cloudwatch
+      Name cloudwatch_logs
       Match **cronjob-sitemap**
       region eu-west-1
       log_group_name ${NDLA_ENVIRONMENT}-cronjob-sitemap
@@ -106,7 +109,7 @@ additionalOutputs: |
       auto_create_group true
   
   [OUTPUT]
-      Name cloudwatch
+      Name cloudwatch_logs
       Match **frontpage-api**
       region eu-west-1
       log_group_name ${NDLA_ENVIRONMENT}-frontpage-api
@@ -114,7 +117,7 @@ additionalOutputs: |
       auto_create_group true
   
   [OUTPUT]
-      Name cloudwatch
+      Name cloudwatch_logs
       Match **learningpath-api**
       region eu-west-1
       log_group_name ${NDLA_ENVIRONMENT}-learningpath-api
@@ -122,7 +125,7 @@ additionalOutputs: |
       auto_create_group true
   
   [OUTPUT]
-      Name cloudwatch
+      Name cloudwatch_logs
       Match **editorial-frontend**
       region eu-west-1
       log_group_name ${NDLA_ENVIRONMENT}-editorial-frontend
@@ -130,7 +133,7 @@ additionalOutputs: |
       auto_create_group true
   
   [OUTPUT]
-      Name cloudwatch
+      Name cloudwatch_logs
       Match **api-gateway**
       region eu-west-1
       log_group_name ${NDLA_ENVIRONMENT}-api-gateway
@@ -138,7 +141,7 @@ additionalOutputs: |
       auto_create_group true
   
   [OUTPUT]
-      Name cloudwatch
+      Name cloudwatch_logs
       Match **ndla-ingress**
       region eu-west-1
       log_group_name ${NDLA_ENVIRONMENT}-ndla-ingress
@@ -146,7 +149,7 @@ additionalOutputs: |
       auto_create_group true
   
   [OUTPUT]
-      Name cloudwatch
+      Name cloudwatch_logs
       Match **ndla-cert-manager**
       region eu-west-1
       log_group_name ${NDLA_ENVIRONMENT}-ndla-cert-manager
@@ -154,7 +157,7 @@ additionalOutputs: |
       auto_create_group true
   
   [OUTPUT]
-      Name cloudwatch
+      Name cloudwatch_logs
       Match **api-documentation**
       region eu-west-1
       log_group_name ${NDLA_ENVIRONMENT}-api-documentation
@@ -162,7 +165,7 @@ additionalOutputs: |
       auto_create_group true
   
   [OUTPUT]
-      Name cloudwatch
+      Name cloudwatch_logs
       Match **audio-api**
       region eu-west-1
       log_group_name ${NDLA_ENVIRONMENT}-audio-api
@@ -170,7 +173,7 @@ additionalOutputs: |
       auto_create_group true
   
   [OUTPUT]
-      Name cloudwatch
+      Name cloudwatch_logs
       Match **oembed-proxy**
       region eu-west-1
       log_group_name ${NDLA_ENVIRONMENT}-oembed-proxy
@@ -178,15 +181,15 @@ additionalOutputs: |
       auto_create_group true
   
   [OUTPUT]
-      Name cloudwatch
-      Match **proxy**
+      Name cloudwatch_logs
+      Match **proxy-proxy**
       region eu-west-1
       log_group_name ${NDLA_ENVIRONMENT}-proxy
       log_stream_prefix fluentbit-
       auto_create_group true
   
   [OUTPUT]
-      Name cloudwatch
+      Name cloudwatch_logs
       Match **taxonomy-api**
       region eu-west-1
       log_group_name ${NDLA_ENVIRONMENT}-taxonomy-api
@@ -194,7 +197,7 @@ additionalOutputs: |
       auto_create_group true
   
   [OUTPUT]
-      Name cloudwatch
+      Name cloudwatch_logs
       Match **
       region eu-west-1
       log_group_name ${NDLA_ENVIRONMENT}-kubernetes-rest
