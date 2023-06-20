@@ -920,6 +920,7 @@ personal_roles:
           - drafts:publish
           - drafts:responsible
           - drafts:write
+          - frontpage:admin
           - frontpage:write
           - images:write
           - learningpath:admin
@@ -939,6 +940,7 @@ personal_roles:
           - drafts:publish
           - drafts:responsible
           - drafts:write
+          - frontpage:admin
           - frontpage:write
           - images:write
           - learningpath:admin
@@ -958,6 +960,7 @@ personal_roles:
           - drafts:publish
           - drafts:responsible
           - drafts:write
+          - frontpage:admin
           - frontpage:write
           - images:write
           - learningpath:admin
@@ -1001,6 +1004,7 @@ personal_roles:
           - drafts:publish
           - drafts:responsible
           - drafts:write
+          - frontpage:admin
           - frontpage:write
           - images:write
           - learningpath:admin
@@ -1020,6 +1024,7 @@ personal_roles:
           - drafts:publish
           - drafts:responsible
           - drafts:write
+          - frontpage:admin
           - frontpage:write
           - images:write
           - learningpath:admin
@@ -1039,6 +1044,7 @@ personal_roles:
           - drafts:publish
           - drafts:responsible
           - drafts:write
+          - frontpage:admin
           - frontpage:write
           - images:write
           - learningpath:admin
@@ -1261,6 +1267,7 @@ personal_roles:
           - drafts:publish
           - drafts:responsible
           - drafts:write
+          - frontpage:admin
           - frontpage:write
           - images:write
           - learningpath:admin
@@ -1280,6 +1287,7 @@ personal_roles:
           - drafts:publish
           - drafts:responsible
           - drafts:write
+          - frontpage:admin
           - frontpage:write
           - images:write
           - learningpath:admin
@@ -1321,6 +1329,7 @@ personal_roles:
           - drafts:responsible
           - drafts:write
           - edlib:superadmin
+          - frontpage:admin
           - frontpage:write
           - images:write
           - learningpath:admin
@@ -1341,6 +1350,7 @@ personal_roles:
           - drafts:responsible
           - drafts:write
           - edlib:superadmin
+          - frontpage:admin
           - frontpage:write
           - images:write
           - learningpath:admin
@@ -1376,6 +1386,7 @@ personal_roles:
           - drafts:publish
           - drafts:write
           - drafts:responsible
+          - frontpage:admin
           - frontpage:write
           - images:write
           - learningpath:admin
@@ -1394,6 +1405,7 @@ personal_roles:
           - drafts:publish
           - drafts:responsible
           - drafts:write
+          - frontpage:admin
           - frontpage:write
           - images:write
           - learningpath:admin
@@ -1426,6 +1438,7 @@ personal_roles:
           - drafts:publish
           - drafts:responsible
           - drafts:write
+          - frontpage:admin
           - frontpage:write
           - images:write
           - learningpath:admin
@@ -1443,6 +1456,7 @@ personal_roles:
           - drafts:publish
           - drafts:responsible
           - drafts:write
+          - frontpage:admin
           - frontpage:write
           - images:write
           - learningpath:admin
@@ -1543,7 +1557,8 @@ api:
     drafts:responsible: Access to be set as responsible for draft
     drafts:write: Write access to draft-api
     edlib:superadmin: Admin access to h5p
-    frontpage:write: Access to create and edit frontpage-api pages
+    frontpage:admin: Access to create and edit frontpage and about-NDLA menu
+    frontpage:write: Access to create and edit subject pages
     images:write: Write access to image-api
     learningpath:admin: Admin access to learningpath-api
     learningpath:publish: Publish access to learningpath-api
