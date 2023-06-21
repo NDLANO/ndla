@@ -98,6 +98,10 @@ resource "aws_cloudwatch_log_group" "taxonomy_api_log_group" {
   name = "${var.env_name}-taxonomy-api"
 }
 
+resource "aws_cloudwatch_log_group" "concept_api_log_group" {
+  name = "${var.env_name}-concept-api"
+}
+
 resource "aws_cloudwatch_log_group" "kubernetes_rest_log_group" {
   name = "${var.env_name}-kubernetes-rest"
 }

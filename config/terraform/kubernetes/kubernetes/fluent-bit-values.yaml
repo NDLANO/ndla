@@ -195,6 +195,14 @@ additionalOutputs: |
       log_group_name ${NDLA_ENVIRONMENT}-taxonomy-api
       log_stream_prefix fluentbit-
       auto_create_group true
+
+  [OUTPUT]
+      Name cloudwatch_logs
+      Match **concept-api**
+      region eu-west-1
+      log_group_name ${NDLA_ENVIRONMENT}-concept-api
+      log_stream_prefix fluentbit-
+      auto_create_group true
   
   [OUTPUT]
       Name cloudwatch_logs
