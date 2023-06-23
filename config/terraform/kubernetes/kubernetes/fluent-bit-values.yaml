@@ -18,6 +18,8 @@ cloudWatch:
 cloudWatchLogs:
   enabled: false
 
+# Remember to add new logs to be captured both as a new output and as a new group in the regex in the kubernetes-rest loggroup
+
 additionalOutputs: |
   
   [OUTPUT]
@@ -206,8 +208,10 @@ additionalOutputs: |
   
   [OUTPUT]
       Name cloudwatch_logs
-      Match **
+      Match_Regex ^(?!.*(concept\-api|taxonomy\-api|proxy\-proxy|oembed\-proxy|audio\-api|api\-documentation|ndla\-cert-manager|ndla\-ingress|api\-gateway|editorial\-frontend|learningpath\-api|frontpage\-api|cronjob\-sitemap|article\-converter|ndla\-frontend|search\-api|honest\-quokka\-chartmuseum|image\-api|graphql\-api|draft\-api|listing\-frontend|learningpath\-frontend|article\-api)).*
       region eu-west-1
       log_group_name ${NDLA_ENVIRONMENT}-kubernetes-rest
       log_stream_prefix fluentbit-
       auto_create_group true
+
+# Remember to add new logs to be captured both as a new output and as a new group in the regex in the kubernetes-rest loggroup
