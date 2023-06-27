@@ -19,7 +19,7 @@ exports.onExecutePostLogin = async (event, api) => {
   if(!(userEmail in users)) return;
 
   const userRolesFromAuth0 = await management.getUserRoles({id: userId});
-  if(userRolesFromAuth0.length > 0) return;
+  if(userRolesFromAuth0.length === 0) return;
 
   const params = {id : userId};
   const data = {"roles" : users[userEmail]};
