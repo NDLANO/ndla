@@ -23,4 +23,5 @@ module "kubernetes" {
     search-api        = { min = 6, max = 20 }
   }
   enable_matomo = true
+  enable_nodebb = false
 }
