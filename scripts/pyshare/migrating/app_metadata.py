@@ -54,7 +54,7 @@ class MigrateAppMetadata(MigrateCommand):
         }
 
     def get_all_users(self):
-        query = "app_metadata.permissions:\"drafts:write\""
+        query = "app_metadata.permissions:\"drafts:write\" or app_metadata.roles:\"drafts:write\""
         first_page = self.cli.users.search_users(query, include_totals=True, page=0)
         total_count, length = first_page["total"], first_page["length"]
         users = first_page["users"]
