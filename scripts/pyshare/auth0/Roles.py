@@ -49,7 +49,12 @@ class Roles:
             for user in users:
                 roles = [r for r in self.role_specs if user['email'] in r.emails]
                 permissions = list(set([p['permission_name'] for role in roles for p in role.permissions]))
-                user_payload = {"app_metadata": {"permissions": permissions}}
+                user_payload = {
+                    "app_metadata": {
+                        "permissions": permissions,
+                        "isOrWasEdUser": True
+                    }
+                }
                 self.auth0.users.update(user['user_id'], user_payload)
 
     def detach_roles_from_users(self, dry_run):
@@ -117,10 +122,10 @@ class Roles:
 
     def get_auth0_users_with_permissions(self):
         users = []
-        auth0_result = self.auth0.users.search_users('app_metadata.permissions:"drafts:write"', include_totals=True, page=0, page_size=0)
+        auth0_result = self.auth0.users.search_users('app_metadata.isOrWasEdUser:true', include_totals=True, page=0, page_size=0)
         pages = math.ceil(auth0_result['total'] / 50)
         for page in range(pages):
-            users += self.auth0.users.search_users('app_metadata.permissions:"drafts:write"', page=page, page_size=50)
+            users += self.auth0.users.search_users('app_metadata.isOrWasEdUser:true', page=page, page_size=50)
 
         return users
 
