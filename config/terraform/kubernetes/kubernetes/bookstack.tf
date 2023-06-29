@@ -22,7 +22,8 @@ locals {
     "https://*.nrk.no",
     "https://www.nrk.no/skole",
     "https://vimeo.com",
-    "https://*.vimeo.com"
+    "https://*.vimeo.com",
+    "https://viewer.diagrams.net/"
   ]
 }
 
