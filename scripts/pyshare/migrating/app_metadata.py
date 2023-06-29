@@ -48,8 +48,7 @@ class MigrateAppMetadata(MigrateCommand):
     def new_metadata(self):
         return {
             "app_metadata": {
-                "isOrWasEdUser": True,
-                "roles": None
+                "isOrWasEdUser": True
             }
         }
 
