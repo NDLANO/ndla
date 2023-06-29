@@ -4,7 +4,7 @@ from .MigrateCommand import MigrateCommand
 from ..ApiClients.TaxonomyClient import TaxonomyApiClient
 from ..ApiClients.DraftApiClient import DraftApiClient
 from ..ApiClients.LearningpathInternApiClient import LearningpathApiClient
-from ..ndla_utils import env_folders, info_message, warning_message, error_message, fail_with_message, milestone_message
+from ..ndla_utils import env_folders, info_message, warning_message, error_message, milestone_message
 from typing import Callable, Union
 
 
@@ -24,10 +24,10 @@ def get_id_from_response(response: Response) -> Union[None, str]:
     return split[-1]
 
 
-def update_translations(urn: str, translations: list, update_trans_func: Callable[[str, str, str], Response]):
+def update_translations(type: str, urn: str, translations: list, update_trans_func: Callable[[str, str, str, str], Response]):
     for translation in translations:
         if all(k in translation for k in ['name', 'language']):
-            res = update_trans_func(urn, translation['language'], translation['name'])
+            res = update_trans_func(type, urn, translation['language'], translation['name'])
             if res.status_code in range(200, 300):
                 milestone_message(f"\tSuccessfully updated translation '{translation['language']}' for '{urn}")
         else:
@@ -42,7 +42,6 @@ class CloneSubject(MigrateCommand):
     dry_run = False
     subject_urn = None
     target_subject_urn = None
-    filter_mapping = None
 
     def start(self):
         self.env = self.args.environment
@@ -56,8 +55,9 @@ class CloneSubject(MigrateCommand):
         self.clone_subject()
 
     def create_new_subject(self, name):
-        new_subject_response = self.tax_cli.create_subject({
-            "name": name
+        new_subject_response = self.tax_cli.create_node({
+            "name": name,
+            "nodeType": "SUBJECT"
         })
 
         if new_subject_response.status_code not in range(200, 300):
@@ -67,7 +67,7 @@ class CloneSubject(MigrateCommand):
         return get_id_from_response(new_subject_response)
 
     def clone_subject(self):
-        existing_subject = self.tax_cli.get_subject_tree(self.subject_urn)
+        existing_subject = self.tax_cli.get_node_tree(self.subject_urn)
         new_subject_id = self.target_subject_urn
 
         info_message(f"Creating new subject {existing_subject.get('name')}")
@@ -75,7 +75,7 @@ class CloneSubject(MigrateCommand):
             if not new_subject_id:
                 new_subject_id = self.create_new_subject(existing_subject.get('name'))
             else:
-                target_sub = self.tax_cli.get_subject(new_subject_id)
+                target_sub = self.tax_cli.get_node(new_subject_id)
                 if target_sub.status_code not in range(200, 300):
                     error_message(f"Target subject urn '{new_subject_id}' got {target_sub.status_code} with body '{target_sub.text}' when fetching")
                     return
@@ -86,9 +86,9 @@ class CloneSubject(MigrateCommand):
             else:
                 milestone_message(f"\tCreated clone of '{self.subject_urn}' with new id '{new_subject_id}'")
 
-            self.tax_cli.update_subject_metadata(new_subject_id, existing_subject.get("metadata"))
+            self.tax_cli.update_metadata("nodes", new_subject_id, existing_subject.get("metadata"))
 
-            translations_resp = self.tax_cli.get_subject_translations(self.subject_urn)
+            translations_resp = self.tax_cli.get_translations("nodes", self.subject_urn)
             if translations_resp.status_code not in range(200, 300):
                 error_message("Something went wrong when fetching subject translations...")
                 return
@@ -97,13 +97,11 @@ class CloneSubject(MigrateCommand):
             else:
                 translations = translations_resp.json()
 
-            update_translations(new_subject_id, translations, self.tax_cli.put_subject_translation)
-
-        self.filter_mapping = self._clone_filters(existing_subject.get('filters', []), new_subject_id)
+            update_translations("nodes", new_subject_id, translations, self.tax_cli.update_translation)
 
         # recursive create/update topic and resources
-        for root_topic in existing_subject.get("topics"):
-            self._clone_topic(root_topic, True, new_subject_id, None)
+        for node in existing_subject.get("nodes"):
+            self._clone_node(node, True, new_subject_id, None)
 
     def _clone_filters(self, existing_filters, new_subject_id):
         filter_mapping = {}
@@ -119,27 +117,19 @@ class CloneSubject(MigrateCommand):
                 filter_mapping[old_id] = new_filter_id
         return filter_mapping
 
-    def _clone_topic(
+    def _clone_node(
             self,
-            existing_topic: dict,
-            is_root: bool,
-            parent_subject_id: str,
-            parent_topic_id: Union[str, None]
+            node: dict,
+            parent_root_id: str,
+            parent_id: Union[str, None]
     ):
-        if is_root:
-            get_connection_function = self.tax_cli.get_subject_topic
-            connect_function = self.tax_cli.connect_subject_topic
-        else:
-            get_connection_function = self.tax_cli.get_topic_subtopic
-            connect_function = self.tax_cli.connect_topic_subtopic
-
         info_message(
-            f"Cloning topic {existing_topic.get('id')} {existing_topic.get('name')} {existing_topic.get('path')}")
-        new_topic = self._clean_tax_element(existing_topic)
+            f"Cloning topic {node.get('id')} {node.get('name')} {node.get('path')}")
+        new_topic = self._clean_tax_element(node)
         new_topic.pop('id', None)  # Remove id field if it exists to create a clone
         created_topic_id = None
 
-        translations_resp = self.tax_cli.get_topic_translations(existing_topic.get('id'))
+        translations_resp = self.tax_cli.get_translations("nodes", node.get('id'))
         if translations_resp.status_code not in range(200, 300):
             error_message("Something went wrong when fetching topic translations...")
             return
@@ -148,55 +138,37 @@ class CloneSubject(MigrateCommand):
         else:
             translations = translations_resp.json()
 
-        connection = get_connection_function(existing_topic.get("connectionId")).json()
+        connection = self.tax_cli.get_node_connection(node.get("connectionId")).json()
         connection.pop('id', None)
         connection.pop('subjectid', None)
         connection.pop('topicid', None)
 
         if not self.dry_run:
             new_topic["contentUri"] = self._clone_content_uri(new_topic.get("contentUri"))
-            created_topic = self.tax_cli.create_topic(new_topic)
+            created_topic = self.tax_cli.create_node(new_topic)
 
             created_topic_id = get_id_from_response(created_topic)
 
-            update_translations(created_topic_id, translations, self.tax_cli.put_topic_translation)
+            update_translations("nodes", created_topic_id, translations, self.tax_cli.update_translation)
 
-            if is_root:
-                connection['subjectid'] = parent_subject_id
-                connection['topicid'] = created_topic_id
-            else:
-                connection['topicid'] = parent_topic_id
-                connection['subtopicid'] = created_topic_id
+            connection['parentId'] = parent_root_id
+            connection['childId'] = created_topic_id
 
-            connect_function(connection)
-            self.tax_cli.update_topic_metadata(created_topic_id, existing_topic.get("metadata"))
-
-        # connect filters to topic
-        if not self.dry_run:
-            for topic_filter in existing_topic.get("filters", []):
-                new_filter_id = self.filter_mapping.get(topic_filter['id'], topic_filter['id'])
-                res = self.tax_cli.create_topic_filter({
-                    "filterId": new_filter_id,
-                    "relevanceId": topic_filter.get("relevanceId"),
-                    "topicId": created_topic_id
-                })
-
-                if res.status_code in range(200, 300):
-                    milestone_message(
-                        f"Successfully created topic filter connection {created_topic_id} -> {new_filter_id}")
+            self.tax_cli.create_node_connection(connection)
+            self.tax_cli.update_metadata("nodes", created_topic_id, node.get("metadata"))
 
         # Migrate subtopics
-        for topics in existing_topic.get("topics", []):
-            self._clone_topic(topics, False, parent_subject_id, created_topic_id)
+        for node in node.get("nodes", []):
+            self._clone_node(node, False, parent_root_id, created_topic_id)
         # Migrate resources
-        for resources in existing_topic.get("resources", []):
-            self._clone_resource(resources, parent_subject_id, created_topic_id)
+        for resources in node.get("resources", []):
+            self._clone_resource(resources, parent_root_id, created_topic_id)
 
     def _clone_resource(self, existing_resource: dict, parent_subject_id: str, parent_topic_id: str):
-        topic_connection = self.tax_cli.get_topic_resource(existing_resource.get("connectionId")).json()
-        topic_connection['topicid'] = parent_topic_id
+        connection = self.tax_cli.get_node_connection(existing_resource.get("connectionId")).json()
+        connection['parentId'] = parent_topic_id
 
-        translations_resp = self.tax_cli.get_resource_translations(existing_resource.get('id'))
+        translations_resp = self.tax_cli.get_translations("nodes", existing_resource.get('id'))
         if translations_resp.status_code not in range(200, 300):
             error_message("Something went wrong when fetching resource translations...")
             return
@@ -212,17 +184,17 @@ class CloneSubject(MigrateCommand):
         created_resource_id = None
         if not self.dry_run:
             new_resource["contentUri"] = self._clone_content_uri(new_resource.get("contentUri"))
-            created_resource = self.tax_cli.create_resource(new_resource)
+            created_resource = self.tax_cli.create_node(new_resource)
             if created_resource.status_code not in range(200, 300):
                 error_message(f"Something went wrong when cloning '{existing_resource.get('id')}'")
                 return
 
             created_resource_id = get_id_from_response(created_resource)
-            update_translations(created_resource_id, translations, self.tax_cli.put_resource_translation)
+            update_translations("nodes", created_resource_id, translations, self.tax_cli.update_translation)
 
-            topic_connection['resourceId'] = created_resource_id
-            self.tax_cli.connect_topic_resource(topic_connection)
-            self.tax_cli.update_resource_metadata(created_resource_id, existing_resource.get("metadata"))
+            connection['resourceId'] = created_resource_id
+            self.tax_cli.create_node_connection(connection)
+            self.tax_cli.update_metadata("nodes", created_resource_id, existing_resource.get("metadata"))
 
         if not self.dry_run:
             for resource_type in existing_resource.get("resourceTypes"):
@@ -230,20 +202,6 @@ class CloneSubject(MigrateCommand):
                     "resourceId": created_resource_id,
                     "resourceTypeId": resource_type.get("id")
                 })
-
-        # connect filters to resource
-        if not self.dry_run:
-            for resource_filter in existing_resource.get("filters", []):
-                new_filter_id = self.filter_mapping.get(resource_filter['id'], resource_filter['id'])
-                res = self.tax_cli.create_resource_filter({
-                    "filterId": new_filter_id,
-                    "relevanceId": resource_filter.get("relevanceId"),
-                    "resourceId": created_resource_id
-                })
-
-                if res.status_code in range(200, 300):
-                    milestone_message(
-                        f"Successfully created resource filter connection {created_resource_id} -> {new_filter_id}")
 
     def _clone_content_uri(self, content_uri: str):
         try:

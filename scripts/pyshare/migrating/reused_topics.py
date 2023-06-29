@@ -1,13 +1,10 @@
 import datetime
 from .MigrateCommand import MigrateCommand
 from ..ndla_utils import \
-    get_all_local_components, \
     milestone_message, \
-    warning_message, \
     error_message, \
     info_message, \
-    confirm, \
-    fail_with_message, env_folders
+    env_folders
 from .. import ndla_settings as settings
 from ..ApiClients.TaxonomyClient import TaxonomyApiClient
 from ..ApiClients.DraftApiClient import DraftApiClient
@@ -57,7 +54,7 @@ class ReusedTopicArticles(MigrateCommand):
     def get_reused_articles(self):
         topics_by_contenturi = {}
 
-        for topic in self.taxonomy_client.get_topics():
+        for topic in self.taxonomy_client.get_nodes(nodeType=['TOPIC']):
             content_uri = topic.get('contentUri')
             if content_uri:
                 topics_by_contenturi[content_uri] = topics_by_contenturi.get(content_uri, []) + [topic]
@@ -82,7 +79,7 @@ class ReusedTopicArticles(MigrateCommand):
                     self.logger.log(f"Dry run: Would clone article '{article_id}'", milestone_message)
 
                 if not self.args.dry_run:
-                    taxonomy_res = self.taxonomy_client.update_topic(topic.get('id'), {**topic, 'contentUri': f'urn:article:{copied_article_id}'})
+                    taxonomy_res = self.taxonomy_client.update_node(topic.get('id'), {**topic, 'contentUri': f'urn:article:{copied_article_id}'})
 
                     if taxonomy_res.status_code not in range(200, 300):
                         self.logger.log(f"Could not update contentUri of '{topic.get('id')}'", error_message)

@@ -21,9 +21,9 @@ class SubjectContenturi(MigrateCommand):
         self.migrate_subject_contenturi()
 
     def migrate_subject_contenturi(self):
-        subjects = self.dump_cli.get_subjects().json()
+        subjects = self.dump_cli.get_nodes(nodeType=['SUBJECT']).json()
         for subject in subjects:
-            existing = self.upload_cli.get_subject(subject.get("id"))
+            existing = self.upload_cli.get_node(subject.get("id"))
             if existing.status_code == 404:
                 info_message(f"Subject not found, skipping {subject.get('name')}")
             else:
@@ -33,7 +33,7 @@ class SubjectContenturi(MigrateCommand):
                         info_message(f"Updating subject {subject.get('name')} contentUri {subject.get('contentUri')}")
                     else:
                         info_message(f"Updating subject {subject.get('name')} contentUri {subject.get('contentUri')}")
-                        self.upload_cli.update_subject(subject.get("id"), {
+                        self.upload_cli.update_node(subject.get("id"), {
                             "name": subject.get("name"),
                             "contentUri": subject.get("contentUri")
                         })

@@ -12,6 +12,68 @@ class TaxonomyApiClient(InternApiClientBase):
         )
         self.tax_path = "/v1"
 
+    def get_node(self, urn):
+        return self.get(f"{self.tax_path}/nodes/{urn}")
+    
+    def create_node(self, node):
+        return self.post(f"{self.tax_path}/nodes", data=node)
+
+    def update_node(self, urn, node):
+        return self.put(f"{self.tax_path}/nodes/{urn}", node, timeout=10)
+    
+    def get_nodes(self, nodeType=[], includeContexts=False, contentURI=None):
+        return self.get(f"{self.tax_path}/nodes", params={"nodeType": nodeType, "includeContexts": includeContexts, "contentURI": contentURI})
+    
+    def get_child_nodes(self, urn, nodeType=[], includeContexts=False, contentURI=None, recursive=False):
+        return self.get(f"{self.tax_path}/nodes/{urn}/nodes", params={"nodeType": nodeType, "includeContexts": includeContexts, "contentURI": contentURI, "recursive": recursive})
+
+    def get_child_resources(self, urn, includeContexts=False, contentURI=None, recursive=False):
+        return self.get(f"{self.tax_path}/nodes/{urn}/resources", params={"includeContexts": includeContexts, "contentURI": contentURI, "recursive": recursive})
+
+    def get_node_connection(self, urn):
+        return self.get(f"{self.tax_path}/node-connections/{urn}")
+
+    def get_node_connections(self):
+        return self.get(f"{self.tax_path}/node-connections")
+    
+    def create_node_connection(self, connection):
+        return self.post(f"{self.tax_path}/node-connections/", data=connection)
+
+    def update_metadata(self, type, urn, metadata):
+        return self.put(f"{self.tax_path}/{type}/{urn}/metadata", metadata)
+
+    def get_translations(self, type, urn):
+        return self.get(f"{self.tax_path}/{type}/{urn}/translations/")
+
+    def update_translation(self, type, urn, language, name):
+        return self.put(f"{self.tax_path}/{type}/{urn}/translations/{language}", data={
+            "name": name
+        }, timeout=10)
+
+    def delete_translation(self, type, urn, language):
+        print(f"delete lang {language} for type {type} with urn {urn}")
+        return self.delete(f"{self.tax_path}/{type}/{urn}/translations/{language}")
+    
+    def get_node_tree(self, urn):
+        root = self.get_node(urn).json()
+        children = self.get_child_nodes(urn, recursive=True).json()
+        resources = self.get_child_resources(urn, recursive=True).json()
+
+        root_children = [child for child in children if child.get("parentId") == urn]
+        for child in root_children:
+            self._recursive_add_nodes(child, children, resources)
+        root["nodes"] = root_children
+        return root
+
+    def _recursive_add_nodes(self, parent, children, resources):
+        children = [child for child in children if child.get("parentId") == parent.get("id")]
+        resources = [resource for resource in resources if resource.get("parentId") == parent.get("id")]
+        parent["nodes"] = children
+        parent["resources"] = resources
+        for child in children:
+            self._recursive_add_nodes(child, children, resources)
+
+    # TODO: Following to be deleted later
     def get_resource(self, urn):
         return self.get(f"{self.tax_path}/resources/{urn}")
 
