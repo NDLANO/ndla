@@ -109,13 +109,15 @@ class MigrateSubject(MigrateCommand):
             info_message(f"Creating new subject {subject.get('name')}")
             if not self.dry_run:
                 if not self.keep_ids:
-                    new_subject_id = self.create_new_element(self.upload_cli.create_subject, {
-                        "name": subject.get('name')
+                    new_subject_id = self.create_new_element(self.upload_cli.create_node, {
+                        "name": subject.get('name'),
+                        "nodeType": "SUBJECT"
                     })
                 else:
-                    new_subject_id = self.create_new_element(self.upload_cli.create_subject, {
+                    new_subject_id = self.create_new_element(self.upload_cli.create_node, {
                         "id": self.subject_urn,
-                        "name": subject.get("name")
+                        "name": subject.get("name"),
+                        "nodeType": "SUBJECT"
                     })
                 self.tax_mapping[subject.get("id")] = new_subject_id
                 self.upload_cli.update_subject_metadata(new_subject_id, subject.get("metadata"))
@@ -136,38 +138,38 @@ class MigrateSubject(MigrateCommand):
                 new_topic = self._clean_tax_element(node, True)
                 node_connection = self.dump_cli.get_node_connection(node.get("connectionId")).json()
                 new_topic["contentUri"] = self._convert_content_uri(new_topic.get("contentUri"))
-                new_topic_id = self.create_new_element(self.upload_cli.create_topic, new_topic)
+                new_topic_id = self.create_new_element(self.upload_cli.create_node, new_topic)
                 node_connection["parentId"] = self.tax_mapping.get(node_connection.get("parentId"))
                 node_connection["childId"] = new_topic_id
                 self.upload_cli.create_node_connection(node_connection)
-                self.upload_cli.update_topic_metadata(new_topic_id, node.get("metadata"))
+                self.upload_cli.update_metadata("nodes", new_topic_id, node.get("metadata"))
                 self.tax_mapping[node.get("id")] = new_topic_id
         else:
-            topic_exists = self.upload_cli.get_topic(node.get("id"))
+            topic_exists = self.upload_cli.get_node(node.get("id"))
             if topic_exists.status_code == 404:
                 info_message(f"creating topic {node.get('id')} {node.get('name')} {node.get('path')}")
                 new_topic = self._clean_tax_element(node, False)
                 node_connection = self.dump_cli.get_node_connection(node.get("connectionId")).json()
                 if not self.dry_run:
                     new_topic["contentUri"] = self._convert_content_uri(new_topic.get("contentUri"))
-                    self.upload_cli.create_topic(new_topic)
+                    self.upload_cli.create_node(new_topic)
                     self.upload_cli.create_node_connection(node_connection)
-                    self.upload_cli.update_topic_metadata(node.get("id"), node.get("metadata"))
+                    self.upload_cli.update_metadata("nodes", node.get("id"), node.get("metadata"))
             else:
                 info_message(f"updating topic {node.get('id')} {node.get('name')} {node.get('path')}")
                 existing_topic = topic_exists.json()
                 if not self.dry_run:
                     existing_topic["contentUri"] = self._convert_content_uri(existing_topic.get("contentUri"))
-                    self.upload_cli.update_topic(existing_topic.get("id"), existing_topic)
-                    self.upload_cli.update_topic_metadata(existing_topic.get("id"), existing_topic.get("metadata"))
+                    self.upload_cli.update_node(existing_topic.get("id"), existing_topic)
+                    self.upload_cli.update_metadata("nodes", existing_topic.get("id"), existing_topic.get("metadata"))
             self.tax_mapping[node.get("id")] = node.get("id")
 
         # Migrate children
-        for topics in node.get("nodes", []):
-            self._migrate_child(topics)
+        for child in node.get("nodes", []):
+            self._migrate_child(child)
         # Migrate resources
-        for resources in node.get("resources", []):
-            self._migrate_resource(resources)
+        for resource in node.get("resources", []):
+            self._migrate_resource(resource)
 
     def _migrate_resource(self, resource: dict):
         if not self.keep_ids:
@@ -181,7 +183,7 @@ class MigrateSubject(MigrateCommand):
                 topic_connection["parentId"] = self.tax_mapping.get(topic_connection.get("parentId"))
                 topic_connection["childId"] = new_resource_id;
                 self.upload_cli.create_node_connection(topic_connection)
-                self.upload_cli.update_metadata('nodes', resource.get("id"), resource.get("metadata"))
+                self.upload_cli.update_metadata("nodes", resource.get("id"), resource.get("metadata"))
                 self.tax_mapping[resource.get("id")] = new_resource_id;
         else:
             resource_exists = self.upload_cli.get_node(resource.get("id"))
@@ -193,7 +195,7 @@ class MigrateSubject(MigrateCommand):
                     new_resource["contentUri"] = self._convert_content_uri(new_resource.get("contentUri"))
                     self.upload_cli.create_node(new_resource)
                     self.upload_cli.create_node_connection(topic_connection)
-                    self.upload_cli.update_metadata('nodes', resource.get("id"), resource.get("metadata"))
+                    self.upload_cli.update_metadata("nodes", resource.get("id"), resource.get("metadata"))
             else:
                 info_message(f"updating resource {resource.get('id')} {resource.get('name')} {resource.get('path')}")
                 existing_resource = resource_exists.json()
@@ -201,7 +203,7 @@ class MigrateSubject(MigrateCommand):
                     existing_resource["contentUri"] = self._convert_content_uri(resource.get("contentUri"))
                     self.upload_cli.update_node(existing_resource.get("id"), existing_resource)
                     self.upload_cli.create_node_connection(topic_connection)
-                    self.upload_cli.update_metadata('nodes', existing_resource.get("id"), existing_resource.get("metadata"))
+                    self.upload_cli.update_metadata("nodes", existing_resource.get("id"), existing_resource.get("metadata"))
             self.tax_mapping[resource.get("id")] = resource.get("id");
 
         if not self.dry_run:

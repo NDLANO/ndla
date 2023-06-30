@@ -101,27 +101,12 @@ class CloneSubject(MigrateCommand):
 
         # recursive create/update topic and resources
         for node in existing_subject.get("nodes"):
-            self._clone_node(node, True, new_subject_id, None)
-
-    def _clone_filters(self, existing_filters, new_subject_id):
-        filter_mapping = {}
-        for old_filter in existing_filters:
-            info_message(f"Cloning filter: {old_filter.get('name')}")
-            if not self.dry_run:
-                old_filter["subjectId"] = new_subject_id
-                old_id = old_filter.pop("id", None)
-                resp = self.tax_cli.create_filter(old_filter)
-                if resp.status_code not in range(200, 300):
-                    error_message(f"Something went wrong when cloning '{old_id}'")
-                new_filter_id = get_id_from_response(resp)
-                filter_mapping[old_id] = new_filter_id
-        return filter_mapping
+            self._clone_node(node, new_subject_id)
 
     def _clone_node(
             self,
             node: dict,
-            parent_root_id: str,
-            parent_id: Union[str, None]
+            parent_id: str
     ):
         info_message(
             f"Cloning topic {node.get('id')} {node.get('name')} {node.get('path')}")
@@ -140,8 +125,8 @@ class CloneSubject(MigrateCommand):
 
         connection = self.tax_cli.get_node_connection(node.get("connectionId")).json()
         connection.pop('id', None)
-        connection.pop('subjectid', None)
-        connection.pop('topicid', None)
+        connection.pop('parentId', None)
+        connection.pop('childId', None)
 
         if not self.dry_run:
             new_topic["contentUri"] = self._clone_content_uri(new_topic.get("contentUri"))
@@ -151,7 +136,7 @@ class CloneSubject(MigrateCommand):
 
             update_translations("nodes", created_topic_id, translations, self.tax_cli.update_translation)
 
-            connection['parentId'] = parent_root_id
+            connection['parentId'] = parent_id
             connection['childId'] = created_topic_id
 
             self.tax_cli.create_node_connection(connection)
@@ -159,12 +144,12 @@ class CloneSubject(MigrateCommand):
 
         # Migrate subtopics
         for node in node.get("nodes", []):
-            self._clone_node(node, False, parent_root_id, created_topic_id)
+            self._clone_node(node, created_topic_id)
         # Migrate resources
         for resources in node.get("resources", []):
-            self._clone_resource(resources, parent_root_id, created_topic_id)
+            self._clone_resource(resources, created_topic_id)
 
-    def _clone_resource(self, existing_resource: dict, parent_subject_id: str, parent_topic_id: str):
+    def _clone_resource(self, existing_resource: dict, parent_topic_id: str):
         connection = self.tax_cli.get_node_connection(existing_resource.get("connectionId")).json()
         connection['parentId'] = parent_topic_id
 
@@ -192,7 +177,7 @@ class CloneSubject(MigrateCommand):
             created_resource_id = get_id_from_response(created_resource)
             update_translations("nodes", created_resource_id, translations, self.tax_cli.update_translation)
 
-            connection['resourceId'] = created_resource_id
+            connection['childId'] = created_resource_id
             self.tax_cli.create_node_connection(connection)
             self.tax_cli.update_metadata("nodes", created_resource_id, existing_resource.get("metadata"))
 
@@ -239,9 +224,8 @@ class CloneSubject(MigrateCommand):
     @staticmethod
     def _clean_tax_element(element: dict):
         new_element = element.copy()
-        new_element.pop('topics', None)
+        new_element.pop('nodes', None)
         new_element.pop('resources', None)
-        new_element.pop('filters', None)
         return new_element
 
     @staticmethod
