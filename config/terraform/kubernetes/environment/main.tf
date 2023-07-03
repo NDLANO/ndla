@@ -177,24 +177,8 @@ module "eks_cluster" {
         ]
       }
 
-    },
-    spot_group = {
-      name                     = "spotscalinggroup-new"
-      iam_role_name            = "spotscalinggroup-new-node-role"
-      iam_role_use_name_prefix = false
-      desired_size             = var.min_worker_instances
-      max_size                 = var.max_worker_instances
-      min_size                 = var.min_worker_instances
-      max_spot_price           = var.spot_price
-      bootstrap_extra_args     = join(" ", [
-        "--kubelet_extra_args '",
-        "--node-labels=node.kubernetes.io/lifecycle=spot,node.kubernetes.io/spot-worker=true,custom/worker-ready=true",
-        var.additional_kubelet_extra_args,
-        "'"
-      ])
     }
   }
-
 }
 
 resource "aws_eks_addon" "kube-proxy-addon-new" {
