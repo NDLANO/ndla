@@ -19,14 +19,19 @@ exports.onExecutePostLogin = async (event, api) => {
   if(!(userEmail in users)) return;
 
   const userRolesFromAuth0 = await management.getUserRoles({id: userId});
-  if(userRolesFromAuth0.length === 0) return;
 
-  const params = {id : userId};
-  const data = {"roles" : users[userEmail]};
+  // The `ndla auth config <env>` script already sets app_metadata.permissions
+  // in `update_user_app_metadata_with_permissions`
+  if(userRolesFromAuth0.length > 0) return;
+
   const userPermissions = [...new Set(users[userEmail].flatMap(userRole => roles[userRole]))];
   api.user.setAppMetadata("permissions", userPermissions);
+  api.user.setAppMetadata("isOrWasEdUser", true);
 
   try {
+    const params = {id : userId};
+    const data = {"roles" : users[userEmail]};
+
     // https://auth0.github.io/node-auth0/ManagementClient.html#assignRolestoUser
     // `assignRolestoUser` is correct (with the small `to`)
     management.assignRolestoUser(params, data)
