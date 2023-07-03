@@ -28,57 +28,6 @@ locals {
     "eu-west-1" = "Z32O12XQLNTSW2"
   }
 
-  # Additional IAM users to add to the k8s aws-auth configmap.
-  map_users = [
-    {
-      userarn  = "arn:aws:iam::784120951859:user/jonnat"
-      username = "jonnat"
-      groups   = ["system:masters"]
-    },
-    {
-      userarn  = "arn:aws:iam::784120951859:user/gv"
-      username = "gv"
-      groups   = ["system:masters"]
-    },
-    {
-      userarn  = "arn:aws:iam::784120951859:user/travisci-release"
-      username = "travisci-release"
-      groups   = ["system:masters"]
-    },
-    {
-      userarn  = "arn:aws:iam::784120951859:user/bartra"
-      username = "bartra"
-      groups   = ["system:masters"]
-    },
-    {
-      userarn  = "arn:aws:iam::784120951859:user/joncar"
-      username = "joncar"
-      groups   = ["system:masters"]
-    },
-    {
-      userarn  = "arn:aws:iam::784120951859:user/katrinewist"
-      username = "katrinewist"
-      groups   = ["system:masters"]
-    },
-    {
-      userarn  = "arn:aws:iam::784120951859:user/mapoken"
-      username = "mapoken"
-      groups   = ["system:masters"]
-    },
-    {
-      userarn  = "arn:aws:iam::784120951859:user/evejoh"
-      username = "evejoh"
-      groups   = ["system:masters"]
-    },
-    {
-      userarn  = "arn:aws:iam::784120951859:user/synnove.halle"
-      username = "synnove.halle"
-      groups   = ["system:masters"]
-    }
-
-  ]
-
-
   # Additional AWS account numbers to add to the aws-auth configmap.
   map_accounts = [
     "784120951859",
@@ -114,7 +63,7 @@ module "vpc" {
   name = local.vpc_name
   cidr = "10.1.0.0/16"
 
-  azs = var.vpc_availability_zones
+  azs             = var.vpc_availability_zones
   private_subnets = [
     // CONTROL PLANE SUBNETS
     "10.1.1.0/24",
@@ -140,8 +89,8 @@ module "vpc" {
   enable_dns_hostnames = true
 
   tags = {
-    Terraform   = "true"
-    Environment = var.env_name
+    Terraform                                         = "true"
+    Environment                                       = var.env_name
     // See this for an explanation of why we need this tag
     // https://docs.aws.amazon.com/eks/latest/userguide/network_reqs.html
     "kubernetes.io/cluster/${local.cluster_name}"     = "shared"
@@ -156,13 +105,13 @@ module "vpc" {
 
 module "eks_cluster" {
   source  = "terraform-aws-modules/eks/aws"
-  version = "19.5.1"
+  version = "19.15.3"
 
   cluster_version = "1.23"
 
   cluster_name = "${local.cluster_name}-new"
   subnet_ids   = concat(local.control_plane_private_subnets, local.control_plane_public_subnets)
-  tags = {
+  tags         = {
     Environment                                           = var.env_name
     "k8s.io/cluster-autoscaler/enabled"                   = "true"
     "k8s.io/cluster-autoscaler/${local.cluster_name}-new" = "enabled"
@@ -178,55 +127,58 @@ module "eks_cluster" {
   cluster_additional_security_group_ids = [aws_security_group.node_group_sg.id]
 
   self_managed_node_group_defaults = {
-    instance_type          = var.instance_type_list[0]
-    autoscaling_enabled    = true
-    protect_from_scale_in  = true
-    enable_monitoring      = false
-    root_volume_size       = "20"
-    key_name               = aws_key_pair.worker_node_key_pair.key_name
-    subnet_ids             = local.worker_private_subnets
-    vpc_security_group_ids = [aws_security_group.worker_group_sg.id]
+    instance_type                = var.instance_type_list[0]
+    autoscaling_enabled          = true
+    protect_from_scale_in        = true
+    enable_monitoring            = false
+    root_volume_size             = "20"
+    key_name                     = aws_key_pair.worker_node_key_pair.key_name
+    subnet_ids                   = local.worker_private_subnets
+    vpc_security_group_ids       = [aws_security_group.worker_group_sg.id]
     iam_role_additional_policies = {
       additional = aws_iam_policy.k8s_worker_policy.arn
     }
     metadata_options = {
-      http_tokens = "optional", # To enable IMDSv1 
+      http_tokens = "optional", # To enable IMDSv1
     }
   }
 
   self_managed_node_groups = {
-    on_demand = {
-      name                     = "ondemandscalinggroup-new"
-      iam_role_name            = "ondemandscalinggroup-new-node-role"
+    main_group = {
+      name = "main_scaling_group-${var.env_name}"
+
+      min_size     = var.min_worker_instances
+      max_size     = var.max_worker_instances
+      desired_size = var.min_worker_instances
+
+      iam_role_name            = "main-group-worker-role-${var.env_name}"
       iam_role_use_name_prefix = false
-      desired_size             = 0
-      max_size                 = var.max_worker_instances
-      min_size                 = 0
+
       bootstrap_extra_args = join(" ", [
         "--kubelet_extra_args '",
-        "--node-labels=node.kubernetes.io/worker=true",
-        "--register-with-taints=node.kubernetes.io/worker=true:PreferNoSchedule,custom/worker-ready=true",
+        "--node-labels=node.kubernetes.io/lifecycle=spot,node.kubernetes.io/spot-worker=true,custom/worker-ready=true,custom/main_group=true",
         var.additional_kubelet_extra_args,
         "'"
       ])
-    },
-    spot_group = {
-      name                     = "spotscalinggroup-new"
-      iam_role_name            = "spotscalinggroup-new-node-role"
-      iam_role_use_name_prefix = false
-      desired_size             = var.min_worker_instances
-      max_size                 = var.max_worker_instances
-      min_size                 = var.min_worker_instances
-      max_spot_price           = var.spot_price
-      bootstrap_extra_args = join(" ", [
-        "--kubelet_extra_args '",
-        "--node-labels=node.kubernetes.io/lifecycle=spot,node.kubernetes.io/spot-worker=true,custom/worker-ready=true",
-        var.additional_kubelet_extra_args,
-        "'"
-      ])
+
+      use_mixed_instances_policy = true
+      mixed_instances_policy     = {
+        instances_distribution = {
+          on_demand_base_capacity                  = 0
+          on_demand_percentage_above_base_capacity = 0
+          spot_allocation_strategy                 = "lowest-price"
+          spot_instance_pools                      = 10 // As recommended with `lowest-price` https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-mixed-instances-groups.html#spot-best-practices
+        }
+
+        override = [
+          for it in var.instance_type_list : {
+            instance_type = it
+          }
+        ]
+      }
+
     }
   }
-
 }
 
 resource "aws_eks_addon" "kube-proxy-addon-new" {
@@ -317,4 +269,4 @@ resource "aws_security_group_rule" "worker_cluster_control_plane_rule" {
   protocol                 = "TCP"
   security_group_id        = aws_security_group.node_group_sg.id
   source_security_group_id = aws_security_group.worker_group_sg.id
-} 
+}
