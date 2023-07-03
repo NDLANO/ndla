@@ -29,7 +29,7 @@ output "elb_route53_zone_ids" {
 
 output "public_services_hostnames" {
   description = "A map of internet-facing service hostnames"
-  value = {
+  value       = {
     ingress_controller = var.ingress_domain_name
   }
 }
@@ -54,7 +54,7 @@ output "cluster_name" {
 # All database configurations must be added to this map in order for kubernetes secrets to be automatically generated
 output "postgres_configs" {
   sensitive = true
-  value = {
+  value     = {
     "api-gateway"      = module.api-gateway-postgres.database-details
     "article-api"      = module.article-api-postgres.database-details
     "audio-api"        = module.audio-api-postgres.database-details
@@ -64,7 +64,7 @@ output "postgres_configs" {
     "image-api"        = module.image-api-postgres.database-details
     "learningpath-api" = module.learningpath-api-postgres.database-details
     "taxonomy-api"     = module.taxonomy-api-postgres.database-details
-    "nodebb"           = module.nodebb-postgres.database-details
+    "nodebb"           = try(module.nodebb-postgres[0].database-details, null)
   }
 }
 
@@ -76,7 +76,7 @@ output "api_gateway_redis_host" {
 
 output "kubernetes_provider_info_cluster" {
   description = "Info to use with kubernetes providers"
-  value = {
+  value       = {
     config_path            = "kubeconfig_${var.env_name}-eks-cluster-new"
     config_context         = var.env_name
     host                   = data.aws_eks_cluster.cluster_new.endpoint
@@ -103,12 +103,12 @@ output "matomo" {
     metabase-database-details = try(module.matomo[0].metabase-database-details, {})
   }
 }
-output "eks_role_name" { value = module.eks_cluster.cluster_iam_role_arn}
+output "eks_role_name" { value = module.eks_cluster.cluster_iam_role_arn }
 
 output "nodebb-data" {
-  sensitive =  true
-  value = {
+  sensitive = true
+  value     = {
     nodebb_availability_zone = local.nodebb_availability_zone
-    nodebb_persistent_volume = aws_ebs_volume.nodebb-persistent-volume.id
+    nodebb_persistent_volume = try(aws_ebs_volume.nodebb-persistent-volume[0].id, null)
   }
 }

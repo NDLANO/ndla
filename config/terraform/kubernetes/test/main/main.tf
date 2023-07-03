@@ -41,4 +41,5 @@ module "test" {
   min_worker_instances          = local.min_worker_instances
 
   enable_matomo = true
+  enable_nodebb = true
 }
