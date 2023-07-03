@@ -1,7 +1,8 @@
-// Gracefully drain nodes when workers receive spot termination warnings
 locals {
   cluster_name = "${var.env_name}-eks-cluster-new"
 }
+
+// Gracefully drain nodes when workers receive spot termination warnings
 resource "helm_release" "spot-termination-handler" {
   name       = "node-termination-handler"
   repository = local.helm_repositories.eks.url
@@ -52,9 +53,9 @@ resource "kubernetes_config_map" "autoscaler-expander-map" {
   data = {
     priorities = <<PRI
 50:
-  - .*spotscalinggroup.*
+  - .*main_scaling_group.*
 10:
-  - .*ondemandscalinggroup.*
+  - .*spotscalinggroup.*
 PRI
   }
 }
