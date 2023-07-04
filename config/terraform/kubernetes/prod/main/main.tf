@@ -32,6 +32,7 @@ module "prod" {
   aws_region = local.aws_region
 
   enable_matomo = true
+  enable_nodebb = false
 
   db_components = {
     draft_api_instance_type    = "db.t3.small"
