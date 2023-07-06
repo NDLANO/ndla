@@ -20,7 +20,7 @@ class Sitemap:
         self.__article_api = ArticleApiClient(url_environment)
         self.__learningpath_api = LearningpathInternApiClient(url_environment)
         self.__dry_run = dry_run
-        self.__metadata = {"visible": "true"}
+        self.__metadata = {"visible": "true", "customFields": {}}
         if environment == "prod":
             self.__base_url = self.base.format("") + "{}"
         else:
@@ -35,9 +35,10 @@ class Sitemap:
         self.s3.delete_files("sitemap-urn")
 
     def fetch_subjects(self):
-        taxonomy_subjects = self.__taxonomy.get_subjects().json()
+        taxonomy_subjects = self.__taxonomy.get_nodes(nodeType=['SUBJECT']).json()
         for subject in taxonomy_subjects:
-            if subject.get("metadata", self.__metadata).get("visible"):
+            metadata = subject.get("metadata", self.__metadata)
+            if metadata.get("visible") and (metadata.get("customFields").get("subjectCategory") == "otherResources" or metadata.get("customFields").get("subjectCategory") == "active"):
                 self.subjects.append(subject["id"])
 
     def build_sitemaps_index(self):
@@ -60,8 +61,8 @@ class Sitemap:
     def populate_sitemap_file(self, subject, filename):
         root_url = self.__base_url.format("{}")
         sitemap_data = root_url.format(subject.replace("urn:", "/") + "\n")
-        topics = self.filter_missing_elements(self.__taxonomy.get_subject_topics(subject).json(), subject)
-        resources = self.filter_missing_elements(self.__taxonomy.get_subject_resources(subject).json(), subject)
+        topics = self.filter_missing_elements(self.__taxonomy.get_child_nodes(subject, nodeType=['TOPIC'], recursive=True).json(), subject)
+        resources = self.filter_missing_elements(self.__taxonomy.get_child_resources(subject, recursive=True).json(), subject)
         taxonomy = self.create_taxonomy_tree(subject, topics, resources)
         for topic in taxonomy.get("topics"):
             sitemap_data += self.add_path_to_sitemap(root_url, topic)
@@ -92,9 +93,8 @@ class Sitemap:
         found_learningpath_ids = list(map(lambda a: a.get("id"), learningpath_search))
 
         # pick correct path for current subject
-        # topic does not have paths so default is list of path
         for element in tax_elements:
-            paths = element.get("paths", [element.get("path")])
+            paths = element.get("paths")
             for path in paths:
                 if path.split("/")[1] == subject_path:
                     element["path"] = path
@@ -136,7 +136,7 @@ class Sitemap:
 
     def add_topics_to_topic(self, parent, topics, resources):
         child_topics = [topic for topic in topics if topic.get("parent") == parent.get("id")]
-        child_resources = [resource for resource in resources if resource.get("parentId") == parent.get("id") or resource.get("nodeId") == parent.get("id")] # TODO use parentId
+        child_resources = [resource for resource in resources if resource.get("parentId") == parent.get("id")]
         parent["topics"] = child_topics
         parent["resources"] = child_resources
         for topic in child_topics:
