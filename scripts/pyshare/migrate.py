@@ -19,7 +19,6 @@ from .migrating.subject import MigrateSubject
 from .migrating.learningpaths import MigrateLearningpaths
 from .migrating.clone_subject import CloneSubject
 from .migrating.subject_contenturi import SubjectContenturi
-from .SubjectTopicFilters import SubjectTopicFilters
 from .migrating.image_sizes import MigrateImageSizes
 from .migrating.users import MigrateUsers
 from .migrating.app_metadata import MigrateAppMetadata
@@ -43,7 +42,6 @@ def main(main_args):
         "learningpaths": MigrateLearningpaths,
         "subject": MigrateSubject,
         "clone_subject": CloneSubject,
-        "filters": SubjectTopicFilters,
         "subject-contenturi": SubjectContenturi,
         "image-dimensions": MigrateImageSizes,
         "users": MigrateUsers,

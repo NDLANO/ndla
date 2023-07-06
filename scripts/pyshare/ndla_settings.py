@@ -94,7 +94,6 @@ dockerhub_travis_token = os.environ["DOCKERHUB_CI_TOKEN"]
 terraform_kubernetes_dir = os.path.join(config_path, "terraform/kubernetes") if config_path is not None else None
 
 batch_path = os.path.join(config_path, "batch") if config_path is not None else None
-cloud_spoling_source_code_directory = os.path.join(config_path, "batch/src") if config_path is not None else None
 snapshot_tag = "SNAPSHOT"
 latest_tag = "latest"
 local_environment = "local"
@@ -103,7 +102,6 @@ ndla_allowed_hosts = ["*.ndla.no", "api-gateway.ndla-local", "api-gateway"]
 local_allowed_hosts = ["localhost", "local.ndla.no", "api-gateway.ndla-local", "api-gateway"]
 kubernetes_domain = "default.svc.cluster.local"
 
-migration_db_source = "red"
 grafana_host = "test.api.ndla.no/monitoring"
 grafana_username = os.environ['NDLA_GRAFANA_USERNAME']
 grafana_password = os.environ['NDLA_GRAFANA_PASSWORD']
@@ -119,12 +117,8 @@ auth0_jwt_key_claim_name = "azp"
 
 github_token_for_travis_release = os.environ['GITHUB_TOKEN_FOR_TRAVIS_RELEASE']
 
-travis_api_token = os.environ['TRAVIS_API_TOKEN']
 travis_aws_release_client_id = os.environ['TRAVIS_AWS_RELEASE_CLIENT_ID']
 travis_aws_release_client_secret = os.environ['TRAVIS_AWS_RELEASE_CLIENT_SECRET']
-
-nexus_releases = os.environ['NEXUS_RELEASES']
-nexus_snapshots = os.environ['NEXUS_SNAPSHOTS']
 
 ndla_slack_token = os.environ['NDLA_SLACK_TOKEN']
 ndla_slack_username = os.environ['NDLA_SLACK_USERNAME']
@@ -157,20 +151,13 @@ def ndla_frontend_host(env):
     return "ndla.no" if env == "prod" else "{}.ndla.no".format(env)
 
 
-def cloud_spoling_s3_bucket(env):
-    return "{env}-spoling.ndla".format(env=env)
-
 
 def static_s3_bucket():
     return "statisk.ndla.no"
 
 
-def aws_spole_batch_job_que_name(env):
-    return "{}-ndla-batch-job-queue".format(env)
-
-
 def import_client_creds(env):
-    if env == "prod" or env == "ff":
+    if env == "prod":
         return os.environ['PROD_IMPORT_CLIENT_ID'], os.environ['PROD_IMPORT_CLIENT_SECRET']
     elif env == "staging":
         return os.environ['STAGING_IMPORT_CLIENT_ID'], os.environ['STAGING_IMPORT_CLIENT_SECRET']
