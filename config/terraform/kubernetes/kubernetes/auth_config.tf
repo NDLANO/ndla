@@ -18,11 +18,6 @@ locals {
       groups   = ["system:masters"]
     },
     {
-      userarn  = "arn:aws:iam::784120951859:user/bartra"
-      username = "bartra"
-      groups   = ["system:masters"]
-    },
-    {
       userarn  = "arn:aws:iam::784120951859:user/joncar"
       username = "joncar"
       groups   = ["system:masters"]
