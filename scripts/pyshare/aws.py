@@ -32,16 +32,13 @@ from .deploy import deploy
 from .ndla_boto3 import AWSClient
 from .ndla_utils import milestone_message, env_folders, autocomplete, fail_with_message, \
     warning_message, password_with_length, error_message, cd, get_all_chart_components, \
-    get_selection, check_deploy_branch, info_message, generate_batch_zip, confirm, verify_env_variables_are_set, \
-    environment_is_correctly_set_up
-from .s3 import S3
+    get_selection, check_deploy_branch, info_message, confirm, environment_is_correctly_set_up
 from base64 import b64decode
-from .ecr import ECR
-from .ssh_utils import NDLASSHTunnel, get_running_ec2_instances, format_server_list, PortForward
+from .ssh_utils import get_running_ec2_instances, format_server_list, PortForward
 from . import terraform_utils
 from .Terraform import TerraformOutput
 from . import grafana
-from .kubectl import Secrets as K8SSecrets, ConfigMaps, Pods, Kubectl
+from .kubectl import Secrets as K8SSecrets, Pods, Kubectl
 from .helm import Helm
 from io import BytesIO
 
@@ -56,13 +53,6 @@ def _generate_lambda_function_zip_files(env_name):
         with cd(rds_cloudwatch_path):
             call("pip3 install -r requirements.txt -t .".split(" "))
         make_archive(rds_cloudwatch_path, "zip", rds_cloudwatch_path)
-
-
-def _generate_sitemap_zip_file():
-    with cd(settings.batch_path):
-        generate_batch_zip("sitemap.txt", "./sitemap.zip")
-        with ZipFile("sitemap.zip", "a") as zipfile:
-            zipfile.write("sitemap.sh")
 
 
 def _get_name_tag(tags):

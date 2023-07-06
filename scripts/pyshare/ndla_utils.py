@@ -86,29 +86,6 @@ def get_component_in_current_dir():
     return os.path.relpath(curdir, containingdir)
 
 
-def generate_batch_zip(paths_file, zip_target):
-    release_dir = tempfile.mkdtemp()
-    with cd(release_dir):
-        call(shlex.split("mkdir pyshare"))
-    script_dir = release_dir + "/pyshare/"
-    with open(paths_file, "r") as paths:
-        for line in paths:
-            line = line.replace("\r", "").replace("\n", "")
-            if line.startswith("#"):  # comment. Ignore
-                continue
-            if line.endswith("/"):
-                src = os.path.join(settings.ndla_deploy_path, "scripts", line)
-                dest = os.path.join(script_dir, os.path.basename(line[:-1]))
-                copytree(src, dest)
-            else:
-                src = os.path.join(settings.ndla_deploy_path, "scripts", line)
-                copy(src, script_dir)
-
-    zip_location = make_archive("{}".format(release_dir), "zip", release_dir)
-    copy(zip_location, zip_target)
-    rmtree(release_dir)
-
-
 def run_local(command, env_vars=None, print_stderr=False):
     if not env_vars:
         env_vars = {}
