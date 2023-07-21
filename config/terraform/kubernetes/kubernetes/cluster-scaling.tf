@@ -8,7 +8,7 @@ resource "helm_release" "spot-termination-handler" {
   repository = local.helm_repositories.eks.url
   chart      = "aws-node-termination-handler"
   namespace  = "kube-system"
-  version    = "0.17.0"
+  version    = "0.19.0"
 }
 
 // Scale cluster nodes automatically
