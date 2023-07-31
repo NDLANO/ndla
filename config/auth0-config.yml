@@ -758,6 +758,8 @@ clients:
             - drafts:write
             - taxonomy:admin
             - taxonomy:write
+            - frontpage:write
+            - frontpage:admin
     allowed_cors_origins:
       - http://localhost:6006
       - https://*.ndla.sh
