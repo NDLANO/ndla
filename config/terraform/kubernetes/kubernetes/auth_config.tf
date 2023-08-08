@@ -52,16 +52,6 @@ locals {
 
   map_roles = [
     {
-      rolearn  = data.aws_iam_role.spotscalinggroup-new-node-role.arn
-      username = "system:node:{{EC2PrivateDNSName}}"
-      groups   = ["system:masters"]
-    },
-    {
-      rolearn  = data.aws_iam_role.spotscalinggroup-new-node-role.arn
-      username = "system:node:{{EC2PrivateDNSName}}"
-      groups   = ["system:bootstrappers", "system:nodes"]
-    },
-    {
       rolearn  = data.aws_iam_role.main-group-node-role.arn
       username = "system:node:{{EC2PrivateDNSName}}"
       groups   = ["system:masters"]
@@ -70,13 +60,9 @@ locals {
       rolearn  = data.aws_iam_role.main-group-node-role.arn
       username = "system:node:{{EC2PrivateDNSName}}"
       groups   = ["system:bootstrappers", "system:nodes"]
-    },
+    }
   ]
 
-}
-
-data "aws_iam_role" "spotscalinggroup-new-node-role" {
-  name = "spotscalinggroup-new-node-role"
 }
 
 data "aws_iam_role" "main-group-node-role" {
