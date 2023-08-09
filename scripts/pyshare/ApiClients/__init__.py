@@ -22,6 +22,5 @@ __all__ = ["ArticleApiClient",
            "ImageApiClient",
            "AudioApiInternClient",
            "DraftApiInternClient",
-           "ArticleImportInternClient",
            "FrontpageInternApiClient",
            "BrightcoveApiClient"]

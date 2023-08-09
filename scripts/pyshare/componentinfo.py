@@ -3,11 +3,13 @@ import os
 import re
 
 from . import ndla_settings as settings
+from .ApiClients.ChartMuseum import ChartMuseum
 from .s3 import S3
 from .ecr import ECR
 from .helm import Helm
 from .Terraform import TerraformOutput
 from .kubectl import Kubectl
+from .Secrets import Secrets
 from typing import Optional, List
 
 
@@ -143,12 +145,17 @@ class ComponentInfo(object):
         if self.repoless_component:
             return self._get_latest_tag_helm()
 
+        latest_chart = ChartMuseum().get_latest_master_chart(self.component_name)
+        if latest_chart:
+            return latest_chart['appVersion']
+        return self.__get_latest_ecr_tag()
+
+    def __get_latest_ecr_tag(self):
         ecr = ECR()
         images = ecr.get_images("ndla/{}".format(self.component_name))
         images.sort(key=lambda x: x["imagePushedAt"], reverse=True)
         image = images[0]  # first element should be latest after it was sorted
         tag = image.get("imageTags", ["?"])[0]
-
         return tag
 
     def _get_latest_tag_helm(self):

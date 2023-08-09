@@ -17,6 +17,10 @@ class Secrets:
             if isfile(join(secrets_path, f)) and f.endswith(".secrets.yml"):
                 self.secrets_file_names.append(f)
 
+    def get_secrets_for(self, name, env):
+        with open(join(secrets_path, name), 'r') as f:
+            return yaml.safe_load(f).get(env)
+
     def get_secrets(self):
         for secrets_file_name in self.secrets_file_names:
             with open(join(secrets_path, secrets_file_name), "r") as f:
