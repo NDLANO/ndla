@@ -281,14 +281,14 @@ def main(main_args):
             description="Deploy a component to specified environment",
             epilog="""Example:
         $ {prog} <environment> <component> <tag> # Deploys component with specified tag to specified environment.
-        $ {prog} <environment> <component> # Deploys the latest revision of the component to specified environment.
-        $ {prog} <environment> # Deploys the latest revision of the component in current directory to specified environment.
+        $ {prog} <environment> <component> # Deploys the latest revision from master of the component to specified environment.
+        $ {prog} <environment> # Deploys the latest revision from master of the component in current directory to specified environment.
         """.format(prog=prog),
             formatter_class=argparse.RawDescriptionHelpFormatter
         )
         parser.add_argument('environment', help="Environment")
         parser.add_argument('component', nargs='?', help="Component to deploy. Pass 'all' to deploy all")
-        parser.add_argument('tag', nargs='?', help="Revision of component to deploy")
+        parser.add_argument('tag', nargs='?', help="Revision of component to deploy, pass latest to deploy last master release.")
         parser.add_argument(
             "--timeout",
             "-t",
