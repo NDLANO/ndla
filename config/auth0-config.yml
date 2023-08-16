@@ -456,6 +456,7 @@ clients:
             - drafts:publish
             - drafts:write
             - frontpage:write
+            - frontpage:admin
             - images:write
             - learningpath:admin
             - learningpath:publish
@@ -474,6 +475,7 @@ clients:
             - drafts:publish
             - drafts:write
             - frontpage:write
+            - frontpage:admin
             - images:write
             - learningpath:admin
             - learningpath:publish
