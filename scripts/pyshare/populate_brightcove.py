@@ -13,14 +13,14 @@ from .s3 import S3
 
 videotext_prefix = 'videotekster'
 languages = {
-    'nb-NO': 'Bokmål',
+    'no-NO': 'Bokmål',
     'nn-NO': 'Nynorsk',
     'sma-NO': 'Samisk',
     'de': 'Deutsch',
     'de-DE': 'Deutsch',
     'en-GB': 'English',
     'en': 'English',
-    'ukr': 'Ukrainian',
+    'uk': 'Ukrainian',
     'es': 'Español'
 }
 
@@ -113,6 +113,7 @@ def _create_and_patch_text_tracks(files):
                             "label": languages[srclang],
                             "kind": "captions",
                             "mime_type": "text/vtt",
+                            "status": "published",
                             "default": default})
     _patch_brightcove(current_id, text_tracks)
 
