@@ -16,7 +16,7 @@ locals {
   matomo_docker_tag   = "bc27bdd"
   matomo_docker_image = "950645517739.dkr.ecr.eu-central-1.amazonaws.com/ndla/matomo"
 
-  metabase_docker_tag   = "v0.46.6.4"
+  metabase_docker_tag   = "v0.47.0"
   metabase_docker_image = "metabase/metabase"
 
   metabase_details = data.terraform_remote_state.matomo.outputs.matomo.metabase-database-details
