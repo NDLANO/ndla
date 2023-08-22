@@ -1,0 +1,39 @@
+import requests
+from requests.auth import HTTPBasicAuth
+from ..Secrets import Secrets
+from ..helm import get_branch_from_chart
+
+
+class ChartMuseum:
+    secrets = None
+    host = "charts.test.api.ndla.no"
+    base_url = f"https://{host}"
+
+    def __init__(self):
+        secret_file = "ndla-chartmuseum.secrets.yml"
+        secrets = Secrets().get_secrets_for(secret_file, "test")
+        self.username = secrets['BASIC_AUTH_USERNAME']
+        self.password = secrets['BASIC_AUTH_PASSWORD']
+
+    def get_charts(self, name):
+        res = requests.get(
+            f"{self.base_url}/api/charts/{name}",
+            auth=HTTPBasicAuth(self.username, self.password)
+        )
+        if res.status_code == 200:
+            charts = res.json()
+            return charts
+        return []
+
+    def get_latest_master_chart(self, name):
+        charts = self.get_charts(name)
+        for chart in charts:
+            chart_branch = get_branch_from_chart(chart)
+            if chart_branch == "master":
+                return chart
+
+    def get_latest_chart(self, name):
+        charts = self.get_charts(name)
+        if len(charts) < 1:
+            return None
+        return charts[0]

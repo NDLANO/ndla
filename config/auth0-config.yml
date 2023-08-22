@@ -456,6 +456,7 @@ clients:
             - drafts:publish
             - drafts:write
             - frontpage:write
+            - frontpage:admin
             - images:write
             - learningpath:admin
             - learningpath:publish
@@ -474,6 +475,7 @@ clients:
             - drafts:publish
             - drafts:write
             - frontpage:write
+            - frontpage:admin
             - images:write
             - learningpath:admin
             - learningpath:publish
@@ -758,6 +760,8 @@ clients:
             - drafts:write
             - taxonomy:admin
             - taxonomy:write
+            - frontpage:write
+            - frontpage:admin
     allowed_cors_origins:
       - http://localhost:6006
       - https://*.ndla.sh
@@ -1065,6 +1069,9 @@ personal_roles:
         - ***REMOVED***
         - ***REMOVED***
         - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
 
     advisers:
       description: Collection of permissions for the Adviser role
@@ -1123,6 +1130,7 @@ personal_roles:
         - ***REMOVED***
         - ***REMOVED***
         - ***REMOVED***
+        - ***REMOVED***
 
     editors:
       description: Collection of permissions for the Editor role
@@ -1159,6 +1167,18 @@ personal_roles:
           - learningpath:write
           - taxonomy:write
       emails:
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
         - ***REMOVED***
         - ***REMOVED***
         - ***REMOVED***
@@ -1297,7 +1317,6 @@ personal_roles:
           - taxonomy:admin
           - taxonomy:write
       emails:
-        - ***REMOVED***
         - ***REMOVED***
         - ***REMOVED***
         - ***REMOVED***

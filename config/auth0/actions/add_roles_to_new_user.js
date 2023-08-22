@@ -18,6 +18,9 @@ exports.onExecutePostLogin = async (event, api) => {
 
   if(!(userEmail in users)) return;
 
+  // User is ed-user, make sure this is set on user object
+  api.user.setAppMetadata("isOrWasEdUser", true);
+
   const userRolesFromAuth0 = await management.getUserRoles({id: userId});
 
   // The `ndla auth config <env>` script already sets app_metadata.permissions
@@ -26,7 +29,6 @@ exports.onExecutePostLogin = async (event, api) => {
 
   const userPermissions = [...new Set(users[userEmail].flatMap(userRole => roles[userRole]))];
   api.user.setAppMetadata("permissions", userPermissions);
-  api.user.setAppMetadata("isOrWasEdUser", true);
 
   try {
     const params = {id : userId};
