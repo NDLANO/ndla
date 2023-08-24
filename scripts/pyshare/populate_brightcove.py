@@ -15,7 +15,8 @@ videotext_prefix = 'videotekster'
 languages = {
     'no-NO': 'Bokmål',
     'nn-NO': 'Nynorsk',
-    'sma-NO': 'Samisk',
+    'sma': 'Sørsamisk',
+    'se': 'Nordsamisk',
     'de': 'Deutsch',
     'de-DE': 'Deutsch',
     'en-GB': 'English',
