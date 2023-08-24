@@ -754,6 +754,7 @@ clients:
           scope:
             - articles:write
             - concept:write
+            - concept:admin
             - drafts:admin
             - drafts:html
             - drafts:publish
