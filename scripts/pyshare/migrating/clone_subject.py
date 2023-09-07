@@ -240,10 +240,3 @@ class CloneSubject(MigrateCommand):
         parser.add_argument("target_subject_urn", help="Taxonomy subject to clone into. May be omitted.", nargs='?')
         parser.add_argument("--dry-run", "-d", help="Dry run. Do not create elements in to_environment.",
                             action="store_true")
-
-    @staticmethod
-    def completion():
-        return (
-            env_folders(),
-            []
-        )

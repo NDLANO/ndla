@@ -218,11 +218,3 @@ class MigrateArticles(MigrateContentBase):
             nargs='?'
         )
         parser.description = MigrateArticles.help()
-
-    @staticmethod
-    def completion():
-        return (
-            env_folders(),
-            env_folders(),
-            []
-        )

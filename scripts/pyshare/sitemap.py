@@ -1,9 +1,7 @@
 #!/usr/bin/python
 
-import sys
-import argparse
+from .command import Command
 from .sitemaps import Sitemap
-from .ndla_utils import env_folders, autocomplete, check_deploy_branch
 
 
 def generate_sitemaps(args):
@@ -11,26 +9,15 @@ def generate_sitemaps(args):
     s.build_sitemaps_index()
 
 
-def main(args):
-    if '--complete' in args:
-        def _env_folders():
-            return [x for x in env_folders() if x != "local"]
+class SitemapCmd(Command):
+    def start(self):
+        generate_sitemaps(self.args)
 
-        print(' '.join(autocomplete(args[1:], {1: _env_folders()})))
-        return 0
+    @staticmethod
+    def add_args(parser):
+        parser.add_argument("environment", help="the target environment")
+        parser.add_argument("-d", "--dry-run", help="print sitemap to terminal", action="store_true")
 
-    else:
-        check_deploy_branch()
-
-    parser = argparse.ArgumentParser()
-    parser.add_argument("environment", help="the target environment")
-    parser.add_argument("-d", "--dry-run", help="print sitemap to terminal", action="store_true")
-
-    args = parser.parse_args()
-
-    generate_sitemaps(args)
-
-
-if __name__ == "__main__":
-    main(sys.argv[1:])
-
+    @staticmethod
+    def help():
+        return "Generate sitemapfiles for a specified environment"

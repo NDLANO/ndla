@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 import argparse
 import subprocess
-import sys
 import time
 
+from .command import Command
 from .Terraform import TerraformOutput
 from .kubectl import Pods, Secrets, ConfigMaps
 from .ndla_utils import warning_message, error_message, milestone_message
@@ -97,6 +97,7 @@ def forward_to_db(env, string, dbeaver, master_credentials, tunnel_idx):
 
     return forwarded
 
+
 def forward_to_elasticsearch(env, string):
     parsed = parse_connect_string(string, default_ports=(9999, 9200))
 
@@ -132,22 +133,65 @@ def get_db_credentials_from_terraform(environment):
     return master_secrets
 
 
-def main(main_args):
-    prog = "ndla forward"
+class Forward(Command):
+    def start(self):
+        pass
+        tunnels = []
+        for c in self.args.component or []:
+            t = forward_to_pod(self.args.environment, c)
+            if t:
+                milestone_message(
+                    f"Tunnel {t.local_bind_port}:{t.pod_name}:{t.pod_port} in {self.args.environment} established")
+                tunnels.append(t)
 
-    def parse_arguments():
-        parser = argparse.ArgumentParser(
-            prog=prog,
-            description="",
-            epilog="""Examples:
+        for h in self.args.remote_host or []:
+            t = forward_to_host(self.args.environment, h)
+            if t:
+                milestone_message(
+                    f"Tunnel {t.local_bind_port}:{t.remote_host}:{t.remote_port} in {self.args.environment} established")
+                tunnels.append(t)
+
+        for e in self.args.elasticsearch or []:
+            t = forward_to_elasticsearch(self.args.environment, e)
+            if t:
+                milestone_message(
+                    f"Tunnel {t.local_bind_port}:{t.pod_name}:{t.pod_port} in {self.args.environment} established")
+                tunnels.append(t)
+
+        if self.args.data_master:
+            data_master_credentials = get_db_credentials_from_terraform(self.args.environment)
+        else:
+            data_master_credentials = None
+
+        for d in self.args.database or []:
+            t = forward_to_db(self.args.environment, d, self.args.dbeaver, data_master_credentials, len(tunnels))
+            if t:
+                milestone_message(
+                    f"Tunnel {t.local_bind_port}:{t.remote_host}:{t.remote_port} in {self.args.environment} established")
+                tunnels.append(t)
+
+        try:
+            while True:
+                time.sleep(5)
+        except KeyboardInterrupt:
+            print("Closing tunnels...")
+
+        for t in tunnels:
+            t.close()
+            milestone_message(
+                f"Tunnel {t.local_bind_port}:{t.remote_host}:{t.remote_port} in {self.args.environment} closed...")
+
+    @staticmethod
+    def add_args(parser):
+        parser.description = "Perform port forwarding related tasks"
+        parser.epilog = """Examples:
     $ {prog} test -d 5555:article-api            # Open tunnel from local port 5555 to article-api's database
     $ {prog} test -c 5555:image-api:80           # Open tunnel from local port 5555 image-api pod port 80
     $ {prog} test -r 5555:some-url:80            # Open tunnel from local port 5555 some-url's port 80 from inside the cluster
     $ {prog} test -e 5555:article-api            # Open tunnel from local port 5555 article-api's elasticsearch cluster
     $ {prog} test -b -d draft-api -d article-api # Open tunnels on default ports for draft-api & article-api and launch dbeaver with connections
-            """.format(prog=prog),
-            formatter_class=argparse.RawDescriptionHelpFormatter
-        )
+            """.format(prog=parser.prog)
+        parser.formatter_class = argparse.RawDescriptionHelpFormatter
         parser.add_argument("environment", help="The target environment")
         parser.add_argument("--component", "-c", action="append",
                             help="Forward port directly to a pod of a component in the format of "
@@ -170,52 +214,6 @@ def main(main_args):
         parser.add_argument("--data-master", "-m", action="store_true",
                             help="Use data_master credentials for database connections")
 
-        return parser.parse_args(main_args[1:])
-
-    args = parse_arguments()
-    tunnels = []
-    for c in args.component or []:
-        t = forward_to_pod(args.environment, c)
-        if t:
-            milestone_message(f"Tunnel {t.local_bind_port}:{t.pod_name}:{t.pod_port} in {args.environment} established")
-            tunnels.append(t)
-
-    for h in args.remote_host or []:
-        t = forward_to_host(args.environment, h)
-        if t:
-            milestone_message(
-                f"Tunnel {t.local_bind_port}:{t.remote_host}:{t.remote_port} in {args.environment} established")
-            tunnels.append(t)
-
-    for e in args.elasticsearch or []:
-        t = forward_to_elasticsearch(args.environment, e)
-        if t:
-            milestone_message(f"Tunnel {t.local_bind_port}:{t.pod_name}:{t.pod_port} in {args.environment} established")
-            tunnels.append(t)
-
-    if args.data_master:
-        data_master_credentials = get_db_credentials_from_terraform(args.environment)
-    else:
-        data_master_credentials = None
-
-
-    for d in args.database or []:
-        t = forward_to_db(args.environment, d, args.dbeaver, data_master_credentials, len(tunnels))
-        if t:
-            milestone_message(
-                f"Tunnel {t.local_bind_port}:{t.remote_host}:{t.remote_port} in {args.environment} established")
-            tunnels.append(t)
-
-    try:
-        while True:
-            time.sleep(5)
-    except KeyboardInterrupt:
-        print("Closing tunnels...")
-
-    for t in tunnels:
-        t.close()
-        milestone_message(f"Tunnel {t.local_bind_port}:{t.remote_host}:{t.remote_port} in {args.environment} closed...")
-
-
-if __name__ == "__main__":
-    main(sys.argv[1:])
+    @staticmethod
+    def help():
+        return "Perform port forwarding related tasks"

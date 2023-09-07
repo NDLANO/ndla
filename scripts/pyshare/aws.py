@@ -1,26 +1,22 @@
 #!/usr/bin/env python3
 # coding:utf-8
 
-import argparse
 import datetime
 import os
 import shlex
-import sys
 import json
-from ruamel import yaml
 import re
-import docker
-import string
+from argparse import RawTextHelpFormatter
+
 import tabulate
 import multiprocessing.dummy
-from subprocess import call, check_output
+from subprocess import call
 import subprocess
 from shutil import make_archive, which
 from termcolor import colored
-from zipfile import ZipFile
 from glob import glob
-from urllib.parse import urlparse
 
+from .command import Command
 from . import ndla_settings as settings
 from .Secrets import Secrets
 from .gateway.ApiGateway import ApiGateway
@@ -30,17 +26,14 @@ from .componentinfo import ComponentInfo
 from .database import Database
 from .deploy import deploy
 from .ndla_boto3 import AWSClient
-from .ndla_utils import milestone_message, env_folders, autocomplete, fail_with_message, \
+from .ndla_utils import milestone_message, env_folders, fail_with_message, \
     warning_message, password_with_length, error_message, cd, get_all_chart_components, \
-    get_selection, check_deploy_branch, info_message, confirm, environment_is_correctly_set_up
-from base64 import b64decode
+    get_selection, info_message, confirm, environment_is_correctly_set_up
 from .ssh_utils import get_running_ec2_instances, format_server_list, PortForward
 from . import terraform_utils
 from .Terraform import TerraformOutput
-from . import grafana
 from .kubectl import Secrets as K8SSecrets, Pods, Kubectl
 from .helm import Helm
-from io import BytesIO
 
 
 def _remote_env_folders():
@@ -283,8 +276,8 @@ def _setup_api_gateway(env_name):
 
 
 def _validate_args(args, available_commands):
-    if args.command not in available_commands:
-        fail_with_message("Invalid command: {}, valid commands are: {}".format(args.command, available_commands))
+    if args.subcommand not in available_commands:
+        fail_with_message("Invalid command: {}, valid commands are: {}".format(args.subcommand, available_commands))
 
     if args.components and len(args.components) != len(set(args.components)):
         fail_with_message("Invalid component list: {}. Each component must be unique.".format(args.components))
@@ -338,7 +331,7 @@ def _assume_role(env):
             print("export {}={}".format(key.upper(), creds[key]))
 
 
-def _get_container_versions(env, with_commit_message, release_date, components):
+def _get_container_versions(env):
     releases = Helm(env).list()
     headers = [
         "#",
@@ -371,17 +364,32 @@ def _get_container_versions(env, with_commit_message, release_date, components):
     print(formatted_string)
 
 
-def main(main_args):
+class Aws(Command):
     available_commands = ['plan', 'apply', 'refresh', 'destroy', 'killserver', 'versions', 'assumerole']
-    available_envs = _remote_env_folders()
-    components = get_all_chart_components()
 
-    def parse_args(args):
-        prog = "ndla aws"
-        parser = argparse.ArgumentParser(
-            prog=prog,
-            description="Script for verifying an environment on amazon",
-            epilog="""Examples:
+    def start(self):
+        _validate_args(self.args, Aws.available_commands)
+
+        if self.args.no_deploy:
+            self.args.components = []
+
+        if self.args.subcommand == "killserver":
+            _kill_server(self.args.env)
+
+        elif self.args.subcommand == "assumerole":
+            _assume_role(self.args.env)
+
+        elif self.args.subcommand == "versions":
+            _get_container_versions(self.args.env)
+
+        else:
+            _call_terraform_on_env(self.args.subcommand, self.args.env, self.args.skip_terraform, self.args.only_terraform, self.args.tfvar)
+
+    @staticmethod
+    def add_args(parser):
+        parser.description="Script for verifying an environment on amazon"
+        parser.formatter_class = RawTextHelpFormatter
+        parser.epilog="""Examples:
         $ {prog} plan <env> # Check inconsistensies between environment-description and running environment <env>.
         $ {prog} destroy <env> # Removes all services in the environment <env>. Needs an additional yes-answer.
         $ {prog} refresh <env> # Updates local cache of the running state in <env>.
@@ -391,60 +399,30 @@ def main(main_args):
         $ {prog} versions <env> # List the container versions for all servers.
         $ {prog} versions <env> -w # Add the latest commit message and date to the list.
         $ {prog} versions <env> -r # Show the date of the current release for each server.
-        """.format(prog=prog),
-            formatter_class=argparse.RawDescriptionHelpFormatter
-        )
-        parser.add_argument('command', help='|'.join(available_commands))
-        parser.add_argument('env', help='environment')
+        """.format(prog=parser.prog)
+
+        parser.add_argument('subcommand', help='|'.join(Aws.available_commands), choices=Aws.available_commands)
+        parser.add_argument('env', help='environment', choices=env_folders())
         parser.add_argument('components', default=['all'], nargs='*',
                             help="List of one or more components which haven't been been deployed before in this "
                                  "environment and thus should have an initial deployment. Default is deploy of all components. Use --no-deploy to omit deployment.")
         parser.add_argument("-n", "--no-deploy", help="Don't deploy new components in environment",
                             action="store_true"),
         parser.add_argument("-w", "--with-commit-message",
-                            help="Only used for {prog} versions <env>.".format(prog=prog), action="store_true"),
+                            help="Only used for {prog} versions <env>.".format(prog=parser.prog), action="store_true"),
         parser.add_argument("--skip-terraform", "-s",
                             help="Skip terraform execution for {prog} apply <env>.\n"
-                                 "Useful for debugging commands ran after terraform apply.".format(prog=prog),
+                                 "Useful for debugging commands ran after terraform apply.".format(prog=parser.prog),
                             action="store_true")
         parser.add_argument("--only-terraform", "-t",
                             help="Execute only terraform.\n"
-                                 "Useful for terraform applying without waiting for other operations.".format(prog=prog),
+                                 "Useful for terraform applying without waiting for other operations.".format(prog=parser.prog),
                             action="store_true")
         parser.add_argument("-r", "--release-date",
                             help="Only used for {prog} versions <env>. This takes precedence over '-w'.".format(
-                                prog=prog), action="store_false")
+                                prog=parser.prog), action="store_false")
         parser.add_argument("-e", "--tfvar", action="append", help="Pass some variable to terraform.", nargs='?')
-        return parser.parse_args(args)
 
-    if '--complete' in main_args:
-        available_values = {1: available_commands, 2: available_envs}
-        if len(main_args) > 2:
-            available_values.update(dict.fromkeys(list(range(3, len(main_args))), components + ['all']))
-        print(' '.join(autocomplete(main_args[1:], available_values)))
-        return
-
-    else:
-        check_deploy_branch()
-
-    args = parse_args(main_args[1:])
-    _validate_args(args, available_commands)
-
-    if args.no_deploy:
-        args.components = []
-
-    if args.command == "killserver":
-        _kill_server(args.env)
-
-    elif args.command == "assumerole":
-        _assume_role(args.env)
-
-    elif args.command == "versions":
-        _get_container_versions(args.env, args.with_commit_message, args.release_date, args.components)
-
-    else:
-        _call_terraform_on_env(args.command, args.env, args.skip_terraform, args.only_terraform, args.tfvar)
-
-
-if __name__ == '__main__':
-    main(sys.argv[1:])
+    @staticmethod
+    def help():
+        return "AWS related commands"

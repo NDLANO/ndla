@@ -80,9 +80,3 @@ class DbLockCommand(MigrateCommand):
                            help="Used to just lock databases and exit, rather than wait for keypress to unlock.")
         group.add_argument('--only-unlock', '-u', action="store_true",
                            help="Used to just unlock databases locked with --only-lock, or after a failed unlock.")
-
-    @staticmethod
-    def completion():
-        return (
-            env_folders()
-        )

@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
-import sys
 import argparse
 
-from .ndla_utils import autocomplete, check_deploy_branch
+from .command import Command
 from .migrating.lock import DbLockCommand
 from .migrating.db import MigrateDB
 from .migrating.db_restore import RestoreDB
@@ -24,8 +23,7 @@ from .migrating.users import MigrateUsers
 from .migrating.app_metadata import MigrateAppMetadata
 
 
-def main(main_args):
-    prog = "ndla migrate"
+class Migrate(Command):
     available_commands = {
         "lock": DbLockCommand,
         "db": MigrateDB,
@@ -48,50 +46,32 @@ def main(main_args):
         "app_metadata": MigrateAppMetadata
     }
 
-    def parse_args(arguments):
-        parser = argparse.ArgumentParser(
-            prog=prog,
-            description="Script performing migration related tasks. From old aws environments to k8s environments.",
-            epilog="""Examples: 
+    def start(self):
+        chosen_command = self.available_commands.get(self.args.subcommand, None)
+        if chosen_command:
+            c = chosen_command(self.args)
+            return c.start()
+
+    @staticmethod
+    def add_args(parser):
+        parser.description = "Script performing migration related tasks. From old aws environments to k8s environments."
+        parser.epilog = """Examples: 
             $ {prog} lock test -c audio-api -c image-api # Will lock databases for audio-api and image-api in test environment.
             $ {prog} db test local -c audio-api -c image-api # Will migrate databases for audio-api and image-api from test to local.
             $ {prog} deployments test staging -c audio-api -c image-api # Deploy the versions deployed in test to the staging environment.
-            """.format(prog=prog),
-            formatter_class=argparse.RawDescriptionHelpFormatter
-        )
+            """.format(prog=parser.prog)
+        parser.formatter_class = argparse.RawTextHelpFormatter
 
         subparser = parser.add_subparsers(
             title="subcommands",
             description="valid subcommands",
-            dest="command"
+            dest="subcommand"
         )
 
-        for subcommand, commandclass in available_commands.items():
+        for subcommand, commandclass in Migrate.available_commands.items():
             subcommandparser = subparser.add_parser(subcommand, help=commandclass.help())
-            if "--complete" not in main_args:
-                commandclass.add_args(subcommandparser)
+            commandclass.add_args(subcommandparser)
 
-        return parser.parse_known_args(arguments)
-
-    args, unused_args = parse_args(main_args[1:])
-    chosen_command = available_commands.get(args.command, None)
-
-    if '--complete' in main_args:
-        available_values = {1: list(available_commands.keys())}
-        if chosen_command:
-            command_list = chosen_command.completion()
-            if command_list:
-                available_values.update({i: v for i, v in enumerate(command_list, start=2)})
-
-        print(' '.join(autocomplete(main_args[1:], available_values)))
-        return
-    else:
-        check_deploy_branch()
-
-    if chosen_command:
-        c = chosen_command(args)
-        return c.start()
-
-
-if __name__ == '__main__':
-    main(sys.argv[1:])
+    @staticmethod
+    def help():
+        return "Script performing migration related tasks."

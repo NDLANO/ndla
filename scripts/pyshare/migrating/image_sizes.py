@@ -88,7 +88,7 @@ class MigrateImageSizes(MigrateCommand):
             except ClientError as ce:
                 error_message(f"Something went wrong when fetching id '{image_id}': '{image_key}': {ce}")
             except UnidentifiedImageError as uie:
-                    warning_message(f"Pillow could not open image '{image_id}' ('{image_key}'), maybe an svg?: {uie}")
+                warning_message(f"Pillow could not open image '{image_id}' ('{image_key}'), maybe an svg?: {uie}")
             except Exception as e:
                 error_message(f"Unexpected error when downloading or parsing id '{image_id}' ({image_key}): {e}")
 
@@ -138,7 +138,3 @@ class MigrateImageSizes(MigrateCommand):
     def add_args(parser):
         parser.add_argument("environment", help="Environment to reprocess")
         parser.description = MigrateImageSizes.help()
-
-    @staticmethod
-    def completion():
-        return (env_folders())

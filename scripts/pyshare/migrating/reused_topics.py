@@ -125,9 +125,3 @@ class ReusedTopicArticles(MigrateCommand):
         parser.add_argument("--no-file", "-n", help="Disable logging to file.", action="store_true")
         parser.add_argument("--file", "-f",
                             help="File to log to. Default is 'reused-articles-{env}-{date}.txt' in current directory.")
-
-    @staticmethod
-    def completion():
-        return (
-            env_folders()
-        )

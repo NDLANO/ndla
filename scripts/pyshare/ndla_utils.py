@@ -11,15 +11,12 @@ import sys
 import shlex
 from ruamel import yaml
 import json
-import tempfile
 import traceback
 from git import Repo
 from termcolor import colored
 from time import time
-from shutil import make_archive, copytree, copy, rmtree, which
-from subprocess import call, Popen, PIPE, STDOUT
-import subprocess
-from fabric.connection import Connection
+from shutil import which
+from subprocess import Popen, PIPE
 import difflib
 
 from .ndla_settings import runtime_env, logger
@@ -65,7 +62,7 @@ def check_deploy_branch():
 
 
 def env_folders():
-    return [name for name in os.listdir(settings.terraform_kubernetes_dir) if not name == 'environment' and
+    return [name for name in os.listdir(settings.terraform_kubernetes_dir) if name not in ['environment', 'kubernetes'] and
             os.path.isdir(os.path.join(settings.terraform_kubernetes_dir, name))]
 
 
@@ -98,12 +95,6 @@ def run_local(command, env_vars=None, print_stderr=False):
     if print_stderr:
         print(err)
     return proc.returncode
-
-
-# host_string with format user@host:port
-def run_remote(command, host_string):
-    with Connection(host_string) as c:
-        return c.run(command).stdout
 
 
 def password_with_length(length):

@@ -76,7 +76,3 @@ class MigrateDNS(MigrateCommand):
     def add_args(parser):
         parser.description = MigrateDNS.help()
         # parser.add_argument("environment", help="Environment to lock the database in.")
-
-    @staticmethod
-    def completion():
-        return ([])

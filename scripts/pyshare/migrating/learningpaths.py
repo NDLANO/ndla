@@ -130,11 +130,3 @@ class MigrateLearningpaths(MigrateContentBase):
             nargs='?'
         )
         parser.description = MigrateLearningpaths.help()
-
-    @staticmethod
-    def completion():
-        return (
-            env_folders(),
-            env_folders(),
-            []
-        )

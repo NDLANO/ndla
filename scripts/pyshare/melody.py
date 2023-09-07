@@ -1,59 +1,50 @@
 #!/usr/bin/env python
 
-import argparse
 import random
-import sys
 
+from .command import Command
 from . import ndla_settings as settings
 from .kubectl import Pods, format_pod_list
-from .ndla_utils import env_folders, autocomplete, get_selection, check_deploy_branch
+from .ndla_utils import get_selection
 
 
-def main(args):
-    if '--complete' in args:
-        def _env_folders():
-            return [x for x in env_folders() if x != "local"]
+class Melody(Command):
+    def start(self):
+        if self.args.environment == settings.local_environment:
+            print("Only for remote servers. Use docker ps to get local servers.")
+            return
 
-        print(' '.join(autocomplete(args[1:], {1: _env_folders()})))
-        return 0
+        cli = Pods(self.args.environment)
+        pods = cli.get()
 
-    else:
-        check_deploy_branch()
+        # Only display relevant services (if service_name is set)
+        if self.args.service_name:
+            pods = [x for x in pods if self.args.service_name in x["name"]]
+        print(format_pod_list(pods))
 
-    parser = argparse.ArgumentParser()
-    parser.add_argument("environment", help="the target environment")
-    parser.add_argument("-s", "--service-name", help="which service to ssh into")
-    parser.add_argument("-f", "--force-update",
-                        help="force update the cached server list", action="store_true")
+        selection = get_selection("Select pod", 0, len(pods) - 1)
 
-    args = parser.parse_args()
+        print("Selected", pods[selection].get('name'))
 
-    if args.environment == settings.local_environment:
-        print("Only for remote servers. Use docker ps to get local servers.")
-        return
+        local_port = random.randint(20000, 40000)
+        remote_port = 5000 if "taxonomy" in self.args.service_name else 80
 
-    cli = Pods(args.environment)
-    pods = cli.get()
+        tunnel_process = cli.port_forward(local_port, pods[selection].get('name'), remote_port)
+        print(
+            "Open browser at address http://{}:{}/monitoring to view javamelody data.".format("localhost", local_port))
+        print("Use ctrl-c to disconnect tunnel.")
+        try:
+            tunnel_process.wait()
+        except KeyboardInterrupt:
+            print("Closed tunnel...")
 
-    # Only display relevant services (if service_name is set)
-    if args.service_name:
-        pods = [x for x in pods if args.service_name in x["name"]]
-    print(format_pod_list(pods))
+    @staticmethod
+    def add_args(parser):
+        parser.add_argument("environment", help="the target environment")
+        parser.add_argument("-s", "--service-name", help="which service to ssh into")
+        parser.add_argument("-f", "--force-update",
+                            help="force update the cached server list", action="store_true")
 
-    selection = get_selection("Select pod", 0, len(pods) - 1)
-
-    print("Selected", pods[selection].get('name'))
-
-    local_port = random.randint(20000, 40000)
-    remote_port = 5000 if "taxonomy" in args.service_name else 80
-
-    tunnel_process = cli.port_forward(local_port, pods[selection].get('name'), remote_port)
-    print("Open browser at address http://{}:{}/monitoring to view javamelody data.".format("localhost", local_port))
-    print("Use ctrl-c to disconnect tunnel.")
-    try:
-        tunnel_process.wait()
-    except KeyboardInterrupt:
-        print("Closed tunnel...")
-
-if __name__ == "__main__":
-    main(sys.argv[1:])
+    @staticmethod
+    def help():
+        return "show javamelody information for an instance in a specified environment"
