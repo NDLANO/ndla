@@ -7,6 +7,7 @@ from .Articles.querysearch import QuerySearch
 from .Articles.unpublished_field import UnpublishedField
 from .Articles.partialpublish import PartialPublish
 from .Articles.publish import Publish
+from .Articles.cleancache import CleanCache
 
 from .command import Command
 
@@ -18,7 +19,8 @@ class Articles(Command):
         "querysearch": QuerySearch,
         "unpublishedfield": UnpublishedField,
         "partialpublish": PartialPublish,
-        "publish": Publish
+        "publish": Publish,
+        "cleancache": CleanCache
     }
 
     def start(self):
