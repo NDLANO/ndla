@@ -206,7 +206,3 @@ class ReplaceK8sNodes(MigrateCommand):
         parser.add_argument("environment", help="Environment to remove nodes in.")
         parser.add_argument("--auto", action="store_true", help="Automatically delete next node if every pod/statefulset/daemonset seems to be fine.")
         parser.add_argument("--keep-version", help="Specify version to skip killing nodes with specified number")
-
-    @staticmethod
-    def completion():
-        return ([])

@@ -1,6 +1,7 @@
-import sys
 import argparse
-from .ndla_utils import get_all_local_components, env_folders, check_deploy_branch, autocomplete, milestone_message
+
+from .command import Command
+from .ndla_utils import milestone_message
 from .kubectl import Secrets, ConfigMaps
 
 
@@ -33,20 +34,20 @@ def _get_secrets(env, regex, skip_secrets, skip_configmaps):
                 print(f"\t{cm_key}={cm_value}")
 
 
-def main(main_args):
-    components = get_all_local_components()
-    environments = env_folders()
+class RemoteSecrets(Command):
+    def start(self):
+        if self.args.list:
+            _list_secrets(self.args.environment, self.args.skip_secrets, self.args.skip_configmap)
+        else:
+            _get_secrets(self.args.environment, self.args.regex, self.args.skip_secrets, self.args.skip_configmap)
 
-    def parse_args(args):
-        prog = "ndla secrets"
-        parser = argparse.ArgumentParser(
-            prog=prog,
-            description="Get secrets for a component",
-            epilog="""Example:
+    @staticmethod
+    def add_args(parser):
+        parser.description = "Get secrets for a component"
+        parser.epilog = """Example:
         $ {prog} <environment> <component> # Get secrets for a component in an environment
-        """.format(prog=prog),
-            formatter_class=argparse.RawDescriptionHelpFormatter
-        )
+        """.format(prog=parser.prog)
+        parser.formatter_class = argparse.RawDescriptionHelpFormatter
         parser.add_argument('environment', help="Environment for the component")
         parser.add_argument('--regex', '-r', help="Regex of secrets to display")
         parser.add_argument('--skip-configmap', '-s', action="store_true",
@@ -54,18 +55,7 @@ def main(main_args):
         parser.add_argument('--skip-secrets', '-c', action="store_true",
                             help="Skip secrets (Useful for listing only configmaps)")
         parser.add_argument('--list', '-l', action="store_true", help="List all components with secrets")
-        return parser.parse_args(args)
 
-    if '--complete' in main_args:
-        print(' '.join(autocomplete(main_args[1:], {1: environments, 2: components})))
-    else:
-        check_deploy_branch()
-        args = parse_args(main_args[1:])
-        if args.list:
-            _list_secrets(args.environment, args.skip_secrets, args.skip_configmap)
-        else:
-            _get_secrets(args.environment, args.regex, args.skip_secrets, args.skip_configmap)
-
-
-if __name__ == '__main__':
-    sys.exit(main(sys.argv[1:]))
+    @staticmethod
+    def help():
+        return "Get secrets for a component"

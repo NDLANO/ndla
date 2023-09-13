@@ -55,10 +55,3 @@ class MigrateAudios(MigrateContentBase):
     def add_args(parser):
         MigrateContentBase.add_args(parser)
         parser.description = MigrateAudios.help()
-
-    @staticmethod
-    def completion():
-        return (
-            env_folders(),
-            env_folders()
-        )

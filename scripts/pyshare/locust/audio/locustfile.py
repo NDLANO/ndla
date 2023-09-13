@@ -1,0 +1,43 @@
+import time
+import os
+from locust import HttpUser, task, between
+import random
+
+env = os.environ.get('NDLA_LOCUST_ENV', 'test')
+if env != "prod":
+    api_domain = f"https://{env}.api.ndla.no"
+    frontend_domain = f"https://www.{env}.api.ndla.no"
+else:
+    api_domain = f"https://api.ndla.no"
+    frontend_domain = f"https://www.api.ndla.no"
+
+query_strings = [
+    "apekatt",
+    "sommerfugl",
+    "nrk",
+    "kylling",
+    "norge",
+    "kina",
+    "lapskaus",
+    "krabbe",
+    "sør",
+    "nord"
+]
+
+def get_query():
+    return random.choice(query_strings)
+
+no_cache_header = { 'Cache-Control': 'no-cache' }
+
+class QuickstartUser(HttpUser):
+    host = api_domain
+    wait_time = between(0, 0.1)
+
+    @task(100)
+    def simple_search(self):
+        self.client.get(f"/audio-api/v1/audio/?query={get_query()}", headers=no_cache_header)
+
+    @task(100)
+    def get_single(self):
+        rand_id = random.randint(1,100)
+        self.client.get(f"/audio-api/v1/audio/{rand_id}", headers=no_cache_header)

@@ -203,10 +203,3 @@ class RestoreDB(MigrateCommand):
                             action="store_true",
                             help="Will leave the tables in a locked state after restore."
                                  "If specified schemas will be locked until '$ ndla migrate lock ...' has been ran")
-
-    @staticmethod
-    def completion():
-        return (
-            env_folders(),
-            env_folders()
-        )

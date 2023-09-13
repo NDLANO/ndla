@@ -5,6 +5,7 @@ import re
 import sys
 from botocore.exceptions import ClientError
 
+from .command import Command
 from .ndla_boto3 import AWSClient
 from .ApiClients import BrightcoveApiClient
 from .ndla_settings import static_s3_bucket, production_environment
@@ -24,6 +25,7 @@ languages = {
     'uk': 'Ukrainian',
     'es': 'Español'
 }
+
 
 def _upload_file_to_s3_bucket(s3, directory, file_name):
     """
@@ -119,35 +121,31 @@ def _create_and_patch_text_tracks(files):
     _patch_brightcove(current_id, text_tracks)
 
 
-def main(main_args):
-    def parse_args(args):
-        prog = "ndla populatebrightcove"
-        parser = argparse.ArgumentParser(
-            prog=prog,
-            description="Update brightcove videos with text files",
-            epilog="""Example:
+class PopulateBrightcove(Command):
+    def start(self):
+        environment_credentials = AWSClient(production_environment).login()
+        s3 = S3(static_s3_bucket(), production_environment, environment_credentials)
+
+        if self.args.path is None:
+            all_videotexts = s3.list_objects(videotext_prefix)
+            # The directory videotekster/ is included when listing objects
+            file_names = [d['Key'] for d in all_videotexts if d['Key'] != f'{videotext_prefix}/']
+        else:
+            file_names = _get_and_upload_files_from_dir(s3, self.args.path)
+
+        file_names.sort(key=lambda i: (i, languages[i.split('.')[1]]))
+        _create_and_patch_text_tracks(file_names)
+
+    @staticmethod
+    def add_args(parser):
+        parser.description = "Update brightcove videos with text files"
+        parser.epilog = """Example:
         $ {prog} <path> # Uploads text files from local directory to {bucket}/{prefix} and populates the relevant videos
         $ {prog} # Runs through all files at {bucket}/{prefix} and populates the relevant videos
-            """.format(prog=prog, bucket=static_s3_bucket(), prefix=videotext_prefix),
-            formatter_class=argparse.RawDescriptionHelpFormatter
-        )
+            """.format(prog=parser.prog, bucket=static_s3_bucket(), prefix=videotext_prefix)
+        parser.formatter_class = argparse.RawDescriptionHelpFormatter
         parser.add_argument("path", help="Path to local directory containing video text files", nargs="?")
-        return parser.parse_args(args)
 
-    args = parse_args(main_args)
-    environment_credentials = AWSClient(production_environment).login()
-    s3 = S3(static_s3_bucket(), production_environment, environment_credentials)
-
-    if args.path is None:
-        all_videotexts = s3.list_objects(videotext_prefix)
-        # The directory videotekster/ is included when listing objects
-        file_names = [d['Key'] for d in all_videotexts if d['Key'] != f'{videotext_prefix}/']
-    else:
-        file_names = _get_and_upload_files_from_dir(s3, args.path)
-
-    file_names.sort(key=lambda i: (i, languages[i.split('.')[1]]))
-    _create_and_patch_text_tracks(file_names)
-
-
-if __name__ == "__main__":
-    main(sys.argv[1:])
+    @staticmethod
+    def help():
+        return "Update brightcove videos with text files"

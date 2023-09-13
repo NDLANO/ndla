@@ -140,8 +140,8 @@ class MigrateDB(MigrateCommand):
     @staticmethod
     def add_args(parser):
         parser.description = MigrateDB.help()
-        parser.add_argument("from_environment", help="Environment to dump database from.")
-        parser.add_argument("to_environment", help="Environment to restore the database in.")
+        parser.add_argument("from_environment", help="Environment to dump database from.", choices=env_folders())
+        parser.add_argument("to_environment", help="Environment to restore the database in.", choices=env_folders())
 
         parser.add_argument("-c",
                             "--component",
@@ -167,10 +167,3 @@ class MigrateDB(MigrateCommand):
                             action="store_true",
                             help="Will leave the tables in a locked state after restore."
                                  "If specified schemas will be locked until '$ ndla migrate lock ...' has been ran")
-
-    @staticmethod
-    def completion():
-        return (
-            env_folders(),
-            env_folders()
-        )

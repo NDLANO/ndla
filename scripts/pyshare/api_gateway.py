@@ -1,6 +1,6 @@
-import sys
 import argparse
 
+from .command import Command
 from . import ndla_settings as settings
 from .ndla_utils import milestone_message, error_message, env_folders, autocomplete, check_deploy_branch
 from .gateway import Consumers, Routing, ApiGateway
@@ -84,45 +84,40 @@ def migrate(args):
             raise
 
 
-def main(main_args):
-    available_commands = {'routing': routing,
-                          'consumers': consumers,
-                          'print_config': print_config,
-                          'configure': configure,
-                          'migrate': migrate}
-    available_envs = env_folders()
+class Gateway(Command):
+    available_commands = {
+        'routing': routing,
+        'consumers': consumers,
+        'print_config': print_config,
+        'configure': configure,
+        'migrate': migrate
+    }
 
-    def parse_args(args):
-        prog = "ndla gateway"
-        parser = argparse.ArgumentParser(
-            prog=prog,
-            description="Script performing api-gateway related tasks",
-            epilog="""Examples:
+    def start(self):
+        chosen_command = self.available_commands[self.args.subcommand]
+        chosen_command(self.args)
+
+    @staticmethod
+    def add_args(parser):
+        parser.description = "Script performing api-gateway related tasks"
+        parser.epilog = """Examples:
         $ {prog} routing <env> # Setup routing in the environment <env>.
         $ {prog} print_config <env> # Print current config in the environment <env>.
         $ {prog} migrate <env> # Migrates kong database to the version specified in api-gateway-config.yml.
-        """.format(prog=prog),
-            formatter_class=argparse.RawDescriptionHelpFormatter
-        )
-        parser.add_argument('command', help='|'.join(list(available_commands.keys())))
+        """.format(prog=parser.prog)
+        parser.formatter_class = argparse.RawDescriptionHelpFormatter
+
+        parser.add_argument('subcommand', help='|'.join(list(Gateway.available_commands.keys())))
         parser.add_argument('env', help='environment')
         parser.add_argument("-p", "--pretty", action="store_true", help="Pretty print json")
-        parser.add_argument("-i", "--init", action="store_true", help="Initializes the datastore for running the current version. Used before deploying the gateway for the first time.")
-        parser.add_argument("-f", "--finish", action="store_true", help="Signifies that the migration is complete. Prevents old cluster from creating new nodes. Should be ran after migration.")
-        parser.add_argument("-n", "--new-version", help="Override version set in {}. May only be used with migrate command.".format(settings.kong_config_file))
-        return parser.parse_args(args)
+        parser.add_argument("-i", "--init", action="store_true",
+                            help="Initializes the datastore for running the current version. Used before deploying the gateway for the first time.")
+        parser.add_argument("-f", "--finish", action="store_true",
+                            help="Signifies that the migration is complete. Prevents old cluster from creating new nodes. Should be ran after migration.")
+        parser.add_argument("-n", "--new-version",
+                            help="Override version set in {}. May only be used with migrate command.".format(
+                                settings.kong_config_file))
 
-    if '--complete' in main_args:
-        available_values = {1: list(available_commands.keys()), 2: available_envs}
-        print(' '.join(autocomplete(main_args[1:], available_values)))
-        return
-    else:
-        check_deploy_branch()
-
-    args = parse_args(main_args[1:])
-    chosen_command = available_commands[args.command]
-    chosen_command(args)
-
-
-if __name__ == '__main__':
-    main(sys.argv[1:])
+    @staticmethod
+    def help():
+        return "Perform api-gateway related tasks"
