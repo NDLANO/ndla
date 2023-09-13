@@ -6,7 +6,7 @@ locals {
 resource "aws_cloudfront_distribution" "s3_cloudfront" {
   enabled = true
   origin {
-    domain_name = aws_s3_bucket.static-uploaded-bucket.website_endpoint
+    domain_name = aws_s3_bucket_website_configuration.static-bucket-website-configuration.website_endpoint
     origin_id   = local.s3_origin_id
     custom_origin_config {
       http_port              = 80
