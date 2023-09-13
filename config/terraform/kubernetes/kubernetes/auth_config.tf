@@ -76,7 +76,7 @@ resource "kubernetes_config_map" "auth_aws" {
   }
 
   data = {
-    mapAccounts = local.map_accounts[0]
+    mapAccounts = jsonencode(local.map_accounts)
     mapUsers    = jsonencode(local.map_users)
     mapRoles    = jsonencode(local.map_roles)
   }
