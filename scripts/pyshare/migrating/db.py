@@ -141,7 +141,7 @@ class MigrateDB(MigrateCommand):
     def add_args(parser):
         parser.description = MigrateDB.help()
         parser.add_argument("from_environment", help="Environment to dump database from.", choices=env_folders())
-        parser.add_argument("to_environment", help="Environment to restore the database in.", choices=env_folders())
+        parser.add_argument("to_environment", help="Environment to restore the database in.", choices=env_folders(include_local=True))
 
         parser.add_argument("-c",
                             "--component",
