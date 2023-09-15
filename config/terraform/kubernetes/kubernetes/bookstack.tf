@@ -72,7 +72,7 @@ resource "kubernetes_deployment" "bookstack-deployment" {
 
         container {
           name              = "bookstack-bookstack"
-          image             = "lscr.io/linuxserver/bookstack:23.06.2"
+          image             = "lscr.io/linuxserver/bookstack:23.08.2"
           image_pull_policy = "IfNotPresent"
 
           port {
