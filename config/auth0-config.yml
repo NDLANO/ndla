@@ -1133,6 +1133,7 @@ personal_roles:
         - ***REMOVED***
         - ***REMOVED***
         - ***REMOVED***
+        - ***REMOVED***
 
     editors:
       description: Collection of permissions for the Editor role
