@@ -61,7 +61,7 @@ class Auth(Command):
                 get_available_environments())))
             return 1
 
-        chosen_command = self.available_commands[self.args.command]
+        chosen_command = self.available_commands[self.args.subcommand]
         chosen_command(self.args.dry_run, self.args.verbose, self.args.environment)
 
     @staticmethod
@@ -74,7 +74,7 @@ class Auth(Command):
         $ {prog} print_config test # Outputting auth0 configuration.
         """.format(prog=parser.prog)
 
-        parser.add_argument("command", help="|".join(list(Auth.available_commands.keys())))
+        parser.add_argument("subcommand", help="|".join(list(Auth.available_commands.keys())))
         parser.add_argument("environment", help="|".join(list(get_available_environments())))
         parser.add_argument("-d", "--dry-run", action="store_true", help="Don't actually alter Auth0")
         parser.add_argument("-v", "--verbose", action="count",
