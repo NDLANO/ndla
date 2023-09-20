@@ -1148,6 +1148,7 @@ personal_roles:
           - concept:write
           - drafts:responsible
           - drafts:write
+          - frontpage:admin
           - frontpage:write
           - images:write
           - learningpath:write
@@ -1158,6 +1159,7 @@ personal_roles:
           - concept:write
           - drafts:responsible
           - drafts:write
+          - frontpage:admin
           - frontpage:write
           - images:write
           - learningpath:write
@@ -1168,6 +1170,7 @@ personal_roles:
           - concept:write
           - drafts:responsible
           - drafts:write
+          - frontpage:admin
           - frontpage:write
           - images:write
           - learningpath:write
@@ -1282,6 +1285,8 @@ personal_roles:
           - concept:write
           - drafts:html
           - drafts:write
+          - frontpage:admin
+          - frontpage:write
           - taxonomy:admin
           - taxonomy:write
         staging:
@@ -1340,6 +1345,8 @@ personal_roles:
           - concept:write
           - drafts:html
           - drafts:write
+          - frontpage:admin
+          - frontpage:write
           - edlib:superadmin
           - taxonomy:admin
           - taxonomy:write
@@ -1399,6 +1406,8 @@ personal_roles:
         prod:
           - concept:write
           - drafts:write
+          - frontpage:admin
+          - frontpage:write
           - taxonomy:admin
           - taxonomy:write
         staging:
@@ -1451,6 +1460,8 @@ personal_roles:
         prod:
           - concept:write
           - drafts:write
+          - frontpage:admin
+          - frontpage:write
           - taxonomy:admin
           - taxonomy:write
         staging:
@@ -1509,6 +1520,7 @@ personal_roles:
           - drafts:html
           - drafts:publish
           - drafts:write
+          - frontpage:admin
           - frontpage:write
           - images:write
           - learningpath:admin
@@ -1525,6 +1537,7 @@ personal_roles:
           - drafts:html
           - drafts:publish
           - drafts:write
+          - frontpage:admin
           - frontpage:write
           - images:write
           - learningpath:admin
