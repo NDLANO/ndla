@@ -78,7 +78,7 @@ class Diff(Command):
 
             for (old, new) in to_diff:
                 p = run_diff_command(old, new)
-            p.wait()
+                p.wait()
 
     @staticmethod
     def add_args(parser):
