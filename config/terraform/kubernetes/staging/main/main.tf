@@ -46,4 +46,5 @@ module "staging" {
   additional_kubelet_extra_args = local.additional_kubelet_extra_args
   enable_matomo                 = false
   enable_nodebb                 = false
+  enable_bookstack              = false
 }
