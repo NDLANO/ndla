@@ -63,7 +63,6 @@ def main():
         dest="command",
     )
 
-
     for command_name, command in available_commands.items():
         subcmd_parser = subparser.add_parser(command_name, help=command.help())
         command.add_args(subcmd_parser)
@@ -82,6 +81,7 @@ def main():
 
     parser.print_help()
     return
+
 
 if __name__ == '__main__':
     main()

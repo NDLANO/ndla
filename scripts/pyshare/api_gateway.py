@@ -2,7 +2,7 @@ import argparse
 
 from .command import Command
 from . import ndla_settings as settings
-from .ndla_utils import milestone_message, error_message, env_folders, autocomplete, check_deploy_branch
+from .ndla_utils import milestone_message, error_message
 from .gateway import Consumers, Routing, ApiGateway
 from .kubectl import Pods
 
