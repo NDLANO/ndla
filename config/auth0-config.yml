@@ -503,6 +503,7 @@ clients:
             - articles:write
             - audio:write
             - concept:write
+            - concept:admin
             - drafts:admin
             - drafts:publish
             - drafts:write
@@ -519,6 +520,7 @@ clients:
             - articles:write
             - audio:write
             - concept:write
+            - concept:admin
             - drafts:admin
             - drafts:publish
             - drafts:write
@@ -535,6 +537,7 @@ clients:
             - articles:write
             - audio:write
             - concept:write
+            - concept:admin
             - drafts:admin
             - drafts:publish
             - drafts:write

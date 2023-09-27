@@ -23,7 +23,9 @@ def _get_component_base_url(env, component_name):
 class ApiClientBase(ApiClientWithAuth):
     def __init__(self, env):
         auth0_tenant = _get_auth0_tenant(env)
-        if env == "local" or env == runtime_env:
+        if env == "local":
+            base_url = "http://localhost"
+        elif env == runtime_env:
             base_url = _get_component_base_url(env, "api-gateway")
         elif env != "prod":
             base_url = "https://{}.api.ndla.no".format(env)
@@ -31,12 +33,19 @@ class ApiClientBase(ApiClientWithAuth):
             base_url = "https://api.ndla.no"
 
         import_client_id, import_client_secret = settings.import_client_creds(env)
-        ApiClientWithAuth.__init__(self, auth0_tenant["base_url"], import_client_id, import_client_secret,
-                                   "ndla_system", base_url)
+        ApiClientWithAuth.__init__(
+            self,
+            auth0_tenant["base_url"],
+            import_client_id,
+            import_client_secret,
+            "ndla_system",
+            base_url
+        )
 
 
 class InternApiClientBase(ApiClientWithAuth):
     dump_params = {}
+
     def __init__(self, env, component_name, dest_port=80, local_port=30002):
         self.env = env
         self.component_name = component_name
@@ -58,12 +67,14 @@ class InternApiClientBase(ApiClientWithAuth):
 
         auth0_tenant = _get_auth0_tenant(env)
         import_client_id, import_client_secret = settings.import_client_creds(env)
+        base = self.base_url or self.__host
         ApiClientWithAuth.__init__(
-            self, auth0_tenant["base_url"],
+            self,
+            auth0_tenant["base_url"],
             import_client_id,
             import_client_secret,
             "ndla_system",
-            self.base_url or self.__host
+            base
         )
 
     def __setup_tunnel(self):

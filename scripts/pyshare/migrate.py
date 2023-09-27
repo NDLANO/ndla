@@ -21,6 +21,7 @@ from .migrating.subject_contenturi import SubjectContenturi
 from .migrating.image_sizes import MigrateImageSizes
 from .migrating.users import MigrateUsers
 from .migrating.app_metadata import MigrateAppMetadata
+from .migrating.glossimport import GlossImport
 
 
 class Migrate(Command):
@@ -43,7 +44,8 @@ class Migrate(Command):
         "subject-contenturi": SubjectContenturi,
         "image-dimensions": MigrateImageSizes,
         "users": MigrateUsers,
-        "app_metadata": MigrateAppMetadata
+        "app_metadata": MigrateAppMetadata,
+        "gloss": GlossImport
     }
 
     def start(self):

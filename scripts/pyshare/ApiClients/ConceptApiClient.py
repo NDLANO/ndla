@@ -1,4 +1,4 @@
-from .ApiClientBase import InternApiClientBase
+from .ApiClientBase import InternApiClientBase, ApiClientBase
 
 
 class ConceptInternClient(InternApiClientBase):
@@ -12,3 +12,12 @@ class ConceptInternClient(InternApiClientBase):
 
     def do_listing_import(self, force=False):
         return self.post("/intern/import/listing", params={"forceUpdate": force})
+
+
+class ConceptApiClient(ApiClientBase):
+    def create_concept(self, concept):
+        return self.post("/concept-api/v1/drafts/", data=concept)
+
+    def update_status(self, concept_id, status):
+        return self.put(f"/concept-api/v1/drafts/{concept_id}/status/{status}", data={})
+
