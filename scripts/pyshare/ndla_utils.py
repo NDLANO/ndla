@@ -31,7 +31,12 @@ def get_local_bind_port(component):
         return yamlcontent["services"][component.component_name]["ports"][0].split(":")[0]
 
 
-def check_deploy_branch(do_sync=False):
+def check_deploy_branch(args):
+
+    # If the command is `aws apply` we execute the check synchronously
+    # And prompt if the user wants to continue, otherwise this check happens async
+    do_sync = args.command == 'aws' and args.subcommand == 'apply'
+
     def _check_branch_sync():
         if runtime_env == "local":
             deploy_repo_path = "{}/deploy".format(os.environ["NDLA_HOME"])

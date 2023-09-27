@@ -72,7 +72,7 @@ def main():
     parsed = parser.parse_known_args()
     args, unknown_args = parsed
 
-    check_deploy_branch()
+    check_deploy_branch(args)
 
     chosen_command = available_commands.get(args.command, None)
     if chosen_command:
