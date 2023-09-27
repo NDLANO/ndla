@@ -63,7 +63,6 @@ def main():
         dest="command",
     )
 
-
     for command_name, command in available_commands.items():
         subcmd_parser = subparser.add_parser(command_name, help=command.help())
         command.add_args(subcmd_parser)
@@ -73,7 +72,7 @@ def main():
     parsed = parser.parse_known_args()
     args, unknown_args = parsed
 
-    check_deploy_branch()
+    check_deploy_branch(args)
 
     chosen_command = available_commands.get(args.command, None)
     if chosen_command:
@@ -82,6 +81,7 @@ def main():
 
     parser.print_help()
     return
+
 
 if __name__ == '__main__':
     main()

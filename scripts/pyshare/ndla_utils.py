@@ -9,6 +9,8 @@ import string
 import datetime
 import sys
 import shlex
+import threading
+
 from ruamel import yaml
 import json
 import traceback
@@ -29,36 +31,41 @@ def get_local_bind_port(component):
         return yamlcontent["services"][component.component_name]["ports"][0].split(":")[0]
 
 
-def autocomplete(args, available_values):
-    if len(args) > len(available_values):
-        return []
+def check_deploy_branch(args):
+
+    # If the command is `aws apply` we execute the check synchronously
+    # And prompt if the user wants to continue, otherwise this check happens async
+    do_sync = args.command == 'aws' and args.subcommand == 'apply'
+
+    def _check_branch_sync():
+        if runtime_env == "local":
+            deploy_repo_path = "{}/deploy".format(os.environ["NDLA_HOME"])
+            repo = Repo(path=deploy_repo_path)
+            git = repo.git
+
+            git.remote("update")
+            branches = git.branch().split('\n')
+            current_branch = [x for x in branches if '*' in x][0].strip('*').strip()
+            commits_behind = int(git.rev_list("--left-right", "--count", "origin/master...@").split('\t')[0])
+
+            if commits_behind > 0:
+                output = ' '.join([
+                    colored("WARNING: Your current", 'yellow'),
+                    colored("deploy", 'yellow', attrs=["bold"]),
+                    colored("branch '{}' is".format(current_branch), 'yellow'),
+                    colored("{}".format(commits_behind), 'yellow', attrs=["bold"]),
+                    colored("commits behind 'master'.", 'yellow')
+                ])
+                print('\n' + output)
+
+                if do_sync and not confirm("Do you want to continue?", default=False):
+                    sys.exit(1)
+
+    if do_sync:
+        _check_branch_sync()
     else:
-        return available_values[len(args)]
-
-
-def check_deploy_branch():
-    if runtime_env == "local":
-        deploy_repo_path = "{}/deploy".format(os.environ["NDLA_HOME"])
-        repo = Repo(path=deploy_repo_path)
-        git = repo.git
-
-        git.remote("update")
-        branches = git.branch().split('\n')
-        current_branch = [x for x in branches if '*' in x][0].strip('*').strip()
-        commits_behind = int(git.rev_list("--left-right", "--count", "origin/master...@").split('\t')[0])
-
-        if commits_behind > 0:
-            output = ' '.join([
-                colored("WARNING: Your current", 'yellow'),
-                colored("deploy", 'yellow', attrs=["bold"]),
-                colored("branch '{}' is".format(current_branch), 'yellow'),
-                colored("{}".format(commits_behind), 'yellow', attrs=["bold"]),
-                colored("commits behind 'master'.", 'yellow')
-            ])
-            print(output)
-
-            if not confirm("Do you want to continue?", default=False):
-                sys.exit(1)
+        t = threading.Thread(target=_check_branch_sync)
+        t.start()
 
 
 def env_folders(include_local=False):
