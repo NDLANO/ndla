@@ -60,8 +60,6 @@ class Auth(Command):
             print("{env} is not a valid environment. Must be one of {envs}".format(env=args.environment, envs=", ".join(
                 get_available_environments())))
             return 1
-        
-        print(self.args)
 
         chosen_command = self.available_commands[self.args.subcommand]
         chosen_command(self.args.dry_run, self.args.verbose, self.args.environment, self.args.auto_accept)
