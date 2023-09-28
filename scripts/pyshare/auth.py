@@ -12,7 +12,7 @@ from .ndla_utils import milestone_message, info_message, confirm
 from .ndla_settings import auth0_config_file
 
 
-def print_config(dry_run, verbose, env):
+def print_config(dry_run, verbose, env, auto_accept):
     milestone_message("Auth0 config for environment {}".format(env))
     tenant = get_all_tenant_settings()[env]
     base_url, management_audience = tenant["base_url"], tenant["management_audience"]
@@ -22,9 +22,9 @@ def print_config(dry_run, verbose, env):
     APIs(auth0_client).print_config()
 
 
-def config(dry_run, verbose, env):
+def config(dry_run, verbose, env, auto_accept):
     milestone_message("Configuring auth0 for environment {}".format(env))
-    if env == "prod" and not confirm("You are about to alter Auth0 for prod! Are you sure you want to do this?"):
+    if env == "prod" and not confirm("You are about to alter Auth0 for prod! Are you sure you want to do this?") and not auto_accept:
         info_message("Ok.. Aborting")
         return
 
@@ -60,9 +60,11 @@ class Auth(Command):
             print("{env} is not a valid environment. Must be one of {envs}".format(env=args.environment, envs=", ".join(
                 get_available_environments())))
             return 1
+        
+        print(self.args)
 
         chosen_command = self.available_commands[self.args.subcommand]
-        chosen_command(self.args.dry_run, self.args.verbose, self.args.environment)
+        chosen_command(self.args.dry_run, self.args.verbose, self.args.environment, self.args.auto_accept)
 
     @staticmethod
     def add_args(parser):
@@ -79,6 +81,7 @@ class Auth(Command):
         parser.add_argument("-d", "--dry-run", action="store_true", help="Don't actually alter Auth0")
         parser.add_argument("-v", "--verbose", action="count",
                             help="Print extra debug info, can be specified multiple times.")
+        parser.add_argument("-y", "--auto_accept", action="store_true", help="Auto-accepts altering in production.")
 
     @staticmethod
     def help():
