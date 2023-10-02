@@ -1521,10 +1521,12 @@ personal_roles:
           - audio:admin
           - audio:write
           - concept:admin
+          - concept:responsible
           - concept:write
           - drafts:admin
           - drafts:html
           - drafts:publish
+          - drafts:responsible
           - drafts:write
           - frontpage:admin
           - frontpage:write
@@ -1538,10 +1540,12 @@ personal_roles:
           - audio:admin
           - audio:write
           - concept:admin
+          - concept:responsible
           - concept:write
           - drafts:admin
           - drafts:html
           - drafts:publish
+          - drafts:responsible
           - drafts:write
           - frontpage:admin
           - frontpage:write
