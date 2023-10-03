@@ -1,21 +1,16 @@
 #!/usr/bin/env python
 # coding:utf-8
-import os
 import argparse
 from typing import Optional, List, Dict
 
-from fabric import Connection
-from zipfile import ZipFile
 import subprocess
 import requests
-import re
-import sys
 import tabulate
 import json
 import time
 import docker
 
-from .s3 import S3
+from .command import Command
 from base64 import b64decode
 from .ndla_boto3 import AWSClient
 from .ecr import ECR
@@ -23,17 +18,13 @@ from . import ndla_settings as settings
 from .componentinfo import ComponentInfo, get_repoless_component
 from .helm import Helm, get_branch_of_component
 from .ndla_utils import \
-    get_all_chart_components, \
     get_all_local_components, \
     milestone_message, \
     warning_message, \
     fail_with_message, \
     get_component_in_current_dir, \
-    env_folders, \
-    autocomplete, \
     run_local, \
     cd, \
-    check_deploy_branch, \
     info_message, \
     confirm, \
     environment_is_correctly_set_up, \
@@ -263,6 +254,7 @@ def get_values(extra_env: Optional[List[str]]) -> Dict[str, str]:
 
     return d
 
+
 def get_timeout(timeout: Optional[str], migration: Optional[bool]) -> str:
     if timeout:
         return timeout
@@ -270,59 +262,51 @@ def get_timeout(timeout: Optional[str], migration: Optional[bool]) -> str:
         return "60m0s"
     return "5m0s"
 
-def main(main_args):
-    components = get_all_local_components()
-    environments = env_folders()
 
-    def parse_args(args):
-        prog = "ndla deploy"
-        parser = argparse.ArgumentParser(
-            prog=prog,
-            description="Deploy a component to specified environment",
-            epilog="""Example:
+class Deploy(Command):
+    def start(self):
+        self.args.component = get_component_in_current_dir() if self.args.component is None else self.args.component
+
+        extra_env_values = get_values(self.args.extra_env)
+        migration_values = {'disableLivenessProbe': 'true'} if self.args.migration else {}
+
+        timeout = get_timeout(self.args.timeout, self.args.migration)
+
+        component = ComponentInfo(self.args.environment, self.args.component, self.args.tag)
+        deploy(component, timeout=timeout, values={**extra_env_values, **migration_values})
+
+        if self.args.migration:
+            milestone_message("Redeploying without migration variables...")
+            deploy(component, timeout=timeout, values=extra_env_values)
+
+    @staticmethod
+    def add_args(parser):
+        parser.description = "Deploy a component to specified environment"
+        parser.epilog = """Example:
         $ {prog} <environment> <component> <tag> # Deploys component with specified tag to specified environment.
         $ {prog} <environment> <component> # Deploys the latest revision from master of the component to specified environment.
         $ {prog} <environment> # Deploys the latest revision from master of the component in current directory to specified environment.
-        """.format(prog=prog),
-            formatter_class=argparse.RawDescriptionHelpFormatter
-        )
+        """.format(prog=parser.prog)
+        parser.formatter_class = argparse.RawDescriptionHelpFormatter
+
         parser.add_argument('environment', help="Environment")
         parser.add_argument('component', nargs='?', help="Component to deploy. Pass 'all' to deploy all")
-        parser.add_argument('tag', nargs='?', help="Revision of component to deploy, pass latest to deploy last master release.")
+        parser.add_argument('tag', nargs='?',
+                            help="Revision of component to deploy, pass latest to deploy last master release.")
         parser.add_argument(
             "--timeout",
             "-t",
             help="Timeout before rollback if atomic upgrade not finished, defaults to: 5m0s"
         )
-        parser.add_argument("--extra-env", "-e", help="Extra environment variable to add to deployment", action="append")
+        parser.add_argument("--extra-env", "-e", help="Extra environment variable to add to deployment",
+                            action="append")
         parser.add_argument(
             "--migration",
             "-m",
             help="Pass migration environment variable to chart, this will disable liveness health checks and allow deployment to take a long time.",
             action="store_true"
         )
-        return parser.parse_args(args)
 
-    if '--complete' in main_args:
-        print(' '.join(autocomplete(main_args[1:], {1: environments, 2: components})))
-    else:
-        check_deploy_branch()
-        args = parse_args(main_args[1:])
-        args.component = get_component_in_current_dir() if args.component is None else args.component
-
-        extra_env_values = get_values(args.extra_env)
-        migration_values = {'disableLivenessProbe': 'true'} if args.migration else {}
-
-        timeout = get_timeout(args.timeout, args.migration)
-
-        deploy(ComponentInfo(args.environment, args.component, args.tag), timeout=timeout, values={**extra_env_values, **migration_values})
-
-        if args.migration:
-            milestone_message("Redeploying without migration variables...")
-            deploy(ComponentInfo(args.environment, args.component, args.tag), timeout=timeout, values=extra_env_values)
-
-
-
-
-if __name__ == '__main__':
-    main(sys.argv[1:])
+    @staticmethod
+    def help():
+        return "Deploy a component to the given environment"

@@ -115,11 +115,3 @@ class MigrateConcepts(MigrateContentBase):
             nargs='?'
         )
         parser.description = MigrateConcepts.help()
-
-    @staticmethod
-    def completion():
-        return (
-            env_folders(),
-            env_folders(),
-            []
-        )

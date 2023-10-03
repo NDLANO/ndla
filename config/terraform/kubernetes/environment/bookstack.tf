@@ -3,6 +3,7 @@ locals {
 }
 
 module "bookstack-mysql" {
+  count  = var.enable_bookstack ? 1 : 0
   source = "./database"
 
   name     = "bookstack"
@@ -27,6 +28,7 @@ module "bookstack-mysql" {
 }
 
 resource "aws_ebs_volume" "bookstack-persistent-volume" {
+  count  = var.enable_bookstack ? 1 : 0
   tags = {
     Name = "${var.env_name}-bookstack-persistent-volume"
   }
@@ -37,7 +39,7 @@ resource "aws_ebs_volume" "bookstack-persistent-volume" {
 }
 
 resource "aws_route53_record" "kvalitet-bookstack" {
-  count   = local.create_dns_records && var.env_name != "prod" ? 1 : 0
+  count   = local.create_dns_records && var.enable_bookstack && var.env_name != "prod" ? 1 : 0
   zone_id = aws_route53_zone.env-ndla-no[count.index].id
   name    = "kvalitet"
   type    = "A"
@@ -66,7 +68,7 @@ output "bookstack-data" {
   sensitive = true
   value = {
     bookstack_availability_zone = local.bookstack_availability_zone
-    bookstack_persistent_volume = aws_ebs_volume.bookstack-persistent-volume.id
-    database                    = module.bookstack-mysql.database-details
+    bookstack_persistent_volume = aws_ebs_volume.bookstack-persistent-volume.*.id
+    database                    = module.bookstack-mysql.*.database-details
   }
 }

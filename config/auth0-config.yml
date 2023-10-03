@@ -503,6 +503,7 @@ clients:
             - articles:write
             - audio:write
             - concept:write
+            - concept:admin
             - drafts:admin
             - drafts:publish
             - drafts:write
@@ -519,6 +520,7 @@ clients:
             - articles:write
             - audio:write
             - concept:write
+            - concept:admin
             - drafts:admin
             - drafts:publish
             - drafts:write
@@ -535,6 +537,7 @@ clients:
             - articles:write
             - audio:write
             - concept:write
+            - concept:admin
             - drafts:admin
             - drafts:publish
             - drafts:write
@@ -754,6 +757,7 @@ clients:
           scope:
             - articles:write
             - concept:write
+            - concept:admin
             - drafts:admin
             - drafts:html
             - drafts:publish
@@ -1072,6 +1076,8 @@ personal_roles:
         - ***REMOVED***
         - ***REMOVED***
         - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
 
     advisers:
       description: Collection of permissions for the Adviser role
@@ -1084,6 +1090,7 @@ personal_roles:
           - drafts:html
           - drafts:responsible
           - drafts:write
+          - frontpage:admin
           - frontpage:write
           - images:write
           - learningpath:admin
@@ -1100,6 +1107,7 @@ personal_roles:
           - drafts:publish
           - drafts:responsible
           - drafts:write
+          - frontpage:admin
           - frontpage:write
           - images:write
           - learningpath:admin
@@ -1116,6 +1124,7 @@ personal_roles:
           - drafts:publish
           - drafts:responsible
           - drafts:write
+          - frontpage:admin
           - frontpage:write
           - images:write
           - learningpath:admin
@@ -1142,6 +1151,7 @@ personal_roles:
           - concept:write
           - drafts:responsible
           - drafts:write
+          - frontpage:admin
           - frontpage:write
           - images:write
           - learningpath:write
@@ -1152,6 +1162,7 @@ personal_roles:
           - concept:write
           - drafts:responsible
           - drafts:write
+          - frontpage:admin
           - frontpage:write
           - images:write
           - learningpath:write
@@ -1162,11 +1173,16 @@ personal_roles:
           - concept:write
           - drafts:responsible
           - drafts:write
+          - frontpage:admin
           - frontpage:write
           - images:write
           - learningpath:write
           - taxonomy:write
       emails:
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
         - ***REMOVED***
         - ***REMOVED***
         - ***REMOVED***
@@ -1274,6 +1290,8 @@ personal_roles:
           - concept:write
           - drafts:html
           - drafts:write
+          - frontpage:admin
+          - frontpage:write
           - taxonomy:admin
           - taxonomy:write
         staging:
@@ -1323,6 +1341,7 @@ personal_roles:
         - ***REMOVED***
         - ***REMOVED***
         - ***REMOVED***
+        - ***REMOVED***
 
     cerpus:
       description: Collection of permissions for the Cerpus role
@@ -1332,6 +1351,8 @@ personal_roles:
           - concept:write
           - drafts:html
           - drafts:write
+          - frontpage:admin
+          - frontpage:write
           - edlib:superadmin
           - taxonomy:admin
           - taxonomy:write
@@ -1391,6 +1412,8 @@ personal_roles:
         prod:
           - concept:write
           - drafts:write
+          - frontpage:admin
+          - frontpage:write
           - taxonomy:admin
           - taxonomy:write
         staging:
@@ -1436,7 +1459,6 @@ personal_roles:
         - ***REMOVED***
         - ***REMOVED***
         - ***REMOVED***
-        - ***REMOVED***
 
     evry:
       description: Collection of permissions for the Evry role
@@ -1444,6 +1466,8 @@ personal_roles:
         prod:
           - concept:write
           - drafts:write
+          - frontpage:admin
+          - frontpage:write
           - taxonomy:admin
           - taxonomy:write
         staging:
@@ -1492,16 +1516,38 @@ personal_roles:
     testusers:
       description: Collection of permissions for the Testuser role
       permissions:
+        staging:
+          - articles:write
+          - audio:admin
+          - audio:write
+          - concept:admin
+          - concept:responsible
+          - concept:write
+          - drafts:admin
+          - drafts:html
+          - drafts:publish
+          - drafts:responsible
+          - drafts:write
+          - frontpage:admin
+          - frontpage:write
+          - images:write
+          - learningpath:admin
+          - learningpath:write
+          - taxonomy:admin
+          - taxonomy:write
         test:
           - articles:write
           - audio:admin
           - audio:write
           - concept:admin
+          - concept:responsible
           - concept:write
           - drafts:admin
           - drafts:html
           - drafts:publish
+          - drafts:responsible
           - drafts:write
+          - frontpage:admin
           - frontpage:write
           - images:write
           - learningpath:admin
@@ -1509,6 +1555,26 @@ personal_roles:
           - taxonomy:admin
           - taxonomy:write
       emails:
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
         - ***REMOVED***
         - ***REMOVED***
         - ***REMOVED***

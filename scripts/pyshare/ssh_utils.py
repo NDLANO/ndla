@@ -8,10 +8,7 @@ from subprocess import Popen
 import tabulate
 from time import sleep, time
 from .ndla_boto3 import AWSClient
-import paramiko
-import getpass
 import datetime
-import pytz
 from .kubectl import Kubectl, Pods
 from .ndla_utils import random_string
 from . import ndla_settings as settings
@@ -64,7 +61,7 @@ def get_servers_uncached(env):
             return td.days, td.seconds // 3600, (td.seconds // 60) % 60, td.seconds % 60
 
         up_days, up_hours, up_minutes, up_seconds = timedelta_to_days_hours_minutes(
-            datetime.datetime.now(pytz.utc) - instance.launch_time)
+            datetime.datetime.utcnow() - instance.launch_time)
 
         entry = {"name": server["name"].split(".")[1],
                  "public_ip": xstr(instance.public_ip_address),
@@ -322,26 +319,3 @@ class DbTunnel:
     def __exit__(self, exc_type, exc_val, exc_tb):
         if self.tunnel:
             self.tunnel.__exit__(exc_type, exc_val, exc_tb)
-
-
-class SFTPClient:
-    """Returns an instance of paramiko SFTPClient: http://docs.paramiko.org/en/2.0/api/sftp.html#paramiko.sftp_client.SFTPClient"""
-
-    def __init__(self, hostname, username):
-        self.hostname = hostname
-        self.username = username
-        self.host_key = None
-
-        host_keys = paramiko.util.load_host_keys(os.path.expanduser('~/.ssh/known_hosts'))
-        if self.hostname in host_keys:
-            hostkeytype = list(host_keys[self.hostname].keys())[0]
-            self.host_key = host_keys[self.hostname][hostkeytype]
-
-    def __enter__(self):
-        password = getpass.getpass('Password for %s@%s: ' % (self.username, self.hostname))
-        self.transport = paramiko.Transport((self.hostname, 22))
-        self.transport.connect(self.host_key, self.username, password)
-        return paramiko.SFTPClient.from_transport(self.transport)
-
-    def __exit__(self, exc_type, exc_val, exc_tb):
-        self.transport.close()

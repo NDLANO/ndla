@@ -137,10 +137,3 @@ class MigrateDeployments(MigrateCommand):
             help="Pass migration environment variable to chart, this will disable liveness health checks and allow deployment to take a long time.",
             action="store_true"
         )
-
-    @staticmethod
-    def completion():
-        return (
-            env_folders(),
-            env_folders()
-        )

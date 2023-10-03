@@ -33,3 +33,9 @@ variable "enable_nodebb" {
   type = bool
   default = true
 }
+
+variable "enable_bookstack" {
+  description = "Whether bookstack should be installed or not"
+  type = bool
+  default = true
+}

@@ -8,7 +8,6 @@ from ruamel import yaml
 from requests.auth import HTTPBasicAuth
 from subprocess import Popen, PIPE
 
-from .ndla_boto3 import AWSClient
 from .ndla_utils import confirm, error_message, warning_message, info_message, milestone_message, cd, fail_with_message
 from .ndla_settings import charts_path, chart_repo_name, local_environment, chart_museum_url, secrets_path
 from .kubectl import Secrets, get_config_env

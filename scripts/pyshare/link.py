@@ -1,8 +1,8 @@
+from .command import Command
 from . import ndla_utils as utils
 from . import ndla_settings as settings
 import subprocess
 import argparse
-import sys
 import os
 
 ndla_home_path = settings.ndla_home_path
@@ -91,7 +91,6 @@ def run_unlink_packages(args, default_packages):
 
 
 def _cleanse_me_oh_father_for_i_have_sinned():
-
     if not os.path.isdir(f"{user_home_path}/.config/yarn/link"):
         utils.milestone_message(
             "Your symlink folder is empty. Nothing to cleanse.")
@@ -108,36 +107,52 @@ def _cleanse_me_oh_father_for_i_have_sinned():
                     cwd=f"{user_home_path}/.config/yarn")
 
 
-def main(main_args):
-    node_modules_packages = ["react", "react-dom"]
-    routing_packages = [
-        "react-router",
-        "react-router-dom",
-        "react-helmet-async",
-        "i18next",
-        "react-i18next",
-        "@emotion/react",
-        "@emotion/styled"
-    ]
-    types = [f"@types/{x}" for x in node_modules_packages]
-    default_packages = node_modules_packages + routing_packages + types
+class Link(Command):
+    def start(self):
+        node_modules_packages = ["react", "react-dom"]
+        routing_packages = [
+            "react-router",
+            "react-router-dom",
+            "react-helmet-async",
+            "i18next",
+            "react-i18next",
+            "@emotion/react",
+            "@emotion/styled"
+        ]
+        types = [f"@types/{x}" for x in node_modules_packages]
+        default_packages = node_modules_packages + routing_packages + types
 
-    def parse_args(args):
-        prog = "ndla link"
-        parser = argparse.ArgumentParser(
-            prog=prog,
-            description="Script for linking frontend-packages locally. Default packages linked are: react, react-dom, "
-                        "react-router, react-router-dom, react-helmet-async",
-            epilog="""Examples:
+        if self.args.node:
+            default_packages = list(set(default_packages + self.args.node))
+
+        if self.args.link:
+            run_link_packages(self.args, default_packages)
+
+        if self.args.unlink:
+            run_unlink_packages(self.args, default_packages)
+
+        if self.args.cleanse:
+            _cleanse_me_oh_father_for_i_have_sinned()
+
+        if self.args.all:
+            path = f"{fp_path}/packages"
+            packages = [x for x in os.listdir(
+                path) if os.path.isdir(os.path.join(path, x)) and x != "eslint-config-ndla"]
+            self.args.link = packages
+            run_link_packages(self.args, default_packages)
+
+    @staticmethod
+    def add_args(parser):
+        parser.description = "Script for linking frontend-packages locally. Default packages linked are: react, react-dom, react-router, react-router-dom, react-helmet-async"
+        parser.epilog = """Examples:
         $ {prog} <target> -l <package-1> -l <package-2> ...
         $ {prog} editorial-frontend -l button -l ndla-modal -l ndla-i18n
         $ {prog} editorial-frontend -u button -u ndla-modal -u ndla-i18n
         $ {prog} ndla-frontend -l button -l ndla-i18n -n apollo -n is-number # Link 2 packages from frontend-packages and link 2 additional packages from node_modules
         $ {prog} ndla-frontend -u button -u ndla-i18n -n apollo -n is-number # Unlink 2 packages from frontend-packages and unlink those additional 2 packages from node_modules
         $ {prog} -c
-        """.format(prog=prog),
-            formatter_class=argparse.RawDescriptionHelpFormatter
-        )
+        """.format(prog=parser.prog)
+        parser.formatter_class = argparse.RawDescriptionHelpFormatter
         parser.add_argument('target',
                             nargs='?',
                             help='Target application, ex: editorial-frontend | ndla-frontend | listing-frontend')
@@ -145,7 +160,8 @@ def main(main_args):
                             help='NDLA Packages to link, ex: button | ndla-ui | ndla-i18n. Can be specified multiple times.',
                             action="append")
         parser.add_argument('-u', '--unlink',
-                            help='Unlink previously linked NDLA packages. Can be specified multiple times.', action="append")
+                            help='Unlink previously linked NDLA packages. Can be specified multiple times.',
+                            action="append")
         parser.add_argument('-n', '--node',
                             help='Additional node_modules packages to link/unlink besides default packages. Can only '
                                  'be used in addition to -l or -u command. Can be specified multiple times.',
@@ -155,29 +171,6 @@ def main(main_args):
         parser.add_argument('-a', '--all',
                             help="Links all packages", action="store_true")
 
-        return parser.parse_args(args)
-
-    args = parse_args(main_args[1:])
-
-    if args.node:
-        default_packages = list(set(default_packages + args.node))
-
-    if args.link:
-        run_link_packages(args, default_packages)
-
-    if args.unlink:
-        run_unlink_packages(args, default_packages)
-
-    if args.cleanse:
-        _cleanse_me_oh_father_for_i_have_sinned()
-
-    if args.all:
-        path = f"{fp_path}/packages"
-        packages = [x for x in os.listdir(
-            path) if os.path.isdir(os.path.join(path, x)) and x != "eslint-config-ndla"]
-        args.link = packages
-        run_link_packages(args, default_packages)
-
-
-if __name__ == '__main__':
-    main(sys.argv[1:])
+    @staticmethod
+    def help():
+        return "Link local packages from frontend-packages to target application"

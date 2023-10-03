@@ -1,62 +1,42 @@
 #!/usr/bin/env python3
 
 import argparse
-import sys
-
-from .ndla_utils import autocomplete, check_deploy_branch
+from .command import Command
 from .env_commands.kubeconfig import KubeConfig
 from .env_commands.vars import Vars
 
 
-def main(main_args):
+class Env(Command):
     available_commands = {
         'vars': Vars,
         'kubeconfig': KubeConfig
     }
+    def start(self):
+        chosen_command = self.available_commands.get(self.args.subcommand)
+        if chosen_command:
+            c = chosen_command(self.args)
+            return c.start()
 
-    def parse_args(args):
-        prog = "ndla env"
-        examples = [x.example(prog + " " + k) for k, x in available_commands.items()]
-        parser = argparse.ArgumentParser(
-            prog=prog,
-            description="Do stuff related to environment :^)",
-            epilog="""Examples:
-        {examples}
-        """.format(examples='\n'.join(examples)),
-            formatter_class=argparse.RawDescriptionHelpFormatter
-        )
+    @staticmethod
+    def add_args(parser):
+        examples = [x.example(parser.prog + " " + k) for k, x in Env.available_commands.items()]
+        parser.formatter_class = argparse.RawTextHelpFormatter
+        parser.description = "Do stuff related to environment :^)"
+        parser.epilog = """Examples:
+  {examples}
+        """.format(examples='\n  '.join(examples))
+
         subparser = parser.add_subparsers(
             title="subcommands",
             description="valid subcommands",
-            dest="command"
+            dest="subcommand",
         )
 
-        for subcommand, commandclass in available_commands.items():
-            subcommandparser = subparser.add_parser(subcommand, help=commandclass.help())
-            if "--complete" not in main_args:
-                commandclass.add_args(subcommandparser)
-
-        return parser.parse_known_args(args)
-
-    args, unused_args = parse_args(main_args[1:])
-    chosen_command = available_commands.get(args.command, None)
-
-    if '--complete' in main_args:
-        available_values = {1: list(available_commands.keys())}
-        if chosen_command:
-            command_list = chosen_command.completion()
-            if command_list:
-                available_values.update({i: v for i, v in enumerate(command_list, start=2)})
-
-        print(' '.join(autocomplete(main_args[1:], available_values)))
-        return
-    else:
-        check_deploy_branch()
-
-    if chosen_command:
-        c = chosen_command(args)
-        return c.start()
+        for command_name, command in Env.available_commands.items():
+            subcmd_parser = subparser.add_parser(command_name, help=command.help())
+            command.add_args(subcmd_parser)
 
 
-if __name__ == '__main__':
-    main(sys.argv[1:])
+    @staticmethod
+    def help():
+        return "Get environment variables for component"

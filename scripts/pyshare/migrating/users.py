@@ -85,10 +85,3 @@ class MigrateUsers(MigrateCommand):
         parser.add_argument("--dry-run",
                             "-d",
                             help="Dry run. Do not update users in to_environment.", action="store_true")
-
-    @staticmethod
-    def completion():
-        return (
-            env_folders(),
-            env_folders()
-        )

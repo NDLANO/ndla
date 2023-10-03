@@ -66,6 +66,18 @@ resource "aws_route53_record" "blogg-ndla-no-NS" {
   ]
 }
 
+resource "aws_route53_record" "ai-ndla-no-NS" {
+  zone_id = var.tld_zone_id
+  name    = "ai"
+  type    = "NS"
+  ttl     = "300"
+  records = [
+    "ns1.wordpress.com",
+    "ns2.wordpress.com",
+    "ns3.wordpress.com"
+  ]
+}
+
 resource "aws_route53_record" "smtpapi-_domainkey-ndla-no-TXT" {
   zone_id = var.tld_zone_id
   name    = "smtpapi._domainkey.ndla.no."

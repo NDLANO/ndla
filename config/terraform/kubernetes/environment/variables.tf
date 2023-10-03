@@ -85,3 +85,8 @@ variable "enable_nodebb" {
   description = "Whether to deploy nodebb in environment or not"
   type        = bool
 }
+
+variable "enable_bookstack" {
+  description = "Whether to deploy bookstack in environment or not"
+  type        = bool
+}

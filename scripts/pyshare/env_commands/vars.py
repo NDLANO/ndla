@@ -2,7 +2,8 @@
 
 from typing import Tuple, Dict, Optional, List
 from ruamel import yaml
-from .env_command import EnvCommand
+
+from ..command import Command
 from .. import ndla_settings as settings
 from ..ndla_utils import fail_with_message, env_folders, get_all_local_components
 
@@ -78,7 +79,7 @@ def _print_environment(env: Dict[str, str], export: bool) -> None:
         print(f"{key}={val}")
 
 
-class Vars(EnvCommand):
+class Vars(Command):
     @staticmethod
     def help():
         return "Prints environment for running provided component locally."
@@ -100,8 +101,3 @@ class Vars(EnvCommand):
         parser.add_argument('component', help="Component to get environment for.")
         parser.add_argument('-s', '--skip-parsing', action="store_true", help="Skips the parsing which adds port number and localhost stuff.")
         parser.add_argument('-e', '--export', action="store_true", help="Adds the export flag to the output. Useful if pasting to a terminal.")
-
-    @staticmethod
-    def completion():
-        components = get_all_local_components()
-        return [components]

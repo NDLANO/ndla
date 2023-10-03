@@ -1,9 +1,16 @@
+import os
+import json
+import time
+from datetime import datetime
+
 from itertools import groupby
 from bs4 import BeautifulSoup
+from pathlib import Path
 
+from ..ndla_utils import warning_message, info_message
 from .SubCommand import SubCommand
 from ..ApiClients import ArticleApiInternClient, DraftApiInternClient
-from ..ndla_settings import ndla_frontend_host
+from ..ndla_settings import ndla_frontend_host, ndla_deploy_path
 
 
 def transform_dict(d, key):
@@ -23,17 +30,16 @@ class QuerysearchSubCommand(SubCommand):
     @staticmethod
     def add_args(parser):
         parser.add_argument("environment", help="The target environment")
-        parser.add_argument("-s", "--subject_id", help="A subject id to use. May or may not be used")
         parser.add_argument("-v", "--verbose", action="store_true", help="Be more verbose")
         parser.add_argument("-d", "--drafts", action="store_true",
                             help="Use draft-api instead of article-api when fetching embeds")
+        parser.add_argument("-r", "--refetch", action="store_true", help="Force a refetch instead of using local cache")
 
     def __init__(self, args):
         super().__init__(args)
 
         self.env = args.environment
-        self.subject_id = args.subject_id
-        self.cli = DraftApiInternClient(self.env) if args.drafts else ArticleApiInternClient(self.env)
+        self.type = "draft" if args.drafts else "article"
         self.verbose = args.verbose
 
     def _get_embeds(self, article, embeds, attribute):
@@ -53,7 +59,7 @@ class QuerysearchSubCommand(SubCommand):
     def _get_embed_list(self, query, attribute="data-url"):
         results = self._querysearch(query)
         urls = []
-        for article, embeds in results:
+        for embeds, article in results:
             embeds = self._get_embeds(article, embeds, attribute)
             if not embeds:
                 continue
@@ -67,28 +73,48 @@ class QuerysearchSubCommand(SubCommand):
             for url in urls:
                 print("    {}".format(url["embed_urls"]))
 
-    def query_search_articles_range(self, query_string, articles):
+    def query_search_articles_range(self, query_string, articles, callback):
         query_results = []
-        if articles is not None:
-            for article in articles:
-                contents = [content["content"] for content in article["content"]]
-                visual_element = [content.get("resource", '') for content in article.get("visualElement", [])]
-                res = _query_string_content("".join(contents + visual_element), query_string)
+        for article in (articles or []):
+            res, article = self.query_search_article(query_string, article)
+            if len(res) > 0:
+                if callback:
+                    callback(article, res)
                 query_results += [(res, article)]
-
         return query_results
 
-    def _article_dump(self, page, page_size):
-        return self.cli.get_article_dumps(page, page_size)
+    def query_search_article(self, query_string, article):
+        contents = [content["content"] for content in article["content"]]
+        visual_element = [content.get("resource", '') for content in article.get("visualElement", [])]
+        res = _query_string_content("".join(contents + visual_element), query_string)
+        return res, article
 
-    def _querysearch(self, query_string, cb=None):
-        dump = self.cli.get_entire_dump("article", 100)
-        result = []
-        for r, article in self.query_search_articles_range(query_string, dump):
-            if len(r) < 1:
-                continue
+    def _get_cached_dump(self):
+        dump_filename = f'dump_cache_{self.env}_{self.type}.json'
+        tmp_dir = os.path.join(ndla_deploy_path, '.tmp')
+        Path(tmp_dir).mkdir(exist_ok=True)
 
-            result += [(article, r)]
-            if cb:
-                cb(article, r)
-        return result
+        dumpfile = Path(os.path.join(tmp_dir, dump_filename))
+        if dumpfile.exists() and not self.args.refetch:
+            with dumpfile.open('r') as df:
+                dump = json.load(df)
+                dump_date = datetime.fromtimestamp(dump.get('timestamp'))
+                info_message(f"Article dump cache from {dump_date}, run with --refetch/-r to refetch the dump...",
+                             bold=True)
+                return dump['dump']
+
+        cli = DraftApiInternClient(self.env) if self.args.drafts else ArticleApiInternClient(self.env)
+        dump = cli.get_entire_dump("article", 100)
+        with dumpfile.open('w') as df:
+            info_message(f"Saving dump of {len(dump)} {self.type}'s")
+            json.dump({
+                'timestamp': time.time(),
+                'type': self.type,
+                'environment': self.env,
+                'dump': dump,
+            }, df)
+        return dump
+
+    def _querysearch(self, query_string, callback=None):
+        dump = self._get_cached_dump()
+        return self.query_search_articles_range(query_string, dump, callback)

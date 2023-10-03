@@ -6,7 +6,6 @@ Windows users, see bottom of page.
 ## Scripts
 
 Contains scripts used for administrative tasks for the ndla components.
-The scripts follows the [sub pattern from 37 signals](https://github.com/basecamp/sub)
 
 ## New developer
 
@@ -77,8 +76,11 @@ IDs and keys must be generated / obtained by someone with access.
     # The default region for amazon
     export AWS_DEFAULT_REGION=eu-west-1
 
-    # Setup script tab-completion for ndla-scripts
+    # Setup `ndla` command alias
     eval "$($NDLA_DEPLOY/scripts/bin/ndla init -)"
+
+    # Optional tab-completion script (requires installed and activated argcomplete https://kislyuk.github.io/argcomplete/#installation)
+    eval "$(register-python-argcomplete ndla)"
 
 Managing versions of installed dependencies can be annoying, we recommend using a version manager, like [asdf](https://asdf-vm.com)
 
@@ -116,9 +118,8 @@ Install terraform (Make sure to get the version specified in the [environment fi
 
 Install python & dependencies
 
-The project requires python 3.x with python dependencies found in `scripts/pyshare/requirements.txt`
-After python is installed on your system you can install them by running `pip install -r $NDLA_DEPLOY/scripts/pyshare/requirements.txt`
-(Preferably in a [virtualenv](https://pypi.org/project/virtualenv/), or some other python environment manager).
+The project requires python 3.x with [poetry](https://python-poetry.org/docs/#installation).
+To install the python dependencies you need to run `poetry -C $NDLA_DEPLOY install`.
 
 <details>
     <summary>pg_config executable not found</summary>
@@ -222,15 +223,7 @@ The settings can be specified in the list in `scripts/pyshare/componentinfo.py`.
 ### Folder structure
 
 **bin/**
-Contains the ndla executable. Is part of the sub-pattern.
-
-**completions/**
-Contains logic related to autocompleting and finding scripts. Is part of the sub-pattern.
-
-**libexec/**
-The actual scripts. These scripts are maintained by the ndla-developers.
-New scripts should be put here and should be name `ndla-<name-of-script>`
-For python scripts, only a wrapper is placed here, and the actual contents are placed in pyshare/ to have testability
+Contains the ndla executable.
 
 **pyshare/**
 The actual python scripts, as well as shared data or script fragments.
@@ -238,22 +231,6 @@ The actual python scripts, as well as shared data or script fragments.
 **pyshare/test**
 Tests for the python scripts in pyshare. Using the pytest framework (http://docs.pytest.org/en/latest/) and run by typing `py.test` in the terminal.  
 _Note: It may be run from any folder as it will search for tests recursively in all subfolders and run the ones found)._
-
-### How to tab-complete
-
-In order to get tab-completion for arguments in your script, handling of the parameter `--complete` is necessary.
-The following is an example for how this is done in the `ndla-deploy` script:
-
-```sh
-    if [ "$1" = "--complete" ]; then                                                    # Check if --complete is given to script
-      if [ "$#" = "1" ]; then                                                           # If only 1 argument is given, we should ..
-        echo `ls -d $NDLA_DEPLOY/environments/*/ | rev | cut -d'/' -f2 | rev`           # .. list the available environments
-      elif [ "$#" = "2" ]; then                                                         # If two arguments is given, the environment is complete, and we should..
-        echo "$components"                                                              # .. list the available components
-      fi
-      exit 0                                                                            # Exit the script (do not run actual script until all arguments are completed)
-    fi
-```
 
 ## Environments
 

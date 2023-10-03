@@ -52,10 +52,3 @@ class MigrateImages(MigrateContentBase):
     def add_args(parser):
         MigrateContentBase.add_args(parser)
         parser.description = MigrateImages.help()
-
-    @staticmethod
-    def completion():
-        return (
-            env_folders(),
-            env_folders()
-        )

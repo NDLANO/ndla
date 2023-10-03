@@ -9,17 +9,16 @@ import string
 import datetime
 import sys
 import shlex
+import threading
+
 from ruamel import yaml
 import json
-import tempfile
 import traceback
 from git import Repo
 from termcolor import colored
 from time import time
-from shutil import make_archive, copytree, copy, rmtree, which
-from subprocess import call, Popen, PIPE, STDOUT
-import subprocess
-from fabric.connection import Connection
+from shutil import which
+from subprocess import Popen, PIPE
 import difflib
 
 from .ndla_settings import runtime_env, logger
@@ -32,42 +31,51 @@ def get_local_bind_port(component):
         return yamlcontent["services"][component.component_name]["ports"][0].split(":")[0]
 
 
-def autocomplete(args, available_values):
-    if len(args) > len(available_values):
-        return []
+def check_deploy_branch(args):
+
+    # If the command is `aws apply` we execute the check synchronously
+    # And prompt if the user wants to continue, otherwise this check happens async
+    do_sync = args.command == 'aws' and args.subcommand == 'apply'
+
+    def _check_branch_sync():
+        if runtime_env == "local":
+            deploy_repo_path = "{}/deploy".format(os.environ["NDLA_HOME"])
+            repo = Repo(path=deploy_repo_path)
+            git = repo.git
+
+            git.remote("update")
+            branches = git.branch().split('\n')
+            current_branch = [x for x in branches if '*' in x][0].strip('*').strip()
+            commits_behind = int(git.rev_list("--left-right", "--count", "origin/master...@").split('\t')[0])
+
+            if commits_behind > 0:
+                output = ' '.join([
+                    colored("WARNING: Your current", 'yellow'),
+                    colored("deploy", 'yellow', attrs=["bold"]),
+                    colored("branch '{}' is".format(current_branch), 'yellow'),
+                    colored("{}".format(commits_behind), 'yellow', attrs=["bold"]),
+                    colored("commits behind 'master'.", 'yellow')
+                ])
+                print('\n' + output)
+
+                if do_sync and not confirm("Do you want to continue?", default=False):
+                    sys.exit(1)
+
+    if do_sync:
+        _check_branch_sync()
     else:
-        return available_values[len(args)]
+        t = threading.Thread(target=_check_branch_sync)
+        t.start()
 
 
-def check_deploy_branch():
-    if runtime_env == "local":
-        deploy_repo_path = "{}/deploy".format(os.environ["NDLA_HOME"])
-        repo = Repo(path=deploy_repo_path)
-        git = repo.git
-
-        git.remote("update")
-        branches = git.branch().split('\n')
-        current_branch = [x for x in branches if '*' in x][0].strip('*').strip()
-        commits_behind = int(git.rev_list("--left-right", "--count", "origin/master...@").split('\t')[0])
-
-        if commits_behind > 0:
-            output = ' '.join([
-                colored("WARNING: Your current", 'yellow'),
-                colored("deploy", 'yellow', attrs=["bold"]),
-                colored("branch '{}' is".format(current_branch), 'yellow'),
-                colored("{}".format(commits_behind), 'yellow', attrs=["bold"]),
-                colored("commits behind 'master'.", 'yellow')
-            ])
-            print(output)
-
-            if not confirm("Do you want to continue?", default=False):
-                sys.exit(1)
-
-
-def env_folders():
-    return [name for name in os.listdir(settings.terraform_kubernetes_dir) if not name == 'environment' and
-            os.path.isdir(os.path.join(settings.terraform_kubernetes_dir, name))]
-
+def env_folders(include_local=False):
+    envs = []
+    for name in os.listdir(settings.terraform_kubernetes_dir):
+        if os.path.isdir(os.path.join(settings.terraform_kubernetes_dir, name)) and name not in ['environment', 'kubernetes']:
+            envs.append(name)
+    if include_local:
+        envs.append("local")
+    return envs
 
 def environment_state_path(environment):
     return os.path.join(settings.environments_path, environment)
@@ -98,12 +106,6 @@ def run_local(command, env_vars=None, print_stderr=False):
     if print_stderr:
         print(err)
     return proc.returncode
-
-
-# host_string with format user@host:port
-def run_remote(command, host_string):
-    with Connection(host_string) as c:
-        return c.run(command).stdout
 
 
 def password_with_length(length):

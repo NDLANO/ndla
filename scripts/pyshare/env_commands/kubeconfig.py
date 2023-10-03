@@ -2,7 +2,8 @@
 
 import os
 import subprocess
-from .env_command import EnvCommand
+
+from ..command import Command
 from ..helm import Helm
 from ..ndla_boto3 import AWSClient
 from ..ndla_utils import error_message
@@ -21,7 +22,7 @@ def environment_is_good():
     return True
 
 
-class KubeConfig(EnvCommand):
+class KubeConfig(Command):
     @staticmethod
     def help():
         return "Sets up your kubeconfig for use with kubectl and helm. Requires awscli > 2."
@@ -38,10 +39,6 @@ class KubeConfig(EnvCommand):
             nargs='*',
             help="Environments to generate config for, can be specified multiple times"
         )
-
-    @staticmethod
-    def completion():
-        return []
 
     def handle_kubeconfigs(self):
         # The last added context will become the default, lets just end with test

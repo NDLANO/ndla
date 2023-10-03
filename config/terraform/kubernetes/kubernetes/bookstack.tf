@@ -28,6 +28,7 @@ locals {
 }
 
 resource "kubernetes_deployment" "bookstack-deployment" {
+  count  = var.enable_bookstack ? 1 : 0
   metadata {
     name      = "bookstack-bookstack"
     namespace = local.bookstack_namespace
@@ -72,7 +73,7 @@ resource "kubernetes_deployment" "bookstack-deployment" {
 
         container {
           name              = "bookstack-bookstack"
-          image             = "lscr.io/linuxserver/bookstack:23.06.2"
+          image             = "lscr.io/linuxserver/bookstack:23.08.2"
           image_pull_policy = "IfNotPresent"
 
           port {
@@ -96,7 +97,7 @@ resource "kubernetes_deployment" "bookstack-deployment" {
 
           env_from {
             secret_ref {
-              name = kubernetes_secret.bookstack-secret.metadata[0].name
+              name = kubernetes_secret.bookstack-secret[0].metadata[0].name
             }
           }
 
@@ -119,6 +120,7 @@ resource "kubernetes_deployment" "bookstack-deployment" {
 }
 
 resource "kubernetes_service" "bookstack-service" {
+  count  = var.enable_bookstack ? 1 : 0
   metadata {
     name      = "bookstack"
     namespace = local.bookstack_namespace
@@ -143,6 +145,7 @@ resource "kubernetes_service" "bookstack-service" {
 }
 
 resource "kubernetes_secret" "bookstack-secret" {
+  count  = var.enable_bookstack ? 1 : 0
   metadata {
     name = "bookstack"
   }

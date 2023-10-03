@@ -11,7 +11,6 @@ import tabulate
 import glob
 import re
 import subprocess
-from .ndla_boto3 import AWSClient
 from time import sleep
 from subprocess import Popen, PIPE
 from functools import reduce

@@ -41,6 +41,11 @@ locals {
       userarn  = "arn:aws:iam::784120951859:user/synnove.halle"
       username = "synnove.halle"
       groups   = ["system:masters"]
+    },
+    {
+      userarn  = "arn:aws:iam::784120951859:user/rauboti"
+      username = "rauboti"
+      groups   = ["system:masters"]
     }
 
   ]
@@ -76,7 +81,7 @@ resource "kubernetes_config_map" "auth_aws" {
   }
 
   data = {
-    mapAccounts = local.map_accounts[0]
+    mapAccounts = jsonencode(local.map_accounts)
     mapUsers    = jsonencode(local.map_users)
     mapRoles    = jsonencode(local.map_roles)
   }

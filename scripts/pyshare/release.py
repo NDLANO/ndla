@@ -5,11 +5,9 @@ from typing import List
 
 import git
 import os
-import re
 import sys
 import tempfile
 import subprocess
-import shlex
 import shutil
 import random
 import string
@@ -21,17 +19,21 @@ import json
 from tqdm import tqdm
 from base64 import b64decode
 from tabulate import tabulate
-from zipfile import ZipFile
 
+from .command import Command
 from . import ndla_settings as settings
-from .ndla_boto3 import AWSClient
-from .ndla_utils import get_all_local_components, fail_with_message, milestone_message, autocomplete, \
-    check_deploy_branch, cd, confirm, warning_message, info_message, error_message, environment_is_correctly_set_up, \
+from .ndla_utils import get_all_local_components, \
+    fail_with_message, \
+    milestone_message, \
+    cd, \
+    confirm, \
+    warning_message, \
+    info_message, \
+    error_message, \
+    environment_is_correctly_set_up, \
     unified_diff
 from .componentinfo import get_repoless_component, get_repoless_components, ComponentInfo
-from .s3 import S3
 from .ecr import ECR
-from .ssh_utils import SFTPClient
 from .helm import Helm
 from .helm import get_all_charts_for_component, get_branch_from_chart
 from typing import Tuple
@@ -365,42 +367,31 @@ def _get_releasable_components():
     return [name for name in get_all_local_components() if name not in ['postgres']]
 
 
-def main(main_args):
-    components = _get_releasable_components() + list(map(lambda c: c.name, get_repoless_components()))
+class Release(Command):
+    def start(self):
+        if self.args.environment:
+            warning_message(
+                f"Environment is no longer needed for releasing :) (Remove the '{self.args.environment}' next time)")
 
-    def parse_args(args):
-        prog = "ndla release"
-        parser = argparse.ArgumentParser(
-            prog=prog,
-            description="Release a component",
-            epilog="""Example:
+        if self.args.list:
+            _list_releases(self.args.component)
+        else:
+            _release(self.args.component, self.args.update_chart)
+
+    @staticmethod
+    def add_args(parser):
+        parser.description = "Release a component"
+        parser.epilog = """Example:
         $ {prog} <component> # Release component and upload to artifact registry.
-        """.format(prog=prog),
-            formatter_class=argparse.RawDescriptionHelpFormatter
-        )
+        """.format(prog=parser.prog)
+        parser.formatter_class = argparse.RawDescriptionHelpFormatter
         parser.add_argument('environment', nargs='?',
                             help="Which environment to release to. Will be released to either the new kubernetes environment or the old one")
         parser.add_argument('component', help="Component to release")
         parser.add_argument('-l', '--list', action="store_true", help="List releases for a component")
         parser.add_argument('-u', '--update-chart', action="store_true",
                             help="Always answer yes to interactive update chart prompt. Useful for running from a script.")
-        return parser.parse_args(args)
 
-    if '--complete' in main_args:
-        print(' '.join(autocomplete(main_args[1:], {i: components for i in list(range(1, len(main_args)))})))
-    else:
-        check_deploy_branch()
-        args = parse_args(main_args[1:])
-
-        if args.environment:
-            warning_message(
-                f"Environment is no longer needed for releasing :) (Remove the '{args.environment}' next time)")
-
-        if args.list:
-            _list_releases(args.component)
-        else:
-            _release(args.component, args.update_chart)
-
-
-if __name__ == '__main__':
-    sys.exit(main(sys.argv[1:]))
+    @staticmethod
+    def help():
+        return "Releases a component"

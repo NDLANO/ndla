@@ -2,13 +2,23 @@ locals {
   domain_name = replace("statisk.${var.env_name}.ndla.no", "prod.", "")
 }
 
-resource "aws_s3_bucket_acl" "static-bucket-acl" {
+resource "aws_s3_bucket" "static-uploaded-bucket" {
   bucket = local.domain_name
+
+  tags = {
+    Customer    = "NDLA"
+    Environment = var.env_name
+    Name        = local.domain_name
+  }
+}
+
+resource "aws_s3_bucket_acl" "static-bucket-acl" {
+  bucket = aws_s3_bucket.static-uploaded-bucket.id
   acl    = "public-read"
 }
 
 resource "aws_s3_bucket_policy" "static-bucket-policy" {
-  bucket = local.domain_name
+  bucket = aws_s3_bucket.static-uploaded-bucket.id
   policy = <<POLICY
 {
   "Version": "2012-10-17",
@@ -40,7 +50,7 @@ POLICY
 }
 
 resource "aws_s3_bucket_cors_configuration" "static-bucket-cors-configuration" {
-  bucket = local.domain_name
+  bucket = aws_s3_bucket.static-uploaded-bucket.id
   cors_rule {
     allowed_headers = ["*"]
     allowed_methods = ["GET"]
@@ -49,19 +59,9 @@ resource "aws_s3_bucket_cors_configuration" "static-bucket-cors-configuration" {
 }
 
 resource "aws_s3_bucket_website_configuration" "static-bucket-website-configuration" {
-  bucket = local.domain_name
+  bucket = aws_s3_bucket.static-uploaded-bucket.id
 
   index_document {
     suffix = "index.html"
-  }
-}
-
-resource "aws_s3_bucket" "static-uploaded-bucket" {
-  bucket = local.domain_name
-
-  tags = {
-    Customer    = "NDLA"
-    Environment = var.env_name
-    Name        = local.domain_name
   }
 }

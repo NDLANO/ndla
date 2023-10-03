@@ -5,23 +5,19 @@ import argparse
 from typing import Optional
 
 from ruamel import yaml
-import sys
 from os import path
 
+from .command import Command
 from .deploy import get_helm_chart_version
 from . import ndla_settings as settings
 from .componentinfo import ComponentInfo
 from .helm import Helm
-from .kubectl import Kubectl, Pods
 from .ndla_utils import \
     get_all_local_components, \
     get_local_bind_port, \
-    env_folders, \
-    autocomplete, \
     error_message, \
     milestone_message, \
     environment_state_path, \
-    check_deploy_branch, \
     warning_message, \
     fail_with_message, \
     confirm, random_string, info_message
@@ -47,7 +43,8 @@ def get_version_from_environment(helm_cli, component_info):
     return component_info
 
 
-def _index(component_info: ComponentInfo, spawn_new_instance: bool, get_version_from_env: bool, delete: bool, search_server: Optional[str], num_shards: Optional[int]) -> None:
+def _index(component_info: ComponentInfo, spawn_new_instance: bool, get_version_from_env: bool, delete: bool,
+           search_server: Optional[str], num_shards: Optional[int]) -> None:
     milestone_message(f"Indexing {component_info.component_name} in '{component_info.environment}' environment...")
 
     helm_cli = None
@@ -127,22 +124,33 @@ def _get_available_components():
     return [x for x in get_all_local_components() if component_depends_on(x, "search-engine")]
 
 
-def main(main_args):
-    components = _get_available_components()
-    environments = env_folders()
+class Index(Command):
+    actions = ["build", "delete_all"]
 
-    def parse_args(args):
-        actions = ["build", "delete_all"]
-        prog = "ndla index"
-        parser = argparse.ArgumentParser(
-            prog=prog,
-            description="Index all resources of a component for the given environment.",
-            epilog="""Example:
+    def start(self):
+        if self.args.num_shards:
+            self.args.num_shards.isnumeric()
+            num_shards = int(self.args.num_shards)
+        else:
+            num_shards = None
+        for component in self.args.component:
+            _index(
+                ComponentInfo(self.args.environment, component, self.args.version),
+                spawn_new_instance=not self.args.existing_container,
+                get_version_from_env=not bool(self.args.version),
+                delete=self.args.action == "delete_all",
+                search_server=self.args.search_server,
+                num_shards=num_shards
+            )
+
+    @staticmethod
+    def add_args(parser):
+        parser.description = "Index all resources of a component for the given environment."
+        parser.epilog = """Example:
         $ {prog} <action> <environment> <component> Index resources of component in environment.
-        """.format(prog=prog),
-            formatter_class=argparse.RawDescriptionHelpFormatter
-        )
-        parser.add_argument('action', choices=actions, help='Build or delete indexes')
+        """.format(prog=parser.prog)
+        parser.formatter_class = argparse.RawDescriptionHelpFormatter
+        parser.add_argument('action', choices=Index.actions, help='Build or delete indexes')
         parser.add_argument('environment', help='Environment')
         parser.add_argument('component', help='Component', nargs='+')
         parser.add_argument('--existing-container',
@@ -150,30 +158,10 @@ def main(main_args):
                             action='store_true', default=False)
         parser.add_argument('--version',
                             help='Version of component to start, by default the version already running in the environment is used (Does not work with --existing-container).')
-        parser.add_argument('--search-server', help='Override search-server url. Useful for doing blue-green deployments of search-components (Must be reachable from within cluster).')
+        parser.add_argument('--search-server',
+                            help='Override search-server url. Useful for doing blue-green deployments of search-components (Must be reachable from within cluster).')
         parser.add_argument('--num-shards', help="number of shards :^)")
-        return parser.parse_args(args)
 
-    if '--complete' in main_args:
-        print(' '.join(autocomplete(main_args[1:], {1: environments, 2: components})))
-    else:
-        check_deploy_branch()
-        args = parse_args(main_args[1:])
-        if args.num_shards:
-            args.num_shards.isnumeric()
-            num_shards = int(args.num_shards)
-        else:
-            num_shards = None
-        for component in args.component:
-            _index(
-                ComponentInfo(args.environment, component, args.version),
-                spawn_new_instance=not args.existing_container,
-                get_version_from_env=not bool(args.version),
-                delete=args.action == "delete_all",
-                search_server=args.search_server,
-                num_shards=num_shards
-            )
-
-
-if __name__ == '__main__':
-    main(sys.argv[1:])
+    @staticmethod
+    def help():
+        return "Index all resources of a component for the given environment."

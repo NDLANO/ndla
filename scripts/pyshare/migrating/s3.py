@@ -33,7 +33,6 @@ class MigrateS3Command(MigrateCommand):
         proc = subprocess.Popen(command, shell=True, env=os.environ)
         proc.wait()
 
-
     @staticmethod
     def add_args(parser):
         parser.description = MigrateS3Command.help()
@@ -77,10 +76,3 @@ class MigrateS3Command(MigrateCommand):
             with open(_s3_temp_file, 'w') as tmpfile:
                 json.dump({'updated': int(time.time()), 'buckets': buckets}, tmpfile)
             return buckets
-
-    @staticmethod
-    def completion():
-        return (
-            MigrateS3Command.get_all_buckets(),
-            MigrateS3Command.get_all_buckets()
-        )

@@ -1,9 +1,8 @@
-class EnvCommand:
+class Command:
     def __init__(self, args):
         self.args = args
 
-    @staticmethod
-    def completion():
+    def start(self):
         pass
 
     @staticmethod
@@ -13,8 +12,3 @@ class EnvCommand:
     @staticmethod
     def help():
         pass
-
-    @staticmethod
-    def example(prog: str) -> str:
-        pass
-
