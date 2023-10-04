@@ -1,15 +1,15 @@
 locals {
   bookstack_namespace = "default"
-  bookstack_zone      = data.terraform_remote_state.environment.outputs.bookstack-data.bookstack_availability_zone
+  bookstack_zone      = try(data.terraform_remote_state.environment.outputs.bookstack-data.bookstack_availability_zone, null)
 
-  persistent_volume_id = data.terraform_remote_state.environment.outputs.bookstack-data.bookstack_persistent_volume
+  persistent_volume_id = try(data.terraform_remote_state.environment.outputs.bookstack-data.bookstack_persistent_volume[0], null)
 
-  META_PASSWORD    = data.terraform_remote_state.environment.outputs.bookstack-data.database.password
-  META_PORT        = data.terraform_remote_state.environment.outputs.bookstack-data.database.port
-  META_RESOURCE    = data.terraform_remote_state.environment.outputs.bookstack-data.database.database
-  META_SCHEMA      = data.terraform_remote_state.environment.outputs.bookstack-data.database.schema
-  META_SERVER      = join("", slice(split(":", data.terraform_remote_state.environment.outputs.bookstack-data.database.host), 0, 1))
-  META_USER_NAME   = data.terraform_remote_state.environment.outputs.bookstack-data.database.user
+  META_PASSWORD    = try(data.terraform_remote_state.environment.outputs.bookstack-data.database[0].password, null)
+  META_PORT        = try(data.terraform_remote_state.environment.outputs.bookstack-data.database[0].port, null)
+  META_RESOURCE    = try(data.terraform_remote_state.environment.outputs.bookstack-data.database[0].database, null)
+  META_SCHEMA      = try(data.terraform_remote_state.environment.outputs.bookstack-data.database[0].schema, null)
+  META_SERVER      = try(join("", slice(split(":", data.terraform_remote_state.environment.outputs.bookstack-data.database[0].host), 0, 1)), null)
+  META_USER_NAME   = try(data.terraform_remote_state.environment.outputs.bookstack-data.database[0].user, null)
   bookstack_domain = replace("kvalitet.${var.env_name}.ndla.no", "prod.", "")
   whitelisted_domains = [
     "https://figma.com/",
@@ -28,7 +28,7 @@ locals {
 }
 
 resource "kubernetes_deployment" "bookstack-deployment" {
-  count  = var.enable_bookstack ? 1 : 0
+  count = var.enable_bookstack ? 1 : 0
   metadata {
     name      = "bookstack-bookstack"
     namespace = local.bookstack_namespace
@@ -120,7 +120,7 @@ resource "kubernetes_deployment" "bookstack-deployment" {
 }
 
 resource "kubernetes_service" "bookstack-service" {
-  count  = var.enable_bookstack ? 1 : 0
+  count = var.enable_bookstack ? 1 : 0
   metadata {
     name      = "bookstack"
     namespace = local.bookstack_namespace
@@ -145,7 +145,7 @@ resource "kubernetes_service" "bookstack-service" {
 }
 
 resource "kubernetes_secret" "bookstack-secret" {
-  count  = var.enable_bookstack ? 1 : 0
+  count = var.enable_bookstack ? 1 : 0
   metadata {
     name = "bookstack"
   }
