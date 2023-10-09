@@ -24,11 +24,10 @@ def print_config(dry_run, verbose, env, auto_accept):
 
 def config(dry_run, verbose, env, auto_accept):
     milestone_message("Configuring auth0 for environment {}".format(env))
-    if (env == "prod" and not auto_accept):
-        if env == "prod" and not confirm("You are about to alter Auth0 for prod! Are you sure you want to do this?"):
+
+    if env == "test" and not auto_accept:
+        if not confirm("You are about to alter Auth0 for prod! Are you sure you want to do this?"):
             info_message("Ok.. Aborting")
-            return
-        else:
             return
         
     tenant = get_all_tenant_settings()[env]
