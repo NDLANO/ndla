@@ -5,10 +5,10 @@ locals {
 // Gracefully drain nodes when workers receive spot termination warnings
 resource "helm_release" "spot-termination-handler" {
   name       = "node-termination-handler"
-  repository = local.helm_repositories.eks.url
+  repository = "oci://public.ecr.aws/aws-ec2/helm"
   chart      = "aws-node-termination-handler"
   namespace  = "kube-system"
-  version    = "0.19.0"
+  version    = "0.22.0"
 }
 
 // Scale cluster nodes automatically
