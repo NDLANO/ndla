@@ -1,8 +1,9 @@
 module "matomo" {
   source = "./matomo"
 
-  count    = var.enable_matomo ? 1 : 0
-  env_name = var.env_name
+  count         = var.enable_matomo ? 1 : 0
+  env_name      = var.env_name
+  db_components = var.db_components
 
   db_alarms_sns_topic_arn         = module.rds_cloudwatch_sns_alarm.sns_topic_arn
   db_eks_worker_security_group_id = [aws_security_group.worker_group_sg.id]

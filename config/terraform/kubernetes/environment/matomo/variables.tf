@@ -16,7 +16,6 @@ variable "db_eks_worker_security_group_id" {
 variable "db_components" {
   type        = map(string)
   description = "A map containing overriding database settings for a specific component"
-  default     = {}
 }
 
 variable "db_alarms_sns_topic_arn" {
