@@ -185,27 +185,27 @@ resource "aws_eks_addon" "kube-proxy-addon-new" {
   cluster_name      = "${local.cluster_name}-new"
   addon_name        = "kube-proxy"
   resolve_conflicts = "OVERWRITE"
-  addon_version     = "v1.24.10-eksbuild.2"
+  addon_version     = "v1.25.6-eksbuild.1" 
 }
 
 resource "aws_eks_addon" "coredns-addon-new" {
   cluster_name      = "${local.cluster_name}-new"
   addon_name        = "coredns"
   resolve_conflicts = "OVERWRITE"
-  addon_version     = "v1.9.3-eksbuild.5"
+  addon_version     = "v1.9.3-eksbuild.7"
 }
 
 resource "aws_eks_addon" "vpc-cni-addon-new" {
   cluster_name      = "${local.cluster_name}-new"
   addon_name        = "vpc-cni"
-  addon_version     = "v1.13.2-eksbuild.1"
+  addon_version     = "v1.15.0-eksbuild.2"
   resolve_conflicts = "OVERWRITE"
 }
 
 resource "aws_eks_addon" "ebs-csi-driver-addon-new" {
   cluster_name      = "${local.cluster_name}-new"
   addon_name        = "aws-ebs-csi-driver"
-  addon_version     = "v1.13.0-eksbuild.2"
+  addon_version     = "v1.19.0-eksbuild.2"
   resolve_conflicts = "OVERWRITE"
 }
 
