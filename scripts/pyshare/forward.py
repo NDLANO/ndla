@@ -120,10 +120,14 @@ def forward_to_elasticsearch(env, string):
 
 
 def open_dbeaver(data, local_port):
+    driver = data.get('META_DRIVER', "postgresql")
+    name   = data.get('META_SCHEMA', "")
+    if name:
+        name += "-"
     command = [
         "dbeaver",
         "-con",
-        f"name=NDLA-{data.get('META_SCHEMA')}-{data.get('META_RESOURCE')}-{data.get('META_USER_NAME')}|driver=postgresql|host=localhost|port={local_port}|database={data.get('META_RESOURCE')}|openConsole=true|user={data.get('META_USER_NAME')}|password={data.get('META_PASSWORD')}"
+        f"name=NDLA-{name}{data.get('META_RESOURCE')}-{data.get('META_USER_NAME')}|driver={driver}|host=localhost|port={local_port}|database={data.get('META_RESOURCE')}|openConsole=true|user={data.get('META_USER_NAME')}|password={data.get('META_PASSWORD')}"
     ]
     subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
 

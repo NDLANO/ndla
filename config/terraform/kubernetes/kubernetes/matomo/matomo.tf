@@ -305,3 +305,19 @@ resource "kubernetes_service" "metabase-service" {
     }
   }
 }
+
+
+resource "kubernetes_secret" "matomo_secret" {
+  metadata {
+    name = "matomo-database"
+  }
+
+  data = {
+    META_USER_NAME  = local.matomo_database.username
+    META_PASSWORD   = local.matomo_database.password
+    META_PORT       = join("", slice(split(":", local.matomo_database.host), 1, 2))
+    META_RESOURCE   = local.matomo_database.dbname
+    META_SERVER     = join("", slice(split(":", local.matomo_database.host), 0, 1))
+    META_DRIVER     = "mysql"
+  }
+}
