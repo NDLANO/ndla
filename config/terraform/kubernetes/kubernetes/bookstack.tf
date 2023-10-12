@@ -1,8 +1,13 @@
 locals {
   bookstack_namespace = "default"
   bookstack_zone      = try(data.terraform_remote_state.environment.outputs.bookstack-data.bookstack_availability_zone, null)
+  bookstack_url       = var.env_name == "prod" ? "https://kvalitet.ndla.no" : "https://kvalitet.${var.env_name}.ndla.no"
 
   persistent_volume_id = try(data.terraform_remote_state.environment.outputs.bookstack-data.bookstack_persistent_volume[0], null)
+  persistent_volume_sitemap_id = try(data.terraform_remote_state.environment.outputs.bookstack-data.bookstack_sitemap_volume[0], null)
+
+  bookstack_docker_image = "950645517739.dkr.ecr.eu-central-1.amazonaws.com/ndla/bookstack"
+  bookstack_docker_tag   = "c79f6f9"
 
   META_PASSWORD    = try(data.terraform_remote_state.environment.outputs.bookstack-data.database[0].password, null)
   META_PORT        = try(data.terraform_remote_state.environment.outputs.bookstack-data.database[0].port, null)
@@ -73,7 +78,7 @@ resource "kubernetes_deployment" "bookstack-deployment" {
 
         container {
           name              = "bookstack-bookstack"
-          image             = "lscr.io/linuxserver/bookstack:23.08.2"
+          image             = "${local.bookstack_docker_image}:${local.bookstack_docker_tag}"
           image_pull_policy = "IfNotPresent"
 
           port {
@@ -95,6 +100,31 @@ resource "kubernetes_deployment" "bookstack-deployment" {
             }
           }
 
+          env {
+            name  = "BS_URL"
+            value = local.bookstack_url
+          }
+
+          env {
+            name = "BS_TOKEN_ID"
+            value_from {
+              secret_key_ref {
+                name = "bookstack-token-secret"
+                key  = "BS_TOKEN_ID"
+              }
+            }
+          }
+
+          env {
+            name = "BS_TOKEN_SECRET"
+            value_from {
+              secret_key_ref {
+                name = "bookstack-token-secret"
+                key  = "BS_TOKEN_SECRET"
+              }
+            }
+          }
+
           env_from {
             secret_ref {
               name = kubernetes_secret.bookstack-secret[0].metadata[0].name
@@ -106,12 +136,23 @@ resource "kubernetes_deployment" "bookstack-deployment" {
             name       = "persistent-storage"
           }
 
+          volume_mount {
+            mount_path = "/app/www/public/sitemap"
+            name       = "sitemap-storage"
+          }
+
         }
 
         volume {
           name = "persistent-storage"
           aws_elastic_block_store {
             volume_id = local.persistent_volume_id
+          }
+        }
+        volume {
+          name = "sitemap-storage"
+          aws_elastic_block_store {
+            volume_id = local.persistent_volume_sitemap_id
           }
         }
       }

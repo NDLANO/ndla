@@ -77,6 +77,11 @@ def get_repoless_components():
             "nodebb",
             dockerfile_path=os.path.join(settings.config_path, "terraform", "scripts", "nodebb"),
             helm=False
+        ),
+        RepolessComponent(
+            "bookstack",
+            dockerfile_path=os.path.join(settings.config_path, "terraform", "scripts", "bookstack"),
+            helm=False
         )
     ]
 
