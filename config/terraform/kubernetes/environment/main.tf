@@ -131,7 +131,18 @@ module "eks_cluster" {
     autoscaling_enabled          = true
     protect_from_scale_in        = true
     enable_monitoring            = false
-    root_volume_size             = "20"
+    block_device_mappings = {
+      xvda = {
+        device_name = "/dev/xvda"
+        ebs = {
+          delete_on_termination = true
+          encrypted             = false
+          volume_size           = 50
+          volume_type           = "gp3"
+        }
+
+      }
+    }
     key_name                     = aws_key_pair.worker_node_key_pair.key_name
     subnet_ids                   = local.worker_private_subnets
     vpc_security_group_ids       = [aws_security_group.worker_group_sg.id]
@@ -185,7 +196,7 @@ resource "aws_eks_addon" "kube-proxy-addon-new" {
   cluster_name      = "${local.cluster_name}-new"
   addon_name        = "kube-proxy"
   resolve_conflicts = "OVERWRITE"
-  addon_version     = "v1.25.6-eksbuild.1" 
+  addon_version     = "v1.25.6-eksbuild.1"
 }
 
 resource "aws_eks_addon" "coredns-addon-new" {
