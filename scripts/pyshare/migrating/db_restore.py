@@ -6,7 +6,7 @@ from typing import List, Dict
 
 from termcolor import colored
 
-from .MigrateCommand import MigrateCommand
+from ..command import Command
 from .db_util import get_db_connection, db_schema_lock, db_schema_unlock, _get_db_secrets
 from .. import ndla_settings as settings
 from ..ndla_utils import \
@@ -36,7 +36,7 @@ def _get_schemas_to_delete(backup_schemas: List[str], keep: int) -> List[str]:
         return schemas_to_delete
 
 
-class RestoreDB(MigrateCommand):
+class RestoreDB(Command):
     def __init__(self, args):
         super().__init__(args)
 

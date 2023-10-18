@@ -1,8 +1,8 @@
-from .ConceptCommand import ConceptCommand
+from ..command import Command
 from ..ApiClients.ConceptApiClient import ConceptInternClient
 
 
-class MigrateConcepts(ConceptCommand):
+class MigrateConcepts(Command):
     env = None
     force = False
 

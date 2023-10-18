@@ -1,20 +1,14 @@
-from .MigrateCommand import MigrateCommand
-from ..ndla_utils import get_all_local_components, milestone_message, warning_message, info_message, confirm, \
-    fail_with_message, env_folders
-from .. import ndla_settings as settings
-import os
-import subprocess
-import time
-from ..ndla_boto3 import AWSClient
-from ..helm import Helm
-from shutil import which
 import tabulate
 from termcolor import colored
-from ..deploy import deploy, get_values, get_timeout
+
+from ..command import Command
 from ..componentinfo import ComponentInfo
+from ..deploy import deploy, get_values, get_timeout
+from ..helm import Helm
+from ..ndla_utils import milestone_message, info_message, confirm
 
 
-class MigrateDeployments(MigrateCommand):
+class MigrateDeployments(Command):
     @staticmethod
     def help():
         return "Migrate deployed versions from one environment to another."

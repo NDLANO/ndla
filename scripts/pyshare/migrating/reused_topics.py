@@ -1,5 +1,5 @@
 import datetime
-from .MigrateCommand import MigrateCommand
+from ..command import Command
 from ..ndla_utils import \
     milestone_message, \
     error_message, \
@@ -41,7 +41,7 @@ class ReusedTopicLogging:
             self.logfile.close()
 
 
-class ReusedTopicArticles(MigrateCommand):
+class ReusedTopicArticles(Command):
     env = None
     taxonomy_client = None
     draft_client = None

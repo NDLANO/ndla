@@ -1,6 +1,6 @@
 from requests import Response
 
-from .MigrateCommand import MigrateCommand
+from ..command import Command
 from ..ApiClients.TaxonomyClient import TaxonomyApiClient
 from ..ApiClients.DraftApiClient import DraftApiClient
 from ..ApiClients.LearningpathInternApiClient import LearningpathApiClient
@@ -34,7 +34,7 @@ def update_translations(type: str, urn: str, translations: list, update_trans_fu
             warning_message(f"Found invalid translation: '{translation}' when updating '{urn}'.")
 
 
-class CloneSubject(MigrateCommand):
+class CloneSubject(Command):
     env = None
     tax_cli = None
     draft_cli = None

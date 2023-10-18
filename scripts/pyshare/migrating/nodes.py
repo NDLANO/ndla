@@ -5,7 +5,7 @@ import kubernetes
 import re
 
 from ..ndla_boto3 import AWSClient
-from .MigrateCommand import MigrateCommand
+from ..command import Command
 from .. import ndla_settings as settings
 from ..ndla_utils import confirm, info_message, milestone_message, warning_message, fail_with_message
 from ..kubectl import Nodes
@@ -31,7 +31,7 @@ class EC2Instance:
         )
 
 
-class ReplaceK8sNodes(MigrateCommand):
+class ReplaceK8sNodes(Command):
     node_names = []
     env = None
 

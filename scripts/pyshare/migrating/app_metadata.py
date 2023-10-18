@@ -1,7 +1,7 @@
 import math
 from ruamel import yaml
 
-from .MigrateCommand import MigrateCommand
+from ..command import Command
 from ..ndla_settings import auth0_config_file
 from ..ndla_utils import info_message, env_folders
 from ..auth0.Auth0 import Auth0
@@ -18,7 +18,7 @@ def get_client_from_env(env) -> Auth0:
     return Auth0(management_audience, base_url, env)
 
 
-class MigrateAppMetadata(MigrateCommand):
+class MigrateAppMetadata(Command):
     env = None
     cli = None
     dry_run = False
