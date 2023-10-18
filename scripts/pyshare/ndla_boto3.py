@@ -1,3 +1,4 @@
+import datetime
 import boto3
 import os
 
@@ -27,12 +28,14 @@ class AWSClient:
         self._ecr = None
         self._route53 = None
 
+        self.credential_obtained_at = None
+
     def login(self):
         """Called in order to login to separate AWS accounts.
         This will not change environment, but only create a session/update credentials in self.aws_credentials.
         """
 
-        if self.aws_credentials:
+        if self.aws_credentials and not self._are_credentials_near_expiry():
             return self.aws_credentials
 
         if settings.runtime_env != "local":
@@ -61,8 +64,20 @@ class AWSClient:
                 aws_secret_access_key=settings.ORIGINAL_ENV.get('AWS_SECRET_ACCESS_KEY'),
                 aws_session_token=settings.ORIGINAL_ENV.get('AWS_SESSION_TOKEN', '')
             )
+        
+        self.credential_obtained_at = datetime.datetime.now()
 
         return self.aws_credentials
+
+    def _are_credentials_near_expiry(self):
+        if not self.credential_obtained_at:
+            return False
+        elapsed_time = datetime.datetime.now() - self.credential_obtained_at
+        return elapsed_time > datetime.timedelta(minutes=50)
+    
+    def ensure_credentials(self):
+        if self._are_credentials_near_expiry():
+            self.login()
 
     @property
     def env_vars(self):
@@ -101,29 +116,26 @@ class AWSClient:
         with AWSClient("test") as c:
             return c.iam.get_user()
 
+    def _get_or_connect_aws(self, service_name, attr_name):
+        if self._are_credentials_near_expiry() or getattr(self, attr_name) == None:
+            setattr(self, attr_name, self._connect(service_name))
+        return getattr(self, attr_name)
+
     @property
     def ec2(self):
-        if self._ec2 is None:
-            self._ec2 = self._connect('ec2')
-        return self._ec2
+        return self._get_or_connect_aws('ec2', '_ec2')
 
     @property
     def sts(self):
-        if self._sts is None:
-            self._sts = self._connect('sts')
-        return self._sts
+        return self._get_or_connect_aws('sts', '_sts')
 
     @property
     def s3(self):
-        if self._s3 is None:
-            self._s3 = self._connect('s3')
-        return self._s3
+        return self._get_or_connect_aws('s3', '_s3')
 
     @property
     def codedeploy(self):
-        if self._codedeploy is None:
-            self._codedeploy = self._connect('codedeploy')
-        return self._codedeploy
+        return self._get_or_connect_aws('codedeploy', '_codedeploy')
 
     @property
     def ec2_resource(self):
@@ -133,35 +145,27 @@ class AWSClient:
 
     @property
     def autoscaling(self):
-        if self._autoscaling is None:
-            self._autoscaling = self._connect('autoscaling')
-        return self._autoscaling
+        return self._get_or_connect_aws('autoscaling', '_autoscaling')
 
     @property
     def elb(self):
-        if self._elb is None:
-            self._elb = self._connect('elb')
-        return self._elb
+        return self._get_or_connect_aws('elb', '_elb')
 
     @property
     def ecr(self):
-        if self._ecr is None:
-            self._ecr = self._connect('ecr')
-        return self._ecr
+        return self._get_or_connect_aws('ecr', '_ecr')
 
     @property
     def route53(self):
-        if self._route53 is None:
-            self._route53 = self._connect('route53')
-        return self._route53
+        return self._get_or_connect_aws('route53', '_route53')
 
     @property
     def iam(self):
-        if self._iam is None:
-            self._iam = self._connect('iam')
-        return self._iam
+        return self._get_or_connect_aws('iam', '_iam')
 
     def _connect(self, service):
+        if self.env != "test" and settings.aws_accounts.get(self.env):
+            self.ensure_credentials()
         try:
             client = boto3.client(service, region_name=self.region, **self.aws_credentials)
         except TypeError:
@@ -172,6 +176,8 @@ class AWSClient:
         return client
 
     def _connect_resource(self, service):
+        if self.env != "test" and settings.aws_accounts.get(self.env):
+            self.ensure_credentials()
         try:
             resource = boto3.resource(service, region_name=self.region, **self.aws_credentials)
         except TypeError:
