@@ -156,3 +156,6 @@ class BuildIndex(Command):
                             help='Override search-server url. Useful for doing blue-green deployments of search-components (Must be reachable from within cluster).')
         parser.add_argument('--num-shards', help="number of shards :^)")
 
+    @staticmethod
+    def help():
+        return "Index all resources of a component for the given environment."

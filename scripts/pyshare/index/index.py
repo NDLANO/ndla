@@ -5,15 +5,16 @@ import argparse
 
 from ..command import Command
 from .subcommands.build import BuildIndex
+from .subcommands.delete import DeleteIndexes
+from .subcommands.update_replicas import UpdateReplicas
 
 
 class Index(Command):
-    class DeleteIndexes(BuildIndex):
-        delete = True
 
     available_commands = {
         "build": BuildIndex,
-        "delete_all": DeleteIndexes
+        "delete": DeleteIndexes,
+        "update-replicas": UpdateReplicas,
     }
 
     def start(self):
@@ -24,7 +25,7 @@ class Index(Command):
 
     @staticmethod
     def add_args(parser):
-        parser.description = "Script performing index/elasticsearch related tasks."
+        parser.description = "Perform index/elasticsearch related tasks."
         parser.epilog = """Examples: 
             """.format(prog=parser.prog)
         parser.formatter_class = argparse.RawTextHelpFormatter
@@ -41,4 +42,4 @@ class Index(Command):
 
     @staticmethod
     def help():
-        return "Index all resources of a component for the given environment."
+        return "Perform index/elasticsearch related tasks."
