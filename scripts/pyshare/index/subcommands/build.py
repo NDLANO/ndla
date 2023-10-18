@@ -1,18 +1,16 @@
-#!/usr/bin/env python
-# coding:utf-8
-
 import argparse
+from os import path
 from typing import Optional
 
 from ruamel import yaml
-from os import path
 
-from .command import Command
-from .deploy import get_helm_chart_version
-from . import ndla_settings as settings
-from .componentinfo import ComponentInfo
-from .helm import Helm
-from .ndla_utils import \
+from ... import ndla_settings as settings
+from ...ApiClients.InternApiIndexClient import InternApiIndexClient
+from ...command import Command
+from ...componentinfo import ComponentInfo
+from ...deploy import get_helm_chart_version
+from ...helm import Helm
+from ...ndla_utils import \
     get_all_local_components, \
     get_local_bind_port, \
     error_message, \
@@ -21,7 +19,6 @@ from .ndla_utils import \
     warning_message, \
     fail_with_message, \
     confirm, random_string, info_message
-from .ApiClients.InternApiIndexClient import InternApiIndexClient
 
 
 def get_version_from_environment(helm_cli, component_info):
@@ -124,12 +121,10 @@ def _get_available_components():
     return [x for x in get_all_local_components() if component_depends_on(x, "search-engine")]
 
 
-class Index(Command):
-    actions = ["build", "delete_all"]
-
+class BuildIndex(Command):
+    delete = False
     def start(self):
-        if self.args.num_shards:
-            self.args.num_shards.isnumeric()
+        if self.args.num_shards and self.args.num_shards.isnumeric():
             num_shards = int(self.args.num_shards)
         else:
             num_shards = None
@@ -138,7 +133,7 @@ class Index(Command):
                 ComponentInfo(self.args.environment, component, self.args.version),
                 spawn_new_instance=not self.args.existing_container,
                 get_version_from_env=not bool(self.args.version),
-                delete=self.args.action == "delete_all",
+                delete=self.delete,
                 search_server=self.args.search_server,
                 num_shards=num_shards
             )
@@ -150,7 +145,6 @@ class Index(Command):
         $ {prog} <action> <environment> <component> Index resources of component in environment.
         """.format(prog=parser.prog)
         parser.formatter_class = argparse.RawDescriptionHelpFormatter
-        parser.add_argument('action', choices=Index.actions, help='Build or delete indexes')
         parser.add_argument('environment', help='Environment')
         parser.add_argument('component', help='Component', nargs='+')
         parser.add_argument('--existing-container',
@@ -162,6 +156,3 @@ class Index(Command):
                             help='Override search-server url. Useful for doing blue-green deployments of search-components (Must be reachable from within cluster).')
         parser.add_argument('--num-shards', help="number of shards :^)")
 
-    @staticmethod
-    def help():
-        return "Index all resources of a component for the given environment."
