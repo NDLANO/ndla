@@ -1,10 +1,10 @@
-from .SubCommand import SubCommand
+from ..command import Command
 from ..ApiClients.DraftApiClient import DraftApiClient
 from ..ndla_utils import error_message, warning_message, milestone_message, confirm
 import json
 
 
-class Publish(SubCommand):
+class Publish(Command):
 
     def __init__(self, args):
         super().__init__(args)

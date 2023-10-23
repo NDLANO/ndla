@@ -7,7 +7,7 @@ from PIL import Image, UnidentifiedImageError
 from botocore.exceptions import ClientError
 from tqdm import tqdm
 
-from .MigrateCommand import MigrateCommand
+from ..command import Command
 from .db_util import _get_component_db_secrets, get_db_connection
 from .. import ndla_settings as settings
 from ..Terraform import TerraformOutput
@@ -17,7 +17,7 @@ from ..s3 import S3
 from ..ssh_utils import DbTunnel
 
 
-class MigrateImageSizes(MigrateCommand):
+class MigrateImageSizes(Command):
     env = None
     s3_client = None
 

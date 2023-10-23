@@ -2,7 +2,7 @@ import json
 import os
 from requests import Response
 
-from .MigrateCommand import MigrateCommand
+from ..command import Command
 from ..ApiClients.TaxonomyClient import TaxonomyApiClient
 from ..ndla_utils import env_folders, info_message, warning_message, error_message
 from typing import Callable, Union
@@ -23,7 +23,7 @@ def get_id_from_response(response: Response) -> Union[None, str]:
 
     return split[-1]
 
-class MigrateSubject(MigrateCommand):
+class MigrateSubject(Command):
     from_env = None
     to_env = None
     dump_cli = None

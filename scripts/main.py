@@ -9,7 +9,7 @@ from pyshare.articles import Articles
 from pyshare.auth import Auth
 from pyshare.aws import Aws
 from pyshare.benchmark import Benchmark
-from pyshare.build_index import Index
+from pyshare.index.index import Index
 from pyshare.command import Command
 from pyshare.deploy import Deploy
 from pyshare.diff import Diff

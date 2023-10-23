@@ -1,12 +1,11 @@
 import abc
 import json
-from multiprocessing.dummy import Pool
 from pprint import pprint
 
-from .MigrateCommand import MigrateCommand
+from ..command import Command
 from ..kubectl import ConfigMaps
 from ..ndla_boto3 import AWSClient
-from ..ndla_utils import info_message, warning_message, milestone_message, error_message, fail_with_message
+from ..ndla_utils import info_message, warning_message, milestone_message, error_message
 
 
 def get_extension(fn):
@@ -16,7 +15,7 @@ def get_extension(fn):
     return splitted[-1]
 
 
-class MigrateContentBase(MigrateCommand):
+class MigrateContentBase(Command):
     from_env = None
     to_env = None
     dump_cli = None

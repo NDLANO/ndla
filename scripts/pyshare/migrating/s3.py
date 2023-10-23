@@ -1,4 +1,4 @@
-from .MigrateCommand import MigrateCommand
+from ..command import Command
 from .. import ndla_settings as settings
 from ..ndla_boto3 import AWSClient
 from ..ndla_utils import fail_with_message, info_message, milestone_message, confirm
@@ -11,7 +11,7 @@ import time
 _s3_temp_file = os.path.join(tempfile.gettempdir(), "ndla-tmp-s3buckets.json")
 
 
-class MigrateS3Command(MigrateCommand):
+class MigrateS3Command(Command):
     @staticmethod
     def help():
         return "Moves content of from one s3 bucket to another"

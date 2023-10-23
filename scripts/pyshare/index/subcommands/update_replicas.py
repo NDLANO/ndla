@@ -1,0 +1,88 @@
+import argparse
+import re
+from socket import socket
+
+from ..elasticsearch_client import Elasticsearch
+from ...forward import forward_to_elasticsearch
+from ...command import Command
+from ...ndla_utils import info_message, milestone_message, error_message, fail_with_message
+
+
+class FakeEsTunnel:
+    local_bind_address = "localhost"
+    local_bind_port = 9200
+
+    def close(self):
+        pass
+
+
+def find_free_port():
+    with socket() as s:
+        s.bind(('', 0))
+        return s.getsockname()[1]
+
+
+class UpdateReplicas(Command):
+    es_client = None
+
+    @staticmethod
+    def add_args(parser):
+        parser.description = "Update replicas for the indexes of a given component"
+        parser.formatter_class = argparse.RawDescriptionHelpFormatter
+        parser.add_argument("environment", help="Environment")
+        parser.add_argument("component", help="Component to update replicas settings for")
+        parser.add_argument("num_replicas", help="Number of replicas to set for the indexes", type=int, nargs='?',
+                            default=1)
+        parser.add_argument("--index_regex", "-r",
+                            help="Regex to match indexes to update replicas settings for, defaults to all.",
+                            default=".*")
+
+    @staticmethod
+    def help():
+        return "Update replicas for the indexes of a given component"
+
+    def fetch_indicies(self):
+        indicies_res = self.es_client.list_indices()
+        if indicies_res.status_code != 200:
+            fail_with_message(
+                f"Could not get indices... Failed with code '{indicies_res.status_code}' and body '{indicies_res.text}'")
+        return indicies_res.json()
+
+    def update_settings(self, tunnel, num_replicas, index_regex):
+        setting = {"index": {"number_of_replicas": num_replicas}}
+
+        for idx in self.fetch_indicies():
+            idx_name = idx['index']
+            if index_regex and not re.match(index_regex, idx_name):
+                continue
+
+            res = self.es_client.put_settings(idx_name, setting)
+            if res.status_code != 200:
+                error_message(f"Failed to update settings for {idx_name}: {res.text}")
+            else:
+                milestone_message(f"Updated settings for {idx_name}: {res.text} ({setting})")
+
+    def update_replicas(self, num_replicas, index_regex, component, environment):
+        info_message(
+            f"Updating replicas for the indexes of {component} in {environment} environment"
+        )
+        try:
+            if environment == "local":
+                tunnel = FakeEsTunnel()
+            else:
+                port = find_free_port()
+                connect_str = f"{port}:{component}"
+                tunnel = forward_to_elasticsearch(environment, connect_str)
+
+            self.es_client = Elasticsearch(tunnel.local_bind_address, tunnel.local_bind_port)
+            self.update_settings(tunnel, num_replicas, index_regex)
+        finally:
+            tunnel.close()
+
+    def start(self):
+        self.update_replicas(
+            num_replicas=self.args.num_replicas,
+            index_regex=self.args.index_regex,
+            component=self.args.component,
+            environment=self.args.environment
+        )

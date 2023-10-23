@@ -1,10 +1,10 @@
-from .SubCommand import SubCommand
+from ..command import Command
 from ..ApiClients import ArticleApiInternClient, DraftApiInternClient
 from ..ndla_utils import warning_message, milestone_message, confirm
 import json
 
 
-class UnpublishedField(SubCommand):
+class UnpublishedField(Command):
 
     def __init__(self, args):
         super().__init__(args)

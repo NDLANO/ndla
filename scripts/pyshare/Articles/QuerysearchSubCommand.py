@@ -7,8 +7,8 @@ from itertools import groupby
 from bs4 import BeautifulSoup
 from pathlib import Path
 
-from ..ndla_utils import warning_message, info_message
-from .SubCommand import SubCommand
+from ..ndla_utils import info_message
+from ..command import Command
 from ..ApiClients import ArticleApiInternClient, DraftApiInternClient
 from ..ndla_settings import ndla_frontend_host, ndla_deploy_path
 
@@ -25,7 +25,7 @@ def _query_string_content(content, query):
     return BeautifulSoup(content, "html.parser").select(query)
 
 
-class QuerysearchSubCommand(SubCommand):
+class QuerysearchSubCommand(Command):
 
     @staticmethod
     def add_args(parser):
