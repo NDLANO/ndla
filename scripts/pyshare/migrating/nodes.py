@@ -49,10 +49,11 @@ class ReplaceK8sNodes(Command):
                 instances.append(io)
         return instances
 
-    def filter_instance(self, instance):
-        correct_env = self.env == instance.tags.get('Environment')
+    @staticmethod
+    def filter_instance(instance, env, node_names):
+        correct_env = env == instance.tags.get('Environment')
         is_running = instance.state == 'running'
-        exists_in_cluster = instance.dns_name in self.node_names
+        exists_in_cluster = instance.dns_name in node_names
 
         return correct_env and is_running and exists_in_cluster
 
@@ -161,6 +162,29 @@ class ReplaceK8sNodes(Command):
 
         is_keep_version = self.args.keep_version in version
         return not is_keep_version
+    
+    def drain_and_terminate_instance(self, instance, awscli, nodecli, env, node_names):
+        if instance.state == 'running' and instance.tags.get('Environment', 'Unknown') == env:
+            node = node_names.get(instance.dns_name, {})
+            labels = node.get('metadata', {}).get('labels', {})
+            spot = True if labels.get('node.kubernetes.io/lifecycle') == 'spot' else False
+            spotcolor = "green" if spot else "red"
+            roles = [key.split('/')[-1] for key, val in labels.items() if
+                    key.startswith("node.kubernetes.io") and val == "true"]
+            kube_version = node.get('status', {}).get('nodeInfo', {}).get('kubeletVersion', 'UNKNOWN')
+
+            info_message(
+                f"Node was found both in AWS and K8s: \n\tNodeID: '{instance.dns_name}'\n\tRoles: [{','.join(roles)}]\n\tKubeVersion: {kube_version}\n\t" + colored(
+                    f"SpotInstance: {spot}", spotcolor) + f"\n{instance}")
+            if self.ask_next_node(kube_version):
+                self.attempt_drain(nodecli, instance.dns_name)
+                self.attempt_delete(nodecli, instance.dns_name)
+                self.terminate_aws_instance(awscli, instance)
+                milestone_message(f"Node '{instance.dns_name}' was handled successfully...")
+                milestone_message(
+                    "It might be a good idea to wait until pods are moved successfully to other nodes before terminating the next node.")
+            else:
+                milestone_message(f"Skipping: \n{instance}")
 
     def start(self):
         self.env = self.args.environment
@@ -175,30 +199,9 @@ class ReplaceK8sNodes(Command):
             response = awscli.ec2.describe_instances()
             instances = self.parse_instances(response)
 
-            filtered_instances = list(filter(self.filter_instance, instances))
+            filtered_instances = list(filter(lambda instance: self.filter_instance(instance, self.env, self.node_names), instances))
             for instance in filtered_instances:
-                print()
-                if instance.state == 'running' and instance.tags.get('Environment', 'Unknown') == self.env:
-                    node = self.node_names.get(instance.dns_name, {})
-                    labels = node.get('metadata', {}).get('labels', {})
-                    spot = True if labels.get('node.kubernetes.io/lifecycle') == 'spot' else False
-                    spotcolor = "green" if spot else "red"
-                    roles = [key.split('/')[-1] for key, val in labels.items() if
-                             key.startswith("node.kubernetes.io") and val == "true"]
-                    kube_version = node.get('status', {}).get('nodeInfo', {}).get('kubeletVersion', 'UNKNOWN')
-
-                    info_message(
-                        f"Node was found both in AWS and K8s: \n\tNodeID: '{instance.dns_name}'\n\tRoles: [{','.join(roles)}]\n\tKubeVersion: {kube_version}\n\t" + colored(
-                            f"SpotInstance: {spot}", spotcolor) + f"\n{instance}")
-                    if self.ask_next_node(kube_version):
-                        self.attempt_drain(nodecli, instance.dns_name)
-                        self.attempt_delete(nodecli, instance.dns_name)
-                        self.terminate_aws_instance(awscli, instance)
-                        milestone_message(f"Node '{instance.dns_name}' was handled successfully...")
-                        milestone_message(
-                            "It might be a good idea to wait until pods are moved successfully to other nodes before terminating the next node.")
-                    else:
-                        milestone_message(f"Skipping: \n{instance}")
+                self.drain_and_terminate_instance(instance, awscli, nodecli, self.env, self.node_names)
 
     @staticmethod
     def add_args(parser):

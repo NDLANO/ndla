@@ -25,6 +25,7 @@ from pyshare.release import Release
 from pyshare.remote_secrets import RemoteSecrets
 from pyshare.sitemap import SitemapCmd
 from pyshare.ssh import SSH
+from pyshare.roll_nodes import RollNodes
 
 
 def main():
@@ -49,6 +50,7 @@ def main():
         'secrets': RemoteSecrets,
         'sitemap': SitemapCmd,
         'ssh': SSH,
+        'roll': RollNodes
     }
 
     parser = argparse.ArgumentParser(
