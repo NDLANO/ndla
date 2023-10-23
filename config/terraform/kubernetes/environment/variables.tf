@@ -90,3 +90,9 @@ variable "enable_bookstack" {
   description = "Whether to deploy bookstack in environment or not"
   type        = bool
 }
+
+variable "enable_bookstack_cronjob" {
+  description = "Whether bookstack EBS for cronjob should be created"
+  type = bool
+  default = false
+}

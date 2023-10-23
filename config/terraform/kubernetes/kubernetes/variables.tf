@@ -39,3 +39,9 @@ variable "enable_bookstack" {
   type = bool
   default = true
 }
+
+variable "enable_bookstack_cronjob" {
+  description = "Whether bookstack cronjob should be installed and own image used"
+  type = bool
+  default = false
+}

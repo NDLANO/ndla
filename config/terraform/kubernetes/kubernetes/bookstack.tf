@@ -78,7 +78,7 @@ resource "kubernetes_deployment" "bookstack-deployment" {
 
         container {
           name              = "bookstack-bookstack"
-          image             = "${local.bookstack_docker_image}:${local.bookstack_docker_tag}"
+          image             = var.enable_bookstack_cronjob ? "${local.bookstack_docker_image}:${local.bookstack_docker_tag}" : "lscr.io/linuxserver/bookstack:23.08.2"
           image_pull_policy = "IfNotPresent"
 
           port {
@@ -136,9 +136,12 @@ resource "kubernetes_deployment" "bookstack-deployment" {
             name       = "persistent-storage"
           }
 
-          volume_mount {
-            mount_path = "/app/www/public/sitemap"
-            name       = "sitemap-storage"
+          dynamic "volume_mount" {
+            for_each = var.enable_bookstack_cronjob == true ? [1] : []
+            content {
+              mount_path = "/app/www/public/sitemap"
+              name       = "sitemap-storage"
+            }
           }
 
         }
@@ -149,12 +152,15 @@ resource "kubernetes_deployment" "bookstack-deployment" {
             volume_id = local.persistent_volume_id
           }
         }
-        volume {
-          name = "sitemap-storage"
-          aws_elastic_block_store {
-            volume_id = local.persistent_volume_sitemap_id
+        dynamic "volume" {
+          for_each = var.enable_bookstack_cronjob == true ? [1] : []
+          content {
+            name = "sitemap-storage"
+            aws_elastic_block_store {
+              volume_id = local.persistent_volume_sitemap_id
+            }
           }
-        }
+        } 
       }
     }
   }
