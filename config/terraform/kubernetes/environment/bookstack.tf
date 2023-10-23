@@ -39,7 +39,7 @@ resource "aws_ebs_volume" "bookstack-persistent-volume" {
 }
 
 resource "aws_ebs_volume" "bookstack-sitemap-volume" {
-  count  = var.enable_bookstack ? 1 : 0
+  count  = var.enable_bookstack_cronjob ? 1 : 0
   tags = {
     Name = "${var.env_name}-bookstack-sitemap-volume"
   }
@@ -80,7 +80,7 @@ output "bookstack-data" {
   value = {
     bookstack_availability_zone = local.bookstack_availability_zone
     bookstack_persistent_volume = aws_ebs_volume.bookstack-persistent-volume.*.id
-    bookstack_sitemap_volume    = aws_ebs_volume.bookstack-sitemap-volume.*.id
+    bookstack_sitemap_volume    = var.enable_bookstack_cronjob ? aws_ebs_volume.bookstack-sitemap-volume.*.id[0] : null
     database                    = module.bookstack-mysql.*.database-details
   }
 }

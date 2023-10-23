@@ -1,11 +1,11 @@
-from .MigrateCommand import MigrateCommand
+from ..command import Command
 from .db_util import _get_component_db_secrets, db_schema_lock, db_schema_unlock
 from .. import ndla_settings as settings
 from ..ndla_utils import get_all_local_components, warning_message, confirm, fail_with_message, env_folders
 from ..ssh_utils import DbTunnel
 
 
-class DbLockCommand(MigrateCommand):
+class DbLockCommand(Command):
     @staticmethod
     def help():
         return "Locks databases for components in specified environment"

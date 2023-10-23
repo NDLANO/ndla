@@ -3,7 +3,7 @@ import os
 import math
 from ruamel import yaml
 
-from .MigrateCommand import MigrateCommand
+from ..command import Command
 from ..ndla_settings import auth0_config_file
 from ..ndla_utils import info_message, warning_message, error_message
 from ..auth0.Auth0 import Auth0
@@ -18,7 +18,7 @@ def get_client_from_env(env) -> Auth0:
     base_url, management_audience = tenant["base_url"], tenant["management_audience"]
     return Auth0(management_audience, base_url, env)
 
-class MigrateUsers(MigrateCommand):
+class MigrateUsers(Command):
     from_env = None
     to_env = None
     dump_cli = None

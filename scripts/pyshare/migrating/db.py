@@ -4,7 +4,7 @@ import subprocess
 import tempfile
 import time
 from shutil import which
-from .MigrateCommand import MigrateCommand
+from ..command import Command
 from .db_restore import RestoreDB
 from .db_util import _get_owners_in_schema, _get_db_secrets, get_schemas_in_database
 from .. import ndla_settings as settings
@@ -14,7 +14,7 @@ from ..ndla_utils import get_all_local_components, milestone_message, warning_me
 from ..ssh_utils import DbTunnel
 
 
-class MigrateDB(MigrateCommand):
+class MigrateDB(Command):
     @staticmethod
     def help():
         return "Dumps database to local, connects and restores dumped databases to new env"

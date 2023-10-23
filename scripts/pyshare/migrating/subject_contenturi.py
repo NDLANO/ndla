@@ -1,9 +1,9 @@
-from .MigrateCommand import MigrateCommand
+from ..command import Command
 from ..ApiClients.TaxonomyClient import TaxonomyApiClient
 from ..ndla_utils import env_folders, info_message
 
 
-class SubjectContenturi(MigrateCommand):
+class SubjectContenturi(Command):
     from_env = None
     to_env = None
     dump_cli = None

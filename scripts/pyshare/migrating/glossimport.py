@@ -3,7 +3,7 @@ import sys
 import json
 import requests
 
-from .MigrateCommand import MigrateCommand
+from ..command import Command
 from ..ApiClients.ConceptApiClient import ConceptApiClient
 from ..ndla_utils import env_folders, warning_message, milestone_message, fail_with_message
 
@@ -114,7 +114,7 @@ def parse_csv_list(examples_csv_file, gloss_csv_file, language):
         return gloss_dict
 
 
-class GlossImport(MigrateCommand):
+class GlossImport(Command):
     env = None
     dry_run = False
 

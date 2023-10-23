@@ -172,7 +172,11 @@ class Nodes(Kubectl):
             return []
 
     def cordon_node(self, node_name):
-        pass
+        cmd = self._build_command(f"cordon {node_name}")
+        proc = self._execute_command(cmd, stdout=None, stderr=None)
+        retcode = proc.wait()
+
+        return retcode == 0
 
     def drain_node(self, node_name):
         cmd = self._build_command(f"drain {node_name} --ignore-daemonsets --delete-local-data")
@@ -187,7 +191,24 @@ class Nodes(Kubectl):
         retcode = proc.wait()
 
         return retcode == 0
+    
+    def get_non_ready_nodes(self):
+        nodes = self.list()
+        non_ready_nodes = []
 
+        for node in nodes:
+            node_name = node.get('metadata', {}).get('name')
+            status_conditions = node.get('status', {}).get('conditions', [])
+            is_node_ready = False
+
+            for condition in status_conditions:
+                if condition.get('type') == 'Ready' and condition.get('status') == 'True':
+                    is_node_ready = True
+                    break
+
+            if not is_node_ready and node_name:
+                non_ready_nodes.append(node_name)
+        return non_ready_nodes
 
 class Pods(Kubectl):
     def __init__(self, context, verbose=False):

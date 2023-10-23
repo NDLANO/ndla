@@ -2,12 +2,12 @@
 import subprocess
 from ..ndla_boto3 import AWSClient
 from ..ndla_utils import cd
-from .MigrateCommand import MigrateCommand
+from ..command import Command
 from .. import ndla_settings as settings
 import os
 
 
-class MigrateDNS(MigrateCommand):
+class MigrateDNS(Command):
     @staticmethod
     def help():
         return "This command fetches route53_dns.aws_route53_records from old prod state, and imports them in the new state."

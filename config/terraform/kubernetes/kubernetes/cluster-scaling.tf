@@ -64,7 +64,7 @@ resource "helm_release" "metrics-server" {
   name       = "metrics-server"
   repository = local.helm_repositories.metrics-server.url
   chart      = "metrics-server"
-  version    = "3.8.1"
+  version    = "3.11.0"
 
   set {
     name  = "replicas"
