@@ -30,11 +30,6 @@ resource "helm_release" "cluster-autoscaler" {
   }
 
   set {
-    name  = "image.tag"
-    value = "v1.25.0"
-  }
-
-  set {
     name  = "extraArgs.expander"
     value = "priority"
   }
