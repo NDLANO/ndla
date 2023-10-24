@@ -107,7 +107,7 @@ module "eks_cluster" {
   source  = "terraform-aws-modules/eks/aws"
   version = "19.15.3"
 
-  cluster_version = "1.26"
+  cluster_version = "1.26" # UPDATE CLUSTER-AUTOSCALING WHEN UPGRADING VERSION
 
   cluster_name = "${local.cluster_name}-new"
   subnet_ids   = concat(local.control_plane_private_subnets, local.control_plane_public_subnets)
@@ -196,7 +196,7 @@ resource "aws_eks_addon" "kube-proxy-addon-new" {
   cluster_name      = "${local.cluster_name}-new"
   addon_name        = "kube-proxy"
   resolve_conflicts = "OVERWRITE"
-  addon_version     = "v1.25.6-eksbuild.1"
+  addon_version     = "v1.26.9-eksbuild.2"
 }
 
 resource "aws_eks_addon" "coredns-addon-new" {
