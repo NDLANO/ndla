@@ -2,7 +2,7 @@ name: Update Docker Tag
 
 on:
   schedule:
-    - cron: '0 0 * * *'  # This schedule runs daily at midnight. Adjust as necessary.
+    - cron: '0 0 * * *'
 
 jobs:
   update-docker-tag:
