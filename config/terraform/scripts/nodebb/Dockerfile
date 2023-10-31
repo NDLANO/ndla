@@ -8,7 +8,7 @@ RUN mkdir -p /usr/src/app
 RUN mkdir -p /data
 WORKDIR /usr/src/app
 
-RUN wget https://github.com/NodeBB/NodeBB/archive/refs/tags/v3.1.1.tar.gz -O nodebb.tar.gz \
+RUN wget https://github.com/NodeBB/NodeBB/archive/refs/tags/v3.5.0.tar.gz -O nodebb.tar.gz \
     && tar xzf nodebb.tar.gz --strip-components 1 \
     && rm nodebb.tar.gz \
     && cp install/package.json package.json \
