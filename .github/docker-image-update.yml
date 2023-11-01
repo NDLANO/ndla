@@ -11,6 +11,8 @@ jobs:
     env:
       TERRAFORM_FILE: 'config/terraform/kubernetes/kubernetes/matomo/matomo.tf'
       DOCKER_IMAGE_VARIABLE_NAME: 'metabase_docker_tag'
+      IMAGE_NAME: 'metabase'
+      IMAGE_URL: 'https://registry.hub.docker.com/v2/repositories/metabase/metabase/tags/'
 
     steps:
       - name: Check Out Repository
@@ -22,7 +24,7 @@ jobs:
       - name: Retrieve Latest Docker Tag
         id: docker-tag
         run: |
-          LATEST_TAG=$(curl -s "https://registry.hub.docker.com/v2/repositories/metabase/metabase/tags/" | jq -r '.results[].name' | sort -V | tail -n 1)
+          LATEST_TAG=$(curl -s $IMAGE_URL | jq -r '.results[].name' | sort -V | tail -n 1)
           echo "LATEST_TAG=$LATEST_TAG" >> $GITHUB_ENV
           echo "::set-output name=tag::$LATEST_TAG"
 
@@ -34,8 +36,6 @@ jobs:
           echo "::set-output name=tag::$CURRENT_TAG"
 
       - name: Run Update Script
-        env:
-          IMAGE_NAME: 'metabase'
         run: ./update-docker-image.sh $TERRAFORM_FILE $IMAGE_NAME $LATEST_TAG
 
       - name: Check for Existing Pull Request
