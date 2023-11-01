@@ -17,16 +17,11 @@ resource "helm_release" "cluster-autoscaler" {
   repository = local.helm_repositories.autoscaler.url
   chart      = "cluster-autoscaler"
   namespace  = "kube-system"
-  version    = "9.28.0"
+  version    = "9.29.4"
 
   values = [
     file("${path.module}/cluster-autoscaler-values.yaml")
   ]
-
-  set {
-    name  = "image.tag"
-    value = "v1.27.0"
-  }
 
   set {
     name = "autoDiscovery.clusterName"
