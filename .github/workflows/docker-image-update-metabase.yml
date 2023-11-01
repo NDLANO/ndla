@@ -1,4 +1,4 @@
-name: Update Docker Tag
+name: Update Docker Tag Metabase
 
 on:
   schedule:
@@ -9,7 +9,7 @@ jobs:
     runs-on: ubuntu-latest
 
     env:
-      TERRAFORM_FILE: 'config/terraform/kubernetes/kubernetes/matomo/matomo.tf'
+      TERRAFORM_FILE: 'config/terraform/kubernetes/kubernetes/matomo/matomo.txt'
       DOCKER_IMAGE_VARIABLE_NAME: 'metabase_docker_tag'
       IMAGE_NAME: 'metabase'
       IMAGE_URL: 'https://registry.hub.docker.com/v2/repositories/metabase/metabase/tags/'
@@ -28,15 +28,8 @@ jobs:
           echo "LATEST_TAG=$LATEST_TAG" >> $GITHUB_ENV
           echo "::set-output name=tag::$LATEST_TAG"
 
-      - name: Get Current Docker Tag from Terraform File
-        id: current-tag
-        run: |
-          CURRENT_TAG=$(grep "${DOCKER_IMAGE_VARIABLE_NAME}\s*=" $TERRAFORM_FILE | sed -E 's/.*"(.*)".*/\1/')
-          echo "CURRENT_TAG=$CURRENT_TAG" >> $GITHUB_ENV
-          echo "::set-output name=tag::$CURRENT_TAG"
-
-      - name: Run Update Script
-        run: ./update-docker-image.sh $TERRAFORM_FILE $IMAGE_NAME $LATEST_TAG
+      - name: Update the tag
+        run: echo $LATEST_TAG > $TERRAFORM_FILE
 
       - name: Check for Existing Pull Request
         id: check-pr
@@ -48,12 +41,12 @@ jobs:
       - name: Create New Pull Request
         if: steps.check-pr.outputs.PR_EXIST == '0' && steps.current-tag.outputs.tag != steps.docker-tag.outputs.tag
         run: |
-          git config --global user.name ''
-          git config --global user.email ''
+          git config --global user.name 'github-actions'
+          git config --global user.email ${{ secret.KNOWIT_EMAIL }}
           PR_BRANCH="update-docker-image-${{ env.LATEST_TAG }}"
           git checkout -b $PR_BRANCH
           git commit -am "Update Docker tag for $IMAGE_NAME to $LATEST_TAG"
           git push origin $PR_BRANCH
           gh pr create --title "Update Docker Tag for $IMAGE_NAME" --body "This PR updates the Docker tag for $IMAGE_NAME to $LATEST_TAG." --head $PR_BRANCH --base main
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.CI_GITHUB_TOKEN }}

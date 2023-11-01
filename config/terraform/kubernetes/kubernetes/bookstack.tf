@@ -78,7 +78,7 @@ resource "kubernetes_deployment" "bookstack-deployment" {
 
         container {
           name              = "bookstack-bookstack"
-          image             = var.enable_bookstack_cronjob ? "${local.bookstack_docker_image}:${local.bookstack_docker_tag}" : "lscr.io/linuxserver/bookstack:23.08.2"
+          image             = var.enable_bookstack_cronjob ? "${local.bookstack_docker_image}:${local.bookstack_docker_tag}" : "lscr.io/linuxserver/bookstack:${file("${path.module}/bookstack.txt")}"
           image_pull_policy = "IfNotPresent"
 
           port {
