@@ -10,7 +10,6 @@ jobs:
 
     env:
       TERRAFORM_FILE: 'config/terraform/kubernetes/kubernetes/matomo/matomo.txt'
-      DOCKER_IMAGE_VARIABLE_NAME: 'metabase_docker_tag'
       IMAGE_NAME: 'metabase'
       IMAGE_URL: 'https://registry.hub.docker.com/v2/repositories/metabase/metabase/tags/'
 
