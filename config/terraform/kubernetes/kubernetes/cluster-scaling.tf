@@ -24,6 +24,11 @@ resource "helm_release" "cluster-autoscaler" {
   ]
 
   set {
+    name  = "image.tag"
+    value = "v1.27.0"
+  }
+
+  set {
     name = "autoDiscovery.clusterName"
     #value = local.cluster_name-new
     value = local.cluster_name
