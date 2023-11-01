@@ -9,7 +9,7 @@ jobs:
     runs-on: ubuntu-latest
 
     env:
-      TERRAFORM_FILE: 'config/terraform/kubernetes/kubernetes/bookstack.txt'
+      TERRAFORM_FILE: 'config/terraform/kubernetes/kubernetes/bookstack-version.txt'
       IMAGE_NAME: 'bookstack'
       IMAGE_URL: 'https://registry.hub.docker.com/v2/repositories/linuxserver/bookstack/tags/'
 
