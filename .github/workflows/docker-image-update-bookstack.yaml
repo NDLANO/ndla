@@ -1,0 +1,51 @@
+name: Update Docker Tag Bookstack
+
+on:
+  schedule:
+    - cron: '0 0 * * *'
+
+jobs:
+  update-docker-tag:
+    runs-on: ubuntu-latest
+
+    env:
+      TERRAFORM_FILE: 'config/terraform/kubernetes/kubernetes/bookstack-version.txt'
+      IMAGE_NAME: 'bookstack'
+      IMAGE_URL: 'https://registry.hub.docker.com/v2/repositories/linuxserver/bookstack/tags/'
+
+    steps:
+      - name: Check Out Repository
+        uses: actions/checkout@v3
+
+      - name: Install jq
+        run: sudo apt-get install jq
+
+      - name: Retrieve Latest Docker Tag
+        id: docker-tag
+        run: |
+          LATEST_TAG=$(curl -s $IMAGE_URL | jq -r '.results[].name' | sort -V | tail -n 1)
+          echo "LATEST_TAG=$LATEST_TAG" >> $GITHUB_ENV
+          echo "::set-output name=tag::$LATEST_TAG"
+
+      - name: Update the tag
+        run: echo $LATEST_TAG > $TERRAFORM_FILE
+
+      - name: Check for Existing Pull Request
+        id: check-pr
+        run: |
+          PR_EXIST=$(gh pr list --head "update-docker-image-${{ env.LATEST_TAG }}" --base main --limit 1 | wc -l)
+          echo "PR_EXIST=$PR_EXIST" >> $GITHUB_ENV
+          echo "::set-output name=exists::$PR_EXIST"
+
+      - name: Create New Pull Request
+        if: steps.check-pr.outputs.PR_EXIST == '0' && steps.current-tag.outputs.tag != steps.docker-tag.outputs.tag
+        run: |
+          git config --global user.name 'github-action'
+          git config --global user.email ${{ secret.KNOWIT_EMAIL }}
+          PR_BRANCH="update-docker-image-${{ env.LATEST_TAG }}"
+          git checkout -b $PR_BRANCH
+          git commit -am "Update Docker tag for $IMAGE_NAME to $LATEST_TAG"
+          git push origin $PR_BRANCH
+          gh pr create --title "Update Docker Tag for $IMAGE_NAME" --body "This PR updates the Docker tag for $IMAGE_NAME to $LATEST_TAG." --head $PR_BRANCH --base main
+        env:
+          GH_TOKEN: ${{ secrets.CI_GITHUB_TOKEN }}
