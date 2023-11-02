@@ -41,7 +41,7 @@ jobs:
         if: steps.check-pr.outputs.PR_EXIST == '0' && steps.current-tag.outputs.tag != steps.docker-tag.outputs.tag
         run: |
           git config --global user.name 'github-action'
-          git config --global user.email ${{ secret.KNOWIT_EMAIL }}
+          git config --global user.email ${{ secrets.KNOWIT_EMAIL }}
           PR_BRANCH="update-docker-image-${{ env.LATEST_TAG }}"
           git checkout -b $PR_BRANCH
           git commit -am "Update Docker tag for $IMAGE_NAME to $LATEST_TAG"
