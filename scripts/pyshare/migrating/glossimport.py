@@ -5,6 +5,7 @@ import requests
 
 from ..command import Command
 from ..ApiClients.ConceptApiClient import ConceptApiClient
+from ..ApiClients.DraftApiClient import DraftApiClient
 from ..ndla_utils import env_folders, warning_message, milestone_message, fail_with_message
 
 expected_glosses_headers = ['Oppslagsord', 'Ordklasse', 'Oversettelse bokmål', 'Oversettelse nynorsk', 'Bøyning',
@@ -27,12 +28,16 @@ def convert_word_class(ordklasse: str) -> str:
     return wordclass_mapping[ordklasse]
 
 
-def import_gloss(env, gloss_dict):
+def import_gloss(env, gloss_dict, language):
     concept_api = ConceptApiClient(env)
+    draft_api = DraftApiClient(env)
+
+    gloss_ids = []
     for gloss_name, gloss in gloss_dict.items():
         new_concept = {
-            'language': gloss['originalLanguage'],
-            'title': gloss_name,
+            'language': 'nb',
+            'title': gloss['translation_nb'],
+            'content': ' ',
             'conceptType': 'gloss',
             'responsibleId': 'SYSTEM-TEMP',
             'glossData': {
@@ -42,7 +47,6 @@ def import_gloss(env, gloss_dict):
                 'transcriptions': {},
                 'examples': gloss['examples']
             }
-
         }
         res = concept_api.create_concept(new_concept)
         if res.status_code != 201:
@@ -52,10 +56,51 @@ def import_gloss(env, gloss_dict):
         if not inserted_id:
             print(f"Getting id failed...")
 
+        updated_concept = {
+            'language': 'nn',
+            'title': gloss['translation_nn'],
+            'content': ' ',
+            'conceptType': 'gloss',
+            'glossData': {
+                'gloss': gloss_name,
+                'wordClass': gloss['wordClass'],
+                'originalLanguage': gloss['originalLanguage'],
+                'transcriptions': {},
+                'examples': gloss['examples']
+            }
+
+        }
+        res = concept_api.update_concept(inserted_id, updated_concept)
+        if res.status_code != 200:
+            print(f"Updating failed with '{res.text}'...")
+
         res = concept_api.update_status(inserted_id, 'PUBLISHED')
         if res.status_code != 200:
             print(f"Publishing failed with '{res.text}'...")
-        milestone_message(f"Imported '{gloss_name}'")
+        milestone_message(f"Imported '{gloss_name}' with id {inserted_id}")
+        gloss_ids.append(inserted_id)
+    
+    # Create article with embeds
+    embeds = ""
+    for id in gloss_ids:
+        embeds = embeds + f"<ndlaembed data-resource='concept' data-type='block' data-content-id='{id}'></ndlaembed>"
+    new_article = {
+        'language': 'nb',
+        'title': f'imported {language}',
+        'articleType': 'standard',
+        'responsibleId': 'SYSTEM-TEMP',
+        'content': f'<section>{embeds}</section>'
+    }
+
+    res = draft_api.create_article(new_article)
+    if res.status_code != 201:
+        print(f"Creation failed with '{res.text}'...")
+    
+    inserted_id = res.json().get('id')
+    if not inserted_id:
+        print(f"Getting id of article failed...")
+    
+    milestone_message(f"Created article with id {inserted_id}")
 
 
 def parse_csv_list(examples_csv_file, gloss_csv_file, language):
@@ -127,7 +172,7 @@ class GlossImport(Command):
         language = self.args.language
 
         gloss_dict = parse_csv_list(examples_csv_file, gloss_csv_file, language)
-        import_gloss(self.env, gloss_dict)
+        import_gloss(self.env, gloss_dict, language)
 
     @staticmethod
     def help():
