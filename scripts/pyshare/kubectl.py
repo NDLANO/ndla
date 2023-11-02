@@ -179,7 +179,7 @@ class Nodes(Kubectl):
         return retcode == 0
 
     def drain_node(self, node_name):
-        cmd = self._build_command(f"drain {node_name} --ignore-daemonsets --delete-local-data")
+        cmd = self._build_command(f"drain {node_name} --ignore-daemonsets --delete-emptydir-data")
         proc = self._execute_command(cmd, stdout=None, stderr=None)
         retcode = proc.wait()
 
