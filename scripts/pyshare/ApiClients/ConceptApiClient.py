@@ -18,6 +18,9 @@ class ConceptApiClient(ApiClientBase):
     def create_concept(self, concept):
         return self.post("/concept-api/v1/drafts/", data=concept)
 
+    def update_concept(self, concept_id, concept):
+        return self.patch(f"/concept-api/v1/drafts/{concept_id}", data=concept)
+
     def update_status(self, concept_id, status):
         return self.put(f"/concept-api/v1/drafts/{concept_id}/status/{status}", data={})
 
