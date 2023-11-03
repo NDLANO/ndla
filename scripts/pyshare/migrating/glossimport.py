@@ -8,9 +8,8 @@ from ..ApiClients.ConceptApiClient import ConceptApiClient
 from ..ApiClients.DraftApiClient import DraftApiClient
 from ..ndla_utils import env_folders, warning_message, milestone_message, fail_with_message
 
-expected_glosses_headers = ['Oppslagsord', 'Ordklasse', 'Oversettelse bokmål', 'Oversettelse nynorsk', 'Bøyning',
-                            'Lenke til lydfil']
-expected_examples_headers = ['Oppslagsord', 'Eksempel', 'Oversettelse']
+possible_glosses_headers = ['Oppslagsord', 'Tradisjonell', 'Pinyin', 'Ordklasse', 'Oversettelse bokmål', 'Oversettelse nynorsk', 'Bøyning', 'Lenke til lydfil (i ED)']
+possible_examples_headers = ['Oppslagsord', 'Eksempel', 'Pinyin', 'Oversettelse bokmål', 'Oversettelse nynorsk']
 
 wordclass_mapping: dict[str, str] = {
     'substantiv': 'noun',
@@ -20,7 +19,14 @@ wordclass_mapping: dict[str, str] = {
     'adjektiv': 'adjective',
     'subjunksjon': 'subordinating-conjunction',
     'adverb': 'adverb',
-    'verb': 'verb'
+    'verb': 'verb',
+    'personlig pronomen': 'personal-pronoun',
+    'tilstandsverb': 'stative-verb',
+    'egennavn': 'proper-noun',
+    'nomen': 'noun-zh',
+    'suffiks': 'suffix',
+    'spørreord': 'question-word',
+    'partikkel': 'particle',
 }
 
 
@@ -28,12 +34,17 @@ def convert_word_class(ordklasse: str) -> str:
     return wordclass_mapping[ordklasse]
 
 
-def import_gloss(env, gloss_dict, language):
+def import_gloss(env, gloss_dict, language, gloss_filename):
     concept_api = ConceptApiClient(env)
     draft_api = DraftApiClient(env)
 
     gloss_ids = []
     for gloss_name, gloss in gloss_dict.items():
+        transcriptions = {}
+        if language == 'zh':
+            transcriptions['pinyin'] = gloss['transcription_pinyin']
+            transcriptions['traditional'] = gloss['transcription_traditional']
+
         new_concept = {
             'language': 'nb',
             'title': gloss['translation_nb'],
@@ -44,7 +55,7 @@ def import_gloss(env, gloss_dict, language):
                 'gloss': gloss_name,
                 'wordClass': gloss['wordClass'],
                 'originalLanguage': gloss['originalLanguage'],
-                'transcriptions': {},
+                'transcriptions': transcriptions,
                 'examples': gloss['examples']
             }
         }
@@ -65,7 +76,7 @@ def import_gloss(env, gloss_dict, language):
                 'gloss': gloss_name,
                 'wordClass': gloss['wordClass'],
                 'originalLanguage': gloss['originalLanguage'],
-                'transcriptions': {},
+                'transcriptions': transcriptions,
                 'examples': gloss['examples']
             }
 
@@ -86,7 +97,7 @@ def import_gloss(env, gloss_dict, language):
         embeds = embeds + f"<ndlaembed data-resource='concept' data-type='block' data-content-id='{id}'></ndlaembed>"
     new_article = {
         'language': 'nb',
-        'title': f'imported {language}',
+        'title': f'imported {gloss_filename}',
         'articleType': 'standard',
         'responsibleId': 'SYSTEM-TEMP',
         'content': f'<section>{embeds}</section>'
@@ -110,13 +121,15 @@ def parse_csv_list(examples_csv_file, gloss_csv_file, language):
         glosses_headers = next(glosses, None)
         examples_headers = next(examples, None)
 
-        if glosses_headers[:len(expected_glosses_headers)] != expected_glosses_headers:
-            fail_with_message(f"f{gloss_csv_file} did not have expected headers, quitting...")
+        if not all(elem in possible_glosses_headers for elem in glosses_headers):
+            unknown = set(glosses_headers) - set(possible_glosses_headers)
+            fail_with_message(f"{gloss_csv_file} did not have expected headers (unknown:{unknown}), quitting...")
 
-        if examples_headers[:len(expected_examples_headers)] != expected_examples_headers:
-            fail_with_message(f"{examples_csv_file} did not have expected headers, quitting...")
+        if not all(elem in possible_examples_headers for elem in examples_headers):
+            unknown = set(examples_headers) - set(possible_examples_headers)
+            fail_with_message(f"{examples_csv_file} did not have expected headers (unknown:{unknown}), quitting...")
 
-        milestone_message("CSV headers matches, moving on...")
+        milestone_message("CSV headers ok, moving on...")
 
         gloss_dict = {}
         for gloss in glosses:
@@ -126,11 +139,14 @@ def parse_csv_list(examples_csv_file, gloss_csv_file, language):
 
             gloss_dict[name] = {
                 "gloss": name,
-                "originalWordClass": gloss[1],
-                "wordClass": convert_word_class(gloss[1]),
+                "originalWordClass": gloss[glosses_headers.index('Ordklasse')],
+                "wordClass": convert_word_class(gloss[glosses_headers.index('Ordklasse')]),
                 "originalLanguage": language,
-                "translation_nb": gloss[2] or None,
-                "translation_nn": gloss[3] or None,
+                "transcription_traditional": gloss[glosses_headers.index('Tradisjonell')] if 'Traditional' in glosses_headers else None,
+                "transcription_pinyin": gloss[glosses_headers.index('Pinyin')] if 'Pinyin' in glosses_headers else None,
+                "translation_nb": gloss[glosses_headers.index('Oversettelse bokmål')] if 'Oversettelse bokmål' in glosses_headers else None,
+                "translation_nn": gloss[glosses_headers.index('Oversettelse nynorsk')] if 'Oversettelse nynorsk' in glosses_headers else None,
+                "audio": gloss[glosses_headers.index('Lenke til lydfil (i ED)')] or None,
                 "examples": []  # Examples will be filled when iterating the examples spreadsheet
             }
 
@@ -140,20 +156,36 @@ def parse_csv_list(examples_csv_file, gloss_csv_file, language):
                 warning_message(f"Did not find gloss for example: '{example[0]}'")
                 continue
 
-            gloss_example = [
-                {
-                    "example": example[1],
-                    "language": language,
-                    "transcriptions": dict()
-
-                },
-                {
-                    "example": example[2],
-                    "language": "nb",
-                    "transcriptions": dict()
-                }
-            ]
-
+            gloss_example = []
+            transcriptions = {}
+            if ('Eksempel' in examples_headers):
+                if (language == 'zh'):
+                    transcriptions['pinyin'] = example[examples_headers.index('Pinyin')] if 'Pinyin' in examples_headers else None
+                    transcriptions['traditional'] = example[examples_headers.index('Tradisjonell')] if 'Tradisjonell' in examples_headers else None
+                
+                gloss_example.append(
+                    {
+                        "example": example[examples_headers.index('Eksempel')],
+                        "language": language,
+                        "transcriptions": transcriptions
+                    }
+                )
+            if ('Oversettelse bokmål' in examples_headers):
+                gloss_example.append(
+                    {
+                        "example": example[examples_headers.index('Oversettelse bokmål')],
+                        "language": 'nb',
+                        "transcriptions": dict()
+                    }
+                )
+            if ('Oversettelse nynorsk' in examples_headers):
+                gloss_example.append(
+                    {
+                        "example": example[examples_headers.index('Oversettelse nynorsk')],
+                        "language": 'nn',
+                        "transcriptions": dict()
+                    }
+                )
             found_gloss['examples'].append(gloss_example)
 
         return gloss_dict
@@ -172,7 +204,7 @@ class GlossImport(Command):
         language = self.args.language
 
         gloss_dict = parse_csv_list(examples_csv_file, gloss_csv_file, language)
-        import_gloss(self.env, gloss_dict, language)
+        import_gloss(self.env, gloss_dict, language, gloss_csv_file)
 
     @staticmethod
     def help():
