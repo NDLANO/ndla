@@ -55,7 +55,8 @@ class Sitemap:
         sitemap_data = self.sitemap_header
         if not self.__dry_run:
             self.delete_old_sitemaps()
-        self.populate_programme_file(root_url=root_url)
+        programme_file = self.populate_programme_file(root_url=root_url)
+        sitemap_data += self.sitemap_template.format(root_url + programme_file)
         self.fetch_subjects()
         for subject in self.subjects:
             filename = "sitemap-{}.txt".format(subject.replace(":", "-"))
@@ -77,6 +78,7 @@ class Sitemap:
             print(programme_data)
         else:
             self.send_to_s3(filename, programme_data)
+        return filename
 
     def populate_sitemap_file(self, subject, filename):
         root_url = self.__base_url.format("{}")
