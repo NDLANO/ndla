@@ -59,6 +59,10 @@ def import_gloss(env, gloss_dict, language, gloss_filename):
                 'examples': gloss['examples']
             }
         }
+        if gloss['audio'] is not None:
+            audioId = gloss['audio'].split('/')[-1]
+            new_concept['visualElement'] = f"<ndlaembed data-resource='audio' data-resource_id='{audioId}' data-type='standard' data-url='{gloss['audio']}'></ndlaembed>"
+
         res = concept_api.create_concept(new_concept)
         if res.status_code != 201:
             print(f"Creation failed with '{res.text}'...")
