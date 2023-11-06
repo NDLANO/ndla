@@ -33,7 +33,7 @@ jobs:
       - name: Check for Existing Pull Request
         id: check-pr
         run: |
-          PR_EXIST=$(gh pr list --head "update-docker-image-${{ env.LATEST_TAG }}" --base main --limit 1 | wc -l)
+          PR_EXIST=$(gh pr list --head "update-docker-image-metabase-${{ env.LATEST_TAG }}" --base main --limit 1 | wc -l)
           echo "PR_EXIST=$PR_EXIST" >> $GITHUB_ENV
           echo "::set-output name=exists::$PR_EXIST"
 
