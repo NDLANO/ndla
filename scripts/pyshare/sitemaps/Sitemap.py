@@ -41,12 +41,22 @@ class Sitemap:
             if metadata.get("visible") and (metadata.get("customFields").get("subjectCategory") == "otherResources" or metadata.get("customFields").get("subjectCategory") == "active"):
                 self.subjects.append(subject["id"])
 
+    def fetch_programmes(self):
+        programmes = []
+        taxonomy_programmes = self.__taxonomy.get_nodes(nodeType=['PROGRAMME']).json()
+        for programme in taxonomy_programmes:
+            metadata = programme.get("metadata", self.__metadata)
+            if metadata.get("visible") and len(programme.get("breadcrumbs", [])) == 1:
+                programmes.append(programme["url"])
+        return programmes
+
     def build_sitemaps_index(self):
         root_url = self.__base_url.format("/")
         sitemap_data = self.sitemap_header
-        sitemap_data += self.sitemap_template.format(root_url + "utdanningsprogram-sitemap.txt")
         if not self.__dry_run:
             self.delete_old_sitemaps()
+        programme_file = self.populate_programme_file(root_url=root_url)
+        sitemap_data += self.sitemap_template.format(root_url + programme_file)
         self.fetch_subjects()
         for subject in self.subjects:
             filename = "sitemap-{}.txt".format(subject.replace(":", "-"))
@@ -57,6 +67,18 @@ class Sitemap:
             print(sitemap_data)
         else:
             self.send_to_s3('sitemap.xml', sitemap_data)
+
+    def populate_programme_file(self, root_url):
+        programmes = self.fetch_programmes()
+        filename = "sitemap-programmes.txt"
+        programme_data = ""
+        for programme in programmes:
+            programme_data += root_url + f"utdanning{programme}\n"
+        if self.__dry_run:
+            print(programme_data)
+        else:
+            self.send_to_s3(filename, programme_data)
+        return filename
 
     def populate_sitemap_file(self, subject, filename):
         root_url = self.__base_url.format("{}")
