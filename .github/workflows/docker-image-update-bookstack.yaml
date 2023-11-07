@@ -39,6 +39,7 @@ jobs:
           echo "::set-output name=exists::$PR_EXIST"
 
       - name: Fetch release notes
+        id: get-release
         run: |
           JSON_PAYLOAD=$(gh api \
             -H "Accept: application/vnd.github+json" \
