@@ -54,6 +54,7 @@ jobs:
           git checkout -b $PR_BRANCH
           git commit -am "Update Docker tag for $IMAGE_NAME to $LATEST_TAG"
           git push origin $PR_BRANCH
-          gh pr create --title "Update Docker Tag for $IMAGE_NAME" --body "This PR updates the Docker tag for $IMAGE_NAME to $LATEST_TAG." --head $PR_BRANCH --base master
+          FULL_PR_BODY="## Changes\n\nThis PR updates the Docker tag for $IMAGE_NAME to $LATEST_TAG.\n\n## Release Notes\n\n${{ steps.get-release.outputs.release_body }}"
+          gh pr create --title "Update Docker Tag for $IMAGE_NAME" --body "$FULL_PR_BODY" --head $PR_BRANCH --base master
         env:
           GH_TOKEN: ${{ secrets.CI_GITHUB_TOKEN }}
