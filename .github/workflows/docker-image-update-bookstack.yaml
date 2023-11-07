@@ -24,7 +24,7 @@ jobs:
       - name: Retrieve Current Tag
         id: current-tag
         run: |
-          CURRENT_TAG=$(cat ${{ env.TERRAFORM_FILE}})
+          CURRENT_TAG=$(cat ${{ env.TERRAFORM_FILE }})
           echo "CURRENT_TAG=$CURRENT_TAG" >> $GITHUB_ENV
           echo "::set-output name=tag::$CURRENT_TAG"
 
