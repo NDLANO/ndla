@@ -21,6 +21,13 @@ jobs:
       - name: Install jq
         run: sudo apt-get install jq
 
+      - name: Retrieve Current Tag
+        id: current-tag
+        run: |
+          CURRENT_TAG=$(cat ${{ env.TERRAFORM_FILE}})
+          echo "CURRENT_TAG=$CURRENT_TAG" >> $GITHUB_ENV
+          echo "::set-output name=tag::$CURRENT_TAG"
+
       - name: Retrieve Latest Docker Tag
         id: docker-tag
         run: |
