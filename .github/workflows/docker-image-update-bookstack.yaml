@@ -12,6 +12,7 @@ jobs:
       TERRAFORM_FILE: 'config/terraform/kubernetes/kubernetes/bookstack-version.txt'
       IMAGE_NAME: 'bookstack'
       IMAGE_URL: 'https://registry.hub.docker.com/v2/repositories/linuxserver/bookstack/tags/'
+      RELEASE_NOTE_URL: '/repos/BookStackApp/BookStack/releases/tags'
 
     steps:
       - name: Check Out Repository
@@ -33,7 +34,7 @@ jobs:
       - name: Check for Existing Pull Request
         id: check-pr
         run: |
-          PR_EXIST=$(gh pr list --head "update-docker-image-${{ env. IMAGE_NAME }}-${{ env.LATEST_TAG }}" --base main --limit 1 | wc -l)
+          PR_EXIST=$(gh pr list --head "update-docker-image-${{ env.IMAGE_NAME }}-${{ env.LATEST_TAG }}" --base main --limit 1 | wc -l)
           echo "PR_EXIST=$PR_EXIST" >> $GITHUB_ENV
           echo "::set-output name=exists::$PR_EXIST"
 
@@ -42,7 +43,7 @@ jobs:
           JSON_PAYLOAD=$(gh api \
             -H "Accept: application/vnd.github+json" \
             -H "X-GitHub-Api-Version: 2022-11-28" \
-            "/repos/BookStackApp/BookStack/releases/tags/${{ github.event.inputs.latest_tag }}" | jq -r ".body")
+            "${{ env.RELEASE_NOTE_URL}}/${{ github.event.inputs.latest_tag }}" | jq -r ".body")
           echo "::set-output name=release_body::$JSON_PAYLOAD"
 
       - name: Create New Pull Request
@@ -50,7 +51,7 @@ jobs:
         run: |
           git config --global user.name 'github-action'
           git config --global user.email ${{ secrets.KNOWIT_EMAIL }}
-          PR_BRANCH="update-docker-image-${{ env. IMAGE_NAME }}-${{ env.LATEST_TAG }}"
+          PR_BRANCH="update-docker-image-${{ env.IMAGE_NAME }}-${{ env.LATEST_TAG }}"
           git checkout -b $PR_BRANCH
           git commit -am "Update Docker tag for $IMAGE_NAME to $LATEST_TAG"
           git push origin $PR_BRANCH
