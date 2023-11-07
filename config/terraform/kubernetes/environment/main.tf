@@ -196,14 +196,14 @@ resource "aws_eks_addon" "kube-proxy-addon-new" {
   cluster_name      = "${local.cluster_name}-new"
   addon_name        = "kube-proxy"
   resolve_conflicts = "OVERWRITE"
-  addon_version     = "v1.26.9-eksbuild.2"
+  addon_version     = "v1.27.6-eksbuild.2"
 }
 
 resource "aws_eks_addon" "coredns-addon-new" {
   cluster_name      = "${local.cluster_name}-new"
   addon_name        = "coredns"
   resolve_conflicts = "OVERWRITE"
-  addon_version     = "v1.9.3-eksbuild.7"
+  addon_version     = "v1.10.1-eksbuild.4"
 }
 
 resource "aws_eks_addon" "vpc-cni-addon-new" {
