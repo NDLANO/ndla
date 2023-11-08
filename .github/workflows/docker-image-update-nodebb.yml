@@ -1,4 +1,4 @@
-name: Update Docker Tag nodebb
+name: Update Docker Tag NodeBB
 
 on:
   schedule:
