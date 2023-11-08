@@ -40,7 +40,7 @@ jobs:
       - name: Check for Existing Pull Request
         id: check-pr
         run: |
-          PR_EXIST=$(gh pr list --head "update-docker-image-v0.47.7" --json number --jq ". | length")
+          PR_EXIST=$(gh pr list --head "update-docker-image-${{ env.IMAGE_NAME }}-${{ env.LATEST_TAG }}" --json number --jq ". | length")
           echo "PR_EXIST=$PR_EXIST" >> $GITHUB_ENV
 
       - name: Fetch release notes
