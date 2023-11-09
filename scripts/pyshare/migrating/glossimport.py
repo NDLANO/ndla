@@ -60,8 +60,8 @@ def import_gloss(env, gloss_dict, language, gloss_filename):
             }
         }
         if gloss['audio'] is not None:
-            audioId = gloss['audio'].split('/')[-1]
-            new_concept['visualElement'] = f"<ndlaembed data-resource='audio' data-resource_id='{audioId}' data-type='standard' data-url='{gloss['audio']}'></ndlaembed>"
+            audioId = list(filter(lambda x: x.isdigit(), gloss['audio'].split('/')))[-1]
+            new_concept['visualElement'] = f"<ndlaembed data-resource='audio' data-resource_id='{audioId}' data-type='standard'></ndlaembed>"
 
         res = concept_api.create_concept(new_concept)
         if res.status_code != 201:
@@ -71,23 +71,23 @@ def import_gloss(env, gloss_dict, language, gloss_filename):
         if not inserted_id:
             print(f"Getting id failed...")
 
-        updated_concept = {
-            'language': 'nn',
-            'title': gloss['translation_nn'],
-            'content': ' ',
-            'conceptType': 'gloss',
-            'glossData': {
-                'gloss': gloss_name,
-                'wordClass': gloss['wordClass'],
-                'originalLanguage': gloss['originalLanguage'],
-                'transcriptions': transcriptions,
-                'examples': gloss['examples']
+        if gloss['translation_nn'] is not None:
+            updated_concept = {
+                'language': 'nn',
+                'title': gloss['translation_nn'],
+                'content': ' ',
+                'conceptType': 'gloss',
+                'glossData': {
+                    'gloss': gloss_name,
+                    'wordClass': gloss['wordClass'],
+                    'originalLanguage': gloss['originalLanguage'],
+                    'transcriptions': transcriptions,
+                    'examples': gloss['examples']
+                }
             }
-
-        }
-        res = concept_api.update_concept(inserted_id, updated_concept)
-        if res.status_code != 200:
-            print(f"Updating failed with '{res.text}'...")
+            res = concept_api.update_concept(inserted_id, updated_concept)
+            if res.status_code != 200:
+                print(f"Updating failed with '{res.text}'...")
 
         res = concept_api.update_status(inserted_id, 'PUBLISHED')
         if res.status_code != 200:
