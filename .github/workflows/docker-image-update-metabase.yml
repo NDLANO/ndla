@@ -1,6 +1,7 @@
 name: Update Docker Tag Metabase
 
 on:
+  workflow_dispatch:
   schedule:
     - cron: '0 0 * * *'
 
@@ -13,7 +14,7 @@ jobs:
       IMAGE_NAME: 'metabase'
       IMAGE_URL: 'https://registry.hub.docker.com/v2/repositories/metabase/metabase/tags/'
       RELEASE_NOTE_URL: '/repos/metabase/metabase/releases/tags'
-      GH_TOKEN: ${{ secrets.TOKEN_SECRET }}
+      GH_TOKEN: ${{ secrets.CI_GITHUB_TOKEN }}
 
     steps:
       - name: Check Out Repository

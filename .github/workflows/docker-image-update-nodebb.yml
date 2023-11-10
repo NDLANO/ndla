@@ -1,6 +1,7 @@
 name: Update Docker Tag NodeBB
 
 on:
+  workflow_dispatch:
   schedule:
     - cron: '0 0 * * *'
 
@@ -13,7 +14,7 @@ jobs:
       IMAGE_NAME: 'nodebb'
       IMAGE_URL: '/repos/nodebb/nodebb/releases/latest'
       RELEASE_NOTE_URL: '/repos/nodebb/nodebb/releases/tags'
-      GH_TOKEN: ${{ secrets.TOKEN_SECRET }}
+      GH_TOKEN: ${{ secrets.CI_GITHUB_TOKEN }}
 
     steps:
       - name: Check Out Repository
