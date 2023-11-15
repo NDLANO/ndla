@@ -66,7 +66,19 @@ def _index(component_info: ComponentInfo, spawn_new_instance: bool, get_version_
                 component_info.tag
             )
 
-            deploy_values = {'standaloneDeployment': 'true', 'resources.limits.cpu': '3'}
+            application_specific = {
+                'search-api': {
+                    'javaOpts': '-Xmx8G',
+                    'resources.limits.memory': '10Gi',
+                    'resources.requests.memory': '10Gi'
+                }
+            }
+
+            deploy_values = {
+                'standaloneDeployment': 'true',
+                'resources.limits.cpu': '3',
+                **application_specific.get(component_info.component_name, {})
+            }
             if search_server:
                 deploy_values['extraEnvs[0].name'] = "SEARCH_SERVER"
                 deploy_values['extraEnvs[0].value'] = search_server
