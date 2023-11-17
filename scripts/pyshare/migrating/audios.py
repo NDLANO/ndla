@@ -32,15 +32,16 @@ class MigrateAudios(MigrateContentBase):
         old_id = dump.get('id')
 
         try:
-            from_s3_cli = S3(self.from_s3, self.from_env, aws_credentials=from_aws_credentials)
-            to_s3_cli = S3(self.to_s3, self.to_env, aws_credentials=to_aws_credentials)
+            from_cli = S3(self.from_s3, self.from_env, aws_credentials=from_aws_credentials)
+            to_cli = S3(self.to_s3, self.to_env, aws_credentials=to_aws_credentials)
 
-            file_paths = dump.get('filePaths', [])
-            for fp in file_paths:
-                new_fn = self.migrate_file(from_s3_cli, to_s3_cli, fp['filePath'])
-                fp['filePath'] = new_fn
+            with to_cli as to_s3_cli, from_cli as from_s3_cli:
+                file_paths = dump.get('filePaths', [])
+                for fp in file_paths:
+                    new_fn = self.migrate_file(from_s3_cli, to_s3_cli, fp['filePath'])
+                    fp['filePath'] = new_fn
 
-            return self.post_domain_dump(api_cli, old_id, dump)
+                return self.post_domain_dump(api_cli, old_id, dump)
         except Exception as e:
             error_message(f"Failed importing dump {old_id} because of exception '{e.__repr__()}...")
             return {

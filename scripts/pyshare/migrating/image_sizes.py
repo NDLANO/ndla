@@ -23,6 +23,7 @@ class MigrateImageSizes(Command):
 
     def __init__(self, args):
         super().__init__(args)
+        self.s3_bucket = None
 
     def get_tunnel(self):
         if self.env == settings.local_environment:
@@ -78,13 +79,14 @@ class MigrateImageSizes(Command):
             skip_image = False
         if not skip_image:
             try:
-                image = self.s3_client.download_fileobj(image_key)
-                pillow_image = Image.open(image)
-                size = pillow_image.size
-                if len(size) == 2:
-                    self.add_image_size(schema, cur, con, row, size)
-                else:
-                    warning_message(f"Could not derive size from id '{image_id}': '{image_key}', this is weird :^)")
+                with S3(self.s3_bucket, self.env) as s3client:
+                    image = s3client.download_fileobj(image_key)
+                    pillow_image = Image.open(image)
+                    size = pillow_image.size
+                    if len(size) == 2:
+                        self.add_image_size(schema, cur, con, row, size)
+                    else:
+                        warning_message(f"Could not derive size from id '{image_id}': '{image_key}', this is weird :^)")
             except ClientError as ce:
                 error_message(f"Something went wrong when fetching id '{image_id}': '{image_key}': {ce}")
             except UnidentifiedImageError as uie:
@@ -116,8 +118,7 @@ class MigrateImageSizes(Command):
     def start(self) -> None:
         self.env = self.args.environment
 
-        s3_bucket = self.__get_s3_bucket()
-        self.s3_client = S3(s3_bucket, self.env)
+        self.s3_bucket = self.__get_s3_bucket()
 
         db_secrets = self.__get_db_secrets('image-api', self.env)
         with DbTunnel(self.env, 'image-api', db_secrets) as tunnel:

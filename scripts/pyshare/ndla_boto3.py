@@ -1,6 +1,7 @@
-import datetime
+import threading
 import boto3
 import os
+import atexit
 
 from . import ndla_settings as settings
 
@@ -28,16 +29,13 @@ class AWSClient:
         self._ecr = None
         self._route53 = None
 
-        self.credential_obtained_at = None
+        self._refresh_timer  = None
+        atexit.register(self.stop_credential_refresh)
 
-    def login(self):
+    def _login(self, update_environment=False):
         """Called in order to login to separate AWS accounts.
         This will not change environment, but only create a session/update credentials in self.aws_credentials.
         """
-
-        if self.aws_credentials and not self._are_credentials_near_expiry():
-            return self.aws_credentials
-
         if settings.runtime_env != "local":
             # Run on server, use IAM-role
             session = boto3.session.Session()
@@ -64,20 +62,31 @@ class AWSClient:
                 aws_secret_access_key=settings.ORIGINAL_ENV.get('AWS_SECRET_ACCESS_KEY'),
                 aws_session_token=settings.ORIGINAL_ENV.get('AWS_SESSION_TOKEN', '')
             )
-        
-        self.credential_obtained_at = datetime.datetime.now()
+
+        if hasattr(self, '_refresh_timer') and self._refresh_timer:
+            self._refresh_timer.cancel()
+
+
+        if update_environment:
+            self._set_access_credentials()
+
+        self.schedule_credential_refresh(update_environment)
 
         return self.aws_credentials
 
-    def _are_credentials_near_expiry(self):
-        if not self.credential_obtained_at:
-            return False
-        elapsed_time = datetime.datetime.now() - self.credential_obtained_at
-        return elapsed_time > datetime.timedelta(minutes=50)
-    
-    def ensure_credentials(self):
-        if self._are_credentials_near_expiry():
-            self.login()
+    def schedule_credential_refresh(self, update_environment):
+        refresh_time = 50 * 60
+        self._refresh_timer = threading.Timer(refresh_time, self._refresh_credentials, args=(update_environment,))
+        self._refresh_timer.start()
+
+    def _refresh_credentials(self, update_environment):
+        print("Refreshing AWS credentials.")
+        self._login(update_environment)
+
+    def stop_credential_refresh(self):
+        if self._refresh_timer:
+            self._refresh_timer.cancel()
+            self._refresh_timer = None
 
     @property
     def env_vars(self):
@@ -94,17 +103,18 @@ class AWSClient:
         else:
             return "adminAccess"
 
-    def __enter__(self):
-        """Calls login and actually updates os.environ with credentials. Not thread safe."""
-        self.login()
-
+    def _set_access_credentials(self):
         os.environ['AWS_ACCESS_KEY_ID'] = self.aws_credentials.get('aws_access_key_id')
         os.environ['AWS_SESSION_TOKEN'] = self.aws_credentials.get('aws_session_token')
         os.environ['AWS_SECRET_ACCESS_KEY'] = self.aws_credentials.get('aws_secret_access_key')
 
+    def __enter__(self):
+        """Calls login and actually updates os.environ with credentials. Not thread safe."""
+        self._login(update_environment=True)
         return self
 
     def __exit__(self, exc_type, exc_val, exc_tb):
+        self.stop_credential_refresh()
         for key, value in self.environment_aws_credentials.items():
             if key in os.environ.keys() and not value:
                 del os.environ[key]
@@ -116,26 +126,21 @@ class AWSClient:
         with AWSClient("test") as c:
             return c.iam.get_user()
 
-    def _get_or_connect_aws(self, service_name, attr_name):
-        if self._are_credentials_near_expiry() or getattr(self, attr_name) == None:
-            setattr(self, attr_name, self._connect(service_name))
-        return getattr(self, attr_name)
-
     @property
     def ec2(self):
-        return self._get_or_connect_aws('ec2', '_ec2')
+        return self._connect('ec2')
 
     @property
     def sts(self):
-        return self._get_or_connect_aws('sts', '_sts')
+        return self._connect('sts')
 
     @property
     def s3(self):
-        return self._get_or_connect_aws('s3', '_s3')
+        return self._connect('s3')
 
     @property
     def codedeploy(self):
-        return self._get_or_connect_aws('codedeploy', '_codedeploy')
+        return self._connect('codedeploy')
 
     @property
     def ec2_resource(self):
@@ -145,27 +150,25 @@ class AWSClient:
 
     @property
     def autoscaling(self):
-        return self._get_or_connect_aws('autoscaling', '_autoscaling')
+        return self._connect('autoscaling', '_autoscaling')
 
     @property
     def elb(self):
-        return self._get_or_connect_aws('elb', '_elb')
+        return self._connect('elb')
 
     @property
     def ecr(self):
-        return self._get_or_connect_aws('ecr', '_ecr')
+        return self._connect('ecr')
 
     @property
     def route53(self):
-        return self._get_or_connect_aws('route53', '_route53')
+        return self._connect('route53')
 
     @property
     def iam(self):
-        return self._get_or_connect_aws('iam', '_iam')
+        return self._connect('iam')
 
     def _connect(self, service):
-        if self.env != "test" and settings.aws_accounts.get(self.env):
-            self.ensure_credentials()
         try:
             client = boto3.client(service, region_name=self.region, **self.aws_credentials)
         except TypeError:
@@ -176,8 +179,6 @@ class AWSClient:
         return client
 
     def _connect_resource(self, service):
-        if self.env != "test" and settings.aws_accounts.get(self.env):
-            self.ensure_credentials()
         try:
             resource = boto3.resource(service, region_name=self.region, **self.aws_credentials)
         except TypeError:
@@ -187,3 +188,6 @@ class AWSClient:
             else:
                 raise
         return resource
+
+    def get_credentials(self):
+        return self.aws_credentials

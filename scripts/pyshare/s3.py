@@ -12,7 +12,6 @@ def random_string(string_length=8):
     letters = string.ascii_lowercase
     return ''.join(random.choice(letters) for i in range(string_length))
 
-
 def with_extension(fn, ext):
     if not ext:
         return fn
@@ -27,8 +26,7 @@ class S3(object):
     def __init__(self, bucket_name, env_name=None, aws_credentials=None):
         self.env_name = env_name
         self.bucket_name = bucket_name
-        self.aws_client = AWSClient(self.env_name, aws_credentials=aws_credentials)
-        self.aws_client.login()
+        self.aws_client = None
 
     def upload_as_json(self, remote_file_name, json_document, keep_existing_values=True):
         bucket = self.bucket_name
@@ -95,6 +93,7 @@ class S3(object):
                                           ExtraArgs={"ContentType": content_type})
 
     def upload_file(self, src_filepath, dest_key, content_type="binary/octet-stream"):
+        print(self.aws_client)
         self.aws_client.s3.upload_file(src_filepath, self.bucket_name, dest_key,
                                        ExtraArgs={"ContentType": content_type})
 
@@ -119,3 +118,11 @@ class S3(object):
         while not attempt or self.file_exists(attempt):
             attempt = with_extension(random_string(15), extension)
         return attempt
+
+    def __enter__(self, aws_credentials=None):
+        with AWSClient(self.env_name, aws_credentials=aws_credentials) as client:
+            self.aws_client = client
+        return self
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        if self.aws_client is not None:
+            self.aws_client.stop_credential_refresh()

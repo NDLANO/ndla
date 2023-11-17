@@ -23,21 +23,22 @@ class MigrateImages(MigrateContentBase):
         old_id = dump.get('id')
 
         try:
-            from_s3_cli = S3(self.from_s3, self.from_env, aws_credentials=from_aws_credentials)
-            to_s3_cli = S3(self.to_s3, self.to_env, aws_credentials=to_aws_credentials)
+            from_cli = S3(self.from_s3, self.from_env, aws_credentials=from_aws_credentials)
+            to_cli = S3(self.to_s3, self.to_env, aws_credentials=to_aws_credentials)
 
-            image_url = urllib.parse.unquote(dump.get('imageUrl'))
+            with to_cli as to_s3_cli, from_cli as from_s3_cli:
+                    image_url = urllib.parse.unquote(dump.get('imageUrl'))
 
-            filename = image_url[1:] if image_url.startswith('/') else image_url
-            downloaded = from_s3_cli.download_fileobj(filename)
-            downloaded_content_type = from_s3_cli.get_object_meta(filename).get('ContentType')
+                    filename = image_url[1:] if image_url.startswith('/') else image_url
+                    downloaded = from_s3_cli.download_fileobj(filename)
+                    downloaded_content_type = from_s3_cli.get_object_meta(filename).get('ContentType')
 
-            ext = get_extension(filename)
-            new_filename = to_s3_cli.get_unused_filename(ext)
-            to_s3_cli.upload_fileobj(new_filename, downloaded, downloaded_content_type)
+                    ext = get_extension(filename)
+                    new_filename = to_s3_cli.get_unused_filename(ext)
+                    to_s3_cli.upload_fileobj(new_filename, downloaded, downloaded_content_type)
 
-            dump['imageUrl'] = new_filename
-            return self.post_domain_dump(api_cli, old_id, dump)
+                    dump['imageUrl'] = new_filename
+                    return self.post_domain_dump(api_cli, old_id, dump)
         except Exception as e:
             error_message(f"Failed importing dump {old_id} because of exception '{e.__repr__()}...")
             return {

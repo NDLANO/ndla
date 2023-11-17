@@ -123,18 +123,19 @@ def _create_and_patch_text_tracks(files):
 
 class PopulateBrightcove(Command):
     def start(self):
-        environment_credentials = AWSClient(production_environment).login()
-        s3 = S3(static_s3_bucket(), production_environment, environment_credentials)
+        with AWSClient(production_environment) as awsclient:
+            environment_credentials = awsclient.get_credentials()
+            with S3(static_s3_bucket(), production_environment, environment_credentials) as s3:
 
-        if self.args.path is None:
-            all_videotexts = s3.list_objects(videotext_prefix)
-            # The directory videotekster/ is included when listing objects
-            file_names = [d['Key'] for d in all_videotexts if d['Key'] != f'{videotext_prefix}/']
-        else:
-            file_names = _get_and_upload_files_from_dir(s3, self.args.path)
+                if self.args.path is None:
+                    all_videotexts = s3.list_objects(videotext_prefix)
+                    # The directory videotekster/ is included when listing objects
+                    file_names = [d['Key'] for d in all_videotexts if d['Key'] != f'{videotext_prefix}/']
+                else:
+                    file_names = _get_and_upload_files_from_dir(s3, self.args.path)
 
-        file_names.sort(key=lambda i: (i, languages[i.split('.')[1]]))
-        _create_and_patch_text_tracks(file_names)
+                file_names.sort(key=lambda i: (i, languages[i.split('.')[1]]))
+                _create_and_patch_text_tracks(file_names)
 
     @staticmethod
     def add_args(parser):

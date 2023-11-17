@@ -111,22 +111,23 @@ class MigrateContentBase(Command):
 
     def import_dumps(self, dumps):
         # Fetching the credentials first is good so we don't need to fetch AWSCredentials for every call.
-        from_environment_credentials = AWSClient(self.from_env).login()
-        to_environment_credentials = AWSClient(self.to_env).login()
+        with AWSClient(self.from_env) as from_client, AWSClient(self.to_env) as to_client :
+            from_environment_credentials = from_client.get_credentials()
+            to_environment_credentials = to_client.get_credentials()
 
-        def import_func(dump):
-            return self.import_single_dump(
-                self.upload_cli,
-                dump,
-                from_environment_credentials,
-                to_environment_credentials
-            )
+            def import_func(dump):
+                return self.import_single_dump(
+                    self.upload_cli,
+                    dump,
+                    from_environment_credentials,
+                    to_environment_credentials
+                )
 
-        # TODO: When draft-api doesn't have race conditions when creating articles
-        # TODO: p = Pool(100)
-        # TODO: results = p.map(import_func, dumps)
-        results = list(map(import_func, dumps))
-        return results
+            # TODO: When draft-api doesn't have race conditions when creating articles
+            # TODO: p = Pool(100)
+            # TODO: results = p.map(import_func, dumps)
+            results = list(map(import_func, dumps))
+            return results
 
     def dump_good_file(self, id_mapping, filename):
         obj = {

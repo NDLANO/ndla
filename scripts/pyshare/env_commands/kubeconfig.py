@@ -51,26 +51,25 @@ class KubeConfig(Command):
             self.handle_kubeconfig(env)
 
     def handle_kubeconfig(self, env):
-        client = AWSClient(env)
-        client.login()
+        with AWSClient(env) as client:
 
-        # NOTE: A slightly more robust approach could be to either query the
-        #       aws api, or terraform state to extract the cluster-name
-        #       but this is the fastest :^)
-        eks_cluster_name = f"{env}-eks-cluster-new"
+            # NOTE: A slightly more robust approach could be to either query the
+            #       aws api, or terraform state to extract the cluster-name
+            #       but this is the fastest :^)
+            eks_cluster_name = f"{env}-eks-cluster-new"
 
-        subprocess.call(
-            [
-                "aws",
-                "eks",
-                "update-kubeconfig",
-                "--name",
-                eks_cluster_name,
-                "--alias",
-                env
-            ],
-            env={**os.environ, **client.env_vars}
-        )
+            subprocess.call(
+                [
+                    "aws",
+                    "eks",
+                    "update-kubeconfig",
+                    "--name",
+                    eks_cluster_name,
+                    "--alias",
+                    env
+                ],
+                env={**os.environ, **client.env_vars}
+            )
 
     def add_helm_repository(self):
         helm_cli = Helm("test")

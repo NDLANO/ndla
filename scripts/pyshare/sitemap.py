@@ -1,12 +1,15 @@
 #!/usr/bin/python
 
+from .s3 import S3
 from .command import Command
 from .sitemaps import Sitemap
 
 
 def generate_sitemaps(args):
-    s = Sitemap(args.environment, args.dry_run)
-    s.build_sitemaps_index()
+    url_environment = args.environment.replace("_", "-")
+    with S3("{}.sitemap.ndla".format(url_environment), args.environment) as s3client:
+        s = Sitemap(args.environment, args.dry_run, s3client)
+        s.build_sitemaps_index()
 
 
 class SitemapCmd(Command):

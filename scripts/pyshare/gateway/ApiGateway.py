@@ -180,7 +180,7 @@ class ApiGateway(object):
             with open(settings.local_docker_config_file, 'r') as stream:
                 yml = yaml.safe_load(stream)
                 variables = yml["services"]["api-gateway"]["environment"]
-                secrets = {
+                return {
                     "META_SERVER": self._get_variable(variables, "KONG_PG_HOST"),
                     "META_RESOURCE": self._get_variable(variables, "KONG_PG_DATABASE"),
                     "META_SCHEMA": self._get_variable(variables, "KONG_PG_SCHEMA"),
@@ -189,8 +189,8 @@ class ApiGateway(object):
                     "META_PASSWORD": self._get_variable(variables, "KONG_PG_PASSWORD")
                 }
         else:
-            secrets = S3("{}.secrets.ndla".format(environment), environment).download_as_json("api-gateway.secrets")
-        return secrets
+            with S3("{}.secrets.ndla".format(environment), environment) as s3client:
+                return s3client.download_as_json("api-gateway.secrets")
 
     def _get_variable(self, list, name):
         for variable in list:
