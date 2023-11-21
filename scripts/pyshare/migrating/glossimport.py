@@ -8,7 +8,7 @@ from ..ApiClients.ConceptApiClient import ConceptApiClient
 from ..ApiClients.DraftApiClient import DraftApiClient
 from ..ndla_utils import env_folders, warning_message, milestone_message, fail_with_message
 
-possible_glosses_headers = ['Oppslagsord', 'Tradisjonell', 'Pinyin', 'Ordklasse', 'Oversettelse bokmål', 'Oversettelse nynorsk', 'Bøyning', 'Lenke til lydfil (i ED)']
+possible_glosses_headers = ['Oppslagsord', 'Tradisjonell', 'Pinyin', 'Ordklasse', 'Oversettelse bokmål', 'Oversettelse nynorsk', 'Bøyning', 'Lenke til lydfil', 'Lisens', 'Opphavsperson']
 possible_examples_headers = ['Oppslagsord', 'Eksempel', 'Pinyin', 'Oversettelse bokmål', 'Oversettelse nynorsk']
 
 wordclass_mapping: dict[str, str] = {
@@ -41,9 +41,23 @@ def import_gloss(env, gloss_dict, language, gloss_filename):
     gloss_ids = []
     for gloss_name, gloss in gloss_dict.items():
         transcriptions = {}
-        if language == 'zh':
+        if language == 'zh' and gloss['transcription_pinyin'] is not None and len(gloss['transcription_pinyin'].strip()) > 0:
             transcriptions['pinyin'] = gloss['transcription_pinyin']
+        if language == 'zh' and gloss['transcription_traditional'] is not None and len(gloss['transcription_traditional'].strip()) > 0:
             transcriptions['traditional'] = gloss['transcription_traditional']
+
+        names = gloss['creators'].split(';')
+        creators = []
+        for name in names:
+            if len(name) > 0:
+                creators.append({'type': 'originator', 'name': name})
+        license = {}
+        if len(gloss['license']) > 0:
+            license = {
+                'license': gloss['license'].replace(" ", "-"),
+                'description': '',
+                'url': '',
+            }
 
         new_concept = {
             'language': 'nb',
@@ -51,6 +65,13 @@ def import_gloss(env, gloss_dict, language, gloss_filename):
             'content': ' ',
             'conceptType': 'gloss',
             'responsibleId': 'SYSTEM-TEMP',
+            'copyright': {
+                'license': license,
+                'creators': creators,
+                'rightsholders': [],
+                'processors': [],
+                'processed': False,
+            },
             'glossData': {
                 'gloss': gloss_name,
                 'wordClass': gloss['wordClass'],
@@ -77,6 +98,13 @@ def import_gloss(env, gloss_dict, language, gloss_filename):
                 'title': gloss['translation_nn'],
                 'content': ' ',
                 'conceptType': 'gloss',
+                'copyright': {
+                    'license': license,
+                    'creators': creators,
+                    'rightsholders': [],
+                    'processors': [],
+                    'processed': False,
+                },
                 'glossData': {
                     'gloss': gloss_name,
                     'wordClass': gloss['wordClass'],
@@ -146,11 +174,13 @@ def parse_csv_list(examples_csv_file, gloss_csv_file, language):
                 "originalWordClass": gloss[glosses_headers.index('Ordklasse')],
                 "wordClass": convert_word_class(gloss[glosses_headers.index('Ordklasse')]),
                 "originalLanguage": language,
-                "transcription_traditional": gloss[glosses_headers.index('Tradisjonell')] if 'Traditional' in glosses_headers else None,
+                "transcription_traditional": gloss[glosses_headers.index('Tradisjonell')] if 'Tradisjonell' in glosses_headers else None,
                 "transcription_pinyin": gloss[glosses_headers.index('Pinyin')] if 'Pinyin' in glosses_headers else None,
                 "translation_nb": gloss[glosses_headers.index('Oversettelse bokmål')] if 'Oversettelse bokmål' in glosses_headers else None,
                 "translation_nn": gloss[glosses_headers.index('Oversettelse nynorsk')] if 'Oversettelse nynorsk' in glosses_headers else None,
-                "audio": gloss[glosses_headers.index('Lenke til lydfil (i ED)')] or None,
+                "audio": gloss[glosses_headers.index('Lenke til lydfil')] if 'Lenke til lydfil' in glosses_headers else None,
+                "license": gloss[glosses_headers.index('Lisens')] if 'Lisens' in glosses_headers else '',
+                "creators": gloss[glosses_headers.index('Opphavsperson')] if 'Opphavsperson' in glosses_headers else '',
                 "examples": []  # Examples will be filled when iterating the examples spreadsheet
             }
 
@@ -163,9 +193,10 @@ def parse_csv_list(examples_csv_file, gloss_csv_file, language):
             gloss_example = []
             transcriptions = {}
             if ('Eksempel' in examples_headers):
-                if (language == 'zh'):
-                    transcriptions['pinyin'] = example[examples_headers.index('Pinyin')] if 'Pinyin' in examples_headers else None
-                    transcriptions['traditional'] = example[examples_headers.index('Tradisjonell')] if 'Tradisjonell' in examples_headers else None
+                if (language == 'zh') and 'Pinyin' in examples_headers and len(example[examples_headers.index('Pinyin')].strip()) > 0:
+                    transcriptions['pinyin'] = example[examples_headers.index('Pinyin')]
+                if (language == 'zh') and 'Tradisjonell' in examples_headers and len(example[examples_headers.index('Tradisjonell')].strip()) > 0:
+                    transcriptions['traditional'] = example[examples_headers.index('Tradisjonell')]
                 
                 gloss_example.append(
                     {
