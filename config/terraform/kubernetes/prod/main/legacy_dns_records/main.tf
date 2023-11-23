@@ -165,18 +165,6 @@ resource "aws_route53_record" "designmanual-CNAME" {
   records = ["alias.zeit.co"]
 }
 
-resource "aws_route53_record" "om-ndla-no-NS" {
-  zone_id = var.tld_zone_id
-  name    = "om"
-  type    = "NS"
-  ttl     = "300"
-  records = [
-    "ns1.wordpress.com",
-    "ns2.wordpress.com",
-    "ns3.wordpress.com"
-  ]
-}
-
 resource "aws_route53_record" "google6bb0d0e41f284fef-ndla-no-CNAME" {
   zone_id = var.tld_zone_id
   name    = "google6bb0d0e41f284fef.ndla.no."

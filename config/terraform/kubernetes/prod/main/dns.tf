@@ -169,102 +169,7 @@ resource "aws_route53_record" "ed-ff-api-ndla-no-A" {
   }
 }
 
-// S3 buckets for old urls
-resource "aws_s3_bucket" "fyr-ndla-no" {
-  bucket = "fyr.ndla.no"
-}
-
-resource "aws_s3_bucket_acl" "fyr-ndla-no" {
-  bucket = aws_s3_bucket.fyr-ndla-no.id
-  acl    = "public-read"
-}
-
-resource "aws_s3_bucket_website_configuration" "fyr-ndla-no" {
-  bucket = aws_s3_bucket.fyr-ndla-no.id
-  index_document {
-    suffix = "index.html"
-  }
-  routing_rules = <<EOF
-[
-    {
-        "Redirect": {
-            "Protocol": "https",
-            "HostName": "om.ndla.no",
-            "ReplaceKeyWith": "deling-og-fyr"
-        }
-    }
-]
-EOF
-}
-
-module "cloudfront-distribution-fyr" {
-  source = "../../../kubernetes/environment/cloudfront_distribution"
-
-  domain_name     = "fyr.ndla.no"
-  domain_endpoint = aws_s3_bucket_website_configuration.fyr-ndla-no.website_endpoint
-  zone_id         = aws_route53_zone.ndla-no.zone_id
-  env_name        = "prod"
-}
-
-resource "aws_route53_record" "fyr-ndla-no-A" {
-  zone_id = aws_route53_zone.ndla-no.zone_id
-  name    = "fyr.ndla.no."
-
-  type = "A"
-  alias {
-    evaluate_target_health = false
-    name                   = module.cloudfront-distribution-fyr.cloudfront_domain_name
-    zone_id                = module.cloudfront-distribution-fyr.cloudfront_hosted_zone_id
-  }
-}
-
-resource "aws_s3_bucket" "deling-ndla-no" {
-  bucket = "deling.ndla.no"
-}
-
-resource "aws_s3_bucket_acl" "deling-ndla-no" {
-  bucket = aws_s3_bucket.deling-ndla-no.id
-  acl    = "public-read"
-}
-
-resource "aws_s3_bucket_website_configuration" "deling-ndla-no" {
-  bucket = aws_s3_bucket.deling-ndla-no.id
-  index_document {
-    suffix = "index.html"
-  }
-  routing_rules = <<EOF
-[
-    {
-        "Redirect": {
-            "Protocol": "https",
-            "HostName": "om.ndla.no",
-            "ReplaceKeyWith": "deling-og-fyr"
-        }
-    }
-]
-EOF
-}
-
-module "cloudfront-distribution-deling" {
-  source = "../../../kubernetes/environment/cloudfront_distribution"
-
-  domain_name     = "deling.ndla.no"
-  domain_endpoint = aws_s3_bucket_website_configuration.deling-ndla-no.website_endpoint
-  zone_id         = aws_route53_zone.ndla-no.zone_id
-  env_name        = "prod"
-}
-
-resource "aws_route53_record" "deling-ndla-no-A" {
-  zone_id = aws_route53_zone.ndla-no.zone_id
-  name    = "deling.ndla.no."
-  type    = "A"
-  alias {
-    evaluate_target_health = false
-    name                   = module.cloudfront-distribution-deling.cloudfront_domain_name
-    zone_id                = module.cloudfront-distribution-deling.cloudfront_hosted_zone_id
-  }
-}
-
+// S3 buckets for urls
 resource "aws_s3_bucket" "intranett-ndla-no" {
   bucket = "i.ndla.no"
 }
@@ -312,6 +217,53 @@ resource "aws_route53_record" "i-ndla-no-A" {
   }
 }
 
+resource "aws_s3_bucket" "om-ndla-no" {
+  bucket = "om.ndla.no"
+}
+
+resource "aws_s3_bucket_acl" "om-ndla-no" {
+  bucket = aws_s3_bucket.om-ndla-no.id
+  acl    = "public-read"
+}
+
+resource "aws_s3_bucket_website_configuration" "om-ndla-no" {
+  bucket = aws_s3_bucket.om-ndla-no.id
+  index_document {
+    suffix = "index.html"
+  }
+  routing_rules = <<EOF
+[
+    {
+        "Redirect": {
+            "Protocol": "https",
+            "HostName": "ndla.no",
+            "ReplaceKeyWith": "about/om-ndla"
+        }
+    }
+]
+EOF
+}
+
+module "cloudfront-distribution-om" {
+  source = "../../../kubernetes/environment/cloudfront_distribution"
+
+  domain_name     = "om.ndla.no"
+  domain_endpoint = aws_s3_bucket_website_configuration.om-ndla-no.website_endpoint
+  zone_id         = aws_route53_zone.ndla-no.zone_id
+  env_name        = "prod"
+}
+
+resource "aws_route53_record" "om-ndla-no-A" {
+  zone_id = aws_route53_zone.ndla-no.zone_id
+  name    = "om.ndla.no."
+  type    = "A"
+  alias {
+    evaluate_target_health = false
+    name                   = module.cloudfront-distribution-om.cloudfront_domain_name
+    zone_id                = module.cloudfront-distribution-om.cloudfront_hosted_zone_id
+  }
+}
+
 resource "aws_s3_bucket" "brukskvalitet-ndla-no" {
   bucket = "brukskvalitet.ndla.no"
 }
@@ -331,8 +283,8 @@ resource "aws_s3_bucket_website_configuration" "brukskvalitet-ndla-no" {
     {
         "Redirect": {
             "Protocol": "https",
-            "HostName": "ndla.zendesk.com",
-            "ReplaceKeyWith": "hc/no/categories/4405379912082-Plattform-for-brukskvalitet"
+            "HostName": "kvalitet.ndla.no",
+            "HttpRedirectCode": "308"
         }
     }
 ]
@@ -378,8 +330,8 @@ resource "aws_s3_bucket_website_configuration" "brukskvalitetsplattform-ndla-no"
     {
         "Redirect": {
             "Protocol": "https",
-            "HostName": "ndla.zendesk.com",
-            "ReplaceKeyWith": "hc/no/categories/4405379912082-Plattform-for-brukskvalitet"
+            "HostName": "kvalitet.ndla.no",
+            "HttpRedirectCode": "308"
         }
     }
 ]
