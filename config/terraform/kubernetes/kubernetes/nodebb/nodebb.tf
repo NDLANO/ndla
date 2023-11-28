@@ -153,6 +153,12 @@ resource "kubernetes_deployment" "nodebb" {
               }
             }
           }
+
+          env_from {
+            config_map_ref {
+              name = "common"
+            }
+          }
           volume_mount {
             mount_path = "/data"
             name       = "nodebb-persistent-storage"
