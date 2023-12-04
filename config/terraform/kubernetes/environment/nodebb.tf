@@ -33,7 +33,7 @@ module "nodebb-postgres" {
 }
 resource "aws_ebs_volume" "nodebb-persistent-volume" {
   count = var.enable_nodebb ? 1 : 0
-  tags  = {
+  tags = {
     Name = "${var.env_name}-nodebb-persistent-volume"
   }
   type                 = "gp2"

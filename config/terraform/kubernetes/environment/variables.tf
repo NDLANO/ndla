@@ -93,6 +93,6 @@ variable "enable_bookstack" {
 
 variable "enable_bookstack_cronjob" {
   description = "Whether bookstack EBS for cronjob should be created"
-  type = bool
-  default = false
+  type        = bool
+  default     = false
 }

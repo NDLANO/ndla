@@ -22,7 +22,7 @@ module "kubernetes" {
     proxy             = { min = 6, max = 30 }
     search-api        = { min = 6, max = 20 }
   }
-  enable_matomo     = true
-  enable_nodebb     = false
-  enable_bookstack  = true
+  enable_matomo    = true
+  enable_nodebb    = false
+  enable_bookstack = true
 }

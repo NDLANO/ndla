@@ -4,7 +4,7 @@ locals {
   domain_name         = "${local.env_name}.api.ndla.no"
   ingress_domain_name = "a504c1ecb0b52475986025ba21172155-581775123.eu-west-1.elb.amazonaws.com"
 
-  spot_price         = "0.282"
+  spot_price = "0.282"
   instance_type_list = [
     "t3a.2xlarge",
     "t3.2xlarge",
