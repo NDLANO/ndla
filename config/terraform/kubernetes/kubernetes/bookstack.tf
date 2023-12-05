@@ -3,7 +3,7 @@ locals {
   bookstack_zone      = try(data.terraform_remote_state.environment.outputs.bookstack-data.bookstack_availability_zone, null)
   bookstack_url       = var.env_name == "prod" ? "https://kvalitet.ndla.no" : "https://kvalitet.${var.env_name}.ndla.no"
 
-  persistent_volume_id = try(data.terraform_remote_state.environment.outputs.bookstack-data.bookstack_persistent_volume[0], null)
+  persistent_volume_id         = try(data.terraform_remote_state.environment.outputs.bookstack-data.bookstack_persistent_volume[0], null)
   persistent_volume_sitemap_id = try(data.terraform_remote_state.environment.outputs.bookstack-data.bookstack_sitemap_volume[0], null)
 
   bookstack_docker_image = "950645517739.dkr.ecr.eu-central-1.amazonaws.com/ndla/bookstack"
@@ -160,7 +160,7 @@ resource "kubernetes_deployment" "bookstack-deployment" {
               volume_id = local.persistent_volume_sitemap_id
             }
           }
-        } 
+        }
       }
     }
   }

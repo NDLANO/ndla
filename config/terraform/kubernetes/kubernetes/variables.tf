@@ -30,18 +30,18 @@ variable "crd_applied" {
 
 variable "enable_nodebb" {
   description = "Whether nodebb should be installed or not"
-  type = bool
-  default = true
+  type        = bool
+  default     = true
 }
 
 variable "enable_bookstack" {
   description = "Whether bookstack should be installed or not"
-  type = bool
-  default = true
+  type        = bool
+  default     = true
 }
 
 variable "enable_bookstack_cronjob" {
   description = "Whether bookstack cronjob should be installed and own image used"
-  type = bool
-  default = false
+  type        = bool
+  default     = false
 }

@@ -28,7 +28,7 @@ module "bookstack-mysql" {
 }
 
 resource "aws_ebs_volume" "bookstack-persistent-volume" {
-  count  = var.enable_bookstack ? 1 : 0
+  count = var.enable_bookstack ? 1 : 0
   tags = {
     Name = "${var.env_name}-bookstack-persistent-volume"
   }
@@ -39,7 +39,7 @@ resource "aws_ebs_volume" "bookstack-persistent-volume" {
 }
 
 resource "aws_ebs_volume" "bookstack-sitemap-volume" {
-  count  = var.enable_bookstack_cronjob ? 1 : 0
+  count = var.enable_bookstack_cronjob ? 1 : 0
   tags = {
     Name = "${var.env_name}-bookstack-sitemap-volume"
   }

@@ -63,7 +63,7 @@ module "vpc" {
   name = local.vpc_name
   cidr = "10.1.0.0/16"
 
-  azs             = var.vpc_availability_zones
+  azs = var.vpc_availability_zones
   private_subnets = [
     // CONTROL PLANE SUBNETS
     "10.1.1.0/24",
@@ -89,8 +89,8 @@ module "vpc" {
   enable_dns_hostnames = true
 
   tags = {
-    Terraform                                         = "true"
-    Environment                                       = var.env_name
+    Terraform   = "true"
+    Environment = var.env_name
     // See this for an explanation of why we need this tag
     // https://docs.aws.amazon.com/eks/latest/userguide/network_reqs.html
     "kubernetes.io/cluster/${local.cluster_name}"     = "shared"
@@ -111,7 +111,7 @@ module "eks_cluster" {
 
   cluster_name = "${local.cluster_name}-new"
   subnet_ids   = concat(local.control_plane_private_subnets, local.control_plane_public_subnets)
-  tags         = {
+  tags = {
     Environment                                           = var.env_name
     "k8s.io/cluster-autoscaler/enabled"                   = "true"
     "k8s.io/cluster-autoscaler/${local.cluster_name}-new" = "enabled"
@@ -127,10 +127,10 @@ module "eks_cluster" {
   cluster_additional_security_group_ids = [aws_security_group.node_group_sg.id]
 
   self_managed_node_group_defaults = {
-    instance_type                = var.instance_type_list[0]
-    autoscaling_enabled          = true
-    protect_from_scale_in        = true
-    enable_monitoring            = false
+    instance_type         = var.instance_type_list[0]
+    autoscaling_enabled   = true
+    protect_from_scale_in = true
+    enable_monitoring     = false
     block_device_mappings = {
       xvda = {
         device_name = "/dev/xvda"
@@ -143,9 +143,9 @@ module "eks_cluster" {
 
       }
     }
-    key_name                     = aws_key_pair.worker_node_key_pair.key_name
-    subnet_ids                   = local.worker_private_subnets
-    vpc_security_group_ids       = [aws_security_group.worker_group_sg.id]
+    key_name               = aws_key_pair.worker_node_key_pair.key_name
+    subnet_ids             = local.worker_private_subnets
+    vpc_security_group_ids = [aws_security_group.worker_group_sg.id]
     iam_role_additional_policies = {
       additional = aws_iam_policy.k8s_worker_policy.arn
     }
@@ -173,7 +173,7 @@ module "eks_cluster" {
       ])
 
       use_mixed_instances_policy = true
-      mixed_instances_policy     = {
+      mixed_instances_policy = {
         instances_distribution = {
           on_demand_base_capacity                  = 0
           on_demand_percentage_above_base_capacity = 0
