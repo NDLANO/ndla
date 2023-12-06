@@ -21,7 +21,7 @@ cloudWatchLogs:
 # Remember to add new logs to be captured both as a new output and as a new group in the regex in the kubernetes-rest loggroup
 
 additionalOutputs: |
-  
+
   [OUTPUT]
       Name cloudwatch_logs
       Match **article-api**
@@ -29,7 +29,7 @@ additionalOutputs: |
       log_group_name ${NDLA_ENVIRONMENT}-article-api
       log_stream_prefix fluentbit-
       auto_create_group true
-  
+
   [OUTPUT]
       Name cloudwatch_logs
       Match **learningpath-frontend**
@@ -37,7 +37,7 @@ additionalOutputs: |
       log_group_name ${NDLA_ENVIRONMENT}-learningpath-frontend
       log_stream_prefix fluentbit-
       auto_create_group true
-  
+
   [OUTPUT]
       Name cloudwatch_logs
       Match **listing-frontend**
@@ -45,7 +45,7 @@ additionalOutputs: |
       log_group_name ${NDLA_ENVIRONMENT}-listing-frontend
       log_stream_prefix fluentbit-
       auto_create_group true
-  
+
   [OUTPUT]
       Name cloudwatch_logs
       Match **draft-api**
@@ -53,7 +53,7 @@ additionalOutputs: |
       log_group_name ${NDLA_ENVIRONMENT}-draft-api
       log_stream_prefix fluentbit-
       auto_create_group true
-  
+
   [OUTPUT]
       Name cloudwatch_logs
       Match **graphql-api**
@@ -61,7 +61,7 @@ additionalOutputs: |
       log_group_name ${NDLA_ENVIRONMENT}-graphql-api
       log_stream_prefix fluentbit-
       auto_create_group true
-  
+
   [OUTPUT]
       Name cloudwatch_logs
       Match **image-api**
@@ -69,7 +69,7 @@ additionalOutputs: |
       log_group_name ${NDLA_ENVIRONMENT}-image-api
       log_stream_prefix fluentbit-
       auto_create_group true
-  
+
   [OUTPUT]
       Name cloudwatch_logs
       Match **ndla-chartmuseum**
@@ -77,7 +77,7 @@ additionalOutputs: |
       log_group_name ${NDLA_ENVIRONMENT}-ndla-chartmuseum
       log_stream_prefix fluentbit-
       auto_create_group true
-  
+
   [OUTPUT]
       Name cloudwatch_logs
       Match **search-api**
@@ -85,7 +85,7 @@ additionalOutputs: |
       log_group_name ${NDLA_ENVIRONMENT}-search-api
       log_stream_prefix fluentbit-
       auto_create_group true
-  
+
   [OUTPUT]
       Name cloudwatch_logs
       Match **ndla-frontend**
@@ -93,7 +93,7 @@ additionalOutputs: |
       log_group_name ${NDLA_ENVIRONMENT}-ndla-frontend
       log_stream_prefix fluentbit-
       auto_create_group true
-  
+
   [OUTPUT]
       Name cloudwatch_logs
       Match **article-converter**
@@ -101,7 +101,7 @@ additionalOutputs: |
       log_group_name ${NDLA_ENVIRONMENT}-article-converter
       log_stream_prefix fluentbit-
       auto_create_group true
-  
+
   [OUTPUT]
       Name cloudwatch_logs
       Match **cronjob-sitemap**
@@ -109,7 +109,7 @@ additionalOutputs: |
       log_group_name ${NDLA_ENVIRONMENT}-cronjob-sitemap
       log_stream_prefix fluentbit-
       auto_create_group true
-  
+
   [OUTPUT]
       Name cloudwatch_logs
       Match **frontpage-api**
@@ -117,7 +117,7 @@ additionalOutputs: |
       log_group_name ${NDLA_ENVIRONMENT}-frontpage-api
       log_stream_prefix fluentbit-
       auto_create_group true
-  
+
   [OUTPUT]
       Name cloudwatch_logs
       Match **learningpath-api**
@@ -125,7 +125,7 @@ additionalOutputs: |
       log_group_name ${NDLA_ENVIRONMENT}-learningpath-api
       log_stream_prefix fluentbit-
       auto_create_group true
-  
+
   [OUTPUT]
       Name cloudwatch_logs
       Match **editorial-frontend**
@@ -133,7 +133,7 @@ additionalOutputs: |
       log_group_name ${NDLA_ENVIRONMENT}-editorial-frontend
       log_stream_prefix fluentbit-
       auto_create_group true
-  
+
   [OUTPUT]
       Name cloudwatch_logs
       Match **api-gateway**
@@ -141,7 +141,7 @@ additionalOutputs: |
       log_group_name ${NDLA_ENVIRONMENT}-api-gateway
       log_stream_prefix fluentbit-
       auto_create_group true
-  
+
   [OUTPUT]
       Name cloudwatch_logs
       Match **ndla-ingress**
@@ -149,7 +149,7 @@ additionalOutputs: |
       log_group_name ${NDLA_ENVIRONMENT}-ndla-ingress
       log_stream_prefix fluentbit-
       auto_create_group true
-  
+
   [OUTPUT]
       Name cloudwatch_logs
       Match **ndla-cert-manager**
@@ -157,7 +157,7 @@ additionalOutputs: |
       log_group_name ${NDLA_ENVIRONMENT}-ndla-cert-manager
       log_stream_prefix fluentbit-
       auto_create_group true
-  
+
   [OUTPUT]
       Name cloudwatch_logs
       Match **api-documentation**
@@ -165,7 +165,7 @@ additionalOutputs: |
       log_group_name ${NDLA_ENVIRONMENT}-api-documentation
       log_stream_prefix fluentbit-
       auto_create_group true
-  
+
   [OUTPUT]
       Name cloudwatch_logs
       Match **audio-api**
@@ -173,7 +173,7 @@ additionalOutputs: |
       log_group_name ${NDLA_ENVIRONMENT}-audio-api
       log_stream_prefix fluentbit-
       auto_create_group true
-  
+
   [OUTPUT]
       Name cloudwatch_logs
       Match **oembed-proxy**
@@ -181,7 +181,7 @@ additionalOutputs: |
       log_group_name ${NDLA_ENVIRONMENT}-oembed-proxy
       log_stream_prefix fluentbit-
       auto_create_group true
-  
+
   [OUTPUT]
       Name cloudwatch_logs
       Match **proxy-proxy**
@@ -189,7 +189,7 @@ additionalOutputs: |
       log_group_name ${NDLA_ENVIRONMENT}-proxy
       log_stream_prefix fluentbit-
       auto_create_group true
-  
+
   [OUTPUT]
       Name cloudwatch_logs
       Match **taxonomy-api**
@@ -205,10 +205,18 @@ additionalOutputs: |
       log_group_name ${NDLA_ENVIRONMENT}-concept-api
       log_stream_prefix fluentbit-
       auto_create_group true
-  
+
   [OUTPUT]
       Name cloudwatch_logs
-      Match_Regex ^(?!.*(concept\-api|taxonomy\-api|proxy\-proxy|oembed\-proxy|audio\-api|api\-documentation|ndla\-cert-manager|ndla\-ingress|api\-gateway|editorial\-frontend|learningpath\-api|frontpage\-api|cronjob\-sitemap|article\-converter|ndla\-frontend|search\-api|honest\-quokka\-chartmuseum|image\-api|graphql\-api|draft\-api|listing\-frontend|learningpath\-frontend|article\-api)).*
+      Match **nodebb**
+      region eu-west-1
+      log_group_name ${NDLA_ENVIRONMENT}-nodebb
+      log_stream_prefix fluentbit-
+      auto_create_group true 
+
+  [OUTPUT]
+      Name cloudwatch_logs
+      Match_Regex ^(?!.*(concept\-api|taxonomy\-api|proxy\-proxy|oembed\-proxy|audio\-api|api\-documentation|ndla\-cert-manager|ndla\-ingress|api\-gateway|editorial\-frontend|learningpath\-api|frontpage\-api|cronjob\-sitemap|article\-converter|ndla\-frontend|search\-api|honest\-quokka\-chartmuseum|image\-api|graphql\-api|draft\-api|listing\-frontend|learningpath\-frontend|article\-api|nodebb)).*
       region eu-west-1
       log_group_name ${NDLA_ENVIRONMENT}-kubernetes-rest
       log_stream_prefix fluentbit-
