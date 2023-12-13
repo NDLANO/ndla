@@ -3,17 +3,17 @@ name: Update Docker Tag Metabase
 on:
   workflow_dispatch:
   schedule:
-    - cron: '0 0 * * *'
+    - cron: "0 0 * * *"
 
 jobs:
   update-docker-tag:
     runs-on: ubuntu-latest
 
     env:
-      TERRAFORM_FILE: 'config/terraform/kubernetes/kubernetes/matomo/metabase-version.txt'
-      IMAGE_NAME: 'metabase'
-      IMAGE_URL: 'https://registry.hub.docker.com/v2/repositories/metabase/metabase/tags/'
-      RELEASE_NOTE_URL: '/repos/metabase/metabase/releases/tags'
+      TERRAFORM_FILE: "config/terraform/kubernetes/kubernetes/matomo/metabase-version.txt"
+      IMAGE_NAME: "metabase"
+      IMAGE_URL: "https://registry.hub.docker.com/v2/repositories/metabase/metabase/tags/"
+      RELEASE_NOTE_URL: "/repos/metabase/metabase/releases/tags"
       GH_TOKEN: ${{ secrets.CI_GITHUB_TOKEN }}
 
     steps:
@@ -32,7 +32,7 @@ jobs:
       - name: Retrieve Latest Docker Tag
         id: docker-tag
         run: |
-          LATEST_TAG=$(curl -s $IMAGE_URL | jq -r '.results[].name' | sort -V | tail -n 1)
+          LATEST_TAG=$(curl -s $IMAGE_URL | jq -r '.results[].name | select(. | test("^((?!RC).)*$", "i"))' | sort -V | tail -n 1)
           echo "LATEST_TAG=$LATEST_TAG" >> $GITHUB_ENV
 
       - name: Update the tag
@@ -55,7 +55,7 @@ jobs:
             "${{ env.RELEASE_NOTE_URL}}/${{ env.LATEST_TAG }}" | jq -r ".body"
             echo EOF
           } >> $GITHUB_ENV
-      
+
       - name: Create New Pull Request
         if: env.PR_EXIST == '0' && env.CURRENT_TAG != env.LATEST_TAG && [[ ! ${{ env.LATEST_TAG }} =~ RC ]]
         run: |
@@ -65,4 +65,4 @@ jobs:
           git checkout -b $PR_BRANCH
           git commit -am "Update Docker tag for $IMAGE_NAME to $LATEST_TAG"
           git push origin $PR_BRANCH
-          gh pr create --title "Update Docker Tag for $IMAGE_NAME to $LATEST_TAG" --body "${{ env.JSON_PAYLOAD }}" --head $PR_BRANCH --base master
+          gh pr create --title "Update Docker Tag for $IMAGE_NAME to $LATEST_TAG" --body "" --head $PR_BRANCH --base master
