@@ -8,6 +8,5 @@ module "kubernetes" {
 
   enable_bookstack  = false
   enable_matomo     = false
-  enable_nodebb     = false
   new_elasticsearch = var.new_elasticsearch
 }
