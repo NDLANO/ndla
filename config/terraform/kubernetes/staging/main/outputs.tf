@@ -30,5 +30,5 @@ output "bookstack-data" {
 }
 output "nodebb-data" {
   sensitive = true
-  value     = module.test.nodebb-data
+  value     = module.staging.nodebb-data
 }
