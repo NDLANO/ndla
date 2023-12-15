@@ -27,17 +27,21 @@ class MigrateImages(MigrateContentBase):
             to_cli = S3(self.to_s3, self.to_env, aws_credentials=to_aws_credentials)
 
             with to_cli as to_s3_cli, from_cli as from_s3_cli:
-                    image_url = urllib.parse.unquote(dump.get('imageUrl'))
+                    dump_image_files = dump.get('images', [])
+                    new_image_file_datas = []
+                    for image_file_data in dump_image_files:
+                        dump_url = image_file_data.get('fileName')
+                        image_url = urllib.parse.unquote(dump_url)
+                        filename = image_url[1:] if image_url.startswith('/') else image_url
+                        downloaded = from_s3_cli.download_fileobj(filename)
+                        downloaded_content_type = from_s3_cli.get_object_meta(filename).get('ContentType')
 
-                    filename = image_url[1:] if image_url.startswith('/') else image_url
-                    downloaded = from_s3_cli.download_fileobj(filename)
-                    downloaded_content_type = from_s3_cli.get_object_meta(filename).get('ContentType')
-
-                    ext = get_extension(filename)
-                    new_filename = to_s3_cli.get_unused_filename(ext)
-                    to_s3_cli.upload_fileobj(new_filename, downloaded, downloaded_content_type)
-
-                    dump['imageUrl'] = new_filename
+                        ext = get_extension(filename)
+                        new_filename = to_s3_cli.get_unused_filename(ext)
+                        to_s3_cli.upload_fileobj(new_filename, downloaded, downloaded_content_type)
+                        image_file_data['fileName'] = new_filename
+                        new_image_file_datas.append(image_file_data)
+                    dump['images'] = new_image_file_datas
                     return self.post_domain_dump(api_cli, old_id, dump)
         except Exception as e:
             error_message(f"Failed importing dump {old_id} because of exception '{e.__repr__()}...")
