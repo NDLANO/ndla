@@ -3,7 +3,7 @@ locals {
   persistent_volume_id = data.terraform_remote_state.environment_nodebb.outputs.nodebb-data.nodebb_persistent_volume
   nodebb_zone          = data.terraform_remote_state.environment_nodebb.outputs.nodebb-data.nodebb_availability_zone
 
-  nodebb_docker_tag   = "51fa51f"
+  nodebb_docker_tag   = "c2165b9"
   nodebb_docker_image = "950645517739.dkr.ecr.eu-central-1.amazonaws.com/ndla/nodebb"
 }
 
