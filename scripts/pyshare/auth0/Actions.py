@@ -148,8 +148,9 @@ class Actions:
             current_triggers = [trigger for trigger in action_triggers if trigger['status'] == 'CURRENT']  # FIXME: Use version from config :^)
             for trigger in current_triggers:
                 trigger_id = trigger['id']
-                payload = bindings.get(trigger_id) or []
-                self.auth0.actions.update_trigger_bindings(trigger_id, payload)
+                payload = bindings.get(trigger_id)
+                if payload is not None:
+                    self.auth0.actions.update_trigger_bindings(trigger_id, payload)
 
     def deploy_actions(self, action_ids, dry_run):
         if dry_run:
