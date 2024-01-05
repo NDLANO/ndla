@@ -36,10 +36,8 @@ module "prod" {
   enable_bookstack = true
 
   db_components = {
-    draft_api_instance_type    = "db.t3.small"
     article_api_instance_type  = "db.t3.small"
     taxonomy_api_instance_type = "db.t3.large"
-    image_api_instance_type    = "db.t3.small"
     matomo_instance_type       = "db.t3.xlarge"
   }
 
