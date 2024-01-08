@@ -208,6 +208,14 @@ additionalOutputs: |
 
   [OUTPUT]
       Name cloudwatch_logs
+      Match **myndla-api**
+      region eu-west-1
+      log_group_name ${NDLA_ENVIRONMENT}-myndla-api
+      log_stream_prefix fluentbit-
+      auto_create_group true 
+
+  [OUTPUT]
+      Name cloudwatch_logs
       Match **nodebb**
       region eu-west-1
       log_group_name ${NDLA_ENVIRONMENT}-nodebb
