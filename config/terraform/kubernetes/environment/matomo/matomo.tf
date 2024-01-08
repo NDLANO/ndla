@@ -25,7 +25,7 @@ module "matomo-mysql" {
   major_engine_version = "8.0"
   performance_insights = true
 
-  storage_size         = 100
+  storage_size         = 200
   swap_usage_threshold = 400000000
 }
 
