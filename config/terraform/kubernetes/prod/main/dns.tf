@@ -169,7 +169,88 @@ resource "aws_route53_record" "ed-ff-api-ndla-no-A" {
   }
 }
 
-// S3 buckets for urls
+// S3 buckets for old urls
+resource "aws_s3_bucket" "fyr-ndla-no" {
+  bucket = "fyr.ndla.no"
+}
+
+resource "aws_s3_bucket_acl" "fyr-ndla-no" {
+  bucket = aws_s3_bucket.fyr-ndla-no.id
+  acl    = "public-read"
+}
+
+resource "aws_s3_bucket_website_configuration" "fyr-ndla-no" {
+  bucket = aws_s3_bucket.fyr-ndla-no.id
+  index_document {
+    suffix = "index.html"
+  }
+  routing_rules = <<EOF
+[
+    {
+        "Redirect": {
+            "Protocol": "https",
+            "HostName": "om.ndla.no",
+            "ReplaceKeyWith": "deling-og-fyr"
+        }
+    }
+]
+EOF
+}
+
+module "cloudfront-distribution-fyr" {
+  source = "../../../kubernetes/environment/cloudfront_distribution"
+
+  providers = {
+    aws.virginia = aws.virginia
+  }
+
+  domain_name     = "fyr.ndla.no"
+  domain_endpoint = aws_s3_bucket_website_configuration.fyr-ndla-no.website_endpoint
+  zone_id         = aws_route53_zone.ndla-no.zone_id
+  env_name        = "prod"
+}
+
+
+resource "aws_s3_bucket" "deling-ndla-no" {
+  bucket = "deling.ndla.no"
+}
+
+resource "aws_s3_bucket_acl" "deling-ndla-no" {
+  bucket = aws_s3_bucket.deling-ndla-no.id
+  acl    = "public-read"
+}
+
+resource "aws_s3_bucket_website_configuration" "deling-ndla-no" {
+  bucket = aws_s3_bucket.deling-ndla-no.id
+  index_document {
+    suffix = "index.html"
+  }
+  routing_rules = <<EOF
+[
+    {
+        "Redirect": {
+            "Protocol": "https",
+            "HostName": "om.ndla.no",
+            "ReplaceKeyWith": "deling-og-fyr"
+        }
+    }
+]
+EOF
+}
+
+module "cloudfront-distribution-deling" {
+  source = "../../../kubernetes/environment/cloudfront_distribution"
+
+  providers = {
+    aws.virginia = aws.virginia
+  }
+
+  domain_name     = "deling.ndla.no"
+  domain_endpoint = aws_s3_bucket_website_configuration.deling-ndla-no.website_endpoint
+  zone_id         = aws_route53_zone.ndla-no.zone_id
+  env_name        = "prod"
+}
+
 resource "aws_s3_bucket" "intranett-ndla-no" {
   bucket = "i.ndla.no"
 }
@@ -199,6 +280,10 @@ EOF
 
 module "cloudfront-distribution-intranett" {
   source = "../../../kubernetes/environment/cloudfront_distribution"
+
+  providers = {
+    aws.virginia = aws.virginia
+  }
 
   domain_name     = "i.ndla.no"
   domain_endpoint = aws_s3_bucket_website_configuration.intranett-ndla-no.website_endpoint
@@ -247,6 +332,10 @@ EOF
 module "cloudfront-distribution-om" {
   source = "../../../kubernetes/environment/cloudfront_distribution"
 
+  providers = {
+    aws.virginia = aws.virginia
+  }
+
   domain_name     = "om.ndla.no"
   domain_endpoint = aws_s3_bucket_website_configuration.om-ndla-no.website_endpoint
   zone_id         = aws_route53_zone.ndla-no.zone_id
@@ -294,6 +383,10 @@ EOF
 module "cloudfront-distribution-brukskvalitet" {
   source = "../../../kubernetes/environment/cloudfront_distribution"
 
+  providers = {
+    aws.virginia = aws.virginia
+  }
+
   domain_name     = "brukskvalitet.ndla.no"
   domain_endpoint = aws_s3_bucket_website_configuration.brukskvalitet-ndla-no.website_endpoint
   zone_id         = aws_route53_zone.ndla-no.zone_id
@@ -340,6 +433,10 @@ EOF
 
 module "cloudfront-distribution-brukskvalitetsplattform" {
   source = "../../../kubernetes/environment/cloudfront_distribution"
+
+  providers = {
+    aws.virginia = aws.virginia
+  }
 
   domain_name     = "brukskvalitetsplattform.ndla.no"
   domain_endpoint = aws_s3_bucket_website_configuration.brukskvalitetsplattform-ndla-no.website_endpoint
