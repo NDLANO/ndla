@@ -45,7 +45,7 @@ variable "major_engine_version" {
 variable "engine_version" {
   type        = string
   description = "The database engine version"
-  default     = "13.7"
+  default     = "13.12"
 }
 
 variable "db_family" {
