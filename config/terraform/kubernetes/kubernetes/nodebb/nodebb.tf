@@ -53,7 +53,7 @@ resource "kubernetes_deployment" "nodebb" {
           name  = "nodebb"
           image = "${local.nodebb_docker_image}:${local.nodebb_docker_tag}"
           env {
-            name = "DATABASE"
+            name = "NODEBB_DATABASE"
             value_from {
               secret_key_ref {
                 name = kubernetes_secret.nodebb-admin-secret.metadata[0].name
@@ -62,7 +62,7 @@ resource "kubernetes_deployment" "nodebb" {
             }
           }
           env {
-            name = "URL"
+            name = "NODEBB_URL"
             value_from {
               secret_key_ref {
                 name = kubernetes_secret.nodebb-admin-secret.metadata[0].name
@@ -71,7 +71,7 @@ resource "kubernetes_deployment" "nodebb" {
             }
           }
           env {
-            name = "PORT"
+            name = "NODEBB_PORT"
             value_from {
               secret_key_ref {
                 name = kubernetes_secret.nodebb-admin-secret.metadata[0].name
@@ -80,7 +80,7 @@ resource "kubernetes_deployment" "nodebb" {
             }
           }
           env {
-            name = "DB_PORT"
+            name = "NODEBB_DB_PORT"
             value_from {
               secret_key_ref {
                 name = kubernetes_secret.nodebb-admin-secret.metadata[0].name
@@ -89,7 +89,7 @@ resource "kubernetes_deployment" "nodebb" {
             }
           }
           env {
-            name = "DB_HOST"
+            name = "NODEBB_DB_HOST"
             value_from {
               secret_key_ref {
                 name = kubernetes_secret.nodebb-admin-secret.metadata[0].name
@@ -98,7 +98,7 @@ resource "kubernetes_deployment" "nodebb" {
             }
           }
           env {
-            name = "DB_USER"
+            name = "NODEBB_DB_USER"
             value_from {
               secret_key_ref {
                 name = kubernetes_secret.nodebb-admin-secret.metadata[0].name
@@ -107,7 +107,7 @@ resource "kubernetes_deployment" "nodebb" {
             }
           }
           env {
-            name = "DB_PASSWORD"
+            name = "NODEBB_DB_PASSWORD"
             value_from {
               secret_key_ref {
                 name = kubernetes_secret.nodebb-admin-secret.metadata[0].name
@@ -116,7 +116,7 @@ resource "kubernetes_deployment" "nodebb" {
             }
           }
           env {
-            name = "DB_NAME"
+            name = "NODEBB_DB_NAME"
             value_from {
               secret_key_ref {
                 name = kubernetes_secret.nodebb-admin-secret.metadata[0].name
@@ -125,7 +125,7 @@ resource "kubernetes_deployment" "nodebb" {
             }
           }
           env {
-            name = "ADMIN_EMAIL"
+            name = "NODEBB_ADMIN_EMAIL"
             value_from {
               secret_key_ref {
                 name = kubernetes_secret.nodebb-admin-secret.metadata[0].name
@@ -135,7 +135,7 @@ resource "kubernetes_deployment" "nodebb" {
           }
 
           env {
-            name = "ADMIN_PASSWORD"
+            name = "NODEBB_ADMIN_PASSWORD"
             value_from {
               secret_key_ref {
                 name = kubernetes_secret.nodebb-admin-secret.metadata[0].name
@@ -145,7 +145,7 @@ resource "kubernetes_deployment" "nodebb" {
           }
 
           env {
-            name = "ADMIN_USERNAME"
+            name = "NODEBB_ADMIN_USERNAME"
             value_from {
               secret_key_ref {
                 name = kubernetes_secret.nodebb-admin-secret.metadata[0].name

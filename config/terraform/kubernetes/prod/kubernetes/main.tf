@@ -23,6 +23,6 @@ module "kubernetes" {
     search-api        = { min = 6, max = 20 }
   }
   enable_matomo    = true
-  enable_nodebb    = false
+  enable_nodebb    = true
   enable_bookstack = true
 }

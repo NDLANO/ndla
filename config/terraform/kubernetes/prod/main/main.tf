@@ -32,7 +32,7 @@ module "prod" {
   aws_region = local.aws_region
 
   enable_matomo    = true
-  enable_nodebb    = false
+  enable_nodebb    = true 
   enable_bookstack = true
 
   db_components = {
