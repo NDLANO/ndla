@@ -20,8 +20,8 @@ resource "aws_route53_record" "grupper" {
   count   = local.create_dns_records && var.enable_nodebb ? 1 : 0
   zone_id = local.env_ndla_no_zone_id
 
-  name    = "grupper"
-  type    = "A"
+  name = "grupper"
+  type = "A"
 
   alias {
     name                   = var.ingress_domain_name
