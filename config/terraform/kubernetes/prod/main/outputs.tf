@@ -26,3 +26,7 @@ output "bookstack-data" {
   sensitive = true
   value     = module.prod.bookstack-data
 }
+output "nodebb-data" {
+  sensitive = true
+  value     = module.prod.nodebb-data
+}
