@@ -9,7 +9,7 @@ module "database_alarm_slack_notifier" {
   runtime     = "python3.8"
 
   environment_vars = {
-    SLACK_TOKEN      = trimspace(file("${path.module}/knowit-slack-token.txt"))
+    SLACK_TOKEN      = replace(trimspace(file("${path.module}/knowit-slack-token.txt")), "\n", "")
     NDLA_ENVIRONMENT = var.env_name
   }
 }
