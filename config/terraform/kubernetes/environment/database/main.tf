@@ -93,12 +93,12 @@ resource "kubernetes_secret" "database-userpassword" {
   }
 
   data = {
-    META_PASSWORD: module.db.db_instance_password, 
-    META_PORT: module.db.db_instance_port,
-    META_RESOURCE: module.db.db_instance_name,
-    META_SCHEMA: replace(var.name, "-", "_"),
-    META_SERVER: module.db.db_instance_endpoint,
-    META_USER_NAME: module.db.db_instance_username, 
-    META_USER_PASSWORD: random_password.database-userpassword.result
+    META_PASSWORD : module.db.db_instance_password,
+    META_PORT : module.db.db_instance_port,
+    META_RESOURCE : module.db.db_instance_name,
+    META_SCHEMA : replace(var.name, "-", "_"),
+    META_SERVER : module.db.db_instance_endpoint,
+    META_USER_NAME : module.db.db_instance_username,
+    META_USER_PASSWORD : random_password.database-userpassword.result
   }
 }
