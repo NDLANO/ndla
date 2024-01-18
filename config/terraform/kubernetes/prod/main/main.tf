@@ -40,6 +40,7 @@ module "prod" {
     taxonomy_api_instance_type = "db.t3.large"
     matomo_instance_type       = "db.t3.xlarge"
     metabase_instance_type     = "db.t3.small"
+    learningpath_api_instance_type = "db.t3.small"
   }
 
   env-zone-id-override = aws_route53_zone.ndla-no.zone_id
