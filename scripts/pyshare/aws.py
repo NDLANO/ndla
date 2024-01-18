@@ -205,7 +205,7 @@ def __check_linkerd_installation(env):
 def _prepare_database(env_name__db_name__db_details):
     env_name, db_name, db_details = env_name__db_name__db_details
 
-    user_password = password_with_length(15)
+    user_password = db_details['user_password']
     component_name = db_name
 
     info_message(f"Preparing database for '{component_name}'")
@@ -218,7 +218,6 @@ def _prepare_database(env_name__db_name__db_details):
                             db_details["password"])
         user_created = database.create_schema_and_user_if_not_existing(db_details["schema"], user_password)
 
-    if user_created:
         milestone_message("Database initialized for {}".format(db_name))
 
         return {
@@ -230,6 +229,7 @@ def _prepare_database(env_name__db_name__db_details):
                 "META_SERVER": db_host,
                 "META_PORT": db_details["port"],
                 "META_SCHEMA": db_details["schema"],
+                "META_USER_PASSWORD": user_password,
             }
         }
 
