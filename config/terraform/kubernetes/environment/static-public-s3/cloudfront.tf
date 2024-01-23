@@ -47,8 +47,8 @@ resource "aws_cloudfront_distribution" "s3_cloudfront" {
     }
   }
   viewer_certificate {
-    acm_certificate_arn = aws_acm_certificate.cloudfront_cert.arn
+    acm_certificate_arn      = aws_acm_certificate.cloudfront_cert.arn
     minimum_protocol_version = "TLSv1.2_2021"
-    ssl_support_method  = "sni-only"
+    ssl_support_method       = "sni-only"
   }
 }
