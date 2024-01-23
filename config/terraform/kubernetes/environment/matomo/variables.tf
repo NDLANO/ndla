@@ -22,3 +22,8 @@ variable "db_alarms_sns_topic_arn" {
   description = "The sns queue to which alarm events will be pushed"
   type        = string
 }
+
+variable "mysql_engine_version" {
+  description = "The version of mysql to use"
+  type        = string
+}
