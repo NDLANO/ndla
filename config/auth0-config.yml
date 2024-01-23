@@ -996,6 +996,7 @@ personal_roles:
       emails:
         - ***REMOVED***
         - ***REMOVED***
+        - ***REMOVED***
 
     publishers:
       description: Collection of permissions for the Publisher role
@@ -1061,6 +1062,7 @@ personal_roles:
           - taxonomy:admin
           - taxonomy:write
       emails:
+        - ***REMOVED***
         - ***REMOVED***
         - ***REMOVED***
         - ***REMOVED***
