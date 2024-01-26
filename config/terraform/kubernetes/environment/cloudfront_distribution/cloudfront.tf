@@ -12,7 +12,7 @@ resource "aws_cloudfront_distribution" "s3_cloudfront" {
       http_port              = 80
       https_port             = 443
       origin_protocol_policy = "http-only"
-      origin_ssl_protocols   = ["TLSv1", "TLSv1.1", "TLSv1.2"]
+      origin_ssl_protocols   = ["TLSv1.2"]
     }
   }
 
@@ -43,7 +43,8 @@ resource "aws_cloudfront_distribution" "s3_cloudfront" {
     }
   }
   viewer_certificate {
-    acm_certificate_arn = aws_acm_certificate.cloudfront_cert.arn
-    ssl_support_method  = "sni-only"
+    acm_certificate_arn      = aws_acm_certificate.cloudfront_cert.arn
+    minimum_protocol_version = "TLSv1.2_2021"
+    ssl_support_method       = "sni-only"
   }
 }
