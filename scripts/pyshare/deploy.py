@@ -238,7 +238,7 @@ def deploy(component_info, timeout="5m0s", values={}):
         _deploy_to_server(component_info, timeout, values)
 
 
-def get_values(extra_env: Optional[List[str]]) -> Dict[str, str]:
+def get_extra_env_values(extra_env: Optional[List[str]]) -> Dict[str, str]:
     if not extra_env:
         return {}
 
@@ -254,6 +254,21 @@ def get_values(extra_env: Optional[List[str]]) -> Dict[str, str]:
 
     return d
 
+def get_values(sets: Optional[List[str]]) -> Dict[str, str]:
+    if not sets:
+        return {}
+
+    d: Dict[str, str] = {}
+    for key_and_value in sets:
+        split = key_and_value.split('=')
+        if len(split) != 2:
+            warning_message(f"'{key_and_value}' format is incorrect, it should be '--set KEY=VALUE'")
+            continue
+        key, value = split
+        d[key] = value
+    return d
+
+
 
 def get_timeout(timeout: Optional[str], migration: Optional[bool]) -> str:
     if timeout:
@@ -267,13 +282,19 @@ class Deploy(Command):
     def start(self):
         self.args.component = get_component_in_current_dir() if self.args.component is None else self.args.component
 
-        extra_env_values = get_values(self.args.extra_env)
+        extra_env_values = get_extra_env_values(self.args.extra_env)
         migration_values = {'disableLivenessProbe': 'true'} if self.args.migration else {}
+        set_values = get_values(self.args.set)
 
         timeout = get_timeout(self.args.timeout, self.args.migration)
 
         component = ComponentInfo(self.args.environment, self.args.component, self.args.tag)
-        deploy(component, timeout=timeout, values={**extra_env_values, **migration_values})
+        values = {
+            **extra_env_values,
+            **migration_values,
+            **set_values
+        }
+        deploy(component, timeout=timeout, values=values)
 
         if self.args.migration:
             milestone_message("Redeploying without migration variables...")
@@ -291,15 +312,10 @@ class Deploy(Command):
 
         parser.add_argument('environment', help="Environment")
         parser.add_argument('component', nargs='?', help="Component to deploy. Pass 'all' to deploy all")
-        parser.add_argument('tag', nargs='?',
-                            help="Revision of component to deploy, pass latest to deploy last master release.")
-        parser.add_argument(
-            "--timeout",
-            "-t",
-            help="Timeout before rollback if atomic upgrade not finished, defaults to: 5m0s"
-        )
-        parser.add_argument("--extra-env", "-e", help="Extra environment variable to add to deployment",
-                            action="append")
+        parser.add_argument('tag', nargs='?', help="Revision of component to deploy, pass latest to deploy last master release.")
+        parser.add_argument("--timeout", "-t", help="Timeout before rollback if atomic upgrade not finished, defaults to: 5m0s")
+        parser.add_argument("--extra-env", "-e", help="Extra environment variable to add to deployment", action="append")
+        parser.add_argument("--set", "-s", help="Extra sets to pass to the underlying helm chart", action="append")
         parser.add_argument(
             "--migration",
             "-m",
