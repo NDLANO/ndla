@@ -220,7 +220,6 @@ class Helm:
             f"--set env={self.env} {component_option_str} {release['name']} "
             f"{values_str} "
             f"{chart_repo_name}/{component_name} --version {version} "
-            f"--reuse-values "
         )
 
         info_message(f"Running atomic upgrade, upgrade will fail and rollback if not successful after {timeout}...")
