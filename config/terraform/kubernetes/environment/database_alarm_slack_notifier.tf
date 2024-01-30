@@ -28,6 +28,7 @@ module "rds_cloudwatch_sns_alarm" {
     module.image-api-postgres.db_instance_id,
     module.learningpath-api-postgres.db_instance_id,
     module.taxonomy-api-postgres.db_instance_id,
+    module.myndla-api-postgres.db_instance_id,
     ],
     module.matomo[*].db_instance_id
   )

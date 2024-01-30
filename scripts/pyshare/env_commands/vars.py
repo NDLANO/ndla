@@ -27,7 +27,8 @@ PORT_MAPPING = {
     'audio-api': '1342',
     'frontpage-api': '1345',
     'oembed-proxy': '1346',
-    'concept-api': '1347'
+    'concept-api': '1347',
+    'myndla-api': '1348',
 }
 
 def __get_port(component_name: str, component_yaml: Dict) -> Optional[str]:
