@@ -122,7 +122,7 @@ travis_aws_release_client_secret = os.environ['TRAVIS_AWS_RELEASE_CLIENT_SECRET'
 
 ndla_slack_token = os.environ['NDLA_SLACK_TOKEN']
 ndla_slack_username = os.environ['NDLA_SLACK_USERNAME']
-ndla_backend_services = ["article-api", "audio-api", "concept-api", "draft-api", "frontpage-api", "image-api", "learningpath-api", "oembed-proxy", "search-api"]
+ndla_backend_services = ["article-api", "audio-api", "concept-api", "draft-api", "frontpage-api", "image-api", "learningpath-api", "myndla-api", "oembed-proxy", "search-api"]
 
 # If a chart appears in this dictionary it will only be (initially) deployed in the environment it is specified under.
 specific_env_deployments = {

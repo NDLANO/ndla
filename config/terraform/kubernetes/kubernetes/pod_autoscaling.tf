@@ -103,6 +103,14 @@ module "listing-frontend-autoscaler" {
   replica_override_map  = var.num_pod_replica_overrides
 }
 
+module "myndla-api-autoscaler" {
+  source                = "./pod_autoscaler"
+  service_name          = "myndla-api"
+  target_cpu_util       = "50"
+  target_memory_avg_val = "600Mi"
+  replica_override_map  = var.num_pod_replica_overrides
+}
+
 module "ndla-frontend-autoscaler" {
   source                = "./pod_autoscaler"
   service_name          = "ndla-frontend"

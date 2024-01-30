@@ -19,5 +19,6 @@ resource "kubernetes_config_map" "common" {
     NDLA_IS_KUBERNETES : "obviously"
     SEARCH_API_HOST : "search-api"
     TAXONOMY_API_HOST : "taxonomy-api"
+    MYNDLA_API_HOST : "myndla-api"
   }
 }

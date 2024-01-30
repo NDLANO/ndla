@@ -17,6 +17,7 @@ module "kubernetes" {
     graphql-api       = { min = 5 }
     image-api         = { min = 6 }
     learningpath-api  = { min = 4 }
+    myndla-api        = { min = 4 }
     ndla-frontend     = { min = 6, max = 30 }
     oembed-proxy      = { min = 4 }
     proxy             = { min = 6, max = 30 }
