@@ -9,7 +9,6 @@ variable "databases" {
     "frontpage-api",
     "image-api",
     "learningpath-api",
-    "myndla-api",
     "taxonomy-api"
   ]
 }
