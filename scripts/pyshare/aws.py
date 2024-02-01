@@ -81,8 +81,7 @@ def _call_terraform_on_env(command, env_name, skip_terraform=False, only_terrafo
 
         if command == "apply" and not only_terraform:
             _setup_servicemesh(env_name)
-            db_secrets = _prepare_databases(env_name)
-            _prepare_secrets(env_name, db_secrets, None)
+            _prepare_databases(env_name)
             _make_initial_chart_deployments(env_name)
             _setup_api_gateway(env_name)
         _print_accountinfo(client, env_name)
@@ -167,20 +166,6 @@ def _prepare_monitoring(env_name):
         }
     }
 
-
-def _prepare_secrets(env_name, db_secrets, monitoring_secrets):
-    info_message("Preparing component secrets", bold=True)
-    for secret in db_secrets:
-        secret_name = "{}-database".format(secret["component_name"])
-        K8SSecrets(env_name).apply(secret_name, secret["secrets"])
-
-    component_secrets = _get_component_secrets(env_name)
-    for component_name in component_secrets.keys():
-        secret_name = f"{component_name}-secrets"
-        secrets, namespace = component_secrets[component_name]
-        K8SSecrets(env_name).apply(secret_name, secrets, namespace)
-
-
 def _setup_servicemesh(env_name):
     ok = __check_linkerd_installation(env_name)
     if ok:
@@ -205,7 +190,7 @@ def __check_linkerd_installation(env):
 def _prepare_database(env_name__db_name__db_details):
     env_name, db_name, db_details = env_name__db_name__db_details
 
-    user_password = password_with_length(15)
+    user_password = db_details['user_password']
     component_name = db_name
 
     info_message(f"Preparing database for '{component_name}'")
@@ -216,22 +201,9 @@ def _prepare_database(env_name__db_name__db_details):
         database = Database(tunnel.local_bind_address, tunnel.local_bind_port, db_details["database"],
                             db_details["user"],
                             db_details["password"])
-        user_created = database.create_schema_and_user_if_not_existing(db_details["schema"], user_password)
+        database.create_schema_and_user_if_not_existing(db_details["schema"], user_password)
 
-    if user_created:
-        milestone_message("Database initialized for {}".format(db_name))
-
-        return {
-            "component_name": component_name,
-            "secrets": {
-                "META_USER_NAME": db_details["schema"],
-                "META_PASSWORD": user_password,
-                "META_RESOURCE": db_details["database"],
-                "META_SERVER": db_host,
-                "META_PORT": db_details["port"],
-                "META_SCHEMA": db_details["schema"],
-            }
-        }
+        milestone_message("Database initialized or updated for {}".format(db_name))
 
 
 def _prepare_databases(env_name):
