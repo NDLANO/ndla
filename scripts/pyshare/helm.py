@@ -219,7 +219,7 @@ class Helm:
             f"--atomic --timeout {timeout} "
             f"--set env={self.env} {component_option_str} {release['name']} "
             f"{values_str} "
-            f"{chart_repo_name}/{component_name} --version {version}"
+            f"{chart_repo_name}/{component_name} --version {version} "
         )
 
         info_message(f"Running atomic upgrade, upgrade will fail and rollback if not successful after {timeout}...")
