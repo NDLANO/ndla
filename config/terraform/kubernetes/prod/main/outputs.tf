@@ -30,3 +30,6 @@ output "nodebb-data" {
   sensitive = true
   value     = module.prod.nodebb-data
 }
+output "nodebb-url" {
+  value = module.prod.nodebb-url
+}

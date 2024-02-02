@@ -32,3 +32,6 @@ output "nodebb-data" {
   sensitive = true
   value     = module.staging.nodebb-data
 }
+output "nodebb-url" {
+  value = module.staging.nodebb-url
+}

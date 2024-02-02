@@ -41,3 +41,6 @@ resource "aws_ebs_volume" "nodebb-persistent-volume" {
   availability_zone    = local.nodebb_availability_zone
   multi_attach_enabled = false
 }
+output "nodebb-url" {
+  value = aws_route53_record.grupper[0].fqdn
+}
