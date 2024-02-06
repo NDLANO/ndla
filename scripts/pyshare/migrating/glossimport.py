@@ -126,7 +126,7 @@ def import_gloss(env, gloss_dict, language, gloss_filename):
     # Create article with embeds
     embeds = ""
     for id in gloss_ids:
-        embeds = embeds + f"<ndlaembed data-resource='concept' data-type='block' data-content-id='{id}'></ndlaembed>"
+        embeds = embeds + f"<ndlaembed data-resource='concept' data-type='block' data-content-id='{id}' data-example-langs='{language},nb'></ndlaembed>"
     new_article = {
         'language': 'nb',
         'title': f'imported {gloss_filename}',
