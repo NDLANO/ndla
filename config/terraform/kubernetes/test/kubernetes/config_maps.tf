@@ -4,7 +4,7 @@ resource "kubernetes_config_map" "article-api-config-map" {
   }
 
   data = {
-    ALLOW_HTML_IN_TITLE : "true"
+    ALLOW_HTML_IN_TITLE = "true"
   }
 }
 
@@ -24,7 +24,7 @@ resource "kubernetes_config_map" "draft-api-config-map" {
   }
 
   data = {
-    ALLOW_HTML_IN_TITLE : "true"
+    ALLOW_HTML_IN_TITLE = "true"
   }
 }
 
@@ -34,7 +34,7 @@ resource "kubernetes_config_map" "editorial-frontend-config-map" {
   }
 
   data = {
-    H5PMETA_ENABLED : "true"
+    H5PMETA_ENABLED = "true"
   }
 }
 
@@ -44,6 +44,6 @@ resource "kubernetes_config_map" "ndla-frontend-config-map" {
   }
 
   data = {
-    FEIDE_ENABLED : "true"
+    FEIDE_ENABLED = "true"
   }
 }
