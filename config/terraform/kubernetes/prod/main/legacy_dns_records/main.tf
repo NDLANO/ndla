@@ -102,6 +102,30 @@ resource "aws_route53_record" "k1-_domainkey-ndla-no-CNAME" {
   records = ["dkim.mcsv.net."]
 }
 
+resource "aws_route53_record" "k2-_domainkey-ndla-no-CNAME" {
+  zone_id = var.tld_zone_id
+  name    = "k2._domainkey.ndla.no."
+  type    = "CNAME"
+  ttl     = "3600"
+  records = ["dkim2.mcsv.net"]
+}
+
+resource "aws_route53_record" "k3-_domainkey-ndla-no-CNAME" {
+  zone_id = var.tld_zone_id
+  name    = "k3._domainkey.ndla.no."
+  type    = "CNAME"
+  ttl     = "3600"
+  records = ["dkim3.mcsv.net"]
+}
+
+resource "aws_route53_record" "_dmarc-TXT" {
+  zone_id = var.tld_zone_id
+  name    = "_dmarc"
+  type    = "TXT"
+  ttl     = "3600"
+  records = ["v=DMARC1; p=none;"]
+}
+
 resource "aws_route53_record" "www-ndla-no-CNAME" {
   zone_id = var.tld_zone_id
   name    = "www.ndla.no."
