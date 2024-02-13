@@ -1,0 +1,71 @@
+name: Update helm chart version airbyte
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 0 * * 1"
+
+jobs:
+  update-docker-tag:
+    runs-on: ubuntu-latest
+
+    env:
+      TERRAFORM_FILE: "config/terraform/kubernetes/kubernetes/matomo/airbyte-helm-chart-version.txt"
+      CHART_NAME: "airbyte"
+      CHART_REPO_URL: "https://airbytehq.github.io/helm-charts"
+      GH_TOKEN: ${{ secrets.CI_GITHUB_TOKEN }}
+
+    steps:
+      - name: Check Out Repository
+        uses: actions/checkout@v3
+
+      - name: Install jq & yq
+        run: |
+          sudo apt-get install jq
+          sudo pip install yq
+
+      - name: Retrieve Current Tag
+        id: current-tag
+        run: |
+          CURRENT_TAG=$(cat ${{ env.TERRAFORM_FILE }})
+          echo "CURRENT_TAG=$CURRENT_TAG" >> $GITHUB_ENV
+
+      - name: Retrieve latest helm chart version
+        run: |
+          helm repo add airbyte https://airbytehq.github.io/helm-charts
+          helm repo update
+          LATEST_TAG=$(helm show chart airbyte/airbyte | yq .version)
+          echo "LATEST_TAG -> $LATEST_TAG"
+          echo "LATEST_TAG=$LATEST_TAG" >> $GITHUB_ENV
+
+      - name: Update the tag
+        run: echo $LATEST_TAG > $TERRAFORM_FILE
+
+      - name: Check for Existing Pull Request
+        id: check-pr
+        run: |
+          PR_EXIST=$(gh pr list --head "update-docker-image-${{ env.IMAGE_NAME }}-${{ env.LATEST_TAG }}" --json number --jq ". | length")
+          echo "PR_EXIST=$PR_EXIST" >> $GITHUB_ENV
+
+      - name: Fetch release notes
+        id: get-release
+        run: |
+          {
+            echo 'JSON_PAYLOAD<<EOF'
+            gh api \
+            -H "Accept: application/vnd.github+json" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "${{ env.RELEASE_NOTE_URL}}/$(echo "${{ env.LATEST_TAG }}" | sed 's/version-//')" | jq -r ".body"
+            echo EOF
+          } >> $GITHUB_ENV
+
+      - name: Create New Pull Request
+        if: env.PR_EXIST == '0' && env.CURRENT_TAG != env.LATEST_TAG
+        run: |
+          git config --global user.name 'github-action'
+          git config --global user.email ${{ secrets.KNOWIT_EMAIL }}
+          PR_BRANCH="update-docker-image-${{ env.CHART_NAME }}-${{ env.LATEST_TAG }}"
+          git checkout -b $PR_BRANCH
+          git commit -am "Update helm chart version for $CHART_NAME to $LATEST_TAG"
+          git push origin $PR_BRANCH
+          gh pr create --title "Update helm chart version for $CHART_NAME to $LATEST_TAG" --body "${{ env.JSON_PAYLOAD }}" --head $PR_BRANCH --base master

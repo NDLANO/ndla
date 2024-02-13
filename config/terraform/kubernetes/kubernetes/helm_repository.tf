@@ -42,7 +42,10 @@ locals {
 
     metrics-server = {
       url = "https://kubernetes-sigs.github.io/metrics-server/"
+    }
 
+    airbyte = {
+      url = "https://airbytehq.github.io/helm-charts"
     }
   }
 }

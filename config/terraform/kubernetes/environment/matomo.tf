@@ -64,3 +64,16 @@ resource "aws_route53_record" "metabase" {
     evaluate_target_health = true
   }
 }
+
+resource "aws_route53_record" "airbyte" {
+  count   = local.create_dns_records && var.enable_nodebb ? 1 : 0
+  zone_id = var.env_name == "prod" ? local.env_ndla_no_zone_id : aws_route53_zone.env-ndla-no[count.index].id
+  name    = "airbyte"
+  type    = "A"
+
+  alias {
+    name                   = var.ingress_domain_name
+    zone_id                = local.elb_route_53_zone_ids[local.aws_region]
+    evaluate_target_health = true
+  }
+}
