@@ -1,5 +1,5 @@
 locals {
-  airbyte_chart_version = "0.53.31"
+  airbyte_chart_version = trimspace(file("${path.module}/airbyte-helm-chart-version.txt"))
 }
 
 resource "helm_release" "airbyte" {
