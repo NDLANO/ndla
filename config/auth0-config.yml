@@ -889,17 +889,17 @@ clients:
     jwt_alg: RS256
     token_endpoint_auth_method: client_secret_post
     grant_types:
-      - 'authorization_code'
-      - 'implicit'
-      - 'refresh_token'
-      - 'client_credentials'
+      - "authorization_code"
+      - "implicit"
+      - "refresh_token"
+      - "client_credentials"
     callbacks:
       test:
-        - 'https://edndla.zendesk.com/access/saml'
+        - "https://edndla.zendesk.com/access/saml"
       staging:
-        - 'https://edndla.zendesk.com/access/saml'
+        - "https://edndla.zendesk.com/access/saml"
       prod:
-        - 'https://edndla.zendesk.com/access/saml'
+        - "https://edndla.zendesk.com/access/saml"
     addons:
       zendesk:
         accountName: edndla
@@ -1340,7 +1340,6 @@ personal_roles:
           - taxonomy:admin
           - taxonomy:write
       emails:
-        - ***REMOVED***
         - ***REMOVED***
         - ***REMOVED***
         - ***REMOVED***
