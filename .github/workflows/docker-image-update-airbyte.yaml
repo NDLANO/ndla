@@ -34,7 +34,7 @@ jobs:
         run: |
           helm repo add airbyte https://airbytehq.github.io/helm-charts
           helm repo update
-          LATEST_TAG=$(helm show chart airbyte/airbyte | yq .version)
+          LATEST_TAG=$(helm show chart airbyte/airbyte | yq -r .version)
           echo "LATEST_TAG -> $LATEST_TAG"
           echo "LATEST_TAG=$LATEST_TAG" >> $GITHUB_ENV
 
