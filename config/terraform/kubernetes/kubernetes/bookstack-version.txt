@@ -1,1 +1,1 @@
-version-v23.12.2
+version-v23.12.3
