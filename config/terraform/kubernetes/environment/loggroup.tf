@@ -7,6 +7,11 @@ resource "aws_cloudwatch_log_group" "learningpath_frontend_log_group" {
   retention_in_days = local.retention_in_days
 }
 
+resource "aws_cloudwatch_log_group" "listing_frontend_log_group" {
+  name              = "${var.env_name}-listing-frontend"
+  retention_in_days = local.retention_in_days
+}
+
 resource "aws_cloudwatch_log_group" "draft_api_log_group" {
   name              = "${var.env_name}-draft-api"
   retention_in_days = local.retention_in_days
@@ -134,6 +139,11 @@ resource "aws_cloudwatch_log_group" "concept_api_log_group" {
 
 resource "aws_cloudwatch_log_group" "myndla_api_log_group" {
   name              = "${var.env_name}-myndla-api"
+  retention_in_days = local.retention_in_days
+}
+
+resource "aws_cloudwatch_log_group" "nodebb_log_group" {
+  name              = "${var.env_name}-nodebb"
   retention_in_days = local.retention_in_days
 }
 
