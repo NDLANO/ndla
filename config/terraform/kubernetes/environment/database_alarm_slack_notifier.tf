@@ -6,7 +6,7 @@ module "database_alarm_slack_notifier" {
   description = "A function that relays RDS cloudwatch alarms to a slack channel"
   filepath    = "../../../scripts/cloudwatch_rds_alarm.zip"
   entry_point = "rds_alarm_service.lambda_handler"
-  runtime     = "python3.8"
+  runtime     = "python3.10"
 
   environment_vars = {
     SLACK_TOKEN      = replace(trimspace(file("${path.module}/knowit-slack-token.txt")), "\n", "")
