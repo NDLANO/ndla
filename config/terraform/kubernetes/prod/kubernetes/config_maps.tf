@@ -4,7 +4,7 @@ resource "kubernetes_config_map" "article-api-config-map" {
   }
 
   data = {
-    ALLOW_HTML_IN_TITLE = "false"
+    ALLOW_HTML_IN_TITLE = "true"
   }
 }
 
@@ -14,7 +14,7 @@ resource "kubernetes_config_map" "concept-api-config-map" {
   }
 
   data = {
-    ALLOW_HTML = "false"
+    ALLOW_HTML = "true"
   }
 }
 
@@ -24,7 +24,7 @@ resource "kubernetes_config_map" "draft-api-config-map" {
   }
 
   data = {
-    ALLOW_HTML_IN_TITLE = "false"
+    ALLOW_HTML_IN_TITLE = "true"
   }
 }
 
