@@ -4,8 +4,8 @@ module "search-api-multi-elasticsearch" {
   component_name          = "search-api"
   elasticsearch_namespace = kubernetes_namespace.elasticsearch-ns.metadata.0.name
   helm_repo_name          = local.helm_repositories.elastic.url
-
-  data_node_count = 5
+  storage_size            = "5Gi"
+  data_node_count         = 5
 
   eck_status   = var.crd_applied
   point_to_new = var.new_elasticsearch

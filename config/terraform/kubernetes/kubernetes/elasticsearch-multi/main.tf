@@ -13,10 +13,10 @@ locals {
   elasticsearch_image = "${local.image}:${local.version}"
   cluster_name        = "eck-${var.component_name}-${var.env_name}"
   endpoint            = "${local.cluster_name}-es-client.${var.elasticsearch_namespace}.svc.cluster.local:9200"
-
-  master_count = 3
-  client_count = 2
-  data_count   = var.data_node_count
+  storage             = var.storage_size
+  master_count        = 3
+  client_count        = 2
+  data_count          = var.data_node_count
 
   init_container_spec = {
     initContainers = [
@@ -72,7 +72,7 @@ locals {
           accessModes = ["ReadWriteOnce"]
           resources = {
             requests = {
-              storage = "3Gi"
+              storage = local.storage
             }
           }
           storageClassName = "gp3-elasticsearch-sc"

@@ -38,3 +38,8 @@ variable "eck_status" {
   description = "Are the elasticsearch resources required installed"
   type        = bool
 }
+
+variable "storage_size" {
+  description = "Size of the storage for the elasticsearch data nodes"
+  default     = "3Gi"
+}
