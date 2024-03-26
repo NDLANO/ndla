@@ -153,8 +153,8 @@ def _fetch_and_load_all_components():
 def _deploy_to_local(component_info):
     if component_info.is_full_deployment():
         env_vars = _fetch_and_load_all_components()
-        run_local("docker-compose -f {} stop".format(component_info.all_compose_file), env_vars)
-        if run_local("docker-compose -f {} up -d".format(component_info.all_compose_file), env_vars):
+        run_local("docker compose -f {} stop".format(component_info.all_compose_file), env_vars)
+        if run_local("docker compose -f {} up -d".format(component_info.all_compose_file), env_vars):
             milestone_message("Successfully deployed all components")
         return
 
@@ -167,13 +167,13 @@ def _deploy_to_local(component_info):
         env_vars = {}
 
     run_local(
-        "docker-compose -f {} stop {}".format(
+        "docker compose -f {} stop {}".format(
             component_info.all_compose_file,
             component_info.component_name
         ), env_vars
     )
     up_return_code = run_local(
-        "docker-compose -f {} up -d --no-deps {}".format(
+        "docker compose -f {} up -d --no-deps {}".format(
             component_info.all_compose_file,
             component_info.component_name
         ), env_vars

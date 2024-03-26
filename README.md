@@ -50,7 +50,7 @@ Setup docker:
    You can point the windows-cli to the WSL virtual machine with the `DOCKER_HOST` environment variable if you need it to work.
 </details>
 
-And docker-compose (Only required for deploying natively):
+And docker compose (Only required for deploying natively):
 https://docs.docker.com/compose/install/
 
 #### Setup
