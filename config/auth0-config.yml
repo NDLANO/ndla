@@ -548,19 +548,6 @@ clients:
             - taxonomy:admin
             - taxonomy:write
 
-  frontpage-import-validation:
-    name: frontpage-import-validation
-    description: Client used for validation import schemas in frontpage-import-validation
-    app_type: non_interactive
-    token_endpoint_auth_method: client_secret_post
-    jwt_lifetime_seconds: 1800
-    jwt_alg: HS256
-    grant_types:
-      - client_credentials
-    grants:
-      test:
-        - grant_api: ndla_system
-
   article-publish:
     name: article-publish
     description: Client for publishing articles from draft-api to article-api
@@ -637,35 +624,6 @@ clients:
             - read:users
             - read:user_idp_tokens
 
-  learningpath-api:
-    name: learningpath-api
-    description: Client for learningpath-api used during V11 migration.
-    app_type: non_interactive
-    token_endpoint_auth_method: client_secret_post
-    jwt_lifetime_seconds: 1800
-    jwt_alg: HS256
-    grant_types:
-      - client_credentials
-    grants:
-      prod:
-        - grant_api: ndla_system
-        - grant_api: https://ndla.eu.auth0.com/api/v2/
-          scope:
-            - read:users
-            - read:user_idp_tokens
-      staging:
-        - grant_api: ndla_system
-        - grant_api: https://ndla-staging.eu.auth0.com/api/v2/
-          scope:
-            - read:users
-            - read:user_idp_tokens
-      test:
-        - grant_api: ndla_system
-        - grant_api: https://ndla-test.eu.auth0.com/api/v2/
-          scope:
-            - read:users
-            - read:user_idp_tokens
-
   learningpath-frontend:
     name: learningpath-frontend
     description: Client for learningpath-frontend without personal auth
@@ -694,49 +652,6 @@ clients:
           scope:
             - read:users
             - read:user_idp_tokens
-
-  listing-frontend:
-    name: listing-frontend
-    description: Client for listing-frontend
-    app_type: non_interactive
-    token_endpoint_auth_method: client_secret_post
-    jwt_lifetime_seconds: 1800
-    jwt_alg: HS256
-    grant_types:
-      - client_credentials
-    grants:
-      prod:
-        - grant_api: ndla_system
-      staging:
-        - grant_api: ndla_system
-      test:
-        - grant_api: ndla_system
-
-  bouvet:
-    name: bouvet
-    description: Client for Bouvet
-    app_type: non_interactive
-    token_endpoint_auth_method: client_secret_post
-    jwt_lifetime_seconds: 1800
-    jwt_alg: HS256
-    grant_types:
-      - client_credentials
-    grants:
-      prod:
-        - grant_api: ndla_system
-          scope:
-            - taxonomy:write
-            - taxonomy:admin
-      staging:
-        - grant_api: ndla_system
-          scope:
-            - taxonomy:write
-            - taxonomy:admin
-      test:
-        - grant_api: ndla_system
-          scope:
-            - taxonomy:write
-            - taxonomy:admin
 
   open-public-test:
     name: open-public-test
@@ -771,23 +686,6 @@ clients:
       - https://*.ndla.sh
       - https://designmanual.ndla.no
 
-  ndla-frontend:
-    name: ndla-frontend
-    description: Client for ndla-frontend without personal auth
-    app_type: non_interactive
-    token_endpoint_auth_method: client_secret_post
-    jwt_lifetime_seconds: 1800
-    jwt_alg: HS256
-    grant_types:
-      - client_credentials
-    grants:
-      prod:
-        - grant_api: ndla_system
-      staging:
-        - grant_api: ndla_system
-      test:
-        - grant_api: ndla_system
-
   now.sh:
     name: now.sh
     description: Client for deployments to now.sh
@@ -803,33 +701,6 @@ clients:
     allowed_cors_origins:
       - https://*.ndla.sh
 
-  keytech:
-    name: keytech
-    description: Client for Keytech.
-    app_type: non_interactive
-    token_endpoint_auth_method: client_secret_post
-    jwt_lifetime_seconds: 1800
-    jwt_alg: HS256
-    grant_types:
-      - client_credentials
-    grants:
-      staging:
-        - grant_api: ndla_system
-          scope:
-            - audio:write
-            - drafts:admin
-            - drafts:publish
-            - drafts:write
-            - images:write
-      test:
-        - grant_api: ndla_system
-          scope:
-            - audio:write
-            - drafts:admin
-            - drafts:publish
-            - drafts:write
-            - images:write
-
   tv2:
     name: tv2
     description: Client for TV2 Skole.
@@ -842,29 +713,6 @@ clients:
     grants:
       prod:
         - grant_api: ndla_system
-
-  capgemini:
-    name: capgemini
-    description: Client for CapGemini.
-    app_type: non_interactive
-    token_endpoint_auth_method: client_secret_post
-    jwt_lifetime_seconds: 36000
-    jwt_alg: HS256
-    grant_types:
-      - client_credentials
-    grants:
-      prod:
-        - grant_api: ndla_system
-          scope:
-            - concept:write
-      staging:
-        - grant_api: ndla_system
-          scope:
-            - concept:write
-      test:
-        - grant_api: ndla_system
-          scope:
-            - concept:write
 
   cerpus:
     name: cerpus
