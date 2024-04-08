@@ -30,7 +30,7 @@ class Archive(Command):
             code = res.status_code
             if code == 400:
                 # Validation error try with lax validation
-                res = self.draft_cli.publish_article(id_to_archive)
+                res = self.draft_cli.archive_article(id_to_archive)
                 code = res.status_code
             if code not in range(200, 300):
                 warning_message(f"Got status-code: '{code}' when archiving {id_to_archive}: ({res.text})...")
