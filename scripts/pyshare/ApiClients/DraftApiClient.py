@@ -42,4 +42,11 @@ class DraftApiClient(ApiClientBase):
         return self.post("/draft-api/v1/drafts/", data=article)
 
     def publish_article(self, article_id, import_publish=True):
-        return self.put(f"/draft-api/v1/drafts/{article_id}/status/PUBLISHED", data={}, params={"import_publish": import_publish})
+        return self.update_article_status(article_id, "PUBLISHED", import_publish)
+
+    def archive_article(self, article_id, import_publish=True):
+        return self.update_article_status(article_id, "ARCHIVED", import_publish)
+    
+    def update_article_status(self, article_id, status, import_publish=True):
+        return self.put(f"/draft-api/v1/drafts/{article_id}/status/{status}", data={}, params={"import_publish": import_publish})
+

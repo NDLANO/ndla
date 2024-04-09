@@ -8,6 +8,7 @@ from .Articles.unpublished_field import UnpublishedField
 from .Articles.partialpublish import PartialPublish
 from .Articles.publish import Publish
 from .Articles.cleancache import CleanCache
+from .Articles.archive import Archive
 
 from .command import Command
 
@@ -20,7 +21,8 @@ class Articles(Command):
         "unpublishedfield": UnpublishedField,
         "partialpublish": PartialPublish,
         "publish": Publish,
-        "cleancache": CleanCache
+        "cleancache": CleanCache,
+        "archive": Archive
     }
 
     def start(self):
