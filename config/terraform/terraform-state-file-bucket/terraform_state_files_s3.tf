@@ -28,7 +28,7 @@ resource "aws_s3_bucket" "terraform_state_files" {
 }
 POLICY
 
-  tags {
+  tags = {
     Customer = "NDLA"
     Name     = "terraform-state-files.ndla"
   }
