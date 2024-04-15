@@ -9,6 +9,9 @@ resource "helm_release" "kube-prometheus-stack" {
   chart      = "kube-prometheus-stack"
   name       = "monitoring-stack"
   repository = local.helm_repositories.prometheus_community.url
-  version    = "42.1.0"
+  version    = "58.0.0"
   namespace  = kubernetes_namespace.monitoring-namespace.metadata.0.name
+  values = [
+    file("${path.module}/prometheus-values.yaml")
+  ]
 }

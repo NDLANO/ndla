@@ -1,0 +1,12 @@
+prometheus:
+  additionalServiceMonitors:
+    - name: "ndla-service-monitor"
+      selector:
+        matchLabels:
+          prometheus-enabled: "true"
+      namespaceSelector:
+        matchNames:
+          - "default"
+      endpoints:
+        - port: http
+          interval: 15s
