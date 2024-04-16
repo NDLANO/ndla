@@ -10,6 +10,9 @@ module "kubernetes" {
   enable_bookstack  = true
   enable_matomo     = true
   new_elasticsearch = var.new_elasticsearch
+
+  old_ingress_chart  = false
+  disable_tf_ingress = false
 }
 
 resource "helm_release" "ndla-chart-museum" {

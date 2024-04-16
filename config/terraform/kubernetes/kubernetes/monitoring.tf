@@ -14,6 +14,11 @@ resource "helm_release" "kube-prometheus-stack" {
   values = [
     file("${path.module}/monitoring-config/prometheus-values.yaml")
   ]
+
+  set {
+    name  = "adminPassword"
+    value = local.grafana_password
+  }
 }
 
 resource "kubernetes_config_map" "prometheus-rules" {
