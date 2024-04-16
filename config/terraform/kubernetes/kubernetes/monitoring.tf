@@ -12,6 +12,19 @@ resource "helm_release" "kube-prometheus-stack" {
   version    = "58.0.0"
   namespace  = kubernetes_namespace.monitoring-namespace.metadata.0.name
   values = [
-    file("${path.module}/prometheus-values.yaml")
+    file("${path.module}/monitoring-config/prometheus-values.yaml")
   ]
+}
+
+resource "kubernetes_config_map" "prometheus-rules" {
+  metadata {
+    name      = "grafana-dashboard"
+    namespace = kubernetes_namespace.monitoring-namespace.metadata.0.name
+    labels = {
+      grafana_dashboard = "1"
+    }
+  }
+  data = {
+    "new-dashboard.json" = file("${path.module}/monitoring-config/grafana-dashboard.json")
+  }
 }
