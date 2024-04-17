@@ -1,5 +1,16 @@
 prometheus:
   additionalServiceMonitors:
+    - name: "ndla-taxonomy-service-monitor"
+      selector:
+        matchLabels:
+          component: "taxonomy-api"
+      namespaceSelector:
+        matchNames:
+          - "default"
+      endpoints:
+        - targetPort: management
+          interval: 15s
+
     - name: "ndla-service-monitor"
       selector:
         matchLabels:
