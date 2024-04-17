@@ -8,7 +8,8 @@ prometheus:
         matchNames:
           - "default"
       endpoints:
-        - targetPort: management
+        - port: management
+          path: /actuator/prometheus
           interval: 15s
 
     - name: "ndla-service-monitor"
