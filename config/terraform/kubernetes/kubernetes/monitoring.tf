@@ -16,7 +16,7 @@ resource "helm_release" "kube-prometheus-stack" {
   ]
 
   set {
-    name  = "adminPassword"
+    name  = "grafana.adminPassword"
     value = local.grafana_password
   }
 }
