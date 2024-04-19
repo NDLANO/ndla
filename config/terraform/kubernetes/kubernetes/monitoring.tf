@@ -21,15 +21,16 @@ resource "helm_release" "kube-prometheus-stack" {
   }
 }
 
-resource "kubernetes_config_map" "prometheus-rules" {
+resource "kubernetes_config_map" "grafana-dashboards" {
+  for_each = fileset("${path.module}/monitoring-config/dashboards", "*.json")
   metadata {
-    name      = "grafana-dashboard"
+    name      = each.value
     namespace = kubernetes_namespace.monitoring-namespace.metadata.0.name
     labels = {
       grafana_dashboard = "1"
     }
   }
   data = {
-    "new-dashboard.json" = file("${path.module}/monitoring-config/grafana-dashboard.json")
+    (each.value) = file("${path.module}/monitoring-config/dashboards/${each.value}")
   }
 }
