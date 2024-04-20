@@ -9,7 +9,4 @@ module "kubernetes" {
   enable_bookstack  = false
   enable_matomo     = false
   new_elasticsearch = var.new_elasticsearch
-
-  old_ingress_chart  = false
-  disable_tf_ingress = false
 }

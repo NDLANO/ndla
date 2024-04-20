@@ -1,5 +1,5 @@
 resource "kubernetes_ingress_v1" "airbyte-ingress" {
-  count = local.disable_tf_ingress ? 0 : 1
+  count = 1
   metadata {
     name = "airbyte-ndla-ingress-ndla-ingress-nginx"
     annotations = {

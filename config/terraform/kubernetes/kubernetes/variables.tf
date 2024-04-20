@@ -45,11 +45,3 @@ variable "enable_bookstack_cronjob" {
   type        = bool
   default     = false
 }
-
-variable "disable_tf_ingress" {
-  type = bool
-}
-
-variable "old_ingress_chart" {
-  type = bool
-}

@@ -120,13 +120,10 @@ resource "helm_release" "ingress" {
     helm_release.cert-manager
   ]
 
-  chart               = local.old_ingress_chart ? "ndla-ingress" : "${path.module}/../../../charts/ndla-ingress"
-  name                = "ndla-ingress-nginx"
-  repository          = local.old_ingress_chart ? local.helm_repositories.ndla-charts.url : null
-  repository_username = local.old_ingress_chart ? local.helm_repositories.ndla-charts.username : null
-  repository_password = local.old_ingress_chart ? local.helm_repositories.ndla-charts.password : null
+  chart = "${path.module}/../../../charts/ndla-ingress"
+  name  = "ndla-ingress-nginx"
 
-  version = local.old_ingress_chart ? "0.0.74" : "1.1.1"
+  version = "1.1.1"
 
   set {
     name  = "env"
@@ -252,6 +249,6 @@ locals {
 }
 
 resource "kubectl_manifest" "shared-certificate" {
-  count     = local.disable_tf_ingress ? 0 : 1
+  count     = 1
   yaml_body = yamlencode(local.certificate)
 }

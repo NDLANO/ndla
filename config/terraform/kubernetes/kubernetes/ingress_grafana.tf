@@ -20,12 +20,12 @@ locals {
 }
 
 resource "kubectl_manifest" "grafana-certificate" {
-  count     = local.disable_tf_ingress ? 0 : 1
+  count     = 1
   yaml_body = yamlencode(local.grafana_certificate)
 }
 
 resource "kubernetes_ingress_v1" "grafana-ingress" {
-  count = local.disable_tf_ingress ? 0 : 1
+  count = 1
   metadata {
     name      = "grafana-ingress"
     namespace = kubernetes_namespace.monitoring-namespace.metadata.0.name

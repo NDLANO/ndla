@@ -33,14 +33,10 @@ locals {
     var.env_name == "prod" ? local.host_helpers.ff_stier_for_redirect : null,
     var.env_name == "prod" ? local.host_helpers.ff_liste_for_redirect : null,
   ])
-
-  // TODO: Slett disse variablene når migreringen er gjort i alle miljøer
-  disable_tf_ingress = var.disable_tf_ingress
-  old_ingress_chart  = var.old_ingress_chart
 }
 
 resource "kubernetes_ingress_v1" "main-ingress" {
-  count = local.disable_tf_ingress ? 0 : 1
+  count = 1
   metadata {
     name = "ndla-ingress-ndla-ingress-nginx"
     annotations = {
