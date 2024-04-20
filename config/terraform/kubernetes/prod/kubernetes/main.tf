@@ -27,6 +27,6 @@ module "kubernetes" {
   enable_nodebb    = true
   enable_bookstack = true
 
-  old_ingress_chart  = true
-  disable_tf_ingress = true
+  old_ingress_chart  = false
+  disable_tf_ingress = false
 }
