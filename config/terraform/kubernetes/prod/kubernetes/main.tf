@@ -26,7 +26,4 @@ module "kubernetes" {
   enable_matomo    = true
   enable_nodebb    = true
   enable_bookstack = true
-
-  old_ingress_chart  = false
-  disable_tf_ingress = false
 }
