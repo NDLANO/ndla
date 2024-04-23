@@ -32,3 +32,9 @@ prometheus:
       endpoints:
         - port: http
           interval: 15s
+
+grafana:
+  persistence:
+    enabled: true
+    size: 20Gi
+    storageClassName: "gp3"
