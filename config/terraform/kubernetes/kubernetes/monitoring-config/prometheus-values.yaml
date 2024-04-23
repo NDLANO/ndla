@@ -1,4 +1,14 @@
 prometheus:
+  prometheusSpec:
+    retention: 90d
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: "gp3"
+          resources:
+            requests:
+              storage: 100Gi
+
   additionalServiceMonitors:
     - name: "ndla-taxonomy-service-monitor"
       selector:
