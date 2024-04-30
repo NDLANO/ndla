@@ -80,17 +80,17 @@
         "overrides": []
       },
       "gridPos": {
-        "h": 8,
-        "w": 6,
+        "h": 10,
+        "w": 12,
         "x": 0,
         "y": 0
       },
-      "id": 9,
+      "id": 3,
       "options": {
         "legend": {
           "calcs": [],
-          "displayMode": "list",
-          "placement": "bottom",
+          "displayMode": "table",
+          "placement": "right",
           "showLegend": true
         },
         "tooltip": {
@@ -98,6 +98,7 @@
           "sort": "desc"
         }
       },
+      "pluginVersion": "10.4.0",
       "targets": [
         {
           "datasource": {
@@ -105,114 +106,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "exemplar": false,
-          "expr": "floor(sum(increase(tapir_request_total{path!=\"/health\",status!=\"2xx\"}[$interval])) by(service,status))",
-          "format": "time_series",
-          "instant": false,
-          "interval": "",
-          "legendFormat": "__auto",
-          "range": true,
-          "refId": "A"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "editorMode": "code",
-          "expr": "floor(sum(increase(http_server_requests_seconds_count{uri!~\"/actuator/.*\",status!~\"2\\\\d+\"}[$interval])) by(service,status))",
-          "hide": false,
-          "instant": false,
-          "legendFormat": "__auto",
-          "range": true,
-          "refId": "B"
-        }
-      ],
-      "title": "Errors by service",
-      "type": "timeseries"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "axisBorderShow": false,
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisLabel": "",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "drawStyle": "line",
-            "fillOpacity": 0,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "pointSize": 5,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "auto",
-            "spanNulls": true,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 6,
-        "x": 6,
-        "y": 0
-      },
-      "id": 8,
-      "options": {
-        "legend": {
-          "calcs": [],
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": false
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "editorMode": "code",
-          "expr": "floor(sum(increase(tapir_request_total{path!=\"/health\",status!=\"2xx\"}[$interval])) by(service,status,path))",
+          "expr": "sum(irate(tapir_request_total[1m])) by(service) / 60",
           "instant": false,
           "legendFormat": "__auto",
           "range": true,
@@ -224,7 +118,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "floor(sum(increase(http_server_requests_seconds_count{uri!~\"/actuator/.*\",status!~\"2\\\\d+\"}[$interval])) by(service,status,uri))",
+          "expr": "sum(irate(http_server_requests_seconds_count[1m])) by(service) / 60",
           "hide": false,
           "instant": false,
           "legendFormat": "__auto",
@@ -232,7 +126,7 @@
           "refId": "B"
         }
       ],
-      "title": "Errors by path",
+      "title": "Requests / second",
       "type": "timeseries"
     },
     {
@@ -296,7 +190,7 @@
         "overrides": []
       },
       "gridPos": {
-        "h": 8,
+        "h": 10,
         "w": 12,
         "x": 12,
         "y": 0
@@ -345,6 +239,110 @@
         }
       ],
       "title": "Average response time in seconds",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": true,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 10
+      },
+      "id": 10,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "floor(sum(increase(tapir_request_total{path!~\"/health.*\",status=\"5xx\"}[$interval])) by(service,status,path))",
+          "instant": false,
+          "legendFormat": "__auto",
+          "range": true,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "floor(sum(increase(http_server_requests_seconds_count{uri!~\"/actuator/.*\",status=~\"5\\\\d+\"}[$interval])) by(service,status,uri))",
+          "hide": false,
+          "instant": false,
+          "legendFormat": "__auto",
+          "range": true,
+          "refId": "B"
+        }
+      ],
+      "title": "5xx errors by path",
       "type": "timeseries"
     },
     {
@@ -408,10 +406,10 @@
         "overrides": []
       },
       "gridPos": {
-        "h": 8,
-        "w": 6,
-        "x": 0,
-        "y": 8
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 10
       },
       "id": 1,
       "options": {
@@ -434,7 +432,7 @@
           },
           "editorMode": "code",
           "exemplar": false,
-          "expr": "floor(sum(increase(tapir_request_total{path!=\"/health\",status=\"5xx\"}[$interval])) by(service,status))",
+          "expr": "floor(sum(increase(tapir_request_total{path!~\"/health.*\",status=\"5xx\"}[$interval])) by(service,status))",
           "format": "time_series",
           "instant": false,
           "interval": "",
@@ -515,12 +513,12 @@
         "overrides": []
       },
       "gridPos": {
-        "h": 8,
-        "w": 6,
-        "x": 6,
-        "y": 8
+        "h": 10,
+        "w": 12,
+        "x": 0,
+        "y": 19
       },
-      "id": 10,
+      "id": 8,
       "options": {
         "legend": {
           "calcs": [],
@@ -540,7 +538,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "floor(sum(increase(tapir_request_total{path!=\"/health\",status=\"5xx\"}[$interval])) by(service,status,path))",
+          "expr": "floor(sum(increase(tapir_request_total{path!~\"/health.*\",status!=\"2xx\"}[$interval])) by(service,status,path))",
           "instant": false,
           "legendFormat": "__auto",
           "range": true,
@@ -552,7 +550,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "floor(sum(increase(http_server_requests_seconds_count{uri!~\"/actuator/.*\",status=~\"5\\\\d+\"}[$interval])) by(service,status,uri))",
+          "expr": "floor(sum(increase(http_server_requests_seconds_count{uri!~\"/actuator/.*\",status!~\"2\\\\d+\"}[$interval])) by(service,status,uri))",
           "hide": false,
           "instant": false,
           "legendFormat": "__auto",
@@ -560,7 +558,7 @@
           "refId": "B"
         }
       ],
-      "title": "5xx errors by path",
+      "title": "Errors by path",
       "type": "timeseries"
     },
     {
@@ -571,7 +569,39 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "thresholds"
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
           },
           "mappings": [],
           "thresholds": {
@@ -582,46 +612,33 @@
                 "value": null
               },
               {
-                "color": "#EAB839",
-                "value": 20
-              },
-              {
-                "color": "dark-red",
-                "value": 50
+                "color": "red",
+                "value": 80
               }
             ]
-          },
-          "unit": "reqps"
+          }
         },
         "overrides": []
       },
       "gridPos": {
-        "h": 13,
-        "w": 24,
-        "x": 0,
-        "y": 16
+        "h": 10,
+        "w": 12,
+        "x": 12,
+        "y": 19
       },
-      "id": 3,
+      "id": 9,
       "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "center",
-        "orientation": "auto",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
         },
-        "showPercentChange": true,
-        "text": {
-          "titleSize": 15
-        },
-        "textMode": "auto",
-        "wideLayout": true
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
       },
-      "pluginVersion": "10.4.0",
       "targets": [
         {
           "datasource": {
@@ -629,8 +646,11 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "sum(irate(tapir_request_total[1m])) by(service) / 60",
+          "exemplar": false,
+          "expr": "floor(sum(increase(tapir_request_total{path!~\"/health.*\",status!=\"2xx\"}[$interval])) by(service,status))",
+          "format": "time_series",
           "instant": false,
+          "interval": "",
           "legendFormat": "__auto",
           "range": true,
           "refId": "A"
@@ -641,7 +661,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "sum(irate(http_server_requests_seconds_count[1m])) by(service) / 60",
+          "expr": "floor(sum(increase(http_server_requests_seconds_count{uri!~\"/actuator/.*\",status!~\"2\\\\d+\"}[$interval])) by(service,status))",
           "hide": false,
           "instant": false,
           "legendFormat": "__auto",
@@ -649,8 +669,8 @@
           "refId": "B"
         }
       ],
-      "title": "Requests / second",
-      "type": "stat"
+      "title": "Errors by service",
+      "type": "timeseries"
     }
   ],
   "refresh": "10s",
@@ -735,13 +755,13 @@
     ]
   },
   "time": {
-    "from": "now-30m",
+    "from": "now-3h",
     "to": "now"
   },
   "timepicker": {},
   "timezone": "browser",
   "title": "Dashboard",
   "uid": "bditr094ah5hca",
-  "version": 2,
+  "version": 3,
   "weekStart": ""
 }
