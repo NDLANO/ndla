@@ -41,13 +41,13 @@ resource "kubernetes_deployment" "konga" {
           }
 
           env {
-            name = "KONGA_SEED_KONG_NODE_DATA_SOURCE_FILE"
+            name  = "KONGA_SEED_KONG_NODE_DATA_SOURCE_FILE"
             value = "/etc/config/konga_seed_config_data.data"
           }
           volume_mount {
-            name        = "konga-config-data"
-            mount_path  = "/etc/config"
-            read_only   = true
+            name       = "konga-config-data"
+            mount_path = "/etc/config"
+            read_only  = true
           }
         }
 
@@ -56,7 +56,7 @@ resource "kubernetes_deployment" "konga" {
           config_map {
             name = kubernetes_config_map.konga_config_data.metadata[0].name
           }
-        } 
+        }
       }
     }
   }
@@ -80,7 +80,7 @@ resource "kubernetes_service" "konga" {
     type = "ClusterIP"
   }
 }
- 
+
 resource "kubernetes_config_map" "konga_config_data" {
   metadata {
     name = "konga-config-data"
