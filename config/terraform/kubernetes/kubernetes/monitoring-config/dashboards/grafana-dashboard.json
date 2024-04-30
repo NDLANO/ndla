@@ -217,7 +217,7 @@
           },
           "editorMode": "code",
           "exemplar": false,
-          "expr": "  sum(rate(tapir_request_duration_seconds_sum{path!=\"/health\"}[$interval])) by(service) \n  / \n  sum(rate(tapir_request_duration_seconds_count{path!=\"/health\"}[$interval])) by(service)",
+          "expr": "  sum(rate(tapir_request_duration_seconds_sum{path!~\"/health.*\"}[$interval])) by(service) \n  / \n  sum(rate(tapir_request_duration_seconds_count{path!~\"/health.*\"}[$interval])) by(service)",
           "instant": false,
           "interval": "",
           "legendFormat": "__auto",
@@ -762,6 +762,6 @@
   "timezone": "browser",
   "title": "Dashboard",
   "uid": "bditr094ah5hca",
-  "version": 3,
+  "version": 4,
   "weekStart": ""
 }
