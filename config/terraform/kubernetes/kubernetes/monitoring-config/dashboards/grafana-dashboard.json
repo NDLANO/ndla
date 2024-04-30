@@ -325,7 +325,7 @@
           "exemplar": false,
           "expr": "  sum(rate(tapir_request_duration_seconds_sum{path!=\"/health\"}[$interval])) by(service) \n  / \n  sum(rate(tapir_request_duration_seconds_count{path!=\"/health\"}[$interval])) by(service)",
           "instant": false,
-          "interval": "300",
+          "interval": "",
           "legendFormat": "__auto",
           "range": true,
           "refId": "A"
@@ -735,13 +735,13 @@
     ]
   },
   "time": {
-    "from": "now-1h",
+    "from": "now-30m",
     "to": "now"
   },
   "timepicker": {},
   "timezone": "browser",
   "title": "Dashboard",
   "uid": "bditr094ah5hca",
-  "version": 1,
+  "version": 2,
   "weekStart": ""
 }
