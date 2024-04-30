@@ -83,6 +83,25 @@ def migrate(args):
             error_message('Could not migrate api-gateway correctly. Aborting...')
             raise
 
+def kong(args):
+    env_name = args.env
+
+    cli = Pods(env_name)
+    pods = cli.get()
+    try:
+        pods = [x for x in pods if "konga" in x["name"]]
+        local_port = 13338
+        tunnel_process = cli.port_forward(local_port, pods[0].get('name'), 1337)
+        print(
+            "Open browser at address http://{}:{}/#!/connections to view konga dashboard.".format("localhost", local_port))
+        print("Use ctrl-c to disconnect tunnel.")
+        try:
+            tunnel_process.wait()
+        except KeyboardInterrupt:
+            print("Closed tunnel...")
+    except:
+        error_message('Could not connect to kong admin api. Aborting...')
+        raise
 
 class Gateway(Command):
     available_commands = {
@@ -90,7 +109,8 @@ class Gateway(Command):
         'consumers': consumers,
         'print_config': print_config,
         'configure': configure,
-        'migrate': migrate
+        'migrate': migrate,
+        'kong': kong
     }
 
     def start(self):
