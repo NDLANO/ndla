@@ -33,3 +33,76 @@ resource "aws_iam_policy" "k8s_worker_policy" {
 POLICY
 
 }
+
+resource "aws_iam_policy" "grafana-policy" {
+  name = "grafana-permissions-${var.env_name}"
+
+  // Policy from here: https://grafana.com/docs/grafana/latest/datasources/aws-cloudwatch/
+  policy = <<POLICY
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "AllowReadingMetricsFromCloudWatch",
+      "Effect": "Allow",
+      "Action": [
+        "cloudwatch:DescribeAlarmsForMetric",
+        "cloudwatch:DescribeAlarmHistory",
+        "cloudwatch:DescribeAlarms",
+        "cloudwatch:ListMetrics",
+        "cloudwatch:GetMetricData",
+        "cloudwatch:GetInsightRuleReport"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "AllowReadingLogsFromCloudWatch",
+      "Effect": "Allow",
+      "Action": [
+        "logs:DescribeLogGroups",
+        "logs:GetLogGroupFields",
+        "logs:StartQuery",
+        "logs:StopQuery",
+        "logs:GetQueryResults",
+        "logs:GetLogEvents"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "AllowReadingTagsInstancesRegionsFromEC2",
+      "Effect": "Allow",
+      "Action": ["ec2:DescribeTags", "ec2:DescribeInstances", "ec2:DescribeRegions"],
+      "Resource": "*"
+    },
+    {
+      "Sid": "AllowReadingResourcesForTags",
+      "Effect": "Allow",
+      "Action": "tag:GetResources",
+      "Resource": "*"
+    }
+  ]
+}
+POLICY
+
+}
+
+resource "aws_iam_user" "grafana-user" {
+  name = "grafana-${var.env_name}"
+}
+
+resource "aws_iam_user_policy_attachment" "grafana-attach" {
+  user       = aws_iam_user.grafana-user.name
+  policy_arn = aws_iam_policy.grafana-policy.arn
+}
+
+resource "aws_iam_access_key" "grafana-credentials" {
+  user = aws_iam_user.grafana-user.name
+}
+
+output "grafana-user" {
+  value = {
+    name = aws_iam_user.grafana-user.name
+    access_key_id = aws_iam_access_key.grafana-credentials.id
+    access_key_secret = aws_iam_access_key.grafana-credentials.secret
+  }
+}

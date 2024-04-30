@@ -33,3 +33,7 @@ output "nodebb-data" {
 output "nodebb-url" {
   value = module.prod.nodebb-url
 }
+output "grafana-user" {
+  sensitive = true
+  value = module.prod.grafana-user
+}
