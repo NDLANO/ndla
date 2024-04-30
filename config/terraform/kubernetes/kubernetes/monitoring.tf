@@ -21,6 +21,33 @@ resource "helm_release" "kube-prometheus-stack" {
   }
 }
 
+resource "kubernetes_secret" "grafana-datasources" {
+
+  metadata {
+    name      = "grafana-datasources"
+    namespace = kubernetes_namespace.monitoring-namespace.metadata.0.name
+    labels = {
+      grafana_datasource = "1"
+    }
+  }
+
+  data = {
+    "datasources.yaml" = <<EOF
+apiVersion: 1
+
+datasources:
+  - name: CloudWatch
+    type: cloudwatch
+    jsonData:
+      authType: keys
+      defaultRegion: eu-west-1
+    secureJsonData:
+      accessKey: '${data.terraform_remote_state.environment.outputs.grafana-user.access_key_id}'
+      secretKey: '${data.terraform_remote_state.environment.outputs.grafana-user.access_key_secret}'
+EOF
+  }
+}
+
 resource "kubernetes_config_map" "grafana-dashboards" {
   for_each = fileset("${path.module}/monitoring-config/dashboards", "*.json")
   metadata {
@@ -34,3 +61,4 @@ resource "kubernetes_config_map" "grafana-dashboards" {
     (each.value) = file("${path.module}/monitoring-config/dashboards/${each.value}")
   }
 }
+
