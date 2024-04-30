@@ -37,5 +37,5 @@ output "nodebb-url" {
 }
 output "grafana-user" {
   sensitive = true
-  value = module.staging.grafana-user
+  value     = module.staging.grafana-user
 }

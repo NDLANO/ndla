@@ -101,8 +101,8 @@ resource "aws_iam_access_key" "grafana-credentials" {
 
 output "grafana-user" {
   value = {
-    name = aws_iam_user.grafana-user.name
-    access_key_id = aws_iam_access_key.grafana-credentials.id
+    name              = aws_iam_user.grafana-user.name
+    access_key_id     = aws_iam_access_key.grafana-credentials.id
     access_key_secret = aws_iam_access_key.grafana-credentials.secret
   }
 }

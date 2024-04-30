@@ -24,7 +24,7 @@ resource "helm_release" "kube-prometheus-stack" {
 resource "kubernetes_secret" "grafana-datasources" {
 
   metadata {
-    name = "grafana-datasources"
+    name      = "grafana-datasources"
     namespace = kubernetes_namespace.monitoring-namespace.metadata.0.name
     labels = {
       grafana_datasource = "1"
