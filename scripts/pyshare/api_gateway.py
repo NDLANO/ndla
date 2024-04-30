@@ -85,6 +85,9 @@ def migrate(args):
 
 def kong(args):
     env_name = args.env
+    if env_name == settings.local_environment:
+        error_message("Kong admin api is not available in local environment.")
+        return
 
     cli = Pods(env_name)
     pods = cli.get()
