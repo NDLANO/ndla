@@ -26,6 +26,7 @@ from pyshare.remote_secrets import RemoteSecrets
 from pyshare.sitemap import SitemapCmd
 from pyshare.ssh import SSH
 from pyshare.roll_nodes import RollNodes
+from pyshare.kong_gateway import Kong
 
 
 def main():
@@ -50,7 +51,8 @@ def main():
         'secrets': RemoteSecrets,
         'sitemap': SitemapCmd,
         'ssh': SSH,
-        'roll': RollNodes
+        'roll': RollNodes,
+        'kong': Kong
     }
 
     parser = argparse.ArgumentParser(

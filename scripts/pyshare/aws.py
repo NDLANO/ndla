@@ -83,7 +83,6 @@ def _call_terraform_on_env(command, env_name, skip_terraform=False, only_terrafo
             _setup_servicemesh(env_name)
             _prepare_databases(env_name)
             _make_initial_chart_deployments(env_name)
-            _setup_api_gateway(env_name)
         _print_accountinfo(client, env_name)
         milestone_message('Time: {}'.format(datetime.datetime.now().time().isoformat()))
 
