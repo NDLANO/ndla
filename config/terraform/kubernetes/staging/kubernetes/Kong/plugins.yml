@@ -1,0 +1,392 @@
+plugins:
+- config:
+    append:
+      headers:
+      - upstream-url:http://article-converter.default.svc.cluster.local
+    remove:
+      headers:
+      - Authorization
+      - upstream-url
+  consumer: anonymous-access
+  enabled: true
+  name: request-transformer
+  protocols:
+  - grpc
+  - grpcs
+  - http
+  - https
+  route: 10ab015d-8046-4bcf-a6b3-134395538ccc
+- config:
+    append:
+      headers:
+      - upstream-url:http://article-converter.default.svc.cluster.local
+    remove:
+      headers:
+      - Authorization
+      - upstream-url
+  consumer: anonymous-access
+  enabled: true
+  name: request-transformer
+  protocols:
+  - grpc
+  - grpcs
+  - http
+  - https
+  route: b3669eea-c22d-4b17-9cb2-7b25c6b223f2
+- config:
+    append:
+      headers:
+      - upstream-url:http://graphql-api.default.svc.cluster.local
+    remove:
+      headers:
+      - Authorization
+      - upstream-url
+  consumer: anonymous-access
+  enabled: true
+  name: request-transformer
+  protocols:
+  - grpc
+  - grpcs
+  - http
+  - https
+  route: edcccd17-8de3-498f-bb8d-8b063f2818db
+- config:
+    append:
+      headers:
+      - upstream-url:http://article-api.default.svc.cluster.local
+    remove:
+      headers:
+      - Authorization
+      - upstream-url
+  consumer: anonymous-access
+  enabled: true
+  name: request-transformer
+  protocols:
+  - grpc
+  - grpcs
+  - http
+  - https
+  route: 5677e77c-422f-4485-a3b0-a74a64295670
+- config:
+    append:
+      headers:
+      - upstream-url:http://article-api.default.svc.cluster.local
+    remove:
+      headers:
+      - Authorization
+      - upstream-url
+  consumer: anonymous-access
+  enabled: true
+  name: request-transformer
+  protocols:
+  - grpc
+  - grpcs
+  - http
+  - https
+  route: 5f2bc846-0687-4d76-9b5e-56974150360f
+- config:
+    append:
+      headers:
+      - upstream-url:http://concept-api.default.svc.cluster.local
+    remove:
+      headers:
+      - Authorization
+      - upstream-url
+  consumer: anonymous-access
+  enabled: true
+  name: request-transformer
+  protocols:
+  - grpc
+  - grpcs
+  - http
+  - https
+  route: ee6aa39a-a525-4f7e-ad37-c39670270ee0
+- config:
+    append:
+      headers:
+      - upstream-url:http://concept-api.default.svc.cluster.local
+    remove:
+      headers:
+      - Authorization
+      - upstream-url
+  consumer: anonymous-access
+  enabled: true
+  name: request-transformer
+  protocols:
+  - grpc
+  - grpcs
+  - http
+  - https
+  route: ba08ed41-ec85-43ef-be5d-6273a2017b67
+- config:
+    append:
+      headers:
+      - upstream-url:http://draft-api.default.svc.cluster.local
+    remove:
+      headers:
+      - Authorization
+      - upstream-url
+  consumer: anonymous-access
+  enabled: true
+  name: request-transformer
+  protocols:
+  - grpc
+  - grpcs
+  - http
+  - https
+  route: 6e2bbdc4-ffa2-4205-ad56-15090e6dbd21
+- config:
+    append:
+      headers:
+      - upstream-url:http://audio-api.default.svc.cluster.local
+    remove:
+      headers:
+      - Authorization
+      - upstream-url
+  consumer: anonymous-access
+  enabled: true
+  name: request-transformer
+  protocols:
+  - grpc
+  - grpcs
+  - http
+  - https
+  route: 73259d2c-624d-4dbc-b7fa-25ecd862659f
+- config:
+    append:
+      headers:
+      - upstream-url:http://audio-api.default.svc.cluster.local
+    remove:
+      headers:
+      - Authorization
+      - upstream-url
+  consumer: anonymous-access
+  enabled: true
+  name: request-transformer
+  protocols:
+  - grpc
+  - grpcs
+  - http
+  - https
+  route: 506679e6-2a92-4888-90bf-5813fbf8bebf
+- config:
+    append:
+      headers:
+      - upstream-url:http://learningpath-api.default.svc.cluster.local
+    remove:
+      headers:
+      - Authorization
+      - upstream-url
+  consumer: anonymous-access
+  enabled: true
+  name: request-transformer
+  protocols:
+  - grpc
+  - grpcs
+  - http
+  - https
+  route: c3ba56e9-31c9-4399-a1a3-30308c83bb28
+- config:
+    append:
+      headers:
+      - upstream-url:http://oembed-proxy.default.svc.cluster.local
+    remove:
+      headers:
+      - Authorization
+      - upstream-url
+  consumer: anonymous-access
+  enabled: true
+  name: request-transformer
+  protocols:
+  - grpc
+  - grpcs
+  - http
+  - https
+  route: 49363010-0724-4bc1-abd2-4a15a3e7d615
+- config:
+    append:
+      headers:
+      - upstream-url:http://oembed-proxy.default.svc.cluster.local
+    remove:
+      headers:
+      - Authorization
+      - upstream-url
+  consumer: anonymous-access
+  enabled: true
+  name: request-transformer
+  protocols:
+  - grpc
+  - grpcs
+  - http
+  - https
+  route: c6dcf48c-a765-47dd-82d4-7fe4318340de
+- config:
+    append:
+      headers:
+      - upstream-url:http://search-api.default.svc.cluster.local
+    remove:
+      headers:
+      - Authorization
+      - upstream-url
+  consumer: anonymous-access
+  enabled: true
+  name: request-transformer
+  protocols:
+  - grpc
+  - grpcs
+  - http
+  - https
+  route: 1d33f7b8-b455-453e-907f-a7d5846f2b0d
+- config:
+    append:
+      headers:
+      - upstream-url:http://frontpage-api.default.svc.cluster.local
+    remove:
+      headers:
+      - Authorization
+      - upstream-url
+  consumer: anonymous-access
+  enabled: true
+  name: request-transformer
+  protocols:
+  - grpc
+  - grpcs
+  - http
+  - https
+  route: 525861ff-b80b-4534-9f9f-921e2b87382f
+- config:
+    append:
+      headers:
+      - upstream-url:http://frontpage-api.default.svc.cluster.local
+    remove:
+      headers:
+      - Authorization
+      - upstream-url
+  consumer: anonymous-access
+  enabled: true
+  name: request-transformer
+  protocols:
+  - grpc
+  - grpcs
+  - http
+  - https
+  route: 7a5843d7-64d4-485a-a5ec-4e3452770b7c
+- config:
+    append:
+      headers:
+      - upstream-url:http://myndla-api.default.svc.cluster.local
+    remove:
+      headers:
+      - Authorization
+      - upstream-url
+  consumer: anonymous-access
+  enabled: true
+  name: request-transformer
+  protocols:
+  - grpc
+  - grpcs
+  - http
+  - https
+  route: 6f50a0c9-ea5e-413c-9e05-53d04bf2cd62
+- config:
+    append:
+      headers:
+      - upstream-url:http://myndla-api.default.svc.cluster.local
+    remove:
+      headers:
+      - Authorization
+      - upstream-url
+  consumer: anonymous-access
+  enabled: true
+  name: request-transformer
+  protocols:
+  - grpc
+  - grpcs
+  - http
+  - https
+  route: ae404d35-63fb-4912-a3ed-8aa8f9d4b00f
+- config:
+    append:
+      headers:
+      - upstream-url:http://taxonomy-api.default.svc.cluster.local
+    remove:
+      headers:
+      - Authorization
+      - upstream-url
+  consumer: anonymous-access
+  enabled: true
+  name: request-transformer
+  protocols:
+  - grpc
+  - grpcs
+  - http
+  - https
+  route: 54547ecd-3a4b-4c99-9f87-28f24831954d
+- config:
+    append:
+      headers:
+      - upstream-url:http://taxonomy-api-docs.default.svc.cluster.local
+    remove:
+      headers:
+      - Authorization
+      - upstream-url
+  consumer: anonymous-access
+  enabled: true
+  name: request-transformer
+  protocols:
+  - grpc
+  - grpcs
+  - http
+  - https
+  route: ff9e058f-0d71-4b3a-bca1-3361bb3dc38e
+- config:
+    append:
+      headers:
+      - upstream-url:http://api-documentation.default.svc.cluster.local
+    remove:
+      headers:
+      - Authorization
+      - upstream-url
+  consumer: anonymous-access
+  enabled: true
+  name: request-transformer
+  protocols:
+  - grpc
+  - grpcs
+  - http
+  - https
+  route: f4d7afe0-fe42-423a-beef-27218128187b
+- config:
+    append:
+      headers:
+      - upstream-url:https://data.udir.no
+    remove:
+      headers:
+      - Authorization
+      - upstream-url
+  consumer: anonymous-access
+  enabled: true
+  name: request-transformer
+  protocols:
+  - grpc
+  - grpcs
+  - http
+  - https
+  route: 2366bed3-916a-4640-a9dd-dadf1f09ee77
+- config:
+    append:
+      headers:
+      - upstream-url:https://api.github.com
+    remove:
+      headers:
+      - Authorization
+      - upstream-url
+  consumer: anonymous-access
+  enabled: true
+  name: request-transformer
+  protocols:
+  - grpc
+  - grpcs
+  - http
+  - https
+  route: 2854bba7-e1a9-4938-ab31-18cbd683f2e3

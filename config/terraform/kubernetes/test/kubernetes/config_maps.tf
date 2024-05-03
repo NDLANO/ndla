@@ -1,3 +1,13 @@
+locals {
+  directory_config = "${path.cwd}/Kong" #TODO: set correct path
+  files_in_order = [
+    "globals.yml",
+    "services.yml",
+    "consumers.yml",
+    "plugins.yml",
+  ]
+}
+
 resource "kubernetes_config_map" "article-api-config-map" {
   metadata {
     name = "article-api-config"
@@ -45,5 +55,15 @@ resource "kubernetes_config_map" "ndla-frontend-config-map" {
 
   data = {
     FEIDE_ENABLED = "true"
+  }
+}
+
+resource "kubernetes_config_map" "api-gatway-config" {
+  metadata {
+    name = "api-gateway-config"
+  }
+
+  data = {
+    "kong.yml" = join("\n", [for f in local.files_in_order : file("${local.directory_config}/${f}")])
   }
 }

@@ -83,7 +83,6 @@ def _call_terraform_on_env(command, env_name, skip_terraform=False, only_terrafo
             _setup_servicemesh(env_name)
             _prepare_databases(env_name)
             _make_initial_chart_deployments(env_name)
-            _setup_api_gateway(env_name)
         _print_accountinfo(client, env_name)
         milestone_message('Time: {}'.format(datetime.datetime.now().time().isoformat()))
 
@@ -195,7 +194,7 @@ def _prepare_database(env_name__db_name__db_details):
 
     info_message(f"Preparing database for '{component_name}'")
 
-    db_host = re.sub(":\d+$", "", db_details["host"])  # strip port from hostname
+    db_host = re.sub(":\\d+$", "", db_details["host"])  # strip port from hostname
 
     with PortForward(env_name, db_host, db_details["port"]) as tunnel:
         database = Database(tunnel.local_bind_address, tunnel.local_bind_port, db_details["database"],
