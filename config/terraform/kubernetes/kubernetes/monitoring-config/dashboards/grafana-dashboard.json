@@ -124,6 +124,19 @@
           "legendFormat": "__auto",
           "range": true,
           "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "sum(irate(http_request_duration_seconds_count[1m])) by (service) / 60",
+          "hide": false,
+          "instant": false,
+          "legendFormat": "__auto",
+          "range": true,
+          "refId": "C"
         }
       ],
       "title": "Requests / second",
@@ -236,6 +249,19 @@
           "legendFormat": "__auto",
           "range": true,
           "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "  sum(rate(http_request_duration_seconds_sum{path!~\"/health.*\"}[$interval])) by(service) \n  / \n  sum(rate(http_request_duration_seconds_count{path!~\"/health.*\"}[$interval])) by(service)",
+          "hide": false,
+          "instant": false,
+          "legendFormat": "__auto",
+          "range": true,
+          "refId": "C"
         }
       ],
       "title": "Average response time in seconds",
@@ -340,6 +366,19 @@
           "legendFormat": "{{status}} - {{service}} {{uri}}",
           "range": true,
           "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "floor(sum(increase(http_request_duration_seconds_count{path!~\"/health.*\",status_code=~\"5\\\\d+\"}[$interval])) by(service,status_code,path))",
+          "hide": false,
+          "instant": false,
+          "legendFormat": "{{status_code}} - {{service}} {{path}}",
+          "range": true,
+          "refId": "C"
         }
       ],
       "title": "5xx errors by path",
@@ -452,6 +491,19 @@
           "legendFormat": "{{status}} - {{service}}",
           "range": true,
           "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "floor(sum(increase(http_request_duration_seconds_count{path!~\"/health.*\",status_code=~\"5\\\\d+\"}[$interval])) by(service,status_code))",
+          "hide": false,
+          "instant": false,
+          "legendFormat": "{{status_code}} {{service}}",
+          "range": true,
+          "refId": "C"
         }
       ],
       "title": "5xx errors by service",
@@ -556,6 +608,19 @@
           "legendFormat": "{{status}} - {{service}} {{uri}}",
           "range": true,
           "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "floor(sum(increase(http_request_duration_seconds_count{path!~\"/health.*\",status_code!~\"(2|3)\\\\d+\"}[$interval])) by(service,status_code,path))",
+          "hide": false,
+          "instant": false,
+          "legendFormat": "{{status_code}} - {{service}} {{path}}",
+          "range": true,
+          "refId": "C"
         }
       ],
       "title": "Errors by path",
@@ -667,6 +732,19 @@
           "legendFormat": "{{status}} - {{service}}",
           "range": true,
           "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "floor(sum(increase(http_request_duration_seconds_count{path!~\"/health.*\",status_code!~\"(2|3)\\\\d+\"}[$interval])) by(service,status_code))",
+          "hide": false,
+          "instant": false,
+          "legendFormat": "{{status_code}} {{service}}",
+          "range": true,
+          "refId": "C"
         }
       ],
       "title": "Errors by service",
@@ -762,6 +840,6 @@
   "timezone": "browser",
   "title": "Dashboard",
   "uid": "bditr094ah5hca",
-  "version": 5,
+  "version": 6,
   "weekStart": ""
 }
