@@ -132,13 +132,13 @@ class Consumers:
                         'Authorization'
                     ],
                 },
-                'protocols': [
-                    'grpc',
-                    'grpcs',
-                    'http',
-                    'https'
-                ],
-            }
+            },
+            'protocols': [
+                'grpc',
+                'grpcs',
+                'http',
+                'https'
+            ],
         }
         return request_transformer_plugin
 
