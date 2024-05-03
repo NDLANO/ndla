@@ -195,7 +195,7 @@ def _prepare_database(env_name__db_name__db_details):
 
     info_message(f"Preparing database for '{component_name}'")
 
-    db_host = re.sub(":\d+$", "", db_details["host"])  # strip port from hostname
+    db_host = re.sub(":\\d+$", "", db_details["host"])  # strip port from hostname
 
     with PortForward(env_name, db_host, db_details["port"]) as tunnel:
         database = Database(tunnel.local_bind_address, tunnel.local_bind_port, db_details["database"],
