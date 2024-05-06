@@ -1,6 +1,7 @@
 #!/usr/bin/env python
 # coding:utf-8
 import argparse
+import os
 from typing import Optional, List, Dict
 
 import subprocess
@@ -9,6 +10,7 @@ import tabulate
 import json
 import time
 import docker
+from scripts.pyshare.Kong import GenerateConfig
 
 from .command import Command
 from base64 import b64decode
@@ -165,7 +167,10 @@ def _deploy_to_local(component_info):
             env_vars = _fetch_and_load_component(component_info)
     else:
         env_vars = {}
-
+    if (component_info.component_name == "api-gateway" and not os.path.isfile(settings.kong_local_config_file)):
+        args = type('Args', (), {'env': component_info.environment, 'auto_apply_local': False, 'update_uuid_for_service': '', 'apply_local': False})
+        generator = GenerateConfig(args)
+        generator.start()
     run_local(
         "docker compose -f {} stop {}".format(
             component_info.all_compose_file,
@@ -254,6 +259,7 @@ def get_extra_env_values(extra_env: Optional[List[str]]) -> Dict[str, str]:
 
     return d
 
+
 def get_values(sets: Optional[List[str]]) -> Dict[str, str]:
     if not sets:
         return {}
@@ -267,7 +273,6 @@ def get_values(sets: Optional[List[str]]) -> Dict[str, str]:
         key, value = split
         d[key] = value
     return d
-
 
 
 def get_timeout(timeout: Optional[str], migration: Optional[bool]) -> str:
