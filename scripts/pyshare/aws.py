@@ -305,8 +305,7 @@ def _assume_role(env):
 def __print_legend():
     legend_rows = [
         colored('Green: Latest version', 'green'),
-        colored('Yellow: Not latest version', 'yellow'),
-        colored('Grey: Not ndla-charts component', 'grey')
+        colored('Yellow: Not latest version', 'yellow')
     ]
     print("Legend:")
     for row in legend_rows:
@@ -343,8 +342,6 @@ def _get_container_versions(env):
             image_version = colored(image_version, 'green')
         elif latest_version and latest_version != image_version:
             image_version = colored(image_version, 'yellow')
-        elif not latest_version:
-            image_version = colored(image_version, 'grey')
 
 
         formatted_release_rows.append([
