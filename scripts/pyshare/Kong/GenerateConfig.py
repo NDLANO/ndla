@@ -190,7 +190,7 @@ class GenerateConfig(Command):
         parser.add_argument('--auto-apply-local', action='store_true',
                             help='Apply local config to Kong after generating')
         parser.add_argument('--override-local-port', type=int,
-                            help='Override the local port for Kong')
+                            help='Override the local port for Kong (default:8001)')
 
     @staticmethod
     def help():
