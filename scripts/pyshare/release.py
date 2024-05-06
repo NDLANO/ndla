@@ -331,7 +331,7 @@ def _release(component_name: str, update_chart: bool) -> None:
 def _get_releases(component):
     ecr = ECR()
     images = ecr.get_images("ndla/{}".format(component))
-    images.sort(key=lambda x: x["imagePushedAt"], reverse=True)
+    images.sort(key=lambda x: x["imagePushedAt"], reverse=False)
     return images
 
 
