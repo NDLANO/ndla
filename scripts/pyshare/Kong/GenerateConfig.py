@@ -102,7 +102,7 @@ class GenerateConfig(Command):
             if (self.args.auto_apply_local):
                 local_api_gateway = self._get_local_api_gateway()
                 self._upload_config(
-                    local_api_gateway, os.path.join(prints_dir, 'kong.yml'))
+                    local_api_gateway, settings.kong_local_config_file)
 
     def generate_globals_file(self):
         yaml_content = """_format_version: "1.1" """
@@ -128,8 +128,7 @@ class GenerateConfig(Command):
             if key in configs:
                 combined_config += f"{configs[key]}\n"
 
-        combined_file_path = os.path.join(prints_dir, 'kong.yml')
-        with open(combined_file_path, 'w') as file:
+        with open(settings.kong_local_config_file, 'w') as file:
             file.write(combined_config)
 
     def print_to_file(self, prints_dir, config_name, config_data):
@@ -146,8 +145,7 @@ class GenerateConfig(Command):
             info_message(
                 f"Applying local config to Kong")
             local_api_gateway = self._get_local_api_gateway()
-            file_path = os.path.join(self.get_path(), 'kong.yml')
-            self._upload_config(local_api_gateway, file_path)
+            self._upload_config(local_api_gateway, settings.kong_local_config_file)
             milestone_message(f"Local config applied to Kong")
             return
         info_message(f"Generating Kong config for {self.env}")
