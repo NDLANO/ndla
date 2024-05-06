@@ -303,7 +303,10 @@ def _assume_role(env):
 
 
 def _get_container_versions(env):
-    releases = Helm(env).list()
+    helm = Helm(env)
+    releases = helm.list()
+    latest_releases = helm.get_all_latest()
+
     headers = [
         "#",
         "COMPONENT_NAME",
@@ -319,6 +322,15 @@ def _get_container_versions(env):
     for idx, release in enumerate(releases):
         component_name = "-".join(release['chart'].split('-')[:-1])
         image_version = release['app_version']
+
+        latest_version = latest_releases.get(component_name, {}).get('app_version')
+        not_latest_deployed = latest_version and latest_version != image_version
+
+        if latest_version and latest_version == image_version:
+            image_version = colored(image_version, 'green')
+        elif latest_version and latest_version != image_version:
+            image_version = colored(image_version, 'yellow')
+
 
         formatted_release_rows.append([
             idx,
