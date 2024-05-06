@@ -99,7 +99,7 @@ class GenerateConfig(Command):
             self.print_to_file(prints_dir, config_name, config_data)
         if self.env == 'local':
             self.combine_and_print_configs(prints_dir, configs)
-            if (self.args.apply_local):
+            if (self.args.auto_apply_local):
                 local_api_gateway = (
                     f'http://localhost:{self.args.override_local_port}/config'
                     if self.args.override_local_port
@@ -155,8 +155,7 @@ class GenerateConfig(Command):
                 else 'http://localhost:8001/config'
             )
             file_path = os.path.join(self.get_path(), 'kong.yml')
-            self._upload_config(
-                local_api_gateway, file_path)
+            self._upload_config(local_api_gateway, file_path)
             milestone_message(f"Local config applied to Kong")
             return
         info_message(f"Generating Kong config for {self.env}")
@@ -169,11 +168,11 @@ class GenerateConfig(Command):
                 files = {'config': file}
                 response = requests.post(url, files=files)
                 if response.status_code == 200 or response.status_code == 201:
-                    print("Config uploaded successfully!")
+                    info_message("Config uploaded successfully!")
                 else:
-                    print("Failed to upload config. Status code:",
-                          response.status_code)
-                    print("Response:", response.text)
+                    error_message("Failed to upload config. Status code:",
+                                  response.status_code)
+                    info_message("Response:", response.text)
         except IOError as e:
             print("Error:", e)
 
