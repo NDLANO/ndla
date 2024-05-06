@@ -100,11 +100,7 @@ class GenerateConfig(Command):
         if self.env == 'local':
             self.combine_and_print_configs(prints_dir, configs)
             if (self.args.auto_apply_local):
-                local_api_gateway = (
-                    f'http://localhost:{self.args.override_local_port}/config'
-                    if self.args.override_local_port
-                    else 'http://localhost:8001/config'
-                )
+                local_api_gateway = self._get_local_api_gateway()
                 self._upload_config(
                     local_api_gateway, os.path.join(prints_dir, 'kong.yml'))
 
@@ -149,11 +145,7 @@ class GenerateConfig(Command):
                 return
             info_message(
                 f"Applying local config to Kong")
-            local_api_gateway = (
-                f'http://localhost:{self.args.override_local_port}/config'
-                if self.args.override_local_port
-                else 'http://localhost:8001/config'
-            )
+            local_api_gateway = self._get_local_api_gateway()
             file_path = os.path.join(self.get_path(), 'kong.yml')
             self._upload_config(local_api_gateway, file_path)
             milestone_message(f"Local config applied to Kong")
@@ -175,6 +167,9 @@ class GenerateConfig(Command):
                     info_message("Response:", response.text)
         except IOError as e:
             print("Error:", e)
+
+    def _get_local_api_gateway(self):
+        return f'http://localhost:{self.args.override_local_port}/config' if self.args.override_local_port else 'http://localhost:8001/config'
 
     @staticmethod
     def add_args(parser):
