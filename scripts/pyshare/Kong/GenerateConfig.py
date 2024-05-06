@@ -8,7 +8,7 @@ from .Services import ServiceManager
 from ..command import Command
 import ruamel.yaml as yaml
 from .. import ndla_settings as settings
-from ..ndla_utils import info_message, milestone_message
+from ..ndla_utils import error_message, info_message, milestone_message
 
 
 class GenerateConfig(Command):
@@ -144,8 +144,9 @@ class GenerateConfig(Command):
     def start(self):
         if (self.args.apply_local):
             if (self.args.env != 'local'):
-                raise Exception(
-                    'Cannot apply local config to non-local environment')
+                error_message(
+                    "Cannot apply local config to non-local environment")
+                return
             info_message(
                 f"Applying local config to Kong")
             local_api_gateway = (
@@ -156,6 +157,7 @@ class GenerateConfig(Command):
             file_path = os.path.join(self.get_path(), 'kong.yml')
             self._upload_config(
                 local_api_gateway, file_path)
+            milestone_message(f"Local config applied to Kong")
             return
         info_message(f"Generating Kong config for {self.env}")
         self.create_config()
@@ -166,11 +168,12 @@ class GenerateConfig(Command):
             with open(file_path, 'r') as file:
                 files = {'config': file}
                 response = requests.post(url, files=files)
-                if response.status_code == 200:
+                if response.status_code == 200 or response.status_code == 201:
                     print("Config uploaded successfully!")
                 else:
                     print("Failed to upload config. Status code:",
-                          response.status_code, response.text)
+                          response.status_code)
+                    print("Response:", response.text)
         except IOError as e:
             print("Error:", e)
 
