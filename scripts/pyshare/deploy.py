@@ -10,7 +10,7 @@ import tabulate
 import json
 import time
 import docker
-from scripts.pyshare.Kong import GenerateConfig
+from .Kong import GenerateConfig
 
 from .command import Command
 from base64 import b64decode
