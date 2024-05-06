@@ -1,5 +1,7 @@
 import os
 import uuid
+
+import requests
 from .Plugins import PluginManager
 from .Consumers import Consumers
 from .Services import ServiceManager
@@ -97,6 +99,14 @@ class GenerateConfig(Command):
             self.print_to_file(prints_dir, config_name, config_data)
         if self.env == 'local':
             self.combine_and_print_configs(prints_dir, configs)
+            if (self.args.apply_local):
+                local_api_gateway = (
+                    f'http://localhost:{self.args.override_local_port}/config'
+                    if self.args.override_local_port
+                    else 'http://localhost:8001/config'
+                )
+                self._upload_config(
+                    local_api_gateway, os.path.join(prints_dir, 'kong.yml'))
 
     def generate_globals_file(self):
         yaml_content = """_format_version: "1.1" """
@@ -132,9 +142,37 @@ class GenerateConfig(Command):
             file.write(str(config_data))
 
     def start(self):
+        if (self.args.apply_local):
+            if (self.args.env != 'local'):
+                raise Exception(
+                    'Cannot apply local config to non-local environment')
+            info_message(
+                f"Applying local config to Kong")
+            local_api_gateway = (
+                f'http://localhost:{self.args.override_local_port}/config'
+                if self.args.override_local_port
+                else 'http://localhost:8001/config'
+            )
+            file_path = os.path.join(self.get_path(), 'kong.yml')
+            self._upload_config(
+                local_api_gateway, file_path)
+            return
         info_message(f"Generating Kong config for {self.env}")
         self.create_config()
         milestone_message(f"Kong config generated for {self.env}")
+
+    def _upload_config(self, url, file_path):
+        try:
+            with open(file_path, 'r') as file:
+                files = {'config': file}
+                response = requests.post(url, files=files)
+                if response.status_code == 200:
+                    print("Config uploaded successfully!")
+                else:
+                    print("Failed to upload config. Status code:",
+                          response.status_code, response.text)
+        except IOError as e:
+            print("Error:", e)
 
     @staticmethod
     def add_args(parser):
@@ -144,6 +182,12 @@ class GenerateConfig(Command):
             '--update-uuids', action='store_true', help='Update the uuids file')
         parser.add_argument('--update-uuid-for-service', nargs='*',
                             help='Update the uuids file for x services')
+        parser.add_argument('--apply-local', action='store_true',
+                            help='Only apply local config to Kong')
+        parser.add_argument('--auto-apply-local', action='store_true',
+                            help='Apply local config to Kong after generating')
+        parser.add_argument('--override-local-port', type=int,
+                            help='Override the local port for Kong')
 
     @staticmethod
     def help():
