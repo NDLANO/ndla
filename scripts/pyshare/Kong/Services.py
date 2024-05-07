@@ -100,8 +100,10 @@ class Service:
             hostname = self.info.get('hostname', self.name)
             host = host.get(self.env, "{}.{}".format(hostname, apex_domain))
 
+        upstream_path = self.route.get('open', {}).get('upstream-path', '')
+
         if set_upstream:
-            host = protocol + host
+            host = protocol + host + upstream_path
         return host
 
     def _create_service_config(self, route, only_route=False, cache=False):

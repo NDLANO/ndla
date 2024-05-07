@@ -82,6 +82,7 @@ codedeploy_path = os.path.join(config_path, "codedeploy") if config_path is not 
 local_docker_config_file = os.path.join(config_path, "docker/local/all.yml") if config_path is not None else None
 remote_docker_config_folder = os.path.join(config_path, "docker/remote") if config_path is not None else None
 kong_config_file = os.path.join(config_path, "api-gateway-config.yml") if config_path is not None else None
+kong_local_config_file = os.path.join(ndla_deploy_path, "scripts/pyshare/Kong/locals/kong.yml") if config_path is not None else None
 
 charts_path = os.path.join(config_path, "charts") if config_path is not None else None
 chart_repo_environment = "test"
