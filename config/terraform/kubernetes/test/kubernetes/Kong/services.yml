@@ -2447,7 +2447,7 @@ services:
     - config:
         append:
           headers:
-          - 'upstream-url: http://taxonomy-api.default.svc.cluster.local'
+          - 'upstream-url: http://taxonomy-api.default.svc.cluster.local/api-docs'
         remove:
           headers:
           - upstream-url
