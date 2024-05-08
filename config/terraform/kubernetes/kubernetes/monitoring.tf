@@ -1,3 +1,8 @@
+locals {
+  slack_channel  = var.env_name == "prod" ? "ndla-monitoring" : "ndla-monitoring-test"
+  grafana_domain = replace("grafana.${var.env_name}.ndla.no", "prod.", "")
+}
+
 resource "kubernetes_namespace" "monitoring-namespace" {
   metadata {
     name = "monitoring"
@@ -18,6 +23,16 @@ resource "helm_release" "kube-prometheus-stack" {
   set {
     name  = "grafana.adminPassword"
     value = local.grafana_password
+  }
+
+  set {
+    name  = "grafana.grafana\\.ini.server.domain"
+    value = local.grafana_domain
+  }
+
+  set {
+    name  = "grafana.grafana\\.ini.server.root_url"
+    value = "https://${local.grafana_domain}"
   }
 }
 
@@ -60,10 +75,6 @@ resource "kubernetes_config_map" "grafana-dashboards" {
   data = {
     (each.value) = file("${path.module}/monitoring-config/dashboards/${each.value}")
   }
-}
-
-locals {
-  slack_channel = var.env_name == "prod" ? "ndla-monitoring" : "ndla-monitoring-test"
 }
 
 resource "kubernetes_secret" "grafana-contact-point" {
