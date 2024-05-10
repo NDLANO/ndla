@@ -38,4 +38,10 @@ grafana:
     enabled: true
     size: 20Gi
     storageClassName: "gp3"
-  sidecar.datasources.enabled: true
+  sidecar:
+    datasources:
+      enabled: true
+    notifiers:
+      enabled: true
+    alerts:
+      enabled: true
