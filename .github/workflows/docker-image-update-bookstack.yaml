@@ -65,4 +65,4 @@ jobs:
           git checkout -b $PR_BRANCH
           git commit -am "Update Docker tag for $IMAGE_NAME to $LATEST_TAG"
           git push origin $PR_BRANCH
-          gh pr create --title "Update Docker Tag for $IMAGE_NAME to $LATEST_TAG" --body "${{ env.JSON_PAYLOAD }}" --head $PR_BRANCH --base master
+          gh pr create --title "Update Docker Tag for $IMAGE_NAME to $LATEST_TAG" --body "$JSON_PAYLOAD" --head $PR_BRANCH --base master
