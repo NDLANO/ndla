@@ -1,12 +1,14 @@
 import os
 import uuid
+
+import requests
 from .Plugins import PluginManager
 from .Consumers import Consumers
 from .Services import ServiceManager
 from ..command import Command
 import ruamel.yaml as yaml
 from .. import ndla_settings as settings
-from ..ndla_utils import info_message, milestone_message
+from ..ndla_utils import error_message, info_message, milestone_message
 
 
 class GenerateConfig(Command):
@@ -97,6 +99,10 @@ class GenerateConfig(Command):
             self.print_to_file(prints_dir, config_name, config_data)
         if self.env == 'local':
             self.combine_and_print_configs(prints_dir, configs)
+            if (self.args.auto_apply_local):
+                local_api_gateway = self._get_local_api_gateway()
+                self._upload_config(
+                    local_api_gateway, settings.kong_local_config_file)
 
     def generate_globals_file(self):
         yaml_content = """_format_version: "1.1" """
@@ -122,8 +128,7 @@ class GenerateConfig(Command):
             if key in configs:
                 combined_config += f"{configs[key]}\n"
 
-        combined_file_path = os.path.join(prints_dir, 'kong.yml')
-        with open(combined_file_path, 'w') as file:
+        with open(settings.kong_local_config_file, 'w') as file:
             file.write(combined_config)
 
     def print_to_file(self, prints_dir, config_name, config_data):
@@ -132,9 +137,37 @@ class GenerateConfig(Command):
             file.write(str(config_data))
 
     def start(self):
+        if (self.args.apply_local):
+            if (self.args.env != 'local'):
+                error_message(
+                    "Cannot apply local config to non-local environment")
+                return
+            info_message(
+                f"Applying local config to Kong")
+            local_api_gateway = self._get_local_api_gateway()
+            self._upload_config(local_api_gateway, settings.kong_local_config_file)
+            milestone_message(f"Local config applied to Kong")
+            return
         info_message(f"Generating Kong config for {self.env}")
         self.create_config()
         milestone_message(f"Kong config generated for {self.env}")
+
+    def _upload_config(self, url, file_path):
+        try:
+            with open(file_path, 'r') as file:
+                files = {'config': file}
+                response = requests.post(url, files=files)
+                if response.status_code == 200 or response.status_code == 201:
+                    info_message("Config uploaded successfully!")
+                else:
+                    error_message("Failed to upload config. Status code:",
+                                  response.status_code)
+                    info_message("Response:", response.text)
+        except IOError as e:
+            print("Error:", e)
+
+    def _get_local_api_gateway(self):
+        return f'http://localhost:{self.args.override_local_port}/config' if self.args.override_local_port else 'http://localhost:8001/config'
 
     @staticmethod
     def add_args(parser):
@@ -144,6 +177,12 @@ class GenerateConfig(Command):
             '--update-uuids', action='store_true', help='Update the uuids file')
         parser.add_argument('--update-uuid-for-service', nargs='*',
                             help='Update the uuids file for x services')
+        parser.add_argument('--apply-local', action='store_true',
+                            help='Only apply local config to Kong')
+        parser.add_argument('--auto-apply-local', action='store_true',
+                            help='Apply local config to Kong after generating')
+        parser.add_argument('--override-local-port', type=int,
+                            help='Override the local port for Kong (default:8001)')
 
     @staticmethod
     def help():
