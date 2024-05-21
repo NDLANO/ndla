@@ -67,3 +67,13 @@ resource "kubernetes_config_map" "api-gatway-config" {
     "kong.yml" = join("\n", [for f in local.files_in_order : file("${local.directory_config}/${f}")])
   }
 }
+
+resource "kubernetes_config_map" "taxonomy-api-config-map" {
+  metadata {
+    name = "taxonomy-api-config"
+  }
+
+  data = {
+    NEW_URL_SEPARATOR = "false"
+  }
+}
