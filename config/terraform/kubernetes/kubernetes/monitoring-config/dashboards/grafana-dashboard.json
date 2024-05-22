@@ -137,6 +137,19 @@
           "legendFormat": "__auto",
           "range": true,
           "refId": "C"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "sum(irate(kong_http_requests_total[$interval]))",
+          "hide": false,
+          "instant": false,
+          "legendFormat": "api-gateway",
+          "range": true,
+          "refId": "D"
         }
       ],
       "title": "Requests / second",
@@ -840,6 +853,6 @@
   "timezone": "browser",
   "title": "Dashboard",
   "uid": "bditr094ah5hca",
-  "version": 3,
+  "version": 4,
   "weekStart": ""
 }
