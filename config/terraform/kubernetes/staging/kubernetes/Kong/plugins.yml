@@ -390,3 +390,8 @@ plugins:
   - http
   - https
   route: 2854bba7-e1a9-4938-ab31-18cbd683f2e3
+- config:
+    latency_metrics: true
+    per_consumer: false
+    status_code_metrics: true
+  name: prometheus
