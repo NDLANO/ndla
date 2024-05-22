@@ -9,13 +9,23 @@ class PluginManager:
 
     def generate_plugins(self):
         all_plugins = []
-        plugin_data = self.plugins_data.get('routes', {})
-        for route_name, route_info in plugin_data.items():
-            for key in route_info:
-                plugin = Plugin(route_name, route_info[key], self.uuids)
-                plugin_config = plugin._generate_plugin_config()
-                if plugin_config is not None:
-                    all_plugins.append(plugin_config)
+        if self.env != "local":
+            plugin_data = self.plugins_data.get('routes', {})
+            for route_name, route_info in plugin_data.items():
+                for key in route_info:
+                    plugin = Plugin(route_name, route_info[key], self.uuids)
+                    plugin_config = plugin._generate_plugin_config()
+                    if plugin_config is not None:
+                        all_plugins.append(plugin_config)
+        prometheus_plugin = {
+            'name': 'prometheus',
+            'config': {
+                'per_consumer': False,
+                'status_code_metrics': True,
+                'latency_metrics': True
+            }
+        }
+        all_plugins.append(prometheus_plugin)
         structured_services = {"plugins": all_plugins}
         return yaml.dump(structured_services, default_flow_style=False)
 

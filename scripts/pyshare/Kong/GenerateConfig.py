@@ -88,10 +88,8 @@ class GenerateConfig(Command):
         configs = {
             'consumers': consumers.generate_consumers(),
             'services': services.generate_services(),
+            'plugins': plugins.generate_plugins()
         }
-
-        if self.env != "local":
-            configs['plugins'] = plugins.generate_plugins()
 
         prints_dir = self.get_path()
 
