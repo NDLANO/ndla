@@ -6,12 +6,11 @@ import sys
 
 slack_channel = "ndla-indexing-errors"
 slack_token = environ["SLACK_TOKEN"]
-slack_user = 'indexbot'
-slack_url = 'https://slack.com/api/chat.postMessage'
-host_variable = environ['API_HOST_VARIABLE']
+slack_user = "indexbot"
+slack_url = "https://slack.com/api/chat.postMessage"
+host_variable = environ["API_HOST_VARIABLE"]
 hostname = environ[host_variable]
 component_name = environ["COMPONENT_NAME"]
-
 
 
 def index_search_api():
@@ -21,18 +20,14 @@ def index_search_api():
         return {
             "code": "error",
             "message": "Failed to index {}. Response from server was '{}' with status code {}".format(
-                component_name, response.text, response.status_code)
+                component_name, response.text, response.status_code
+            ),
         }
     return {"code": "success", "message": response.text}
 
 
 def create_attachment(clr, timestamp, title, text):
-    return {
-        "title": title,
-        "color": clr,
-        "ts": timestamp,
-        "text": text
-    }
+    return {"title": title, "color": clr, "ts": timestamp, "text": text}
 
 
 def send_slack(attachment):
@@ -44,10 +39,10 @@ def send_slack(attachment):
 
     payload_attachment = json.dumps([attachment])
     payload = {
-        'token': slack_token,
-        'channel': slack_channel,
-        'username': slack_user,
-        'attachments': payload_attachment
+        "token": slack_token,
+        "channel": slack_channel,
+        "username": slack_user,
+        "attachments": payload_attachment,
     }
 
     requests.post(slack_url, data=payload)

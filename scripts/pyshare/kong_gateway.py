@@ -7,8 +7,8 @@ from .Kong import GenerateConfig
 
 class Kong(Command):
     available_commands = {
-        'generate_config': GenerateConfig,
-        'create_secrets': GenerateSecrets
+        "generate_config": GenerateConfig,
+        "create_secrets": GenerateSecrets,
     }
 
     def start(self):
@@ -26,17 +26,19 @@ class Kong(Command):
             $ '{prog} generate_config test --update-uuid-for-service service1 service2' to create kong config for test environment and update uuids for service1 and service2
             $ '{prog} create_secrets all' to create environment secrets for all environments
             $ '{prog} create_secrets test' to create environment secrets for test environment
-            """.format(prog=parser.prog)
+            """.format(
+            prog=parser.prog
+        )
         parser.formatter_class = argparse.RawTextHelpFormatter
 
         subparser = parser.add_subparsers(
-            title="subcommands",
-            description="valid subcommands",
-            dest="subcommand"
+            title="subcommands", description="valid subcommands", dest="subcommand"
         )
 
         for subcommand, commandclass in Kong.available_commands.items():
-            subcommandparser = subparser.add_parser(subcommand, help=commandclass.help())
+            subcommandparser = subparser.add_parser(
+                subcommand, help=commandclass.help()
+            )
             commandclass.add_args(subcommandparser)
 
     @staticmethod

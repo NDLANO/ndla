@@ -1,6 +1,7 @@
 """
 Inneholder klienter for apier
 """
+
 from .ArticleApiClient import ArticleApiClient, ArticleApiInternClient
 from .ArticleConverterClient import ArticleConverterClient, ArticleConverterInternClient
 from .TaxonomyClient import TaxonomyApiClient
@@ -12,15 +13,17 @@ from .DraftApiClient import DraftApiInternClient
 from .FrontpageInternApiClient import FrontpageInternApiClient
 from .BrightcoveApiClient import BrightcoveApiClient
 
-__all__ = ["ArticleApiClient",
-           "ArticleApiInternClient",
-           "ArticleConverterClient",
-           "ArticleConverterInternClient",
-           "TaxonomyApiClient",
-           "LearningpathInternApiClient",
-           "ImageApiInternClient",
-           "ImageApiClient",
-           "AudioApiInternClient",
-           "DraftApiInternClient",
-           "FrontpageInternApiClient",
-           "BrightcoveApiClient"]
+__all__ = [
+    "ArticleApiClient",
+    "ArticleApiInternClient",
+    "ArticleConverterClient",
+    "ArticleConverterInternClient",
+    "TaxonomyApiClient",
+    "LearningpathInternApiClient",
+    "ImageApiInternClient",
+    "ImageApiClient",
+    "AudioApiInternClient",
+    "DraftApiInternClient",
+    "FrontpageInternApiClient",
+    "BrightcoveApiClient",
+]

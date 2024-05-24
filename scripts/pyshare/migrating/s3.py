@@ -21,14 +21,17 @@ class MigrateS3Command(Command):
 
         if self.args.from_bucket not in bs or self.args.to_bucket not in bs:
             fail_with_message(
-                "One (or more) of the buckets you specified was not in accounts specified in ndla_settings.py")
+                "One (or more) of the buckets you specified was not in accounts specified in ndla_settings.py"
+            )
         from_bucket = f"s3://{self.args.from_bucket}/{self.args.folder or ''}"
         to_bucket = f"s3://{self.args.to_bucket}/{self.args.folder or ''}"
 
         command = f"aws s3 sync {from_bucket} {to_bucket} {'--acl public-read' if self.args.public else ''}"
         print(command)
         if not self.args.yes:
-            if not confirm("Executing '$ {}' do you want to proceed?".format(command), default=True):
+            if not confirm(
+                "Executing '$ {}' do you want to proceed?".format(command), default=True
+            ):
                 return
         proc = subprocess.Popen(command, shell=True, env=os.environ)
         proc.wait()
@@ -39,23 +42,29 @@ class MigrateS3Command(Command):
         parser.add_argument("from_bucket", help="Bucket to migrate from.")
         parser.add_argument("to_bucket", help="Bucket to migrate to.")
 
-        parser.add_argument("--folder", "-f", help="Folder to copy. May be omitted.", nargs="?")
-        parser.add_argument("--public",
-                            "-p",
-                            action="store_true",
-                            help="Make files in bucket publicly available.")
-        parser.add_argument("--yes",
-                            "-y",
-                            action="store_true",
-                            help="Skip interactive checks to make sure you know what you are doing.")
+        parser.add_argument(
+            "--folder", "-f", help="Folder to copy. May be omitted.", nargs="?"
+        )
+        parser.add_argument(
+            "--public",
+            "-p",
+            action="store_true",
+            help="Make files in bucket publicly available.",
+        )
+        parser.add_argument(
+            "--yes",
+            "-y",
+            action="store_true",
+            help="Skip interactive checks to make sure you know what you are doing.",
+        )
 
     @staticmethod
     def get_all_buckets():
         def __get_buckets_from_temp_cache():
             try:
-                with open(_s3_temp_file, 'r') as tf:
+                with open(_s3_temp_file, "r") as tf:
                     cached = json.load(tf)
-                    if time.time() - cached.get('updated', 0) > 300:
+                    if time.time() - cached.get("updated", 0) > 300:
                         return None
                     return cached
             except FileNotFoundError:
@@ -64,15 +73,15 @@ class MigrateS3Command(Command):
         s3_buckets = __get_buckets_from_temp_cache()
 
         if s3_buckets:
-            return s3_buckets['buckets']
+            return s3_buckets["buckets"]
         else:
             buckets = []
             for account_env in settings.aws_accounts:
                 with AWSClient(account_env) as client:
-                    buckets_in_env = client.s3.list_buckets()['Buckets']
-                    bucket_names = [bucket['Name'] for bucket in buckets_in_env]
+                    buckets_in_env = client.s3.list_buckets()["Buckets"]
+                    bucket_names = [bucket["Name"] for bucket in buckets_in_env]
                     buckets.extend(bucket_names)
 
-            with open(_s3_temp_file, 'w') as tmpfile:
-                json.dump({'updated': int(time.time()), 'buckets': buckets}, tmpfile)
+            with open(_s3_temp_file, "w") as tmpfile:
+                json.dump({"updated": int(time.time()), "buckets": buckets}, tmpfile)
             return buckets

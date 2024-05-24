@@ -32,7 +32,8 @@ class UnpublishedField(Command):
 
             if is_different:
                 print(
-                    f"Field '{field}' was different for id '{draft.get('id')}' -> '{draft_serialized}' != '{published_serialized}'")
+                    f"Field '{field}' was different for id '{draft.get('id')}' -> '{draft_serialized}' != '{published_serialized}'"
+                )
                 dump_unchanged = False
         return dump_unchanged
 
@@ -52,27 +53,40 @@ class UnpublishedField(Command):
         draft_dumps = self.draft_cli.get_sorted_dump(page_size=100)
         published_dumps = self.article_cli.get_sorted_dump(page_size=100)
 
-        published_dumps_dict = {x['id']: x for x in published_dumps}
+        published_dumps_dict = {x["id"]: x for x in published_dumps}
 
         ids_with_mismatch = []
 
         for draft in draft_dumps:
-            res = self.compare_dumps(draft, published_dumps_dict.get(draft['id']), fields_to_compare)
+            res = self.compare_dumps(
+                draft, published_dumps_dict.get(draft["id"]), fields_to_compare
+            )
             if not res:
-                ids_with_mismatch.append(draft['id'])
+                ids_with_mismatch.append(draft["id"])
 
         if filename:
-            save_data = {"articleIds": ids_with_mismatch, "fields": self.fields_to_compare}
-            with open(filename, 'w') as jf:
+            save_data = {
+                "articleIds": ids_with_mismatch,
+                "fields": self.fields_to_compare,
+            }
+            with open(filename, "w") as jf:
                 json.dump(save_data, jf)
                 milestone_message(
-                    f"Saved ids with unpublished changes for '{','.join(self.fields_to_compare)}' to {filename}!")
+                    f"Saved ids with unpublished changes for '{','.join(self.fields_to_compare)}' to {filename}!"
+                )
 
     @staticmethod
     def add_args(parser):
         parser.add_argument("environment", help="The target environment")
-        parser.add_argument("--field", "-f", help="Fields to compare, can be specified multiple times. Possible fields are: availability/grepCodes/license/metaDescription/tags", action='append')
-        parser.add_argument("--filename", "-n", help="Filename to save ids to in a json list")
+        parser.add_argument(
+            "--field",
+            "-f",
+            help="Fields to compare, can be specified multiple times. Possible fields are: availability/grepCodes/license/metaDescription/tags",
+            action="append",
+        )
+        parser.add_argument(
+            "--filename", "-n", help="Filename to save ids to in a json list"
+        )
 
     @staticmethod
     def help():

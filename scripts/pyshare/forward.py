@@ -12,7 +12,7 @@ from urllib.parse import urlparse
 
 
 def parse_connect_string(pod_string, default_ports=(8080, 80)):
-    parts = pod_string.split(':')
+    parts = pod_string.split(":")
     ports = []
     name = None
     for part in parts:
@@ -25,7 +25,9 @@ def parse_connect_string(pod_string, default_ports=(8080, 80)):
         return False
 
     if len(ports) == 0:
-        warning_message(f"Ports not specified for {name}, defaulting to {default_ports[0]}:{name}:{default_ports[1]}")
+        warning_message(
+            f"Ports not specified for {name}, defaulting to {default_ports[0]}:{name}:{default_ports[1]}"
+        )
         ports = default_ports
 
     remote_port = ports[-1]
@@ -59,7 +61,9 @@ def forward_to_host(env, pod_string):
 
 
 def forward_to_db(env, string, dbeaver, master_credentials, tunnel_idx):
-    default_local_port = 5555 + tunnel_idx  # Dumb but functional way to have multiple default ports
+    default_local_port = (
+        5555 + tunnel_idx
+    )  # Dumb but functional way to have multiple default ports
     parsed = parse_connect_string(string, default_ports=(default_local_port, 5432))
 
     if not parsed:
@@ -70,12 +74,12 @@ def forward_to_db(env, string, dbeaver, master_credentials, tunnel_idx):
     component_master_creds = (master_credentials or {}).get(name)
     if component_master_creds:
         data = {
-            'META_PASSWORD': component_master_creds.get('password'),
-            'META_PORT': component_master_creds.get('port'),
-            'META_RESOURCE': component_master_creds.get('database'),
-            'META_SCHEMA': component_master_creds.get('schema'),
-            'META_SERVER': ":".join(component_master_creds.get('host').split(':')[:-1]),
-            'META_USER_NAME': component_master_creds.get('user')
+            "META_PASSWORD": component_master_creds.get("password"),
+            "META_PORT": component_master_creds.get("port"),
+            "META_RESOURCE": component_master_creds.get("database"),
+            "META_SCHEMA": component_master_creds.get("schema"),
+            "META_SERVER": ":".join(component_master_creds.get("host").split(":")[:-1]),
+            "META_USER_NAME": component_master_creds.get("user"),
         }
     else:
         database_secrets = cli.get(f"{name}-database")
@@ -83,7 +87,7 @@ def forward_to_db(env, string, dbeaver, master_credentials, tunnel_idx):
             warning_message(f"Could not get db secrets for {name}, skipping...")
             return None
 
-        data = database_secrets.get('data', {})
+        data = database_secrets.get("data", {})
     host = data.get("META_SERVER")
     remote_port = data.get("META_PORT", "5432")
     print(f"Printing {name} database credentials for simplicity:")
@@ -107,27 +111,29 @@ def forward_to_elasticsearch(env, string):
     local_port, name, _ = parsed
 
     cli = ConfigMaps(env)
-    config = cli.get(f'{name}-search')
-    server = config.get('data', {}).get('SEARCH_SERVER')
+    config = cli.get(f"{name}-search")
+    server = config.get("data", {}).get("SEARCH_SERVER")
 
     if not server:
         return
 
     parsed_server = urlparse(server)
-    forwarded = forward_to_host(env, f"{local_port}:{parsed_server.hostname}:{parsed_server.port}")
+    forwarded = forward_to_host(
+        env, f"{local_port}:{parsed_server.hostname}:{parsed_server.port}"
+    )
 
     return forwarded
 
 
 def open_dbeaver(data, local_port):
-    driver = data.get('META_DRIVER', "postgresql")
-    name   = data.get('META_SCHEMA', "")
+    driver = data.get("META_DRIVER", "postgresql")
+    name = data.get("META_SCHEMA", "")
     if name:
         name += "-"
     command = [
         "dbeaver",
         "-con",
-        f"name=NDLA-{name}{data.get('META_RESOURCE')}-{data.get('META_USER_NAME')}|driver={driver}|host=localhost|port={local_port}|database={data.get('META_RESOURCE')}|openConsole=true|user={data.get('META_USER_NAME')}|password={data.get('META_PASSWORD')}"
+        f"name=NDLA-{name}{data.get('META_RESOURCE')}-{data.get('META_USER_NAME')}|driver={driver}|host=localhost|port={local_port}|database={data.get('META_RESOURCE')}|openConsole=true|user={data.get('META_USER_NAME')}|password={data.get('META_PASSWORD')}",
     ]
     subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
 
@@ -145,33 +151,45 @@ class Forward(Command):
             t = forward_to_pod(self.args.environment, c)
             if t:
                 milestone_message(
-                    f"Tunnel {t.local_bind_port}:{t.pod_name}:{t.pod_port} in {self.args.environment} established")
+                    f"Tunnel {t.local_bind_port}:{t.pod_name}:{t.pod_port} in {self.args.environment} established"
+                )
                 tunnels.append(t)
 
         for h in self.args.remote_host or []:
             t = forward_to_host(self.args.environment, h)
             if t:
                 milestone_message(
-                    f"Tunnel {t.local_bind_port}:{t.remote_host}:{t.remote_port} in {self.args.environment} established")
+                    f"Tunnel {t.local_bind_port}:{t.remote_host}:{t.remote_port} in {self.args.environment} established"
+                )
                 tunnels.append(t)
 
         for e in self.args.elasticsearch or []:
             t = forward_to_elasticsearch(self.args.environment, e)
             if t:
                 milestone_message(
-                    f"Tunnel {t.local_bind_port}:{t.pod_name}:{t.pod_port} in {self.args.environment} established")
+                    f"Tunnel {t.local_bind_port}:{t.pod_name}:{t.pod_port} in {self.args.environment} established"
+                )
                 tunnels.append(t)
 
         if self.args.data_master:
-            data_master_credentials = get_db_credentials_from_terraform(self.args.environment)
+            data_master_credentials = get_db_credentials_from_terraform(
+                self.args.environment
+            )
         else:
             data_master_credentials = None
 
         for d in self.args.database or []:
-            t = forward_to_db(self.args.environment, d, self.args.dbeaver, data_master_credentials, len(tunnels))
+            t = forward_to_db(
+                self.args.environment,
+                d,
+                self.args.dbeaver,
+                data_master_credentials,
+                len(tunnels),
+            )
             if t:
                 milestone_message(
-                    f"Tunnel {t.local_bind_port}:{t.remote_host}:{t.remote_port} in {self.args.environment} established")
+                    f"Tunnel {t.local_bind_port}:{t.remote_host}:{t.remote_port} in {self.args.environment} established"
+                )
                 tunnels.append(t)
 
         try:
@@ -183,7 +201,8 @@ class Forward(Command):
         for t in tunnels:
             t.close()
             milestone_message(
-                f"Tunnel {t.local_bind_port}:{t.remote_host}:{t.remote_port} in {self.args.environment} closed...")
+                f"Tunnel {t.local_bind_port}:{t.remote_host}:{t.remote_port} in {self.args.environment} closed..."
+            )
 
     @staticmethod
     def add_args(parser):
@@ -194,29 +213,55 @@ class Forward(Command):
     $ {prog} test -r 5555:some-url:80            # Open tunnel from local port 5555 some-url's port 80 from inside the cluster
     $ {prog} test -e 5555:article-api            # Open tunnel from local port 5555 article-api's elasticsearch cluster
     $ {prog} test -b -d draft-api -d article-api # Open tunnels on default ports for draft-api & article-api and launch dbeaver with connections
-            """.format(prog=parser.prog)
+            """.format(
+            prog=parser.prog
+        )
         parser.formatter_class = argparse.RawDescriptionHelpFormatter
         parser.add_argument("environment", help="The target environment")
-        parser.add_argument("--component", "-c", action="append",
-                            help="Forward port directly to a pod of a component in the format of "
-                                 "<localport>:<component-name>:<remoteport> "
-                                 "Can be specified multiple times.")
-        parser.add_argument("--elasticsearch", "-e", action="append",
-                            help="Forward port directly to an elasticsearch pod related to a component in the format of "
-                                 "<localport>:<component-name> "
-                                 "Can be specified multiple times.")
-        parser.add_argument("--remote-host", "-r", action="append",
-                            help="Forward port to a remote host in the kubernetes environment."
-                                 "Specified in format of: <localport>:<remotehost>:<remoteport> "
-                                 "Can be specified multiple times.")
-        parser.add_argument("--database", "-d", action="append",
-                            help="Forward port to the database of component in the format of "
-                                 "<localport>:<component-name> "
-                                 "Can be specified multiple times.")
-        parser.add_argument("--dbeaver", "-b", action="store_true",
-                            help="Open database connections in dbeaver (Requires dbeaver to be on path as 'io.dbeaver.DBeaverCommunity')")
-        parser.add_argument("--data-master", "-m", action="store_true",
-                            help="Use data_master credentials for database connections")
+        parser.add_argument(
+            "--component",
+            "-c",
+            action="append",
+            help="Forward port directly to a pod of a component in the format of "
+            "<localport>:<component-name>:<remoteport> "
+            "Can be specified multiple times.",
+        )
+        parser.add_argument(
+            "--elasticsearch",
+            "-e",
+            action="append",
+            help="Forward port directly to an elasticsearch pod related to a component in the format of "
+            "<localport>:<component-name> "
+            "Can be specified multiple times.",
+        )
+        parser.add_argument(
+            "--remote-host",
+            "-r",
+            action="append",
+            help="Forward port to a remote host in the kubernetes environment."
+            "Specified in format of: <localport>:<remotehost>:<remoteport> "
+            "Can be specified multiple times.",
+        )
+        parser.add_argument(
+            "--database",
+            "-d",
+            action="append",
+            help="Forward port to the database of component in the format of "
+            "<localport>:<component-name> "
+            "Can be specified multiple times.",
+        )
+        parser.add_argument(
+            "--dbeaver",
+            "-b",
+            action="store_true",
+            help="Open database connections in dbeaver (Requires dbeaver to be on path as 'io.dbeaver.DBeaverCommunity')",
+        )
+        parser.add_argument(
+            "--data-master",
+            "-m",
+            action="store_true",
+            help="Use data_master credentials for database connections",
+        )
 
     @staticmethod
     def help():

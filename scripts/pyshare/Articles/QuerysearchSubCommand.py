@@ -15,8 +15,8 @@ from ..ndla_settings import ndla_frontend_host, ndla_deploy_path
 
 def transform_dict(d, key):
     """
-        input = {"key": [1, 2], "url": "https://url.no"}
-        transform_dict(input, "key") -> [{"key": 1, "url": "https://url.no"}, {"key": 2, "url": "https://url.no"}]
+    input = {"key": [1, 2], "url": "https://url.no"}
+    transform_dict(input, "key") -> [{"key": 1, "url": "https://url.no"}, {"key": 2, "url": "https://url.no"}]
     """
     return [dict(list(d.items()) + [(key, v)]) for v in d[key]]
 
@@ -30,10 +30,21 @@ class QuerysearchSubCommand(Command):
     @staticmethod
     def add_args(parser):
         parser.add_argument("environment", help="The target environment")
-        parser.add_argument("-v", "--verbose", action="store_true", help="Be more verbose")
-        parser.add_argument("-d", "--drafts", action="store_true",
-                            help="Use draft-api instead of article-api when fetching embeds")
-        parser.add_argument("-r", "--refetch", action="store_true", help="Force a refetch instead of using local cache")
+        parser.add_argument(
+            "-v", "--verbose", action="store_true", help="Be more verbose"
+        )
+        parser.add_argument(
+            "-d",
+            "--drafts",
+            action="store_true",
+            help="Use draft-api instead of article-api when fetching embeds",
+        )
+        parser.add_argument(
+            "-r",
+            "--refetch",
+            action="store_true",
+            help="Force a refetch instead of using local cache",
+        )
 
     def __init__(self, args):
         super().__init__(args)
@@ -52,8 +63,10 @@ class QuerysearchSubCommand(Command):
 
         return {
             "embed_urls": ", ".join(urls),
-            "article_url": "https://{}/article/{}".format(ndla_frontend_host(self.env), article["id"]),
-            "article_id": ["{}".format(article["id"])]
+            "article_url": "https://{}/article/{}".format(
+                ndla_frontend_host(self.env), article["id"]
+            ),
+            "article_id": ["{}".format(article["id"])],
         }
 
     def _get_embed_list(self, query, attribute="data-url"):
@@ -75,7 +88,7 @@ class QuerysearchSubCommand(Command):
 
     def query_search_articles_range(self, query_string, articles, callback):
         query_results = []
-        for article in (articles or []):
+        for article in articles or []:
             res, article = self.query_search_article(query_string, article)
             if len(res) > 0:
                 if callback:
@@ -85,34 +98,45 @@ class QuerysearchSubCommand(Command):
 
     def query_search_article(self, query_string, article):
         contents = [content["content"] for content in article["content"]]
-        visual_element = [content.get("resource", '') for content in article.get("visualElement", [])]
+        visual_element = [
+            content.get("resource", "") for content in article.get("visualElement", [])
+        ]
         res = _query_string_content("".join(contents + visual_element), query_string)
         return res, article
 
     def _get_cached_dump(self):
-        dump_filename = f'dump_cache_{self.env}_{self.type}.json'
-        tmp_dir = os.path.join(ndla_deploy_path, '.tmp')
+        dump_filename = f"dump_cache_{self.env}_{self.type}.json"
+        tmp_dir = os.path.join(ndla_deploy_path, ".tmp")
         Path(tmp_dir).mkdir(exist_ok=True)
 
         dumpfile = Path(os.path.join(tmp_dir, dump_filename))
         if dumpfile.exists() and not self.args.refetch:
-            with dumpfile.open('r') as df:
+            with dumpfile.open("r") as df:
                 dump = json.load(df)
-                dump_date = datetime.fromtimestamp(dump.get('timestamp'))
-                info_message(f"Article dump cache from {dump_date}, run with --refetch/-r to refetch the dump...",
-                             bold=True)
-                return dump['dump']
+                dump_date = datetime.fromtimestamp(dump.get("timestamp"))
+                info_message(
+                    f"Article dump cache from {dump_date}, run with --refetch/-r to refetch the dump...",
+                    bold=True,
+                )
+                return dump["dump"]
 
-        cli = DraftApiInternClient(self.env) if self.args.drafts else ArticleApiInternClient(self.env)
+        cli = (
+            DraftApiInternClient(self.env)
+            if self.args.drafts
+            else ArticleApiInternClient(self.env)
+        )
         dump = cli.get_entire_dump("article", 100)
-        with dumpfile.open('w') as df:
+        with dumpfile.open("w") as df:
             info_message(f"Saving dump of {len(dump)} {self.type}'s")
-            json.dump({
-                'timestamp': time.time(),
-                'type': self.type,
-                'environment': self.env,
-                'dump': dump,
-            }, df)
+            json.dump(
+                {
+                    "timestamp": time.time(),
+                    "type": self.type,
+                    "environment": self.env,
+                    "dump": dump,
+                },
+                df,
+            )
         return dump
 
     def _querysearch(self, query_string, callback=None):

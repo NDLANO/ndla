@@ -15,9 +15,11 @@ class Archive(Command):
     def derive_ids(self):
         ids = self.args.id or []
         if self.args.filename:
-            with open(self.args.filename, 'r') as jf:
+            with open(self.args.filename, "r") as jf:
                 ids_from_file = json.load(jf)
-                if type(ids_from_file) != list and all(isinstance(x, int) for x in ids_from_file):
+                if type(ids_from_file) != list and all(
+                    isinstance(x, int) for x in ids_from_file
+                ):
                     warning_message("Json file did not contain list of ids...")
                     return
             ids.extend(ids_from_file)
@@ -33,20 +35,24 @@ class Archive(Command):
                 res = self.draft_cli.archive_article(id_to_archive)
                 code = res.status_code
             if code not in range(200, 300):
-                warning_message(f"Got status-code: '{code}' when archiving {id_to_archive}: ({res.text})...")
+                warning_message(
+                    f"Got status-code: '{code}' when archiving {id_to_archive}: ({res.text})..."
+                )
             else:
                 milestone_message(f"Successfully archived article {id_to_archive}")
 
     @staticmethod
     def add_args(parser):
         parser.add_argument("environment", help="The target environment")
-        parser.add_argument("--filename", "-n", help="Json file containing a list of ids to archive")
+        parser.add_argument(
+            "--filename", "-n", help="Json file containing a list of ids to archive"
+        )
         parser.add_argument(
             "--id",
             "-i",
             help="Single id to archive. Can be specified multiple times",
             action="append",
-            type=int
+            type=int,
         )
 
     @staticmethod

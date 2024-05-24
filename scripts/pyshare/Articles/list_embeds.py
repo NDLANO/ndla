@@ -1,10 +1,6 @@
 from .QuerysearchSubCommand import QuerysearchSubCommand
 
-data_resource_types = [
-    "external",
-    "iframe",
-    "nrk"
-]
+data_resource_types = ["external", "iframe", "nrk"]
 
 
 class ListEmbeds(QuerysearchSubCommand):

@@ -22,7 +22,7 @@ class MigrateConcepts(MigrateContentBase):
 
     def start(self):
         image_file = self.args.image_mapping_file
-        self.image_mapping = self.load_mapping_file(image_file, 'image')
+        self.image_mapping = self.load_mapping_file(image_file, "image")
         skip_missing_files = self.args.without_mapping_files
 
         if not skip_missing_files and not bool(self.image_mapping):
@@ -33,77 +33,78 @@ class MigrateConcepts(MigrateContentBase):
     @staticmethod
     def delete_empty_images(meta_images):
         def delete_empty_image(img):
-            has_id = img.get('imageId')
-            has_alt = img.get('altText')
+            has_id = img.get("imageId")
+            has_alt = img.get("altText")
             should_keep = has_id or has_alt
             return should_keep
 
         return list(filter(delete_empty_image, meta_images))
 
     def convert_meta_images(self, dump):
-        old_dump_id = dump.get('id')
+        old_dump_id = dump.get("id")
 
         # No reason to keep metaImages that doesn't have id or alttext
-        tmp_meta_images = self.delete_empty_images(dump.get('metaImages', []))
+        tmp_meta_images = self.delete_empty_images(dump.get("metaImages", []))
 
         for metaImage in tmp_meta_images:
             try:
                 try:
-                    img_id = int(metaImage.get('imageId'))
+                    img_id = int(metaImage.get("imageId"))
                 except ValueError:
-                    img_id = ''
+                    img_id = ""
                 new_img = self.image_mapping.get(img_id, {})
-                if new_img.get('error'):
-                    return None, {
-                        'from_id': old_dump_id,
-                        'error': {
-                            'reason': ''
-                        }
-                    }
+                if new_img.get("error"):
+                    return None, {"from_id": old_dump_id, "error": {"reason": ""}}
 
-                metaImage['imageId'] = str(new_img.get('to_id', img_id))
+                metaImage["imageId"] = str(new_img.get("to_id", img_id))
 
             except Exception as e:
                 return None, {
-                    'from_id': old_dump_id,
-                    'error': {
-                        'reason': f'Converting metaImage \'{json.dumps(metaImage)}\' failed with exception: \'{e.__repr__()}\''
-                    }
+                    "from_id": old_dump_id,
+                    "error": {
+                        "reason": f"Converting metaImage '{json.dumps(metaImage)}' failed with exception: '{e.__repr__()}'"
+                    },
                 }
 
-        dump['metaImage'] = tmp_meta_images
+        dump["metaImage"] = tmp_meta_images
         return dump, None
 
     @staticmethod
     def convert_status(dump):
-        status = dump.get('status', {})
-        cur_status = status.get('current', 'DRAFT')
-        status['current'] = 'QUALITY_ASSURED' if cur_status == 'PUBLISHED' else cur_status
-        status['other'] = list(filter(lambda s: s != 'PUBLISHED', status.get('other', [])))
-        dump['status'] = status
+        status = dump.get("status", {})
+        cur_status = status.get("current", "DRAFT")
+        status["current"] = (
+            "QUALITY_ASSURED" if cur_status == "PUBLISHED" else cur_status
+        )
+        status["other"] = list(
+            filter(lambda s: s != "PUBLISHED", status.get("other", []))
+        )
+        dump["status"] = status
 
         return dump
 
-    def import_single_dump(self, api_cli, dump, from_aws_credentials, to_aws_credentials):
-        old_id = dump.get('id')
+    def import_single_dump(
+        self, api_cli, dump, from_aws_credentials, to_aws_credentials
+    ):
+        old_id = dump.get("id")
 
         try:
             tmp_dump, error = self.convert_meta_images(dump)
             new_dump = self.convert_status(tmp_dump)
             if error:
                 error_message(
-                    f"Failed importing dump {old_id} because we encountered error '{json.dumps(error)}' when converting meta images.")
+                    f"Failed importing dump {old_id} because we encountered error '{json.dumps(error)}' when converting meta images."
+                )
                 return error
 
             return self.post_domain_dump(api_cli, old_id, new_dump)
         except Exception as e:
-            error_message(f"Failed importing dump {old_id} because of exception '{e.__repr__()}...")
+            error_message(
+                f"Failed importing dump {old_id} because of exception '{e.__repr__()}..."
+            )
             return {
-                'from_id': old_id,
-                'error': {
-                    'reason': f'Exception \'{e.__repr__()}\' was thrown.'
-
-                }
+                "from_id": old_id,
+                "error": {"reason": f"Exception '{e.__repr__()}' was thrown."},
             }
 
     @staticmethod
@@ -112,6 +113,6 @@ class MigrateConcepts(MigrateContentBase):
         parser.add_argument(
             "image_mapping_file",
             help="Path to mapping file that includes mapping from old imageId to new imageId to use for meta images.",
-            nargs='?'
+            nargs="?",
         )
         parser.description = MigrateConcepts.help()

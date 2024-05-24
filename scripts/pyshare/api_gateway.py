@@ -25,7 +25,8 @@ def routing(args):
                 Routing(env_name, ApiGateway(env_name, tunnel)).setup_routing()
         except:
             error_message(
-                'Could not set up api-gateway correctly. This means the env will not work properly. Aborting...')
+                "Could not set up api-gateway correctly. This means the env will not work properly. Aborting..."
+            )
             raise
 
 
@@ -45,7 +46,8 @@ def consumers(args):
                 consumers.setup_anonymous_access()
         except:
             error_message(
-                'Could not set up api-gateway consumers correctly. This means the env will not work properly. Aborting...')
+                "Could not set up api-gateway consumers correctly. This means the env will not work properly. Aborting..."
+            )
             raise
 
 
@@ -59,29 +61,42 @@ def print_config(args):
     env_name = args.env
     milestone_message("Printing current config for environment {}".format(env_name))
     if env_name == settings.local_environment:
-        Consumers(env_name, ApiGateway(args.env, Mocktunnel())).print_consumers(args.pretty)
+        Consumers(env_name, ApiGateway(args.env, Mocktunnel())).print_consumers(
+            args.pretty
+        )
         Routing(args.env, ApiGateway(args.env, Mocktunnel())).print_routing(args.pretty)
     else:
         try:
             with Pods.PortForward(env_name, "api-gateway", 8001) as tunnel:
-                Consumers(env_name, ApiGateway(env_name, tunnel)).print_consumers(args.pretty)
-                Routing(env_name, ApiGateway(env_name, tunnel)).print_routing(args.pretty)
+                Consumers(env_name, ApiGateway(env_name, tunnel)).print_consumers(
+                    args.pretty
+                )
+                Routing(env_name, ApiGateway(env_name, tunnel)).print_routing(
+                    args.pretty
+                )
         except:
-            error_message('Could not print info from api-gateway correctly. Aborting...')
+            error_message(
+                "Could not print info from api-gateway correctly. Aborting..."
+            )
             raise
 
 
 def migrate(args):
     env_name = args.env
     if env_name == settings.local_environment:
-        ApiGateway(args.env, Mocktunnel()).migrate(env_name, args.init, args.finish, args.new_version)
+        ApiGateway(args.env, Mocktunnel()).migrate(
+            env_name, args.init, args.finish, args.new_version
+        )
     else:
         try:
             with Pods.PortForward(env_name, "api-gateway", 8001) as tunnel:
-                ApiGateway(env_name, tunnel).migrate(env_name, args.init, args.finish, args.new_version)
+                ApiGateway(env_name, tunnel).migrate(
+                    env_name, args.init, args.finish, args.new_version
+                )
         except:
-            error_message('Could not migrate api-gateway correctly. Aborting...')
+            error_message("Could not migrate api-gateway correctly. Aborting...")
             raise
+
 
 def kong(args):
     env_name = args.env
@@ -94,26 +109,30 @@ def kong(args):
     try:
         pods = [x for x in pods if "konga" in x["name"]]
         local_port = 13338
-        tunnel_process = cli.port_forward(local_port, pods[0].get('name'), 1337)
+        tunnel_process = cli.port_forward(local_port, pods[0].get("name"), 1337)
         print(
-            "Open browser at address http://{}:{}/#!/connections to view konga dashboard.".format("localhost", local_port))
+            "Open browser at address http://{}:{}/#!/connections to view konga dashboard.".format(
+                "localhost", local_port
+            )
+        )
         print("Use ctrl-c to disconnect tunnel.")
         try:
             tunnel_process.wait()
         except KeyboardInterrupt:
             print("Closed tunnel...")
     except:
-        error_message('Could not connect to kong admin api. Aborting...')
+        error_message("Could not connect to kong admin api. Aborting...")
         raise
+
 
 class Gateway(Command):
     available_commands = {
-        'routing': routing,
-        'consumers': consumers,
-        'print_config': print_config,
-        'configure': configure,
-        'migrate': migrate,
-        'kong': kong
+        "routing": routing,
+        "consumers": consumers,
+        "print_config": print_config,
+        "configure": configure,
+        "migrate": migrate,
+        "kong": kong,
     }
 
     def start(self):
@@ -127,19 +146,37 @@ class Gateway(Command):
         $ {prog} routing <env> # Setup routing in the environment <env>.
         $ {prog} print_config <env> # Print current config in the environment <env>.
         $ {prog} migrate <env> # Migrates kong database to the version specified in api-gateway-config.yml.
-        """.format(prog=parser.prog)
+        """.format(
+            prog=parser.prog
+        )
         parser.formatter_class = argparse.RawDescriptionHelpFormatter
 
-        parser.add_argument('subcommand', help='|'.join(list(Gateway.available_commands.keys())))
-        parser.add_argument('env', help='environment')
-        parser.add_argument("-p", "--pretty", action="store_true", help="Pretty print json")
-        parser.add_argument("-i", "--init", action="store_true",
-                            help="Initializes the datastore for running the current version. Used before deploying the gateway for the first time.")
-        parser.add_argument("-f", "--finish", action="store_true",
-                            help="Signifies that the migration is complete. Prevents old cluster from creating new nodes. Should be ran after migration.")
-        parser.add_argument("-n", "--new-version",
-                            help="Override version set in {}. May only be used with migrate command.".format(
-                                settings.kong_config_file))
+        parser.add_argument(
+            "subcommand", help="|".join(list(Gateway.available_commands.keys()))
+        )
+        parser.add_argument("env", help="environment")
+        parser.add_argument(
+            "-p", "--pretty", action="store_true", help="Pretty print json"
+        )
+        parser.add_argument(
+            "-i",
+            "--init",
+            action="store_true",
+            help="Initializes the datastore for running the current version. Used before deploying the gateway for the first time.",
+        )
+        parser.add_argument(
+            "-f",
+            "--finish",
+            action="store_true",
+            help="Signifies that the migration is complete. Prevents old cluster from creating new nodes. Should be ran after migration.",
+        )
+        parser.add_argument(
+            "-n",
+            "--new-version",
+            help="Override version set in {}. May only be used with migrate command.".format(
+                settings.kong_config_file
+            ),
+        )
 
     @staticmethod
     def help():

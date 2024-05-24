@@ -10,13 +10,14 @@ import string
 
 def random_string(string_length=8):
     letters = string.ascii_lowercase
-    return ''.join(random.choice(letters) for i in range(string_length))
+    return "".join(random.choice(letters) for i in range(string_length))
+
 
 def with_extension(fn, ext):
     if not ext:
         return fn
     else:
-        return f'{fn}.{ext}'
+        return f"{fn}.{ext}"
 
 
 class S3(object):
@@ -28,33 +29,42 @@ class S3(object):
         self.bucket_name = bucket_name
         self.aws_client = None
 
-    def upload_as_json(self, remote_file_name, json_document, keep_existing_values=True):
+    def upload_as_json(
+        self, remote_file_name, json_document, keep_existing_values=True
+    ):
         bucket = self.bucket_name
 
         if keep_existing_values and self.file_exists(remote_file_name):
             existing_json_document = self.download_as_json(remote_file_name)
-            json_document = self._merge_with_existing_document(existing_json_document, json_document)
+            json_document = self._merge_with_existing_document(
+                existing_json_document, json_document
+            )
 
-        self.aws_client.s3.put_object(Body=bytes(json.dumps(json_document), "utf-8"), Bucket=bucket,
-                                      Key=remote_file_name,
-                                      ServerSideEncryption="AES256")
+        self.aws_client.s3.put_object(
+            Body=bytes(json.dumps(json_document), "utf-8"),
+            Bucket=bucket,
+            Key=remote_file_name,
+            ServerSideEncryption="AES256",
+        )
 
     @staticmethod
     def _merge_with_existing_document(existing_json_document, new_json_document):
-        return dict(list(existing_json_document.items()) + list(new_json_document.items()))
+        return dict(
+            list(existing_json_document.items()) + list(new_json_document.items())
+        )
 
     def download_as_json(self, file_name):
         bucket = self.bucket_name
         with AWSClient(self.env_name) as client:
             s3_response_object = client.s3.get_object(Bucket=bucket, Key=file_name)
             try:
-                return json.loads(s3_response_object['Body'].read())
+                return json.loads(s3_response_object["Body"].read())
             except:
                 return {}
 
     def file_exists(self, key):
         def get_code(response):
-            return response.get('ResponseMetadata', {}).get('HTTPStatusCode')
+            return response.get("ResponseMetadata", {}).get("HTTPStatusCode")
 
         try:
             resp = self.get_object_meta(key)
@@ -70,7 +80,11 @@ class S3(object):
 
     def list_objects(self, prefix=""):
         def s3_objects_sort_by_date(lst, newest_first=True):
-            return sorted(lst, key=lambda x: time.mktime(x['LastModified'].timetuple()), reverse=newest_first)
+            return sorted(
+                lst,
+                key=lambda x: time.mktime(x["LastModified"].timetuple()),
+                reverse=newest_first,
+            )
 
         paginator = self.aws_client.s3.get_paginator("list_objects_v2")
         objects = []
@@ -89,29 +103,36 @@ class S3(object):
 
     def upload_fileobj(self, filename, bytes_obj, content_type="binary/octet-stream"):
         bytes_obj.seek(0)  # This is to make sure the entire bytes object is uploaded
-        self.aws_client.s3.upload_fileobj(bytes_obj, self.bucket_name, filename,
-                                          ExtraArgs={"ContentType": content_type})
+        self.aws_client.s3.upload_fileobj(
+            bytes_obj,
+            self.bucket_name,
+            filename,
+            ExtraArgs={"ContentType": content_type},
+        )
 
     def upload_file(self, src_filepath, dest_key, content_type="binary/octet-stream"):
         print(self.aws_client)
-        self.aws_client.s3.upload_file(src_filepath, self.bucket_name, dest_key,
-                                       ExtraArgs={"ContentType": content_type})
+        self.aws_client.s3.upload_file(
+            src_filepath,
+            self.bucket_name,
+            dest_key,
+            ExtraArgs={"ContentType": content_type},
+        )
 
     def upload_as_file(self, remote_file_name, document):
         self.aws_client.s3.put_object(
             Body=bytes(document, "utf-8"),
             Bucket=self.bucket_name,
             Key=remote_file_name,
-            ServerSideEncryption="AES256")
+            ServerSideEncryption="AES256",
+        )
 
     def delete_files(self, prefix):
         objects = self.aws_client.s3.list_objects(
-            Bucket=self.bucket_name,
-            Prefix=prefix)
+            Bucket=self.bucket_name, Prefix=prefix
+        )
         for object in objects.get("Contents", []):
-            self.aws_client.s3.delete_object(
-                Bucket=self.bucket_name,
-                Key=object["Key"])
+            self.aws_client.s3.delete_object(Bucket=self.bucket_name, Key=object["Key"])
 
     def get_unused_filename(self, extension):
         attempt = None
@@ -123,6 +144,7 @@ class S3(object):
         with AWSClient(self.env_name, aws_credentials=aws_credentials) as client:
             self.aws_client = client
         return self
+
     def __exit__(self, exc_type, exc_val, exc_tb):
         if self.aws_client is not None:
             self.aws_client.stop_credential_refresh()

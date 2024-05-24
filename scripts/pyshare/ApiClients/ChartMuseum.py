@@ -12,13 +12,13 @@ class ChartMuseum:
     def __init__(self):
         secret_file = "ndla-chartmuseum.secrets.yml"
         secrets = Secrets().get_secrets_for(secret_file, "test")
-        self.username = secrets['BASIC_AUTH_USERNAME']
-        self.password = secrets['BASIC_AUTH_PASSWORD']
+        self.username = secrets["BASIC_AUTH_USERNAME"]
+        self.password = secrets["BASIC_AUTH_PASSWORD"]
 
     def get_charts(self, name):
         res = requests.get(
             f"{self.base_url}/api/charts/{name}",
-            auth=HTTPBasicAuth(self.username, self.password)
+            auth=HTTPBasicAuth(self.username, self.password),
         )
         if res.status_code == 200:
             charts = res.json()

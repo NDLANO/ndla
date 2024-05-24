@@ -16,10 +16,10 @@ class ECR(object):
 
     def get_repositories(self):
         with AWSClient(self.env_name, self.region) as client:
-            paginator = client.ecr.get_paginator('describe_repositories')
+            paginator = client.ecr.get_paginator("describe_repositories")
             repos = []
             for page in paginator.paginate():
-                repos.extend(page['repositories'])
+                repos.extend(page["repositories"])
             return repos
 
     def get_images(self, repo):
@@ -27,29 +27,43 @@ class ECR(object):
             image_details = []
             paginator = client.ecr.get_paginator("describe_images")
             for page in paginator.paginate(repositoryName=repo):
-                image_details.extend(page['imageDetails'])
+                image_details.extend(page["imageDetails"])
             return image_details
 
     def create_repository(self, name):
         policy_document = {
-          "Version" : "2008-10-17",
-          "Statement" : [ {
-            "Sid" : "adminAccess",
-            "Effect" : "Allow",
-            "Principal" : {
-              "AWS": ["arn:aws:iam::{account_id}:root".format(account_id=acc_id) for acc_id in set(aws_accounts.values())]
-            },
-            "Action" : [ "ecr:GetDownloadUrlForLayer", "ecr:BatchGetImage", "ecr:BatchCheckLayerAvailability", "ecr:DescribeRepositories", "ecr:ListImages", "ecr:DescribeImages" ]
-          } ]
+            "Version": "2008-10-17",
+            "Statement": [
+                {
+                    "Sid": "adminAccess",
+                    "Effect": "Allow",
+                    "Principal": {
+                        "AWS": [
+                            "arn:aws:iam::{account_id}:root".format(account_id=acc_id)
+                            for acc_id in set(aws_accounts.values())
+                        ]
+                    },
+                    "Action": [
+                        "ecr:GetDownloadUrlForLayer",
+                        "ecr:BatchGetImage",
+                        "ecr:BatchCheckLayerAvailability",
+                        "ecr:DescribeRepositories",
+                        "ecr:ListImages",
+                        "ecr:DescribeImages",
+                    ],
+                }
+            ],
         }
         with AWSClient(self.env_name, self.region) as client:
             repo = client.ecr.create_repository(repositoryName=name).get("repository")
-            client.ecr.set_repository_policy(repositoryName=name, policyText=json.dumps(policy_document))
+            client.ecr.set_repository_policy(
+                repositoryName=name, policyText=json.dumps(policy_document)
+            )
             return repo
-
 
     def get_login_token(self):
         with AWSClient(self.env_name, self.region) as client:
             registry_ids = [str(aws_accounts[self.env_name])]
-            return client.ecr.get_authorization_token(registryIds=registry_ids)["authorizationData"][0]
-
+            return client.ecr.get_authorization_token(registryIds=registry_ids)[
+                "authorizationData"
+            ][0]

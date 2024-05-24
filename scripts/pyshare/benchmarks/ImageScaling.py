@@ -16,6 +16,7 @@ class ImageScaling:
 
     def fetch_images(self):
         cli = ImageApiClient(self.env)
+
         def get_image_url(page):
             res = cli.search_images(page=page, page_size=100, sort="-id")
             if res:
@@ -50,5 +51,16 @@ class ImageScaling:
         p = Pool(self.threads)
 
         start = time.time()
-        list(tqdm(p.imap(lambda url: self.fetch_img_variations(url, widths), urls), total=len(urls)))
-        print(("Downloaded {} images with {} different widths. Total {} images in {:.1f} seconds" .format(len(urls), len(widths), len(widths)*len(urls), time.time() - start)))
+        list(
+            tqdm(
+                p.imap(lambda url: self.fetch_img_variations(url, widths), urls),
+                total=len(urls),
+            )
+        )
+        print(
+            (
+                "Downloaded {} images with {} different widths. Total {} images in {:.1f} seconds".format(
+                    len(urls), len(widths), len(widths) * len(urls), time.time() - start
+                )
+            )
+        )

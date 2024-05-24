@@ -45,7 +45,7 @@ class Migrate(Command):
         "image-dimensions": MigrateImageSizes,
         "users": MigrateUsers,
         "app_metadata": MigrateAppMetadata,
-        "gloss": GlossImport
+        "gloss": GlossImport,
     }
 
     def start(self):
@@ -61,17 +61,19 @@ class Migrate(Command):
             $ {prog} lock test -c audio-api -c image-api # Will lock databases for audio-api and image-api in test environment.
             $ {prog} db test local -c audio-api -c image-api # Will migrate databases for audio-api and image-api from test to local.
             $ {prog} deployments test staging -c audio-api -c image-api # Deploy the versions deployed in test to the staging environment.
-            """.format(prog=parser.prog)
+            """.format(
+            prog=parser.prog
+        )
         parser.formatter_class = argparse.RawTextHelpFormatter
 
         subparser = parser.add_subparsers(
-            title="subcommands",
-            description="valid subcommands",
-            dest="subcommand"
+            title="subcommands", description="valid subcommands", dest="subcommand"
         )
 
         for subcommand, commandclass in Migrate.available_commands.items():
-            subcommandparser = subparser.add_parser(subcommand, help=commandclass.help())
+            subcommandparser = subparser.add_parser(
+                subcommand, help=commandclass.help()
+            )
             commandclass.add_args(subcommandparser)
 
     @staticmethod

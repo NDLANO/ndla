@@ -2,6 +2,7 @@ from .ndla_utils import fail_with_message
 from .ApiClients import ArticleApiInternClient
 from tabulate import tabulate
 
+
 class ArticleApiMetaInfo:
     @staticmethod
     def get_meta_info_class(meta_type):

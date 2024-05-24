@@ -1,15 +1,19 @@
 #!/usr/bin/python
 
 from ..s3 import S3
-from ..ApiClients import TaxonomyApiClient, ArticleApiClient, LearningpathInternApiClient
+from ..ApiClients import (
+    TaxonomyApiClient,
+    ArticleApiClient,
+    LearningpathInternApiClient,
+)
 
 
 class Sitemap:
-    base = 'https://{}ndla.no'
+    base = "https://{}ndla.no"
     sitemap_header = '<?xml version="1.0" encoding="UTF-8"?>\n\
     <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-    sitemap_template = '    <sitemap><loc>{}</loc></sitemap>\n'
-    sitemap_footer = '</sitemapindex>\n'
+    sitemap_template = "    <sitemap><loc>{}</loc></sitemap>\n"
+    sitemap_footer = "</sitemapindex>\n"
 
     subjects = []
 
@@ -35,15 +39,18 @@ class Sitemap:
         self.s3.delete_files("sitemap-urn")
 
     def fetch_subjects(self):
-        taxonomy_subjects = self.__taxonomy.get_nodes(nodeType=['SUBJECT']).json()
+        taxonomy_subjects = self.__taxonomy.get_nodes(nodeType=["SUBJECT"]).json()
         for subject in taxonomy_subjects:
             metadata = subject.get("metadata", self.__metadata)
-            if metadata.get("visible") and (metadata.get("customFields").get("subjectCategory") == "otherResources" or metadata.get("customFields").get("subjectCategory") == "active"):
+            if metadata.get("visible") and (
+                metadata.get("customFields").get("subjectCategory") == "otherResources"
+                or metadata.get("customFields").get("subjectCategory") == "active"
+            ):
                 self.subjects.append(subject["id"])
 
     def fetch_programmes(self):
         programmes = []
-        taxonomy_programmes = self.__taxonomy.get_nodes(nodeType=['PROGRAMME']).json()
+        taxonomy_programmes = self.__taxonomy.get_nodes(nodeType=["PROGRAMME"]).json()
         for programme in taxonomy_programmes:
             metadata = programme.get("metadata", self.__metadata)
             if metadata.get("visible") and len(programme.get("breadcrumbs", [])) == 1:
@@ -66,7 +73,7 @@ class Sitemap:
         if self.__dry_run:
             print(sitemap_data)
         else:
-            self.send_to_s3('sitemap.xml', sitemap_data)
+            self.send_to_s3("sitemap.xml", sitemap_data)
 
     def populate_programme_file(self, root_url):
         programmes = self.fetch_programmes()
@@ -83,8 +90,15 @@ class Sitemap:
     def populate_sitemap_file(self, subject, filename):
         root_url = self.__base_url.format("{}")
         sitemap_data = root_url.format(subject.replace("urn:", "/") + "\n")
-        topics = self.filter_missing_elements(self.__taxonomy.get_child_nodes(subject, nodeType=['TOPIC'], recursive=True).json(), subject)
-        resources = self.filter_missing_elements(self.__taxonomy.get_child_resources(subject, recursive=True).json(), subject)
+        topics = self.filter_missing_elements(
+            self.__taxonomy.get_child_nodes(
+                subject, nodeType=["TOPIC"], recursive=True
+            ).json(),
+            subject,
+        )
+        resources = self.filter_missing_elements(
+            self.__taxonomy.get_child_resources(subject, recursive=True).json(), subject
+        )
         taxonomy = self.create_taxonomy_tree(subject, topics, resources)
         for topic in taxonomy.get("topics"):
             sitemap_data += self.add_path_to_sitemap(root_url, topic)
@@ -95,7 +109,9 @@ class Sitemap:
 
     def filter_missing_elements(self, tax_elements, subject):
         article_id = lambda a: a.replace("urn:article:", "").replace("undefined", "0")
-        learningpath_id = lambda a: a.replace("urn:learningpath:", "").replace("undefined", "0")
+        learningpath_id = lambda a: a.replace("urn:learningpath:", "").replace(
+            "undefined", "0"
+        )
         subject_path = subject.replace("urn:", "")
 
         article_ids = []
@@ -109,9 +125,13 @@ class Sitemap:
                 else:
                     learningpath_ids.append(learningpath_id(urn))
 
-        article_search = self.search_paginated(self.__article_api.search_articles, article_ids)
+        article_search = self.search_paginated(
+            self.__article_api.search_articles, article_ids
+        )
         found_article_ids = list(map(lambda a: a.get("id"), article_search))
-        learningpath_search = self.search_paginated(self.__learningpath_api.search_learningpaths, learningpath_ids)
+        learningpath_search = self.search_paginated(
+            self.__learningpath_api.search_learningpaths, learningpath_ids
+        )
         found_learningpath_ids = list(map(lambda a: a.get("id"), learningpath_search))
 
         # pick correct path for current subject
@@ -138,14 +158,16 @@ class Sitemap:
         return tax_elements
 
     def search_paginated(self, search_function, search_ids):
-        results=[]
+        results = []
         if len(search_ids) > 0:
             count = len(search_ids)
             iterations = count / 100
-            for x in range(int(iterations)+1):
+            for x in range(int(iterations) + 1):
                 index = 100 * x
-                ids = search_ids[index:index + 100]
-                results += search_function("", 1, 100, ",".join(ids)).json().get("results",[])
+                ids = search_ids[index : index + 100]
+                results += (
+                    search_function("", 1, 100, ",".join(ids)).json().get("results", [])
+                )
         return results
 
     def create_taxonomy_tree(self, subject, topics, resources):
@@ -157,8 +179,14 @@ class Sitemap:
         return taxonomy
 
     def add_topics_to_topic(self, parent, topics, resources):
-        child_topics = [topic for topic in topics if topic.get("parent") == parent.get("id")]
-        child_resources = [resource for resource in resources if resource.get("parentId") == parent.get("id")]
+        child_topics = [
+            topic for topic in topics if topic.get("parent") == parent.get("id")
+        ]
+        child_resources = [
+            resource
+            for resource in resources
+            if resource.get("parentId") == parent.get("id")
+        ]
         parent["topics"] = child_topics
         parent["resources"] = child_resources
         for topic in child_topics:

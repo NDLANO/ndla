@@ -48,9 +48,10 @@ class Kubectl(object):
 
     def run(self, pod_name, image_name, command):
         cmd = self._build_command(
-            "run {name} --image {image} --command {cmd} -o json".format(name=pod_name,
-                                                                        image=image_name,
-                                                                        cmd=command))
+            "run {name} --image {image} --command {cmd} -o json".format(
+                name=pod_name, image=image_name, cmd=command
+            )
+        )
         p = self._execute_command(cmd)
 
         if p.wait() != 0:
@@ -75,7 +76,11 @@ class Kubectl(object):
             cmd = self._build_command("apply -f {filename}".format(filename=tmp.name))
             p = self._execute_command(cmd)
             if p.wait() != 0:
-                print("kubectl: failed to apply object: {}".format(p.stdout.read() + p.stderr.read()))
+                print(
+                    "kubectl: failed to apply object: {}".format(
+                        p.stdout.read() + p.stderr.read()
+                    )
+                )
                 return False
 
             return True
@@ -129,7 +134,11 @@ class Kubectl(object):
         info_message("Executing command: '{}'".format(" ".join(cmd)))
         p = self._execute_command(cmd)
         if p.wait() != 0:
-            print("kubectl: failed to execute command, output was: '{}'".format(p.stdout.read() + p.stderr.read()))
+            print(
+                "kubectl: failed to execute command, output was: '{}'".format(
+                    p.stdout.read() + p.stderr.read()
+                )
+            )
             return False
         return True
 
@@ -148,7 +157,7 @@ class Deployments(Kubectl):
             entry = {
                 "name": item["metadata"]["name"],
                 "availableReplicas": item["status"].get("availableReplicas", 0),
-                "readyReplicas": item["status"].get("readyReplicas", 0)
+                "readyReplicas": item["status"].get("readyReplicas", 0),
             }
             ret.append(entry)
         return ret
@@ -164,9 +173,11 @@ class Nodes(Kubectl):
         out, err = p.communicate()
         if p.returncode == 0:
             nodes = json.loads(out)
-            return nodes.get('items', [])
+            return nodes.get("items", [])
         else:
-            warning_message(f"Something happened when listing nodes. Exit code was: {p.returncode}, and output was:")
+            warning_message(
+                f"Something happened when listing nodes. Exit code was: {p.returncode}, and output was:"
+            )
             print(out)
             print(err)
             return []
@@ -179,7 +190,9 @@ class Nodes(Kubectl):
         return retcode == 0
 
     def drain_node(self, node_name):
-        cmd = self._build_command(f"drain {node_name} --ignore-daemonsets --delete-emptydir-data")
+        cmd = self._build_command(
+            f"drain {node_name} --ignore-daemonsets --delete-emptydir-data"
+        )
         proc = self._execute_command(cmd, stdout=None, stderr=None)
         retcode = proc.wait()
 
@@ -191,24 +204,28 @@ class Nodes(Kubectl):
         retcode = proc.wait()
 
         return retcode == 0
-    
+
     def get_non_ready_nodes(self):
         nodes = self.list()
         non_ready_nodes = []
 
         for node in nodes:
-            node_name = node.get('metadata', {}).get('name')
-            status_conditions = node.get('status', {}).get('conditions', [])
+            node_name = node.get("metadata", {}).get("name")
+            status_conditions = node.get("status", {}).get("conditions", [])
             is_node_ready = False
 
             for condition in status_conditions:
-                if condition.get('type') == 'Ready' and condition.get('status') == 'True':
+                if (
+                    condition.get("type") == "Ready"
+                    and condition.get("status") == "True"
+                ):
                     is_node_ready = True
                     break
 
             if not is_node_ready and node_name:
                 non_ready_nodes.append(node_name)
         return non_ready_nodes
+
 
 class Pods(Kubectl):
     def __init__(self, context, verbose=False):
@@ -221,15 +238,14 @@ class Pods(Kubectl):
 
         ret = []
         for item in pods["items"]:
-            container_statuses = [container.get("ready", False) for container in
-                                  item.get("status", {}).get("containerStatuses", [])]
+            container_statuses = [
+                container.get("ready", False)
+                for container in item.get("status", {}).get("containerStatuses", [])
+            ]
             pod_name = item["metadata"]["name"]
             all_containers_ready = set(container_statuses) == {True}
 
-            entry = {
-                "name": pod_name,
-                "ready": all_containers_ready
-            }
+            entry = {"name": pod_name, "ready": all_containers_ready}
 
             if name and name == pod_name:
                 return entry
@@ -238,7 +254,7 @@ class Pods(Kubectl):
 
         return ret
 
-    def exec(self, pod_name, command='sh'):
+    def exec(self, pod_name, command="sh"):
         cmd = self._build_command(f"exec -it {pod_name} -- {command}")
         p = subprocess.call(cmd)
         return p
@@ -251,15 +267,25 @@ class Pods(Kubectl):
 
     def port_forward(self, local_port, pod_name, pod_port):
         cmd = self._build_command(
-            "port-forward pods/{pod_name} {local_port}:{pod_port}".format(pod_name=pod_name, local_port=local_port,
-                                                                          pod_port=pod_port))
+            "port-forward pods/{pod_name} {local_port}:{pod_port}".format(
+                pod_name=pod_name, local_port=local_port, pod_port=pod_port
+            )
+        )
         p = self._execute_command(cmd)
         return p
 
     class PortForward:
         def __init__(self, env_name, pod_name, pod_port, local_port=None):
-            selected_pod = next(iter([pod["name"] for pod in Pods(env_name).get() if pod["name"].startswith(pod_name)]),
-                                None)
+            selected_pod = next(
+                iter(
+                    [
+                        pod["name"]
+                        for pod in Pods(env_name).get()
+                        if pod["name"].startswith(pod_name)
+                    ]
+                ),
+                None,
+            )
             if not selected_pod:
                 raise Exception("Could not find any pods with name {}".format(pod_name))
 
@@ -290,13 +316,16 @@ class Pods(Kubectl):
                 warning_message(msg)
                 raise Exception(msg)
 
-            self.p = self.pod_obj.port_forward(self.local_bind_port, self.pod_name, self.pod_port)
+            self.p = self.pod_obj.port_forward(
+                self.local_bind_port, self.pod_name, self.pod_port
+            )
             sleep(2)
             returned = self.p.poll()
 
             if returned != None:
                 info_message(
-                    f"Got '{returned}' exit code from port-forwarding command, retrying {retry_limit} more times...")
+                    f"Got '{returned}' exit code from port-forwarding command, retrying {retry_limit} more times..."
+                )
                 return self.__retry_until_running(retry_limit - 1)
             return True
 
@@ -315,7 +344,9 @@ class Pods(Kubectl):
                 results = []
 
                 sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-                result = sock.connect_ex((self.local_bind_address, self.local_bind_port))
+                result = sock.connect_ex(
+                    (self.local_bind_address, self.local_bind_port)
+                )
                 sock.close()
                 results.append(result)
 
@@ -324,9 +355,11 @@ class Pods(Kubectl):
 
                 sleep(0.3)
 
-            raise Exception("Socket for {tunnel} could not be connected to after {retries} retries...".format(
-                tunnel=self,
-                retries=retry))
+            raise Exception(
+                "Socket for {tunnel} could not be connected to after {retries} retries...".format(
+                    tunnel=self, retries=retry
+                )
+            )
 
 
 class ConfigMaps(Kubectl):
@@ -338,7 +371,7 @@ class ConfigMaps(Kubectl):
         p = self._execute_command(cmd)
         try:
             configmaps = json.loads(p.stdout.read())
-            return [(s['metadata']['name']) for s in configmaps['items']]
+            return [(s["metadata"]["name"]) for s in configmaps["items"]]
         except json.decoder.JSONDecodeError:
             return []
 
@@ -348,38 +381,41 @@ class ConfigMaps(Kubectl):
         try:
             configmaps = json.loads(p.stdout.read())
 
-            filtered = filter(lambda cm: re.search(regex, cm.get('metadata', {}).get('name', "")), configmaps['items'])
-            return [{"name": cm['metadata']['name'], "data": cm.get('data')} for cm in filtered]
+            filtered = filter(
+                lambda cm: re.search(regex, cm.get("metadata", {}).get("name", "")),
+                configmaps["items"],
+            )
+            return [
+                {"name": cm["metadata"]["name"], "data": cm.get("data")}
+                for cm in filtered
+            ]
         except json.decoder.JSONDecodeError:
             return []
 
     def get(self, name):
         cmd = self._build_command("get configmaps {} -o json".format(name))
         p = self._execute_command(cmd)
-        configmap = json.loads(p.stdout.read() or '{}')
+        configmap = json.loads(p.stdout.read() or "{}")
 
         if not configmap:
             return
 
-        return {
-            "name": name,
-            "data": configmap["data"]
-        }
+        return {"name": name, "data": configmap["data"]}
 
     def apply(self, name, data):
-        return super().apply({
-            "apiVersion": "v1",
-            "kind": "ConfigMap",
-            "metadata": {
-                "name": name
-            },
-            "data": data
-        })
+        return super().apply(
+            {
+                "apiVersion": "v1",
+                "kind": "ConfigMap",
+                "metadata": {"name": name},
+                "data": data,
+            }
+        )
 
     def get_common_key(self, key):
-        cm = self.get('common')
+        cm = self.get("common")
         if cm:
-            return cm.get('data', {}).get(key)
+            return cm.get("data", {}).get(key)
 
 
 class Secrets(Kubectl):
@@ -391,7 +427,7 @@ class Secrets(Kubectl):
         p = self._execute_command(cmd)
         try:
             secret = json.loads(p.stdout.read())
-            return [(s['metadata']['name']) for s in secret['items']]
+            return [(s["metadata"]["name"]) for s in secret["items"]]
         except json.decoder.JSONDecodeError:
             return []
 
@@ -401,8 +437,17 @@ class Secrets(Kubectl):
         try:
             secrets = json.loads(p.stdout.read())
 
-            filtered = filter(lambda s: re.search(regex, s.get('metadata', {}).get('name', "")), secrets['items'])
-            return [{"name": s['metadata']['name'], "data": Secrets.decode(s.get('data', {}))} for s in filtered]
+            filtered = filter(
+                lambda s: re.search(regex, s.get("metadata", {}).get("name", "")),
+                secrets["items"],
+            )
+            return [
+                {
+                    "name": s["metadata"]["name"],
+                    "data": Secrets.decode(s.get("data", {})),
+                }
+                for s in filtered
+            ]
         except json.decoder.JSONDecodeError:
             return []
 
@@ -414,32 +459,30 @@ class Secrets(Kubectl):
 
             secret_name = secret["metadata"]["name"]
             if secret_name == name:
-                return {
-                    "name": secret_name,
-                    "data": Secrets.decode(secret["data"])
-                }
+                return {"name": secret_name, "data": Secrets.decode(secret["data"])}
         except json.decoder.JSONDecodeError:
             return {}
         return {}
 
     def update(self, name, data):
         data = Secrets.encode(data)
-        cmd = self._build_command("patch secret {name} -p '{data}'".format(name=name, data=json.dumps(data)))
+        cmd = self._build_command(
+            "patch secret {name} -p '{data}'".format(name=name, data=json.dumps(data))
+        )
 
         p = self._execute_command(cmd)
         if p.wait() != 0:
             print("Failed to update secret: {}".format(p.stdout.read()))
 
     def apply(self, name, data, namespace="default"):
-        return super().apply({
-            "apiVersion": "v1",
-            "kind": "Secret",
-            "metadata": {
-                "name": name,
-                "namespace": namespace
-            },
-            "data": Secrets.encode(data)
-        })
+        return super().apply(
+            {
+                "apiVersion": "v1",
+                "kind": "Secret",
+                "metadata": {"name": name, "namespace": namespace},
+                "data": Secrets.encode(data),
+            }
+        )
 
     @staticmethod
     def encode(secrets):
@@ -451,7 +494,7 @@ class Secrets(Kubectl):
     @staticmethod
     def decode(secrets):
         for key in secrets:
-            secrets[key] = str(base64.b64decode(secrets[key]), 'utf-8')
+            secrets[key] = str(base64.b64decode(secrets[key]), "utf-8")
 
         return secrets
 
@@ -473,8 +516,8 @@ class Jobs(Kubectl):
                 "status": {
                     "startTime": job["status"].get("startTime"),
                     "completionTime": job["status"].get("completionTime"),
-                    "succeeded": job["status"].get("succeeded", 0) > 0
-                }
+                    "succeeded": job["status"].get("succeeded", 0) > 0,
+                },
             }
 
             if name and name == job_name:

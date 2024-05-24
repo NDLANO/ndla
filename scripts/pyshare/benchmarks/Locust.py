@@ -10,6 +10,10 @@ class Locust:
         self.env = settings["env"]
 
     def start(self):
-        info_message(f"Starting locust at localhost:8089 for environment: '{self.env}'...")
+        info_message(
+            f"Starting locust at localhost:8089 for environment: '{self.env}'..."
+        )
         with cd(f"{ndla_deploy_path}/scripts/pyshare/locust"):
-            subprocess.call(["locust"], shell=True, env={**os.environ, 'NDLA_LOCUST_ENV': self.env})
+            subprocess.call(
+                ["locust"], shell=True, env={**os.environ, "NDLA_LOCUST_ENV": self.env}
+            )
