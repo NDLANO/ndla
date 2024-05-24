@@ -36,8 +36,7 @@ class Kong(Command):
         )
 
         for subcommand, commandclass in Kong.available_commands.items():
-            subcommandparser = subparser.add_parser(
-                subcommand, help=commandclass.help())
+            subcommandparser = subparser.add_parser(subcommand, help=commandclass.help())
             commandclass.add_args(subcommandparser)
 
     @staticmethod

@@ -106,7 +106,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "sum(irate(tapir_request_total{path!~\"/health.*\"}[$interval])) by(service)",
+          "expr": "sum(rate(tapir_request_total{path!~\"/health.*\"}[$interval])) by(service)",
           "instant": false,
           "legendFormat": "__auto",
           "range": true,
@@ -118,7 +118,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "sum(irate(http_server_requests_seconds_count{uri!~\"/actuator.*\"}[$interval])) by(service)",
+          "expr": "sum(rate(http_server_requests_seconds_count{uri!~\"/actuator.*\"}[$interval])) by(service)",
           "hide": false,
           "instant": false,
           "legendFormat": "__auto",
@@ -131,12 +131,25 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "sum(irate(http_request_duration_seconds_count{path!~\"/health.*\"}[$interval])) by(service)",
+          "expr": "sum(rate(http_request_duration_seconds_count{path!~\"/health.*\"}[$interval])) by(service)",
           "hide": true,
           "instant": false,
           "legendFormat": "__auto",
           "range": true,
           "refId": "C"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "sum(rate(kong_http_requests_total[$interval]))",
+          "hide": false,
+          "instant": false,
+          "legendFormat": "api-gateway",
+          "range": true,
+          "refId": "D"
         }
       ],
       "title": "Requests / second",
@@ -840,6 +853,6 @@
   "timezone": "browser",
   "title": "Dashboard",
   "uid": "bditr094ah5hca",
-  "version": 3,
+  "version": 4,
   "weekStart": ""
 }

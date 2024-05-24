@@ -26,18 +26,15 @@ class ServiceManager:
         response_cache_long_structure = None
 
         for service_name, service_info in service_data.items():
+            service = Service(service_name, service_info, route_data, self.env, self.uuids)
             if service_name == 'response_caching':
-                response_cache_structure = Service(
-                    service_name, service_info, route_data, self.env, self.uuids)._build_response_cache(8080)
+                response_cache_structure = service.build_response_cache(8080)
                 cache_services.insert(0, response_cache_structure)
             elif service_name == 'response_caching_long':
-                response_cache_long_structure = Service(
-                    service_name, service_info, route_data, self.env, self.uuids)._build_response_cache(8081)
+                response_cache_long_structure = service.build_response_cache(8081)
                 cache_long.insert(0, response_cache_long_structure)
             else:
-                service = Service(service_name, service_info,
-                                  route_data, self.env, self.uuids)
-                service_config, response_cache, response_long = service._generate_service_config()
+                service_config, response_cache, response_long = service.generate_service_config()
                 if service_config:
                     all_services.extend(service_config)
                 if response_cache:
@@ -47,15 +44,15 @@ class ServiceManager:
 
         if cache_services:
             routes = cache_services[1:]
-            response_cache_structure['routes'] = self._flatten_list_of_lists(
-                routes)
+            response_cache_structure['routes'] = sorted(self._flatten_list_of_lists(routes), key=lambda x: x['id'])
         if cache_long:
             routes = cache_long[1:]
-            response_cache_long_structure['routes'] = self._flatten_list_of_lists(
-                routes)
+            response_cache_long_structure['routes'] = sorted(self._flatten_list_of_lists(routes), key=lambda x: x['id'])
 
-        all_services.extend(
-            [response_cache_structure, response_cache_long_structure])
+        all_services.append(response_cache_structure)
+        all_services.append(response_cache_long_structure)
+
+        all_services.sort(key=lambda x: x['name'])
 
         structured_services = {"services": all_services}
 
@@ -70,7 +67,7 @@ class Service:
         self.env = env
         self.uuids = uuids
 
-    def _build_response_cache(self, port, routes=None):
+    def build_response_cache(self, port, routes=None):
         response_cache_structure = {
             'name': self.name,
             'enabled': True,
@@ -266,7 +263,7 @@ class Service:
         }
         return route_config
 
-    def _generate_service_config(self):
+    def generate_service_config(self):
         service, response_cache, response_long = [], [], []
         if self.route is None:
             return [self._create_service_config(self.route)], response_cache, response_long
