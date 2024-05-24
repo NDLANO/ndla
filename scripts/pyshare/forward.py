@@ -213,9 +213,7 @@ class Forward(Command):
     $ {prog} test -r 5555:some-url:80            # Open tunnel from local port 5555 some-url's port 80 from inside the cluster
     $ {prog} test -e 5555:article-api            # Open tunnel from local port 5555 article-api's elasticsearch cluster
     $ {prog} test -b -d draft-api -d article-api # Open tunnels on default ports for draft-api & article-api and launch dbeaver with connections
-            """.format(
-            prog=parser.prog
-        )
+            """.format(prog=parser.prog)
         parser.formatter_class = argparse.RawDescriptionHelpFormatter
         parser.add_argument("environment", help="The target environment")
         parser.add_argument(

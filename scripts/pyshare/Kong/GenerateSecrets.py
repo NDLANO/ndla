@@ -7,7 +7,6 @@ from ..ndla_utils import info_message, milestone_message
 
 
 class GenerateSecrets:
-
     def __init__(self, args):
         self.args = args
         self.env = [self.args.env] if self.args.env else None
@@ -56,7 +55,6 @@ class GenerateSecrets:
         return env_secrets
 
     def _save_to_yaml(self, data):
-
         prints_dir = self.get_path()
         file_path = os.path.join(prints_dir, self.secret_file)
         with open(file_path, "w") as file:

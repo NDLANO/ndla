@@ -19,9 +19,7 @@ class Concepts(Command):
         parser.description = "Script performing concept related tasks."
         parser.epilog = """Examples:
     $ {prog} migrate test -f # Forcefully call migrate concepts endpoint
-            """.format(
-            prog=parser.prog
-        )
+            """.format(prog=parser.prog)
         parser.formatter_class = argparse.RawTextHelpFormatter
 
         subparser = parser.add_subparsers(

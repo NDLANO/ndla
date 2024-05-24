@@ -24,9 +24,7 @@ class Env(Command):
         parser.description = "Do stuff related to environment :^)"
         parser.epilog = """Examples:
   {examples}
-        """.format(
-            examples="\n  ".join(examples)
-        )
+        """.format(examples="\n  ".join(examples))
 
         subparser = parser.add_subparsers(
             title="subcommands",

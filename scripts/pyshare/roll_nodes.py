@@ -10,7 +10,6 @@ import time
 
 
 class RollNodes(Command):
-
     @staticmethod
     def _wait_until_nodes_ready(nodecli, new_nodes, timeout=120, interval=10):
         end_time = time.time() + timeout
@@ -42,7 +41,6 @@ class RollNodes(Command):
         self.node_names = {node["metadata"]["name"]: node for node in nodes}
 
         with AWSClient(self.env) as awsclient:
-
             response = awsclient.ec2.describe_instances()
             instances = migrate_nodes.parse_instances(response)
 

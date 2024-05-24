@@ -5,7 +5,6 @@ import json
 
 
 class Archive(Command):
-
     def __init__(self, args):
         super().__init__(args)
 

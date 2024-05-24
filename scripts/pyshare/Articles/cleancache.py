@@ -9,7 +9,6 @@ from .QuerysearchSubCommand import QuerysearchSubCommand
 
 
 class CleanCache(QuerysearchSubCommand):
-
     def __init__(self, args):
         self.args = args
 

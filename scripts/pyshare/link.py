@@ -154,9 +154,7 @@ class Link(Command):
         $ {prog} ndla-frontend -l button -l ndla-i18n -n apollo -n is-number # Link 2 packages from frontend-packages and link 2 additional packages from node_modules
         $ {prog} ndla-frontend -u button -u ndla-i18n -n apollo -n is-number # Unlink 2 packages from frontend-packages and unlink those additional 2 packages from node_modules
         $ {prog} -c
-        """.format(
-            prog=parser.prog
-        )
+        """.format(prog=parser.prog)
         parser.formatter_class = argparse.RawDescriptionHelpFormatter
         parser.add_argument(
             "target",

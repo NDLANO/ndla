@@ -377,9 +377,7 @@ class Deploy(Command):
         $ {prog} <environment> <component> <tag> # Deploys component with specified tag to specified environment.
         $ {prog} <environment> <component> # Deploys the latest revision from master of the component to specified environment.
         $ {prog} <environment> # Deploys the latest revision from master of the component in current directory to specified environment.
-        """.format(
-            prog=parser.prog
-        )
+        """.format(prog=parser.prog)
         parser.formatter_class = argparse.RawDescriptionHelpFormatter
 
         parser.add_argument("environment", help="Environment")

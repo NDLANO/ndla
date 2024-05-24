@@ -93,9 +93,7 @@ class RestoreDB(Command):
             FROM information_schema.schemata
             WHERE schema_name = '{}'
             OR (schema_name like '{}_%' AND schema_name not like '{}%_backup%');
-            """.format(
-                schema, schema, schema
-            )
+            """.format(schema, schema, schema)
         )
         conflict_schemas = cur.fetchall()
 
@@ -116,8 +114,7 @@ class RestoreDB(Command):
                 f"Renaming old schema '{conflict_schema}' to '{new_schema_name}"
             )
             cur.execute(
-                "ALTER SCHEMA {old_schema_name} "
-                "RENAME TO {new_schema_name};".format(
+                "ALTER SCHEMA {old_schema_name} " "RENAME TO {new_schema_name};".format(
                     old_schema_name=conflict_schema, new_schema_name=new_schema_name
                 )
             )

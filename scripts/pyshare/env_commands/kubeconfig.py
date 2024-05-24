@@ -56,7 +56,6 @@ class KubeConfig(Command):
 
     def handle_kubeconfig(self, env):
         with AWSClient(env) as client:
-
             # NOTE: A slightly more robust approach could be to either query the
             #       aws api, or terraform state to extract the cluster-name
             #       but this is the fastest :^)

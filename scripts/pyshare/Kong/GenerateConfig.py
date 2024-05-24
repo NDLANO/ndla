@@ -87,7 +87,6 @@ class GenerateConfig(Command):
         return prints_dir
 
     def create_config(self):
-
         consumers = Consumers(self.env, self.data)
         services = ServiceManager(self.env, self.uuids, self.data)
         plugins = PluginManager(self.env, self.uuids, self.data)

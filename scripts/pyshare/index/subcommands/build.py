@@ -188,9 +188,7 @@ class BuildIndex(Command):
         )
         parser.epilog = """Example:
         $ {prog} <action> <environment> <component> Index resources of component in environment.
-        """.format(
-            prog=parser.prog
-        )
+        """.format(prog=parser.prog)
         parser.formatter_class = argparse.RawDescriptionHelpFormatter
         parser.add_argument("environment", help="Environment")
         parser.add_argument("component", help="Component", nargs="+")

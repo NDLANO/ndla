@@ -38,9 +38,7 @@ class Articles(Command):
         parser.epilog = """Examples:
             $ {prog} querysearch test 'embed[data-resource=concept]' # Search for articles containing concept embeds in test environment.
             $ {prog} unpublishedfield test -f grepCodes -n unpublished-grep-codes.json # Generate a list of article-ids which have unpublished changes in the grepCodes field and store it to json file.
-            """.format(
-            prog=parser.prog
-        )
+            """.format(prog=parser.prog)
         parser.formatter_class = argparse.RawTextHelpFormatter
 
         subparser = parser.add_subparsers(

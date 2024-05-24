@@ -146,9 +146,7 @@ class Gateway(Command):
         $ {prog} routing <env> # Setup routing in the environment <env>.
         $ {prog} print_config <env> # Print current config in the environment <env>.
         $ {prog} migrate <env> # Migrates kong database to the version specified in api-gateway-config.yml.
-        """.format(
-            prog=parser.prog
-        )
+        """.format(prog=parser.prog)
         parser.formatter_class = argparse.RawDescriptionHelpFormatter
 
         parser.add_argument(

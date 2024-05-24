@@ -142,7 +142,6 @@ class PopulateBrightcove(Command):
             with S3(
                 static_s3_bucket(), production_environment, environment_credentials
             ) as s3:
-
                 if self.args.path is None:
                     all_videotexts = s3.list_objects(videotext_prefix)
                     # The directory videotekster/ is included when listing objects

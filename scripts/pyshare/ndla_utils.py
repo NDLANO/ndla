@@ -34,7 +34,6 @@ def get_local_bind_port(component):
 
 
 def check_deploy_branch(args):
-
     # If the command is `aws apply` we execute the check synchronously
     # And prompt if the user wants to continue, otherwise this check happens async
     do_sync = args.command == "aws" and args.subcommand == "apply"

@@ -8,7 +8,6 @@ from .. import ndla_settings as settings
 
 
 class Consumers:
-
     def __init__(self, env, data):
         self.yaml = YAML()
         self.env = env
@@ -140,7 +139,6 @@ class Consumers:
         return request_transformer_plugin
 
     def generate_consumers(self):
-
         def literal_presenter(dumper, data):
             return dumper.represent_scalar(
                 "tag:yaml.org,2002:str", str(data), style="|"

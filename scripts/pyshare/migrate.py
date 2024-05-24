@@ -61,9 +61,7 @@ class Migrate(Command):
             $ {prog} lock test -c audio-api -c image-api # Will lock databases for audio-api and image-api in test environment.
             $ {prog} db test local -c audio-api -c image-api # Will migrate databases for audio-api and image-api from test to local.
             $ {prog} deployments test staging -c audio-api -c image-api # Deploy the versions deployed in test to the staging environment.
-            """.format(
-            prog=parser.prog
-        )
+            """.format(prog=parser.prog)
         parser.formatter_class = argparse.RawTextHelpFormatter
 
         subparser = parser.add_subparsers(

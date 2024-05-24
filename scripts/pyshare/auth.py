@@ -81,9 +81,7 @@ class Auth(Command):
         $ {prog} config test -d # Configuring auth0 according to specification without actually altering anything
         $ {prog} config test -v # Print extra debug info
         $ {prog} print_config test # Outputting auth0 configuration.
-        """.format(
-            prog=parser.prog
-        )
+        """.format(prog=parser.prog)
 
         parser.add_argument(
             "subcommand", help="|".join(list(Auth.available_commands.keys()))

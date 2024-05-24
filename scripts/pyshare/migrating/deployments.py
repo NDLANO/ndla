@@ -27,7 +27,6 @@ class MigrateDeployments(Command):
         rows = []
 
         for name, deployment in from_deployments.items():
-
             existing_chart = (
                 to_deployments.get(name, {}).get("chart", "n/a").split("-")[-1]
             )

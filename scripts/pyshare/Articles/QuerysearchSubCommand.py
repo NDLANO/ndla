@@ -26,7 +26,6 @@ def _query_string_content(content, query):
 
 
 class QuerysearchSubCommand(Command):
-
     @staticmethod
     def add_args(parser):
         parser.add_argument("environment", help="The target environment")

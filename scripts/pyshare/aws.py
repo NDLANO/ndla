@@ -508,9 +508,7 @@ class Aws(Command):
         $ {prog} versions <env> # List the container versions for all servers.
         $ {prog} versions <env> -w # Add the latest commit message and date to the list.
         $ {prog} versions <env> -r # Show the date of the current release for each server.
-        """.format(
-            prog=parser.prog
-        )
+        """.format(prog=parser.prog)
 
         parser.add_argument(
             "subcommand",
@@ -525,18 +523,22 @@ class Aws(Command):
             help="List of one or more components which haven't been been deployed before in this "
             "environment and thus should have an initial deployment. Default is deploy of all components. Use --no-deploy to omit deployment.",
         )
-        parser.add_argument(
-            "-n",
-            "--no-deploy",
-            help="Don't deploy new components in environment",
-            action="store_true",
-        ),
-        parser.add_argument(
-            "-w",
-            "--with-commit-message",
-            help="Only used for {prog} versions <env>.".format(prog=parser.prog),
-            action="store_true",
-        ),
+        (
+            parser.add_argument(
+                "-n",
+                "--no-deploy",
+                help="Don't deploy new components in environment",
+                action="store_true",
+            ),
+        )
+        (
+            parser.add_argument(
+                "-w",
+                "--with-commit-message",
+                help="Only used for {prog} versions <env>.".format(prog=parser.prog),
+                action="store_true",
+            ),
+        )
         parser.add_argument(
             "--skip-terraform",
             "-s",

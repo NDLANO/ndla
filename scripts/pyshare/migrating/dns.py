@@ -27,7 +27,6 @@ class MigrateDNS(Command):
             ]
 
     def start(self):
-
         with AWSClient("prod"):
             dns_list = self.get_list()
             for path in dns_list:

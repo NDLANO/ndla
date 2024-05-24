@@ -4,7 +4,6 @@ from ..Consumers import Consumers, ConsumerDetail
 
 
 class ConsumerCorrectTest(unittest.TestCase):
-
     def test_consumer_correct_returns_false_when_404(self):
         response_mock = Mock()
         response_mock.status_code = 404

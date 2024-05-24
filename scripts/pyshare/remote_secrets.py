@@ -53,9 +53,7 @@ class RemoteSecrets(Command):
         parser.description = "Get secrets for a component"
         parser.epilog = """Example:
         $ {prog} <environment> <component> # Get secrets for a component in an environment
-        """.format(
-            prog=parser.prog
-        )
+        """.format(prog=parser.prog)
         parser.formatter_class = argparse.RawDescriptionHelpFormatter
         parser.add_argument("environment", help="Environment for the component")
         parser.add_argument("--regex", "-r", help="Regex of secrets to display")

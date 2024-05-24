@@ -464,9 +464,7 @@ class Release(Command):
         parser.description = "Release a component"
         parser.epilog = """Example:
         $ {prog} <component> # Release component and upload to artifact registry.
-        """.format(
-            prog=parser.prog
-        )
+        """.format(prog=parser.prog)
         parser.formatter_class = argparse.RawDescriptionHelpFormatter
         parser.add_argument(
             "environment",
