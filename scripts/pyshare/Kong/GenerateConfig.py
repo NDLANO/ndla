@@ -13,7 +13,7 @@ from ..ndla_utils import error_message, info_message, milestone_message
 
 class GenerateConfig(Command):
     def __init__(self, args):
-        self.args = args
+        super().__init__(args)
         self.env = self.args.env
         self.data = self._read_config(settings.kong_config_file)
         self.update_uuids = self.args.update_uuids if hasattr(
@@ -158,8 +158,7 @@ class GenerateConfig(Command):
                 if response.status_code == 200 or response.status_code == 201:
                     info_message("Config uploaded successfully!")
                 else:
-                    error_message("Failed to upload config. Status code:",
-                                  response.status_code)
+                    error_message(f"Failed to upload config. Status code: {response.status_code}")
                     info_message("Response:", response.text)
         except IOError as e:
             print("Error:", e)
