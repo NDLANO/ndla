@@ -2,42 +2,39 @@ from pprint import pprint
 
 a = {}
 
-inputs = [{
-        'name': 'action1',
-        'id': '123',
-        'supported_triggers': [{
-            'id': 'post-login',
-            'version': 'v2'
-        }]
-    },{
-        'name': 'action2',
-        'id': '124',
-        'supported_triggers': [{
-            'id': 'post-login',
-            'version': 'v2'
-        }]
-    },{
-        'name': 'action3',
-        'id': '125',
-        'supported_triggers': [{
-            'id': 'pre-login',
-            'version': 'v2'
-        }]
-    }
+inputs = [
+    {
+        "name": "action1",
+        "id": "123",
+        "supported_triggers": [{"id": "post-login", "version": "v2"}],
+    },
+    {
+        "name": "action2",
+        "id": "124",
+        "supported_triggers": [{"id": "post-login", "version": "v2"}],
+    },
+    {
+        "name": "action3",
+        "id": "125",
+        "supported_triggers": [{"id": "pre-login", "version": "v2"}],
+    },
 ]
 
 outputs = {
-    'post-login': [{
-        'name': 'action1',
-        'id': '123',
-    }, {
-        'name': 'action2',
-        'id': '124',
-    }],
-    'pre-login': {
-        'name': 'action3',
-        'id': '125',
-    }
+    "post-login": [
+        {
+            "name": "action1",
+            "id": "123",
+        },
+        {
+            "name": "action2",
+            "id": "124",
+        },
+    ],
+    "pre-login": {
+        "name": "action3",
+        "id": "125",
+    },
 }
 
 # for action_spec in inputs:

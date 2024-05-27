@@ -45,7 +45,7 @@ class Migrate(Command):
         "image-dimensions": MigrateImageSizes,
         "users": MigrateUsers,
         "app_metadata": MigrateAppMetadata,
-        "gloss": GlossImport
+        "gloss": GlossImport,
     }
 
     def start(self):
@@ -65,13 +65,13 @@ class Migrate(Command):
         parser.formatter_class = argparse.RawTextHelpFormatter
 
         subparser = parser.add_subparsers(
-            title="subcommands",
-            description="valid subcommands",
-            dest="subcommand"
+            title="subcommands", description="valid subcommands", dest="subcommand"
         )
 
         for subcommand, commandclass in Migrate.available_commands.items():
-            subcommandparser = subparser.add_parser(subcommand, help=commandclass.help())
+            subcommandparser = subparser.add_parser(
+                subcommand, help=commandclass.help()
+            )
             commandclass.add_args(subcommandparser)
 
     @staticmethod

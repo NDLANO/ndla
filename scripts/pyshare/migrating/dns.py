@@ -20,15 +20,21 @@ class MigrateDNS(Command):
     def get_list(self):
         with cd(self.old_tf_path):
             list = subprocess.check_output(["terraform", "state", "list"])
-            return [i for i in str(list, 'utf-8').splitlines() if "route53_dns.aws_route53_record" in i]
+            return [
+                i
+                for i in str(list, "utf-8").splitlines()
+                if "route53_dns.aws_route53_record" in i
+            ]
 
     def start(self):
-
-        with AWSClient('prod'):
+        with AWSClient("prod"):
             dns_list = self.get_list()
             for path in dns_list:
                 rid = self.get_record_id(path)
-                new_path = 'module.legacy_records.' + path.split("route53_dns.")[-1].split('[')[0]
+                new_path = (
+                    "module.legacy_records."
+                    + path.split("route53_dns.")[-1].split("[")[0]
+                )
                 if rid:
                     if self.tf_import(new_path, rid) == 0:
                         if not self.remove_from_old_state(path):
@@ -37,7 +43,6 @@ class MigrateDNS(Command):
                         print(f"Could not import '{path}'...")
                 else:
                     print(f"Could not get id for '{path}'...")
-
 
     def remove_from_old_state(self, path):
         with cd(self.old_tf_path):
@@ -52,9 +57,13 @@ class MigrateDNS(Command):
         with cd(self.old_tf_path):
             try:
                 output = subprocess.check_output(["terraform", "state", "show", path])
-                output = str(output, 'utf-8')
+                output = str(output, "utf-8")
                 ol = output.splitlines()
-                l = [x.strip().split('"')[1] for x in ol if "id" in x and "zone_id" not in x]
+                l = [
+                    x.strip().split('"')[1]
+                    for x in ol
+                    if "id" in x and "zone_id" not in x
+                ]
             except:
                 l = []
 
@@ -66,7 +75,9 @@ class MigrateDNS(Command):
     def tf_import(self, name, resource_id):
         try:
             with cd(self.new_tf_path):
-                code = subprocess.call(["terraform", "import", f"{name}", f"{resource_id}"])
+                code = subprocess.call(
+                    ["terraform", "import", f"{name}", f"{resource_id}"]
+                )
         except:
             print("Something went wrong during import")
             code = 1

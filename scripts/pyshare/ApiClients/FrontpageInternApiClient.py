@@ -6,7 +6,7 @@ class FrontpageInternApiClient(InternApiClientBase):
         InternApiClientBase.__init__(self, env, "frontpage-api", 80, 30025)
 
     def create_subject_page(self, subject_data):
-         return self.post("/intern/subjectpage", subject_data)
+        return self.post("/intern/subjectpage", subject_data)
 
     def update_subject_page(self, id, subject_data):
         return self.put("/intern/subjectpage/{}".format(id), subject_data)

@@ -9,9 +9,9 @@ from ..ndla_utils import fail_with_message, env_folders, get_all_local_component
 
 
 def __parse_env_str(string: str) -> Tuple[str, str]:
-    s = string.split('=')
+    s = string.split("=")
     if len(s) < 2:
-        return string, ''
+        return string, ""
 
     key = s[0]
     value = "=".join(s[1:])
@@ -19,49 +19,54 @@ def __parse_env_str(string: str) -> Tuple[str, str]:
 
 
 PORT_MAPPING = {
-    'article-api': '1337',
-    'image-api': '1338',
-    'search-api': '1339',
-    'learningpath-api': '1340',
-    'draft-api': '1341',
-    'audio-api': '1342',
-    'frontpage-api': '1345',
-    'oembed-proxy': '1346',
-    'concept-api': '1347',
-    'myndla-api': '1348',
+    "article-api": "1337",
+    "image-api": "1338",
+    "search-api": "1339",
+    "learningpath-api": "1340",
+    "draft-api": "1341",
+    "audio-api": "1342",
+    "frontpage-api": "1345",
+    "oembed-proxy": "1346",
+    "concept-api": "1347",
+    "myndla-api": "1348",
 }
+
 
 def __get_port(component_name: str, component_yaml: Dict) -> Optional[str]:
     port = PORT_MAPPING.get(component_name)
     if port:
         return port
 
-    yaml_port = next(iter(component_yaml.get('ports', [])), None)
+    yaml_port = next(iter(component_yaml.get("ports", [])), None)
     if yaml_port:
-        split = yaml_port.split(':')
+        split = yaml_port.split(":")
         if len(split) > 0:
             return split[0]
     return None
 
 
-def __parse_environment(env: Dict[str, str], component_name: str, component_yaml: Dict) -> Dict[str, str]:
+def __parse_environment(
+    env: Dict[str, str], component_name: str, component_yaml: Dict
+) -> Dict[str, str]:
     port = __get_port(component_name, component_yaml)
     if port:
-        env['APPLICATION_PORT'] = port
+        env["APPLICATION_PORT"] = port
 
-    env['SEARCH_SERVER'] = 'http://localhost:9200/'
-    env['META_SERVER'] = 'localhost'
+    env["SEARCH_SERVER"] = "http://localhost:9200/"
+    env["META_SERVER"] = "localhost"
 
     return env
 
 
 def get_environment_for_component(component: str, skip_parsing: bool) -> Dict[str, str]:
     yml = yaml.safe_load(open(settings.local_docker_config_file, "r"))
-    comp_info = yml['services'].get(component, None)
+    comp_info = yml["services"].get(component, None)
     if not comp_info:
-        fail_with_message(f"Could not find component in {settings.local_docker_config_file}")
+        fail_with_message(
+            f"Could not find component in {settings.local_docker_config_file}"
+        )
 
-    variables: List[str] = comp_info.get('environment', [])
+    variables: List[str] = comp_info.get("environment", [])
     environment: Dict[str, str] = {}
     for var_str in variables:
         key, value = __parse_env_str(var_str)
@@ -86,7 +91,9 @@ class Vars(Command):
         return "Prints environment for running provided component locally."
 
     def start(self):
-        environment_variables = get_environment_for_component(self.args.component, self.args.skip_parsing)
+        environment_variables = get_environment_for_component(
+            self.args.component, self.args.skip_parsing
+        )
         _print_environment(environment_variables, self.args.export)
         return 0
 
@@ -94,11 +101,20 @@ class Vars(Command):
     def example(prog):
         return f"$ {prog} article-api"
 
-
     @staticmethod
     def add_args(parser):
         parser.description = Vars.help()
 
-        parser.add_argument('component', help="Component to get environment for.")
-        parser.add_argument('-s', '--skip-parsing', action="store_true", help="Skips the parsing which adds port number and localhost stuff.")
-        parser.add_argument('-e', '--export', action="store_true", help="Adds the export flag to the output. Useful if pasting to a terminal.")
+        parser.add_argument("component", help="Component to get environment for.")
+        parser.add_argument(
+            "-s",
+            "--skip-parsing",
+            action="store_true",
+            help="Skips the parsing which adds port number and localhost stuff.",
+        )
+        parser.add_argument(
+            "-e",
+            "--export",
+            action="store_true",
+            help="Adds the export flag to the output. Useful if pasting to a terminal.",
+        )

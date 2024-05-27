@@ -19,7 +19,9 @@ class SitemapCmd(Command):
     @staticmethod
     def add_args(parser):
         parser.add_argument("environment", help="the target environment")
-        parser.add_argument("-d", "--dry-run", help="print sitemap to terminal", action="store_true")
+        parser.add_argument(
+            "-d", "--dry-run", help="print sitemap to terminal", action="store_true"
+        )
 
     @staticmethod
     def help():

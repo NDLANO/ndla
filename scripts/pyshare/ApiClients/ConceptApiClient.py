@@ -2,7 +2,7 @@ from .ApiClientBase import InternApiClientBase, ApiClientBase
 
 
 class ConceptInternClient(InternApiClientBase):
-    default_content_type = 'draft-concept'
+    default_content_type = "draft-concept"
 
     def __init__(self, env):
         InternApiClientBase.__init__(self, env, "concept-api", 80, 30018)
@@ -23,4 +23,3 @@ class ConceptApiClient(ApiClientBase):
 
     def update_status(self, concept_id, status):
         return self.put(f"/concept-api/v1/drafts/{concept_id}/status/{status}", data={})
-

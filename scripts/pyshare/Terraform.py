@@ -31,7 +31,7 @@ class TerraformOutput(object):
                     out = subprocess.check_output("terraform output -json", shell=True)
                     outputs = json.loads(out)
                     for output_name, output_body in outputs.items():
-                        output_dict[output_name] = output_body.get('value')
+                        output_dict[output_name] = output_body.get("value")
 
         self._all_cached = output_dict
         return output_dict
@@ -43,4 +43,8 @@ class TerraformOutput(object):
         return self.get("postgres_configs")
 
     def grafana(self):
-        return {key: value for key, value in list(self._all().items()) if "grafana_access" in key and len(value) > 0}
+        return {
+            key: value
+            for key, value in list(self._all().items())
+            if "grafana_access" in key and len(value) > 0
+        }

@@ -16,10 +16,19 @@ from typing import Optional, List
 # Releasable components that are contained in this repository or no repository at all
 # Useful for cronjobs, external helm charts and other stuff that does not need its own repository.
 class RepolessComponent:
-    def __init__(self, name, dockerfile_path=None, build_context=None, get_deploy_options_function=None,
-                 namespace="default", pre_deploy_function=None, helm=True):
+    def __init__(
+        self,
+        name,
+        dockerfile_path=None,
+        build_context=None,
+        get_deploy_options_function=None,
+        namespace="default",
+        pre_deploy_function=None,
+        helm=True,
+    ):
         """get_deploy_options_function has to be a function which generates a list of options in a style of
-           'a.key.we.want=thevaluewewant'. The function has to take exactly one argument (The environment name)."""
+        'a.key.we.want=thevaluewewant'. The function has to take exactly one argument (The environment name).
+        """
         self.name = name
         self.dockerfile_path = dockerfile_path
         self.build_context = build_context
@@ -57,32 +66,46 @@ class RepolessComponent:
 def get_repoless_component(name: str) -> Optional[RepolessComponent]:
     return next(filter(lambda x: x.name == name, get_repoless_components()), None)
 
+
 def get_repoless_components():
     return [
-        RepolessComponent("cronjob-index-api",
-                          dockerfile_path=os.path.join(settings.config_path, "terraform", "scripts",
-                                                       "index_api")),
-        RepolessComponent("cronjob-sitemap",
-                          dockerfile_path=os.path.join(settings.config_path, "terraform", "scripts", "sitemap"),
-                          build_context=os.path.join(settings.ndla_deploy_path)),
+        RepolessComponent(
+            "cronjob-index-api",
+            dockerfile_path=os.path.join(
+                settings.config_path, "terraform", "scripts", "index_api"
+            ),
+        ),
+        RepolessComponent(
+            "cronjob-sitemap",
+            dockerfile_path=os.path.join(
+                settings.config_path, "terraform", "scripts", "sitemap"
+            ),
+            build_context=os.path.join(settings.ndla_deploy_path),
+        ),
         RepolessComponent("ndla-cert-manager", namespace="cert-manager"),
         RepolessComponent("ndla-ingress"),
         RepolessComponent("linkerd-dashboard-ingress", namespace="linkerd"),
         RepolessComponent(
             "matomo",
-            dockerfile_path=os.path.join(settings.config_path, "terraform", "scripts", "matomo"),
-            helm=False
+            dockerfile_path=os.path.join(
+                settings.config_path, "terraform", "scripts", "matomo"
+            ),
+            helm=False,
         ),
         RepolessComponent(
             "nodebb",
-            dockerfile_path=os.path.join(settings.config_path, "terraform", "scripts", "nodebb"),
-            helm=False
+            dockerfile_path=os.path.join(
+                settings.config_path, "terraform", "scripts", "nodebb"
+            ),
+            helm=False,
         ),
         RepolessComponent(
             "bookstack",
-            dockerfile_path=os.path.join(settings.config_path, "terraform", "scripts", "bookstack"),
-            helm=False
-        )
+            dockerfile_path=os.path.join(
+                settings.config_path, "terraform", "scripts", "bookstack"
+            ),
+            helm=False,
+        ),
     ]
 
 
@@ -96,7 +119,11 @@ class ComponentInfo(object):
     @property
     def tag(self):
         if self._tag:
-            return self._tag if self._tag != settings.latest_tag else self._get_latest_tag()
+            return (
+                self._tag
+                if self._tag != settings.latest_tag
+                else self._get_latest_tag()
+            )
 
         if self.is_local_env():
             if self.is_full_deployment():
@@ -152,7 +179,7 @@ class ComponentInfo(object):
 
         latest_chart = ChartMuseum().get_latest_master_chart(self.component_name)
         if latest_chart:
-            return latest_chart['appVersion']
+            return latest_chart["appVersion"]
         return self.__get_latest_ecr_tag()
 
     def __get_latest_ecr_tag(self):
@@ -165,7 +192,7 @@ class ComponentInfo(object):
 
     def _get_latest_tag_helm(self):
         releases = Helm(self._environment).list_releases(self.component_name)
-        return releases[0]['app_version']
+        return releases[0]["app_version"]
 
     def get_latest_release_key(self):
         return self._get_latest_tag()
@@ -175,7 +202,9 @@ class ComponentInfo(object):
 
     def verify_for_deployment(self):
         if self.tag is None:
-            raise RuntimeError("Tag None is not valid for deploy to {}".format(self.environment))
+            raise RuntimeError(
+                "Tag None is not valid for deploy to {}".format(self.environment)
+            )
 
     @property
     def docker_compose_file(self):
@@ -188,12 +217,14 @@ class ComponentInfo(object):
 
     @property
     def is_backend_monorepo(self):
-        component_directory = self._component.replace('ndla/', '')
-        return os.path.exists(os.path.join(self.backend_monorepo_path, component_directory))
+        component_directory = self._component.replace("ndla/", "")
+        return os.path.exists(
+            os.path.join(self.backend_monorepo_path, component_directory)
+        )
 
     @property
     def backend_monorepo_path(self):
-        monorepo_path = os.path.join(settings.ndla_home_path, 'backend')
+        monorepo_path = os.path.join(settings.ndla_home_path, "backend")
         return os.path.join(monorepo_path)
 
     @property
@@ -205,7 +236,9 @@ class ComponentInfo(object):
             return settings.ndla_deploy_path
 
         component_directory = self._component.replace("ndla/", "")
-        regular_component_path = os.path.join(settings.ndla_home_path, component_directory)
+        regular_component_path = os.path.join(
+            settings.ndla_home_path, component_directory
+        )
         return regular_component_path
 
     def build_command(self, args: Optional[List[str]] = None):
@@ -214,8 +247,8 @@ class ComponentInfo(object):
 
         if self.is_backend_monorepo:
             cmd = [
-                os.path.join(self.backend_monorepo_path, 'build.sh'),
-                self.component_name.replace('ndla/', '')
+                os.path.join(self.backend_monorepo_path, "build.sh"),
+                self.component_name.replace("ndla/", ""),
             ]
             return cmd + args
 

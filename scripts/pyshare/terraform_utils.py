@@ -4,8 +4,13 @@ import subprocess
 from . import ndla_settings as settings
 from . import ndla_utils
 
+
 def terraform_base_dir(env):
-    return os.path.join(settings.terraform_kubernetes_dir, env) if settings.config_path is not None else None
+    return (
+        os.path.join(settings.terraform_kubernetes_dir, env)
+        if settings.config_path is not None
+        else None
+    )
 
 
 def terraform_env_dir(env, state):
@@ -14,10 +19,7 @@ def terraform_env_dir(env, state):
 
 def terraform_env_dirs(env):
     base_path = terraform_base_dir(env)
-    return [
-        os.path.join(base_path, "main"),
-        os.path.join(base_path, "kubernetes")
-    ]
+    return [os.path.join(base_path, "main"), os.path.join(base_path, "kubernetes")]
 
 
 terraform_initalized = {}
@@ -31,4 +33,3 @@ def initialize_terraform(path):
             c = subprocess.call("terraform init", shell=True)
             if c == 0:
                 terraform_initalized[path] = True
-

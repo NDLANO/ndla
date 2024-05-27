@@ -11,11 +11,18 @@ _username, _password = settings.grafana_username, settings.grafana_password
 
 
 def _api_get(resource):
-    return requests.get("https://{}/{}".format(settings.grafana_host, resource), auth=(_username, _password))
+    return requests.get(
+        "https://{}/{}".format(settings.grafana_host, resource),
+        auth=(_username, _password),
+    )
 
 
 def _api_post(resource, data):
-    return requests.post("https://{}/{}".format(settings.grafana_host, resource), auth=(_username, _password), json=data)
+    return requests.post(
+        "https://{}/{}".format(settings.grafana_host, resource),
+        auth=(_username, _password),
+        json=data,
+    )
 
 
 def _get_grafana_data_sources():
@@ -23,15 +30,19 @@ def _get_grafana_data_sources():
     if response.status_code == 200:
         return response.json()
     error_message(
-        "Failed to retrieve grafana data sources. The status code is {}, message {}".format(response.status_code,
-                                                                                            response.text))
+        "Failed to retrieve grafana data sources. The status code is {}, message {}".format(
+            response.status_code, response.text
+        )
+    )
     return None
 
 
 def _build_data_source_for(env_name):
     jsonData = {"defaultRegion": "eu-central-1"}
     if env_name != "test":
-        jsonData["assumeRoleArn"] = "arn:aws:iam::{}:role/cloudwatchAccess".format(settings.aws_accounts.get(env_name))
+        jsonData["assumeRoleArn"] = "arn:aws:iam::{}:role/cloudwatchAccess".format(
+            settings.aws_accounts.get(env_name)
+        )
 
     return {
         "name": env_name,
@@ -42,19 +53,23 @@ def _build_data_source_for(env_name):
 
 
 def add_data_source(env_name):
-    cprint("\nUpdating monitoring sources", attrs=['bold'])
+    cprint("\nUpdating monitoring sources", attrs=["bold"])
     valid_accounts = ["test"] + list(settings.aws_accounts.keys())
     if env_name not in valid_accounts:
         milestone_message(
-            "Environment {} is not a separate account (these are: {}). Data source will not be added".format(env_name,
-                                                                                                  valid_accounts))
+            "Environment {} is not a separate account (these are: {}). Data source will not be added".format(
+                env_name, valid_accounts
+            )
+        )
         return
 
     existing_data_sources = _get_grafana_data_sources()
     if existing_data_sources is None:
         return
 
-    existing_data_source_names = [data_source["name"] for data_source in existing_data_sources]
+    existing_data_source_names = [
+        data_source["name"] for data_source in existing_data_sources
+    ]
     if env_name in existing_data_source_names:
         milestone_message("{} is already a registered data source".format(env_name))
         return

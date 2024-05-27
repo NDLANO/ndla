@@ -5,7 +5,6 @@ import json
 
 
 class PartialPublish(Command):
-
     def __init__(self, args):
         super().__init__(args)
 
@@ -16,15 +15,21 @@ class PartialPublish(Command):
         ids = self.args.id or []
         fields = self.args.field or []
         if self.args.filename:
-            with open(self.args.filename, 'r') as jf:
+            with open(self.args.filename, "r") as jf:
                 file = json.load(jf)
                 ids_from_file = file["articleIds"]
                 fields_from_file = file["fields"]
-                ids_are_not_ints = type(ids_from_file) != list and all(isinstance(x, int) for x in ids_from_file)
-                fields_are_not_strings = type(fields_from_file) != list and all(isinstance(x, str) for x in fields_from_file)
+                ids_are_not_ints = type(ids_from_file) != list and all(
+                    isinstance(x, int) for x in ids_from_file
+                )
+                fields_are_not_strings = type(fields_from_file) != list and all(
+                    isinstance(x, str) for x in fields_from_file
+                )
 
                 if ids_are_not_ints or fields_are_not_strings:
-                    warning_message("JSON file did not contain object with list of ids or list of fields...")
+                    warning_message(
+                        "JSON file did not contain object with list of ids or list of fields..."
+                    )
                     return
             ids.extend(ids_from_file)
             fields.extend(fields_from_file)
@@ -34,13 +39,17 @@ class PartialPublish(Command):
         payload = self.derive_payload_object()
 
         if len(payload["articleIds"]) == 0 or len(payload["fields"]) == 0:
-            error_message("Either articleIds or fields are empty, can't update with empty arguments")
+            error_message(
+                "Either articleIds or fields are empty, can't update with empty arguments"
+            )
             return
 
         res = self.draft_cli.partial_publish_articles(payload)
         code = res.status_code
         if code not in range(200, 300):
-            error_message(f"Got status-code: '{code}' when partialpublishing ({res.text})...")
+            error_message(
+                f"Got status-code: '{code}' when partialpublishing ({res.text})..."
+            )
             return
 
         milestone_message("Successfully published, got response:")
@@ -49,14 +58,23 @@ class PartialPublish(Command):
     @staticmethod
     def add_args(parser):
         parser.add_argument("environment", help="The target environment")
-        parser.add_argument("--filename", "-n", help="Json file containing an object with list of ids(articleIds) and list of fields(fields) to partial publish")
-        parser.add_argument("--field", "-f", help="Fields to partial-publish, can be specified multiple times. Possible fields are: availability/grepCodes/license/metaDescription/tags", action='append')
+        parser.add_argument(
+            "--filename",
+            "-n",
+            help="Json file containing an object with list of ids(articleIds) and list of fields(fields) to partial publish",
+        )
+        parser.add_argument(
+            "--field",
+            "-f",
+            help="Fields to partial-publish, can be specified multiple times. Possible fields are: availability/grepCodes/license/metaDescription/tags",
+            action="append",
+        )
         parser.add_argument(
             "--id",
             "-i",
             help="Single id to partial publish. Can be specified multiple times",
             action="append",
-            type=int
+            type=int,
         )
 
     @staticmethod

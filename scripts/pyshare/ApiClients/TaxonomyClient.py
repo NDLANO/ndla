@@ -4,38 +4,59 @@ from requests.models import Response
 
 class TaxonomyApiClient(InternApiClientBase):
     def __init__(self, env):
-        super().__init__(
-            env,
-            "taxonomy-api",
-            dest_port=5000,
-            local_port=30030
-        )
+        super().__init__(env, "taxonomy-api", dest_port=5000, local_port=30030)
         self.tax_path = "/v1"
 
     def get_node(self, urn):
         return self.get(f"{self.tax_path}/nodes/{urn}")
-    
+
     def create_node(self, node):
         return self.post(f"{self.tax_path}/nodes", data=node)
 
     def update_node(self, urn, node):
         return self.put(f"{self.tax_path}/nodes/{urn}", node, timeout=10)
-    
-    def get_nodes(self, nodeType=[], includeContexts=False, contentURI=None):
-        return self.get(f"{self.tax_path}/nodes", params={"nodeType": nodeType, "includeContexts": includeContexts, "contentURI": contentURI})
-    
-    def get_child_nodes(self, urn, nodeType=[], includeContexts=False, contentURI=None, recursive=False):
-        return self.get(f"{self.tax_path}/nodes/{urn}/nodes", params={"nodeType": nodeType, "includeContexts": includeContexts, "contentURI": contentURI, "recursive": recursive})
 
-    def get_child_resources(self, urn, includeContexts=False, contentURI=None, recursive=False):
-        return self.get(f"{self.tax_path}/nodes/{urn}/resources", params={"includeContexts": includeContexts, "contentURI": contentURI, "recursive": recursive})
+    def get_nodes(self, nodeType=[], includeContexts=False, contentURI=None):
+        return self.get(
+            f"{self.tax_path}/nodes",
+            params={
+                "nodeType": nodeType,
+                "includeContexts": includeContexts,
+                "contentURI": contentURI,
+            },
+        )
+
+    def get_child_nodes(
+        self, urn, nodeType=[], includeContexts=False, contentURI=None, recursive=False
+    ):
+        return self.get(
+            f"{self.tax_path}/nodes/{urn}/nodes",
+            params={
+                "nodeType": nodeType,
+                "includeContexts": includeContexts,
+                "contentURI": contentURI,
+                "recursive": recursive,
+            },
+        )
+
+    def get_child_resources(
+        self, urn, includeContexts=False, contentURI=None, recursive=False
+    ):
+        return self.get(
+            f"{self.tax_path}/nodes/{urn}/resources",
+            params={
+                "includeContexts": includeContexts,
+                "contentURI": contentURI,
+                "recursive": recursive,
+            },
+        )
 
     def get_node_connection(self, urn):
         return self.get(f"{self.tax_path}/node-connections/{urn}")
 
     def get_node_connections(self):
         return self.get(f"{self.tax_path}/node-connections")
-    
+
     def create_node_connection(self, connection):
         return self.post(f"{self.tax_path}/node-connections/", data=connection)
 
@@ -46,14 +67,16 @@ class TaxonomyApiClient(InternApiClientBase):
         return self.get(f"{self.tax_path}/{type}/{urn}/translations/")
 
     def update_translation(self, type, urn, language, name):
-        return self.put(f"{self.tax_path}/{type}/{urn}/translations/{language}", data={
-            "name": name
-        }, timeout=10)
+        return self.put(
+            f"{self.tax_path}/{type}/{urn}/translations/{language}",
+            data={"name": name},
+            timeout=10,
+        )
 
     def delete_translation(self, type, urn, language):
         print(f"delete lang {language} for type {type} with urn {urn}")
         return self.delete(f"{self.tax_path}/{type}/{urn}/translations/{language}")
-    
+
     def get_node_tree(self, urn):
         root = self.get_node(urn).json()
         children = self.get_child_nodes(urn, recursive=True).json()
@@ -66,8 +89,14 @@ class TaxonomyApiClient(InternApiClientBase):
         return root
 
     def _recursive_add_nodes(self, parent, children, resources):
-        children = [child for child in children if child.get("parentId") == parent.get("id")]
-        resources = [resource for resource in resources if resource.get("parentId") == parent.get("id")]
+        children = [
+            child for child in children if child.get("parentId") == parent.get("id")
+        ]
+        resources = [
+            resource
+            for resource in resources
+            if resource.get("parentId") == parent.get("id")
+        ]
         parent["nodes"] = children
         parent["resources"] = resources
         for child in children:
@@ -102,14 +131,18 @@ class TaxonomyApiClient(InternApiClientBase):
         return self.post(f"{self.tax_path}/resource-filters/", data=connection)
 
     def put_resource_translation(self, urn, language, name):
-        return self.put(f"{self.tax_path}/resources/{urn}/translations/{language}", data={
-            "name": name
-        }, timeout=10)
+        return self.put(
+            f"{self.tax_path}/resources/{urn}/translations/{language}",
+            data={"name": name},
+            timeout=10,
+        )
 
     def put_topic_translation(self, urn, language, name):
-        return self.put(f"{self.tax_path}/topics/{urn}/translations/{language}", data={
-            "name": name
-        }, timeout=10)
+        return self.put(
+            f"{self.tax_path}/topics/{urn}/translations/{language}",
+            data={"name": name},
+            timeout=10,
+        )
 
     def get_resource_translations(self, urn):
         return self.get(f"{self.tax_path}/resources/{urn}/translations/")
@@ -168,9 +201,9 @@ class TaxonomyApiClient(InternApiClientBase):
         return self.get(f"{self.tax_path}/subjects/{urn}/translations")
 
     def put_subject_translation(self, urn, language, name):
-        return self.put(f"{self.tax_path}/subjects/{urn}/translations/{language}", data={
-            name: name
-        })
+        return self.put(
+            f"{self.tax_path}/subjects/{urn}/translations/{language}", data={name: name}
+        )
 
     def create_subject(self, subject):
         return self.post(f"{self.tax_path}/subjects/", data=subject)
@@ -217,8 +250,15 @@ class TaxonomyApiClient(InternApiClientBase):
         return subject
 
     def _add_topics_to_topic(self, parent, topics, resources):
-        child_topics = [topic for topic in topics if topic.get("parent") == parent.get("id")]
-        child_resources = [resource for resource in resources if resource.get("parentId") == parent.get("id") or resource.get("nodeId") == parent.get("id")]
+        child_topics = [
+            topic for topic in topics if topic.get("parent") == parent.get("id")
+        ]
+        child_resources = [
+            resource
+            for resource in resources
+            if resource.get("parentId") == parent.get("id")
+            or resource.get("nodeId") == parent.get("id")
+        ]
         parent["topics"] = child_topics
         parent["resources"] = child_resources
         for topic in child_topics:

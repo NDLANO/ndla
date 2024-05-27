@@ -42,18 +42,18 @@ class ServiceRouting(object):
     response_caching = None
 
     def __init__(
-            self,
-            service_name,
-            route_name,
-            type,
-            paths,
-            strip_path,
-            upstream_url,
-            add_jwt,
-            allow_cors,
-            add_correlation_id,
-            response_caching,
-            preserve_host
+        self,
+        service_name,
+        route_name,
+        type,
+        paths,
+        strip_path,
+        upstream_url,
+        add_jwt,
+        allow_cors,
+        add_correlation_id,
+        response_caching,
+        preserve_host,
     ):
         self.service_name = service_name
         self.route_name = route_name
@@ -68,10 +68,10 @@ class ServiceRouting(object):
         self.preserve_host = preserve_host
 
     def response_caching_service_name(self):
-        if self.response_caching and self.response_caching == 'long':
-            return 'response_caching_long'
+        if self.response_caching and self.response_caching == "long":
+            return "response_caching_long"
         elif self.response_caching:
-            return 'response_caching'
+            return "response_caching"
 
 
 class Routing(object):
@@ -89,7 +89,9 @@ class Routing(object):
         self.services = {}
         self.routes = {}
         self.hosts = settings.ndla_allowed_hosts
-        self.anonymous_access_consumer_id = self.__get_consumer_id_for_anononymous_access()
+        self.anonymous_access_consumer_id = (
+            self.__get_consumer_id_for_anononymous_access()
+        )
 
         if not self.anonymous_access_consumer_id:
             raise Exception("Failed to retrieve consumer for anonymous access")
@@ -108,7 +110,9 @@ class Routing(object):
         self.read_service_list()
         self.read_route_list()
 
-        self.kill_list = [x["name"] for x in self.api_gateway.get("/services").json()["data"]]
+        self.kill_list = [
+            x["name"] for x in self.api_gateway.get("/services").json()["data"]
+        ]
 
         if not self.endpoints:
             self.endpoints = self.endpoints_from_routes()
@@ -130,11 +134,15 @@ class Routing(object):
             self.create_service(service_key)
 
     def endpoints_from_routes(self):
-        return {route.service_name: "http://{}.{}".format(route.service_name, settings.kubernetes_domain) for route
-                in list(self.routes.values())}
+        return {
+            route.service_name: "http://{}.{}".format(
+                route.service_name, settings.kubernetes_domain
+            )
+            for route in list(self.routes.values())
+        }
 
     def read_service_list(self):
-        with open(settings.kong_config_file, 'r') as stream:
+        with open(settings.kong_config_file, "r") as stream:
             yml = yaml.safe_load(stream)
             if yml and yml["services"]:
                 services = dict(yml["services"])
@@ -146,21 +154,33 @@ class Routing(object):
                     upstream_is_string = type(host) is str
 
                     if not upstream_is_string and host.get("tf-output"):
-                        tfenv = "test" if self.env_name == settings.local_environment else self.env_name
+                        tfenv = (
+                            "test"
+                            if self.env_name == settings.local_environment
+                            else self.env_name
+                        )
                         host = TerraformOutput(tfenv).get(host.get("tf-output"))
                     elif not upstream_is_string:
-                        apex_domain = settings.kubernetes_domain if self.env_name != settings.local_environment else "ndla-local"
-                        hostname = item.get('hostname', service_name)
-                        host = host.get(self.env_name, "{}.{}".format(hostname, apex_domain))
+                        apex_domain = (
+                            settings.kubernetes_domain
+                            if self.env_name != settings.local_environment
+                            else "ndla-local"
+                        )
+                        hostname = item.get("hostname", service_name)
+                        host = host.get(
+                            self.env_name, "{}.{}".format(hostname, apex_domain)
+                        )
 
                     port = item.get("port", 80)
                     scheme = item.get("scheme", "http")
                     path = item.get("path", None)
 
-                    self.services[service_name] = Service(service_name, scheme, host, port, path, prod_enabled)
+                    self.services[service_name] = Service(
+                        service_name, scheme, host, port, path, prod_enabled
+                    )
 
     def read_route_list(self):
-        with open(settings.kong_config_file, 'r') as stream:
+        with open(settings.kong_config_file, "r") as stream:
             routes = yaml.safe_load(stream).get("routes")
             if not routes:
                 return
@@ -179,10 +199,16 @@ class Routing(object):
                     service_host = self.services.get(service_name).host
                     upstream_path = route.get("upstream-path", "")
                     service_schema = self.services.get(service_name).protocol
-                    upstream_url = "{}://{}{}".format(service_schema, service_host, upstream_path)
+                    upstream_url = "{}://{}{}".format(
+                        service_schema, service_host, upstream_path
+                    )
 
                     add_correlation_id = True
-                    response_caching = route.get("response-caching", True) if self.env_name != "local" else False
+                    response_caching = (
+                        route.get("response-caching", True)
+                        if self.env_name != "local"
+                        else False
+                    )
                     preserve_host = route.get("preserve-host", False)
 
                     self.routes[route_paths[0]] = ServiceRouting(
@@ -196,7 +222,7 @@ class Routing(object):
                         cors_allowed,
                         add_correlation_id,
                         response_caching,
-                        preserve_host
+                        preserve_host,
                     )
 
     def __get_consumer_id_for_anononymous_access(self):
@@ -204,14 +230,16 @@ class Routing(object):
         if resp.status_code not in range(200, 300):
             raise Exception("Failed to retrieve consumer list")
 
-        anonymous_access_consumer_name = self.__read_anonymous_access_config().get("consumer_name")
+        anonymous_access_consumer_name = self.__read_anonymous_access_config().get(
+            "consumer_name"
+        )
         consumers = resp.json()["data"]
         for consumer in consumers:
             if consumer["username"] == anonymous_access_consumer_name:
                 return consumer["id"]
 
     def __read_anonymous_access_config(self):
-        with open(settings.kong_config_file, 'r') as stream:
+        with open(settings.kong_config_file, "r") as stream:
             yml = yaml.safe_load(stream)
             if yml:
                 return yml.get("anonymous_access", {})
@@ -220,23 +248,35 @@ class Routing(object):
     def create_service(self, service_name):
         service_details = self.services[service_name]
         service_timeout = 300 * 1000
-        create_service = self.api_gateway.post("/services", {
-            "name": service_name,
-            "protocol": service_details.protocol,
-            "host": service_details.host,
-            "port": service_details.port,
-            "path": service_details.path,
-            "connect_timeout": service_timeout,
-            "write_timeout": service_timeout,
-            "read_timeout": service_timeout,
-        })
+        create_service = self.api_gateway.post(
+            "/services",
+            {
+                "name": service_name,
+                "protocol": service_details.protocol,
+                "host": service_details.host,
+                "port": service_details.port,
+                "path": service_details.path,
+                "connect_timeout": service_timeout,
+                "write_timeout": service_timeout,
+                "read_timeout": service_timeout,
+            },
+        )
 
         if not create_service.status_code == 201:
-            raise Exception("Error creating service {}. Received status {} and response {}".format(
-                service_name, create_service.status_code, create_service.json()))
+            raise Exception(
+                "Error creating service {}. Received status {} and response {}".format(
+                    service_name, create_service.status_code, create_service.json()
+                )
+            )
         main_service_id = create_service.json()["id"]
 
-        routes = list({k: v for k, v in iter(self.routes.items()) if v.service_name == service_name}.values())
+        routes = list(
+            {
+                k: v
+                for k, v in iter(self.routes.items())
+                if v.service_name == service_name
+            }.values()
+        )
 
         for routing_details in routes:
             if routing_details.response_caching:
@@ -245,124 +285,181 @@ class Routing(object):
             else:
                 service_id = main_service_id
 
-            create_route = self.api_gateway.post("/routes", {
-                "service": {
-                    "id": service_id
+            create_route = self.api_gateway.post(
+                "/routes",
+                {
+                    "service": {"id": service_id},
+                    "protocols": ["http"],
+                    "paths": routing_details.paths,
+                    "strip_path": routing_details.strip_path,
+                    "hosts": self.hosts,
+                    "preserve_host": routing_details.preserve_host,
                 },
-                "protocols": ["http"],
-                "paths": routing_details.paths,
-                "strip_path": routing_details.strip_path,
-                "hosts": self.hosts,
-                "preserve_host": routing_details.preserve_host
-            })
+            )
 
             if not create_route.status_code == 201:
-                raise Exception("Error creating route {}. Received status {} and response {}".format(
-                    service_name, create_route.status_code, create_route.json()))
+                raise Exception(
+                    "Error creating route {}. Received status {} and response {}".format(
+                        service_name, create_route.status_code, create_route.json()
+                    )
+                )
 
             route_id = create_route.json()["id"]
 
             if routing_details.add_jwt:
-                auth_response = self.api_gateway.post("/routes/{}/plugins/".format(route_id), {
-                    "name": "jwt",
-                    "config": {
-                        "claims_to_verify": ["exp"],
-                        "key_claim_name": settings.auth0_jwt_key_claim_name,
-                        "anonymous": self.anonymous_access_consumer_id
-                    }
-                })
+                auth_response = self.api_gateway.post(
+                    "/routes/{}/plugins/".format(route_id),
+                    {
+                        "name": "jwt",
+                        "config": {
+                            "claims_to_verify": ["exp"],
+                            "key_claim_name": settings.auth0_jwt_key_claim_name,
+                            "anonymous": self.anonymous_access_consumer_id,
+                        },
+                    },
+                )
                 if not auth_response.status_code == 201:
-                    raise Exception("Error adding JWT to {}. Received status {} and response {}".format(
-                        service_name, auth_response.status_code, auth_response.json()))
+                    raise Exception(
+                        "Error adding JWT to {}. Received status {} and response {}".format(
+                            service_name,
+                            auth_response.status_code,
+                            auth_response.json(),
+                        )
+                    )
 
             if routing_details.allow_cors:
-                cors_response = self.api_gateway.post("/routes/{}/plugins/".format(route_id), {
-                    "name": "cors",
-                    "config": {
-                        "origins": ["*"],
-                        "credentials": True,
-                        "headers": ["DNT",
-                                    "X-CustomHeader",
-                                    "Keep-Alive",
-                                    "User-Agent",
-                                    "X-Requested-With",
-                                    "If-Modified-Since",
-                                    "Cache-Control",
-                                    "Content-Type",
-                                    "Authorization",
-                                    "FeideAuthorization",
-                                    "VersionHash"],
-                        "methods": ["GET",
-                                    "POST",
-                                    "PUT",
-                                    "PATCH",
-                                    "DELETE",
-                                    "HEAD"],
-                        "exposed_headers": ["*"]
-                    }
-                })
+                cors_response = self.api_gateway.post(
+                    "/routes/{}/plugins/".format(route_id),
+                    {
+                        "name": "cors",
+                        "config": {
+                            "origins": ["*"],
+                            "credentials": True,
+                            "headers": [
+                                "DNT",
+                                "X-CustomHeader",
+                                "Keep-Alive",
+                                "User-Agent",
+                                "X-Requested-With",
+                                "If-Modified-Since",
+                                "Cache-Control",
+                                "Content-Type",
+                                "Authorization",
+                                "FeideAuthorization",
+                                "VersionHash",
+                            ],
+                            "methods": [
+                                "GET",
+                                "POST",
+                                "PUT",
+                                "PATCH",
+                                "DELETE",
+                                "HEAD",
+                            ],
+                            "exposed_headers": ["*"],
+                        },
+                    },
+                )
                 if not cors_response.status_code == 201:
-                    raise Exception("Error adding CORS to {}. Received status {} and response {}".format(
-                        service_name, cors_response.status_code, cors_response.json()))
+                    raise Exception(
+                        "Error adding CORS to {}. Received status {} and response {}".format(
+                            service_name,
+                            cors_response.status_code,
+                            cors_response.json(),
+                        )
+                    )
 
             if routing_details.add_correlation_id:
-                correlation_response = self.api_gateway.post("/routes/{}/plugins/".format(route_id), {
-                    "name": "correlation-id",
-                    "config": {
-                        "header_name": "X-Correlation-ID",
-                        "generator": "uuid"
-                    }
-                })
+                correlation_response = self.api_gateway.post(
+                    "/routes/{}/plugins/".format(route_id),
+                    {
+                        "name": "correlation-id",
+                        "config": {
+                            "header_name": "X-Correlation-ID",
+                            "generator": "uuid",
+                        },
+                    },
+                )
 
                 if not correlation_response.status_code == 201:
-                    raise Exception("Error adding Correlation-ID to {}. Received status {} and response {}".format(
-                        service_name, correlation_response.status_code, correlation_response.json()))
+                    raise Exception(
+                        "Error adding Correlation-ID to {}. Received status {} and response {}".format(
+                            service_name,
+                            correlation_response.status_code,
+                            correlation_response.json(),
+                        )
+                    )
 
             if routing_details.response_caching:
                 endpoint = self.endpoint(routing_details.route_name)
-                request_transformer_response = self.api_gateway.post("/routes/{}/plugins/".format(route_id), {
-                    "name": "request-transformer",
-                    "config": {
-                        "remove": {"headers": ["upstream-url"]},
-                        "append": {"headers": ["upstream-url:{endpoint}".format(endpoint=endpoint)]}
-                    }
-                })
+                request_transformer_response = self.api_gateway.post(
+                    "/routes/{}/plugins/".format(route_id),
+                    {
+                        "name": "request-transformer",
+                        "config": {
+                            "remove": {"headers": ["upstream-url"]},
+                            "append": {
+                                "headers": [
+                                    "upstream-url:{endpoint}".format(endpoint=endpoint)
+                                ]
+                            },
+                        },
+                    },
+                )
                 if not request_transformer_response.status_code == 201:
                     raise Exception(
                         "Error adding request transformer plugin to {}. Received status {} and response {}".format(
-                            service_name, request_transformer_response.status_code,
-                            request_transformer_response.json()))
+                            service_name,
+                            request_transformer_response.status_code,
+                            request_transformer_response.json(),
+                        )
+                    )
 
                 self.__configure_anonymous_route_consumer(endpoint, route_id)
 
     def __configure_anonymous_route_consumer(self, endpoint, route_id):
-        request_transformer_response = self.api_gateway.post("/plugins/", {
-            "name": "request-transformer",
-            "route": {"id": route_id},
-            "consumer": {"id": self.anonymous_access_consumer_id},
-            "config": {
-                "remove": {"headers": ["Authorization", "upstream-url"]},
-                "append": {"headers": ["upstream-url:{endpoint}".format(endpoint=endpoint)]}
-            }
-        })
+        request_transformer_response = self.api_gateway.post(
+            "/plugins/",
+            {
+                "name": "request-transformer",
+                "route": {"id": route_id},
+                "consumer": {"id": self.anonymous_access_consumer_id},
+                "config": {
+                    "remove": {"headers": ["Authorization", "upstream-url"]},
+                    "append": {
+                        "headers": ["upstream-url:{endpoint}".format(endpoint=endpoint)]
+                    },
+                },
+            },
+        )
         if not request_transformer_response.status_code == 201:
             raise Exception(
                 "Error adding anonymous request tranformer plugin to route {}. Received status {} and response {}".format(
-                    route_id, request_transformer_response.status_code, request_transformer_response.json()))
+                    route_id,
+                    request_transformer_response.status_code,
+                    request_transformer_response.json(),
+                )
+            )
 
     def endpoint(self, route_name):
         if route_name in self.routes:
             route_data = self.routes[route_name]
-            return route_data.upstream_url or self.endpoints.get(route_data.service_name)
+            return route_data.upstream_url or self.endpoints.get(
+                route_data.service_name
+            )
         else:
             return None
 
     def delete_service(self, component_key):
-        routes_response = self.api_gateway.get("/services/{}/routes".format(component_key))
+        routes_response = self.api_gateway.get(
+            "/services/{}/routes".format(component_key)
+        )
         if routes_response.status_code != 200:
-            warning_message("Getting routes for {} failed with status {} and response '{}'".format(component_key,
-                                                                                                   routes_response.status_code,
-                                                                                                   routes_response.text))
+            warning_message(
+                "Getting routes for {} failed with status {} and response '{}'".format(
+                    component_key, routes_response.status_code, routes_response.text
+                )
+            )
             return False
 
         routes = routes_response.json()["data"]
@@ -383,9 +480,17 @@ class Routing(object):
 
     def services_names_in_environment(self):
         service_names = list(
-            {k: v for k, v in iter(self.services.items()) if v.enabled_for_environment(self.env_name)}.keys())
+            {
+                k: v
+                for k, v in iter(self.services.items())
+                if v.enabled_for_environment(self.env_name)
+            }.keys()
+        )
 
-        prerequisites = ["response_caching", "response_caching_long"] # Some services like response_caching must be created before others
+        prerequisites = [
+            "response_caching",
+            "response_caching_long",
+        ]  # Some services like response_caching must be created before others
         for pre in prerequisites:
             service_names.remove(pre)
 

@@ -11,7 +11,9 @@ fp_path = f"{ndla_home_path}/frontend-packages"
 
 
 def _convert_package_names(packages):
-    return [f"@{x.replace('-', '/', 1)}" if "ndla" in x else f"@ndla/{x}" for x in packages]
+    return [
+        f"@{x.replace('-', '/', 1)}" if "ndla" in x else f"@ndla/{x}" for x in packages
+    ]
 
 
 def _unlink_packages(path):
@@ -92,8 +94,7 @@ def run_unlink_packages(args, default_packages):
 
 def _cleanse_me_oh_father_for_i_have_sinned():
     if not os.path.isdir(f"{user_home_path}/.config/yarn/link"):
-        utils.milestone_message(
-            "Your symlink folder is empty. Nothing to cleanse.")
+        utils.milestone_message("Your symlink folder is empty. Nothing to cleanse.")
         return
 
     utils.info_message("Symlinks found in your folder: ")
@@ -103,8 +104,7 @@ def _cleanse_me_oh_father_for_i_have_sinned():
     if not utils.confirm("Continue anyway?"):
         return
 
-    subprocess.call(["rm", "-r", "link/"],
-                    cwd=f"{user_home_path}/.config/yarn")
+    subprocess.call(["rm", "-r", "link/"], cwd=f"{user_home_path}/.config/yarn")
 
 
 class Link(Command):
@@ -117,7 +117,7 @@ class Link(Command):
             "i18next",
             "react-i18next",
             "@emotion/react",
-            "@emotion/styled"
+            "@emotion/styled",
         ]
         types = [f"@types/{x}" for x in node_modules_packages]
         default_packages = node_modules_packages + routing_packages + types
@@ -136,8 +136,11 @@ class Link(Command):
 
         if self.args.all:
             path = f"{fp_path}/packages"
-            packages = [x for x in os.listdir(
-                path) if os.path.isdir(os.path.join(path, x)) and x != "eslint-config-ndla"]
+            packages = [
+                x
+                for x in os.listdir(path)
+                if os.path.isdir(os.path.join(path, x)) and x != "eslint-config-ndla"
+            ]
             self.args.link = packages
             run_link_packages(self.args, default_packages)
 
@@ -153,23 +156,39 @@ class Link(Command):
         $ {prog} -c
         """.format(prog=parser.prog)
         parser.formatter_class = argparse.RawDescriptionHelpFormatter
-        parser.add_argument('target',
-                            nargs='?',
-                            help='Target application, ex: editorial-frontend | ndla-frontend | listing-frontend')
-        parser.add_argument('-l', '--link',
-                            help='NDLA Packages to link, ex: button | ndla-ui | ndla-i18n. Can be specified multiple times.',
-                            action="append")
-        parser.add_argument('-u', '--unlink',
-                            help='Unlink previously linked NDLA packages. Can be specified multiple times.',
-                            action="append")
-        parser.add_argument('-n', '--node',
-                            help='Additional node_modules packages to link/unlink besides default packages. Can only '
-                                 'be used in addition to -l or -u command. Can be specified multiple times.',
-                            action="append")
-        parser.add_argument('-c', '--cleanse',
-                            help='Removes all symlinks that have been made by yarn-link.', action="store_true")
-        parser.add_argument('-a', '--all',
-                            help="Links all packages", action="store_true")
+        parser.add_argument(
+            "target",
+            nargs="?",
+            help="Target application, ex: editorial-frontend | ndla-frontend | listing-frontend",
+        )
+        parser.add_argument(
+            "-l",
+            "--link",
+            help="NDLA Packages to link, ex: button | ndla-ui | ndla-i18n. Can be specified multiple times.",
+            action="append",
+        )
+        parser.add_argument(
+            "-u",
+            "--unlink",
+            help="Unlink previously linked NDLA packages. Can be specified multiple times.",
+            action="append",
+        )
+        parser.add_argument(
+            "-n",
+            "--node",
+            help="Additional node_modules packages to link/unlink besides default packages. Can only "
+            "be used in addition to -l or -u command. Can be specified multiple times.",
+            action="append",
+        )
+        parser.add_argument(
+            "-c",
+            "--cleanse",
+            help="Removes all symlinks that have been made by yarn-link.",
+            action="store_true",
+        )
+        parser.add_argument(
+            "-a", "--all", help="Links all packages", action="store_true"
+        )
 
     @staticmethod
     def help():

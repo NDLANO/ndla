@@ -16,7 +16,11 @@ class Database(object):
         self.password = password
 
     def __connect(self):
-        connection_string = "host='{}' port='{}' dbname='{}' user='{}' password='{}'".format(self.host, self.port, self.db_name, self.user, self.password)
+        connection_string = (
+            "host='{}' port='{}' dbname='{}' user='{}' password='{}'".format(
+                self.host, self.port, self.db_name, self.user, self.password
+            )
+        )
         conn = psycopg2.connect(connection_string)
         cur = conn.cursor()
 
@@ -34,13 +38,27 @@ class Database(object):
             cur.execute("CREATE SCHEMA {};".format(user_schema))
 
         if not self.user_exists(cur, user_schema):
-            cur.execute("CREATE USER {} with PASSWORD '{}';".format(user_schema, password))
-            cur.execute("GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA {} TO {};".format(user_schema, user_schema))
-            cur.execute("GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA {} TO {};".format(user_schema, user_schema))
+            cur.execute(
+                "CREATE USER {} with PASSWORD '{}';".format(user_schema, password)
+            )
+            cur.execute(
+                "GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA {} TO {};".format(
+                    user_schema, user_schema
+                )
+            )
+            cur.execute(
+                "GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA {} TO {};".format(
+                    user_schema, user_schema
+                )
+            )
             user_created = True
 
-        cur.execute("GRANT CONNECT ON DATABASE {} to {};".format(self.db_name, user_schema))
-        cur.execute("GRANT CREATE ON DATABASE {} to {};".format(self.db_name, user_schema))
+        cur.execute(
+            "GRANT CONNECT ON DATABASE {} to {};".format(self.db_name, user_schema)
+        )
+        cur.execute(
+            "GRANT CREATE ON DATABASE {} to {};".format(self.db_name, user_schema)
+        )
         cur.execute("GRANT USAGE ON SCHEMA {} to {};".format(user_schema, user_schema))
         cur.execute("GRANT CREATE ON SCHEMA {} to {};".format(user_schema, user_schema))
 
@@ -66,6 +84,10 @@ class Database(object):
 
     @staticmethod
     def schema_exists(cursor, schema_name):
-        cursor.execute("SELECT 1 FROM information_schema.schemata WHERE schema_name = '{}';".format(schema_name))
+        cursor.execute(
+            "SELECT 1 FROM information_schema.schemata WHERE schema_name = '{}';".format(
+                schema_name
+            )
+        )
         schema_exists = cursor.fetchone()
         return schema_exists is not None

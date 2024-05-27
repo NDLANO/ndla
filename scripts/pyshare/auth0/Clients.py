@@ -16,34 +16,41 @@ class ClientGrant:
         self.id = id
 
     def __repr__(self):
-        return "(grant api: '{}', scope: '{}')".format(self.grant_api, list(map(str, set(self.scope))))
+        return "(grant api: '{}', scope: '{}')".format(
+            self.grant_api, list(map(str, set(self.scope)))
+        )
 
     def __str__(self):
         return self.__repr__()
 
     def __eq__(self, other):
-        return isinstance(other, ClientGrant) and self.grant_api == other.grant_api and set(self.scope) == set(
-            other.scope)
+        return (
+            isinstance(other, ClientGrant)
+            and self.grant_api == other.grant_api
+            and set(self.scope) == set(other.scope)
+        )
 
     def __hash__(self):
         return hash(self.__repr__())
 
 
 class ClientDetail:
-    def __init__(self,
-                 client_name,
-                 description,
-                 app_type,
-                 token_endpoint_auth_method,
-                 jwt_lifetime_seconds,
-                 jwt_alg,
-                 callbacks,
-                 allowed_logout_urls,
-                 allowed_cors_origins,
-                 grant_types,
-                 grants,
-                 allowed_web_origins,
-                 addons):
+    def __init__(
+        self,
+        client_name,
+        description,
+        app_type,
+        token_endpoint_auth_method,
+        jwt_lifetime_seconds,
+        jwt_alg,
+        callbacks,
+        allowed_logout_urls,
+        allowed_cors_origins,
+        grant_types,
+        grants,
+        allowed_web_origins,
+        addons,
+    ):
         self.name = client_name
         self.description = description
         self.app_type = app_type
@@ -72,7 +79,7 @@ class ClientDetail:
             self.allowed_cors_origins,
             self.grants,
             self.allowed_web_origins,
-            self.addons
+            self.addons,
         )
 
 
@@ -97,30 +104,44 @@ class Clients:
         self.kill_list_client_grant = self.__create_kill_list_client_grant()
 
         for unwanted_client in self.kill_list_clients:
-            warning_message("Deleting client '{}'".format(unwanted_client.get('name')))
+            warning_message("Deleting client '{}'".format(unwanted_client.get("name")))
             if dry_run:
                 info_message("--- Dry run, not doing anything ---")
             else:
                 if not confirm(
-                        "This will destroy '{}' and anyone dependent on it will have to alter their configuration. Be sure you know what you're doing. Continue?".format(
-                            unwanted_client.get('name')), default=False):
-                    milestone_message("Aborted deletion of '{}'".format(unwanted_client))
+                    "This will destroy '{}' and anyone dependent on it will have to alter their configuration. Be sure you know what you're doing. Continue?".format(
+                        unwanted_client.get("name")
+                    ),
+                    default=False,
+                ):
+                    milestone_message(
+                        "Aborted deletion of '{}'".format(unwanted_client)
+                    )
                     continue
-                self.auth0.clients.delete(unwanted_client.get('client_id'))
+                self.auth0.clients.delete(unwanted_client.get("client_id"))
         for unwanted_client_grant in self.kill_list_client_grant:
             warning_message(
-                "Deleting client_grant (client_id:{}, api_id:{})'".format(unwanted_client_grant.get('client_id'),
-                                                                          unwanted_client_grant.get('audience')))
+                "Deleting client_grant (client_id:{}, api_id:{})'".format(
+                    unwanted_client_grant.get("client_id"),
+                    unwanted_client_grant.get("audience"),
+                )
+            )
             if dry_run:
                 info_message("--- Dry run, not doing anything ---")
             else:
-                self.auth0.client_grants.delete(unwanted_client_grant.get('id'))
+                self.auth0.client_grants.delete(unwanted_client_grant.get("id"))
 
         self.__get_registered_info()
 
         for client in self.client_details:
-            if not self.__client_exists(client) or not self.__client_correct(client, verbose):
-                milestone_message("Client '{}' is misconfigured. Reconfiguring it.".format(client.name))
+            if not self.__client_exists(client) or not self.__client_correct(
+                client, verbose
+            ):
+                milestone_message(
+                    "Client '{}' is misconfigured. Reconfiguring it.".format(
+                        client.name
+                    )
+                )
                 if dry_run:
                     info_message("--- Dry run, not doing anything ---")
                 else:
@@ -136,8 +157,12 @@ class Clients:
         registered_client = self.__corresponding_registered_client(client)
         if not registered_client:
             registered_client = self.__create_client(client)
-        self.__update_client_from_specification(client, registered_client.get('client_id'))
-        self.__update_client_grant_from_specification(client, registered_client.get('client_id'))
+        self.__update_client_from_specification(
+            client, registered_client.get("client_id")
+        )
+        self.__update_client_grant_from_specification(
+            client, registered_client.get("client_id")
+        )
 
     def __create_client(self, client):
         milestone_message("Client '{}' not found. Creating it.".format(client.name))
@@ -146,27 +171,33 @@ class Clients:
         return self.__corresponding_registered_client(client)
 
     def __update_client_from_specification(self, client, client_id):
-        self.auth0.clients.update(client_id,
-                                  client.jwt_lifetime_seconds,
-                                  client.jwt_alg,
-                                  client.description,
-                                  client.app_type,
-                                  client.token_endpoint_auth_method,
-                                  client.callbacks,
-                                  client.allowed_logout_urls,
-                                  client.allowed_cors_origins,
-                                  client.grant_types,
-                                  client.allowed_web_origins,
-                                  client.addons)
+        self.auth0.clients.update(
+            client_id,
+            client.jwt_lifetime_seconds,
+            client.jwt_alg,
+            client.description,
+            client.app_type,
+            client.token_endpoint_auth_method,
+            client.callbacks,
+            client.allowed_logout_urls,
+            client.allowed_cors_origins,
+            client.grant_types,
+            client.allowed_web_origins,
+            client.addons,
+        )
         milestone_message("Updated client '{}'".format(client.name))
 
     def __update_client_grant_from_specification(self, client, client_id):
-        registered_client_grants = self.__corresponding_registered_client_grants(client_id)
+        registered_client_grants = self.__corresponding_registered_client_grants(
+            client_id
+        )
         for registered_client_grant in registered_client_grants:
             self.auth0.client_grants.delete(registered_client_grant.id)
 
         for client_grant in client.grants:
-            self.auth0.client_grants.create(client_id, client_grant.grant_api, client_grant.scope)
+            self.auth0.client_grants.create(
+                client_id, client_grant.grant_api, client_grant.scope
+            )
         milestone_message("(Re)created client grant for '{}'".format(client.name))
 
     def __client_correct(self, client, verbose):
@@ -176,59 +207,143 @@ class Clients:
 
         app_type_matches = registered_client.get("app_type") == client.app_type
         description_matches = registered_client.get("description") == client.description
-        jwt_lifetime_matches = registered_client.get("jwt_configuration").get(
-            "lifetime_in_seconds") == client.jwt_lifetime_seconds
-        jwt_alg_matches = registered_client.get("jwt_configuration").get("alg") == client.jwt_alg
-        callbacks_matches = set(registered_client.get("callbacks", [])) == set(client.callbacks)
-        allowed_logout_urls_matches = set(registered_client.get("allowed_logout_urls", [])) == set(
-            client.allowed_logout_urls)
-        allowed_cors_origins_matches = set(registered_client.get("allowed_origins", [])) == set(
-            client.allowed_cors_origins)
-        grant_types_matches = set(registered_client.get("grant_types", [])) == set(client.grant_types)
-        allowed_web_origins_matches = set(registered_client.get("web_origins", [])) == set(client.allowed_web_origins)
-        token_endpoint_auth_method_matches = registered_client.get(
-            "token_endpoint_auth_method") == client.token_endpoint_auth_method
+        jwt_lifetime_matches = (
+            registered_client.get("jwt_configuration").get("lifetime_in_seconds")
+            == client.jwt_lifetime_seconds
+        )
+        jwt_alg_matches = (
+            registered_client.get("jwt_configuration").get("alg") == client.jwt_alg
+        )
+        callbacks_matches = set(registered_client.get("callbacks", [])) == set(
+            client.callbacks
+        )
+        allowed_logout_urls_matches = set(
+            registered_client.get("allowed_logout_urls", [])
+        ) == set(client.allowed_logout_urls)
+        allowed_cors_origins_matches = set(
+            registered_client.get("allowed_origins", [])
+        ) == set(client.allowed_cors_origins)
+        grant_types_matches = set(registered_client.get("grant_types", [])) == set(
+            client.grant_types
+        )
+        allowed_web_origins_matches = set(
+            registered_client.get("web_origins", [])
+        ) == set(client.allowed_web_origins)
+        token_endpoint_auth_method_matches = (
+            registered_client.get("token_endpoint_auth_method")
+            == client.token_endpoint_auth_method
+        )
 
-        registered_client_grants = self.__corresponding_registered_client_grants(registered_client.get("client_id"))
+        registered_client_grants = self.__corresponding_registered_client_grants(
+            registered_client.get("client_id")
+        )
         client_grant_matches = registered_client_grants == client.grants
 
-        all_match = description_matches and client_grant_matches and jwt_lifetime_matches and jwt_alg_matches and app_type_matches \
-                    and callbacks_matches and allowed_logout_urls_matches and grant_types_matches and token_endpoint_auth_method_matches \
-                    and allowed_cors_origins_matches and allowed_web_origins_matches
+        all_match = (
+            description_matches
+            and client_grant_matches
+            and jwt_lifetime_matches
+            and jwt_alg_matches
+            and app_type_matches
+            and callbacks_matches
+            and allowed_logout_urls_matches
+            and grant_types_matches
+            and token_endpoint_auth_method_matches
+            and allowed_cors_origins_matches
+            and allowed_web_origins_matches
+        )
 
         if verbose and not all_match:
             if not app_type_matches:
-                self.__print_discrepancy(client.name, "App_type", client.app_type, registered_client.get("app_type"),
-                                         verbose)
+                self.__print_discrepancy(
+                    client.name,
+                    "App_type",
+                    client.app_type,
+                    registered_client.get("app_type"),
+                    verbose,
+                )
             if not description_matches:
-                self.__print_discrepancy(client.name, "Description", client.description,
-                                         registered_client.get("description"), verbose)
+                self.__print_discrepancy(
+                    client.name,
+                    "Description",
+                    client.description,
+                    registered_client.get("description"),
+                    verbose,
+                )
             if not jwt_lifetime_matches:
-                self.__print_discrepancy(client.name, "Jwt_lifetime_seconds", client.jwt_lifetime_seconds,
-                                         registered_client.get("jwt_configuration").get("lifetime_in_seconds"), verbose)
+                self.__print_discrepancy(
+                    client.name,
+                    "Jwt_lifetime_seconds",
+                    client.jwt_lifetime_seconds,
+                    registered_client.get("jwt_configuration").get(
+                        "lifetime_in_seconds"
+                    ),
+                    verbose,
+                )
             if not jwt_alg_matches:
-                self.__print_discrepancy(client.name, "Jwt_alg", client.jwt_alg,
-                                         registered_client.get("jwt_configuration").get("alg"), verbose)
+                self.__print_discrepancy(
+                    client.name,
+                    "Jwt_alg",
+                    client.jwt_alg,
+                    registered_client.get("jwt_configuration").get("alg"),
+                    verbose,
+                )
             if not callbacks_matches:
-                self.__print_discrepancy(client.name, "Callbacks", client.callbacks, registered_client.get("callbacks"),
-                                         verbose)
+                self.__print_discrepancy(
+                    client.name,
+                    "Callbacks",
+                    client.callbacks,
+                    registered_client.get("callbacks"),
+                    verbose,
+                )
             if not allowed_logout_urls_matches:
-                self.__print_discrepancy(client.name, "Allowed_logout_urls", client.allowed_logout_urls,
-                                         registered_client.get("allowed_logout_urls"), verbose)
+                self.__print_discrepancy(
+                    client.name,
+                    "Allowed_logout_urls",
+                    client.allowed_logout_urls,
+                    registered_client.get("allowed_logout_urls"),
+                    verbose,
+                )
             if not allowed_cors_origins_matches:
-                self.__print_discrepancy(client.name, "Allowed_cors_origins", client.allowed_cors_origins,
-                                         registered_client.get("allowed_origins"), verbose)
+                self.__print_discrepancy(
+                    client.name,
+                    "Allowed_cors_origins",
+                    client.allowed_cors_origins,
+                    registered_client.get("allowed_origins"),
+                    verbose,
+                )
             if not grant_types_matches:
-                self.__print_discrepancy(client.name, "Grant_types", client.grant_types,
-                                         registered_client.get("grant_types"), verbose)
+                self.__print_discrepancy(
+                    client.name,
+                    "Grant_types",
+                    client.grant_types,
+                    registered_client.get("grant_types"),
+                    verbose,
+                )
             if not token_endpoint_auth_method_matches:
-                self.__print_discrepancy(client.name, "Token_endpoint_auth_method", client.token_endpoint_auth_method,
-                                         registered_client.get("token_endpoint_auth_method"), verbose)
+                self.__print_discrepancy(
+                    client.name,
+                    "Token_endpoint_auth_method",
+                    client.token_endpoint_auth_method,
+                    registered_client.get("token_endpoint_auth_method"),
+                    verbose,
+                )
             if not client_grant_matches:
-                self.__print_discrepancy(client.name, "Client_grants", client.grants, registered_client_grants, verbose)
+                self.__print_discrepancy(
+                    client.name,
+                    "Client_grants",
+                    client.grants,
+                    registered_client_grants,
+                    verbose,
+                )
             if not allowed_web_origins_matches:
-                self.__print_discrepancy(client.name, "Allowed_web_origins", client.allowed_web_origins,
-                                         registered_client.get("web_origins"), verbose)
+                self.__print_discrepancy(
+                    client.name,
+                    "Allowed_web_origins",
+                    client.allowed_web_origins,
+                    registered_client.get("web_origins"),
+                    verbose,
+                )
 
         return all_match
 
@@ -236,18 +351,31 @@ class Clients:
         print("{} misconfigured.".format(value))
 
         if verbose > 1:
-            print(("Registered value: \n{}\nSpecified value: \n{}".format(registered, specified)))
+            print(
+                (
+                    "Registered value: \n{}\nSpecified value: \n{}".format(
+                        registered, specified
+                    )
+                )
+            )
         elif verbose > 0:
             spec_str = pprint.pformat(specified) + "\n"
             regi_str = pprint.pformat(registered) + "\n"
             print("Registered / Specified diff:")
-            d = unified_diff(regi_str.splitlines(keepends=True), spec_str.splitlines(keepends=True), value)
+            d = unified_diff(
+                regi_str.splitlines(keepends=True),
+                spec_str.splitlines(keepends=True),
+                value,
+            )
             sys.stdout.writelines(d)
             print()
 
     def __corresponding_registered_client(self, client):
-        registered_client = [reg_client for reg_client in self.registered_clients if
-                             reg_client.get("name") == client.name]
+        registered_client = [
+            reg_client
+            for reg_client in self.registered_clients
+            if reg_client.get("name") == client.name
+        ]
         if not registered_client:
             return None
         else:
@@ -258,7 +386,9 @@ class Clients:
         for grant in self.registered_client_grants:
             if grant.get("client_id") != client_id:
                 continue
-            registered_grants.add(ClientGrant(grant["audience"], grant["scope"], grant["id"]))
+            registered_grants.add(
+                ClientGrant(grant["audience"], grant["scope"], grant["id"])
+            )
         return registered_grants
 
     def __get_registered_info(self):
@@ -266,7 +396,7 @@ class Clients:
         self.registered_client_grants = self.auth0.client_grants.get_all()
 
     def __read_clients_from_spec(self, file):
-        with open(file, 'r') as stream:
+        with open(file, "r") as stream:
             yml = yaml.safe_load(stream)
             if yml and yml["clients"]:
                 clients = dict(yml["clients"])
@@ -274,15 +404,23 @@ class Clients:
                     item = clients[client_name]
                     name = item.get("name")
 
-                    client_grants = {ClientGrant(i["grant_api"], i.get("scope", [])) for i in
-                                     item.get("grants", {}).get(self.env, [])}
+                    client_grants = {
+                        ClientGrant(i["grant_api"], i.get("scope", []))
+                        for i in item.get("grants", {}).get(self.env, [])
+                    }
                     callbacks = item.get("callbacks", {}).get(self.env, [])
-                    allowed_logout_urls = item.get("allowed_logout_urls", {}).get(self.env, [])
-                    allowed_web_origins = item.get("allowed_web_origins", {}).get(self.env, [])
+                    allowed_logout_urls = item.get("allowed_logout_urls", {}).get(
+                        self.env, []
+                    )
+                    allowed_web_origins = item.get("allowed_web_origins", {}).get(
+                        self.env, []
+                    )
                     if not client_grants and not callbacks and not allowed_logout_urls:
                         info_message(
                             "Client with name {name} has not grants, callback urls, or allowed logout urls for environment {env}. Skipping".format(
-                                name=name, env=self.env))
+                                name=name, env=self.env
+                            )
+                        )
                         continue
 
                     description = item.get("description")
@@ -292,47 +430,68 @@ class Clients:
                     jwt_alg = item.get("jwt_alg")
                     grant_types = item.get("grant_types")
                     allowed_cors_origins = item.get("allowed_cors_origins")
-                    addons = item.get('addons')
+                    addons = item.get("addons")
 
                     self.client_details.append(
-                        ClientDetail(name,
-                                     description,
-                                     app_type,
-                                     token_endpoint_auth_method,
-                                     jwt_lifetime_seconds,
-                                     jwt_alg,
-                                     callbacks,
-                                     allowed_logout_urls,
-                                     allowed_cors_origins,
-                                     grant_types,
-                                     client_grants,
-                                     allowed_web_origins,
-                                     addons))
+                        ClientDetail(
+                            name,
+                            description,
+                            app_type,
+                            token_endpoint_auth_method,
+                            jwt_lifetime_seconds,
+                            jwt_alg,
+                            callbacks,
+                            allowed_logout_urls,
+                            allowed_cors_origins,
+                            grant_types,
+                            client_grants,
+                            allowed_web_origins,
+                            addons,
+                        )
+                    )
 
     def __validate_client_names(self):
         for client in self.client_details:
-            if ' ' in client.name:
-                raise Exception("Client name is not allowed to contain blanks. ({})".format(client.name))
+            if " " in client.name:
+                raise Exception(
+                    "Client name is not allowed to contain blanks. ({})".format(
+                        client.name
+                    )
+                )
 
     def __create_kill_list_clients(self):
-        default_clients = ['All Applications', 'Default App']  # Should not be killed
+        default_clients = ["All Applications", "Default App"]  # Should not be killed
         client_spec_names = [client.name for client in self.client_details]
 
         registered_clients = self.auth0.clients.get_all(fields=["name", "client_id"])
 
-        deletable_clients = [client for client in registered_clients if
-                             not client.get('name') in default_clients and not client.get('name') in client_spec_names]
+        deletable_clients = [
+            client
+            for client in registered_clients
+            if not client.get("name") in default_clients
+            and not client.get("name") in client_spec_names
+        ]
 
         return deletable_clients
 
     def __create_kill_list_client_grant(self):
         deletable_client_grant = []
-        client_ids = [reg_client.get('client_id') for reg_client in self.registered_clients]
-        audience_ids = [client_grant.grant_api for client_detail in self.client_details for client_grant in
-                        client_detail.grants]
-        audience_ids.append(self.management_audience)  # Management api, should not be killed
+        client_ids = [
+            reg_client.get("client_id") for reg_client in self.registered_clients
+        ]
+        audience_ids = [
+            client_grant.grant_api
+            for client_detail in self.client_details
+            for client_grant in client_detail.grants
+        ]
+        audience_ids.append(
+            self.management_audience
+        )  # Management api, should not be killed
         for client_grant in self.registered_client_grants:
-            if client_grant.get('client_id') not in client_ids or client_grant.get('audience') not in audience_ids:
+            if (
+                client_grant.get("client_id") not in client_ids
+                or client_grant.get("audience") not in audience_ids
+            ):
                 deletable_client_grant.append(client_grant)
         return deletable_client_grant
 

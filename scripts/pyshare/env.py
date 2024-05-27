@@ -7,10 +7,8 @@ from .env_commands.vars import Vars
 
 
 class Env(Command):
-    available_commands = {
-        'vars': Vars,
-        'kubeconfig': KubeConfig
-    }
+    available_commands = {"vars": Vars, "kubeconfig": KubeConfig}
+
     def start(self):
         chosen_command = self.available_commands.get(self.args.subcommand)
         if chosen_command:
@@ -19,12 +17,14 @@ class Env(Command):
 
     @staticmethod
     def add_args(parser):
-        examples = [x.example(parser.prog + " " + k) for k, x in Env.available_commands.items()]
+        examples = [
+            x.example(parser.prog + " " + k) for k, x in Env.available_commands.items()
+        ]
         parser.formatter_class = argparse.RawTextHelpFormatter
         parser.description = "Do stuff related to environment :^)"
         parser.epilog = """Examples:
   {examples}
-        """.format(examples='\n  '.join(examples))
+        """.format(examples="\n  ".join(examples))
 
         subparser = parser.add_subparsers(
             title="subcommands",
@@ -35,7 +35,6 @@ class Env(Command):
         for command_name, command in Env.available_commands.items():
             subcmd_parser = subparser.add_parser(command_name, help=command.help())
             command.add_args(subcmd_parser)
-
 
     @staticmethod
     def help():

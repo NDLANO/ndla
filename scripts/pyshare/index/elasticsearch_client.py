@@ -1,7 +1,8 @@
 import requests
 import http.client
 
-class Elasticsearch():
+
+class Elasticsearch:
     def __init__(self, host, port):
         self.host = host
         self.port = port

@@ -30,6 +30,9 @@ beautifulsoup4 = "^4.12.2"
 ratelimit = "2.2.1"
 argcomplete = "^3.1.1"
 
+[tool.poetry.group.dev.dependencies]
+ruff = "0.4.5"
+
 [build-system]
 requires = ["poetry-core"]
 build-backend = "poetry.core.masonry.api"

@@ -8,14 +8,30 @@ from ruamel import yaml
 from requests.auth import HTTPBasicAuth
 from subprocess import Popen, PIPE
 
-from .ndla_utils import confirm, error_message, warning_message, info_message, milestone_message, cd, fail_with_message
-from .ndla_settings import charts_path, chart_repo_name, local_environment, chart_museum_url, secrets_path
+from .ndla_utils import (
+    confirm,
+    error_message,
+    warning_message,
+    info_message,
+    milestone_message,
+    cd,
+    fail_with_message,
+)
+from .ndla_settings import (
+    charts_path,
+    chart_repo_name,
+    local_environment,
+    chart_museum_url,
+    secrets_path,
+)
 from .kubectl import Secrets, get_config_env
 
 
 def _generate_component_option_string(component_info):
     if component_info.repoless_component:
-        component_options = component_info.repoless_component.options_as_keys(component_info.environment)
+        component_options = component_info.repoless_component.options_as_keys(
+            component_info.environment
+        )
         set_opts = " ".join(list(map(lambda opt: f"--set {opt}", component_options)))
         return f"--namespace {component_info.repoless_component.namespace} {set_opts}"
     else:
@@ -26,9 +42,9 @@ def get_branch_from_chart(chart):
     if not chart:
         return "unknown"
 
-    for keyword in chart.get('keywords', []):
+    for keyword in chart.get("keywords", []):
         if keyword.startswith("branch="):
-            return keyword.split('=')[-1]
+            return keyword.split("=")[-1]
     else:
         return "master"
 
@@ -41,12 +57,14 @@ def get_branch_of_component(component, version):
 
 def get_all_charts_for_component(component):
     repo_info = get_required_repositories()[0]
-    index_resp = requests.get(f"{repo_info.url}/api/charts/{component}",
-                              auth=HTTPBasicAuth(repo_info.username, repo_info.password))
+    index_resp = requests.get(
+        f"{repo_info.url}/api/charts/{component}",
+        auth=HTTPBasicAuth(repo_info.username, repo_info.password),
+    )
     if index_resp.status_code != 200:
         warning_message("Fetching helm index failed, branches will not be included...")
 
-    return {chart.get('appVersion'): chart for chart in index_resp.json() or []}
+    return {chart.get("appVersion"): chart for chart in index_resp.json() or []}
 
 
 class HelmRepositoryInfo:
@@ -62,30 +80,36 @@ class HelmRepositoryInfo:
 
 
 def get_required_repositories():
-    chart_museum_secret_path = os.path.join(secrets_path, 'ndla-chartmuseum.secrets.yml')
+    chart_museum_secret_path = os.path.join(
+        secrets_path, "ndla-chartmuseum.secrets.yml"
+    )
     with open(chart_museum_secret_path) as secret:
         chart_museum_secrets = yaml.safe_load(secret)
-        cm_user = chart_museum_secrets['test']['BASIC_AUTH_USERNAME']
-        cm_pass = chart_museum_secrets['test']['BASIC_AUTH_PASSWORD']
+        cm_user = chart_museum_secrets["test"]["BASIC_AUTH_USERNAME"]
+        cm_pass = chart_museum_secrets["test"]["BASIC_AUTH_PASSWORD"]
     return [
         HelmRepositoryInfo(
-            chart_repo_name, chart_museum_url,
+            chart_repo_name,
+            chart_museum_url,
             description="Repository for NDLA charts.",
             username=cm_user,
-            password=cm_pass
+            password=cm_pass,
         ),
         HelmRepositoryInfo(
-            "stable", "https://charts.helm.sh/stable",
-            description="Default chart repository."
+            "stable",
+            "https://charts.helm.sh/stable",
+            description="Default chart repository.",
         ),
         HelmRepositoryInfo(
-            "jetstack", "https://charts.jetstack.io",
-            description="Used for ndla-cert-manager dependency."
+            "jetstack",
+            "https://charts.jetstack.io",
+            description="Used for ndla-cert-manager dependency.",
         ),
         HelmRepositoryInfo(
-            "incubator", "https://charts.helm.sh/incubator",
-            description="Used for fluentd-cloudwatch"
-        )
+            "incubator",
+            "https://charts.helm.sh/incubator",
+            description="Used for fluentd-cloudwatch",
+        ),
     ]
 
 
@@ -109,11 +133,11 @@ class Helm:
         if code != 0:
             raise Exception("Failed to get repositories")
 
-        output = str(p.stdout.read(), 'utf-8')
+        output = str(p.stdout.read(), "utf-8")
         repos = {}
 
         for line in output.splitlines()[1:]:
-            repo_name, repo_url = [x.strip() for x in line.split('\t')]
+            repo_name, repo_url = [x.strip() for x in line.split("\t")]
             repos[repo_name] = repo_url
 
         return repos
@@ -131,11 +155,11 @@ class Helm:
         p = self._execute_command(cmd)
         p.wait()
 
-        output = str(p.stdout.read(), 'utf-8')
+        output = str(p.stdout.read(), "utf-8")
         plugins = {}
 
         for line in output.splitlines()[1:]:
-            plugin_name, plugin_version, _ = [x.strip() for x in line.split('\t')]
+            plugin_name, plugin_version, _ = [x.strip() for x in line.split("\t")]
             plugins[plugin_name] = plugin_version
 
         return plugins
@@ -147,7 +171,9 @@ class Helm:
         push_plugin_version = plugins.get("cm-push")
         if not push_plugin_version:
             info_message("Helm cm-push plugin not installed, attempting install...")
-            cmd = self.__build_command(f"plugin install https://github.com/chartmuseum/helm-push --version {required_push_plugin_version}")
+            cmd = self.__build_command(
+                f"plugin install https://github.com/chartmuseum/helm-push --version {required_push_plugin_version}"
+            )
             p = self._execute_command(cmd, hide_output=False)
             code = p.wait()
 
@@ -155,12 +181,18 @@ class Helm:
                 milestone_message("Helm cm-push plugin installed!")
                 return True
 
-            error_message("Something went wrong when installing helm push plugin, see output.")
+            error_message(
+                "Something went wrong when installing helm push plugin, see output."
+            )
             return False
 
         if push_plugin_version != required_push_plugin_version:
-            error_message("Wrong version installed, but we are too scared to do something about it.")
-            error_message("If you feel safe, delete the plugin with `helm plugin remove cm-push` and try again.")
+            error_message(
+                "Wrong version installed, but we are too scared to do something about it."
+            )
+            error_message(
+                "If you feel safe, delete the plugin with `helm plugin remove cm-push` and try again."
+            )
             return False
 
         return True
@@ -169,18 +201,29 @@ class Helm:
         if self.env == local_environment:
             return
         installed_repos = self.__get_repo_dict()
-        missing_repositories = [repo for repo in get_required_repositories() if repo.name not in installed_repos]
+        missing_repositories = [
+            repo
+            for repo in get_required_repositories()
+            if repo.name not in installed_repos
+        ]
 
         if len(missing_repositories) > 0:
             if not quiet:
                 warning_message(
                     "Helm repositories '{}' are missing.".format(
-                        ", ".join([repo.name for repo in missing_repositories])))
-                if not confirm("Would you like this script to attempt to install missing repositories?", default=True):
+                        ", ".join([repo.name for repo in missing_repositories])
+                    )
+                )
+                if not confirm(
+                    "Would you like this script to attempt to install missing repositories?",
+                    default=True,
+                ):
                     return
 
             for repo in missing_repositories:
-                info_message(f"Adding repository '{repo.name}' with url '{repo.url}' {repo.description}")
+                info_message(
+                    f"Adding repository '{repo.name}' with url '{repo.url}' {repo.description}"
+                )
 
                 cmdargs = f"repo add {repo.name} {repo.url}"
                 if repo.username and repo.password:
@@ -189,7 +232,9 @@ class Helm:
 
                 p = self._execute_command(cmd)
                 if p.wait() != 0:
-                    error_message(f"Failed adding '{repo.name}' repository. See previous output.")
+                    error_message(
+                        f"Failed adding '{repo.name}' repository. See previous output."
+                    )
                 else:
                     milestone_message(f"Successfully added '{repo.name}' repository.")
 
@@ -204,9 +249,13 @@ class Helm:
         release = self.get_release(component_name)
         if len(release) > 1:
             releases = ", ".join(map(lambda x: x["chart"], release))
-            raise Exception(f"Found multiple releases of component {component_name}: {releases}")
+            raise Exception(
+                f"Found multiple releases of component {component_name}: {releases}"
+            )
         if len(release) == 0:
-            raise Exception(f"Could not find any releases of component {component_name}")
+            raise Exception(
+                f"Could not find any releases of component {component_name}"
+            )
 
         release = release[0]
 
@@ -222,30 +271,34 @@ class Helm:
             f"{chart_repo_name}/{component_name} --version {version} "
         )
 
-        info_message(f"Running atomic upgrade, upgrade will fail and rollback if not successful after {timeout}...")
+        info_message(
+            f"Running atomic upgrade, upgrade will fail and rollback if not successful after {timeout}..."
+        )
 
         p = self._execute_command(cmd, hide_output=False)
         if p.wait() != 0:
             fail_with_message("Failed to upgrade helm release")
 
     def install(
-            self,
-            component_info,
-            version: str,
-            name: Optional[str] = None,
-            values: Optional[Dict[str, str]] = None,
-            timeout: str = "5m0s"
+        self,
+        component_info,
+        version: str,
+        name: Optional[str] = None,
+        values: Optional[Dict[str, str]] = None,
+        timeout: str = "5m0s",
     ) -> None:
         component_name = component_info.component_name
         release = self.get_release(component_name)
         if len(release) != 0:
             if name:
-                num = {'1': 'st', '2': 'nd', '3': 'rd'}
-                suffix = num.get(str(len(release))[-1], 'th')
+                num = {"1": "st", "2": "nd", "3": "rd"}
+                suffix = num.get(str(len(release))[-1], "th")
                 info_message(
-                    f"Installing {len(release)}{suffix} release of {component_info.component_name} because name ({name}) was supplied...")
+                    f"Installing {len(release)}{suffix} release of {component_info.component_name} because name ({name}) was supplied..."
+                )
             elif not confirm(
-                    f"{component_name} has already been deployed. Are you sure you want to install a new copy?"):
+                f"{component_name} has already been deployed. Are you sure you want to install a new copy?"
+            ):
                 info_message("Aborting install..")
 
         component_option_str = _generate_component_option_string(component_info)
@@ -264,16 +317,16 @@ class Helm:
             f"{chart_repo_name}/{component_name} --version {version}"
         )
 
-        info_message(f"Running atomic install, install will fail and be purged if not successful after {timeout}...")
+        info_message(
+            f"Running atomic install, install will fail and be purged if not successful after {timeout}..."
+        )
 
         p = self._execute_command(cmd, hide_output=False)
         if p.wait() != 0:
             fail_with_message("Failed to install helm release")
 
     def uninstall(self, release_name: str) -> None:
-        cmd = self.__build_command(
-            f"uninstall {release_name}"
-        )
+        cmd = self.__build_command(f"uninstall {release_name}")
 
         info_message(f"Removing helm release '{release_name}'...")
 
@@ -298,7 +351,11 @@ class Helm:
         return len(self.get_release(component)) > 0
 
     def get_release(self, component_name):
-        return [release for release in self.list() if component_name == release["chart"].rsplit('-', 1)[0]]
+        return [
+            release
+            for release in self.list()
+            if component_name == release["chart"].rsplit("-", 1)[0]
+        ]
 
     def list(self):
         cmd = self.__build_command("list -aA --output json")
@@ -309,7 +366,7 @@ class Helm:
 
         json_string = p.stdout.read() or "[]"
         l = json.loads(json_string)
-        l.sort(key=lambda e: e['chart'])
+        l.sort(key=lambda e: e["chart"])
         return l
 
     def list_releases(self, component_name):
@@ -324,12 +381,14 @@ class Helm:
         versions = []
         for line in lines:
             line = line.decode("utf-8").split("\t")
-            versions.append({
-                "name": line[0].strip(),
-                "chart_version": line[1].strip(),
-                "app_version": line[2].strip(),
-                "description": line[3].strip()
-            })
+            versions.append(
+                {
+                    "name": line[0].strip(),
+                    "chart_version": line[1].strip(),
+                    "app_version": line[2].strip(),
+                    "description": line[3].strip(),
+                }
+            )
         return versions
 
     def get_all_latest(self):
@@ -343,7 +402,7 @@ class Helm:
         components = {}
         for line in lines:
             line = line.decode("utf-8").split("\t")
-            component_name = line[0].split('/')[-1].strip()
+            component_name = line[0].split("/")[-1].strip()
             chart_version = line[1].strip()
             app_version = line[2].strip()
             description = line[3].strip()
@@ -353,6 +412,6 @@ class Helm:
                 "chart": f"{component_name}-{chart_version}",
                 "chart_version": chart_version,
                 "app_version": app_version,
-                "description": description
+                "description": description,
             }
         return components

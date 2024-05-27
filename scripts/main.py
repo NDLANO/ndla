@@ -31,34 +31,34 @@ from pyshare.kong_gateway import Kong
 
 def main():
     available_commands: dict[str, type[Command]] = {
-        'articles': Articles,
-        'auth': Auth,
-        'aws': Aws,
-        'benchmark': Benchmark,
-        'concepts': Concepts,
-        'deploy': Deploy,
-        'diff': Diff,
-        'env': Env,
-        'filepublish': PublishArticlesFromFile,
-        'forward': Forward,
-        'gateway': Gateway,
-        'index': Index,
-        'link': Link,
-        'melody': Melody,
-        'migrate': Migrate,
-        'populatebrightcove': PopulateBrightcove,
-        'release': Release,
-        'secrets': RemoteSecrets,
-        'sitemap': SitemapCmd,
-        'ssh': SSH,
-        'roll': RollNodes,
-        'kong': Kong
+        "articles": Articles,
+        "auth": Auth,
+        "aws": Aws,
+        "benchmark": Benchmark,
+        "concepts": Concepts,
+        "deploy": Deploy,
+        "diff": Diff,
+        "env": Env,
+        "filepublish": PublishArticlesFromFile,
+        "forward": Forward,
+        "gateway": Gateway,
+        "index": Index,
+        "link": Link,
+        "melody": Melody,
+        "migrate": Migrate,
+        "populatebrightcove": PopulateBrightcove,
+        "release": Release,
+        "secrets": RemoteSecrets,
+        "sitemap": SitemapCmd,
+        "ssh": SSH,
+        "roll": RollNodes,
+        "kong": Kong,
     }
 
     parser = argparse.ArgumentParser(
         prog="ndla",
         description="CLI to manage NDLA project.",
-        formatter_class=argparse.RawDescriptionHelpFormatter
+        formatter_class=argparse.RawDescriptionHelpFormatter,
     )
 
     subparser = parser.add_subparsers(
@@ -87,5 +87,5 @@ def main():
     return
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

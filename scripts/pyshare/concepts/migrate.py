@@ -18,5 +18,15 @@ class MigrateConcepts(Command):
     @staticmethod
     def add_args(parser):
         parser.add_argument("environment", help="Environment to migrate concepts in.")
-        parser.add_argument("--no-article-api", "-a", help="Skip importing from article-api", action="store_true")
-        parser.add_argument("--force", "-f", help="Force overwrite if migrating id's already exist.", action="store_true")
+        parser.add_argument(
+            "--no-article-api",
+            "-a",
+            help="Skip importing from article-api",
+            action="store_true",
+        )
+        parser.add_argument(
+            "--force",
+            "-f",
+            help="Force overwrite if migrating id's already exist.",
+            action="store_true",
+        )

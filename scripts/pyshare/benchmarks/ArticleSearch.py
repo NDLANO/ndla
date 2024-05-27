@@ -16,9 +16,7 @@ import uuid
 
 def search_article_api(cli):
     query = uuid.uuid4().hex.upper()[0:6]
-    return cli.search_articles(query=query,
-                               page=random.randint(1, 100),
-                               page_size=100)
+    return cli.search_articles(query=query, page=random.randint(1, 100), page_size=100)
 
 
 class ArticleSearch:
@@ -36,7 +34,9 @@ class ArticleSearch:
 
         self.cli = ArticleApiClient(self.env)
         requests_session = Session()
-        requests_session.mount('https://', HTTPAdapter(pool_connections=300, pool_maxsize=500))
+        requests_session.mount(
+            "https://", HTTPAdapter(pool_connections=300, pool_maxsize=500)
+        )
 
         self.cli.set_session(requests_session)
         self.results_to_log = Queue()
@@ -45,33 +45,39 @@ class ArticleSearch:
         new_rps = None
         if os.path.exists("./rps"):
             try:
-                with open('rps', 'r') as rpsf:
+                with open("rps", "r") as rpsf:
                     new_rps = int(rpsf.read())
             finally:
                 self.rps = new_rps or self.rps
-                self.rps_bar.set_description_str("Current rps setting: {}".format(self.rps))
+                self.rps_bar.set_description_str(
+                    "Current rps setting: {}".format(self.rps)
+                )
 
     def __print_request(self, res):
         if res.status_code in range(200, 300):
-            code = colored(res.status_code, 'green')
+            code = colored(res.status_code, "green")
             self.rs_bar.update(1)
         elif res.status_code in range(300, 500):
-            code = colored(res.status_code, 'yellow')
+            code = colored(res.status_code, "yellow")
             self.rs_bar.update(1)
         else:
-            code = colored(res.status_code, 'red')
+            code = colored(res.status_code, "red")
             self.rf_bar.update(1)
 
         url_and_code = "{} -> {} ".format(res.url, code)
-        out = url_and_code + res.text[:20].encode('utf-8')
+        out = url_and_code + res.text[:20].encode("utf-8")
 
         if res.status_code not in list(range(200, 300)) or self.verbose:
             tqdm.write(out)
-            self.results_to_log.put({'code': res.status_code, 'body': res.text})
+            self.results_to_log.put({"code": res.status_code, "body": res.text})
 
     def start(self):
         p = Pool(processes=100)
-        tqdm.write("Sending infinite requests at {} requests per second, press Ctrl-C (^C) to quit.".format(self.rps))
+        tqdm.write(
+            "Sending infinite requests at {} requests per second, press Ctrl-C (^C) to quit.".format(
+                self.rps
+            )
+        )
 
         idx = 0
 
@@ -79,7 +85,9 @@ class ArticleSearch:
             while True:
                 list(map(lambda bar: bar.refresh(), self.bars))
                 if self.rps > 0:
-                    p.apply_async(search_article_api, (self.cli,), callback=self.__print_request)
+                    p.apply_async(
+                        search_article_api, (self.cli,), callback=self.__print_request
+                    )
                     self.sr_bar.update(1)
                     time.sleep(1.0 / self.rps)
                     sys.stdout.flush()
@@ -101,9 +109,11 @@ class ArticleSearch:
 
             if result_list:
                 timestamp = datetime.datetime.now().strftime("%d%m%Y-%H%M")
-                log_file_name = "{}-articlesearch-benchmarking-results.json".format(timestamp)
+                log_file_name = "{}-articlesearch-benchmarking-results.json".format(
+                    timestamp
+                )
 
-                with open(log_file_name, 'w') as ef:
+                with open(log_file_name, "w") as ef:
                     json.dump(result_list, ef)
             else:
                 print("Nothing to log :)")

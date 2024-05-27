@@ -24,22 +24,29 @@ def _get_secrets(env, regex, skip_secrets, skip_configmaps):
         cli = Secrets(env)
         for x in cli.get_multiple(regex):
             print(f"{x['name']}:")
-            for secret_key, secret_value in x['data'].items():
+            for secret_key, secret_value in x["data"].items():
                 print(f"\t{secret_key}={secret_value}")
     if not skip_configmaps:
         cli = ConfigMaps(env)
         for x in cli.get_multiple(regex):
             print(f"{x['name']}:")
-            for cm_key, cm_value in x['data'].items():
+            for cm_key, cm_value in x["data"].items():
                 print(f"\t{cm_key}={cm_value}")
 
 
 class RemoteSecrets(Command):
     def start(self):
         if self.args.list:
-            _list_secrets(self.args.environment, self.args.skip_secrets, self.args.skip_configmap)
+            _list_secrets(
+                self.args.environment, self.args.skip_secrets, self.args.skip_configmap
+            )
         else:
-            _get_secrets(self.args.environment, self.args.regex, self.args.skip_secrets, self.args.skip_configmap)
+            _get_secrets(
+                self.args.environment,
+                self.args.regex,
+                self.args.skip_secrets,
+                self.args.skip_configmap,
+            )
 
     @staticmethod
     def add_args(parser):
@@ -48,13 +55,23 @@ class RemoteSecrets(Command):
         $ {prog} <environment> <component> # Get secrets for a component in an environment
         """.format(prog=parser.prog)
         parser.formatter_class = argparse.RawDescriptionHelpFormatter
-        parser.add_argument('environment', help="Environment for the component")
-        parser.add_argument('--regex', '-r', help="Regex of secrets to display")
-        parser.add_argument('--skip-configmap', '-s', action="store_true",
-                            help="Skip configmaps (Useful for listing only secrets)")
-        parser.add_argument('--skip-secrets', '-c', action="store_true",
-                            help="Skip secrets (Useful for listing only configmaps)")
-        parser.add_argument('--list', '-l', action="store_true", help="List all components with secrets")
+        parser.add_argument("environment", help="Environment for the component")
+        parser.add_argument("--regex", "-r", help="Regex of secrets to display")
+        parser.add_argument(
+            "--skip-configmap",
+            "-s",
+            action="store_true",
+            help="Skip configmaps (Useful for listing only secrets)",
+        )
+        parser.add_argument(
+            "--skip-secrets",
+            "-c",
+            action="store_true",
+            help="Skip secrets (Useful for listing only configmaps)",
+        )
+        parser.add_argument(
+            "--list", "-l", action="store_true", help="List all components with secrets"
+        )
 
     @staticmethod
     def help():

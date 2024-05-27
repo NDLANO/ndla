@@ -5,6 +5,7 @@ from dateutil import parser
 import time
 from settings import *
 
+
 class Attachment(dict):
     def __init__(self, color, timestamp, title, text):
         self["title"] = title
@@ -12,26 +13,25 @@ class Attachment(dict):
         self["ts"] = timestamp
         self["text"] = text
 
+
 def to_timestamp(timestring):
     return int(time.mktime(parser.parse(timestring).timetuple()))
 
+
 def create_message(msg):
-    color = {
-        "green": "#66e066",
-        "red": "#e06666",
-        "gray": "#cccccc"
-    }
+    color = {"green": "#66e066", "red": "#e06666", "gray": "#cccccc"}
     color_map = {
-        "autoscaling:EC2_INSTANCE_LAUNCH" : color["gray"],
+        "autoscaling:EC2_INSTANCE_LAUNCH": color["gray"],
         "autoscaling:EC2_INSTANCE_LAUNCH_ERROR": color["red"],
         "autoscaling:EC2_INSTANCE_TERMINATE": color["gray"],
-        "autoscaling:EC2_INSTANCE_TERMINATE_ERROR": color["red"]
+        "autoscaling:EC2_INSTANCE_TERMINATE_ERROR": color["red"],
     }
 
     event = msg["Event"]
     title = msg["AutoScalingGroupName"]
     text = "%s. %s" % (msg["Description"], msg["Cause"])
     return Attachment(color_map[event], to_timestamp(msg["Time"]), title, text)
+
 
 def send_slack(message):
     """
@@ -41,16 +41,18 @@ def send_slack(message):
         "token": slack_token,
         "channel": slack_channel,
         "username": slack_user,
-        "attachments": json.dumps([create_message(message)])
+        "attachments": json.dumps([create_message(message)]),
     }
     query_string = urllib.urlencode(payload)
-    url = slack_url + '?' + query_string
+    url = slack_url + "?" + query_string
     response = urllib2.urlopen(slack_url, data=query_string).read()
+
 
 def lambda_handler(event, context):
     message = event["Records"][0]["Sns"]["Message"]
     send_slack(json.loads(message))
     return message
+
 
 # The commented out code below is used for testing/developement of the lambda function
 #
@@ -82,7 +84,7 @@ def lambda_handler(event, context):
 #    lambda_handler(a, None)
 #
 # Example Message object
-#{
+# {
 #    "StatusCode": "InProgress",
 #    "AutoScalingGroupARN": "arn:aws:autoscaling:eu-central-1:910073758480:autoScalingGroup:66e5e088-79af-4057-bdb2-621fd0094b18:autoScalingGroupName/kes-oembed-proxy",
 #    "Description": "Terminating EC2 instance: i-0d098db0",
@@ -103,5 +105,5 @@ def lambda_handler(event, context):
 #    "Event": "autoscaling:EC2_INSTANCE_TERMINATE",
 #    "StatusMessage": "",
 #    "AccountId": "910073758480"
-#}
+# }
 #

@@ -12,11 +12,15 @@ from shutil import which
 
 def environment_is_good():
     required_programs = ["aws", "kubectl", "aws-iam-authenticator", "helm"]
-    missing_programs = [program for program in required_programs if which(program) is None]
+    missing_programs = [
+        program for program in required_programs if which(program) is None
+    ]
 
     is_missing_programs = len(missing_programs) > 0
     if is_missing_programs:
-        error_message(f"Missing program(s) need to be installed: {', '.join(missing_programs)}")
+        error_message(
+            f"Missing program(s) need to be installed: {', '.join(missing_programs)}"
+        )
         return False
 
     return True
@@ -36,8 +40,8 @@ class KubeConfig(Command):
         parser.description = KubeConfig.help()
         parser.add_argument(
             "environment",
-            nargs='*',
-            help="Environments to generate config for, can be specified multiple times"
+            nargs="*",
+            help="Environments to generate config for, can be specified multiple times",
         )
 
     def handle_kubeconfigs(self):
@@ -52,7 +56,6 @@ class KubeConfig(Command):
 
     def handle_kubeconfig(self, env):
         with AWSClient(env) as client:
-
             # NOTE: A slightly more robust approach could be to either query the
             #       aws api, or terraform state to extract the cluster-name
             #       but this is the fastest :^)
@@ -66,9 +69,9 @@ class KubeConfig(Command):
                     "--name",
                     eks_cluster_name,
                     "--alias",
-                    env
+                    env,
                 ],
-                env={**os.environ, **client.env_vars}
+                env={**os.environ, **client.env_vars},
             )
 
     def add_helm_repository(self):
