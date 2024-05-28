@@ -39,14 +39,14 @@ output "grafana-user" {
 }
 output "grafana_volume" {
   value = {
-    id = module.prod.grafana_volume_id
+    id   = module.prod.grafana_volume_id
     zone = module.prod.grafana_volume_availability_zone
   }
 }
 
 output "prometheus_volume" {
   value = {
-    id = module.prod.prometheus_volume_id
+    id   = module.prod.prometheus_volume_id
     zone = module.prod.prometheus_volume_availability_zone
   }
 }

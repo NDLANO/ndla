@@ -3,16 +3,16 @@ locals {
 }
 resource "aws_ebs_volume" "grafana_volume" {
   availability_zone = local.monitoring_zone
-  size = 20
-  type = "gp3"
+  size              = 20
+  type              = "gp3"
   tags = {
     Name = "grafana-volume"
   }
 }
 resource "aws_ebs_volume" "prometheus_volume" {
   availability_zone = local.monitoring_zone
-  size = 100
-  type = "gp3"
+  size              = 100
+  type              = "gp3"
   tags = {
     Name = "grafana-volume"
   }

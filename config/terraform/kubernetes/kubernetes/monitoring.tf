@@ -16,7 +16,7 @@ resource "helm_release" "kube-prometheus-stack" {
   repository = local.helm_repositories.prometheus_community.url
   version    = "59.0.0"
   namespace  = kubernetes_namespace.monitoring-namespace.metadata.0.name
-  values     = [
+  values = [
     file("${path.module}/monitoring-config/prometheus-values.yaml")
   ]
 
@@ -46,27 +46,27 @@ resource "helm_release" "kube-prometheus-stack" {
   }
 
   set {
-    name = "prometheus.prometheusSpec.storageSpec.volumeClaimTemplate.spec.selector.matchLabels.app\\.kubernetes\\.io/name"
+    name  = "prometheus.prometheusSpec.storageSpec.volumeClaimTemplate.spec.selector.matchLabels.app\\.kubernetes\\.io/name"
     value = "prometheus"
   }
 
   set {
-    name = "prometheus.prometheusSpec.storageSpec.volumeClaimTemplate.spec.storageClassName"
+    name  = "prometheus.prometheusSpec.storageSpec.volumeClaimTemplate.spec.storageClassName"
     value = "gp3"
   }
 
   set {
-    name = "prometheus.prometheusSpec.storageSpec.volumeClaimTemplate.spec.resources.requests.storage"
+    name  = "prometheus.prometheusSpec.storageSpec.volumeClaimTemplate.spec.resources.requests.storage"
     value = "100Gi"
   }
 
   set {
-    name = "prometheus.prometheusSpec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[0].matchExpressions[0].values[0]"
+    name  = "prometheus.prometheusSpec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[0].matchExpressions[0].values[0]"
     value = data.terraform_remote_state.environment.outputs.prometheus_volume.zone
   }
 
   set {
-    name = "grafana.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[0].matchExpressions[0].values[0]"
+    name  = "grafana.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[0].matchExpressions[0].values[0]"
     value = data.terraform_remote_state.environment.outputs.grafana_volume.zone
   }
 
