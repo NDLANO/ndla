@@ -66,7 +66,7 @@ class GenerateConfig(Command):
     def get_uuids(self):
         self.uuids = self.read_uuids()
         if (
-            self.uuids == None
+            self.uuids is None
             or self.update_uuids
             or self.args.update_uuid_for_service is not None
         ):

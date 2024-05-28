@@ -39,7 +39,7 @@ class Plugin:
 
     def _generate_plugin_config(self):
         if (
-            self.info.get("response-caching") == True
+            self.info.get("response-caching")
             or self.info.get("response-caching") == "long"
         ):
             return self._generate_request_transformer(self.info)

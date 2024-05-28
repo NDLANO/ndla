@@ -319,7 +319,7 @@ class Pods(Kubectl):
             sleep(2)
             returned = self.p.poll()
 
-            if returned != None:
+            if returned is not None:
                 info_message(
                     f"Got '{returned}' exit code from port-forwarding command, retrying {retry_limit} more times..."
                 )

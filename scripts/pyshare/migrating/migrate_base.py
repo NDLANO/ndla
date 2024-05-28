@@ -90,7 +90,7 @@ class MigrateContentBase(Command):
                     for res in mapping_obj["results"]
                 }
                 return mapping
-        except:
+        except Exception:
             warning_message(f"Could not use '{mapping_file_path}'")
             return None
 

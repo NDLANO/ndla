@@ -365,9 +365,9 @@ class Helm:
             raise Exception("Failed to list helm releases")
 
         json_string = p.stdout.read() or "[]"
-        l = json.loads(json_string)
-        l.sort(key=lambda e: e["chart"])
-        return l
+        charts = json.loads(json_string)
+        charts.sort(key=lambda e: e["chart"])
+        return charts
 
     def list_releases(self, component_name):
         self.repo_update()

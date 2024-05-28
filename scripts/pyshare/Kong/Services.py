@@ -136,7 +136,7 @@ class Service:
             if "path" in self.info:
                 service_config["path"] = self.info.get("path")
             if (
-                route.get("response-caching") == False
+                not route.get("response-caching")
                 or self.env == settings.local_environment
             ):
                 service_config["routes"] = [self._setup_routes(self.name, route, cache)]
@@ -293,7 +293,7 @@ class Service:
         if "secured" in self.route:
             secured_config = self._create_service_config(self.route.get("secured"))
         if "open" in self.route:
-            if secured_config == None:
+            if secured_config is None:
                 open_config = self._create_service_config(self.route.get("open"))
             else:
                 open_config = self._create_service_config(self.route.get("open"), True)

@@ -70,7 +70,7 @@ class MigrateImageSizes(Command):
         image_key = self.build_image_key(row[1]["imageUrl"])
         skip_image = True
         try:
-            image_dimensions = row[1]["imageDimensions"]
+            row[1]["imageDimensions"]
         except KeyError:
             # No dimensions
             skip_image = False

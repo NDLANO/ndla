@@ -48,7 +48,7 @@ class MigrateDNS(Command):
         with cd(self.old_tf_path):
             try:
                 code = subprocess.call(["terraform", "state", "rm", f"{path}"])
-            except:
+            except Exception:
                 code = 1
 
         return code == 0
@@ -59,16 +59,16 @@ class MigrateDNS(Command):
                 output = subprocess.check_output(["terraform", "state", "show", path])
                 output = str(output, "utf-8")
                 ol = output.splitlines()
-                l = [
+                output_list = [
                     x.strip().split('"')[1]
                     for x in ol
                     if "id" in x and "zone_id" not in x
                 ]
-            except:
-                l = []
+            except Exception:
+                output_list = []
 
-            if len(l) == 1:
-                return l[0]
+            if len(output_list) == 1:
+                return output_list[0]
             else:
                 print(f"COULD NOT GET ID FOR PATH: {path}")
 
@@ -78,7 +78,7 @@ class MigrateDNS(Command):
                 code = subprocess.call(
                     ["terraform", "import", f"{name}", f"{resource_id}"]
                 )
-        except:
+        except Exception:
             print("Something went wrong during import")
             code = 1
         return code

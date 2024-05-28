@@ -76,7 +76,7 @@ def _build_release(component: ComponentInfo, release_name: str) -> bool:
         existing_releases = [
             image.get("imageTags", [""])[0] for image in _get_releases(component_name)
         ]
-    except:
+    except Exception:
         warning_message(
             f"Could not find existing releases for '{component_name}', if this is the first time the component is released this is expected."
         )

@@ -89,7 +89,7 @@ class ApiGateway(object):
     def __get_deployed_version_if_up(self):
         try:
             return self.get("/").json()["version"]
-        except:
+        except Exception:
             return 0
 
     def migrate(self, environment, init, finish, version):

@@ -107,10 +107,12 @@ class Sitemap:
             self.send_to_s3(filename, sitemap_data)
 
     def filter_missing_elements(self, tax_elements, subject):
-        article_id = lambda a: a.replace("urn:article:", "").replace("undefined", "0")
-        learningpath_id = lambda a: a.replace("urn:learningpath:", "").replace(
-            "undefined", "0"
-        )
+        def article_id(a):
+            return a.replace("urn:article:", "").replace("undefined", "0")
+
+        def learningpath_id(a):
+            return a.replace("urn:learningpath:", "").replace("undefined", "0")
+
         subject_path = subject.replace("urn:", "")
 
         article_ids = []

@@ -551,8 +551,7 @@ class Aws(Command):
             "--only-terraform",
             "-t",
             help="Execute only terraform.\n"
-            "Useful for terraform applying without waiting for other operations.".format(
-                ),
+            "Useful for terraform applying without waiting for other operations.".format(),
             action="store_true",
         )
         parser.add_argument(
