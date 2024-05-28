@@ -3,7 +3,7 @@ module "api-gateway-autoscaler" {
   source                = "./pod_autoscaler"
   service_name          = "api-gateway"
   target_cpu_util       = "50"
-  target_memory_avg_val = "500Mi"
+  target_memory_avg_val = "800Mi"
   replica_override_map  = var.num_pod_replica_overrides
 }
 

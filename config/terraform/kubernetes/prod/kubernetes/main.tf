@@ -8,9 +8,8 @@ module "kubernetes" {
   new_elasticsearch = var.new_elasticsearch
 
   num_pod_replica_overrides = {
-    api-gateway       = { min = 7, max = 15 }
+    api-gateway       = { min = 7, max = 30 }
     article-api       = { min = 4 }
-    article-converter = { min = 6 }
     audio-api         = { min = 4 }
     concept-api       = { min = 4 }
     frontpage-api     = { min = 5 }
@@ -21,7 +20,8 @@ module "kubernetes" {
     ndla-frontend     = { min = 6, max = 30 }
     oembed-proxy      = { min = 4 }
     proxy             = { min = 6, max = 30 }
-    search-api        = { min = 6, max = 20 }
+    search-api        = { min = 6, max = 40 }
+    taxonomy-api      = { min = 4, max = 10 }
   }
   enable_matomo    = true
   enable_nodebb    = true
