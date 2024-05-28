@@ -1,9 +1,8 @@
 import json
-import os
 
 from .migrate_base import MigrateContentBase
 from ..ApiClients.LearningpathInternApiClient import LearningpathInternApiClient
-from ..ndla_utils import env_folders, warning_message, error_message
+from ..ndla_utils import warning_message, error_message
 
 
 class MigrateLearningpaths(MigrateContentBase):

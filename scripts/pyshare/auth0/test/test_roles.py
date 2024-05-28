@@ -1,6 +1,6 @@
 import os
 from pyshare import ndla_settings as settings
-from ..Roles import Roles, RoleDetail
+from ..Roles import Roles
 
 
 def test_read_roles_from_spec():

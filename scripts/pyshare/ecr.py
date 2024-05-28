@@ -1,6 +1,4 @@
-import io
 import json
-import time
 
 from .ndla_boto3 import AWSClient
 from .ndla_settings import aws_accounts

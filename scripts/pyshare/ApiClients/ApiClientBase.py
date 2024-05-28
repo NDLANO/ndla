@@ -1,7 +1,6 @@
 from ruamel import yaml
 from .. import ndla_settings as settings
 from ..ApiClientWithAuth import ApiClientWithAuth
-from ..ssh_utils import PortForward
 from ..kubectl import Pods
 from ..ndla_settings import runtime_env, auth0_config_file
 from ..ndla_utils import error_message, warning_message, info_message, milestone_message
@@ -188,7 +187,7 @@ class InternApiClientBase(ApiClientWithAuth):
         # Filter out duplicates. Some edge cases cause some dumps to appear on multiple pages.
         seen_ids = set()
         unique = [
-            seen_ids.add(x["id"]) or x for x in flattened if not x["id"] in seen_ids
+            seen_ids.add(x["id"]) or x for x in flattened if x["id"] not in seen_ids
         ]
 
         if len(unique) < total_count:

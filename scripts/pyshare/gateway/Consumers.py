@@ -1,4 +1,3 @@
-import json
 from ruamel import yaml
 from .. import ndla_settings as settings
 from ..ndla_utils import milestone_message, warning_message, print_json

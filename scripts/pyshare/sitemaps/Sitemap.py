@@ -1,6 +1,5 @@
 #!/usr/bin/python
 
-from ..s3 import S3
 from ..ApiClients import (
     TaxonomyApiClient,
     ArticleApiClient,

@@ -269,7 +269,7 @@ def get_selection(message, start, end, default=0):
 def __row_to_dict(row, headers):
     header_indexes = {}
     for idx, h in enumerate(headers):
-        if not h in header_indexes:
+        if h not in header_indexes:
             header_indexes[h] = [idx]
         else:
             header_indexes[h] += [idx]

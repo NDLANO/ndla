@@ -1,6 +1,6 @@
 from ..command import Command
 from ..ApiClients.TaxonomyClient import TaxonomyApiClient
-from ..ndla_utils import env_folders, info_message
+from ..ndla_utils import info_message
 
 
 class SubjectContenturi(Command):

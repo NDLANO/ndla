@@ -10,8 +10,8 @@ if env != "prod":
     api_domain = f"https://{env}.api.ndla.no"
     frontend_domain = f"https://www.{env}.api.ndla.no"
 else:
-    api_domain = f"https://api.ndla.no"
-    frontend_domain = f"https://www.api.ndla.no"
+    api_domain = "https://api.ndla.no"
+    frontend_domain = "https://www.api.ndla.no"
 
 
 def ranstr(strlen):

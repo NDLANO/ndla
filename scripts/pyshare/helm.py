@@ -24,7 +24,7 @@ from .ndla_settings import (
     chart_museum_url,
     secrets_path,
 )
-from .kubectl import Secrets, get_config_env
+from .kubectl import get_config_env
 
 
 def _generate_component_option_string(component_info):

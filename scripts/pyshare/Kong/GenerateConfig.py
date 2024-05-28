@@ -145,10 +145,10 @@ class GenerateConfig(Command):
             if self.args.env != "local":
                 error_message("Cannot apply local config to non-local environment")
                 return
-            info_message(f"Applying local config to Kong")
+            info_message("Applying local config to Kong")
             local_api_gateway = self._get_local_api_gateway()
             self._upload_config(local_api_gateway, settings.kong_local_config_file)
-            milestone_message(f"Local config applied to Kong")
+            milestone_message("Local config applied to Kong")
             return
         info_message(f"Generating Kong config for {self.env}")
         self.create_config()

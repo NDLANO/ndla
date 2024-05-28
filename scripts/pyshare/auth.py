@@ -1,5 +1,3 @@
-import argparse
-import sys
 from ruamel import yaml
 
 from .command import Command

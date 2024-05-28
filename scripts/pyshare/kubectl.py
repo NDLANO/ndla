@@ -8,14 +8,11 @@ import traceback
 import socket
 import os
 import tabulate
-import glob
 import re
 import subprocess
 from time import sleep
 from subprocess import Popen, PIPE
-from functools import reduce
 from .ndla_utils import info_message, warning_message
-from .ndla_settings import config_path
 
 
 def get_config_env(env):
@@ -367,7 +364,7 @@ class ConfigMaps(Kubectl):
         super().__init__(context, verbose)
 
     def list(self):
-        cmd = self._build_command(f"get configmaps -o json")
+        cmd = self._build_command("get configmaps -o json")
         p = self._execute_command(cmd)
         try:
             configmaps = json.loads(p.stdout.read())
@@ -376,7 +373,7 @@ class ConfigMaps(Kubectl):
             return []
 
     def get_multiple(self, regex):
-        cmd = self._build_command(f"get configmaps -o json")
+        cmd = self._build_command("get configmaps -o json")
         p = self._execute_command(cmd)
         try:
             configmaps = json.loads(p.stdout.read())
@@ -423,7 +420,7 @@ class Secrets(Kubectl):
         super().__init__(context, verbose)
 
     def list(self):
-        cmd = self._build_command(f"get secret -o json")
+        cmd = self._build_command("get secret -o json")
         p = self._execute_command(cmd)
         try:
             secret = json.loads(p.stdout.read())
@@ -432,7 +429,7 @@ class Secrets(Kubectl):
             return []
 
     def get_multiple(self, regex):
-        cmd = self._build_command(f"get secret -o json")
+        cmd = self._build_command("get secret -o json")
         p = self._execute_command(cmd)
         try:
             secrets = json.loads(p.stdout.read())

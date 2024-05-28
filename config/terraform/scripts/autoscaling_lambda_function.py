@@ -1,6 +1,8 @@
 #!/usr/bin/python
 
-import json, urllib, urllib2
+import json
+import urllib
+import urllib2
 from dateutil import parser
 import time
 from settings import *

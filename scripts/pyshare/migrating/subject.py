@@ -4,8 +4,8 @@ from requests import Response
 
 from ..command import Command
 from ..ApiClients.TaxonomyClient import TaxonomyApiClient
-from ..ndla_utils import env_folders, info_message, warning_message, error_message
-from typing import Callable, Union
+from ..ndla_utils import info_message, warning_message, error_message
+from typing import Union
 
 
 def get_id_from_response(response: Response) -> Union[None, str]:

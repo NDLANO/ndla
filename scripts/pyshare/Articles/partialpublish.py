@@ -1,6 +1,6 @@
 from ..command import Command
 from ..ApiClients.DraftApiClient import DraftApiClient
-from ..ndla_utils import error_message, warning_message, milestone_message, confirm
+from ..ndla_utils import error_message, warning_message, milestone_message
 import json
 
 

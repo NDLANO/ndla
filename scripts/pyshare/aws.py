@@ -31,7 +31,6 @@ from .ndla_utils import (
     env_folders,
     fail_with_message,
     warning_message,
-    password_with_length,
     error_message,
     cd,
     get_all_chart_components,
@@ -43,7 +42,7 @@ from .ndla_utils import (
 from .ssh_utils import get_running_ec2_instances, format_server_list, PortForward
 from . import terraform_utils
 from .Terraform import TerraformOutput
-from .kubectl import Secrets as K8SSecrets, Pods, Kubectl
+from .kubectl import Pods, Kubectl
 from .helm import Helm
 
 
@@ -553,8 +552,7 @@ class Aws(Command):
             "-t",
             help="Execute only terraform.\n"
             "Useful for terraform applying without waiting for other operations.".format(
-                prog=parser.prog
-            ),
+                ),
             action="store_true",
         )
         parser.add_argument(

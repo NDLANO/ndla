@@ -2,7 +2,7 @@ import urllib.parse
 
 from .migrate_base import MigrateContentBase, get_extension
 from ..ApiClients.ImageApiInternClient import ImageApiInternClient
-from ..ndla_utils import env_folders, milestone_message, error_message
+from ..ndla_utils import error_message
 from ..s3 import S3
 
 

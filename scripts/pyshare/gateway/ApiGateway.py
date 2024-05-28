@@ -5,7 +5,6 @@ from ruamel import yaml
 import shlex
 from .. import ndla_settings as settings
 from ..ndla_utils import warning_message, run_local, info_message
-from ..ssh_utils import NDLASSHTunnel
 from ..s3 import S3
 from ..kubectl import Kubectl, Jobs, Logs, Pods
 

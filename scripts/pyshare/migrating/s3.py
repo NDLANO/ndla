@@ -1,7 +1,7 @@
 from ..command import Command
 from .. import ndla_settings as settings
 from ..ndla_boto3 import AWSClient
-from ..ndla_utils import fail_with_message, info_message, milestone_message, confirm
+from ..ndla_utils import fail_with_message, confirm
 import subprocess
 import tempfile
 import os

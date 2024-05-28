@@ -468,8 +468,8 @@ class Clients:
         deletable_clients = [
             client
             for client in registered_clients
-            if not client.get("name") in default_clients
-            and not client.get("name") in client_spec_names
+            if client.get("name") not in default_clients
+            and client.get("name") not in client_spec_names
         ]
 
         return deletable_clients

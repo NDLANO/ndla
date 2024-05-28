@@ -3,7 +3,7 @@ from ruamel import yaml
 
 from ..command import Command
 from ..ndla_settings import auth0_config_file
-from ..ndla_utils import info_message, env_folders
+from ..ndla_utils import info_message
 from ..auth0.Auth0 import Auth0
 
 
