@@ -60,6 +60,16 @@ resource "helm_release" "kube-prometheus-stack" {
     value = "100Gi"
   }
 
+  set {
+    name = "prometheus.prometheusSpec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[0].matchExpressions[0].values[0]"
+    value = data.terraform_remote_state.environment.outputs.prometheus_volume.zone
+  }
+
+  set {
+    name = "grafana.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[0].matchExpressions[0].values[0]"
+    value = data.terraform_remote_state.environment.outputs.grafana_volume.zone
+  }
+
 }
 
 resource "kubernetes_persistent_volume_v1" "grafana_pv" {
