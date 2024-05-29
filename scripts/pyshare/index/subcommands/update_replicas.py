@@ -28,8 +28,6 @@ def find_free_port():
 
 
 class UpdateReplicas(Command):
-    es_client = None
-
     @staticmethod
     def add_args(parser):
         parser.description = "Update replicas for the indexes of a given component"
@@ -56,23 +54,25 @@ class UpdateReplicas(Command):
     def help():
         return "Update replicas for the indexes of a given component"
 
-    def fetch_indicies(self):
-        indicies_res = self.es_client.list_indices()
+    def fetch_indicies(self, es_client: Elasticsearch):
+        indicies_res = es_client.list_indices()
         if indicies_res.status_code != 200:
             fail_with_message(
                 f"Could not get indices... Failed with code '{indicies_res.status_code}' and body '{indicies_res.text}'"
             )
         return indicies_res.json()
 
-    def update_settings(self, tunnel, num_replicas, index_regex):
+    def update_settings(
+        self, num_replicas: int, index_regex: str, es_client: Elasticsearch
+    ):
         setting = {"index": {"number_of_replicas": num_replicas}}
 
-        for idx in self.fetch_indicies():
+        for idx in self.fetch_indicies(es_client):
             idx_name = idx["index"]
             if index_regex and not re.match(index_regex, idx_name):
                 continue
 
-            res = self.es_client.put_settings(idx_name, setting)
+            res = es_client.put_settings(idx_name, setting)
             if res.status_code != 200:
                 error_message(f"Failed to update settings for {idx_name}: {res.text}")
             else:
@@ -92,10 +92,8 @@ class UpdateReplicas(Command):
                 connect_str = f"{port}:{component}"
                 tunnel = forward_to_elasticsearch(environment, connect_str)
 
-            self.es_client = Elasticsearch(
-                tunnel.local_bind_address, tunnel.local_bind_port
-            )
-            self.update_settings(tunnel, num_replicas, index_regex)
+            es_client = Elasticsearch(tunnel.local_bind_address, tunnel.local_bind_port)
+            self.update_settings(num_replicas, index_regex, es_client)
         finally:
             tunnel.close()
 
