@@ -165,7 +165,7 @@ class GenerateConfig(Command):
                     error_message(
                         f"Failed to upload config. Status code: {response.status_code}"
                     )
-                    info_message("Response:", response.text)
+                    info_message(f"Response: {response.text}")
         except IOError as e:
             print("Error:", e)
 
