@@ -30,9 +30,9 @@ class MigrateDB(Command):
     from_env = None
     to_env = None
     tmp_dir = None
-    from_db_secrets = {}
-    to_db_secrets = {}
-    dumps_to_restore = []
+    from_db_secrets: dict[str, dict[str, str]] = {}
+    to_db_secrets: dict[str, dict[str, str]] = {}
+    dumps_to_restore: list[tuple[str, str]] = []
 
     def dump_db(self, host, port, db, schema, username, password):
         milestone_message(f"Starting dump of {schema}@{db} - {host}:{port}")

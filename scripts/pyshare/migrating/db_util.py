@@ -178,8 +178,8 @@ def _get_owners_in_schema(
         return set()
 
 
-def _get_db_secrets(components, env):
-    d = {}
+def _get_db_secrets(components, env) -> dict[str, dict[str, str]]:
+    d: dict[str, dict[str, str]] = {}
     if env == settings.local_environment:
         for c in components:
             d[c] = {
