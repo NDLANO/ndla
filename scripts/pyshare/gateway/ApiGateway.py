@@ -64,9 +64,14 @@ class ApiGateway(object):
             )
         )
 
-    def api_gateway_url(self, context_path):
+    def api_gateway_url(self, context_path: str):
+        if not self.tunnel:
+            raise Exception("No tunnel provided when generating api_gateway_url.")
+
         return "http://{}:{}{}".format(
-            self.tunnel.local_bind_address, self.tunnel.local_bind_port, context_path
+            self.tunnel.local_bind_address,
+            self.tunnel.local_bind_port,
+            context_path,
         )
 
     def _get_kong_cmd(self, init, finish):

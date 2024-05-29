@@ -24,3 +24,5 @@ jobs:
         run: poetry run ruff check ./
       - name: Check type hinting
         run: poetry run mypy
+      - name: Run tests
+        run: poetry run pytest
