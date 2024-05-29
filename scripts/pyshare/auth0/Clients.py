@@ -10,10 +10,10 @@ from ..ndla_utils import warning_message, info_message, milestone_message, unifi
 
 
 class ClientGrant:
-    def __init__(self, grant_api, scope, id=None):
+    def __init__(self, grant_api, scope, id_=None):
         self.grant_api = grant_api
         self.scope = scope or []
-        self.id = id
+        self.id = id_
 
     def __repr__(self):
         return "(grant api: '{}', scope: '{}')".format(
@@ -85,11 +85,11 @@ class ClientDetail:
 
 class Clients:
     auth0 = None
-    client_details = []
+    client_details: list[ClientDetail] = []
     kill_list_clients = None
     kill_list_client_grant = None
-    registered_clients = []
-    registered_client_grants = []
+    registered_clients: list = []
+    registered_client_grants: list = []
 
     def __init__(self, environment, auth0, management_audience):
         self.auth0 = auth0

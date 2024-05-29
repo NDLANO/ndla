@@ -4,11 +4,21 @@ import http.cookiejar
 
 
 class CookieBlocker(http.cookiejar.CookiePolicy):
-    return_ok = set_ok = domain_return_ok = path_return_ok = (
-        lambda self, *args, **kwargs: False
-    )
+    def return_ok(self, cookie, request):
+        return False
+
+    def set_ok(self, cookie, request):
+        return False
+
+    def domain_return_ok(self, domain, request):
+        return False
+
+    def path_return_ok(self, path, request):
+        return False
+
     netscape = True
-    rfc2965 = hide_cookie2 = False
+    rfc2965 = False
+    hide_cookie2 = False
 
 
 class ApiClientWithAuth(object):

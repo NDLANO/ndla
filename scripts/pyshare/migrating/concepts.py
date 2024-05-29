@@ -8,7 +8,7 @@ from ..ndla_utils import error_message
 class MigrateConcepts(MigrateContentBase):
     from_env = None
     to_env = None
-    image_mapping = {}
+    image_mapping: dict = {}
 
     def __init__(self, args):
         super().__init__(args)

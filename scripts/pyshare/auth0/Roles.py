@@ -1,5 +1,9 @@
 import math
+from typing import Any
+
 from ruamel import yaml
+
+from .Auth0 import Auth0
 from .. import ndla_settings as settings
 from ..ndla_utils import info_message, milestone_message, get_evenly_spaced_chunks
 
@@ -23,12 +27,12 @@ class RoleDetail:
 
 class Roles:
     auth0 = None
-    role_specs = []
-    registered_roles = []
-    kill_list = []
-    keep_list = []
+    role_specs: list = []
+    registered_roles: list = []
+    kill_list: list = []
+    keep_list: list = []
 
-    def __init__(self, env, auth0):
+    def __init__(self, env: str, auth0: Auth0):
         self.env = env
         self.auth0 = auth0
 
@@ -253,13 +257,13 @@ class Roles:
                 self.auth0.roles.delete(role.get("id"))
             self.registered_roles = self.auth0.roles.get_roles()
 
-    def read_roles_from_spec(self, file, env):
+    def read_roles_from_spec(self, file: str, env: str) -> list[RoleDetail]:
         roles_spec = []
         with open(file, "r") as stream:
             yml = yaml.safe_load(stream)
             if yml and yml["personal_roles"]:
                 api_identifier = yml["personal_roles"]["api_identifier"]
-                roles = dict(yml["personal_roles"]["roles"])
+                roles: Any = dict(yml["personal_roles"]["roles"])
                 for role_name, role_content in roles.items():
                     role_description = role_content.get("description", "")
                     permissions = role_content.get("permissions", {}).get(env)

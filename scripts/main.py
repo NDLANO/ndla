@@ -29,7 +29,7 @@ from pyshare.roll_nodes import RollNodes
 from pyshare.kong_gateway import Kong
 
 
-def main():
+def main() -> None:
     available_commands: dict[str, type[Command]] = {
         "articles": Articles,
         "auth": Auth,

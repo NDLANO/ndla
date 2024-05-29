@@ -10,9 +10,9 @@ class MigrateArticles(MigrateContentBase):
     from_env = None
     to_env = None
 
-    audio_mapping = {}
-    concept_mapping = {}
-    image_mapping = {}
+    audio_mapping: dict = {}
+    concept_mapping: dict = {}
+    image_mapping: dict = {}
 
     def __init__(self, args):
         super().__init__(args)

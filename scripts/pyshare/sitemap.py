@@ -1,11 +1,12 @@
 #!/usr/bin/python
+from argparse import Namespace
 
-from .s3 import S3
 from .command import Command
+from .s3 import S3
 from .sitemaps import Sitemap
 
 
-def generate_sitemaps(args):
+def generate_sitemaps(args: Namespace):
     url_environment = args.environment.replace("_", "-")
     with S3("{}.sitemap.ndla".format(url_environment), args.environment) as s3client:
         s = Sitemap(args.environment, args.dry_run, s3client)

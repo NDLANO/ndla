@@ -40,7 +40,7 @@ class APIDetail:
 class APIs:
     auth0 = None
     kill_list = None
-    registered_apis = []
+    registered_apis: list = []
 
     def __init__(self, auth0):
         self.auth0 = auth0

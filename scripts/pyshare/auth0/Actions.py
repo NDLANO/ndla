@@ -3,6 +3,8 @@ import os
 import time
 
 from ruamel import yaml
+
+from .Auth0 import Auth0
 from .. import ndla_settings as settings
 from ..ndla_utils import info_message, milestone_message
 from .Roles import Roles
@@ -45,12 +47,12 @@ class ActionDetail:
 
 class Actions:
     auth0 = None
-    action_specs = []
-    registered_actions = []
-    kill_list = []
-    keep_list = []
+    action_specs: list[ActionDetail] = []
+    registered_actions: dict = {}
+    kill_list: list = []
+    keep_list: list = []
 
-    def __init__(self, env, auth0):
+    def __init__(self, env: str, auth0: Auth0):
         self.env = env
         self.auth0 = auth0
 
@@ -282,7 +284,7 @@ class Actions:
                 raise Exception("Role with name: {}, has no ID".format(role.name))
         return role_list
 
-    def read_actions_from_spec(self, file):
+    def read_actions_from_spec(self, file: str) -> list[ActionDetail]:
         actions_spec = []
         with open(file, "r") as stream:
             yml = yaml.safe_load(stream)

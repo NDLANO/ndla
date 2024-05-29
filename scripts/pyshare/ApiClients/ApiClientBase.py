@@ -43,7 +43,7 @@ class ApiClientBase(ApiClientWithAuth):
 
 
 class InternApiClientBase(ApiClientWithAuth):
-    dump_params = {}
+    dump_params: dict[str, str] = {}
 
     def __init__(self, env, component_name, dest_port=80, local_port=30002):
         self.env = env

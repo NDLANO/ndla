@@ -9,7 +9,7 @@ class SubjectContenturi(Command):
     dump_cli = None
     upload_cli = None
     dry_run = False
-    tax_mapping = {}
+    tax_mapping: dict = {}
 
     def start(self):
         self.from_env = self.args.from_environment

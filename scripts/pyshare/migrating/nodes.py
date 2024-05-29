@@ -35,7 +35,7 @@ class EC2Instance:
 
 
 class ReplaceK8sNodes(Command):
-    node_names = []
+    node_names: list = []
     env = None
 
     @staticmethod
