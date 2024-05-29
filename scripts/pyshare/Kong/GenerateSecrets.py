@@ -1,13 +1,18 @@
 import os
+from argparse import Namespace
+
 import ruamel.yaml as yaml
 import random
 import string
+
+from ..command import Command
 from .. import ndla_settings as settings
 from ..ndla_utils import info_message, milestone_message
 
 
-class GenerateSecrets:
-    def __init__(self, args):
+class GenerateSecrets(Command):
+    def __init__(self, args: Namespace):
+        super().__init__(args)
         self.args = args
         self.env = [self.args.env] if self.args.env else None
         self.secret_file = "environment_secrets.yml"
