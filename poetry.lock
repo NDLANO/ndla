@@ -991,6 +991,21 @@ files = [
 types-html5lib = "*"
 
 [[package]]
+name = "types-docker"
+version = "7.0.0.20240529"
+description = "Typing stubs for docker"
+optional = false
+python-versions = ">=3.8"
+files = [
+    {file = "types-docker-7.0.0.20240529.tar.gz", hash = "sha256:386db2a2b6c7f1277f1e73cf0371b5911d5311c3e2b551dea6382f633060cf70"},
+    {file = "types_docker-7.0.0.20240529-py3-none-any.whl", hash = "sha256:fb7d1198b89721c82d97952dec8415cf827c04a446dde46a6701ec64ac2c6a7f"},
+]
+
+[package.dependencies]
+types-requests = "*"
+urllib3 = ">=2"
+
+[[package]]
 name = "types-html5lib"
 version = "1.1.11.20240228"
 description = "Typing stubs for html5lib"
@@ -1095,4 +1110,4 @@ test = ["websockets"]
 [metadata]
 lock-version = "2.0"
 python-versions = "^3.10"
-content-hash = "8306cd5b7d4fe00e7df33765b7fd33ef6cae6ff1e4a04c44eb79204a85d9f8d6"
+content-hash = "92b851615155d0b814ba06504a5dad18de955adacd324174ee4f692fb91ab1d7"
