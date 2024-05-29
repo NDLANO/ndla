@@ -1,6 +1,6 @@
 import re
 
-from typing import Any, Tuple, List, Dict, Set
+from typing import Any, Tuple, List, Set
 
 import psycopg2
 
@@ -145,7 +145,7 @@ def db_schema_unlock(
     conn.commit()
 
 
-def _get_component_db_secrets(environment: str, component: str) -> Dict[str, str]:
+def _get_component_db_secrets(environment: str, component: str) -> dict[str, str]:
     master_secrets = TerraformOutput(environment).databases().get(component)
     api_secrets = K8sSecrets(environment).get(f"{component}-database").get("data")
 

@@ -15,12 +15,14 @@ class DbLockCommand(Command):
     def help():
         return "Locks databases for components in specified environment"
 
-    env = None
-    db_secrets = {}
+    env: str
+    db_secrets: dict[str, dict[str, str]] = {}
 
-    def start(self):
+    def __init__(self, args):
+        super().__init__(args)
         self.env = self.args.environment
 
+    def start(self):
         if self.env == settings.local_environment:
             fail_with_message(
                 "Locking database for local environment is not supported..."
@@ -75,8 +77,8 @@ class DbLockCommand(Command):
                         )
         return 0
 
-    def __get_db_secrets(self, components):
-        d = {}
+    def __get_db_secrets(self, components: str) -> dict[str, dict[str, str]]:
+        d: dict[str, dict[str, str]] = {}
         for c in components:
             d[c] = _get_component_db_secrets(self.env, c)
         return d
