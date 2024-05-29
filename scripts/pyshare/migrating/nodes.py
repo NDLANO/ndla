@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 import time
-import kubernetes
+import kubernetes  # type: ignore[import]
 
 from ..ndla_boto3 import AWSClient
 from ..command import Command
