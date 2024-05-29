@@ -1464,6 +1464,17 @@ files = [
 ]
 
 [[package]]
+name = "types-psycopg2"
+version = "2.9.21.20240417"
+description = "Typing stubs for psycopg2"
+optional = false
+python-versions = ">=3.8"
+files = [
+    {file = "types-psycopg2-2.9.21.20240417.tar.gz", hash = "sha256:05db256f4a459fb21a426b8e7fca0656c3539105ff0208eaf6bdaf406a387087"},
+    {file = "types_psycopg2-2.9.21.20240417-py3-none-any.whl", hash = "sha256:644d6644d64ebbe37203229b00771012fb3b3bddd507a129a2e136485990e4f8"},
+]
+
+[[package]]
 name = "types-requests"
 version = "2.32.0.20240523"
 description = "Typing stubs for requests"
@@ -1568,4 +1579,4 @@ test = ["websockets"]
 [metadata]
 lock-version = "2.0"
 python-versions = "^3.10"
-content-hash = "bfaae57f52f4bd6b74abaca654f90bb3bb11908f3c5319124dee888a9803cea1"
+content-hash = "00b935bc1b8fe6cc763c94dc6900e0377308013413707355d08f1a54106d5418"
