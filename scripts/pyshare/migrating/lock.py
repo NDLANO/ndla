@@ -48,6 +48,11 @@ class DbLockCommand(Command):
             if will_lock:
                 for component_to_lock_for in components_to_lock:
                     db_secrets = self.db_secrets.get(component_to_lock_for)
+                    if not db_secrets:
+                        warning_message(
+                            f"No database secrets found for '{component_to_lock_for}'."
+                        )
+                        continue
                     with DbTunnel(
                         self.env, component_to_lock_for, db_secrets
                     ) as tunnel:
@@ -68,6 +73,11 @@ class DbLockCommand(Command):
             if will_unlock:
                 for component_to_unlock_for in components_to_lock:
                     db_secrets = self.db_secrets.get(component_to_unlock_for)
+                    if not db_secrets:
+                        warning_message(
+                            f"No database secrets found for '{component_to_unlock_for}'."
+                        )
+                        continue
                     with DbTunnel(
                         self.env, component_to_unlock_for, db_secrets
                     ) as tunnel:
