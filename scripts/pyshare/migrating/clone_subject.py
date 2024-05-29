@@ -1,3 +1,5 @@
+from argparse import Namespace
+
 from requests import Response
 
 from ..command import Command
@@ -10,22 +12,20 @@ from ..ndla_utils import (
     error_message,
     milestone_message,
 )
-from typing import Callable, Union
+from typing import Callable
 
 
-def get_id_from_response(response: Response) -> Union[None, str]:
-    def error():
-        warning_message(
-            f"Could not get new id from response with code {response.status_code} and '{response.text}'"
-        )
-        return None
-
+def get_id_from_response(response: Response) -> str:
     path = response.headers.get("Location")
     if not path:
-        return error()
+        msg = f"Could not get new id from response with code {response.status_code} and '{response.text}'"
+        warning_message(msg)
+        raise Exception(msg)
     split = path.split("/")
     if len(split) < 1:
-        return error()
+        msg = f"Could not get new id from response with code {response.status_code} and '{response.text}'"
+        warning_message(msg)
+        raise Exception(msg)
 
     return split[-1]
 
@@ -52,23 +52,18 @@ def update_translations(
 
 
 class CloneSubject(Command):
-    env = None
-    tax_cli = None
-    draft_cli = None
-    learningpath_cli = None
-    dry_run = False
-    subject_urn = None
-    target_subject_urn = None
+    def __init__(self, args: Namespace):
+        super().__init__(args)
+
+        self.env: str = self.args.environment
+        self.tax_cli: TaxonomyApiClient = TaxonomyApiClient(self.env)
+        self.draft_cli: DraftApiClient = DraftApiClient(self.env)
+        self.learningpath_cli: LearningpathApiClient = LearningpathApiClient(self.env)
+        self.subject_urn: str = self.args.subject_urn
+        self.target_subject_urn: str | None = self.args.target_subject_urn
+        self.dry_run: bool = self.args.dry_run
 
     def start(self):
-        self.env = self.args.environment
-        self.tax_cli = TaxonomyApiClient(self.env)
-        self.draft_cli = DraftApiClient(self.env)
-        self.learningpath_cli = LearningpathApiClient(self.env)
-        self.subject_urn = self.args.subject_urn
-        self.target_subject_urn = self.args.target_subject_urn
-        self.dry_run = self.args.dry_run
-
         self.clone_subject()
 
     def create_new_subject(self, name):
@@ -171,12 +166,12 @@ class CloneSubject(Command):
                 "nodes", created_topic_id, node.get("metadata")
             )
 
-        # Migrate subtopics
-        for node in node.get("nodes", []):
-            self._clone_node(node, created_topic_id)
-        # Migrate resources
-        for resources in node.get("resources", []):
-            self._clone_resource(resources, created_topic_id)
+            # Migrate subtopics
+            for node in node.get("nodes", []):
+                self._clone_node(node, created_topic_id)
+            # Migrate resources
+            for resources in node.get("resources", []):
+                self._clone_resource(resources, created_topic_id)
 
     def _clone_resource(self, existing_resource: dict, parent_topic_id: str):
         connection = self.tax_cli.get_node_connection(
@@ -227,7 +222,7 @@ class CloneSubject(Command):
             )
 
         if not self.dry_run:
-            for resource_type in existing_resource.get("resourceTypes"):
+            for resource_type in existing_resource.get("resourceTypes", []):
                 self.tax_cli.connect_resource_resourcetype(
                     {
                         "resourceId": created_resource_id,
