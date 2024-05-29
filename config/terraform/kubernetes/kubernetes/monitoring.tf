@@ -14,7 +14,7 @@ resource "helm_release" "kube-prometheus-stack" {
   chart      = "kube-prometheus-stack"
   name       = "monitoring-stack"
   repository = local.helm_repositories.prometheus_community.url
-  version    = "58.0.0"
+  version    = "59.0.0"
   namespace  = kubernetes_namespace.monitoring-namespace.metadata.0.name
   values = [
     file("${path.module}/monitoring-config/prometheus-values.yaml")
@@ -33,6 +33,111 @@ resource "helm_release" "kube-prometheus-stack" {
   set {
     name  = "grafana.grafana\\.ini.server.root_url"
     value = "https://${local.grafana_domain}"
+  }
+
+  set {
+    name  = "grafana.persistence.enabled"
+    value = "true"
+  }
+
+  set {
+    name  = "grafana.persistence.existingClaim"
+    value = kubernetes_persistent_volume_claim_v1.grafana_pvc.metadata.0.name
+  }
+
+  set {
+    name  = "prometheus.prometheusSpec.storageSpec.volumeClaimTemplate.spec.selector.matchLabels.app\\.kubernetes\\.io/name"
+    value = "prometheus"
+  }
+
+  set {
+    name  = "prometheus.prometheusSpec.storageSpec.volumeClaimTemplate.spec.storageClassName"
+    value = "gp3"
+  }
+
+  set {
+    name  = "prometheus.prometheusSpec.storageSpec.volumeClaimTemplate.spec.resources.requests.storage"
+    value = "100Gi"
+  }
+
+  set {
+    name  = "prometheus.prometheusSpec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[0].matchExpressions[0].values[0]"
+    value = data.terraform_remote_state.environment.outputs.prometheus_volume.zone
+  }
+
+  set {
+    name  = "grafana.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[0].matchExpressions[0].values[0]"
+    value = data.terraform_remote_state.environment.outputs.grafana_volume.zone
+  }
+
+}
+
+resource "kubernetes_persistent_volume_v1" "grafana_pv" {
+  metadata {
+    name = "grafana-pv"
+    labels = {
+      "app.kubernetes.io/name" = "grafana"
+    }
+  }
+
+  spec {
+    persistent_volume_source {
+      aws_elastic_block_store {
+        volume_id = data.terraform_remote_state.environment.outputs.grafana_volume.id
+        fs_type   = "ext4"
+      }
+    }
+    capacity = {
+      storage = "20Gi"
+    }
+    access_modes                     = ["ReadWriteOnce"]
+    persistent_volume_reclaim_policy = "Retain"
+    storage_class_name               = "gp3"
+  }
+}
+
+resource "kubernetes_persistent_volume_claim_v1" "grafana_pvc" {
+  metadata {
+    name      = "grafana-pvc"
+    namespace = kubernetes_namespace.monitoring-namespace.metadata.0.name
+  }
+  spec {
+    selector {
+      match_labels = {
+        "app.kubernetes.io/name" = "grafana"
+      }
+    }
+    access_modes       = ["ReadWriteOnce"]
+    storage_class_name = "gp3"
+    resources {
+      requests = {
+        storage = "20Gi"
+      }
+    }
+  }
+}
+
+resource "kubernetes_persistent_volume_v1" "prometheus_pv" {
+  metadata {
+    name = "prometheus-pv"
+    labels = {
+      "app.kubernetes.io/name" = "prometheus"
+    }
+  }
+
+  spec {
+    persistent_volume_source {
+      aws_elastic_block_store {
+        volume_id = data.terraform_remote_state.environment.outputs.prometheus_volume.id
+        fs_type   = "ext4"
+      }
+    }
+    capacity = {
+      storage = "100Gi"
+    }
+    access_modes                     = ["ReadWriteOnce"]
+    persistent_volume_reclaim_policy = "Retain"
+    storage_class_name               = "gp3"
   }
 }
 
