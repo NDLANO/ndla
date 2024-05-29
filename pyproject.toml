@@ -32,6 +32,10 @@ argcomplete = "^3.1.1"
 
 [tool.poetry.group.dev.dependencies]
 ruff = "0.4.5"
+mypy = "1.10.0"
+
+[tool.mypy]
+files = ["scripts"]
 
 [build-system]
 requires = ["poetry-core"]
