@@ -94,7 +94,7 @@ def image_fetching_with_write_lapsed(locust):
 
 
 class UserBehavior(TaskSet):
-    tasks = {
+    tasks: dict = {  # type: ignore
         index: 0,
         get_article: 0,
         search: 0,

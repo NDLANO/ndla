@@ -1,11 +1,13 @@
 import json
 import os
+from argparse import Namespace
+
 from requests import Response
 
 from ..command import Command
 from ..ApiClients.TaxonomyClient import TaxonomyApiClient
 from ..ndla_utils import info_message, warning_message, error_message
-from typing import Union
+from typing import Union, Any
 
 
 def get_id_from_response(response: Response) -> Union[None, str]:
@@ -26,27 +28,21 @@ def get_id_from_response(response: Response) -> Union[None, str]:
 
 
 class MigrateSubject(Command):
-    from_env = None
-    to_env = None
-    dump_cli = None
-    upload_cli = None
-    subject_urn = None
-    target_subject_urn = None
-    keep_ids = False
-    dry_run = False
-    mapping = {}
-    tax_mapping = {}
+    mapping: Any = {}
+    tax_mapping: dict[str, str] = {}
 
-    def start(self):
-        self.from_env = self.args.from_environment
-        self.to_env = self.args.to_environment
+    def __init__(self, args: Namespace):
+        super().__init__(args)
+        self.from_env: str = self.args.from_environment
+        self.to_env: str = self.args.to_environment
         self.dump_cli = TaxonomyApiClient(self.from_env)
         self.upload_cli = TaxonomyApiClient(self.to_env)
-        self.subject_urn = self.args.subject_urn
-        self.target_subject_urn = self.args.target_subject_urn
-        self.keep_ids = self.args.keep_ids
-        self.dry_run = self.args.dry_run
+        self.subject_urn: str | None = self.args.subject_urn
+        self.target_subject_urn: str | None = self.args.target_subject_urn
+        self.keep_ids: bool = self.args.keep_ids
+        self.dry_run: bool = self.args.dry_run
 
+    def start(self):
         mapping_file = self.args.mapping_file
         if not mapping_file and not self.args.without_mapping_file:
             error_message(
@@ -170,7 +166,9 @@ class MigrateSubject(Command):
                 self.upload_cli.update_metadata(
                     "nodes", new_topic_id, node.get("metadata")
                 )
-                self.tax_mapping[node.get("id")] = new_topic_id
+                tax_mapping_id: str | None = node.get("id")
+                if tax_mapping_id:
+                    self.tax_mapping[tax_mapping_id] = new_topic_id
         else:
             topic_exists = self.upload_cli.get_node(node.get("id"))
             if topic_exists.status_code == 404:
@@ -207,7 +205,9 @@ class MigrateSubject(Command):
                         existing_topic.get("id"),
                         existing_topic.get("metadata"),
                     )
-            self.tax_mapping[node.get("id")] = node.get("id")
+            id_ = node.get("id")
+            if id_:
+                self.tax_mapping[id_] = id_
 
         # Migrate children
         for child in node.get("nodes", []):
@@ -232,7 +232,9 @@ class MigrateSubject(Command):
                 new_resource_id = self.create_new_element(
                     self.upload_cli.create_node, new_resource
                 )
-                self.tax_mapping[resource.get("id")] = new_resource_id
+                resource_id = resource.get("id")
+                if resource_id:
+                    self.tax_mapping[resource_id] = new_resource_id
                 topic_connection["parentId"] = self.tax_mapping.get(
                     topic_connection.get("parentId")
                 )
@@ -241,7 +243,9 @@ class MigrateSubject(Command):
                 self.upload_cli.update_metadata(
                     "nodes", resource.get("id"), resource.get("metadata")
                 )
-                self.tax_mapping[resource.get("id")] = new_resource_id
+                resource_id = resource.get("id")
+                if resource_id:
+                    self.tax_mapping[resource_id] = new_resource_id
         else:
             resource_exists = self.upload_cli.get_node(resource.get("id"))
             topic_connection = self.dump_cli.get_node_connection(
@@ -279,13 +283,16 @@ class MigrateSubject(Command):
                         existing_resource.get("id"),
                         existing_resource.get("metadata"),
                     )
-            self.tax_mapping[resource.get("id")] = resource.get("id")
+            resource_id = resource.get("id")
+            if resource_id:
+                self.tax_mapping[resource_id] = resource_id
 
         if not self.dry_run:
-            for resource_type in resource.get("resourceTypes"):
+            for resource_type in resource.get("resourceTypes", []):
+                resource_id = self.tax_mapping.get(resource.get("id", ""))
                 self.upload_cli.connect_resource_resourcetype(
                     {
-                        "resourceId": self.tax_mapping.get(resource.get("id")),
+                        "resourceId": resource_id,
                         "resourceTypeId": resource_type.get("id"),
                     }
                 )

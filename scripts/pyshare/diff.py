@@ -65,7 +65,7 @@ def build_filename_diff_list(old_commit: str, new_commit: Optional[str]) -> List
 
 
 class Diff(Command):
-    def start(self):
+    def start(self) -> None:
         old_commit = self.args.old_commit
         new_commit = self.args.new_commit
 

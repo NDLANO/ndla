@@ -2,7 +2,7 @@ import json
 import math
 import os
 import subprocess
-from ratelimit import limits, sleep_and_retry
+from ratelimit import limits, sleep_and_retry  # type: ignore[import]
 
 from .. import ndla_settings as settings
 from ..ApiClientWithAuth import ApiClientWithAuth

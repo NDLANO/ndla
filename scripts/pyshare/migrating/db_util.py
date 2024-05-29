@@ -1,6 +1,8 @@
 import re
+from dataclasses import dataclass
+from dacite import from_dict
 
-from typing import Any, Tuple, List, Dict, Set
+from typing import Any, Tuple, List, Set
 
 import psycopg2
 
@@ -10,8 +12,20 @@ from ..kubectl import Secrets as K8sSecrets
 from ..ndla_utils import info_message, fail_with_message
 
 
+@dataclass
+class DBSecret:
+    schema: str
+    database: str
+    host: str
+    port: str
+    master_username: str
+    master_password: str
+    api_username: str
+    api_password: str
+
+
 def get_db_connection(
-    host: str, port: str, db: str, username: str, password
+    host: str, port: str | int, db: str, username: str, password
 ) -> Tuple[Any, Any]:
     info_message(f"Connecting to {username}@{db} -> {host}:{port}")
     connection = psycopg2.connect(
@@ -145,26 +159,26 @@ def db_schema_unlock(
     conn.commit()
 
 
-def _get_component_db_secrets(environment: str, component: str) -> Dict[str, str]:
+def _get_component_db_secrets(environment: str, component: str) -> DBSecret | None:
     master_secrets = TerraformOutput(environment).databases().get(component)
     api_secrets = K8sSecrets(environment).get(f"{component}-database").get("data")
 
     try:
-        return {
-            "schema": master_secrets["schema"],
-            "database": master_secrets["database"],
-            "host": ":".join(master_secrets["host"].split(":")[:-1]),
-            "port": master_secrets["port"],
-            "master_username": master_secrets["user"],
-            "master_password": master_secrets["password"],
-            "api_username": api_secrets["META_USER_NAME"],
-            "api_password": api_secrets["META_PASSWORD"],
-        }
+        return DBSecret(
+            schema=master_secrets["schema"],
+            database=master_secrets["database"],
+            host=":".join(master_secrets["host"].split(":")[:-1]),
+            port=master_secrets["port"],
+            master_username=master_secrets["user"],
+            master_password=master_secrets["password"],
+            api_username=api_secrets["META_USER_NAME"],
+            api_password=api_secrets["META_PASSWORD"],
+        )
     except (TypeError, KeyError):
         fail_with_message(
             f"Could not find all database secrets for '{component}' in '{environment}'."
         )
-        return {}
+        return None
 
 
 def _get_owners_in_schema(
@@ -178,21 +192,26 @@ def _get_owners_in_schema(
         return set()
 
 
-def _get_db_secrets(components, env):
-    d = {}
+def _get_db_secrets(components: list[str], env: str) -> dict[str, DBSecret]:
+    d: dict[str, DBSecret] = {}
     if env == settings.local_environment:
         for c in components:
-            d[c] = {
-                "schema": c.replace("-", "_"),
-                "database": "postgres",
-                "host": "localhost",
-                "port": "5432",
-                "master_username": "postgres",
-                "master_password": "hemmelig",
-                "api_username": "postgres",
-                "api_password": "hemmelig",
-            }
+            d[c] = from_dict(
+                DBSecret,
+                {
+                    "schema": c.replace("-", "_"),
+                    "database": "postgres",
+                    "host": "localhost",
+                    "port": "5432",
+                    "master_username": "postgres",
+                    "master_password": "hemmelig",
+                    "api_username": "postgres",
+                    "api_password": "hemmelig",
+                },
+            )
     else:
         for c in components:
-            d[c] = _get_component_db_secrets(env, c)
+            secret = _get_component_db_secrets(env, c)
+            if secret:
+                d[c] = secret
     return d

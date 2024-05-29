@@ -58,11 +58,11 @@ class RepolessComponent:
             return []
 
 
-def get_repoless_component(name: str) -> Optional[RepolessComponent]:
-    return next(filter(lambda x: x.name == name, get_repoless_components()), None)
+def get_repoless_component(name: str) -> RepolessComponent | None:
+    return next((x for x in get_repoless_components() if x.name == name), None)
 
 
-def get_repoless_components():
+def get_repoless_components() -> list[RepolessComponent]:
     return [
         RepolessComponent(
             "cronjob-index-api",

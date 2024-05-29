@@ -10,6 +10,7 @@ import datetime
 import sys
 import shlex
 import threading
+from typing import Any
 
 from ruamel import yaml
 import json
@@ -132,33 +133,33 @@ def random_string(length):
     return password_with_length(length)
 
 
-def fail_with_message(message):
+def fail_with_message(message: Any) -> None:
     print(colored(">>> {}".format(message), "red"))
     exit(1)
 
 
-def error_message(message):
+def error_message(message: Any) -> None:
     if logger is not None:
         logger.error(message)
     else:
         print(colored(">>> {}".format(message), "red"))
 
 
-def milestone_message(message):
+def milestone_message(message: Any) -> None:
     if logger is not None:
         logger.info(message)
     else:
         print(colored(">>> {}".format(message), "green"))
 
 
-def warning_message(message):
+def warning_message(message: Any) -> None:
     if logger is not None:
         logger.warn(message)
     else:
         print(colored(">>> {}".format(message), "yellow"))
 
 
-def info_message(message, bold=False):
+def info_message(message: Any, bold: bool = False) -> None:
     if logger is not None:
         logger.info(message)
     else:
@@ -166,7 +167,7 @@ def info_message(message, bold=False):
         print(colored(">>> {}".format(message), "white", None, attrs))
 
 
-def print_json(message, verbose):
+def print_json(message: Any, verbose: bool) -> None:
     if verbose:
         print(json.dumps(message, indent=2, separators=(",", ": ")))
     else:

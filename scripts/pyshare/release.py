@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 # coding:utf-8
 import argparse
-from typing import List
 
 import git
 import os
@@ -280,7 +279,7 @@ def _prepare_and_push_helm_chart(
 
     helm = Helm(settings.chart_repo_environment, verbose=True)
 
-    latest_version: List[int] = _get_latest_chart_version(component_name) or [0, 0, 0]
+    latest_version = _get_latest_chart_version(component_name) or [0, 0, 0]
     latest_version[-1] += 1
 
     with cd(chart_dir):

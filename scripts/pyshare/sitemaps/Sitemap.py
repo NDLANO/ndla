@@ -14,7 +14,7 @@ class Sitemap:
     sitemap_template = "    <sitemap><loc>{}</loc></sitemap>\n"
     sitemap_footer = "</sitemapindex>\n"
 
-    subjects = []
+    subjects: list[str] = []
 
     def __init__(self, environment, dry_run, s3client):
         url_environment = environment.replace("_", "-")

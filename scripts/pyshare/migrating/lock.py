@@ -1,5 +1,10 @@
 from ..command import Command
-from .db_util import _get_component_db_secrets, db_schema_lock, db_schema_unlock
+from .db_util import (
+    _get_component_db_secrets,
+    db_schema_lock,
+    db_schema_unlock,
+    DBSecret,
+)
 from .. import ndla_settings as settings
 from ..ndla_utils import (
     get_all_local_components,
@@ -15,12 +20,14 @@ class DbLockCommand(Command):
     def help():
         return "Locks databases for components in specified environment"
 
-    env = None
-    db_secrets = {}
+    env: str
+    db_secrets: dict[str, DBSecret] = {}
 
-    def start(self):
+    def __init__(self, args):
+        super().__init__(args)
         self.env = self.args.environment
 
+    def start(self):
         if self.env == settings.local_environment:
             fail_with_message(
                 "Locking database for local environment is not supported..."
@@ -47,11 +54,11 @@ class DbLockCommand(Command):
                         db_schema_lock(
                             tunnel.local_bind_address,
                             tunnel.local_bind_port,
-                            db_secrets["database"],
-                            db_secrets["schema"],
-                            db_secrets["master_username"],
-                            db_secrets["master_password"],
-                            db_secrets["api_username"],
+                            db_secrets.database,
+                            db_secrets.schema,
+                            db_secrets.master_username,
+                            db_secrets.master_password,
+                            db_secrets.api_username,
                         )
 
                 # Wait for a keypress if unlocking as well
@@ -67,18 +74,20 @@ class DbLockCommand(Command):
                         db_schema_unlock(
                             tunnel.local_bind_address,
                             tunnel.local_bind_port,
-                            db_secrets["database"],
-                            db_secrets["schema"],
-                            db_secrets["master_username"],
-                            db_secrets["master_password"],
-                            db_secrets["api_username"],
+                            db_secrets.database,
+                            db_secrets.schema,
+                            db_secrets.master_username,
+                            db_secrets.master_password,
+                            db_secrets.api_username,
                         )
         return 0
 
-    def __get_db_secrets(self, components):
-        d = {}
+    def __get_db_secrets(self, components: list[str]) -> dict[str, DBSecret]:
+        d: dict[str, DBSecret] = {}
         for c in components:
-            d[c] = _get_component_db_secrets(self.env, c)
+            secret = _get_component_db_secrets(self.env, c)
+            if secret:
+                d[c] = secret
         return d
 
     @staticmethod

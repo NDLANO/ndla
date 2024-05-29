@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 import time
-import kubernetes
+import kubernetes  # type: ignore[import]
 
 from ..ndla_boto3 import AWSClient
 from ..command import Command
@@ -35,7 +35,7 @@ class EC2Instance:
 
 
 class ReplaceK8sNodes(Command):
-    node_names = []
+    node_names: list = []
     env = None
 
     @staticmethod

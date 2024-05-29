@@ -1,7 +1,7 @@
 import traceback
 from .command import Command
 from .ndla_boto3 import AWSClient
-import kubernetes
+import kubernetes  # type: ignore[import]
 from .kubectl import Nodes
 from .migrating.nodes import ReplaceK8sNodes
 from .ndla_utils import info_message

@@ -6,7 +6,12 @@ import time
 from shutil import which
 from ..command import Command
 from .db_restore import RestoreDB
-from .db_util import _get_owners_in_schema, _get_db_secrets, get_schemas_in_database
+from .db_util import (
+    _get_owners_in_schema,
+    _get_db_secrets,
+    get_schemas_in_database,
+    DBSecret,
+)
 from .. import ndla_settings as settings
 from ..ndla_utils import cd
 from ..ndla_utils import (
@@ -27,14 +32,19 @@ class MigrateDB(Command):
             "Dumps database to local, connects and restores dumped databases to new env"
         )
 
-    from_env = None
-    to_env = None
-    tmp_dir = None
-    from_db_secrets = {}
-    to_db_secrets = {}
-    dumps_to_restore = []
+    def __init__(self, args):
+        super().__init__(args)
 
-    def dump_db(self, host, port, db, schema, username, password):
+        self.from_env: str = self.args.from_environment
+        self.to_env: str = self.args.to_environment
+        self.from_db_secrets: dict[str, DBSecret] = {}
+        self.to_db_secrets: dict[str, DBSecret] = {}
+        self.dumps_to_restore: list[tuple[str, str]] = []
+
+    tmp_dir: str | None = None
+
+    @staticmethod
+    def dump_db(host, port, db, schema, username, password):
         milestone_message(f"Starting dump of {schema}@{db} - {host}:{port}")
 
         schemas = get_schemas_in_database(host, port, db, schema, username, password)
@@ -83,9 +93,6 @@ class MigrateDB(Command):
             )
 
     def start(self):
-        self.from_env = self.args.from_environment
-        self.to_env = self.args.to_environment
-
         components_to_migrate = list(
             filter(lambda x: x in get_all_local_components(), self.args.component)
         )
@@ -121,22 +128,25 @@ class MigrateDB(Command):
         with cd(self.tmp_dir) as tmpPath:
             for component in components_to_migrate:
                 db_secrets = self.from_db_secrets.get(component)
+                if not db_secrets:
+                    continue
+
                 with DbTunnel(self.from_env, component, db_secrets) as tunnel:
                     dump_username, dump_password = self.__user_to_dump_with(
                         tunnel.local_bind_address,
                         tunnel.local_bind_port,
-                        db_secrets["database"],
-                        db_secrets["schema"],
-                        db_secrets["master_username"],
-                        db_secrets["master_password"],
-                        (db_secrets["api_username"], db_secrets["api_password"]),
+                        db_secrets.database,
+                        db_secrets.schema,
+                        db_secrets.master_username,
+                        db_secrets.master_password,
+                        (db_secrets.api_username, db_secrets.api_password),
                     )
 
                     dump_filename = self.dump_db(
                         tunnel.local_bind_address,
                         tunnel.local_bind_port,
-                        db_secrets["database"],
-                        db_secrets["schema"],
+                        db_secrets.database,
+                        db_secrets.schema,
                         dump_username,
                         dump_password,
                     )
@@ -159,14 +169,13 @@ class MigrateDB(Command):
                     restore_cmd.start()
 
         self.cleanup()
-
         return 0
 
     def cleanup(self):
         if self.args.no_cleanup:
             return
 
-        if os.path.exists(self.tmp_dir):
+        if self.tmp_dir and os.path.exists(self.tmp_dir):
             shutil.rmtree(self.tmp_dir)
 
     @staticmethod

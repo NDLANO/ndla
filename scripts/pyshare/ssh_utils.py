@@ -7,6 +7,8 @@ import socket
 from subprocess import Popen
 import tabulate
 from time import sleep, time
+
+from .migrating.db_util import DBSecret
 from .ndla_boto3 import AWSClient
 import datetime
 from .kubectl import Kubectl, Pods
@@ -336,7 +338,7 @@ class PortForward:
 class DbTunnel:
     """Opens a tunnel to database of component"""
 
-    def __init__(self, environment, component, db_secrets):
+    def __init__(self, environment: str, component: str, db_secrets: DBSecret):
         self.environment = environment
         self.component = component
         self.db_secrets = db_secrets
@@ -352,7 +354,7 @@ class DbTunnel:
             return FakeDbTunnel()
         else:
             self.tunnel = PortForward(
-                self.environment, self.db_secrets["host"], self.db_secrets["port"]
+                self.environment, self.db_secrets.host, self.db_secrets.port
             )
             return self.tunnel.__enter__()
 

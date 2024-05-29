@@ -8,7 +8,7 @@ from botocore.exceptions import ClientError
 from tqdm import tqdm
 
 from ..command import Command
-from .db_util import _get_component_db_secrets, get_db_connection
+from .db_util import _get_component_db_secrets, get_db_connection, DBSecret
 from .. import ndla_settings as settings
 from ..Terraform import TerraformOutput
 from ..forward import forward_to_db
@@ -18,11 +18,13 @@ from ..ssh_utils import DbTunnel
 
 
 class MigrateImageSizes(Command):
-    env = None
+    env: str
     s3_client = None
 
     def __init__(self, args):
         super().__init__(args)
+
+        self.env = self.args.environment
         self.s3_bucket = None
 
     def get_tunnel(self):
@@ -32,18 +34,18 @@ class MigrateImageSizes(Command):
         return forward_to_db(self.env, "image-api", False, None, 0)
 
     @staticmethod
-    def __get_db_secrets(component, env):
+    def __get_db_secrets(component, env) -> DBSecret | None:
         if env == settings.local_environment:
-            return {
-                "schema": component.replace("-", "_"),
-                "database": "postgres",
-                "host": "localhost",
-                "port": "5432",
-                "master_username": "postgres",
-                "master_password": "hemmelig",
-                "api_username": "postgres",
-                "api_password": "hemmelig",
-            }
+            return DBSecret(
+                schema=component.replace("-", "_"),
+                database="postgres",
+                host="localhost",
+                port="5432",
+                master_username="postgres",
+                master_password="hemmelig",
+                api_username="postgres",
+                api_password="hemmelig",
+            )
         else:
             return _get_component_db_secrets(env, component)
 
@@ -127,20 +129,19 @@ class MigrateImageSizes(Command):
         return tf_out.get("image-api-s3-bucket-name")
 
     def start(self) -> None:
-        self.env = self.args.environment
-
         self.s3_bucket = self.__get_s3_bucket()
 
         db_secrets = self.__get_db_secrets("image-api", self.env)
-        with DbTunnel(self.env, "image-api", db_secrets) as tunnel:
-            self.iterate_images(
-                tunnel.local_bind_address,
-                tunnel.local_bind_port,
-                db_secrets["database"],
-                db_secrets["schema"],
-                db_secrets["master_username"],
-                db_secrets["master_password"],
-            )
+        if db_secrets:
+            with DbTunnel(self.env, "image-api", db_secrets) as tunnel:
+                self.iterate_images(
+                    tunnel.local_bind_address,
+                    tunnel.local_bind_port,
+                    db_secrets.database,
+                    db_secrets.schema,
+                    db_secrets.master_username,
+                    db_secrets.master_password,
+                )
 
     @staticmethod
     def help():

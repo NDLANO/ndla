@@ -22,7 +22,7 @@ def terraform_env_dirs(env):
     return [os.path.join(base_path, "main"), os.path.join(base_path, "kubernetes")]
 
 
-terraform_initalized = {}
+terraform_initalized: dict[str, bool] = {}
 
 
 def initialize_terraform(path):

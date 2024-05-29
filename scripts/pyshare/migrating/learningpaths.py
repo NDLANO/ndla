@@ -8,8 +8,8 @@ from ..ndla_utils import warning_message, error_message
 class MigrateLearningpaths(MigrateContentBase):
     from_env = None
     to_env = None
-    image_mapping = {}
-    article_mapping = {}
+    image_mapping: dict = {}
+    article_mapping: dict = {}
 
     def __init__(self, args):
         super().__init__(args)

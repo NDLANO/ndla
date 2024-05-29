@@ -1,8 +1,10 @@
+from typing import Any
+
 from ruamel import yaml
 
 from .. import ndla_settings as settings
-from ..ndla_utils import milestone_message, warning_message, print_json
 from ..Terraform import TerraformOutput
+from ..ndla_utils import milestone_message, warning_message, print_json
 
 
 class Service(object):
@@ -76,8 +78,8 @@ class Routing(object):
     env_name = None
     api_gateway = None
     endpoints = None
-    services = {}
-    routes = {}
+    services: dict[str, dict[str, str | bool]] = {}
+    routes: Any = {}
     kill_list = None
 
     def __init__(self, env_name, api_gateway, endpoints=None):
