@@ -971,6 +971,17 @@ files = [
 ]
 
 [[package]]
+name = "types-termcolor"
+version = "1.1.6.2"
+description = "Typing stubs for termcolor"
+optional = false
+python-versions = "*"
+files = [
+    {file = "types-termcolor-1.1.6.2.tar.gz", hash = "sha256:d8f0f69cf5552cc59ce75aa5172937cec9b320c17453adefe4168b93d16daad6"},
+    {file = "types_termcolor-1.1.6.2-py3-none-any.whl", hash = "sha256:44c4c762c54a90d99b5c1033ef008aaa5610056d31d5c66b9288a942682a64d7"},
+]
+
+[[package]]
 name = "typing-extensions"
 version = "4.12.0"
 description = "Backported and Experimental Type Hints for Python 3.8+"
@@ -1017,4 +1028,4 @@ test = ["websockets"]
 [metadata]
 lock-version = "2.0"
 python-versions = "^3.10"
-content-hash = "2c2cddcd06a97e3cf464d98bff95df552756df934e8d53b10b6a52cd5714f455"
+content-hash = "ac1ea61e66d8cd7ea92336c335299e42a6750409615899b39b293bdbf12da1ba"
