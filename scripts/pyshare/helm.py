@@ -24,7 +24,7 @@ from .ndla_settings import (
     chart_museum_url,
     secrets_path,
 )
-from .kubectl import Secrets, get_config_env
+from .kubectl import get_config_env
 
 
 def _generate_component_option_string(component_info):
@@ -365,9 +365,9 @@ class Helm:
             raise Exception("Failed to list helm releases")
 
         json_string = p.stdout.read() or "[]"
-        l = json.loads(json_string)
-        l.sort(key=lambda e: e["chart"])
-        return l
+        charts = json.loads(json_string)
+        charts.sort(key=lambda e: e["chart"])
+        return charts
 
     def list_releases(self, component_name):
         self.repo_update()

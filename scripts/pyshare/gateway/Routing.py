@@ -1,6 +1,4 @@
-import json
 from ruamel import yaml
-from urllib.parse import urlparse
 
 from .. import ndla_settings as settings
 from ..ndla_utils import milestone_message, warning_message, print_json
@@ -150,8 +148,7 @@ class Routing(object):
                     prod_enabled = item.get("prod-enabled")
 
                     host = item.get("upstream-host", {})
-
-                    upstream_is_string = type(host) is str
+                    upstream_is_string = isinstance(host, str)
 
                     if not upstream_is_string and host.get("tf-output"):
                         tfenv = (
@@ -188,7 +185,9 @@ class Routing(object):
             for service_name, service in routes.items():
                 cors_allowed = service.get("allow-cors", True)
                 for route_name, route in service.items():
-                    if type(route) is not dict:  # Do not pick up prod-enabled as api
+                    if not isinstance(
+                        route, dict
+                    ):  # Do not pick up prod-enabled as api
                         continue
 
                     route_type = route.get("type")

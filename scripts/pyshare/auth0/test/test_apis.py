@@ -47,14 +47,14 @@ class CreateKillListTest(unittest.TestCase):
         ]
         assert "EtAnnetNavn" in kill_list_names
         for name in default_apis:
-            assert not name in kill_list_names
+            assert name not in kill_list_names
 
     def test_remove_spec_api(self):
         kill_list_names = [
             api.get("name") for api in self.apis._APIs__create_kill_list(self.api_specs)
         ]
         assert "EtAnnetNavn" in kill_list_names
-        assert not "EtSpekketNavn" in kill_list_names
+        assert "EtSpekketNavn" not in kill_list_names
 
     def test_404_result_triggers_exception(self):
         self.response_mock.status_code = 404

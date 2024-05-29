@@ -73,7 +73,7 @@ class Actions:
         return [
             action
             for action in registered_actions
-            if not action.get("name") in action_spec_names
+            if action.get("name") not in action_spec_names
         ]
 
     def get_actions_to_keep(self, registered_actions, action_specs):

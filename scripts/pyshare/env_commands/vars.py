@@ -5,7 +5,7 @@ from ruamel import yaml
 
 from ..command import Command
 from .. import ndla_settings as settings
-from ..ndla_utils import fail_with_message, env_folders, get_all_local_components
+from ..ndla_utils import fail_with_message
 
 
 def __parse_env_str(string: str) -> Tuple[str, str]:

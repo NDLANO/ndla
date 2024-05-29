@@ -10,8 +10,8 @@ if env != "prod":
     api_domain = f"https://{env}.api.ndla.no"
     frontend_domain = f"https://www.{env}.api.ndla.no"
 else:
-    api_domain = f"https://api.ndla.no"
-    frontend_domain = f"https://www.api.ndla.no"
+    api_domain = "https://api.ndla.no"
+    frontend_domain = "https://www.api.ndla.no"
 
 
 def ranstr(strlen):
@@ -19,29 +19,29 @@ def ranstr(strlen):
     return "".join(random.choice(letters) for i in range(strlen))
 
 
-def index(l):
-    l.client.get(f"{frontend_domain}/", headers={"Cache-control": "no-cache"})
+def index(locust):
+    locust.client.get(f"{frontend_domain}/", headers={"Cache-control": "no-cache"})
 
 
-def search(l):
+def search(locust):
     # q = ranstr(10)
     q = "ViErEnApeKattFraFrontend"
-    l.client.get(
+    locust.client.get(
         f"{frontend_domain}/search?page=1&query={q}",
         headers={"Cache-control": "no-cache"},
     )
 
 
-def searchapi(l):
+def searchapi(locust):
     q = "ViErEnApeKatt"
-    l.client.get(
+    locust.client.get(
         f"{api_domain}/search-api/v1/search/?query={q}",
         headers={"Cache-control": "no-cache"},
     )
 
 
-def get_article(l):
-    l.client.get(
+def get_article(locst):
+    locst.client.get(
         f"{frontend_domain}/subjects/subject:20/topic:1:186732/topic:1:187167/topic:1:144277",
         headers={"Cache-control": "no-cache"},
     )
@@ -53,9 +53,9 @@ def write_res_log(resp):
     )
 
 
-def search_with_write_lapsed(l):
+def search_with_write_lapsed(locust):
     q = "ViErEnApeKatt"
-    with l.client.get(
+    with locust.client.get(
         "/search-api/v1/search/?query={}".format(q),
         headers={"Cache-control": "no-cache"},
         catch_response=True,
@@ -63,9 +63,9 @@ def search_with_write_lapsed(l):
         write_res_log(response)
 
 
-def image_search_with_write_lapsed(l):
+def image_search_with_write_lapsed(locust):
     q = "ViErEnApeKatt"
-    with l.client.get(
+    with locust.client.get(
         "/image-api/v2/images/?query={}".format(q),
         headers={"Cache-control": "no-cache"},
         catch_response=True,
@@ -73,9 +73,9 @@ def image_search_with_write_lapsed(l):
         write_res_log(response)
 
 
-def imagemeta_fetching_with_write_lapsed(l):
+def imagemeta_fetching_with_write_lapsed(locust):
     id_to_fetch = 10445
-    with l.client.get(
+    with locust.client.get(
         f"/image-api/v2/images/{id_to_fetch}",
         headers={"Cache-control": "no-cache"},
         catch_response=True,
@@ -83,9 +83,9 @@ def imagemeta_fetching_with_write_lapsed(l):
         write_res_log(response)
 
 
-def image_fetching_with_write_lapsed(l):
+def image_fetching_with_write_lapsed(locust):
     id_to_fetch = 10445
-    with l.client.get(
+    with locust.client.get(
         f"/image-api/raw/id/{id_to_fetch}?width=400",
         headers={"Cache-control": "no-cache"},
         catch_response=True,

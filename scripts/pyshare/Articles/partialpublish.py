@@ -1,6 +1,6 @@
 from ..command import Command
 from ..ApiClients.DraftApiClient import DraftApiClient
-from ..ndla_utils import error_message, warning_message, milestone_message, confirm
+from ..ndla_utils import error_message, warning_message, milestone_message
 import json
 
 
@@ -19,10 +19,10 @@ class PartialPublish(Command):
                 file = json.load(jf)
                 ids_from_file = file["articleIds"]
                 fields_from_file = file["fields"]
-                ids_are_not_ints = type(ids_from_file) != list and all(
+                ids_are_not_ints = not isinstance(ids_from_file, list) and all(
                     isinstance(x, int) for x in ids_from_file
                 )
-                fields_are_not_strings = type(fields_from_file) != list and all(
+                fields_are_not_strings = not isinstance(fields_from_file, list) and all(
                     isinstance(x, str) for x in fields_from_file
                 )
 

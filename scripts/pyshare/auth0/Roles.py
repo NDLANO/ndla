@@ -190,7 +190,7 @@ class Roles:
     def get_roles_to_delete(self, registered_roles, role_specs):
         role_spec_names = [role.name for role in role_specs]
         return [
-            role for role in registered_roles if not role.get("name") in role_spec_names
+            role for role in registered_roles if role.get("name") not in role_spec_names
         ]
 
     def create_or_update_roles(self, role_specs, dry_run):

@@ -12,7 +12,7 @@ from .db_util import _get_component_db_secrets, get_db_connection
 from .. import ndla_settings as settings
 from ..Terraform import TerraformOutput
 from ..forward import forward_to_db
-from ..ndla_utils import env_folders, error_message, warning_message
+from ..ndla_utils import error_message, warning_message
 from ..s3 import S3
 from ..ssh_utils import DbTunnel
 
@@ -70,8 +70,8 @@ class MigrateImageSizes(Command):
         image_key = self.build_image_key(row[1]["imageUrl"])
         skip_image = True
         try:
-            image_dimensions = row[1]["imageDimensions"]
-        except KeyError as ke:
+            row[1]["imageDimensions"]
+        except KeyError:
             # No dimensions
             skip_image = False
         if not skip_image:

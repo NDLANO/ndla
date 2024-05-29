@@ -271,8 +271,8 @@ class APIs:
         deletable_apis = [
             api
             for api in registered_apis_response
-            if not api.get("name") in default_apis
-            and not api.get("name") in api_spec_names
+            if api.get("name") not in default_apis
+            and api.get("name") not in api_spec_names
         ]
 
         return deletable_apis

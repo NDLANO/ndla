@@ -17,7 +17,7 @@ class ArticleApiClient(ApiClientBase):
     def get_introduction(self, article_id, lang):
         try:
             c = self.__get_content(article_id, lang)
-        except:
+        except Exception:
             return None
         return (self.__get_by_language(c["introduction"], lang) or {}).get(
             "introduction", None
@@ -26,7 +26,7 @@ class ArticleApiClient(ApiClientBase):
     def get_content(self, article_id, lang):
         try:
             c = self.__get_content(article_id, lang)
-        except:
+        except Exception:
             return None
         return self.__get_by_language(c["content"], lang).get("content", None)
 

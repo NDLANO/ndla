@@ -6,7 +6,6 @@ from ..ndla_utils import (
     warning_message,
     confirm,
     fail_with_message,
-    env_folders,
 )
 from ..ssh_utils import DbTunnel
 

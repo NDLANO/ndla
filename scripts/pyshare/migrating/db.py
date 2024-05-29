@@ -12,7 +12,6 @@ from ..ndla_utils import cd
 from ..ndla_utils import (
     get_all_local_components,
     milestone_message,
-    warning_message,
     info_message,
     confirm,
     fail_with_message,

@@ -1,5 +1,3 @@
-import argparse
-import sys
 from ruamel import yaml
 
 from .command import Command
@@ -60,7 +58,8 @@ class Auth(Command):
         if self.args.environment not in get_available_environments():
             print(
                 "{env} is not a valid environment. Must be one of {envs}".format(
-                    env=args.environment, envs=", ".join(get_available_environments())
+                    env=self.args.environment,
+                    envs=", ".join(get_available_environments()),
                 )
             )
             return 1

@@ -1,15 +1,10 @@
 # coding=utf-8
 import os
-import re
 
 from . import ndla_settings as settings
 from .ApiClients.ChartMuseum import ChartMuseum
-from .s3 import S3
 from .ecr import ECR
 from .helm import Helm
-from .Terraform import TerraformOutput
-from .kubectl import Kubectl
-from .Secrets import Secrets
 from typing import Optional, List
 
 
@@ -44,16 +39,16 @@ class RepolessComponent:
 
     @staticmethod
     def _get_keys(val, old=""):
-        l = []
+        keys = []
         if isinstance(val, dict):
             for k in val.keys():
-                l.extend(RepolessComponent._get_keys(val[k], old + "." + str(k)))
+                keys.extend(RepolessComponent._get_keys(val[k], old + "." + str(k)))
         elif isinstance(val, list):
             for i, k in enumerate(val):
-                l.extend(RepolessComponent._get_keys(k, old + "." + str(i)))
+                keys.extend(RepolessComponent._get_keys(k, old + "." + str(i)))
         else:
-            l.append("{}={}".format(old, str(val)))
-        return l
+            keys.append("{}={}".format(old, str(val)))
+        return keys
 
     def options_as_keys(self, env):
         if self.options_func:

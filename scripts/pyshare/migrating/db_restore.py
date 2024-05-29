@@ -20,7 +20,6 @@ from ..ndla_utils import (
     info_message,
     confirm,
     fail_with_message,
-    env_folders,
 )
 
 from ..ssh_utils import DbTunnel
@@ -76,7 +75,7 @@ class RestoreDB(Command):
                 print(colored(f"\t'{s}'", color))
 
             if not confirm(
-                f"Would you like to delete all the red backups in the list?",
+                "Would you like to delete all the red backups in the list?",
                 default=True,
             ):
                 warning_message("Backups will be left alone.")

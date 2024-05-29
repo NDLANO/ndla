@@ -1,10 +1,8 @@
 import datetime
 from ..command import Command
-from ..ndla_utils import milestone_message, error_message, info_message, env_folders
-from .. import ndla_settings as settings
+from ..ndla_utils import milestone_message, error_message, info_message
 from ..ApiClients.TaxonomyClient import TaxonomyApiClient
 from ..ApiClients.DraftApiClient import DraftApiClient
-from multiprocessing import Pool
 
 
 class ReusedTopicLogging:

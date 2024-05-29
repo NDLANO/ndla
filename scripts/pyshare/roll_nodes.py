@@ -4,8 +4,7 @@ from .ndla_boto3 import AWSClient
 import kubernetes
 from .kubectl import Nodes
 from .migrating.nodes import ReplaceK8sNodes
-from .ndla_utils import info_message, milestone_message
-from termcolor import colored
+from .ndla_utils import info_message
 import time
 
 
@@ -14,7 +13,7 @@ class RollNodes(Command):
     def _wait_until_nodes_ready(nodecli, new_nodes, timeout=120, interval=10):
         end_time = time.time() + timeout
 
-        info_message(f"Some nodes are not ready, waiting for them to start")
+        info_message("Some nodes are not ready, waiting for them to start")
 
         while time.time() < end_time:
             non_ready_nodes = nodecli.get_non_ready_nodes()
@@ -81,7 +80,7 @@ class RollNodes(Command):
         parser.add_argument(
             "--tag",
             help="tag to target autoscaling group",
-            default=f"main_scaling_group-",
+            default="main_scaling_group-",
         )
         parser.add_argument(
             "--keep-version",

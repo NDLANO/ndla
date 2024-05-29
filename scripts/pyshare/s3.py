@@ -59,7 +59,7 @@ class S3(object):
             s3_response_object = client.s3.get_object(Bucket=bucket, Key=file_name)
             try:
                 return json.loads(s3_response_object["Body"].read())
-            except:
+            except Exception:
                 return {}
 
     def file_exists(self, key):

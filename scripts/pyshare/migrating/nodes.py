@@ -1,12 +1,9 @@
 #!/usr/bin/env python3
-import subprocess
 import time
 import kubernetes
-import re
 
 from ..ndla_boto3 import AWSClient
 from ..command import Command
-from .. import ndla_settings as settings
 from ..ndla_utils import (
     confirm,
     info_message,

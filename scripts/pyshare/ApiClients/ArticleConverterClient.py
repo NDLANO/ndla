@@ -1,5 +1,4 @@
 from .ApiClientBase import ApiClientBase, InternApiClientBase
-from .ApiClientBase import ApiClientBase
 
 
 class ArticleConverterClient(ApiClientBase):

@@ -1,13 +1,9 @@
 import csv
-import sys
-import json
-import requests
 
 from ..command import Command
 from ..ApiClients.ConceptApiClient import ConceptApiClient
 from ..ApiClients.DraftApiClient import DraftApiClient
 from ..ndla_utils import (
-    env_folders,
     warning_message,
     milestone_message,
     fail_with_message,
@@ -122,7 +118,7 @@ def import_gloss(env, gloss_dict, language, gloss_filename):
 
         inserted_id = res.json().get("id")
         if not inserted_id:
-            print(f"Getting id failed...")
+            print("Getting id failed...")
 
         if gloss["translation_nn"] is not None:
             updated_concept = {
@@ -176,7 +172,7 @@ def import_gloss(env, gloss_dict, language, gloss_filename):
 
     inserted_id = res.json().get("id")
     if not inserted_id:
-        print(f"Getting id of article failed...")
+        print("Getting id of article failed...")
 
     milestone_message(f"Created article with id {inserted_id}")
 

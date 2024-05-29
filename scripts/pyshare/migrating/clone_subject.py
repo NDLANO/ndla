@@ -5,7 +5,6 @@ from ..ApiClients.TaxonomyClient import TaxonomyApiClient
 from ..ApiClients.DraftApiClient import DraftApiClient
 from ..ApiClients.LearningpathInternApiClient import LearningpathApiClient
 from ..ndla_utils import (
-    env_folders,
     info_message,
     warning_message,
     error_message,

@@ -118,7 +118,7 @@ class CreateKillListTest(unittest.TestCase):
         assert "Annen App" in kill_list_names
         assert "Annen Client" in kill_list_names
         for name in default_clients:
-            assert not name in kill_list_names
+            assert name not in kill_list_names
 
     def test_remove_spec_client(self):
         kill_list_names = [
@@ -126,7 +126,7 @@ class CreateKillListTest(unittest.TestCase):
             for client in self.clients._Clients__create_kill_list_clients()
         ]
         assert "Annen App" in kill_list_names
-        assert not "EtSpekketNavn" in kill_list_names
+        assert "EtSpekketNavn" not in kill_list_names
 
     def test_404_result_triggers_exception(self):
         self.response_mock.status_code = 404

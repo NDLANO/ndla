@@ -56,7 +56,10 @@ def get_servers_uncached(env):
 
     servers = []
     for server in get_running_ec2_instances(env):
-        xstr = lambda s: s or ""
+
+        def xstr(s):
+            return s or ""
+
         instance = server["instance"]
 
         def timedelta_to_days_hours_minutes(td):

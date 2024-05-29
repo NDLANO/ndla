@@ -1,6 +1,6 @@
 from ..command import Command
 from ..ApiClients.DraftApiClient import DraftApiClient
-from ..ndla_utils import error_message, warning_message, milestone_message, confirm
+from ..ndla_utils import warning_message, milestone_message
 import json
 
 
@@ -16,7 +16,7 @@ class Publish(Command):
         if self.args.filename:
             with open(self.args.filename, "r") as jf:
                 ids_from_file = json.load(jf)
-                if type(ids_from_file) != list and all(
+                if not isinstance(ids_from_file, list) and all(
                     isinstance(x, int) for x in ids_from_file
                 ):
                     warning_message("JSON file did not contain list of ids...")
