@@ -1,5 +1,5 @@
 import os
-import yaml
+import ruamel.yaml as yaml
 import random
 import string
 from .. import ndla_settings as settings
