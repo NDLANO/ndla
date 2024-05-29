@@ -194,33 +194,33 @@ class RestoreDB(Command):
             self.restore_db(
                 tunnel.local_bind_address,
                 tunnel.local_bind_port,
-                db_secrets["database"],
-                db_secrets["schema"],
-                db_secrets["master_username"],
-                db_secrets["master_password"],
+                db_secrets.database,
+                db_secrets.schema,
+                db_secrets.master_username,
+                db_secrets.master_password,
                 self.dump_path,
-                db_secrets["api_username"],
+                db_secrets.api_username,
             )
 
             if self.args.locked_state:
                 db_schema_lock(
                     tunnel.local_bind_address,
                     tunnel.local_bind_port,
-                    db_secrets["database"],
-                    db_secrets["schema"],
-                    db_secrets["master_username"],
-                    db_secrets["master_password"],
-                    db_secrets["api_username"],
+                    db_secrets.database,
+                    db_secrets.schema,
+                    db_secrets.master_username,
+                    db_secrets.master_password,
+                    db_secrets.api_username,
                 )
             else:
                 db_schema_unlock(
                     tunnel.local_bind_address,
                     tunnel.local_bind_port,
-                    db_secrets["database"],
-                    db_secrets["schema"],
-                    db_secrets["master_username"],
-                    db_secrets["master_password"],
-                    db_secrets["api_username"],
+                    db_secrets.database,
+                    db_secrets.schema,
+                    db_secrets.master_username,
+                    db_secrets.master_password,
+                    db_secrets.api_username,
                 )
 
         return 0
