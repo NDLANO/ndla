@@ -138,6 +138,8 @@ def _index(
             else:
                 milestone_message(response.text)
     finally:
+        if not helm_cli:
+            raise Exception("helm_cli was not initialized, this is a bug.")
         if release_name:
             helm_cli.uninstall(release_name)
 
