@@ -3,7 +3,10 @@ import argparse
 from .command import Command
 from . import ndla_settings as settings
 from .ndla_utils import milestone_message, error_message
-from .gateway import Consumers, Routing, ApiGateway
+from .gateway.ApiGateway import ApiGateway
+from .gateway.Routing import Routing
+from .gateway.Consumers import Consumers
+
 from .kubectl import Pods
 
 
