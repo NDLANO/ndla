@@ -18,11 +18,13 @@ from ..ssh_utils import DbTunnel
 
 
 class MigrateImageSizes(Command):
-    env = None
+    env: str
     s3_client = None
 
     def __init__(self, args):
         super().__init__(args)
+
+        self.env = self.args.environment
         self.s3_bucket = None
 
     def get_tunnel(self):
@@ -127,8 +129,6 @@ class MigrateImageSizes(Command):
         return tf_out.get("image-api-s3-bucket-name")
 
     def start(self) -> None:
-        self.env = self.args.environment
-
         self.s3_bucket = self.__get_s3_bucket()
 
         db_secrets = self.__get_db_secrets("image-api", self.env)

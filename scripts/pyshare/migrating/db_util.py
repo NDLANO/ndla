@@ -11,7 +11,7 @@ from ..ndla_utils import info_message, fail_with_message
 
 
 def get_db_connection(
-    host: str, port: str, db: str, username: str, password
+    host: str, port: str | int, db: str, username: str, password
 ) -> Tuple[Any, Any]:
     info_message(f"Connecting to {username}@{db} -> {host}:{port}")
     connection = psycopg2.connect(
