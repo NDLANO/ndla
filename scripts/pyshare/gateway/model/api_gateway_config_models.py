@@ -97,13 +97,6 @@ class CopyConsumer:
 
 
 @dataclass
-class CerpusConsumer:
-    client_id: str
-    client_public_key: str
-    rate_limit: RateLimitConfig
-
-
-@dataclass
 class KongConsumers:
     rate_limit: dict[str, RateLimitConfig]
     prod: ConsumerEnvConfig
@@ -111,7 +104,6 @@ class KongConsumers:
     test: ConsumerEnvConfig
     ff: CopyConsumer
     local: CopyConsumer
-    cerpus: CerpusConsumer  # TODO: Figure out why this exists and maybe remove it?
 
     def getenv(self, env: str) -> ConsumerEnvConfig:
         match env:
