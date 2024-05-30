@@ -3,19 +3,21 @@ from typing import Any
 from ruamel import yaml
 
 from .. import ndla_settings as settings
-from ..Terraform import TerraformOutput
 from ..ndla_utils import milestone_message, warning_message, print_json
+from .model.api_gateway_config_models import kong_config_from_config_file
+from .gateway_util import create_upstream_host
 
 
 class Service(object):
-    service_name = None
-    protocol = None
-    host = None
-    port = None
-    path = None
-    enabled = None
-
-    def __init__(self, service_name, protocol, host, port, path, enabled):
+    def __init__(
+        self,
+        service_name: str,
+        protocol: str,
+        host: str,
+        port: int,
+        path: str | None,
+        enabled: bool,
+    ):
         self.service_name = service_name
         self.protocol = protocol
         self.host = host
@@ -75,15 +77,14 @@ class ServiceRouting(object):
 
 
 class Routing(object):
-    env_name = None
     api_gateway = None
     endpoints = None
-    services: dict[str, dict[str, str | bool]] = {}
-    routes: Any = {}
+    services: dict[str, Service] = {}
+    routes: dict[str, ServiceRouting] = {}
     kill_list = None
 
-    def __init__(self, env_name, api_gateway, endpoints=None):
-        self.env_name = env_name
+    def __init__(self, env_name: str, api_gateway: Any, endpoints=None):
+        self.env_name: str = env_name
         self.api_gateway = api_gateway
         self.endpoints = endpoints
         self.services = {}
@@ -141,90 +142,63 @@ class Routing(object):
             for route in list(self.routes.values())
         }
 
-    def read_service_list(self):
+    def read_service_list(self) -> None:
         with open(settings.kong_config_file, "r") as stream:
-            yml = yaml.safe_load(stream)
-            if yml and yml["services"]:
-                services = dict(yml["services"])
-                for service_name, item in services.items():
-                    prod_enabled = item.get("prod-enabled")
+            config = kong_config_from_config_file()
+            for service_name, item in config.services.items():
+                prod_enabled = item.prod_enabled
+                host = create_upstream_host(self.env_name, service_name, item)
+                port = item.port or 80
+                scheme = item.scheme or "http"
+                path = item.path
 
-                    host = item.get("upstream-host", {})
-                    upstream_is_string = isinstance(host, str)
+                self.services[service_name] = Service(
+                    service_name, scheme, host, port, path, prod_enabled
+                )
 
-                    if not upstream_is_string and host.get("tf-output"):
-                        tfenv = (
-                            "test"
-                            if self.env_name == settings.local_environment
-                            else self.env_name
-                        )
-                        host = TerraformOutput(tfenv).get(host.get("tf-output"))
-                    elif not upstream_is_string:
-                        apex_domain = (
-                            settings.kubernetes_domain
-                            if self.env_name != settings.local_environment
-                            else "ndla-local"
-                        )
-                        hostname = item.get("hostname", service_name)
-                        host = host.get(
-                            self.env_name, "{}.{}".format(hostname, apex_domain)
-                        )
+    def read_route_list(self) -> None:
+        config = kong_config_from_config_file()
+        for service_name, service in config.routes.items():
+            cors_allowed = True
 
-                    port = item.get("port", 80)
-                    scheme = item.get("scheme", "http")
-                    path = item.get("path", None)
+            for route_name, route in service.items():
+                route_type = route.type
+                add_jwt = route_type == "secured"
+                route_paths = route.paths
+                strip_path = route.strip_path
 
-                    self.services[service_name] = Service(
-                        service_name, scheme, host, port, path, prod_enabled
+                route_service = self.services.get(service_name)
+                if not route_service:
+                    raise Exception(
+                        "Service {} not found in service list".format(service_name)
                     )
 
-    def read_route_list(self):
-        with open(settings.kong_config_file, "r") as stream:
-            routes = yaml.safe_load(stream).get("routes")
-            if not routes:
-                return
+                service_host = route_service.host
+                upstream_path = route.upstream_path or ""
+                service_schema = route_service.protocol
+                upstream_url = "{}://{}{}".format(
+                    service_schema, service_host, upstream_path
+                )
 
-            for service_name, service in routes.items():
-                cors_allowed = service.get("allow-cors", True)
-                for route_name, route in service.items():
-                    if not isinstance(
-                        route, dict
-                    ):  # Do not pick up prod-enabled as api
-                        continue
+                add_correlation_id = True
+                response_caching = (
+                    route.response_caching if self.env_name != "local" else False
+                )
+                preserve_host = route.preserve_host
 
-                    route_type = route.get("type")
-                    add_jwt = route_type == "secured"
-                    route_paths = route["paths"]
-                    strip_path = route.get("strip-path", False)
-
-                    service_host = self.services.get(service_name).host
-                    upstream_path = route.get("upstream-path", "")
-                    service_schema = self.services.get(service_name).protocol
-                    upstream_url = "{}://{}{}".format(
-                        service_schema, service_host, upstream_path
-                    )
-
-                    add_correlation_id = True
-                    response_caching = (
-                        route.get("response-caching", True)
-                        if self.env_name != "local"
-                        else False
-                    )
-                    preserve_host = route.get("preserve-host", False)
-
-                    self.routes[route_paths[0]] = ServiceRouting(
-                        service_name,
-                        route_paths[0],
-                        route_type,
-                        route_paths,
-                        strip_path,
-                        upstream_url,
-                        add_jwt,
-                        cors_allowed,
-                        add_correlation_id,
-                        response_caching,
-                        preserve_host,
-                    )
+                self.routes[route_paths[0]] = ServiceRouting(
+                    service_name,
+                    route_paths[0],
+                    route_type,
+                    route_paths,
+                    strip_path,
+                    upstream_url,
+                    add_jwt,
+                    cors_allowed,
+                    add_correlation_id,
+                    response_caching,
+                    preserve_host,
+                )
 
     def __get_consumer_id_for_anononymous_access(self):
         resp = self.api_gateway.get("/consumers")

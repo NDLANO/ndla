@@ -9,26 +9,18 @@ from ..command import Command
 import ruamel.yaml as yaml
 from .. import ndla_settings as settings
 from ..ndla_utils import error_message, info_message, milestone_message
+from ..gateway.model.api_gateway_config_models import kong_config_from_config_file
 
 
 class GenerateConfig(Command):
     def __init__(self, args):
         super().__init__(args)
         self.env = self.args.env
-        self.data = self._read_config(settings.kong_config_file)
+        self.data = kong_config_from_config_file()
         self.update_uuids = (
             self.args.update_uuids if hasattr(self.args, "update_uuids") else False
         )
         self.uuids = self.get_uuids()
-
-    def _read_config(self, filepath):
-        try:
-            with open(filepath, "r") as file:
-                data = yaml.safe_load(file)
-            return data
-        except Exception as e:
-            print(f"Failed to read config file: {e}")
-            return None
 
     def read_uuids(self):
         prints_dir = self.get_path()
@@ -44,13 +36,13 @@ class GenerateConfig(Command):
     def create_uuid_service_dict(self):
         uuid_services = self.args.update_uuid_for_service
         service_uuids = self.uuids if self.uuids is not None else {}
-        for routes, types in self.data["routes"].items():
+        for routes, types in self.data.routes.items():
             if uuid_services is None or routes in uuid_services:
                 service_uuids[f"{routes}_secured"] = (
-                    str(uuid.uuid4()) if "secured" in types else None
+                    str(uuid.uuid4()) if types.secured is not None else None
                 )
                 service_uuids[f"{routes}_open"] = (
-                    str(uuid.uuid4()) if "open" in types else None
+                    str(uuid.uuid4()) if types.open is not None else None
                 )
         return service_uuids
 
@@ -86,7 +78,7 @@ class GenerateConfig(Command):
         os.makedirs(prints_dir, exist_ok=True)
         return prints_dir
 
-    def create_config(self):
+    def create_config(self) -> None:
         consumers = Consumers(self.env, self.data)
         services = ServiceManager(self.env, self.uuids, self.data)
         plugins = PluginManager(self.env, self.uuids, self.data)
