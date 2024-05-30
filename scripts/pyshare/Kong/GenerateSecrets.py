@@ -28,15 +28,6 @@ class GenerateSecrets(Command):
             print(f"Failed to read config file: {e}")
             return None
 
-    def _read_consumers(self, filepath):
-        try:
-            with open(filepath, "r") as file:
-                data = yaml.safe_load(file)
-            return data.get("consumers")
-        except Exception as e:
-            print(f"Failed to read config file: {e}")
-            return None
-
     def get_path(self):
         return os.path.join(settings.ndla_deploy_path, "scripts", "pyshare", "Kong")
 

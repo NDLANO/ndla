@@ -155,7 +155,7 @@ class Consumers:
 
         for consumer_name, consumer_info in consumers.items():
             rate_limit_level = consumer_info.rate_limit
-            actual_rate_limits = rate_limits.get(rate_limit_level, {})
+            actual_rate_limits: RateLimitConfig = rate_limits[rate_limit_level]
             consumer_config = self._generate_consumer(consumer_name, actual_rate_limits)
             all_consumers.append(consumer_config)
         structured_consumers = {"consumers": all_consumers}

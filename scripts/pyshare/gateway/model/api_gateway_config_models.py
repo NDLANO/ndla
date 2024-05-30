@@ -113,6 +113,10 @@ class KongConsumers:
                 return self.staging
             case "test":
                 return self.test
+            case "ff":
+                return self.getenv(self.ff.copy_env)
+            case "local":
+                return self.getenv(self.local.copy_env)
         raise Exception(
             f"Tried looking up env '{env}' failed as it is not defined in `Consumers` type."
         )
