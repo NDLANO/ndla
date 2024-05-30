@@ -4,6 +4,10 @@ on:
     inputs: { }
   pull_request:
   push:
+env:
+  NDLA_DEPLOY: ${{ github.workspace }}
+  NDLA_HOME: "${{ github.workspace }}/../"
+  NDLA_DISABLE_DECRYPT: "true"
 jobs:
   ci:
     runs-on: ubuntu-latest
