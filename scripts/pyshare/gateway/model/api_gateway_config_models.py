@@ -1,7 +1,6 @@
 from dataclasses import dataclass
 from typing import Literal
 from ruamel.yaml import YAML
-from ...ndla_settings import kong_config_file
 
 import dacite
 
@@ -150,6 +149,8 @@ class KongConfig:
 
 
 def kong_config_from_config_file() -> KongConfig:
+    from ...ndla_settings import kong_config_file
+
     yaml = YAML(typ="safe")
     with open(kong_config_file, "r") as file:
         kong_config = yaml.load(file)
