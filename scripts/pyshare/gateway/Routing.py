@@ -77,7 +77,6 @@ class ServiceRouting(object):
 
 
 class Routing(object):
-    api_gateway = None
     endpoints = None
     services: dict[str, Service] = {}
     routes: dict[str, ServiceRouting] = {}
@@ -143,18 +142,17 @@ class Routing(object):
         }
 
     def read_service_list(self) -> None:
-        with open(settings.kong_config_file, "r") as stream:
-            config = kong_config_from_config_file()
-            for service_name, item in config.services.items():
-                prod_enabled = item.prod_enabled
-                host = create_upstream_host(self.env_name, service_name, item)
-                port = item.port or 80
-                scheme = item.scheme or "http"
-                path = item.path
+        config = kong_config_from_config_file()
+        for service_name, item in config.services.items():
+            prod_enabled = item.prod_enabled
+            host = create_upstream_host(self.env_name, service_name, item)
+            port = item.port or 80
+            scheme = item.scheme or "http"
+            path = item.path
 
-                self.services[service_name] = Service(
-                    service_name, scheme, host, port, path, prod_enabled
-                )
+            self.services[service_name] = Service(
+                service_name, scheme, host, port, path, prod_enabled
+            )
 
     def read_route_list(self) -> None:
         config = kong_config_from_config_file()
@@ -419,8 +417,8 @@ class Routing(object):
     def endpoint(self, route_name):
         if route_name in self.routes:
             route_data = self.routes[route_name]
-            return route_data.upstream_url or self.endpoints.get(
-                route_data.service_name
+            return route_data.upstream_url or (
+                self.endpoints and self.endpoints.get(route_data.service_name)
             )
         else:
             return None

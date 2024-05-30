@@ -8,13 +8,14 @@ import string
 from ..command import Command
 from .. import ndla_settings as settings
 from ..ndla_utils import info_message, milestone_message
+from ..gateway.model.api_gateway_config_models import kong_config_from_config_file
 
 
 class GenerateSecrets(Command):
     def __init__(self, args: Namespace):
         super().__init__(args)
         self.args = args
-        self.env = [self.args.env] if self.args.env else None
+        self.env: list[str] | str | None = [self.args.env] if self.args.env else None
         self.secret_file = "environment_secrets.yml"
 
     def _read_secret(self, filepath):
@@ -36,15 +37,13 @@ class GenerateSecrets(Command):
 
     def _create_environment_secrets(self):
         if self.env == "all":
-            environments = ["test", "staging", "prod"]
+            environments: list[str] = ["test", "staging", "prod"]
         else:
-            environments = self.env
+            environments = self.env  # type: ignore
         env_secrets = self._read_secret(self.secret_file)
 
         for env in environments:
-            consumers = (
-                self._read_consumers(settings.kong_config_file).get(env).get("clients")
-            )
+            consumers = kong_config_from_config_file().consumers.getenv(env).clients
             env_secrets[env] = {
                 consumer: self._generate_secret() for consumer in consumers
             }

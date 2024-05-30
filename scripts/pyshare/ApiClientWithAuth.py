@@ -22,7 +22,6 @@ class CookieBlocker(http.cookiejar.CookiePolicy):
 
 
 class ApiClientWithAuth(object):
-    __access_token = None
     base_url = None
 
     def __init__(self, auth0_base_url, client_id, client_secret, audience, base_url):

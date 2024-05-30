@@ -19,12 +19,6 @@ def get_client_from_env(env) -> Auth0:
 
 
 class MigrateUsers(Command):
-    from_env = None
-    to_env = None
-    dump_cli = None
-    upload_cli = None
-    dry_run = False
-
     def start(self):
         self.from_env = self.args.from_environment
         self.to_env = self.args.to_environment

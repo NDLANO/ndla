@@ -332,7 +332,8 @@ class Pods(Kubectl):
             return self
 
         def close(self):
-            self.p.kill()
+            if self.p:
+                self.p.kill()
 
         def __wait_for_socket_to_open(self):
             retry = 0

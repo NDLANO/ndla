@@ -1,11 +1,12 @@
 import json
-from ruamel import yaml
-import sys
 import pprint
+import sys
 
-from ..ndla_utils import confirm
+from ruamel import yaml
 
+from .Auth0 import Auth0
 from .. import ndla_settings as settings
+from ..ndla_utils import confirm
 from ..ndla_utils import warning_message, info_message, milestone_message, unified_diff
 
 
@@ -38,11 +39,10 @@ class APIDetail:
 
 
 class APIs:
-    auth0 = None
     kill_list = None
     registered_apis: list = []
 
-    def __init__(self, auth0):
+    def __init__(self, auth0: Auth0):
         self.auth0 = auth0
 
     def config(self, dry_run, verbose):
