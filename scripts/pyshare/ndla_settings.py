@@ -69,7 +69,7 @@ DEPLOY_ENVIRONMENT_FILE = os.path.join(
 dotenv.load_dotenv(DEPLOY_ENVIRONMENT_FILE)
 ORIGINAL_ENV = os.environ.copy()
 
-aws_accounts = {
+aws_accounts: dict[str, str] = {
     "prod": os.environ["PROD_AWS_ACCOUNT_ID"],
     "staging": os.environ["STAGING_AWS_ACCOUNT_ID"],
     "test": os.environ["TEST_AWS_ACCOUNT_ID"],

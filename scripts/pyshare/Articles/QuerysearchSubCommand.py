@@ -80,7 +80,7 @@ class QuerysearchSubCommand(Command):
         sorted_urls = sorted(urls, key=lambda x: x["article_id"])
         grouped_by_article = groupby(sorted_urls, lambda x: x["article_id"])
 
-        for article_id, urls in grouped_by_article:
+        for article_id, urls in grouped_by_article:  # type: ignore
             print("Artikkel: {}".format(article_id))
             for url in urls:
                 print("    {}".format(url["embed_urls"]))

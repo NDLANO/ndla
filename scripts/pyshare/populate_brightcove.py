@@ -87,7 +87,8 @@ def _get_and_upload_files_from_dir(s3, path):
                         f"Did not upload file {entry.name}. Incorrect file ending."
                     )
     except FileNotFoundError as e:
-        sys.exit(error_message(e))
+        error_message(e)
+        sys.exit(1)
     return list(set(uploaded_files))
 
 
@@ -111,7 +112,7 @@ def _create_and_patch_text_tracks(files):
     """
     :param files: list of video text files sorted by ids and language prioritized by global list languages
     """
-    text_tracks = []
+    text_tracks: list = []
     current_id = ""
     for file in files:
         prefix, video_id, srclang, file_ending = re.split("[/.|_]", file)

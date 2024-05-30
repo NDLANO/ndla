@@ -1,8 +1,10 @@
 import datetime
+from argparse import Namespace
+
+from ..ApiClients.DraftApiClient import DraftApiClient
+from ..ApiClients.TaxonomyClient import TaxonomyApiClient
 from ..command import Command
 from ..ndla_utils import milestone_message, error_message, info_message
-from ..ApiClients.TaxonomyClient import TaxonomyApiClient
-from ..ApiClients.DraftApiClient import DraftApiClient
 
 
 class ReusedTopicLogging:
@@ -39,17 +41,12 @@ class ReusedTopicLogging:
 
 
 class ReusedTopicArticles(Command):
-    env = None
-    taxonomy_client = None
-    draft_client = None
-    logger = None
-
     @staticmethod
     def help():
         return "Copy all articles and update taxonomy for all articles that are shared among taxonomy-topics."
 
     def get_reused_articles(self):
-        topics_by_contenturi = {}
+        topics_by_contenturi: dict[str, list] = {}
 
         for topic in self.taxonomy_client.get_nodes(nodeType=["TOPIC"]):
             content_uri = topic.get("contentUri")
@@ -133,11 +130,13 @@ class ReusedTopicArticles(Command):
 
         return copied_article_id
 
-    def start(self):
+    def __init__(self, args: Namespace):
+        super().__init__(args)
         self.env = self.args.environment
         self.taxonomy_client = TaxonomyApiClient(self.env)
         self.draft_client = DraftApiClient(self.env)
 
+    def start(self):
         with ReusedTopicLogging(
             self.env, self.args.file, not self.args.no_file
         ) as self.logger:

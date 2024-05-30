@@ -181,8 +181,8 @@ def parse_csv_list(examples_csv_file, gloss_csv_file, language):
     with open(gloss_csv_file) as glfile, open(examples_csv_file) as exfile:
         (glosses, examples) = csv.reader(glfile), csv.reader(exfile)
 
-        glosses_headers = next(glosses, None)
-        examples_headers = next(examples, None)
+        glosses_headers = next(glosses, [])
+        examples_headers = next(examples, [])
 
         if not all(elem in possible_glosses_headers for elem in glosses_headers):
             unknown = set(glosses_headers) - set(possible_glosses_headers)

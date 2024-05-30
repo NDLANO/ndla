@@ -89,7 +89,7 @@ class MigrateArticles(MigrateContentBase):
         for metaImage in tmp_meta_images:
             try:
                 try:
-                    img_id = int(metaImage.get("imageId"))
+                    img_id: int | str = int(metaImage.get("imageId"))
                 except ValueError:
                     img_id = ""
                 new_img = self.image_mapping.get(img_id, {})
@@ -112,7 +112,7 @@ class MigrateArticles(MigrateContentBase):
     def convert_embed_string(self, html_string):
         html = BeautifulSoup(html_string, "html.parser")
 
-        errors = list(
+        errors: list = list(
             filter(
                 None,
                 [

@@ -6,6 +6,7 @@ from ..command import Command
 from ..kubectl import ConfigMaps
 from ..ndla_boto3 import AWSClient
 from ..ndla_utils import info_message, warning_message, milestone_message, error_message
+from ..ApiClients.ApiClientBase import InternApiClientBase
 
 
 def get_extension(fn):
@@ -18,8 +19,8 @@ def get_extension(fn):
 class MigrateContentBase(Command):
     from_env = None
     to_env = None
-    dump_cli = None
-    upload_cli = None
+    dump_cli: InternApiClientBase
+    upload_cli: InternApiClientBase
     ids_in_file = None
 
     def __init__(self, args, s3_bucket_name=None, local_s3=None):

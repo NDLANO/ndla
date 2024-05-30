@@ -260,13 +260,6 @@ class Service:
         response_long: list = []
         if self.route is None:
             raise Exception("Route is not defined for service: " + self.name)
-        # TODO: Can we delete this?
-        #     created = self._create_service_config(self.route)
-        #     return (
-        #         [created],
-        #         response_cache,
-        #         response_long,
-        #     )
 
         append_to_service = False
 
