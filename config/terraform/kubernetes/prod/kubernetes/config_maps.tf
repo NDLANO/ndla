@@ -53,8 +53,8 @@ resource "kubernetes_config_map" "ndla-frontend-config-map" {
   }
 
   data = {
-    FEIDE_ENABLED = "true"
-    ENABLE_NODEBB = "true"
+    FEIDE_ENABLED   = "true"
+    ENABLE_NODEBB   = "true"
     FOLDER_REDESIGN = "false"
   }
 }
