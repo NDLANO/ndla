@@ -1,6 +1,9 @@
 from ..ndla_utils import milestone_message, warning_message, print_json
 from ..Terraform import TerraformOutput
-from .model.api_gateway_config_models import kong_config_from_config_file
+from .model.api_gateway_config_models import (
+    kong_config_from_config_file,
+    AnonymousAccess,
+)
 from .ApiGateway import ApiGateway
 
 
@@ -21,7 +24,7 @@ class ConsumerDetail:
         self.rate_hour: int = rate_hour
         self.client_public_key: str = client_public_key
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return "ConsumerDetail({username}, {client_id}, {client_pub_key}, {rate_sec}, {rate_min}, {rate_hour})".format(
             username=self.username,
             client_id=self.client_id,
@@ -35,12 +38,12 @@ class ConsumerDetail:
 class Consumers:
     kill_list = None
 
-    def __init__(self, env, api_gateway):
+    def __init__(self, env: str, api_gateway: ApiGateway):
         self.env = env
         self.api_gateway: ApiGateway = api_gateway
         self.redis_host = self.__get_redis_host() if env != "local" else None
 
-    def print_consumers(self, pretty):
+    def print_consumers(self, pretty: bool) -> None:
         self.api_gateway.wait_for_api_gateway_to_become_available()
         response = self.api_gateway.get("/consumers").json()
         print("Consumers:")
@@ -50,7 +53,7 @@ class Consumers:
         print("Plugins:")
         print_json(response, pretty)
 
-    def setup_consumers(self):
+    def setup_consumers(self) -> None:
         self.api_gateway.wait_for_api_gateway_to_become_available()
         consumer_list = self.read_consumers(self.env)
         self.kill_list = [
@@ -70,15 +73,15 @@ class Consumers:
             self.delete_consumer(consumer.username)
             self.create_consumer(consumer, self.env)
 
-    def setup_anonymous_access(self):
+    def setup_anonymous_access(self) -> None:
         anon_consumer_id = self.__setup_anonymous_consumer()
         self.__setup_anonymous_rate_limiting(anon_consumer_id, self.env)
         self.__setup_anonymous_request_transformer(anon_consumer_id)
 
-    def __get_redis_host(self):
+    def __get_redis_host(self) -> str | None:
         return TerraformOutput(self.env).get("api_gateway_redis_host")
 
-    def __setup_anonymous_request_transformer(self, anon_consumer_id):
+    def __setup_anonymous_request_transformer(self, anon_consumer_id: str) -> None:
         rate_limit_response = self.api_gateway.post(
             "/plugins",
             {
@@ -95,8 +98,8 @@ class Consumers:
             )
         milestone_message("Successfully configured anonymous http request transformer")
 
-    def __setup_anonymous_rate_limiting(self, anon_consumer_id, env):
-        rate_limits = self.__read_anonymous_access_config().get("rate_limit")
+    def __setup_anonymous_rate_limiting(self, anon_consumer_id: str, env: str) -> None:
+        rate_limits = self.__read_anonymous_access_config().rate_limit
         data = (
             {
                 "name": "rate-limiting",
@@ -104,9 +107,9 @@ class Consumers:
                 "config": {
                     "policy": "local",
                     "limit_by": "ip",
-                    "second": rate_limits["second"],
-                    "minute": rate_limits["minute"],
-                    "hour": rate_limits["hour"],
+                    "second": rate_limits.second,
+                    "minute": rate_limits.minute,
+                    "hour": rate_limits.hour,
                 },
             }
             if env == "local"
@@ -117,9 +120,9 @@ class Consumers:
                     "policy": "redis",
                     "redis_host": self.redis_host,
                     "limit_by": "ip",
-                    "second": rate_limits["second"],
-                    "minute": rate_limits["minute"],
-                    "hour": rate_limits["hour"],
+                    "second": rate_limits.second,
+                    "minute": rate_limits.minute,
+                    "hour": rate_limits.hour,
                 },
             }
         )
@@ -136,19 +139,20 @@ class Consumers:
             "Successfully configured anonymous access rate limiting plugin"
         )
 
-    def __read_anonymous_access_config(self):
+    def __read_anonymous_access_config(self) -> AnonymousAccess:
         config = kong_config_from_config_file()
         return config.anonymous_access
 
-    def __get_anonymous_access_consumer(self, username):
+    def __get_anonymous_access_consumer(self, username: str) -> str | None:
         resp = self.api_gateway.get("/consumers")
         if resp.status_code not in range(200, 300):
             raise Exception("Failed to retrieve consumers list")
         for consumer in resp.json()["data"]:
             if consumer["username"] == username:
                 return consumer["id"]
+        return None
 
-    def __setup_anonymous_consumer(self):
+    def __setup_anonymous_consumer(self) -> str:
         consumer_name = self.__read_anonymous_access_config().consumer_name
         existing_consumer_id = self.__get_anonymous_access_consumer(consumer_name)
         if existing_consumer_id:
@@ -170,8 +174,8 @@ class Consumers:
         milestone_message("Successfully configured default anonymous access consumer")
         return create_consumer_response.json()["id"]
 
-    def read_consumers(self, env: str):
-        consumer_list = []
+    def read_consumers(self, env: str) -> list[ConsumerDetail]:
+        consumer_list: list[ConsumerDetail] = []
         config = kong_config_from_config_file()
 
         consumer_config = config.consumers
@@ -205,10 +209,10 @@ class Consumers:
             )
         return consumer_list
 
-    def delete_consumer(self, consumer_name):
+    def delete_consumer(self, consumer_name: str) -> None:
         self.api_gateway.delete("/consumers/{}".format(consumer_name))
 
-    def create_consumer(self, consumer, env):
+    def create_consumer(self, consumer: ConsumerDetail, env: str) -> None:
         create_consumer_response = self.api_gateway.post(
             "/consumers", {"username": consumer.username}
         )
@@ -223,24 +227,14 @@ class Consumers:
             )
 
         consumer_id = create_consumer_response.json()["id"]
-        if consumer.client_secret:
-            data = {
-                "algorithm": "HS256",
-                "key": consumer.client_id,
-                "secret": consumer.client_secret,
-            }
-            generate_jwt_response = self.api_gateway.post(
-                "/consumers/{}/jwt".format(consumer_id), data
-            )
-        else:
-            data = {
-                "algorithm": "RS256",
-                "key": consumer.client_id,
-                "rsa_public_key": consumer.client_public_key,
-            }
-            generate_jwt_response = self.api_gateway.post(
-                "/consumers/{}/jwt".format(consumer_id), data
-            )
+        data = {
+            "algorithm": "RS256",
+            "key": consumer.client_id,
+            "rsa_public_key": consumer.client_public_key,
+        }
+        generate_jwt_response = self.api_gateway.post(
+            "/consumers/{}/jwt".format(consumer_id), data
+        )
 
         if not generate_jwt_response.status_code == 201:
             raise Exception(

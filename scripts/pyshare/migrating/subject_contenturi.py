@@ -1,3 +1,4 @@
+import argparse
 from argparse import Namespace
 
 from ..ApiClients.TaxonomyClient import TaxonomyApiClient
@@ -16,10 +17,10 @@ class SubjectContenturi(Command):
         self.upload_cli = TaxonomyApiClient(self.to_env)
         self.dry_run: bool = self.args.dry_run
 
-    def start(self):
+    def start(self) -> None:
         self.migrate_subject_contenturi()
 
-    def migrate_subject_contenturi(self):
+    def migrate_subject_contenturi(self) -> None:
         subjects = self.dump_cli.get_nodes(nodeType=["SUBJECT"]).json()
         for subject in subjects:
             existing = self.upload_cli.get_node(subject.get("id"))
@@ -47,11 +48,11 @@ class SubjectContenturi(Command):
                         )
 
     @staticmethod
-    def help():
+    def help() -> str:
         return "Migrate taxonomy subject contenturi between environments"
 
     @staticmethod
-    def add_args(parser):
+    def add_args(parser: argparse.ArgumentParser) -> None:
         parser.description = SubjectContenturi.help()
         parser.add_argument("from_environment", help="Environment to get subject from.")
         parser.add_argument("to_environment", help="Environment to update subject in.")

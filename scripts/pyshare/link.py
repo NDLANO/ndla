@@ -10,30 +10,30 @@ user_home_path = os.path.expanduser("~")
 fp_path = f"{ndla_home_path}/frontend-packages"
 
 
-def _convert_package_names(packages):
+def _convert_package_names(packages: list[str]) -> list[str]:
     return [
         f"@{x.replace('-', '/', 1)}" if "ndla" in x else f"@ndla/{x}" for x in packages
     ]
 
 
-def _unlink_packages(path):
+def _unlink_packages(path: str) -> None:
     subprocess.call(["yarn", "unlink"], cwd=path)
 
 
-def _link_packages(path, packages=[]):
+def _link_packages(path: str, packages: list[str] = []) -> None:
     yarn_link = ["yarn", "link"]
     subprocess.call([*yarn_link, *packages], cwd=path)
 
 
-def _install_packages(path):
+def _install_packages(path: str) -> None:
     subprocess.call(["yarn", "install"], cwd=path)
 
 
-def _clean_install_packages(path):
+def _clean_install_packages(path: str) -> None:
     subprocess.call(["yarn", "install", "--force"], cwd=path)
 
 
-def run_link_packages(args, default_packages):
+def run_link_packages(args: argparse.Namespace, default_packages: list[str]) -> None:
     if not args.target:
         utils.fail_with_message("Linking requires a target")
     target_path = f"{ndla_home_path}/{args.target}"
@@ -67,7 +67,7 @@ def run_link_packages(args, default_packages):
     _install_packages(target_path)
 
 
-def run_unlink_packages(args, default_packages):
+def run_unlink_packages(args: argparse.Namespace, default_packages: list[str]) -> None:
     target_path = f"{ndla_home_path}/{args.target}"
 
     # step 1:
@@ -92,7 +92,7 @@ def run_unlink_packages(args, default_packages):
     _clean_install_packages(target_path)
 
 
-def _cleanse_me_oh_father_for_i_have_sinned():
+def _cleanse_me_oh_father_for_i_have_sinned() -> None:
     if not os.path.isdir(f"{user_home_path}/.config/yarn/link"):
         utils.milestone_message("Your symlink folder is empty. Nothing to cleanse.")
         return
@@ -108,7 +108,7 @@ def _cleanse_me_oh_father_for_i_have_sinned():
 
 
 class Link(Command):
-    def start(self):
+    def start(self) -> None:
         node_modules_packages = ["react", "react-dom"]
         routing_packages = [
             "react-router",
@@ -145,7 +145,7 @@ class Link(Command):
             run_link_packages(self.args, default_packages)
 
     @staticmethod
-    def add_args(parser):
+    def add_args(parser: argparse.ArgumentParser) -> None:
         parser.description = "Script for linking frontend-packages locally. Default packages linked are: react, react-dom, react-router, react-router-dom, react-helmet-async"
         parser.epilog = """Examples:
         $ {prog} <target> -l <package-1> -l <package-2> ...
@@ -191,5 +191,5 @@ class Link(Command):
         )
 
     @staticmethod
-    def help():
+    def help() -> str:
         return "Link local packages from frontend-packages to target application"

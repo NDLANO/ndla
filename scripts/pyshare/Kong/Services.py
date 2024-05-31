@@ -1,4 +1,4 @@
-from typing import Tuple
+from typing import Tuple, Any
 
 import ruamel.yaml as yaml
 
@@ -14,7 +14,7 @@ from ..gateway.model.api_gateway_config_models import (
 
 
 class CustomDumper(yaml.Dumper):
-    def ignore_aliases(self, data):
+    def ignore_aliases(self, data: Any) -> bool:
         return True
 
 
@@ -24,7 +24,7 @@ class ServiceManager:
         self.uuids = uuids
         self.services_data = data
 
-    def _flatten_list_of_lists(self, list_of_lists):
+    def _flatten_list_of_lists(self, list_of_lists: list) -> list:
         return [item for sublist in list_of_lists for item in sublist]
 
     def generate_services(self) -> str:
@@ -100,7 +100,7 @@ class Service:
         self.env: str = env
         self.uuids: dict = uuids
 
-    def build_response_cache(self, port) -> dict:
+    def build_response_cache(self, port: int) -> dict:
         return {
             "name": self.name,
             "enabled": True,
@@ -130,7 +130,7 @@ class Service:
 
     def _create_service_config(
         self, route: KongRouteConfig, only_route: bool = False, cache: bool = False
-    ):
+    ) -> dict:
         if only_route:
             return self._setup_routes(self.name, route, cache)
         else:
@@ -152,7 +152,7 @@ class Service:
                 service_config["routes"] = [self._setup_routes(self.name, route, cache)]
             return service_config
 
-    def _set_request_transformer(self):
+    def _set_request_transformer(self) -> dict:
         return {
             "config": {
                 "append": {
@@ -165,7 +165,7 @@ class Service:
             "protocols": ["grpc", "grpcs", "http", "https"],
         }
 
-    def _set_correlation_id(self):
+    def _set_correlation_id(self) -> dict:
         return {
             "config": {
                 "echo_downstream": False,
@@ -177,7 +177,7 @@ class Service:
             "protocols": ["grpc", "grpcs", "http", "https"],
         }
 
-    def _set_cors(self):
+    def _set_cors(self) -> dict:
         return {
             "config": {
                 "credentials": True,
@@ -205,7 +205,7 @@ class Service:
             "protocols": ["grpc", "grpcs", "http", "https"],
         }
 
-    def _set_jwt(self):
+    def _set_jwt(self) -> dict:
         return {
             "config": {
                 "anonymous": "anonymous-access",
@@ -223,13 +223,16 @@ class Service:
             "protocols": ["grpc", "grpcs", "http", "https"],
         }
 
-    def _set_up_hosts(self):
+    def _set_up_hosts(self) -> list[str]:
         if self.env == "local":
             return settings.local_allowed_hosts
         elif self.env == "test":
             return settings.ndla_allowed_hosts
+        return []
 
-    def _setup_routes(self, service_name: str, route: KongRouteConfig, cache: bool):
+    def _setup_routes(
+        self, service_name: str, route: KongRouteConfig, cache: bool
+    ) -> dict:
         plugins = [
             self._set_correlation_id(),
             self._set_cors(),
@@ -317,7 +320,7 @@ class Service:
             service.append(open_config)
         return service
 
-    def _merge_route_configs(self, secured_config, open_config):
+    def _merge_route_configs(self, secured_config: dict, open_config: dict) -> None:
         secured_config["routes"].append(
             {
                 "hosts": open_config.get("hosts", []),

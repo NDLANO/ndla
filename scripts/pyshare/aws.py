@@ -2,29 +2,35 @@
 # coding:utf-8
 
 import datetime
-import os
-import shlex
 import json
+import multiprocessing.dummy
+import os
 import re
+import shlex
+import subprocess
 from argparse import RawTextHelpFormatter
+from glob import glob
+from shutil import make_archive, which
+from subprocess import call
+from typing import Tuple
+from argparse import Namespace, ArgumentParser
 
 import tabulate
-import multiprocessing.dummy
-from subprocess import call
-import subprocess
-from shutil import make_archive, which
 from termcolor import colored
-from glob import glob
 
-from .command import Command
 from . import ndla_settings as settings
+from . import terraform_utils
 from .Secrets import Secrets
-from .gateway.ApiGateway import ApiGateway
-from .gateway.Routing import Routing
-from .gateway.Consumers import Consumers
+from .Terraform import TerraformOutput
+from .command import Command
 from .componentinfo import ComponentInfo
 from .database import Database
 from .deploy import deploy
+from .gateway.ApiGateway import ApiGateway
+from .gateway.Consumers import Consumers
+from .gateway.Routing import Routing
+from .helm import Helm
+from .kubectl import Pods, Kubectl
 from .ndla_boto3 import AWSClient
 from .ndla_utils import (
     milestone_message,
@@ -40,17 +46,13 @@ from .ndla_utils import (
     environment_is_correctly_set_up,
 )
 from .ssh_utils import get_running_ec2_instances, format_server_list, PortForward
-from . import terraform_utils
-from .Terraform import TerraformOutput
-from .kubectl import Pods, Kubectl
-from .helm import Helm
 
 
-def _remote_env_folders():
+def _remote_env_folders() -> list[str]:
     return [x for x in env_folders() if x != "local"]
 
 
-def _generate_lambda_function_zip_files(env_name):
+def _generate_lambda_function_zip_files(env_name: str) -> None:
     with cd(settings.config_path + "/terraform/scripts"):
         rds_cloudwatch_path = "cloudwatch_rds_alarm"
         with cd(rds_cloudwatch_path):
@@ -58,19 +60,23 @@ def _generate_lambda_function_zip_files(env_name):
         make_archive(rds_cloudwatch_path, "zip", rds_cloudwatch_path)
 
 
-def _get_name_tag(tags):
+def _get_name_tag(tags: list[dict[str, str]]) -> str | None:
     tagdict = dict([(x["Key"], x["Value"]) for x in tags or []])
     return tagdict.get("Name")
 
 
-def _initialize_local_state(env_name):
+def _initialize_local_state(env_name: str) -> None:
     for path in terraform_utils.terraform_env_dirs(env_name):
         terraform_utils.initialize_terraform(path)
 
 
 def _call_terraform_on_env(
-    command, env_name, skip_terraform=False, only_terraform=False, tfenvs=[]
-):
+    command: str,
+    env_name: str,
+    skip_terraform: bool = False,
+    only_terraform: bool = False,
+    tfenvs: list = [],
+) -> None:
     if not environment_is_correctly_set_up():
         error_message("Environment is not correctly set up. Bailing out")
         return
@@ -101,7 +107,9 @@ def _call_terraform_on_env(
         milestone_message("Time: {}".format(datetime.datetime.now().time().isoformat()))
 
 
-def _call_terraform_for_all_states(command, env_name, tfenvs):
+def _call_terraform_for_all_states(
+    command: str, env_name: str, tfenvs: list[str]
+) -> None:
     for path in terraform_utils.terraform_env_dirs(env_name):
         with cd(path, verbose=True):
             call(shlex.split("terraform get"))
@@ -114,7 +122,7 @@ def _call_terraform_for_all_states(command, env_name, tfenvs):
                 fail_with_message("Terraform terminated with non-zero exit-code.")
 
 
-def _make_initial_chart_deployments(env):
+def _make_initial_chart_deployments(env: str) -> None:
     info_message("Checking for charts with missing deployment.", bold=True)
 
     skip_for_all = [
@@ -133,12 +141,9 @@ def _make_initial_chart_deployments(env):
 
     helm_cli = Helm(env)
     deployed = helm_cli.list()
-    deployed_charts = list(
-        map(lambda c: "-".join(c.get("chart").split("-")[:-1]), deployed)
-    )
-
+    deployed_charts = ["-".join(c["chart"].split("-")[:-1]) for c in deployed]
     all_charts = map(
-        lambda path: os.path.basename(path),
+        lambda path: str(os.path.basename(path)),
         glob(os.path.join(settings.charts_path, "*")),
     )
     not_deployed = [
@@ -148,19 +153,19 @@ def _make_initial_chart_deployments(env):
     deployed_blacklisted = [
         chart
         for chart in deployed
-        if "-".join(chart.get("chart").split("-")[:-1]) in blacklisted_in_env
+        if "-".join(chart["chart"].split("-")[:-1]) in blacklisted_in_env
     ]
     if deployed_blacklisted:
         warning_message(
             "Found blacklisted deployments in environment '{}': '{}'".format(
-                env, "', '".join(deployed_blacklisted)
+                env, "', '".join(str(deployed_blacklisted))
             )
         )
         if confirm(
             "Do you want this script to attempt purging the releases?", default=False
         ):
             for chart in deployed_blacklisted:
-                if not helm_cli.purge_release_name(chart.get("name")):
+                if not helm_cli.purge_release_name(chart["name"]):
                     error_message(f"Purging {chart.get('chart')} failed...")
 
     if not_deployed:
@@ -173,8 +178,8 @@ def _make_initial_chart_deployments(env):
             "Do you want the latest version(s) to be attempted deployed by the script?",
             default=False,
         ):
-            for chart in not_deployed:
-                component = ComponentInfo(env, chart, "latest")
+            for chart_name in not_deployed:
+                component = ComponentInfo(env, chart_name, "latest")
                 deploy(component)
         else:
             warning_message(
@@ -185,7 +190,7 @@ def _make_initial_chart_deployments(env):
         milestone_message("All charts has a deployment.")
 
 
-def _print_accountinfo(aws_client, env_name):
+def _print_accountinfo(aws_client: AWSClient, env_name: str) -> None:
     account_id = aws_client.sts.get_caller_identity().get("Account")
     vpcs = aws_client.ec2.describe_vpcs()
     print(
@@ -196,30 +201,14 @@ def _print_accountinfo(aws_client, env_name):
     print(
         "\n".join(
             "{} - (id:{})".format(
-                colored(_get_name_tag(vpc.get("Tags")), "cyan"), vpc.get("VpcId")
+                colored(_get_name_tag(vpc.get("Tags")) or "", "cyan"), vpc.get("VpcId")
             )
             for vpc in vpcs.get("Vpcs")
         )
     )
 
 
-def _prepare_monitoring(env_name):
-    if env_name != "test":
-        return {}
-
-    grafana_access_keys = TerraformOutput(env_name).grafana()
-    if not grafana_access_keys:
-        return {}
-
-    return {
-        "monitoring": {
-            "AWS_ACCESS_KEY_ID": grafana_access_keys["grafana_access_key_id"],
-            "AWS_SECRET_ACCESS_KEY": grafana_access_keys["grafana_access_key_secret"],
-        }
-    }
-
-
-def _setup_servicemesh(env_name):
+def _setup_servicemesh(env_name: str) -> None:
     ok = __check_linkerd_installation(env_name)
     if ok:
         info_message(
@@ -232,7 +221,7 @@ def _setup_servicemesh(env_name):
         )
 
 
-def __check_linkerd_installation(env):
+def __check_linkerd_installation(env: str) -> bool:
     if which("linkerd"):
         check_code = call(
             ["linkerd", "--context", env, "check"],
@@ -251,7 +240,7 @@ def __check_linkerd_installation(env):
     return False
 
 
-def _prepare_database(env_name__db_name__db_details):
+def _prepare_database(env_name__db_name__db_details: Tuple[str, str, dict]) -> None:
     env_name, db_name, db_details = env_name__db_name__db_details
 
     user_password = db_details["user_password"]
@@ -276,7 +265,7 @@ def _prepare_database(env_name__db_name__db_details):
         milestone_message("Database initialized or updated for {}".format(db_name))
 
 
-def _prepare_databases(env_name):
+def _prepare_databases(env_name: str) -> filter:
     info_message("Preparing databases", bold=True)
     databases = TerraformOutput(env_name).databases()
 
@@ -287,7 +276,7 @@ def _prepare_databases(env_name):
     return filter(lambda x: x is not None, db_properties)
 
 
-def _get_component_secrets(env_name):
+def _get_component_secrets(env_name: str) -> dict[str, Tuple[str, str]]:
     component_secrets_properties = {}
 
     for component_name, component_secrets in Secrets().get_secrets():
@@ -301,7 +290,7 @@ def _get_component_secrets(env_name):
     return component_secrets_properties
 
 
-def _setup_api_gateway(env_name):
+def _setup_api_gateway(env_name: str) -> None:
     if not confirm(
         "Do you want to proceed with api-gateway configuration (This will result in a short hiccup)..."
     ):
@@ -323,7 +312,7 @@ def _setup_api_gateway(env_name):
         raise
 
 
-def _validate_args(args, available_commands):
+def _validate_args(args: Namespace, available_commands: list[str]) -> None:
     if args.subcommand not in available_commands:
         fail_with_message(
             "Invalid command: {}, valid commands are: {}".format(
@@ -356,7 +345,7 @@ def _validate_args(args, available_commands):
                 )
 
 
-def _kill_server(env):
+def _kill_server(env: str) -> None:
     instances = get_running_ec2_instances(env)
     meta = []
     for server in instances:
@@ -391,14 +380,14 @@ def _kill_server(env):
     print(json.dumps(kill_status, indent=4))
 
 
-def _assume_role(env):
+def _assume_role(env: str) -> None:
     with AWSClient(env) as client:
-        creds = client.aws_credentials
+        creds = client.aws_credentials or {}
         for key in creds:
             print("export {}={}".format(key.upper(), creds[key]))
 
 
-def __print_legend():
+def __print_legend() -> None:
     legend_rows = [
         colored("Green: Latest version", "green"),
         colored("Yellow: Not latest version", "yellow"),
@@ -409,7 +398,7 @@ def __print_legend():
     print("")
 
 
-def _get_container_versions(env):
+def _get_container_versions(env: str) -> None:
     helm = Helm(env)
     releases = helm.list()
     latest_releases = helm.get_all_latest()
@@ -432,7 +421,10 @@ def _get_container_versions(env):
     for idx, release in enumerate(releases):
         component_name = "-".join(release["chart"].split("-")[:-1])
         image_version = release["app_version"]
-        latest_version = latest_releases.get(component_name, {}).get("app_version")
+        latest = latest_releases.get(component_name)
+        latest_version: str | None = None
+        if latest:
+            latest_version = latest.get("app_version")
 
         if latest_version and latest_version == image_version:
             image_version = colored(image_version, "green")
@@ -469,7 +461,7 @@ class Aws(Command):
         "assumerole",
     ]
 
-    def start(self):
+    def start(self) -> None:
         _validate_args(self.args, Aws.available_commands)
 
         if self.args.no_deploy:
@@ -494,7 +486,7 @@ class Aws(Command):
             )
 
     @staticmethod
-    def add_args(parser):
+    def add_args(parser: ArgumentParser) -> None:
         parser.description = "Script for verifying an environment on amazon"
         parser.formatter_class = RawTextHelpFormatter
         parser.epilog = """Examples:
@@ -571,5 +563,5 @@ class Aws(Command):
         )
 
     @staticmethod
-    def help():
+    def help() -> str:
         return "AWS related commands"

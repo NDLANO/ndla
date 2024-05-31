@@ -1,13 +1,23 @@
-import os
 import json
+import os
 import shlex
-from typing import Optional, Dict
+from subprocess import Popen, PIPE
+from typing import TypedDict, cast, List
+from typing_extensions import NotRequired
 
 import requests
-from ruamel import yaml
 from requests.auth import HTTPBasicAuth
-from subprocess import Popen, PIPE
+from ruamel import yaml
 
+from .componentinfo import ComponentInfo
+from .kubectl import get_config_env
+from .ndla_settings import (
+    charts_path,
+    chart_repo_name,
+    local_environment,
+    chart_museum_url,
+    secrets_path,
+)
 from .ndla_utils import (
     confirm,
     error_message,
@@ -17,17 +27,20 @@ from .ndla_utils import (
     cd,
     fail_with_message,
 )
-from .ndla_settings import (
-    charts_path,
-    chart_repo_name,
-    local_environment,
-    chart_museum_url,
-    secrets_path,
+
+ReleaseDict = TypedDict(
+    "ReleaseDict",
+    {
+        "name": str,
+        "chart": NotRequired[str],
+        "chart_version": str,
+        "app_version": str,
+        "description": str,
+    },
 )
-from .kubectl import get_config_env
 
 
-def _generate_component_option_string(component_info):
+def _generate_component_option_string(component_info: ComponentInfo) -> str:
     if component_info.repoless_component:
         component_options = component_info.repoless_component.options_as_keys(
             component_info.environment
@@ -38,7 +51,7 @@ def _generate_component_option_string(component_info):
         return ""
 
 
-def get_branch_from_chart(chart):
+def get_branch_from_chart(chart: dict | None) -> str:
     if not chart:
         return "unknown"
 
@@ -49,17 +62,19 @@ def get_branch_from_chart(chart):
         return "master"
 
 
-def get_branch_of_component(component, version):
+def get_branch_of_component(component: str, version: str) -> str:
     charts = get_all_charts_for_component(component)
     chart = charts.get(version)
     return get_branch_from_chart(chart)
 
 
-def get_all_charts_for_component(component):
+def get_all_charts_for_component(component: str) -> dict:
     repo_info = get_required_repositories()[0]
     index_resp = requests.get(
         f"{repo_info.url}/api/charts/{component}",
-        auth=HTTPBasicAuth(repo_info.username, repo_info.password),
+        auth=HTTPBasicAuth(
+            cast(str, repo_info.username), cast(str, repo_info.password)
+        ),
     )
     if index_resp.status_code != 200:
         warning_message("Fetching helm index failed, branches will not be included...")
@@ -68,18 +83,25 @@ def get_all_charts_for_component(component):
 
 
 class HelmRepositoryInfo:
-    def __init__(self, name, url, **kwargs):
+    def __init__(
+        self,
+        name: str,
+        url: str,
+        description: str | None = None,
+        username: str | None = None,
+        password: str | None = None,
+    ):
         self.name = name
         self.url = url
-        self.username = kwargs.get("username")
-        self.password = kwargs.get("password")
-        self.description = kwargs.get("description")
+        self.username = username
+        self.password = password
+        self.description = description
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return f"{self.name} - {self.url}"
 
 
-def get_required_repositories():
+def get_required_repositories() -> list[HelmRepositoryInfo]:
     chart_museum_secret_path = os.path.join(
         secrets_path, "ndla-chartmuseum.secrets.yml"
     )
@@ -114,23 +136,25 @@ def get_required_repositories():
 
 
 class Helm:
-    def __init__(self, env, verbose=False):
+    def __init__(self, env: str, verbose: bool = False):
         self.env = env
         self.verbose = verbose
         self.add_repositories_if_missing(True)
 
-    def _execute_command(self, cmd, hide_output=True):
+    def _execute_command(
+        self, cmd: list[str], hide_output: bool = True
+    ) -> Popen[bytes]:
         out = PIPE if hide_output else None
         p = Popen(cmd, stdout=out, env=get_config_env(self.env))
         return p
 
-    def __get_repo_dict(self):
+    def __get_repo_dict(self) -> dict[str, str]:
         cmd = self.__build_command("repo list")
         p = self._execute_command(cmd)
         code = p.wait()
         if code == 1:
             return {}
-        if code != 0:
+        if code != 0 or p.stdout is None:
             raise Exception("Failed to get repositories")
 
         output = str(p.stdout.read(), "utf-8")
@@ -142,7 +166,7 @@ class Helm:
 
         return repos
 
-    def purge_release_name(self, release_name):
+    def purge_release_name(self, release_name: str) -> bool:
         cmd = self.__build_command(f"delete --purge {release_name}")
 
         p = self._execute_command(cmd, hide_output=False)
@@ -150,10 +174,13 @@ class Helm:
             return False
         return True
 
-    def get_plugin_list(self):
+    def get_plugin_list(self) -> dict[str, str]:
         cmd = self.__build_command("plugin list")
         p = self._execute_command(cmd)
         p.wait()
+
+        if p.stdout is None:
+            raise Exception("Failed to get helm plugins")
 
         output = str(p.stdout.read(), "utf-8")
         plugins = {}
@@ -164,7 +191,7 @@ class Helm:
 
         return plugins
 
-    def add_push_plugin_if_missing(self):
+    def add_push_plugin_if_missing(self) -> bool:
         required_push_plugin_version = "0.10.1"
 
         plugins = self.get_plugin_list()
@@ -197,7 +224,7 @@ class Helm:
 
         return True
 
-    def add_repositories_if_missing(self, quiet=False):
+    def add_repositories_if_missing(self, quiet: bool = False) -> None:
         if self.env == local_environment:
             return
         installed_repos = self.__get_repo_dict()
@@ -238,26 +265,32 @@ class Helm:
                 else:
                     milestone_message(f"Successfully added '{repo.name}' repository.")
 
-    def __build_command(self, args):
+    def __build_command(self, args: str) -> list[str]:
         cmd = f"helm --kube-context {self.env} {args}"
         if self.verbose:
             info_message(cmd)
         return shlex.split(cmd)
 
-    def upgrade(self, component_info, version, values=None, timeout="5m0s"):
+    def upgrade(
+        self,
+        component_info: ComponentInfo,
+        version: str,
+        values: dict | None = None,
+        timeout: str = "5m0s",
+    ) -> None:
         component_name = component_info.component_name
-        release = self.get_release(component_name)
-        if len(release) > 1:
-            releases = ", ".join(map(lambda x: x["chart"], release))
+        releases = self.get_release(component_name)
+        if len(releases) > 1:
+            release_str = ", ".join(map(lambda x: x["chart"], releases))
             raise Exception(
-                f"Found multiple releases of component {component_name}: {releases}"
+                f"Found multiple releases of component {component_name}: {release_str}"
             )
-        if len(release) == 0:
+        if len(releases) == 0:
             raise Exception(
                 f"Could not find any releases of component {component_name}"
             )
 
-        release = release[0]
+        release = releases[0]
 
         component_option_str = _generate_component_option_string(component_info)
 
@@ -281,10 +314,10 @@ class Helm:
 
     def install(
         self,
-        component_info,
+        component_info: ComponentInfo,
         version: str,
-        name: Optional[str] = None,
-        values: Optional[Dict[str, str]] = None,
+        name: str | None = None,
+        values: dict[str, str] | None = None,
         timeout: str = "5m0s",
     ) -> None:
         component_name = component_info.component_name
@@ -334,34 +367,34 @@ class Helm:
         if p.wait() != 0:
             fail_with_message(f"Failed to uninstall helm release '{release_name}'")
 
-    def push(self, chart_name):
+    def push(self, chart_name: str) -> None:
         with cd(charts_path):
             cmd = self.__build_command(f"cm-push {chart_name} {chart_repo_name}")
             p = self._execute_command(cmd, hide_output=False)
             if p.wait() != 0:
                 raise Exception("Failed to push helm chart!")
 
-    def repo_update(self, hide_output=True):
+    def repo_update(self, hide_output: bool = True) -> None:
         cmd = self.__build_command("repo update")
         p = self._execute_command(cmd, hide_output=hide_output)
         if p.wait() != 0:
             raise Exception("Failed to push helm chart!")
 
-    def component_is_deployed(self, component):
+    def component_is_deployed(self, component: str) -> bool:
         return len(self.get_release(component)) > 0
 
-    def get_release(self, component_name):
+    def get_release(self, component_name: str) -> list[dict[str, str]]:
         return [
             release
             for release in self.list()
             if component_name == release["chart"].rsplit("-", 1)[0]
         ]
 
-    def list(self):
+    def list(self) -> list[dict[str, str]]:
         cmd = self.__build_command("list -aA --output json")
         p = self._execute_command(cmd)
 
-        if p.wait() != 0:
+        if p.wait() != 0 or p.stdout is None:
             raise Exception("Failed to list helm releases")
 
         json_string = p.stdout.read() or "[]"
@@ -369,7 +402,7 @@ class Helm:
         charts.sort(key=lambda e: e["chart"])
         return charts
 
-    def list_releases(self, component_name):
+    def list_releases(self, component_name: str) -> List[ReleaseDict]:
         self.repo_update()
         cmd = self.__build_command(f"search repo {chart_repo_name}/{component_name} -l")
         p = self._execute_command(cmd)
@@ -378,30 +411,29 @@ class Helm:
             raise Exception(f"Failed to list releases for {component_name}: {cmd}")
 
         lines = outs.splitlines()[1:]
-        versions = []
-        for line in lines:
-            line = line.decode("utf-8").split("\t")
-            versions.append(
-                {
-                    "name": line[0].strip(),
-                    "chart_version": line[1].strip(),
-                    "app_version": line[2].strip(),
-                    "description": line[3].strip(),
-                }
-            )
+        versions: List[ReleaseDict] = []
+        for line_bytes in lines:
+            line = line_bytes.decode("utf-8").split("\t")
+            d: ReleaseDict = {
+                "name": line[0].strip(),
+                "chart_version": line[1].strip(),
+                "app_version": line[2].strip(),
+                "description": line[3].strip(),
+            }
+            versions.append(d)
         return versions
 
-    def get_all_latest(self):
+    def get_all_latest(self) -> dict[str, ReleaseDict]:
         self.repo_update()
         cmd = self.__build_command(f"search repo {chart_repo_name}/")
         p = self._execute_command(cmd)
-        if p.wait() != 0:
+        if p.wait() != 0 or p.stdout is None:
             raise Exception(f"Failed to list latest releases: {cmd}")
 
         lines = p.stdout.read().splitlines()[1:]
-        components = {}
-        for line in lines:
-            line = line.decode("utf-8").split("\t")
+        components: dict[str, ReleaseDict] = {}
+        for line_bytes in lines:
+            line = line_bytes.decode("utf-8").split("\t")
             component_name = line[0].split("/")[-1].strip()
             chart_version = line[1].strip()
             app_version = line[2].strip()

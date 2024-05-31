@@ -1,4 +1,5 @@
 import sys
+from argparse import ArgumentParser
 
 from .command import Command
 from .ApiClients import DraftApiClient
@@ -6,7 +7,7 @@ from .ndla_utils import warning_message, info_message
 
 
 class PublishArticlesFromFile(Command):
-    def start(self):
+    def start(self) -> None:
         env = self.args.environment
         file_path = self.args.file_path
         file = open(file_path, "r")
@@ -26,10 +27,10 @@ class PublishArticlesFromFile(Command):
         sys.exit(1)
 
     @staticmethod
-    def add_args(parser):
+    def add_args(parser: ArgumentParser) -> None:
         parser.add_argument("environment")
         parser.add_argument("file_path")
 
     @staticmethod
-    def help():
+    def help() -> str:
         return "Publish article ids in provided file"

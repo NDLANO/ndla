@@ -1,3 +1,4 @@
+import argparse
 from argparse import Namespace
 
 from requests import Response
@@ -35,7 +36,7 @@ def update_translations(
     urn: str,
     translations: list,
     update_trans_func: Callable[[str, str, str, str], Response],
-):
+) -> None:
     for translation in translations:
         if all(k in translation for k in ["name", "language"]):
             res = update_trans_func(
@@ -63,28 +64,28 @@ class CloneSubject(Command):
         self.target_subject_urn: str | None = self.args.target_subject_urn
         self.dry_run: bool = self.args.dry_run
 
-    def start(self):
+    def start(self) -> None:
         self.clone_subject()
 
-    def create_new_subject(self, name):
+    def create_new_subject(self, name: str) -> str | None:
         new_subject_response = self.tax_cli.create_node(
             {"name": name, "nodeType": "SUBJECT"}
         )
 
         if new_subject_response.status_code not in range(200, 300):
             error_message("Something went wrong when creating cloned subject...")
-            return
+            return None
 
         return get_id_from_response(new_subject_response)
 
-    def clone_subject(self):
+    def clone_subject(self) -> None:
         existing_subject = self.tax_cli.get_node_tree(self.subject_urn)
         new_subject_id = self.target_subject_urn
 
         info_message(f"Creating new subject {existing_subject.get('name')}")
         if not self.dry_run:
             if not new_subject_id:
-                new_subject_id = self.create_new_subject(existing_subject.get("name"))
+                new_subject_id = self.create_new_subject(existing_subject["name"])
             else:
                 target_sub = self.tax_cli.get_node(new_subject_id)
                 if target_sub.status_code not in range(200, 300):
@@ -102,7 +103,7 @@ class CloneSubject(Command):
                 )
 
             self.tax_cli.update_metadata(
-                "nodes", new_subject_id, existing_subject.get("metadata")
+                "nodes", new_subject_id, existing_subject.get("metadata", {})
             )
 
             translations_resp = self.tax_cli.get_translations("nodes", self.subject_urn)
@@ -121,10 +122,10 @@ class CloneSubject(Command):
             )
 
         # recursive create/update topic and resources
-        for node in existing_subject.get("nodes"):
+        for node in existing_subject.get("nodes", []):
             self._clone_node(node, new_subject_id)
 
-    def _clone_node(self, node: dict, parent_id: str | None):
+    def _clone_node(self, node: dict, parent_id: str | None) -> None:
         info_message(
             f"Cloning topic {node.get('id')} {node.get('name')} {node.get('path')}"
         )
@@ -132,7 +133,7 @@ class CloneSubject(Command):
         new_topic.pop("id", None)  # Remove id field if it exists to create a clone
         created_topic_id = None
 
-        translations_resp = self.tax_cli.get_translations("nodes", node.get("id"))
+        translations_resp = self.tax_cli.get_translations("nodes", node["id"])
         if translations_resp.status_code not in range(200, 300):
             error_message("Something went wrong when fetching topic translations...")
             return
@@ -141,15 +142,13 @@ class CloneSubject(Command):
         else:
             translations = translations_resp.json()
 
-        connection = self.tax_cli.get_node_connection(node.get("connectionId")).json()
+        connection = self.tax_cli.get_node_connection(node["connectionId"]).json()
         connection.pop("id", None)
         connection.pop("parentId", None)
         connection.pop("childId", None)
 
         if not self.dry_run:
-            new_topic["contentUri"] = self._clone_content_uri(
-                new_topic.get("contentUri")
-            )
+            new_topic["contentUri"] = self._clone_content_uri(new_topic["contentUri"])
             created_topic = self.tax_cli.create_node(new_topic)
 
             created_topic_id = get_id_from_response(created_topic)
@@ -163,7 +162,7 @@ class CloneSubject(Command):
 
             self.tax_cli.create_node_connection(connection)
             self.tax_cli.update_metadata(
-                "nodes", created_topic_id, node.get("metadata")
+                "nodes", created_topic_id, node.get("metadata", {})
             )
 
             # Migrate subtopics
@@ -173,14 +172,14 @@ class CloneSubject(Command):
             for resources in node.get("resources", []):
                 self._clone_resource(resources, created_topic_id)
 
-    def _clone_resource(self, existing_resource: dict, parent_topic_id: str):
+    def _clone_resource(self, existing_resource: dict, parent_topic_id: str) -> None:
         connection = self.tax_cli.get_node_connection(
-            existing_resource.get("connectionId")
+            existing_resource["connectionId"]
         ).json()
         connection["parentId"] = parent_topic_id
 
         translations_resp = self.tax_cli.get_translations(
-            "nodes", existing_resource.get("id")
+            "nodes", existing_resource["id"]
         )
         if translations_resp.status_code not in range(200, 300):
             error_message("Something went wrong when fetching resource translations...")
@@ -198,7 +197,7 @@ class CloneSubject(Command):
         created_resource_id = None
         if not self.dry_run:
             new_resource["contentUri"] = self._clone_content_uri(
-                new_resource.get("contentUri")
+                new_resource["contentUri"]
             )
             created_resource = self.tax_cli.create_node(new_resource)
             if created_resource.status_code not in range(200, 300):
@@ -218,7 +217,7 @@ class CloneSubject(Command):
             connection["childId"] = created_resource_id
             self.tax_cli.create_node_connection(connection)
             self.tax_cli.update_metadata(
-                "nodes", created_resource_id, existing_resource.get("metadata")
+                "nodes", created_resource_id, existing_resource.get("metadata") or {}
             )
 
         if not self.dry_run:
@@ -230,7 +229,7 @@ class CloneSubject(Command):
                     }
                 )
 
-    def _clone_content_uri(self, content_uri: str):
+    def _clone_content_uri(self, content_uri: str) -> str | None:
         try:
             _, content_type, content_id = content_uri.split(":")
         except ValueError:
@@ -253,7 +252,7 @@ class CloneSubject(Command):
             milestone_message(f"Cloned article '{content_uri}' to '{new_uri}'...")
             return new_uri
         elif content_type == "learningpath":
-            res = self.learningpath_cli.copy_with_current_title(content_id)
+            res = self.learningpath_cli.copy_with_current_title(int(content_id))
             if res.status_code not in range(200, 300):
                 error_message(
                     f"Something went wrong when cloning '{content_uri}' got {res.status_code} with '{res.text}'"
@@ -270,18 +269,18 @@ class CloneSubject(Command):
             return None
 
     @staticmethod
-    def _clean_tax_element(element: dict):
+    def _clean_tax_element(element: dict) -> dict:
         new_element = element.copy()
         new_element.pop("nodes", None)
         new_element.pop("resources", None)
         return new_element
 
     @staticmethod
-    def help():
+    def help() -> str:
         return "Clone a taxonomy subject"
 
     @staticmethod
-    def add_args(parser):
+    def add_args(parser: argparse.ArgumentParser) -> None:
         parser.description = CloneSubject.help()
         parser.add_argument("environment", help="Environment to clone subject in.")
         parser.add_argument("subject_urn", help="Taxonomy subject to clone.")

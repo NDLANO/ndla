@@ -1,4 +1,7 @@
 #!/usr/bin/python
+from typing import Callable, Any
+
+from ..s3 import S3
 
 from ..ApiClients import (
     TaxonomyApiClient,
@@ -16,7 +19,7 @@ class Sitemap:
 
     subjects: list[str] = []
 
-    def __init__(self, environment, dry_run, s3client):
+    def __init__(self, environment: str, dry_run: bool, s3client: S3):
         url_environment = environment.replace("_", "-")
         self.s3 = s3client
         self.__taxonomy = TaxonomyApiClient(url_environment)
@@ -29,15 +32,15 @@ class Sitemap:
         else:
             self.__base_url = self.base.format("{}.".format(url_environment)) + "{}"
 
-    def send_to_s3(self, filename, data):
+    def send_to_s3(self, filename: str, data: str) -> None:
         print("sending {} to s3".format(filename))
         self.s3.upload_as_file(filename, data)
 
-    def delete_old_sitemaps(self):
+    def delete_old_sitemaps(self) -> None:
         print("deleting old sitemaps")
         self.s3.delete_files("sitemap-urn")
 
-    def fetch_subjects(self):
+    def fetch_subjects(self) -> None:
         taxonomy_subjects = self.__taxonomy.get_nodes(nodeType=["SUBJECT"]).json()
         for subject in taxonomy_subjects:
             metadata = subject.get("metadata", self.__metadata)
@@ -47,7 +50,7 @@ class Sitemap:
             ):
                 self.subjects.append(subject["id"])
 
-    def fetch_programmes(self):
+    def fetch_programmes(self) -> list[str]:
         programmes = []
         taxonomy_programmes = self.__taxonomy.get_nodes(nodeType=["PROGRAMME"]).json()
         for programme in taxonomy_programmes:
@@ -56,7 +59,7 @@ class Sitemap:
                 programmes.append(programme["url"])
         return programmes
 
-    def build_sitemaps_index(self):
+    def build_sitemaps_index(self) -> None:
         root_url = self.__base_url.format("/")
         sitemap_data = self.sitemap_header
         if not self.__dry_run:
@@ -74,7 +77,7 @@ class Sitemap:
         else:
             self.send_to_s3("sitemap.xml", sitemap_data)
 
-    def populate_programme_file(self, root_url):
+    def populate_programme_file(self, root_url: str) -> str:
         programmes = self.fetch_programmes()
         filename = "sitemap-programmes.txt"
         programme_data = ""
@@ -86,7 +89,7 @@ class Sitemap:
             self.send_to_s3(filename, programme_data)
         return filename
 
-    def populate_sitemap_file(self, subject, filename):
+    def populate_sitemap_file(self, subject: str, filename: str) -> None:
         root_url = self.__base_url.format("{}")
         sitemap_data = root_url.format(subject.replace("urn:", "/") + "\n")
         topics = self.filter_missing_elements(
@@ -99,18 +102,20 @@ class Sitemap:
             self.__taxonomy.get_child_resources(subject, recursive=True).json(), subject
         )
         taxonomy = self.create_taxonomy_tree(subject, topics, resources)
-        for topic in taxonomy.get("topics"):
+        for topic in taxonomy.get("topics", []):
             sitemap_data += self.add_path_to_sitemap(root_url, topic)
         if self.__dry_run:
             print(sitemap_data)
         else:
             self.send_to_s3(filename, sitemap_data)
 
-    def filter_missing_elements(self, tax_elements, subject):
-        def article_id(a):
+    def filter_missing_elements(
+        self, tax_elements: list[dict], subject: str
+    ) -> list[dict]:
+        def article_id(a: str) -> str:
             return a.replace("urn:article:", "").replace("undefined", "0")
 
-        def learningpath_id(a):
+        def learningpath_id(a: str) -> str:
             return a.replace("urn:learningpath:", "").replace("undefined", "0")
 
         subject_path = subject.replace("urn:", "")
@@ -119,8 +124,8 @@ class Sitemap:
         learningpath_ids = []
         # get all ids
         for element in tax_elements:
-            if element.get("contentUri") is not None:
-                urn = element.get("contentUri")
+            urn = element.get("contentUri")
+            if urn is not None:
                 if urn.startswith("urn:article"):
                     article_ids.append(article_id(urn))
                 else:
@@ -137,7 +142,7 @@ class Sitemap:
 
         # pick correct path for current subject
         for element in tax_elements:
-            paths = element.get("paths")
+            paths = element.get("paths", [])
             for path in paths:
                 if path.split("/")[1] == subject_path:
                     element["path"] = path
@@ -145,10 +150,10 @@ class Sitemap:
 
         # set path to none for missing content to avoid inclusion in sitemap
         for element in tax_elements:
-            if element.get("contentUri") is None:
+            urn = element.get("contentUri")
+            if urn is None:
                 element["path"] = None
             else:
-                urn = element.get("contentUri")
                 if urn.startswith("urn:article"):
                     if int(article_id(urn)) not in found_article_ids:
                         element["path"] = None
@@ -158,7 +163,11 @@ class Sitemap:
 
         return tax_elements
 
-    def search_paginated(self, search_function, search_ids):
+    def search_paginated(
+        self,
+        search_function: Callable[[str, int, int, str], Any],
+        search_ids: list[str],
+    ) -> list:
         results = []
         if len(search_ids) > 0:
             count = len(search_ids)
@@ -171,7 +180,9 @@ class Sitemap:
                 )
         return results
 
-    def create_taxonomy_tree(self, subject, topics, resources):
+    def create_taxonomy_tree(
+        self, subject: str, topics: list[dict], resources: list[dict]
+    ) -> dict:
         taxonomy = {}
         root_topics = [topic for topic in topics if topic.get("parent") == subject]
         for topic in root_topics:
@@ -179,7 +190,9 @@ class Sitemap:
         taxonomy["topics"] = root_topics
         return taxonomy
 
-    def add_topics_to_topic(self, parent, topics, resources):
+    def add_topics_to_topic(
+        self, parent: dict, topics: list[dict], resources: list[dict]
+    ) -> None:
         child_topics = [
             topic for topic in topics if topic.get("parent") == parent.get("id")
         ]
@@ -193,15 +206,15 @@ class Sitemap:
         for topic in child_topics:
             self.add_topics_to_topic(topic, topics, resources)
 
-    def add_path_to_sitemap(self, root_url, tax_element):
+    def add_path_to_sitemap(self, root_url: str, tax_element: dict) -> str:
         url = ""
         if tax_element.get("metadata", self.__metadata).get("visible"):
             if tax_element.get("path"):
                 url += f"{root_url.format(tax_element.get('path'))}\n"
             if tax_element.get("topics"):
-                for topic in tax_element.get("topics"):
+                for topic in tax_element.get("topics", []):
                     url += self.add_path_to_sitemap(root_url, topic)
             if tax_element.get("resources"):
-                for resource in tax_element.get("resources"):
+                for resource in tax_element.get("resources", []):
                     url += self.add_path_to_sitemap(root_url, resource)
         return url

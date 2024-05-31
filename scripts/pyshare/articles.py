@@ -26,14 +26,14 @@ class Articles(Command):
         "archive": Archive,
     }
 
-    def start(self):
+    def start(self) -> None:
         chosen_command = self.available_commands.get(self.args.articlessubcommand, None)
         if chosen_command:
             c = chosen_command(self.args)
             return c.start()
 
     @staticmethod
-    def add_args(parser):
+    def add_args(parser: argparse.ArgumentParser) -> None:
         parser.description = "scripts related to searching articles"
         parser.epilog = """Examples:
             $ {prog} querysearch test 'embed[data-resource=concept]' # Search for articles containing concept embeds in test environment.
@@ -50,5 +50,5 @@ class Articles(Command):
             command.add_args(subcmd_parser)
 
     @staticmethod
-    def help():
+    def help() -> str:
         return "scripts related to searching articles"

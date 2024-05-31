@@ -1,3 +1,6 @@
+from argparse import Namespace, ArgumentParser
+from typing import cast
+
 from ..command import Command
 from ..ApiClients import ArticleApiInternClient, DraftApiInternClient
 from ..ndla_utils import warning_message, milestone_message, confirm
@@ -5,7 +8,7 @@ import json
 
 
 class UnpublishedField(Command):
-    def __init__(self, args):
+    def __init__(self, args: Namespace):
         super().__init__(args)
 
         self.env = args.environment
@@ -14,7 +17,9 @@ class UnpublishedField(Command):
         self.article_cli = ArticleApiInternClient(self.env)
         self.draft_cli = DraftApiInternClient(self.env)
 
-    def compare_dumps(self, draft, published, fields_to_compare):
+    def compare_dumps(
+        self, draft: dict, published: dict, fields_to_compare: list[str]
+    ) -> bool:
         dump_unchanged = True
 
         for field in fields_to_compare:
@@ -36,7 +41,7 @@ class UnpublishedField(Command):
                 dump_unchanged = False
         return dump_unchanged
 
-    def start(self):
+    def start(self) -> None:
         filename = self.args.filename
         if not filename:
             warning_message("No filename provided, will not save ids on finish...")
@@ -57,9 +62,8 @@ class UnpublishedField(Command):
         ids_with_mismatch = []
 
         for draft in draft_dumps:
-            res = self.compare_dumps(
-                draft, published_dumps_dict.get(draft["id"]), fields_to_compare
-            )
+            published_draft = cast(dict, published_dumps_dict.get(draft["id"]))
+            res = self.compare_dumps(draft, published_draft, fields_to_compare)
             if not res:
                 ids_with_mismatch.append(draft["id"])
 
@@ -75,7 +79,7 @@ class UnpublishedField(Command):
                 )
 
     @staticmethod
-    def add_args(parser):
+    def add_args(parser: ArgumentParser) -> None:
         parser.add_argument("environment", help="The target environment")
         parser.add_argument(
             "--field",
@@ -88,5 +92,5 @@ class UnpublishedField(Command):
         )
 
     @staticmethod
-    def help():
+    def help() -> str:
         return "Generate a list of articles with unpublished changes in the specified field."

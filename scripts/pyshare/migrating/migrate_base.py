@@ -1,5 +1,6 @@
 import abc
 import json
+from argparse import Namespace, ArgumentParser
 from pprint import pprint
 
 from ..command import Command
@@ -9,7 +10,7 @@ from ..ndla_utils import info_message, warning_message, milestone_message, error
 from ..ApiClients.ApiClientBase import InternApiClientBase
 
 
-def get_extension(fn):
+def get_extension(fn: str) -> str | None:
     splitted = fn.split(".")
     if len(splitted) < 2:
         return None
@@ -17,16 +18,19 @@ def get_extension(fn):
 
 
 class MigrateContentBase(Command):
-    from_env = None
-    to_env = None
     dump_cli: InternApiClientBase
     upload_cli: InternApiClientBase
     ids_in_file = None
 
-    def __init__(self, args, s3_bucket_name=None, local_s3=None):
+    def __init__(
+        self,
+        args: Namespace,
+        s3_bucket_name: str | None = None,
+        local_s3: str | None = None,
+    ):
         super().__init__(args)
-        self.from_env = self.args.from_environment
-        self.to_env = self.args.to_environment
+        self.from_env: str = self.args.from_environment
+        self.to_env: str = self.args.to_environment
         if s3_bucket_name and local_s3:
             self.to_s3 = (
                 ConfigMaps(self.to_env).get_common_key(s3_bucket_name) or local_s3
@@ -35,7 +39,7 @@ class MigrateContentBase(Command):
                 ConfigMaps(self.from_env).get_common_key(s3_bucket_name) or local_s3
             )
 
-    def should_include_id(self, dump):
+    def should_include_id(self, dump: dict) -> bool:
         dump_id = dump["id"]
         should_include = True
 
@@ -55,20 +59,24 @@ class MigrateContentBase(Command):
 
     @abc.abstractmethod
     def import_single_dump(
-        self, api_cli, dump, from_aws_credentials, to_aws_credentials
-    ):
+        self,
+        api_cli: InternApiClientBase,
+        dump: dict,
+        from_aws_credentials: dict,
+        to_aws_credentials: dict,
+    ) -> dict:
         raise NotImplementedError("Abstract method not implemented")
 
-    def load_mapping_file(self, file_path, name):
+    def load_mapping_file(self, file_path: str, name: str) -> dict | None:
         if not file_path:
             warning_message(
                 f"You did not specify a {name} mapping file. "
                 "If you want to run without, use '-w' flag (You probably don't)."
             )
-        else:
-            return self.get_mapping_file(file_path)
+            return None
+        return self.get_mapping_file(file_path)
 
-    def get_mapping_file(self, mapping_file_path):
+    def get_mapping_file(self, mapping_file_path: str) -> dict | None:
         try:
             with open(mapping_file_path) as fobj:
                 mapping_obj = json.load(fobj)
@@ -96,7 +104,7 @@ class MigrateContentBase(Command):
             return None
 
     @staticmethod
-    def add_args(parser):
+    def add_args(parser: ArgumentParser) -> None:
         parser.add_argument(
             "from_environment", help="Environment to migrate images from."
         )
@@ -135,7 +143,7 @@ class MigrateContentBase(Command):
             action="store_true",
         )
 
-    def import_dumps(self, dumps):
+    def import_dumps(self, dumps: list[dict]) -> list:
         # Fetching the credentials first is good so we don't need to fetch AWSCredentials for every call.
         with AWSClient(self.from_env) as from_client, AWSClient(
             self.to_env
@@ -143,7 +151,7 @@ class MigrateContentBase(Command):
             from_environment_credentials = from_client.get_credentials()
             to_environment_credentials = to_client.get_credentials()
 
-            def import_func(dump):
+            def import_func(dump: dict) -> dict:
                 return self.import_single_dump(
                     self.upload_cli,
                     dump,
@@ -157,16 +165,16 @@ class MigrateContentBase(Command):
             results = list(map(import_func, dumps))
             return results
 
-    def dump_good_file(self, id_mapping, filename):
+    def dump_good_file(self, id_mapping: list, filename: str) -> None:
         obj = {"from_env": self.from_env, "to_env": self.to_env, "results": id_mapping}
 
         with open(filename, "w") as out_file:
             json.dump(obj, out_file)
 
-        return 0
-
     @staticmethod
-    def post_domain_dump(api_cli, old_id, new_dump):
+    def post_domain_dump(
+        api_cli: InternApiClientBase, old_id: int, new_dump: dict
+    ) -> dict:
         posted = api_cli.post_dump(new_dump)
         if posted.status_code != 200:
             error_message(
@@ -185,7 +193,7 @@ class MigrateContentBase(Command):
         milestone_message(f"Successfully imported dump {old_id} -> {new_id}")
         return {"from_id": old_id, "to_id": new_id}
 
-    def start(self):
+    def start(self) -> None:
         explicit_ids = self.args.id
 
         if explicit_ids:

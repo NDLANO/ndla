@@ -2,7 +2,7 @@ from locust import HttpLocust, TaskSet, between
 import random
 import string
 import os
-from typing import TextIO
+from typing import TextIO, Any
 
 logfile: TextIO | None = None
 
@@ -15,16 +15,16 @@ else:
     frontend_domain = "https://www.api.ndla.no"
 
 
-def ranstr(strlen):
+def ranstr(strlen: int) -> str:
     letters = string.ascii_lowercase
     return "".join(random.choice(letters) for i in range(strlen))
 
 
-def index(locust):
+def index(locust: Any) -> None:
     locust.client.get(f"{frontend_domain}/", headers={"Cache-control": "no-cache"})
 
 
-def search(locust):
+def search(locust: Any) -> None:
     # q = ranstr(10)
     q = "ViErEnApeKattFraFrontend"
     locust.client.get(
@@ -33,7 +33,7 @@ def search(locust):
     )
 
 
-def searchapi(locust):
+def searchapi(locust: Any) -> None:
     q = "ViErEnApeKatt"
     locust.client.get(
         f"{api_domain}/search-api/v1/search/?query={q}",
@@ -41,21 +41,21 @@ def searchapi(locust):
     )
 
 
-def get_article(locst):
+def get_article(locst: Any) -> None:
     locst.client.get(
         f"{frontend_domain}/subjects/subject:20/topic:1:186732/topic:1:187167/topic:1:144277",
         headers={"Cache-control": "no-cache"},
     )
 
 
-def write_res_log(resp):
+def write_res_log(resp: Any) -> None:
     if logfile:
         logfile.write(
             "\n- fail: {}\n  time: {}".format(resp.status_code != 200, resp.elapsed)
         )
 
 
-def search_with_write_lapsed(locust):
+def search_with_write_lapsed(locust: Any) -> None:
     q = "ViErEnApeKatt"
     with locust.client.get(
         "/search-api/v1/search/?query={}".format(q),
@@ -65,7 +65,7 @@ def search_with_write_lapsed(locust):
         write_res_log(response)
 
 
-def image_search_with_write_lapsed(locust):
+def image_search_with_write_lapsed(locust: Any) -> None:
     q = "ViErEnApeKatt"
     with locust.client.get(
         "/image-api/v2/images/?query={}".format(q),
@@ -75,7 +75,7 @@ def image_search_with_write_lapsed(locust):
         write_res_log(response)
 
 
-def imagemeta_fetching_with_write_lapsed(locust):
+def imagemeta_fetching_with_write_lapsed(locust: Any) -> None:
     id_to_fetch = 10445
     with locust.client.get(
         f"/image-api/v2/images/{id_to_fetch}",
@@ -85,7 +85,7 @@ def imagemeta_fetching_with_write_lapsed(locust):
         write_res_log(response)
 
 
-def image_fetching_with_write_lapsed(locust):
+def image_fetching_with_write_lapsed(locust: Any) -> None:
     id_to_fetch = 10445
     with locust.client.get(
         f"/image-api/raw/id/{id_to_fetch}?width=400",
@@ -107,11 +107,11 @@ class UserBehavior(TaskSet):
         imagemeta_fetching_with_write_lapsed: 1,
     }
 
-    def on_start(self):
+    def on_start(self) -> None:
         global logfile
         logfile = open("log.yaml", "a")
 
-    def on_stop(self):
+    def on_stop(self) -> None:
         global logfile
         if logfile:
             logfile.close()

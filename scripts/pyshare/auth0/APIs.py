@@ -1,6 +1,7 @@
 import json
 import pprint
 import sys
+from typing import cast, Any
 
 from ruamel import yaml
 
@@ -11,7 +12,14 @@ from ..ndla_utils import warning_message, info_message, milestone_message, unifi
 
 
 class APIDetail:
-    def __init__(self, name, identifier, scopes, token_exp, token_exp_browser):
+    def __init__(
+        self,
+        name: str | None,
+        identifier: str | None,
+        scopes: list[dict],
+        token_exp: int | None,
+        token_exp_browser: int | None,
+    ):
         self.name = name
         self.identifier = identifier
         self.signing_alg = "RS256"
@@ -25,7 +33,7 @@ class APIDetail:
             "access_token_authz"  # Is used to add permissions in the Access Token
         )
 
-    def __str__(self):
+    def __str__(self) -> str:
         return "{}, {}, {}, {}, {}, {}, {}, {}".format(
             self.name,
             self.identifier,
@@ -45,7 +53,7 @@ class APIs:
     def __init__(self, auth0: Auth0):
         self.auth0 = auth0
 
-    def config(self, dry_run, verbose):
+    def config(self, dry_run: bool, verbose: bool) -> None:
         api_specs = self.__read_apis_from_spec(settings.auth0_config_file)
         self.__get_registered_info()
         self.kill_list = self.__create_kill_list(api_specs)
@@ -77,22 +85,22 @@ class APIs:
                 else:
                     self.__update_info_from_specification(api)
 
-    def __api_exists(self, api):
+    def __api_exists(self, api: APIDetail) -> bool:
         return self.__corresponding_registered_api(api) is not None
 
-    def __update_info_from_specification(self, api):
+    def __update_info_from_specification(self, api: APIDetail) -> None:
         registered_api = self.__corresponding_registered_api(api)
         if not registered_api:
-            registered_api = self.__create_api(api)
-        self.__update_api_from_specification(api, registered_api.get("identifier"))
+            registered_api = cast(dict, self.__create_api(api))
+        self.__update_api_from_specification(api, registered_api["identifier"])
 
-    def __create_api(self, api):
+    def __create_api(self, api: APIDetail) -> dict | None:
         milestone_message("API '{}' not found. Creating it.".format(api.name))
         self.auth0.resource_server.create(api.identifier, api.name)
         self.__get_registered_info()
         return self.__corresponding_registered_api(api)
 
-    def __update_api_from_specification(self, api, identifier):
+    def __update_api_from_specification(self, api: APIDetail, identifier: str) -> None:
         self.auth0.resource_server.update(
             identifier,
             api.name,
@@ -107,10 +115,13 @@ class APIs:
         )
         milestone_message("Updated API '{}'".format(api.name))
 
-    def __api_correct(self, api, verbose):
+    def __api_correct(self, api: APIDetail, verbose: bool) -> bool:
         if not self.__api_exists(api):
             return False
         registered_api = self.__corresponding_registered_api(api)
+
+        if not registered_api:
+            return False
 
         name_matches = registered_api.get("name") == api.name
         signing_alg_matches = registered_api.get("signing_alg") == api.signing_alg
@@ -207,7 +218,9 @@ class APIs:
                 )
         return all_match
 
-    def __print_discrepancy(self, value, specified, registered, verbose):
+    def __print_discrepancy(
+        self, value: str, specified: Any, registered: Any, verbose: bool
+    ) -> None:
         print("{} misconfigured.".format(value))
 
         if verbose > 1:
@@ -230,7 +243,7 @@ class APIs:
             sys.stdout.writelines(d)
             print()
 
-    def __corresponding_registered_api(self, api):
+    def __corresponding_registered_api(self, api: APIDetail) -> dict | None:
         registered_api = [
             reg_api
             for reg_api in self.registered_apis
@@ -241,10 +254,10 @@ class APIs:
         else:
             return registered_api[0]
 
-    def __get_registered_info(self):
+    def __get_registered_info(self) -> None:
         self.registered_apis = self.auth0.resource_server.get_all()
 
-    def __read_apis_from_spec(self, file):
+    def __read_apis_from_spec(self, file: str) -> list[APIDetail]:
         apis = []
         with open(file, "r") as stream:
             yml = yaml.safe_load(stream)
@@ -263,7 +276,7 @@ class APIs:
                 )
         return apis
 
-    def __create_kill_list(self, api_specs):
+    def __create_kill_list(self, api_specs: list[APIDetail]) -> list:
         default_apis = ["Auth0 Management API"]  # Should not be killed
         api_spec_names = [api.name for api in api_specs]
 
@@ -277,7 +290,7 @@ class APIs:
 
         return deletable_apis
 
-    def print_config(self):
+    def print_config(self) -> None:
         apis_response = self.auth0.resource_server.get_all()
         print()
         print("Apis:")

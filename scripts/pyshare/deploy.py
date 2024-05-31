@@ -11,13 +11,14 @@ import json
 import time
 import docker
 from .Kong.GenerateConfig import GenerateConfig
+from time import struct_time
 
 from .command import Command
 from base64 import b64decode
 from .ndla_boto3 import AWSClient
 from .ecr import ECR
 from . import ndla_settings as settings
-from .componentinfo import ComponentInfo, get_repoless_component
+from .componentinfo import ComponentInfo
 from .helm import Helm, get_branch_of_component
 from .ndla_utils import (
     get_all_local_components,
@@ -35,7 +36,9 @@ from .ndla_utils import (
 )
 
 
-def get_helm_chart_version(env, component_name, version_str):
+def get_helm_chart_version(
+    env: str, component_name: str, version_str: str | None
+) -> str:
     versions = []
     for version_ent in Helm(env, verbose=False).list_releases(component_name):
         if version_str in [version_ent["chart_version"], version_ent["app_version"]]:
@@ -63,7 +66,7 @@ def get_helm_chart_version(env, component_name, version_str):
     return versions[0]["chart_version"]
 
 
-def _validate_branch(component_info):
+def _validate_branch(component_info: ComponentInfo) -> None:
     branch = get_branch_of_component(component_info.component_name, component_info.tag)
     if branch != "master":
         warning_message(
@@ -73,7 +76,9 @@ def _validate_branch(component_info):
             fail_with_message("Canceled by user...")
 
 
-def _deploy_to_server(component_info, timeout, values):
+def _deploy_to_server(
+    component_info: ComponentInfo, timeout: str, values: dict[str, str]
+) -> None:
     if not environment_is_correctly_set_up():
         error_message("Environment is not correctly set up. Cant deploy")
         return
@@ -97,11 +102,6 @@ def _deploy_to_server(component_info, timeout, values):
         component_info.environment, component_info.component_name, component_info.tag
     )
 
-    repoless = get_repoless_component(component_info.component_name)
-    if repoless and repoless.pre_deploy_function:
-        info_message("Component has pre deploy function, executing...")
-        repoless.pre_deploy_function(component_info.environment)
-
     helm = Helm(component_info.environment, verbose=False)
 
     if helm.component_is_deployed(component_info.component_name):
@@ -113,7 +113,7 @@ def _deploy_to_server(component_info, timeout, values):
         send_ndla_slack_message(component_info)
 
 
-def _build_snapshot_component(component_info):
+def _build_snapshot_component(component_info: ComponentInfo) -> dict[str, str]:
     with cd(component_info.build_directory):
         subprocess.call(component_info.build_command())
 
@@ -121,7 +121,7 @@ def _build_snapshot_component(component_info):
     return {tag_key: component_info.tag}
 
 
-def _pull_docker_image(image_name, tag):
+def _pull_docker_image(image_name: str, tag: str) -> None:
     cli = docker.from_env(version="auto")
     image = "ndla/{}:{}".format(image_name, tag)
     repo_url = "{account_id}.dkr.ecr.eu-central-1.amazonaws.com/{image}".format(
@@ -148,7 +148,7 @@ def _pull_docker_image(image_name, tag):
         milestone_message("Docker image '{}' pulled successfully...".format(repo_url))
 
 
-def _fetch_and_load_component(component_info):
+def _fetch_and_load_component(component_info: ComponentInfo) -> dict[str, str]:
     if component_info.is_latest_tag():
         version = component_info.get_latest_release_key()
     else:
@@ -160,7 +160,7 @@ def _fetch_and_load_component(component_info):
     return {tag_key: version}
 
 
-def _fetch_and_load_all_components():
+def _fetch_and_load_all_components() -> dict[str, str]:
     component_tags = {}
     all_components = [
         component_name
@@ -179,7 +179,7 @@ def _fetch_and_load_all_components():
     return component_tags
 
 
-def _deploy_to_local(component_info):
+def _deploy_to_local(component_info: ComponentInfo) -> None:
     if component_info.is_full_deployment():
         env_vars = _fetch_and_load_all_components()
         run_local(
@@ -213,7 +213,7 @@ def _deploy_to_local(component_info):
                 "apply_local": False,
             },
         )
-        generator = GenerateConfig(args)
+        generator = GenerateConfig(args)  # type: ignore
         generator.start()
     run_local(
         "docker compose -f {} stop {}".format(
@@ -232,8 +232,10 @@ def _deploy_to_local(component_info):
         milestone_message("Successfully deployed {}".format(component_info))
 
 
-def send_ndla_slack_message(component_info):
-    def create_attachment(clr, timestamp, title, text, link):
+def send_ndla_slack_message(component_info: ComponentInfo) -> None:
+    def create_attachment(
+        clr: str, timestamp: struct_time, title: str, text: str, link: str
+    ) -> dict:
         return {
             "title": title,
             "title_link": link,
@@ -284,7 +286,9 @@ def send_ndla_slack_message(component_info):
         )
 
 
-def deploy(component_info, timeout="5m0s", values={}):
+def deploy(
+    component_info: ComponentInfo, timeout: str = "5m0s", values: dict[str, str] = {}
+) -> None:
     component_info.verify_for_deployment()
     milestone_message(
         "Deploying {}:{} to {}".format(
@@ -345,7 +349,7 @@ def get_timeout(timeout: Optional[str], migration: Optional[bool]) -> str:
 
 
 class Deploy(Command):
-    def start(self):
+    def start(self) -> None:
         self.args.component = (
             get_component_in_current_dir()
             if self.args.component is None
@@ -371,7 +375,7 @@ class Deploy(Command):
             deploy(component, timeout=timeout, values=extra_env_values)
 
     @staticmethod
-    def add_args(parser):
+    def add_args(parser: argparse.ArgumentParser) -> None:
         parser.description = "Deploy a component to specified environment"
         parser.epilog = """Example:
         $ {prog} <environment> <component> <tag> # Deploys component with specified tag to specified environment.
@@ -414,5 +418,5 @@ class Deploy(Command):
         )
 
     @staticmethod
-    def help():
+    def help() -> str:
         return "Deploy a component to the given environment"

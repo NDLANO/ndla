@@ -12,14 +12,14 @@ available_commands = {
 
 
 class Kong(Command):
-    def start(self):
+    def start(self) -> None:
         chosen_command = available_commands[self.args.subcommand]
         if chosen_command(self.args):
             c = chosen_command(self.args)
             return c.start()
 
     @staticmethod
-    def add_args(parser):
+    def add_args(parser: argparse.ArgumentParser) -> None:
         parser.description = "Script performing migration related tasks. From old aws environments to k8s environments."
         parser.epilog = """Examples: 
             $ '{prog} generate_config test' to create kong config for test environment
@@ -41,5 +41,5 @@ class Kong(Command):
             commandclass.add_args(subcommandparser)
 
     @staticmethod
-    def help():
+    def help() -> str:
         return "Perform Kong declerative config related tasks"

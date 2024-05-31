@@ -1,6 +1,7 @@
 #!/usr/bin/env python
 
 import random
+from argparse import ArgumentParser
 
 from .command import Command
 from . import ndla_settings as settings
@@ -9,7 +10,7 @@ from .ndla_utils import get_selection
 
 
 class Melody(Command):
-    def start(self):
+    def start(self) -> None:
         if self.args.environment == settings.local_environment:
             print("Only for remote servers. Use docker ps to get local servers.")
             return
@@ -30,7 +31,7 @@ class Melody(Command):
         remote_port = 5000 if "taxonomy" in self.args.service_name else 80
 
         tunnel_process = cli.port_forward(
-            local_port, pods[selection].get("name"), remote_port
+            local_port, pods[selection].get("name", ""), remote_port
         )
         print(
             "Open browser at address http://{}:{}/monitoring to view javamelody data.".format(
@@ -44,7 +45,7 @@ class Melody(Command):
             print("Closed tunnel...")
 
     @staticmethod
-    def add_args(parser):
+    def add_args(parser: ArgumentParser) -> None:
         parser.add_argument("environment", help="the target environment")
         parser.add_argument("-s", "--service-name", help="which service to ssh into")
         parser.add_argument(
@@ -55,5 +56,5 @@ class Melody(Command):
         )
 
     @staticmethod
-    def help():
+    def help() -> str:
         return "show javamelody information for an instance in a specified environment"

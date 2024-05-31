@@ -1,3 +1,5 @@
+import argparse
+
 from ..command import Command
 from .. import ndla_settings as settings
 from ..ndla_boto3 import AWSClient
@@ -13,10 +15,10 @@ _s3_temp_file = os.path.join(tempfile.gettempdir(), "ndla-tmp-s3buckets.json")
 
 class MigrateS3Command(Command):
     @staticmethod
-    def help():
+    def help() -> str:
         return "Moves content of from one s3 bucket to another"
 
-    def start(self):
+    def start(self) -> None:
         bs = self.get_all_buckets()
 
         if self.args.from_bucket not in bs or self.args.to_bucket not in bs:
@@ -37,7 +39,7 @@ class MigrateS3Command(Command):
         proc.wait()
 
     @staticmethod
-    def add_args(parser):
+    def add_args(parser: argparse.ArgumentParser) -> None:
         parser.description = MigrateS3Command.help()
         parser.add_argument("from_bucket", help="Bucket to migrate from.")
         parser.add_argument("to_bucket", help="Bucket to migrate to.")
@@ -59,8 +61,8 @@ class MigrateS3Command(Command):
         )
 
     @staticmethod
-    def get_all_buckets():
-        def __get_buckets_from_temp_cache():
+    def get_all_buckets() -> list | dict:
+        def __get_buckets_from_temp_cache() -> dict | None:
             try:
                 with open(_s3_temp_file, "r") as tf:
                     cached = json.load(tf)

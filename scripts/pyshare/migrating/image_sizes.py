@@ -1,7 +1,8 @@
 import json
 import urllib.parse
 from multiprocessing.pool import ThreadPool
-from typing import Tuple
+from typing import Tuple, Any
+from argparse import Namespace, ArgumentParser
 
 from PIL import Image, UnidentifiedImageError
 from botocore.exceptions import ClientError
@@ -14,27 +15,27 @@ from ..Terraform import TerraformOutput
 from ..forward import forward_to_db
 from ..ndla_utils import error_message, warning_message
 from ..s3 import S3
-from ..ssh_utils import DbTunnel
+from ..ssh_utils import DbTunnel, PortForward
 
 
 class MigrateImageSizes(Command):
     env: str
     s3_client = None
 
-    def __init__(self, args):
+    def __init__(self, args: Namespace):
         super().__init__(args)
 
         self.env = self.args.environment
-        self.s3_bucket = None
+        self.s3_bucket = self.__get_s3_bucket()
 
-    def get_tunnel(self):
+    def get_tunnel(self) -> PortForward | None:
         if self.env == settings.local_environment:
-            return
+            return None
 
         return forward_to_db(self.env, "image-api", False, None, 0)
 
     @staticmethod
-    def __get_db_secrets(component, env) -> DBSecret | None:
+    def __get_db_secrets(component: str, env: str) -> DBSecret | None:
         if env == settings.local_environment:
             return DBSecret(
                 schema=component.replace("-", "_"),
@@ -55,7 +56,9 @@ class MigrateImageSizes(Command):
 
         return urllib.parse.unquote(image_url)
 
-    def add_image_size(self, schema: str, cur, con, row, size: Tuple[int, int]):
+    def add_image_size(
+        self, schema: str, cur: Any, con: Any, row: Tuple, size: Tuple[int, int]
+    ) -> None:
         image_id = row[0]
         new_document = row[1]
         new_document["imageDimensions"] = {"width": size[0], "height": size[1]}
@@ -67,7 +70,7 @@ class MigrateImageSizes(Command):
 
         con.commit()
 
-    def handle_image(self, schema: str, cur, con, row):
+    def handle_image(self, schema: str, cur: Any, con: Any, row: Tuple) -> None:
         image_id = row[0]
         image_key = self.build_image_key(row[1]["imageUrl"])
         skip_image = True
@@ -116,7 +119,7 @@ class MigrateImageSizes(Command):
             f"SELECT id, metadata from {schema}.imagemetadata where metadata is not NULL ORDER BY id;"
         )
 
-        def func(r):
+        def func(r: Tuple) -> None:
             self.handle_image(schema, update_cursor, con, r)
 
         p = ThreadPool(20)
@@ -129,8 +132,6 @@ class MigrateImageSizes(Command):
         return tf_out.get("image-api-s3-bucket-name")
 
     def start(self) -> None:
-        self.s3_bucket = self.__get_s3_bucket()
-
         db_secrets = self.__get_db_secrets("image-api", self.env)
         if db_secrets:
             with DbTunnel(self.env, "image-api", db_secrets) as tunnel:
@@ -144,10 +145,10 @@ class MigrateImageSizes(Command):
                 )
 
     @staticmethod
-    def help():
+    def help() -> str:
         return "Adds image dimensions to database metadata based on what exists in S3"
 
     @staticmethod
-    def add_args(parser):
+    def add_args(parser: ArgumentParser) -> None:
         parser.add_argument("environment", help="Environment to reprocess")
         parser.description = MigrateImageSizes.help()

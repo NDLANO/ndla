@@ -9,14 +9,14 @@ from .env_commands.vars import Vars
 class Env(Command):
     available_commands = {"vars": Vars, "kubeconfig": KubeConfig}
 
-    def start(self):
+    def start(self) -> None:
         chosen_command = self.available_commands.get(self.args.subcommand)
         if chosen_command:
             c = chosen_command(self.args)
             return c.start()
 
     @staticmethod
-    def add_args(parser):
+    def add_args(parser: argparse.ArgumentParser) -> None:
         examples = [
             x.example(parser.prog + " " + k) for k, x in Env.available_commands.items()
         ]
@@ -37,5 +37,5 @@ class Env(Command):
             command.add_args(subcmd_parser)
 
     @staticmethod
-    def help():
+    def help() -> str:
         return "Get environment variables for component"

@@ -1,5 +1,8 @@
 import json
 import pprint
+from typing import Any, cast
+
+from .Auth0 import Auth0
 from ruamel import yaml
 import sys
 
@@ -10,46 +13,46 @@ from ..ndla_utils import warning_message, info_message, milestone_message, unifi
 
 
 class ClientGrant:
-    def __init__(self, grant_api, scope, id_=None):
+    def __init__(self, grant_api: str, scope: list, id_: str | None = None):
         self.grant_api = grant_api
         self.scope = scope or []
         self.id = id_
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return "(grant api: '{}', scope: '{}')".format(
             self.grant_api, list(map(str, set(self.scope)))
         )
 
-    def __str__(self):
+    def __str__(self) -> str:
         return self.__repr__()
 
-    def __eq__(self, other):
+    def __eq__(self, other: Any) -> bool:
         return (
             isinstance(other, ClientGrant)
             and self.grant_api == other.grant_api
             and set(self.scope) == set(other.scope)
         )
 
-    def __hash__(self):
+    def __hash__(self) -> Any:
         return hash(self.__repr__())
 
 
 class ClientDetail:
     def __init__(
         self,
-        client_name,
-        description,
-        app_type,
-        token_endpoint_auth_method,
-        jwt_lifetime_seconds,
-        jwt_alg,
-        callbacks,
-        allowed_logout_urls,
-        allowed_cors_origins,
-        grant_types,
-        grants,
-        allowed_web_origins,
-        addons,
+        client_name: str,
+        description: str,
+        app_type: str,
+        token_endpoint_auth_method: str,
+        jwt_lifetime_seconds: int,
+        jwt_alg: str,
+        callbacks: list,
+        allowed_logout_urls: list,
+        allowed_cors_origins: list,
+        grant_types: list,
+        grants: list | set,
+        allowed_web_origins: list,
+        addons: dict,
     ):
         self.name = client_name
         self.description = description
@@ -65,7 +68,7 @@ class ClientDetail:
         self.allowed_web_origins = allowed_web_origins or []
         self.addons = addons or {}
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return "{}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}".format(
             self.name,
             self.description,
@@ -90,12 +93,12 @@ class Clients:
     registered_clients: list = []
     registered_client_grants: list = []
 
-    def __init__(self, environment, auth0, management_audience):
+    def __init__(self, environment: str, auth0: Auth0, management_audience: str):
         self.auth0 = auth0
         self.env = environment
         self.management_audience = management_audience
 
-    def config(self, dry_run, verbose):
+    def config(self, dry_run: bool, verbose: bool) -> None:
         self.__read_clients_from_spec(settings.auth0_config_file)
         self.__validate_client_names()
         self.__get_registered_info()
@@ -146,30 +149,30 @@ class Clients:
                 else:
                     self.__update_info_from_specification(client)
 
-    def __client_exists(self, client):
+    def __client_exists(self, client: ClientDetail) -> bool:
         if not self.__corresponding_registered_client(client):
             return False
         else:
             return True
 
-    def __update_info_from_specification(self, client):
+    def __update_info_from_specification(self, client: ClientDetail) -> None:
         registered_client = self.__corresponding_registered_client(client)
         if not registered_client:
             registered_client = self.__create_client(client)
-        self.__update_client_from_specification(
-            client, registered_client.get("client_id")
-        )
+        self.__update_client_from_specification(client, registered_client["client_id"])
         self.__update_client_grant_from_specification(
-            client, registered_client.get("client_id")
+            client, registered_client["client_id"]
         )
 
-    def __create_client(self, client):
+    def __create_client(self, client: ClientDetail) -> dict:
         milestone_message("Client '{}' not found. Creating it.".format(client.name))
         self.auth0.clients.create(client.name)
         self.__get_registered_info()
-        return self.__corresponding_registered_client(client)
+        return cast(dict, self.__corresponding_registered_client(client))
 
-    def __update_client_from_specification(self, client, client_id):
+    def __update_client_from_specification(
+        self, client: ClientDetail, client_id: str
+    ) -> None:
         self.auth0.clients.update(
             client_id,
             client.jwt_lifetime_seconds,
@@ -186,7 +189,9 @@ class Clients:
         )
         milestone_message("Updated client '{}'".format(client.name))
 
-    def __update_client_grant_from_specification(self, client, client_id):
+    def __update_client_grant_from_specification(
+        self, client: ClientDetail, client_id: str
+    ) -> None:
         registered_client_grants = self.__corresponding_registered_client_grants(
             client_id
         )
@@ -199,19 +204,19 @@ class Clients:
             )
         milestone_message("(Re)created client grant for '{}'".format(client.name))
 
-    def __client_correct(self, client, verbose):
-        if not self.__client_exists(client):
-            return False
+    def __client_correct(self, client: ClientDetail, verbose: bool) -> bool:
         registered_client = self.__corresponding_registered_client(client)
+        if not registered_client:
+            return False
 
         app_type_matches = registered_client.get("app_type") == client.app_type
         description_matches = registered_client.get("description") == client.description
         jwt_lifetime_matches = (
-            registered_client.get("jwt_configuration").get("lifetime_in_seconds")
+            registered_client.get("jwt_configuration", {}).get("lifetime_in_seconds")
             == client.jwt_lifetime_seconds
         )
         jwt_alg_matches = (
-            registered_client.get("jwt_configuration").get("alg") == client.jwt_alg
+            registered_client.get("jwt_configuration", {}).get("alg") == client.jwt_alg
         )
         callbacks_matches = set(registered_client.get("callbacks", [])) == set(
             client.callbacks
@@ -234,7 +239,7 @@ class Clients:
         )
 
         registered_client_grants = self.__corresponding_registered_client_grants(
-            registered_client.get("client_id")
+            registered_client["client_id"]
         )
         client_grant_matches = registered_client_grants == client.grants
 
@@ -274,7 +279,7 @@ class Clients:
                     client.name,
                     "Jwt_lifetime_seconds",
                     client.jwt_lifetime_seconds,
-                    registered_client.get("jwt_configuration").get(
+                    registered_client.get("jwt_configuration", {}).get(
                         "lifetime_in_seconds"
                     ),
                     verbose,
@@ -284,7 +289,7 @@ class Clients:
                     client.name,
                     "Jwt_alg",
                     client.jwt_alg,
-                    registered_client.get("jwt_configuration").get("alg"),
+                    registered_client.get("jwt_configuration", {}).get("alg"),
                     verbose,
                 )
             if not callbacks_matches:
@@ -346,7 +351,14 @@ class Clients:
 
         return all_match
 
-    def __print_discrepancy(self, client_name, value, specified, registered, verbose):
+    def __print_discrepancy(
+        self,
+        client_name: str,
+        value: str,
+        specified: Any,
+        registered: Any,
+        verbose: int,
+    ) -> None:
         print("{} misconfigured.".format(value))
 
         if verbose > 1:
@@ -369,7 +381,7 @@ class Clients:
             sys.stdout.writelines(d)
             print()
 
-    def __corresponding_registered_client(self, client):
+    def __corresponding_registered_client(self, client: ClientDetail) -> dict | None:
         registered_client = [
             reg_client
             for reg_client in self.registered_clients
@@ -380,7 +392,9 @@ class Clients:
         else:
             return registered_client[0]
 
-    def __corresponding_registered_client_grants(self, client_id):
+    def __corresponding_registered_client_grants(
+        self, client_id: str
+    ) -> set[ClientGrant]:
         registered_grants = set()
         for grant in self.registered_client_grants:
             if grant.get("client_id") != client_id:
@@ -390,11 +404,11 @@ class Clients:
             )
         return registered_grants
 
-    def __get_registered_info(self):
+    def __get_registered_info(self) -> None:
         self.registered_clients = self.auth0.clients.get_all()
         self.registered_client_grants = self.auth0.client_grants.get_all()
 
-    def __read_clients_from_spec(self, file):
+    def __read_clients_from_spec(self, file: str) -> None:
         with open(file, "r") as stream:
             yml = yaml.safe_load(stream)
             if yml and yml["clients"]:
@@ -449,7 +463,7 @@ class Clients:
                         )
                     )
 
-    def __validate_client_names(self):
+    def __validate_client_names(self) -> None:
         for client in self.client_details:
             if " " in client.name:
                 raise Exception(
@@ -458,7 +472,7 @@ class Clients:
                     )
                 )
 
-    def __create_kill_list_clients(self):
+    def __create_kill_list_clients(self) -> list:
         default_clients = ["All Applications", "Default App"]  # Should not be killed
         client_spec_names = [client.name for client in self.client_details]
 
@@ -473,7 +487,7 @@ class Clients:
 
         return deletable_clients
 
-    def __create_kill_list_client_grant(self):
+    def __create_kill_list_client_grant(self) -> list:
         deletable_client_grant = []
         client_ids = [
             reg_client.get("client_id") for reg_client in self.registered_clients
@@ -494,7 +508,7 @@ class Clients:
                 deletable_client_grant.append(client_grant)
         return deletable_client_grant
 
-    def print_config(self):
+    def print_config(self) -> None:
         clients_response = self.auth0.clients.get_all()
         print("Clients:")
         print(json.dumps(clients_response))

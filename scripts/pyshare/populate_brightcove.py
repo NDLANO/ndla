@@ -27,7 +27,7 @@ languages = {
 }
 
 
-def _upload_file_to_s3_bucket(s3, directory, file_name):
+def _upload_file_to_s3_bucket(s3: S3, directory: str, file_name: str) -> bool:
     """
     :param s3: s3 client
     :param directory: path to directory containing the file
@@ -49,7 +49,7 @@ def _upload_file_to_s3_bucket(s3, directory, file_name):
     return True
 
 
-def _all_registered_files_for_video(s3, file_name):
+def _all_registered_files_for_video(s3: S3, file_name: str) -> list[str]:
     """
     :param s3: s3 client
     :param file_name: file to filter bucket with
@@ -62,12 +62,12 @@ def _all_registered_files_for_video(s3, file_name):
         for file in files:
             registered_files.append(file.get("Key"))
     except ClientError:
-        # Dafaults to provided file
+        # Defaults to provided file
         registered_files.append(f"{videotext_prefix}/{file_name}")
     return registered_files
 
 
-def _get_and_upload_files_from_dir(s3, path):
+def _get_and_upload_files_from_dir(s3: S3, path: str) -> list[str]:
     """
     :param s3: s3 client
     :param path: path to directory containing the text files
@@ -92,7 +92,7 @@ def _get_and_upload_files_from_dir(s3, path):
     return list(set(uploaded_files))
 
 
-def _patch_brightcove(video_id, text_tracks):
+def _patch_brightcove(video_id: str, text_tracks: list) -> None:
     """
     :param video_id: for brightcove video
     :param text_tracks: list of text tracks
@@ -108,7 +108,7 @@ def _patch_brightcove(video_id, text_tracks):
         )
 
 
-def _create_and_patch_text_tracks(files):
+def _create_and_patch_text_tracks(files: list[str]) -> None:
     """
     :param files: list of video text files sorted by ids and language prioritized by global list languages
     """
@@ -137,7 +137,7 @@ def _create_and_patch_text_tracks(files):
 
 
 class PopulateBrightcove(Command):
-    def start(self):
+    def start(self) -> None:
         with AWSClient(production_environment) as awsclient:
             environment_credentials = awsclient.get_credentials()
             with S3(
@@ -158,7 +158,7 @@ class PopulateBrightcove(Command):
                 _create_and_patch_text_tracks(file_names)
 
     @staticmethod
-    def add_args(parser):
+    def add_args(parser: argparse.ArgumentParser) -> None:
         parser.description = "Update brightcove videos with text files"
         parser.epilog = """Example:
         $ {prog} <path> # Uploads text files from local directory to {bucket}/{prefix} and populates the relevant videos
@@ -174,5 +174,5 @@ class PopulateBrightcove(Command):
         )
 
     @staticmethod
-    def help():
+    def help() -> str:
         return "Update brightcove videos with text files"

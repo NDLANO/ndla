@@ -8,14 +8,14 @@ from .concepts.migrate import MigrateConcepts
 class Concepts(Command):
     available_commands = {"migrate": MigrateConcepts}
 
-    def start(self):
+    def start(self) -> None:
         chosen_command = self.available_commands.get(self.args.subcommand, None)
         if chosen_command:
             c = chosen_command(self.args)
             return c.start()
 
     @staticmethod
-    def add_args(parser):
+    def add_args(parser: argparse.ArgumentParser) -> None:
         parser.description = "Script performing concept related tasks."
         parser.epilog = """Examples:
     $ {prog} migrate test -f # Forcefully call migrate concepts endpoint
@@ -31,5 +31,5 @@ class Concepts(Command):
             commandclass.add_args(subcommandparser)
 
     @staticmethod
-    def help():
+    def help() -> str:
         return "Migrate concepts command"

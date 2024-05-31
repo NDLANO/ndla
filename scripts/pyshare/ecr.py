@@ -11,7 +11,7 @@ class ECR(object):
         self.env_name: str = env_name
         self.region = "eu-central-1"
 
-    def get_repositories(self):
+    def get_repositories(self) -> list:
         with AWSClient(self.env_name, self.region) as client:
             paginator = client.ecr.get_paginator("describe_repositories")
             repos = []
@@ -19,7 +19,7 @@ class ECR(object):
                 repos.extend(page["repositories"])
             return repos
 
-    def get_images(self, repo):
+    def get_images(self, repo: str) -> list:
         with AWSClient(self.env_name, self.region) as client:
             image_details = []
             paginator = client.ecr.get_paginator("describe_images")
@@ -27,7 +27,7 @@ class ECR(object):
                 image_details.extend(page["imageDetails"])
             return image_details
 
-    def create_repository(self, name):
+    def create_repository(self, name: str) -> dict:
         policy_document = {
             "Version": "2008-10-17",
             "Statement": [
@@ -58,7 +58,7 @@ class ECR(object):
             )
             return repo
 
-    def get_login_token(self):
+    def get_login_token(self) -> dict:
         with AWSClient(self.env_name, self.region) as client:
             account_id = aws_accounts[self.env_name]
             registry_ids = [str(account_id)]

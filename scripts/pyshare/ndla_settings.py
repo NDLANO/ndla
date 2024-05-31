@@ -18,7 +18,7 @@ runtime_env = os.environ.get("NDLA_ENVIRONMENT", "local")
 encrypted_version_path = os.path.join(ndla_deploy_path, ".decrypted_version")
 
 
-def __should_attempt_skip_decrypt():
+def __should_attempt_skip_decrypt() -> bool:
     if not os.path.exists(encrypted_version_path):
         return False
     if os.environ.get("NDLA_ALWAYS_DECRYPT") == "true":
@@ -27,7 +27,7 @@ def __should_attempt_skip_decrypt():
     return True
 
 
-def __decrypt_encrypted_files():
+def __decrypt_encrypted_files() -> None:
     """Decrypt all files encrypted with blackbox"""
     if os.environ.get("NDLA_DISABLE_DECRYPT") == "true":
         return
@@ -192,15 +192,15 @@ blacklisted_deployments = {"example-env": ["example-api"]}
 custom_components = ["postgres", "redis"]
 
 
-def ndla_frontend_host(env):
+def ndla_frontend_host(env: str) -> str:
     return "ndla.no" if env == "prod" else "{}.ndla.no".format(env)
 
 
-def static_s3_bucket():
+def static_s3_bucket() -> str:
     return "statisk.ndla.no"
 
 
-def import_client_creds(env):
+def import_client_creds(env: str) -> tuple[str, str]:
     if env == "prod":
         return (
             os.environ["PROD_IMPORT_CLIENT_ID"],
@@ -218,11 +218,12 @@ def import_client_creds(env):
         )
 
 
-def ___setup_logging():
+def ___setup_logging() -> logging.Logger | None:
     if runtime_env != "local":
         logging.basicConfig(level=logging.INFO)
         logger = logging.getLogger(__name__)
         return logger
+    return None
 
 
 logger = ___setup_logging()

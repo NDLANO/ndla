@@ -1,6 +1,7 @@
 #!/usr/bin/env python
 
 import sys
+from argparse import ArgumentParser
 
 from .benchmarks import ImageScaling, ArticleSearch, Locust
 from .command import Command
@@ -13,7 +14,7 @@ class Benchmark(Command):
         "locust": Locust,
     }
 
-    def start(self):
+    def start(self) -> None:
         if self.args.task not in self.tasks:
             print(
                 (
@@ -36,7 +37,7 @@ class Benchmark(Command):
         task.start()
 
     @staticmethod
-    def add_args(parser):
+    def add_args(parser: ArgumentParser) -> None:
         parser.description = "Benchmark ndla services"
         parser.add_argument(
             "task",
@@ -64,5 +65,5 @@ class Benchmark(Command):
         )
 
     @staticmethod
-    def help():
+    def help() -> str:
         return "Benchmarking commands"

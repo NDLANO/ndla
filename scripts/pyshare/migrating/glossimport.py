@@ -1,3 +1,4 @@
+import argparse
 import csv
 
 from ..command import Command
@@ -52,7 +53,9 @@ def convert_word_class(ordklasse: str) -> str:
     return wordclass_mapping[ordklasse]
 
 
-def import_gloss(env, gloss_dict, language, gloss_filename):
+def import_gloss(
+    env: str, gloss_dict: dict[str, dict], language: str, gloss_filename: str
+) -> None:
     concept_api = ConceptApiClient(env)
     draft_api = DraftApiClient(env)
 
@@ -177,7 +180,9 @@ def import_gloss(env, gloss_dict, language, gloss_filename):
     milestone_message(f"Created article with id {inserted_id}")
 
 
-def parse_csv_list(examples_csv_file, gloss_csv_file, language):
+def parse_csv_list(
+    examples_csv_file: str, gloss_csv_file: str, language: str
+) -> dict | None:
     with open(gloss_csv_file) as glfile, open(examples_csv_file) as exfile:
         (glosses, examples) = csv.reader(glfile), csv.reader(exfile)
 
@@ -198,7 +203,7 @@ def parse_csv_list(examples_csv_file, gloss_csv_file, language):
 
         milestone_message("CSV headers ok, moving on...")
 
-        gloss_dict = {}
+        gloss_dict: dict = {}
         for gloss in glosses:
             name = gloss[0]
             if not name:
@@ -306,26 +311,25 @@ def parse_csv_list(examples_csv_file, gloss_csv_file, language):
 
 
 class GlossImport(Command):
-    env = None
-    dry_run = False
+    def __init__(self, args: argparse.Namespace):
+        super().__init__(args)
+        self.env: str = self.args.environment
+        self.dry_run: bool = self.args.dry_run
 
-    def start(self):
-        self.env = self.args.environment
-        self.dry_run = self.args.dry_run
-
+    def start(self) -> None:
         gloss_csv_file = self.args.gloss_file
         examples_csv_file = self.args.example_file
         language = self.args.language
 
         gloss_dict = parse_csv_list(examples_csv_file, gloss_csv_file, language)
-        import_gloss(self.env, gloss_dict, language, gloss_csv_file)
+        import_gloss(self.env, gloss_dict or {}, language, gloss_csv_file)
 
     @staticmethod
-    def help():
+    def help() -> str:
         return "Import a set of glossary concepts :^)"
 
     @staticmethod
-    def add_args(parser):
+    def add_args(parser: argparse.ArgumentParser) -> None:
         parser.description = GlossImport.help()
         parser.add_argument(
             "environment", help="Environment to import gloss spreadsheets to."

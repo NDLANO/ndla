@@ -1,3 +1,4 @@
+import argparse
 from ..command import Command
 from .db_util import (
     _get_component_db_secrets,
@@ -17,17 +18,17 @@ from ..ssh_utils import DbTunnel
 
 class DbLockCommand(Command):
     @staticmethod
-    def help():
+    def help() -> str:
         return "Locks databases for components in specified environment"
 
     env: str
     db_secrets: dict[str, DBSecret] = {}
 
-    def __init__(self, args):
+    def __init__(self, args: argparse.Namespace):
         super().__init__(args)
         self.env = self.args.environment
 
-    def start(self):
+    def start(self) -> None:
         if self.env == settings.local_environment:
             fail_with_message(
                 "Locking database for local environment is not supported..."
@@ -90,7 +91,6 @@ class DbLockCommand(Command):
                             db_secrets.master_password,
                             db_secrets.api_username,
                         )
-        return 0
 
     def __get_db_secrets(self, components: list[str]) -> dict[str, DBSecret]:
         d: dict[str, DBSecret] = {}
@@ -101,7 +101,7 @@ class DbLockCommand(Command):
         return d
 
     @staticmethod
-    def add_args(parser):
+    def add_args(parser: argparse.ArgumentParser) -> None:
         parser.description = DbLockCommand.help()
         parser.add_argument("environment", help="Environment to lock the database in.")
         parser.add_argument(

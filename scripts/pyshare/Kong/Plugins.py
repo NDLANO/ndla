@@ -8,7 +8,7 @@ class PluginManager:
         self.plugins_data: KongConfig = data
         self.uuids: dict = uuids
 
-    def generate_plugins(self):
+    def generate_plugins(self) -> str:
         all_plugins = []
         if self.env != "local":
             plugin_data = self.plugins_data.routes
@@ -28,7 +28,7 @@ class PluginManager:
         }
         all_plugins.append(prometheus_plugin)
         structured_services = {"plugins": all_plugins}
-        return yaml.dump(structured_services, default_flow_style=False)
+        return str(yaml.dump(structured_services, default_flow_style=False))
 
 
 class Plugin:
@@ -38,11 +38,12 @@ class Plugin:
         self.uuids: dict = uuids
         self.response_cache = self.info.response_caching
 
-    def _generate_plugin_config(self):
+    def _generate_plugin_config(self) -> dict | None:
         if self.info.response_caching or self.info.response_caching == "long":
             return self._generate_request_transformer(self.info)
+        return None
 
-    def _generate_request_transformer(self, data: KongRouteConfig):
+    def _generate_request_transformer(self, data: KongRouteConfig) -> dict:
         upstream_url = "upstream-url:" + self._get_upstream_url()
         return {
             "consumer": "anonymous-access",
@@ -56,7 +57,7 @@ class Plugin:
             "route": self.uuids.get(f"{self.name}_{data.type}"),
         }
 
-    def _get_upstream_url(self):
+    def _get_upstream_url(self) -> str:
         if self.name == "github":
             return "https://api.github.com"
         elif self.name == "grep":

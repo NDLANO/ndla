@@ -24,7 +24,9 @@ from ...ndla_utils import (
 )
 
 
-def get_version_from_environment(helm_cli, component_info):
+def get_version_from_environment(
+    helm_cli: Helm, component_info: ComponentInfo
+) -> ComponentInfo:
     release = helm_cli.get_release(component_info.component_name)
     try:
         found_version = release[0]["app_version"]
@@ -144,14 +146,14 @@ def _index(
             helm_cli.uninstall(release_name)
 
 
-def _get_available_components():
+def _get_available_components() -> list[str]:
     local_environment_dir = environment_state_path(settings.local_environment)
     with open(
         path.join(local_environment_dir, settings.local_docker_config_file)
     ) as stream:
         yamlcontent = yaml.safe_load(stream)
 
-    def component_depends_on(component_name, dependency_component):
+    def component_depends_on(component_name: str, dependency_component: str) -> bool:
         component_config = yamlcontent["services"][component_name]
         return (
             "links" in component_config
@@ -168,7 +170,7 @@ def _get_available_components():
 class BuildIndex(Command):
     delete = False
 
-    def start(self):
+    def start(self) -> None:
         if self.args.num_shards and self.args.num_shards.isnumeric():
             num_shards = int(self.args.num_shards)
         else:
@@ -184,7 +186,7 @@ class BuildIndex(Command):
             )
 
     @staticmethod
-    def add_args(parser):
+    def add_args(parser: argparse.ArgumentParser) -> None:
         parser.description = (
             "Index all resources of a component for the given environment."
         )
@@ -211,5 +213,5 @@ class BuildIndex(Command):
         parser.add_argument("--num-shards", help="number of shards :^)")
 
     @staticmethod
-    def help():
+    def help() -> str:
         return "Index all resources of a component for the given environment."

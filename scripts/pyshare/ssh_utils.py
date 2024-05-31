@@ -1,12 +1,14 @@
 import json
-import signal
 import traceback
 import random
 import os
 import socket
 from subprocess import Popen
+
 import tabulate
 from time import sleep, time
+
+from typing_extensions import Self
 
 from .migrating.db_util import DBSecret
 from .ndla_boto3 import AWSClient
@@ -14,13 +16,17 @@ import datetime
 from .kubectl import Kubectl, Pods
 from .ndla_utils import random_string
 from . import ndla_settings as settings
+from typing import TypedDict, Tuple, Any
 
 tabulate.PRESERVE_WHITESPACE = True
 _serverlist_file = "/tmp/ndlaservers"
 
 
-def get_running_ec2_instances(env):
-    servers = []
+InstanceDict = TypedDict("InstanceDict", {"name": str, "instance": Any})
+
+
+def get_running_ec2_instances(env: str) -> list[InstanceDict]:
+    servers: list[InstanceDict] = []
     with AWSClient(env, "eu-west-1") as client:
         instances = client.ec2_resource.instances.filter(
             Filters=[{"Name": "instance-state-name", "Values": ["running"]}]
@@ -43,35 +49,51 @@ def get_running_ec2_instances(env):
         return servers
 
 
-def format_server_list(servers):
+def format_server_list(servers: list) -> str:
     headers = ["#"] + list(servers[0].keys())
     rows = [[num] + list(server.values()) for num, server in enumerate(servers)]
     return tabulate.tabulate(rows, headers, tablefmt="plain")
 
 
-def get_servers_uncached(env):
-    def _store_local(servers, env):
+ServerDict = TypedDict(
+    "ServerDict",
+    {
+        "name": str,
+        "public_ip": str,
+        "private_ip": str,
+        "instance_id": str,
+        "ami": str,
+        "uptime": str,
+    },
+)
+
+
+def get_servers_uncached(env: str) -> list[ServerDict]:
+    def _store_local(servers: list[ServerDict], env: str) -> None:
         obj = json.dumps({"updated": int(time()), "servers": servers}, indent=4)
 
         with open("%s.%s" % (_serverlist_file, env), "w") as f:
             f.write(obj)
 
-    servers = []
+    servers: list[ServerDict] = []
     for server in get_running_ec2_instances(env):
 
-        def xstr(s):
+        def xstr(s: str | None) -> str:
             return s or ""
 
         instance = server["instance"]
 
-        def timedelta_to_days_hours_minutes(td):
+        def timedelta_to_days_hours_minutes(
+            td: datetime.timedelta,
+        ) -> Tuple[int, int, int, int]:
             return td.days, td.seconds // 3600, (td.seconds // 60) % 60, td.seconds % 60
 
+        time_delta = datetime.datetime.utcnow() - instance.launch_time
         up_days, up_hours, up_minutes, up_seconds = timedelta_to_days_hours_minutes(
-            datetime.datetime.utcnow() - instance.launch_time
+            time_delta
         )
 
-        entry = {
+        entry: ServerDict = {
             "name": server["name"].split(".")[1],
             "public_ip": xstr(instance.public_ip_address),
             "private_ip": instance.private_ip_address,
@@ -88,8 +110,8 @@ def get_servers_uncached(env):
     return servers
 
 
-def get_servers(env, force_update):
-    def _get_local(env):
+def get_servers(env: str, force_update: bool) -> list[ServerDict]:
+    def _get_local(env: str) -> Any | None:
         filename = "%s.%s" % (_serverlist_file, env)
 
         if not os.path.isfile(filename):
@@ -113,8 +135,8 @@ def get_servers(env, force_update):
 
 
 def build_ssh_into_component_server_command(
-    jumpserver_ip, target_host_private_ip, extra_arguments=None
-):
+    jumpserver_ip: str, target_host_private_ip: str, extra_arguments: Any = None
+) -> Any:
     return (
         ["ssh", "-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/null"]
         + (extra_arguments or [])
@@ -128,152 +150,15 @@ def build_ssh_into_component_server_command(
     )
 
 
-def find_jumpserver(servers, remove_from_list=True):
+def find_jumpserver(
+    servers: list[ServerDict], remove_from_list: bool = True
+) -> ServerDict | None:
     index = [i for i, x in enumerate(servers) if "jumpserver" in x["name"]]
     if not index:
         return None
     if remove_from_list:
         return servers.pop(index[0])
     return servers[index[0]]
-
-
-class NDLASSHMultiTunnel:
-    def __init__(self, env, service_name, tunnels, server_number=0, force_update=True):
-        """Takes a list of dictionaries in following with the following fields to open multi port tunnel
-        {
-            'local_bind_port': 1234,
-            'remote_bind_address': 'data-article-api.ndla-local',
-            'remote_bind_port': 5432
-        }
-        """
-
-        self.service_name = service_name
-        all_servers = get_servers(env, force_update)
-        jumpserver = find_jumpserver(all_servers)
-        servers = [x for x in all_servers if service_name.lower() in x["name"].lower()]
-        options = []
-        self.tunnels = []
-
-        if len(servers) < 1 or not jumpserver:
-            raise Exception(
-                "Missing servers for component %s (found %d) or jumpserver (found %d)"
-                % (service_name, len(servers), len(jumpserver))
-            )
-
-        for tunnel_setting in tunnels:
-            self.process = None
-            self.local_bind_address = "localhost"
-            self.local_bind_port = tunnel_setting.get(
-                "local_bind_port"
-            ) or random.randint(20000, 40000)
-            self.remote_bind_address = tunnel_setting.get("remote_bind_address")
-            self.remote_bind_port = tunnel_setting.get("remote_bind_port")
-
-            ssh_forwarding_option = [
-                "-L",
-                "%s:%d:%s:%d"
-                % (
-                    self.local_bind_address,
-                    self.local_bind_port,
-                    self.remote_bind_address,
-                    self.remote_bind_port,
-                ),
-            ]
-            options.extend(ssh_forwarding_option)
-            self.tunnels.append(
-                {
-                    "local_bind_address": self.local_bind_address,
-                    "local_bind_port": self.local_bind_port,
-                    "remote_bind_address": self.remote_bind_address,
-                    "remote_bind_port": self.remote_bind_port,
-                }
-            )
-
-        self.ssh_command = build_ssh_into_component_server_command(
-            jumpserver["public_ip"],
-            servers[server_number]["private_ip"],
-            ["-N"] + options,
-        )
-
-    def __wait_for_socket_to_open(self):
-        retry = 0
-        retry_limit = 20
-        for retry in range(1, retry_limit + 1):
-            results = []
-
-            for tunnel in self.tunnels:
-                sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-                result = sock.connect_ex(
-                    (tunnel.get("local_bind_address"), tunnel.get("local_bind_port"))
-                )
-                sock.close()
-                results.append(result)
-
-            if len([x for x in results if x != 0]) == 0:
-                return True
-
-            sleep(0.3)
-
-        raise Exception(
-            "Socket for {tunnel} could not be connected to after {retries} retries...".format(
-                tunnel=self, retries=retry
-            )
-        )
-
-    def __str__(self):
-        string_rep = "Service '{service}' =>".format(service=self.service_name)
-        for tunnel in self.tunnels:
-            string_rep += "\n\t Remote: {rem_host}:{rem_port} -> Local: {loc_host}:{loc_port}".format(
-                rem_host=tunnel.get("remote_bind_address"),
-                rem_port=tunnel.get("remote_bind_port"),
-                loc_host=tunnel.get("local_bind_address"),
-                loc_port=tunnel.get("local_bind_port"),
-            )
-        return string_rep
-
-    def start(self):
-        self.process = Popen(
-            self.ssh_command, stdout=open(os.devnull, "w"), stderr=open(os.devnull, "w")
-        )
-        self.__wait_for_socket_to_open()
-        return self
-
-    def finish(self):
-        if self.process:
-            os.kill(self.process.pid, signal.SIGINT)
-
-    def __enter__(self):
-        return self.start()
-
-    def __exit__(self, exc_type, exc_value, traceback):
-        self.finish()
-
-    def __del__(self):
-        if getattr(self, "proc", None):
-            self.finish()
-
-
-class NDLASSHTunnel(NDLASSHMultiTunnel):
-    def __init__(
-        self,
-        env,
-        service_name,
-        remote_bind_address,
-        remote_bind_port,
-        local_bind_port=None,
-        server_number=0,
-        force_update=True,
-    ):
-        tunnels = [
-            {
-                "remote_bind_address": remote_bind_address,
-                "remote_bind_port": remote_bind_port,
-                "local_bind_port": local_bind_port,
-            }
-        ]
-        NDLASSHMultiTunnel.__init__(
-            self, env, service_name, tunnels, server_number, force_update
-        )
 
 
 class PortForward:
@@ -294,7 +179,7 @@ class PortForward:
         self.retry_counter = 0
         self.retry_limit = 20
 
-        self.p = None
+        self.p: Popen | None = None
 
         pod_name = "port-forward-{}".format(random_string(5).lower())
         command = "socat TCP-LISTEN:{proxy_port},fork TCP:{rmt_host}:{rmt_port}".format(
@@ -304,10 +189,10 @@ class PortForward:
         )
         self.pod_name = Kubectl(self.env).run(pod_name, "alpine/socat", command)
 
-    def __enter__(self):
+    def __enter__(self) -> Self:
         return self.start()
 
-    def start(self):
+    def start(self) -> Self:
         self.p = Pods(self.env).port_forward(
             self.local_bind_port, self.pod_name, self.pod_port
         )
@@ -315,23 +200,23 @@ class PortForward:
             sleep(0.3)
         return self
 
-    def close(self):
+    def close(self) -> None:
         if self.p:
             self.p.kill()
-        Pods(self.env).delete(self.pod_name)
+        Pods(self.env).delete_pod(self.pod_name)
 
-    def __exit__(self, exc_type, exc_val, exc_tb):
+    def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> None:
         if exc_type and exc_val and exc_tb:
             traceback.print_tb(exc_tb)
             print(exc_val)
 
         self.close()
 
-    def __check_socket_open(self):
+    def __check_socket_open(self) -> bool:
         if self.retry_counter > self.retry_limit:
             if self.p:
                 self.p.kill()
-            Pods(self.env).delete(self.pod_name)
+            Pods(self.env).delete_pod(self.pod_name)
             raise Exception(
                 f"Too many retries to open connection to '{self.pod_name}'..."
             )
@@ -344,6 +229,11 @@ class PortForward:
         return result == 0
 
 
+class FakeDbTunnel:
+    local_bind_address = "localhost"
+    local_bind_port = 5432
+
+
 class DbTunnel:
     """Opens a tunnel to database of component"""
 
@@ -353,13 +243,8 @@ class DbTunnel:
         self.db_secrets = db_secrets
         self.tunnel: PortForward | None = None
 
-    def __enter__(self):
+    def __enter__(self) -> FakeDbTunnel | PortForward:
         if self.environment == settings.local_environment:
-
-            class FakeDbTunnel:
-                local_bind_address = "localhost"
-                local_bind_port = 5432
-
             return FakeDbTunnel()
         else:
             self.tunnel = PortForward(
@@ -367,6 +252,6 @@ class DbTunnel:
             )
             return self.tunnel.__enter__()
 
-    def __exit__(self, exc_type, exc_val, exc_tb):
+    def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> None:
         if self.tunnel:
             self.tunnel.__exit__(exc_type, exc_val, exc_tb)

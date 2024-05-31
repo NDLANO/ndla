@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import argparse
 import time
 import kubernetes  # type: ignore[import]
 
@@ -16,14 +17,21 @@ from termcolor import colored
 
 
 class EC2Instance:
-    def __init__(self, instance_id, instance_type, dns_name, tags, state):
+    def __init__(
+        self,
+        instance_id: str,
+        instance_type: str,
+        dns_name: str,
+        tags: dict[str, str],
+        state: str,
+    ):
         self.instance_id = instance_id
         self.instance_type = instance_type
         self.dns_name = dns_name
         self.tags = tags
         self.state = state
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return "\tInstanceID: {}\n\tInstanceType: {}\n\tEnvironment: {}\n\tState: {}\n\tDNSName/NodeID: {}\n\tAutoscalingGroup: {}".format(
             self.instance_id,
             self.instance_type,
@@ -36,13 +44,16 @@ class EC2Instance:
 
 class ReplaceK8sNodes(Command):
     node_names: dict = {}
-    env = None
+
+    def __init__(self, args: argparse.Namespace):
+        super().__init__(args)
+        self.env = self.args.environment
 
     @staticmethod
-    def help():
+    def help() -> str:
         return "This command loops through nodes in a k8s cluster and cordons, drains, then deletes them. Useful for upgrading workers."
 
-    def parse_instances(self, res):
+    def parse_instances(self, res: dict) -> list[EC2Instance]:
         instances = []
         for reservation in res["Reservations"]:
             for instance in reservation["Instances"]:
@@ -58,20 +69,20 @@ class ReplaceK8sNodes(Command):
         return instances
 
     @staticmethod
-    def filter_instance(instance, env, node_names):
+    def filter_instance(instance: EC2Instance, env: str, node_names: dict) -> bool:
         correct_env = env == instance.tags.get("Environment")
         is_running = instance.state == "running"
         exists_in_cluster = instance.dns_name in node_names
 
         return correct_env and is_running and exists_in_cluster
 
-    def terminate_aws_instance(self, aws_cli, instance):
+    def terminate_aws_instance(self, aws_cli: AWSClient, instance: EC2Instance) -> None:
         info_message(
             "Terminating EC2 Instance with id: '{}'".format(instance.instance_id)
         )
         aws_cli.ec2.terminate_instances(InstanceIds=[instance.instance_id])
 
-    def attempt_delete(self, cli, node_name):
+    def attempt_delete(self, cli: Nodes, node_name: str) -> None:
         info_message("Attempting delete, Ctrl-C to cancel...")
         try:
             delete_success = cli.delete_node(node_name)
@@ -84,7 +95,7 @@ class ReplaceK8sNodes(Command):
             if not confirm("Continue?", default=False):
                 fail_with_message("Canceled by user...")
 
-    def attempt_drain(self, cli, node_name):
+    def attempt_drain(self, cli: Nodes, node_name: str) -> None:
         info_message("Attempting drain, Ctrl-C to cancel...")
         try:
             drain_success = cli.drain_node(node_name)
@@ -179,7 +190,14 @@ class ReplaceK8sNodes(Command):
         is_keep_version = self.args.keep_version in version
         return not is_keep_version
 
-    def drain_and_terminate_instance(self, instance, awscli, nodecli, env, node_names):
+    def drain_and_terminate_instance(
+        self,
+        instance: EC2Instance,
+        awscli: AWSClient,
+        nodecli: Nodes,
+        env: str,
+        node_names: dict,
+    ) -> None:
         if (
             instance.state == "running"
             and instance.tags.get("Environment", "Unknown") == env
@@ -219,9 +237,7 @@ class ReplaceK8sNodes(Command):
             else:
                 milestone_message(f"Skipping: \n{instance}")
 
-    def start(self):
-        self.env = self.args.environment
-
+    def start(self) -> None:
         kubernetes.config.load_kube_config(context=self.env)
 
         nodecli = Nodes(self.env, verbose=True)
@@ -246,7 +262,7 @@ class ReplaceK8sNodes(Command):
                 )
 
     @staticmethod
-    def add_args(parser):
+    def add_args(parser: argparse.ArgumentParser) -> None:
         parser.description = ReplaceK8sNodes.help()
         parser.add_argument("environment", help="Environment to remove nodes in.")
         parser.add_argument(

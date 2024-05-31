@@ -1,28 +1,32 @@
+import argparse
 import urllib.parse
+from typing import cast
 
 from .migrate_base import MigrateContentBase, get_extension
+from ..ApiClients.ApiClientBase import InternApiClientBase
 from ..ApiClients.ImageApiInternClient import ImageApiInternClient
 from ..ndla_utils import error_message
 from ..s3 import S3
 
 
 class MigrateImages(MigrateContentBase):
-    from_env = None
-    to_env = None
-
-    def __init__(self, args):
+    def __init__(self, args: argparse.Namespace):
         super().__init__(args, "IMAGE_FILE_S3_BUCKET", "local.images.ndla")
         self.dump_cli = ImageApiInternClient(self.from_env)
         self.upload_cli = ImageApiInternClient(self.to_env)
 
     @staticmethod
-    def help():
+    def help() -> str:
         return "Migrate images between environments"
 
     def import_single_dump(
-        self, api_cli, dump, from_aws_credentials, to_aws_credentials
-    ):
-        old_id = dump.get("id")
+        self,
+        api_cli: InternApiClientBase,
+        dump: dict,
+        from_aws_credentials: dict,
+        to_aws_credentials: dict,
+    ) -> dict:
+        old_id = int(dump["id"])
 
         try:
             from_cli = S3(
@@ -38,8 +42,8 @@ class MigrateImages(MigrateContentBase):
                     image_url = urllib.parse.unquote(dump_url)
                     filename = image_url[1:] if image_url.startswith("/") else image_url
                     downloaded = from_s3_cli.download_fileobj(filename)
-                    downloaded_content_type = from_s3_cli.get_object_meta(filename).get(
-                        "ContentType"
+                    downloaded_content_type = cast(
+                        str, from_s3_cli.get_object_meta(filename).get("ContentType")
                     )
 
                     ext = get_extension(filename)
@@ -61,6 +65,6 @@ class MigrateImages(MigrateContentBase):
             }
 
     @staticmethod
-    def add_args(parser):
+    def add_args(parser: argparse.ArgumentParser) -> None:
         MigrateContentBase.add_args(parser)
         parser.description = MigrateImages.help()

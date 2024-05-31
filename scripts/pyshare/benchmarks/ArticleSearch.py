@@ -7,20 +7,20 @@ import random
 import datetime
 from queue import Queue
 import json
-from requests import Session
+from requests import Session, Response
 from requests.adapters import HTTPAdapter
 import sys
 import os
 import uuid
 
 
-def search_article_api(cli):
+def search_article_api(cli: ArticleApiClient) -> Response:
     query = uuid.uuid4().hex.upper()[0:6]
     return cli.search_articles(query=query, page=random.randint(1, 100), page_size=100)
 
 
 class ArticleSearch:
-    def __init__(self, settings):
+    def __init__(self, settings: dict):
         self.env = settings["env"]
         self.rps = settings["requests_per_second"]
         self.verbose = settings["verbose"]
@@ -41,7 +41,7 @@ class ArticleSearch:
         self.cli.set_session(requests_session)
         self.results_to_log: Queue = Queue()
 
-    def __update_rps(self):
+    def __update_rps(self) -> None:
         new_rps = None
         if os.path.exists("./rps"):
             try:
@@ -53,25 +53,25 @@ class ArticleSearch:
                     "Current rps setting: {}".format(self.rps)
                 )
 
-    def __print_request(self, res):
+    def __print_request(self, res: Response) -> None:
         if res.status_code in range(200, 300):
-            code = colored(res.status_code, "green")
+            code = colored(str(res.status_code), "green")
             self.rs_bar.update(1)
         elif res.status_code in range(300, 500):
-            code = colored(res.status_code, "yellow")
+            code = colored(str(res.status_code), "yellow")
             self.rs_bar.update(1)
         else:
-            code = colored(res.status_code, "red")
+            code = colored(str(res.status_code), "red")
             self.rf_bar.update(1)
 
         url_and_code = "{} -> {} ".format(res.url, code)
-        out = url_and_code + res.text[:20].encode("utf-8")
+        out = url_and_code + str(res.text[:20].encode("utf-8"))
 
         if res.status_code not in list(range(200, 300)) or self.verbose:
             tqdm.write(out)
             self.results_to_log.put({"code": res.status_code, "body": res.text})
 
-    def start(self):
+    def start(self) -> None:
         p = Pool(processes=100)
         tqdm.write(
             "Sending infinite requests at {} requests per second, press Ctrl-C (^C) to quit.".format(

@@ -11,7 +11,7 @@ from .Roles import Roles
 
 
 class ActionDetail:
-    def __init__(self, action, file, env):
+    def __init__(self, action: dict, file: str, env: str):
         config_directory = os.path.dirname(file)
         script_path = os.path.join(config_directory, action["script_path"])
 
@@ -19,7 +19,7 @@ class ActionDetail:
         self.name = action.get("name")
         self.runtime = action.get("runtime")
         self.dependencies = action.get("dependencies", [])
-        self.supported_triggers = action.get("supported_triggers")
+        self.supported_triggers: list = action.get("supported_triggers", [])
         self.secrets = action.get("secrets", [])
         self.script_override_roles = action.get("script_override_roles", False)
 
@@ -35,7 +35,7 @@ class ActionDetail:
                 for name, values in self.management_secrets.items():
                     self.secrets.append({"name": name, "value": values})
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return "{}, {}, {}, {}, {}".format(
             self.name,
             self.runtime,
@@ -55,7 +55,7 @@ class Actions:
         self.env = env
         self.auth0 = auth0
 
-    def config(self, dry_run):
+    def config(self, dry_run: bool) -> None:
         self.registered_actions = self.auth0.actions.get_actions()
         self.action_specs = self.read_actions_from_spec(settings.auth0_config_file)
         self.kill_list = self.get_actions_to_delete(
@@ -69,7 +69,9 @@ class Actions:
         self.__delete_actions_not_in_config(self.kill_list, dry_run)
         self.__initialize_actions(self.action_specs, dry_run)
 
-    def get_actions_to_delete(self, registered_actions, action_specs):
+    def get_actions_to_delete(
+        self, registered_actions: list, action_specs: list
+    ) -> list:
         action_spec_names = [action.name for action in action_specs]
         return [
             action
@@ -77,7 +79,7 @@ class Actions:
             if action.get("name") not in action_spec_names
         ]
 
-    def get_actions_to_keep(self, registered_actions, action_specs):
+    def get_actions_to_keep(self, registered_actions: list, action_specs: list) -> list:
         action_spec_names = [action.name for action in action_specs]
         registered_actions_names = [
             action["name"]
@@ -88,7 +90,7 @@ class Actions:
             action for action in action_specs if action.name in registered_actions_names
         ]
 
-    def __unbound_actions(self, dry_run):
+    def __unbound_actions(self, dry_run: bool) -> None:
         if dry_run:
             info_message(
                 f"--- Dry run, keeping actions: {[action.name for action in self.keep_list]} ---"
@@ -102,7 +104,7 @@ class Actions:
             # updated we have to unbound that action, delete it and create it again with the new trigger value.
             self.unbound_actions_with_updated_trigger()
 
-    def unbound_actions_with_updated_trigger(self):
+    def unbound_actions_with_updated_trigger(self) -> None:
         for local_action in self.action_specs:
             auth0_action = next(
                 filter(
@@ -128,7 +130,9 @@ class Actions:
                     self.auth0.actions.update_trigger_bindings(trigger, [])
                 self.kill_list.append(auth0_action)
 
-    def __delete_actions_not_in_config(self, actions_to_delete, dry_run):
+    def __delete_actions_not_in_config(
+        self, actions_to_delete: list, dry_run: bool
+    ) -> None:
         if dry_run:
             info_message(
                 f"--- Dry run, actions to delete: {[a.get('name') for a in actions_to_delete]} ---"
@@ -138,15 +142,20 @@ class Actions:
                 self.auth0.actions.delete(action.get("id"))
         self.registered_actions = self.auth0.actions.get_actions()
 
-    def __initialize_actions(self, action_specs, dry_run):
+    def __initialize_actions(
+        self, action_specs: list[ActionDetail], dry_run: bool
+    ) -> None:
         self.replace_info_in_script(dry_run)
         action_ids = self.create_or_update_actions(action_specs, dry_run)
         self.deploy_actions(action_ids, dry_run)
         self.update_trigger_bindings(action_specs, dry_run)
 
-    def create_or_update_actions(self, action_specs, dry_run):
+    def create_or_update_actions(
+        self, action_specs: list[ActionDetail], dry_run: bool
+    ) -> list:
         if dry_run:
             info_message("--- Dry run, creating or updating actions ---")
+            return []
         else:
             action_ids = []
             registered_actions = self.registered_actions["actions"]
@@ -169,7 +178,9 @@ class Actions:
             self.registered_actions = self.auth0.actions.get_actions()
             return action_ids
 
-    def convert_action_spec_to_auth0_trigger_binding_template(self, action_specs):
+    def convert_action_spec_to_auth0_trigger_binding_template(
+        self, action_specs: list[ActionDetail]
+    ) -> dict[str, list]:
         bindings: dict[str, list] = {}
         if action_specs:
             for action_spec in action_specs:
@@ -187,7 +198,9 @@ class Actions:
 
         return bindings
 
-    def update_trigger_bindings(self, actions_spec, dry_run):
+    def update_trigger_bindings(
+        self, actions_spec: list[ActionDetail], dry_run: bool
+    ) -> None:
         bindings = self.convert_action_spec_to_auth0_trigger_binding_template(
             actions_spec
         )
@@ -206,7 +219,7 @@ class Actions:
                 if payload is not None:
                     self.auth0.actions.update_trigger_bindings(trigger_id, payload)
 
-    def deploy_actions(self, action_ids, dry_run):
+    def deploy_actions(self, action_ids: list, dry_run: bool) -> None:
         if dry_run:
             info_message("--- Dry run, deploying actions ---")
         else:
@@ -215,7 +228,7 @@ class Actions:
             for action_id in action_ids:
                 self.auth0.actions.deploy(action_id)
 
-    def wait_for_status_transition(self):
+    def wait_for_status_transition(self) -> None:
         ready_actions_count = 0
         allowed_statuses = ["built", "deployed"]
         actions_data = self.auth0.actions.get_actions()
@@ -227,7 +240,7 @@ class Actions:
                 if action["status"] in allowed_statuses:
                     ready_actions_count += 1
 
-    def replace_info_in_script(self, dry_run):
+    def replace_info_in_script(self, dry_run: bool) -> None:
         actions = [
             action for action in self.action_specs if action.script_override_roles
         ]
@@ -271,7 +284,9 @@ class Actions:
                     ",\n    ".join(user_list),
                 )
 
-    def __get_user_roles_with_permissions(self, spec_roles, auth0_roles):
+    def __get_user_roles_with_permissions(
+        self, spec_roles: list, auth0_roles: list
+    ) -> list:
         role_list = []
         for role in spec_roles:
             _role = next(filter(lambda r: r["name"] == role.name, auth0_roles), None)
@@ -293,7 +308,7 @@ class Actions:
                     actions_spec.append(ActionDetail(action, file, self.env))
         return actions_spec
 
-    def print_config(self):
+    def print_config(self) -> None:
         all_actions = self.auth0.actions.get_actions()
         print()
         print("Actions:")

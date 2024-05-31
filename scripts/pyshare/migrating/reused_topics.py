@@ -1,5 +1,9 @@
+import argparse
 import datetime
 from argparse import Namespace
+from typing import Any, Callable
+
+from typing_extensions import Self
 
 from ..ApiClients.DraftApiClient import DraftApiClient
 from ..ApiClients.TaxonomyClient import TaxonomyApiClient
@@ -12,7 +16,9 @@ class ReusedTopicLogging:
     enable_logging = None
     env = None
 
-    def log(self, msg, print_function=info_message):
+    def log(
+        self, msg: Any, print_function: Callable[[Any], None] = info_message
+    ) -> None:
         print_function(msg)
         if self.enable_logging:
             try:
@@ -20,12 +26,12 @@ class ReusedTopicLogging:
             except (IOError, AttributeError):
                 error_message("Could not write to logfile.")
 
-    def __init__(self, env, filename, enable_logging):
+    def __init__(self, env: str, filename: str, enable_logging: bool):
         self.filename = filename
         self.enable_logging = enable_logging
         self.env = env
 
-    def __enter__(self):
+    def __enter__(self) -> Self:
         if self.enable_logging:
             log_filename = (
                 self.filename
@@ -35,20 +41,20 @@ class ReusedTopicLogging:
             self.logfile = open(log_filename, "w")
         return self
 
-    def __exit__(self, exc_type, exc_val, exc_tb):
+    def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> None:
         if self.logfile:
             self.logfile.close()
 
 
 class ReusedTopicArticles(Command):
     @staticmethod
-    def help():
+    def help() -> str:
         return "Copy all articles and update taxonomy for all articles that are shared among taxonomy-topics."
 
-    def get_reused_articles(self):
+    def get_reused_articles(self) -> dict[str, list]:
         topics_by_contenturi: dict[str, list] = {}
 
-        for topic in self.taxonomy_client.get_nodes(nodeType=["TOPIC"]):
+        for topic in self.taxonomy_client.get_nodes(nodeType=["TOPIC"]).json():
             content_uri = topic.get("contentUri")
             if content_uri:
                 topics_by_contenturi[content_uri] = topics_by_contenturi.get(
@@ -62,13 +68,13 @@ class ReusedTopicArticles(Command):
         }
         return articles_used_multiple_places
 
-    def handle_article(self, article_urn, topics):
+    def handle_article(self, article_urn: str, topics: list) -> None:
         article_id = article_urn.split(":")[-1]
 
         for idx, topic in enumerate(topics):
             if idx != 0:  # Skip first topic since that can keep original.
                 if not self.args.dry_run:
-                    copied_article_id = self.clone_and_publish_article(article_id)
+                    copied_article_id = self.clone_and_publish_article(int(article_id))
                     if not copied_article_id:
                         self.logger.log(
                             f"Could not clone '{article_urn}' to use for '{topic.get('id')}'",
@@ -109,14 +115,14 @@ class ReusedTopicArticles(Command):
                         milestone_message,
                     )
 
-    def clone_and_publish_article(self, article_id):
+    def clone_and_publish_article(self, article_id: int) -> int | None:
         cloned_res = self.draft_client.copy_article(article_id)
         if cloned_res.status_code not in range(200, 300):
             self.logger.log(
                 f"Got status: '{cloned_res.status_code}' and body '{cloned_res.text}' when cloning article {article_id}.",
                 error_message,
             )
-            return
+            return None
 
         copied_article_id = cloned_res.json().get("id")
 
@@ -126,7 +132,7 @@ class ReusedTopicArticles(Command):
                 f"Got status: '{published_res.status_code}' and body '{published_res.text}' when publishing cloned article '{copied_article_id}' (Originally '{article_id}').",
                 error_message,
             )
-            return
+            return None
 
         return copied_article_id
 
@@ -136,17 +142,16 @@ class ReusedTopicArticles(Command):
         self.taxonomy_client = TaxonomyApiClient(self.env)
         self.draft_client = DraftApiClient(self.env)
 
-    def start(self):
+    def start(self) -> None:
         with ReusedTopicLogging(
             self.env, self.args.file, not self.args.no_file
         ) as self.logger:
             reused_articles = self.get_reused_articles()
             for article_urn, topics in reused_articles.items():
                 self.handle_article(article_urn, topics)
-        return 0
 
     @staticmethod
-    def add_args(parser):
+    def add_args(parser: argparse.ArgumentParser) -> None:
         parser.description = ReusedTopicArticles.help()
         parser.add_argument(
             "environment",

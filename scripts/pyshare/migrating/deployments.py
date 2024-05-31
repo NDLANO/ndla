@@ -1,5 +1,8 @@
+from typing import cast
+
 import tabulate
 from termcolor import colored
+from argparse import Namespace, ArgumentParser
 
 from ..command import Command
 from ..componentinfo import ComponentInfo
@@ -10,13 +13,18 @@ from ..ndla_utils import milestone_message, info_message, confirm
 
 class MigrateDeployments(Command):
     @staticmethod
-    def help():
+    def help() -> str:
         return "Migrate deployed versions from one environment to another."
 
-    from_env = None
-    to_env = None
+    def __init__(self, args: Namespace):
+        super().__init__(args)
 
-    def generate_version_table(self, from_deployments, to_deployments):
+        self.from_env = self.args.from_environment
+        self.to_env = self.args.to_environment
+
+    def generate_version_table(
+        self, from_deployments: dict, to_deployments: dict
+    ) -> str:
         unavailable = {
             k: v for k, v in to_deployments.items() if k not in from_deployments
         }
@@ -67,14 +75,13 @@ class MigrateDeployments(Command):
         tabs = tabulate.tabulate(rows, headers, tablefmt="plain")
         return tabs
 
-    def start(self):
-        self.from_env = self.args.from_environment
-        self.to_env = self.args.to_environment
-
+    def start(self) -> None:
         components_to_migrate = self.args.component
 
         if not self.from_env or self.from_env == "latest":
-            all_from_deployments = Helm(self.to_env).get_all_latest()
+            all_from_deployments = cast(
+                dict[str, dict[str, str]], Helm(self.to_env).get_all_latest()
+            )
             from_deployments = {
                 name: chart
                 for name, chart in all_from_deployments.items()
@@ -138,10 +145,10 @@ class MigrateDeployments(Command):
 
             milestone_message("Deployments finished!")
 
-        return 0
+        return
 
     @staticmethod
-    def add_args(parser):
+    def add_args(parser: ArgumentParser) -> None:
         parser.description = MigrateDeployments.help()
         parser.add_argument(
             "from_environment",

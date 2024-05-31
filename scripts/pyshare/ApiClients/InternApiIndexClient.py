@@ -1,11 +1,13 @@
+from requests import Response
+
 from .ApiClientBase import InternApiClientBase
 
 
 class InternApiIndexClient(InternApiClientBase):
-    def __init__(self, env, component_name, local_bind_port):
+    def __init__(self, env: str, component_name: str, local_bind_port: int):
         InternApiClientBase.__init__(self, env, component_name, 80, local_bind_port)
 
-    def index(self, delete=False, num_shards=None):
+    def index(self, delete: bool = False, num_shards: int | None = None) -> Response:
         if num_shards:
             params = {"numShards": num_shards}
         else:

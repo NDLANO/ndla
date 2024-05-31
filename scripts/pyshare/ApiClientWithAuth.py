@@ -1,19 +1,24 @@
+from typing import Any
+from urllib.request import Request
+
 import requests
 import datetime as dt
-import http.cookiejar
+from http.cookiejar import CookiePolicy, Cookie
+
+from requests import Response, Session
 
 
-class CookieBlocker(http.cookiejar.CookiePolicy):
-    def return_ok(self, cookie, request):
+class CookieBlocker(CookiePolicy):
+    def return_ok(self, cookie: Cookie, request: Request) -> bool:
         return False
 
-    def set_ok(self, cookie, request):
+    def set_ok(self, cookie: Cookie, request: Request) -> bool:
         return False
 
-    def domain_return_ok(self, domain, request):
+    def domain_return_ok(self, domain: str, request: Request) -> bool:
         return False
 
-    def path_return_ok(self, path, request):
+    def path_return_ok(self, path: str, request: Request) -> bool:
         return False
 
     netscape = True
@@ -24,7 +29,14 @@ class CookieBlocker(http.cookiejar.CookiePolicy):
 class ApiClientWithAuth(object):
     base_url = None
 
-    def __init__(self, auth0_base_url, client_id, client_secret, audience, base_url):
+    def __init__(
+        self,
+        auth0_base_url: str,
+        client_id: str,
+        client_secret: str,
+        audience: str,
+        base_url: str,
+    ):
         self.auth0_base_url = auth0_base_url
         self.client_id = client_id
         self.client_secret = client_secret
@@ -35,10 +47,10 @@ class ApiClientWithAuth(object):
 
         self.refresh_access_token()
 
-    def set_session(self, session):
+    def set_session(self, session: Session) -> None:
         self.session = session
 
-    def refresh_access_token(self):
+    def refresh_access_token(self) -> None:
         token_response = self.session.post(
             "{base_url}/oauth/token".format(base_url=self.auth0_base_url),
             json={
@@ -63,7 +75,7 @@ class ApiClientWithAuth(object):
             "expires_after": token_response.json()["expires_in"],
         }
 
-    def access_token(self):
+    def access_token(self) -> str:
         seconds_left = (
             self.__access_token["expiration_date"] - dt.datetime.now()
         ).total_seconds()
@@ -71,7 +83,14 @@ class ApiClientWithAuth(object):
             self.refresh_access_token()
         return self.__access_token["token"]
 
-    def post(self, path, data=None, timeout=None, params=None, files=None):
+    def post(
+        self,
+        path: str,
+        data: dict | None = None,
+        timeout: float | int | None = None,
+        params: dict | None = None,
+        files: Any | None = None,
+    ) -> Response:
         return self.session.post(
             self.__url(path),
             headers={"Authorization": "Bearer {}".format(self.access_token())},
@@ -81,28 +100,34 @@ class ApiClientWithAuth(object):
             files=files,
         )
 
-    def patch(self, path, data):
+    def patch(self, path: str, data: dict | None) -> Response:
         return self.session.patch(
             self.__url(path),
             headers={"Authorization": "Bearer {}".format(self.access_token())},
             json=data,
         )
 
-    def get(self, path, params=None):
+    def get(self, path: str, params: dict | None = None) -> Response:
         return self.session.get(
             self.__url(path),
             headers={"Authorization": "Bearer {}".format(self.access_token())},
             params=params,
         )
 
-    def delete(self, path, data=None):
+    def delete(self, path: str, data: dict | None = None) -> Response:
         return self.session.delete(
             self.__url(path),
             headers={"Authorization": "Bearer {}".format(self.access_token())},
             json=data,
         )
 
-    def put(self, path, data, timeout=None, params=None):
+    def put(
+        self,
+        path: str,
+        data: dict,
+        timeout: int | float | None = None,
+        params: dict | None = None,
+    ) -> Response:
         return self.session.put(
             self.__url(path),
             headers={"Authorization": "Bearer {}".format(self.access_token())},
@@ -111,8 +136,8 @@ class ApiClientWithAuth(object):
             params=params,
         )
 
-    def __url(self, url):
+    def __url(self, url: str) -> str:
         return "{}{}".format(self.base_url, url)
 
-    def _set_base_url(self, url):
+    def _set_base_url(self, url: str) -> None:
         self.base_url = url
