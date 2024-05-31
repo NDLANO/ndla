@@ -55,6 +55,7 @@ resource "kubernetes_config_map" "ndla-frontend-config-map" {
 
   data = {
     FEIDE_ENABLED = "true"
+    FOLDER_REDESIGN = "true"
   }
 }
 
