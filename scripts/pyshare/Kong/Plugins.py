@@ -1,19 +1,20 @@
 import ruamel.yaml as yaml
+from ..gateway.model.api_gateway_config_models import KongConfig, KongRouteConfig
 
 
 class PluginManager:
-    def __init__(self, env, uuids, data):
-        self.env = env
-        self.plugins_data = data
-        self.uuids = uuids
+    def __init__(self, env: str, uuids: dict, data: KongConfig):
+        self.env: str = env
+        self.plugins_data: KongConfig = data
+        self.uuids: dict = uuids
 
     def generate_plugins(self):
         all_plugins = []
         if self.env != "local":
-            plugin_data = self.plugins_data.get("routes", {})
+            plugin_data = self.plugins_data.routes
             for route_name, route_info in plugin_data.items():
-                for key in route_info:
-                    plugin = Plugin(route_name, route_info[key], self.uuids)
+                for key, value in route_info.items():
+                    plugin = Plugin(route_name, value, self.uuids)
                     plugin_config = plugin._generate_plugin_config()
                     if plugin_config is not None:
                         all_plugins.append(plugin_config)
@@ -31,20 +32,17 @@ class PluginManager:
 
 
 class Plugin:
-    def __init__(self, name, info, uuids):
-        self.name = name
-        self.info = info
-        self.uuids = uuids
-        self.response_cache = self.info.get("response_cache")
+    def __init__(self, name: str, info: KongRouteConfig, uuids: dict):
+        self.name: str = name
+        self.info: KongRouteConfig = info
+        self.uuids: dict = uuids
+        self.response_cache = self.info.response_caching
 
     def _generate_plugin_config(self):
-        if (
-            self.info.get("response-caching")
-            or self.info.get("response-caching") == "long"
-        ):
+        if self.info.response_caching or self.info.response_caching == "long":
             return self._generate_request_transformer(self.info)
 
-    def _generate_request_transformer(self, data):
+    def _generate_request_transformer(self, data: KongRouteConfig):
         upstream_url = "upstream-url:" + self._get_upstream_url()
         return {
             "consumer": "anonymous-access",
@@ -55,7 +53,7 @@ class Plugin:
                 "remove": {"headers": ["Authorization", "upstream-url"]},
             },
             "protocols": ["grpc", "grpcs", "http", "https"],
-            "route": self.uuids.get(f'{self.name}_{data["type"]}'),
+            "route": self.uuids.get(f"{self.name}_{data.type}"),
         }
 
     def _get_upstream_url(self):
@@ -65,14 +63,14 @@ class Plugin:
             return "https://data.udir.no"
         return f"http://{self.name}.default.svc.cluster.local"
 
-    def _get_route(self, data):
+    def _get_route(self, data: KongRouteConfig) -> list[str]:
         if self.name == "github":
             return ["github"]
         elif self.name == "grep":
             return ["grep"]
-        return data.get("paths")
+        return data.paths
 
-    def _response_cache_name(self):
+    def _response_cache_name(self) -> str | None:
         if self.response_cache and self.response_cache == "long":
             return "response_caching_long"
         elif self.response_cache:

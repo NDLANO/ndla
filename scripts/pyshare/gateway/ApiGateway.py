@@ -7,6 +7,7 @@ from .. import ndla_settings as settings
 from ..ndla_utils import warning_message, run_local, info_message
 from ..s3 import S3
 from ..kubectl import Kubectl, Jobs, Logs, Pods
+from .model.api_gateway_config_models import kong_config_from_config_file
 
 
 class ApiGateway(object):
@@ -64,9 +65,14 @@ class ApiGateway(object):
             )
         )
 
-    def api_gateway_url(self, context_path):
+    def api_gateway_url(self, context_path: str):
+        if not self.tunnel:
+            raise Exception("No tunnel provided when generating api_gateway_url.")
+
         return "http://{}:{}{}".format(
-            self.tunnel.local_bind_address, self.tunnel.local_bind_port, context_path
+            self.tunnel.local_bind_address,
+            self.tunnel.local_bind_port,
+            context_path,
         )
 
     def _get_kong_cmd(self, init, finish):
@@ -94,9 +100,7 @@ class ApiGateway(object):
 
     def migrate(self, environment, init, finish, version):
         if not version:
-            with open(settings.kong_config_file, "r") as stream:
-                yml = yaml.safe_load(stream)
-                version = yml.get("kong", {}).get("version", 0)
+            version = kong_config_from_config_file().kong.version
 
         deployed = self.__get_deployed_version_if_up()
 

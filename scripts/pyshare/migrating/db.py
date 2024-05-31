@@ -3,6 +3,7 @@ import shutil
 import subprocess
 import tempfile
 import time
+from argparse import Namespace
 from shutil import which
 from ..command import Command
 from .db_restore import RestoreDB
@@ -32,7 +33,7 @@ class MigrateDB(Command):
             "Dumps database to local, connects and restores dumped databases to new env"
         )
 
-    def __init__(self, args):
+    def __init__(self, args: Namespace):
         super().__init__(args)
 
         self.from_env: str = self.args.from_environment

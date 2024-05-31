@@ -56,8 +56,10 @@ class MigrateDNS(Command):
     def get_record_id(self, path):
         with cd(self.old_tf_path):
             try:
-                output = subprocess.check_output(["terraform", "state", "show", path])
-                output = str(output, "utf-8")
+                output_bytes: bytes = subprocess.check_output(
+                    ["terraform", "state", "show", path]
+                )
+                output = str(output_bytes, "utf-8")
                 ol = output.splitlines()
                 output_list = [
                     x.strip().split('"')[1]

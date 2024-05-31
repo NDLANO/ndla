@@ -31,7 +31,8 @@ class Benchmark(Command):
             "verbose": self.args.verbose,
         }
 
-        task = self.tasks[self.args.task](settings)
+        class_ = self.tasks[self.args.task]
+        task: ImageScaling | ArticleSearch | Locust = class_(settings)  # type: ignore
         task.start()
 
     @staticmethod

@@ -8,27 +8,27 @@ from .kubectl import Secrets, ConfigMaps
 def _list_secrets(env, skip_secrets, skip_configmaps):
     if not skip_secrets:
         milestone_message("Secrets:")
-        cli = Secrets(env)
-        for secret_name in cli.list():
+        secret_cli = Secrets(env)
+        for secret_name in secret_cli.list():
             print(secret_name)
 
     if not skip_configmaps:
         milestone_message("ConfigMaps:")
-        cli = ConfigMaps(env)
-        for cm_name in cli.list():
+        config_cli = ConfigMaps(env)
+        for cm_name in config_cli.list():
             print(cm_name)
 
 
 def _get_secrets(env, regex, skip_secrets, skip_configmaps):
     if not skip_secrets:
-        cli = Secrets(env)
-        for x in cli.get_multiple(regex):
+        secret_cli = Secrets(env)
+        for x in secret_cli.get_multiple(regex):
             print(f"{x['name']}:")
             for secret_key, secret_value in x["data"].items():
                 print(f"\t{secret_key}={secret_value}")
     if not skip_configmaps:
-        cli = ConfigMaps(env)
-        for x in cli.get_multiple(regex):
+        config_cli = ConfigMaps(env)
+        for x in config_cli.get_multiple(regex):
             print(f"{x['name']}:")
             for cm_key, cm_value in x["data"].items():
                 print(f"\t{cm_key}={cm_value}")

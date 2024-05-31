@@ -158,17 +158,20 @@ def _push_image(image_name, tag):
 
     print("pushing,", repo_url)
 
-    progress_bars = {}
-    previous_uploaded = {}
+    progress_bars: dict[str, tqdm] = {}
+    previous_uploaded: dict[str, int] = {}
 
     for lines in cli.images.push(repo_url, auth_config=auth_config, stream=True):
         for line in lines.decode("utf-8").splitlines():
             x = json.loads(line)
-            status = x.get("status")
+            status: str | None = x.get("status")
             if status:
-                uid = x.get("id")
+                uid: str | None = x.get("id")
 
-                if uid and uid not in progress_bars:
+                if not uid:
+                    continue
+
+                if uid not in progress_bars:
                     progress_bars[uid] = tqdm(position=len(progress_bars))
                     progress_bars[uid].set_description(f"{status}: {uid}")
 
@@ -178,7 +181,7 @@ def _push_image(image_name, tag):
                     progress_bars[uid].close()
                     del progress_bars[uid]
 
-                progress_detail = x.get("progressDetail", {})
+                progress_detail: dict = x.get("progressDetail", {})
 
                 if progress_detail.get("total"):
                     progress_bars[uid].total = progress_detail.get("total")
@@ -298,10 +301,9 @@ def _prepare_and_push_helm_chart(
 
         new_chart_contents = _write_yaml_file(chart_file, chart_config)
 
-        if get_repoless_component(component_name):
-            should_update_chart_image = get_repoless_component(
-                component_name
-            ).should_build
+        rl_component = get_repoless_component(component_name)
+        if rl_component:
+            should_update_chart_image = rl_component.should_build
         else:
             should_update_chart_image = True
 

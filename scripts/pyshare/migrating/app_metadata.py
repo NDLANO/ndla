@@ -19,10 +19,6 @@ def get_client_from_env(env) -> Auth0:
 
 
 class MigrateAppMetadata(Command):
-    env = None
-    cli = None
-    dry_run = False
-
     def start(self):
         self.env = self.args.environment
         self.dry_run = self.args.dry_run

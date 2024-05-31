@@ -17,7 +17,7 @@ class RateLimiter:
             if getattr(func_to_be_wrapped, "ratelimit_me", False):
                 setattr(cls, key, sleep_and_retry(ratelimiter(func_to_be_wrapped)))
 
-        return cls(client)
+        return cls(client)  # type: ignore
 
 
 def _ratelimit_me(func):

@@ -4,6 +4,10 @@ on:
     inputs: { }
   pull_request:
   push:
+env:
+  NDLA_DEPLOY: ${{ github.workspace }}
+  NDLA_HOME: "${{ github.workspace }}/../"
+  NDLA_DISABLE_DECRYPT: "true"
 jobs:
   ci:
     runs-on: ubuntu-latest
@@ -24,3 +28,5 @@ jobs:
         run: poetry run ruff check ./
       - name: Check type hinting
         run: poetry run mypy
+      - name: Run tests
+        run: poetry run pytest

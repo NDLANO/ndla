@@ -124,7 +124,7 @@ class CloneSubject(Command):
         for node in existing_subject.get("nodes"):
             self._clone_node(node, new_subject_id)
 
-    def _clone_node(self, node: dict, parent_id: str):
+    def _clone_node(self, node: dict, parent_id: str | None):
         info_message(
             f"Cloning topic {node.get('id')} {node.get('name')} {node.get('path')}"
         )

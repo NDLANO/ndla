@@ -33,7 +33,7 @@ class RollNodes(Command):
         self.auto = self.args.auto
         kubernetes.config.load_kube_config(context=self.env)
 
-        migrate_nodes = ReplaceK8sNodes(self)
+        migrate_nodes = ReplaceK8sNodes(self.args)
 
         nodecli = Nodes(self.env)
         nodes = nodecli.list()

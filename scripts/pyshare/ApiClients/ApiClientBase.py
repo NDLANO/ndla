@@ -44,6 +44,7 @@ class ApiClientBase(ApiClientWithAuth):
 
 class InternApiClientBase(ApiClientWithAuth):
     dump_params: dict[str, str] = {}
+    default_content_type: str
 
     def __init__(self, env, component_name, dest_port=80, local_port=30002):
         self.env = env
@@ -186,9 +187,11 @@ class InternApiClientBase(ApiClientWithAuth):
 
         # Filter out duplicates. Some edge cases cause some dumps to appear on multiple pages.
         seen_ids = set()
-        unique = [
-            seen_ids.add(x["id"]) or x for x in flattened if x["id"] not in seen_ids
-        ]
+        unique = []
+        for x in flattened:
+            if x["id"] not in seen_ids:
+                seen_ids.add(x["id"])
+                unique.append(x)
 
         if len(unique) < total_count:
             warning_message(

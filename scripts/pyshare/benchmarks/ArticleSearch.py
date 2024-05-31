@@ -39,7 +39,7 @@ class ArticleSearch:
         )
 
         self.cli.set_session(requests_session)
-        self.results_to_log = Queue()
+        self.results_to_log: Queue = Queue()
 
     def __update_rps(self):
         new_rps = None

@@ -1,23 +1,22 @@
-from ..command import Command
+from argparse import Namespace
+
 from ..ApiClients.TaxonomyClient import TaxonomyApiClient
+from ..command import Command
 from ..ndla_utils import info_message
 
 
 class SubjectContenturi(Command):
-    from_env = None
-    to_env = None
-    dump_cli = None
-    upload_cli = None
-    dry_run = False
     tax_mapping: dict = {}
 
-    def start(self):
-        self.from_env = self.args.from_environment
-        self.to_env = self.args.to_environment
+    def __init__(self, args: Namespace):
+        super().__init__(args)
+        self.from_env: str = self.args.from_environment
+        self.to_env: str = self.args.to_environment
         self.dump_cli = TaxonomyApiClient(self.from_env)
         self.upload_cli = TaxonomyApiClient(self.to_env)
-        self.dry_run = self.args.dry_run
+        self.dry_run: bool = self.args.dry_run
 
+    def start(self):
         self.migrate_subject_contenturi()
 
     def migrate_subject_contenturi(self):

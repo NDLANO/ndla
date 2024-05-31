@@ -26,7 +26,6 @@ class RoleDetail:
 
 
 class Roles:
-    auth0 = None
     role_specs: list = []
     registered_roles: list = []
     kill_list: list = []

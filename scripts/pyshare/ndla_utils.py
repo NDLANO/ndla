@@ -113,8 +113,8 @@ def run_local(command, env_vars=None, print_stderr=False):
     proc = Popen(
         shlex.split(command), stdout=PIPE, stderr=PIPE, env={**os.environ, **env_vars}
     )
-    out, err = proc.communicate()
-    out, err = (str(out, "utf-8"), str(err, "utf-8"))
+    out_bytes, err_bytes = proc.communicate()
+    out, err = (str(out_bytes, "utf-8"), str(err_bytes, "utf-8"))
 
     if out:
         print(out)
@@ -367,6 +367,8 @@ def environment_is_correctly_set_up():
             error_message("Failed to fetch installed helm plugins!")
             return False
 
+        if not p.stdout:
+            raise Exception("Failed to fetch installed helm plugins!")
         plugins = {
             row.decode("utf-8").split("\t")[0]
             for row in p.stdout.read().splitlines()[1:]

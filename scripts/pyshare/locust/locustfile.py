@@ -2,8 +2,9 @@ from locust import HttpLocust, TaskSet, between
 import random
 import string
 import os
+from typing import TextIO
 
-logfile = None
+logfile: TextIO | None = None
 
 env = os.environ.get("NDLA_LOCUST_ENV", "test")
 if env != "prod":
@@ -48,9 +49,10 @@ def get_article(locst):
 
 
 def write_res_log(resp):
-    logfile.write(
-        "\n- fail: {}\n  time: {}".format(resp.status_code != 200, resp.elapsed)
-    )
+    if logfile:
+        logfile.write(
+            "\n- fail: {}\n  time: {}".format(resp.status_code != 200, resp.elapsed)
+        )
 
 
 def search_with_write_lapsed(locust):
@@ -111,7 +113,8 @@ class UserBehavior(TaskSet):
 
     def on_stop(self):
         global logfile
-        logfile.close()
+        if logfile:
+            logfile.close()
 
 
 class WebsiteUser(HttpLocust):

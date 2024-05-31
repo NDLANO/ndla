@@ -239,7 +239,8 @@ class NDLASSHMultiTunnel:
         return self
 
     def finish(self):
-        os.kill(self.process.pid, signal.SIGINT)
+        if self.process:
+            os.kill(self.process.pid, signal.SIGINT)
 
     def __enter__(self):
         return self.start()
@@ -276,7 +277,13 @@ class NDLASSHTunnel(NDLASSHMultiTunnel):
 
 
 class PortForward:
-    def __init__(self, env, remote_host, remote_port, local_port=None):
+    def __init__(
+        self,
+        env: str,
+        remote_host: str,
+        remote_port: int | str,
+        local_port: int | None = None,
+    ):
         self.remote_host = remote_host
         self.remote_port = remote_port
         self.local_bind_port = local_port or random.randint(20000, 40000)
@@ -309,7 +316,8 @@ class PortForward:
         return self
 
     def close(self):
-        self.p.kill()
+        if self.p:
+            self.p.kill()
         Pods(self.env).delete(self.pod_name)
 
     def __exit__(self, exc_type, exc_val, exc_tb):
@@ -321,7 +329,8 @@ class PortForward:
 
     def __check_socket_open(self):
         if self.retry_counter > self.retry_limit:
-            self.p.kill()
+            if self.p:
+                self.p.kill()
             Pods(self.env).delete(self.pod_name)
             raise Exception(
                 f"Too many retries to open connection to '{self.pod_name}'..."
@@ -342,7 +351,7 @@ class DbTunnel:
         self.environment = environment
         self.component = component
         self.db_secrets = db_secrets
-        self.tunnel = None
+        self.tunnel: PortForward | None = None
 
     def __enter__(self):
         if self.environment == settings.local_environment:

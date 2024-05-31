@@ -84,7 +84,6 @@ class ClientDetail:
 
 
 class Clients:
-    auth0 = None
     client_details: list[ClientDetail] = []
     kill_list_clients = None
     kill_list_client_grant = None

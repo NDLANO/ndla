@@ -39,11 +39,13 @@ class AWSClient:
         if settings.runtime_env != "local":
             # Run on server, use IAM-role
             session = boto3.session.Session()
-            self.aws_credentials = dict(
-                aws_access_key_id=session.get_credentials().access_key,
-                aws_secret_access_key=session.get_credentials().secret_key,
-                aws_session_token=session.get_credentials().token,
-            )
+            credentials = session.get_credentials()
+            if credentials:
+                self.aws_credentials = dict(
+                    aws_access_key_id=credentials.access_key,
+                    aws_secret_access_key=credentials.secret_key,
+                    aws_session_token=credentials.token,
+                )
 
         elif self.env != "test" and settings.aws_accounts.get(self.env):
             role_name = self._role_to_use()
@@ -164,7 +166,7 @@ class AWSClient:
 
     @property
     def autoscaling(self):
-        return self._connect("autoscaling", "_autoscaling")
+        return self._connect("autoscaling")
 
     @property
     def elb(self):

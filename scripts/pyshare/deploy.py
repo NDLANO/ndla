@@ -10,7 +10,7 @@ import tabulate
 import json
 import time
 import docker
-from .Kong import GenerateConfig
+from .Kong.GenerateConfig import GenerateConfig
 
 from .command import Command
 from base64 import b64decode
@@ -85,7 +85,7 @@ def _deploy_to_server(component_info, timeout, values):
             "The following components are blacklisted in environment: '{}': [{}]".format(
                 component_info.environment,
                 ", ".join(
-                    settings.blacklisted_deployments.get(component_info.environment)
+                    settings.blacklisted_deployments.get(component_info.environment, [])
                 ),
             )
         )

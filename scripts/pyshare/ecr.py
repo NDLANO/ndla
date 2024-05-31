@@ -5,11 +5,10 @@ from .ndla_settings import aws_accounts
 
 
 class ECR(object):
-    env_name = None
     bucket_name = None
 
-    def __init__(self, env_name="prod"):
-        self.env_name = env_name
+    def __init__(self, env_name: str = "prod"):
+        self.env_name: str = env_name
         self.region = "eu-central-1"
 
     def get_repositories(self):
@@ -61,7 +60,8 @@ class ECR(object):
 
     def get_login_token(self):
         with AWSClient(self.env_name, self.region) as client:
-            registry_ids = [str(aws_accounts[self.env_name])]
+            account_id = aws_accounts[self.env_name]
+            registry_ids = [str(account_id)]
             return client.ecr.get_authorization_token(registryIds=registry_ids)[
                 "authorizationData"
             ][0]

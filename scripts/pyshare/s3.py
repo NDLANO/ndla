@@ -27,7 +27,7 @@ class S3(object):
     def __init__(self, bucket_name, env_name=None, aws_credentials=None):
         self.env_name = env_name
         self.bucket_name = bucket_name
-        self.aws_client = None
+        self._aws_client: AWSClient | None = None
 
     def upload_as_json(
         self, remote_file_name, json_document, keep_existing_values=True
@@ -140,11 +140,17 @@ class S3(object):
             attempt = with_extension(random_string(15), extension)
         return attempt
 
+    @property
+    def aws_client(self) -> AWSClient:
+        if not self._aws_client:
+            raise Exception("Tried to access aws_client before it was initialized")
+        return self._aws_client
+
     def __enter__(self, aws_credentials=None):
         with AWSClient(self.env_name, aws_credentials=aws_credentials) as client:
-            self.aws_client = client
+            self._aws_client = client
         return self
 
     def __exit__(self, exc_type, exc_val, exc_tb):
-        if self.aws_client is not None:
-            self.aws_client.stop_credential_refresh()
+        if self._aws_client is not None:
+            self._aws_client.stop_credential_refresh()

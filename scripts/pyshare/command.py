@@ -1,5 +1,8 @@
+from argparse import Namespace
+
+
 class Command:
-    def __init__(self, args):
+    def __init__(self, args: Namespace):
         self.args = args
 
     def start(self):
@@ -11,4 +14,8 @@ class Command:
 
     @staticmethod
     def help():
+        pass
+
+    @staticmethod
+    def example(prog: str):
         pass

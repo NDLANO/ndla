@@ -1,6 +1,16 @@
+from typing import Tuple
+
 import ruamel.yaml as yaml
 
 from .. import ndla_settings as settings
+from ..gateway.gateway_util import create_upstream_host
+from ..gateway.model.api_gateway_config_models import (
+    KongConfig,
+    KongService,
+    KongRoute,
+    UpstreamHost,
+    KongRouteConfig,
+)
 
 
 class CustomDumper(yaml.Dumper):
@@ -9,7 +19,7 @@ class CustomDumper(yaml.Dumper):
 
 
 class ServiceManager:
-    def __init__(self, env, uuids, data):
+    def __init__(self, env: str, uuids: dict, data: KongConfig):
         self.env = env
         self.uuids = uuids
         self.services_data = data
@@ -17,13 +27,16 @@ class ServiceManager:
     def _flatten_list_of_lists(self, list_of_lists):
         return [item for sublist in list_of_lists for item in sublist]
 
-    def generate_services(self):
-        all_services, cache_services, cache_long = [], [], []
-        service_data = self.services_data.get("services", {})
-        route_data = self.services_data.get("routes", {})
+    def generate_services(self) -> str:
+        all_services: list = []
+        cache_services: list = []
+        cache_long: list = []
 
-        response_cache_structure = None
-        response_cache_long_structure = None
+        service_data = self.services_data.services
+        route_data = self.services_data.routes
+
+        response_cache_structure: dict | None = None
+        response_cache_long_structure: dict | None = None
 
         for service_name, service_info in service_data.items():
             service = Service(
@@ -46,12 +59,12 @@ class ServiceManager:
                 if response_long:
                     cache_long.append(response_long)
 
-        if cache_services:
+        if cache_services and response_cache_structure:
             routes = cache_services[1:]
             response_cache_structure["routes"] = sorted(
                 self._flatten_list_of_lists(routes), key=lambda x: x["id"]
             )
-        if cache_long:
+        if cache_long and response_cache_long_structure:
             routes = cache_long[1:]
             response_cache_long_structure["routes"] = sorted(
                 self._flatten_list_of_lists(routes), key=lambda x: x["id"]
@@ -64,21 +77,31 @@ class ServiceManager:
 
         structured_services = {"services": all_services}
 
-        return yaml.dump(
-            structured_services, default_flow_style=False, Dumper=CustomDumper
+        dumped: str = str(
+            yaml.dump(
+                structured_services, default_flow_style=False, Dumper=CustomDumper
+            )
         )
+        return dumped
 
 
 class Service:
-    def __init__(self, name, info, route, env, uuids):
-        self.name = name
-        self.info = info
-        self.route = route.get(name)
-        self.env = env
-        self.uuids = uuids
+    def __init__(
+        self,
+        name: str,
+        info: KongService,
+        route: dict[str, KongRoute],
+        env: str,
+        uuids: dict,
+    ):
+        self.name: str = name
+        self.info: KongService = info
+        self.route: KongRoute | None = route.get(name)
+        self.env: str = env
+        self.uuids: dict = uuids
 
-    def build_response_cache(self, port, routes=None):
-        response_cache_structure = {
+    def build_response_cache(self, port) -> dict:
+        return {
             "name": self.name,
             "enabled": True,
             "connect_timeout": 300000,
@@ -89,35 +112,25 @@ class Service:
             "host": "localhost",
             "port": port,
         }
-        if routes is not None:
-            response_cache_structure["routes"] = routes
-        return response_cache_structure
 
-    def _create_upstream_host(self, set_upstream=False):
-        host = self.info.get("upstream-host", {})
-        upstream_is_string = isinstance(host, str)
+    def _create_upstream_host(self, set_upstream: bool = False) -> str:
+        host = create_upstream_host(self.env, self.name, self.info)
+        upstream_path = (
+            self.route and self.route.open and self.route.open.upstream_path or ""
+        )
 
-        protocol = "https://"
-
-        if self.env not in host or self.name == "groups":
+        if isinstance(self.info.upstream_host, UpstreamHost) or self.name == "groups":
+            protocol = "https://"
+        else:
             protocol = "http://"
 
-        if not upstream_is_string:
-            apex_domain = (
-                settings.kubernetes_domain
-                if self.env != settings.local_environment
-                else "ndla-local"
-            )
-            hostname = self.info.get("hostname", self.name)
-            host = host.get(self.env, "{}.{}".format(hostname, apex_domain))
-
-        upstream_path = self.route.get("open", {}).get("upstream-path", "")
-
         if set_upstream:
-            host = protocol + host + upstream_path
+            return protocol + host + upstream_path
         return host
 
-    def _create_service_config(self, route, only_route=False, cache=False):
+    def _create_service_config(
+        self, route: KongRouteConfig, only_route: bool = False, cache: bool = False
+    ):
         if only_route:
             return self._setup_routes(self.name, route, cache)
         else:
@@ -129,16 +142,13 @@ class Service:
                 "read_timeout": 300000,
                 "write_timeout": 300000,
                 "retries": 5,
-                "protocol": self.info.get("scheme", "http"),
+                "protocol": self.info.scheme or "http",
                 "host": upstream_host,
-                "port": self.info.get("port", 80),
+                "port": self.info.port or 80,
             }
-            if "path" in self.info:
-                service_config["path"] = self.info.get("path")
-            if (
-                not route.get("response-caching")
-                or self.env == settings.local_environment
-            ):
+            if self.info.path:
+                service_config["path"] = self.info.path
+            if not route.response_caching or self.env == settings.local_environment:
                 service_config["routes"] = [self._setup_routes(self.name, route, cache)]
             return service_config
 
@@ -219,45 +229,47 @@ class Service:
         elif self.env == "test":
             return settings.ndla_allowed_hosts
 
-    def _setup_routes(self, service_name, route, cache):
+    def _setup_routes(self, service_name: str, route: KongRouteConfig, cache: bool):
         plugins = [
             self._set_correlation_id(),
             self._set_cors(),
         ]
         if cache:
             plugins.append(self._set_request_transformer())
-        if route.get("type") == "secured":
+        if route.type == "secured":
             plugins.append(self._set_jwt())
         route_config = {
             "hosts": self._set_up_hosts(),
             "https_redirect_status_code": 426,
-            "id": self.uuids.get(f'{service_name}_{route["type"]}'),
+            "id": self.uuids.get(f"{service_name}_{route.type}"),
             "path_handling": "v0",
-            "paths": route.get("paths"),
+            "paths": route.paths,
             "plugins": plugins,
-            "preserve_host": route.get("preserve_host", False),
+            "preserve_host": route.preserve_host,
             "protocols": ["http"],
             "regex_priority": 0,
             "request_buffering": True,
             "response_buffering": True,
-            "strip_path": route.get("strip-path", False),
+            "strip_path": route.strip_path,
         }
         return route_config
 
-    def generate_service_config(self):
-        service, response_cache, response_long = [], [], []
+    def generate_service_config(self) -> Tuple[list, list, list]:
+        service: list = []
+        response_cache: list = []
+        response_long: list = []
         if self.route is None:
-            return (
-                [self._create_service_config(self.route)],
-                response_cache,
-                response_long,
-            )
+            raise Exception("Route is not defined for service: " + self.name)
 
         append_to_service = False
 
+        secured_response_cacing = (
+            self.route.secured and self.route.secured.response_caching
+        )
+        open_response_caching = self.route.open and self.route.open.response_caching
         should_skip = (
-            not self.route.get("secured", {}).get("response-caching", True)
-            and not self.route.get("open", {}).get("response-caching", True)
+            not secured_response_cacing
+            and not open_response_caching
             or self.env == settings.local_environment
         )
 
@@ -265,7 +277,7 @@ class Service:
             service = self._configure_non_cached_routes(service)
         else:
             for _, route_value in self.route.items():
-                caching_type = route_value.get("response-caching")
+                caching_type = route_value.response_caching
                 if caching_type:
                     response_cache.append(
                         self._create_service_config(
@@ -288,15 +300,15 @@ class Service:
                     service.append(self._create_service_config(route_value))
         return service, response_cache, response_long
 
-    def _configure_non_cached_routes(self, service):
+    def _configure_non_cached_routes(self, service: list) -> list:
         secured_config, open_config = None, None
-        if "secured" in self.route:
-            secured_config = self._create_service_config(self.route.get("secured"))
-        if "open" in self.route:
+        if self.route and self.route.secured:
+            secured_config = self._create_service_config(self.route.secured)
+        if self.route and self.route.open:
             if secured_config is None:
-                open_config = self._create_service_config(self.route.get("open"))
+                open_config = self._create_service_config(self.route.open)
             else:
-                open_config = self._create_service_config(self.route.get("open"), True)
+                open_config = self._create_service_config(self.route.open, True)
         if secured_config and open_config and "routes" in secured_config:
             self._merge_route_configs(secured_config, open_config)
         if secured_config:

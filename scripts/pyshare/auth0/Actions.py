@@ -46,7 +46,6 @@ class ActionDetail:
 
 
 class Actions:
-    auth0 = None
     action_specs: list[ActionDetail] = []
     registered_actions: dict = {}
     kill_list: list = []
@@ -171,7 +170,7 @@ class Actions:
             return action_ids
 
     def convert_action_spec_to_auth0_trigger_binding_template(self, action_specs):
-        bindings = {}
+        bindings: dict[str, list] = {}
         if action_specs:
             for action_spec in action_specs:
                 action = {
