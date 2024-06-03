@@ -10,6 +10,7 @@ import datetime
 import sys
 import shlex
 import threading
+from typing import Any
 
 from ruamel import yaml
 import json
@@ -26,16 +27,17 @@ from . import ndla_settings as settings
 
 
 def get_local_bind_port(component):
-    with open(settings.local_docker_config_file, 'r') as stream:
+    with open(settings.local_docker_config_file, "r") as stream:
         yamlcontent = yaml.safe_load(stream)
-        return yamlcontent["services"][component.component_name]["ports"][0].split(":")[0]
+        return yamlcontent["services"][component.component_name]["ports"][0].split(":")[
+            0
+        ]
 
 
 def check_deploy_branch(args):
-
     # If the command is `aws apply` we execute the check synchronously
     # And prompt if the user wants to continue, otherwise this check happens async
-    do_sync = args.command == 'aws' and args.subcommand == 'apply'
+    do_sync = args.command == "aws" and args.subcommand == "apply"
 
     def _check_branch_sync():
         if runtime_env == "local":
@@ -44,19 +46,25 @@ def check_deploy_branch(args):
             git = repo.git
 
             git.remote("update")
-            branches = git.branch().split('\n')
-            current_branch = [x for x in branches if '*' in x][0].strip('*').strip()
-            commits_behind = int(git.rev_list("--left-right", "--count", "origin/master...@").split('\t')[0])
+            branches = git.branch().split("\n")
+            current_branch = [x for x in branches if "*" in x][0].strip("*").strip()
+            commits_behind = int(
+                git.rev_list("--left-right", "--count", "origin/master...@").split(
+                    "\t"
+                )[0]
+            )
 
             if commits_behind > 0:
-                output = ' '.join([
-                    colored("WARNING: Your current", 'yellow'),
-                    colored("deploy", 'yellow', attrs=["bold"]),
-                    colored("branch '{}' is".format(current_branch), 'yellow'),
-                    colored("{}".format(commits_behind), 'yellow', attrs=["bold"]),
-                    colored("commits behind 'master'.", 'yellow')
-                ])
-                print('\n' + output)
+                output = " ".join(
+                    [
+                        colored("WARNING: Your current", "yellow"),
+                        colored("deploy", "yellow", attrs=["bold"]),
+                        colored("branch '{}' is".format(current_branch), "yellow"),
+                        colored("{}".format(commits_behind), "yellow", attrs=["bold"]),
+                        colored("commits behind 'master'.", "yellow"),
+                    ]
+                )
+                print("\n" + output)
 
                 if do_sync and not confirm("Do you want to continue?", default=False):
                     sys.exit(1)
@@ -71,11 +79,14 @@ def check_deploy_branch(args):
 def env_folders(include_local=False):
     envs = []
     for name in os.listdir(settings.terraform_kubernetes_dir):
-        if os.path.isdir(os.path.join(settings.terraform_kubernetes_dir, name)) and name not in ['environment', 'kubernetes']:
+        if os.path.isdir(
+            os.path.join(settings.terraform_kubernetes_dir, name)
+        ) and name not in ["environment", "kubernetes"]:
             envs.append(name)
     if include_local:
         envs.append("local")
     return envs
+
 
 def environment_state_path(environment):
     return os.path.join(settings.environments_path, environment)
@@ -85,8 +96,10 @@ def get_all_local_components():
     components_config = yaml.safe_load(open(settings.local_docker_config_file, "r"))
     return list(components_config["services"].keys())
 
+
 def get_all_chart_components():
     return next(os.walk(settings.charts_path))[1]
+
 
 def get_component_in_current_dir():
     curdir = os.getcwd()
@@ -97,9 +110,11 @@ def get_component_in_current_dir():
 def run_local(command, env_vars=None, print_stderr=False):
     if not env_vars:
         env_vars = {}
-    proc = Popen(shlex.split(command), stdout=PIPE, stderr=PIPE, env={**os.environ, **env_vars})
-    out, err = proc.communicate()
-    out, err = (str(out, 'utf-8'), str(err, 'utf-8'))
+    proc = Popen(
+        shlex.split(command), stdout=PIPE, stderr=PIPE, env={**os.environ, **env_vars}
+    )
+    out_bytes, err_bytes = proc.communicate()
+    out, err = (str(out_bytes, "utf-8"), str(err_bytes, "utf-8"))
 
     if out:
         print(out)
@@ -109,40 +124,42 @@ def run_local(command, env_vars=None, print_stderr=False):
 
 
 def password_with_length(length):
-    return ''.join(random.choice(string.ascii_letters + string.digits) for _ in list(range(length)))
+    return "".join(
+        random.choice(string.ascii_letters + string.digits) for _ in list(range(length))
+    )
 
 
 def random_string(length):
     return password_with_length(length)
 
 
-def fail_with_message(message):
+def fail_with_message(message: Any) -> None:
     print(colored(">>> {}".format(message), "red"))
     exit(1)
 
 
-def error_message(message):
+def error_message(message: Any) -> None:
     if logger is not None:
         logger.error(message)
     else:
         print(colored(">>> {}".format(message), "red"))
 
 
-def milestone_message(message):
+def milestone_message(message: Any) -> None:
     if logger is not None:
         logger.info(message)
     else:
         print(colored(">>> {}".format(message), "green"))
 
 
-def warning_message(message):
+def warning_message(message: Any) -> None:
     if logger is not None:
         logger.warn(message)
     else:
         print(colored(">>> {}".format(message), "yellow"))
 
 
-def info_message(message, bold=False):
+def info_message(message: Any, bold: bool = False) -> None:
     if logger is not None:
         logger.info(message)
     else:
@@ -150,9 +167,9 @@ def info_message(message, bold=False):
         print(colored(">>> {}".format(message), "white", None, attrs))
 
 
-def print_json(message, verbose):
+def print_json(message: Any, verbose: bool) -> None:
     if verbose:
-        print(json.dumps(message, indent=2, separators=(',', ': ')))
+        print(json.dumps(message, indent=2, separators=(",", ": ")))
     else:
         print(json.dumps(message))
 
@@ -201,7 +218,10 @@ class ProgressReport:
         self.__items_processed += items_processed
 
         self.__last_status_print += items_processed
-        if self.__last_status_print >= self.__print_progress_for_every_n_item or self.__finished():
+        if (
+            self.__last_status_print >= self.__print_progress_for_every_n_item
+            or self.__finished()
+        ):
             self.__last_status_print = 0
             milestone_message(self)
 
@@ -220,24 +240,23 @@ class ProgressReport:
         duration = time() - self.__start
         tempo = self.__items_processed / duration
         estimate = datetime.datetime.now() + datetime.timedelta(
-            seconds=((self.__total_num_items - self.__items_processed) / tempo))
+            seconds=((self.__total_num_items - self.__items_processed) / tempo)
+        )
 
         if self.__finished():
-            return "Imported {} items in {:.1f} seconds. Finished on {}".format(self.__total_num_items, duration,
-                                                                                datetime.datetime.now())
+            return "Imported {} items in {:.1f} seconds. Finished on {}".format(
+                self.__total_num_items, duration, datetime.datetime.now()
+            )
 
         return "Imported {}/{} items in {:.1f} seconds. {:.2f} items per second. Estimated end time is {}".format(
-            self.__items_processed,
-            self.__total_num_items,
-            duration,
-            tempo,
-            estimate)
+            self.__items_processed, self.__total_num_items, duration, tempo, estimate
+        )
 
 
 # Make the user select a number in the range start-end.
 # If the user passes an empty line, default is returned
 def get_selection(message, start, end, default=0):
-    print("{} ({}-{})[{}]:".format(message, start, end, default), end=' ')
+    print("{} ({}-{})[{}]:".format(message, start, end, default), end=" ")
     selection = input()
     selection = default if len(selection) == 0 else int(selection)
 
@@ -251,7 +270,7 @@ def get_selection(message, start, end, default=0):
 def __row_to_dict(row, headers):
     header_indexes = {}
     for idx, h in enumerate(headers):
-        if not h in header_indexes:
+        if h not in header_indexes:
             header_indexes[h] = [idx]
         else:
             header_indexes[h] += [idx]
@@ -300,10 +319,14 @@ def get_ndla_source_host(env):
 def print_bullet_list(lst, stream=sys.stdout, bullet_string="* ", depth=0):
     for ent in lst:
         if isinstance(ent, list):
-            print_bullet_list(ent, stream=stream, bullet_string=bullet_string, depth=depth + 1)
+            print_bullet_list(
+                ent, stream=stream, bullet_string=bullet_string, depth=depth + 1
+            )
             continue
 
-        bullet_point = "{indent}{bullet}{data}".format(indent=" " * (depth * 4), bullet=bullet_string, data=ent)
+        bullet_point = "{indent}{bullet}{data}".format(
+            indent=" " * (depth * 4), bullet=bullet_string, data=ent
+        )
         print(bullet_point, file=stream)
 
 
@@ -315,7 +338,9 @@ def confirm(msg, default=False):
 
 def verify_env_variables_are_set():
     """Validates that necessary environment variables are set"""
-    missing = {'AWS_ACCESS_KEY_ID', 'AWS_SECRET_ACCESS_KEY', 'NDLA_DEPLOY'} - set(os.environ)
+    missing = {"AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "NDLA_DEPLOY"} - set(
+        os.environ
+    )
     if missing:
         error_message(f"Environment variable(s) missing: {', '.join(missing)}")
     return len(missing) > 0
@@ -325,11 +350,15 @@ def environment_is_correctly_set_up():
     is_missing_env_vars = verify_env_variables_are_set()
 
     required_programs = ["kubectl", "aws-iam-authenticator", "helm", "terraform"]
-    missing_programs = [program for program in required_programs if which(program) is None]
+    missing_programs = [
+        program for program in required_programs if which(program) is None
+    ]
 
     is_missing_programs = len(missing_programs) > 0
     if is_missing_programs:
-        error_message(f"Missing program(s) need to be installed: {', '.join(missing_programs)}")
+        error_message(
+            f"Missing program(s) need to be installed: {', '.join(missing_programs)}"
+        )
 
     is_missing_helm_plugins = True
     if "helm" not in missing_programs:
@@ -338,7 +367,12 @@ def environment_is_correctly_set_up():
             error_message("Failed to fetch installed helm plugins!")
             return False
 
-        plugins = {row.decode("utf-8").split("\t")[0] for row in p.stdout.read().splitlines()[1:]}
+        if not p.stdout:
+            raise Exception("Failed to fetch installed helm plugins!")
+        plugins = {
+            row.decode("utf-8").split("\t")[0]
+            for row in p.stdout.read().splitlines()[1:]
+        }
         required_helm_plugins = {"cm-push"}
         missing_helm_plugins = required_helm_plugins - plugins
 
@@ -352,21 +386,22 @@ def environment_is_correctly_set_up():
 def unified_diff(before, after, filename):
     diff = difflib.unified_diff(before, after, fromfile=filename, tofile=filename)
     for line in diff:
-        if line.startswith('+'):
+        if line.startswith("+"):
             yield colored(line, "green")
-        elif line.startswith('-'):
+        elif line.startswith("-"):
             yield colored(line, "red")
-        elif line.startswith('^'):
+        elif line.startswith("^"):
             yield colored(line, "blue")
         else:
             yield line
+
+
 def bool_diff(value: str, before: bool, after: bool):
     old = f"{colored(f'- {value}: {before}', 'red')}"
     new = f"{colored(f'+ {value}: {after}', 'green')}"
     return f"{old}\n{new}"
 
 
-
 def get_evenly_spaced_chunks(big_array, chunks_length):
     n = max(1, chunks_length)
-    return [big_array[i:i+n] for i in range(0, len(big_array), n)]
+    return [big_array[i : i + n] for i in range(0, len(big_array), n)]

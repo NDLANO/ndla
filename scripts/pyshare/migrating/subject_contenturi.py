@@ -1,42 +1,50 @@
-from ..command import Command
+from argparse import Namespace
+
 from ..ApiClients.TaxonomyClient import TaxonomyApiClient
-from ..ndla_utils import env_folders, info_message
+from ..command import Command
+from ..ndla_utils import info_message
 
 
 class SubjectContenturi(Command):
-    from_env = None
-    to_env = None
-    dump_cli = None
-    upload_cli = None
-    dry_run = False
-    tax_mapping = {}
+    tax_mapping: dict = {}
 
-    def start(self):
-        self.from_env = self.args.from_environment
-        self.to_env = self.args.to_environment
+    def __init__(self, args: Namespace):
+        super().__init__(args)
+        self.from_env: str = self.args.from_environment
+        self.to_env: str = self.args.to_environment
         self.dump_cli = TaxonomyApiClient(self.from_env)
         self.upload_cli = TaxonomyApiClient(self.to_env)
-        self.dry_run = self.args.dry_run
+        self.dry_run: bool = self.args.dry_run
 
+    def start(self):
         self.migrate_subject_contenturi()
 
     def migrate_subject_contenturi(self):
-        subjects = self.dump_cli.get_nodes(nodeType=['SUBJECT']).json()
+        subjects = self.dump_cli.get_nodes(nodeType=["SUBJECT"]).json()
         for subject in subjects:
             existing = self.upload_cli.get_node(subject.get("id"))
             if existing.status_code == 404:
                 info_message(f"Subject not found, skipping {subject.get('name')}")
             else:
                 existing_subject = existing.json()
-                if subject.get("contentUri") is not None and existing_subject.get("contentUri") != subject.get("contentUri"):
+                if subject.get("contentUri") is not None and existing_subject.get(
+                    "contentUri"
+                ) != subject.get("contentUri"):
                     if self.dry_run:
-                        info_message(f"Updating subject {subject.get('name')} contentUri {subject.get('contentUri')}")
+                        info_message(
+                            f"Updating subject {subject.get('name')} contentUri {subject.get('contentUri')}"
+                        )
                     else:
-                        info_message(f"Updating subject {subject.get('name')} contentUri {subject.get('contentUri')}")
-                        self.upload_cli.update_node(subject.get("id"), {
-                            "name": subject.get("name"),
-                            "contentUri": subject.get("contentUri")
-                        })
+                        info_message(
+                            f"Updating subject {subject.get('name')} contentUri {subject.get('contentUri')}"
+                        )
+                        self.upload_cli.update_node(
+                            subject.get("id"),
+                            {
+                                "name": subject.get("name"),
+                                "contentUri": subject.get("contentUri"),
+                            },
+                        )
 
     @staticmethod
     def help():
@@ -47,6 +55,9 @@ class SubjectContenturi(Command):
         parser.description = SubjectContenturi.help()
         parser.add_argument("from_environment", help="Environment to get subject from.")
         parser.add_argument("to_environment", help="Environment to update subject in.")
-        parser.add_argument("--dry-run",
-                            "-d",
-                            help="Dry run. Do not create elements in to_environment.", action="store_true")
+        parser.add_argument(
+            "--dry-run",
+            "-d",
+            help="Dry run. Do not create elements in to_environment.",
+            action="store_true",
+        )

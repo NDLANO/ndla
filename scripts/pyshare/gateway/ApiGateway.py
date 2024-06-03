@@ -5,9 +5,9 @@ from ruamel import yaml
 import shlex
 from .. import ndla_settings as settings
 from ..ndla_utils import warning_message, run_local, info_message
-from ..ssh_utils import NDLASSHTunnel
 from ..s3 import S3
 from ..kubectl import Kubectl, Jobs, Logs, Pods
+from .model.api_gateway_config_models import kong_config_from_config_file
 
 
 class ApiGateway(object):
@@ -38,12 +38,18 @@ class ApiGateway(object):
             time.sleep(sleep_between_tries)
             return 1
 
-        sys.stdout.write("Waiting (max {} seconds) for api-gateway to become available ".format(
-            sleep_between_tries * number_of_tries))
+        sys.stdout.write(
+            "Waiting (max {} seconds) for api-gateway to become available ".format(
+                sleep_between_tries * number_of_tries
+            )
+        )
         sys.stdout.flush()
         while attempt <= number_of_tries:
             try:
-                if requests.get(self.api_gateway_url("/status"), timeout=1).status_code == 200:
+                if (
+                    requests.get(self.api_gateway_url("/status"), timeout=1).status_code
+                    == 200
+                ):
                     print("")
                     return
                 else:
@@ -54,14 +60,26 @@ class ApiGateway(object):
                 attempt += wait_and_show_progress()
 
         warning_message(
-            "Not able to contact api-gateway after {} seconds. Aborting".format(sleep_between_tries * number_of_tries))
+            "Not able to contact api-gateway after {} seconds. Aborting".format(
+                sleep_between_tries * number_of_tries
+            )
+        )
 
-    def api_gateway_url(self, context_path):
-        return "http://{}:{}{}".format(self.tunnel.local_bind_address, self.tunnel.local_bind_port, context_path)
+    def api_gateway_url(self, context_path: str):
+        if not self.tunnel:
+            raise Exception("No tunnel provided when generating api_gateway_url.")
+
+        return "http://{}:{}{}".format(
+            self.tunnel.local_bind_address,
+            self.tunnel.local_bind_port,
+            context_path,
+        )
 
     def _get_kong_cmd(self, init, finish):
         if init and finish:
-            info_message("Both initialize and finish set, that doesn't make sense. Assuming init.")
+            info_message(
+                "Both initialize and finish set, that doesn't make sense. Assuming init."
+            )
             init = True
             finish = False
         if init:
@@ -77,14 +95,12 @@ class ApiGateway(object):
     def __get_deployed_version_if_up(self):
         try:
             return self.get("/").json()["version"]
-        except:
+        except Exception:
             return 0
 
     def migrate(self, environment, init, finish, version):
         if not version:
-            with open(settings.kong_config_file, 'r') as stream:
-                yml = yaml.safe_load(stream)
-                version = yml.get("kong", {}).get("version", 0)
+            version = kong_config_from_config_file().kong.version
 
         deployed = self.__get_deployed_version_if_up()
 
@@ -99,47 +115,44 @@ class ApiGateway(object):
             return {
                 "name": env_name,
                 "valueFrom": {
-                    "secretKeyRef": {
-                        "name": "api-gateway-database",
-                        "key": secret_key
-                    }
-                }
+                    "secretKeyRef": {"name": "api-gateway-database", "key": secret_key}
+                },
             }
 
         job_name = "kong-{}-migration".format(version)
         migration_job = {
             "apiVersion": "batch/v1",
             "kind": "Job",
-            "metadata": {
-                "name": job_name
-            },
+            "metadata": {"name": job_name},
             "spec": {
                 "template": {
-                    "metadata": {
-                        "annotations": {
-                            "linkerd.io/inject": "disabled"
-                        }
-                    },
+                    "metadata": {"annotations": {"linkerd.io/inject": "disabled"}},
                     "spec": {
                         "containers": [
                             {
                                 "name": "kong-migration",
                                 "image": "kong:{version}".format(version=version),
-                                "command": shlex.split(self._get_kong_cmd(init, finish)),
+                                "command": shlex.split(
+                                    self._get_kong_cmd(init, finish)
+                                ),
                                 "env": [
                                     env_from_secret("KONG_PG_HOST", "META_SERVER"),
                                     env_from_secret("KONG_PG_PORT", "META_PORT"),
-                                    env_from_secret("KONG_PG_DATABASE", "META_RESOURCE"),
+                                    env_from_secret(
+                                        "KONG_PG_DATABASE", "META_RESOURCE"
+                                    ),
                                     env_from_secret("KONG_PG_USER", "META_USER_NAME"),
-                                    env_from_secret("KONG_PG_PASSWORD", "META_PASSWORD"),
-                                ]
+                                    env_from_secret(
+                                        "KONG_PG_PASSWORD", "META_PASSWORD"
+                                    ),
+                                ],
                             }
                         ],
                         "restartPolicy": "Never",
-                    }
+                    },
                 },
-                "backoffLimit": 0
-            }
+                "backoffLimit": 0,
+            },
         }
 
         Kubectl(environment).apply(migration_job)
@@ -154,9 +167,19 @@ class ApiGateway(object):
             time.sleep(0.5)
 
         if not job:
-            raise Exception("Migration job with name {} probably failed.".format(job_name))
+            raise Exception(
+                "Migration job with name {} probably failed.".format(job_name)
+            )
 
-        pod_name = next(iter([pod["name"] for pod in Pods(environment).get() if pod["name"].startswith(job_name)]))
+        pod_name = next(
+            iter(
+                [
+                    pod["name"]
+                    for pod in Pods(environment).get()
+                    if pod["name"].startswith(job_name)
+                ]
+            )
+        )
         print(Logs(environment).get(pod_name))
         print(Jobs(environment).delete(job_name))
 
@@ -164,20 +187,24 @@ class ApiGateway(object):
         secrets = self._get_secrets(environment)
         local_param = "--link postgres:postgres --net local_ndla-network"
 
-        command = ("docker run --rm {}".format(local_param) +
-                   " -e \"KONG_DATABASE=postgres\"" +
-                   " -e \"KONG_PG_HOST={}\"".format(secrets["META_SERVER"]) +
-                   " -e \"KONG_PG_PORT={}\"".format(secrets["META_PORT"]) +
-                   " -e \"KONG_PG_DATABASE={}\"".format(secrets["META_RESOURCE"]) +
-                   " -e \"KONG_PG_USER={}\"".format(secrets["META_USER_NAME"]) +
-                   " -e \"KONG_PG_PASSWORD={}\"".format(secrets["META_PASSWORD"]) +
-                   " kong:{ver} {cmd}".format(ver=version, cmd=self._get_kong_cmd(init, finish)))
+        command = (
+            "docker run --rm {}".format(local_param)
+            + ' -e "KONG_DATABASE=postgres"'
+            + ' -e "KONG_PG_HOST={}"'.format(secrets["META_SERVER"])
+            + ' -e "KONG_PG_PORT={}"'.format(secrets["META_PORT"])
+            + ' -e "KONG_PG_DATABASE={}"'.format(secrets["META_RESOURCE"])
+            + ' -e "KONG_PG_USER={}"'.format(secrets["META_USER_NAME"])
+            + ' -e "KONG_PG_PASSWORD={}"'.format(secrets["META_PASSWORD"])
+            + " kong:{ver} {cmd}".format(
+                ver=version, cmd=self._get_kong_cmd(init, finish)
+            )
+        )
 
         run_local(command, None)
 
     def _get_secrets(self, environment):
         if environment == "local":
-            with open(settings.local_docker_config_file, 'r') as stream:
+            with open(settings.local_docker_config_file, "r") as stream:
                 yml = yaml.safe_load(stream)
                 variables = yml["services"]["api-gateway"]["environment"]
                 return {
@@ -186,7 +213,7 @@ class ApiGateway(object):
                     "META_SCHEMA": self._get_variable(variables, "KONG_PG_SCHEMA"),
                     "META_PORT": self._get_variable(variables, "KONG_PG_PORT"),
                     "META_USER_NAME": self._get_variable(variables, "KONG_PG_USER"),
-                    "META_PASSWORD": self._get_variable(variables, "KONG_PG_PASSWORD")
+                    "META_PASSWORD": self._get_variable(variables, "KONG_PG_PASSWORD"),
                 }
         else:
             with S3("{}.secrets.ndla".format(environment), environment) as s3client:
@@ -195,4 +222,4 @@ class ApiGateway(object):
     def _get_variable(self, list, name):
         for variable in list:
             if variable.startswith(name):
-                return variable[len(name) + 1:len(variable)]
+                return variable[len(name) + 1 : len(variable)]

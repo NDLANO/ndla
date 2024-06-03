@@ -2,95 +2,101 @@ from locust import HttpLocust, TaskSet, between
 import random
 import string
 import os
+from typing import TextIO
 
-logfile = None
+logfile: TextIO | None = None
 
-env = os.environ.get('NDLA_LOCUST_ENV', 'test')
+env = os.environ.get("NDLA_LOCUST_ENV", "test")
 if env != "prod":
     api_domain = f"https://{env}.api.ndla.no"
     frontend_domain = f"https://www.{env}.api.ndla.no"
 else:
-    api_domain = f"https://api.ndla.no"
-    frontend_domain = f"https://www.api.ndla.no"
+    api_domain = "https://api.ndla.no"
+    frontend_domain = "https://www.api.ndla.no"
 
 
 def ranstr(strlen):
     letters = string.ascii_lowercase
-    return ''.join(random.choice(letters) for i in range(strlen))
+    return "".join(random.choice(letters) for i in range(strlen))
 
 
-def index(l):
-    l.client.get(
-        f"{frontend_domain}/",
-        headers={"Cache-control": "no-cache"}
-    )
+def index(locust):
+    locust.client.get(f"{frontend_domain}/", headers={"Cache-control": "no-cache"})
 
 
-def search(l):
+def search(locust):
     # q = ranstr(10)
     q = "ViErEnApeKattFraFrontend"
-    l.client.get(
+    locust.client.get(
         f"{frontend_domain}/search?page=1&query={q}",
-        headers={"Cache-control": "no-cache"}
+        headers={"Cache-control": "no-cache"},
     )
 
 
-def searchapi(l):
+def searchapi(locust):
     q = "ViErEnApeKatt"
-    l.client.get(
+    locust.client.get(
         f"{api_domain}/search-api/v1/search/?query={q}",
-        headers={"Cache-control": "no-cache"}
+        headers={"Cache-control": "no-cache"},
     )
 
-def get_article(l):
-    l.client.get(
+
+def get_article(locst):
+    locst.client.get(
         f"{frontend_domain}/subjects/subject:20/topic:1:186732/topic:1:187167/topic:1:144277",
-        headers={"Cache-control": "no-cache"}
+        headers={"Cache-control": "no-cache"},
     )
+
 
 def write_res_log(resp):
-    logfile.write("\n- fail: {}\n  time: {}".format(resp.status_code != 200, resp.elapsed))
+    if logfile:
+        logfile.write(
+            "\n- fail: {}\n  time: {}".format(resp.status_code != 200, resp.elapsed)
+        )
 
 
-def search_with_write_lapsed(l):
+def search_with_write_lapsed(locust):
     q = "ViErEnApeKatt"
-    with l.client.get(
-            "/search-api/v1/search/?query={}".format(q),
-            headers={"Cache-control": "no-cache"},
-            catch_response=True
+    with locust.client.get(
+        "/search-api/v1/search/?query={}".format(q),
+        headers={"Cache-control": "no-cache"},
+        catch_response=True,
     ) as response:
         write_res_log(response)
 
-def image_search_with_write_lapsed(l):
+
+def image_search_with_write_lapsed(locust):
     q = "ViErEnApeKatt"
-    with l.client.get(
-            "/image-api/v2/images/?query={}".format(q),
-            headers={"Cache-control": "no-cache"},
-            catch_response=True
+    with locust.client.get(
+        "/image-api/v2/images/?query={}".format(q),
+        headers={"Cache-control": "no-cache"},
+        catch_response=True,
     ) as response:
         write_res_log(response)
 
-def imagemeta_fetching_with_write_lapsed(l):
+
+def imagemeta_fetching_with_write_lapsed(locust):
     id_to_fetch = 10445
-    with l.client.get(
-            f"/image-api/v2/images/{id_to_fetch}",
-            headers={"Cache-control": "no-cache"},
-            catch_response=True
+    with locust.client.get(
+        f"/image-api/v2/images/{id_to_fetch}",
+        headers={"Cache-control": "no-cache"},
+        catch_response=True,
     ) as response:
         write_res_log(response)
 
-def image_fetching_with_write_lapsed(l):
+
+def image_fetching_with_write_lapsed(locust):
     id_to_fetch = 10445
-    with l.client.get(
-            f"/image-api/raw/id/{id_to_fetch}?width=400",
-            headers={"Cache-control": "no-cache"},
-            catch_response=True
+    with locust.client.get(
+        f"/image-api/raw/id/{id_to_fetch}?width=400",
+        headers={"Cache-control": "no-cache"},
+        catch_response=True,
     ) as response:
         write_res_log(response)
 
 
 class UserBehavior(TaskSet):
-    tasks = {
+    tasks: dict = {  # type: ignore
         index: 0,
         get_article: 0,
         search: 0,
@@ -98,16 +104,17 @@ class UserBehavior(TaskSet):
         search_with_write_lapsed: 0,
         image_search_with_write_lapsed: 1,
         image_fetching_with_write_lapsed: 1,
-        imagemeta_fetching_with_write_lapsed: 1
+        imagemeta_fetching_with_write_lapsed: 1,
     }
 
     def on_start(self):
         global logfile
-        logfile = open('log.yaml', 'a')
+        logfile = open("log.yaml", "a")
 
     def on_stop(self):
         global logfile
-        logfile.close()
+        if logfile:
+            logfile.close()
 
 
 class WebsiteUser(HttpLocust):

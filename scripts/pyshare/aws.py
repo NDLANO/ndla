@@ -26,13 +26,23 @@ from .componentinfo import ComponentInfo
 from .database import Database
 from .deploy import deploy
 from .ndla_boto3 import AWSClient
-from .ndla_utils import milestone_message, env_folders, fail_with_message, \
-    warning_message, password_with_length, error_message, cd, get_all_chart_components, \
-    get_selection, info_message, confirm, environment_is_correctly_set_up
+from .ndla_utils import (
+    milestone_message,
+    env_folders,
+    fail_with_message,
+    warning_message,
+    error_message,
+    cd,
+    get_all_chart_components,
+    get_selection,
+    info_message,
+    confirm,
+    environment_is_correctly_set_up,
+)
 from .ssh_utils import get_running_ec2_instances, format_server_list, PortForward
 from . import terraform_utils
 from .Terraform import TerraformOutput
-from .kubectl import Secrets as K8SSecrets, Pods, Kubectl
+from .kubectl import Pods, Kubectl
 from .helm import Helm
 
 
@@ -49,8 +59,8 @@ def _generate_lambda_function_zip_files(env_name):
 
 
 def _get_name_tag(tags):
-    tagdict = dict([(x['Key'], x['Value']) for x in tags or []])
-    return tagdict.get('Name')
+    tagdict = dict([(x["Key"], x["Value"]) for x in tags or []])
+    return tagdict.get("Name")
 
 
 def _initialize_local_state(env_name):
@@ -58,13 +68,17 @@ def _initialize_local_state(env_name):
         terraform_utils.initialize_terraform(path)
 
 
-def _call_terraform_on_env(command, env_name, skip_terraform=False, only_terraform=False, tfenvs=[]):
+def _call_terraform_on_env(
+    command, env_name, skip_terraform=False, only_terraform=False, tfenvs=[]
+):
     if not environment_is_correctly_set_up():
         error_message("Environment is not correctly set up. Bailing out")
         return
 
     if env_name == settings.production_environment and command in ["apply"]:
-        if not confirm("Do you really want to alter {}?".format(env_name), default=False):
+        if not confirm(
+            "Do you really want to alter {}?".format(env_name), default=False
+        ):
             milestone_message("Aborted altering of {}".format(env_name))
             return
 
@@ -84,7 +98,7 @@ def _call_terraform_on_env(command, env_name, skip_terraform=False, only_terrafo
             _prepare_databases(env_name)
             _make_initial_chart_deployments(env_name)
         _print_accountinfo(client, env_name)
-        milestone_message('Time: {}'.format(datetime.datetime.now().time().isoformat()))
+        milestone_message("Time: {}".format(datetime.datetime.now().time().isoformat()))
 
 
 def _call_terraform_for_all_states(command, env_name, tfenvs):
@@ -103,51 +117,90 @@ def _call_terraform_for_all_states(command, env_name, tfenvs):
 def _make_initial_chart_deployments(env):
     info_message("Checking for charts with missing deployment.", bold=True)
 
-    skip_for_all = [settings.specific_env_deployments[e] for e in settings.specific_env_deployments]
+    skip_for_all = [
+        settings.specific_env_deployments[e] for e in settings.specific_env_deployments
+    ]
     skip_for_all_flat = set([x for y in skip_for_all for x in y])
     blacklisted_in_env = settings.blacklisted_deployments.get(env, [])
     skip_in_env = set(
-        [x for x in skip_for_all_flat if x not in settings.specific_env_deployments.get(env, [])] + blacklisted_in_env
+        [
+            x
+            for x in skip_for_all_flat
+            if x not in settings.specific_env_deployments.get(env, [])
+        ]
+        + blacklisted_in_env
     )
 
     helm_cli = Helm(env)
     deployed = helm_cli.list()
-    deployed_charts = list(map(lambda c: "-".join(c.get("chart").split("-")[:-1]), deployed))
+    deployed_charts = list(
+        map(lambda c: "-".join(c.get("chart").split("-")[:-1]), deployed)
+    )
 
-    all_charts = map(lambda path: os.path.basename(path), glob(os.path.join(settings.charts_path, "*")))
-    not_deployed = [x for x in all_charts if x not in deployed_charts and x not in skip_in_env]
+    all_charts = map(
+        lambda path: os.path.basename(path),
+        glob(os.path.join(settings.charts_path, "*")),
+    )
+    not_deployed = [
+        x for x in all_charts if x not in deployed_charts and x not in skip_in_env
+    ]
 
-    deployed_blacklisted = [chart for chart in deployed if
-                            "-".join(chart.get('chart').split('-')[:-1]) in blacklisted_in_env]
+    deployed_blacklisted = [
+        chart
+        for chart in deployed
+        if "-".join(chart.get("chart").split("-")[:-1]) in blacklisted_in_env
+    ]
     if deployed_blacklisted:
         warning_message(
-            "Found blacklisted deployments in environment '{}': '{}'".format(env, "', '".join(deployed_blacklisted)))
-        if confirm("Do you want this script to attempt purging the releases?", default=False):
+            "Found blacklisted deployments in environment '{}': '{}'".format(
+                env, "', '".join(deployed_blacklisted)
+            )
+        )
+        if confirm(
+            "Do you want this script to attempt purging the releases?", default=False
+        ):
             for chart in deployed_blacklisted:
-                if not helm_cli.purge_release_name(chart.get('name')):
+                if not helm_cli.purge_release_name(chart.get("name")):
                     error_message(f"Purging {chart.get('chart')} failed...")
 
     if not_deployed:
-        warning_message("Found not deployed charts in environment '{}': '{}'".format(env, "', '".join(not_deployed)))
-        if confirm("Do you want the latest version(s) to be attempted deployed by the script?", default=False):
+        warning_message(
+            "Found not deployed charts in environment '{}': '{}'".format(
+                env, "', '".join(not_deployed)
+            )
+        )
+        if confirm(
+            "Do you want the latest version(s) to be attempted deployed by the script?",
+            default=False,
+        ):
             for chart in not_deployed:
                 component = ComponentInfo(env, chart, "latest")
                 deploy(component)
         else:
-            warning_message("The environment will be 'incomplete' until the components are deployed.\n"
-                            "\tIf you to ignore a chart for deploy every time this script is ran, it should be added to the settings.")
+            warning_message(
+                "The environment will be 'incomplete' until the components are deployed.\n"
+                "\tIf you to ignore a chart for deploy every time this script is ran, it should be added to the settings."
+            )
     else:
         milestone_message("All charts has a deployment.")
 
 
 def _print_accountinfo(aws_client, env_name):
-    account_id = aws_client.sts.get_caller_identity().get('Account')
+    account_id = aws_client.sts.get_caller_identity().get("Account")
     vpcs = aws_client.ec2.describe_vpcs()
-    print("\nAccount used for env {}: {} containing the following vpc's:".format(colored(env_name, attrs=['bold']),
-                                                                                 colored(account_id, 'yellow')))
-    print('\n'.join(
-        '{} - (id:{})'.format(colored(_get_name_tag(vpc.get('Tags')), 'cyan'), vpc.get('VpcId')) for vpc in
-        vpcs.get('Vpcs')))
+    print(
+        "\nAccount used for env {}: {} containing the following vpc's:".format(
+            colored(env_name, attrs=["bold"]), colored(account_id, "yellow")
+        )
+    )
+    print(
+        "\n".join(
+            "{} - (id:{})".format(
+                colored(_get_name_tag(vpc.get("Tags")), "cyan"), vpc.get("VpcId")
+            )
+            for vpc in vpcs.get("Vpcs")
+        )
+    )
 
 
 def _prepare_monitoring(env_name):
@@ -165,31 +218,43 @@ def _prepare_monitoring(env_name):
         }
     }
 
+
 def _setup_servicemesh(env_name):
     ok = __check_linkerd_installation(env_name)
     if ok:
-        info_message("Annotating default namespace for linkerd service mesh sidecar injection", bold=True)
+        info_message(
+            "Annotating default namespace for linkerd service mesh sidecar injection",
+            bold=True,
+        )
         ctl = Kubectl(env_name)
-        ctl.execute_raw("annotate --overwrite namespace default linkerd.io/inject=enabled")
+        ctl.execute_raw(
+            "annotate --overwrite namespace default linkerd.io/inject=enabled"
+        )
 
 
 def __check_linkerd_installation(env):
     if which("linkerd"):
-        check_code = call(["linkerd", "--context", env, "check"], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        check_code = call(
+            ["linkerd", "--context", env, "check"],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+        )
         if check_code == 0:
             info_message("Linkerd check was successful.")
             return True
         else:
             warning_message("Linkerd check was not successful.")
     else:
-        warning_message("Could not check linkerd installation, because 'linkerd' cli was missing from path.")
+        warning_message(
+            "Could not check linkerd installation, because 'linkerd' cli was missing from path."
+        )
     return False
 
 
 def _prepare_database(env_name__db_name__db_details):
     env_name, db_name, db_details = env_name__db_name__db_details
 
-    user_password = db_details['user_password']
+    user_password = db_details["user_password"]
     component_name = db_name
 
     info_message(f"Preparing database for '{component_name}'")
@@ -197,10 +262,16 @@ def _prepare_database(env_name__db_name__db_details):
     db_host = re.sub(":\\d+$", "", db_details["host"])  # strip port from hostname
 
     with PortForward(env_name, db_host, db_details["port"]) as tunnel:
-        database = Database(tunnel.local_bind_address, tunnel.local_bind_port, db_details["database"],
-                            db_details["user"],
-                            db_details["password"])
-        database.create_schema_and_user_if_not_existing(db_details["schema"], user_password)
+        database = Database(
+            tunnel.local_bind_address,
+            tunnel.local_bind_port,
+            db_details["database"],
+            db_details["user"],
+            db_details["password"],
+        )
+        database.create_schema_and_user_if_not_existing(
+            db_details["schema"], user_password
+        )
 
         milestone_message("Database initialized or updated for {}".format(db_name))
 
@@ -222,13 +293,18 @@ def _get_component_secrets(env_name):
     for component_name, component_secrets in Secrets().get_secrets():
         env_key = env_name if env_name in component_secrets else "test"
         namespace = component_secrets.get("namespace")
-        component_secrets_properties[component_name] = (component_secrets[env_key], namespace)
+        component_secrets_properties[component_name] = (
+            component_secrets[env_key],
+            namespace,
+        )
 
     return component_secrets_properties
 
 
 def _setup_api_gateway(env_name):
-    if not confirm("Do you want to proceed with api-gateway configuration (This will result in a short hiccup)..."):
+    if not confirm(
+        "Do you want to proceed with api-gateway configuration (This will result in a short hiccup)..."
+    ):
         return
 
     try:
@@ -242,28 +318,42 @@ def _setup_api_gateway(env_name):
             Routing(env_name, api_gateway).setup_routing()
     except:
         error_message(
-            "Could not set up api-gateway correctly. This means the env will not work properly. Aborting...")
+            "Could not set up api-gateway correctly. This means the env will not work properly. Aborting..."
+        )
         raise
 
 
 def _validate_args(args, available_commands):
     if args.subcommand not in available_commands:
-        fail_with_message("Invalid command: {}, valid commands are: {}".format(args.subcommand, available_commands))
+        fail_with_message(
+            "Invalid command: {}, valid commands are: {}".format(
+                args.subcommand, available_commands
+            )
+        )
 
     if args.components and len(args.components) != len(set(args.components)):
-        fail_with_message("Invalid component list: {}. Each component must be unique.".format(args.components))
+        fail_with_message(
+            "Invalid component list: {}. Each component must be unique.".format(
+                args.components
+            )
+        )
 
-    if 'all' in args.components:
+    if "all" in args.components:
         if len(args.components) > 1:
             fail_with_message(
-                "Invalid component list: {}. If using 'all' it must be the only item.".format(args.components))
+                "Invalid component list: {}. If using 'all' it must be the only item.".format(
+                    args.components
+                )
+            )
     else:
         available_components = get_all_chart_components()
         for component in args.components:
             if component not in available_components:
                 fail_with_message(
                     "Invalid component list: {}. Component {} is not applicable for environment {}.".format(
-                        args.components, component, args.env))
+                        args.components, component, args.env
+                    )
+                )
 
 
 def _kill_server(env):
@@ -271,12 +361,14 @@ def _kill_server(env):
     meta = []
     for server in instances:
         instance = server["instance"]
-        meta.append({
-            "name": server["name"],
-            "ami id": instance.image_id,
-            "created": instance.launch_time,
-            "instance": instance
-        })
+        meta.append(
+            {
+                "name": server["name"],
+                "ami id": instance.image_id,
+                "created": instance.launch_time,
+                "instance": instance,
+            }
+        )
 
     meta = sorted(meta, key=lambda x: x["name"])
 
@@ -284,7 +376,11 @@ def _kill_server(env):
     selection = get_selection("Select server to kill", 0, len(meta))
 
     instance_to_kill = meta[selection]
-    warning_message("Are you sure you would like to kill {}? (yes/no): ".format(list(instance_to_kill.values())))
+    warning_message(
+        "Are you sure you would like to kill {}? (yes/no): ".format(
+            list(instance_to_kill.values())
+        )
+    )
     choice = input().strip()
 
     if choice != "yes":
@@ -304,8 +400,8 @@ def _assume_role(env):
 
 def __print_legend():
     legend_rows = [
-        colored('Green: Latest version', 'green'),
-        colored('Yellow: Not latest version', 'yellow')
+        colored("Green: Latest version", "green"),
+        colored("Yellow: Not latest version", "yellow"),
     ]
     print("Legend:")
     for row in legend_rows:
@@ -326,7 +422,7 @@ def _get_container_versions(env):
         "STATUS",
         "IMAGE_VERSION",
         "CHART_VERSION",
-        "UPDATED"
+        "UPDATED",
     ]
 
     formatted_release_rows = []
@@ -334,33 +430,44 @@ def _get_container_versions(env):
     __print_legend()
 
     for idx, release in enumerate(releases):
-        component_name = "-".join(release['chart'].split('-')[:-1])
-        image_version = release['app_version']
-        latest_version = latest_releases.get(component_name, {}).get('app_version')
+        component_name = "-".join(release["chart"].split("-")[:-1])
+        image_version = release["app_version"]
+        latest_version = latest_releases.get(component_name, {}).get("app_version")
 
         if latest_version and latest_version == image_version:
-            image_version = colored(image_version, 'green')
+            image_version = colored(image_version, "green")
         elif latest_version and latest_version != image_version:
-            image_version = colored(image_version, 'yellow')
+            image_version = colored(image_version, "yellow")
 
+        formatted_release_rows.append(
+            [
+                idx,
+                component_name,
+                release["name"],
+                release["revision"],
+                release["status"],
+                image_version,
+                release["chart"].split("-")[-1],
+                release["updated"],
+            ]
+        )
 
-        formatted_release_rows.append([
-            idx,
-            component_name,
-            release['name'],
-            release['revision'],
-            release['status'],
-            image_version,
-            release['chart'].split('-')[-1],
-            release['updated']
-        ])
-
-    formatted_string = tabulate.tabulate(formatted_release_rows, headers, tablefmt="plain")
+    formatted_string = tabulate.tabulate(
+        formatted_release_rows, headers, tablefmt="plain"
+    )
     print(formatted_string)
 
 
 class Aws(Command):
-    available_commands = ['plan', 'apply', 'refresh', 'destroy', 'killserver', 'versions', 'assumerole']
+    available_commands = [
+        "plan",
+        "apply",
+        "refresh",
+        "destroy",
+        "killserver",
+        "versions",
+        "assumerole",
+    ]
 
     def start(self):
         _validate_args(self.args, Aws.available_commands)
@@ -378,13 +485,19 @@ class Aws(Command):
             _get_container_versions(self.args.env)
 
         else:
-            _call_terraform_on_env(self.args.subcommand, self.args.env, self.args.skip_terraform, self.args.only_terraform, self.args.tfvar)
+            _call_terraform_on_env(
+                self.args.subcommand,
+                self.args.env,
+                self.args.skip_terraform,
+                self.args.only_terraform,
+                self.args.tfvar,
+            )
 
     @staticmethod
     def add_args(parser):
-        parser.description="Script for verifying an environment on amazon"
+        parser.description = "Script for verifying an environment on amazon"
         parser.formatter_class = RawTextHelpFormatter
-        parser.epilog="""Examples:
+        parser.epilog = """Examples:
         $ {prog} plan <env> # Check inconsistensies between environment-description and running environment <env>.
         $ {prog} destroy <env> # Removes all services in the environment <env>. Needs an additional yes-answer.
         $ {prog} refresh <env> # Updates local cache of the running state in <env>.
@@ -396,27 +509,66 @@ class Aws(Command):
         $ {prog} versions <env> -r # Show the date of the current release for each server.
         """.format(prog=parser.prog)
 
-        parser.add_argument('subcommand', help='|'.join(Aws.available_commands), choices=Aws.available_commands)
-        parser.add_argument('env', help='environment', choices=env_folders())
-        parser.add_argument('components', default=['all'], nargs='*',
-                            help="List of one or more components which haven't been been deployed before in this "
-                                 "environment and thus should have an initial deployment. Default is deploy of all components. Use --no-deploy to omit deployment.")
-        parser.add_argument("-n", "--no-deploy", help="Don't deploy new components in environment",
-                            action="store_true"),
-        parser.add_argument("-w", "--with-commit-message",
-                            help="Only used for {prog} versions <env>.".format(prog=parser.prog), action="store_true"),
-        parser.add_argument("--skip-terraform", "-s",
-                            help="Skip terraform execution for {prog} apply <env>.\n"
-                                 "Useful for debugging commands ran after terraform apply.".format(prog=parser.prog),
-                            action="store_true")
-        parser.add_argument("--only-terraform", "-t",
-                            help="Execute only terraform.\n"
-                                 "Useful for terraform applying without waiting for other operations.".format(prog=parser.prog),
-                            action="store_true")
-        parser.add_argument("-r", "--release-date",
-                            help="Only used for {prog} versions <env>. This takes precedence over '-w'.".format(
-                                prog=parser.prog), action="store_false")
-        parser.add_argument("-e", "--tfvar", action="append", help="Pass some variable to terraform.", nargs='?')
+        parser.add_argument(
+            "subcommand",
+            help="|".join(Aws.available_commands),
+            choices=Aws.available_commands,
+        )
+        parser.add_argument("env", help="environment", choices=env_folders())
+        parser.add_argument(
+            "components",
+            default=["all"],
+            nargs="*",
+            help="List of one or more components which haven't been been deployed before in this "
+            "environment and thus should have an initial deployment. Default is deploy of all components. Use --no-deploy to omit deployment.",
+        )
+        (
+            parser.add_argument(
+                "-n",
+                "--no-deploy",
+                help="Don't deploy new components in environment",
+                action="store_true",
+            ),
+        )
+        (
+            parser.add_argument(
+                "-w",
+                "--with-commit-message",
+                help="Only used for {prog} versions <env>.".format(prog=parser.prog),
+                action="store_true",
+            ),
+        )
+        parser.add_argument(
+            "--skip-terraform",
+            "-s",
+            help="Skip terraform execution for {prog} apply <env>.\n"
+            "Useful for debugging commands ran after terraform apply.".format(
+                prog=parser.prog
+            ),
+            action="store_true",
+        )
+        parser.add_argument(
+            "--only-terraform",
+            "-t",
+            help="Execute only terraform.\n"
+            "Useful for terraform applying without waiting for other operations.",
+            action="store_true",
+        )
+        parser.add_argument(
+            "-r",
+            "--release-date",
+            help="Only used for {prog} versions <env>. This takes precedence over '-w'.".format(
+                prog=parser.prog
+            ),
+            action="store_false",
+        )
+        parser.add_argument(
+            "-e",
+            "--tfvar",
+            action="append",
+            help="Pass some variable to terraform.",
+            nargs="?",
+        )
 
     @staticmethod
     def help():

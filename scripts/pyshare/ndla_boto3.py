@@ -15,7 +15,7 @@ class AWSClient:
         self.environment_aws_credentials = {
             "AWS_ACCESS_KEY_ID": os.environ.get("AWS_ACCESS_KEY_ID"),
             "AWS_SESSION_TOKEN": os.environ.get("AWS_SESSION_TOKEN"),
-            "AWS_SECRET_ACCESS_KEY": os.environ.get("AWS_SECRET_ACCESS_KEY")
+            "AWS_SECRET_ACCESS_KEY": os.environ.get("AWS_SECRET_ACCESS_KEY"),
         }
 
         self._elb = None
@@ -29,7 +29,7 @@ class AWSClient:
         self._ecr = None
         self._route53 = None
 
-        self._refresh_timer  = None
+        self._refresh_timer = None
         atexit.register(self.stop_credential_refresh)
 
     def _login(self, update_environment=False):
@@ -39,33 +39,42 @@ class AWSClient:
         if settings.runtime_env != "local":
             # Run on server, use IAM-role
             session = boto3.session.Session()
-            self.aws_credentials = dict(
-                aws_access_key_id=session.get_credentials().access_key,
-                aws_secret_access_key=session.get_credentials().secret_key,
-                aws_session_token=session.get_credentials().token
-            )
+            credentials = session.get_credentials()
+            if credentials:
+                self.aws_credentials = dict(
+                    aws_access_key_id=credentials.access_key,
+                    aws_secret_access_key=credentials.secret_key,
+                    aws_session_token=credentials.token,
+                )
 
         elif self.env != "test" and settings.aws_accounts.get(self.env):
             role_name = self._role_to_use()
-            role_arn = "arn:aws:iam::{}:role/{}".format(settings.aws_accounts.get(self.env), role_name)
-            client = boto3.client('sts')
-            response = client.assume_role(RoleArn=role_arn, RoleSessionName=os.environ.get('AWS_ACCESS_KEY_ID'))
+            role_arn = "arn:aws:iam::{}:role/{}".format(
+                settings.aws_accounts.get(self.env), role_name
+            )
+            client = boto3.client("sts")
+            response = client.assume_role(
+                RoleArn=role_arn, RoleSessionName=os.environ.get("AWS_ACCESS_KEY_ID")
+            )
             self.aws_credentials = dict(
-                aws_access_key_id=response.get('Credentials').get('AccessKeyId'),
-                aws_secret_access_key=response.get('Credentials').get('SecretAccessKey'),
-                aws_session_token=response.get('Credentials').get('SessionToken')
+                aws_access_key_id=response.get("Credentials").get("AccessKeyId"),
+                aws_secret_access_key=response.get("Credentials").get(
+                    "SecretAccessKey"
+                ),
+                aws_session_token=response.get("Credentials").get("SessionToken"),
             )
         else:
             # Use credentials the process was started with to 'log' into envs without account
             self.aws_credentials = dict(
-                aws_access_key_id=settings.ORIGINAL_ENV.get('AWS_ACCESS_KEY_ID'),
-                aws_secret_access_key=settings.ORIGINAL_ENV.get('AWS_SECRET_ACCESS_KEY'),
-                aws_session_token=settings.ORIGINAL_ENV.get('AWS_SESSION_TOKEN', '')
+                aws_access_key_id=settings.ORIGINAL_ENV.get("AWS_ACCESS_KEY_ID"),
+                aws_secret_access_key=settings.ORIGINAL_ENV.get(
+                    "AWS_SECRET_ACCESS_KEY"
+                ),
+                aws_session_token=settings.ORIGINAL_ENV.get("AWS_SESSION_TOKEN", ""),
             )
 
-        if hasattr(self, '_refresh_timer') and self._refresh_timer:
+        if hasattr(self, "_refresh_timer") and self._refresh_timer:
             self._refresh_timer.cancel()
-
 
         if update_environment:
             self._set_access_credentials()
@@ -76,7 +85,9 @@ class AWSClient:
 
     def schedule_credential_refresh(self, update_environment):
         refresh_time = 50 * 60
-        self._refresh_timer = threading.Timer(refresh_time, self._refresh_credentials, args=(update_environment,))
+        self._refresh_timer = threading.Timer(
+            refresh_time, self._refresh_credentials, args=(update_environment,)
+        )
         self._refresh_timer.start()
 
     def _refresh_credentials(self, update_environment):
@@ -91,22 +102,27 @@ class AWSClient:
     @property
     def env_vars(self):
         return {
-            "AWS_ACCESS_KEY_ID": self.aws_credentials.get('aws_access_key_id'),
-            "AWS_SESSION_TOKEN": self.aws_credentials.get('aws_session_token'),
-            "AWS_SECRET_ACCESS_KEY": self.aws_credentials.get('aws_secret_access_key')
+            "AWS_ACCESS_KEY_ID": self.aws_credentials.get("aws_access_key_id"),
+            "AWS_SESSION_TOKEN": self.aws_credentials.get("aws_session_token"),
+            "AWS_SECRET_ACCESS_KEY": self.aws_credentials.get("aws_secret_access_key"),
         }
 
     def _role_to_use(self):
-        is_travis_key = settings.travis_aws_release_client_id == self.environment_aws_credentials["AWS_ACCESS_KEY_ID"]
+        is_travis_key = (
+            settings.travis_aws_release_client_id
+            == self.environment_aws_credentials["AWS_ACCESS_KEY_ID"]
+        )
         if self.env == "prod" and is_travis_key:
             return "releaseAccess"
         else:
             return "adminAccess"
 
     def _set_access_credentials(self):
-        os.environ['AWS_ACCESS_KEY_ID'] = self.aws_credentials.get('aws_access_key_id')
-        os.environ['AWS_SESSION_TOKEN'] = self.aws_credentials.get('aws_session_token')
-        os.environ['AWS_SECRET_ACCESS_KEY'] = self.aws_credentials.get('aws_secret_access_key')
+        os.environ["AWS_ACCESS_KEY_ID"] = self.aws_credentials.get("aws_access_key_id")
+        os.environ["AWS_SESSION_TOKEN"] = self.aws_credentials.get("aws_session_token")
+        os.environ["AWS_SECRET_ACCESS_KEY"] = self.aws_credentials.get(
+            "aws_secret_access_key"
+        )
 
     def __enter__(self):
         """Calls login and actually updates os.environ with credentials. Not thread safe."""
@@ -128,63 +144,70 @@ class AWSClient:
 
     @property
     def ec2(self):
-        return self._connect('ec2')
+        return self._connect("ec2")
 
     @property
     def sts(self):
-        return self._connect('sts')
+        return self._connect("sts")
 
     @property
     def s3(self):
-        return self._connect('s3')
+        return self._connect("s3")
 
     @property
     def codedeploy(self):
-        return self._connect('codedeploy')
+        return self._connect("codedeploy")
 
     @property
     def ec2_resource(self):
         if self._ec2_resource is None:
-            self._ec2_resource = self._connect_resource('ec2')
+            self._ec2_resource = self._connect_resource("ec2")
         return self._ec2_resource
 
     @property
     def autoscaling(self):
-        return self._connect('autoscaling', '_autoscaling')
+        return self._connect("autoscaling")
 
     @property
     def elb(self):
-        return self._connect('elb')
+        return self._connect("elb")
 
     @property
     def ecr(self):
-        return self._connect('ecr')
+        return self._connect("ecr")
 
     @property
     def route53(self):
-        return self._connect('route53')
+        return self._connect("route53")
 
     @property
     def iam(self):
-        return self._connect('iam')
+        return self._connect("iam")
 
     def _connect(self, service):
         try:
-            client = boto3.client(service, region_name=self.region, **self.aws_credentials)
+            client = boto3.client(
+                service, region_name=self.region, **self.aws_credentials
+            )
         except TypeError:
             if not self.aws_credentials:
-                raise Exception("You have to login using AWSClient.login before referencing any of the clients.")
+                raise Exception(
+                    "You have to login using AWSClient.login before referencing any of the clients."
+                )
             else:
                 raise
         return client
 
     def _connect_resource(self, service):
         try:
-            resource = boto3.resource(service, region_name=self.region, **self.aws_credentials)
+            resource = boto3.resource(
+                service, region_name=self.region, **self.aws_credentials
+            )
         except TypeError:
             if not self.aws_credentials:
                 raise Exception(
-                    "You have to login using AWSClient.login before referencing any of the clients or resources.")
+                    "You have to login using AWSClient.login before referencing any of the clients or resources."
+                )
             else:
                 raise
         return resource

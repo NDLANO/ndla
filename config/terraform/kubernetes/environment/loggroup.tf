@@ -17,11 +17,6 @@ resource "aws_cloudwatch_log_group" "draft_api_log_group" {
   retention_in_days = local.retention_in_days
 }
 
-resource "aws_cloudwatch_log_group" "article_import_log_group" {
-  name              = "${var.env_name}-article-import"
-  retention_in_days = local.retention_in_days
-}
-
 resource "aws_cloudwatch_log_group" "graphql_api_log_group" {
   name              = "${var.env_name}-graphql-api"
   retention_in_days = local.retention_in_days
@@ -34,21 +29,6 @@ resource "aws_cloudwatch_log_group" "article_api_log_group" {
 
 resource "aws_cloudwatch_log_group" "image_api_log_group" {
   name              = "${var.env_name}-image-api"
-  retention_in_days = local.retention_in_days
-}
-
-resource "aws_cloudwatch_log_group" "ndla_chartmuseum_log_group" {
-  name              = "${var.env_name}-ndla-chartmuseum"
-  retention_in_days = local.retention_in_days
-}
-
-resource "aws_cloudwatch_log_group" "kube_slack_log_group" {
-  name              = "${var.env_name}-kube-slack"
-  retention_in_days = local.retention_in_days
-}
-
-resource "aws_cloudwatch_log_group" "kubernetes_dashboard_log_group" {
-  name              = "${var.env_name}-kubernetes-dashboard"
   retention_in_days = local.retention_in_days
 }
 
@@ -92,18 +72,8 @@ resource "aws_cloudwatch_log_group" "api_gateway_log_group" {
   retention_in_days = local.retention_in_days
 }
 
-resource "aws_cloudwatch_log_group" "fluentd_cloudwatch_log_group" {
-  name              = "${var.env_name}-fluentd-cloudwatch"
-  retention_in_days = local.retention_in_days
-}
-
 resource "aws_cloudwatch_log_group" "ndla_ingress_log_group" {
   name              = "${var.env_name}-ndla-ingress"
-  retention_in_days = local.retention_in_days
-}
-
-resource "aws_cloudwatch_log_group" "ndla_cert_manager_log_group" {
-  name              = "${var.env_name}-ndla-cert-manager"
   retention_in_days = local.retention_in_days
 }
 

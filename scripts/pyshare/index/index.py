@@ -10,7 +10,6 @@ from .subcommands.update_replicas import UpdateReplicas
 
 
 class Index(Command):
-
     available_commands = {
         "build": BuildIndex,
         "delete": DeleteIndexes,
@@ -27,17 +26,17 @@ class Index(Command):
     def add_args(parser):
         parser.description = "Perform index/elasticsearch related tasks."
         parser.epilog = """Examples: 
-            """.format(prog=parser.prog)
+            """
         parser.formatter_class = argparse.RawTextHelpFormatter
 
         subparser = parser.add_subparsers(
-            title="subcommands",
-            description="valid subcommands",
-            dest="subcommand"
+            title="subcommands", description="valid subcommands", dest="subcommand"
         )
 
         for subcommand, commandclass in Index.available_commands.items():
-            subcommandparser = subparser.add_parser(subcommand, help=commandclass.help())
+            subcommandparser = subparser.add_parser(
+                subcommand, help=commandclass.help()
+            )
             commandclass.add_args(subcommandparser)
 
     @staticmethod

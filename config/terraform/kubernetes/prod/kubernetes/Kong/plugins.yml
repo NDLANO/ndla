@@ -15,7 +15,7 @@ plugins:
   - grpcs
   - http
   - https
-  route: d2b95866-8946-4f00-aa2f-85706737cd38
+  route: c047f24c-6416-4d87-a370-a02b53a414c6
 - config:
     append:
       headers:
@@ -32,7 +32,7 @@ plugins:
   - grpcs
   - http
   - https
-  route: 7e378c21-2b42-45d9-9923-af83e5b682c4
+  route: 7dd1595a-f064-45a9-824e-4e8c523114cd
 - config:
     append:
       headers:
@@ -49,7 +49,7 @@ plugins:
   - grpcs
   - http
   - https
-  route: 930ff03b-914e-4c8e-91e7-b66591fb6445
+  route: e4f97431-2d07-415f-a640-c19ac2317ce6
 - config:
     append:
       headers:
@@ -66,7 +66,7 @@ plugins:
   - grpcs
   - http
   - https
-  route: ae6b9fd5-224f-46b6-8237-adb7a383e2db
+  route: f237083e-eecb-49d4-a76a-1825cdb227a4
 - config:
     append:
       headers:
@@ -83,7 +83,7 @@ plugins:
   - grpcs
   - http
   - https
-  route: 1bdf059d-beac-4a54-af4f-24fef1b6e51e
+  route: ec2b03de-6523-4376-b802-5bed7bc00395
 - config:
     append:
       headers:
@@ -100,7 +100,7 @@ plugins:
   - grpcs
   - http
   - https
-  route: c0fb2674-c512-4354-89b3-9a4eaa481889
+  route: 3dd05f8c-85b6-46db-9913-6413aee90792
 - config:
     append:
       headers:
@@ -117,7 +117,7 @@ plugins:
   - grpcs
   - http
   - https
-  route: 33dcf0fd-57a6-431b-ab21-5072a6ad3aba
+  route: 0e27aa93-e60e-4fc5-b1e7-4e8f57940dbf
 - config:
     append:
       headers:
@@ -134,7 +134,7 @@ plugins:
   - grpcs
   - http
   - https
-  route: 1b5864c6-b27e-46b3-9223-947c60531565
+  route: ada2eaca-adf3-442a-b3cf-9a46f14ecba9
 - config:
     append:
       headers:
@@ -151,7 +151,7 @@ plugins:
   - grpcs
   - http
   - https
-  route: 912ecd03-7d4a-424d-986c-f32b0833fe27
+  route: 877ba11d-2165-4b77-b2b6-aac08bdadcb1
 - config:
     append:
       headers:
@@ -168,7 +168,7 @@ plugins:
   - grpcs
   - http
   - https
-  route: b0c75f50-f5f8-4695-a858-5cc3cd507932
+  route: e8be961d-792c-4166-abe8-dc6ba3c2caef
 - config:
     append:
       headers:
@@ -185,7 +185,7 @@ plugins:
   - grpcs
   - http
   - https
-  route: 14815b18-c7b3-45a1-8705-075c56903d3e
+  route: c040cdbb-af14-4152-b821-8f84787aa0d5
 - config:
     append:
       headers:
@@ -202,7 +202,7 @@ plugins:
   - grpcs
   - http
   - https
-  route: d7615f46-07b7-44f9-9ac8-d278f9022a35
+  route: c105853f-791c-472e-a0a3-4dc69728598a
 - config:
     append:
       headers:
@@ -219,7 +219,7 @@ plugins:
   - grpcs
   - http
   - https
-  route: 563d7de7-1a15-4570-a588-e5a6814bc8ae
+  route: f5514842-f567-4587-9777-2adc1aa31fb8
 - config:
     append:
       headers:
@@ -236,7 +236,7 @@ plugins:
   - grpcs
   - http
   - https
-  route: 41e63ad0-c640-415f-b9f3-cc5b3075e4a9
+  route: 4b0c9812-ec35-468a-bd77-e1bb3ecc24e4
 - config:
     append:
       headers:
@@ -253,7 +253,7 @@ plugins:
   - grpcs
   - http
   - https
-  route: 167ff060-9afa-4936-bf6f-860bef8d4bbe
+  route: 79b2afc7-43e6-4fe9-b9d5-6b5c9a0c3114
 - config:
     append:
       headers:
@@ -270,7 +270,7 @@ plugins:
   - grpcs
   - http
   - https
-  route: 3a69db84-1bc2-46e9-9802-c349e305f713
+  route: 11a3abe0-2c4b-49e3-bf9b-1bbd971548c3
 - config:
     append:
       headers:
@@ -287,7 +287,7 @@ plugins:
   - grpcs
   - http
   - https
-  route: d1538b03-cf7f-4f08-8ebf-d7d8dbc57bcd
+  route: dadfbedf-bd61-45c1-9fd4-f2e843f90f5b
 - config:
     append:
       headers:
@@ -304,7 +304,7 @@ plugins:
   - grpcs
   - http
   - https
-  route: ee615dbb-b67e-4877-9aa7-6280e51eef32
+  route: 421e88ca-e17a-49f3-8cde-6d8d35da9845
 - config:
     append:
       headers:
@@ -321,7 +321,7 @@ plugins:
   - grpcs
   - http
   - https
-  route: 2ccec6df-6ba9-4339-a98c-610e445fa8a1
+  route: 63c6ac4e-0a75-4277-b5ab-7d5dd3791eaf
 - config:
     append:
       headers:
@@ -338,7 +338,7 @@ plugins:
   - grpcs
   - http
   - https
-  route: 86f410a0-a855-4306-9968-88920ba2f5f2
+  route: 115ae6cb-b75d-4774-a6b7-9eb894e82a25
 - config:
     append:
       headers:
@@ -355,7 +355,7 @@ plugins:
   - grpcs
   - http
   - https
-  route: dfb17074-5f40-46a3-8ae7-80a18fbe98f2
+  route: 2b6fe0fe-2e09-439a-a643-68a966c28afc
 - config:
     append:
       headers:
@@ -372,7 +372,7 @@ plugins:
   - grpcs
   - http
   - https
-  route: 53c7e5ac-165e-44b0-ad6d-ed317c0e65a6
+  route: 0e7ae7bc-2f51-47c9-93c9-d1325d754222
 - config:
     append:
       headers:
@@ -389,4 +389,9 @@ plugins:
   - grpcs
   - http
   - https
-  route: 2211bf7c-e0fe-4d84-8338-81073458c1bb
+  route: 9b7ac0db-cc8f-4148-98da-4930f271a85a
+- config:
+    latency_metrics: true
+    per_consumer: false
+    status_code_metrics: true
+  name: prometheus

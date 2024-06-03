@@ -1,18 +1,19 @@
 import argparse
 
-from .Kong import GenerateSecrets
+from .Kong.GenerateSecrets import GenerateSecrets
 from .command import Command
-from .Kong import GenerateConfig
+from .Kong.GenerateConfig import GenerateConfig
+
+
+available_commands = {
+    "generate_config": GenerateConfig,
+    "create_secrets": GenerateSecrets,
+}
 
 
 class Kong(Command):
-    available_commands = {
-        'generate_config': GenerateConfig,
-        'create_secrets': GenerateSecrets
-    }
-
     def start(self):
-        chosen_command = self.available_commands[self.args.subcommand]
+        chosen_command = available_commands[self.args.subcommand]
         if chosen_command(self.args):
             c = chosen_command(self.args)
             return c.start()
@@ -30,14 +31,13 @@ class Kong(Command):
         parser.formatter_class = argparse.RawTextHelpFormatter
 
         subparser = parser.add_subparsers(
-            title="subcommands",
-            description="valid subcommands",
-            dest="subcommand"
+            title="subcommands", description="valid subcommands", dest="subcommand"
         )
 
-        for subcommand, commandclass in Kong.available_commands.items():
+        for subcommand, commandclass in available_commands.items():
             subcommandparser = subparser.add_parser(
-                subcommand, help=commandclass.help())
+                subcommand, help=commandclass.help()
+            )
             commandclass.add_args(subcommandparser)
 
     @staticmethod

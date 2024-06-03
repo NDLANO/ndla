@@ -19,17 +19,21 @@ def run_diff_command(old: str, new: str) -> subprocess.Popen[bytes]:
 def get_file_at_commit(filename: str, commit: Optional[str]) -> bytes:
     try:
         if not commit:
-            with open(filename, 'rb') as fp:
+            with open(filename, "rb") as fp:
                 file_content = fp.read()
         else:
-            file_content = subprocess.check_output(["git", "show", f"{commit}:{filename}"])
-        if not filename.endswith('.gpg'):
+            file_content = subprocess.check_output(
+                ["git", "show", f"{commit}:{filename}"]
+            )
+        if not filename.endswith(".gpg"):
             return file_content
     except subprocess.CalledProcessError:
         return b""
 
     print(f"Decrypting: {commit}:{filename}")
-    decrypted_file = subprocess.check_output(["gpg", "--decrypt"], input=file_content, stderr=subprocess.PIPE)
+    decrypted_file = subprocess.check_output(
+        ["gpg", "--decrypt"], input=file_content, stderr=subprocess.PIPE
+    )
     return decrypted_file
 
 
@@ -37,13 +41,13 @@ def put_file_at(filename: str, commit: Optional[str], new_path) -> str:
     content = get_file_at_commit(filename, commit)
 
     # strip off .gpg if it's there
-    if filename.endswith('.gpg'):
+    if filename.endswith(".gpg"):
         new_path = new_path[:-4]
 
     new_dir = Path(os.path.dirname(new_path))
     new_dir.mkdir(parents=True, exist_ok=True)
 
-    with open(new_path, 'wb') as fp:
+    with open(new_path, "wb") as fp:
         fp.write(content)
 
     return new_path
@@ -51,12 +55,17 @@ def put_file_at(filename: str, commit: Optional[str], new_path) -> str:
 
 def build_filename_diff_list(old_commit: str, new_commit: Optional[str]) -> List[str]:
     if new_commit is None:
-        return str(subprocess.check_output(["git", "diff", "--name-only", old_commit]), 'utf-8').splitlines()
-    return str(subprocess.check_output(["git", "diff", "--name-only", old_commit, new_commit]), 'utf-8').splitlines()
+        return str(
+            subprocess.check_output(["git", "diff", "--name-only", old_commit]), "utf-8"
+        ).splitlines()
+    return str(
+        subprocess.check_output(["git", "diff", "--name-only", old_commit, new_commit]),
+        "utf-8",
+    ).splitlines()
 
 
 class Diff(Command):
-    def start(self):
+    def start(self) -> None:
         old_commit = self.args.old_commit
         new_commit = self.args.new_commit
 
@@ -76,14 +85,14 @@ class Diff(Command):
                 to_diff.append((old_x, new_x))
             print("------\nDecryption done, diff below:\n\n-------")
 
-            for (old, new) in to_diff:
+            for old, new in to_diff:
                 p = run_diff_command(old, new)
                 p.wait()
 
     @staticmethod
     def add_args(parser):
-        parser.add_argument('old_commit', nargs='?', default='HEAD')
-        parser.add_argument('new_commit', nargs='?')
+        parser.add_argument("old_commit", nargs="?", default="HEAD")
+        parser.add_argument("new_commit", nargs="?")
 
     @staticmethod
     def help():

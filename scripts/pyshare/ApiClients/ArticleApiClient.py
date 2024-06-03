@@ -7,7 +7,9 @@ class ArticleApiClient(ApiClientBase):
         ApiClientBase.__init__(self, env)
 
     def __get_content(self, article_id, lang):
-        return self.get("/article-api/v2/articles/{}".format(article_id), {"language": lang})
+        return self.get(
+            "/article-api/v2/articles/{}".format(article_id), {"language": lang}
+        )
 
     def __get_by_language(self, lst, lang):
         return next((obj for obj in lst if obj["language"] == lang), None)
@@ -15,14 +17,16 @@ class ArticleApiClient(ApiClientBase):
     def get_introduction(self, article_id, lang):
         try:
             c = self.__get_content(article_id, lang)
-        except:
+        except Exception:
             return None
-        return (self.__get_by_language(c["introduction"], lang) or {}).get("introduction", None)
+        return (self.__get_by_language(c["introduction"], lang) or {}).get(
+            "introduction", None
+        )
 
     def get_content(self, article_id, lang):
         try:
             c = self.__get_content(article_id, lang)
-        except:
+        except Exception:
             return None
         return self.__get_by_language(c["content"], lang).get("content", None)
 
@@ -31,7 +35,7 @@ class ArticleApiClient(ApiClientBase):
         if c.status_code == 200:
             json = c.json()
             language_dict = {lang: None for lang in json.get("supportedLanguages", [])}
-            language_dict['default'] = json.get("title", {}).get("title", None)
+            language_dict["default"] = json.get("title", {}).get("title", None)
             return language_dict
         return {}
 
@@ -52,20 +56,22 @@ class ArticleApiClient(ApiClientBase):
         return language_dict
 
     def search_articles(self, query, page, page_size=100, ids=""):
-        c = self.get("/article-api/v2/articles/",
-                     params={
-                         "language": "*",
-                         "page-size": page_size,
-                         "page": page,
-                         "query": query,
-                         "ids": ids
-                     })
+        c = self.get(
+            "/article-api/v2/articles/",
+            params={
+                "language": "*",
+                "page-size": page_size,
+                "page": page,
+                "query": query,
+                "ids": ids,
+            },
+        )
         return c
 
 
-
 class ArticleApiInternClient(InternApiClientBase):
-    default_content_type = 'article'
+    default_content_type = "article"
+
     def __init__(self, env):
         InternApiClientBase.__init__(self, env, "article-api", 80, 30002)
 
@@ -77,11 +83,16 @@ class ArticleApiInternClient(InternApiClientBase):
         json_response = response.json()
         if response.status_code != 200:
             fail_with_message(
-                "Failed to retrieve node ids from article api. The error was: {}".format(str(json_response)))
+                "Failed to retrieve node ids from article api. The error was: {}".format(
+                    str(json_response)
+                )
+            )
         return json_response
 
     def get_title(self, id, lang):
-        c = self.get("/article-api/v2/articles/{}".format(id), params={"language": lang})
+        c = self.get(
+            "/article-api/v2/articles/{}".format(id), params={"language": lang}
+        )
         if c.status_code == 200:
             return c.json().get("title", {}).get("title", None)
         return None
@@ -93,7 +104,9 @@ class ArticleApiInternClient(InternApiClientBase):
         return None
 
     def get_content(self, id, lang):
-        c = self.get("/article-api/v2/articles/{}".format(id), params={"language": lang})
+        c = self.get(
+            "/article-api/v2/articles/{}".format(id), params={"language": lang}
+        )
         if c.status_code == 200:
             return c.json()["content"]["content"]
         return None

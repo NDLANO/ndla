@@ -758,7 +758,6 @@
             "mode": "thresholds"
           },
           "mappings": [],
-          "noValue": "0",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -784,7 +783,7 @@
       "id": 18,
       "options": {
         "colorMode": "value",
-        "graphMode": "area",
+        "graphMode": "none",
         "justifyMode": "auto",
         "orientation": "auto",
         "reduceOptions": {
@@ -807,8 +806,9 @@
           },
           "editorMode": "code",
           "exemplar": false,
-          "expr": "floor(sum(increase(tapir_request_total{path!=\"/health\",status=\"5xx\"}[$interval]))) + floor(sum(increase(http_server_requests_seconds_count{uri!~\"/actuator/.*\",status=~\"5\\\\d+\"}[$interval]))) + floor(sum(increase(http_request_duration_seconds_count{path!~\"/health.*\",status_code=~\"5\\\\d+\"}[$interval])))",
+          "expr": "(floor(sum(increase(tapir_request_total{path!~\"/health.*\",status=~\"5..\"}[$interval]))) OR on() vector(0))\n+\n(floor(sum(increase(http_server_requests_seconds_count{uri!~\"/actuator/.*\",status=~\"5\\\\d+\"}[$interval]))) OR on() vector(0))\n+\n(floor(sum(increase(http_request_duration_seconds_count{uri!~\"/health.*\",status=~\"5\\\\d+\"}[$interval]))) OR on() vector(0))",
           "format": "time_series",
+          "hide": false,
           "instant": false,
           "interval": "",
           "legendFormat": "__auto",
@@ -1290,6 +1290,6 @@
   "timezone": "browser",
   "title": "Kube stats dashboard",
   "uid": "adj3aqcp9k4cgf",
-  "version": 3,
+  "version": 1,
   "weekStart": ""
 }

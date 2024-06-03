@@ -24,14 +24,19 @@ class Melody(Command):
 
         selection = get_selection("Select pod", 0, len(pods) - 1)
 
-        print("Selected", pods[selection].get('name'))
+        print("Selected", pods[selection].get("name"))
 
         local_port = random.randint(20000, 40000)
         remote_port = 5000 if "taxonomy" in self.args.service_name else 80
 
-        tunnel_process = cli.port_forward(local_port, pods[selection].get('name'), remote_port)
+        tunnel_process = cli.port_forward(
+            local_port, pods[selection].get("name"), remote_port
+        )
         print(
-            "Open browser at address http://{}:{}/monitoring to view javamelody data.".format("localhost", local_port))
+            "Open browser at address http://{}:{}/monitoring to view javamelody data.".format(
+                "localhost", local_port
+            )
+        )
         print("Use ctrl-c to disconnect tunnel.")
         try:
             tunnel_process.wait()
@@ -42,8 +47,12 @@ class Melody(Command):
     def add_args(parser):
         parser.add_argument("environment", help="the target environment")
         parser.add_argument("-s", "--service-name", help="which service to ssh into")
-        parser.add_argument("-f", "--force-update",
-                            help="force update the cached server list", action="store_true")
+        parser.add_argument(
+            "-f",
+            "--force-update",
+            help="force update the cached server list",
+            action="store_true",
+        )
 
     @staticmethod
     def help():

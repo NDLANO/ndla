@@ -3,7 +3,7 @@ from ruamel import yaml
 
 from ..command import Command
 from ..ndla_settings import auth0_config_file
-from ..ndla_utils import info_message, env_folders
+from ..ndla_utils import info_message
 from ..auth0.Auth0 import Auth0
 
 
@@ -19,10 +19,6 @@ def get_client_from_env(env) -> Auth0:
 
 
 class MigrateAppMetadata(Command):
-    env = None
-    cli = None
-    dry_run = False
-
     def start(self):
         self.env = self.args.environment
         self.dry_run = self.args.dry_run
@@ -48,14 +44,10 @@ class MigrateAppMetadata(Command):
                 self.cli.users.update(user_id, data)
 
     def new_metadata(self):
-        return {
-            "app_metadata": {
-                "isOrWasEdUser": True
-            }
-        }
+        return {"app_metadata": {"isOrWasEdUser": True}}
 
     def get_all_users(self):
-        query = "app_metadata.permissions:\"drafts:write\" or app_metadata.roles:\"drafts:write\""
+        query = 'app_metadata.permissions:"drafts:write" or app_metadata.roles:"drafts:write"'
         first_page = self.cli.users.search_users(query, include_totals=True, page=0)
         total_count, length = first_page["total"], first_page["length"]
         users = first_page["users"]
@@ -73,7 +65,12 @@ class MigrateAppMetadata(Command):
     @staticmethod
     def add_args(parser):
         parser.description = MigrateAppMetadata.help()
-        parser.add_argument("environment", help="Environment to migrate app_metadata in.")
-        parser.add_argument("--dry-run",
-                            "-d",
-                            help="Dry run. Do not update users in to_environment.", action="store_true")
+        parser.add_argument(
+            "environment", help="Environment to migrate app_metadata in."
+        )
+        parser.add_argument(
+            "--dry-run",
+            "-d",
+            help="Dry run. Do not update users in to_environment.",
+            action="store_true",
+        )

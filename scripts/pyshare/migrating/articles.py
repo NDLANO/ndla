@@ -1,9 +1,8 @@
 import json
-import os
 
 from .migrate_base import MigrateContentBase
 from ..ApiClients.DraftApiClient import DraftApiInternClient
-from ..ndla_utils import env_folders, warning_message, error_message, fail_with_message
+from ..ndla_utils import warning_message, error_message
 from bs4 import BeautifulSoup
 
 
@@ -11,9 +10,9 @@ class MigrateArticles(MigrateContentBase):
     from_env = None
     to_env = None
 
-    audio_mapping = {}
-    concept_mapping = {}
-    image_mapping = {}
+    audio_mapping: dict = {}
+    concept_mapping: dict = {}
+    image_mapping: dict = {}
 
     def __init__(self, args):
         super().__init__(args)
@@ -30,11 +29,15 @@ class MigrateArticles(MigrateContentBase):
         concept_file = self.args.concept_mapping_file
         skip_missing_files = self.args.without_mapping_files
 
-        self.audio_mapping = self.load_mapping_file(audio_file, 'audio') or {}
-        self.concept_mapping = self.load_mapping_file(concept_file, 'concept') or {}
-        self.image_mapping = self.load_mapping_file(image_file, 'image') or {}
+        self.audio_mapping = self.load_mapping_file(audio_file, "audio") or {}
+        self.concept_mapping = self.load_mapping_file(concept_file, "concept") or {}
+        self.image_mapping = self.load_mapping_file(image_file, "image") or {}
 
-        all_mappings_ok = bool(self.audio_mapping) and bool(self.concept_mapping) and bool(self.image_mapping)
+        all_mappings_ok = (
+            bool(self.audio_mapping)
+            and bool(self.concept_mapping)
+            and bool(self.image_mapping)
+        )
 
         if not skip_missing_files and not all_mappings_ok:
             return
@@ -42,92 +45,89 @@ class MigrateArticles(MigrateContentBase):
         super().start()
 
     def convert_embeds(self, dump):
-        contents = dump.get('content', [])
-        visual_elements = dump.get('visualElement', [])
+        contents = dump.get("content", [])
+        visual_elements = dump.get("visualElement", [])
 
         new_contents = []
         new_visual_elements = []
 
         for c in contents:
-            converted, err = self.convert_embed_string(c.get('content', ''))
+            converted, err = self.convert_embed_string(c.get("content", ""))
             if err:
                 return None, err
 
-            new_contents.append({
-                **c,
-                'content': converted
-            })
+            new_contents.append({**c, "content": converted})
 
         for v in visual_elements:
-            converted, err = self.convert_embed_string(v.get('resource', ''))
+            converted, err = self.convert_embed_string(v.get("resource", ""))
             if err:
                 return None, err
 
-            new_visual_elements.append({
-                **v,
-                'resource': converted
-            })
+            new_visual_elements.append({**v, "resource": converted})
 
-        dump['content'] = new_contents
-        dump['visualElement'] = new_visual_elements
+        dump["content"] = new_contents
+        dump["visualElement"] = new_visual_elements
 
         return dump, None
 
     @staticmethod
     def delete_empty_images(meta_images):
         def delete_empty_image(img):
-            has_id = img.get('imageId')
-            has_alt = img.get('altText')
+            has_id = img.get("imageId")
+            has_alt = img.get("altText")
             should_keep = has_id or has_alt
             return should_keep
 
         return list(filter(delete_empty_image, meta_images))
 
     def convert_meta_images(self, dump):
-        old_dump_id = dump.get('id')
+        old_dump_id = dump.get("id")
 
         # No reason to keep metaImages that doesn't have id or alttext
-        tmp_meta_images = self.delete_empty_images(dump.get('metaImage', []))
+        tmp_meta_images = self.delete_empty_images(dump.get("metaImage", []))
 
         for metaImage in tmp_meta_images:
             try:
                 try:
-                    img_id = int(metaImage.get('imageId'))
+                    img_id: int | str = int(metaImage.get("imageId"))
                 except ValueError:
-                    img_id = ''
+                    img_id = ""
                 new_img = self.image_mapping.get(img_id, {})
-                if new_img.get('error'):
-                    return None, {
-                        'from_id': old_dump_id,
-                        'error': {
-                            'reason': ''
-                        }
-                    }
+                if new_img.get("error"):
+                    return None, {"from_id": old_dump_id, "error": {"reason": ""}}
 
-                metaImage['imageId'] = str(new_img.get('to_id', img_id))
+                metaImage["imageId"] = str(new_img.get("to_id", img_id))
 
             except Exception as e:
                 return None, {
-                    'from_id': old_dump_id,
-                    'error': {
-                        'reason': f'Converting metaImage \'{json.dumps(metaImage)}\' failed with exception: \'{e.__repr__()}\''
-                    }
+                    "from_id": old_dump_id,
+                    "error": {
+                        "reason": f"Converting metaImage '{json.dumps(metaImage)}' failed with exception: '{e.__repr__()}'"
+                    },
                 }
 
-        dump['metaImage'] = tmp_meta_images
+        dump["metaImage"] = tmp_meta_images
         return dump, None
 
     def convert_embed_string(self, html_string):
-        html = BeautifulSoup(
-            html_string,
-            "html.parser"
-        )
+        html = BeautifulSoup(html_string, "html.parser")
 
-        errors = list(filter(None, [
-            self.replace_embeds_for_query(html, "embed[data-resource='audio']", self.audio_mapping),
-            self.replace_embeds_for_query(html, "embed[data-resource='concept']", self.concept_mapping),
-            self.replace_embeds_for_query(html, "embed[data-resource='image']", self.image_mapping)
-        ]))
+        errors: list = list(
+            filter(
+                None,
+                [
+                    self.replace_embeds_for_query(
+                        html, "embed[data-resource='audio']", self.audio_mapping
+                    ),
+                    self.replace_embeds_for_query(
+                        html, "embed[data-resource='concept']", self.concept_mapping
+                    ),
+                    self.replace_embeds_for_query(
+                        html, "embed[data-resource='image']", self.image_mapping
+                    ),
+                ],
+            )
+        )
         err = next(iter(errors), None)
 
         if err:
@@ -146,7 +146,7 @@ class MigrateArticles(MigrateContentBase):
         Mutates embed using the provided mapping dict
         Returns `None` on success and an error dict on error.
         """
-        for id_field in ['data-content-id', 'data-resource_id']:
+        for id_field in ["data-content-id", "data-resource_id"]:
             if embed.get(id_field):
                 new_id, error = self.convert_id(embed.get(id_field), mapping, embed)
                 if error:
@@ -155,48 +155,56 @@ class MigrateArticles(MigrateContentBase):
 
     def convert_id(self, id_to_convert, mapping, embed):
         new_id_obj = mapping.get(int(id_to_convert), {})
-        err = new_id_obj.get('error')
+        err = new_id_obj.get("error")
         if err:
             warning_message(f"Converting id had error {json.dumps(err)}")
             return None, err
         else:
-            return new_id_obj.get('to_id', id_to_convert), None
+            return new_id_obj.get("to_id", id_to_convert), None
 
     @staticmethod
     def convert_status(dump):
-        status = dump.get('status', {})
-        status['current'] = 'QUALITY_ASSURED'
-        status['other'] = list(filter(lambda s: s != 'PUBLISHED', status.get('other', [])))
-        dump['status'] = status
+        status = dump.get("status", {})
+        status["current"] = "QUALITY_ASSURED"
+        status["other"] = list(
+            filter(lambda s: s != "PUBLISHED", status.get("other", []))
+        )
+        dump["status"] = status
 
         return dump
 
-    def import_single_dump(self, api_cli, dump, from_aws_credentials, to_aws_credentials):
-        old_id = dump.get('id')
+    def import_single_dump(
+        self, api_cli, dump, from_aws_credentials, to_aws_credentials
+    ):
+        old_id = dump.get("id")
 
         try:
             dump_with_converted_embeds, embed_error = self.convert_embeds(dump)
             if embed_error:
                 error_message(
-                    f"Failed importing dump {old_id} because we encountered error '{json.dumps(embed_error)}' when converting meta images.")
+                    f"Failed importing dump {old_id} because we encountered error '{json.dumps(embed_error)}' when converting meta images."
+                )
                 return embed_error
 
-            dump_with_converted_metaimage, metaimage_error = self.convert_meta_images(dump_with_converted_embeds)
+            dump_with_converted_metaimage, metaimage_error = self.convert_meta_images(
+                dump_with_converted_embeds
+            )
             if metaimage_error:
                 error_message(
-                    f"Failed importing dump {old_id} because we encountered error '{json.dumps(metaimage_error)}' when converting meta images.")
+                    f"Failed importing dump {old_id} because we encountered error '{json.dumps(metaimage_error)}' when converting meta images."
+                )
                 return metaimage_error
 
             final_dump = self.convert_status(dump_with_converted_metaimage)
 
             return self.post_domain_dump(api_cli, old_id, final_dump)
         except Exception as e:
-            error_message(f"Failed importing dump {old_id} because of exception '{e.__repr__()}...")
+            error_message(
+                f"Failed importing dump {old_id} because of exception '{e.__repr__()}..."
+            )
             return {
-                'from_id': old_id,
-                'error': {
-                    'reason': f'Exception \'{e.__repr__()}\' was thrown.'
-                }
+                "from_id": old_id,
+                "error": {"reason": f"Exception '{e.__repr__()}' was thrown."},
             }
 
     @staticmethod
@@ -205,16 +213,16 @@ class MigrateArticles(MigrateContentBase):
         parser.add_argument(
             "audio_mapping_file",
             help="Path to mapping file that includes mapping from old audioId to new audioId to use for embedded audios.",
-            nargs='?'
+            nargs="?",
         )
         parser.add_argument(
             "concept_mapping_file",
             help="Path to mapping file that includes mapping from old conceptId to new conceptId to use for embedded concepts.",
-            nargs='?'
+            nargs="?",
         )
         parser.add_argument(
             "image_mapping_file",
             help="Path to mapping file that includes mapping from old imageId to new imageId to use for embedded images.",
-            nargs='?'
+            nargs="?",
         )
         parser.description = MigrateArticles.help()

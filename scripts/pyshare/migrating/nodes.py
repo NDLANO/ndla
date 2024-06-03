@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
-import subprocess
 import time
-import kubernetes
-import re
+import kubernetes  # type: ignore[import]
 
 from ..ndla_boto3 import AWSClient
 from ..command import Command
-from .. import ndla_settings as settings
-from ..ndla_utils import confirm, info_message, milestone_message, warning_message, fail_with_message
+from ..ndla_utils import (
+    confirm,
+    info_message,
+    milestone_message,
+    warning_message,
+    fail_with_message,
+)
 from ..kubectl import Nodes
 from termcolor import colored
 
@@ -24,15 +27,15 @@ class EC2Instance:
         return "\tInstanceID: {}\n\tInstanceType: {}\n\tEnvironment: {}\n\tState: {}\n\tDNSName/NodeID: {}\n\tAutoscalingGroup: {}".format(
             self.instance_id,
             self.instance_type,
-            self.tags.get('Environment', 'Unknown'),
+            self.tags.get("Environment", "Unknown"),
             self.state,
             self.dns_name,
-            self.tags.get('aws:autoscaling:groupName', 'Unkown/Missing')
+            self.tags.get("aws:autoscaling:groupName", "Unkown/Missing"),
         )
 
 
 class ReplaceK8sNodes(Command):
-    node_names = []
+    node_names: dict = {}
     env = None
 
     @staticmethod
@@ -41,24 +44,31 @@ class ReplaceK8sNodes(Command):
 
     def parse_instances(self, res):
         instances = []
-        for reservation in res['Reservations']:
-            for instance in reservation['Instances']:
-                tags = {x['Key']: x['Value'] for x in instance.get('Tags', {})}
-                io = EC2Instance(instance['InstanceId'], instance['InstanceType'], instance['PrivateDnsName'], tags,
-                                 instance['State']['Name'])
+        for reservation in res["Reservations"]:
+            for instance in reservation["Instances"]:
+                tags = {x["Key"]: x["Value"] for x in instance.get("Tags", {})}
+                io = EC2Instance(
+                    instance["InstanceId"],
+                    instance["InstanceType"],
+                    instance["PrivateDnsName"],
+                    tags,
+                    instance["State"]["Name"],
+                )
                 instances.append(io)
         return instances
 
     @staticmethod
     def filter_instance(instance, env, node_names):
-        correct_env = env == instance.tags.get('Environment')
-        is_running = instance.state == 'running'
+        correct_env = env == instance.tags.get("Environment")
+        is_running = instance.state == "running"
         exists_in_cluster = instance.dns_name in node_names
 
         return correct_env and is_running and exists_in_cluster
 
     def terminate_aws_instance(self, aws_cli, instance):
-        info_message("Terminating EC2 Instance with id: '{}'".format(instance.instance_id))
+        info_message(
+            "Terminating EC2 Instance with id: '{}'".format(instance.instance_id)
+        )
         aws_cli.ec2.terminate_instances(InstanceIds=[instance.instance_id])
 
     def attempt_delete(self, cli, node_name):
@@ -80,7 +90,9 @@ class ReplaceK8sNodes(Command):
             drain_success = cli.drain_node(node_name)
         except KeyboardInterrupt:
             drain_success = False
-            warning_message("Canceled draining of node, please drain manually before continuing...")
+            warning_message(
+                "Canceled draining of node, please drain manually before continuing..."
+            )
         if not drain_success:
             warning_message(f"Draining '{node_name}' failed...")
             if not confirm("Continue?", default=False):
@@ -103,7 +115,11 @@ class ReplaceK8sNodes(Command):
             expected = s.desired_number_scheduled
             if expected == 0:
                 return True
-            if s.current_number_scheduled != expected or s.number_available != expected or s.number_ready != expected:
+            if (
+                s.current_number_scheduled != expected
+                or s.number_available != expected
+                or s.number_ready != expected
+            ):
                 return False
         return True
 
@@ -111,7 +127,7 @@ class ReplaceK8sNodes(Command):
         pods = kubernetes.client.CoreV1Api().list_pod_for_all_namespaces()
         for pod in pods.items:
             cs = pod.status.container_statuses
-            if pod.status.phase not in ['Running', 'Succeeded']:
+            if pod.status.phase not in ["Running", "Succeeded"]:
                 return False
             if not cs:
                 return False
@@ -119,9 +135,9 @@ class ReplaceK8sNodes(Command):
 
     def ask_next_node(self, version: str) -> bool:
         """Ask if we should delete node.
-           If `--auto` is specified, check for state of pods until all states are good.
-           If `--keep-version` is specified, versions other than the specified ones are skipped.
-           """
+        If `--auto` is specified, check for state of pods until all states are good.
+        If `--keep-version` is specified, versions other than the specified ones are skipped.
+        """
         if not self.check_version(version):
             return False
 
@@ -162,27 +178,44 @@ class ReplaceK8sNodes(Command):
 
         is_keep_version = self.args.keep_version in version
         return not is_keep_version
-    
+
     def drain_and_terminate_instance(self, instance, awscli, nodecli, env, node_names):
-        if instance.state == 'running' and instance.tags.get('Environment', 'Unknown') == env:
+        if (
+            instance.state == "running"
+            and instance.tags.get("Environment", "Unknown") == env
+        ):
             node = node_names.get(instance.dns_name, {})
-            labels = node.get('metadata', {}).get('labels', {})
-            spot = True if labels.get('node.kubernetes.io/lifecycle') == 'spot' else False
+            labels = node.get("metadata", {}).get("labels", {})
+            spot = (
+                True if labels.get("node.kubernetes.io/lifecycle") == "spot" else False
+            )
             spotcolor = "green" if spot else "red"
-            roles = [key.split('/')[-1] for key, val in labels.items() if
-                    key.startswith("node.kubernetes.io") and val == "true"]
-            kube_version = node.get('status', {}).get('nodeInfo', {}).get('kubeletVersion', 'UNKNOWN')
+            roles = [
+                key.split("/")[-1]
+                for key, val in labels.items()
+                if key.startswith("node.kubernetes.io") and val == "true"
+            ]
+            kube_version = (
+                node.get("status", {})
+                .get("nodeInfo", {})
+                .get("kubeletVersion", "UNKNOWN")
+            )
 
             info_message(
-                f"Node was found both in AWS and K8s: \n\tNodeID: '{instance.dns_name}'\n\tRoles: [{','.join(roles)}]\n\tKubeVersion: {kube_version}\n\t" + colored(
-                    f"SpotInstance: {spot}", spotcolor) + f"\n{instance}")
+                f"Node was found both in AWS and K8s: \n\tNodeID: '{instance.dns_name}'\n\tRoles: [{','.join(roles)}]\n\tKubeVersion: {kube_version}\n\t"
+                + colored(f"SpotInstance: {spot}", spotcolor)
+                + f"\n{instance}"
+            )
             if self.ask_next_node(kube_version):
                 self.attempt_drain(nodecli, instance.dns_name)
                 self.attempt_delete(nodecli, instance.dns_name)
                 self.terminate_aws_instance(awscli, instance)
-                milestone_message(f"Node '{instance.dns_name}' was handled successfully...")
                 milestone_message(
-                    "It might be a good idea to wait until pods are moved successfully to other nodes before terminating the next node.")
+                    f"Node '{instance.dns_name}' was handled successfully..."
+                )
+                milestone_message(
+                    "It might be a good idea to wait until pods are moved successfully to other nodes before terminating the next node."
+                )
             else:
                 milestone_message(f"Skipping: \n{instance}")
 
@@ -193,19 +226,35 @@ class ReplaceK8sNodes(Command):
 
         nodecli = Nodes(self.env, verbose=True)
         nodes = nodecli.list()
-        self.node_names = {node['metadata']['name']: node for node in nodes}
+        self.node_names = {node["metadata"]["name"]: node for node in nodes}
 
         with AWSClient(self.env) as awscli:
             response = awscli.ec2.describe_instances()
             instances = self.parse_instances(response)
 
-            filtered_instances = list(filter(lambda instance: self.filter_instance(instance, self.env, self.node_names), instances))
+            filtered_instances = list(
+                filter(
+                    lambda instance: self.filter_instance(
+                        instance, self.env, self.node_names
+                    ),
+                    instances,
+                )
+            )
             for instance in filtered_instances:
-                self.drain_and_terminate_instance(instance, awscli, nodecli, self.env, self.node_names)
+                self.drain_and_terminate_instance(
+                    instance, awscli, nodecli, self.env, self.node_names
+                )
 
     @staticmethod
     def add_args(parser):
         parser.description = ReplaceK8sNodes.help()
         parser.add_argument("environment", help="Environment to remove nodes in.")
-        parser.add_argument("--auto", action="store_true", help="Automatically delete next node if every pod/statefulset/daemonset seems to be fine.")
-        parser.add_argument("--keep-version", help="Specify version to skip killing nodes with specified number")
+        parser.add_argument(
+            "--auto",
+            action="store_true",
+            help="Automatically delete next node if every pod/statefulset/daemonset seems to be fine.",
+        )
+        parser.add_argument(
+            "--keep-version",
+            help="Specify version to skip killing nodes with specified number",
+        )

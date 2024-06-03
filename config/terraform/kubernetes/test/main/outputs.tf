@@ -37,3 +37,16 @@ output "grafana-user" {
   sensitive = true
   value     = module.test.grafana-user
 }
+output "grafana_volume" {
+  value = {
+    id   = module.test.grafana_volume_id
+    zone = module.test.grafana_volume_availability_zone
+  }
+}
+
+output "prometheus_volume" {
+  value = {
+    id   = module.test.prometheus_volume_id
+    zone = module.test.prometheus_volume_availability_zone
+  }
+}

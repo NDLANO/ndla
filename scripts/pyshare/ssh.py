@@ -22,15 +22,20 @@ class SSH(Command):
 
         selection = get_selection("Select pod", 0, len(pods) - 1)
 
-        print("Selected", pods[selection].get('name'))
+        print("Selected", pods[selection].get("name"))
         print("Use ctrl-d (or `exit`) to terminate shell...")
-        cli.exec(pods[selection].get('name'), command='sh')
+        cli.exec(pods[selection].get("name"), command="sh")
 
     @staticmethod
     def add_args(parser):
         parser.add_argument("environment", help="the target environment")
         parser.add_argument("-s", "--service-name", help="which service to ssh into")
-        parser.add_argument("-f", "--force-update", help="force update the cached server list", action="store_true")
+        parser.add_argument(
+            "-f",
+            "--force-update",
+            help="force update the cached server list",
+            action="store_true",
+        )
 
     @staticmethod
     def help():

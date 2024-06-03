@@ -1,31 +1,30 @@
 import traceback
 from .command import Command
 from .ndla_boto3 import AWSClient
-import kubernetes
+import kubernetes  # type: ignore[import]
 from .kubectl import Nodes
 from .migrating.nodes import ReplaceK8sNodes
-from .ndla_utils import info_message, milestone_message
-from termcolor import colored
+from .ndla_utils import info_message
 import time
 
-class RollNodes(Command):
 
+class RollNodes(Command):
     @staticmethod
     def _wait_until_nodes_ready(nodecli, new_nodes, timeout=120, interval=10):
         end_time = time.time() + timeout
 
-        info_message(f"Some nodes are not ready, waiting for them to start")
-    
+        info_message("Some nodes are not ready, waiting for them to start")
+
         while time.time() < end_time:
             non_ready_nodes = nodecli.get_non_ready_nodes()
             number_of_nodes = nodecli.list()
             if not non_ready_nodes and len(number_of_nodes) >= new_nodes:
                 return True
             time.sleep(interval)
-        nodes_string = ', '.join(non_ready_nodes)
+        nodes_string = ", ".join(non_ready_nodes)
         info_message(f"The following nodes are not ready: {nodes_string}")
         return False
-    
+
     def start(self):
         if self.args.tag == "main_scaling_group-":
             self.args.tag = f"{self.args.tag}{self.args.environment}"
@@ -34,33 +33,43 @@ class RollNodes(Command):
         self.auto = self.args.auto
         kubernetes.config.load_kube_config(context=self.env)
 
-        migrate_nodes = ReplaceK8sNodes(self)
+        migrate_nodes = ReplaceK8sNodes(self.args)
 
         nodecli = Nodes(self.env)
         nodes = nodecli.list()
-        self.node_names = {node['metadata']['name']: node for node in nodes}
+        self.node_names = {node["metadata"]["name"]: node for node in nodes}
 
         with AWSClient(self.env) as awsclient:
-
             response = awsclient.ec2.describe_instances()
             instances = migrate_nodes.parse_instances(response)
 
             asgs = awsclient.autoscaling.describe_auto_scaling_groups()
-            for asg in asgs['AutoScalingGroups']:
-                for tag in asg['Tags']:
-                    if tag['Key'] == "Name" and tag['Value'] == self.args.tag:
-                        asg_name = asg['AutoScalingGroupName']
-                        desired_capacity = asg['DesiredCapacity']
+            for asg in asgs["AutoScalingGroups"]:
+                for tag in asg["Tags"]:
+                    if tag["Key"] == "Name" and tag["Value"] == self.args.tag:
+                        asg_name = asg["AutoScalingGroupName"]
+                        desired_capacity = asg["DesiredCapacity"]
 
-            filtered_instances = list(filter(lambda instance: migrate_nodes.filter_instance(instance, self.env, self.node_names), instances))
-            awsclient.autoscaling.update_auto_scaling_group(AutoScalingGroupName=asg_name, DesiredCapacity=desired_capacity*2)
+            filtered_instances = list(
+                filter(
+                    lambda instance: migrate_nodes.filter_instance(
+                        instance, self.env, self.node_names
+                    ),
+                    instances,
+                )
+            )
+            awsclient.autoscaling.update_auto_scaling_group(
+                AutoScalingGroupName=asg_name, DesiredCapacity=desired_capacity * 2
+            )
 
             try:
-                if self._wait_until_nodes_ready(nodecli, desired_capacity*2):
+                if self._wait_until_nodes_ready(nodecli, desired_capacity * 2):
                     for instance in filtered_instances:
                         nodecli.cordon_node(instance.dns_name)
                     for instance in filtered_instances:
-                        migrate_nodes.drain_and_terminate_instance(instance,awsclient,nodecli, self.env, self.node_names)
+                        migrate_nodes.drain_and_terminate_instance(
+                            instance, awsclient, nodecli, self.env, self.node_names
+                        )
             except Exception as e:
                 print(f"An error occurred: {e}")
                 print(traceback.format_exc())
@@ -68,9 +77,20 @@ class RollNodes(Command):
     @staticmethod
     def add_args(parser):
         parser.add_argument("environment", help="the target environment")
-        parser.add_argument("--tag", help="tag to target autoscaling group", default=f"main_scaling_group-")
-        parser.add_argument("--keep-version", help="Specify version to skip killing nodes with specified number")
-        parser.add_argument("--auto", action="store_true", help="Automatically delete next node if every pod/statefulset/daemonset seems to be fine.")
+        parser.add_argument(
+            "--tag",
+            help="tag to target autoscaling group",
+            default="main_scaling_group-",
+        )
+        parser.add_argument(
+            "--keep-version",
+            help="Specify version to skip killing nodes with specified number",
+        )
+        parser.add_argument(
+            "--auto",
+            action="store_true",
+            help="Automatically delete next node if every pod/statefulset/daemonset seems to be fine.",
+        )
 
     @staticmethod
     def help():

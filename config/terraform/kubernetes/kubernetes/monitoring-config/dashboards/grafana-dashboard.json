@@ -106,7 +106,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "sum(irate(tapir_request_total[1m])) by(service) / 60",
+          "expr": "sum(rate(tapir_request_total{path!~\"/health.*\"}[$interval])) by(service)",
           "instant": false,
           "legendFormat": "__auto",
           "range": true,
@@ -118,7 +118,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "sum(irate(http_server_requests_seconds_count[1m])) by(service) / 60",
+          "expr": "sum(rate(http_server_requests_seconds_count{uri!~\"/actuator.*\"}[$interval])) by(service)",
           "hide": false,
           "instant": false,
           "legendFormat": "__auto",
@@ -131,12 +131,25 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "sum(irate(http_request_duration_seconds_count[1m])) by (service) / 60",
-          "hide": false,
+          "expr": "sum(rate(http_request_duration_seconds_count{path!~\"/health.*\"}[$interval])) by(service)",
+          "hide": true,
           "instant": false,
           "legendFormat": "__auto",
           "range": true,
           "refId": "C"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "sum(rate(kong_http_requests_total[$interval]))",
+          "hide": false,
+          "instant": false,
+          "legendFormat": "api-gateway",
+          "range": true,
+          "refId": "D"
         }
       ],
       "title": "Requests / second",
@@ -257,7 +270,7 @@
           },
           "editorMode": "code",
           "expr": "  sum(rate(http_request_duration_seconds_sum{path!~\"/health.*\"}[$interval])) by(service) \n  / \n  sum(rate(http_request_duration_seconds_count{path!~\"/health.*\"}[$interval])) by(service)",
-          "hide": false,
+          "hide": true,
           "instant": false,
           "legendFormat": "__auto",
           "range": true,
@@ -348,7 +361,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "floor(sum(increase(tapir_request_total{path!~\"/health.*\",status=\"5xx\"}[$interval])) by(service,status,path))",
+          "expr": "floor(sum(increase(tapir_request_total{path!~\"/health.*\",status=~\"5..\"}[$interval])) by(service,status,path))",
           "instant": false,
           "legendFormat": "{{status}} - {{path}}",
           "range": true,
@@ -373,8 +386,8 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "floor(sum(increase(http_request_duration_seconds_count{path!~\"/health.*\",status_code=~\"5\\\\d+\"}[$interval])) by(service,status_code,path))",
-          "hide": false,
+          "expr": "floor(sum(increase(http_request_duration_seconds_count{uri!~\"/health.*\",status_code=~\"5\\\\d+\"}[$interval])) by(service,status_code,path))",
+          "hide": true,
           "instant": false,
           "legendFormat": "{{status_code}} - {{service}} {{path}}",
           "range": true,
@@ -471,7 +484,7 @@
           },
           "editorMode": "code",
           "exemplar": false,
-          "expr": "floor(sum(increase(tapir_request_total{path!~\"/health.*\",status=\"5xx\"}[$interval])) by(service,status))",
+          "expr": "floor(sum(increase(tapir_request_total{path!~\"/health.*\",status=~\"5..\"}[$interval])) by(service,status))",
           "format": "time_series",
           "instant": false,
           "interval": "",
@@ -498,10 +511,10 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "floor(sum(increase(http_request_duration_seconds_count{path!~\"/health.*\",status_code=~\"5\\\\d+\"}[$interval])) by(service,status_code))",
-          "hide": false,
+          "expr": "floor(sum(increase(http_request_duration_seconds_count{uri!~\"/health.*\",status_code=~\"5\\\\d+\"}[$interval])) by(service,status_code))",
+          "hide": true,
           "instant": false,
-          "legendFormat": "{{status_code}} {{service}}",
+          "legendFormat": "{{status_code}} - {{service}}",
           "range": true,
           "refId": "C"
         }
@@ -590,7 +603,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "floor(sum(increase(tapir_request_total{path!~\"/health.*\",status!=\"2xx\"}[$interval])) by(service,status,path))",
+          "expr": "floor(sum(increase(tapir_request_total{path!~\"/health.*\",status!~\"2..\"}[$interval])) by(service,status,path))",
           "instant": false,
           "legendFormat": "{{status}} - {{path}}",
           "range": true,
@@ -615,8 +628,8 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "floor(sum(increase(http_request_duration_seconds_count{path!~\"/health.*\",status_code!~\"(2|3)\\\\d+\"}[$interval])) by(service,status_code,path))",
-          "hide": false,
+          "expr": "floor(sum(increase(http_request_duration_seconds_count{uri!~\"/health.*\",status_code!~\"2\\\\d+\"}[$interval])) by(service,status_code,path))",
+          "hide": true,
           "instant": false,
           "legendFormat": "{{status_code}} - {{service}} {{path}}",
           "range": true,
@@ -712,7 +725,7 @@
           },
           "editorMode": "code",
           "exemplar": false,
-          "expr": "floor(sum(increase(tapir_request_total{path!~\"/health.*\",status!=\"2xx\"}[$interval])) by(service,status))",
+          "expr": "floor(sum(increase(tapir_request_total{path!~\"/health.*\",status!~\"2..\"}[$interval])) by(service,status))",
           "format": "time_series",
           "instant": false,
           "interval": "",
@@ -739,10 +752,10 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "floor(sum(increase(http_request_duration_seconds_count{path!~\"/health.*\",status_code!~\"(2|3)\\\\d+\"}[$interval])) by(service,status_code))",
-          "hide": false,
+          "expr": "floor(sum(increase(http_request_duration_seconds_count{uri!~\"/health.*\",status_code!~\"2\\\\d+\"}[$interval])) by(service,status_code))",
+          "hide": true,
           "instant": false,
-          "legendFormat": "{{status_code}} {{service}}",
+          "legendFormat": "{{status_code}} - {{service}}",
           "range": true,
           "refId": "C"
         }
@@ -751,7 +764,7 @@
       "type": "timeseries"
     }
   ],
-  "refresh": "",
+  "refresh": "1m",
   "schemaVersion": 39,
   "tags": [],
   "templating": {
@@ -833,13 +846,13 @@
     ]
   },
   "time": {
-    "from": "now-1h",
+    "from": "now-24h",
     "to": "now"
   },
   "timepicker": {},
   "timezone": "browser",
   "title": "Dashboard",
   "uid": "bditr094ah5hca",
-  "version": 6,
+  "version": 4,
   "weekStart": ""
 }

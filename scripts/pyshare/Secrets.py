@@ -10,7 +10,9 @@ class Secrets:
     def __init__(self):
         self.secrets_file_names = []
         if not isdir(secrets_path):
-            warning_message("Missing secrets folder under {}. No secrets except database credentials will be uploaded")
+            warning_message(
+                "Missing secrets folder under {}. No secrets except database credentials will be uploaded"
+            )
             return
 
         for f in listdir(secrets_path):
@@ -18,7 +20,7 @@ class Secrets:
                 self.secrets_file_names.append(f)
 
     def get_secrets_for(self, name, env):
-        with open(join(secrets_path, name), 'r') as f:
+        with open(join(secrets_path, name), "r") as f:
             return yaml.safe_load(f).get(env)
 
     def get_secrets(self):

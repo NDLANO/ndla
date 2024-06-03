@@ -1,5 +1,3 @@
-import argparse
-import sys
 from ruamel import yaml
 
 from .command import Command
@@ -26,10 +24,12 @@ def config(dry_run, verbose, env, auto_accept):
     milestone_message("Configuring auth0 for environment {}".format(env))
 
     if env == "prod" and not auto_accept:
-        if not confirm("You are about to alter Auth0 for prod! Are you sure you want to do this?"):
+        if not confirm(
+            "You are about to alter Auth0 for prod! Are you sure you want to do this?"
+        ):
             info_message("Ok.. Aborting")
             return
-        
+
     tenant = get_all_tenant_settings()[env]
     base_url, management_audience = tenant["base_url"], tenant["management_audience"]
     auth0_client = Auth0(management_audience, base_url, env)
@@ -52,19 +52,25 @@ def get_available_environments():
 
 
 class Auth(Command):
-    available_commands = {
-        'print_config': print_config,
-        'config': config
-    }
+    available_commands = {"print_config": print_config, "config": config}
 
     def start(self):
         if self.args.environment not in get_available_environments():
-            print("{env} is not a valid environment. Must be one of {envs}".format(env=args.environment, envs=", ".join(
-                get_available_environments())))
+            print(
+                "{env} is not a valid environment. Must be one of {envs}".format(
+                    env=self.args.environment,
+                    envs=", ".join(get_available_environments()),
+                )
+            )
             return 1
 
         chosen_command = self.available_commands[self.args.subcommand]
-        chosen_command(self.args.dry_run, self.args.verbose, self.args.environment, self.args.auto_accept)
+        chosen_command(
+            self.args.dry_run,
+            self.args.verbose,
+            self.args.environment,
+            self.args.auto_accept,
+        )
 
     @staticmethod
     def add_args(parser):
@@ -76,12 +82,27 @@ class Auth(Command):
         $ {prog} print_config test # Outputting auth0 configuration.
         """.format(prog=parser.prog)
 
-        parser.add_argument("subcommand", help="|".join(list(Auth.available_commands.keys())))
-        parser.add_argument("environment", help="|".join(list(get_available_environments())))
-        parser.add_argument("-d", "--dry-run", action="store_true", help="Don't actually alter Auth0")
-        parser.add_argument("-v", "--verbose", action="count",
-                            help="Print extra debug info, can be specified multiple times.")
-        parser.add_argument("-y", "--auto_accept", action="store_true", help="Auto-accepts altering in production.")
+        parser.add_argument(
+            "subcommand", help="|".join(list(Auth.available_commands.keys()))
+        )
+        parser.add_argument(
+            "environment", help="|".join(list(get_available_environments()))
+        )
+        parser.add_argument(
+            "-d", "--dry-run", action="store_true", help="Don't actually alter Auth0"
+        )
+        parser.add_argument(
+            "-v",
+            "--verbose",
+            action="count",
+            help="Print extra debug info, can be specified multiple times.",
+        )
+        parser.add_argument(
+            "-y",
+            "--auto_accept",
+            action="store_true",
+            help="Auto-accepts altering in production.",
+        )
 
     @staticmethod
     def help():

@@ -1,15 +1,14 @@
-import time
 import os
 from locust import HttpUser, task, between
 import random
 
-env = os.environ.get('NDLA_LOCUST_ENV', 'test')
+env = os.environ.get("NDLA_LOCUST_ENV", "test")
 if env != "prod":
     api_domain = f"https://{env}.api.ndla.no"
     frontend_domain = f"https://www.{env}.api.ndla.no"
 else:
-    api_domain = f"https://api.ndla.no"
-    frontend_domain = f"https://www.api.ndla.no"
+    api_domain = "https://api.ndla.no"
+    frontend_domain = "https://www.api.ndla.no"
 
 query_strings = [
     "apekatt",
@@ -21,13 +20,16 @@ query_strings = [
     "lapskaus",
     "krabbe",
     "sør",
-    "nord"
+    "nord",
 ]
+
 
 def get_query():
     return random.choice(query_strings)
 
-no_cache_header = { 'Cache-Control': 'no-cache' }
+
+no_cache_header = {"Cache-Control": "no-cache"}
+
 
 class QuickstartUser(HttpUser):
     host = api_domain
@@ -35,4 +37,6 @@ class QuickstartUser(HttpUser):
 
     @task(100)
     def simple_search(self):
-        self.client.get(f"/search-api/v1/search/?query={get_query()}", headers=no_cache_header)
+        self.client.get(
+            f"/search-api/v1/search/?query={get_query()}", headers=no_cache_header
+        )
