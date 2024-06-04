@@ -11,7 +11,7 @@ resource "aws_ebs_volume" "grafana_volume" {
 }
 resource "aws_ebs_volume" "prometheus_volume" {
   availability_zone = local.monitoring_zone
-  size              = 100
+  size              = 200
   type              = "gp3"
   tags = {
     Name = "grafana-volume"
