@@ -57,7 +57,7 @@ resource "helm_release" "kube-prometheus-stack" {
 
   set {
     name  = "prometheus.prometheusSpec.storageSpec.volumeClaimTemplate.spec.resources.requests.storage"
-    value = "100Gi"
+    value = "200Gi"
   }
 
   set {
