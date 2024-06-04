@@ -133,7 +133,7 @@ resource "kubernetes_persistent_volume_v1" "prometheus_pv" {
       }
     }
     capacity = {
-      storage = "100Gi"
+      storage = "200Gi"
     }
     access_modes                     = ["ReadWriteOnce"]
     persistent_volume_reclaim_policy = "Retain"
