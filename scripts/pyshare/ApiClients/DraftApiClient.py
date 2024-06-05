@@ -1,6 +1,6 @@
 from typing import cast
 
-from ..Articles.partialpublish import PartialPublishPayload
+from ..Articles.PartialPublishPayload import PartialPublishPayload
 from requests import Response
 
 from .ApiClientBase import InternApiClientBase, ApiClientBase

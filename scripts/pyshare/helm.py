@@ -1,15 +1,15 @@
+from __future__ import annotations
 import json
 import os
 import shlex
 from subprocess import Popen, PIPE
-from typing import TypedDict, cast, List
+from typing import TypedDict, cast, List, TYPE_CHECKING
 from typing_extensions import NotRequired
 
 import requests
 from requests.auth import HTTPBasicAuth
 from ruamel import yaml
 
-from .componentinfo import ComponentInfo
 from .kubectl import get_config_env
 from .ndla_settings import (
     charts_path,
@@ -27,6 +27,9 @@ from .ndla_utils import (
     cd,
     fail_with_message,
 )
+
+if TYPE_CHECKING:
+    from .componentinfo import ComponentInfo
 
 ReleaseDict = TypedDict(
     "ReleaseDict",

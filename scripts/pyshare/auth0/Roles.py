@@ -1,11 +1,14 @@
+from __future__ import annotations
 import math
-from typing import Any
+from typing import Any, TYPE_CHECKING
 
 from ruamel import yaml
 
-from .Auth0 import Auth0
 from .. import ndla_settings as settings
 from ..ndla_utils import info_message, milestone_message, get_evenly_spaced_chunks
+
+if TYPE_CHECKING:
+    from .Auth0 import Auth0
 
 
 class RoleDetail:

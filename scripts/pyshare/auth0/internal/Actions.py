@@ -1,9 +1,13 @@
+from __future__ import annotations
 import os
-from typing import Any
+from typing import Any, TYPE_CHECKING
 
+from .RateLimiter import RateLimiter, _ratelimit_me
 from ..Actions import ActionDetail
-from ..Auth0 import RateLimiter, Auth0, _ratelimit_me
 from ...ndla_utils import warning_message
+
+if TYPE_CHECKING:
+    from ..Auth0 import Auth0
 
 
 class Actions(RateLimiter):

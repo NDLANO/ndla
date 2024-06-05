@@ -1,9 +1,8 @@
 import json
 import os
 import subprocess
-from typing import Any
 
-from ratelimit import limits, sleep_and_retry  # type: ignore[import]
+from ratelimit import limits  # type: ignore[import]
 
 from .internal.ResourceServer import ResourceServer
 from .internal.Clients import Clients
@@ -14,22 +13,6 @@ from .internal.Users import Users
 from .. import ndla_settings as settings
 from ..ApiClientWithAuth import ApiClientWithAuth
 from ..ndla_utils import cd, error_message
-
-
-def _ratelimit_me(func: Any) -> Any:
-    func.ratelimit_me = True
-    return func
-
-
-class RateLimiter:
-    @classmethod
-    def with_rate_limiter(cls, client: Any, ratelimiter: Any) -> Any:
-        for key in cls.__dict__.keys():
-            func_to_be_wrapped = cls.__dict__[key]
-            if getattr(func_to_be_wrapped, "ratelimit_me", False):
-                setattr(cls, key, sleep_and_retry(ratelimiter(func_to_be_wrapped)))
-
-        return cls(client)  # type: ignore
 
 
 class Auth0(ApiClientWithAuth):

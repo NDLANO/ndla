@@ -1,14 +1,10 @@
 from argparse import Namespace, ArgumentParser
-from typing import TypedDict
 
+from .PartialPublishPayload import PartialPublishPayload
 from ..command import Command
 from ..ApiClients.DraftApiClient import DraftApiClient
 from ..ndla_utils import error_message, warning_message, milestone_message
 import json
-
-PartialPublishPayload = TypedDict(
-    "PartialPublishPayload", {"articleIds": list[int], "fields": list[str]}
-)
 
 
 class PartialPublish(Command):

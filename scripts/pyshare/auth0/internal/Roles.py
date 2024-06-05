@@ -1,9 +1,14 @@
+from __future__ import annotations
 import math
 import os
 from typing import Any
 
-from ..Auth0 import RateLimiter, Auth0, _ratelimit_me
+from .RateLimiter import RateLimiter, _ratelimit_me
 from ..Roles import RoleDetail
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from ..Auth0 import Auth0
 
 
 class Roles(RateLimiter):

@@ -1,6 +1,7 @@
 import argparse
 from typing import cast
 
+from .Mocktunnel import Mocktunnel
 from .command import Command
 from . import ndla_settings as settings
 from .ndla_utils import milestone_message, error_message
@@ -9,12 +10,6 @@ from .gateway.Routing import Routing
 from .gateway.Consumers import Consumers
 
 from .kubectl import Pods
-
-
-class Mocktunnel:
-    def __init__(self) -> None:
-        self.local_bind_address = "localhost"
-        self.local_bind_port = 8001
 
 
 def routing(args: argparse.Namespace) -> None:

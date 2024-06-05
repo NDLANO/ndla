@@ -1,13 +1,17 @@
+from __future__ import annotations
 import json
 import os
 import time
+from typing import TYPE_CHECKING
 
 from ruamel import yaml
 
-from .Auth0 import Auth0
 from .. import ndla_settings as settings
 from ..ndla_utils import info_message, milestone_message
 from .Roles import Roles
+
+if TYPE_CHECKING:
+    from .Auth0 import Auth0
 
 
 class ActionDetail:

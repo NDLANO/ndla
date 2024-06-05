@@ -1,4 +1,10 @@
-from ..Auth0 import RateLimiter, Auth0, _ratelimit_me
+from __future__ import annotations
+
+from .RateLimiter import RateLimiter, _ratelimit_me
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from ..Auth0 import Auth0
 
 
 class ResourceServer(RateLimiter):

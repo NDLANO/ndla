@@ -1,5 +1,5 @@
 # -*- coding: UTF-8 -*-
-
+from __future__ import annotations
 
 import os
 import random
@@ -20,11 +20,14 @@ from shutil import which
 from subprocess import Popen, PIPE
 import difflib
 
-from typing_extensions import Self
-
-from .componentinfo import ComponentInfo
-from .ndla_settings import runtime_env, logger
+from typing import TYPE_CHECKING
 from . import ndla_settings as settings
+from .ndla_settings import logger
+
+# TODO: Maybe try to restructure the code so we don't have to avoid cyclic references like this
+if TYPE_CHECKING:
+    from .componentinfo import ComponentInfo
+    from typing_extensions import Self
 
 
 def get_local_bind_port(component: ComponentInfo) -> int:
@@ -41,7 +44,7 @@ def check_deploy_branch(args: Namespace) -> None:
     do_sync = args.command == "aws" and args.subcommand == "apply"
 
     def _check_branch_sync() -> None:
-        if runtime_env == "local":
+        if settings.runtime_env == "local":
             deploy_repo_path = "{}/deploy".format(os.environ["NDLA_HOME"])
             repo = Repo(path=deploy_repo_path)
             git = repo.git

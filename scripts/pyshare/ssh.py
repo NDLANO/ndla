@@ -3,13 +3,13 @@ from argparse import ArgumentParser
 
 from .command import Command
 from .ndla_utils import get_selection
-from .ndla_utils import settings
+from . import ndla_settings
 from .kubectl import Pods, format_pod_list
 
 
 class SSH(Command):
     def start(self) -> None:
-        if self.args.environment == settings.local_environment:
+        if self.args.environment == ndla_settings.local_environment:
             print("Only for remote servers. Use docker ps to get local servers.")
             return
 
