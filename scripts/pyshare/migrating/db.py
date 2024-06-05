@@ -178,10 +178,12 @@ class MigrateDB(Command):
                     f"Restoring dumps from temporary directory '{self.tmp_dir}'"
                 )
                 for component_name, dump_path in self.dumps_to_restore:
-                    restore_cmd = RestoreDB(self.args)
-                    restore_cmd.to_env = self.to_env
-                    restore_cmd.component_name = component_name
-                    restore_cmd.dump_path = dump_path
+                    restore_cmd = RestoreDB(
+                        args=self.args,
+                        dump_path=dump_path,
+                        component_name=component_name,
+                        to_env=self.to_env,
+                    )
                     restore_cmd.start()
 
         self.cleanup()
