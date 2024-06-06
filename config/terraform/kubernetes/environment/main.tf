@@ -107,7 +107,7 @@ module "eks_cluster" {
   source  = "terraform-aws-modules/eks/aws"
   version = "19.15.3"
 
-  cluster_version = "1.28" # UPDATE CLUSTER-AUTOSCALING WHEN UPGRADING VERSION https://github.com/kubernetes/autoscaler/tree/master/cluster-autoscaler#releases
+  cluster_version = "1.29" # UPDATE CLUSTER-AUTOSCALING WHEN UPGRADING VERSION https://github.com/kubernetes/autoscaler/tree/master/cluster-autoscaler#releases
 
   cluster_name = "${local.cluster_name}-new"
   subnet_ids   = concat(local.control_plane_private_subnets, local.control_plane_public_subnets)
@@ -196,14 +196,14 @@ resource "aws_eks_addon" "kube-proxy-addon-new" {
   cluster_name      = "${local.cluster_name}-new"
   addon_name        = "kube-proxy"
   resolve_conflicts = "OVERWRITE"
-  addon_version     = "v1.28.6-eksbuild.2"
+  addon_version     = "v1.29.0-eksbuild.2"
 }
 
 resource "aws_eks_addon" "coredns-addon-new" {
   cluster_name      = "${local.cluster_name}-new"
   addon_name        = "coredns"
   resolve_conflicts = "OVERWRITE"
-  addon_version     = "v1.10.1-eksbuild.10"
+  addon_version     = "v1.11.1-eksbuild.4"
 }
 
 resource "aws_eks_addon" "vpc-cni-addon-new" {
@@ -216,7 +216,7 @@ resource "aws_eks_addon" "vpc-cni-addon-new" {
 resource "aws_eks_addon" "ebs-csi-driver-addon-new" {
   cluster_name      = "${local.cluster_name}-new"
   addon_name        = "aws-ebs-csi-driver"
-  addon_version     = "v1.23.0-eksbuild.1"
+  addon_version     = "v1.26.1-eksbuild.1"
   resolve_conflicts = "OVERWRITE"
 }
 
