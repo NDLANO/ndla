@@ -2,6 +2,17 @@ resource "kubernetes_storage_class" "gp3-base-storage-class" {
   storage_provisioner = "ebs.csi.aws.com"
   metadata {
     name = "gp3"
+  }
+  parameters = {
+    type = "gp3"
+  }
+  reclaim_policy = "Delete"
+}
+
+resource "kubernetes_storage_class" "gp3-default-storage-class" {
+  storage_provisioner = "ebs.csi.aws.com"
+  metadata {
+    name = "gp3-default"
     annotations = {
       "storageclass.kubernetes.io/is-default-class" = "true"
     }
@@ -12,6 +23,8 @@ resource "kubernetes_storage_class" "gp3-base-storage-class" {
   }
   reclaim_policy = "Delete"
 }
+
+
 
 # This resource is used to remove the default storage class annotation from the gp2 storage class
 resource "kubernetes_annotations" "default-storageclass" {
