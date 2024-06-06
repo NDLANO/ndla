@@ -88,11 +88,7 @@ class MigrateSubject(Command):
 
         if new_element_response.status_code == 409:
             # Resource already exists. Get existing resource id.
-            resources = self.upload_cli.get_nodes(
-                None,
-                False,
-                payload["contentUri"]
-            )
+            resources = self.upload_cli.get_nodes(None, False, payload["contentUri"])
             return resources[0].get("id")
 
         if new_element_response.status_code not in range(200, 300):
