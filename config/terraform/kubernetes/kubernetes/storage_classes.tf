@@ -3,7 +3,7 @@ resource "kubernetes_storage_class" "gp3-base-storage-class" {
   metadata {
     name = "gp3"
     annotations = {
-    "storageclass.kubernetes.io/is-default-class" = "true"
+      "storageclass.kubernetes.io/is-default-class" = "true"
     }
   }
   volume_binding_mode = "WaitForFirstConsumer"
