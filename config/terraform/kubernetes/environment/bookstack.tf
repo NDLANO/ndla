@@ -32,7 +32,7 @@ resource "aws_ebs_volume" "bookstack-persistent-volume" {
   tags = {
     Name = "${var.env_name}-bookstack-persistent-volume"
   }
-  type                 = "gp2"
+  type                 = "gp3"
   size                 = 100
   availability_zone    = local.bookstack_availability_zone
   multi_attach_enabled = false

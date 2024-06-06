@@ -36,7 +36,7 @@ resource "aws_ebs_volume" "nodebb-persistent-volume" {
   tags = {
     Name = "${var.env_name}-nodebb-persistent-volume"
   }
-  type                 = "gp2"
+  type                 = "gp3"
   size                 = 20
   availability_zone    = local.nodebb_availability_zone
   multi_attach_enabled = false
