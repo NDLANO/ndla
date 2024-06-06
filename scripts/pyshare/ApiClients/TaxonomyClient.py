@@ -124,15 +124,5 @@ class TaxonomyApiClient(InternApiClientBase):
         for child in children:
             self._recursive_add_nodes(child, children, resources)
 
-    # TODO: Following to be deleted later
-    def get_resources_by_content_uri(self, content_uri: str) -> dict:
-        return self.get(f"{self.tax_path}/resources?contentURI={content_uri}").json()
-
     def connect_resource_resourcetype(self, connection: dict) -> Response:
         return self.post(f"{self.tax_path}/resource-resourcetypes", data=connection)
-
-    def get_subject(self, urn: str) -> Response:
-        return self.get(f"{self.tax_path}/subjects/{urn}")
-
-    def update_subject_metadata(self, urn: str, metadata: dict) -> Response:
-        return self.put(f"{self.tax_path}/subjects/{urn}/metadata", metadata)

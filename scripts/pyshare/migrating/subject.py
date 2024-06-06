@@ -88,7 +88,9 @@ class MigrateSubject(Command):
 
         if new_element_response.status_code == 409:
             # Resource already exists. Get existing resource id.
-            resources = self.upload_cli.get_resources_by_content_uri(
+            resources = self.upload_cli.get_nodes(
+                None,
+                False,
                 payload["contentUri"]
             )
             return resources[0].get("id")
@@ -112,7 +114,7 @@ class MigrateSubject(Command):
         if not new_subject_urn:
             new_subject_urn = self.subject_urn
 
-        existing_subject = self.upload_cli.get_subject(new_subject_urn)
+        existing_subject = self.upload_cli.get_node(new_subject_urn)
         if existing_subject.status_code == 404:
             info_message(f"Creating new subject {subject.get('name')}")
             if not self.dry_run:
@@ -135,15 +137,15 @@ class MigrateSubject(Command):
                         "No id returned from creating new subject, this seems like a problem..."
                     )
                 self.tax_mapping[subject["id"]] = new_subject_id
-                self.upload_cli.update_subject_metadata(
-                    new_subject_id, subject.get("metadata", {})
+                self.upload_cli.update_metadata(
+                    "nodes", new_subject_id, subject.get("metadata", {})
                 )
         else:
             info_message(f"Updating subject {subject.get('name')}")
             if not self.dry_run:
                 self.tax_mapping[subject["id"]] = new_subject_urn
-                self.upload_cli.update_subject_metadata(
-                    subject["id"], subject.get("metadata", {})
+                self.upload_cli.update_metadata(
+                    "nodes", subject["id"], subject.get("metadata", {})
                 )
 
         # recursive create/update topic and resources
