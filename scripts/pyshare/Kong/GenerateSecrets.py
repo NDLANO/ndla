@@ -15,7 +15,7 @@ class GenerateSecrets(Command):
     def __init__(self, args: Namespace):
         super().__init__(args)
         self.args = args
-        self.env: list[str] | str | None = [self.args.env] if self.args.env else None
+        self.env: list[str] = self.args.env
         self.secret_file = "environment_secrets.yml"
 
     def _read_secret(self, filepath: str) -> dict:
@@ -36,10 +36,10 @@ class GenerateSecrets(Command):
         return "".join(random.choices(string.ascii_letters + string.digits, k=length))
 
     def _create_environment_secrets(self) -> dict:
-        if self.env == "all":
+        if "all" in self.env:
             environments: list[str] = ["test", "staging", "prod"]
         else:
-            environments = self.env  # type: ignore
+            environments = self.env
         env_secrets = self._read_secret(self.secret_file)
 
         for env in environments:
@@ -66,7 +66,7 @@ class GenerateSecrets(Command):
     @staticmethod
     def add_args(parser: ArgumentParser) -> None:
         parser.add_argument(
-            "env", help="Specify the environment to generate config for"
+            "env", help="Specify the environment to generate config for", nargs="+"
         )
 
     @staticmethod
