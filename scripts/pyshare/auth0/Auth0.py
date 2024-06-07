@@ -1,18 +1,16 @@
 import json
-import os
-import subprocess
 
 from ratelimit import limits  # type: ignore[import]
 
-from .internal.ResourceServer import ResourceServer
-from .internal.Clients import Clients
-from .internal.ClientGrants import ClientGrants
 from .internal.Actions import Actions
+from .internal.ClientGrants import ClientGrants
+from .internal.Clients import Clients
+from .internal.ResourceServer import ResourceServer
 from .internal.Roles import Roles
 from .internal.Users import Users
 from .. import ndla_settings as settings
 from ..ApiClientWithAuth import ApiClientWithAuth
-from ..ndla_utils import cd, error_message
+from ..Blackbox.Blackbox import blackbox_read_file
 
 
 class Auth0(ApiClientWithAuth):
@@ -45,18 +43,5 @@ class Auth0(ApiClientWithAuth):
 
     def read_secrets(self, env: str) -> dict:
         filepath = "scripts/pyshare/auth0/auth0_management_secrets.json"
-        with cd(settings.ndla_deploy_path):
-            try:
-                content = subprocess.check_output(
-                    "blackbox_cat {}".format(filepath),
-                    shell=True,
-                    stderr=open(os.devnull, "w"),
-                    close_fds=True,
-                )
-            except subprocess.CalledProcessError as e:
-                error_message(
-                    "Got error when trying to access blackbox. You have it installed? (see the Secrets section of ReadMe.md for details)"
-                )
-                raise e
-
+        content = blackbox_read_file(filepath, settings.ndla_deploy_path)
         return json.loads(content)[env]
