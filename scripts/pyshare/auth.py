@@ -1,3 +1,5 @@
+from argparse import ArgumentParser
+
 from ruamel import yaml
 
 from .command import Command
@@ -10,7 +12,7 @@ from .ndla_utils import milestone_message, info_message, confirm
 from .ndla_settings import auth0_config_file
 
 
-def print_config(dry_run, verbose, env, auto_accept):
+def print_config(dry_run: bool, verbose: bool, env: str, auto_accept: bool) -> None:
     milestone_message("Auth0 config for environment {}".format(env))
     tenant = get_all_tenant_settings()[env]
     base_url, management_audience = tenant["base_url"], tenant["management_audience"]
@@ -20,7 +22,7 @@ def print_config(dry_run, verbose, env, auto_accept):
     APIs(auth0_client).print_config()
 
 
-def config(dry_run, verbose, env, auto_accept):
+def config(dry_run: bool, verbose: bool, env: str, auto_accept: bool) -> None:
     milestone_message("Configuring auth0 for environment {}".format(env))
 
     if env == "prod" and not auto_accept:
@@ -42,19 +44,19 @@ def config(dry_run, verbose, env, auto_accept):
     Actions(env, auth0_client).config(dry_run)
 
 
-def get_all_tenant_settings():
+def get_all_tenant_settings() -> dict:
     with open(auth0_config_file, "r") as f:
         return yaml.safe_load(f)["tenants"]
 
 
-def get_available_environments():
-    return get_all_tenant_settings().keys()
+def get_available_environments() -> list[str]:
+    return list(get_all_tenant_settings().keys())
 
 
 class Auth(Command):
     available_commands = {"print_config": print_config, "config": config}
 
-    def start(self):
+    def start(self) -> None:
         if self.args.environment not in get_available_environments():
             print(
                 "{env} is not a valid environment. Must be one of {envs}".format(
@@ -62,7 +64,7 @@ class Auth(Command):
                     envs=", ".join(get_available_environments()),
                 )
             )
-            return 1
+            return
 
         chosen_command = self.available_commands[self.args.subcommand]
         chosen_command(
@@ -73,7 +75,7 @@ class Auth(Command):
         )
 
     @staticmethod
-    def add_args(parser):
+    def add_args(parser: ArgumentParser) -> None:
         parser.description = "Script performing auth0 related tasks"
         parser.epilog = """Examples:
         $ {prog} config test # Configuring auth0 according to specification
@@ -105,5 +107,5 @@ class Auth(Command):
         )
 
     @staticmethod
-    def help():
+    def help() -> str:
         return "Perform auth0 related tasks"

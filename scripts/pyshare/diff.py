@@ -1,6 +1,7 @@
 import os
 import subprocess
 import tempfile
+from argparse import ArgumentParser
 from pathlib import Path
 from typing import List, Tuple, Optional
 from shutil import which
@@ -37,7 +38,7 @@ def get_file_at_commit(filename: str, commit: Optional[str]) -> bytes:
     return decrypted_file
 
 
-def put_file_at(filename: str, commit: Optional[str], new_path) -> str:
+def put_file_at(filename: str, commit: Optional[str], new_path: str) -> str:
     content = get_file_at_commit(filename, commit)
 
     # strip off .gpg if it's there
@@ -90,10 +91,10 @@ class Diff(Command):
                 p.wait()
 
     @staticmethod
-    def add_args(parser):
+    def add_args(parser: ArgumentParser) -> None:
         parser.add_argument("old_commit", nargs="?", default="HEAD")
         parser.add_argument("new_commit", nargs="?")
 
     @staticmethod
-    def help():
+    def help() -> str:
         return "Perform diffing including encrypted files"

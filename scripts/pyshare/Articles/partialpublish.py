@@ -1,3 +1,6 @@
+from argparse import Namespace, ArgumentParser
+
+from .PartialPublishPayload import PartialPublishPayload
 from ..command import Command
 from ..ApiClients.DraftApiClient import DraftApiClient
 from ..ndla_utils import error_message, warning_message, milestone_message
@@ -5,13 +8,13 @@ import json
 
 
 class PartialPublish(Command):
-    def __init__(self, args):
+    def __init__(self, args: Namespace):
         super().__init__(args)
 
-        self.env = args.environment
+        self.env: str = args.environment
         self.draft_cli = DraftApiClient(self.env)
 
-    def derive_payload_object(self):
+    def derive_payload_object(self) -> PartialPublishPayload | None:
         ids = self.args.id or []
         fields = self.args.field or []
         if self.args.filename:
@@ -30,13 +33,15 @@ class PartialPublish(Command):
                     warning_message(
                         "JSON file did not contain object with list of ids or list of fields..."
                     )
-                    return
+                    return None
             ids.extend(ids_from_file)
             fields.extend(fields_from_file)
         return {"articleIds": list(set(ids)), "fields": list(set(fields))}
 
-    def start(self):
+    def start(self) -> None:
         payload = self.derive_payload_object()
+        if not payload:
+            return
 
         if len(payload["articleIds"]) == 0 or len(payload["fields"]) == 0:
             error_message(
@@ -56,7 +61,7 @@ class PartialPublish(Command):
         print(json.dumps(res.json(), indent=2))
 
     @staticmethod
-    def add_args(parser):
+    def add_args(parser: ArgumentParser) -> None:
         parser.add_argument("environment", help="The target environment")
         parser.add_argument(
             "--filename",
@@ -78,5 +83,5 @@ class PartialPublish(Command):
         )
 
     @staticmethod
-    def help():
+    def help() -> str:
         return "Partially publish provided articles."

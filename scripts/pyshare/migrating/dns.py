@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import argparse
 import subprocess
 from ..ndla_boto3 import AWSClient
 from ..ndla_utils import cd
@@ -9,7 +10,7 @@ import os
 
 class MigrateDNS(Command):
     @staticmethod
-    def help():
+    def help() -> str:
         return "This command fetches route53_dns.aws_route53_records from old prod state, and imports them in the new state."
 
     env = None
@@ -17,7 +18,7 @@ class MigrateDNS(Command):
     old_tf_path = os.path.join(settings.config_path, "terraform/environment")
     new_tf_path = os.path.join(settings.config_path, "terraform/kubernetes/prod")
 
-    def get_list(self):
+    def get_list(self) -> list[str]:
         with cd(self.old_tf_path):
             list = subprocess.check_output(["terraform", "state", "list"])
             return [
@@ -26,7 +27,7 @@ class MigrateDNS(Command):
                 if "route53_dns.aws_route53_record" in i
             ]
 
-    def start(self):
+    def start(self) -> None:
         with AWSClient("prod"):
             dns_list = self.get_list()
             for path in dns_list:
@@ -44,7 +45,7 @@ class MigrateDNS(Command):
                 else:
                     print(f"Could not get id for '{path}'...")
 
-    def remove_from_old_state(self, path):
+    def remove_from_old_state(self, path: str) -> bool:
         with cd(self.old_tf_path):
             try:
                 code = subprocess.call(["terraform", "state", "rm", f"{path}"])
@@ -53,7 +54,7 @@ class MigrateDNS(Command):
 
         return code == 0
 
-    def get_record_id(self, path):
+    def get_record_id(self, path: str) -> str | None:
         with cd(self.old_tf_path):
             try:
                 output_bytes: bytes = subprocess.check_output(
@@ -73,8 +74,9 @@ class MigrateDNS(Command):
                 return output_list[0]
             else:
                 print(f"COULD NOT GET ID FOR PATH: {path}")
+        return None
 
-    def tf_import(self, name, resource_id):
+    def tf_import(self, name: str, resource_id: str) -> int:
         try:
             with cd(self.new_tf_path):
                 code = subprocess.call(
@@ -86,6 +88,6 @@ class MigrateDNS(Command):
         return code
 
     @staticmethod
-    def add_args(parser):
+    def add_args(parser: argparse.ArgumentParser) -> None:
         parser.description = MigrateDNS.help()
         # parser.add_argument("environment", help="Environment to lock the database in.")

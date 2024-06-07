@@ -1,10 +1,13 @@
 import os
 import json
 import time
+from argparse import ArgumentParser, Namespace
 from datetime import datetime
 
 from itertools import groupby
-from bs4 import BeautifulSoup
+from typing import Callable
+
+from bs4 import BeautifulSoup, ResultSet, Tag
 from pathlib import Path
 
 from ..ndla_utils import info_message
@@ -13,7 +16,7 @@ from ..ApiClients import ArticleApiInternClient, DraftApiInternClient
 from ..ndla_settings import ndla_frontend_host, ndla_deploy_path
 
 
-def transform_dict(d, key):
+def transform_dict(d: dict, key: str) -> list[dict]:
     """
     input = {"key": [1, 2], "url": "https://url.no"}
     transform_dict(input, "key") -> [{"key": 1, "url": "https://url.no"}, {"key": 2, "url": "https://url.no"}]
@@ -21,13 +24,13 @@ def transform_dict(d, key):
     return [dict(list(d.items()) + [(key, v)]) for v in d[key]]
 
 
-def _query_string_content(content, query):
+def _query_string_content(content: str, query: str) -> ResultSet[Tag]:
     return BeautifulSoup(content, "html.parser").select(query)
 
 
 class QuerysearchSubCommand(Command):
     @staticmethod
-    def add_args(parser):
+    def add_args(parser: ArgumentParser) -> None:
         parser.add_argument("environment", help="The target environment")
         parser.add_argument(
             "-v", "--verbose", action="store_true", help="Be more verbose"
@@ -45,20 +48,20 @@ class QuerysearchSubCommand(Command):
             help="Force a refetch instead of using local cache",
         )
 
-    def __init__(self, args):
+    def __init__(self, args: Namespace):
         super().__init__(args)
 
         self.env = args.environment
         self.type = "draft" if args.drafts else "article"
         self.verbose = args.verbose
 
-    def _get_embeds(self, article, embeds, attribute):
-        def not_empty(x):
+    def _get_embeds(self, article: dict, embeds: list, attribute: str) -> dict | None:
+        def not_empty(x: str | None) -> bool:
             return x not in [None, ""]
 
         urls = list(filter(not_empty, [x.attrs[attribute] for x in embeds]))
         if not urls:
-            return
+            return None
 
         return {
             "embed_urls": ", ".join(urls),
@@ -68,14 +71,14 @@ class QuerysearchSubCommand(Command):
             "article_id": ["{}".format(article["id"])],
         }
 
-    def _get_embed_list(self, query, attribute="data-url"):
+    def _get_embed_list(self, query: str, attribute: str = "data-url") -> None:
         results = self._querysearch(query)
         urls = []
         for embeds, article in results:
-            embeds = self._get_embeds(article, embeds, attribute)
-            if not embeds:
+            es = self._get_embeds(article, embeds, attribute)
+            if not es:
                 continue
-            urls += transform_dict(embeds, "article_id")
+            urls += transform_dict(es, "article_id")
 
         sorted_urls = sorted(urls, key=lambda x: x["article_id"])
         grouped_by_article = groupby(sorted_urls, lambda x: x["article_id"])
@@ -85,7 +88,12 @@ class QuerysearchSubCommand(Command):
             for url in urls:
                 print("    {}".format(url["embed_urls"]))
 
-    def query_search_articles_range(self, query_string, articles, callback):
+    def query_search_articles_range(
+        self,
+        query_string: str,
+        articles: list[dict],
+        callback: Callable[[dict, ResultSet[Tag]], None] | None,
+    ) -> list[tuple[ResultSet[Tag], dict]]:
         query_results = []
         for article in articles or []:
             res, article = self.query_search_article(query_string, article)
@@ -95,7 +103,9 @@ class QuerysearchSubCommand(Command):
                 query_results += [(res, article)]
         return query_results
 
-    def query_search_article(self, query_string, article):
+    def query_search_article(
+        self, query_string: str, article: dict
+    ) -> tuple[ResultSet[Tag], dict]:
         contents = [content["content"] for content in article["content"]]
         visual_element = [
             content.get("resource", "") for content in article.get("visualElement", [])
@@ -103,7 +113,7 @@ class QuerysearchSubCommand(Command):
         res = _query_string_content("".join(contents + visual_element), query_string)
         return res, article
 
-    def _get_cached_dump(self):
+    def _get_cached_dump(self) -> list[dict]:
         dump_filename = f"dump_cache_{self.env}_{self.type}.json"
         tmp_dir = os.path.join(ndla_deploy_path, ".tmp")
         Path(tmp_dir).mkdir(exist_ok=True)
@@ -138,6 +148,10 @@ class QuerysearchSubCommand(Command):
             )
         return dump
 
-    def _querysearch(self, query_string, callback=None):
+    def _querysearch(
+        self,
+        query_string: str,
+        callback: Callable[[dict, ResultSet[Tag]], None] | None = None,
+    ) -> list[tuple[ResultSet[Tag], dict]]:
         dump = self._get_cached_dump()
         return self.query_search_articles_range(query_string, dump, callback)

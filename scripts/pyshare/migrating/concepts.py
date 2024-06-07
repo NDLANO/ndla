@@ -1,27 +1,27 @@
+import argparse
 import json
 
 from .migrate_base import MigrateContentBase
+from ..ApiClients.ApiClientBase import InternApiClientBase
 from ..ApiClients.ConceptApiClient import ConceptInternClient
 from ..ndla_utils import error_message
 
 
 class MigrateConcepts(MigrateContentBase):
-    from_env = None
-    to_env = None
     image_mapping: dict = {}
 
-    def __init__(self, args):
+    def __init__(self, args: argparse.Namespace):
         super().__init__(args)
         self.dump_cli = ConceptInternClient(self.from_env)
         self.upload_cli = ConceptInternClient(self.to_env)
 
     @staticmethod
-    def help():
+    def help() -> str:
         return "Migrate concepts between environments"
 
-    def start(self):
+    def start(self) -> None:
         image_file = self.args.image_mapping_file
-        self.image_mapping = self.load_mapping_file(image_file, "image")
+        self.image_mapping = self.load_mapping_file(image_file, "image") or {}
         skip_missing_files = self.args.without_mapping_files
 
         if not skip_missing_files and not bool(self.image_mapping):
@@ -30,16 +30,16 @@ class MigrateConcepts(MigrateContentBase):
         super().start()
 
     @staticmethod
-    def delete_empty_images(meta_images):
-        def delete_empty_image(img):
-            has_id = img.get("imageId")
-            has_alt = img.get("altText")
+    def delete_empty_images(meta_images: list) -> list:
+        def delete_empty_image(img: dict) -> bool:
+            has_id = bool(img.get("imageId"))
+            has_alt = bool(img.get("altText"))
             should_keep = has_id or has_alt
             return should_keep
 
         return list(filter(delete_empty_image, meta_images))
 
-    def convert_meta_images(self, dump):
+    def convert_meta_images(self, dump: dict) -> tuple[dict | None, dict | None]:
         old_dump_id = dump.get("id")
 
         # No reason to keep metaImages that doesn't have id or alttext
@@ -69,7 +69,7 @@ class MigrateConcepts(MigrateContentBase):
         return dump, None
 
     @staticmethod
-    def convert_status(dump):
+    def convert_status(dump: dict) -> dict:
         status = dump.get("status", {})
         cur_status = status.get("current", "DRAFT")
         status["current"] = (
@@ -83,13 +83,17 @@ class MigrateConcepts(MigrateContentBase):
         return dump
 
     def import_single_dump(
-        self, api_cli, dump, from_aws_credentials, to_aws_credentials
-    ):
-        old_id = dump.get("id")
+        self,
+        api_cli: InternApiClientBase,
+        dump: dict,
+        from_aws_credentials: dict,
+        to_aws_credentials: dict,
+    ) -> dict:
+        old_id = int(dump["id"])
 
         try:
             tmp_dump, error = self.convert_meta_images(dump)
-            new_dump = self.convert_status(tmp_dump)
+            new_dump = self.convert_status(tmp_dump or {})
             if error:
                 error_message(
                     f"Failed importing dump {old_id} because we encountered error '{json.dumps(error)}' when converting meta images."
@@ -107,7 +111,7 @@ class MigrateConcepts(MigrateContentBase):
             }
 
     @staticmethod
-    def add_args(parser):
+    def add_args(parser: argparse.ArgumentParser) -> None:
         MigrateContentBase.add_args(parser)
         parser.add_argument(
             "image_mapping_file",

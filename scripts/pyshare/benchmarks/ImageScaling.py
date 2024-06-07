@@ -1,4 +1,6 @@
 import os
+from typing import BinaryIO
+
 from ..ApiClients import ImageApiClient
 from multiprocessing.dummy import Pool
 import time
@@ -8,19 +10,20 @@ from tqdm import tqdm
 
 
 class ImageScaling:
-    def __init__(self, settings):
+    def __init__(self, settings: dict):
         self.env = settings["env"]
         self.threads = settings["threads"]
 
         self.urls = self.fetch_images()
 
-    def fetch_images(self):
+    def fetch_images(self) -> list[str]:
         cli = ImageApiClient(self.env)
 
-        def get_image_url(page):
+        def get_image_url(page: int) -> list[str]:
             res = cli.search_images(page=page, page_size=100, sort="-id")
             if res:
                 return [r["previewUrl"] for r in res["results"]]
+            return []
 
         p = Pool(10)
         list_of_url_lists = p.map(get_image_url, list(range(1, 100)))
@@ -29,21 +32,21 @@ class ImageScaling:
         return [url for url_list in list_of_url_lists if url_list for url in url_list]
 
     @staticmethod
-    def download_image(url, outfile, width=None):
+    def download_image(url: str, outfile: BinaryIO, width: int | None = None) -> bool:
         resp = requests.get(url, params={"width": width}, stream=True)
 
         resp.raw.decode_content = True
         shutil.copyfileobj(resp.raw, outfile)
         return resp.status_code == 200
 
-    def fetch_img_variations(self, url, widths):
+    def fetch_img_variations(self, url: str, widths: list[int]) -> int:
         devnull = open(os.devnull, "wb")
         tot_succeeded = 0
         for width in widths:
             tot_succeeded += int(self.download_image(url, devnull, width))
         return tot_succeeded
 
-    def start(self):
+    def start(self) -> None:
         urls = self.urls
         widths = list(range(100, 1500, 100))
 

@@ -2,7 +2,7 @@ from .. import ndla_settings
 from .model.api_gateway_config_models import KongService, UpstreamHost
 
 
-def apex_domain(env: str):
+def apex_domain(env: str) -> str:
     if env == ndla_settings.local_environment:
         return "ndla-local"
     return ndla_settings.kubernetes_domain

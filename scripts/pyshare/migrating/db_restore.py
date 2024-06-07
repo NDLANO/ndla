@@ -2,7 +2,8 @@ import os
 import subprocess
 import time
 from shutil import which
-from typing import List, Dict
+from typing import List, Dict, Any
+from argparse import Namespace, ArgumentParser
 
 from termcolor import colored
 
@@ -12,6 +13,7 @@ from .db_util import (
     db_schema_lock,
     db_schema_unlock,
     _get_db_secrets,
+    DBSecret,
 )
 from .. import ndla_settings as settings
 from ..ndla_utils import (
@@ -42,19 +44,25 @@ def _get_schemas_to_delete(backup_schemas: List[str], keep: int) -> List[str]:
 
 
 class RestoreDB(Command):
-    def __init__(self, args):
+    def __init__(
+        self,
+        args: Namespace,
+        dump_path: str | None = None,
+        component_name: str | None = None,
+        to_env: str | None = None,
+        to_db_secrets: dict[str, DBSecret] | None = None,
+    ):
         super().__init__(args)
-
-        self.dump_path = None
-        self.component_name = None
-        self.to_env = None
-        self.to_db_secrets = None
+        self.to_env = to_env or self.args.to_environment or settings.local_environment
+        self.component_name = component_name or self.args.component
+        self.dump_path = dump_path or self.args.filename
+        self.to_db_secrets: dict[str, DBSecret] = to_db_secrets or {}
 
     @staticmethod
-    def help():
+    def help() -> str:
         return "Restores a local dump file to database"
 
-    def delete_old_backups(self, cursor, schema, keep=2):
+    def delete_old_backups(self, cursor: Any, schema: str, keep: int = 2) -> None:
         cursor.execute(
             "SELECT schema_name from information_schema.schemata where schema_name like '{}%_backup_%';".format(
                 schema
@@ -85,7 +93,9 @@ class RestoreDB(Command):
             info_message(f"Deleting old schema backup: {to_delete}")
             cursor.execute(f"DROP SCHEMA IF EXISTS {to_delete} CASCADE")
 
-    def __rename_conflicting_tables(self, con, cur, db, schema):
+    def __rename_conflicting_tables(
+        self, con: Any, cur: Any, db: str, schema: str
+    ) -> None:
         cur.execute(
             """
             SELECT schema_name
@@ -120,8 +130,16 @@ class RestoreDB(Command):
             con.commit()
 
     def restore_db(
-        self, host, port, db, schema, username, password, dump_path, api_user
-    ):
+        self,
+        host: str,
+        port: int,
+        db: str,
+        schema: str,
+        username: str,
+        password: str,
+        dump_path: str,
+        api_user: str,
+    ) -> None:
         con, cur = get_db_connection(host, port, db, username, password)
         self.__rename_conflicting_tables(con, cur, db, schema)
 
@@ -171,15 +189,7 @@ class RestoreDB(Command):
 
         con.commit()
 
-    def start(self):
-        if not self.to_env:
-            self.to_env = self.args.to_environment or settings.local_environment
-
-        if not self.component_name:
-            self.component_name = self.args.component
-        if not self.dump_path:
-            self.dump_path = self.args.filename
-
+    def start(self) -> None:
         if len([x for x in ["pg_dump", "pg_restore"] if which(x) is None]) > 1:
             fail_with_message(
                 "The migrate db command requires 'pg_dump' and 'pg_restore'."
@@ -190,6 +200,12 @@ class RestoreDB(Command):
             self.to_db_secrets = _get_db_secrets([self.component_name], self.to_env)
 
         db_secrets = self.to_db_secrets.get(self.component_name)
+
+        if not db_secrets:
+            raise Exception(
+                f"Could not find database secrets for component: '{self.component_name}'."
+            )
+
         with DbTunnel(self.to_env, "local", db_secrets) as tunnel:
             self.restore_db(
                 tunnel.local_bind_address,
@@ -223,10 +239,8 @@ class RestoreDB(Command):
                     db_secrets.api_username,
                 )
 
-        return 0
-
     @staticmethod
-    def add_args(parser):
+    def add_args(parser: ArgumentParser) -> None:
         parser.description = RestoreDB.help()
         parser.add_argument(
             "component",

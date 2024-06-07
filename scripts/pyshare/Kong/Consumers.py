@@ -11,6 +11,7 @@ from ..gateway.model.api_gateway_config_models import (
     ConsumerClientConfig,
     RateLimitConfig,
 )
+from typing import Any
 
 
 class Consumers:
@@ -56,7 +57,9 @@ class Consumers:
         }
         return jwt_secrets
 
-    def _generate_consumer(self, consumer_name, rate_limits):
+    def _generate_consumer(
+        self, consumer_name: str, rate_limits: RateLimitConfig
+    ) -> dict:
         consumer_config = {
             "username": consumer_name,
             "jwt_secrets": [self._setup_jwt_secrets(consumer_name)],
@@ -64,7 +67,9 @@ class Consumers:
         }
         return consumer_config
 
-    def _setup_rate_limiting(self, rate_limits: RateLimitConfig, consumer_name: str):
+    def _setup_rate_limiting(
+        self, rate_limits: RateLimitConfig, consumer_name: str
+    ) -> dict:
         return {
             "name": "rate-limiting",
             "config": self._rate_limiting_config(rate_limits, consumer_name),
@@ -72,7 +77,9 @@ class Consumers:
             "protocols": ["grpc", "grpcs", "http", "https"],
         }
 
-    def _rate_limiting_config(self, rate_limits: RateLimitConfig, consumer_name: str):
+    def _rate_limiting_config(
+        self, rate_limits: RateLimitConfig, consumer_name: str
+    ) -> dict:
         base_config = {
             "day": None,
             "month": None,
@@ -110,10 +117,10 @@ class Consumers:
             )
         return base_config
 
-    def __get_redis_host(self):
+    def __get_redis_host(self) -> str:
         return TerraformOutput(self.env).get("api_gateway_redis_host")
 
-    def _generate_anonymous(self):
+    def _generate_anonymous(self) -> dict:
         rate_limit = self.data.anonymous_access.rate_limit
         username = self.data.anonymous_access.consumer_name
         anonymous_config = {
@@ -125,7 +132,7 @@ class Consumers:
         }
         return anonymous_config
 
-    def _generate_request_transformer(self):
+    def _generate_request_transformer(self) -> dict:
         request_transformer_plugin = {
             "name": "request-transformer",
             "enabled": True,
@@ -139,8 +146,8 @@ class Consumers:
         }
         return request_transformer_plugin
 
-    def generate_consumers(self):
-        def literal_presenter(dumper, data):
+    def generate_consumers(self) -> str:
+        def literal_presenter(dumper: Any, data: Any) -> Any:
             return dumper.represent_scalar(
                 "tag:yaml.org,2002:str", str(data), style="|"
             )

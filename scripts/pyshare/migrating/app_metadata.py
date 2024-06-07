@@ -1,3 +1,4 @@
+import argparse
 import math
 from ruamel import yaml
 
@@ -7,26 +8,28 @@ from ..ndla_utils import info_message
 from ..auth0.Auth0 import Auth0
 
 
-def get_all_tenants():
+def get_all_tenants() -> dict:
     with open(auth0_config_file, "r") as f:
         return yaml.safe_load(f)["tenants"]
 
 
-def get_client_from_env(env) -> Auth0:
+def get_client_from_env(env: str) -> Auth0:
     tenant = get_all_tenants()[env]
     base_url, management_audience = tenant["base_url"], tenant["management_audience"]
     return Auth0(management_audience, base_url, env)
 
 
 class MigrateAppMetadata(Command):
-    def start(self):
+    def __init__(self, args: argparse.Namespace):
+        super().__init__(args)
         self.env = self.args.environment
         self.dry_run = self.args.dry_run
         self.cli = get_client_from_env(self.env)
 
+    def start(self) -> None:
         self.migrate_app_metadata()
 
-    def migrate_app_metadata(self):
+    def migrate_app_metadata(self) -> None:
         info_message("Running app_metadata migrations")
         users = self.get_all_users()
         for user in users:
@@ -43,10 +46,10 @@ class MigrateAppMetadata(Command):
                 data = self.new_metadata()
                 self.cli.users.update(user_id, data)
 
-    def new_metadata(self):
+    def new_metadata(self) -> dict:
         return {"app_metadata": {"isOrWasEdUser": True}}
 
-    def get_all_users(self):
+    def get_all_users(self) -> list:
         query = 'app_metadata.permissions:"drafts:write" or app_metadata.roles:"drafts:write"'
         first_page = self.cli.users.search_users(query, include_totals=True, page=0)
         total_count, length = first_page["total"], first_page["length"]
@@ -59,11 +62,11 @@ class MigrateAppMetadata(Command):
         return users
 
     @staticmethod
-    def help():
+    def help() -> str:
         return "Migrate Auth0 user ndla-ids between environments"
 
     @staticmethod
-    def add_args(parser):
+    def add_args(parser: argparse.ArgumentParser) -> None:
         parser.description = MigrateAppMetadata.help()
         parser.add_argument(
             "environment", help="Environment to migrate app_metadata in."

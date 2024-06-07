@@ -55,7 +55,7 @@ class KongRoute:
     secured: KongRouteConfig | None
     open: KongRouteConfig | None
 
-    def items(self):
+    def items(self) -> list[tuple[str, KongRouteConfig]]:
         """To be used in a for loop to iterate over the items of the KongRoute"""
         kv = []
         if self.secured:
@@ -142,10 +142,10 @@ class KongConfig:
     anonymous_access: AnonymousAccess
     consumers: KongConsumers
 
-    @staticmethod
-    def from_dict(d: dict):
-        DaciteConfig = dacite.Config(strict=True)
-        return dacite.from_dict(KongConfig, d, config=DaciteConfig)
+
+def kongconfig_from_dict(d: dict) -> KongConfig:
+    DaciteConfig = dacite.Config(strict=True)
+    return dacite.from_dict(KongConfig, d, config=DaciteConfig)
 
 
 def kong_config_from_config_file() -> KongConfig:
@@ -154,4 +154,4 @@ def kong_config_from_config_file() -> KongConfig:
     yaml = YAML(typ="safe")
     with open(kong_config_file, "r") as file:
         kong_config = yaml.load(file)
-        return KongConfig.from_dict(kong_config)
+        return kongconfig_from_dict(kong_config)

@@ -1,6 +1,9 @@
 import json
 import time
 import io
+from typing import Any
+
+from typing_extensions import Self
 
 from .ndla_boto3 import AWSClient
 from botocore.exceptions import ClientError
@@ -8,12 +11,12 @@ import random
 import string
 
 
-def random_string(string_length=8):
+def random_string(string_length: int = 8) -> str:
     letters = string.ascii_lowercase
     return "".join(random.choice(letters) for i in range(string_length))
 
 
-def with_extension(fn, ext):
+def with_extension(fn: str, ext: str | None) -> str:
     if not ext:
         return fn
     else:
@@ -21,17 +24,21 @@ def with_extension(fn, ext):
 
 
 class S3(object):
-    env_name = None
     bucket_name = None
 
-    def __init__(self, bucket_name, env_name=None, aws_credentials=None):
+    def __init__(
+        self, bucket_name: str, env_name: str, aws_credentials: dict | None = None
+    ):
         self.env_name = env_name
         self.bucket_name = bucket_name
         self._aws_client: AWSClient | None = None
 
     def upload_as_json(
-        self, remote_file_name, json_document, keep_existing_values=True
-    ):
+        self,
+        remote_file_name: str,
+        json_document: dict,
+        keep_existing_values: bool = True,
+    ) -> None:
         bucket = self.bucket_name
 
         if keep_existing_values and self.file_exists(remote_file_name):
@@ -48,12 +55,14 @@ class S3(object):
         )
 
     @staticmethod
-    def _merge_with_existing_document(existing_json_document, new_json_document):
+    def _merge_with_existing_document(
+        existing_json_document: dict, new_json_document: dict
+    ) -> dict:
         return dict(
             list(existing_json_document.items()) + list(new_json_document.items())
         )
 
-    def download_as_json(self, file_name):
+    def download_as_json(self, file_name: str) -> dict:
         bucket = self.bucket_name
         with AWSClient(self.env_name) as client:
             s3_response_object = client.s3.get_object(Bucket=bucket, Key=file_name)
@@ -62,8 +71,8 @@ class S3(object):
             except Exception:
                 return {}
 
-    def file_exists(self, key):
-        def get_code(response):
+    def file_exists(self, key: str) -> bool:
+        def get_code(response: Any) -> int | None:
             return response.get("ResponseMetadata", {}).get("HTTPStatusCode")
 
         try:
@@ -75,11 +84,11 @@ class S3(object):
                 return False
             raise err
 
-    def get_object_meta(self, key):
+    def get_object_meta(self, key: str) -> dict:
         return self.aws_client.s3.head_object(Bucket=self.bucket_name, Key=key)
 
-    def list_objects(self, prefix=""):
-        def s3_objects_sort_by_date(lst, newest_first=True):
+    def list_objects(self, prefix: str = "") -> list:
+        def s3_objects_sort_by_date(lst: list, newest_first: bool = True) -> list:
             return sorted(
                 lst,
                 key=lambda x: time.mktime(x["LastModified"].timetuple()),
@@ -93,15 +102,20 @@ class S3(object):
 
         return s3_objects_sort_by_date(objects)
 
-    def download_file(self, filename, destination):
+    def download_file(self, filename: str, destination: str) -> None:
         self.aws_client.s3.download_file(self.bucket_name, filename, destination)
 
-    def download_fileobj(self, filename):
+    def download_fileobj(self, filename: str) -> io.BytesIO:
         obj = io.BytesIO()
         self.aws_client.s3.download_fileobj(self.bucket_name, filename, obj)
         return obj
 
-    def upload_fileobj(self, filename, bytes_obj, content_type="binary/octet-stream"):
+    def upload_fileobj(
+        self,
+        filename: str,
+        bytes_obj: io.BytesIO,
+        content_type: str = "binary/octet-stream",
+    ) -> None:
         bytes_obj.seek(0)  # This is to make sure the entire bytes object is uploaded
         self.aws_client.s3.upload_fileobj(
             bytes_obj,
@@ -110,7 +124,12 @@ class S3(object):
             ExtraArgs={"ContentType": content_type},
         )
 
-    def upload_file(self, src_filepath, dest_key, content_type="binary/octet-stream"):
+    def upload_file(
+        self,
+        src_filepath: str,
+        dest_key: str,
+        content_type: str = "binary/octet-stream",
+    ) -> None:
         print(self.aws_client)
         self.aws_client.s3.upload_file(
             src_filepath,
@@ -119,7 +138,7 @@ class S3(object):
             ExtraArgs={"ContentType": content_type},
         )
 
-    def upload_as_file(self, remote_file_name, document):
+    def upload_as_file(self, remote_file_name: str, document: str) -> None:
         self.aws_client.s3.put_object(
             Body=bytes(document, "utf-8"),
             Bucket=self.bucket_name,
@@ -127,15 +146,15 @@ class S3(object):
             ServerSideEncryption="AES256",
         )
 
-    def delete_files(self, prefix):
+    def delete_files(self, prefix: str) -> None:
         objects = self.aws_client.s3.list_objects(
             Bucket=self.bucket_name, Prefix=prefix
         )
         for object in objects.get("Contents", []):
             self.aws_client.s3.delete_object(Bucket=self.bucket_name, Key=object["Key"])
 
-    def get_unused_filename(self, extension):
-        attempt = None
+    def get_unused_filename(self, extension: str | None) -> str:
+        attempt: str | None = None
         while not attempt or self.file_exists(attempt):
             attempt = with_extension(random_string(15), extension)
         return attempt
@@ -146,11 +165,11 @@ class S3(object):
             raise Exception("Tried to access aws_client before it was initialized")
         return self._aws_client
 
-    def __enter__(self, aws_credentials=None):
+    def __enter__(self, aws_credentials: dict[str, str] | None = None) -> Self:
         with AWSClient(self.env_name, aws_credentials=aws_credentials) as client:
             self._aws_client = client
         return self
 
-    def __exit__(self, exc_type, exc_val, exc_tb):
+    def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> None:
         if self._aws_client is not None:
             self._aws_client.stop_credential_refresh()

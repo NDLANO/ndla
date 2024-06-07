@@ -1,31 +1,31 @@
+import argparse
 import json
 
 from .migrate_base import MigrateContentBase
+from ..ApiClients.ApiClientBase import InternApiClientBase
 from ..ApiClients.LearningpathInternApiClient import LearningpathInternApiClient
 from ..ndla_utils import warning_message, error_message
 
 
 class MigrateLearningpaths(MigrateContentBase):
-    from_env = None
-    to_env = None
     image_mapping: dict = {}
     article_mapping: dict = {}
 
-    def __init__(self, args):
+    def __init__(self, args: argparse.Namespace):
         super().__init__(args)
         self.dump_cli = LearningpathInternApiClient(self.from_env)
         self.upload_cli = LearningpathInternApiClient(self.to_env)
 
     @staticmethod
-    def help():
+    def help() -> str:
         return "Migrate learningpaths between environments"
 
-    def start(self):
+    def start(self) -> None:
         article_file = self.args.article_mapping_file
         image_file = self.args.image_mapping_file
 
-        self.article_mapping = self.load_mapping_file(article_file, "article")
-        self.image_mapping = self.load_mapping_file(image_file, "image")
+        self.article_mapping = self.load_mapping_file(article_file, "article") or {}
+        self.image_mapping = self.load_mapping_file(image_file, "image") or {}
         skip_missing_files = self.args.without_mapping_files
 
         if (
@@ -37,7 +37,7 @@ class MigrateLearningpaths(MigrateContentBase):
 
         super().start()
 
-    def convert_cover_photo(self, dump):
+    def convert_cover_photo(self, dump: dict) -> tuple[dict | None, dict | None]:
         old_dump_id = dump.get("id")
         existing_cover_id = dump.get("coverPhotoId")
 
@@ -56,7 +56,7 @@ class MigrateLearningpaths(MigrateContentBase):
         else:
             return dump, None
 
-    def convert_learningstep_articles(self, dump):
+    def convert_learningstep_articles(self, dump: dict) -> tuple[dict, dict | None]:
         for step in dump.get("learningsteps", []):
             for embed in step.get("embedUrl", []):
                 original_url = embed.get("url")
@@ -88,9 +88,13 @@ class MigrateLearningpaths(MigrateContentBase):
         return dump, None
 
     def import_single_dump(
-        self, api_cli, dump, from_aws_credentials, to_aws_credentials
-    ):
-        old_id = dump.get("id")
+        self,
+        api_cli: InternApiClientBase,
+        dump: dict,
+        from_aws_credentials: dict,
+        to_aws_credentials: dict,
+    ) -> dict:
+        old_id = int(dump["id"])
 
         try:
             error = None
@@ -102,7 +106,7 @@ class MigrateLearningpaths(MigrateContentBase):
                 )
                 return error
 
-            tmp_dump, error = self.convert_learningstep_articles(tmp_dump)
+            tmp_dump, error = self.convert_learningstep_articles(tmp_dump or {})
             if error:
                 error_message(
                     f"Failed importing dump {old_id} because we encountered error '{json.dumps(error)}' when converting learningstep articles."
@@ -122,7 +126,7 @@ class MigrateLearningpaths(MigrateContentBase):
             }
 
     @staticmethod
-    def add_args(parser):
+    def add_args(parser: argparse.ArgumentParser) -> None:
         MigrateContentBase.add_args(parser)
         parser.add_argument(
             "image_mapping_file",

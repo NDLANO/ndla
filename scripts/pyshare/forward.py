@@ -2,16 +2,19 @@
 import argparse
 import subprocess
 import time
+from typing import Tuple
+from urllib.parse import urlparse
 
-from .command import Command
 from .Terraform import TerraformOutput
+from .command import Command
 from .kubectl import Pods, Secrets, ConfigMaps
 from .ndla_utils import warning_message, error_message, milestone_message
 from .ssh_utils import PortForward
-from urllib.parse import urlparse
 
 
-def parse_connect_string(pod_string, default_ports=(8080, 80)):
+def parse_connect_string(
+    pod_string: str, default_ports: Tuple[int, int] = (8080, 80)
+) -> Tuple[int, str, int] | None:
     parts = pod_string.split(":")
     ports = []
     name = None
@@ -22,13 +25,13 @@ def parse_connect_string(pod_string, default_ports=(8080, 80)):
             name = part
     if not name or len(ports) > 2:
         error_message(f"Could not parse '{pod_string}', skipping...")
-        return False
+        return None
 
     if len(ports) == 0:
         warning_message(
             f"Ports not specified for {name}, defaulting to {default_ports[0]}:{name}:{default_ports[1]}"
         )
-        ports = default_ports
+        ports = list(default_ports)
 
     remote_port = ports[-1]
     local_port = ports[0]
@@ -36,7 +39,7 @@ def parse_connect_string(pod_string, default_ports=(8080, 80)):
     return local_port, name, remote_port
 
 
-def forward_to_pod(env, pod_string):
+def forward_to_pod(env: str, pod_string: str) -> Pods.PortForward | None:
     parsed = parse_connect_string(pod_string)
     if not parsed:
         return None
@@ -48,7 +51,7 @@ def forward_to_pod(env, pod_string):
     return tunnel
 
 
-def forward_to_host(env, pod_string):
+def forward_to_host(env: str, pod_string: str) -> PortForward | None:
     parsed = parse_connect_string(pod_string)
     if not parsed:
         return None
@@ -60,7 +63,13 @@ def forward_to_host(env, pod_string):
     return tunnel
 
 
-def forward_to_db(env, string, dbeaver, master_credentials, tunnel_idx):
+def forward_to_db(
+    env: str,
+    string: str,
+    dbeaver: bool,
+    master_credentials: dict | None,
+    tunnel_idx: int,
+) -> PortForward | None:
     default_local_port = (
         5555 + tunnel_idx
     )  # Dumb but functional way to have multiple default ports
@@ -102,7 +111,7 @@ def forward_to_db(env, string, dbeaver, master_credentials, tunnel_idx):
     return forwarded
 
 
-def forward_to_elasticsearch(env, string):
+def forward_to_elasticsearch(env: str, string: str) -> PortForward | None:
     parsed = parse_connect_string(string, default_ports=(9999, 9200))
 
     if not parsed:
@@ -111,11 +120,11 @@ def forward_to_elasticsearch(env, string):
     local_port, name, _ = parsed
 
     cli = ConfigMaps(env)
-    config = cli.get(f"{name}-search")
+    config = cli.get(f"{name}-search") or {}
     server = config.get("data", {}).get("SEARCH_SERVER")
 
     if not server:
-        return
+        return None
 
     parsed_server = urlparse(server)
     forwarded = forward_to_host(
@@ -125,7 +134,7 @@ def forward_to_elasticsearch(env, string):
     return forwarded
 
 
-def open_dbeaver(data, local_port):
+def open_dbeaver(data: dict, local_port: int | str) -> None:
     driver = data.get("META_DRIVER", "postgresql")
     name = data.get("META_SCHEMA", "")
     if name:
@@ -138,15 +147,15 @@ def open_dbeaver(data, local_port):
     subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
 
 
-def get_db_credentials_from_terraform(environment):
+def get_db_credentials_from_terraform(environment: str) -> dict:
     master_secrets = TerraformOutput(environment).databases()
     return master_secrets
 
 
 class Forward(Command):
-    def start(self):
-        pass
-        tunnels = []
+    def start(self) -> None:
+        tunnels: list[PortForward | Pods.PortForward] = []
+        t: PortForward | Pods.PortForward | None
         for c in self.args.component or []:
             t = forward_to_pod(self.args.environment, c)
             if t:
@@ -205,7 +214,7 @@ class Forward(Command):
             )
 
     @staticmethod
-    def add_args(parser):
+    def add_args(parser: argparse.ArgumentParser) -> None:
         parser.description = "Perform port forwarding related tasks"
         parser.epilog = """Examples:
     $ {prog} test -d 5555:article-api            # Open tunnel from local port 5555 to article-api's database
@@ -262,5 +271,5 @@ class Forward(Command):
         )
 
     @staticmethod
-    def help():
+    def help() -> str:
         return "Perform port forwarding related tasks"

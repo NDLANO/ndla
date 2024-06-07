@@ -1,5 +1,6 @@
 import json
 import subprocess
+from typing import Any
 
 from . import terraform_utils
 from .ndla_utils import cd
@@ -7,18 +8,17 @@ from .ndla_boto3 import AWSClient
 
 
 class TerraformOutput(object):
-    env: str | None = None
     _all_cached = None
 
     def __init__(self, env: str):
         self.env = env
 
-    def __terraform_init(self):
+    def __terraform_init(self) -> None:
         with AWSClient(self.env):
             for path in terraform_utils.terraform_env_dirs(self.env):
                 terraform_utils.initialize_terraform(path)
 
-    def _all(self):
+    def _all(self) -> dict:
         if self._all_cached:
             return self._all_cached
 
@@ -36,15 +36,8 @@ class TerraformOutput(object):
         self._all_cached = output_dict
         return output_dict
 
-    def get(self, variable: str):
+    def get(self, variable: str) -> Any:
         return self._all().get(variable)
 
-    def databases(self):
+    def databases(self) -> dict:
         return self.get("postgres_configs")
-
-    def grafana(self):
-        return {
-            key: value
-            for key, value in list(self._all().items())
-            if "grafana_access" in key and len(value) > 0
-        }

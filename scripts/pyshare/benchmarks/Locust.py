@@ -6,10 +6,10 @@ from ..ndla_utils import info_message, cd
 
 
 class Locust:
-    def __init__(self, settings):
-        self.env = settings["env"]
+    def __init__(self, settings: dict):
+        self.env: str = settings["env"]
 
-    def start(self):
+    def start(self) -> None:
         info_message(
             f"Starting locust at localhost:8089 for environment: '{self.env}'..."
         )

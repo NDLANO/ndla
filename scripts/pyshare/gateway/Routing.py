@@ -1,11 +1,10 @@
-from typing import Any
-
 from ruamel import yaml
 
-from .. import ndla_settings as settings
-from ..ndla_utils import milestone_message, warning_message, print_json
-from .model.api_gateway_config_models import kong_config_from_config_file
 from .gateway_util import create_upstream_host
+from .model.api_gateway_config_models import kong_config_from_config_file
+from .. import ndla_settings as settings
+from ..gateway.ApiGateway import ApiGateway
+from ..ndla_utils import milestone_message, warning_message, print_json
 
 
 class Service(object):
@@ -25,16 +24,13 @@ class Service(object):
         self.path = path
         self.enabled = enabled
 
-    def enabled_for_environment(self, env_name):
+    def enabled_for_environment(self, env_name: str) -> bool:
         if env_name == settings.production_environment:
             return self.enabled
         return True
 
 
 class ServiceRouting(object):
-    service_name = None
-    route_name = None
-    type = None
     paths = None
     strip_path = False
     key_auth = None
@@ -45,17 +41,17 @@ class ServiceRouting(object):
 
     def __init__(
         self,
-        service_name,
-        route_name,
-        type,
-        paths,
-        strip_path,
-        upstream_url,
-        add_jwt,
-        allow_cors,
-        add_correlation_id,
-        response_caching,
-        preserve_host,
+        service_name: str,
+        route_name: str,
+        type: str,
+        paths: list[str],
+        strip_path: bool,
+        upstream_url: str,
+        add_jwt: bool,
+        allow_cors: bool,
+        add_correlation_id: bool,
+        response_caching: str | bool,
+        preserve_host: bool,
     ):
         self.service_name = service_name
         self.route_name = route_name
@@ -69,23 +65,26 @@ class ServiceRouting(object):
         self.response_caching = response_caching
         self.preserve_host = preserve_host
 
-    def response_caching_service_name(self):
+    def response_caching_service_name(self) -> str | None:
         if self.response_caching and self.response_caching == "long":
             return "response_caching_long"
         elif self.response_caching:
             return "response_caching"
+        return None
 
 
 class Routing(object):
-    endpoints = None
+    endpoints: dict = {}
     services: dict[str, Service] = {}
     routes: dict[str, ServiceRouting] = {}
     kill_list = None
 
-    def __init__(self, env_name: str, api_gateway: Any, endpoints=None):
+    def __init__(
+        self, env_name: str, api_gateway: ApiGateway, endpoints: dict | None = None
+    ):
         self.env_name: str = env_name
         self.api_gateway = api_gateway
-        self.endpoints = endpoints
+        self.endpoints = endpoints or {}
         self.services = {}
         self.routes = {}
         self.hosts = settings.ndla_allowed_hosts
@@ -96,7 +95,7 @@ class Routing(object):
         if not self.anonymous_access_consumer_id:
             raise Exception("Failed to retrieve consumer for anonymous access")
 
-    def print_routing(self, pretty):
+    def print_routing(self, pretty: bool) -> None:
         self.api_gateway.wait_for_api_gateway_to_become_available()
         response = self.api_gateway.get("/services").json()
         print("Services:")
@@ -105,7 +104,7 @@ class Routing(object):
         print("Routes:")
         print_json(response, pretty)
 
-    def setup_routing(self):
+    def setup_routing(self) -> None:
         self.api_gateway.wait_for_api_gateway_to_become_available()
         self.read_service_list()
         self.read_route_list()
@@ -133,7 +132,7 @@ class Routing(object):
             self.delete_service(service_key)
             self.create_service(service_key)
 
-    def endpoints_from_routes(self):
+    def endpoints_from_routes(self) -> dict[str, str]:
         return {
             route.service_name: "http://{}.{}".format(
                 route.service_name, settings.kubernetes_domain
@@ -198,27 +197,27 @@ class Routing(object):
                     preserve_host,
                 )
 
-    def __get_consumer_id_for_anononymous_access(self):
+    def __get_consumer_id_for_anononymous_access(self) -> str | None:
         resp = self.api_gateway.get("/consumers")
         if resp.status_code not in range(200, 300):
             raise Exception("Failed to retrieve consumer list")
 
-        anonymous_access_consumer_name = self.__read_anonymous_access_config().get(
-            "consumer_name"
-        )
+        anon_cfg = self.__read_anonymous_access_config() or {}
+        anonymous_access_consumer_name = anon_cfg.get("consumer_name")
         consumers = resp.json()["data"]
         for consumer in consumers:
             if consumer["username"] == anonymous_access_consumer_name:
                 return consumer["id"]
+        return None
 
-    def __read_anonymous_access_config(self):
+    def __read_anonymous_access_config(self) -> dict | None:
         with open(settings.kong_config_file, "r") as stream:
             yml = yaml.safe_load(stream)
             if yml:
                 return yml.get("anonymous_access", {})
         return None
 
-    def create_service(self, service_name):
+    def create_service(self, service_name: str) -> None:
         service_details = self.services[service_name]
         service_timeout = 300 * 1000
         create_service = self.api_gateway.post(
@@ -254,7 +253,7 @@ class Routing(object):
         for routing_details in routes:
             if routing_details.response_caching:
                 rc_name = routing_details.response_caching_service_name()
-                service_id = self.get_registered_service(rc_name)["id"]
+                service_id = (self.get_registered_service(rc_name or "") or {})["id"]
             else:
                 service_id = main_service_id
 
@@ -365,6 +364,10 @@ class Routing(object):
 
             if routing_details.response_caching:
                 endpoint = self.endpoint(routing_details.route_name)
+                if not endpoint:
+                    raise Exception(
+                        'Could not find endpoint for "{}"'.format(service_name)
+                    )
                 request_transformer_response = self.api_gateway.post(
                     "/routes/{}/plugins/".format(route_id),
                     {
@@ -390,7 +393,9 @@ class Routing(object):
 
                 self.__configure_anonymous_route_consumer(endpoint, route_id)
 
-    def __configure_anonymous_route_consumer(self, endpoint, route_id):
+    def __configure_anonymous_route_consumer(
+        self, endpoint: str, route_id: str
+    ) -> None:
         request_transformer_response = self.api_gateway.post(
             "/plugins/",
             {
@@ -414,16 +419,16 @@ class Routing(object):
                 )
             )
 
-    def endpoint(self, route_name):
+    def endpoint(self, route_name: str) -> str | None:
         if route_name in self.routes:
             route_data = self.routes[route_name]
-            return route_data.upstream_url or (
-                self.endpoints and self.endpoints.get(route_data.service_name)
-            )
+            if route_data.upstream_url:
+                return route_data.upstream_url
+            return self.endpoints.get(route_data.service_name)
         else:
             return None
 
-    def delete_service(self, component_key):
+    def delete_service(self, component_key: str) -> None:
         routes_response = self.api_gateway.get(
             "/services/{}/routes".format(component_key)
         )
@@ -433,7 +438,7 @@ class Routing(object):
                     component_key, routes_response.status_code, routes_response.text
                 )
             )
-            return False
+            return
 
         routes = routes_response.json()["data"]
         for route in routes:
@@ -441,7 +446,7 @@ class Routing(object):
             self.api_gateway.delete("/routes/{}".format(route_id))
         self.api_gateway.delete("/services/{}".format(component_key))
 
-    def get_registered_service(self, service_name):
+    def get_registered_service(self, service_name: str) -> dict | None:
         resp = self.api_gateway.get("/services", {"size": 1000})
         if resp.status_code != 200:
             return None
@@ -451,7 +456,7 @@ class Routing(object):
                 return service
         return None
 
-    def services_names_in_environment(self):
+    def services_names_in_environment(self) -> list[str]:
         service_names = list(
             {
                 k: v

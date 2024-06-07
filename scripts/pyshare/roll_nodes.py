@@ -1,4 +1,6 @@
 import traceback
+from argparse import ArgumentParser
+
 from .command import Command
 from .ndla_boto3 import AWSClient
 import kubernetes  # type: ignore[import]
@@ -10,7 +12,9 @@ import time
 
 class RollNodes(Command):
     @staticmethod
-    def _wait_until_nodes_ready(nodecli, new_nodes, timeout=120, interval=10):
+    def _wait_until_nodes_ready(
+        nodecli: Nodes, new_nodes: int, timeout: int = 120, interval: int = 10
+    ) -> bool:
         end_time = time.time() + timeout
 
         info_message("Some nodes are not ready, waiting for them to start")
@@ -25,7 +29,7 @@ class RollNodes(Command):
         info_message(f"The following nodes are not ready: {nodes_string}")
         return False
 
-    def start(self):
+    def start(self) -> None:
         if self.args.tag == "main_scaling_group-":
             self.args.tag = f"{self.args.tag}{self.args.environment}"
         self.env = self.args.environment
@@ -75,7 +79,7 @@ class RollNodes(Command):
                 print(traceback.format_exc())
 
     @staticmethod
-    def add_args(parser):
+    def add_args(parser: ArgumentParser) -> None:
         parser.add_argument("environment", help="the target environment")
         parser.add_argument(
             "--tag",
@@ -93,5 +97,5 @@ class RollNodes(Command):
         )
 
     @staticmethod
-    def help():
+    def help() -> str:
         return "Script performing rolling nodes within an environment."

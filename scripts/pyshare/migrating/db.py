@@ -1,3 +1,4 @@
+import argparse
 import os
 import shutil
 import subprocess
@@ -5,7 +6,8 @@ import tempfile
 import time
 from argparse import Namespace
 from shutil import which
-from ..command import Command
+from typing import Tuple
+
 from .db_restore import RestoreDB
 from .db_util import (
     _get_owners_in_schema,
@@ -14,6 +16,7 @@ from .db_util import (
     DBSecret,
 )
 from .. import ndla_settings as settings
+from ..command import Command
 from ..ndla_utils import cd
 from ..ndla_utils import (
     get_all_local_components,
@@ -28,7 +31,7 @@ from ..ssh_utils import DbTunnel
 
 class MigrateDB(Command):
     @staticmethod
-    def help():
+    def help() -> str:
         return (
             "Dumps database to local, connects and restores dumped databases to new env"
         )
@@ -45,7 +48,9 @@ class MigrateDB(Command):
     tmp_dir: str | None = None
 
     @staticmethod
-    def dump_db(host, port, db, schema, username, password):
+    def dump_db(
+        host: str, port: int, db: str, schema: str, username: str, password: str
+    ) -> str:
         milestone_message(f"Starting dump of {schema}@{db} - {host}:{port}")
 
         schemas = get_schemas_in_database(host, port, db, schema, username, password)
@@ -66,8 +71,14 @@ class MigrateDB(Command):
 
     @staticmethod
     def __user_to_dump_with(
-        host, port, db, schema, master_user, master_password, *other_credentials
-    ):
+        host: str,
+        port: int,
+        db: str,
+        schema: str,
+        master_user: str,
+        master_password: str,
+        *other_credentials: Tuple[str, str],
+    ) -> Tuple[str, str] | None:
         owners = _get_owners_in_schema(
             host, port, db, schema, master_user, master_password
         )
@@ -92,8 +103,9 @@ class MigrateDB(Command):
             fail_with_message(
                 f"Could not find credentials for owner '{owner}', of tables in schema '{schema}'."
             )
+        return None
 
-    def start(self):
+    def start(self) -> None:
         components_to_migrate = list(
             filter(lambda x: x in get_all_local_components(), self.args.component)
         )
@@ -118,7 +130,7 @@ class MigrateDB(Command):
         )
         if not self.args.yes:
             if not confirm("Are you sure you want to proceed?", default=False):
-                return -1
+                return
 
         self.tmp_dir = tempfile.mkdtemp(prefix="ndla_database_dumps_")
         info_message(f"Using local temporary directory: '{self.tmp_dir}'")
@@ -133,7 +145,7 @@ class MigrateDB(Command):
                     continue
 
                 with DbTunnel(self.from_env, component, db_secrets) as tunnel:
-                    dump_username, dump_password = self.__user_to_dump_with(
+                    dump_credentials = self.__user_to_dump_with(
                         tunnel.local_bind_address,
                         tunnel.local_bind_port,
                         db_secrets.database,
@@ -143,13 +155,16 @@ class MigrateDB(Command):
                         (db_secrets.api_username, db_secrets.api_password),
                     )
 
+                    if not dump_credentials:
+                        continue
+
                     dump_filename = self.dump_db(
                         tunnel.local_bind_address,
                         tunnel.local_bind_port,
                         db_secrets.database,
                         db_secrets.schema,
-                        dump_username,
-                        dump_password,
+                        dump_credentials[0],
+                        dump_credentials[1],
                     )
 
                     self.dumps_to_restore.append(
@@ -163,16 +178,18 @@ class MigrateDB(Command):
                     f"Restoring dumps from temporary directory '{self.tmp_dir}'"
                 )
                 for component_name, dump_path in self.dumps_to_restore:
-                    restore_cmd = RestoreDB(self.args)
-                    restore_cmd.to_env = self.to_env
-                    restore_cmd.component_name = component_name
-                    restore_cmd.dump_path = dump_path
+                    restore_cmd = RestoreDB(
+                        args=self.args,
+                        dump_path=dump_path,
+                        component_name=component_name,
+                        to_env=self.to_env,
+                    )
                     restore_cmd.start()
 
         self.cleanup()
-        return 0
+        return
 
-    def cleanup(self):
+    def cleanup(self) -> None:
         if self.args.no_cleanup:
             return
 
@@ -180,7 +197,7 @@ class MigrateDB(Command):
             shutil.rmtree(self.tmp_dir)
 
     @staticmethod
-    def add_args(parser):
+    def add_args(parser: argparse.ArgumentParser) -> None:
         parser.description = MigrateDB.help()
         parser.add_argument(
             "from_environment",

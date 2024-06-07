@@ -2,7 +2,7 @@ import re
 from dataclasses import dataclass
 from dacite import from_dict
 
-from typing import Any, Tuple, List, Set
+from typing import Any, Tuple, List, Set, cast
 
 import psycopg2
 
@@ -25,7 +25,7 @@ class DBSecret:
 
 
 def get_db_connection(
-    host: str, port: str | int, db: str, username: str, password
+    host: str, port: str | int, db: str, username: str, password: str
 ) -> Tuple[Any, Any]:
     info_message(f"Connecting to {username}@{db} -> {host}:{port}")
     connection = psycopg2.connect(
@@ -49,7 +49,9 @@ def get_sequences_in_schema(cursor: Any, schema: str) -> List[str]:
     return fetched
 
 
-def get_schemas_in_database(host, port, db, schema, username, password) -> list[str]:
+def get_schemas_in_database(
+    host: str, port: int | str, db: str, schema: str, username: str, password: str
+) -> list[str]:
     if schema != "taxonomy_api":
         return [schema]
 
@@ -109,7 +111,7 @@ def unlock_table(db_cursor: Any, schema: str, table: str, api_user: str) -> None
 
 def db_schema_lock(
     host: str,
-    port: str,
+    port: str | int,
     db_name: str,
     db_schema: str,
     db_master_user: str,
@@ -135,13 +137,13 @@ def db_schema_lock(
 
 def db_schema_unlock(
     host: str,
-    port: str,
+    port: str | int,
     db_name: str,
     db_schema: str,
     db_master_user: str,
     db_master_pass: str,
     api_user: str,
-):
+) -> None:
     info_message(f"Unlocking tables in database {db_name}", bold=True)
     conn, cur = get_db_connection(host, port, db_name, db_master_user, db_master_pass)
 
@@ -160,8 +162,8 @@ def db_schema_unlock(
 
 
 def _get_component_db_secrets(environment: str, component: str) -> DBSecret | None:
-    master_secrets = TerraformOutput(environment).databases().get(component)
-    api_secrets = K8sSecrets(environment).get(f"{component}-database").get("data")
+    master_secrets = cast(dict, TerraformOutput(environment).databases().get(component))
+    api_secrets = K8sSecrets(environment).get(f"{component}-database").get("data", {})
 
     try:
         return DBSecret(
@@ -182,7 +184,7 @@ def _get_component_db_secrets(environment: str, component: str) -> DBSecret | No
 
 
 def _get_owners_in_schema(
-    host: str, port: str, db: str, schema: str, username: str, password: str
+    host: str, port: str | int, db: str, schema: str, username: str, password: str
 ) -> Set[str]:
     con, cur = get_db_connection(host, port, db, username, password)
     try:

@@ -1,3 +1,4 @@
+import argparse
 import json
 import os
 from argparse import Namespace
@@ -7,22 +8,23 @@ from requests import Response
 from ..command import Command
 from ..ApiClients.TaxonomyClient import TaxonomyApiClient
 from ..ndla_utils import info_message, warning_message, error_message
-from typing import Union, Any
+from typing import Any, Callable
 
 
-def get_id_from_response(response: Response) -> Union[None, str]:
-    def error():
+def get_id_from_response(response: Response) -> str | None:
+    def error() -> None:
         warning_message(
             f"Could not get new id from response with code {response.status_code} and '{response.text}'"
         )
-        return None
 
     path = response.headers.get("Location")
     if not path:
-        return error()
+        error()
+        return None
     split = path.split("/")
     if len(split) < 1:
-        return error()
+        error()
+        return None
 
     return split[-1]
 
@@ -42,7 +44,7 @@ class MigrateSubject(Command):
         self.keep_ids: bool = self.args.keep_ids
         self.dry_run: bool = self.args.dry_run
 
-    def start(self):
+    def start(self) -> None:
         mapping_file = self.args.mapping_file
         if not mapping_file and not self.args.without_mapping_file:
             error_message(
@@ -79,25 +81,27 @@ class MigrateSubject(Command):
 
         self.migrate_subject()
 
-    def create_new_element(self, func, payload):
+    def create_new_element(
+        self, func: Callable[[dict], Response], payload: dict
+    ) -> str | None:
         new_element_response = func(payload)
 
         if new_element_response.status_code == 409:
             # Resource already exists. Get existing resource id.
-            resources = self.upload_cli.get_resources_by_content_uri(
-                payload.get("contentUri")
-            )
+            resources = self.upload_cli.get_nodes(
+                None, False, payload["contentUri"]
+            ).json()
             return resources[0].get("id")
 
         if new_element_response.status_code not in range(200, 300):
             error_message(
                 f"Something went wrong when creating cloned element... {payload}"
             )
-            return
+            return None
 
         return get_id_from_response(new_element_response)
 
-    def migrate_subject(self):
+    def migrate_subject(self) -> None:
         if self.subject_urn is None:
             error_message("You have forgot the subject urn. Shame!")
             return
@@ -108,7 +112,7 @@ class MigrateSubject(Command):
         if not new_subject_urn:
             new_subject_urn = self.subject_urn
 
-        existing_subject = self.upload_cli.get_subject(new_subject_urn)
+        existing_subject = self.upload_cli.get_node(new_subject_urn)
         if existing_subject.status_code == 404:
             info_message(f"Creating new subject {subject.get('name')}")
             if not self.dry_run:
@@ -126,23 +130,27 @@ class MigrateSubject(Command):
                             "nodeType": "SUBJECT",
                         },
                     )
-                self.tax_mapping[subject.get("id")] = new_subject_id
-                self.upload_cli.update_subject_metadata(
-                    new_subject_id, subject.get("metadata")
+                if not new_subject_id:
+                    raise Exception(
+                        "No id returned from creating new subject, this seems like a problem..."
+                    )
+                self.tax_mapping[subject["id"]] = new_subject_id
+                self.upload_cli.update_metadata(
+                    "nodes", new_subject_id, subject.get("metadata", {})
                 )
         else:
             info_message(f"Updating subject {subject.get('name')}")
             if not self.dry_run:
-                self.tax_mapping[subject.get("id")] = new_subject_urn
-                self.upload_cli.update_subject_metadata(
-                    subject.get("id"), subject.get("metadata")
+                self.tax_mapping[subject["id"]] = new_subject_urn
+                self.upload_cli.update_metadata(
+                    "nodes", subject["id"], subject.get("metadata", {})
                 )
 
         # recursive create/update topic and resources
-        for node in subject.get("nodes"):
+        for node in subject.get("nodes", []):
             self._migrate_child(node)
 
-    def _migrate_child(self, node: dict):
+    def _migrate_child(self, node: dict) -> None:
         if not self.keep_ids:
             info_message(
                 f"creating new node for {node.get('id')} {node.get('name')} {node.get('path')}"
@@ -150,7 +158,7 @@ class MigrateSubject(Command):
             if not self.dry_run:
                 new_topic = self._clean_tax_element(node, True)
                 node_connection = self.dump_cli.get_node_connection(
-                    node.get("connectionId")
+                    node["connectionId"]
                 ).json()
                 new_topic["contentUri"] = self._convert_content_uri(
                     new_topic.get("contentUri")
@@ -162,22 +170,32 @@ class MigrateSubject(Command):
                     node_connection.get("parentId")
                 )
                 node_connection["childId"] = new_topic_id
+
+                if not new_topic_id:
+                    raise Exception(
+                        "No id returned from creating new topic, this seems like a problem..."
+                    )
+
                 self.upload_cli.create_node_connection(node_connection)
                 self.upload_cli.update_metadata(
-                    "nodes", new_topic_id, node.get("metadata")
+                    "nodes", new_topic_id, node.get("metadata", {})
                 )
                 tax_mapping_id: str | None = node.get("id")
+                if not new_topic_id:
+                    raise Exception(
+                        "No id returned from creating new topic, this seems like a problem..."
+                    )
                 if tax_mapping_id:
                     self.tax_mapping[tax_mapping_id] = new_topic_id
         else:
-            topic_exists = self.upload_cli.get_node(node.get("id"))
+            topic_exists = self.upload_cli.get_node(node["id"])
             if topic_exists.status_code == 404:
                 info_message(
                     f"creating topic {node.get('id')} {node.get('name')} {node.get('path')}"
                 )
                 new_topic = self._clean_tax_element(node, False)
                 node_connection = self.dump_cli.get_node_connection(
-                    node.get("connectionId")
+                    node["connectionId"]
                 ).json()
                 if not self.dry_run:
                     new_topic["contentUri"] = self._convert_content_uri(
@@ -186,7 +204,7 @@ class MigrateSubject(Command):
                     self.upload_cli.create_node(new_topic)
                     self.upload_cli.create_node_connection(node_connection)
                     self.upload_cli.update_metadata(
-                        "nodes", node.get("id"), node.get("metadata")
+                        "nodes", node["id"], node.get("metadata", {})
                     )
             else:
                 info_message(
@@ -216,7 +234,7 @@ class MigrateSubject(Command):
         for resource in node.get("resources", []):
             self._migrate_resource(resource)
 
-    def _migrate_resource(self, resource: dict):
+    def _migrate_resource(self, resource: dict) -> None:
         if not self.keep_ids:
             info_message(
                 f"creating resource {resource.get('id')} {resource.get('name')} {resource.get('path')}"
@@ -224,7 +242,7 @@ class MigrateSubject(Command):
             if not self.dry_run:
                 new_resource = self._clean_tax_element(resource, True)
                 topic_connection = self.dump_cli.get_node_connection(
-                    resource.get("connectionId")
+                    resource["connectionId"]
                 ).json()
                 new_resource["contentUri"] = self._convert_content_uri(
                     resource.get("contentUri")
@@ -233,6 +251,10 @@ class MigrateSubject(Command):
                     self.upload_cli.create_node, new_resource
                 )
                 resource_id = resource.get("id")
+                if not new_resource_id:
+                    raise Exception(
+                        "No id returned from creating new resource, this seems like a problem..."
+                    )
                 if resource_id:
                     self.tax_mapping[resource_id] = new_resource_id
                 topic_connection["parentId"] = self.tax_mapping.get(
@@ -241,15 +263,15 @@ class MigrateSubject(Command):
                 topic_connection["childId"] = new_resource_id
                 self.upload_cli.create_node_connection(topic_connection)
                 self.upload_cli.update_metadata(
-                    "nodes", resource.get("id"), resource.get("metadata")
+                    "nodes", resource["id"], resource.get("metadata", {})
                 )
                 resource_id = resource.get("id")
                 if resource_id:
                     self.tax_mapping[resource_id] = new_resource_id
         else:
-            resource_exists = self.upload_cli.get_node(resource.get("id"))
+            resource_exists = self.upload_cli.get_node(resource["id"])
             topic_connection = self.dump_cli.get_node_connection(
-                resource.get("connectionId")
+                resource["connectionId"]
             ).json()
             if resource_exists.status_code == 404:
                 info_message(
@@ -263,7 +285,7 @@ class MigrateSubject(Command):
                     self.upload_cli.create_node(new_resource)
                     self.upload_cli.create_node_connection(topic_connection)
                     self.upload_cli.update_metadata(
-                        "nodes", resource.get("id"), resource.get("metadata")
+                        "nodes", resource["id"], resource.get("metadata", {})
                     )
             else:
                 info_message(
@@ -297,7 +319,7 @@ class MigrateSubject(Command):
                     }
                 )
 
-    def _convert_content_uri(self, content_uri):
+    def _convert_content_uri(self, content_uri: str | None) -> str | None:
         if content_uri is not None and "urn:article:" in content_uri:
             article_id = int(content_uri.replace("urn:article:", ""))
             article_mapping = self.mapping.get(article_id, {})
@@ -312,7 +334,7 @@ class MigrateSubject(Command):
         return content_uri
 
     @staticmethod
-    def _clean_tax_element(element: dict, clean_id: bool):
+    def _clean_tax_element(element: dict, clean_id: bool) -> dict:
         new_element = element.copy()
         if clean_id:
             new_element.pop("id", None)
@@ -328,11 +350,11 @@ class MigrateSubject(Command):
         return new_element
 
     @staticmethod
-    def help():
+    def help() -> str:
         return "Migrate taxonomy subject between environments"
 
     @staticmethod
-    def add_args(parser):
+    def add_args(parser: argparse.ArgumentParser) -> None:
         parser.description = MigrateSubject.help()
         parser.add_argument("from_environment", help="Environment to get subject from.")
         parser.add_argument("to_environment", help="Environment to update subject in.")

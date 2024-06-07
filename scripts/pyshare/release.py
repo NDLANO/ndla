@@ -19,6 +19,7 @@ from tqdm import tqdm
 from base64 import b64decode
 from tabulate import tabulate
 
+
 from .command import Command
 from . import ndla_settings as settings
 from .ndla_utils import (
@@ -37,6 +38,7 @@ from .componentinfo import (
     get_repoless_component,
     get_repoless_components,
     ComponentInfo,
+    RepolessComponent,
 )
 from .ecr import ECR
 from .helm import Helm
@@ -53,7 +55,7 @@ def _verify_clean_git_repo(component_dir: str) -> None:
         )
 
 
-def _create_new_release_directory():
+def _create_new_release_directory() -> str:
     tempdir = tempfile.gettempdir()
     target_dir = "".join(random.choices(string.ascii_uppercase + string.digits, k=20))
     release_dir = os.path.join(tempdir, target_dir)
@@ -105,7 +107,9 @@ def _build_release(component: ComponentInfo, release_name: str) -> bool:
     return True
 
 
-def _build_in_repo_component(repoless_component, release_version):
+def _build_in_repo_component(
+    repoless_component: RepolessComponent, release_version: str
+) -> bool:
     if not repoless_component.should_build:
         # Should not build for components without dockerfile (Like plain parent helm charts)
         info_message(
@@ -116,7 +120,9 @@ def _build_in_repo_component(repoless_component, release_version):
     docker_client = docker.from_env(version="auto")
     docker_tag = f"ndla/{repoless_component.name}:{release_version}"
 
-    dockerfile_path = os.path.join(repoless_component.dockerfile_path, "Dockerfile")
+    dockerfile_path = os.path.join(
+        repoless_component.dockerfile_path or "", "Dockerfile"
+    )
     build_context = (
         repoless_component.build_context or repoless_component.dockerfile_path
     )
@@ -127,7 +133,7 @@ def _build_in_repo_component(repoless_component, release_version):
     return True
 
 
-def _image_exists_locally(image_name_with_tag_and_prefix):
+def _image_exists_locally(image_name_with_tag_and_prefix: str) -> bool:
     cli = docker.from_env(version="auto")
     try:
         local_image = cli.images.get(image_name_with_tag_and_prefix)
@@ -136,7 +142,7 @@ def _image_exists_locally(image_name_with_tag_and_prefix):
         return False
 
 
-def _push_image(image_name, tag):
+def _push_image(image_name: str, tag: str) -> None:
     cli = docker.from_env(version="auto")
     image = "{}:{}".format(image_name, tag)
     repo_url = "{account_id}.dkr.ecr.eu-central-1.amazonaws.com/{image}".format(
@@ -193,7 +199,7 @@ def _push_image(image_name, tag):
                     progress_bars[uid].update(update_with)
 
 
-def _create_repository(repo_name):
+def _create_repository(repo_name: str) -> None:
     ecr = ECR()
     resp = ecr.create_repository(repo_name)
     info_message(
@@ -241,7 +247,7 @@ def _build_and_push_docker_image(
     return True
 
 
-def _load_yaml_file(filename):
+def _load_yaml_file(filename: str) -> Tuple[dict, list[str]]:
     with open(filename, "r") as f:
         yaml_content = yaml.safe_load(f)
         f.seek(0)
@@ -249,14 +255,14 @@ def _load_yaml_file(filename):
         return yaml_content, file_content
 
 
-def _write_yaml_file(filename, content):
+def _write_yaml_file(filename: str, content: dict) -> list[str]:
     with open(filename, "w+") as f:
         yaml.round_trip_dump(content, f, default_flow_style=False)
         f.seek(0)
         return f.read().splitlines(keepends=True)
 
 
-def _get_latest_chart_version(component_name):
+def _get_latest_chart_version(component_name: str) -> list[int] | None:
     helm = Helm(settings.chart_repo_environment)
     releases = helm.list_releases(component_name)
 
@@ -271,14 +277,14 @@ def _get_latest_chart_version(component_name):
 
 
 def _prepare_and_push_helm_chart(
-    component_name, release_version, release_branch, update_chart
-):
+    component_name: str, release_version: str, release_branch: str, update_chart: bool
+) -> bool:
     chart_dir = os.path.join(settings.charts_path, component_name)
     if not os.path.isdir(chart_dir):
         error_message(
             f"No chart with name {component_name} exists at {chart_dir}. No Helm chart will be released"
         )
-        return
+        return False
 
     helm = Helm(settings.chart_repo_environment, verbose=True)
 
@@ -331,7 +337,7 @@ def _prepare_and_push_helm_chart(
             default=True,
         ):
             warning_message("Ok, the chart will not be released..")
-            return
+            return False
 
     helm.push(component_name)
     helm.repo_update()
@@ -375,7 +381,7 @@ def _release(component_name: str, update_chart: bool) -> None:
         error_message("Environment is not correctly set up. Cant release")
         return
 
-    component_info = ComponentInfo(None, component_name, None)
+    component_info = ComponentInfo("test", component_name, None)
 
     _verify_clean_git_repo(component_info.build_directory)
     release_version, release_branch = __get_release_info(component_info.build_directory)
@@ -393,14 +399,14 @@ def _release(component_name: str, update_chart: bool) -> None:
     milestone_message("Component released")
 
 
-def _get_releases(component):
+def _get_releases(component: str) -> list:
     ecr = ECR()
     images = ecr.get_images("ndla/{}".format(component))
     images.sort(key=lambda x: x["imagePushedAt"], reverse=False)
     return images
 
 
-def _get_repo_uri(component):
+def _get_repo_uri(component: str) -> str:
     component_with_prefix = "ndla/" + component
     repo = filter(
         lambda repo: repo["repositoryName"] == component_with_prefix,
@@ -409,7 +415,7 @@ def _get_repo_uri(component):
     return next(map(lambda x: x["repositoryUri"], repo))
 
 
-def _list_releases(component):
+def _list_releases(component: str) -> None:
     images = _get_releases(component)
     repo_uri = _get_repo_uri(component)
     charts = get_all_charts_for_component(component)
@@ -444,12 +450,12 @@ def _list_releases(component):
     )
 
 
-def _get_releasable_components():
+def _get_releasable_components() -> list[str]:
     return [name for name in get_all_local_components() if name not in ["postgres"]]
 
 
 class Release(Command):
-    def start(self):
+    def start(self) -> None:
         if self.args.environment:
             warning_message(
                 f"Environment is no longer needed for releasing :) (Remove the '{self.args.environment}' next time)"
@@ -461,7 +467,7 @@ class Release(Command):
             _release(self.args.component, self.args.update_chart)
 
     @staticmethod
-    def add_args(parser):
+    def add_args(parser: argparse.ArgumentParser) -> None:
         parser.description = "Release a component"
         parser.epilog = """Example:
         $ {prog} <component> # Release component and upload to artifact registry.
@@ -484,5 +490,5 @@ class Release(Command):
         )
 
     @staticmethod
-    def help():
+    def help() -> str:
         return "Releases a component"

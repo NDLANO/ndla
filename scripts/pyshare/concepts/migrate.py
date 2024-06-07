@@ -1,22 +1,23 @@
-from ..command import Command
+from argparse import ArgumentParser, Namespace
+
 from ..ApiClients.ConceptApiClient import ConceptInternClient
+from ..command import Command
 
 
 class MigrateConcepts(Command):
-    env = None
-    force = False
+    def __init__(self, args: Namespace):
+        super().__init__(args)
+        self.env: str = self.args.environment
+        self.force: bool = self.args.force
 
-    def start(self):
-        self.env = self.args.environment
-        self.force = self.args.force
-
+    def start(self) -> None:
         cli = ConceptInternClient(self.env)
         if not self.args.no_article_api:
             concept_resp = cli.do_concept_import(self.force)
             print(concept_resp.text)
 
     @staticmethod
-    def add_args(parser):
+    def add_args(parser: ArgumentParser) -> None:
         parser.add_argument("environment", help="Environment to migrate concepts in.")
         parser.add_argument(
             "--no-article-api",

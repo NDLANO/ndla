@@ -22,10 +22,11 @@ from .migrating.image_sizes import MigrateImageSizes
 from .migrating.users import MigrateUsers
 from .migrating.app_metadata import MigrateAppMetadata
 from .migrating.glossimport import GlossImport
+from typing import Type
 
 
 class Migrate(Command):
-    available_commands = {
+    available_commands: dict[str, Type[Command]] = {
         "lock": DbLockCommand,
         "db": MigrateDB,
         "db-restore": RestoreDB,
@@ -48,14 +49,14 @@ class Migrate(Command):
         "gloss": GlossImport,
     }
 
-    def start(self):
+    def start(self) -> None:
         chosen_command = self.available_commands.get(self.args.subcommand, None)
         if chosen_command:
             c = chosen_command(self.args)
-            return c.start()
+            c.start()
 
     @staticmethod
-    def add_args(parser):
+    def add_args(parser: argparse.ArgumentParser) -> None:
         parser.description = "Script performing migration related tasks. From old aws environments to k8s environments."
         parser.epilog = """Examples: 
             $ {prog} lock test -c audio-api -c image-api # Will lock databases for audio-api and image-api in test environment.
@@ -70,10 +71,11 @@ class Migrate(Command):
 
         for subcommand, commandclass in Migrate.available_commands.items():
             subcommandparser = subparser.add_parser(
-                subcommand, help=commandclass.help()
+                name=subcommand,
+                help=commandclass.help(),  # type: ignore
             )
             commandclass.add_args(subcommandparser)
 
     @staticmethod
-    def help():
+    def help() -> str:
         return "Script performing migration related tasks."

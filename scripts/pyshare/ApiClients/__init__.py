@@ -3,7 +3,6 @@ Inneholder klienter for apier
 """
 
 from .ArticleApiClient import ArticleApiClient, ArticleApiInternClient
-from .ArticleConverterClient import ArticleConverterClient, ArticleConverterInternClient
 from .TaxonomyClient import TaxonomyApiClient
 from .LearningpathInternApiClient import LearningpathInternApiClient
 from .ImageApiClient import ImageApiClient
@@ -16,8 +15,6 @@ from .BrightcoveApiClient import BrightcoveApiClient
 __all__ = [
     "ArticleApiClient",
     "ArticleApiInternClient",
-    "ArticleConverterClient",
-    "ArticleConverterInternClient",
     "TaxonomyApiClient",
     "LearningpathInternApiClient",
     "ImageApiInternClient",

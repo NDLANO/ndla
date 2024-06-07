@@ -24,7 +24,7 @@ query_strings = [
 ]
 
 
-def get_query():
+def get_query() -> str:
     return random.choice(query_strings)
 
 
@@ -36,12 +36,12 @@ class QuickstartUser(HttpUser):
     wait_time = between(0, 0.1)
 
     @task(100)
-    def simple_search(self):
+    def simple_search(self) -> None:
         self.client.get(
             f"/audio-api/v1/audio/?query={get_query()}", headers=no_cache_header
         )
 
     @task(100)
-    def get_single(self):
+    def get_single(self) -> None:
         rand_id = random.randint(1, 100)
         self.client.get(f"/audio-api/v1/audio/{rand_id}", headers=no_cache_header)

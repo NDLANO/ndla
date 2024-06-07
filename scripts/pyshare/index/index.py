@@ -16,14 +16,14 @@ class Index(Command):
         "update-replicas": UpdateReplicas,
     }
 
-    def start(self):
+    def start(self) -> None:
         chosen_command = self.available_commands.get(self.args.subcommand, None)
         if chosen_command:
             c = chosen_command(self.args)
-            return c.start()
+            c.start()
 
     @staticmethod
-    def add_args(parser):
+    def add_args(parser: argparse.ArgumentParser) -> None:
         parser.description = "Perform index/elasticsearch related tasks."
         parser.epilog = """Examples: 
             """
@@ -40,5 +40,5 @@ class Index(Command):
             commandclass.add_args(subcommandparser)
 
     @staticmethod
-    def help():
+    def help() -> str:
         return "Perform index/elasticsearch related tasks."

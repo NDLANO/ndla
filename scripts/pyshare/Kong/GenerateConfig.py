@@ -2,6 +2,7 @@ import os
 import uuid
 
 import requests
+from argparse import Namespace, ArgumentParser
 from .Plugins import PluginManager
 from .Consumers import Consumers
 from .Services import ServiceManager
@@ -9,20 +10,23 @@ from ..command import Command
 import ruamel.yaml as yaml
 from .. import ndla_settings as settings
 from ..ndla_utils import error_message, info_message, milestone_message
-from ..gateway.model.api_gateway_config_models import kong_config_from_config_file
+from ..gateway.model.api_gateway_config_models import (
+    kong_config_from_config_file,
+    KongConfig,
+)
 
 
 class GenerateConfig(Command):
-    def __init__(self, args):
+    def __init__(self, args: Namespace):
         super().__init__(args)
-        self.env = self.args.env
-        self.data = kong_config_from_config_file()
-        self.update_uuids = (
+        self.env: str = self.args.env
+        self.data: KongConfig = kong_config_from_config_file()
+        self.update_uuids: bool = (
             self.args.update_uuids if hasattr(self.args, "update_uuids") else False
         )
-        self.uuids = self.get_uuids()
+        self.uuids: dict[str, str] = self.get_uuids()
 
-    def read_uuids(self):
+    def read_uuids(self) -> dict[str, str] | None:
         prints_dir = self.get_path()
         file_path = os.path.join(prints_dir, "uuids.yml")
         try:
@@ -33,20 +37,17 @@ class GenerateConfig(Command):
             print(f"Failed to read uuids file: {e}")
             return None
 
-    def create_uuid_service_dict(self):
+    def create_uuid_service_dict(self) -> dict[str, str]:
         uuid_services = self.args.update_uuid_for_service
-        service_uuids = self.uuids if self.uuids is not None else {}
+        fallback_uuids: dict[str, str] = {}
+        service_uuids = self.uuids if self.uuids is not None else fallback_uuids
         for routes, types in self.data.routes.items():
             if uuid_services is None or routes in uuid_services:
-                service_uuids[f"{routes}_secured"] = (
-                    str(uuid.uuid4()) if types.secured is not None else None
-                )
-                service_uuids[f"{routes}_open"] = (
-                    str(uuid.uuid4()) if types.open is not None else None
-                )
+                service_uuids[f"{routes}_secured"] = str(uuid.uuid4())
+                service_uuids[f"{routes}_open"] = str(uuid.uuid4())
         return service_uuids
 
-    def save_uuid_file(self):
+    def save_uuid_file(self) -> None:
         prints_dir = self.get_path()
         file_path = os.path.join(prints_dir, "uuids.yml")
         try:
@@ -55,10 +56,13 @@ class GenerateConfig(Command):
         except Exception as e:
             print(f"Failed to save uuids file: {e}")
 
-    def get_uuids(self):
-        self.uuids = self.read_uuids()
+    def get_uuids(self) -> dict[str, str]:
+        read_uuids = self.read_uuids()
+        if read_uuids:
+            self.uuids = read_uuids
+
         if (
-            self.uuids is None
+            read_uuids is None
             or self.update_uuids
             or self.args.update_uuid_for_service is not None
         ):
@@ -66,7 +70,7 @@ class GenerateConfig(Command):
             self.save_uuid_file()
         return self.uuids
 
-    def get_path(self):
+    def get_path(self) -> str:
         if self.env == "local":
             prints_dir = os.path.join(
                 settings.ndla_deploy_path, "scripts", "pyshare", "Kong", "locals"
@@ -101,14 +105,14 @@ class GenerateConfig(Command):
                 local_api_gateway = self._get_local_api_gateway()
                 self._upload_config(local_api_gateway, settings.kong_local_config_file)
 
-    def generate_globals_file(self):
+    def generate_globals_file(self) -> None:
         yaml_content = """_format_version: "1.1" """
         prints_dir = self.get_path()
         global_file_path = os.path.join(prints_dir, "globals.yml")
         with open(global_file_path, "w") as file:
             file.write(yaml_content)
 
-    def combine_and_print_configs(self, prints_dir, configs):
+    def combine_and_print_configs(self, prints_dir: str, configs: dict) -> None:
         globals_file_path = os.path.join(prints_dir, "globals.yml")
         try:
             with open(globals_file_path, "r") as file:
@@ -127,12 +131,14 @@ class GenerateConfig(Command):
         with open(settings.kong_local_config_file, "w") as file:
             file.write(combined_config)
 
-    def print_to_file(self, prints_dir, config_name, config_data):
+    def print_to_file(
+        self, prints_dir: str, config_name: str, config_data: str
+    ) -> None:
         file_path = os.path.join(prints_dir, f"{config_name}.yml")
         with open(file_path, "w") as file:
-            file.write(str(config_data))
+            file.write(config_data)
 
-    def start(self):
+    def start(self) -> None:
         if self.args.apply_local:
             if self.args.env != "local":
                 error_message("Cannot apply local config to non-local environment")
@@ -146,7 +152,7 @@ class GenerateConfig(Command):
         self.create_config()
         milestone_message(f"Kong config generated for {self.env}")
 
-    def _upload_config(self, url, file_path):
+    def _upload_config(self, url: str, file_path: str) -> None:
         try:
             with open(file_path, "r") as file:
                 files = {"config": file}
@@ -161,7 +167,7 @@ class GenerateConfig(Command):
         except IOError as e:
             print("Error:", e)
 
-    def _get_local_api_gateway(self):
+    def _get_local_api_gateway(self) -> str:
         return (
             f"http://localhost:{self.args.override_local_port}/config"
             if self.args.override_local_port
@@ -169,7 +175,7 @@ class GenerateConfig(Command):
         )
 
     @staticmethod
-    def add_args(parser):
+    def add_args(parser: ArgumentParser) -> None:
         parser.add_argument(
             "env", help="Specify the environment to generate config for"
         )
@@ -196,5 +202,5 @@ class GenerateConfig(Command):
         )
 
     @staticmethod
-    def help():
+    def help() -> str:
         return "Generate configuration files for specified environments"

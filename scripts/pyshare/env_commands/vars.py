@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-
+from argparse import ArgumentParser
 from typing import Tuple, Dict, Optional, List
 from ruamel import yaml
 
@@ -87,22 +87,21 @@ def _print_environment(env: Dict[str, str], export: bool) -> None:
 
 class Vars(Command):
     @staticmethod
-    def help():
+    def help() -> str:
         return "Prints environment for running provided component locally."
 
-    def start(self):
+    def start(self) -> None:
         environment_variables = get_environment_for_component(
             self.args.component, self.args.skip_parsing
         )
         _print_environment(environment_variables, self.args.export)
-        return 0
 
     @staticmethod
-    def example(prog):
+    def example(prog: str) -> str:
         return f"$ {prog} article-api"
 
     @staticmethod
-    def add_args(parser):
+    def add_args(parser: ArgumentParser) -> None:
         parser.description = Vars.help()
 
         parser.add_argument("component", help="Component to get environment for.")

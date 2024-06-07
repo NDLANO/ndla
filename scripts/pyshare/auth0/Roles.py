@@ -1,15 +1,25 @@
+from __future__ import annotations
 import math
-from typing import Any
+from typing import Any, TYPE_CHECKING
 
 from ruamel import yaml
 
-from .Auth0 import Auth0
 from .. import ndla_settings as settings
 from ..ndla_utils import info_message, milestone_message, get_evenly_spaced_chunks
 
+if TYPE_CHECKING:
+    from .Auth0 import Auth0
+
 
 class RoleDetail:
-    def __init__(self, name, description, permissions, emails, api_identifier):
+    def __init__(
+        self,
+        name: str,
+        description: str,
+        permissions: dict,
+        emails: list,
+        api_identifier: str,
+    ):
         self.name = name
         self.description = description
         self.permissions = [
@@ -19,7 +29,7 @@ class RoleDetail:
         self.emails = emails
         self.api_identifier = api_identifier
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return "UserRoleDetail({}, {}, {}, {})".format(
             self.name, self.description, self.permissions, self.emails
         )
@@ -35,7 +45,7 @@ class Roles:
         self.env = env
         self.auth0 = auth0
 
-    def config(self, dry_run):
+    def config(self, dry_run: bool) -> None:
         self.registered_roles = self.auth0.roles.get_roles()
         self.role_specs = self.read_roles_from_spec(
             settings.auth0_config_file, self.env
@@ -55,7 +65,9 @@ class Roles:
             auth0_users_with_permissions, dry_run
         )
 
-    def update_user_app_metadata_with_permissions(self, users, dry_run):
+    def update_user_app_metadata_with_permissions(
+        self, users: list, dry_run: bool
+    ) -> None:
         if dry_run:
             info_message("--- Dry run, updating user app_metadata with permissions ---")
         else:
@@ -76,7 +88,7 @@ class Roles:
                 }
                 self.auth0.users.update(user["user_id"], user_payload)
 
-    def detach_roles_from_users(self, dry_run):
+    def detach_roles_from_users(self, dry_run: bool) -> None:
         if dry_run:
             info_message("--- Dry run, detaching roles from users ---")
         else:
@@ -113,7 +125,7 @@ class Roles:
                         + "defined in auth0-config.yaml"
                     )
 
-    def connect_roles_to_users(self, users, dry_run):
+    def connect_roles_to_users(self, users: list, dry_run: bool) -> None:
         if dry_run:
             info_message(f"--- Dry run, connecting roles to {len(users)} users ---")
         else:
@@ -143,7 +155,7 @@ class Roles:
                         + "defined in auth0-config.yaml"
                     )
 
-    def get_auth0_users_from_config(self):
+    def get_auth0_users_from_config(self) -> list:
         users = []
         all_emails = set([email for role in self.role_specs for email in role.emails])
         email_strings = self.build_queries(all_emails, 3500)
@@ -155,7 +167,7 @@ class Roles:
 
         return users
 
-    def get_auth0_users_with_permissions(self):
+    def get_auth0_users_with_permissions(self) -> list:
         users = []
         auth0_result = self.auth0.users.search_users(
             "app_metadata.isOrWasEdUser:true", include_totals=True, page=0, page_size=0
@@ -168,7 +180,9 @@ class Roles:
 
         return users
 
-    def build_queries(self, emails, length_boundary, email_limit=50):
+    def build_queries(
+        self, emails: list | set, length_boundary: int, email_limit: int = 50
+    ) -> list:
         queries = []
         query = ""
         num_mails = 0
@@ -190,15 +204,16 @@ class Roles:
         queries.append(query)
         return queries
 
-    def get_roles_to_delete(self, registered_roles, role_specs):
+    def get_roles_to_delete(self, registered_roles: list, role_specs: list) -> list:
         role_spec_names = [role.name for role in role_specs]
         return [
             role for role in registered_roles if role.get("name") not in role_spec_names
         ]
 
-    def create_or_update_roles(self, role_specs, dry_run):
+    def create_or_update_roles(self, role_specs: list, dry_run: bool) -> dict:
         if dry_run:
             info_message("--- Dry run, creating or updating roles ---")
+            return {}
         else:
             role_ids_and_content = {}
             milestone_message("Creating roles")
@@ -222,7 +237,9 @@ class Roles:
             self.registered_roles = self.auth0.roles.get_roles()
             return role_ids_and_content
 
-    def remove_old_permissions_and_apply_new_ones_from_config(self, role_dict, dry_run):
+    def remove_old_permissions_and_apply_new_ones_from_config(
+        self, role_dict: dict, dry_run: bool
+    ) -> None:
         if dry_run:
             info_message("--- Dry run, applying new permissions from config ---")
         else:
@@ -245,7 +262,9 @@ class Roles:
                     role_id, role_content.permissions
                 )
 
-    def delete_roles_not_in_config(self, roles_to_delete, dry_run):
+    def delete_roles_not_in_config(
+        self, roles_to_delete: list[dict], dry_run: bool
+    ) -> None:
         if dry_run:
             info_message(
                 f"--- Dry run, roles to delete: {[r.get('name') for r in roles_to_delete]} ---"

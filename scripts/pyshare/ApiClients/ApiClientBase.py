@@ -1,3 +1,7 @@
+from typing import Any
+from typing_extensions import Self
+
+from requests import Response
 from ruamel import yaml
 from .. import ndla_settings as settings
 from ..ApiClientWithAuth import ApiClientWithAuth
@@ -9,18 +13,18 @@ from multiprocessing.dummy import Pool
 import time
 
 
-def _get_auth0_tenant(env):
+def _get_auth0_tenant(env: str) -> dict[str, str]:
     with open(auth0_config_file, "r") as f:
         tenants = yaml.safe_load(f)["tenants"]
     return tenants.get(env) or tenants.get("test")
 
 
-def _get_component_base_url(env, component_name):
+def _get_component_base_url(env: str, component_name: str) -> str:
     return f"http://{component_name}"
 
 
 class ApiClientBase(ApiClientWithAuth):
-    def __init__(self, env):
+    def __init__(self, env: str):
         auth0_tenant = _get_auth0_tenant(env)
         if env == "local":
             base_url = "http://localhost"
@@ -46,7 +50,13 @@ class InternApiClientBase(ApiClientWithAuth):
     dump_params: dict[str, str] = {}
     default_content_type: str
 
-    def __init__(self, env, component_name, dest_port=80, local_port=30002):
+    def __init__(
+        self,
+        env: str,
+        component_name: str,
+        dest_port: int = 80,
+        local_port: int = 30002,
+    ):
         self.env = env
         self.component_name = component_name
 
@@ -54,7 +64,7 @@ class InternApiClientBase(ApiClientWithAuth):
         # Base url if local env. Updated if starting a tunnel.
         self.__host = "http://localhost:{}".format(self.remote_port)
         self.__tunnel_started = False
-        self.tunnel = None
+        self.tunnel: Pods.PortForward | None = None
 
         if env == "local":
             self.__needs_tunnel = False
@@ -77,50 +87,63 @@ class InternApiClientBase(ApiClientWithAuth):
             base,
         )
 
-    def __setup_tunnel(self):
+    def __setup_tunnel(self) -> Pods.PortForward:
         tunnel = Pods.PortForward(self.env, self.component_name, self.remote_port)
         return tunnel
 
-    def __start_tunnel(self):
+    def __start_tunnel(self) -> None:
         self.tunnel = self.__setup_tunnel()
         self.tunnel.start()
         self.__tunnel_started = True
         self._set_base_url(f"http://localhost:{self.tunnel.local_bind_port}")
 
-    def __enter__(self):
+    def __enter__(self) -> Self:
         self.__make_sure_tunnel_started()
         return self
 
-    def __exit__(self, exc_type, exc_val, exc_tb):
+    def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> None:
         if self.tunnel:
             self.tunnel.__exit__(exc_type, exc_val, exc_tb)
             self.__tunnel_started = False
 
-    def __make_sure_tunnel_started(self):
+    def __make_sure_tunnel_started(self) -> None:
         if self.__needs_tunnel and not self.__tunnel_started:
             self.__start_tunnel()
 
-    def post(self, path, data=None, timeout=None, params=None, files=None):
+    def post(
+        self,
+        path: str,
+        data: dict | None = None,
+        timeout: int | float | None = None,
+        params: dict | None = None,
+        files: Any | None = None,
+    ) -> Response:
         self.__make_sure_tunnel_started()
         return super(InternApiClientBase, self).post(path, data, timeout, params, files)
 
-    def get(self, path, params=None):
+    def get(self, path: str, params: dict | None = None) -> Response:
         self.__make_sure_tunnel_started()
         return super(InternApiClientBase, self).get(path, params)
 
-    def patch(self, path, data):
+    def patch(self, path: str, data: dict | None) -> Response:
         self.__make_sure_tunnel_started()
         return super(InternApiClientBase, self).patch(path, data)
 
-    def delete(self, path):
+    def delete(self, path: str, data: dict | None = None) -> Response:
         self.__make_sure_tunnel_started()
-        return super(InternApiClientBase, self).delete(path)
+        return super(InternApiClientBase, self).delete(path, data)
 
-    def put(self, path, data, timeout=None):
+    def put(
+        self,
+        path: str,
+        data: dict,
+        timeout: int | float | None = None,
+        params: dict | None = None,
+    ) -> Response:
         self.__make_sure_tunnel_started()
-        return super(InternApiClientBase, self).put(path, data, timeout)
+        return super(InternApiClientBase, self).put(path, data, timeout, params)
 
-    def get_dump(self, page, page_size, content_type):
+    def get_dump(self, page: int, page_size: int, content_type: str) -> Response:
         params = {"page": page, "page-size": page_size, **self.dump_params}
 
         res = self.get(f"/intern/dump/{content_type}/", params=params)
@@ -135,7 +158,7 @@ class InternApiClientBase(ApiClientWithAuth):
             )
         return res
 
-    def get_single_dump(self, res_id, content_type=None):
+    def get_single_dump(self, res_id: int, content_type: str | None = None) -> dict:
         ct = content_type or self.default_content_type
         res = self.get(f"/intern/dump/{ct}/{res_id}")
         if res.status_code == 200:
@@ -146,7 +169,7 @@ class InternApiClientBase(ApiClientWithAuth):
             )
         return res.json()
 
-    def get_entire_dump(self, content_type, page_size=1000):
+    def get_entire_dump(self, content_type: str, page_size: int = 1000) -> list | None:
         start_time = time.time()
         initial_response = self.get_dump(0, 0, content_type)
 
@@ -204,12 +227,14 @@ class InternApiClientBase(ApiClientWithAuth):
         )
         return unique
 
-    def get_sorted_dump(self, content_type=None, page_size=1000):
+    def get_sorted_dump(
+        self, content_type: str | None = None, page_size: int = 1000
+    ) -> list:
         ct = content_type or self.default_content_type
-        dump = self.get_entire_dump(ct, page_size)
+        dump = self.get_entire_dump(ct, page_size) or []
         s = sorted(dump, key=lambda x: x.get("id", 0))
         return s
 
-    def post_dump(self, dump, content_type=None):
+    def post_dump(self, dump: dict, content_type: str | None = None) -> Response:
         ct = content_type or self.default_content_type
         return self.post(f"/intern/dump/{ct}/", data=dump)

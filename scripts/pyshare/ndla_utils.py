@@ -1,46 +1,50 @@
 # -*- coding: UTF-8 -*-
+from __future__ import annotations
 
-
-import csv
 import os
 import random
 import string
 
-import datetime
 import sys
 import shlex
 import threading
-from typing import Any
+from argparse import Namespace
+from typing import Any, Generator
 
 from ruamel import yaml
 import json
 import traceback
 from git import Repo
 from termcolor import colored
-from time import time
 from shutil import which
 from subprocess import Popen, PIPE
 import difflib
 
-from .ndla_settings import runtime_env, logger
+from typing import TYPE_CHECKING
 from . import ndla_settings as settings
+from .ndla_settings import logger
+
+# TODO: Maybe try to restructure the code so we don't have to avoid cyclic references like this
+if TYPE_CHECKING:
+    from .componentinfo import ComponentInfo
+    from typing_extensions import Self
 
 
-def get_local_bind_port(component):
+def get_local_bind_port(component: ComponentInfo) -> int:
     with open(settings.local_docker_config_file, "r") as stream:
         yamlcontent = yaml.safe_load(stream)
-        return yamlcontent["services"][component.component_name]["ports"][0].split(":")[
-            0
-        ]
+        return int(
+            yamlcontent["services"][component.component_name]["ports"][0].split(":")[0]
+        )
 
 
-def check_deploy_branch(args):
+def check_deploy_branch(args: Namespace) -> None:
     # If the command is `aws apply` we execute the check synchronously
     # And prompt if the user wants to continue, otherwise this check happens async
     do_sync = args.command == "aws" and args.subcommand == "apply"
 
-    def _check_branch_sync():
-        if runtime_env == "local":
+    def _check_branch_sync() -> None:
+        if settings.runtime_env == "local":
             deploy_repo_path = "{}/deploy".format(os.environ["NDLA_HOME"])
             repo = Repo(path=deploy_repo_path)
             git = repo.git
@@ -76,7 +80,7 @@ def check_deploy_branch(args):
         t.start()
 
 
-def env_folders(include_local=False):
+def env_folders(include_local: bool = False) -> list[str]:
     envs = []
     for name in os.listdir(settings.terraform_kubernetes_dir):
         if os.path.isdir(
@@ -88,26 +92,28 @@ def env_folders(include_local=False):
     return envs
 
 
-def environment_state_path(environment):
+def environment_state_path(environment: str) -> str:
     return os.path.join(settings.environments_path, environment)
 
 
-def get_all_local_components():
+def get_all_local_components() -> list[str]:
     components_config = yaml.safe_load(open(settings.local_docker_config_file, "r"))
     return list(components_config["services"].keys())
 
 
-def get_all_chart_components():
+def get_all_chart_components() -> list[str]:
     return next(os.walk(settings.charts_path))[1]
 
 
-def get_component_in_current_dir():
+def get_component_in_current_dir() -> str:
     curdir = os.getcwd()
     containingdir = os.path.dirname(curdir)
     return os.path.relpath(curdir, containingdir)
 
 
-def run_local(command, env_vars=None, print_stderr=False):
+def run_local(
+    command: str, env_vars: dict[str, str] | None = None, print_stderr: bool = False
+) -> int:
     if not env_vars:
         env_vars = {}
     proc = Popen(
@@ -123,13 +129,13 @@ def run_local(command, env_vars=None, print_stderr=False):
     return proc.returncode
 
 
-def password_with_length(length):
+def password_with_length(length: int) -> str:
     return "".join(
         random.choice(string.ascii_letters + string.digits) for _ in list(range(length))
     )
 
 
-def random_string(length):
+def random_string(length: int) -> str:
     return password_with_length(length)
 
 
@@ -175,12 +181,14 @@ def print_json(message: Any, verbose: bool) -> None:
 
 
 class cd:
-    def __init__(self, path, verbose=False, create_if_not_exists=False):
+    def __init__(
+        self, path: str, verbose: bool = False, create_if_not_exists: bool = False
+    ):
         self.verbose = verbose
         self.create_if_not_exists = create_if_not_exists
         self.path = os.path.expanduser(path)
 
-    def __exit__(self, exc_type, exc_val, exc_tb):
+    def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> None:
         if exc_type and exc_val and exc_tb:
             traceback.print_tb(exc_tb)
             print(exc_val)
@@ -189,11 +197,11 @@ class cd:
             info_message("Leaving directory {}".format(self.path))
         os.chdir(self.old_path)
 
-    def __create_if_not_exists(self):
+    def __create_if_not_exists(self) -> None:
         if not os.path.exists(self.path):
             os.makedirs(self.path)
 
-    def __enter__(self):
+    def __enter__(self) -> Self:
         if self.verbose:
             info_message("Entering directory {}".format(self.path))
         if self.create_if_not_exists:
@@ -204,61 +212,12 @@ class cd:
         return self
 
 
-class ProgressReport:
-    def __init__(self, print_progress_for_every_n_item=10):
-        self.__items_processed = 0
-
-        self.__print_progress_for_every_n_item = print_progress_for_every_n_item
-        self.__last_status_print = 0
-
-    def __finished(self):
-        return self.__items_processed >= self.__total_num_items
-
-    def __update_progress(self, items_processed):
-        self.__items_processed += items_processed
-
-        self.__last_status_print += items_processed
-        if (
-            self.__last_status_print >= self.__print_progress_for_every_n_item
-            or self.__finished()
-        ):
-            self.__last_status_print = 0
-            milestone_message(self)
-
-    def __processed_one(self):
-        self.__update_progress(1)
-
-    def __call__(self, items):
-        self.__total_num_items = len(items)
-
-        self.__start = time()
-        for item in items:
-            yield item
-            self.__processed_one()
-
-    def __str__(self):
-        duration = time() - self.__start
-        tempo = self.__items_processed / duration
-        estimate = datetime.datetime.now() + datetime.timedelta(
-            seconds=((self.__total_num_items - self.__items_processed) / tempo)
-        )
-
-        if self.__finished():
-            return "Imported {} items in {:.1f} seconds. Finished on {}".format(
-                self.__total_num_items, duration, datetime.datetime.now()
-            )
-
-        return "Imported {}/{} items in {:.1f} seconds. {:.2f} items per second. Estimated end time is {}".format(
-            self.__items_processed, self.__total_num_items, duration, tempo, estimate
-        )
-
-
-# Make the user select a number in the range start-end.
-# If the user passes an empty line, default is returned
-def get_selection(message, start, end, default=0):
+def get_selection(message: str, start: int, end: int, default: int = 0) -> int:
+    """Make the user select a number in the range start-end.
+    If the user passes an empty line, default is returned"""
     print("{} ({}-{})[{}]:".format(message, start, end, default), end=" ")
-    selection = input()
-    selection = default if len(selection) == 0 else int(selection)
+    text_input = input()
+    selection = default if len(text_input) == 0 else int(text_input)
 
     if selection > end or selection < start:
         print("Enter a number between %d and %d" % (start, end))
@@ -267,76 +226,13 @@ def get_selection(message, start, end, default=0):
     return selection
 
 
-def __row_to_dict(row, headers):
-    header_indexes = {}
-    for idx, h in enumerate(headers):
-        if h not in header_indexes:
-            header_indexes[h] = [idx]
-        else:
-            header_indexes[h] += [idx]
-
-    result = {}
-    for header in list(header_indexes.keys()):
-        if len(header_indexes[header]) > 1:
-            result[header] = [row[idx] for idx in header_indexes[header]]
-        else:
-            result[header] = row[header_indexes[header][0]]
-
-    return result
-
-
-# read csv file and create a list of dictionaries.
-# f.ex, the csv file:
-# title,description,type,label,type,label
-# hammer,bang,tool,hammer,subject,build
-# flower,sunny,weather,nice,subject,build
-#
-# will be transformed into:
-# [{"title": "hammer", "description": "bang", "type": ["tool", "subject"], "label": ["hammer", "build"]},
-#  {"title": "flower", "description": "sunny", "type": ["weather", "subject"], "label": ["nice", "build"]}]
-def read_csv_file(filename):
-    with open(filename) as f:
-        reader = csv.reader(f)
-        rows = [[x.strip() for x in row] for row in reader]
-        headers = rows.pop(0)
-
-        return [__row_to_dict(row, headers) for row in rows]
-
-
-def get_ndla_source_host(env):
-    return "red.ndla.no"  # all environments uses red as source
-
-
-# prints a bullet list to stream from a list.
-# The list can contain other lists. These will be printed as nested bullet lists
-#
-# f.ex print_bullet_list(["hi", ["hello", "bye", ["still there?"]], "hello?"]) will print
-# * hi
-#     * hello
-#     * bye
-#         * still there?
-# * hello?
-def print_bullet_list(lst, stream=sys.stdout, bullet_string="* ", depth=0):
-    for ent in lst:
-        if isinstance(ent, list):
-            print_bullet_list(
-                ent, stream=stream, bullet_string=bullet_string, depth=depth + 1
-            )
-            continue
-
-        bullet_point = "{indent}{bullet}{data}".format(
-            indent=" " * (depth * 4), bullet=bullet_string, data=ent
-        )
-        print(bullet_point, file=stream)
-
-
-def confirm(msg, default=False):
+def confirm(msg: str, default: bool = False) -> bool:
     default_str = "Y/n" if default else "y/N"
     res = input("{msg} [{default}]: ".format(msg=msg, default=default_str)).lower()
     return res == "yes" or res == "y" or res == "" and default
 
 
-def verify_env_variables_are_set():
+def verify_env_variables_are_set() -> bool:
     """Validates that necessary environment variables are set"""
     missing = {"AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "NDLA_DEPLOY"} - set(
         os.environ
@@ -346,7 +242,7 @@ def verify_env_variables_are_set():
     return len(missing) > 0
 
 
-def environment_is_correctly_set_up():
+def environment_is_correctly_set_up() -> bool:
     is_missing_env_vars = verify_env_variables_are_set()
 
     required_programs = ["kubectl", "aws-iam-authenticator", "helm", "terraform"]
@@ -383,7 +279,7 @@ def environment_is_correctly_set_up():
     return not (is_missing_env_vars or is_missing_programs or is_missing_helm_plugins)
 
 
-def unified_diff(before, after, filename):
+def unified_diff(before: Any, after: Any, filename: str) -> Generator:
     diff = difflib.unified_diff(before, after, fromfile=filename, tofile=filename)
     for line in diff:
         if line.startswith("+"):
@@ -396,12 +292,6 @@ def unified_diff(before, after, filename):
             yield line
 
 
-def bool_diff(value: str, before: bool, after: bool):
-    old = f"{colored(f'- {value}: {before}', 'red')}"
-    new = f"{colored(f'+ {value}: {after}', 'green')}"
-    return f"{old}\n{new}"
-
-
-def get_evenly_spaced_chunks(big_array, chunks_length):
+def get_evenly_spaced_chunks(big_array: list, chunks_length: int) -> list[list]:
     n = max(1, chunks_length)
     return [big_array[i : i + n] for i in range(0, len(big_array), n)]

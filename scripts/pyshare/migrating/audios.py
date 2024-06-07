@@ -1,3 +1,8 @@
+import argparse
+from typing import cast
+
+from ..ApiClients.ApiClientBase import InternApiClientBase
+
 from .migrate_base import MigrateContentBase, get_extension
 from ..ApiClients.AudioApiInternClient import AudioApiInternClient
 from ..ndla_utils import error_message
@@ -5,23 +10,20 @@ from ..s3 import S3
 
 
 class MigrateAudios(MigrateContentBase):
-    from_env = None
-    to_env = None
-
-    def __init__(self, args):
+    def __init__(self, args: argparse.Namespace):
         super().__init__(args, "AUDIO_FILE_S3_BUCKET", "local.audio.ndla")
         self.dump_cli = AudioApiInternClient(self.from_env)
         self.upload_cli = AudioApiInternClient(self.to_env)
 
     @staticmethod
-    def help():
+    def help() -> str:
         return "Migrate audios between environments"
 
-    def migrate_file(self, from_s3_cli, to_s3_cli, old_filename):
+    def migrate_file(self, from_s3_cli: S3, to_s3_cli: S3, old_filename: str) -> str:
         filename = old_filename[1:] if old_filename.startswith("/") else old_filename
         downloaded = from_s3_cli.download_fileobj(filename)
-        downloaded_content_type = from_s3_cli.get_object_meta(filename).get(
-            "ContentType"
+        downloaded_content_type = cast(
+            str, from_s3_cli.get_object_meta(filename).get("ContentType")
         )
 
         ext = get_extension(filename)
@@ -31,9 +33,13 @@ class MigrateAudios(MigrateContentBase):
         return new_filename
 
     def import_single_dump(
-        self, api_cli, dump, from_aws_credentials, to_aws_credentials
-    ):
-        old_id = dump.get("id")
+        self,
+        api_cli: InternApiClientBase,
+        dump: dict,
+        from_aws_credentials: dict,
+        to_aws_credentials: dict,
+    ) -> dict:
+        old_id = int(dump["id"])
 
         try:
             from_cli = S3(
@@ -58,6 +64,6 @@ class MigrateAudios(MigrateContentBase):
             }
 
     @staticmethod
-    def add_args(parser):
+    def add_args(parser: argparse.ArgumentParser) -> None:
         MigrateContentBase.add_args(parser)
         parser.description = MigrateAudios.help()

@@ -5,7 +5,7 @@ from .ndla_utils import milestone_message
 from .kubectl import Secrets, ConfigMaps
 
 
-def _list_secrets(env, skip_secrets, skip_configmaps):
+def _list_secrets(env: str, skip_secrets: bool, skip_configmaps: bool) -> None:
     if not skip_secrets:
         milestone_message("Secrets:")
         secret_cli = Secrets(env)
@@ -19,7 +19,9 @@ def _list_secrets(env, skip_secrets, skip_configmaps):
             print(cm_name)
 
 
-def _get_secrets(env, regex, skip_secrets, skip_configmaps):
+def _get_secrets(
+    env: str, regex: str, skip_secrets: bool, skip_configmaps: bool
+) -> None:
     if not skip_secrets:
         secret_cli = Secrets(env)
         for x in secret_cli.get_multiple(regex):
@@ -35,7 +37,7 @@ def _get_secrets(env, regex, skip_secrets, skip_configmaps):
 
 
 class RemoteSecrets(Command):
-    def start(self):
+    def start(self) -> None:
         if self.args.list:
             _list_secrets(
                 self.args.environment, self.args.skip_secrets, self.args.skip_configmap
@@ -49,7 +51,7 @@ class RemoteSecrets(Command):
             )
 
     @staticmethod
-    def add_args(parser):
+    def add_args(parser: argparse.ArgumentParser) -> None:
         parser.description = "Get secrets for a component"
         parser.epilog = """Example:
         $ {prog} <environment> <component> # Get secrets for a component in an environment
@@ -74,5 +76,5 @@ class RemoteSecrets(Command):
         )
 
     @staticmethod
-    def help():
+    def help() -> str:
         return "Get secrets for a component"

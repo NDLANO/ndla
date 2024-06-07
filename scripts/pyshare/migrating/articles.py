@@ -1,29 +1,29 @@
+import argparse
 import json
+from typing import Tuple, cast
 
+from ..ApiClients.ApiClientBase import InternApiClientBase
 from .migrate_base import MigrateContentBase
 from ..ApiClients.DraftApiClient import DraftApiInternClient
 from ..ndla_utils import warning_message, error_message
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, Tag
 
 
 class MigrateArticles(MigrateContentBase):
-    from_env = None
-    to_env = None
-
     audio_mapping: dict = {}
     concept_mapping: dict = {}
     image_mapping: dict = {}
 
-    def __init__(self, args):
+    def __init__(self, args: argparse.Namespace):
         super().__init__(args)
         self.dump_cli = DraftApiInternClient(self.from_env)
         self.upload_cli = DraftApiInternClient(self.to_env)
 
     @staticmethod
-    def help():
+    def help() -> str:
         return "Migrate articles between environments"
 
-    def start(self):
+    def start(self) -> None:
         image_file = self.args.image_mapping_file
         audio_file = self.args.audio_mapping_file
         concept_file = self.args.concept_mapping_file
@@ -44,7 +44,7 @@ class MigrateArticles(MigrateContentBase):
 
         super().start()
 
-    def convert_embeds(self, dump):
+    def convert_embeds(self, dump: dict) -> Tuple[dict | None, dict | None]:
         contents = dump.get("content", [])
         visual_elements = dump.get("visualElement", [])
 
@@ -71,16 +71,16 @@ class MigrateArticles(MigrateContentBase):
         return dump, None
 
     @staticmethod
-    def delete_empty_images(meta_images):
-        def delete_empty_image(img):
+    def delete_empty_images(meta_images: list) -> list:
+        def delete_empty_image(img: dict) -> bool:
             has_id = img.get("imageId")
             has_alt = img.get("altText")
-            should_keep = has_id or has_alt
+            should_keep: bool = has_id is not None or has_alt is not None
             return should_keep
 
         return list(filter(delete_empty_image, meta_images))
 
-    def convert_meta_images(self, dump):
+    def convert_meta_images(self, dump: dict) -> Tuple[dict | None, dict | None]:
         old_dump_id = dump.get("id")
 
         # No reason to keep metaImages that doesn't have id or alttext
@@ -109,7 +109,7 @@ class MigrateArticles(MigrateContentBase):
         dump["metaImage"] = tmp_meta_images
         return dump, None
 
-    def convert_embed_string(self, html_string):
+    def convert_embed_string(self, html_string: str) -> Tuple[str | None, dict | None]:
         html = BeautifulSoup(html_string, "html.parser")
 
         errors: list = list(
@@ -134,36 +134,44 @@ class MigrateArticles(MigrateContentBase):
             return None, err
         return str(html), None
 
-    def replace_embeds_for_query(self, html, query, mapping):
+    def replace_embeds_for_query(
+        self, html: BeautifulSoup, query: str, mapping: dict
+    ) -> dict | None:
         embeds = html.select(query)
         for embed in embeds:
             err = self.replace_embed_id(embed, mapping)
             if err:
                 return err
+        return None
 
-    def replace_embed_id(self, embed, mapping):
+    def replace_embed_id(self, embed: Tag, mapping: dict) -> dict | None:
         """
         Mutates embed using the provided mapping dict
         Returns `None` on success and an error dict on error.
         """
         for id_field in ["data-content-id", "data-resource_id"]:
             if embed.get(id_field):
-                new_id, error = self.convert_id(embed.get(id_field), mapping, embed)
+                id_ = cast(str, embed.get(id_field))
+                new_id, error = self.convert_id(id_, mapping, embed)
                 if error:
                     return error
-                embed[id_field] = new_id
+                embed[id_field] = str(new_id)
+        return None
 
-    def convert_id(self, id_to_convert, mapping, embed):
+    def convert_id(
+        self, id_to_convert: str | int, mapping: dict, embed: Tag
+    ) -> tuple[str | int | None, dict | None]:
         new_id_obj = mapping.get(int(id_to_convert), {})
         err = new_id_obj.get("error")
         if err:
             warning_message(f"Converting id had error {json.dumps(err)}")
             return None, err
         else:
-            return new_id_obj.get("to_id", id_to_convert), None
+            res = new_id_obj.get("to_id", id_to_convert)
+            return res, None
 
     @staticmethod
-    def convert_status(dump):
+    def convert_status(dump: dict) -> dict:
         status = dump.get("status", {})
         status["current"] = "QUALITY_ASSURED"
         status["other"] = list(
@@ -174,9 +182,13 @@ class MigrateArticles(MigrateContentBase):
         return dump
 
     def import_single_dump(
-        self, api_cli, dump, from_aws_credentials, to_aws_credentials
-    ):
-        old_id = dump.get("id")
+        self,
+        api_cli: InternApiClientBase,
+        dump: dict,
+        from_aws_credentials: dict,
+        to_aws_credentials: dict,
+    ) -> dict:
+        old_id: int = int(dump["id"])
 
         try:
             dump_with_converted_embeds, embed_error = self.convert_embeds(dump)
@@ -187,7 +199,7 @@ class MigrateArticles(MigrateContentBase):
                 return embed_error
 
             dump_with_converted_metaimage, metaimage_error = self.convert_meta_images(
-                dump_with_converted_embeds
+                dump_with_converted_embeds or {}
             )
             if metaimage_error:
                 error_message(
@@ -195,7 +207,7 @@ class MigrateArticles(MigrateContentBase):
                 )
                 return metaimage_error
 
-            final_dump = self.convert_status(dump_with_converted_metaimage)
+            final_dump = self.convert_status(dump_with_converted_metaimage or {})
 
             return self.post_domain_dump(api_cli, old_id, final_dump)
         except Exception as e:
@@ -208,7 +220,7 @@ class MigrateArticles(MigrateContentBase):
             }
 
     @staticmethod
-    def add_args(parser):
+    def add_args(parser: argparse.ArgumentParser) -> None:
         MigrateContentBase.add_args(parser)
         parser.add_argument(
             "audio_mapping_file",

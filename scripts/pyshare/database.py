@@ -1,3 +1,5 @@
+from typing import Any
+
 import psycopg2
 
 
@@ -8,14 +10,14 @@ class Database(object):
     user = None
     password = None
 
-    def __init__(self, host, port, dbname, user, password):
+    def __init__(self, host: str, port: int, dbname: str, user: str, password: str):
         self.host = host
         self.port = port
         self.db_name = dbname
         self.user = user
         self.password = password
 
-    def __connect(self):
+    def __connect(self) -> tuple[Any, Any]:
         connection_string = (
             "host='{}' port='{}' dbname='{}' user='{}' password='{}'".format(
                 self.host, self.port, self.db_name, self.user, self.password
@@ -26,11 +28,13 @@ class Database(object):
 
         return conn, cur
 
-    def __close_connection(self, curr, con):
+    def __close_connection(self, curr: Any, con: Any) -> None:
         curr.close()
         con.close()
 
-    def create_schema_and_user_if_not_existing(self, user_schema, password):
+    def create_schema_and_user_if_not_existing(
+        self, user_schema: str, password: str
+    ) -> bool:
         conn, cur = self.__connect()
         user_created = False
 
@@ -67,23 +71,14 @@ class Database(object):
         self.__close_connection(conn, cur)
         return user_created
 
-    def alter_password(self, user, new_password):
-        conn, cur = self.__connect()
-
-        cur.execute("ALTER USER {} WITH PASSWORD '{}';".format(user, new_password))
-        conn.commit()
-
-        self.__close_connection(conn, cur)
-        return True
-
     @staticmethod
-    def user_exists(cursor, user_name):
+    def user_exists(cursor: Any, user_name: str) -> bool:
         cursor.execute("SELECT 1 FROM pg_roles WHERE rolname='{}';".format(user_name))
         user_exists = cursor.fetchone()
         return user_exists is not None
 
     @staticmethod
-    def schema_exists(cursor, schema_name):
+    def schema_exists(cursor: Any, schema_name: str) -> bool:
         cursor.execute(
             "SELECT 1 FROM information_schema.schemata WHERE schema_name = '{}';".format(
                 schema_name

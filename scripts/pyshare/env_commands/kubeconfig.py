@@ -2,6 +2,7 @@
 
 import os
 import subprocess
+from argparse import ArgumentParser
 
 from ..command import Command
 from ..helm import Helm
@@ -10,7 +11,7 @@ from ..ndla_utils import error_message
 from shutil import which
 
 
-def environment_is_good():
+def environment_is_good() -> bool:
     required_programs = ["aws", "kubectl", "aws-iam-authenticator", "helm"]
     missing_programs = [
         program for program in required_programs if which(program) is None
@@ -28,15 +29,15 @@ def environment_is_good():
 
 class KubeConfig(Command):
     @staticmethod
-    def help():
+    def help() -> str:
         return "Sets up your kubeconfig for use with kubectl and helm. Requires awscli > 2."
 
     @staticmethod
-    def example(prog):
+    def example(prog: str) -> str:
         return f"$ {prog}"
 
     @staticmethod
-    def add_args(parser):
+    def add_args(parser: ArgumentParser) -> None:
         parser.description = KubeConfig.help()
         parser.add_argument(
             "environment",
@@ -44,7 +45,7 @@ class KubeConfig(Command):
             help="Environments to generate config for, can be specified multiple times",
         )
 
-    def handle_kubeconfigs(self):
+    def handle_kubeconfigs(self) -> None:
         # The last added context will become the default, lets just end with test
         if self.args.environment:
             envs = self.args.environment
@@ -54,7 +55,7 @@ class KubeConfig(Command):
         for env in envs:
             self.handle_kubeconfig(env)
 
-    def handle_kubeconfig(self, env):
+    def handle_kubeconfig(self, env: str) -> None:
         with AWSClient(env) as client:
             # NOTE: A slightly more robust approach could be to either query the
             #       aws api, or terraform state to extract the cluster-name
@@ -74,19 +75,17 @@ class KubeConfig(Command):
                 env={**os.environ, **client.env_vars},
             )
 
-    def add_helm_repository(self):
+    def add_helm_repository(self) -> None:
         helm_cli = Helm("test")
         helm_cli.add_repositories_if_missing()
 
-    def add_helm_push_plugin(self):
+    def add_helm_push_plugin(self) -> None:
         helm_cli = Helm("test")
         helm_cli.add_push_plugin_if_missing()
 
-    def start(self):
+    def start(self) -> None:
         if not environment_is_good():
-            return 1
+            return
         self.handle_kubeconfigs()
         self.add_helm_push_plugin()
         self.add_helm_repository()
-
-        return 0

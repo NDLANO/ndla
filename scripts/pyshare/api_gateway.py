@@ -1,5 +1,7 @@
 import argparse
+from typing import cast
 
+from .Mocktunnel import Mocktunnel
 from .command import Command
 from . import ndla_settings as settings
 from .ndla_utils import milestone_message, error_message
@@ -10,13 +12,7 @@ from .gateway.Consumers import Consumers
 from .kubectl import Pods
 
 
-class Mocktunnel:
-    def __init__(self):
-        self.local_bind_address = "localhost"
-        self.local_bind_port = 8001
-
-
-def routing(args):
+def routing(args: argparse.Namespace) -> None:
     env_name = args.env
     milestone_message("Setting up routing for environment {}".format(env_name))
 
@@ -33,7 +29,7 @@ def routing(args):
             raise
 
 
-def consumers(args):
+def consumers(args: argparse.Namespace) -> None:
     env_name = args.env
     milestone_message("Setting up consumers for environment {}".format(env_name))
 
@@ -54,13 +50,13 @@ def consumers(args):
             raise
 
 
-def configure(args):
+def configure(args: argparse.Namespace) -> None:
     milestone_message("Configure api-gateway")
     consumers(args)
     routing(args)
 
 
-def print_config(args):
+def print_config(args: argparse.Namespace) -> None:
     env_name = args.env
     milestone_message("Printing current config for environment {}".format(env_name))
     if env_name == settings.local_environment:
@@ -84,7 +80,7 @@ def print_config(args):
             raise
 
 
-def migrate(args):
+def migrate(args: argparse.Namespace) -> None:
     env_name = args.env
     if env_name == settings.local_environment:
         ApiGateway(args.env, Mocktunnel()).migrate(
@@ -101,7 +97,7 @@ def migrate(args):
             raise
 
 
-def kong(args):
+def kong(args: argparse.Namespace) -> None:
     env_name = args.env
     if env_name == settings.local_environment:
         error_message("Kong admin api is not available in local environment.")
@@ -112,7 +108,9 @@ def kong(args):
     try:
         pods = [x for x in pods if "konga" in x["name"]]
         local_port = 13338
-        tunnel_process = cli.port_forward(local_port, pods[0].get("name"), 1337)
+        tunnel_process = cli.port_forward(
+            local_port, cast(str, pods[0].get("name")), 1337
+        )
         print(
             "Open browser at address http://{}:{}/#!/connections to view konga dashboard.".format(
                 "localhost", local_port
@@ -138,12 +136,12 @@ class Gateway(Command):
         "kong": kong,
     }
 
-    def start(self):
+    def start(self) -> None:
         chosen_command = self.available_commands[self.args.subcommand]
         chosen_command(self.args)
 
     @staticmethod
-    def add_args(parser):
+    def add_args(parser: argparse.ArgumentParser) -> None:
         parser.description = "Script performing api-gateway related tasks"
         parser.epilog = """Examples:
         $ {prog} routing <env> # Setup routing in the environment <env>.
@@ -180,5 +178,5 @@ class Gateway(Command):
         )
 
     @staticmethod
-    def help():
+    def help() -> str:
         return "Perform api-gateway related tasks"

@@ -1,3 +1,5 @@
+from typing import Generator
+
 from ruamel import yaml
 from os import listdir
 from os.path import isfile, join, isdir
@@ -7,7 +9,7 @@ from .ndla_utils import warning_message
 
 
 class Secrets:
-    def __init__(self):
+    def __init__(self) -> None:
         self.secrets_file_names = []
         if not isdir(secrets_path):
             warning_message(
@@ -19,11 +21,11 @@ class Secrets:
             if isfile(join(secrets_path, f)) and f.endswith(".secrets.yml"):
                 self.secrets_file_names.append(f)
 
-    def get_secrets_for(self, name, env):
+    def get_secrets_for(self, name: str, env: str) -> dict:
         with open(join(secrets_path, name), "r") as f:
             return yaml.safe_load(f).get(env)
 
-    def get_secrets(self):
+    def get_secrets(self) -> Generator:
         for secrets_file_name in self.secrets_file_names:
             with open(join(secrets_path, secrets_file_name), "r") as f:
                 yield secrets_file_name.replace(".secrets.yml", ""), yaml.safe_load(f)

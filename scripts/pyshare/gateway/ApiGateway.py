@@ -1,8 +1,12 @@
 import requests
 import sys
 import time
+
+from requests import Response
 from ruamel import yaml
 import shlex
+
+from ..api_gateway import Mocktunnel
 from .. import ndla_settings as settings
 from ..ndla_utils import warning_message, run_local, info_message
 from ..s3 import S3
@@ -11,28 +15,25 @@ from .model.api_gateway_config_models import kong_config_from_config_file
 
 
 class ApiGateway(object):
-    env_name = None
-    tunnel = None
-
-    def __init__(self, env_name, tunnel):
+    def __init__(self, env_name: str, tunnel: Pods.PortForward | Mocktunnel):
         self.env_name = env_name
         self.tunnel = tunnel
 
-    def get(self, path, query_params=None):
+    def get(self, path: str, query_params: dict | None = None) -> Response:
         return requests.get(self.api_gateway_url(path), query_params)
 
-    def delete(self, path):
+    def delete(self, path: str) -> Response:
         return requests.delete(self.api_gateway_url(path))
 
-    def post(self, path, data):
+    def post(self, path: str, data: dict) -> Response:
         return requests.post(self.api_gateway_url(path), json=data)
 
-    def wait_for_api_gateway_to_become_available(self):
+    def wait_for_api_gateway_to_become_available(self) -> None:
         sleep_between_tries = 2
         number_of_tries = 150
         attempt = 1
 
-        def wait_and_show_progress():
+        def wait_and_show_progress() -> int:
             sys.stdout.write(".")
             sys.stdout.flush()
             time.sleep(sleep_between_tries)
@@ -65,7 +66,7 @@ class ApiGateway(object):
             )
         )
 
-    def api_gateway_url(self, context_path: str):
+    def api_gateway_url(self, context_path: str) -> str:
         if not self.tunnel:
             raise Exception("No tunnel provided when generating api_gateway_url.")
 
@@ -75,7 +76,7 @@ class ApiGateway(object):
             context_path,
         )
 
-    def _get_kong_cmd(self, init, finish):
+    def _get_kong_cmd(self, init: bool, finish: bool) -> str:
         if init and finish:
             info_message(
                 "Both initialize and finish set, that doesn't make sense. Assuming init."
@@ -92,13 +93,13 @@ class ApiGateway(object):
             info_message("Starting kong migrations...")
             return "kong migrations up -v"
 
-    def __get_deployed_version_if_up(self):
+    def __get_deployed_version_if_up(self) -> str | int:
         try:
             return self.get("/").json()["version"]
         except Exception:
             return 0
 
-    def migrate(self, environment, init, finish, version):
+    def migrate(self, environment: str, init: bool, finish: bool, version: str) -> None:
         if not version:
             version = kong_config_from_config_file().kong.version
 
@@ -110,8 +111,10 @@ class ApiGateway(object):
         else:
             self._run_remote_kong_migrations(environment, version, init, finish)
 
-    def _run_remote_kong_migrations(self, environment, version, init, finish):
-        def env_from_secret(env_name, secret_key):
+    def _run_remote_kong_migrations(
+        self, environment: str, version: str, init: bool, finish: bool
+    ) -> None:
+        def env_from_secret(env_name: str, secret_key: str) -> dict:
             return {
                 "name": env_name,
                 "valueFrom": {
@@ -181,9 +184,11 @@ class ApiGateway(object):
             )
         )
         print(Logs(environment).get(pod_name))
-        print(Jobs(environment).delete(job_name))
+        print(Jobs(environment).delete_job(job_name))
 
-    def _run_local_kong_migrations(self, environment, version, init, finish):
+    def _run_local_kong_migrations(
+        self, environment: str, version: str, init: bool, finish: bool
+    ) -> None:
         secrets = self._get_secrets(environment)
         local_param = "--link postgres:postgres --net local_ndla-network"
 
@@ -202,7 +207,7 @@ class ApiGateway(object):
 
         run_local(command, None)
 
-    def _get_secrets(self, environment):
+    def _get_secrets(self, environment: str) -> dict:
         if environment == "local":
             with open(settings.local_docker_config_file, "r") as stream:
                 yml = yaml.safe_load(stream)
@@ -219,7 +224,8 @@ class ApiGateway(object):
             with S3("{}.secrets.ndla".format(environment), environment) as s3client:
                 return s3client.download_as_json("api-gateway.secrets")
 
-    def _get_variable(self, list, name):
+    def _get_variable(self, list: list, name: str) -> str | None:
         for variable in list:
             if variable.startswith(name):
                 return variable[len(name) + 1 : len(variable)]
+        return None

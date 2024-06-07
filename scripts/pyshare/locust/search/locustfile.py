@@ -24,7 +24,7 @@ query_strings = [
 ]
 
 
-def get_query():
+def get_query() -> str:
     return random.choice(query_strings)
 
 
@@ -36,7 +36,7 @@ class QuickstartUser(HttpUser):
     wait_time = between(0, 0.1)
 
     @task(100)
-    def simple_search(self):
+    def simple_search(self) -> None:
         self.client.get(
             f"/search-api/v1/search/?query={get_query()}", headers=no_cache_header
         )

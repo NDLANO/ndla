@@ -5,7 +5,6 @@ from . import ndla_settings as settings
 from .ApiClients.ChartMuseum import ChartMuseum
 from .ecr import ECR
 from .helm import Helm
-from typing import Optional, List
 
 
 # Releasable components that are contained in this repository or no repository at all
@@ -13,13 +12,11 @@ from typing import Optional, List
 class RepolessComponent:
     def __init__(
         self,
-        name,
-        dockerfile_path=None,
-        build_context=None,
-        get_deploy_options_function=None,
-        namespace="default",
-        pre_deploy_function=None,
-        helm=True,
+        name: str,
+        dockerfile_path: str | None = None,
+        build_context: str | None = None,
+        namespace: str = "default",
+        helm: bool = True,
     ):
         """get_deploy_options_function has to be a function which generates a list of options in a style of
         'a.key.we.want=thevaluewewant'. The function has to take exactly one argument (The environment name).
@@ -27,9 +24,7 @@ class RepolessComponent:
         self.name = name
         self.dockerfile_path = dockerfile_path
         self.build_context = build_context
-        self.options_func = get_deploy_options_function
         self.namespace = namespace
-        self.pre_deploy_function = pre_deploy_function
         self.helm = helm
 
         if not self.dockerfile_path:
@@ -38,7 +33,7 @@ class RepolessComponent:
             self.should_build = True
 
     @staticmethod
-    def _get_keys(val, old=""):
+    def _get_keys(val: dict | list, old: str = "") -> list[str]:
         keys = []
         if isinstance(val, dict):
             for k in val.keys():
@@ -50,12 +45,8 @@ class RepolessComponent:
             keys.append("{}={}".format(old, str(val)))
         return keys
 
-    def options_as_keys(self, env):
-        if self.options_func:
-            options = self.options_func(env)
-            return list(map(lambda key: key[1:], RepolessComponent._get_keys(options)))
-        else:
-            return []
+    def options_as_keys(self, env: str) -> list:
+        return []
 
 
 def get_repoless_component(name: str) -> RepolessComponent | None:
@@ -105,68 +96,67 @@ def get_repoless_components() -> list[RepolessComponent]:
 
 
 class ComponentInfo(object):
-    def __init__(self, environment, component, tag):
+    def __init__(self, environment: str, component: str, tag: str | None):
         self._environment = environment
         self._component = component
         self._tag = tag
         self.repoless_component = get_repoless_component(component)
 
     @property
-    def tag(self):
+    def tag(self) -> str:
+        if self._tag == settings.latest_tag:
+            return self._get_latest_tag()
+
         if self._tag:
-            return (
-                self._tag
-                if self._tag != settings.latest_tag
-                else self._get_latest_tag()
-            )
+            return self._tag
 
         if self.is_local_env():
             if self.is_full_deployment():
                 return self._get_latest_tag()
-            else:
-                return settings.snapshot_tag
-
-        elif not self.is_production_env():
+            return settings.snapshot_tag
+        if not self.is_production_env():
             return self._get_latest_tag()
 
-    def __str__(self):
+        return ""  # TODO: Is this okay?
+
+    def __str__(self) -> str:
         return "{}:{}".format(self.component_name, self.tag)
 
-    def is_helm_component(self):
+    def is_helm_component(self) -> bool:
         if self.repoless_component:
             return self.repoless_component.helm
         return True
 
     @property
-    def environment(self):
+    def environment(self) -> str:
         return self._environment
 
     @property
-    def component_name(self):
+    def component_name(self) -> str:
         return self._component
 
-    def is_local_env(self):
+    def is_local_env(self) -> bool:
         return self._environment == settings.local_environment
 
-    def is_production_env(self):
+    def is_production_env(self) -> bool:
         return self._environment == settings.production_environment
 
-    def is_ndla_component(self):
+    def is_ndla_component(self) -> bool:
         return self.component_name not in settings.custom_components
 
-    def is_backend_component(self):
+    def is_backend_component(self) -> bool:
         return self.component_name in settings.ndla_backend_services
 
-    def is_full_deployment(self):
+    def is_full_deployment(self) -> bool:
         return self.component_name == "all"
 
-    def is_snapshot_tag(self):
+    def is_snapshot_tag(self) -> bool:
         return self.tag == settings.snapshot_tag
 
-    def is_latest_tag(self):
+    def is_latest_tag(self) -> bool:
         return (self._tag or "latest") == settings.latest_tag
 
-    def _get_latest_tag(self):
+    def _get_latest_tag(self) -> str:
         if self.is_full_deployment():
             return "latest"
         if self.repoless_component:
@@ -177,7 +167,7 @@ class ComponentInfo(object):
             return latest_chart["appVersion"]
         return self.__get_latest_ecr_tag()
 
-    def __get_latest_ecr_tag(self):
+    def __get_latest_ecr_tag(self) -> str:
         ecr = ECR()
         images = ecr.get_images("ndla/{}".format(self.component_name))
         images.sort(key=lambda x: x["imagePushedAt"], reverse=True)
@@ -185,45 +175,45 @@ class ComponentInfo(object):
         tag = image.get("imageTags", ["?"])[0]
         return tag
 
-    def _get_latest_tag_helm(self):
+    def _get_latest_tag_helm(self) -> str:
         releases = Helm(self._environment).list_releases(self.component_name)
         return releases[0]["app_version"]
 
-    def get_latest_release_key(self):
+    def get_latest_release_key(self) -> str:
         return self._get_latest_tag()
 
-    def get_latest_tag(self):
+    def get_latest_tag(self) -> str:
         return self._get_latest_tag()
 
-    def verify_for_deployment(self):
+    def verify_for_deployment(self) -> None:
         if self.tag is None:
             raise RuntimeError(
                 "Tag None is not valid for deploy to {}".format(self.environment)
             )
 
     @property
-    def docker_compose_file(self):
+    def docker_compose_file(self) -> str:
         environment_dir = os.path.join(settings.environments_path, self._environment)
         return os.path.join(environment_dir, "{}.yml".format(self._component))
 
     @property
-    def all_compose_file(self):
+    def all_compose_file(self) -> str:
         return settings.local_docker_config_file
 
     @property
-    def is_backend_monorepo(self):
+    def is_backend_monorepo(self) -> bool:
         component_directory = self._component.replace("ndla/", "")
         return os.path.exists(
             os.path.join(self.backend_monorepo_path, component_directory)
         )
 
     @property
-    def backend_monorepo_path(self):
+    def backend_monorepo_path(self) -> str:
         monorepo_path = os.path.join(settings.ndla_home_path, "backend")
         return os.path.join(monorepo_path)
 
     @property
-    def build_directory(self):
+    def build_directory(self) -> str:
         if self.is_backend_monorepo:
             return self.backend_monorepo_path
 
@@ -236,7 +226,7 @@ class ComponentInfo(object):
         )
         return regular_component_path
 
-    def build_command(self, args: Optional[List[str]] = None):
+    def build_command(self, args: list[str] | None = None) -> list[str]:
         if args is None:
             args = []
 

@@ -1,5 +1,6 @@
 import os
 import sys
+from argparse import Namespace, ArgumentParser
 
 from termcolor import colored
 
@@ -9,20 +10,20 @@ from .QuerysearchSubCommand import QuerysearchSubCommand
 
 
 class CleanCache(QuerysearchSubCommand):
-    def __init__(self, args):
-        self.args = args
+    def __init__(self, args: Namespace):
+        super().__init__(args)
 
     @staticmethod
-    def add_args(parser):
+    def add_args(parser: ArgumentParser) -> None:
         parser.add_argument(
             "--force", "-f", help="Dont ask before deleting cached files"
         )
 
     @staticmethod
-    def help():
+    def help() -> str:
         return "Clean cached querysearch article dumps"
 
-    def start(self):
+    def start(self) -> None:
         tmp_dir = os.path.join(ndla_deploy_path, ".tmp")
         files_to_delete = [
             os.path.join(tmp_dir, x)

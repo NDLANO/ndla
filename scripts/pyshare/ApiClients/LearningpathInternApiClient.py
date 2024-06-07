@@ -1,11 +1,13 @@
+from requests import Response
+
 from .ApiClientBase import InternApiClientBase, ApiClientBase
 
 
 class LearningpathApiClient(ApiClientBase):
-    def __init__(self, env):
+    def __init__(self, env: str):
         ApiClientBase.__init__(self, env)
 
-    def copy_with_current_title(self, learningpath_id):
+    def copy_with_current_title(self, learningpath_id: int) -> Response:
         lp = self.get(f"/learningpath-api/v2/learningpaths/{learningpath_id}")
         if lp.status_code == 200:
             title_obj = lp.json().get("title")
@@ -14,7 +16,9 @@ class LearningpathApiClient(ApiClientBase):
             return self.copy_learningpath(learningpath_id, title, language)
         return lp
 
-    def copy_learningpath(self, learningpath_id, title, language):
+    def copy_learningpath(
+        self, learningpath_id: int, title: str, language: str
+    ) -> Response:
         return self.post(
             f"/learningpath-api/v2/learningpaths/{learningpath_id}/copy/",
             data={"title": title, "language": language},
@@ -25,13 +29,13 @@ class LearningpathInternApiClient(InternApiClientBase):
     default_content_type = "learningpath"
     dump_params = {"only-published": "false"}
 
-    def __init__(self, env):
+    def __init__(self, env: str):
         InternApiClientBase.__init__(self, env, "learningpath-api", 80, 30008)
 
-    def get_new_id_from_old(self, old_id):
+    def get_new_id_from_old(self, old_id: int) -> Response:
         return self.get("/intern/id/{}".format(old_id))
 
-    def import_learningpath(self, node_id, import_id):
+    def import_learningpath(self, node_id: int, import_id: str) -> dict:
         response = self.post(
             "/intern/import/{}".format(node_id), params={"importId": import_id}
         )
@@ -43,7 +47,7 @@ class LearningpathInternApiClient(InternApiClientBase):
             )
         )
 
-    def get_languages(self, id):
+    def get_languages(self, id: int) -> dict:
         c = self.get(
             "/learningpath-api/v2/learningpaths/{}".format(id), params={"language": "*"}
         )
@@ -54,20 +58,9 @@ class LearningpathInternApiClient(InternApiClientBase):
             return language_dict
         return {}
 
-    def get_titles(self, api_id):
-        language_dict = self.get_languages(api_id)
-        for lang in language_dict:
-            title = language_dict.get(lang)
-            if not title:
-                c = self.get(
-                    "/learningpath-api/v2/learningpaths/{id}".format(id=api_id),
-                    params={"language": lang},
-                )
-                if c.status_code == 200:
-                    language_dict[lang] = c.json().get("title", {}).get("title")
-        return language_dict
-
-    def search_learningpaths(self, query, page, page_size=100, ids=""):
+    def search_learningpaths(
+        self, query: str, page: int, page_size: int = 100, ids: str = ""
+    ) -> Response:
         c = self.get(
             "/learningpath-api/v2/learningpaths/",
             params={

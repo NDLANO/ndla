@@ -1,5 +1,5 @@
-def test_loading_api_gatway_configuration():
-    from ..api_gateway_config_models import KongConfig
+def test_loading_api_gatway_configuration() -> None:
+    from ..api_gateway_config_models import kongconfig_from_dict
     import pathlib
     import os
     from ruamel.yaml import YAML
@@ -12,6 +12,6 @@ def test_loading_api_gatway_configuration():
     yaml = YAML(typ="safe")
     with open(kong_config_location, "r") as file:
         kong_config = yaml.load(file)
-        loaded = KongConfig.from_dict(kong_config)
+        loaded = kongconfig_from_dict(kong_config)
 
     assert loaded is not None

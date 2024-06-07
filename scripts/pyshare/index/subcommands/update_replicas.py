@@ -5,6 +5,7 @@ from socket import socket
 from ..elasticsearch_client import Elasticsearch
 from ...forward import forward_to_elasticsearch
 from ...command import Command
+from ...ssh_utils import PortForward
 from ...ndla_utils import (
     info_message,
     milestone_message,
@@ -17,11 +18,11 @@ class FakeEsTunnel:
     local_bind_address = "localhost"
     local_bind_port = 9200
 
-    def close(self):
+    def close(self) -> None:
         pass
 
 
-def find_free_port():
+def find_free_port() -> int:
     with socket() as s:
         s.bind(("", 0))
         return s.getsockname()[1]
@@ -29,7 +30,7 @@ def find_free_port():
 
 class UpdateReplicas(Command):
     @staticmethod
-    def add_args(parser):
+    def add_args(parser: argparse.ArgumentParser) -> None:
         parser.description = "Update replicas for the indexes of a given component"
         parser.formatter_class = argparse.RawDescriptionHelpFormatter
         parser.add_argument("environment", help="Environment")
@@ -51,10 +52,10 @@ class UpdateReplicas(Command):
         )
 
     @staticmethod
-    def help():
+    def help() -> str:
         return "Update replicas for the indexes of a given component"
 
-    def fetch_indicies(self, es_client: Elasticsearch):
+    def fetch_indicies(self, es_client: Elasticsearch) -> list:
         indicies_res = es_client.list_indices()
         if indicies_res.status_code != 200:
             fail_with_message(
@@ -64,7 +65,7 @@ class UpdateReplicas(Command):
 
     def update_settings(
         self, num_replicas: int, index_regex: str, es_client: Elasticsearch
-    ):
+    ) -> None:
         setting = {"index": {"number_of_replicas": num_replicas}}
 
         for idx in self.fetch_indicies(es_client):
@@ -80,24 +81,30 @@ class UpdateReplicas(Command):
                     f"Updated settings for {idx_name}: {res.text} ({setting})"
                 )
 
-    def update_replicas(self, num_replicas, index_regex, component, environment):
+    def update_replicas(
+        self, num_replicas: int, index_regex: str, component: str, environment: str
+    ) -> None:
         info_message(
             f"Updating replicas for the indexes of {component} in {environment} environment"
         )
         try:
             if environment == "local":
-                tunnel = FakeEsTunnel()
+                tunnel: PortForward | FakeEsTunnel | None = FakeEsTunnel()
             else:
                 port = find_free_port()
                 connect_str = f"{port}:{component}"
                 tunnel = forward_to_elasticsearch(environment, connect_str)
 
+            if not tunnel:
+                raise Exception("Tunnel to elasticsearch failed")
+
             es_client = Elasticsearch(tunnel.local_bind_address, tunnel.local_bind_port)
             self.update_settings(num_replicas, index_regex, es_client)
         finally:
-            tunnel.close()
+            if tunnel:
+                tunnel.close()
 
-    def start(self):
+    def start(self) -> None:
         self.update_replicas(
             num_replicas=self.args.num_replicas,
             index_regex=self.args.index_regex,
