@@ -1,5 +1,6 @@
 import os
 from argparse import Namespace, ArgumentParser
+from typing import cast
 
 import ruamel.yaml as yaml
 import random
@@ -19,13 +20,13 @@ class GenerateSecrets(Command):
         self.env: list[str] = self.args.env
         self.secret_file = "environment_secrets.yml"
 
-    def _read_secret(self, filepath: str) -> dict:
+    def _read_secret(self, filepath: str) -> dict[str, dict[str, str]]:
         prints_dir = self.get_path()
         file_path = os.path.join(prints_dir, filepath)
         try:
             with open(file_path, "r") as file:
                 data = yaml.safe_load(file)
-            return data
+            return cast(dict[str, dict[str, str]], data)
         except Exception as e:
             print(f"Failed to read config file: {e}")
             raise e
@@ -39,7 +40,7 @@ class GenerateSecrets(Command):
     def _generate_secret(self, length: int = 32) -> str:
         return "".join(random.choices(string.ascii_letters + string.digits, k=length))
 
-    def _create_environment_secrets(self) -> dict:
+    def _create_environment_secrets(self) -> dict[str, dict[str, str]]:
         if "all" in self.env:
             environments: list[str] = ["test", "staging", "prod"]
         else:
@@ -53,7 +54,7 @@ class GenerateSecrets(Command):
             }
         return env_secrets
 
-    def _save_to_yaml(self, data: dict) -> None:
+    def _save_to_yaml(self, data: dict[str, dict[str, str]]) -> None:
         secret_file = os.path.join(self.rel_path(), self.secret_file)
         with BlackboxEditFile(secret_file, "w") as file:
             yaml.dump(data, file, default_flow_style=False)

@@ -72,7 +72,7 @@ class Migrate(Command):
         for subcommand, commandclass in Migrate.available_commands.items():
             subcommandparser = subparser.add_parser(
                 name=subcommand,
-                help=commandclass.help(),  # type: ignore
+                help=commandclass.help(),
             )
             commandclass.add_args(subcommandparser)
 

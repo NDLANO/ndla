@@ -1,5 +1,5 @@
 import threading
-from typing import Any
+from typing import Any, cast
 
 import boto3
 import os
@@ -161,9 +161,9 @@ class AWSClient:
                 os.environ[key] = value
 
     @staticmethod
-    def get_current_user() -> dict:
+    def get_current_user() -> dict[Any, Any]:
         with AWSClient("test") as c:
-            return c.iam.get_user()
+            return cast(dict[Any, Any], c.iam.get_user())
 
     @property
     def ec2(self) -> Any:

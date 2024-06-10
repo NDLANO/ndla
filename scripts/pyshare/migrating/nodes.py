@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 import argparse
 import time
-import kubernetes  # type: ignore[import]
+from typing import Any
+
+import kubernetes  # type: ignore[import-untyped]
 
 from ..ndla_boto3 import AWSClient
 from ..command import Command
@@ -43,7 +45,7 @@ class EC2Instance:
 
 
 class ReplaceK8sNodes(Command):
-    node_names: dict = {}
+    node_names: dict[Any, Any] = {}
 
     def __init__(self, args: argparse.Namespace):
         super().__init__(args)
@@ -53,7 +55,7 @@ class ReplaceK8sNodes(Command):
     def help() -> str:
         return "This command loops through nodes in a k8s cluster and cordons, drains, then deletes them. Useful for upgrading workers."
 
-    def parse_instances(self, res: dict) -> list[EC2Instance]:
+    def parse_instances(self, res: dict[Any, Any]) -> list[EC2Instance]:
         instances = []
         for reservation in res["Reservations"]:
             for instance in reservation["Instances"]:
@@ -69,7 +71,9 @@ class ReplaceK8sNodes(Command):
         return instances
 
     @staticmethod
-    def filter_instance(instance: EC2Instance, env: str, node_names: dict) -> bool:
+    def filter_instance(
+        instance: EC2Instance, env: str, node_names: dict[Any, Any]
+    ) -> bool:
         correct_env = env == instance.tags.get("Environment")
         is_running = instance.state == "running"
         exists_in_cluster = instance.dns_name in node_names
@@ -196,7 +200,7 @@ class ReplaceK8sNodes(Command):
         awscli: AWSClient,
         nodecli: Nodes,
         env: str,
-        node_names: dict,
+        node_names: dict[str, Any],
     ) -> None:
         if (
             instance.state == "running"

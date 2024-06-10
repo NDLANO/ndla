@@ -22,12 +22,12 @@ class QuerySearch(QuerysearchSubCommand):
     def start(self) -> None:
         if self.verbose:
 
-            def print_cb(article: dict, res: Any) -> None:
+            def print_cb(article: dict[Any, Any], res: Any) -> None:
                 print("Matched in article with id {}: {}".format(article["id"], res))
 
         else:
 
-            def print_cb(article: dict, res: Any) -> None:
+            def print_cb(article: dict[Any, Any], res: Any) -> None:
                 paths = ", ".join(map(self.get_html_path_to_tag, res))
                 print(
                     "Found {} match(es) in {} article with id {}: {}".format(

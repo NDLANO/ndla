@@ -14,7 +14,7 @@ from typing import Any, Generator
 from ruamel import yaml
 import json
 import traceback
-from git import Repo
+from git import Repo  # type: ignore
 from termcolor import colored
 from shutil import which
 from subprocess import Popen, PIPE
@@ -279,7 +279,7 @@ def environment_is_correctly_set_up() -> bool:
     return not (is_missing_env_vars or is_missing_programs or is_missing_helm_plugins)
 
 
-def unified_diff(before: Any, after: Any, filename: str) -> Generator:
+def unified_diff(before: Any, after: Any, filename: str) -> Generator[Any, Any, Any]:
     diff = difflib.unified_diff(before, after, fromfile=filename, tofile=filename)
     for line in diff:
         if line.startswith("+"):
@@ -292,6 +292,8 @@ def unified_diff(before: Any, after: Any, filename: str) -> Generator:
             yield line
 
 
-def get_evenly_spaced_chunks(big_array: list, chunks_length: int) -> list[list]:
+def get_evenly_spaced_chunks(
+    big_array: list[Any], chunks_length: int
+) -> list[list[Any]]:
     n = max(1, chunks_length)
     return [big_array[i : i + n] for i in range(0, len(big_array), n)]

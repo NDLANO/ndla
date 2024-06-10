@@ -1,7 +1,7 @@
 from __future__ import annotations
 import math
 import os
-from typing import Any
+from typing import Any, cast
 
 from .RateLimiter import RateLimiter, _ratelimit_me
 from ..Roles import RoleDetail
@@ -21,7 +21,7 @@ class Roles(RateLimiter):
         return "/api/v2/roles"
 
     @_ratelimit_me
-    def get_roles(self) -> dict:
+    def get_roles(self) -> dict[Any, Any]:
         resp = self.client.get(self.__url())
         if resp.status_code not in range(200, 300):
             raise Exception(
@@ -29,10 +29,10 @@ class Roles(RateLimiter):
                     resp.status_code, resp.json()
                 )
             )
-        return resp.json()
+        return cast(dict[Any, Any], resp.json())
 
     @_ratelimit_me
-    def create(self, role: RoleDetail) -> dict:
+    def create(self, role: RoleDetail) -> dict[Any, Any]:
         resp = self.client.post(
             self.__url(),
             {
@@ -46,10 +46,10 @@ class Roles(RateLimiter):
                     role.name, resp.status_code, resp.json()
                 )
             )
-        return resp.json()
+        return cast(dict[Any, Any], resp.json())
 
     @_ratelimit_me
-    def update(self, role_id: str, role: RoleDetail) -> dict:
+    def update(self, role_id: str, role: RoleDetail) -> dict[Any, Any]:
         resp = self.client.patch(
             self.__url(role_id),
             {
@@ -63,7 +63,7 @@ class Roles(RateLimiter):
                     role_id, resp.status_code, resp.json()
                 )
             )
-        return resp.json()
+        return cast(dict[Any, Any], resp.json())
 
     @_ratelimit_me
     def delete(self, role_id: str) -> None:
@@ -76,7 +76,7 @@ class Roles(RateLimiter):
             )
 
     @_ratelimit_me
-    def get_permissions_from_role(self, role_id: str) -> dict:
+    def get_permissions_from_role(self, role_id: str) -> dict[Any, Any]:
         resp = self.client.get(self.__url(os.path.join(role_id, "permissions")))
         if resp.status_code not in range(200, 300):
             raise Exception(
@@ -84,7 +84,7 @@ class Roles(RateLimiter):
                     role_id, resp.status_code, resp.json()
                 )
             )
-        return resp.json()
+        return cast(dict[Any, Any], resp.json())
 
     @_ratelimit_me
     def add_permissions_to_role(self, role_id: str, permissions: Any) -> None:
@@ -127,7 +127,7 @@ class Roles(RateLimiter):
     @_ratelimit_me
     def get_user_page(
         self, url: str, include_totals: bool = False, page: int = 0, page_size: int = 50
-    ) -> dict:
+    ) -> dict[Any, Any]:
         params = {
             "include_totals": str(include_totals).lower(),
             "page": page,
@@ -140,14 +140,14 @@ class Roles(RateLimiter):
                     resp.status_code, resp.json()
                 )
             )
-        return resp.json()
+        return cast(dict[Any, Any], resp.json())
 
     @_ratelimit_me
-    def get_users_associated_with_a_role(self, role_id: str) -> list:
+    def get_users_associated_with_a_role(self, role_id: str) -> list[Any]:
         url = self.__url(os.path.join(role_id, "users"))
         response = self.get_user_page(url, True, 0, 50)
         result = response["users"]
         pages = math.ceil(response["total"] / 50)
         for i in range(1, pages):
             result += self.get_user_page(url, False, i, 50)
-        return result
+        return cast(list[Any], result)

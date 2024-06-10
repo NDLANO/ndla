@@ -1,5 +1,5 @@
 from argparse import Namespace, ArgumentParser
-from typing import cast
+from typing import cast, Any
 
 from ..command import Command
 from ..ApiClients import ArticleApiInternClient, DraftApiInternClient
@@ -11,14 +11,17 @@ class UnpublishedField(Command):
     def __init__(self, args: Namespace):
         super().__init__(args)
 
-        self.env = args.environment
+        self.env: str = args.environment
         self.fields_to_compare = self.args.field
 
         self.article_cli = ArticleApiInternClient(self.env)
         self.draft_cli = DraftApiInternClient(self.env)
 
     def compare_dumps(
-        self, draft: dict, published: dict, fields_to_compare: list[str]
+        self,
+        draft: dict[Any, Any],
+        published: dict[Any, Any],
+        fields_to_compare: list[str],
     ) -> bool:
         dump_unchanged = True
 
@@ -62,7 +65,9 @@ class UnpublishedField(Command):
         ids_with_mismatch = []
 
         for draft in draft_dumps:
-            published_draft = cast(dict, published_dumps_dict.get(draft["id"]))
+            published_draft = cast(
+                dict[Any, Any], published_dumps_dict.get(draft["id"])
+            )
             res = self.compare_dumps(draft, published_draft, fields_to_compare)
             if not res:
                 ids_with_mismatch.append(draft["id"])

@@ -81,7 +81,7 @@ class BlackboxEditFile:
     ```
     """
 
-    fd: IO | None = None
+    fd: IO[Any] | None = None
 
     def __init__(
         self,
@@ -93,7 +93,7 @@ class BlackboxEditFile:
         self.file_path = file_path
         self.options = options
 
-    def __enter__(self) -> IO:
+    def __enter__(self) -> IO[Any]:
         blackbox_edit_start(self.file_path, self.options)
         self.fd = open(self.file_path, self.mode)
         return self.fd

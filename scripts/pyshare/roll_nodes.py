@@ -3,7 +3,7 @@ from argparse import ArgumentParser
 
 from .command import Command
 from .ndla_boto3 import AWSClient
-import kubernetes  # type: ignore[import]
+import kubernetes  # type: ignore[import-untyped]
 from .kubectl import Nodes
 from .migrating.nodes import ReplaceK8sNodes
 from .ndla_utils import info_message

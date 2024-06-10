@@ -1,9 +1,9 @@
-from typing import cast
+from typing import cast, Any
 
-from ..Articles.PartialPublishPayload import PartialPublishPayload
 from requests import Response
 
 from .ApiClientBase import InternApiClientBase, ApiClientBase
+from ..Articles.PartialPublishPayload import PartialPublishPayload
 from ..ndla_utils import fail_with_message
 
 
@@ -13,7 +13,7 @@ class DraftApiInternClient(InternApiClientBase):
     def __init__(self, env: str):
         InternApiClientBase.__init__(self, env, "draft-api", 80, 30022)
 
-    def get_all_imported_article_nodes(self) -> dict:
+    def get_all_imported_article_nodes(self) -> dict[Any, Any]:
         response = self.get("/intern/ids")
         json_response = response.json()
         if response.status_code != 200:
@@ -22,12 +22,12 @@ class DraftApiInternClient(InternApiClientBase):
                     str(json_response)
                 )
             )
-        return json_response
+        return cast(dict[Any, Any], json_response)
 
-    def get_article_dumps(self, page_no: int, page_size: int) -> dict | None:
+    def get_article_dumps(self, page_no: int, page_size: int) -> dict[Any, Any] | None:
         c = self.get("/intern/dump/article", {"page": page_no, "page-size": page_size})
         if c.status_code == 200:
-            return c.json()
+            return cast(dict[Any, Any], c.json())
         return None
 
 
@@ -39,7 +39,8 @@ class DraftApiClient(ApiClientBase):
         self, payload_object: PartialPublishPayload
     ) -> Response:
         return self.post(
-            "/draft-api/v1/drafts/partial-publish/", data=cast(dict, payload_object)
+            "/draft-api/v1/drafts/partial-publish/",
+            data=cast(dict[Any, Any], payload_object),
         )
 
     def copy_article(self, article_id: int | str) -> Response:
@@ -48,7 +49,7 @@ class DraftApiClient(ApiClientBase):
             params={"copied-title-postfix": False, "fallback": True},
         )
 
-    def create_article(self, article: dict) -> Response:
+    def create_article(self, article: dict[Any, Any]) -> Response:
         return self.post("/draft-api/v1/drafts/", data=article)
 
     def publish_article(

@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 from argparse import ArgumentParser
-from typing import Tuple, Dict, Optional, List
+from typing import Tuple, Dict, Optional, List, Any, cast
 from ruamel import yaml
 
 from ..command import Command
@@ -32,7 +32,7 @@ PORT_MAPPING = {
 }
 
 
-def __get_port(component_name: str, component_yaml: Dict) -> Optional[str]:
+def __get_port(component_name: str, component_yaml: dict[Any, Any]) -> Optional[str]:
     port = PORT_MAPPING.get(component_name)
     if port:
         return port
@@ -41,12 +41,12 @@ def __get_port(component_name: str, component_yaml: Dict) -> Optional[str]:
     if yaml_port:
         split = yaml_port.split(":")
         if len(split) > 0:
-            return split[0]
+            return cast(str, split[0])
     return None
 
 
 def __parse_environment(
-    env: Dict[str, str], component_name: str, component_yaml: Dict
+    env: Dict[str, str], component_name: str, component_yaml: Dict[Any, Any]
 ) -> Dict[str, str]:
     port = __get_port(component_name, component_yaml)
     if port:

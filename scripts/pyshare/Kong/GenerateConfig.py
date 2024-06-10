@@ -1,5 +1,6 @@
 import os
 import uuid
+from typing import cast
 
 import requests
 from argparse import Namespace, ArgumentParser
@@ -32,7 +33,7 @@ class GenerateConfig(Command):
         try:
             with open(file_path, "r") as file:
                 data = yaml.safe_load(file)
-            return data
+            return cast(dict[str, str], data)
         except Exception as e:
             print(f"Failed to read uuids file: {e}")
             return None
@@ -112,7 +113,9 @@ class GenerateConfig(Command):
         with open(global_file_path, "w") as file:
             file.write(yaml_content)
 
-    def combine_and_print_configs(self, prints_dir: str, configs: dict) -> None:
+    def combine_and_print_configs(
+        self, prints_dir: str, configs: dict[str, str]
+    ) -> None:
         globals_file_path = os.path.join(prints_dir, "globals.yml")
         try:
             with open(globals_file_path, "r") as file:

@@ -1,5 +1,8 @@
-from .ApiClientBase import InternApiClientBase
+from typing import Any, cast
+
 from requests.models import Response
+
+from .ApiClientBase import InternApiClientBase
 
 
 class TaxonomyApiClient(InternApiClientBase):
@@ -10,15 +13,15 @@ class TaxonomyApiClient(InternApiClientBase):
     def get_node(self, urn: str) -> Response:
         return self.get(f"{self.tax_path}/nodes/{urn}")
 
-    def create_node(self, node: dict) -> Response:
+    def create_node(self, node: dict[Any, Any]) -> Response:
         return self.post(f"{self.tax_path}/nodes", data=node)
 
-    def update_node(self, urn: str, node: dict) -> Response:
+    def update_node(self, urn: str, node: dict[Any, Any]) -> Response:
         return self.put(f"{self.tax_path}/nodes/{urn}", node, timeout=10)
 
     def get_nodes(
         self,
-        nodeType: list | None = None,
+        nodeType: list[str] | None = None,
         includeContexts: bool = False,
         contentURI: str | None = None,
     ) -> Response:
@@ -36,7 +39,7 @@ class TaxonomyApiClient(InternApiClientBase):
     def get_child_nodes(
         self,
         urn: str,
-        nodeType: list | None = None,
+        nodeType: list[str] | None = None,
         includeContexts: bool = False,
         contentURI: str | None = None,
         recursive: bool = False,
@@ -75,10 +78,12 @@ class TaxonomyApiClient(InternApiClientBase):
     def get_node_connections(self) -> Response:
         return self.get(f"{self.tax_path}/node-connections")
 
-    def create_node_connection(self, connection: dict) -> Response:
+    def create_node_connection(self, connection: dict[Any, Any]) -> Response:
         return self.post(f"{self.tax_path}/node-connections/", data=connection)
 
-    def update_metadata(self, type: str, urn: str, metadata: dict) -> Response:
+    def update_metadata(
+        self, type: str, urn: str, metadata: dict[Any, Any]
+    ) -> Response:
         return self.put(f"{self.tax_path}/{type}/{urn}/metadata", metadata)
 
     def get_translations(self, type: str, urn: str) -> Response:
@@ -97,7 +102,7 @@ class TaxonomyApiClient(InternApiClientBase):
         print(f"delete lang {language} for type {type} with urn {urn}")
         return self.delete(f"{self.tax_path}/{type}/{urn}/translations/{language}")
 
-    def get_node_tree(self, urn: str) -> dict:
+    def get_node_tree(self, urn: str) -> dict[Any, Any]:
         root = self.get_node(urn).json()
         children = self.get_child_nodes(urn, recursive=True).json()
         resources = self.get_child_resources(urn, recursive=True).json()
@@ -106,10 +111,10 @@ class TaxonomyApiClient(InternApiClientBase):
         for child in root_children:
             self._recursive_add_nodes(child, children, resources)
         root["nodes"] = root_children
-        return root
+        return cast(dict[Any, Any], root)
 
     def _recursive_add_nodes(
-        self, parent: dict, children: list, resources: list
+        self, parent: dict[Any, Any], children: list[Any], resources: list[Any]
     ) -> None:
         children = [
             child for child in children if child.get("parentId") == parent.get("id")
@@ -124,5 +129,5 @@ class TaxonomyApiClient(InternApiClientBase):
         for child in children:
             self._recursive_add_nodes(child, children, resources)
 
-    def connect_resource_resourcetype(self, connection: dict) -> Response:
+    def connect_resource_resourcetype(self, connection: dict[Any, Any]) -> Response:
         return self.post(f"{self.tax_path}/resource-resourcetypes", data=connection)

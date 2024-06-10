@@ -1,7 +1,7 @@
 import json
 import urllib.parse
 from multiprocessing.pool import ThreadPool
-from typing import Tuple, Any
+from typing import Tuple, Any, cast
 from argparse import Namespace, ArgumentParser
 
 from PIL import Image, UnidentifiedImageError
@@ -57,7 +57,12 @@ class MigrateImageSizes(Command):
         return urllib.parse.unquote(image_url)
 
     def add_image_size(
-        self, schema: str, cur: Any, con: Any, row: Tuple, size: Tuple[int, int]
+        self,
+        schema: str,
+        cur: Any,
+        con: Any,
+        row: Tuple[Any, ...],
+        size: Tuple[int, int],
     ) -> None:
         image_id = row[0]
         new_document = row[1]
@@ -70,7 +75,9 @@ class MigrateImageSizes(Command):
 
         con.commit()
 
-    def handle_image(self, schema: str, cur: Any, con: Any, row: Tuple) -> None:
+    def handle_image(
+        self, schema: str, cur: Any, con: Any, row: Tuple[Any, ...]
+    ) -> None:
         image_id = row[0]
         image_key = self.build_image_key(row[1]["imageUrl"])
         skip_image = True
@@ -119,7 +126,7 @@ class MigrateImageSizes(Command):
             f"SELECT id, metadata from {schema}.imagemetadata where metadata is not NULL ORDER BY id;"
         )
 
-        def func(r: Tuple) -> None:
+        def func(r: Tuple[Any, ...]) -> None:
             self.handle_image(schema, update_cursor, con, r)
 
         p = ThreadPool(20)
@@ -129,7 +136,7 @@ class MigrateImageSizes(Command):
         if self.env == settings.local_environment:
             return "local.images.ndla"
         tf_out = TerraformOutput(self.env)
-        return tf_out.get("image-api-s3-bucket-name")
+        return cast(str, tf_out.get("image-api-s3-bucket-name"))
 
     def start(self) -> None:
         db_secrets = self.__get_db_secrets("image-api", self.env)

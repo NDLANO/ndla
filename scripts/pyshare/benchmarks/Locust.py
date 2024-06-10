@@ -1,12 +1,13 @@
 import os
 import subprocess
+from typing import Any
 
 from ..ndla_settings import ndla_deploy_path
 from ..ndla_utils import info_message, cd
 
 
 class Locust:
-    def __init__(self, settings: dict):
+    def __init__(self, settings: dict[Any, Any]):
         self.env: str = settings["env"]
 
     def start(self) -> None:

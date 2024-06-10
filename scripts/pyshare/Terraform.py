@@ -1,6 +1,6 @@
 import json
 import subprocess
-from typing import Any
+from typing import Any, cast
 
 from . import terraform_utils
 from .ndla_utils import cd
@@ -18,7 +18,7 @@ class TerraformOutput(object):
             for path in terraform_utils.terraform_env_dirs(self.env):
                 terraform_utils.initialize_terraform(path)
 
-    def _all(self) -> dict:
+    def _all(self) -> dict[Any, Any]:
         if self._all_cached:
             return self._all_cached
 
@@ -39,5 +39,5 @@ class TerraformOutput(object):
     def get(self, variable: str) -> Any:
         return self._all().get(variable)
 
-    def databases(self) -> dict:
-        return self.get("postgres_configs")
+    def databases(self) -> dict[Any, Any]:
+        return cast(dict[Any, Any], self.get("postgres_configs"))

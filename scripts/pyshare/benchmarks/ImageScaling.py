@@ -1,5 +1,5 @@
 import os
-from typing import BinaryIO
+from typing import BinaryIO, Any
 
 from ..ApiClients import ImageApiClient
 from multiprocessing.dummy import Pool
@@ -10,7 +10,7 @@ from tqdm import tqdm
 
 
 class ImageScaling:
-    def __init__(self, settings: dict):
+    def __init__(self, settings: dict[str, Any]):
         self.env = settings["env"]
         self.threads = settings["threads"]
 

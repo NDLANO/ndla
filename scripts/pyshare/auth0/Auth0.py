@@ -1,6 +1,7 @@
 import json
+from typing import cast
 
-from ratelimit import limits  # type: ignore[import]
+from ratelimit import limits  # type: ignore[import-untyped]
 
 from .internal.Actions import Actions
 from .internal.ClientGrants import ClientGrants
@@ -41,7 +42,8 @@ class Auth0(ApiClientWithAuth):
         self.roles = Roles.with_rate_limiter(self, ratelimiter)
         self.users = Users.with_rate_limiter(self, ratelimiter)
 
-    def read_secrets(self, env: str) -> dict:
+    def read_secrets(self, env: str) -> dict[str, str]:
         filepath = "scripts/pyshare/auth0/auth0_management_secrets.json"
         content = blackbox_read_file(filepath, settings.ndla_deploy_path)
-        return json.loads(content)[env]
+        secrets = cast(dict[str, dict[str, str]], json.loads(content))
+        return secrets[env]

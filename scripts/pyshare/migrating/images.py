@@ -1,6 +1,6 @@
 import argparse
 import urllib.parse
-from typing import cast
+from typing import cast, Any
 
 from .migrate_base import MigrateContentBase, get_extension
 from ..ApiClients.ApiClientBase import InternApiClientBase
@@ -22,10 +22,10 @@ class MigrateImages(MigrateContentBase):
     def import_single_dump(
         self,
         api_cli: InternApiClientBase,
-        dump: dict,
-        from_aws_credentials: dict,
-        to_aws_credentials: dict,
-    ) -> dict:
+        dump: dict[Any, Any],
+        from_aws_credentials: dict[str, str],
+        to_aws_credentials: dict[str, str],
+    ) -> dict[Any, Any]:
         old_id = int(dump["id"])
 
         try:

@@ -1,3 +1,5 @@
+from typing import cast
+
 from .ApiClientBase import InternApiClientBase
 
 
@@ -11,4 +13,4 @@ class ImageApiInternClient(InternApiClientBase):
         resp = self.get("/intern/extern/{}".format(node_id))
         if resp.status_code != 200:
             return None
-        return resp.json()["id"]
+        return cast(str, resp.json()["id"])

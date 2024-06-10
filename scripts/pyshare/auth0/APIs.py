@@ -16,7 +16,7 @@ class APIDetail:
         self,
         name: str | None,
         identifier: str | None,
-        scopes: list[dict],
+        scopes: list[dict[str, Any]],
         token_exp: int | None,
         token_exp_browser: int | None,
     ):
@@ -48,7 +48,7 @@ class APIDetail:
 
 class APIs:
     kill_list = None
-    registered_apis: list = []
+    registered_apis: list[Any] = []
 
     def __init__(self, auth0: Auth0):
         self.auth0 = auth0
@@ -91,10 +91,10 @@ class APIs:
     def __update_info_from_specification(self, api: APIDetail) -> None:
         registered_api = self.__corresponding_registered_api(api)
         if not registered_api:
-            registered_api = cast(dict, self.__create_api(api))
+            registered_api = cast(dict[Any, Any], self.__create_api(api))
         self.__update_api_from_specification(api, registered_api["identifier"])
 
-    def __create_api(self, api: APIDetail) -> dict | None:
+    def __create_api(self, api: APIDetail) -> dict[Any, Any] | None:
         milestone_message("API '{}' not found. Creating it.".format(api.name))
         self.auth0.resource_server.create(api.identifier, api.name)
         self.__get_registered_info()
@@ -243,7 +243,7 @@ class APIs:
             sys.stdout.writelines(d)
             print()
 
-    def __corresponding_registered_api(self, api: APIDetail) -> dict | None:
+    def __corresponding_registered_api(self, api: APIDetail) -> dict[Any, Any] | None:
         registered_api = [
             reg_api
             for reg_api in self.registered_apis
@@ -252,7 +252,7 @@ class APIs:
         if not registered_api:
             return None
         else:
-            return registered_api[0]
+            return cast(dict[Any, Any], registered_api[0])
 
     def __get_registered_info(self) -> None:
         self.registered_apis = self.auth0.resource_server.get_all()
@@ -276,7 +276,7 @@ class APIs:
                 )
         return apis
 
-    def __create_kill_list(self, api_specs: list[APIDetail]) -> list:
+    def __create_kill_list(self, api_specs: list[APIDetail]) -> list[Any]:
         default_apis = ["Auth0 Management API"]  # Should not be killed
         api_spec_names = [api.name for api in api_specs]
 

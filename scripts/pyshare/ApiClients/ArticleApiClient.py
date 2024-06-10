@@ -1,3 +1,5 @@
+from typing import Any, cast
+
 from requests import Response
 
 from .ApiClientBase import ApiClientBase, InternApiClientBase
@@ -6,9 +8,6 @@ from .ApiClientBase import ApiClientBase, InternApiClientBase
 class ArticleApiClient(ApiClientBase):
     def __init__(self, env: str):
         ApiClientBase.__init__(self, env)
-
-    def __get_by_language(self, lst: list, lang: str) -> dict | None:
-        return next((obj for obj in lst if obj["language"] == lang), None)
 
     def search_articles(
         self, query: str, page: int, page_size: int = 100, ids: str = ""
@@ -32,14 +31,16 @@ class ArticleApiInternClient(InternApiClientBase):
     def __init__(self, env: str):
         InternApiClientBase.__init__(self, env, "article-api", 80, 30002)
 
-    def get_embed_urls_by_subject(self, external_subject_id: str) -> dict | None:
+    def get_embed_urls_by_subject(
+        self, external_subject_id: str
+    ) -> dict[Any, Any] | None:
         c = self.get("/intern/embedurls/{}".format(external_subject_id))
         if c.status_code == 200:
-            return c.json()
+            return cast(dict[Any, Any], c.json())
         return None
 
-    def get_article_dumps(self, page_no: int, page_size: int) -> dict | None:
+    def get_article_dumps(self, page_no: int, page_size: int) -> dict[Any, Any] | None:
         c = self.get("/intern/dump/article", {"page": page_no, "page-size": page_size})
         if c.status_code == 200:
-            return c.json()
+            return cast(dict[Any, Any], c.json())
         return None

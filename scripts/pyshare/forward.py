@@ -2,7 +2,7 @@
 import argparse
 import subprocess
 import time
-from typing import Tuple
+from typing import Tuple, Any
 from urllib.parse import urlparse
 
 from .Terraform import TerraformOutput
@@ -67,7 +67,7 @@ def forward_to_db(
     env: str,
     string: str,
     dbeaver: bool,
-    master_credentials: dict | None,
+    master_credentials: dict[Any, Any] | None,
     tunnel_idx: int,
 ) -> PortForward | None:
     default_local_port = (
@@ -134,7 +134,7 @@ def forward_to_elasticsearch(env: str, string: str) -> PortForward | None:
     return forwarded
 
 
-def open_dbeaver(data: dict, local_port: int | str) -> None:
+def open_dbeaver(data: dict[str, Any], local_port: int | str) -> None:
     driver = data.get("META_DRIVER", "postgresql")
     name = data.get("META_SCHEMA", "")
     if name:
@@ -147,7 +147,7 @@ def open_dbeaver(data: dict, local_port: int | str) -> None:
     subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
 
 
-def get_db_credentials_from_terraform(environment: str) -> dict:
+def get_db_credentials_from_terraform(environment: str) -> dict[str, Any]:
     master_secrets = TerraformOutput(environment).databases()
     return master_secrets
 

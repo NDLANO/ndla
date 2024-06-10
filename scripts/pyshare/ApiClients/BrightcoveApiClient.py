@@ -1,4 +1,4 @@
-from typing import Any
+from typing import Any, cast
 
 import requests
 import datetime as dt
@@ -48,11 +48,11 @@ class BrightcoveApiClient:
             url, data=body, headers={"Authorization": f"Bearer {self.access_token}"}
         )
 
-    def get_video_meta(self, id: str) -> dict | None:
+    def get_video_meta(self, id: str) -> dict[Any, Any] | None:
         meta = self.__get(id)
         if meta.status_code != 200:
             return None
-        return meta.json()
+        return cast(dict[Any, Any], meta.json())
 
     def patch_video_with_body(self, id: str, body: Any) -> Response:
         return self.__patch(id, body)

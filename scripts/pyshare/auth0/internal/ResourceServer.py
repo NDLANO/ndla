@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from .RateLimiter import RateLimiter, _ratelimit_me
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, cast
 
 if TYPE_CHECKING:
     from ..Auth0 import Auth0
@@ -37,7 +37,7 @@ class ResourceServer(RateLimiter):
         allow_offline_access: bool,
         token_lifetime: int,
         token_lifetime_for_web: int,
-        scopes: list,
+        scopes: list[Any],
         enforce_policies: bool,
         token_dialect: str,
     ) -> None:
@@ -63,7 +63,7 @@ class ResourceServer(RateLimiter):
             )
 
     @_ratelimit_me
-    def get_all(self) -> dict:
+    def get_all(self) -> dict[Any, Any]:
         resp = self.client.get("/api/v2/resource-servers")
         if resp.status_code != 200:
             raise Exception(
@@ -71,7 +71,7 @@ class ResourceServer(RateLimiter):
                     resp.status_code, resp.json()
                 )
             )
-        return resp.json()
+        return cast(dict[Any, Any], resp.json())
 
     @_ratelimit_me
     def delete(self, id_: str) -> None:

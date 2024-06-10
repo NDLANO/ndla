@@ -1,4 +1,4 @@
-from locust import HttpLocust, TaskSet, between
+from locust import HttpLocust, TaskSet, between  # type: ignore
 import random
 import string
 import os
@@ -120,4 +120,4 @@ class UserBehavior(TaskSet):
 class WebsiteUser(HttpLocust):
     host = api_domain
     task_set = UserBehavior
-    wait_time = between(0, 1)
+    wait_time = between(0, 1)  # type: ignore

@@ -1,4 +1,4 @@
-from typing import Any
+from typing import Any, cast
 from urllib.request import Request
 
 import requests
@@ -81,14 +81,14 @@ class ApiClientWithAuth(object):
         ).total_seconds()
         if seconds_left < self.__access_token["expires_after"] / 2:
             self.refresh_access_token()
-        return self.__access_token["token"]
+        return cast(str, self.__access_token["token"])
 
     def post(
         self,
         path: str,
-        data: dict | None = None,
+        data: dict[Any, Any] | None = None,
         timeout: float | int | None = None,
-        params: dict | None = None,
+        params: dict[Any, Any] | None = None,
         files: Any | None = None,
     ) -> Response:
         return self.session.post(
@@ -100,21 +100,21 @@ class ApiClientWithAuth(object):
             files=files,
         )
 
-    def patch(self, path: str, data: dict | None) -> Response:
+    def patch(self, path: str, data: dict[Any, Any] | None) -> Response:
         return self.session.patch(
             self.__url(path),
             headers={"Authorization": "Bearer {}".format(self.access_token())},
             json=data,
         )
 
-    def get(self, path: str, params: dict | None = None) -> Response:
+    def get(self, path: str, params: dict[Any, Any] | None = None) -> Response:
         return self.session.get(
             self.__url(path),
             headers={"Authorization": "Bearer {}".format(self.access_token())},
             params=params,
         )
 
-    def delete(self, path: str, data: dict | None = None) -> Response:
+    def delete(self, path: str, data: dict[Any, Any] | None = None) -> Response:
         return self.session.delete(
             self.__url(path),
             headers={"Authorization": "Bearer {}".format(self.access_token())},
@@ -124,9 +124,9 @@ class ApiClientWithAuth(object):
     def put(
         self,
         path: str,
-        data: dict,
+        data: dict[Any, Any],
         timeout: int | float | None = None,
-        params: dict | None = None,
+        params: dict[Any, Any] | None = None,
     ) -> Response:
         return self.session.put(
             self.__url(path),

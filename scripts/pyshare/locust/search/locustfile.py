@@ -33,7 +33,7 @@ no_cache_header = {"Cache-Control": "no-cache"}
 
 class QuickstartUser(HttpUser):
     host = api_domain
-    wait_time = between(0, 0.1)
+    wait_time = between(0, 0.1)  # type: ignore
 
     @task(100)
     def simple_search(self) -> None:

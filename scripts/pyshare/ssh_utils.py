@@ -16,7 +16,7 @@ import datetime
 from .kubectl import Kubectl, Pods
 from .ndla_utils import random_string
 from . import ndla_settings as settings
-from typing import TypedDict, Tuple, Any
+from typing import TypedDict, Tuple, Any, cast
 
 tabulate.PRESERVE_WHITESPACE = True
 _serverlist_file = "/tmp/ndlaservers"
@@ -49,7 +49,7 @@ def get_running_ec2_instances(env: str) -> list[InstanceDict]:
         return servers
 
 
-def format_server_list(servers: list) -> str:
+def format_server_list(servers: list[Any]) -> str:
     headers = ["#"] + list(servers[0].keys())
     rows = [[num] + list(server.values()) for num, server in enumerate(servers)]
     return tabulate.tabulate(rows, headers, tablefmt="plain")
@@ -131,7 +131,7 @@ def get_servers(env: str, force_update: bool) -> list[ServerDict]:
     if int(time()) - obj["updated"] > local_file_update_interval:
         return get_servers_uncached(env)
 
-    return obj["servers"]
+    return cast(list[ServerDict], obj["servers"])
 
 
 def build_ssh_into_component_server_command(
@@ -179,7 +179,7 @@ class PortForward:
         self.retry_counter = 0
         self.retry_limit = 20
 
-        self.p: Popen | None = None
+        self.p: Popen[Any] | None = None
 
         pod_name = "port-forward-{}".format(random_string(5).lower())
         command = "socat TCP-LISTEN:{proxy_port},fork TCP:{rmt_host}:{rmt_port}".format(

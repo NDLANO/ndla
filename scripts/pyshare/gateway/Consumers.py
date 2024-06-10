@@ -1,3 +1,5 @@
+from typing import cast
+
 from ..ndla_utils import milestone_message, warning_message, print_json
 from ..Terraform import TerraformOutput
 from .model.api_gateway_config_models import (
@@ -79,7 +81,7 @@ class Consumers:
         self.__setup_anonymous_request_transformer(anon_consumer_id)
 
     def __get_redis_host(self) -> str | None:
-        return TerraformOutput(self.env).get("api_gateway_redis_host")
+        return cast(str | None, TerraformOutput(self.env).get("api_gateway_redis_host"))
 
     def __setup_anonymous_request_transformer(self, anon_consumer_id: str) -> None:
         rate_limit_response = self.api_gateway.post(
@@ -149,7 +151,7 @@ class Consumers:
             raise Exception("Failed to retrieve consumers list")
         for consumer in resp.json()["data"]:
             if consumer["username"] == username:
-                return consumer["id"]
+                return cast(str, consumer["id"])
         return None
 
     def __setup_anonymous_consumer(self) -> str:
@@ -172,7 +174,7 @@ class Consumers:
             )
 
         milestone_message("Successfully configured default anonymous access consumer")
-        return create_consumer_response.json()["id"]
+        return cast(str, create_consumer_response.json()["id"])
 
     def read_consumers(self, env: str) -> list[ConsumerDetail]:
         consumer_list: list[ConsumerDetail] = []

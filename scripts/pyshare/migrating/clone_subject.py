@@ -13,7 +13,7 @@ from ..ndla_utils import (
     error_message,
     milestone_message,
 )
-from typing import Callable
+from typing import Callable, Any
 
 
 def get_id_from_response(response: Response) -> str:
@@ -34,7 +34,7 @@ def get_id_from_response(response: Response) -> str:
 def update_translations(
     type: str,
     urn: str,
-    translations: list,
+    translations: list[Any],
     update_trans_func: Callable[[str, str, str, str], Response],
 ) -> None:
     for translation in translations:
@@ -125,7 +125,7 @@ class CloneSubject(Command):
         for node in existing_subject.get("nodes", []):
             self._clone_node(node, new_subject_id)
 
-    def _clone_node(self, node: dict, parent_id: str | None) -> None:
+    def _clone_node(self, node: dict[Any, Any], parent_id: str | None) -> None:
         info_message(
             f"Cloning topic {node.get('id')} {node.get('name')} {node.get('path')}"
         )
@@ -172,7 +172,9 @@ class CloneSubject(Command):
             for resources in node.get("resources", []):
                 self._clone_resource(resources, created_topic_id)
 
-    def _clone_resource(self, existing_resource: dict, parent_topic_id: str) -> None:
+    def _clone_resource(
+        self, existing_resource: dict[Any, Any], parent_topic_id: str
+    ) -> None:
         connection = self.tax_cli.get_node_connection(
             existing_resource["connectionId"]
         ).json()
@@ -269,7 +271,7 @@ class CloneSubject(Command):
             return None
 
     @staticmethod
-    def _clean_tax_element(element: dict) -> dict:
+    def _clean_tax_element(element: dict[Any, Any]) -> dict[Any, Any]:
         new_element = element.copy()
         new_element.pop("nodes", None)
         new_element.pop("resources", None)

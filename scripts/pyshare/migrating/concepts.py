@@ -1,5 +1,6 @@
 import argparse
 import json
+from typing import Any
 
 from .migrate_base import MigrateContentBase
 from ..ApiClients.ApiClientBase import InternApiClientBase
@@ -8,7 +9,7 @@ from ..ndla_utils import error_message
 
 
 class MigrateConcepts(MigrateContentBase):
-    image_mapping: dict = {}
+    image_mapping: dict[Any, Any] = {}
 
     def __init__(self, args: argparse.Namespace):
         super().__init__(args)
@@ -30,8 +31,8 @@ class MigrateConcepts(MigrateContentBase):
         super().start()
 
     @staticmethod
-    def delete_empty_images(meta_images: list) -> list:
-        def delete_empty_image(img: dict) -> bool:
+    def delete_empty_images(meta_images: list[Any]) -> list[Any]:
+        def delete_empty_image(img: dict[Any, Any]) -> bool:
             has_id = bool(img.get("imageId"))
             has_alt = bool(img.get("altText"))
             should_keep = has_id or has_alt
@@ -39,7 +40,9 @@ class MigrateConcepts(MigrateContentBase):
 
         return list(filter(delete_empty_image, meta_images))
 
-    def convert_meta_images(self, dump: dict) -> tuple[dict | None, dict | None]:
+    def convert_meta_images(
+        self, dump: dict[Any, Any]
+    ) -> tuple[dict[Any, Any] | None, dict[Any, Any] | None]:
         old_dump_id = dump.get("id")
 
         # No reason to keep metaImages that doesn't have id or alttext
@@ -69,7 +72,7 @@ class MigrateConcepts(MigrateContentBase):
         return dump, None
 
     @staticmethod
-    def convert_status(dump: dict) -> dict:
+    def convert_status(dump: dict[Any, Any]) -> dict[Any, Any]:
         status = dump.get("status", {})
         cur_status = status.get("current", "DRAFT")
         status["current"] = (
@@ -85,10 +88,10 @@ class MigrateConcepts(MigrateContentBase):
     def import_single_dump(
         self,
         api_cli: InternApiClientBase,
-        dump: dict,
-        from_aws_credentials: dict,
-        to_aws_credentials: dict,
-    ) -> dict:
+        dump: dict[Any, Any],
+        from_aws_credentials: dict[str, str],
+        to_aws_credentials: dict[str, str],
+    ) -> dict[Any, Any]:
         old_id = int(dump["id"])
 
         try:

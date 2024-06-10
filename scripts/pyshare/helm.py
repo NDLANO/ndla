@@ -3,7 +3,7 @@ import json
 import os
 import shlex
 from subprocess import Popen, PIPE
-from typing import TypedDict, cast, List, TYPE_CHECKING
+from typing import TypedDict, cast, List, TYPE_CHECKING, Any
 from typing_extensions import NotRequired
 
 import requests
@@ -45,22 +45,20 @@ ReleaseDict = TypedDict(
 
 def _generate_component_option_string(component_info: ComponentInfo) -> str:
     if component_info.repoless_component:
-        component_options = component_info.repoless_component.options_as_keys(
-            component_info.environment
-        )
+        component_options: list[str] = []
         set_opts = " ".join(list(map(lambda opt: f"--set {opt}", component_options)))
         return f"--namespace {component_info.repoless_component.namespace} {set_opts}"
     else:
         return ""
 
 
-def get_branch_from_chart(chart: dict | None) -> str:
+def get_branch_from_chart(chart: dict[Any, Any] | None) -> str:
     if not chart:
         return "unknown"
 
     for keyword in chart.get("keywords", []):
         if keyword.startswith("branch="):
-            return keyword.split("=")[-1]
+            return cast(str, keyword.split("=")[-1])
     else:
         return "master"
 
@@ -71,7 +69,7 @@ def get_branch_of_component(component: str, version: str) -> str:
     return get_branch_from_chart(chart)
 
 
-def get_all_charts_for_component(component: str) -> dict:
+def get_all_charts_for_component(component: str) -> dict[Any, Any]:
     repo_info = get_required_repositories()[0]
     index_resp = requests.get(
         f"{repo_info.url}/api/charts/{component}",
@@ -278,7 +276,7 @@ class Helm:
         self,
         component_info: ComponentInfo,
         version: str,
-        values: dict | None = None,
+        values: dict[str, str] | None = None,
         timeout: str = "5m0s",
     ) -> None:
         component_name = component_info.component_name
@@ -403,7 +401,7 @@ class Helm:
         json_string = p.stdout.read() or "[]"
         charts = json.loads(json_string)
         charts.sort(key=lambda e: e["chart"])
-        return charts
+        return cast(list[dict[str, str]], charts)
 
     def list_releases(self, component_name: str) -> List[ReleaseDict]:
         self.repo_update()

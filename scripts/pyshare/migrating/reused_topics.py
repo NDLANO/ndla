@@ -1,7 +1,7 @@
 import argparse
 import datetime
 from argparse import Namespace
-from typing import Any, Callable
+from typing import Any, Callable, cast
 
 from typing_extensions import Self
 
@@ -51,8 +51,8 @@ class ReusedTopicArticles(Command):
     def help() -> str:
         return "Copy all articles and update taxonomy for all articles that are shared among taxonomy-topics."
 
-    def get_reused_articles(self) -> dict[str, list]:
-        topics_by_contenturi: dict[str, list] = {}
+    def get_reused_articles(self) -> dict[str, list[Any]]:
+        topics_by_contenturi: dict[str, list[Any]] = {}
 
         for topic in self.taxonomy_client.get_nodes(nodeType=["TOPIC"]).json():
             content_uri = topic.get("contentUri")
@@ -68,7 +68,7 @@ class ReusedTopicArticles(Command):
         }
         return articles_used_multiple_places
 
-    def handle_article(self, article_urn: str, topics: list) -> None:
+    def handle_article(self, article_urn: str, topics: list[Any]) -> None:
         article_id = article_urn.split(":")[-1]
 
         for idx, topic in enumerate(topics):
@@ -124,7 +124,7 @@ class ReusedTopicArticles(Command):
             )
             return None
 
-        copied_article_id = cloned_res.json().get("id")
+        copied_article_id = cast(int, cloned_res.json()["id"])
 
         published_res = self.draft_client.publish_article(copied_article_id)
         if published_res.status_code not in range(200, 300):

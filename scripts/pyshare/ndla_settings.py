@@ -3,7 +3,7 @@
 General settings for use in NDLA-scripts
 """
 
-from git import Repo
+from git import Repo  # type: ignore
 
 import dotenv
 import json

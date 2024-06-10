@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from typing import Literal
+from typing import Literal, Any
 from ruamel.yaml import YAML
 
 import dacite
@@ -143,7 +143,7 @@ class KongConfig:
     consumers: KongConsumers
 
 
-def kongconfig_from_dict(d: dict) -> KongConfig:
+def kongconfig_from_dict(d: dict[Any, Any]) -> KongConfig:
     DaciteConfig = dacite.Config(strict=True)
     return dacite.from_dict(KongConfig, d, config=DaciteConfig)
 

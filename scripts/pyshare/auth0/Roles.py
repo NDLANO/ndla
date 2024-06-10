@@ -16,8 +16,8 @@ class RoleDetail:
         self,
         name: str,
         description: str,
-        permissions: dict,
-        emails: list,
+        permissions: list[str],
+        emails: list[str],
         api_identifier: str,
     ):
         self.name = name
@@ -36,10 +36,10 @@ class RoleDetail:
 
 
 class Roles:
-    role_specs: list = []
-    registered_roles: list = []
-    kill_list: list = []
-    keep_list: list = []
+    role_specs: list[Any] = []
+    registered_roles: list[Any] = []
+    kill_list: list[Any] = []
+    keep_list: list[Any] = []
 
     def __init__(self, env: str, auth0: Auth0):
         self.env = env
@@ -66,7 +66,7 @@ class Roles:
         )
 
     def update_user_app_metadata_with_permissions(
-        self, users: list, dry_run: bool
+        self, users: list[Any], dry_run: bool
     ) -> None:
         if dry_run:
             info_message("--- Dry run, updating user app_metadata with permissions ---")
@@ -125,7 +125,7 @@ class Roles:
                         + "defined in auth0-config.yaml"
                     )
 
-    def connect_roles_to_users(self, users: list, dry_run: bool) -> None:
+    def connect_roles_to_users(self, users: list[Any], dry_run: bool) -> None:
         if dry_run:
             info_message(f"--- Dry run, connecting roles to {len(users)} users ---")
         else:
@@ -155,7 +155,7 @@ class Roles:
                         + "defined in auth0-config.yaml"
                     )
 
-    def get_auth0_users_from_config(self) -> list:
+    def get_auth0_users_from_config(self) -> list[Any]:
         users = []
         all_emails = set([email for role in self.role_specs for email in role.emails])
         email_strings = self.build_queries(all_emails, 3500)
@@ -167,7 +167,7 @@ class Roles:
 
         return users
 
-    def get_auth0_users_with_permissions(self) -> list:
+    def get_auth0_users_with_permissions(self) -> list[Any]:
         users = []
         auth0_result = self.auth0.users.search_users(
             "app_metadata.isOrWasEdUser:true", include_totals=True, page=0, page_size=0
@@ -181,8 +181,8 @@ class Roles:
         return users
 
     def build_queries(
-        self, emails: list | set, length_boundary: int, email_limit: int = 50
-    ) -> list:
+        self, emails: list[str] | set[str], length_boundary: int, email_limit: int = 50
+    ) -> list[str]:
         queries = []
         query = ""
         num_mails = 0
@@ -204,13 +204,17 @@ class Roles:
         queries.append(query)
         return queries
 
-    def get_roles_to_delete(self, registered_roles: list, role_specs: list) -> list:
+    def get_roles_to_delete(
+        self, registered_roles: list[Any], role_specs: list[RoleDetail]
+    ) -> list[Any]:
         role_spec_names = [role.name for role in role_specs]
         return [
             role for role in registered_roles if role.get("name") not in role_spec_names
         ]
 
-    def create_or_update_roles(self, role_specs: list, dry_run: bool) -> dict:
+    def create_or_update_roles(
+        self, role_specs: list[Any], dry_run: bool
+    ) -> dict[Any, Any]:
         if dry_run:
             info_message("--- Dry run, creating or updating roles ---")
             return {}
@@ -238,7 +242,7 @@ class Roles:
             return role_ids_and_content
 
     def remove_old_permissions_and_apply_new_ones_from_config(
-        self, role_dict: dict, dry_run: bool
+        self, role_dict: dict[Any, Any], dry_run: bool
     ) -> None:
         if dry_run:
             info_message("--- Dry run, applying new permissions from config ---")
@@ -263,7 +267,7 @@ class Roles:
                 )
 
     def delete_roles_not_in_config(
-        self, roles_to_delete: list[dict], dry_run: bool
+        self, roles_to_delete: list[dict[Any, Any]], dry_run: bool
     ) -> None:
         if dry_run:
             info_message(

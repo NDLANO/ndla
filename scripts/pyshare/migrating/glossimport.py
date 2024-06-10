@@ -1,5 +1,6 @@
 import argparse
 import csv
+from typing import Any
 
 from ..command import Command
 from ..ApiClients.ConceptApiClient import ConceptApiClient
@@ -54,7 +55,7 @@ def convert_word_class(ordklasse: str) -> str:
 
 
 def import_gloss(
-    env: str, gloss_dict: dict[str, dict], language: str, gloss_filename: str
+    env: str, gloss_dict: dict[str, dict[Any, Any]], language: str, gloss_filename: str
 ) -> None:
     concept_api = ConceptApiClient(env)
     draft_api = DraftApiClient(env)
@@ -182,7 +183,7 @@ def import_gloss(
 
 def parse_csv_list(
     examples_csv_file: str, gloss_csv_file: str, language: str
-) -> dict | None:
+) -> dict[Any, Any] | None:
     with open(gloss_csv_file) as glfile, open(examples_csv_file) as exfile:
         (glosses, examples) = csv.reader(glfile), csv.reader(exfile)
 
@@ -203,7 +204,7 @@ def parse_csv_list(
 
         milestone_message("CSV headers ok, moving on...")
 
-        gloss_dict: dict = {}
+        gloss_dict: dict[Any, Any] = {}
         for gloss in glosses:
             name = gloss[0]
             if not name:
