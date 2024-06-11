@@ -50,8 +50,7 @@ types-pillow = "^10.2.0"
 [tool.mypy]
 files = ["scripts"]
 incremental = true
-check_untyped_defs = true
-disallow_untyped_defs = true
+strict = true
 
 [build-system]
 requires = ["poetry-core"]
