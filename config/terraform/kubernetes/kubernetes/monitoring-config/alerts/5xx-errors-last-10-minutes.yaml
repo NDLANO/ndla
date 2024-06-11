@@ -24,7 +24,7 @@ groups:
                 +
                 (floor(sum(increase(http_request_duration_seconds_count{path!~"/health.*",status_code=~"5\\d+"}[10m]))) OR on() vector(0))
                 +
-                (floor(sum(increase(tapir_request_total{path!~"/health.*",status=~"5.."}[10m]))) OR on() vector(0))
+                (floor(sum(increase(tapir_request_total{path!~"/health.*",status=~"500"}[10m]))) OR on() vector(0))
               hide: false
               instant: true
               intervalMs: 1000
@@ -41,7 +41,7 @@ groups:
               conditions:
                 - evaluator:
                     params:
-                      - 15
+                      - 30
                     type: gt
                   operator:
                     type: and
