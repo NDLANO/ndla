@@ -55,7 +55,6 @@ output "cluster_name" {
 output "postgres_configs" {
   sensitive = true
   value = {
-    "api-gateway"      = module.api-gateway-postgres.database-details
     "article-api"      = module.article-api-postgres.database-details
     "audio-api"        = module.audio-api-postgres.database-details
     "concept-api"      = module.concept-api-postgres.database-details

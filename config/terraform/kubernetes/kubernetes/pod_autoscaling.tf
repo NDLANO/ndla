@@ -3,7 +3,7 @@ module "api-gateway-autoscaler" {
   source                = "./pod_autoscaler"
   service_name          = "api-gateway"
   target_cpu_util       = "50"
-  target_memory_avg_val = "500Mi"
+  target_memory_avg_val = "1400Mi"
   replica_override_map  = var.num_pod_replica_overrides
 }
 
@@ -83,7 +83,7 @@ module "learningpath-api-autoscaler" {
   source                = "./pod_autoscaler"
   service_name          = "learningpath-api"
   target_cpu_util       = "50"
-  target_memory_avg_val = "600Mi"
+  target_memory_avg_val = "500Mi"
   replica_override_map  = var.num_pod_replica_overrides
 }
 
@@ -123,7 +123,7 @@ module "oembed-proxy-autoscaler" {
   source                = "./pod_autoscaler"
   service_name          = "oembed-proxy"
   target_cpu_util       = "50"
-  target_memory_avg_val = "220Mi"
+  target_memory_avg_val = "250Mi"
   replica_override_map  = var.num_pod_replica_overrides
 }
 
@@ -139,7 +139,7 @@ module "search-api-autoscaler" {
   source                = "./pod_autoscaler"
   service_name          = "search-api"
   target_cpu_util       = "50"
-  target_memory_avg_val = "1150Mi"
+  target_memory_avg_val = "1500Mi"
   replica_override_map  = var.num_pod_replica_overrides
 }
 

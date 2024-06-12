@@ -1,20 +1,3 @@
-module "api-gateway-postgres" {
-  source = "./database"
-
-  name     = "api-gateway"
-  env_name = var.env_name
-
-  subnet_ids        = module.vpc.private_subnets
-  security_group_id = [aws_security_group.worker_group_sg.id]
-
-  instance_class = lookup(
-    var.db_components,
-    "api_gateway_instance_type",
-    "db.t3.micro",
-  )
-  alarms_sns_topic_arn = module.rds_cloudwatch_sns_alarm.sns_topic_arn
-}
-
 resource "aws_route53_record" "root_record" {
   count   = local.create_dns_records ? 1 : 0
   zone_id = aws_route53_zone.public.zone_id

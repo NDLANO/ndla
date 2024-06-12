@@ -19,7 +19,6 @@ module "rds_cloudwatch_sns_alarm" {
   env_name            = var.env_name
   lambda_function_arn = module.database_alarm_slack_notifier.arn
   db_instance_ids = concat([
-    module.api-gateway-postgres.db_instance_id,
     module.article-api-postgres.db_instance_id,
     module.audio-api-postgres.db_instance_id,
     module.concept-api-postgres.db_instance_id,
