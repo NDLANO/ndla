@@ -31,7 +31,7 @@ resource "kubernetes_storage_class" "gp2" {
   }
   parameters = {
     fsType = "ext4"
-    type = "gp2"
+    type   = "gp2"
   }
   allow_volume_expansion = false
   volume_binding_mode    = "WaitForFirstConsumer"
