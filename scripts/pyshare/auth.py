@@ -1,4 +1,5 @@
 from argparse import ArgumentParser
+from typing import cast
 
 from ruamel import yaml
 
@@ -44,9 +45,9 @@ def config(dry_run: bool, verbose: bool, env: str, auto_accept: bool) -> None:
     Actions(env, auth0_client).config(dry_run)
 
 
-def get_all_tenant_settings() -> dict:
+def get_all_tenant_settings() -> dict[str, dict[str, str]]:
     with open(auth0_config_file, "r") as f:
-        return yaml.safe_load(f)["tenants"]
+        return cast(dict[str, dict[str, str]], yaml.safe_load(f)["tenants"])
 
 
 def get_available_environments() -> list[str]:

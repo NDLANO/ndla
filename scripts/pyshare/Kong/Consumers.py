@@ -11,7 +11,37 @@ from ..gateway.model.api_gateway_config_models import (
     ConsumerClientConfig,
     RateLimitConfig,
 )
-from typing import Any
+from typing import Any, TypedDict, cast
+
+
+JwtSecretsDict = TypedDict(
+    "JwtSecretsDict",
+    {
+        "key": str,
+        "algorithm": str,
+        "rsa_public_key": PSS,
+        "secret": str,
+    },
+)
+
+RateLimitingDict = TypedDict(
+    "RateLimitingDict",
+    {
+        "name": str,
+        "config": dict[str, Any],
+        "enabled": bool,
+        "protocols": list[str],
+    },
+)
+
+ConsumerConfigDict = TypedDict(
+    "ConsumerConfigDict",
+    {
+        "username": str,
+        "jwt_secrets": list[JwtSecretsDict],
+        "plugins": list[RateLimitingDict],
+    },
+)
 
 
 class Consumers:
@@ -25,12 +55,12 @@ class Consumers:
     def _get_path(self) -> str:
         return os.path.join(settings.ndla_deploy_path, "scripts", "pyshare", "Kong")
 
-    def _read_secret(self, filepath: str) -> dict:
+    def _read_secret(self, filepath: str) -> dict[str, str]:
         prints_dir = self._get_path()
         file_path = os.path.join(prints_dir, filepath)
         env = "test" if self.env == "local" else self.env
         with open(file_path, "r") as file:
-            data = self.yaml.load(file)
+            data = cast(dict[str, dict[str, str]], self.yaml.load(file))
         return data[env]
 
     def _get_consumers(self) -> dict[str, ConsumerClientConfig]:
@@ -43,24 +73,28 @@ class Consumers:
     def _get_rate_limits(self) -> dict[str, RateLimitConfig]:
         return self.data.consumers.rate_limit
 
-    def _setup_jwt_secrets(self, name: str) -> dict:
+    def _setup_jwt_secrets(self, name: str) -> JwtSecretsDict:
         env_key = "test" if self.env == "local" else self.env
         public_key = self.data.consumers.get_public_key_for_env(env_key)
         consumer_env = self.data.consumers.getenv(env_key)
         client = consumer_env and consumer_env.clients.get(name)
-        key = client and client.client_id
-        jwt_secrets = {
+
+        if client:
+            key = client.client_id
+        else:
+            key = name
+
+        return {
             "key": key,
             "algorithm": "RS256",
             "rsa_public_key": PSS(public_key),
             "secret": self.secrets[name],
         }
-        return jwt_secrets
 
     def _generate_consumer(
         self, consumer_name: str, rate_limits: RateLimitConfig
-    ) -> dict:
-        consumer_config = {
+    ) -> ConsumerConfigDict:
+        consumer_config: ConsumerConfigDict = {
             "username": consumer_name,
             "jwt_secrets": [self._setup_jwt_secrets(consumer_name)],
             "plugins": [self._setup_rate_limiting(rate_limits, consumer_name)],
@@ -69,7 +103,7 @@ class Consumers:
 
     def _setup_rate_limiting(
         self, rate_limits: RateLimitConfig, consumer_name: str
-    ) -> dict:
+    ) -> RateLimitingDict:
         return {
             "name": "rate-limiting",
             "config": self._rate_limiting_config(rate_limits, consumer_name),
@@ -79,7 +113,7 @@ class Consumers:
 
     def _rate_limiting_config(
         self, rate_limits: RateLimitConfig, consumer_name: str
-    ) -> dict:
+    ) -> dict[str, Any]:
         base_config = {
             "day": None,
             "month": None,
@@ -118,9 +152,9 @@ class Consumers:
         return base_config
 
     def __get_redis_host(self) -> str:
-        return TerraformOutput(self.env).get("api_gateway_redis_host")
+        return cast(str, TerraformOutput(self.env).get("api_gateway_redis_host"))
 
-    def _generate_anonymous(self) -> dict:
+    def _generate_anonymous(self) -> dict[str, Any]:
         rate_limit = self.data.anonymous_access.rate_limit
         username = self.data.anonymous_access.consumer_name
         anonymous_config = {
@@ -132,7 +166,7 @@ class Consumers:
         }
         return anonymous_config
 
-    def _generate_request_transformer(self) -> dict:
+    def _generate_request_transformer(self) -> dict[str, Any]:
         request_transformer_plugin = {
             "name": "request-transformer",
             "enabled": True,
@@ -154,7 +188,7 @@ class Consumers:
 
         self.yaml.representer.add_representer(PSS, literal_presenter)
 
-        all_consumers = []
+        all_consumers: list[Any] = []
         consumers = self._get_consumers()
         rate_limits = self._get_rate_limits()
         anonymous_config = self._generate_anonymous()

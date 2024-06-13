@@ -8,7 +8,7 @@ from requests import Response
 from ..command import Command
 from ..ApiClients.TaxonomyClient import TaxonomyApiClient
 from ..ndla_utils import info_message, warning_message, error_message
-from typing import Any, Callable
+from typing import Any, Callable, cast
 
 
 def get_id_from_response(response: Response) -> str | None:
@@ -82,7 +82,7 @@ class MigrateSubject(Command):
         self.migrate_subject()
 
     def create_new_element(
-        self, func: Callable[[dict], Response], payload: dict
+        self, func: Callable[[dict[Any, Any]], Response], payload: dict[Any, Any]
     ) -> str | None:
         new_element_response = func(payload)
 
@@ -91,7 +91,7 @@ class MigrateSubject(Command):
             resources = self.upload_cli.get_nodes(
                 None, False, payload["contentUri"]
             ).json()
-            return resources[0].get("id")
+            return cast(str | None, resources[0].get("id"))
 
         if new_element_response.status_code not in range(200, 300):
             error_message(
@@ -150,7 +150,7 @@ class MigrateSubject(Command):
         for node in subject.get("nodes", []):
             self._migrate_child(node)
 
-    def _migrate_child(self, node: dict) -> None:
+    def _migrate_child(self, node: dict[Any, Any]) -> None:
         if not self.keep_ids:
             info_message(
                 f"creating new node for {node.get('id')} {node.get('name')} {node.get('path')}"
@@ -234,7 +234,7 @@ class MigrateSubject(Command):
         for resource in node.get("resources", []):
             self._migrate_resource(resource)
 
-    def _migrate_resource(self, resource: dict) -> None:
+    def _migrate_resource(self, resource: dict[Any, Any]) -> None:
         if not self.keep_ids:
             info_message(
                 f"creating resource {resource.get('id')} {resource.get('name')} {resource.get('path')}"
@@ -334,7 +334,7 @@ class MigrateSubject(Command):
         return content_uri
 
     @staticmethod
-    def _clean_tax_element(element: dict, clean_id: bool) -> dict:
+    def _clean_tax_element(element: dict[Any, Any], clean_id: bool) -> dict[Any, Any]:
         new_element = element.copy()
         if clean_id:
             new_element.pop("id", None)

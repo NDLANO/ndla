@@ -1,4 +1,4 @@
-from typing import Generator
+from typing import Generator, cast, Any
 
 from ruamel import yaml
 from os import listdir
@@ -21,11 +21,11 @@ class Secrets:
             if isfile(join(secrets_path, f)) and f.endswith(".secrets.yml"):
                 self.secrets_file_names.append(f)
 
-    def get_secrets_for(self, name: str, env: str) -> dict:
+    def get_secrets_for(self, name: str, env: str) -> dict[str, str]:
         with open(join(secrets_path, name), "r") as f:
-            return yaml.safe_load(f).get(env)
+            return cast(dict[str, str], yaml.safe_load(f).get(env))
 
-    def get_secrets(self) -> Generator:
+    def get_secrets(self) -> Generator[Any, Any, Any]:
         for secrets_file_name in self.secrets_file_names:
             with open(join(secrets_path, secrets_file_name), "r") as f:
                 yield secrets_file_name.replace(".secrets.yml", ""), yaml.safe_load(f)

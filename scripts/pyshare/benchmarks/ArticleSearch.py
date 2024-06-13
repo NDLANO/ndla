@@ -1,3 +1,5 @@
+from typing import Any
+
 from ..ApiClients import ArticleApiClient
 from multiprocessing import Pool
 import time
@@ -20,7 +22,7 @@ def search_article_api(cli: ArticleApiClient) -> Response:
 
 
 class ArticleSearch:
-    def __init__(self, settings: dict):
+    def __init__(self, settings: dict[str, Any]):
         self.env = settings["env"]
         self.rps = settings["requests_per_second"]
         self.verbose = settings["verbose"]
@@ -39,7 +41,7 @@ class ArticleSearch:
         )
 
         self.cli.set_session(requests_session)
-        self.results_to_log: Queue = Queue()
+        self.results_to_log: Queue[Any] = Queue()
 
     def __update_rps(self) -> None:
         new_rps = None

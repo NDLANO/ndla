@@ -1,5 +1,5 @@
 from __future__ import annotations
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, cast
 
 from .RateLimiter import RateLimiter, _ratelimit_me
 
@@ -12,7 +12,7 @@ class ClientGrants(RateLimiter):
         self.client = client
 
     @_ratelimit_me
-    def get_all(self) -> dict:
+    def get_all(self) -> dict[Any, Any]:
         resp = self.client.get("/api/v2/client-grants")
         if resp.status_code != 200:
             raise Exception(
@@ -20,10 +20,10 @@ class ClientGrants(RateLimiter):
                     resp.status_code, resp.json()
                 )
             )
-        return resp.json()
+        return cast(dict[Any, Any], resp.json())
 
     @_ratelimit_me
-    def create(self, client_id: str, grant_api: str, scope: list) -> None:
+    def create(self, client_id: str, grant_api: str, scope: list[Any]) -> None:
         resp = self.client.post(
             "/api/v2/client-grants",
             data={"client_id": client_id, "audience": grant_api, "scope": scope},

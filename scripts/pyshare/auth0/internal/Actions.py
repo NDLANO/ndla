@@ -1,6 +1,6 @@
 from __future__ import annotations
 import os
-from typing import Any, TYPE_CHECKING
+from typing import Any, TYPE_CHECKING, cast
 
 from .RateLimiter import RateLimiter, _ratelimit_me
 from ..Actions import ActionDetail
@@ -20,7 +20,7 @@ class Actions(RateLimiter):
         return "/api/v2/actions/actions"
 
     @_ratelimit_me
-    def get_actions(self) -> dict:
+    def get_actions(self) -> dict[Any, Any]:
         resp = self.client.get(self.__url())
         if resp.status_code not in range(200, 300):
             raise Exception(
@@ -28,7 +28,7 @@ class Actions(RateLimiter):
                     resp.status_code, resp.json()
                 )
             )
-        return resp.json()
+        return cast(dict[Any, Any], resp.json())
 
     @_ratelimit_me
     def delete(self, action_id: str) -> None:
@@ -41,7 +41,7 @@ class Actions(RateLimiter):
             )
 
     @_ratelimit_me
-    def create(self, action: ActionDetail) -> dict:
+    def create(self, action: ActionDetail) -> dict[Any, Any]:
         resp = self.client.post(
             self.__url(),
             {
@@ -59,10 +59,10 @@ class Actions(RateLimiter):
                     action.name, resp.status_code, resp.json()
                 )
             )
-        return resp.json()
+        return cast(dict[Any, Any], resp.json())
 
     @_ratelimit_me
-    def update(self, action_id: str, action: ActionDetail) -> dict:
+    def update(self, action_id: str, action: ActionDetail) -> dict[Any, Any]:
         resp = self.client.patch(
             self.__url(action_id),
             {
@@ -79,7 +79,7 @@ class Actions(RateLimiter):
                     action_id, resp.status_code, resp.json()
                 )
             )
-        return resp.json()
+        return cast(dict[Any, Any], resp.json())
 
     @_ratelimit_me
     def deploy(self, action_id: str) -> None:
@@ -92,7 +92,9 @@ class Actions(RateLimiter):
             )
 
     @_ratelimit_me
-    def update_trigger_bindings(self, trigger_id: str, bindings: Any) -> dict | None:
+    def update_trigger_bindings(
+        self, trigger_id: str, bindings: Any
+    ) -> dict[Any, Any] | None:
         resp = self.client.patch(
             "/api/v2/actions/triggers/{}/bindings".format(trigger_id),
             {"bindings": bindings},
@@ -109,10 +111,10 @@ class Actions(RateLimiter):
                 )
             )
 
-        return resp.json()
+        return cast(dict[Any, Any], resp.json())
 
     @_ratelimit_me
-    def get_triggers(self) -> dict:
+    def get_triggers(self) -> dict[Any, Any]:
         resp = self.client.get("/api/v2/actions/triggers")
         if resp.status_code not in range(200, 300):
             raise Exception(
@@ -121,4 +123,4 @@ class Actions(RateLimiter):
                 )
             )
 
-        return resp.json()
+        return cast(dict[Any, Any], resp.json())

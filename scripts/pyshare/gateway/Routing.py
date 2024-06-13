@@ -1,3 +1,5 @@
+from typing import Any, cast
+
 from ruamel import yaml
 
 from .gateway_util import create_upstream_host
@@ -74,13 +76,16 @@ class ServiceRouting(object):
 
 
 class Routing(object):
-    endpoints: dict = {}
+    endpoints: dict[Any, Any] = {}
     services: dict[str, Service] = {}
     routes: dict[str, ServiceRouting] = {}
     kill_list = None
 
     def __init__(
-        self, env_name: str, api_gateway: ApiGateway, endpoints: dict | None = None
+        self,
+        env_name: str,
+        api_gateway: ApiGateway,
+        endpoints: dict[Any, Any] | None = None,
     ):
         self.env_name: str = env_name
         self.api_gateway = api_gateway
@@ -207,14 +212,14 @@ class Routing(object):
         consumers = resp.json()["data"]
         for consumer in consumers:
             if consumer["username"] == anonymous_access_consumer_name:
-                return consumer["id"]
+                return cast(str, consumer["id"])
         return None
 
-    def __read_anonymous_access_config(self) -> dict | None:
+    def __read_anonymous_access_config(self) -> dict[Any, Any] | None:
         with open(settings.kong_config_file, "r") as stream:
             yml = yaml.safe_load(stream)
             if yml:
-                return yml.get("anonymous_access", {})
+                return cast(dict[Any, Any], yml.get("anonymous_access", {}))
         return None
 
     def create_service(self, service_name: str) -> None:
@@ -446,14 +451,14 @@ class Routing(object):
             self.api_gateway.delete("/routes/{}".format(route_id))
         self.api_gateway.delete("/services/{}".format(component_key))
 
-    def get_registered_service(self, service_name: str) -> dict | None:
+    def get_registered_service(self, service_name: str) -> dict[Any, Any] | None:
         resp = self.api_gateway.get("/services", {"size": 1000})
         if resp.status_code != 200:
             return None
         services = resp.json()["data"]
         for service in services:
             if service["name"] == service_name:
-                return service
+                return cast(dict[Any, Any], service)
         return None
 
     def services_names_in_environment(self) -> list[str]:

@@ -1,5 +1,6 @@
 # coding=utf-8
 import os
+from typing import cast
 
 from . import ndla_settings as settings
 from .ApiClients.ChartMuseum import ChartMuseum
@@ -31,22 +32,6 @@ class RepolessComponent:
             self.should_build = False
         else:
             self.should_build = True
-
-    @staticmethod
-    def _get_keys(val: dict | list, old: str = "") -> list[str]:
-        keys = []
-        if isinstance(val, dict):
-            for k in val.keys():
-                keys.extend(RepolessComponent._get_keys(val[k], old + "." + str(k)))
-        elif isinstance(val, list):
-            for i, k in enumerate(val):
-                keys.extend(RepolessComponent._get_keys(k, old + "." + str(i)))
-        else:
-            keys.append("{}={}".format(old, str(val)))
-        return keys
-
-    def options_as_keys(self, env: str) -> list:
-        return []
 
 
 def get_repoless_component(name: str) -> RepolessComponent | None:
@@ -164,7 +149,7 @@ class ComponentInfo(object):
 
         latest_chart = ChartMuseum().get_latest_master_chart(self.component_name)
         if latest_chart:
-            return latest_chart["appVersion"]
+            return cast(str, latest_chart["appVersion"])
         return self.__get_latest_ecr_tag()
 
     def __get_latest_ecr_tag(self) -> str:
@@ -173,7 +158,7 @@ class ComponentInfo(object):
         images.sort(key=lambda x: x["imagePushedAt"], reverse=True)
         image = images[0]  # first element should be latest after it was sorted
         tag = image.get("imageTags", ["?"])[0]
-        return tag
+        return cast(str, tag)
 
     def _get_latest_tag_helm(self) -> str:
         releases = Helm(self._environment).list_releases(self.component_name)

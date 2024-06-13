@@ -3,6 +3,8 @@ import json
 import os
 import re
 import sys
+from typing import Any
+
 from botocore.exceptions import ClientError
 
 from .command import Command
@@ -92,7 +94,7 @@ def _get_and_upload_files_from_dir(s3: S3, path: str) -> list[str]:
     return list(set(uploaded_files))
 
 
-def _patch_brightcove(video_id: str, text_tracks: list) -> None:
+def _patch_brightcove(video_id: str, text_tracks: list[Any]) -> None:
     """
     :param video_id: for brightcove video
     :param text_tracks: list of text tracks
@@ -112,7 +114,7 @@ def _create_and_patch_text_tracks(files: list[str]) -> None:
     """
     :param files: list of video text files sorted by ids and language prioritized by global list languages
     """
-    text_tracks: list = []
+    text_tracks: list[Any] = []
     current_id = ""
     for file in files:
         prefix, video_id, srclang, file_ending = re.split("[/.|_]", file)

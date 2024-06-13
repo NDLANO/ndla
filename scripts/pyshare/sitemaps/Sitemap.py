@@ -110,8 +110,8 @@ class Sitemap:
             self.send_to_s3(filename, sitemap_data)
 
     def filter_missing_elements(
-        self, tax_elements: list[dict], subject: str
-    ) -> list[dict]:
+        self, tax_elements: list[dict[Any, Any]], subject: str
+    ) -> list[dict[Any, Any]]:
         def article_id(a: str) -> str:
             return a.replace("urn:article:", "").replace("undefined", "0")
 
@@ -167,7 +167,7 @@ class Sitemap:
         self,
         search_function: Callable[[str, int, int, str], Any],
         search_ids: list[str],
-    ) -> list:
+    ) -> list[Any]:
         results = []
         if len(search_ids) > 0:
             count = len(search_ids)
@@ -181,8 +181,11 @@ class Sitemap:
         return results
 
     def create_taxonomy_tree(
-        self, subject: str, topics: list[dict], resources: list[dict]
-    ) -> dict:
+        self,
+        subject: str,
+        topics: list[dict[Any, Any]],
+        resources: list[dict[Any, Any]],
+    ) -> dict[str, list[dict[Any, Any]]]:
         taxonomy = {}
         root_topics = [topic for topic in topics if topic.get("parent") == subject]
         for topic in root_topics:
@@ -191,7 +194,10 @@ class Sitemap:
         return taxonomy
 
     def add_topics_to_topic(
-        self, parent: dict, topics: list[dict], resources: list[dict]
+        self,
+        parent: dict[Any, Any],
+        topics: list[dict[Any, Any]],
+        resources: list[dict[Any, Any]],
     ) -> None:
         child_topics = [
             topic for topic in topics if topic.get("parent") == parent.get("id")
@@ -206,7 +212,7 @@ class Sitemap:
         for topic in child_topics:
             self.add_topics_to_topic(topic, topics, resources)
 
-    def add_path_to_sitemap(self, root_url: str, tax_element: dict) -> str:
+    def add_path_to_sitemap(self, root_url: str, tax_element: dict[str, Any]) -> str:
         url = ""
         if tax_element.get("metadata", self.__metadata).get("visible"):
             if tax_element.get("path"):

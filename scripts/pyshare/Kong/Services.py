@@ -13,30 +13,30 @@ from ..gateway.model.api_gateway_config_models import (
 )
 
 
-class CustomDumper(yaml.Dumper):
+class CustomDumper(yaml.Dumper):  # type: ignore
     def ignore_aliases(self, data: Any) -> bool:
         return True
 
 
 class ServiceManager:
-    def __init__(self, env: str, uuids: dict, data: KongConfig):
+    def __init__(self, env: str, uuids: dict[str, str], data: KongConfig):
         self.env = env
         self.uuids = uuids
         self.services_data = data
 
-    def _flatten_list_of_lists(self, list_of_lists: list) -> list:
+    def _flatten_list_of_lists(self, list_of_lists: list[list[Any]]) -> list[Any]:
         return [item for sublist in list_of_lists for item in sublist]
 
     def generate_services(self) -> str:
-        all_services: list = []
-        cache_services: list = []
-        cache_long: list = []
+        all_services: list[Any] = []
+        cache_services: list[Any] = []
+        cache_long: list[Any] = []
 
         service_data = self.services_data.services
         route_data = self.services_data.routes
 
-        response_cache_structure: dict | None = None
-        response_cache_long_structure: dict | None = None
+        response_cache_structure: dict[str, Any] | None = None
+        response_cache_long_structure: dict[str, Any] | None = None
 
         for service_name, service_info in service_data.items():
             service = Service(
@@ -92,15 +92,15 @@ class Service:
         info: KongService,
         route: dict[str, KongRoute],
         env: str,
-        uuids: dict,
+        uuids: dict[str, str],
     ):
         self.name: str = name
         self.info: KongService = info
         self.route: KongRoute | None = route.get(name)
         self.env: str = env
-        self.uuids: dict = uuids
+        self.uuids: dict[str, str] = uuids
 
-    def build_response_cache(self, port: int) -> dict:
+    def build_response_cache(self, port: int) -> dict[Any, Any]:
         return {
             "name": self.name,
             "enabled": True,
@@ -130,7 +130,7 @@ class Service:
 
     def _create_service_config(
         self, route: KongRouteConfig, only_route: bool = False, cache: bool = False
-    ) -> dict:
+    ) -> dict[Any, Any]:
         if only_route:
             return self._setup_routes(self.name, route, cache)
         else:
@@ -152,7 +152,7 @@ class Service:
                 service_config["routes"] = [self._setup_routes(self.name, route, cache)]
             return service_config
 
-    def _set_request_transformer(self) -> dict:
+    def _set_request_transformer(self) -> dict[Any, Any]:
         return {
             "config": {
                 "append": {
@@ -165,7 +165,7 @@ class Service:
             "protocols": ["grpc", "grpcs", "http", "https"],
         }
 
-    def _set_correlation_id(self) -> dict:
+    def _set_correlation_id(self) -> dict[Any, Any]:
         return {
             "config": {
                 "echo_downstream": False,
@@ -177,7 +177,7 @@ class Service:
             "protocols": ["grpc", "grpcs", "http", "https"],
         }
 
-    def _set_cors(self) -> dict:
+    def _set_cors(self) -> dict[Any, Any]:
         return {
             "config": {
                 "credentials": True,
@@ -205,7 +205,7 @@ class Service:
             "protocols": ["grpc", "grpcs", "http", "https"],
         }
 
-    def _set_jwt(self) -> dict:
+    def _set_jwt(self) -> dict[Any, Any]:
         return {
             "config": {
                 "anonymous": "anonymous-access",
@@ -232,7 +232,7 @@ class Service:
 
     def _setup_routes(
         self, service_name: str, route: KongRouteConfig, cache: bool
-    ) -> dict:
+    ) -> dict[Any, Any]:
         plugins = [
             self._set_correlation_id(),
             self._set_cors(),
@@ -257,10 +257,10 @@ class Service:
         }
         return route_config
 
-    def generate_service_config(self) -> Tuple[list, list, list]:
-        service: list = []
-        response_cache: list = []
-        response_long: list = []
+    def generate_service_config(self) -> Tuple[list[Any], list[Any], list[Any]]:
+        service: list[Any] = []
+        response_cache: list[Any] = []
+        response_long: list[Any] = []
         if self.route is None:
             raise Exception("Route is not defined for service: " + self.name)
 
@@ -303,7 +303,7 @@ class Service:
                     service.append(self._create_service_config(route_value))
         return service, response_cache, response_long
 
-    def _configure_non_cached_routes(self, service: list) -> list:
+    def _configure_non_cached_routes(self, service: list[Any]) -> list[Any]:
         secured_config, open_config = None, None
         if self.route and self.route.secured:
             secured_config = self._create_service_config(self.route.secured)
@@ -320,7 +320,9 @@ class Service:
             service.append(open_config)
         return service
 
-    def _merge_route_configs(self, secured_config: dict, open_config: dict) -> None:
+    def _merge_route_configs(
+        self, secured_config: dict[Any, Any], open_config: dict[Any, Any]
+    ) -> None:
         secured_config["routes"].append(
             {
                 "hosts": open_config.get("hosts", []),

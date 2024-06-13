@@ -1,4 +1,4 @@
-from typing import Any
+from typing import Any, cast
 from typing_extensions import Self
 
 from requests import Response
@@ -16,7 +16,8 @@ import time
 def _get_auth0_tenant(env: str) -> dict[str, str]:
     with open(auth0_config_file, "r") as f:
         tenants = yaml.safe_load(f)["tenants"]
-    return tenants.get(env) or tenants.get("test")
+    tenant = tenants.get(env) or tenants.get("test")
+    return cast(dict[str, str], tenant)
 
 
 def _get_component_base_url(env: str, component_name: str) -> str:
@@ -113,32 +114,32 @@ class InternApiClientBase(ApiClientWithAuth):
     def post(
         self,
         path: str,
-        data: dict | None = None,
+        data: dict[Any, Any] | None = None,
         timeout: int | float | None = None,
-        params: dict | None = None,
+        params: dict[Any, Any] | None = None,
         files: Any | None = None,
     ) -> Response:
         self.__make_sure_tunnel_started()
         return super(InternApiClientBase, self).post(path, data, timeout, params, files)
 
-    def get(self, path: str, params: dict | None = None) -> Response:
+    def get(self, path: str, params: dict[Any, Any] | None = None) -> Response:
         self.__make_sure_tunnel_started()
         return super(InternApiClientBase, self).get(path, params)
 
-    def patch(self, path: str, data: dict | None) -> Response:
+    def patch(self, path: str, data: dict[Any, Any] | None) -> Response:
         self.__make_sure_tunnel_started()
         return super(InternApiClientBase, self).patch(path, data)
 
-    def delete(self, path: str, data: dict | None = None) -> Response:
+    def delete(self, path: str, data: dict[Any, Any] | None = None) -> Response:
         self.__make_sure_tunnel_started()
         return super(InternApiClientBase, self).delete(path, data)
 
     def put(
         self,
         path: str,
-        data: dict,
+        data: dict[Any, Any],
         timeout: int | float | None = None,
-        params: dict | None = None,
+        params: dict[Any, Any] | None = None,
     ) -> Response:
         self.__make_sure_tunnel_started()
         return super(InternApiClientBase, self).put(path, data, timeout, params)
@@ -158,7 +159,9 @@ class InternApiClientBase(ApiClientWithAuth):
             )
         return res
 
-    def get_single_dump(self, res_id: int, content_type: str | None = None) -> dict:
+    def get_single_dump(
+        self, res_id: int, content_type: str | None = None
+    ) -> dict[Any, Any]:
         ct = content_type or self.default_content_type
         res = self.get(f"/intern/dump/{ct}/{res_id}")
         if res.status_code == 200:
@@ -167,9 +170,11 @@ class InternApiClientBase(ApiClientWithAuth):
             warning_message(
                 f"Failed to fetch {ct} with id '{res_id}', got code: {res.status_code}"
             )
-        return res.json()
+        return cast(dict[Any, Any], res.json())
 
-    def get_entire_dump(self, content_type: str, page_size: int = 1000) -> list | None:
+    def get_entire_dump(
+        self, content_type: str, page_size: int = 1000
+    ) -> list[dict[Any, Any]] | None:
         start_time = time.time()
         initial_response = self.get_dump(0, 0, content_type)
 
@@ -229,12 +234,14 @@ class InternApiClientBase(ApiClientWithAuth):
 
     def get_sorted_dump(
         self, content_type: str | None = None, page_size: int = 1000
-    ) -> list:
+    ) -> list[dict[Any, Any]]:
         ct = content_type or self.default_content_type
         dump = self.get_entire_dump(ct, page_size) or []
         s = sorted(dump, key=lambda x: x.get("id", 0))
         return s
 
-    def post_dump(self, dump: dict, content_type: str | None = None) -> Response:
+    def post_dump(
+        self, dump: dict[Any, Any], content_type: str | None = None
+    ) -> Response:
         ct = content_type or self.default_content_type
         return self.post(f"/intern/dump/{ct}/", data=dump)

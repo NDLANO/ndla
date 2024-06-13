@@ -2,7 +2,7 @@ from __future__ import annotations
 import json
 import os
 import time
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from ruamel import yaml
 
@@ -15,7 +15,7 @@ if TYPE_CHECKING:
 
 
 class ActionDetail:
-    def __init__(self, action: dict, file: str, env: str):
+    def __init__(self, action: dict[str, Any], file: str, env: str):
         config_directory = os.path.dirname(file)
         script_path = os.path.join(config_directory, action["script_path"])
 
@@ -23,7 +23,9 @@ class ActionDetail:
         self.name = action.get("name")
         self.runtime = action.get("runtime")
         self.dependencies = action.get("dependencies", [])
-        self.supported_triggers: list = action.get("supported_triggers", [])
+        self.supported_triggers: list[dict[str, str]] = action.get(
+            "supported_triggers", []
+        )
         self.secrets = action.get("secrets", [])
         self.script_override_roles = action.get("script_override_roles", False)
 
@@ -51,9 +53,9 @@ class ActionDetail:
 
 class Actions:
     action_specs: list[ActionDetail] = []
-    registered_actions: dict = {}
-    kill_list: list = []
-    keep_list: list = []
+    registered_actions: dict[Any, Any] = {}
+    kill_list: list[Any] = []
+    keep_list: list[Any] = []
 
     def __init__(self, env: str, auth0: Auth0):
         self.env = env
@@ -74,8 +76,8 @@ class Actions:
         self.__initialize_actions(self.action_specs, dry_run)
 
     def get_actions_to_delete(
-        self, registered_actions: list, action_specs: list
-    ) -> list:
+        self, registered_actions: list[Any], action_specs: list[Any]
+    ) -> list[Any]:
         action_spec_names = [action.name for action in action_specs]
         return [
             action
@@ -83,7 +85,9 @@ class Actions:
             if action.get("name") not in action_spec_names
         ]
 
-    def get_actions_to_keep(self, registered_actions: list, action_specs: list) -> list:
+    def get_actions_to_keep(
+        self, registered_actions: list[Any], action_specs: list[Any]
+    ) -> list[Any]:
         action_spec_names = [action.name for action in action_specs]
         registered_actions_names = [
             action["name"]
@@ -135,7 +139,7 @@ class Actions:
                 self.kill_list.append(auth0_action)
 
     def __delete_actions_not_in_config(
-        self, actions_to_delete: list, dry_run: bool
+        self, actions_to_delete: list[dict[Any, Any]], dry_run: bool
     ) -> None:
         if dry_run:
             info_message(
@@ -156,7 +160,7 @@ class Actions:
 
     def create_or_update_actions(
         self, action_specs: list[ActionDetail], dry_run: bool
-    ) -> list:
+    ) -> list[Any]:
         if dry_run:
             info_message("--- Dry run, creating or updating actions ---")
             return []
@@ -184,8 +188,8 @@ class Actions:
 
     def convert_action_spec_to_auth0_trigger_binding_template(
         self, action_specs: list[ActionDetail]
-    ) -> dict[str, list]:
-        bindings: dict[str, list] = {}
+    ) -> dict[str, list[Any]]:
+        bindings: dict[str, list[Any]] = {}
         if action_specs:
             for action_spec in action_specs:
                 action = {
@@ -223,7 +227,7 @@ class Actions:
                 if payload is not None:
                     self.auth0.actions.update_trigger_bindings(trigger_id, payload)
 
-    def deploy_actions(self, action_ids: list, dry_run: bool) -> None:
+    def deploy_actions(self, action_ids: list[str], dry_run: bool) -> None:
         if dry_run:
             info_message("--- Dry run, deploying actions ---")
         else:
@@ -289,8 +293,8 @@ class Actions:
                 )
 
     def __get_user_roles_with_permissions(
-        self, spec_roles: list, auth0_roles: list
-    ) -> list:
+        self, spec_roles: list[Any], auth0_roles: list[Any]
+    ) -> list[Any]:
         role_list = []
         for role in spec_roles:
             _role = next(filter(lambda r: r["name"] == role.name, auth0_roles), None)

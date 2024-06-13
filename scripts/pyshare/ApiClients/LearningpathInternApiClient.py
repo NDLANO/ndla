@@ -1,3 +1,5 @@
+from typing import Any, cast
+
 from requests import Response
 
 from .ApiClientBase import InternApiClientBase, ApiClientBase
@@ -35,19 +37,19 @@ class LearningpathInternApiClient(InternApiClientBase):
     def get_new_id_from_old(self, old_id: int) -> Response:
         return self.get("/intern/id/{}".format(old_id))
 
-    def import_learningpath(self, node_id: int, import_id: str) -> dict:
+    def import_learningpath(self, node_id: int, import_id: str) -> dict[Any, Any]:
         response = self.post(
             "/intern/import/{}".format(node_id), params={"importId": import_id}
         )
         if response.status_code == 200:
-            return response.json()
+            return cast(dict[Any, Any], response.json())
         raise Exception(
             "Failed to import node {}: HTTP status code={}, message from server={}".format(
                 node_id, response.status_code, response.text
             )
         )
 
-    def get_languages(self, id: int) -> dict:
+    def get_languages(self, id: int) -> dict[Any, Any]:
         c = self.get(
             "/learningpath-api/v2/learningpaths/{}".format(id), params={"language": "*"}
         )

@@ -2,7 +2,7 @@
 # coding:utf-8
 import argparse
 import os
-from typing import Optional, List, Dict
+from typing import Optional, List, Dict, TypedDict
 
 import subprocess
 import requests
@@ -232,10 +232,22 @@ def _deploy_to_local(component_info: ComponentInfo) -> None:
         milestone_message("Successfully deployed {}".format(component_info))
 
 
+AttachmentDict = TypedDict(
+    "AttachmentDict",
+    {
+        "title": str,
+        "title_link": str,
+        "color": str,
+        "ts": struct_time,
+        "text": str,
+    },
+)
+
+
 def send_ndla_slack_message(component_info: ComponentInfo) -> None:
     def create_attachment(
         clr: str, timestamp: struct_time, title: str, text: str, link: str
-    ) -> dict:
+    ) -> AttachmentDict:
         return {
             "title": title,
             "title_link": link,

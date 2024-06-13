@@ -1,4 +1,4 @@
-from typing import cast
+from typing import cast, Any
 
 import tabulate
 from termcolor import colored
@@ -23,7 +23,9 @@ class MigrateDeployments(Command):
         self.to_env = self.args.to_environment
 
     def generate_version_table(
-        self, from_deployments: dict, to_deployments: dict
+        self,
+        from_deployments: dict[str, dict[Any, Any]],
+        to_deployments: dict[str, dict[Any, Any]],
     ) -> str:
         unavailable = {
             k: v for k, v in to_deployments.items() if k not in from_deployments
@@ -49,7 +51,7 @@ class MigrateDeployments(Command):
                     existing_version + " ({})".format(existing_chart), attrs=["dark"]
                 )
 
-            new_version = deployment.get("app_version")
+            new_version = deployment.get("app_version", "n/a")
             new_chart = deployment.get("chart", "").split("-")[-1]
 
             if new_version == existing_version and new_chart == existing_chart:
@@ -66,7 +68,7 @@ class MigrateDeployments(Command):
         for name, deployment in unavailable.items():
             row = [
                 name,
-                deployment.get("app_version"),
+                deployment.get("app_version", "n/a"),
                 "->",
                 "MISSING (Skipping deployment)",
             ]

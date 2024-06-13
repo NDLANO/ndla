@@ -1,4 +1,5 @@
 import argparse
+from typing import Any, cast
 
 from ..command import Command
 from .. import ndla_settings as settings
@@ -61,21 +62,21 @@ class MigrateS3Command(Command):
         )
 
     @staticmethod
-    def get_all_buckets() -> list | dict:
-        def __get_buckets_from_temp_cache() -> dict | None:
+    def get_all_buckets() -> list[Any] | dict[Any, Any]:
+        def __get_buckets_from_temp_cache() -> dict[Any, Any] | None:
             try:
                 with open(_s3_temp_file, "r") as tf:
                     cached = json.load(tf)
                     if time.time() - cached.get("updated", 0) > 300:
                         return None
-                    return cached
+                    return cast(dict[Any, Any], cached)
             except FileNotFoundError:
                 return None
 
         s3_buckets = __get_buckets_from_temp_cache()
 
         if s3_buckets:
-            return s3_buckets["buckets"]
+            return cast(list[Any] | dict[Any, Any], s3_buckets["buckets"])
         else:
             buckets = []
             for account_env in settings.aws_accounts:

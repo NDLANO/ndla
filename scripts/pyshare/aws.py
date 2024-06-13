@@ -12,7 +12,7 @@ from argparse import RawTextHelpFormatter
 from glob import glob
 from shutil import make_archive, which
 from subprocess import call
-from typing import Tuple
+from typing import Tuple, Any
 from argparse import Namespace, ArgumentParser
 
 import tabulate
@@ -75,8 +75,11 @@ def _call_terraform_on_env(
     env_name: str,
     skip_terraform: bool = False,
     only_terraform: bool = False,
-    tfenvs: list = [],
+    tfenvs: list[str] | None = None,
 ) -> None:
+    if tfenvs is None:
+        tfenvs = []
+
     if not environment_is_correctly_set_up():
         error_message("Environment is not correctly set up. Bailing out")
         return
@@ -240,7 +243,9 @@ def __check_linkerd_installation(env: str) -> bool:
     return False
 
 
-def _prepare_database(env_name__db_name__db_details: Tuple[str, str, dict]) -> None:
+def _prepare_database(
+    env_name__db_name__db_details: Tuple[str, str, dict[str, Any]],
+) -> None:
     env_name, db_name, db_details = env_name__db_name__db_details
 
     user_password = db_details["user_password"]
@@ -265,7 +270,7 @@ def _prepare_database(env_name__db_name__db_details: Tuple[str, str, dict]) -> N
         milestone_message("Database initialized or updated for {}".format(db_name))
 
 
-def _prepare_databases(env_name: str) -> filter:
+def _prepare_databases(env_name: str) -> list[tuple[Any, ...]]:
     info_message("Preparing databases", bold=True)
     databases = TerraformOutput(env_name).databases()
 
@@ -273,7 +278,7 @@ def _prepare_databases(env_name: str) -> filter:
     with multiprocessing.dummy.Pool(len(databases)) as p:
         db_properties = p.map(_prepare_database, dbs_with_env)
 
-    return filter(lambda x: x is not None, db_properties)
+    return list(filter(lambda x: x is not None, db_properties))
 
 
 def _get_component_secrets(env_name: str) -> dict[str, Tuple[str, str]]:

@@ -1,4 +1,5 @@
 import json
+from typing import Any, cast
 
 from .ndla_boto3 import AWSClient
 from .ndla_settings import aws_accounts
@@ -11,7 +12,7 @@ class ECR(object):
         self.env_name: str = env_name
         self.region = "eu-central-1"
 
-    def get_repositories(self) -> list:
+    def get_repositories(self) -> list[dict[str, Any]]:
         with AWSClient(self.env_name, self.region) as client:
             paginator = client.ecr.get_paginator("describe_repositories")
             repos = []
@@ -19,7 +20,7 @@ class ECR(object):
                 repos.extend(page["repositories"])
             return repos
 
-    def get_images(self, repo: str) -> list:
+    def get_images(self, repo: str) -> list[dict[str, Any]]:
         with AWSClient(self.env_name, self.region) as client:
             image_details = []
             paginator = client.ecr.get_paginator("describe_images")
@@ -27,7 +28,7 @@ class ECR(object):
                 image_details.extend(page["imageDetails"])
             return image_details
 
-    def create_repository(self, name: str) -> dict:
+    def create_repository(self, name: str) -> dict[Any, Any]:
         policy_document = {
             "Version": "2008-10-17",
             "Statement": [
@@ -56,12 +57,13 @@ class ECR(object):
             client.ecr.set_repository_policy(
                 repositoryName=name, policyText=json.dumps(policy_document)
             )
-            return repo
+            return cast(dict[Any, Any], repo)
 
-    def get_login_token(self) -> dict:
+    def get_login_token(self) -> dict[Any, Any]:
         with AWSClient(self.env_name, self.region) as client:
             account_id = aws_accounts[self.env_name]
             registry_ids = [str(account_id)]
-            return client.ecr.get_authorization_token(registryIds=registry_ids)[
+            token = client.ecr.get_authorization_token(registryIds=registry_ids)[
                 "authorizationData"
             ][0]
+            return cast(dict[Any, Any], token)

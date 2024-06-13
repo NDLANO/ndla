@@ -162,7 +162,9 @@ def db_schema_unlock(
 
 
 def _get_component_db_secrets(environment: str, component: str) -> DBSecret | None:
-    master_secrets = cast(dict, TerraformOutput(environment).databases().get(component))
+    master_secrets = cast(
+        dict[Any, Any], TerraformOutput(environment).databases().get(component)
+    )
     api_secrets = K8sSecrets(environment).get(f"{component}-database").get("data", {})
 
     try:

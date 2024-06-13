@@ -1,7 +1,7 @@
 import json
 import time
 import io
-from typing import Any
+from typing import Any, cast
 
 from typing_extensions import Self
 
@@ -27,7 +27,10 @@ class S3(object):
     bucket_name = None
 
     def __init__(
-        self, bucket_name: str, env_name: str, aws_credentials: dict | None = None
+        self,
+        bucket_name: str,
+        env_name: str,
+        aws_credentials: dict[str, str] | None = None,
     ):
         self.env_name = env_name
         self.bucket_name = bucket_name
@@ -36,7 +39,7 @@ class S3(object):
     def upload_as_json(
         self,
         remote_file_name: str,
-        json_document: dict,
+        json_document: dict[Any, Any],
         keep_existing_values: bool = True,
     ) -> None:
         bucket = self.bucket_name
@@ -56,24 +59,28 @@ class S3(object):
 
     @staticmethod
     def _merge_with_existing_document(
-        existing_json_document: dict, new_json_document: dict
-    ) -> dict:
+        existing_json_document: dict[Any, Any], new_json_document: dict[Any, Any]
+    ) -> dict[Any, Any]:
         return dict(
             list(existing_json_document.items()) + list(new_json_document.items())
         )
 
-    def download_as_json(self, file_name: str) -> dict:
+    def download_as_json(self, file_name: str) -> dict[Any, Any]:
         bucket = self.bucket_name
         with AWSClient(self.env_name) as client:
             s3_response_object = client.s3.get_object(Bucket=bucket, Key=file_name)
             try:
-                return json.loads(s3_response_object["Body"].read())
+                return cast(
+                    dict[Any, Any], json.loads(s3_response_object["Body"].read())
+                )
             except Exception:
                 return {}
 
     def file_exists(self, key: str) -> bool:
         def get_code(response: Any) -> int | None:
-            return response.get("ResponseMetadata", {}).get("HTTPStatusCode")
+            return cast(
+                int | None, response.get("ResponseMetadata", {}).get("HTTPStatusCode")
+            )
 
         try:
             resp = self.get_object_meta(key)
@@ -84,11 +91,16 @@ class S3(object):
                 return False
             raise err
 
-    def get_object_meta(self, key: str) -> dict:
-        return self.aws_client.s3.head_object(Bucket=self.bucket_name, Key=key)
+    def get_object_meta(self, key: str) -> dict[Any, Any]:
+        return cast(
+            dict[Any, Any],
+            self.aws_client.s3.head_object(Bucket=self.bucket_name, Key=key),
+        )
 
-    def list_objects(self, prefix: str = "") -> list:
-        def s3_objects_sort_by_date(lst: list, newest_first: bool = True) -> list:
+    def list_objects(self, prefix: str = "") -> list[Any]:
+        def s3_objects_sort_by_date(
+            lst: list[Any], newest_first: bool = True
+        ) -> list[Any]:
             return sorted(
                 lst,
                 key=lambda x: time.mktime(x["LastModified"].timetuple()),

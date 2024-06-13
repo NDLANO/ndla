@@ -1,12 +1,14 @@
+from typing import Any
+
 import ruamel.yaml as yaml
 from ..gateway.model.api_gateway_config_models import KongConfig, KongRouteConfig
 
 
 class PluginManager:
-    def __init__(self, env: str, uuids: dict, data: KongConfig):
+    def __init__(self, env: str, uuids: dict[str, str], data: KongConfig):
         self.env: str = env
         self.plugins_data: KongConfig = data
-        self.uuids: dict = uuids
+        self.uuids: dict[str, str] = uuids
 
     def generate_plugins(self) -> str:
         all_plugins = []
@@ -32,18 +34,18 @@ class PluginManager:
 
 
 class Plugin:
-    def __init__(self, name: str, info: KongRouteConfig, uuids: dict):
+    def __init__(self, name: str, info: KongRouteConfig, uuids: dict[str, str]):
         self.name: str = name
         self.info: KongRouteConfig = info
-        self.uuids: dict = uuids
+        self.uuids: dict[str, str] = uuids
         self.response_cache = self.info.response_caching
 
-    def _generate_plugin_config(self) -> dict | None:
+    def _generate_plugin_config(self) -> dict[Any, Any] | None:
         if self.info.response_caching or self.info.response_caching == "long":
             return self._generate_request_transformer(self.info)
         return None
 
-    def _generate_request_transformer(self, data: KongRouteConfig) -> dict:
+    def _generate_request_transformer(self, data: KongRouteConfig) -> dict[Any, Any]:
         upstream_url = "upstream-url:" + self._get_upstream_url()
         return {
             "consumer": "anonymous-access",

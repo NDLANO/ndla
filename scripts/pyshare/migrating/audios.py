@@ -1,9 +1,8 @@
 import argparse
-from typing import cast
-
-from ..ApiClients.ApiClientBase import InternApiClientBase
+from typing import cast, Any
 
 from .migrate_base import MigrateContentBase, get_extension
+from ..ApiClients.ApiClientBase import InternApiClientBase
 from ..ApiClients.AudioApiInternClient import AudioApiInternClient
 from ..ndla_utils import error_message
 from ..s3 import S3
@@ -35,10 +34,10 @@ class MigrateAudios(MigrateContentBase):
     def import_single_dump(
         self,
         api_cli: InternApiClientBase,
-        dump: dict,
-        from_aws_credentials: dict,
-        to_aws_credentials: dict,
-    ) -> dict:
+        dump: dict[Any, Any],
+        from_aws_credentials: dict[str, str],
+        to_aws_credentials: dict[str, str],
+    ) -> dict[Any, Any]:
         old_id = int(dump["id"])
 
         try:

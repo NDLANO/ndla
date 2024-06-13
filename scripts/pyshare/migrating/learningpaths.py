@@ -1,5 +1,6 @@
 import argparse
 import json
+from typing import Any
 
 from .migrate_base import MigrateContentBase
 from ..ApiClients.ApiClientBase import InternApiClientBase
@@ -8,8 +9,8 @@ from ..ndla_utils import warning_message, error_message
 
 
 class MigrateLearningpaths(MigrateContentBase):
-    image_mapping: dict = {}
-    article_mapping: dict = {}
+    image_mapping: dict[Any, Any] = {}
+    article_mapping: dict[Any, Any] = {}
 
     def __init__(self, args: argparse.Namespace):
         super().__init__(args)
@@ -37,7 +38,9 @@ class MigrateLearningpaths(MigrateContentBase):
 
         super().start()
 
-    def convert_cover_photo(self, dump: dict) -> tuple[dict | None, dict | None]:
+    def convert_cover_photo(
+        self, dump: dict[Any, Any]
+    ) -> tuple[dict[Any, Any] | None, dict[Any, Any] | None]:
         old_dump_id = dump.get("id")
         existing_cover_id = dump.get("coverPhotoId")
 
@@ -56,7 +59,9 @@ class MigrateLearningpaths(MigrateContentBase):
         else:
             return dump, None
 
-    def convert_learningstep_articles(self, dump: dict) -> tuple[dict, dict | None]:
+    def convert_learningstep_articles(
+        self, dump: dict[Any, Any]
+    ) -> tuple[dict[Any, Any], dict[Any, Any] | None]:
         for step in dump.get("learningsteps", []):
             for embed in step.get("embedUrl", []):
                 original_url = embed.get("url")
@@ -90,10 +95,10 @@ class MigrateLearningpaths(MigrateContentBase):
     def import_single_dump(
         self,
         api_cli: InternApiClientBase,
-        dump: dict,
-        from_aws_credentials: dict,
-        to_aws_credentials: dict,
-    ) -> dict:
+        dump: dict[Any, Any],
+        from_aws_credentials: dict[str, str],
+        to_aws_credentials: dict[str, str],
+    ) -> dict[Any, Any]:
         old_id = int(dump["id"])
 
         try:

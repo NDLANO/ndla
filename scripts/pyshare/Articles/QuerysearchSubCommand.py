@@ -5,7 +5,7 @@ from argparse import ArgumentParser, Namespace
 from datetime import datetime
 
 from itertools import groupby
-from typing import Callable
+from typing import Callable, Any, cast
 
 from bs4 import BeautifulSoup, ResultSet, Tag
 from pathlib import Path
@@ -16,7 +16,7 @@ from ..ApiClients import ArticleApiInternClient, DraftApiInternClient
 from ..ndla_settings import ndla_frontend_host, ndla_deploy_path
 
 
-def transform_dict(d: dict, key: str) -> list[dict]:
+def transform_dict(d: dict[Any, Any], key: str) -> list[dict[Any, Any]]:
     """
     input = {"key": [1, 2], "url": "https://url.no"}
     transform_dict(input, "key") -> [{"key": 1, "url": "https://url.no"}, {"key": 2, "url": "https://url.no"}]
@@ -55,7 +55,9 @@ class QuerysearchSubCommand(Command):
         self.type = "draft" if args.drafts else "article"
         self.verbose = args.verbose
 
-    def _get_embeds(self, article: dict, embeds: list, attribute: str) -> dict | None:
+    def _get_embeds(
+        self, article: dict[Any, Any], embeds: list[Any], attribute: str
+    ) -> dict[Any, Any] | None:
         def not_empty(x: str | None) -> bool:
             return x not in [None, ""]
 
@@ -91,9 +93,9 @@ class QuerysearchSubCommand(Command):
     def query_search_articles_range(
         self,
         query_string: str,
-        articles: list[dict],
-        callback: Callable[[dict, ResultSet[Tag]], None] | None,
-    ) -> list[tuple[ResultSet[Tag], dict]]:
+        articles: list[dict[Any, Any]],
+        callback: Callable[[dict[Any, Any], ResultSet[Tag]], None] | None,
+    ) -> list[tuple[ResultSet[Tag], dict[Any, Any]]]:
         query_results = []
         for article in articles or []:
             res, article = self.query_search_article(query_string, article)
@@ -104,8 +106,8 @@ class QuerysearchSubCommand(Command):
         return query_results
 
     def query_search_article(
-        self, query_string: str, article: dict
-    ) -> tuple[ResultSet[Tag], dict]:
+        self, query_string: str, article: dict[Any, Any]
+    ) -> tuple[ResultSet[Tag], dict[Any, Any]]:
         contents = [content["content"] for content in article["content"]]
         visual_element = [
             content.get("resource", "") for content in article.get("visualElement", [])
@@ -113,7 +115,7 @@ class QuerysearchSubCommand(Command):
         res = _query_string_content("".join(contents + visual_element), query_string)
         return res, article
 
-    def _get_cached_dump(self) -> list[dict]:
+    def _get_cached_dump(self) -> list[dict[Any, Any]]:
         dump_filename = f"dump_cache_{self.env}_{self.type}.json"
         tmp_dir = os.path.join(ndla_deploy_path, ".tmp")
         Path(tmp_dir).mkdir(exist_ok=True)
@@ -127,7 +129,7 @@ class QuerysearchSubCommand(Command):
                     f"Article dump cache from {dump_date}, run with --refetch/-r to refetch the dump...",
                     bold=True,
                 )
-                return dump["dump"]
+                return cast(list[dict[Any, Any]], dump["dump"])
 
         cli = (
             DraftApiInternClient(self.env)
@@ -146,12 +148,12 @@ class QuerysearchSubCommand(Command):
                 },
                 df,
             )
-        return dump
+        return cast(list[dict[Any, Any]], dump)
 
     def _querysearch(
         self,
         query_string: str,
-        callback: Callable[[dict, ResultSet[Tag]], None] | None = None,
-    ) -> list[tuple[ResultSet[Tag], dict]]:
+        callback: Callable[[dict[Any, Any], ResultSet[Tag]], None] | None = None,
+    ) -> list[tuple[ResultSet[Tag], dict[Any, Any]]]:
         dump = self._get_cached_dump()
         return self.query_search_articles_range(query_string, dump, callback)

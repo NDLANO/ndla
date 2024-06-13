@@ -43,11 +43,11 @@ from .componentinfo import (
 from .ecr import ECR
 from .helm import Helm
 from .helm import get_all_charts_for_component, get_branch_from_chart
-from typing import Tuple
+from typing import Tuple, Any, cast
 
 
 def _verify_clean_git_repo(component_dir: str) -> None:
-    repo = git.Repo(component_dir)
+    repo = git.Repo(component_dir)  # type: ignore
     diff = repo.index.diff(None) + repo.index.diff("HEAD")
     if len(diff) > 0:
         raise RuntimeError(
@@ -164,7 +164,7 @@ def _push_image(image_name: str, tag: str) -> None:
 
     print("pushing,", repo_url)
 
-    progress_bars: dict[str, tqdm] = {}
+    progress_bars: dict[str, tqdm[Any]] = {}
     previous_uploaded: dict[str, int] = {}
 
     for lines in cli.images.push(repo_url, auth_config=auth_config, stream=True):
@@ -187,7 +187,7 @@ def _push_image(image_name: str, tag: str) -> None:
                     progress_bars[uid].close()
                     del progress_bars[uid]
 
-                progress_detail: dict = x.get("progressDetail", {})
+                progress_detail: dict[Any, Any] = x.get("progressDetail", {})
 
                 if progress_detail.get("total"):
                     progress_bars[uid].total = progress_detail.get("total")
@@ -247,7 +247,7 @@ def _build_and_push_docker_image(
     return True
 
 
-def _load_yaml_file(filename: str) -> Tuple[dict, list[str]]:
+def _load_yaml_file(filename: str) -> Tuple[dict[Any, Any], list[str]]:
     with open(filename, "r") as f:
         yaml_content = yaml.safe_load(f)
         f.seek(0)
@@ -255,7 +255,7 @@ def _load_yaml_file(filename: str) -> Tuple[dict, list[str]]:
         return yaml_content, file_content
 
 
-def _write_yaml_file(filename: str, content: dict) -> list[str]:
+def _write_yaml_file(filename: str, content: dict[Any, Any]) -> list[str]:
     with open(filename, "w+") as f:
         yaml.round_trip_dump(content, f, default_flow_style=False)
         f.seek(0)
@@ -355,7 +355,7 @@ def _prepare_and_push_helm_chart(
 
 def __get_release_info(component_dir: str) -> Tuple[str, str]:
     """Gets release commit, and the branch we're releasing from. Also handles branch name if on travis."""
-    repo = git.Repo(component_dir)
+    repo = git.Repo(component_dir)  # type: ignore
     full_release_hash = repo.head.commit.hexsha
     release_name = repo.git.rev_parse(full_release_hash, short=7)
     try:
@@ -399,7 +399,7 @@ def _release(component_name: str, update_chart: bool) -> None:
     milestone_message("Component released")
 
 
-def _get_releases(component: str) -> list:
+def _get_releases(component: str) -> list[dict[Any, Any]]:
     ecr = ECR()
     images = ecr.get_images("ndla/{}".format(component))
     images.sort(key=lambda x: x["imagePushedAt"], reverse=False)
@@ -412,7 +412,7 @@ def _get_repo_uri(component: str) -> str:
         lambda repo: repo["repositoryName"] == component_with_prefix,
         ECR().get_repositories(),
     )
-    return next(map(lambda x: x["repositoryUri"], repo))
+    return cast(str, next(map(lambda x: x["repositoryUri"], repo)))
 
 
 def _list_releases(component: str) -> None:

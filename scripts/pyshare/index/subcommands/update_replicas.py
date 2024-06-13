@@ -1,6 +1,7 @@
 import argparse
 import re
 from socket import socket
+from typing import cast
 
 from ..elasticsearch_client import Elasticsearch
 from ...forward import forward_to_elasticsearch
@@ -25,7 +26,7 @@ class FakeEsTunnel:
 def find_free_port() -> int:
     with socket() as s:
         s.bind(("", 0))
-        return s.getsockname()[1]
+        return cast(int, s.getsockname()[1])
 
 
 class UpdateReplicas(Command):
@@ -55,13 +56,13 @@ class UpdateReplicas(Command):
     def help() -> str:
         return "Update replicas for the indexes of a given component"
 
-    def fetch_indicies(self, es_client: Elasticsearch) -> list:
+    def fetch_indicies(self, es_client: Elasticsearch) -> list[dict[str, str]]:
         indicies_res = es_client.list_indices()
         if indicies_res.status_code != 200:
             fail_with_message(
                 f"Could not get indices... Failed with code '{indicies_res.status_code}' and body '{indicies_res.text}'"
             )
-        return indicies_res.json()
+        return cast(list[dict[str, str]], indicies_res.json())
 
     def update_settings(
         self, num_replicas: int, index_regex: str, es_client: Elasticsearch

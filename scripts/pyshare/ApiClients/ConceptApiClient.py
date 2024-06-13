@@ -1,3 +1,5 @@
+from typing import Any
+
 from requests import Response
 
 from .ApiClientBase import InternApiClientBase, ApiClientBase
@@ -17,10 +19,10 @@ class ConceptInternClient(InternApiClientBase):
 
 
 class ConceptApiClient(ApiClientBase):
-    def create_concept(self, concept: dict) -> Response:
+    def create_concept(self, concept: dict[Any, Any]) -> Response:
         return self.post("/concept-api/v1/drafts/", data=concept)
 
-    def update_concept(self, concept_id: int, concept: dict) -> Response:
+    def update_concept(self, concept_id: int, concept: dict[Any, Any]) -> Response:
         return self.patch(f"/concept-api/v1/drafts/{concept_id}", data=concept)
 
     def update_status(self, concept_id: int, status: str) -> Response:

@@ -1,6 +1,6 @@
 from __future__ import annotations
 import os
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast, Any
 
 from .RateLimiter import RateLimiter, _ratelimit_me
 
@@ -24,7 +24,7 @@ class Users(RateLimiter):
         include_totals: bool = False,
         page: int = 0,
         page_size: int = 50,
-    ) -> dict:
+    ) -> dict[Any, Any]:
         search_params = {
             "q": query,
             "search_engine": "v3",
@@ -39,10 +39,10 @@ class Users(RateLimiter):
                     resp.status_code, resp.json()
                 )
             )
-        return resp.json()
+        return cast(dict[Any, Any], resp.json())
 
     @_ratelimit_me
-    def get_user_by_email(self, search_params: dict) -> dict:
+    def get_user_by_email(self, search_params: dict[Any, Any]) -> dict[Any, Any]:
         search_params_dict = {
             "fields": search_params.get("fields"),
             "include_fields": search_params.get("include_fields"),
@@ -55,10 +55,10 @@ class Users(RateLimiter):
                     resp.status_code, resp.json()
                 )
             )
-        return resp.json()
+        return cast(dict[Any, Any], resp.json())
 
     @_ratelimit_me
-    def update(self, user_id: str, user_data: dict) -> dict:
+    def update(self, user_id: str, user_data: dict[Any, Any]) -> dict[Any, Any]:
         resp = self.client.patch(
             self.__url(user_id), {"app_metadata": user_data["app_metadata"]}
         )
@@ -68,10 +68,10 @@ class Users(RateLimiter):
                     resp.status_code, resp.json()
                 )
             )
-        return resp.json()
+        return cast(dict[Any, Any], resp.json())
 
     @_ratelimit_me
-    def remove_roles_from_user(self, user_id: str, roles: list) -> None:
+    def remove_roles_from_user(self, user_id: str, roles: list[Any]) -> None:
         resp = self.client.delete(
             self.__url(os.path.join(user_id, "roles")), {"roles": roles}
         )

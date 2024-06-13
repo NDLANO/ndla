@@ -1,16 +1,18 @@
 import argparse
 import math
+from typing import cast, Any
+
 from ruamel import yaml
 
+from ..auth0.Auth0 import Auth0
 from ..command import Command
 from ..ndla_settings import auth0_config_file
 from ..ndla_utils import info_message
-from ..auth0.Auth0 import Auth0
 
 
-def get_all_tenants() -> dict:
+def get_all_tenants() -> dict[str, dict[str, str]]:
     with open(auth0_config_file, "r") as f:
-        return yaml.safe_load(f)["tenants"]
+        return cast(dict[str, dict[str, str]], yaml.safe_load(f)["tenants"])
 
 
 def get_client_from_env(env: str) -> Auth0:
@@ -46,10 +48,10 @@ class MigrateAppMetadata(Command):
                 data = self.new_metadata()
                 self.cli.users.update(user_id, data)
 
-    def new_metadata(self) -> dict:
+    def new_metadata(self) -> dict[Any, Any]:
         return {"app_metadata": {"isOrWasEdUser": True}}
 
-    def get_all_users(self) -> list:
+    def get_all_users(self) -> list[Any]:
         query = 'app_metadata.permissions:"drafts:write" or app_metadata.roles:"drafts:write"'
         first_page = self.cli.users.search_users(query, include_totals=True, page=0)
         total_count, length = first_page["total"], first_page["length"]
@@ -59,7 +61,7 @@ class MigrateAppMetadata(Command):
             results = self.cli.users.search_users(query, include_totals=True, page=p)
             u = results["users"]
             users.extend(u)
-        return users
+        return cast(list[Any], users)
 
     @staticmethod
     def help() -> str:

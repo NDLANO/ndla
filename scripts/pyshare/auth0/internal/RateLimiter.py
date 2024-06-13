@@ -1,6 +1,6 @@
 from typing import Any
 
-from ratelimit import sleep_and_retry  # type: ignore[import]
+from ratelimit import sleep_and_retry  # type: ignore[import-untyped]
 
 
 class RateLimiter:

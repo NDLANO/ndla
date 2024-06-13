@@ -1,5 +1,7 @@
 import argparse
 import math
+from typing import cast, Any
+
 from ruamel import yaml
 
 from ..command import Command
@@ -8,9 +10,9 @@ from ..ndla_utils import info_message, warning_message, error_message
 from ..auth0.Auth0 import Auth0
 
 
-def get_all_tenants() -> dict:
+def get_all_tenants() -> dict[str, dict[str, str]]:
     with open(auth0_config_file, "r") as f:
-        return yaml.safe_load(f)["tenants"]
+        return cast(dict[str, dict[str, str]], yaml.safe_load(f)["tenants"])
 
 
 def get_client_from_env(env: str) -> Auth0:
@@ -53,7 +55,7 @@ class MigrateUsers(Command):
                 if not self.dry_run:
                     self.upload_cli.users.update(user_id, user_data)
 
-    def get_all_users(self) -> list:
+    def get_all_users(self) -> list[Any]:
         query = 'app_metadata.permissions:"drafts:write"'
         first_page = self.dump_cli.users.search_users(
             query, include_totals=True, page=0
@@ -67,7 +69,7 @@ class MigrateUsers(Command):
             )
             u = results["users"]
             users.extend(u)
-        return users
+        return cast(list[Any], users)
 
     @staticmethod
     def help() -> str:

@@ -1,6 +1,6 @@
 import argparse
 import json
-from typing import Tuple, cast
+from typing import Tuple, cast, Any
 
 from ..ApiClients.ApiClientBase import InternApiClientBase
 from .migrate_base import MigrateContentBase
@@ -10,9 +10,9 @@ from bs4 import BeautifulSoup, Tag
 
 
 class MigrateArticles(MigrateContentBase):
-    audio_mapping: dict = {}
-    concept_mapping: dict = {}
-    image_mapping: dict = {}
+    audio_mapping: dict[Any, Any] = {}
+    concept_mapping: dict[Any, Any] = {}
+    image_mapping: dict[Any, Any] = {}
 
     def __init__(self, args: argparse.Namespace):
         super().__init__(args)
@@ -44,7 +44,9 @@ class MigrateArticles(MigrateContentBase):
 
         super().start()
 
-    def convert_embeds(self, dump: dict) -> Tuple[dict | None, dict | None]:
+    def convert_embeds(
+        self, dump: dict[Any, Any]
+    ) -> Tuple[dict[str, Any] | None, dict[str, Any] | None]:
         contents = dump.get("content", [])
         visual_elements = dump.get("visualElement", [])
 
@@ -71,8 +73,8 @@ class MigrateArticles(MigrateContentBase):
         return dump, None
 
     @staticmethod
-    def delete_empty_images(meta_images: list) -> list:
-        def delete_empty_image(img: dict) -> bool:
+    def delete_empty_images(meta_images: list[Any]) -> list[Any]:
+        def delete_empty_image(img: dict[str, Any]) -> bool:
             has_id = img.get("imageId")
             has_alt = img.get("altText")
             should_keep: bool = has_id is not None or has_alt is not None
@@ -80,7 +82,9 @@ class MigrateArticles(MigrateContentBase):
 
         return list(filter(delete_empty_image, meta_images))
 
-    def convert_meta_images(self, dump: dict) -> Tuple[dict | None, dict | None]:
+    def convert_meta_images(
+        self, dump: dict[str, Any]
+    ) -> Tuple[dict[Any, Any] | None, dict[Any, Any] | None]:
         old_dump_id = dump.get("id")
 
         # No reason to keep metaImages that doesn't have id or alttext
@@ -109,10 +113,12 @@ class MigrateArticles(MigrateContentBase):
         dump["metaImage"] = tmp_meta_images
         return dump, None
 
-    def convert_embed_string(self, html_string: str) -> Tuple[str | None, dict | None]:
+    def convert_embed_string(
+        self, html_string: str
+    ) -> Tuple[str | None, dict[Any, Any] | None]:
         html = BeautifulSoup(html_string, "html.parser")
 
-        errors: list = list(
+        errors: list[dict[Any, Any]] = list(
             filter(
                 None,
                 [
@@ -135,8 +141,8 @@ class MigrateArticles(MigrateContentBase):
         return str(html), None
 
     def replace_embeds_for_query(
-        self, html: BeautifulSoup, query: str, mapping: dict
-    ) -> dict | None:
+        self, html: BeautifulSoup, query: str, mapping: dict[Any, Any]
+    ) -> dict[Any, Any] | None:
         embeds = html.select(query)
         for embed in embeds:
             err = self.replace_embed_id(embed, mapping)
@@ -144,7 +150,9 @@ class MigrateArticles(MigrateContentBase):
                 return err
         return None
 
-    def replace_embed_id(self, embed: Tag, mapping: dict) -> dict | None:
+    def replace_embed_id(
+        self, embed: Tag, mapping: dict[Any, Any]
+    ) -> dict[str, Any] | None:
         """
         Mutates embed using the provided mapping dict
         Returns `None` on success and an error dict on error.
@@ -159,8 +167,8 @@ class MigrateArticles(MigrateContentBase):
         return None
 
     def convert_id(
-        self, id_to_convert: str | int, mapping: dict, embed: Tag
-    ) -> tuple[str | int | None, dict | None]:
+        self, id_to_convert: str | int, mapping: dict[Any, Any], embed: Tag
+    ) -> tuple[str | int | None, dict[Any, Any] | None]:
         new_id_obj = mapping.get(int(id_to_convert), {})
         err = new_id_obj.get("error")
         if err:
@@ -171,7 +179,7 @@ class MigrateArticles(MigrateContentBase):
             return res, None
 
     @staticmethod
-    def convert_status(dump: dict) -> dict:
+    def convert_status(dump: dict[Any, Any]) -> dict[Any, Any]:
         status = dump.get("status", {})
         status["current"] = "QUALITY_ASSURED"
         status["other"] = list(
@@ -184,10 +192,10 @@ class MigrateArticles(MigrateContentBase):
     def import_single_dump(
         self,
         api_cli: InternApiClientBase,
-        dump: dict,
-        from_aws_credentials: dict,
-        to_aws_credentials: dict,
-    ) -> dict:
+        dump: dict[Any, Any],
+        from_aws_credentials: dict[str, str],
+        to_aws_credentials: dict[str, str],
+    ) -> dict[Any, Any]:
         old_id: int = int(dump["id"])
 
         try:

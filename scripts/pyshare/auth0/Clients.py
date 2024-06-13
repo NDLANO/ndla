@@ -13,7 +13,7 @@ from ..ndla_utils import warning_message, info_message, milestone_message, unifi
 
 
 class ClientGrant:
-    def __init__(self, grant_api: str, scope: list, id_: str | None = None):
+    def __init__(self, grant_api: str, scope: list[Any], id_: str | None = None):
         self.grant_api = grant_api
         self.scope = scope or []
         self.id = id_
@@ -46,13 +46,13 @@ class ClientDetail:
         token_endpoint_auth_method: str,
         jwt_lifetime_seconds: int,
         jwt_alg: str,
-        callbacks: list,
-        allowed_logout_urls: list,
-        allowed_cors_origins: list,
-        grant_types: list,
-        grants: list | set,
-        allowed_web_origins: list,
-        addons: dict,
+        callbacks: list[Any],
+        allowed_logout_urls: list[str],
+        allowed_cors_origins: list[str],
+        grant_types: list[str],
+        grants: list[Any] | set[Any],
+        allowed_web_origins: list[str],
+        addons: dict[Any, Any],
     ):
         self.name = client_name
         self.description = description
@@ -90,8 +90,8 @@ class Clients:
     client_details: list[ClientDetail] = []
     kill_list_clients = None
     kill_list_client_grant = None
-    registered_clients: list = []
-    registered_client_grants: list = []
+    registered_clients: list[Any] = []
+    registered_client_grants: list[Any] = []
 
     def __init__(self, environment: str, auth0: Auth0, management_audience: str):
         self.auth0 = auth0
@@ -164,11 +164,11 @@ class Clients:
             client, registered_client["client_id"]
         )
 
-    def __create_client(self, client: ClientDetail) -> dict:
+    def __create_client(self, client: ClientDetail) -> dict[Any, Any]:
         milestone_message("Client '{}' not found. Creating it.".format(client.name))
         self.auth0.clients.create(client.name)
         self.__get_registered_info()
-        return cast(dict, self.__corresponding_registered_client(client))
+        return cast(dict[Any, Any], self.__corresponding_registered_client(client))
 
     def __update_client_from_specification(
         self, client: ClientDetail, client_id: str
@@ -381,7 +381,9 @@ class Clients:
             sys.stdout.writelines(d)
             print()
 
-    def __corresponding_registered_client(self, client: ClientDetail) -> dict | None:
+    def __corresponding_registered_client(
+        self, client: ClientDetail
+    ) -> dict[Any, Any] | None:
         registered_client = [
             reg_client
             for reg_client in self.registered_clients
@@ -390,7 +392,7 @@ class Clients:
         if not registered_client:
             return None
         else:
-            return registered_client[0]
+            return cast(dict[Any, Any], registered_client[0])
 
     def __corresponding_registered_client_grants(
         self, client_id: str
@@ -472,7 +474,7 @@ class Clients:
                     )
                 )
 
-    def __create_kill_list_clients(self) -> list:
+    def __create_kill_list_clients(self) -> list[Any]:
         default_clients = ["All Applications", "Default App"]  # Should not be killed
         client_spec_names = [client.name for client in self.client_details]
 
@@ -487,7 +489,7 @@ class Clients:
 
         return deletable_clients
 
-    def __create_kill_list_client_grant(self) -> list:
+    def __create_kill_list_client_grant(self) -> list[Any]:
         deletable_client_grant = []
         client_ids = [
             reg_client.get("client_id") for reg_client in self.registered_clients

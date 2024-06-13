@@ -1,17 +1,18 @@
-import requests
+import shlex
 import sys
 import time
+from typing import Any, cast, List
 
+import requests
 from requests import Response
 from ruamel import yaml
-import shlex
 
-from ..api_gateway import Mocktunnel
+from .model.api_gateway_config_models import kong_config_from_config_file
 from .. import ndla_settings as settings
+from ..Mocktunnel import Mocktunnel
+from ..kubectl import Kubectl, Jobs, Logs, Pods
 from ..ndla_utils import warning_message, run_local, info_message
 from ..s3 import S3
-from ..kubectl import Kubectl, Jobs, Logs, Pods
-from .model.api_gateway_config_models import kong_config_from_config_file
 
 
 class ApiGateway(object):
@@ -19,13 +20,13 @@ class ApiGateway(object):
         self.env_name = env_name
         self.tunnel = tunnel
 
-    def get(self, path: str, query_params: dict | None = None) -> Response:
+    def get(self, path: str, query_params: dict[str, Any] | None = None) -> Response:
         return requests.get(self.api_gateway_url(path), query_params)
 
     def delete(self, path: str) -> Response:
         return requests.delete(self.api_gateway_url(path))
 
-    def post(self, path: str, data: dict) -> Response:
+    def post(self, path: str, data: dict[Any, Any]) -> Response:
         return requests.post(self.api_gateway_url(path), json=data)
 
     def wait_for_api_gateway_to_become_available(self) -> None:
@@ -95,7 +96,7 @@ class ApiGateway(object):
 
     def __get_deployed_version_if_up(self) -> str | int:
         try:
-            return self.get("/").json()["version"]
+            return cast(str, self.get("/").json()["version"])
         except Exception:
             return 0
 
@@ -114,7 +115,7 @@ class ApiGateway(object):
     def _run_remote_kong_migrations(
         self, environment: str, version: str, init: bool, finish: bool
     ) -> None:
-        def env_from_secret(env_name: str, secret_key: str) -> dict:
+        def env_from_secret(env_name: str, secret_key: str) -> dict[Any, Any]:
             return {
                 "name": env_name,
                 "valueFrom": {
@@ -207,7 +208,7 @@ class ApiGateway(object):
 
         run_local(command, None)
 
-    def _get_secrets(self, environment: str) -> dict:
+    def _get_secrets(self, environment: str) -> dict[Any, Any]:
         if environment == "local":
             with open(settings.local_docker_config_file, "r") as stream:
                 yml = yaml.safe_load(stream)
@@ -224,7 +225,7 @@ class ApiGateway(object):
             with S3("{}.secrets.ndla".format(environment), environment) as s3client:
                 return s3client.download_as_json("api-gateway.secrets")
 
-    def _get_variable(self, list: list, name: str) -> str | None:
+    def _get_variable(self, list: List[str], name: str) -> str | None:
         for variable in list:
             if variable.startswith(name):
                 return variable[len(name) + 1 : len(variable)]
