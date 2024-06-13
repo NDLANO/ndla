@@ -20,7 +20,7 @@ class GenerateSecrets(Command):
         self.env: list[str] = self.args.env
         self.secret_file = "environment_secrets.yml"
 
-    def _read_secret(self, filepath: str) -> dict[str, dict[str, str]]:
+    def _read_secret(self, filepath: str) -> dict[str, dict[str, str]] | None:
         prints_dir = self.get_path()
         file_path = os.path.join(prints_dir, filepath)
         try:
@@ -29,7 +29,7 @@ class GenerateSecrets(Command):
             return cast(dict[str, dict[str, str]], data)
         except Exception as e:
             print(f"Failed to read config file: {e}")
-            raise e
+            return None
 
     def get_path(self) -> str:
         return os.path.join(ndla_deploy_path, self.rel_path())
@@ -45,7 +45,7 @@ class GenerateSecrets(Command):
             environments: list[str] = ["test", "staging", "prod"]
         else:
             environments = self.env
-        env_secrets = self._read_secret(self.secret_file)
+        env_secrets = self._read_secret(self.secret_file) or {}
 
         for env in environments:
             consumers = kong_config_from_config_file().consumers.getenv(env).clients

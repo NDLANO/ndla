@@ -38,38 +38,39 @@ class GenerateConfig(Command):
             print(f"Failed to read uuids file: {e}")
             return None
 
-    def create_uuid_service_dict(self) -> dict[str, str]:
+    def create_uuid_service_dict(
+        self, existing_uuids: dict[str, str] | None
+    ) -> dict[str, str]:
         uuid_services = self.args.update_uuid_for_service
         fallback_uuids: dict[str, str] = {}
-        service_uuids = self.uuids if self.uuids is not None else fallback_uuids
+        service_uuids = existing_uuids if existing_uuids is not None else fallback_uuids
         for routes, types in self.data.routes.items():
             if uuid_services is None or routes in uuid_services:
                 service_uuids[f"{routes}_secured"] = str(uuid.uuid4())
                 service_uuids[f"{routes}_open"] = str(uuid.uuid4())
         return service_uuids
 
-    def save_uuid_file(self) -> None:
+    def save_uuid_file(self, uuids: dict[str, str]) -> None:
         prints_dir = self.get_path()
         file_path = os.path.join(prints_dir, "uuids.yml")
         try:
             with open(file_path, "w") as file:
-                yaml.dump(self.uuids, file)
+                yaml.dump(uuids, file)
         except Exception as e:
             print(f"Failed to save uuids file: {e}")
 
     def get_uuids(self) -> dict[str, str]:
         read_uuids = self.read_uuids()
-        if read_uuids:
-            self.uuids = read_uuids
-
         if (
-            read_uuids is None
-            or self.update_uuids
-            or self.args.update_uuid_for_service is not None
+            read_uuids
+            and not self.update_uuids
+            and self.args.update_uuid_for_service is None
         ):
-            self.uuids = self.create_uuid_service_dict()
-            self.save_uuid_file()
-        return self.uuids
+            return read_uuids
+
+        uuids = self.create_uuid_service_dict(read_uuids)
+        self.save_uuid_file(uuids)
+        return uuids
 
     def get_path(self) -> str:
         if self.env == "local":
