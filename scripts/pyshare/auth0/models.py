@@ -1,0 +1,101 @@
+from dataclasses import dataclass, field
+from typing import Any
+
+import dacite
+
+
+@dataclass
+class Auth0Tenant:
+    management_audience: str
+    base_url: str
+
+
+Env = str
+
+
+@dataclass
+class Auth0Grant:
+    grant_api: str
+    scope: list[str] = field(default_factory=list)
+
+
+@dataclass
+class ClientAddon:
+    accountName: str
+
+
+@dataclass
+class Auth0Client:
+    name: str
+    description: str
+    app_type: str
+    token_endpoint_auth_method: str
+    jwt_lifetime_seconds: int
+    jwt_alg: str
+    grant_types: list[str]
+    allowed_cors_origins: list[str] = field(default_factory=list)
+    allowed_logout_urls: dict[Env, list[str]] = field(default_factory=dict)
+    allowed_web_origins: dict[Env, list[str]] = field(default_factory=dict)
+    grants: dict[Env, list[Auth0Grant]] = field(default_factory=dict)
+    callbacks: dict[Env, list[str]] = field(default_factory=dict)
+    addons: dict[str, dict[str, str]] = field(default_factory=dict)
+
+
+@dataclass
+class Auth0Role:
+    description: str
+    permissions: dict[Env, list[str]]
+    emails: list[str]
+
+
+@dataclass
+class Auth0PersonalRoles:
+    api_identifier: str
+    roles: dict[str, Auth0Role]
+
+
+@dataclass
+class ActionDependency:
+    name: str
+    version: str
+
+
+@dataclass
+class SupportedTrigger:
+    id: str
+    version: str
+
+
+@dataclass
+class Auth0Action:
+    name: str
+    script_path: str
+    runtime: str
+    use_auth0_management_secrets: bool = False
+    dependencies: list[ActionDependency] = field(default_factory=list)
+    supported_triggers: list[SupportedTrigger] = field(default_factory=list)
+    script_override_roles: bool = False
+
+
+@dataclass
+class Auth0Api:
+    name: str
+    identifier: str
+    token_expiration: int
+    token_expiration_browser_flows: int
+    scopes: dict[str, str]
+
+
+@dataclass
+class Auth0Config:
+    tenants: dict[str, Auth0Tenant]
+    clients: dict[str, Auth0Client]
+    available_environments: list[Env]
+    personal_roles: Auth0PersonalRoles
+    actions: list[Auth0Action]
+    api: Auth0Api
+
+
+def auth0_config_from_dict(d: dict[Any, Any]) -> Auth0Config:
+    DaciteConfig = dacite.Config(strict=True)
+    return dacite.from_dict(Auth0Config, d, config=DaciteConfig)
