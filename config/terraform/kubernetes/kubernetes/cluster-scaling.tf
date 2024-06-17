@@ -8,7 +8,7 @@ resource "helm_release" "spot-termination-handler" {
   repository = "oci://public.ecr.aws/aws-ec2/helm"
   chart      = "aws-node-termination-handler"
   namespace  = "kube-system"
-  version    = "0.22.0"
+  version    = "0.23.0"
 }
 
 // Scale cluster nodes automatically
@@ -17,7 +17,7 @@ resource "helm_release" "cluster-autoscaler" {
   repository = local.helm_repositories.autoscaler.url
   chart      = "cluster-autoscaler"
   namespace  = "kube-system"
-  version    = "9.34.1"
+  version    = "9.35.0"
 
   values = [
     file("${path.module}/cluster-autoscaler-values.yaml")
