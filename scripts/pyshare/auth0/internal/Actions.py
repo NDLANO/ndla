@@ -3,7 +3,7 @@ import os
 from typing import Any, TYPE_CHECKING, cast
 
 from .RateLimiter import RateLimiter, _ratelimit_me
-from ..Actions import ActionDetail
+from ..models import Auth0Action
 from ...ndla_utils import warning_message
 
 if TYPE_CHECKING:
@@ -41,7 +41,7 @@ class Actions(RateLimiter):
             )
 
     @_ratelimit_me
-    def create(self, action: ActionDetail) -> dict[Any, Any]:
+    def create(self, action: Auth0Action) -> dict[Any, Any]:
         resp = self.client.post(
             self.__url(),
             {
@@ -50,7 +50,7 @@ class Actions(RateLimiter):
                 "code": action.script,
                 "dependencies": action.dependencies,
                 "runtime": action.runtime,
-                "secrets": action.secrets,
+                "secrets": action.get_secrets(self.client.env),
             },
         )
         if resp.status_code not in range(200, 300):
@@ -62,7 +62,7 @@ class Actions(RateLimiter):
         return cast(dict[Any, Any], resp.json())
 
     @_ratelimit_me
-    def update(self, action_id: str, action: ActionDetail) -> dict[Any, Any]:
+    def update(self, action_id: str, action: Auth0Action) -> dict[Any, Any]:
         resp = self.client.patch(
             self.__url(action_id),
             {
@@ -70,7 +70,7 @@ class Actions(RateLimiter):
                 "code": action.script,
                 "dependencies": action.dependencies,
                 "runtime": action.runtime,
-                "secrets": action.secrets,
+                "secrets": action.get_secrets(self.client.env),
             },
         )
         if resp.status_code not in range(200, 300):

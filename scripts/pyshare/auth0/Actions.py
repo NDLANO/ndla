@@ -1,11 +1,10 @@
 from __future__ import annotations
 import json
-import os
 import time
 from typing import TYPE_CHECKING, Any
 
-from ruamel import yaml
 
+from .models import Auth0Action, auth0_config_from_config_file
 from .. import ndla_settings as settings
 from ..ndla_utils import info_message, milestone_message
 from .Roles import Roles
@@ -14,45 +13,8 @@ if TYPE_CHECKING:
     from .Auth0 import Auth0
 
 
-class ActionDetail:
-    def __init__(self, action: dict[str, Any], file: str, env: str):
-        config_directory = os.path.dirname(file)
-        script_path = os.path.join(config_directory, action["script_path"])
-
-        self.script = open(script_path, "r").read()
-        self.name = action.get("name")
-        self.runtime = action.get("runtime")
-        self.dependencies = action.get("dependencies", [])
-        self.supported_triggers: list[dict[str, str]] = action.get(
-            "supported_triggers", []
-        )
-        self.secrets = action.get("secrets", [])
-        self.script_override_roles = action.get("script_override_roles", False)
-
-        if action.get("use_auth0_management_secrets"):
-            with open(
-                os.path.join(
-                    settings.ndla_deploy_path,
-                    "scripts/pyshare/auth0/auth0_management_secrets.json",
-                )
-            ) as fp:
-                secrets = json.load(fp)
-                self.management_secrets = secrets[env]
-                for name, values in self.management_secrets.items():
-                    self.secrets.append({"name": name, "value": values})
-
-    def __repr__(self) -> str:
-        return "{}, {}, {}, {}, {}".format(
-            self.name,
-            self.runtime,
-            self.dependencies,
-            self.supported_triggers,
-            self.script,
-        )
-
-
 class Actions:
-    action_specs: list[ActionDetail] = []
+    action_specs: list[Auth0Action] = []
     registered_actions: dict[Any, Any] = {}
     kill_list: list[Any] = []
     keep_list: list[Any] = []
@@ -63,7 +25,7 @@ class Actions:
 
     def config(self, dry_run: bool) -> None:
         self.registered_actions = self.auth0.actions.get_actions()
-        self.action_specs = self.read_actions_from_spec(settings.auth0_config_file)
+        self.action_specs = auth0_config_from_config_file().actions
         self.kill_list = self.get_actions_to_delete(
             self.registered_actions["actions"], self.action_specs
         )
@@ -127,10 +89,10 @@ class Actions:
                 != local_action.supported_triggers
             ):
                 local_action_triggers = set(
-                    [trigger["id"] for trigger in local_action.supported_triggers]
+                    [trigger.id for trigger in local_action.supported_triggers]
                 )
                 auth0_action_triggers = set(
-                    [trigger["id"] for trigger in auth0_action["supported_triggers"]]
+                    [trigger.id for trigger in auth0_action["supported_triggers"]]
                 )
                 triggers_to_unbound = auth0_action_triggers - local_action_triggers
 
@@ -151,7 +113,7 @@ class Actions:
         self.registered_actions = self.auth0.actions.get_actions()
 
     def __initialize_actions(
-        self, action_specs: list[ActionDetail], dry_run: bool
+        self, action_specs: list[Auth0Action], dry_run: bool
     ) -> None:
         self.replace_info_in_script(dry_run)
         action_ids = self.create_or_update_actions(action_specs, dry_run)
@@ -159,7 +121,7 @@ class Actions:
         self.update_trigger_bindings(action_specs, dry_run)
 
     def create_or_update_actions(
-        self, action_specs: list[ActionDetail], dry_run: bool
+        self, action_specs: list[Auth0Action], dry_run: bool
     ) -> list[Any]:
         if dry_run:
             info_message("--- Dry run, creating or updating actions ---")
@@ -187,7 +149,7 @@ class Actions:
             return action_ids
 
     def convert_action_spec_to_auth0_trigger_binding_template(
-        self, action_specs: list[ActionDetail]
+        self, action_specs: list[Auth0Action]
     ) -> dict[str, list[Any]]:
         bindings: dict[str, list[Any]] = {}
         if action_specs:
@@ -197,17 +159,17 @@ class Actions:
                     "display_name": action_spec.name,
                 }
                 for trigger in action_spec.supported_triggers:
-                    prev_bindings = bindings.get(trigger["id"])
+                    prev_bindings = bindings.get(trigger.id)
                     if prev_bindings:
                         prev_bindings.append(action)
-                        bindings.update({trigger["id"]: prev_bindings})
+                        bindings.update({trigger.id: prev_bindings})
                     else:
-                        bindings.update({trigger["id"]: [action]})
+                        bindings.update({trigger.id: [action]})
 
         return bindings
 
     def update_trigger_bindings(
-        self, actions_spec: list[ActionDetail], dry_run: bool
+        self, actions_spec: list[Auth0Action], dry_run: bool
     ) -> None:
         bindings = self.convert_action_spec_to_auth0_trigger_binding_template(
             actions_spec
@@ -305,16 +267,6 @@ class Actions:
             else:
                 raise Exception("Role with name: {}, has no ID".format(role.name))
         return role_list
-
-    def read_actions_from_spec(self, file: str) -> list[ActionDetail]:
-        actions_spec = []
-        with open(file, "r") as stream:
-            yml = yaml.safe_load(stream)
-            if yml and yml["actions"]:
-                actions = yml["actions"]
-                for action in actions:
-                    actions_spec.append(ActionDetail(action, file, self.env))
-        return actions_spec
 
     def print_config(self) -> None:
         all_actions = self.auth0.actions.get_actions()

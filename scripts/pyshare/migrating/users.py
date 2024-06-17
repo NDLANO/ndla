@@ -2,22 +2,19 @@ import argparse
 import math
 from typing import cast, Any
 
-from ruamel import yaml
-
 from ..command import Command
-from ..ndla_settings import auth0_config_file
 from ..ndla_utils import info_message, warning_message, error_message
 from ..auth0.Auth0 import Auth0
+from ..auth0.models import Auth0Tenant, auth0_config_from_config_file
 
 
-def get_all_tenants() -> dict[str, dict[str, str]]:
-    with open(auth0_config_file, "r") as f:
-        return cast(dict[str, dict[str, str]], yaml.safe_load(f)["tenants"])
+def get_all_tenants() -> dict[str, Auth0Tenant]:
+    return auth0_config_from_config_file().tenants
 
 
 def get_client_from_env(env: str) -> Auth0:
     tenant = get_all_tenants()[env]
-    base_url, management_audience = tenant["base_url"], tenant["management_audience"]
+    base_url, management_audience = tenant.base_url, tenant.management_audience
     return Auth0(management_audience, base_url, env)
 
 

@@ -1,7 +1,10 @@
+import json
+import os
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, TypedDict
 
 import dacite
+from ruamel.yaml import YAML
 
 
 @dataclass
@@ -66,6 +69,31 @@ class SupportedTrigger:
     version: str
 
 
+SecretDict = TypedDict("SecretDict", {"name": str, "value": str})
+
+
+def _load_management_secrets(env: Env) -> list[SecretDict]:
+    from ..ndla_settings import ndla_deploy_path
+
+    management_file = os.path.join(
+        ndla_deploy_path, "scripts/pyshare/auth0/auth0_management_secrets.json"
+    )
+    with open(management_file) as fp:
+        secrets: list[SecretDict] = []
+        js = json.load(fp)
+        management_secrets = js[env]
+        for name, values in management_secrets.items():
+            secrets.append({"name": name, "value": values})
+        return secrets
+
+
+def _load_script(script_path: str) -> str:
+    from ..ndla_settings import config_path
+
+    path = os.path.join(config_path, script_path)
+    return open(path, "r").read()
+
+
 @dataclass
 class Auth0Action:
     name: str
@@ -75,6 +103,14 @@ class Auth0Action:
     dependencies: list[ActionDependency] = field(default_factory=list)
     supported_triggers: list[SupportedTrigger] = field(default_factory=list)
     script_override_roles: bool = False
+
+    def __post_init__(self) -> None:
+        self.script = _load_script(self.script_path)
+
+    def get_secrets(self, env: Env) -> list[SecretDict]:
+        if self.use_auth0_management_secrets:
+            return _load_management_secrets(env)
+        return []
 
 
 @dataclass
@@ -99,3 +135,12 @@ class Auth0Config:
 def auth0_config_from_dict(d: dict[Any, Any]) -> Auth0Config:
     DaciteConfig = dacite.Config(strict=True)
     return dacite.from_dict(Auth0Config, d, config=DaciteConfig)
+
+
+def auth0_config_from_config_file() -> Auth0Config:
+    from ..ndla_settings import auth0_config_file
+
+    yaml = YAML(typ="safe")
+    with open(auth0_config_file, "r") as file:
+        config = yaml.load(file)
+        return auth0_config_from_dict(config)

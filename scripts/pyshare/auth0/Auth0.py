@@ -35,6 +35,7 @@ class Auth0(ApiClientWithAuth):
         ratelimit = rate_limit_for_env.get(env) or rate_limit_for_env["test"]
         ratelimiter = limits(ratelimit, period=ONE_SECOND)
 
+        self.env = env
         self.resource_server = ResourceServer.with_rate_limiter(self, ratelimiter)
         self.clients = Clients.with_rate_limiter(self, ratelimiter)
         self.client_grants = ClientGrants.with_rate_limiter(self, ratelimiter)
