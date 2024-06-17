@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING
 import dacite
 
 from .RateLimiter import RateLimiter, _ratelimit_me
-from .management_api_models import ResourceServerResponse
+from .resource_server_models import ResourceServerResponse
 
 if TYPE_CHECKING:
     from ..Auth0 import Auth0

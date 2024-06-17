@@ -5,7 +5,7 @@ from typing import Any
 
 
 from .Auth0 import Auth0
-from .internal.management_api_models import ResourceServerResponse
+from .internal.resource_server_models import ResourceServerResponse
 from .models import Auth0Api, auth0_config_from_config_file
 from ..ndla_utils import confirm
 from ..ndla_utils import warning_message, info_message, milestone_message, unified_diff

@@ -39,11 +39,11 @@ class Auth0(ApiClientWithAuth):
         self.resource_server: ResourceServer = ResourceServer.with_rate_limiter(
             self, ratelimiter
         )
-        self.clients = Clients.with_rate_limiter(self, ratelimiter)
+        self.clients: Clients = Clients.with_rate_limiter(self, ratelimiter)
         self.client_grants = ClientGrants.with_rate_limiter(self, ratelimiter)
-        self.actions = Actions.with_rate_limiter(self, ratelimiter)
-        self.roles = Roles.with_rate_limiter(self, ratelimiter)
-        self.users = Users.with_rate_limiter(self, ratelimiter)
+        self.actions: Actions = Actions.with_rate_limiter(self, ratelimiter)
+        self.roles: Roles = Roles.with_rate_limiter(self, ratelimiter)
+        self.users: Users = Users.with_rate_limiter(self, ratelimiter)
 
     def read_secrets(self, env: str) -> dict[str, str]:
         filepath = "scripts/pyshare/auth0/auth0_management_secrets.json"
