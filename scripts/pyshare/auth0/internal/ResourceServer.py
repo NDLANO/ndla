@@ -1,7 +1,11 @@
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
+import dacite
+
 from .RateLimiter import RateLimiter, _ratelimit_me
-from typing import TYPE_CHECKING, Any, cast
+from .management_api_models import ResourceServerResponse
 
 if TYPE_CHECKING:
     from ..Auth0 import Auth0
@@ -37,7 +41,7 @@ class ResourceServer(RateLimiter):
         allow_offline_access: bool,
         token_lifetime: int,
         token_lifetime_for_web: int,
-        scopes: list[Any],
+        scopes: list[dict[str, str]],
         enforce_policies: bool,
         token_dialect: str,
     ) -> None:
@@ -63,7 +67,7 @@ class ResourceServer(RateLimiter):
             )
 
     @_ratelimit_me
-    def get_all(self) -> dict[Any, Any]:
+    def get_all(self) -> list[ResourceServerResponse]:
         resp = self.client.get("/api/v2/resource-servers")
         if resp.status_code != 200:
             raise Exception(
@@ -71,7 +75,16 @@ class ResourceServer(RateLimiter):
                     resp.status_code, resp.json()
                 )
             )
-        return cast(dict[Any, Any], resp.json())
+
+        resource_server_responses = []
+        for server in resp.json():
+            r = dacite.from_dict(
+                ResourceServerResponse,
+                server,
+                config=dacite.Config(strict=True),
+            )
+            resource_server_responses.append(r)
+        return resource_server_responses
 
     @_ratelimit_me
     def delete(self, id_: str) -> None:

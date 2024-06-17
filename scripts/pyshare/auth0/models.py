@@ -120,6 +120,17 @@ class Auth0Api:
     token_expiration: int
     token_expiration_browser_flows: int
     scopes: dict[str, str]
+    allow_offline_access: bool = False
+    skip_consent_for_verifiable_first_party_clients: bool = True
+    signing_alg: str = "RS256"
+    enforce_policies: bool = True
+    # Is used to add permissions in the Access Token
+    token_dialect = "access_token_authz"
+
+    def __post_init__(self) -> None:
+        self.scope_list = [
+            {"value": key, "description": value} for key, value in self.scopes.items()
+        ]
 
 
 @dataclass
