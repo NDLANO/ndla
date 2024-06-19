@@ -2,7 +2,7 @@ from __future__ import annotations
 import math
 import os
 from dataclasses import asdict
-from typing import Any, cast
+from typing import Any
 
 import dacite
 
@@ -10,6 +10,7 @@ from .RateLimiter import RateLimiter, _ratelimit_me
 from .roles_models import RoleResponse, PermissionResponse
 from typing import TYPE_CHECKING
 
+from .users_models import RoleUserPage, RoleUser
 from ..models import Auth0Role
 
 if TYPE_CHECKING:
@@ -142,11 +143,9 @@ class Roles(RateLimiter):
             )
 
     @_ratelimit_me
-    def get_user_page(
-        self, url: str, include_totals: bool = False, page: int = 0, page_size: int = 50
-    ) -> dict[Any, Any]:
+    def get_user_page(self, url: str, page: int, page_size: int) -> RoleUserPage:
         params = {
-            "include_totals": str(include_totals).lower(),
+            "include_totals": "true",
             "page": page,
             "per_page": page_size,
         }
@@ -157,14 +156,22 @@ class Roles(RateLimiter):
                     resp.status_code, resp.json()
                 )
             )
-        return cast(dict[Any, Any], resp.json())
+        js = resp.json()
+        try:
+            return dacite.from_dict(RoleUserPage, js, config=dacite.Config())
+        except Exception as e:
+            print(e)
+            import pdb
+
+            pdb.set_trace()
+            raise e
 
     @_ratelimit_me
-    def get_users_associated_with_a_role(self, role_id: str) -> list[Any]:
+    def get_users_associated_with_a_role(self, role_id: str) -> list[RoleUser]:
         url = self.__url(os.path.join(role_id, "users"))
-        response = self.get_user_page(url, True, 0, 50)
-        result = response["users"]
-        pages = math.ceil(response["total"] / 50)
+        response = self.get_user_page(url, 0, 50)
+        result: list[RoleUser] = response.users
+        pages = math.ceil(response.total / 50)
         for i in range(1, pages):
-            result += self.get_user_page(url, False, i, 50)
-        return cast(list[Any], result)
+            result += self.get_user_page(url, i, 50).users
+        return result

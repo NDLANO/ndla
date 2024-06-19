@@ -1,7 +1,7 @@
 import argparse
 import math
-from typing import cast, Any
 
+from ..auth0.internal.users_models import EmailUser
 from ..command import Command
 from ..ndla_utils import info_message, warning_message, error_message
 from ..auth0.Auth0 import Auth0
@@ -41,24 +41,22 @@ class MigrateUsers(Command):
         info_message("Migrating users")
         users = self.get_all_users()
         for user in users:
-            name = user["name"]
-            ndla_id = user["app_metadata"]["ndla_id"]
-            email = user["email"]
+            name = user.name
+            ndla_id = user.app_metadata.ndla_id
+            email = user.email
             target_user = self.upload_cli.users.get_user_by_email({"email": email})
             if len(target_user) > 0:
                 user_data = {"app_metadata": {"ndla_id": ndla_id}}
-                user_id = target_user[0]["user_id"]
+                user_id = target_user[0].user_id
                 info_message(f"Updating user {name}")
                 if not self.dry_run:
                     self.upload_cli.users.update(user_id, user_data)
 
-    def get_all_users(self) -> list[Any]:
+    def get_all_users(self) -> list[EmailUser]:
         query = 'app_metadata.permissions:"drafts:write"'
-        first_page = self.dump_cli.users.search_users(
-            query, include_totals=True, page=0
-        )
-        total_count, length = first_page["total"], first_page["length"]
-        users = first_page["users"]
+        first_page = self.dump_cli.users.search_users(query, page=0)
+        total_count, length = first_page.total, first_page.length
+        users: list[EmailUser] = first_page.users
         pages = math.ceil(total_count / length)
         for p in range(1, pages + 2):
             results = self.dump_cli.users.search_users(
@@ -66,7 +64,7 @@ class MigrateUsers(Command):
             )
             u = results["users"]
             users.extend(u)
-        return cast(list[Any], users)
+        return users
 
     @staticmethod
     def help() -> str:

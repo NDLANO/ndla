@@ -1,8 +1,11 @@
 from __future__ import annotations
 import os
-from typing import TYPE_CHECKING, cast, Any
+from typing import TYPE_CHECKING, Any
+
+import dacite
 
 from .RateLimiter import RateLimiter, _ratelimit_me
+from .users_models import EmailUser, SearchUserPage
 
 if TYPE_CHECKING:
     from ..Auth0 import Auth0
@@ -21,14 +24,13 @@ class Users(RateLimiter):
     def search_users(
         self,
         query: str,
-        include_totals: bool = False,
         page: int = 0,
         page_size: int = 50,
-    ) -> dict[Any, Any]:
+    ) -> SearchUserPage:
         search_params = {
             "q": query,
             "search_engine": "v3",
-            "include_totals": str(include_totals).lower(),
+            "include_totals": "true",
             "page": page,
             "per_page": page_size,
         }
@@ -39,10 +41,12 @@ class Users(RateLimiter):
                     resp.status_code, resp.json()
                 )
             )
-        return cast(dict[Any, Any], resp.json())
+
+        js = resp.json()
+        return dacite.from_dict(SearchUserPage, js, config=dacite.Config())
 
     @_ratelimit_me
-    def get_user_by_email(self, search_params: dict[Any, Any]) -> dict[Any, Any]:
+    def get_user_by_email(self, search_params: dict[Any, Any]) -> list[EmailUser]:
         search_params_dict = {
             "fields": search_params.get("fields"),
             "include_fields": search_params.get("include_fields"),
@@ -55,10 +59,13 @@ class Users(RateLimiter):
                     resp.status_code, resp.json()
                 )
             )
-        return cast(dict[Any, Any], resp.json())
+        result = []
+        for user in resp.json():
+            result.append(dacite.from_dict(EmailUser, user, config=dacite.Config()))
+        return result
 
     @_ratelimit_me
-    def update(self, user_id: str, user_data: dict[Any, Any]) -> dict[Any, Any]:
+    def update(self, user_id: str, user_data: dict[Any, Any]) -> None:
         resp = self.client.patch(
             self.__url(user_id), {"app_metadata": user_data["app_metadata"]}
         )
@@ -68,10 +75,9 @@ class Users(RateLimiter):
                     resp.status_code, resp.json()
                 )
             )
-        return cast(dict[Any, Any], resp.json())
 
     @_ratelimit_me
-    def remove_roles_from_user(self, user_id: str, roles: list[Any]) -> None:
+    def remove_roles_from_user(self, user_id: str, roles: list[str]) -> None:
         resp = self.client.delete(
             self.__url(os.path.join(user_id, "roles")), {"roles": roles}
         )

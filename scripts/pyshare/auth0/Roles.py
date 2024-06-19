@@ -1,9 +1,10 @@
 from __future__ import annotations
 import math
-from typing import Any, TYPE_CHECKING
+from typing import TYPE_CHECKING
 
 
 from .internal.roles_models import RoleResponse
+from .internal.users_models import EmailUser
 from .models import auth0_config_from_config_file, Auth0Role
 from ..ndla_utils import info_message, milestone_message, get_evenly_spaced_chunks
 
@@ -39,19 +40,27 @@ class Roles:
         )
 
     def update_user_app_metadata_with_permissions(
-        self, users: list[Any], dry_run: bool
+        self, users: list[EmailUser], dry_run: bool
     ) -> None:
         if dry_run:
             info_message("--- Dry run, updating user app_metadata with permissions ---")
         else:
             milestone_message("Updating users app_metadata with permissions")
             for user in users:
-                roles = [r for r in self.role_specs if user["email"] in r.emails]
-                permissions = list(set([p for role in roles for p in role.permissions]))
+                roles = [r for r in self.role_specs if user.email in r.emails]
+                permissions = list(
+                    set(
+                        [
+                            p
+                            for role in roles
+                            for p in role.permissions.get(self.env, [])
+                        ]
+                    )
+                )
                 user_payload = {
                     "app_metadata": {"permissions": permissions, "isOrWasEdUser": True}
                 }
-                self.auth0.users.update(user["user_id"], user_payload)
+                self.auth0.users.update(user.user_id, user_payload)
 
     def detach_roles_from_users(self, dry_run: bool) -> None:
         if dry_run:
@@ -69,7 +78,7 @@ class Roles:
                     users_from_role = self.auth0.roles.get_users_associated_with_a_role(
                         role_id
                     )
-                    emails_from_auth0 = set([user["email"] for user in users_from_role])
+                    emails_from_auth0 = set([user.email for user in users_from_role])
                     emails_from_config = set(role.emails)
                     emails_to_detach = emails_from_auth0 ^ emails_from_config
 
@@ -79,7 +88,7 @@ class Roles:
                         )
                         if auth0_users:
                             for user in auth0_users:
-                                user_ids.append(user["user_id"])
+                                user_ids.append(user.user_id)
 
                     for user_id in user_ids:
                         self.auth0.users.remove_roles_from_user(user_id, [role_id])
@@ -90,7 +99,7 @@ class Roles:
                         + "defined in auth0-config.yaml"
                     )
 
-    def connect_roles_to_users(self, users: list[Any], dry_run: bool) -> None:
+    def connect_roles_to_users(self, users: list[EmailUser], dry_run: bool) -> None:
         if dry_run:
             info_message(f"--- Dry run, connecting roles to {len(users)} users ---")
         else:
@@ -104,11 +113,9 @@ class Roles:
                 if _role:
                     role_id = _role.id
                     for email in role.emails:
-                        user = next(
-                            filter(lambda u: u.get("email") == email, users), None
-                        )
+                        user = next(iter([u for u in users if u.email == email]), None)
                         if user:
-                            user_ids.append(user["user_id"])
+                            user_ids.append(user.user_id)
                     if len(user_ids) > 0:
                         user_ids_chunks = get_evenly_spaced_chunks(user_ids, 100)
                         for chunk in user_ids_chunks:
@@ -120,7 +127,7 @@ class Roles:
                         + "defined in auth0-config.yaml"
                     )
 
-    def get_auth0_users_from_config(self) -> list[Any]:
+    def get_auth0_users_from_config(self) -> list[EmailUser]:
         users = []
         all_emails = set([email for role in self.role_specs for email in role.emails])
         email_strings = self.build_queries(all_emails, 3500)
@@ -128,20 +135,21 @@ class Roles:
         for email in email_strings:
             formatted_email = "email:{}".format(email)
             auth0_users = self.auth0.users.search_users(formatted_email)
-            users += auth0_users
+            users += auth0_users.users
 
         return users
 
-    def get_auth0_users_with_permissions(self) -> list[Any]:
+    def get_auth0_users_with_permissions(self) -> list[EmailUser]:
         users = []
         auth0_result = self.auth0.users.search_users(
-            "app_metadata.isOrWasEdUser:true", include_totals=True, page=0, page_size=0
+            "app_metadata.isOrWasEdUser:true", page=0, page_size=0
         )
-        pages = math.ceil(auth0_result["total"] / 50)
+        pages = math.ceil(auth0_result.total / 50)
         for page in range(pages):
-            users += self.auth0.users.search_users(
+            search = self.auth0.users.search_users(
                 "app_metadata.isOrWasEdUser:true", page=page, page_size=50
             )
+            users += search.users
 
         return users
 
