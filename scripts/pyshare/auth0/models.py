@@ -128,8 +128,9 @@ class Auth0Action:
     supported_triggers: list[SupportedTrigger] = field(default_factory=list)
     script_override_roles: bool = False
 
-    def __post_init__(self) -> None:
-        self.script = _load_script(self.script_path)
+    @property
+    def script(self) -> str:
+        return _load_script(self.script_path)
 
     def get_secrets(self, env: Env) -> list[SecretDict]:
         if self.use_auth0_management_secrets:
