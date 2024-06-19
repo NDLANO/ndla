@@ -1,8 +1,12 @@
 from __future__ import annotations
 import os
+from dataclasses import asdict
 from typing import Any, TYPE_CHECKING, cast
 
+import dacite
+
 from .RateLimiter import RateLimiter, _ratelimit_me
+from .actions_models import ActionPageResponse
 from ..models import Auth0Action
 from ...ndla_utils import warning_message
 
@@ -20,7 +24,7 @@ class Actions(RateLimiter):
         return "/api/v2/actions/actions"
 
     @_ratelimit_me
-    def get_actions(self) -> dict[Any, Any]:
+    def get_actions(self) -> ActionPageResponse:
         resp = self.client.get(self.__url())
         if resp.status_code not in range(200, 300):
             raise Exception(
@@ -28,7 +32,8 @@ class Actions(RateLimiter):
                     resp.status_code, resp.json()
                 )
             )
-        return cast(dict[Any, Any], resp.json())
+
+        return dacite.from_dict(ActionPageResponse, resp.json(), config=dacite.Config())
 
     @_ratelimit_me
     def delete(self, action_id: str) -> None:
@@ -46,9 +51,9 @@ class Actions(RateLimiter):
             self.__url(),
             {
                 "name": action.name,
-                "supported_triggers": action.supported_triggers,
+                "supported_triggers": [asdict(st) for st in action.supported_triggers],
                 "code": action.script,
-                "dependencies": action.dependencies,
+                "dependencies": [asdict(d) for d in action.dependencies],
                 "runtime": action.runtime,
                 "secrets": action.get_secrets(self.client.env),
             },
@@ -68,7 +73,7 @@ class Actions(RateLimiter):
             {
                 "name": action.name,
                 "code": action.script,
-                "dependencies": action.dependencies,
+                "dependencies": [asdict(d) for d in action.dependencies],
                 "runtime": action.runtime,
                 "secrets": action.get_secrets(self.client.env),
             },

@@ -1,9 +1,9 @@
 from __future__ import annotations
 import json
 import time
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, TypeGuard
 
-
+from .internal.actions_models import ActionPageResponse, ActionResponse
 from .models import Auth0Action, auth0_config_from_config_file
 from .. import ndla_settings as settings
 from ..ndla_utils import info_message, milestone_message
@@ -15,7 +15,7 @@ if TYPE_CHECKING:
 
 class Actions:
     action_specs: list[Auth0Action] = []
-    registered_actions: dict[Any, Any] = {}
+    registered_actions: ActionPageResponse
     kill_list: list[Any] = []
     keep_list: list[Any] = []
 
@@ -27,10 +27,10 @@ class Actions:
         self.registered_actions = self.auth0.actions.get_actions()
         self.action_specs = auth0_config_from_config_file().actions
         self.kill_list = self.get_actions_to_delete(
-            self.registered_actions["actions"], self.action_specs
+            self.registered_actions.actions, self.action_specs
         )
         self.keep_list = self.get_actions_to_keep(
-            self.registered_actions["actions"], self.action_specs
+            self.registered_actions.actions, self.action_specs
         )
 
         self.__unbound_actions(dry_run)
@@ -38,23 +38,23 @@ class Actions:
         self.__initialize_actions(self.action_specs, dry_run)
 
     def get_actions_to_delete(
-        self, registered_actions: list[Any], action_specs: list[Any]
+        self, registered_actions: list[ActionResponse], action_specs: list[Auth0Action]
     ) -> list[Any]:
         action_spec_names = [action.name for action in action_specs]
         return [
             action
             for action in registered_actions
-            if action.get("name") not in action_spec_names
+            if action.name not in action_spec_names
         ]
 
     def get_actions_to_keep(
-        self, registered_actions: list[Any], action_specs: list[Any]
+        self, registered_actions: list[ActionResponse], action_specs: list[Auth0Action]
     ) -> list[Any]:
         action_spec_names = [action.name for action in action_specs]
         registered_actions_names = [
-            action["name"]
+            action.name
             for action in registered_actions
-            if action.get("name") in action_spec_names
+            if action.name in action_spec_names
         ]
         return [
             action for action in action_specs if action.name in registered_actions_names
@@ -76,23 +76,28 @@ class Actions:
 
     def unbound_actions_with_updated_trigger(self) -> None:
         for local_action in self.action_specs:
-            auth0_action = next(
+
+            def compare_action(
+                action: ActionResponse,
+            ) -> TypeGuard[ActionResponse | None]:
+                return action.name == local_action.name
+
+            auth0_action: ActionResponse | None = next(
                 filter(
-                    lambda new_action: local_action.name == new_action["name"],
-                    self.registered_actions["actions"],
+                    compare_action,
+                    self.registered_actions.actions,
                 ),
                 None,
             )
             if (
                 auth0_action
-                and auth0_action["supported_triggers"]
-                != local_action.supported_triggers
+                and auth0_action.supported_triggers != local_action.supported_triggers
             ):
                 local_action_triggers = set(
                     [trigger.id for trigger in local_action.supported_triggers]
                 )
                 auth0_action_triggers = set(
-                    [trigger.id for trigger in auth0_action["supported_triggers"]]
+                    [trigger.id for trigger in auth0_action.supported_triggers]
                 )
                 triggers_to_unbound = auth0_action_triggers - local_action_triggers
 
@@ -128,18 +133,22 @@ class Actions:
             return []
         else:
             action_ids = []
-            registered_actions = self.registered_actions["actions"]
+            registered_actions = self.registered_actions.actions
             milestone_message("Creating actions")
 
             for new_action in action_specs:
-                old_action = next(
-                    filter(lambda a: a["name"] == new_action.name, registered_actions),
-                    None,
-                )
+
+                def find_action() -> ActionResponse | None:
+                    for action in registered_actions:
+                        if action.name == new_action.name:
+                            return action
+                    return None
+
+                old_action = find_action()
                 if old_action:
-                    action_id = self.auth0.actions.update(
-                        old_action.get("id"), new_action
-                    )["id"]
+                    action_id = self.auth0.actions.update(old_action.id, new_action)[
+                        "id"
+                    ]
                     action_ids.append(action_id)
                 else:
                     action_id = self.auth0.actions.create(new_action)["id"]
@@ -202,12 +211,12 @@ class Actions:
         ready_actions_count = 0
         allowed_statuses = ["built", "deployed"]
         actions_data = self.auth0.actions.get_actions()
-        while ready_actions_count != actions_data["total"]:
+        while ready_actions_count != actions_data.total:
             ready_actions_count = 0
             time.sleep(0.5)
             actions_data = self.auth0.actions.get_actions()
-            for action in actions_data["actions"]:
-                if action["status"] in allowed_statuses:
+            for action in actions_data.actions:
+                if action.status in allowed_statuses:
                     ready_actions_count += 1
 
     def replace_info_in_script(self, dry_run: bool) -> None:
