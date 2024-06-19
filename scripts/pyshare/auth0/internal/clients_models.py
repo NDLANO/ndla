@@ -214,3 +214,17 @@ class ClientResponse:
         if not self.jwt_configuration:
             return None
         return self.jwt_configuration.lifetime_in_seconds
+
+
+@dataclass
+class ClientGrantResponse:
+    id: str
+    client_id: str
+    audience: str
+    scope: list[str]
+
+    def __repr__(self) -> str:
+        return f"ClientGrantResponse(grant_api={self.audience}, scope={self.scope})"
+
+    def __hash__(self) -> int:
+        return hash(self.__repr__())

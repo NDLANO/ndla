@@ -5,8 +5,8 @@ from typing import Any
 from .Auth0 import Auth0
 import sys
 
-from .internal.clients_models import ClientResponse
-from .models import Auth0Client, auth0_config_from_config_file
+from .internal.clients_models import ClientResponse, ClientGrantResponse
+from .models import Auth0Client, auth0_config_from_config_file, Auth0Grant
 from ..ndla_utils import confirm
 
 from ..ndla_utils import warning_message, info_message, milestone_message, unified_diff
@@ -42,7 +42,7 @@ class Clients:
     kill_list_clients = None
     kill_list_client_grant = None
     registered_clients: list[ClientResponse] = []
-    registered_client_grants: list[Any] = []
+    registered_client_grants: list[ClientGrantResponse] = []
 
     def __init__(self, environment: str, auth0: Auth0, management_audience: str):
         self.auth0 = auth0
@@ -196,10 +196,12 @@ class Clients:
             registered_client.client_id
         )
 
-        spec_grants = client.grants.get(self.env, [])
-        client_grant_matches = registered_client_grants == set(
-            ClientGrant(grant.grant_api, grant.scope, None) for grant in spec_grants
-        )
+        spec_grants = set(client.grants.get(self.env, []))
+        reg_grants = {
+            Auth0Grant(grant_api=x.audience, scope=x.scope)
+            for x in registered_client_grants
+        }
+        client_grant_matches = reg_grants == spec_grants
 
         all_match = (
             description_matches
@@ -352,14 +354,12 @@ class Clients:
 
     def __corresponding_registered_client_grants(
         self, client_id: str
-    ) -> set[ClientGrant]:
+    ) -> set[ClientGrantResponse]:
         registered_grants = set()
         for grant in self.registered_client_grants:
-            if grant.get("client_id") != client_id:
+            if grant.client_id != client_id:
                 continue
-            registered_grants.add(
-                ClientGrant(grant["audience"], grant["scope"], grant["id"])
-            )
+            registered_grants.add(grant)
         return registered_grants
 
     def __get_registered_info(self) -> None:
@@ -420,8 +420,8 @@ class Clients:
         )  # Management api, should not be killed
         for client_grant in self.registered_client_grants:
             if (
-                client_grant.get("client_id") not in client_ids
-                or client_grant.get("audience") not in audience_ids
+                client_grant.client_id not in client_ids
+                or client_grant.audience not in audience_ids
             ):
                 deletable_client_grant.append(client_grant)
         return deletable_client_grant

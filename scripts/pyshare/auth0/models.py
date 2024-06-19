@@ -23,6 +23,12 @@ class Auth0Grant:
     grant_api: str
     scope: list[str] = field(default_factory=list)
 
+    def __repr__(self) -> str:
+        return f"Auth0Grant(grant_api={self.grant_api}, scope={self.scope})"
+
+    def __hash__(self) -> int:
+        return hash(self.__repr__())
+
 
 @dataclass
 class ClientAddon:
