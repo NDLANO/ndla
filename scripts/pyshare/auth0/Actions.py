@@ -241,10 +241,10 @@ class Actions:
                 ]
                 for role in roles_with_given_email:
                     _role = next(
-                        filter(lambda r: r["name"] == role.name, auth0_roles), None
+                        iter([r for r in auth0_roles if r.name == role.name]), None
                     )
                     if _role:
-                        user_role_ids.append(_role["id"])
+                        user_role_ids.append(_role.id)
                     else:
                         raise Exception(
                             "Role with name: {}, has no ID".format(role.name)

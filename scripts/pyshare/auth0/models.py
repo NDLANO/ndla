@@ -6,6 +6,8 @@ from typing import Any, TypedDict
 import dacite
 from ruamel.yaml import YAML
 
+from .internal.roles_models import PermissionResponse
+
 
 @dataclass
 class Auth0Tenant:
@@ -51,6 +53,15 @@ class Auth0Role:
     emails: list[str]
     name: str | None
     api_identifier: str | None
+
+    def permission_responses(self, env: Env) -> list[PermissionResponse]:
+        return [
+            PermissionResponse(
+                permission_name=permission,
+                resource_server_identifier=self.api_identifier or "",
+            )
+            for permission in self.permissions.get(env, [])
+        ]
 
 
 @dataclass

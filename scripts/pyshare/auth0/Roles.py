@@ -224,7 +224,7 @@ class Roles:
                         role_id, old_role_permissions
                     )
                 self.auth0.roles.add_permissions_to_role(
-                    role_id, role_content.permissions.get(self.env, [])
+                    role_id, role_content.permission_responses(self.env)
                 )
 
     def delete_roles_not_in_config(

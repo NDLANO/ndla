@@ -1,12 +1,13 @@
 from __future__ import annotations
 import math
 import os
+from dataclasses import asdict
 from typing import Any, cast
 
 import dacite
 
 from .RateLimiter import RateLimiter, _ratelimit_me
-from .roles_models import RoleResponse
+from .roles_models import RoleResponse, PermissionResponse
 from typing import TYPE_CHECKING
 
 from ..models import Auth0Role
@@ -95,10 +96,12 @@ class Roles(RateLimiter):
         return cast(dict[Any, Any], resp.json())
 
     @_ratelimit_me
-    def add_permissions_to_role(self, role_id: str, permissions: Any) -> None:
+    def add_permissions_to_role(
+        self, role_id: str, permissions: list[PermissionResponse]
+    ) -> None:
         resp = self.client.post(
             self.__url(os.path.join(role_id, "permissions")),
-            {"permissions": permissions},
+            {"permissions": [asdict(p) for p in permissions]},
         )
         if resp.status_code not in range(200, 300):
             raise Exception(
