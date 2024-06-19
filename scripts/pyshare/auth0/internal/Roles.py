@@ -85,7 +85,7 @@ class Roles(RateLimiter):
             )
 
     @_ratelimit_me
-    def get_permissions_from_role(self, role_id: str) -> dict[Any, Any]:
+    def get_permissions_from_role(self, role_id: str) -> list[PermissionResponse]:
         resp = self.client.get(self.__url(os.path.join(role_id, "permissions")))
         if resp.status_code not in range(200, 300):
             raise Exception(
@@ -93,7 +93,11 @@ class Roles(RateLimiter):
                     role_id, resp.status_code, resp.json()
                 )
             )
-        return cast(dict[Any, Any], resp.json())
+        result = []
+        for permission in resp.json():
+            r = dacite.from_dict(PermissionResponse, permission, config=dacite.Config())
+            result.append(r)
+        return result
 
     @_ratelimit_me
     def add_permissions_to_role(
@@ -111,10 +115,12 @@ class Roles(RateLimiter):
             )
 
     @_ratelimit_me
-    def remove_permissions_from_role(self, role_id: str, permissions: Any) -> None:
+    def remove_permissions_from_role(
+        self, role_id: str, permissions: list[PermissionResponse]
+    ) -> None:
         resp = self.client.delete(
             self.__url(os.path.join(role_id, "permissions")),
-            {"permissions": permissions},
+            {"permissions": [p.to_dict() for p in permissions]},
         )
         if resp.status_code not in range(200, 300):
             raise Exception(

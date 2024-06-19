@@ -1,12 +1,17 @@
 from __future__ import annotations
 import os
 from dataclasses import asdict
-from typing import Any, TYPE_CHECKING, cast
+from typing import TYPE_CHECKING
 
 import dacite
 
 from .RateLimiter import RateLimiter, _ratelimit_me
-from .actions_models import ActionPageResponse, ActionResponse
+from .actions_models import (
+    ActionPageResponse,
+    ActionResponse,
+    TriggerPageResponse,
+    UpdateTriggerBindingBody,
+)
 from ..models import Auth0Action
 from ...ndla_utils import warning_message
 
@@ -99,12 +104,13 @@ class Actions(RateLimiter):
 
     @_ratelimit_me
     def update_trigger_bindings(
-        self, trigger_id: str, bindings: Any
-    ) -> dict[Any, Any] | None:
+        self, trigger_id: str, bindings: UpdateTriggerBindingBody
+    ) -> None:
+        data = asdict(bindings)
         resp = self.client.patch(
-            "/api/v2/actions/triggers/{}/bindings".format(trigger_id),
-            {"bindings": bindings},
+            f"/api/v2/actions/triggers/{trigger_id}/bindings", data
         )
+
         if resp.status_code == 404:
             warning_message(
                 f"Trigger id: '{trigger_id}' was not found, this is probably because this is the first time you are running the script, otherwise investigate :^)"
@@ -117,10 +123,10 @@ class Actions(RateLimiter):
                 )
             )
 
-        return cast(dict[Any, Any], resp.json())
+        return None
 
     @_ratelimit_me
-    def get_triggers(self) -> dict[Any, Any]:
+    def get_triggers(self) -> TriggerPageResponse:
         resp = self.client.get("/api/v2/actions/triggers")
         if resp.status_code not in range(200, 300):
             raise Exception(
@@ -129,4 +135,6 @@ class Actions(RateLimiter):
                 )
             )
 
-        return cast(dict[Any, Any], resp.json())
+        return dacite.from_dict(
+            TriggerPageResponse, resp.json(), config=dacite.Config()
+        )

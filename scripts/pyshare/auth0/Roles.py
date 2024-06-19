@@ -211,18 +211,7 @@ class Roles:
             for role_id, role_content in role_dict.items():
                 response = self.auth0.roles.get_permissions_from_role(role_id)
                 if len(response) > 0:
-                    old_role_permissions = [
-                        {
-                            "resource_server_identifier": r[
-                                "resource_server_identifier"
-                            ],
-                            "permission_name": r["permission_name"],
-                        }
-                        for r in response
-                    ]
-                    self.auth0.roles.remove_permissions_from_role(
-                        role_id, old_role_permissions
-                    )
+                    self.auth0.roles.remove_permissions_from_role(role_id, response)
                 self.auth0.roles.add_permissions_to_role(
                     role_id, role_content.permission_responses(self.env)
                 )

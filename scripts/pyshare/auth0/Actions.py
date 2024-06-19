@@ -1,9 +1,15 @@
 from __future__ import annotations
 import json
 import time
-from typing import TYPE_CHECKING, Any, TypeGuard
+from typing import TYPE_CHECKING, TypeGuard
 
-from .internal.actions_models import ActionPageResponse, ActionResponse
+from .internal.actions_models import (
+    ActionPageResponse,
+    ActionResponse,
+    TriggerBinding,
+    TriggerBindingRef,
+    UpdateTriggerBindingBody,
+)
 from .internal.roles_models import RoleResponse
 from .models import Auth0Action, auth0_config_from_config_file, Auth0Role
 from ..ndla_utils import info_message, milestone_message
@@ -159,14 +165,17 @@ class Actions:
 
     def convert_action_spec_to_auth0_trigger_binding_template(
         self, action_specs: list[Auth0Action]
-    ) -> dict[str, list[Any]]:
-        bindings: dict[str, list[Any]] = {}
+    ) -> dict[str, list[TriggerBinding]]:
+        bindings: dict[str, list[TriggerBinding]] = {}
         if action_specs:
             for action_spec in action_specs:
-                action = {
-                    "ref": {"type": "action_name", "value": action_spec.name},
-                    "display_name": action_spec.name,
-                }
+                binding_ref = TriggerBindingRef(
+                    type="action_name", value=action_spec.name
+                )
+                action = TriggerBinding(
+                    ref=binding_ref,
+                    display_name=action_spec.name,
+                )
                 for trigger in action_spec.supported_triggers:
                     prev_bindings = bindings.get(trigger.id)
                     if prev_bindings:
@@ -188,15 +197,16 @@ class Actions:
                 f"--- Dry run, trigger bindings to update: {[binding_name for binding_name, _ in bindings.items()]} ---"
             )
         else:
-            action_triggers = self.auth0.actions.get_triggers()["triggers"]
+            action_triggers = self.auth0.actions.get_triggers().triggers
             current_triggers = [
-                trigger for trigger in action_triggers if trigger["status"] == "CURRENT"
-            ]  # FIXME: Use version from config :^)
+                trigger for trigger in action_triggers if trigger.status == "CURRENT"
+            ]
             for trigger in current_triggers:
-                trigger_id = trigger["id"]
+                trigger_id = trigger.id
                 payload = bindings.get(trigger_id)
                 if payload is not None:
-                    self.auth0.actions.update_trigger_bindings(trigger_id, payload)
+                    body = UpdateTriggerBindingBody(bindings=payload)
+                    self.auth0.actions.update_trigger_bindings(trigger_id, body)
 
     def deploy_actions(self, action_ids: list[str], dry_run: bool) -> None:
         if dry_run:
