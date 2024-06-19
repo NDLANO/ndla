@@ -3,9 +3,13 @@ import math
 import os
 from typing import Any, cast
 
+import dacite
+
 from .RateLimiter import RateLimiter, _ratelimit_me
-from ..Roles import RoleDetail
+from .roles_models import RoleResponse
 from typing import TYPE_CHECKING
+
+from ..models import Auth0Role
 
 if TYPE_CHECKING:
     from ..Auth0 import Auth0
@@ -21,7 +25,7 @@ class Roles(RateLimiter):
         return "/api/v2/roles"
 
     @_ratelimit_me
-    def get_roles(self) -> dict[Any, Any]:
+    def get_roles(self) -> list[RoleResponse]:
         resp = self.client.get(self.__url())
         if resp.status_code not in range(200, 300):
             raise Exception(
@@ -29,10 +33,14 @@ class Roles(RateLimiter):
                     resp.status_code, resp.json()
                 )
             )
-        return cast(dict[Any, Any], resp.json())
+        result = []
+        for role in resp.json():
+            r = dacite.from_dict(RoleResponse, role, config=dacite.Config())
+            result.append(r)
+        return result
 
     @_ratelimit_me
-    def create(self, role: RoleDetail) -> dict[Any, Any]:
+    def create(self, role: Auth0Role) -> RoleResponse:
         resp = self.client.post(
             self.__url(),
             {
@@ -46,10 +54,10 @@ class Roles(RateLimiter):
                     role.name, resp.status_code, resp.json()
                 )
             )
-        return cast(dict[Any, Any], resp.json())
+        return dacite.from_dict(RoleResponse, resp.json(), config=dacite.Config())
 
     @_ratelimit_me
-    def update(self, role_id: str, role: RoleDetail) -> dict[Any, Any]:
+    def update(self, role_id: str, role: Auth0Role) -> RoleResponse:
         resp = self.client.patch(
             self.__url(role_id),
             {
@@ -63,7 +71,7 @@ class Roles(RateLimiter):
                     role_id, resp.status_code, resp.json()
                 )
             )
-        return cast(dict[Any, Any], resp.json())
+        return dacite.from_dict(RoleResponse, resp.json(), config=dacite.Config())
 
     @_ratelimit_me
     def delete(self, role_id: str) -> None:

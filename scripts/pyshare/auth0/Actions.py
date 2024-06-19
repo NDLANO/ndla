@@ -4,8 +4,8 @@ import time
 from typing import TYPE_CHECKING, Any, TypeGuard
 
 from .internal.actions_models import ActionPageResponse, ActionResponse
-from .models import Auth0Action, auth0_config_from_config_file
-from .. import ndla_settings as settings
+from .internal.roles_models import RoleResponse
+from .models import Auth0Action, auth0_config_from_config_file, Auth0Role
 from ..ndla_utils import info_message, milestone_message
 from .Roles import Roles
 
@@ -16,8 +16,8 @@ if TYPE_CHECKING:
 class Actions:
     action_specs: list[Auth0Action] = []
     registered_actions: ActionPageResponse
-    kill_list: list[Any] = []
-    keep_list: list[Any] = []
+    kill_list: list[ActionResponse] = []
+    keep_list: list[Auth0Action] = []
 
     def __init__(self, env: str, auth0: Auth0):
         self.env = env
@@ -39,7 +39,7 @@ class Actions:
 
     def get_actions_to_delete(
         self, registered_actions: list[ActionResponse], action_specs: list[Auth0Action]
-    ) -> list[Any]:
+    ) -> list[ActionResponse]:
         action_spec_names = [action.name for action in action_specs]
         return [
             action
@@ -49,7 +49,7 @@ class Actions:
 
     def get_actions_to_keep(
         self, registered_actions: list[ActionResponse], action_specs: list[Auth0Action]
-    ) -> list[Any]:
+    ) -> list[Auth0Action]:
         action_spec_names = [action.name for action in action_specs]
         registered_actions_names = [
             action.name
@@ -106,15 +106,15 @@ class Actions:
                 self.kill_list.append(auth0_action)
 
     def __delete_actions_not_in_config(
-        self, actions_to_delete: list[dict[Any, Any]], dry_run: bool
+        self, actions_to_delete: list[ActionResponse], dry_run: bool
     ) -> None:
         if dry_run:
             info_message(
-                f"--- Dry run, actions to delete: {[a.get('name') for a in actions_to_delete]} ---"
+                f"--- Dry run, actions to delete: {[a.name for a in actions_to_delete]} ---"
             )
         else:
             for action in actions_to_delete:
-                self.auth0.actions.delete(action.get("id"))
+                self.auth0.actions.delete(action.id)
         self.registered_actions = self.auth0.actions.get_actions()
 
     def __initialize_actions(
@@ -127,7 +127,7 @@ class Actions:
 
     def create_or_update_actions(
         self, action_specs: list[Auth0Action], dry_run: bool
-    ) -> list[Any]:
+    ) -> list[str]:
         if dry_run:
             info_message("--- Dry run, creating or updating actions ---")
             return []
@@ -146,13 +146,13 @@ class Actions:
 
                 old_action = find_action()
                 if old_action:
-                    action_id = self.auth0.actions.update(old_action.id, new_action)[
-                        "id"
-                    ]
-                    action_ids.append(action_id)
+                    updated_action = self.auth0.actions.update(
+                        old_action.id, new_action
+                    )
+                    action_ids.append(updated_action.id)
                 else:
-                    action_id = self.auth0.actions.create(new_action)["id"]
-                    action_ids.append(action_id)
+                    created_action = self.auth0.actions.create(new_action)
+                    action_ids.append(created_action.id)
 
             self.registered_actions = self.auth0.actions.get_actions()
             return action_ids
@@ -228,9 +228,7 @@ class Actions:
                 f"--- Dry run, replacing script in actions: {[a.name for a in actions]} ---"
             )
         else:
-            spec_roles = Roles(self.env, self.auth0).read_roles_from_spec(
-                settings.auth0_config_file, self.env
-            )
+            spec_roles = Roles(self.env, self.auth0).read_roles_from_spec()
             auth0_roles = self.auth0.roles.get_roles()
             role_list = self.__get_user_roles_with_permissions(spec_roles, auth0_roles)
             user_list = []
@@ -264,15 +262,13 @@ class Actions:
                 )
 
     def __get_user_roles_with_permissions(
-        self, spec_roles: list[Any], auth0_roles: list[Any]
-    ) -> list[Any]:
+        self, spec_roles: list[Auth0Role], auth0_roles: list[RoleResponse]
+    ) -> list[str]:
         role_list = []
         for role in spec_roles:
-            _role = next(filter(lambda r: r["name"] == role.name, auth0_roles), None)
+            _role = next(iter([r for r in auth0_roles if r.name == role.name]), None)
             if _role:
-                role_list.append(
-                    f"'{_role['id']}':{[r['permission_name'] for r in role.permissions]}"
-                )
+                role_list.append(f"'{_role.id}':{role.permissions.get(self.env, [])}")
             else:
                 raise Exception("Role with name: {}, has no ID".format(role.name))
         return role_list

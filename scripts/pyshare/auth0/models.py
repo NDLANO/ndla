@@ -49,12 +49,19 @@ class Auth0Role:
     description: str
     permissions: dict[Env, list[str]]
     emails: list[str]
+    name: str | None
+    api_identifier: str | None
 
 
 @dataclass
 class Auth0PersonalRoles:
     api_identifier: str
     roles: dict[str, Auth0Role]
+
+    def __post_init__(self) -> None:
+        for role_name, role in self.roles.items():
+            role.name = role_name
+            role.api_identifier = self.api_identifier
 
 
 @dataclass

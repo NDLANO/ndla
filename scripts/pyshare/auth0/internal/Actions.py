@@ -6,7 +6,7 @@ from typing import Any, TYPE_CHECKING, cast
 import dacite
 
 from .RateLimiter import RateLimiter, _ratelimit_me
-from .actions_models import ActionPageResponse
+from .actions_models import ActionPageResponse, ActionResponse
 from ..models import Auth0Action
 from ...ndla_utils import warning_message
 
@@ -46,7 +46,7 @@ class Actions(RateLimiter):
             )
 
     @_ratelimit_me
-    def create(self, action: Auth0Action) -> dict[Any, Any]:
+    def create(self, action: Auth0Action) -> ActionResponse:
         resp = self.client.post(
             self.__url(),
             {
@@ -64,10 +64,10 @@ class Actions(RateLimiter):
                     action.name, resp.status_code, resp.json()
                 )
             )
-        return cast(dict[Any, Any], resp.json())
+        return dacite.from_dict(ActionResponse, resp.json(), config=dacite.Config())
 
     @_ratelimit_me
-    def update(self, action_id: str, action: Auth0Action) -> dict[Any, Any]:
+    def update(self, action_id: str, action: Auth0Action) -> ActionResponse:
         resp = self.client.patch(
             self.__url(action_id),
             {
@@ -84,7 +84,8 @@ class Actions(RateLimiter):
                     action_id, resp.status_code, resp.json()
                 )
             )
-        return cast(dict[Any, Any], resp.json())
+
+        return dacite.from_dict(ActionResponse, resp.json(), config=dacite.Config())
 
     @_ratelimit_me
     def deploy(self, action_id: str) -> None:

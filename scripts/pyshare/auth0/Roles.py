@@ -2,44 +2,19 @@ from __future__ import annotations
 import math
 from typing import Any, TYPE_CHECKING
 
-from ruamel import yaml
 
-from .. import ndla_settings as settings
+from .internal.roles_models import RoleResponse
+from .models import auth0_config_from_config_file, Auth0Role
 from ..ndla_utils import info_message, milestone_message, get_evenly_spaced_chunks
 
 if TYPE_CHECKING:
     from .Auth0 import Auth0
 
 
-class RoleDetail:
-    def __init__(
-        self,
-        name: str,
-        description: str,
-        permissions: list[str],
-        emails: list[str],
-        api_identifier: str,
-    ):
-        self.name = name
-        self.description = description
-        self.permissions = [
-            {"resource_server_identifier": api_identifier, "permission_name": p}
-            for p in permissions
-        ]
-        self.emails = emails
-        self.api_identifier = api_identifier
-
-    def __repr__(self) -> str:
-        return "UserRoleDetail({}, {}, {}, {})".format(
-            self.name, self.description, self.permissions, self.emails
-        )
-
-
 class Roles:
-    role_specs: list[Any] = []
-    registered_roles: list[Any] = []
-    kill_list: list[Any] = []
-    keep_list: list[Any] = []
+    role_specs: list[Auth0Role] = []
+    registered_roles: list[RoleResponse] = []
+    kill_list: list[RoleResponse] = []
 
     def __init__(self, env: str, auth0: Auth0):
         self.env = env
@@ -47,9 +22,7 @@ class Roles:
 
     def config(self, dry_run: bool) -> None:
         self.registered_roles = self.auth0.roles.get_roles()
-        self.role_specs = self.read_roles_from_spec(
-            settings.auth0_config_file, self.env
-        )
+        self.role_specs = self.read_roles_from_spec()
         self.kill_list = self.get_roles_to_delete(
             self.registered_roles, self.role_specs
         )
@@ -74,15 +47,7 @@ class Roles:
             milestone_message("Updating users app_metadata with permissions")
             for user in users:
                 roles = [r for r in self.role_specs if user["email"] in r.emails]
-                permissions = list(
-                    set(
-                        [
-                            p["permission_name"]
-                            for role in roles
-                            for p in role.permissions
-                        ]
-                    )
-                )
+                permissions = list(set([p for role in roles for p in role.permissions]))
                 user_payload = {
                     "app_metadata": {"permissions": permissions, "isOrWasEdUser": True}
                 }
@@ -96,11 +61,11 @@ class Roles:
             for role in self.role_specs:
                 user_ids = []
                 _role = next(
-                    filter(lambda r: r.get("name") == role.name, self.registered_roles),
+                    iter([r for r in self.registered_roles if r.name == role.name]),
                     None,
                 )
                 if _role:
-                    role_id = _role["id"]
+                    role_id = _role.id
                     users_from_role = self.auth0.roles.get_users_associated_with_a_role(
                         role_id
                     )
@@ -133,11 +98,11 @@ class Roles:
             for role in self.role_specs:
                 user_ids = []
                 _role = next(
-                    filter(lambda r: r.get("name") == role.name, self.registered_roles),
+                    iter([r for r in self.registered_roles if r.name == role.name]),
                     None,
                 )
                 if _role:
-                    role_id = _role["id"]
+                    role_id = _role.id
                     for email in role.emails:
                         user = next(
                             filter(lambda u: u.get("email") == email, users), None
@@ -205,16 +170,14 @@ class Roles:
         return queries
 
     def get_roles_to_delete(
-        self, registered_roles: list[Any], role_specs: list[RoleDetail]
-    ) -> list[Any]:
+        self, registered_roles: list[RoleResponse], role_specs: list[Auth0Role]
+    ) -> list[RoleResponse]:
         role_spec_names = [role.name for role in role_specs]
-        return [
-            role for role in registered_roles if role.get("name") not in role_spec_names
-        ]
+        return [role for role in registered_roles if role.name not in role_spec_names]
 
     def create_or_update_roles(
-        self, role_specs: list[Any], dry_run: bool
-    ) -> dict[Any, Any]:
+        self, role_specs: list[Auth0Role], dry_run: bool
+    ) -> dict[str, Auth0Role]:
         if dry_run:
             info_message("--- Dry run, creating or updating roles ---")
             return {}
@@ -224,25 +187,23 @@ class Roles:
 
             for new_role in role_specs:
                 old_role = next(
-                    filter(
-                        lambda r: r.get("name") == new_role.name, self.registered_roles
-                    ),
+                    iter([r for r in self.registered_roles if r.name == new_role.name]),
                     None,
                 )
                 if old_role:
-                    role_id = self.auth0.roles.update(old_role.get("id"), new_role)[
-                        "id"
-                    ]
+                    updated_role = self.auth0.roles.update(old_role.id, new_role)
+                    role_id = updated_role.id
                     role_ids_and_content.update({role_id: new_role})
                 else:
-                    role_id = self.auth0.roles.create(new_role)["id"]
+                    created_role = self.auth0.roles.create(new_role)
+                    role_id = created_role.id
                     role_ids_and_content.update({role_id: new_role})
 
             self.registered_roles = self.auth0.roles.get_roles()
             return role_ids_and_content
 
     def remove_old_permissions_and_apply_new_ones_from_config(
-        self, role_dict: dict[Any, Any], dry_run: bool
+        self, role_dict: dict[str, Auth0Role], dry_run: bool
     ) -> None:
         if dry_run:
             info_message("--- Dry run, applying new permissions from config ---")
@@ -263,41 +224,22 @@ class Roles:
                         role_id, old_role_permissions
                     )
                 self.auth0.roles.add_permissions_to_role(
-                    role_id, role_content.permissions
+                    role_id, role_content.permissions.get(self.env, [])
                 )
 
     def delete_roles_not_in_config(
-        self, roles_to_delete: list[dict[Any, Any]], dry_run: bool
+        self, roles_to_delete: list[RoleResponse], dry_run: bool
     ) -> None:
         if dry_run:
             info_message(
-                f"--- Dry run, roles to delete: {[r.get('name') for r in roles_to_delete]} ---"
+                f"--- Dry run, roles to delete: {[r.name for r in roles_to_delete]} ---"
             )
         else:
             milestone_message("Removing roles not defined in the config-file")
             for role in roles_to_delete:
-                self.auth0.roles.delete(role.get("id"))
+                self.auth0.roles.delete(role.id)
             self.registered_roles = self.auth0.roles.get_roles()
 
-    def read_roles_from_spec(self, file: str, env: str) -> list[RoleDetail]:
-        roles_spec = []
-        with open(file, "r") as stream:
-            yml = yaml.safe_load(stream)
-            if yml and yml["personal_roles"]:
-                api_identifier = yml["personal_roles"]["api_identifier"]
-                roles: Any = dict(yml["personal_roles"]["roles"])
-                for role_name, role_content in roles.items():
-                    role_description = role_content.get("description", "")
-                    permissions = role_content.get("permissions", {}).get(env)
-                    if permissions:
-                        emails = role_content.get("emails")
-                        roles_spec.append(
-                            RoleDetail(
-                                role_name,
-                                role_description,
-                                permissions,
-                                emails,
-                                api_identifier,
-                            )
-                        )
-        return roles_spec
+    def read_roles_from_spec(self) -> list[Auth0Role]:
+        spec = auth0_config_from_config_file()
+        return list(spec.personal_roles.roles.values())
