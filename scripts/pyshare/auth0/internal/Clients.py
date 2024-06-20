@@ -29,10 +29,10 @@ class Clients(RateLimiter):
             )
 
         responses = []
-        for server in resp.json():
+        for client in resp.json():
             r = dacite.from_dict(
                 ClientResponse,
-                server,
+                client,
                 config=dacite.Config(strict=False),
             )
             responses.append(r)

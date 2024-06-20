@@ -157,14 +157,7 @@ class Roles(RateLimiter):
                 )
             )
         js = resp.json()
-        try:
-            return dacite.from_dict(RoleUserPage, js, config=dacite.Config())
-        except Exception as e:
-            print(e)
-            import pdb
-
-            pdb.set_trace()
-            raise e
+        return dacite.from_dict(RoleUserPage, js, config=dacite.Config())
 
     @_ratelimit_me
     def get_users_associated_with_a_role(self, role_id: str) -> list[RoleUser]:
