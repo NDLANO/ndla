@@ -261,15 +261,21 @@ class Actions:
                         )
                 user_list.append(f"'{email}':{user_role_ids}")
 
-            for action in actions:
-                action.script = action.script.replace(
+            def replace_role_list(script: str) -> str:
+                return script.replace(
                     "// Inserting generated role-list from role definitions here",
                     ",\n    ".join(role_list),
                 )
-                action.script = action.script.replace(
+
+            def replace_user_list(script: str) -> str:
+                return script.replace(
                     "// Inserting generated user-list from role definitions here",
                     ",\n    ".join(user_list),
                 )
+
+            for action in actions:
+                action.map_script(replace_role_list)
+                action.map_script(replace_user_list)
 
     def __get_user_roles_with_permissions(
         self, spec_roles: list[Auth0Role], auth0_roles: list[RoleResponse]

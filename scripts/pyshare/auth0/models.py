@@ -1,7 +1,7 @@
 import json
 import os
 from dataclasses import dataclass, field
-from typing import Any, TypedDict
+from typing import Any, TypedDict, Callable
 
 import dacite
 from ruamel.yaml import YAML
@@ -123,6 +123,7 @@ class Auth0Action:
     name: str
     script_path: str
     runtime: str
+    __loaded_script: str = ""
     use_auth0_management_secrets: bool = False
     dependencies: list[ActionDependency] = field(default_factory=list)
     supported_triggers: list[SupportedTrigger] = field(default_factory=list)
@@ -130,7 +131,13 @@ class Auth0Action:
 
     @property
     def script(self) -> str:
+        if self.__loaded_script:
+            return self.__loaded_script
+        self.__loaded_script = _load_script(self.script_path)
         return _load_script(self.script_path)
+
+    def map_script(self, func: Callable[[str], str]) -> None:
+        self.__loaded_script = func(self.script)
 
     def get_secrets(self, env: Env) -> list[SecretDict]:
         if self.use_auth0_management_secrets:
