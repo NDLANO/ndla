@@ -42,8 +42,8 @@ class Users(RateLimiter):
                 )
             )
 
-        js = resp.json()
-        return dacite.from_dict(SearchUserPage, js, config=dacite.Config())
+        json_response = resp.json()
+        return dacite.from_dict(SearchUserPage, json_response, config=dacite.Config())
 
     @_ratelimit_me
     def get_user_by_email(self, search_params: dict[Any, Any]) -> list[EmailUser]:
