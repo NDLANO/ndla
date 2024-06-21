@@ -1,7 +1,10 @@
 from __future__ import annotations
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any
+
+import dacite
 
 from .RateLimiter import RateLimiter, _ratelimit_me
+from .clients_models import ClientResponse
 
 if TYPE_CHECKING:
     from ..Auth0 import Auth0
@@ -12,7 +15,7 @@ class Clients(RateLimiter):
         self.client = client
 
     @_ratelimit_me
-    def get_all(self, fields: list[str] | None = None) -> dict[Any, Any]:
+    def get_all(self, fields: list[str] | None = None) -> list[ClientResponse]:
         params = {}
         if fields:
             params["fields"] = ",".join(fields)
@@ -24,7 +27,16 @@ class Clients(RateLimiter):
                     resp.status_code, resp.json()
                 )
             )
-        return cast(dict[Any, Any], resp.json())
+
+        responses = []
+        for client in resp.json():
+            r = dacite.from_dict(
+                ClientResponse,
+                client,
+                config=dacite.Config(strict=False),
+            )
+            responses.append(r)
+        return responses
 
     @_ratelimit_me
     def delete(self, client_id: str) -> None:
@@ -60,7 +72,7 @@ class Clients(RateLimiter):
         allowed_cors_origins: list[str],
         grant_types: list[Any],
         allowed_web_origins: list[str],
-        addons: list[Any],
+        addons: dict[Any, Any],
     ) -> None:
         resp = self.client.patch(
             "/api/v2/clients/{id}".format(id=client_id),

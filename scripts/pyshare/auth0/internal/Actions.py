@@ -1,9 +1,18 @@
 from __future__ import annotations
 import os
-from typing import Any, TYPE_CHECKING, cast
+from dataclasses import asdict
+from typing import TYPE_CHECKING
+
+import dacite
 
 from .RateLimiter import RateLimiter, _ratelimit_me
-from ..Actions import ActionDetail
+from .actions_models import (
+    ActionPageResponse,
+    ActionResponse,
+    TriggerPageResponse,
+    UpdateTriggerBindingBody,
+)
+from ..models import Auth0Action
 from ...ndla_utils import warning_message
 
 if TYPE_CHECKING:
@@ -20,7 +29,7 @@ class Actions(RateLimiter):
         return "/api/v2/actions/actions"
 
     @_ratelimit_me
-    def get_actions(self) -> dict[Any, Any]:
+    def get_actions(self) -> ActionPageResponse:
         resp = self.client.get(self.__url())
         if resp.status_code not in range(200, 300):
             raise Exception(
@@ -28,7 +37,8 @@ class Actions(RateLimiter):
                     resp.status_code, resp.json()
                 )
             )
-        return cast(dict[Any, Any], resp.json())
+
+        return dacite.from_dict(ActionPageResponse, resp.json(), config=dacite.Config())
 
     @_ratelimit_me
     def delete(self, action_id: str) -> None:
@@ -41,16 +51,16 @@ class Actions(RateLimiter):
             )
 
     @_ratelimit_me
-    def create(self, action: ActionDetail) -> dict[Any, Any]:
+    def create(self, action: Auth0Action) -> ActionResponse:
         resp = self.client.post(
             self.__url(),
             {
                 "name": action.name,
-                "supported_triggers": action.supported_triggers,
+                "supported_triggers": [asdict(st) for st in action.supported_triggers],
                 "code": action.script,
-                "dependencies": action.dependencies,
+                "dependencies": [asdict(d) for d in action.dependencies],
                 "runtime": action.runtime,
-                "secrets": action.secrets,
+                "secrets": action.get_secrets(self.client.env),
             },
         )
         if resp.status_code not in range(200, 300):
@@ -59,18 +69,18 @@ class Actions(RateLimiter):
                     action.name, resp.status_code, resp.json()
                 )
             )
-        return cast(dict[Any, Any], resp.json())
+        return dacite.from_dict(ActionResponse, resp.json(), config=dacite.Config())
 
     @_ratelimit_me
-    def update(self, action_id: str, action: ActionDetail) -> dict[Any, Any]:
+    def update(self, action_id: str, action: Auth0Action) -> ActionResponse:
         resp = self.client.patch(
             self.__url(action_id),
             {
                 "name": action.name,
                 "code": action.script,
-                "dependencies": action.dependencies,
+                "dependencies": [asdict(d) for d in action.dependencies],
                 "runtime": action.runtime,
-                "secrets": action.secrets,
+                "secrets": action.get_secrets(self.client.env),
             },
         )
         if resp.status_code not in range(200, 300):
@@ -79,7 +89,8 @@ class Actions(RateLimiter):
                     action_id, resp.status_code, resp.json()
                 )
             )
-        return cast(dict[Any, Any], resp.json())
+
+        return dacite.from_dict(ActionResponse, resp.json(), config=dacite.Config())
 
     @_ratelimit_me
     def deploy(self, action_id: str) -> None:
@@ -93,12 +104,13 @@ class Actions(RateLimiter):
 
     @_ratelimit_me
     def update_trigger_bindings(
-        self, trigger_id: str, bindings: Any
-    ) -> dict[Any, Any] | None:
+        self, trigger_id: str, bindings: UpdateTriggerBindingBody
+    ) -> None:
+        data = asdict(bindings)
         resp = self.client.patch(
-            "/api/v2/actions/triggers/{}/bindings".format(trigger_id),
-            {"bindings": bindings},
+            f"/api/v2/actions/triggers/{trigger_id}/bindings", data
         )
+
         if resp.status_code == 404:
             warning_message(
                 f"Trigger id: '{trigger_id}' was not found, this is probably because this is the first time you are running the script, otherwise investigate :^)"
@@ -111,10 +123,10 @@ class Actions(RateLimiter):
                 )
             )
 
-        return cast(dict[Any, Any], resp.json())
+        return None
 
     @_ratelimit_me
-    def get_triggers(self) -> dict[Any, Any]:
+    def get_triggers(self) -> TriggerPageResponse:
         resp = self.client.get("/api/v2/actions/triggers")
         if resp.status_code not in range(200, 300):
             raise Exception(
@@ -123,4 +135,6 @@ class Actions(RateLimiter):
                 )
             )
 
-        return cast(dict[Any, Any], resp.json())
+        return dacite.from_dict(
+            TriggerPageResponse, resp.json(), config=dacite.Config()
+        )

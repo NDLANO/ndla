@@ -1,7 +1,10 @@
 from __future__ import annotations
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any
+
+import dacite
 
 from .RateLimiter import RateLimiter, _ratelimit_me
+from .clients_models import ClientGrantResponse
 
 if TYPE_CHECKING:
     from ..Auth0 import Auth0
@@ -12,7 +15,7 @@ class ClientGrants(RateLimiter):
         self.client = client
 
     @_ratelimit_me
-    def get_all(self) -> dict[Any, Any]:
+    def get_all(self) -> list[ClientGrantResponse]:
         resp = self.client.get("/api/v2/client-grants")
         if resp.status_code != 200:
             raise Exception(
@@ -20,7 +23,11 @@ class ClientGrants(RateLimiter):
                     resp.status_code, resp.json()
                 )
             )
-        return cast(dict[Any, Any], resp.json())
+        result = []
+        for grant in resp.json():
+            r = dacite.from_dict(ClientGrantResponse, grant, config=dacite.Config())
+            result.append(r)
+        return result
 
     @_ratelimit_me
     def create(self, client_id: str, grant_api: str, scope: list[Any]) -> None:

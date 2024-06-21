@@ -1,11 +1,17 @@
 from __future__ import annotations
 import math
 import os
-from typing import Any, cast
+from dataclasses import asdict
+from typing import Any
+
+import dacite
 
 from .RateLimiter import RateLimiter, _ratelimit_me
-from ..Roles import RoleDetail
+from .roles_models import RoleResponse, PermissionResponse
 from typing import TYPE_CHECKING
+
+from .users_models import RoleUserPage, RoleUser
+from ..models import Auth0Role
 
 if TYPE_CHECKING:
     from ..Auth0 import Auth0
@@ -21,7 +27,7 @@ class Roles(RateLimiter):
         return "/api/v2/roles"
 
     @_ratelimit_me
-    def get_roles(self) -> dict[Any, Any]:
+    def get_roles(self) -> list[RoleResponse]:
         resp = self.client.get(self.__url())
         if resp.status_code not in range(200, 300):
             raise Exception(
@@ -29,10 +35,14 @@ class Roles(RateLimiter):
                     resp.status_code, resp.json()
                 )
             )
-        return cast(dict[Any, Any], resp.json())
+        result = []
+        for role in resp.json():
+            r = dacite.from_dict(RoleResponse, role, config=dacite.Config())
+            result.append(r)
+        return result
 
     @_ratelimit_me
-    def create(self, role: RoleDetail) -> dict[Any, Any]:
+    def create(self, role: Auth0Role) -> RoleResponse:
         resp = self.client.post(
             self.__url(),
             {
@@ -46,10 +56,10 @@ class Roles(RateLimiter):
                     role.name, resp.status_code, resp.json()
                 )
             )
-        return cast(dict[Any, Any], resp.json())
+        return dacite.from_dict(RoleResponse, resp.json(), config=dacite.Config())
 
     @_ratelimit_me
-    def update(self, role_id: str, role: RoleDetail) -> dict[Any, Any]:
+    def update(self, role_id: str, role: Auth0Role) -> RoleResponse:
         resp = self.client.patch(
             self.__url(role_id),
             {
@@ -63,7 +73,7 @@ class Roles(RateLimiter):
                     role_id, resp.status_code, resp.json()
                 )
             )
-        return cast(dict[Any, Any], resp.json())
+        return dacite.from_dict(RoleResponse, resp.json(), config=dacite.Config())
 
     @_ratelimit_me
     def delete(self, role_id: str) -> None:
@@ -76,7 +86,7 @@ class Roles(RateLimiter):
             )
 
     @_ratelimit_me
-    def get_permissions_from_role(self, role_id: str) -> dict[Any, Any]:
+    def get_permissions_from_role(self, role_id: str) -> list[PermissionResponse]:
         resp = self.client.get(self.__url(os.path.join(role_id, "permissions")))
         if resp.status_code not in range(200, 300):
             raise Exception(
@@ -84,13 +94,19 @@ class Roles(RateLimiter):
                     role_id, resp.status_code, resp.json()
                 )
             )
-        return cast(dict[Any, Any], resp.json())
+        result = []
+        for permission in resp.json():
+            r = dacite.from_dict(PermissionResponse, permission, config=dacite.Config())
+            result.append(r)
+        return result
 
     @_ratelimit_me
-    def add_permissions_to_role(self, role_id: str, permissions: Any) -> None:
+    def add_permissions_to_role(
+        self, role_id: str, permissions: list[PermissionResponse]
+    ) -> None:
         resp = self.client.post(
             self.__url(os.path.join(role_id, "permissions")),
-            {"permissions": permissions},
+            {"permissions": [asdict(p) for p in permissions]},
         )
         if resp.status_code not in range(200, 300):
             raise Exception(
@@ -100,10 +116,12 @@ class Roles(RateLimiter):
             )
 
     @_ratelimit_me
-    def remove_permissions_from_role(self, role_id: str, permissions: Any) -> None:
+    def remove_permissions_from_role(
+        self, role_id: str, permissions: list[PermissionResponse]
+    ) -> None:
         resp = self.client.delete(
             self.__url(os.path.join(role_id, "permissions")),
-            {"permissions": permissions},
+            {"permissions": [p.to_dict() for p in permissions]},
         )
         if resp.status_code not in range(200, 300):
             raise Exception(
@@ -125,11 +143,9 @@ class Roles(RateLimiter):
             )
 
     @_ratelimit_me
-    def get_user_page(
-        self, url: str, include_totals: bool = False, page: int = 0, page_size: int = 50
-    ) -> dict[Any, Any]:
+    def get_user_page(self, url: str, page: int, page_size: int) -> RoleUserPage:
         params = {
-            "include_totals": str(include_totals).lower(),
+            "include_totals": "true",
             "page": page,
             "per_page": page_size,
         }
@@ -140,14 +156,15 @@ class Roles(RateLimiter):
                     resp.status_code, resp.json()
                 )
             )
-        return cast(dict[Any, Any], resp.json())
+        js = resp.json()
+        return dacite.from_dict(RoleUserPage, js, config=dacite.Config())
 
     @_ratelimit_me
-    def get_users_associated_with_a_role(self, role_id: str) -> list[Any]:
+    def get_users_associated_with_a_role(self, role_id: str) -> list[RoleUser]:
         url = self.__url(os.path.join(role_id, "users"))
-        response = self.get_user_page(url, True, 0, 50)
-        result = response["users"]
-        pages = math.ceil(response["total"] / 50)
+        response = self.get_user_page(url, 0, 50)
+        result: list[RoleUser] = response.users
+        pages = math.ceil(response.total / 50)
         for i in range(1, pages):
-            result += self.get_user_page(url, False, i, 50)
-        return cast(list[Any], result)
+            result += self.get_user_page(url, i, 50).users
+        return result
