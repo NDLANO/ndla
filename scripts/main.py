@@ -27,6 +27,7 @@ from pyshare.sitemap import SitemapCmd
 from pyshare.ssh import SSH
 from pyshare.roll_nodes import RollNodes
 from pyshare.kong_gateway import Kong
+from pyshare.logs.logs import Logs
 
 
 def main() -> None:
@@ -53,6 +54,7 @@ def main() -> None:
         "ssh": SSH,
         "roll": RollNodes,
         "kong": Kong,
+        "logs": Logs,
     }
 
     parser = argparse.ArgumentParser(
