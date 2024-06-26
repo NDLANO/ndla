@@ -221,12 +221,9 @@ Log level rankings: \n  {level_str}"""
             message=line.decode("utf-8").strip(),
         )
 
-    def should_render_level(self, level: str | None) -> bool:
+    def should_render_level(self, level: str) -> bool:
         if not self.args.level:
             return True
-
-        if not level:
-            return False
 
         level_rank = LOG_LEVEL_ORDER.index(level.upper())
         level_rank_limit = LOG_LEVEL_ORDER.index(self.args.level.upper())
@@ -240,7 +237,7 @@ Log level rankings: \n  {level_str}"""
             else ""
         )
         parsed = self.parse_message(log_line.message)
-        if not self.should_render_level(parsed.level):
+        if not self.should_render_level(parsed.level or "INFO"):
             return None
 
         timestamp_str = (
