@@ -1,0 +1,334 @@
+import argparse
+import json
+import sys
+import subprocess
+import textwrap
+from dataclasses import dataclass
+from typing import Iterator, Any
+
+import dacite
+import shutil
+from termcolor import colored
+
+from .. import ndla_settings
+from ..command import Command
+from .log_level import LOG_LEVEL_COLORS, LOG_LEVEL_ORDER
+
+DEFAULT_ENVIRONMENT = "prod"
+
+
+@dataclass
+class Logline:
+    pod_name: str
+    message: str
+
+
+@dataclass
+class Thrown:
+    extendedStackTrace: str
+
+
+@dataclass
+class Source:
+    class_: str | None
+    line: int | None
+
+
+key_mapping = {"class": "class_"}
+
+
+def rename_key(key: str) -> str:
+    return key_mapping.get(key, key)
+
+
+def fix_keys(dictionary: Any) -> Any:
+    empty = {}
+    for k, v in dictionary.items():
+        if isinstance(v, dict):
+            empty[rename_key(k)] = fix_keys(v)
+        else:
+            empty[rename_key(k)] = v
+    return empty
+
+
+@dataclass
+class ParsedMessage:
+    message: str
+    level: str | None
+    stack: str | None
+    timestamp: str | None
+    service: str | None
+    thrown: Thrown | None
+    source: Source | None
+    thread: str | None
+    correlationID: str | None
+    mdc: dict[str, str] | None
+    exception: str | None
+    logger: str | None
+
+    def get_stack_str(self) -> str:
+        if self.stack:
+            return f"\n{textwrap.indent(self.stack, prefix='  ')}"
+
+        if self.thrown and self.thrown.extendedStackTrace:
+            return f"\n{textwrap.indent(self.thrown.extendedStackTrace, prefix='  ')}"
+        if self.exception:
+            return f"\n{textwrap.indent(self.exception, prefix='  ')}"
+        return ""
+
+    def _get_level(self) -> str:
+        if not self.level:
+            return "INFO"
+        return self.level.upper()
+
+    def get_level(self) -> str:
+        lvl = self._get_level()
+        return colored(lvl, LOG_LEVEL_COLORS.get(lvl))
+
+    def get_location(self) -> str:
+        if self.source:
+            return f"{self.source.class_}#{self.source.line}: "
+
+        if self.logger:
+            return f"{self.logger}: "
+        return ""
+
+    def get_thread(self) -> str:
+        if self.thread:
+            return f"[{self.thread}] "
+        return ""
+
+    def mdc_get(self, key: str) -> str | None:
+        if self.mdc:
+            return self.mdc.get(key)
+        return None
+
+    def get_correlation_id(self) -> str:
+        if self.correlationID:
+            return f"({self.correlationID}) "
+        mdc_correlation_id = self.mdc_get("Correlation-ID")
+        if mdc_correlation_id:
+            return f"({mdc_correlation_id}) "
+        return ""
+
+
+def check_for_stern() -> None:
+    x = shutil.which("stern")
+    if not x:
+        print("Dependency: `stern` not found, please install it to use this command...")
+        print("https://github.com/stern/stern")
+        sys.exit(1)
+
+
+available_colors = [
+    "blue",
+    "cyan",
+    "green",
+    "magenta",
+    "red",
+    "yellow",
+    "light_blue",
+    "light_cyan",
+    "light_green",
+    "light_magenta",
+    "light_red",
+    "light_yellow",
+    "light_grey",
+    "dark_grey",
+    "white",
+]
+
+
+class Logs(Command):
+    def __init__(self, args: argparse.Namespace):
+        super().__init__(args)
+
+    @staticmethod
+    def help() -> str:
+        level_str = "\n  ".join(
+            [f"{level}: {i}" for i, level in enumerate(LOG_LEVEL_COLORS.keys())]
+        )
+        return f"""Print logs for a service in some environment
+Log level rankings: \n  {level_str}"""
+
+    @staticmethod
+    def add_args(parser: argparse.ArgumentParser) -> None:
+        parser.description = Logs.help()
+        parser.epilog = """Examples:
+  $ {prog} test ndla-frontend         # tail logs for ndla-frontend in test environment
+  $ {prog} ndla-frontend --level warn # tail warnings and errors for ndla-frontend 
+  """.format(prog=parser.prog)
+        parser.formatter_class = argparse.RawTextHelpFormatter
+        parser.add_argument(
+            "environment",
+            nargs="?",
+            help=f"Environment to get logs from, defaults to '{DEFAULT_ENVIRONMENT}'.",
+            default=DEFAULT_ENVIRONMENT,
+        )
+        parser.add_argument(
+            "pod_query", help="Pod query to pass to stern, a regex matching pod name."
+        )
+        parser.add_argument(
+            "--hide-pod-names",
+            "-p",
+            action="store_true",
+            help="Hide pod names from log lines",
+        )
+        parser.add_argument(
+            "--hide-timestamp",
+            "-t",
+            action="store_true",
+            help="Hide timestamp from log lines",
+        )
+        parser.add_argument(
+            "--show-thread-name",
+            "-s",
+            action="store_true",
+            help="Show the thread name in logs if available",
+        )
+        parser.add_argument(
+            "--level", "-l", help="Only show logs higher than or equal to this level."
+        )
+
+    colors: dict[str, str] = {}
+
+    def get_color(self, pod_name: str) -> str:
+        if self.colors.get(pod_name):
+            return self.colors[pod_name]
+
+        for color in available_colors:
+            if color not in self.colors.values():
+                self.colors[pod_name] = color
+                return color
+
+        return "white"  # Ran out of colors, going white
+
+    def parse_message(self, message: str) -> ParsedMessage:
+        try:
+            parsed = json.loads(message)
+            fixed = fix_keys(parsed)
+            converted = dacite.from_dict(ParsedMessage, fixed)
+            return converted
+        except Exception:
+            return ParsedMessage(
+                message=message,
+                timestamp=None,
+                service=None,
+                stack=None,
+                level=None,
+                thrown=None,
+                source=None,
+                thread=None,
+                correlationID=None,
+                mdc=None,
+                exception=None,
+                logger=None,
+            )
+
+    def parse_stern_line(self, line: bytes) -> Logline:
+        loaded = json.loads(line.decode("utf-8"))
+        pod_name = loaded["podName"]
+        return Logline(
+            pod_name=pod_name,
+            message=loaded["message"],
+        )
+
+    def parse_local_line(self, line: bytes) -> Logline:
+        return Logline(
+            pod_name=f"{self.args.pod_query}",
+            message=line.decode("utf-8").strip(),
+        )
+
+    def should_render_level(self, level: str) -> bool:
+        if not self.args.level:
+            return True
+
+        level_rank = LOG_LEVEL_ORDER.index(level.upper())
+        level_rank_limit = LOG_LEVEL_ORDER.index(self.args.level.upper())
+        return level_rank >= level_rank_limit
+
+    def render_log_line(self, log_line: Logline) -> str | None:
+        color = self.get_color(log_line.pod_name)
+        colorized_pod_name = (
+            f"{colored(log_line.pod_name, color)} "
+            if not self.args.hide_pod_names
+            else ""
+        )
+        parsed = self.parse_message(log_line.message)
+        if not self.should_render_level(parsed.level or "INFO"):
+            return None
+
+        timestamp_str = (
+            f"{parsed.timestamp} "
+            if parsed.timestamp and not self.args.hide_timestamp
+            else ""
+        )
+        stack = parsed.get_stack_str()
+        level = parsed.get_level()
+        location = parsed.get_location()
+        thread = parsed.get_thread() if self.args.show_thread_name else ""
+        correlation_id = parsed.get_correlation_id()
+
+        return f"\n{colorized_pod_name}[{level}] {timestamp_str}{correlation_id}{thread}{location}{parsed.message}{stack}"
+
+    def parse_line(self, line: bytes) -> str | None:
+        if self.args.environment != ndla_settings.local_environment:
+            log_line = self.parse_stern_line(line)
+        else:
+            log_line = self.parse_local_line(line)
+        return self.render_log_line(log_line)
+
+    def read_logs(self, env: str) -> Iterator[bytes]:
+        if env == ndla_settings.local_environment:
+            cmd = ["docker", "logs", self.args.pod_query, "-f"]
+            p = subprocess.Popen(
+                cmd,
+                bufsize=0,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+            )
+
+            def read_stuff_process() -> bytes:
+                if not p or not p.stdout:
+                    raise Exception(f"Failed to start subprocess '{cmd}'")
+                return p.stdout.readline()
+
+            return iter(read_stuff_process, b"")
+
+        else:
+            check_for_stern()
+            cmd = [
+                "stern",
+                "--context",
+                self.args.environment,
+                "--color",
+                "always",
+                "-o",
+                "json",
+                self.args.pod_query,
+            ]
+            p = subprocess.Popen(
+                cmd,
+                bufsize=0,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+            )
+
+            def read_stuff_process() -> bytes:
+                if not p or not p.stdout:
+                    raise Exception(f"Failed to start subprocess '{cmd}'")
+                return p.stdout.readline()
+
+            return iter(read_stuff_process, b"")
+
+    def start(self) -> None:
+        log_iterator = self.read_logs(self.args.environment)
+        try:
+            for line in log_iterator:
+                parsed_line = self.parse_line(line)
+                if parsed_line is None:
+                    continue
+                sys.stdout.buffer.write(bytes(parsed_line, "utf-8"))
+                sys.stdout.buffer.flush()
+        except KeyboardInterrupt:
+            pass
