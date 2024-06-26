@@ -59,10 +59,12 @@ class ParsedMessage:
     timestamp: str | None
     service: str | None
     thrown: Thrown | None
-    loggerName: str | None
     source: Source | None
     thread: str | None
-    correlationID: str | None = None
+    correlationID: str | None
+    mdc: dict[str, str] | None
+    exception: str | None
+    logger: str | None
 
     def get_stack_str(self) -> str:
         if self.stack:
@@ -70,6 +72,8 @@ class ParsedMessage:
 
         if self.thrown and self.thrown.extendedStackTrace:
             return f"\n{textwrap.indent(self.thrown.extendedStackTrace, prefix='  ')}"
+        if self.exception:
+            return f"\n{textwrap.indent(self.exception, prefix='  ')}"
         return ""
 
     def _get_level(self) -> str:
@@ -84,6 +88,9 @@ class ParsedMessage:
     def get_location(self) -> str:
         if self.source:
             return f"{self.source.class_}#{self.source.line}: "
+
+        if self.logger:
+            return f"{self.logger}: "
         return ""
 
     def get_thread(self) -> str:
@@ -91,9 +98,16 @@ class ParsedMessage:
             return f"[{self.thread}] "
         return ""
 
+    def mdc_get(self, key: str) -> str | None:
+        if self.mdc:
+            return self.mdc.get(key)
+        return None
+
     def get_correlation_id(self) -> str:
         if self.correlationID:
             return f"({self.correlationID}) "
+        if self.mdc_get("correlationID"):
+            return f"({self.mdc_get('correlationID')}) "
         return ""
 
 
@@ -202,9 +216,12 @@ Log level rankings: \n  {level_str}"""
                 stack=None,
                 level=None,
                 thrown=None,
-                loggerName=None,
                 source=None,
                 thread=None,
+                correlationID=None,
+                mdc=None,
+                exception=None,
+                logger=None,
             )
 
     def parse_stern_line(self, line: bytes) -> Logline:
