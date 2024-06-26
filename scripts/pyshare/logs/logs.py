@@ -106,8 +106,9 @@ class ParsedMessage:
     def get_correlation_id(self) -> str:
         if self.correlationID:
             return f"({self.correlationID}) "
-        if self.mdc_get("correlationID"):
-            return f"({self.mdc_get('correlationID')}) "
+        mdc_correlation_id = self.mdc_get("Correlation-ID")
+        if mdc_correlation_id:
+            return f"({mdc_correlation_id}) "
         return ""
 
 
