@@ -12,7 +12,7 @@ from argparse import RawTextHelpFormatter
 from glob import glob
 from shutil import make_archive, which
 from subprocess import call
-from typing import Tuple, Any
+from typing import Dict, List, Tuple, Any, Union
 from argparse import Namespace, ArgumentParser
 
 import tabulate
@@ -515,8 +515,10 @@ def check_chart_status(env: str, component: str) -> bool:
     for key, value in template_values.items():
         if "metadata" in value and "name" in value["metadata"]:
             release_name = value["metadata"]["name"]
-            release_number = re.search(r"\d+", release_name).group()
-            break
+            match = re.search(r"\d+", release_name)
+            if match:
+                release_number = match.group()
+                break
 
     if release_number is None:
         print("No release number found in template values.")
@@ -530,7 +532,7 @@ def check_chart_status(env: str, component: str) -> bool:
     return True
 
 
-def replace_all(obj, old: str, new: str):
+def replace_all(obj: Union[Dict[str, Any], List[Any], str], old: str, new: str) -> Any:
     if isinstance(obj, dict):
         return {k: replace_all(v, old, new) for k, v in obj.items()}
     elif isinstance(obj, list):

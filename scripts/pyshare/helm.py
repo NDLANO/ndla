@@ -449,7 +449,7 @@ class Helm:
             }
         return components
 
-    def get_values(self, component_name: str) -> dict[str, str]:
+    def get_values(self, component_name: str) -> str:
         release_name = self.get_release(component_name)[0]["name"]
         cmd = self.__build_command(f"get all {release_name}")
         p = self._execute_command(cmd)
