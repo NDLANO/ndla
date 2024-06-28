@@ -437,9 +437,11 @@ def _get_container_versions(env: str) -> None:
         elif latest_version and latest_version != image_version:
             image_version = colored(image_version, "yellow")
 
-        if check_chart_status(env, component_name):
+        helm = Helm(env)
+
+        if check_chart_status(env, helm, component_name):
             chart = colored(release["chart"].split("-")[-1], "green")
-        elif not check_chart_status(env, component_name):
+        elif not check_chart_status(env, helm, component_name):
             chart = colored(release["chart"].split("-")[-1], "yellow")
 
         formatted_release_rows.append(
@@ -509,13 +511,24 @@ def _get_local_template_values(
     return templates
 
 
-def check_chart_status(env: str, component: str) -> bool:
-    helm = Helm(env)
+def _get_component_list(charts_path: str) -> list[str]:
+    return [
+        name
+        for name in os.listdir(charts_path)
+        if os.path.isdir(os.path.join(charts_path, name))
+    ]
+
+
+def check_chart_status(env: str, helm: Helm, component: str) -> bool:
+    component_list = _get_component_list(settings.charts_path)
+    print("checking status for component: ", component)
+    if component not in component_list:
+        return False
     template_values = _get_template_values(helm, component)
     for key, value in template_values.items():
         if "metadata" in value and "name" in value["metadata"]:
             release_name = value["metadata"]["name"]
-            match = re.search(r"\d+", release_name)
+            match = re.search(r"(\d+|job)$", release_name)
             if match:
                 release_number = match.group()
                 break
@@ -571,7 +584,8 @@ class Aws(Command):
             _get_container_versions(self.args.env)
 
         elif self.args.subcommand == "values":
-            check_chart_status(self.args.env, self.args.components[0])
+            helm = Helm(self.args.env)
+            check_chart_status(self.args.env, helm, self.args.components[0])
 
         else:
             _call_terraform_on_env(
