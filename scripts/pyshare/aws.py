@@ -16,6 +16,7 @@ from typing import Tuple, Any
 from argparse import Namespace, ArgumentParser
 
 import tabulate
+from ruamel import yaml
 from termcolor import colored
 
 from . import ndla_settings as settings
@@ -436,6 +437,11 @@ def _get_container_versions(env: str) -> None:
         elif latest_version and latest_version != image_version:
             image_version = colored(image_version, "yellow")
 
+        if check_chart_status(env, component_name):
+            chart = colored(release["chart"].split("-")[-1], "green")
+        elif not check_chart_status(env, component_name):
+            chart = colored(release["chart"].split("-")[-1], "yellow")
+
         formatted_release_rows.append(
             [
                 idx,
@@ -444,7 +450,7 @@ def _get_container_versions(env: str) -> None:
                 release["revision"],
                 release["status"],
                 image_version,
-                release["chart"].split("-")[-1],
+                chart,
                 release["updated"],
             ]
         )
@@ -453,6 +459,86 @@ def _get_container_versions(env: str) -> None:
         formatted_release_rows, headers, tablefmt="plain"
     )
     print(formatted_string)
+
+
+def _get_chart_values(helm: Helm, component: str) -> str:
+    values = helm.get_values(component)
+    return values
+
+
+def _process_template(content: str) -> dict[str, Any]:
+    documents = content.strip().split("---")
+    results = {}
+
+    for document in documents:
+        if document.strip():
+            lines = document.strip().split("\n")
+            current_key = None
+            current_yaml = []
+
+            for line in lines:
+                if line.startswith("# Source:"):
+                    if current_key and current_yaml:
+                        yaml_content = "\n".join(current_yaml)
+                        yaml_data = yaml.safe_load(yaml_content)
+                        results[current_key] = yaml_data
+                        current_yaml = []
+                    current_key = line.split("/")[-1].split(".")[0]
+                else:
+                    current_yaml.append(line)
+
+            if current_key and current_yaml:
+                yaml_content = "\n".join(current_yaml)
+                yaml_data = yaml.safe_load(yaml_content)
+                results[current_key] = yaml_data
+    return results
+
+
+def _get_template_values(helm: Helm, component: str) -> dict[str, Any]:
+    chart_value = _get_chart_values(helm, component)
+    templates = _process_template(chart_value)
+    return templates
+
+
+def _get_local_template_values(
+    helm: Helm, component: str, release: str
+) -> dict[str, Any]:
+    values = helm.create_temp_template(component)
+    templates = _process_template(values)
+    templates = replace_all(templates, "release-name", f"{component}-{release}")
+    return templates
+
+
+def check_chart_status(env: str, component: str) -> bool:
+    helm = Helm(env)
+    template_values = _get_template_values(helm, component)
+    for key, value in template_values.items():
+        if "metadata" in value and "name" in value["metadata"]:
+            release_name = value["metadata"]["name"]
+            release_number = re.search(r"\d+", release_name).group()
+            break
+
+    if release_number is None:
+        print("No release number found in template values.")
+        return False
+    local_template_values = _get_local_template_values(helm, component, release_number)
+    for key, value in template_values.items():
+        if value == local_template_values[key]:
+            continue
+        else:
+            return False
+    return True
+
+
+def replace_all(obj, old: str, new: str):
+    if isinstance(obj, dict):
+        return {k: replace_all(v, old, new) for k, v in obj.items()}
+    elif isinstance(obj, list):
+        return [replace_all(element, old, new) for element in obj]
+    elif isinstance(obj, str):
+        return obj.replace(old, new)
+    else:
+        return obj
 
 
 class Aws(Command):
@@ -464,6 +550,7 @@ class Aws(Command):
         "killserver",
         "versions",
         "assumerole",
+        "values",
     ]
 
     def start(self) -> None:
@@ -480,6 +567,9 @@ class Aws(Command):
 
         elif self.args.subcommand == "versions":
             _get_container_versions(self.args.env)
+
+        elif self.args.subcommand == "values":
+            check_chart_status(self.args.env, self.args.components[0])
 
         else:
             _call_terraform_on_env(

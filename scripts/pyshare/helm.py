@@ -448,3 +448,19 @@ class Helm:
                 "description": description,
             }
         return components
+
+    def get_values(self, component_name: str) -> dict[str, str]:
+        release_name = self.get_release(component_name)[0]["name"]
+        cmd = self.__build_command(f"get all {release_name}")
+        p = self._execute_command(cmd)
+        if p.wait() != 0 or p.stdout is None:
+            raise Exception(f"Failed to get values for {release_name}: {cmd}")
+        values = p.stdout.read().decode("utf-8")
+        return values
+
+    def create_temp_template(self, component_name: str) -> str:
+        cmd = self.__build_command(f"template ndla-charts/{component_name}")
+        p = self._execute_command(cmd)
+        if p.wait() != 0 or p.stdout is None:
+            raise Exception(f"Failed to create template for {component_name}: {cmd}")
+        return p.stdout.read().decode("utf-8")
