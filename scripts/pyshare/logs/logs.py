@@ -52,6 +52,11 @@ def fix_keys(dictionary: Any) -> Any:
 
 
 @dataclass
+class GQLExtensions:
+    stacktrace: list[str] | None
+
+
+@dataclass
 class ParsedMessage:
     message: str
     level: str | None
@@ -65,6 +70,7 @@ class ParsedMessage:
     mdc: dict[str, str] | None
     exception: str | None
     logger: str | None
+    extensions: GQLExtensions | None
 
     def get_stack_str(self) -> str:
         if self.stack:
@@ -74,6 +80,11 @@ class ParsedMessage:
             return f"\n{textwrap.indent(self.thrown.extendedStackTrace, prefix='  ')}"
         if self.exception:
             return f"\n{textwrap.indent(self.exception, prefix='  ')}"
+
+        if self.extensions and self.extensions.stacktrace:
+            return "\n{}".format(
+                textwrap.indent("\n".join(self.extensions.stacktrace), prefix="  ")
+            )
         return ""
 
     def _get_level(self) -> str:
@@ -223,6 +234,7 @@ Log level rankings: \n  {level_str}"""
                 mdc=None,
                 exception=None,
                 logger=None,
+                extensions=None,
             )
 
     def parse_stern_line(self, line: bytes) -> Logline:
