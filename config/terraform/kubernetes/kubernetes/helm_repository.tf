@@ -47,6 +47,10 @@ locals {
     airbyte = {
       url = "https://airbytehq.github.io/helm-charts"
     }
+
+    fairwinds = {
+      url = "https://charts.fairwinds.com/stable"
+    }
   }
 }
 
