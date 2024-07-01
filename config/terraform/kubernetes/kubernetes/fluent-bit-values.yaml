@@ -20,32 +20,7 @@ cloudWatchLogs:
 
 # Remember to add new logs to be captured both as a new output and as a new group in the regex in the kubernetes-rest loggroup
 
-service:
-  extraParsers: |
-    [PARSER]
-        Name stdout_regex
-        Format regex
-        Regex ^(.*) ((stdout|stderr) .) (?<log>.+)$
-
-    [PARSER]
-        Name json_parser
-        Format json
-
-additionalFilters: |
-  [FILTER]
-      Name parser
-      Match *
-      Key_Name log
-      Parser stdout_regex
-      Reserve_Data On
-      Preserve_Key Off
-  [FILTER]
-      Name parser
-      Match *
-      Parser json_parser
-      Key_Name log
-      Reserve_Data On
-      Preserve_Key Off
+filter.keepLog: "Off"
 
 additionalOutputs: |
   [OUTPUT]
