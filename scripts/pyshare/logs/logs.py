@@ -237,6 +237,9 @@ Log level rankings: \n  {level_str}"""
         parser.add_argument(
             "--hide-location", action="store_true", help="Hide source code location"
         )
+        parser.add_argument(
+            "--no-follow", "-n", action="store_true", help="Don't follow logs"
+        )
 
     pod_name_colors: dict[str, str] = {}
 
@@ -329,7 +332,10 @@ Log level rankings: \n  {level_str}"""
 
     def read_logs(self, env: str) -> Iterator[bytes]:
         if env == ndla_settings.local_environment:
-            cmd = ["docker", "logs", self.args.pod_query, "-f"]
+            cmd = ["docker", "logs", self.args.pod_query]
+            if not self.args.no_follow:
+                cmd.append("-f")
+
             p = subprocess.Popen(
                 cmd,
                 bufsize=0,
@@ -358,6 +364,9 @@ Log level rankings: \n  {level_str}"""
             ]
             if self.args.since:
                 cmd += ["--since", self.args.since]
+
+            if self.args.no_follow:
+                cmd.append("--no-follow")
 
             p = subprocess.Popen(
                 cmd,
