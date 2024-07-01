@@ -404,6 +404,9 @@ def __print_legend() -> None:
     print("")
 
 
+chart_version_exclusions = ["cluster-autoscaler", "ndla-ingress"]
+
+
 def _get_container_versions(env: str) -> None:
     helm = Helm(env)
     releases = helm.list()
@@ -427,22 +430,25 @@ def _get_container_versions(env: str) -> None:
     for idx, release in enumerate(releases):
         component_name = "-".join(release["chart"].split("-")[:-1])
         image_version = release["app_version"]
+        chart_version = release["chart"].split("-")[-1]
         latest = latest_releases.get(component_name)
         latest_version: str | None = None
+        latest_chart_version: str | None = None
+
         if latest:
             latest_version = latest.get("app_version")
+            if component_name not in chart_version_exclusions:
+                latest_chart_version = latest.get("chart_version")
 
         if latest_version and latest_version == image_version:
             image_version = colored(image_version, "green")
         elif latest_version and latest_version != image_version:
             image_version = colored(image_version, "yellow")
 
-        helm = Helm(env)
-
-        if check_chart_status(env, helm, component_name):
-            chart = colored(release["chart"].split("-")[-1], "green")
-        elif not check_chart_status(env, helm, component_name):
-            chart = colored(release["chart"].split("-")[-1], "yellow")
+        if latest_chart_version and latest_chart_version == chart_version:
+            chart_version = colored(chart_version, "green")
+        elif latest_chart_version and latest_chart_version != image_version:
+            chart_version = colored(chart_version, "yellow")
 
         formatted_release_rows.append(
             [
@@ -452,7 +458,7 @@ def _get_container_versions(env: str) -> None:
                 release["revision"],
                 release["status"],
                 image_version,
-                chart,
+                chart_version,
                 release["updated"],
             ]
         )
