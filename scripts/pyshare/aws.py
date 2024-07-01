@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # coding:utf-8
 
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import datetime
 import json
 import multiprocessing.dummy
@@ -509,44 +510,36 @@ def _get_template_values(helm: Helm, component: str) -> dict[str, Any]:
 
 
 def _get_local_template_values(
-    helm: Helm, component: str, release: str
+    env: str, helm: Helm, component: str, release: str
 ) -> dict[str, Any]:
-    values = helm.create_temp_template(component)
+    values = helm.create_temp_template(env, component)
     templates = _process_template(values)
-    templates = replace_all(templates, "release-name", f"{component}-{release}")
+    templates = replace_all(templates, "release-name", f"{release}")
     return templates
 
 
-def _get_component_list(charts_path: str) -> list[str]:
-    return [
-        name
-        for name in os.listdir(charts_path)
-        if os.path.isdir(os.path.join(charts_path, name))
-    ]
-
-
-def check_chart_status(helm: Helm, component: str) -> bool:
-    component_list = _get_component_list(settings.charts_path)
-    print("checking status for component: ", component)
-    if component not in component_list:
-        return False
+def check_chart_status(helm: Helm, env: str, component: str) -> bool:
     template_values = _get_template_values(helm, component)
     for key, value in template_values.items():
         if "metadata" in value and "name" in value["metadata"]:
             release_name = value["metadata"]["name"]
-            match = re.search(r"(\d+|job)$", release_name)
+            match = re.search(f"{component}-(.*)", release_name)
             if match:
-                release_number = match.group()
+                release_number = match.group(1)
                 break
-
     if release_number is None:
         print("No release number found in template values.")
         return False
-    local_template_values = _get_local_template_values(helm, component, release_number)
+    local_template_values = _get_local_template_values(
+        env, helm, component, release_number
+    )
     for key, value in template_values.items():
         if value == local_template_values[key]:
             continue
         else:
+            print(f"Values for {key} are not equal.")
+            print(f"Local: {local_template_values[key]}")
+            print(f"Remote: {value}")
             return False
     return True
 
@@ -562,6 +555,48 @@ def replace_all(obj: Union[Dict[str, Any], List[Any], str], old: str, new: str) 
         return obj
 
 
+def _get_chart_status(env: str) -> None:
+    helm = Helm(env)
+    components = get_all_chart_components()
+    components = [
+        component
+        for component in components
+        if component not in chart_version_exclusions
+    ]
+    formatted_chart_status = []
+    print("Checking chart status...")
+    size = len(components)
+    with ThreadPoolExecutor(max_workers=size) as executor:
+        futures = {
+            executor.submit(check_chart_status, helm, env, component): component
+            for component in components
+        }
+        results = {}
+        for future in as_completed(futures):
+            component = futures[future]
+            try:
+                status = future.result()
+            except Exception as exc:
+                print(f"{component} generated an exception: {exc}")
+            else:
+                results[component] = status
+
+    for component in components:
+        if results.get(component, False):
+            formatted_chart_status.append([component, colored("Up to date", "green")])
+        else:
+            formatted_chart_status.append(
+                [component, colored("Not up to date", "yellow")]
+            )
+
+    headers = ["COMPONENT_NAME", "STATUS"]
+    formatted_string = tabulate.tabulate(
+        formatted_chart_status, headers, tablefmt="plain"
+    )
+
+    print(formatted_string)
+
+
 class Aws(Command):
     available_commands = [
         "plan",
@@ -571,7 +606,7 @@ class Aws(Command):
         "killserver",
         "versions",
         "assumerole",
-        "values",
+        "charts",
     ]
 
     def start(self) -> None:
@@ -590,8 +625,7 @@ class Aws(Command):
             _get_container_versions(self.args.env)
 
         elif self.args.subcommand == "charts":
-            helm = Helm(self.args.env)
-            check_chart_status(helm, self.args.components[0])
+            _get_chart_status(self.args.env)
 
         else:
             _call_terraform_on_env(
