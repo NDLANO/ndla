@@ -12,7 +12,7 @@ resource "helm_release" "goldilocks" {
   version    = "8.0.2"
 
   set {
-    name  = "vpaenabled"
+    name  = "vpa.enabled"
     value = "true"
   }
 }
