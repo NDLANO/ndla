@@ -525,7 +525,7 @@ def _get_component_list(charts_path: str) -> list[str]:
     ]
 
 
-def check_chart_status(env: str, helm: Helm, component: str) -> bool:
+def check_chart_status(helm: Helm, component: str) -> bool:
     component_list = _get_component_list(settings.charts_path)
     print("checking status for component: ", component)
     if component not in component_list:
@@ -589,9 +589,9 @@ class Aws(Command):
         elif self.args.subcommand == "versions":
             _get_container_versions(self.args.env)
 
-        elif self.args.subcommand == "values":
+        elif self.args.subcommand == "charts":
             helm = Helm(self.args.env)
-            check_chart_status(self.args.env, helm, self.args.components[0])
+            check_chart_status(helm, self.args.components[0])
 
         else:
             _call_terraform_on_env(
