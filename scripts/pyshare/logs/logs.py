@@ -145,7 +145,10 @@ class ParsedMessage:
             return mdc_correlation_id
         return None
 
-    def get_correlation_id(self) -> str:
+    def get_correlation_id(self, hide_correlation_id: bool) -> str:
+        if hide_correlation_id:
+            return ""
+
         correlation_id = self._get_correlation_id()
         if not correlation_id:
             return ""
@@ -255,6 +258,12 @@ Log level rankings: \n  {level_str}"""
             "--hide-location", action="store_true", help="Hide source code location"
         )
         parser.add_argument(
+            "--hide-correlation-id",
+            "-c",
+            action="store_true",
+            help="Hide correlation id",
+        )
+        parser.add_argument(
             "--no-follow", "-n", action="store_true", help="Don't follow logs"
         )
         parser.add_argument(
@@ -356,7 +365,7 @@ Log level rankings: \n  {level_str}"""
         level = parsed.get_level()
         location = parsed.get_location(self.args.hide_location)
         thread = parsed.get_thread() if self.args.show_thread_name else ""
-        correlation_id = parsed.get_correlation_id()
+        correlation_id = parsed.get_correlation_id(self.args.hide_correlation_id)
         json_string = self.get_json_string(log_line.message)
 
         return f"\n{colorized_pod_name}[{level}] {timestamp_str}{correlation_id}{thread}{location}{parsed.message}{stack}{json_string}"
