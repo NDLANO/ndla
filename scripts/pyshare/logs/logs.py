@@ -257,6 +257,11 @@ Log level rankings: \n  {level_str}"""
         parser.add_argument(
             "--no-follow", "-n", action="store_true", help="Don't follow logs"
         )
+        parser.add_argument(
+            "--json",
+            action="store_true",
+            help="Output the raw json for the log line, usually not useful.",
+        )
 
     pod_name_colors: dict[str, str] = {}
 
@@ -321,6 +326,16 @@ Log level rankings: \n  {level_str}"""
         level_rank_limit = LOG_LEVEL_ORDER.index(self.args.level.upper())
         return level_rank >= level_rank_limit
 
+    def get_json_string(self, message: str) -> str:
+        if self.args.json:
+            try:
+                loaded = json.loads(message)
+                dumped = json.dumps(loaded, indent=2)
+                return colored(f"\n{dumped}", "light_green")
+            except json.decoder.JSONDecodeError:
+                return ""
+        return ""
+
     def render_log_line(self, log_line: Logline) -> str | None:
         color = self.get_color(log_line.pod_name)
         colorized_pod_name = (
@@ -342,8 +357,9 @@ Log level rankings: \n  {level_str}"""
         location = parsed.get_location(self.args.hide_location)
         thread = parsed.get_thread() if self.args.show_thread_name else ""
         correlation_id = parsed.get_correlation_id()
+        json_string = self.get_json_string(log_line.message)
 
-        return f"\n{colorized_pod_name}[{level}] {timestamp_str}{correlation_id}{thread}{location}{parsed.message}{stack}"
+        return f"\n{colorized_pod_name}[{level}] {timestamp_str}{correlation_id}{thread}{location}{parsed.message}{stack}{json_string}"
 
     def parse_line(self, line: bytes) -> str | None:
         if self.args.environment == ndla_settings.local_environment:
