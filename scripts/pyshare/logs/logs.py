@@ -354,82 +354,78 @@ Log level rankings: \n  {level_str}"""
             log_line = self.parse_stern_line(line)
         return self.render_log_line(log_line)
 
-    def read_logs(self, env: str) -> Iterator[bytes]:
-        if self.args.aws:
-            check_for_awslogs()
-            with AWSClient(env) as _:
-                log_group = f"{env}-{self.args.pod_query}"
-                cmd = ["awslogs", "get", log_group, "--no-group", "--no-stream"]
-                if self.args.since:
-                    cmd.extend(["--start", self.args.since])
-
-                if not self.args.no_follow:
-                    cmd.append("--watch")
-
-                p = subprocess.Popen(
-                    cmd,
-                    bufsize=0,
-                    stdout=subprocess.PIPE,
-                    stderr=subprocess.PIPE,
-                )
-
-                def read_stuff_process() -> bytes:
-                    if not p or not p.stdout:
-                        raise Exception(f"Failed to start subprocess '{cmd}'")
-                    return p.stdout.readline()
-
-                return iter(read_stuff_process, b"")
-
-        if env == ndla_settings.local_environment:
-            cmd = ["docker", "logs", self.args.pod_query]
-            if not self.args.no_follow:
-                cmd.append("-f")
-
-            p = subprocess.Popen(
-                cmd,
-                bufsize=0,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-            )
-
-            def read_stuff_process() -> bytes:
-                if not p or not p.stdout:
-                    raise Exception(f"Failed to start subprocess '{cmd}'")
-                return p.stdout.readline()
-
-            return iter(read_stuff_process, b"")
-
-        else:
-            check_for_stern()
-            cmd = [
-                "stern",
-                "--context",
-                self.args.environment,
-                "--color",
-                "always",
-                "-o",
-                "json",
-                self.args.pod_query,
-            ]
+    def read_aws_logs(self, env: str) -> subprocess.Popen[bytes]:
+        check_for_awslogs()
+        with AWSClient(env) as _:
+            log_group = f"{env}-{self.args.pod_query}"
+            cmd = ["awslogs", "get", log_group, "--no-group", "--no-stream"]
             if self.args.since:
-                cmd += ["--since", self.args.since]
+                cmd.extend(["--start", self.args.since])
 
-            if self.args.no_follow:
-                cmd.append("--no-follow")
+            if not self.args.no_follow:
+                cmd.append("--watch")
 
-            p = subprocess.Popen(
+            return subprocess.Popen(
                 cmd,
                 bufsize=0,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
             )
 
-            def read_stuff_process() -> bytes:
-                if not p or not p.stdout:
-                    raise Exception(f"Failed to start subprocess '{cmd}'")
-                return p.stdout.readline()
+    def read_docker_logs(self) -> subprocess.Popen[bytes]:
+        cmd = ["docker", "logs", self.args.pod_query]
+        if not self.args.no_follow:
+            cmd.append("-f")
 
-            return iter(read_stuff_process, b"")
+        return subprocess.Popen(
+            cmd,
+            bufsize=0,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+        )
+
+    def read_kubernetes_logs(self, env: str) -> subprocess.Popen[bytes]:
+        check_for_stern()
+        cmd = [
+            "stern",
+            "--context",
+            env,
+            "--color",
+            "always",
+            "-o",
+            "json",
+            self.args.pod_query,
+        ]
+        if self.args.since:
+            cmd += ["--since", self.args.since]
+
+        if self.args.no_follow:
+            cmd.append("--no-follow")
+
+        return subprocess.Popen(
+            cmd,
+            bufsize=0,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+        )
+
+    def run_log_command(self, env: str) -> subprocess.Popen[bytes]:
+        if self.args.aws:
+            return self.read_aws_logs(env)
+        elif env == ndla_settings.local_environment:
+            return self.read_docker_logs()
+        else:
+            return self.read_kubernetes_logs(env)
+
+    def read_logs(self, env: str) -> Iterator[bytes]:
+        p = self.run_log_command(env)
+
+        def read_stuff_process() -> bytes:
+            if not p.stdout:
+                raise Exception("Failed to start logging subprocess")
+            return p.stdout.readline()
+
+        return iter(read_stuff_process, b"")
 
     def start(self) -> None:
         log_iterator = self.read_logs(self.args.environment)
