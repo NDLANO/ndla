@@ -8,6 +8,8 @@ from typing import Iterator, Any
 
 import dacite
 import shutil
+
+from ..ndla_boto3 import AWSClient
 from termcolor import colored
 from xtermcolor import colorize  # type: ignore[import-untyped]
 from collections import OrderedDict
@@ -161,6 +163,16 @@ def check_for_stern() -> None:
         sys.exit(1)
 
 
+def check_for_awslogs() -> None:
+    x = shutil.which("awslogs")
+    if not x:
+        print(
+            "Dependency: `awslogs` not found, please install it to use this command..."
+        )
+        print("https://github.com/jorgebastida/awslogs")
+        sys.exit(1)
+
+
 available_colors = [
     "blue",
     "cyan",
@@ -228,6 +240,11 @@ Log level rankings: \n  {level_str}"""
             help="Show the thread name in logs if available",
         )
         parser.add_argument(
+            "--aws",
+            action="store_true",
+            help="Use awslogs cli to get cloudwatch logs instead of stern / kubernetes",
+        )
+        parser.add_argument(
             "--level", "-l", help="Only show logs higher than or equal to this level."
         )
         parser.add_argument(
@@ -291,6 +308,11 @@ Log level rankings: \n  {level_str}"""
             message=line.decode("utf-8").strip(),
         )
 
+    def parse_awslogs_line(self, line: bytes) -> Logline:
+        loaded = json.loads(line.decode("utf-8"))
+        pod_name = loaded.get("kubernetes", {}).get("pod_name", self.args.pod_query)
+        return Logline(pod_name=pod_name, message=loaded["log"])
+
     def should_render_level(self, level: str) -> bool:
         if not self.args.level:
             return True
@@ -324,13 +346,40 @@ Log level rankings: \n  {level_str}"""
         return f"\n{colorized_pod_name}[{level}] {timestamp_str}{correlation_id}{thread}{location}{parsed.message}{stack}"
 
     def parse_line(self, line: bytes) -> str | None:
-        if self.args.environment != ndla_settings.local_environment:
-            log_line = self.parse_stern_line(line)
-        else:
+        if self.args.environment == ndla_settings.local_environment:
             log_line = self.parse_local_line(line)
+        elif self.args.aws:
+            log_line = self.parse_awslogs_line(line)
+        else:
+            log_line = self.parse_stern_line(line)
         return self.render_log_line(log_line)
 
     def read_logs(self, env: str) -> Iterator[bytes]:
+        if self.args.aws:
+            check_for_awslogs()
+            with AWSClient(env) as _:
+                log_group = f"{env}-{self.args.pod_query}"
+                cmd = ["awslogs", "get", log_group, "--no-group", "--no-stream"]
+                if self.args.since:
+                    cmd.extend(["--start", self.args.since])
+
+                if not self.args.no_follow:
+                    cmd.append("--watch")
+
+                p = subprocess.Popen(
+                    cmd,
+                    bufsize=0,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.PIPE,
+                )
+
+                def read_stuff_process() -> bytes:
+                    if not p or not p.stdout:
+                        raise Exception(f"Failed to start subprocess '{cmd}'")
+                    return p.stdout.readline()
+
+                return iter(read_stuff_process, b"")
+
         if env == ndla_settings.local_environment:
             cmd = ["docker", "logs", self.args.pod_query]
             if not self.args.no_follow:
