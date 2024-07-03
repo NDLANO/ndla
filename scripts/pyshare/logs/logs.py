@@ -254,6 +254,9 @@ Log level rankings: \n  {level_str}"""
             "--since",
             help="Return logs newer than a relative duration like 5s, 2m, or 3h. (default 48h0m0s). Only works for remote environments.",
         )
+        parser.add_argument("--start", help="Start time. Works only with `--aws` flag.")
+        parser.add_argument("--end", help="End time. Works only with `--aws` flag.")
+
         parser.add_argument(
             "--hide-location", action="store_true", help="Hide source code location"
         )
@@ -384,8 +387,14 @@ Log level rankings: \n  {level_str}"""
         with AWSClient(env) as _:
             log_group = f"{env}-{self.args.pod_query}"
             cmd = ["awslogs", "get", log_group, "--no-group", "--no-stream"]
-            if self.args.since:
+            if self.args.since and not self.args.start:
                 cmd.extend(["--start", self.args.since])
+
+            if self.args.start:
+                cmd.extend(["--start", self.args.start])
+
+            if self.args.end:
+                cmd.extend(["--end", self.args.end])
 
             if not self.args.no_follow:
                 cmd.append("--watch")
