@@ -9,10 +9,12 @@ from typing import Iterator, Any
 import dacite
 import shutil
 from termcolor import colored
+from xtermcolor import colorize  # type: ignore[import-untyped]
+from collections import OrderedDict
 
 from .. import ndla_settings
 from ..command import Command
-from .log_level import LOG_LEVEL_COLORS, LOG_LEVEL_ORDER
+from .log_level import LOG_LEVEL_COLORS, LOG_LEVEL_ORDER, AVAILABLE_ANSI_COLORS
 
 DEFAULT_ENVIRONMENT = "prod"
 
@@ -51,6 +53,28 @@ def fix_keys(dictionary: Any) -> Any:
     return empty
 
 
+correlation_id_colors: OrderedDict[str, int] = OrderedDict()
+
+
+def get_correlation_id_color(correlation_id: str) -> int:
+    if correlation_id_colors.get(correlation_id):
+        return correlation_id_colors[correlation_id]
+
+    for color in AVAILABLE_ANSI_COLORS:
+        if color not in correlation_id_colors.values():
+            correlation_id_colors[correlation_id] = color
+            return color
+
+    first_color = correlation_id_colors.popitem(last=False)
+    correlation_id_colors[correlation_id] = first_color[1]
+    return first_color[1]
+
+
+@dataclass
+class GQLExtensions:
+    stacktrace: list[str] | None
+
+
 @dataclass
 class ParsedMessage:
     message: str
@@ -65,6 +89,7 @@ class ParsedMessage:
     mdc: dict[str, str] | None
     exception: str | None
     logger: str | None
+    extensions: GQLExtensions | None
 
     def get_stack_str(self) -> str:
         if self.stack:
@@ -74,6 +99,11 @@ class ParsedMessage:
             return f"\n{textwrap.indent(self.thrown.extendedStackTrace, prefix='  ')}"
         if self.exception:
             return f"\n{textwrap.indent(self.exception, prefix='  ')}"
+
+        if self.extensions and self.extensions.stacktrace:
+            return "\n{}".format(
+                textwrap.indent("\n".join(self.extensions.stacktrace), prefix="  ")
+            )
         return ""
 
     def _get_level(self) -> str:
@@ -85,7 +115,9 @@ class ParsedMessage:
         lvl = self._get_level()
         return colored(lvl, LOG_LEVEL_COLORS.get(lvl))
 
-    def get_location(self) -> str:
+    def get_location(self, hide_location: bool) -> str:
+        if hide_location:
+            return ""
         if self.source:
             return f"{self.source.class_}#{self.source.line}: "
 
@@ -103,13 +135,22 @@ class ParsedMessage:
             return self.mdc.get(key)
         return None
 
-    def get_correlation_id(self) -> str:
+    def _get_correlation_id(self) -> str | None:
         if self.correlationID:
-            return f"({self.correlationID}) "
+            return self.correlationID
         mdc_correlation_id = self.mdc_get("Correlation-ID")
         if mdc_correlation_id:
-            return f"({mdc_correlation_id}) "
-        return ""
+            return mdc_correlation_id
+        return None
+
+    def get_correlation_id(self) -> str:
+        correlation_id = self._get_correlation_id()
+        if not correlation_id:
+            return ""
+
+        ansi_color = get_correlation_id_color(correlation_id)
+        colored = colorize(correlation_id, ansi=ansi_color)
+        return f"({colored}) "
 
 
 def check_for_stern() -> None:
@@ -189,16 +230,26 @@ Log level rankings: \n  {level_str}"""
         parser.add_argument(
             "--level", "-l", help="Only show logs higher than or equal to this level."
         )
+        parser.add_argument(
+            "--since",
+            help="Return logs newer than a relative duration like 5s, 2m, or 3h. (default 48h0m0s). Only works for remote environments.",
+        )
+        parser.add_argument(
+            "--hide-location", action="store_true", help="Hide source code location"
+        )
+        parser.add_argument(
+            "--no-follow", "-n", action="store_true", help="Don't follow logs"
+        )
 
-    colors: dict[str, str] = {}
+    pod_name_colors: dict[str, str] = {}
 
     def get_color(self, pod_name: str) -> str:
-        if self.colors.get(pod_name):
-            return self.colors[pod_name]
+        if self.pod_name_colors.get(pod_name):
+            return self.pod_name_colors[pod_name]
 
         for color in available_colors:
-            if color not in self.colors.values():
-                self.colors[pod_name] = color
+            if color not in self.pod_name_colors.values():
+                self.pod_name_colors[pod_name] = color
                 return color
 
         return "white"  # Ran out of colors, going white
@@ -223,6 +274,7 @@ Log level rankings: \n  {level_str}"""
                 mdc=None,
                 exception=None,
                 logger=None,
+                extensions=None,
             )
 
     def parse_stern_line(self, line: bytes) -> Logline:
@@ -265,7 +317,7 @@ Log level rankings: \n  {level_str}"""
         )
         stack = parsed.get_stack_str()
         level = parsed.get_level()
-        location = parsed.get_location()
+        location = parsed.get_location(self.args.hide_location)
         thread = parsed.get_thread() if self.args.show_thread_name else ""
         correlation_id = parsed.get_correlation_id()
 
@@ -280,7 +332,10 @@ Log level rankings: \n  {level_str}"""
 
     def read_logs(self, env: str) -> Iterator[bytes]:
         if env == ndla_settings.local_environment:
-            cmd = ["docker", "logs", self.args.pod_query, "-f"]
+            cmd = ["docker", "logs", self.args.pod_query]
+            if not self.args.no_follow:
+                cmd.append("-f")
+
             p = subprocess.Popen(
                 cmd,
                 bufsize=0,
@@ -307,6 +362,12 @@ Log level rankings: \n  {level_str}"""
                 "json",
                 self.args.pod_query,
             ]
+            if self.args.since:
+                cmd += ["--since", self.args.since]
+
+            if self.args.no_follow:
+                cmd.append("--no-follow")
+
             p = subprocess.Popen(
                 cmd,
                 bufsize=0,
