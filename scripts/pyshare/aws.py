@@ -510,7 +510,11 @@ def _get_template_values(helm: Helm, component: str) -> dict[str, Any]:
 
 
 def _get_local_template_values(
-    env: str, helm: Helm, component: str, release: str
+    env: str,
+    helm: Helm,
+    component: str,
+    release: str,
+    override_values: str | None = None,
 ) -> dict[str, Any]:
     values = helm.create_temp_template(env, component)
     templates = _process_template(values)
@@ -518,8 +522,57 @@ def _get_local_template_values(
     return templates
 
 
+def find_in_dict(data: dict, key: str):
+    if key in data:
+        return data[key]
+    for value in data.values():
+        if isinstance(value, dict):
+            result = find_in_dict(value, key)
+            if result is not None:
+                return result
+    return None
+
+
+def update_local_charts(path: str, template_values: dict[str, Any]) -> None:
+    placeholder_pattern = re.compile(r"(\w+):\s+PLACEHOLDER")
+    image_placeholder_pattern = re.compile(r"(:PLACEHOLDER)$")
+    for root, _, files in os.walk(path):
+        for file in files:
+            if file.endswith(".yaml"):
+                file_path = os.path.join(root, file)
+                with open(file_path, "r") as f:
+                    content = f.read()
+                    matches = placeholder_pattern.findall(content)
+                    for match in matches:
+                        key = match
+                        value = find_in_dict(template_values, key)
+                        version = find_in_dict(template_values, "chartversion")
+                        if version is not None:
+                            content = content.replace(
+                                "version: PLACEHOLDER", f"version: {version}"
+                            )
+                        if value is not None:
+                            content = content.replace(
+                                "appVersion: PLACEHOLDER", f"appVersion: {value}"
+                            )
+                            content = re.sub(
+                                image_placeholder_pattern, f":{value}", content
+                            )
+                        else:
+                            print(f"Key: {key} not found in template_values")
+                with open(file_path, "w") as f:
+                    f.write(content)
+
+
+def reset_charts(path: str, original_content: dict[str, str]) -> None:
+    for file_path, content in original_content.items():
+        with open(file_path, "w") as f:
+            f.write(content)
+
+
 def check_chart_status(helm: Helm, env: str, component: str) -> bool:
     template_values = _get_template_values(helm, component)
+    original_content = {}
     for key, value in template_values.items():
         if "metadata" in value and "name" in value["metadata"]:
             release_name = value["metadata"]["name"]
@@ -530,6 +583,13 @@ def check_chart_status(helm: Helm, env: str, component: str) -> bool:
     if release_number is None:
         print("No release number found in template values.")
         return False
+    for root, dirs, files in os.walk(f"{settings.charts_path}/{component}"):
+        for file in files:
+            if file.endswith(".yaml"):
+                file_path = os.path.join(root, file)
+                with open(file_path, "r") as f:
+                    original_content[file_path] = f.read()
+    update_local_charts(f"{settings.charts_path}/{component}", template_values)
     local_template_values = _get_local_template_values(
         env, helm, component, release_number
     )
@@ -540,7 +600,9 @@ def check_chart_status(helm: Helm, env: str, component: str) -> bool:
             print(f"Values for {key} are not equal.")
             print(f"Local: {local_template_values[key]}")
             print(f"Remote: {value}")
+            # reset_charts(settings.charts_path, original_content)
             return False
+    # reset_charts(settings.charts_path, original_content)
     return True
 
 

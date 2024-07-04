@@ -461,12 +461,12 @@ class Helm:
     def create_temp_template(self, env: str, component_name: str) -> str:
         if component_name == "cronjob-index-api":
             cmd = self.__build_command(
-                f"template ndla-charts/{component_name} --set env={env} --set ApiHostVariable='ARTICLE_API_HOST' --set ComponentName={'article-api'}"
+                f"template {charts_path}/{component_name} --set env={env} --set ApiHostVariable='ARTICLE_API_HOST' --set ComponentName={'article-api'} "
                 ### Dette trengs fordi cronjob-index-api trenger å vite hvilken api den skal bruke for å mocke data. Alternativt kan dette hentes fra tf.state
             )
         else:
             cmd = self.__build_command(
-                f"template ndla-charts/{component_name} --set env={env}"
+                f"template {charts_path}/{component_name} --set env={env} "
             )
         p = self._execute_command(cmd)
         if p.wait() != 0 or p.stdout is None:
