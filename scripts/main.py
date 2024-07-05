@@ -4,7 +4,6 @@ import argparse
 import argcomplete
 
 from pyshare.ndla_utils import check_deploy_branch
-from pyshare.api_gateway import Gateway
 from pyshare.articles import Articles
 from pyshare.auth import Auth
 from pyshare.aws import Aws
@@ -42,7 +41,6 @@ def main() -> None:
         "env": Env,
         "filepublish": PublishArticlesFromFile,
         "forward": Forward,
-        "gateway": Gateway,
         "index": Index,
         "link": Link,
         "melody": Melody,

@@ -6,7 +6,7 @@ from ruamel.yaml.scalarstring import PreservedScalarString as PSS
 
 from .. import ndla_settings as settings
 from ..Terraform import TerraformOutput
-from ..gateway.model.api_gateway_config_models import (
+from .model.api_gateway_config_models import (
     KongConfig,
     ConsumerClientConfig,
     RateLimitConfig,
