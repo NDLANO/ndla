@@ -1,9 +1,9 @@
 from typing import Tuple, Any
 
 import ruamel.yaml as yaml
+from .gateway_util import create_upstream_host
 
 from .. import ndla_settings as settings
-from ..gateway.gateway_util import create_upstream_host
 from .model.api_gateway_config_models import (
     KongConfig,
     KongService,
