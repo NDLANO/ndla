@@ -530,12 +530,17 @@ def find_in_dict(data: dict, key: str):
             result = find_in_dict(value, key)
             if result is not None:
                 return result
+        elif isinstance(value, list):
+            for item in value:
+                if isinstance(item, dict):
+                    result = find_in_dict(item, key)
+                    if result is not None:
+                        return result
     return None
 
 
 def update_local_charts(path: str, template_values: dict[str, Any]) -> None:
     placeholder_pattern = re.compile(r"(\w+):\s+PLACEHOLDER")
-    image_placeholder_pattern = re.compile(r"(:PLACEHOLDER)$")
     for root, _, files in os.walk(path):
         for file in files:
             if file.endswith(".yaml"):
@@ -547,6 +552,7 @@ def update_local_charts(path: str, template_values: dict[str, Any]) -> None:
                         key = match
                         value = find_in_dict(template_values, key)
                         version = find_in_dict(template_values, "chartversion")
+                        image = find_in_dict(template_values, "image")
                         if version is not None:
                             content = content.replace(
                                 "version: PLACEHOLDER", f"version: {version}"
@@ -555,9 +561,9 @@ def update_local_charts(path: str, template_values: dict[str, Any]) -> None:
                             content = content.replace(
                                 "appVersion: PLACEHOLDER", f"appVersion: {value}"
                             )
-                            content = re.sub(
-                                image_placeholder_pattern, f":{value}", content
-                            )
+                        if image is not None:
+                            tag = image.split(":")[-1]
+                            content = content.replace("tag: PLACEHOLDER", f"tag: {tag}")
                         else:
                             print(f"Key: {key} not found in template_values")
                 with open(file_path, "w") as f:
@@ -597,9 +603,11 @@ def check_chart_status(helm: Helm, env: str, component: str) -> bool:
         if value == local_template_values[key]:
             continue
         else:
-            print(f"Values for {key} are not equal.")
+            print(f"Values for {key} are not equal in {component}.")
             print(f"Local: {local_template_values[key]}")
+            print("")
             print(f"Remote: {value}")
+            print("")
             # reset_charts(settings.charts_path, original_content)
             return False
     # reset_charts(settings.charts_path, original_content)
