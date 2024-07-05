@@ -20,14 +20,13 @@ from termcolor import colored
 
 from . import ndla_settings as settings
 from . import terraform_utils
-from .Secrets import Secrets
 from .Terraform import TerraformOutput
 from .command import Command
 from .componentinfo import ComponentInfo
 from .database import Database
 from .deploy import deploy
 from .helm import Helm
-from .kubectl import Pods, Kubectl
+from .kubectl import Kubectl
 from .ndla_boto3 import AWSClient
 from .ndla_utils import (
     milestone_message,
