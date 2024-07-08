@@ -1,5 +1,7 @@
 import argparse
 
+from .Kong.Forward import Forward
+
 from .Kong.GenerateSecrets import GenerateSecrets
 from .command import Command
 from .Kong.GenerateConfig import GenerateConfig
@@ -8,6 +10,7 @@ from .Kong.GenerateConfig import GenerateConfig
 available_commands = {
     "generate_config": GenerateConfig,
     "create_secrets": GenerateSecrets,
+    "forward": Forward,
 }
 
 
