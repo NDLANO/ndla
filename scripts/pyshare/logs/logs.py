@@ -8,6 +8,8 @@ from typing import Iterator, Any
 
 import dacite
 import shutil
+
+from ..ndla_boto3 import AWSClient
 from termcolor import colored
 from xtermcolor import colorize  # type: ignore[import-untyped]
 from collections import OrderedDict
@@ -143,7 +145,10 @@ class ParsedMessage:
             return mdc_correlation_id
         return None
 
-    def get_correlation_id(self) -> str:
+    def get_correlation_id(self, hide_correlation_id: bool) -> str:
+        if hide_correlation_id:
+            return ""
+
         correlation_id = self._get_correlation_id()
         if not correlation_id:
             return ""
@@ -158,6 +163,16 @@ def check_for_stern() -> None:
     if not x:
         print("Dependency: `stern` not found, please install it to use this command...")
         print("https://github.com/stern/stern")
+        sys.exit(1)
+
+
+def check_for_awslogs() -> None:
+    x = shutil.which("awslogs")
+    if not x:
+        print(
+            "Dependency: `awslogs` not found, please install it to use this command..."
+        )
+        print("https://github.com/jorgebastida/awslogs")
         sys.exit(1)
 
 
@@ -228,17 +243,36 @@ Log level rankings: \n  {level_str}"""
             help="Show the thread name in logs if available",
         )
         parser.add_argument(
+            "--aws",
+            action="store_true",
+            help="Use awslogs cli to get cloudwatch logs instead of stern / kubernetes",
+        )
+        parser.add_argument(
             "--level", "-l", help="Only show logs higher than or equal to this level."
         )
         parser.add_argument(
             "--since",
             help="Return logs newer than a relative duration like 5s, 2m, or 3h. (default 48h0m0s). Only works for remote environments.",
         )
+        parser.add_argument("--start", help="Start time. Works only with `--aws` flag.")
+        parser.add_argument("--end", help="End time. Works only with `--aws` flag.")
+
         parser.add_argument(
             "--hide-location", action="store_true", help="Hide source code location"
         )
         parser.add_argument(
+            "--hide-correlation-id",
+            "-c",
+            action="store_true",
+            help="Hide correlation id",
+        )
+        parser.add_argument(
             "--no-follow", "-n", action="store_true", help="Don't follow logs"
+        )
+        parser.add_argument(
+            "--json",
+            action="store_true",
+            help="Output the raw json for the log line, usually not useful.",
         )
 
     pod_name_colors: dict[str, str] = {}
@@ -291,6 +325,11 @@ Log level rankings: \n  {level_str}"""
             message=line.decode("utf-8").strip(),
         )
 
+    def parse_awslogs_line(self, line: bytes) -> Logline:
+        loaded = json.loads(line.decode("utf-8"))
+        pod_name = loaded.get("kubernetes", {}).get("pod_name", self.args.pod_query)
+        return Logline(pod_name=pod_name, message=loaded["log"])
+
     def should_render_level(self, level: str) -> bool:
         if not self.args.level:
             return True
@@ -298,6 +337,16 @@ Log level rankings: \n  {level_str}"""
         level_rank = LOG_LEVEL_ORDER.index(level.upper())
         level_rank_limit = LOG_LEVEL_ORDER.index(self.args.level.upper())
         return level_rank >= level_rank_limit
+
+    def get_json_string(self, message: str) -> str:
+        if self.args.json:
+            try:
+                loaded = json.loads(message)
+                dumped = json.dumps(loaded, indent=2)
+                return colored(f"\n{dumped}", "light_green")
+            except json.decoder.JSONDecodeError:
+                return ""
+        return ""
 
     def render_log_line(self, log_line: Logline) -> str | None:
         color = self.get_color(log_line.pod_name)
@@ -319,68 +368,98 @@ Log level rankings: \n  {level_str}"""
         level = parsed.get_level()
         location = parsed.get_location(self.args.hide_location)
         thread = parsed.get_thread() if self.args.show_thread_name else ""
-        correlation_id = parsed.get_correlation_id()
+        correlation_id = parsed.get_correlation_id(self.args.hide_correlation_id)
+        json_string = self.get_json_string(log_line.message)
 
-        return f"\n{colorized_pod_name}[{level}] {timestamp_str}{correlation_id}{thread}{location}{parsed.message}{stack}"
+        return f"\n{colorized_pod_name}[{level}] {timestamp_str}{correlation_id}{thread}{location}{parsed.message}{stack}{json_string}"
 
     def parse_line(self, line: bytes) -> str | None:
-        if self.args.environment != ndla_settings.local_environment:
-            log_line = self.parse_stern_line(line)
-        else:
+        if self.args.environment == ndla_settings.local_environment:
             log_line = self.parse_local_line(line)
+        elif self.args.aws:
+            log_line = self.parse_awslogs_line(line)
+        else:
+            log_line = self.parse_stern_line(line)
         return self.render_log_line(log_line)
 
-    def read_logs(self, env: str) -> Iterator[bytes]:
-        if env == ndla_settings.local_environment:
-            cmd = ["docker", "logs", self.args.pod_query]
+    def read_aws_logs(self, env: str) -> subprocess.Popen[bytes]:
+        check_for_awslogs()
+        with AWSClient(env) as _:
+            log_group = f"{env}-{self.args.pod_query}"
+            cmd = ["awslogs", "get", log_group, "--no-group", "--no-stream"]
+            if self.args.since and not self.args.start:
+                cmd.extend(["--start", self.args.since])
+
+            if self.args.start:
+                cmd.extend(["--start", self.args.start])
+
+            if self.args.end:
+                cmd.extend(["--end", self.args.end])
+
             if not self.args.no_follow:
-                cmd.append("-f")
+                cmd.append("--watch")
 
-            p = subprocess.Popen(
+            return subprocess.Popen(
                 cmd,
                 bufsize=0,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
             )
 
-            def read_stuff_process() -> bytes:
-                if not p or not p.stdout:
-                    raise Exception(f"Failed to start subprocess '{cmd}'")
-                return p.stdout.readline()
+    def read_docker_logs(self) -> subprocess.Popen[bytes]:
+        cmd = ["docker", "logs", self.args.pod_query]
+        if not self.args.no_follow:
+            cmd.append("-f")
 
-            return iter(read_stuff_process, b"")
+        return subprocess.Popen(
+            cmd,
+            bufsize=0,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+        )
 
+    def read_kubernetes_logs(self, env: str) -> subprocess.Popen[bytes]:
+        check_for_stern()
+        cmd = [
+            "stern",
+            "--context",
+            env,
+            "--color",
+            "always",
+            "-o",
+            "json",
+            self.args.pod_query,
+        ]
+        if self.args.since:
+            cmd += ["--since", self.args.since]
+
+        if self.args.no_follow:
+            cmd.append("--no-follow")
+
+        return subprocess.Popen(
+            cmd,
+            bufsize=0,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+        )
+
+    def run_log_command(self, env: str) -> subprocess.Popen[bytes]:
+        if self.args.aws:
+            return self.read_aws_logs(env)
+        elif env == ndla_settings.local_environment:
+            return self.read_docker_logs()
         else:
-            check_for_stern()
-            cmd = [
-                "stern",
-                "--context",
-                self.args.environment,
-                "--color",
-                "always",
-                "-o",
-                "json",
-                self.args.pod_query,
-            ]
-            if self.args.since:
-                cmd += ["--since", self.args.since]
+            return self.read_kubernetes_logs(env)
 
-            if self.args.no_follow:
-                cmd.append("--no-follow")
+    def read_logs(self, env: str) -> Iterator[bytes]:
+        p = self.run_log_command(env)
 
-            p = subprocess.Popen(
-                cmd,
-                bufsize=0,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-            )
+        def read_stuff_process() -> bytes:
+            if not p.stdout:
+                raise Exception("Failed to start logging subprocess")
+            return p.stdout.readline()
 
-            def read_stuff_process() -> bytes:
-                if not p or not p.stdout:
-                    raise Exception(f"Failed to start subprocess '{cmd}'")
-                return p.stdout.readline()
-
-            return iter(read_stuff_process, b"")
+        return iter(read_stuff_process, b"")
 
     def start(self) -> None:
         log_iterator = self.read_logs(self.args.environment)
