@@ -7,7 +7,7 @@ from ..command import Command
 
 
 class Forward(Command):
-    def forward(env: str, local_port: int) -> None:
+    def forward(self, env: str, local_port: int) -> None:
         if env == local_environment:
             error_message("Kong admin api is not available in local environment.")
             return
@@ -34,7 +34,7 @@ class Forward(Command):
             raise
 
     def start(self) -> None:
-        Forward.forward(self.args.env, self.args.local_port)
+        Forward.forward(self, self.args.env, self.args.local_port)
 
     @staticmethod
     def add_args(parser: ArgumentParser) -> None:
