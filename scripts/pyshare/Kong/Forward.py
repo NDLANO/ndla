@@ -7,8 +7,7 @@ from ..command import Command
 
 
 class Forward(Command):
-    def forward(env: str) -> None:
-        env
+    def forward(env: str, local_port: int) -> None:
         if env == local_environment:
             error_message("Kong admin api is not available in local environment.")
             return
@@ -17,7 +16,6 @@ class Forward(Command):
         pods = cli.get()
         try:
             pods = [x for x in pods if "konga" in x["name"]]
-            local_port = 13338
             tunnel_process = cli.port_forward(
                 local_port, cast(str, pods[0].get("name")), 1337
             )
@@ -36,14 +34,19 @@ class Forward(Command):
             raise
 
     def start(self) -> None:
-        Forward.forward(self.args.env)
+        Forward.forward(self.args.env, self.args.local_port)
 
     @staticmethod
     def add_args(parser: ArgumentParser) -> None:
         parser.add_argument(
-            "env", help="Specify the environment to generate config for"
+            "env", help="Specify the environment to forward kong admin api from"
+        )
+        parser.add_argument(
+            "--local-port",
+            help="Specify the local port to forward kong admin api to",
+            default=13338,
         )
 
     @staticmethod
     def help() -> str:
-        return "Generate configuration files for specified environments"
+        return "Forward kong admin api to local port."
