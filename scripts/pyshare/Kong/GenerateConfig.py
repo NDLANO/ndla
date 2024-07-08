@@ -11,7 +11,7 @@ from ..command import Command
 import ruamel.yaml as yaml
 from .. import ndla_settings as settings
 from ..ndla_utils import error_message, info_message, milestone_message
-from ..gateway.model.api_gateway_config_models import (
+from .model.api_gateway_config_models import (
     kong_config_from_config_file,
     KongConfig,
 )

@@ -1,7 +1,7 @@
 from typing import Any
 
 import ruamel.yaml as yaml
-from ..gateway.model.api_gateway_config_models import KongConfig, KongRouteConfig
+from .model.api_gateway_config_models import KongConfig, KongRouteConfig
 
 
 class PluginManager:

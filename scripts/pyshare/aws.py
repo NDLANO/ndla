@@ -20,17 +20,13 @@ from termcolor import colored
 
 from . import ndla_settings as settings
 from . import terraform_utils
-from .Secrets import Secrets
 from .Terraform import TerraformOutput
 from .command import Command
 from .componentinfo import ComponentInfo
 from .database import Database
 from .deploy import deploy
-from .gateway.ApiGateway import ApiGateway
-from .gateway.Consumers import Consumers
-from .gateway.Routing import Routing
 from .helm import Helm
-from .kubectl import Pods, Kubectl
+from .kubectl import Kubectl
 from .ndla_boto3 import AWSClient
 from .ndla_utils import (
     milestone_message,
@@ -46,10 +42,6 @@ from .ndla_utils import (
     environment_is_correctly_set_up,
 )
 from .ssh_utils import get_running_ec2_instances, format_server_list, PortForward
-
-
-def _remote_env_folders() -> list[str]:
-    return [x for x in env_folders() if x != "local"]
 
 
 def _generate_lambda_function_zip_files(env_name: str) -> None:
@@ -279,42 +271,6 @@ def _prepare_databases(env_name: str) -> list[tuple[Any, ...]]:
         db_properties = p.map(_prepare_database, dbs_with_env)
 
     return list(filter(lambda x: x is not None, db_properties))
-
-
-def _get_component_secrets(env_name: str) -> dict[str, Tuple[str, str]]:
-    component_secrets_properties = {}
-
-    for component_name, component_secrets in Secrets().get_secrets():
-        env_key = env_name if env_name in component_secrets else "test"
-        namespace = component_secrets.get("namespace")
-        component_secrets_properties[component_name] = (
-            component_secrets[env_key],
-            namespace,
-        )
-
-    return component_secrets_properties
-
-
-def _setup_api_gateway(env_name: str) -> None:
-    if not confirm(
-        "Do you want to proceed with api-gateway configuration (This will result in a short hiccup)..."
-    ):
-        return
-
-    try:
-        with Pods.PortForward(env_name, "api-gateway", 8001) as tunnel:
-            api_gateway = ApiGateway(env_name, tunnel)
-
-            consumers = Consumers(env_name, api_gateway)
-            consumers.setup_consumers()
-            consumers.setup_anonymous_access()
-
-            Routing(env_name, api_gateway).setup_routing()
-    except:
-        error_message(
-            "Could not set up api-gateway correctly. This means the env will not work properly. Aborting..."
-        )
-        raise
 
 
 def _validate_args(args: Namespace, available_commands: list[str]) -> None:

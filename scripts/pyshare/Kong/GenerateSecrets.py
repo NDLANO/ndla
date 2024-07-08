@@ -10,7 +10,7 @@ from ..command import Command
 from ..ndla_settings import ndla_deploy_path
 from ..Blackbox.Blackbox import BlackboxEditFile
 from ..ndla_utils import info_message, milestone_message
-from ..gateway.model.api_gateway_config_models import kong_config_from_config_file
+from .model.api_gateway_config_models import kong_config_from_config_file
 
 
 class GenerateSecrets(Command):
