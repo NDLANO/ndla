@@ -39,14 +39,14 @@ class Forward(Command):
     @staticmethod
     def add_args(parser: ArgumentParser) -> None:
         parser.add_argument(
-            "env", help="Specify the environment to forward kong admin api from"
+            "env", help="Specify the environment to forward konga dashboard from"
         )
         parser.add_argument(
             "--local-port",
-            help="Specify the local port to forward kong admin api to",
+            help="Specify the local port to forward konga dashboard to",
             default=13338,
         )
 
     @staticmethod
     def help() -> str:
-        return "Forward kong admin api to local port."
+        return "Forward konga dashboard to local port."
