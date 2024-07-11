@@ -636,13 +636,13 @@
           "refId": "C"
         }
       ],
-      "title": "Errors by path",
+      "title": "Non-200 codes by path",
       "type": "timeseries"
     },
     {
       "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
+        "type": "cloudwatch",
+        "uid": "P034F075C744B399F"
       },
       "fieldConfig": {
         "defaults": {
@@ -664,15 +664,18 @@
               "tooltip": false,
               "viz": false
             },
-            "insertNulls": false,
+            "insertNulls": 3600000,
             "lineInterpolation": "linear",
+            "lineStyle": {
+              "fill": "solid"
+            },
             "lineWidth": 1,
-            "pointSize": 5,
+            "pointSize": 10,
             "scaleDistribution": {
               "type": "linear"
             },
             "showPoints": "auto",
-            "spanNulls": false,
+            "spanNulls": true,
             "stacking": {
               "group": "A",
               "mode": "none"
@@ -704,7 +707,7 @@
         "x": 12,
         "y": 19
       },
-      "id": 9,
+      "id": 11,
       "options": {
         "legend": {
           "calcs": [],
@@ -720,47 +723,55 @@
       "targets": [
         {
           "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
+            "type": "cloudwatch",
+            "uid": "P034F075C744B399F"
           },
-          "editorMode": "code",
-          "exemplar": false,
-          "expr": "floor(sum(increase(tapir_request_total{path!~\"/health.*\",status!~\"2..\"}[$interval])) by(service,status))",
-          "format": "time_series",
-          "instant": false,
-          "interval": "",
-          "legendFormat": "{{status}} - {{service}}",
-          "range": true,
-          "refId": "A"
+          "dimensions": {
+            "component": "*"
+          },
+          "expression": "",
+          "id": "",
+          "label": "${PROP('Dim.component')} - warn",
+          "logGroups": [],
+          "matchExact": true,
+          "metricEditorMode": 0,
+          "metricName": "warn_log_level_count",
+          "metricQueryType": 0,
+          "namespace": "log_level",
+          "period": "$interval",
+          "queryMode": "Metrics",
+          "refId": "WARNINGS",
+          "region": "default",
+          "sqlExpression": "",
+          "statistic": "Sum"
         },
         {
           "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
+            "type": "cloudwatch",
+            "uid": "P034F075C744B399F"
           },
-          "editorMode": "code",
-          "expr": "floor(sum(increase(http_server_requests_seconds_count{uri!~\"/actuator/.*\",status!~\"2\\\\d+\"}[$interval])) by(service,status))",
-          "hide": false,
-          "instant": false,
-          "legendFormat": "{{status}} - {{service}}",
-          "range": true,
-          "refId": "B"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
+          "dimensions": {
+            "component": "*"
           },
-          "editorMode": "code",
-          "expr": "floor(sum(increase(http_request_duration_seconds_count{uri!~\"/health.*\",status_code!~\"2\\\\d+\"}[$interval])) by(service,status_code))",
+          "expression": "",
           "hide": false,
-          "instant": false,
-          "legendFormat": "{{status_code}} - {{service}}",
-          "range": true,
-          "refId": "C"
+          "id": "",
+          "label": "${PROP('Dim.component')} - error",
+          "logGroups": [],
+          "matchExact": true,
+          "metricEditorMode": 0,
+          "metricName": "error_log_level_count",
+          "metricQueryType": 0,
+          "namespace": "log_level",
+          "period": "$interval",
+          "queryMode": "Metrics",
+          "refId": "ERRORS",
+          "region": "default",
+          "sqlExpression": "",
+          "statistic": "Sum"
         }
       ],
-      "title": "Errors by service",
+      "title": "Logged warn/error",
       "type": "timeseries"
     }
   ],
@@ -774,7 +785,7 @@
         "auto_count": 30,
         "auto_min": "10s",
         "current": {
-          "selected": false,
+          "selected": true,
           "text": "5m",
           "value": "5m"
         },
@@ -853,6 +864,6 @@
   "timezone": "browser",
   "title": "Dashboard",
   "uid": "bditr094ah5hca",
-  "version": 2,
+  "version": 1,
   "weekStart": ""
 }
