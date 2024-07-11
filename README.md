@@ -114,7 +114,7 @@ Install terraform (Make sure to get the version specified in the [environment fi
     # Update PATH
 
     # Using asdf
-    $ asdf plugin add terraform && asdf install terraform 1.3.2 && asdf global terraform
+    $ asdf plugin add terraform && asdf install terraform 1.9.2 && asdf global terraform
 
 Install python & dependencies
 

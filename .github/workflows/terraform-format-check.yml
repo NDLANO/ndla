@@ -13,7 +13,7 @@ jobs:
       - name: Set up Terraform
         uses: hashicorp/setup-terraform@v3
         with:
-          terraform_version: "1.3.2"
+          terraform_version: "1.9.2"
 
       - name: Terraform Format
         run: terraform fmt -check -recursive
