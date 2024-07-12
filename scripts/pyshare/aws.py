@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 # coding:utf-8
 
-from concurrent.futures import ThreadPoolExecutor, as_completed
 import datetime
 import json
 import multiprocessing.dummy
@@ -13,11 +12,10 @@ from argparse import RawTextHelpFormatter
 from glob import glob
 from shutil import make_archive, which
 from subprocess import call
-from typing import Dict, List, Tuple, Any, Union
+from typing import Tuple, Any
 from argparse import Namespace, ArgumentParser
 
 import tabulate
-from ruamel import yaml
 from termcolor import colored
 
 from . import ndla_settings as settings
@@ -470,203 +468,6 @@ def _get_container_versions(env: str) -> None:
     print(formatted_string)
 
 
-def _get_chart_values(helm: Helm, component: str) -> str:
-    values = helm.get_values(component)
-    return values
-
-
-def _process_template(content: str) -> dict[str, Any]:
-    documents = content.strip().split("---")
-    results = {}
-
-    for document in documents:
-        if document.strip():
-            lines = document.strip().split("\n")
-            current_key = None
-            current_yaml = []
-
-            for line in lines:
-                if line.startswith("# Source:"):
-                    if current_key and current_yaml:
-                        yaml_content = "\n".join(current_yaml)
-                        yaml_data = yaml.safe_load(yaml_content)
-                        results[current_key] = yaml_data
-                        current_yaml = []
-                    current_key = line.split("/")[-1].split(".")[0]
-                else:
-                    current_yaml.append(line)
-
-            if current_key and current_yaml:
-                yaml_content = "\n".join(current_yaml)
-                yaml_data = yaml.safe_load(yaml_content)
-                results[current_key] = yaml_data
-    return results
-
-
-def _get_template_values(helm: Helm, component: str) -> dict[str, Any]:
-    chart_value = _get_chart_values(helm, component)
-    templates = _process_template(chart_value)
-    return templates
-
-
-def _get_local_template_values(
-    env: str,
-    helm: Helm,
-    component: str,
-    release: str,
-    override_values: str | None = None,
-) -> dict[str, Any]:
-    values = helm.create_temp_template(env, component)
-    templates = _process_template(values)
-    templates = replace_all(templates, "release-name", f"{release}")
-    return templates
-
-
-def find_in_dict(data: dict, key: str):
-    if key in data:
-        return data[key]
-    for value in data.values():
-        if isinstance(value, dict):
-            result = find_in_dict(value, key)
-            if result is not None:
-                return result
-        elif isinstance(value, list):
-            for item in value:
-                if isinstance(item, dict):
-                    result = find_in_dict(item, key)
-                    if result is not None:
-                        return result
-    return None
-
-
-def update_local_charts(path: str, template_values: dict[str, Any]) -> None:
-    placeholder_pattern = re.compile(r"(\w+):\s+PLACEHOLDER")
-    for root, _, files in os.walk(path):
-        for file in files:
-            if file.endswith(".yaml"):
-                file_path = os.path.join(root, file)
-                with open(file_path, "r") as f:
-                    content = f.read()
-                    matches = placeholder_pattern.findall(content)
-                    for match in matches:
-                        key = match
-                        value = find_in_dict(template_values, key)
-                        version = find_in_dict(template_values, "chartversion")
-                        image = find_in_dict(template_values, "image")
-                        if version is not None:
-                            content = content.replace(
-                                "version: PLACEHOLDER", f"version: {version}"
-                            )
-                        if value is not None:
-                            content = content.replace(
-                                "appVersion: PLACEHOLDER", f"appVersion: {value}"
-                            )
-                        if image is not None:
-                            tag = image.split(":")[-1]
-                            content = content.replace("tag: PLACEHOLDER", f"tag: {tag}")
-                        else:
-                            print(f"Key: {key} not found in template_values")
-                with open(file_path, "w") as f:
-                    f.write(content)
-
-
-def reset_charts(path: str, original_content: dict[str, str]) -> None:
-    for file_path, content in original_content.items():
-        with open(file_path, "w") as f:
-            f.write(content)
-
-
-def check_chart_status(helm: Helm, env: str, component: str) -> bool:
-    template_values = _get_template_values(helm, component)
-    original_content = {}
-    for key, value in template_values.items():
-        if "metadata" in value and "name" in value["metadata"]:
-            release_name = value["metadata"]["name"]
-            match = re.search(f"{component}-(.*)", release_name)
-            if match:
-                release_number = match.group(1)
-                break
-    if release_number is None:
-        print("No release number found in template values.")
-        return False
-    for root, dirs, files in os.walk(f"{settings.charts_path}/{component}"):
-        for file in files:
-            if file.endswith(".yaml"):
-                file_path = os.path.join(root, file)
-                with open(file_path, "r") as f:
-                    original_content[file_path] = f.read()
-    update_local_charts(f"{settings.charts_path}/{component}", template_values)
-    local_template_values = _get_local_template_values(
-        env, helm, component, release_number
-    )
-    for key, value in template_values.items():
-        if value == local_template_values[key]:
-            continue
-        else:
-            print(f"Values for {key} are not equal in {component}.")
-            print(f"Local: {local_template_values[key]}")
-            print("")
-            print(f"Remote: {value}")
-            print("")
-            # reset_charts(settings.charts_path, original_content)
-            return False
-    # reset_charts(settings.charts_path, original_content)
-    return True
-
-
-def replace_all(obj: Union[Dict[str, Any], List[Any], str], old: str, new: str) -> Any:
-    if isinstance(obj, dict):
-        return {k: replace_all(v, old, new) for k, v in obj.items()}
-    elif isinstance(obj, list):
-        return [replace_all(element, old, new) for element in obj]
-    elif isinstance(obj, str):
-        return obj.replace(old, new)
-    else:
-        return obj
-
-
-def _get_chart_status(env: str) -> None:
-    helm = Helm(env)
-    components = get_all_chart_components()
-    components = [
-        component
-        for component in components
-        if component not in chart_version_exclusions
-    ]
-    formatted_chart_status = []
-    print("Checking chart status...")
-    size = len(components)
-    with ThreadPoolExecutor(max_workers=size) as executor:
-        futures = {
-            executor.submit(check_chart_status, helm, env, component): component
-            for component in components
-        }
-        results = {}
-        for future in as_completed(futures):
-            component = futures[future]
-            try:
-                status = future.result()
-            except Exception as exc:
-                print(f"{component} generated an exception: {exc}")
-            else:
-                results[component] = status
-
-    for component in components:
-        if results.get(component, False):
-            formatted_chart_status.append([component, colored("Up to date", "green")])
-        else:
-            formatted_chart_status.append(
-                [component, colored("Not up to date", "yellow")]
-            )
-
-    headers = ["COMPONENT_NAME", "STATUS"]
-    formatted_string = tabulate.tabulate(
-        formatted_chart_status, headers, tablefmt="plain"
-    )
-
-    print(formatted_string)
-
-
 class Aws(Command):
     available_commands = [
         "plan",
@@ -676,7 +477,6 @@ class Aws(Command):
         "killserver",
         "versions",
         "assumerole",
-        "charts",
     ]
 
     def start(self) -> None:
@@ -693,9 +493,6 @@ class Aws(Command):
 
         elif self.args.subcommand == "versions":
             _get_container_versions(self.args.env)
-
-        elif self.args.subcommand == "charts":
-            _get_chart_status(self.args.env)
 
         else:
             _call_terraform_on_env(

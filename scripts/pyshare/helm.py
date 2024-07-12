@@ -448,27 +448,3 @@ class Helm:
                 "description": description,
             }
         return components
-
-    def get_values(self, component_name: str) -> str:
-        release_name = self.get_release(component_name)[0]["name"]
-        cmd = self.__build_command(f"get all {release_name}")
-        p = self._execute_command(cmd)
-        if p.wait() != 0 or p.stdout is None:
-            raise Exception(f"Failed to get values for {release_name}: {cmd}")
-        values = p.stdout.read().decode("utf-8")
-        return values
-
-    def create_temp_template(self, env: str, component_name: str) -> str:
-        if component_name == "cronjob-index-api":
-            cmd = self.__build_command(
-                f"template {charts_path}/{component_name} --set env={env} --set ApiHostVariable='ARTICLE_API_HOST' --set ComponentName={'article-api'} "
-                ### Dette trengs fordi cronjob-index-api trenger å vite hvilken api den skal bruke for å mocke data. Alternativt kan dette hentes fra tf.state
-            )
-        else:
-            cmd = self.__build_command(
-                f"template {charts_path}/{component_name} --set env={env} "
-            )
-        p = self._execute_command(cmd)
-        if p.wait() != 0 or p.stdout is None:
-            raise Exception(f"Failed to create template for {component_name}: {cmd}")
-        return p.stdout.read().decode("utf-8")
