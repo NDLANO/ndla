@@ -1,1 +1,1 @@
-version-v24.05.2
+version-v24.05.3
