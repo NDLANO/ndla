@@ -274,6 +274,18 @@ Log level rankings: \n  {level_str}"""
             action="store_true",
             help="Output the raw json for the log line, usually not useful.",
         )
+        parser.add_argument(
+            "--filter",
+            "-f",
+            action="append",
+            help="Only include logs that contain a string",
+        )
+        parser.add_argument(
+            "--not-filter",
+            "-v",
+            action="append",
+            help="Only include logs that doesn't contain a string",
+        )
 
     pod_name_colors: dict[str, str] = {}
 
@@ -348,7 +360,30 @@ Log level rankings: \n  {level_str}"""
                 return ""
         return ""
 
+    def should_filter(self, log_line: Logline) -> bool:
+        if self.args.filter:
+            for f in self.args.filter:
+                if f not in log_line.message:
+                    return True
+
+        if self.args.not_filter:
+            for f in self.args.not_filter:
+                if f in log_line.message:
+                    return True
+
+        return False
+
+    def add_filter_highlights(self, message: str) -> str:
+        if self.args.filter:
+            new_message = message
+            for f in self.args.filter:
+                new_message = new_message.replace(f, colored(f, "light_green"))
+            return new_message
+        return message
+
     def render_log_line(self, log_line: Logline) -> str | None:
+        if self.should_filter(log_line):
+            return None
         color = self.get_color(log_line.pod_name)
         colorized_pod_name = (
             f"{colored(log_line.pod_name, color)} "
@@ -364,14 +399,15 @@ Log level rankings: \n  {level_str}"""
             if parsed.timestamp and not self.args.hide_timestamp
             else ""
         )
-        stack = parsed.get_stack_str()
+        stack = self.add_filter_highlights(parsed.get_stack_str())
         level = parsed.get_level()
         location = parsed.get_location(self.args.hide_location)
         thread = parsed.get_thread() if self.args.show_thread_name else ""
         correlation_id = parsed.get_correlation_id(self.args.hide_correlation_id)
         json_string = self.get_json_string(log_line.message)
+        message = self.add_filter_highlights(parsed.message)
 
-        return f"\n{colorized_pod_name}[{level}] {timestamp_str}{correlation_id}{thread}{location}{parsed.message}{stack}{json_string}"
+        return f"\n{colorized_pod_name}[{level}] {timestamp_str}{correlation_id}{thread}{location}{message}{stack}{json_string}"
 
     def parse_line(self, line: bytes) -> str | None:
         if self.args.environment == ndla_settings.local_environment:
