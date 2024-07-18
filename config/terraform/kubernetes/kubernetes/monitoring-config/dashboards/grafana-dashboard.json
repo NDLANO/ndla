@@ -12,6 +12,23 @@
         "iconColor": "rgba(0, 211, 255, 1)",
         "name": "Annotations & Alerts",
         "type": "dashboard"
+      },
+      {
+        "datasource": {
+          "type": "datasource",
+          "uid": "grafana"
+        },
+        "enable": true,
+        "iconColor": "blue",
+        "name": "Expected events",
+        "target": {
+          "limit": 100,
+          "matchAny": false,
+          "tags": [
+            "expected"
+          ],
+          "type": "tags"
+        }
       }
     ]
   },
