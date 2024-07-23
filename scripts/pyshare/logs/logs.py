@@ -225,7 +225,9 @@ Log level rankings: \n  {level_str}"""
             default=DEFAULT_ENVIRONMENT,
         )
         parser.add_argument(
-            "pod_query", help="Pod query to pass to stern, a regex matching pod name."
+            "pod_query",
+            nargs="?",
+            help="Pod query to pass to stern, a regex matching pod name.",
         )
         parser.add_argument(
             "--hide-pod-names",
@@ -332,13 +334,19 @@ Log level rankings: \n  {level_str}"""
                 extensions=None,
             )
 
+    def parse_stdin_line(self, line: bytes) -> Logline:
+        return Logline(pod_name="stdin", message=line.decode("utf-8").strip())
+
     def parse_stern_line(self, line: bytes) -> Logline:
-        loaded = json.loads(line.decode("utf-8"))
-        pod_name = loaded["podName"]
-        return Logline(
-            pod_name=pod_name,
-            message=loaded["message"],
-        )
+        try:
+            loaded = json.loads(line.decode("utf-8"))
+            pod_name = loaded["podName"]
+            return Logline(
+                pod_name=pod_name,
+                message=loaded["message"],
+            )
+        except KeyError:
+            return self.parse_stdin_line(line)
 
     def parse_local_line(self, line: bytes) -> Logline:
         return Logline(
@@ -516,7 +524,23 @@ Log level rankings: \n  {level_str}"""
         else:
             return self.read_kubernetes_logs(env)
 
+    def read_stdin(self) -> Iterator[bytes]:
+        for line in sys.stdin:
+            yield line.encode("utf-8")
+
     def read_logs(self, env: str) -> Iterator[bytes]:
+        if not self.args.pod_query:
+            if sys.stdin.isatty():
+                print(
+                    "No pod_query or stdin detected. Please provide a pod_query or pipe logs to this command."
+                )
+                print("Example: ")
+                print("  $ kubectl logs article-api-abc | ndla logs")
+                print("  $ ndla logs prod article-api")
+                sys.exit(1)
+            else:
+                return self.read_stdin()
+
         p = self.run_log_command(env)
 
         def read_stuff_process() -> bytes:
