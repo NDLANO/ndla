@@ -180,7 +180,7 @@
         "textMode": "auto",
         "wideLayout": true
       },
-      "pluginVersion": "10.4.0",
+      "pluginVersion": "10.4.1",
       "targets": [
         {
           "alias": "",
@@ -219,7 +219,7 @@
         "x": 0,
         "y": 5
       },
-      "id": 2,
+      "id": 7,
       "options": {
         "dedupStrategy": "none",
         "enableLogDetails": true,
@@ -237,7 +237,7 @@
             "type": "cloudwatch",
             "uid": "P034F075C744B399F"
           },
-          "expression": "fields log, @logStream, kubernetes.pod_name\n| filter @message like /(?i)$search/\n| sort @timestamp desc\n#| limit 20",
+          "expression": "fields \n  data.message, \n  @timestamp, \n  data.level, \n  data.correlationID, \n  data.service, \n  data.thread, \n  kubernetes.pod_name, \n  kubernetes.host,\n  data.contextMap.method,\n  data.contextMap.reqLatencyMs,\n  data.contextMap.requestPath,\n  data.thrown.extendedStackTrace,\n  @message\n| sort @timestamp desc\n| limit 100\n| filter @message like /(?i)$search/",
           "id": "",
           "logGroups": [
             {
@@ -271,7 +271,6 @@
       "type": "logs"
     }
   ],
-  "refresh": "",
   "schemaVersion": 39,
   "tags": [
     "AWS",
@@ -345,6 +344,6 @@
   "timezone": "",
   "title": "Cloudwatch Logs",
   "uid": "lYQ8-oQGk",
-  "version": 9,
+  "version": 1,
   "weekStart": ""
 }

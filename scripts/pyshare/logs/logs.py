@@ -3,6 +3,7 @@ import json
 import sys
 import subprocess
 import textwrap
+import datetime
 from dataclasses import dataclass
 from typing import Iterator, Any
 
@@ -213,6 +214,8 @@ Log level rankings: \n  {level_str}"""
         parser.epilog = """Examples:
   $ {prog} test ndla-frontend         # tail logs for ndla-frontend in test environment
   $ {prog} ndla-frontend --level warn # tail warnings and errors for ndla-frontend 
+  $ {prog} prod ndla-frontend --aws --start="1721009252" --end="1721009254" # get logs between unix timestamps
+  $ {prog} prod ndla-frontend --aws --start="2024-07-23T08:50:35" --end="2024-07-24T08:50:35" # get logs between unix timestamps
   """.format(prog=parser.prog)
         parser.formatter_class = argparse.RawTextHelpFormatter
         parser.add_argument(
@@ -254,8 +257,14 @@ Log level rankings: \n  {level_str}"""
             "--since",
             help="Return logs newer than a relative duration like 5s, 2m, or 3h. (default 48h0m0s). Only works for remote environments.",
         )
-        parser.add_argument("--start", help="Start time. Works only with `--aws` flag.")
-        parser.add_argument("--end", help="End time. Works only with `--aws` flag.")
+        parser.add_argument(
+            "--start",
+            help="Start time. Works only with `--aws` flag. See format at https://github.com/jorgebastida/awslogs?tab=readme-ov-file#time-options or unix time.",
+        )
+        parser.add_argument(
+            "--end",
+            help="End time. Works only with `--aws` flag. See format at https://github.com/jorgebastida/awslogs?tab=readme-ov-file#time-options or unix time.",
+        )
 
         parser.add_argument(
             "--hide-location", action="store_true", help="Hide source code location"
@@ -418,6 +427,26 @@ Log level rankings: \n  {level_str}"""
             log_line = self.parse_stern_line(line)
         return self.render_log_line(log_line)
 
+    def parse_timestamp(self, timestamp: str) -> str:
+        if timestamp.isnumeric():
+            ts_to_parse = int(timestamp)
+            if ts_to_parse > 250000000000:
+                d = datetime.datetime.utcfromtimestamp(ts_to_parse / 1000)
+                datestr = d.isoformat() + "Z"
+                print(
+                    f"Assuming timestamp '{timestamp}' is in milliseconds and resolves to: {datestr}"
+                )
+                return datestr
+            else:
+                d = datetime.datetime.utcfromtimestamp(ts_to_parse)
+                datestr = d.isoformat() + "Z"
+                print(
+                    f"Assuming timestamp '{timestamp}' is in seconds and resolves to: {datestr}"
+                )
+                return datestr
+
+        return timestamp
+
     def read_aws_logs(self, env: str) -> subprocess.Popen[bytes]:
         check_for_awslogs()
         with AWSClient(env) as _:
@@ -427,10 +456,10 @@ Log level rankings: \n  {level_str}"""
                 cmd.extend(["--start", self.args.since])
 
             if self.args.start:
-                cmd.extend(["--start", self.args.start])
+                cmd.extend(["--start", self.parse_timestamp(self.args.start)])
 
             if self.args.end:
-                cmd.extend(["--end", self.args.end])
+                cmd.extend(["--end", self.parse_timestamp(self.args.end)])
 
             if not self.args.no_follow:
                 cmd.append("--watch")
