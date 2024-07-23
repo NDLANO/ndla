@@ -214,6 +214,8 @@ Log level rankings: \n  {level_str}"""
         parser.epilog = """Examples:
   $ {prog} test ndla-frontend         # tail logs for ndla-frontend in test environment
   $ {prog} ndla-frontend --level warn # tail warnings and errors for ndla-frontend 
+  $ {prog} prod ndla-frontend --aws --start="1721009252" --end="1721009254" # get logs between unix timestamps
+  $ {prog} prod ndla-frontend --aws --start="2024-07-23T08:50:35" --end="2024-07-24T08:50:35" # get logs between unix timestamps
   """.format(prog=parser.prog)
         parser.formatter_class = argparse.RawTextHelpFormatter
         parser.add_argument(
