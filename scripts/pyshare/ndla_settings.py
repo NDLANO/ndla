@@ -137,7 +137,6 @@ local_allowed_hosts = [
 ]
 kubernetes_domain = "default.svc.cluster.local"
 
-grafana_host = "test.api.ndla.no/monitoring"
 grafana_username = os.environ["NDLA_GRAFANA_USERNAME"]
 grafana_password = os.environ["NDLA_GRAFANA_PASSWORD"]
 

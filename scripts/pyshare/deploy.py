@@ -104,10 +104,21 @@ def _deploy_to_server(
 
     helm = Helm(component_info.environment, verbose=False)
 
-    if helm.component_is_deployed(component_info.component_name):
-        helm.upgrade(component_info, chart_version, timeout=timeout, values=values)
+    helm_releases = helm.get_release(component_info.component_name)
+    is_deployed = len(helm_releases) > 0
+
+    if is_deployed:
+        helm.upgrade(
+            component_info,
+            version=chart_version,
+            releases=helm_releases,
+            timeout=timeout,
+            values=values,
+        )
     else:
-        helm.install(component_info, chart_version, timeout=timeout, values=values)
+        helm.install(
+            component_info, version=chart_version, timeout=timeout, values=values
+        )
 
     if component_info.is_production_env():
         send_ndla_slack_message(component_info)
@@ -299,8 +310,13 @@ def send_ndla_slack_message(component_info: ComponentInfo) -> None:
 
 
 def deploy(
-    component_info: ComponentInfo, timeout: str = "5m0s", values: dict[str, str] = {}
+    component_info: ComponentInfo,
+    timeout: str = "5m0s",
+    values: dict[str, str] | None = None,
 ) -> None:
+    if values is None:
+        values = {}
+
     component_info.verify_for_deployment()
     milestone_message(
         "Deploying {}:{} to {}".format(
