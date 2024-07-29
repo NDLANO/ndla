@@ -10,6 +10,7 @@ import requests
 from requests.auth import HTTPBasicAuth
 from ruamel import yaml
 
+from .ApiClients.grafana import GrafanaApiClient
 from .kubectl import get_config_env
 from .ndla_settings import (
     charts_path,
@@ -276,11 +277,11 @@ class Helm:
         self,
         component_info: ComponentInfo,
         version: str,
+        releases: list[dict[str, str]],
         values: dict[str, str] | None = None,
         timeout: str = "5m0s",
     ) -> None:
         component_name = component_info.component_name
-        releases = self.get_release(component_name)
         if len(releases) > 1:
             release_str = ", ".join(map(lambda x: x["chart"], releases))
             raise Exception(
@@ -312,6 +313,18 @@ class Helm:
         p = self._execute_command(cmd, hide_output=False)
         if p.wait() != 0:
             fail_with_message("Failed to upgrade helm release")
+
+        grafana = GrafanaApiClient(env=self.env)
+        old_version = release.get("app_version", "n/a")
+        old_chart_version = (
+            release["chart"].split("-")[-1] if release.get("chart") else "n/a"
+        )
+        annotation_string = (
+            f"Deployed: '{component_name}:{component_info.tag}' (chart: {version}).\n"
+            f"Upgraded from previous version '{component_name}:{old_version}' (chart: {old_chart_version})"
+        )
+
+        grafana.post_annotation(annotation_string, ["deploy"])
 
     def install(
         self,
