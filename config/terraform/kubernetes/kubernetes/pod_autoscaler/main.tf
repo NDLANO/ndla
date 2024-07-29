@@ -6,6 +6,13 @@ variable "service_name" {
 variable "target_cpu_util" {
   description = "Target average cpu utilization. Ex: '50'"
   type        = string
+  default     = null
+}
+
+variable "target_cpu_avg_val" {
+  description = "Target average cpu usage. Ex: '1'"
+  type        = string
+  default     = null
 }
 
 variable "target_memory_avg_val" {
@@ -40,25 +47,45 @@ resource "kubernetes_horizontal_pod_autoscaler_v2" "kubepodautoscaler" {
     max_replicas = local.max_replicas
     min_replicas = local.min_replicas
 
-    metric {
-      type = "Resource"
-      resource {
-        name = "memory"
+    dynamic "metric" {
+      for_each = var.target_memory_avg_val == null ? [] : [1]
+      content {
+        type = "Resource"
+        resource {
+          name = "memory"
 
-        target {
-          type          = "AverageValue"
-          average_value = var.target_memory_avg_val
+          target {
+            type          = "AverageValue"
+            average_value = var.target_memory_avg_val
+          }
         }
       }
     }
 
-    metric {
-      type = "Resource"
-      resource {
-        name = "cpu"
-        target {
-          type                = "Utilization"
-          average_utilization = var.target_cpu_util
+    dynamic "metric" {
+      for_each = var.target_cpu_avg_val == null ? [] : [1]
+      content {
+        type = "Resource"
+        resource {
+          name = "cpu"
+          target {
+            type          = "AverageValue"
+            average_value = var.target_cpu_avg_val
+          }
+        }
+      }
+    }
+
+    dynamic "metric" {
+      for_each = var.target_cpu_util == null ? [] : [1]
+      content {
+        type = "Resource"
+        resource {
+          name = "cpu"
+          target {
+            type                = "Utilization"
+            average_utilization = var.target_cpu_util
+          }
         }
       }
     }
