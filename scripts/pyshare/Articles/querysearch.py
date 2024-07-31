@@ -1,5 +1,6 @@
 from argparse import ArgumentParser
 from typing import Any
+import textwrap
 
 from bs4 import Tag
 
@@ -14,13 +15,25 @@ class QuerySearch(QuerysearchSubCommand):
             "query_string",
             help="A beautifulsoup query string. F.ex: \"embed[data-resource='footnote']\". For documentation, see: https://www.crummy.com/software/BeautifulSoup/bs4/doc/#css-selectors",
         )
+        parser.add_argument(
+            "--pretty", "-p", action="store_true", help="Pretty print the html"
+        )
 
     @staticmethod
     def help() -> str:
         return "Search articles in environment with css selector. (see: https://www.crummy.com/software/BeautifulSoup/bs4/doc/#css-selectors)."
 
     def start(self) -> None:
-        if self.verbose:
+        if self.args.pretty:
+
+            def print_cb(article: dict[Any, Any], res: Any) -> None:
+                print("Matched in article with id {}:".format(article["id"]))
+                for match in res:
+                    print("---")
+                    indented = textwrap.indent(match.prettify(), prefix="  ")
+                    print(indented)
+                print("----")
+        elif self.verbose:
 
             def print_cb(article: dict[Any, Any], res: Any) -> None:
                 print("Matched in article with id {}: {}".format(article["id"], res))

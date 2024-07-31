@@ -1,4 +1,4 @@
-from locust import HttpLocust, TaskSet, between  # type: ignore
+from locust import HttpUser, TaskSet, between
 import random
 import string
 import os
@@ -100,11 +100,11 @@ class UserBehavior(TaskSet):
         index: 0,
         get_article: 0,
         search: 0,
-        searchapi: 0,
+        searchapi: 1,
         search_with_write_lapsed: 0,
-        image_search_with_write_lapsed: 1,
-        image_fetching_with_write_lapsed: 1,
-        imagemeta_fetching_with_write_lapsed: 1,
+        image_search_with_write_lapsed: 0,
+        image_fetching_with_write_lapsed: 0,
+        imagemeta_fetching_with_write_lapsed: 0,
     }
 
     def on_start(self) -> None:
@@ -117,7 +117,7 @@ class UserBehavior(TaskSet):
             logfile.close()
 
 
-class WebsiteUser(HttpLocust):
+class WebsiteUser(HttpUser):
     host = api_domain
-    task_set = UserBehavior
+    tasks = [UserBehavior]
     wait_time = between(0, 1)  # type: ignore
