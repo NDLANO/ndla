@@ -14,24 +14,25 @@ locals {
     var.env_name == "prod" ? local.host_helpers.ff_ed_api_for_redirect : null,
   ])
 
+  # TODO: Remove this
   proxy_hosts = compact([
-    local.host_helpers.ndlafrontend,
-    local.host_helpers.learningpathfrontend,
-    local.host_helpers.learningpathfrontendfriendly,
-    local.host_helpers.ndlafrontendfriendly,
-    local.host_helpers.listingfrontend,
-    local.host_helpers.listingfrontendfriendly,
-    local.host_helpers.tld_new,
-    local.host_helpers.ndlafrontend_new,
-    local.host_helpers.ndlafrontendfriendly_new,
-    local.host_helpers.learningpathfrontend_new,
-    local.host_helpers.learningpathfrontendfriendly_new,
-    local.host_helpers.listingfrontend_new,
-    local.host_helpers.listingfrontendfriendly_new,
-    var.env_name == "prod" ? local.host_helpers.ff_main_for_redirect : null,
-    var.env_name == "prod" ? local.host_helpers.ff_www_for_redirect : null,
-    var.env_name == "prod" ? local.host_helpers.ff_stier_for_redirect : null,
-    var.env_name == "prod" ? local.host_helpers.ff_liste_for_redirect : null,
+    #     local.host_helpers.ndlafrontend,
+    #     local.host_helpers.learningpathfrontend,
+    #     local.host_helpers.learningpathfrontendfriendly,
+    #     local.host_helpers.ndlafrontendfriendly,
+    #     local.host_helpers.listingfrontend,
+    #     local.host_helpers.listingfrontendfriendly,
+    #     local.host_helpers.tld_new,
+    #     local.host_helpers.ndlafrontend_new,
+    #     local.host_helpers.ndlafrontendfriendly_new,
+    #     local.host_helpers.learningpathfrontend_new,
+    #     local.host_helpers.learningpathfrontendfriendly_new,
+    #     local.host_helpers.listingfrontend_new,
+    #     local.host_helpers.listingfrontendfriendly_new,
+    #     var.env_name == "prod" ? local.host_helpers.ff_main_for_redirect : null,
+    #     var.env_name == "prod" ? local.host_helpers.ff_www_for_redirect : null,
+    #     var.env_name == "prod" ? local.host_helpers.ff_stier_for_redirect : null,
+    #     var.env_name == "prod" ? local.host_helpers.ff_liste_for_redirect : null,
   ])
 }
 
@@ -97,6 +98,7 @@ resource "kubernetes_ingress_v1" "main-ingress" {
       }
     }
 
+    # TODO: Remove this
     dynamic "rule" {
       for_each = local.proxy_hosts
       content {
