@@ -56,7 +56,6 @@ EOF
       location ~ ^/learningpaths/new$ { ${local.learningpath_no_cache_config} }
       location ~ /pinterest-proxy/ { ${local.learningpath_no_cache_config} }
       location ~ /login/silent-callback { ${local.learningpath_no_cache_config} }
-      location ~ /get_token { ${local.learningpath_no_cache_config} }
 EOF
     }
   }
