@@ -127,14 +127,6 @@ module "oembed-proxy-autoscaler" {
   replica_override_map  = var.num_pod_replica_overrides
 }
 
-module "proxy-autoscaler" {
-  source                = "./pod_autoscaler"
-  service_name          = "proxy"
-  target_cpu_avg_val    = "2"
-  target_memory_avg_val = "1000Mi"
-  replica_override_map  = var.num_pod_replica_overrides
-}
-
 module "search-api-autoscaler" {
   source                = "./pod_autoscaler"
   service_name          = "search-api"
