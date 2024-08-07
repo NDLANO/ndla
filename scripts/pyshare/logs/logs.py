@@ -345,7 +345,7 @@ Log level rankings: \n  {level_str}"""
                 pod_name=pod_name,
                 message=loaded["message"],
             )
-        except KeyError:
+        except Exception:
             return self.parse_stdin_line(line)
 
     def parse_local_line(self, line: bytes) -> Logline:
