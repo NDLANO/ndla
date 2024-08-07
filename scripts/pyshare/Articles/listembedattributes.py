@@ -29,7 +29,6 @@ class ListEmbedAttributes(QuerysearchSubCommand):
                 existing = found.get(self.args.attribute, set())
                 val = matched[self.args.attribute]
                 if val not in existing:
-                    print(f"Encountered new value: '{val}'")
                     existing.add(cast(str, val))
                     found[self.args.attribute] = existing
 
