@@ -93,6 +93,7 @@ class ParsedMessage:
     exception: str | None
     logger: str | None
     extensions: GQLExtensions | None
+    parsed_from_json: bool = True
 
     def get_stack_str(self) -> str:
         if self.stack:
@@ -108,6 +109,12 @@ class ParsedMessage:
                 textwrap.indent("\n".join(self.extensions.stacktrace), prefix="  ")
             )
         return ""
+
+    def get_level_str(self) -> str:
+        if self.parsed_from_json:
+            return f"[{self.get_level()}]"
+
+        return f"{colored('[', 'red')}{self.get_level()}{colored(']', 'red')}"
 
     def _get_level(self) -> str:
         if not self.level:
@@ -332,6 +339,7 @@ Log level rankings: \n  {level_str}"""
                 exception=None,
                 logger=None,
                 extensions=None,
+                parsed_from_json=False,
             )
 
     def parse_stdin_line(self, line: bytes) -> Logline:
@@ -417,14 +425,14 @@ Log level rankings: \n  {level_str}"""
             else ""
         )
         stack = self.add_filter_highlights(parsed.get_stack_str())
-        level = parsed.get_level()
+        level = parsed.get_level_str()
         location = parsed.get_location(self.args.hide_location)
         thread = parsed.get_thread() if self.args.show_thread_name else ""
         correlation_id = parsed.get_correlation_id(self.args.hide_correlation_id)
         json_string = self.get_json_string(log_line.message)
         message = self.add_filter_highlights(parsed.message)
 
-        return f"\n{colorized_pod_name}[{level}] {timestamp_str}{correlation_id}{thread}{location}{message}{stack}{json_string}"
+        return f"\n{colorized_pod_name}{level} {timestamp_str}{correlation_id}{thread}{location}{message}{stack}{json_string}"
 
     def parse_line(self, line: bytes) -> str | None:
         if self.args.environment == ndla_settings.local_environment:

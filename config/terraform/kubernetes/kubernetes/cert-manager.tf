@@ -154,6 +154,13 @@ resource "helm_release" "ingress" {
     name  = "clusterIssuerName"
     value = "letsencrypt-${local.letsencrypt_env}-cluster-issuer"
   }
+
+  set {
+    name  = "ingress-nginx.controller.config.http-snippet"
+    value = <<EOF
+proxy_cache_path /tmp/nginx_cache levels=1:2 keys_zone=shared_frontend_cache:3072M max_size=4G inactive=1d;
+EOF
+  }
 }
 
 locals {

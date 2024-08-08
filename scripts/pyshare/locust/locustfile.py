@@ -2,6 +2,7 @@ from locust import HttpUser, TaskSet, between
 import random
 import string
 import os
+import json
 from typing import TextIO, Any
 
 logfile: TextIO | None = None
@@ -22,6 +23,49 @@ def ranstr(strlen: int) -> str:
 
 def index(locust: Any) -> None:
     locust.client.get(f"{frontend_domain}/", headers={"Cache-control": "no-cache"})
+
+
+gql_query = """
+query resourcePage {
+  article(id: "1337") {
+		id
+		title
+		content
+	}
+}
+"""
+
+
+object_body = [
+    {
+        "operationName": "resourcePage",
+        "variables": {
+            "subjectId": "urn:subject:1:6c28a8a2-2291-49d6-aeb9-48315063ab4c",
+            "topicId": "urn:topic:6225b0c6-71af-4f99-a8c5-745c6a8a4def",
+            "resourceId": "urn:resource:1:100715",
+            "transformArgs": {
+                "subjectId": "urn:subject:1:6c28a8a2-2291-49d6-aeb9-48315063ab4c"
+            },
+        },
+        "query": gql_query,
+    }
+]
+body = json.dumps(object_body)
+
+
+def graphql_article_page(locust: Any) -> None:
+    res = locust.client.post(
+        f"{api_domain}/graphql-api/graphql",
+        headers={
+            "Cache-control": "no-cache",
+            "content-type": "application/json",
+            "X-Correlation-ID": "LOCUST-BENCH",
+        },
+        data=body,
+    )
+
+    if res.status_code != 200:
+        print(res.text)
 
 
 def search(locust: Any) -> None:
@@ -99,8 +143,9 @@ class UserBehavior(TaskSet):
     tasks: dict = {  # type: ignore
         index: 0,
         get_article: 0,
+        graphql_article_page: 1,
         search: 0,
-        searchapi: 1,
+        searchapi: 0,
         search_with_write_lapsed: 0,
         image_search_with_write_lapsed: 0,
         image_fetching_with_write_lapsed: 0,
