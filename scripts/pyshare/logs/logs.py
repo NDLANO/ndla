@@ -76,6 +76,21 @@ def get_correlation_id_color(correlation_id: str) -> int:
 @dataclass
 class GQLExtensions:
     stacktrace: list[str] | None
+    status: int | None
+    json: dict[Any, Any] | None
+
+
+@dataclass
+class GQLOperationInfo:
+    operationName: str | None
+    variables: dict[str, Any] | None
+
+
+@dataclass
+class GQLError:
+    extensions: GQLExtensions | None
+    message: str | None
+    operationInfo: GQLOperationInfo | None
 
 
 @dataclass
@@ -92,6 +107,7 @@ class ParsedMessage:
     mdc: dict[str, str] | None
     exception: str | None
     logger: str | None
+    graphqlError: GQLError | None
     extensions: GQLExtensions | None
     parsed_from_json: bool = True
 
@@ -108,6 +124,16 @@ class ParsedMessage:
             return "\n{}".format(
                 textwrap.indent("\n".join(self.extensions.stacktrace), prefix="  ")
             )
+        if (
+            self.graphqlError
+            and self.graphqlError.extensions
+            and self.graphqlError.extensions.stacktrace
+        ):
+            return "\n{}".format(
+                textwrap.indent(
+                    "\n".join(self.graphqlError.extensions.stacktrace), prefix="  "
+                )
+            )
         return ""
 
     def get_level_str(self) -> str:
@@ -115,6 +141,25 @@ class ParsedMessage:
             return f"[{self.get_level()}]"
 
         return f"{colored('[', 'red')}{self.get_level()}{colored(']', 'red')}"
+
+    def get_gql_error(self) -> str:
+        if not self.graphqlError:
+            return ""
+
+        error_string = ""
+        if self.graphqlError.operationInfo:
+            error_string += f"\nOperation: {self.graphqlError.operationInfo.operationName} with variables:\n {json.dumps(self.graphqlError.operationInfo.variables, indent=2)}"
+        error_string += f"\nGQL Error message: '{self.graphqlError.message}'"
+
+        if self.graphqlError.extensions:
+            error_string += "\nExtensions:"
+            if self.graphqlError.extensions.status:
+                error_string += f"\nStatusCode: {self.graphqlError.extensions.status}"
+                error_string += (
+                    f"\nJson: {json.dumps(self.graphqlError.extensions.json, indent=2)}"
+                )
+
+        return textwrap.indent(error_string, prefix="  ")
 
     def _get_level(self) -> str:
         if not self.level:
@@ -340,6 +385,7 @@ Log level rankings: \n  {level_str}"""
                 logger=None,
                 extensions=None,
                 parsed_from_json=False,
+                graphqlError=None,
             )
 
     def parse_stdin_line(self, line: bytes) -> Logline:
@@ -431,8 +477,9 @@ Log level rankings: \n  {level_str}"""
         correlation_id = parsed.get_correlation_id(self.args.hide_correlation_id)
         json_string = self.get_json_string(log_line.message)
         message = self.add_filter_highlights(parsed.message)
+        gql_error = parsed.get_gql_error()
 
-        return f"\n{colorized_pod_name}{level} {timestamp_str}{correlation_id}{thread}{location}{message}{stack}{json_string}"
+        return f"\n{colorized_pod_name}{level} {timestamp_str}{correlation_id}{thread}{location}{message}{stack}{gql_error}{json_string}"
 
     def parse_line(self, line: bytes) -> str | None:
         if self.args.environment == ndla_settings.local_environment:
