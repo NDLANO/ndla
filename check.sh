@@ -1,8 +1,10 @@
 #!/bin/bash
 
-set -ex
+EXIT_STATUS=0
 
-poetry run ruff check .
-poetry run ruff format --check .
-poetry run mypy
-poetry run pytest
+poetry run ruff check . || EXIT_STATUS=$?
+poetry run ruff format --check . || EXIT_STATUS=$?
+poetry run mypy || EXIT_STATUS=$?
+poetry run pytest || EXIT_STATUS=$?
+
+exit $EXIT_STATUS
