@@ -15,6 +15,8 @@ locals {
     proxy_cache off;
     proxy_pass http://upstream_balancer;
 EOF
+
+  rss_domain_part = var.env_name == "prod" ? "" : "${var.env_name}."
 }
 
 resource "kubernetes_ingress_v1" "ndla-frontend-ingress" {
@@ -45,7 +47,7 @@ resource "kubernetes_ingress_v1" "ndla-frontend-ingress" {
 
       location ~ /about/(.*)/rss.xml {
           proxy_cache off;
-          proxy_pass https://api.test.ndla.no/article-api/v2/articles/$1/rss.xml;
+          proxy_pass https://api.${local.rss_domain_part}ndla.no/article-api/v2/articles/$1/rss.xml;
       }
 
       location ~* ^/(sitemap.*) {
