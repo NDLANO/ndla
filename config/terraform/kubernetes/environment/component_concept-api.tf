@@ -13,4 +13,5 @@ module "concept-api-postgres" {
     "db.t3.micro",
   )
   alarms_sns_topic_arn = module.rds_cloudwatch_sns_alarm.sns_topic_arn
+  multi_az             = var.env_name == "prod" ? true : false
 }

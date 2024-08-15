@@ -21,7 +21,6 @@ variable "subnet_ids" {
 variable "multi_az" {
   type        = bool
   description = "Whether or not the rds deployment should be multi-az or not"
-  default     = true
 }
 
 variable "availability_zone" {
