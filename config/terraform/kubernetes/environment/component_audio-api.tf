@@ -9,6 +9,7 @@ module "audio-api-postgres" {
 
   instance_class       = lookup(var.db_components, "audio_api_instance_type", "db.t3.micro")
   alarms_sns_topic_arn = module.rds_cloudwatch_sns_alarm.sns_topic_arn
+  multi_az             = var.env_name == "prod" ? true : false
 }
 
 module "audio-api-s3" {

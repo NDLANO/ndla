@@ -14,6 +14,7 @@ module "article-api-postgres" {
   )
   alarms_sns_topic_arn      = module.rds_cloudwatch_sns_alarm.sns_topic_arn
   freeable_memory_threshold = 40000000
+  multi_az                  = var.env_name == "prod" ? true : false
 }
 
 module "article-api-attachments-s3" {

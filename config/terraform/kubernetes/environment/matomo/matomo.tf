@@ -55,4 +55,5 @@ module "metabase-postgres" {
     "db.t3.micro",
   )
   alarms_sns_topic_arn = var.db_alarms_sns_topic_arn
+  multi_az             = false
 }
