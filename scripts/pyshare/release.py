@@ -456,11 +456,6 @@ def _get_releasable_components() -> list[str]:
 
 class Release(Command):
     def start(self) -> None:
-        if self.args.environment:
-            warning_message(
-                f"Environment is no longer needed for releasing :) (Remove the '{self.args.environment}' next time)"
-            )
-
         if self.args.list:
             _list_releases(self.args.component)
         else:
@@ -473,11 +468,6 @@ class Release(Command):
         $ {prog} <component> # Release component and upload to artifact registry.
         """.format(prog=parser.prog)
         parser.formatter_class = argparse.RawDescriptionHelpFormatter
-        parser.add_argument(
-            "environment",
-            nargs="?",
-            help="Which environment to release to. Will be released to either the new kubernetes environment or the old one",
-        )
         parser.add_argument("component", help="Component to release")
         parser.add_argument(
             "-l", "--list", action="store_true", help="List releases for a component"
