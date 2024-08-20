@@ -7,10 +7,9 @@ import multiprocessing.dummy
 import os
 import re
 import shlex
-import subprocess
 from argparse import RawTextHelpFormatter
 from glob import glob
-from shutil import make_archive, which
+from shutil import make_archive
 from subprocess import call
 from typing import Tuple, Any
 from argparse import Namespace, ArgumentParser
@@ -26,7 +25,6 @@ from .componentinfo import ComponentInfo
 from .database import Database
 from .deploy import deploy
 from .helm import Helm
-from .kubectl import Kubectl
 from .ndla_boto3 import AWSClient
 from .ndla_utils import (
     milestone_message,
@@ -95,7 +93,6 @@ def _call_terraform_on_env(
             _call_terraform_for_all_states(command, env_name, tfenvs)
 
         if command == "apply" and not only_terraform:
-            _setup_servicemesh(env_name)
             _prepare_databases(env_name)
             _make_initial_chart_deployments(env_name)
         _print_accountinfo(client, env_name)
@@ -201,38 +198,6 @@ def _print_accountinfo(aws_client: AWSClient, env_name: str) -> None:
             for vpc in vpcs.get("Vpcs")
         )
     )
-
-
-def _setup_servicemesh(env_name: str) -> None:
-    ok = __check_linkerd_installation(env_name)
-    if ok:
-        info_message(
-            "Annotating default namespace for linkerd service mesh sidecar injection",
-            bold=True,
-        )
-        ctl = Kubectl(env_name)
-        ctl.execute_raw(
-            "annotate --overwrite namespace default linkerd.io/inject=enabled"
-        )
-
-
-def __check_linkerd_installation(env: str) -> bool:
-    if which("linkerd"):
-        check_code = call(
-            ["linkerd", "--context", env, "check"],
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-        )
-        if check_code == 0:
-            info_message("Linkerd check was successful.")
-            return True
-        else:
-            warning_message("Linkerd check was not successful.")
-    else:
-        warning_message(
-            "Could not check linkerd installation, because 'linkerd' cli was missing from path."
-        )
-    return False
 
 
 def _prepare_database(

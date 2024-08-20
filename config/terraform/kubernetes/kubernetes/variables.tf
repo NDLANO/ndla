@@ -18,11 +18,6 @@ variable "new_elasticsearch" {
   description = "Whether or not to use the new elasticsearch containers :^)"
 }
 
-variable "enable_linkerd" {
-  description = "Whether to enable linkerd installation in environment"
-  default     = false
-}
-
 variable "crd_applied" {
   description = "Whether the CRD's from the helm charts has been applied or not"
   default     = true

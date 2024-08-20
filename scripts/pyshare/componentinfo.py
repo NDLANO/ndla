@@ -54,8 +54,6 @@ def get_repoless_components() -> list[RepolessComponent]:
             build_context=os.path.join(settings.ndla_deploy_path),
         ),
         RepolessComponent("ndla-cert-manager", namespace="cert-manager"),
-        RepolessComponent("ndla-ingress"),
-        RepolessComponent("linkerd-dashboard-ingress", namespace="linkerd"),
         RepolessComponent(
             "matomo",
             dockerfile_path=os.path.join(

@@ -180,7 +180,6 @@ specific_env_deployments = {
         # Usually deployed by terraform
         "ndla-ingress",
         "ndla-cert-manager",
-        "linkerd-dashboard-ingress",
         "bookstack",
     ],
 }
