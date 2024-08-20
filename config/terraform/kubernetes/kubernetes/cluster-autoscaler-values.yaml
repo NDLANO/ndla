@@ -6,9 +6,6 @@ sslCertPath: /etc/ssl/certs/ca-bundle.crt
 cloudProvider: aws
 awsRegion: "eu-west-1"
 
-podAnnotations:
-  linkerd.io/inject: disabled
-
 autoDiscovery:
   enabled: true
 

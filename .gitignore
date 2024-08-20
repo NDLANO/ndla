@@ -33,16 +33,11 @@ config/terraform/environment/.terraform
 /.blackbox/S.gpg-agent*
 /config/docker/local/all.yml
 /config/secrets/deploy_environment
-/config/secrets/linkerd-dashboard.secrets.yml
 /config/secrets/ndla-chartmuseum.secrets.yml
 /config/secrets/sbt_credentials
 /config/terraform/kubernetes/test/main/kubeconfig_test-eks-cluster
 /config/terraform/kubernetes/staging/main/kubeconfig_staging-eks-cluster
 /config/terraform/kubernetes/prod/main/kubeconfig_prod-eks-cluster
-/config/terraform/kubernetes/kubernetes/linkerd/certificate/ca.crt
-/config/terraform/kubernetes/kubernetes/linkerd/certificate/ca.key
-/config/terraform/kubernetes/kubernetes/linkerd/certificate/issuer.crt
-/config/terraform/kubernetes/kubernetes/linkerd/certificate/issuer.key
 /config/terraform/kubernetes/environment/static-public-s3/static-transfer-user-private-key
 /config/terraform/kubernetes/environment/static-public-s3/static-transfer-admin-private-key
 /config/terraform/kubernetes/environment/knowit-slack-token.txt
