@@ -455,7 +455,7 @@ def _get_releasable_components() -> list[str]:
 
 
 class Release(Command):
-    def start(self) -> None: 
+    def start(self) -> None:
         if self.args.list:
             _list_releases(self.args.component)
         else:
