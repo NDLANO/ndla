@@ -33,7 +33,6 @@ config/terraform/environment/.terraform
 /.blackbox/S.gpg-agent*
 /config/docker/local/all.yml
 /config/secrets/deploy_environment
-/config/secrets/linkerd-dashboard.secrets.yml
 /config/secrets/ndla-chartmuseum.secrets.yml
 /config/secrets/sbt_credentials
 /config/terraform/kubernetes/test/main/kubeconfig_test-eks-cluster
