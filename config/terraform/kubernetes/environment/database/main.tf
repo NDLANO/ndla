@@ -8,12 +8,16 @@ resource "random_string" "password" {
   }
 }
 
+locals {
+  identifier = "${var.env_name}-${var.name}-rds"
+}
+
 module "db" {
   source  = "terraform-aws-modules/rds/aws"
   version = "5.2.0"
 
   db_name    = "data_${var.env_name}_${replace(var.name, "-", "_")}_ndla"
-  identifier = "${var.env_name}-${var.name}-rds"
+  identifier = local.identifier
 
   engine            = var.engine
   engine_version    = var.engine_version
