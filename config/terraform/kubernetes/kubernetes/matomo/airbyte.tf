@@ -16,33 +16,6 @@ output "airbyte_namespace" {
   value = local.airbyte_namespace
 }
 
-resource "helm_release" "airbyte" {
-  # TODO: Delete this once all data is migrated
-  name       = "airbyte"
-  chart      = "airbyte"
-  version    = local.airbyte_chart_version
-  repository = var.repositories.airbyte.url
-  namespace  = "default"
-
-  set {
-    // https://github.com/airbytehq/airbyte/issues/7211#issuecomment-2166752822
-    name  = "global.serviceAccountName"
-    value = "airbyte-admin"
-  }
-
-  set {
-    // https://github.com/airbytehq/airbyte/issues/7211#issuecomment-2166752822
-    name  = "serviceAccount.create"
-    value = "true"
-  }
-
-  set {
-    // https://github.com/airbytehq/airbyte/issues/7211#issuecomment-2166752822
-    name  = "serviceAccount.name"
-    value = "airbyte-admin"
-  }
-}
-
 resource "kubernetes_namespace_v1" "airbyte-namespace" {
   metadata {
     name = local.airbyte_namespace
