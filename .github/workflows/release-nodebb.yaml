@@ -92,8 +92,8 @@ jobs:
           tar xvzf /tmp/helm.tar.gz -C /tmp/
           sudo mv /tmp/linux-amd64/helm /home/runner/bin/
           sudo chmod +x /home/runner/bin/helm
-      - name: ndla -h
-        run: poetry -C $NDLA_DEPLOY run ndla -h
+      - name: blackbox_decrypt_all_files
+        run: blackbox_decrypt_all_files
       - name: ls
         run: ls -la /home/runner/work/deploy/deploy/ndla/deploy/config/secrets 
       - name: Build kubernetes config
