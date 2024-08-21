@@ -91,11 +91,11 @@ jobs:
           curl -L https://get.helm.sh/helm-v3.11.3-linux-amd64.tar.gz > /tmp/helm.tar.gz
           tar xvzf /tmp/helm.tar.gz -C /tmp/
           sudo mv /tmp/linux-amd64/helm /home/runner/bin/
-          sudo chmod +x /home/runner/bin/helm
-      - name: ls
-        run: ls -la /home/runner/work/deploy/deploy/ndla/deploy/config/secrets
+          sudo chmod +x /home/runner/bin/helm 
       - name: Build kubernetes config
         run: poetry -C $NDLA_DEPLOY run ndla env kubeconfig test
+      - name: ls
+        run: ls -la /home/runner/work/deploy/deploy/ndla/deploy/config/secrets
       - name: Do release
         shell: bash
         run: poetry -C $NDLA_DEPLOY run ndla release $COMPONENT
