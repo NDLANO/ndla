@@ -72,11 +72,23 @@ resource "aws_iam_user" "statisk-release" {
   name = "statisk-release"
 }
 
-resource "aws_iam_user_policy" "statisk-s3-policy" {
+resource "aws_iam_user" "jan" {
+  name = "jan"
+}
+
+resource "aws_iam_policy" "statisk-s3-policy" {
   policy = <<POLICY
 {
     "Version": "2012-10-17",
     "Statement": [
+      {
+          "Sid": "AllowListAccountS3Buckets",
+          "Effect": "Allow",
+          "Action": [
+            "s3:ListAllMyBuckets"
+          ],
+          "Resource": "arn:aws:s3:::*"
+      },
       {
           "Sid": "AllowS3ListGet",
           "Effect": "Allow",
@@ -98,10 +110,14 @@ resource "aws_iam_user_policy" "statisk-s3-policy" {
     ]
 }
 POLICY
-
-  user = aws_iam_user.statisk-release.name
-  name = "statisk-s3-policy"
 }
+
+resource "aws_iam_policy_attachment" "statisk-s3-policy-jan" {
+  name       = "statisk-s3-policy-attachment"
+  users      = [aws_iam_user.jan.name, aws_iam_user.statisk-release.name]
+  policy_arn = aws_iam_policy.statisk-s3-policy.arn
+}
+
 
 resource "aws_iam_user" "iam-users" {
   for_each = var.usernames
