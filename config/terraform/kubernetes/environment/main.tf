@@ -230,12 +230,15 @@ resource "aws_security_group" "worker_group_sg" {
     description = ""
     self        = true
   }
+
   ingress {
-    from_port       = 443
-    to_port         = 443
+    from_port       = 0
+    to_port         = 65535
     protocol        = "TCP"
+    description     = "Allow all traffic from control plane to the worker nodes"
     security_groups = [aws_security_group.node_group_sg.id]
   }
+
   egress {
     from_port   = 0
     to_port     = 0
