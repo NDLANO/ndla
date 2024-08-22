@@ -1,14 +1,14 @@
 locals {
   airbyte_chart_version = trimspace(file("${path.module}/airbyte-helm-chart-version.txt"))
-  airbyte_namespace = "airbyte"
+  airbyte_namespace     = "airbyte"
 
   airbyte_database_details = data.terraform_remote_state.matomo.outputs.matomo.airbyte-database-details
   airbyte_db = {
-    host          = local.airbyte_database_details["address"]
-    username      = local.airbyte_database_details["user"]
-    port          = local.airbyte_database_details["port"]
-    password      = local.airbyte_database_details["password"]
-    database      = local.airbyte_database_details["database"]
+    host     = local.airbyte_database_details["address"]
+    username = local.airbyte_database_details["user"]
+    port     = local.airbyte_database_details["port"]
+    password = local.airbyte_database_details["password"]
+    database = local.airbyte_database_details["database"]
   }
 }
 
@@ -23,12 +23,12 @@ resource "kubernetes_namespace_v1" "airbyte-namespace" {
 }
 
 resource "kubernetes_secret_v1" "airbyte-db-secret" {
-    metadata {
-      name      = "airbyte-db-secret"
-      namespace = local.airbyte_namespace
-    }
+  metadata {
+    name      = "airbyte-db-secret"
+    namespace = local.airbyte_namespace
+  }
   data = {
-    "DATABASE_USER" = local.airbyte_db.username
+    "DATABASE_USER"     = local.airbyte_db.username
     "DATABASE_PASSWORD" = local.airbyte_db.password
   }
 }
@@ -59,88 +59,88 @@ resource "helm_release" "airbyte-release" {
   }
 
   set {
-    name = "postgresql.enabled"
+    name  = "postgresql.enabled"
     value = "false"
   }
 
   set {
-    name = "externalDatabase.host"
+    name  = "externalDatabase.host"
     value = local.airbyte_db.host
   }
 
   set {
-    name = "externalDatabase.user"
+    name  = "externalDatabase.user"
     value = local.airbyte_db.username
   }
 
   set {
-    name = "externalDatabase.database"
+    name  = "externalDatabase.database"
     value = local.airbyte_db.database
   }
 
   set {
-    name = "externalDatabase.password"
+    name  = "externalDatabase.password"
     value = ""
   }
 
   set {
-    name = "externalDatabase.existingSecret"
+    name  = "externalDatabase.existingSecret"
     value = kubernetes_secret_v1.airbyte-db-secret.metadata.0.name
   }
 
   set {
-    name = "externalDatabase.existingSecretPasswordKey"
+    name  = "externalDatabase.existingSecretPasswordKey"
     value = "DATABASE_PASSWORD"
   }
 
 
   set {
-    name = "externalDatabase.port"
+    name  = "externalDatabase.port"
     value = local.airbyte_db.port
   }
 
   set {
-    name = "externalDatabase.jdbcUrl"
+    name  = "externalDatabase.jdbcUrl"
     value = ""
   }
 
   set {
-    name = "global.database.type"
+    name  = "global.database.type"
     value = "external"
   }
 
   set {
-    name = "global.database.host"
+    name  = "global.database.host"
     value = local.airbyte_db.host
   }
 
   set {
-    name = "global.database.port"
+    name  = "global.database.port"
     value = local.airbyte_db.port
   }
 
   set {
-      name = "global.database.user"
-      value = local.airbyte_db.username
+    name  = "global.database.user"
+    value = local.airbyte_db.username
   }
 
   set {
-    name = "global.database.database"
+    name  = "global.database.database"
     value = local.airbyte_db.database
   }
 
 
   set {
-    name = "global.database.secretName"
+    name  = "global.database.secretName"
     value = kubernetes_secret_v1.airbyte-db-secret.metadata.0.name
   }
 
   set {
-    name = "global.database.userSecretKey"
+    name  = "global.database.userSecretKey"
     value = "DATABASE_USER"
   }
   set {
-    name = "global.database.passwordSecretKey"
+    name  = "global.database.passwordSecretKey"
     value = "DATABASE_PASSWORD"
   }
 

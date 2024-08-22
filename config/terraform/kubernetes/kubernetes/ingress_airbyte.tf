@@ -68,7 +68,7 @@ resource "kubectl_manifest" "airbyte-certificate" {
 resource "kubernetes_ingress_v1" "airbyte-ingress" {
   count = var.enable_matomo ? 1 : 0
   metadata {
-    name = "airbyte-ndla-ingress-ndla-ingress-nginx"
+    name      = "airbyte-ndla-ingress-ndla-ingress-nginx"
     namespace = module.matomo[0].airbyte_namespace
     annotations = {
       "nginx.ingress.kubernetes.io/auth-type"            = "basic"
