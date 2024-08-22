@@ -56,7 +56,7 @@ resource "aws_iam_service_linked_role" "es" {
 
 module "vpc" {
   source  = "terraform-aws-modules/vpc/aws"
-  version = "3.18.1"
+  version = "5.13.0"
 
   name = local.vpc_name
   cidr = "10.1.0.0/16"
@@ -86,6 +86,8 @@ module "vpc" {
 
   enable_dns_hostnames = true
 
+  map_public_ip_on_launch = true
+
   tags = {
     Terraform   = "true"
     Environment = var.env_name
@@ -103,7 +105,7 @@ module "vpc" {
 
 module "eks_cluster" {
   source  = "terraform-aws-modules/eks/aws"
-  version = "19.15.3"
+  version = "20.24.0"
 
   cluster_version = "1.30" # UPDATE CLUSTER-AUTOSCALING WHEN UPGRADING VERSION https://github.com/kubernetes/autoscaler/tree/master/cluster-autoscaler#releases
 
@@ -228,12 +230,15 @@ resource "aws_security_group" "worker_group_sg" {
     description = ""
     self        = true
   }
+
   ingress {
-    from_port       = 443
-    to_port         = 443
+    from_port       = 0
+    to_port         = 65535
     protocol        = "TCP"
+    description     = "Allow all traffic from control plane to the worker nodes"
     security_groups = [aws_security_group.node_group_sg.id]
   }
+
   egress {
     from_port   = 0
     to_port     = 0

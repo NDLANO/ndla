@@ -101,6 +101,7 @@ output "matomo" {
     persistent-volume-id      = try(module.matomo[0].matomo-persistent-volume_id, {})
     matomo-database-details   = try(module.matomo[0].database-details, {})
     metabase-database-details = try(module.matomo[0].metabase-database-details, {})
+    airbyte-database-details  = try(module.matomo[0].airbyte-database-details, {})
   }
 }
 output "eks_role_name" { value = module.eks_cluster.cluster_iam_role_arn }

@@ -14,3 +14,7 @@ output "database-details" {
 output "metabase-database-details" {
   value = module.metabase-postgres.database-details
 }
+
+output "airbyte-database-details" {
+  value = module.airbyte-postgres.database-details
+}

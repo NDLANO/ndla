@@ -18,8 +18,8 @@ class RoleUserPage:
 @dataclass
 class AppMetadata:
     ndla_id: str
-    permissions: list[str]
-    isOrWasEdUser: bool
+    permissions: list[str] | None
+    isOrWasEdUser: bool | None
     roles: list[str] | None
 
 

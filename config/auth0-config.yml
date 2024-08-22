@@ -1144,6 +1144,7 @@ personal_roles:
         - ***REMOVED***
         - ***REMOVED***
         - ***REMOVED***
+        - ***REMOVED***
 
     knowit:
       description: Collection of permissions for the Knowit role
@@ -1379,6 +1380,8 @@ personal_roles:
     testusers:
       description: Collection of permissions for the Testuser role
       permissions:
+        prod:
+          - articles:read
         staging:
           - articles:write
           - audio:admin
@@ -1519,6 +1522,7 @@ api:
   token_expiration_browser_flows: 14400
   scopes:
     articles:publish: Access to publish articles to article-api via draft-api
+    articles:read: Read access to article-api (internal endpoints)
     articles:write: Write access to article-api (internal endpoints)
     audio:admin: Admin access to audio-api
     audio:write: Write access to audio-api
