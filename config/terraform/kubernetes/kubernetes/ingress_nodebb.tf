@@ -14,27 +14,27 @@ resource "kubernetes_ingress_v1" "nodebb-ingress" {
       "nginx.ingress.kubernetes.io/proxy-buffer-size"     = "16k"
       "nginx.ingress.kubernetes.io/ssl-ciphers"           = "ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305:DHE-RSA-AES128-GCM-SHA256:DHE-RSA-AES256-GCM-SHA384:DHE-RSA-CHACHA20-POLY1305:ECDHE-ECDSA-AES128-SHA256:ECDHE-RSA-AES128-SHA256:ECDHE-ECDSA-AES128-SHA:ECDHE-RSA-AES128-SHA:ECDHE-ECDSA-AES256-SHA384:ECDHE-RSA-AES256-SHA384:ECDHE-ECDSA-AES256-SHA:ECDHE-RSA-AES256-SHA:DHE-RSA-AES128-SHA256:DHE-RSA-AES256-SHA256:AES128-GCM-SHA256:AES256-GCM-SHA384:AES128-SHA256:AES256-SHA256:AES128-SHA:AES256-SHA:DES-CBC3-SHA"
       "nginx.ingress.kubernetes.io/configuration-snippet" = <<EOF
-      proxy_set_header X-Real-IP $remote_addr;
-      proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-      proxy_set_header X-Forwarded-Proto $scheme;
-      proxy_set_header Host $http_host;
-      proxy_set_header X-NginX-Proxy true;
+proxy_set_header X-Real-IP $remote_addr;
+proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+proxy_set_header X-Forwarded-Proto $scheme;
+proxy_set_header Host $http_host;
+proxy_set_header X-NginX-Proxy true;
 
-      proxy_set_header Upgrade $http_upgrade;
-      proxy_set_header Connection "upgrade";
+proxy_set_header Upgrade $http_upgrade;
+proxy_set_header Connection "upgrade";
 
-      location /api {
-        set $proxy_upstream_name "default-nodebb-80";
-        set $proxy_host          $proxy_upstream_name;
-        auth_basic off;
-        proxy_pass http://upstream_balancer;
-      }
-      location /assets {
-        set $proxy_upstream_name "default-nodebb-80";
-        set $proxy_host          $proxy_upstream_name;
-        auth_basic off;
-        proxy_pass http://upstream_balancer;
-      }
+location /api {
+  set $proxy_upstream_name "default-nodebb-80";
+  set $proxy_host          $proxy_upstream_name;
+  auth_basic off;
+  proxy_pass http://upstream_balancer;
+}
+location /assets {
+  set $proxy_upstream_name "default-nodebb-80";
+  set $proxy_host          $proxy_upstream_name;
+  auth_basic off;
+  proxy_pass http://upstream_balancer;
+}
 EOF
     }
   }
