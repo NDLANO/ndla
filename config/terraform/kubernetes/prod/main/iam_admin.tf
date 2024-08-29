@@ -77,3 +77,7 @@ resource "aws_iam_role_policy" "ecr_repo_access_for_release" {
 POLICY
   role   = aws_iam_role.release_role.name
 }
+
+resource "aws_iam_account_alias" "alias" {
+  account_alias = "ndlaprod"
+}
