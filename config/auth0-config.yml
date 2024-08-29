@@ -1146,6 +1146,8 @@ personal_roles:
         - ***REMOVED***
         - ***REMOVED***
         - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
 
     knowit:
       description: Collection of permissions for the Knowit role
