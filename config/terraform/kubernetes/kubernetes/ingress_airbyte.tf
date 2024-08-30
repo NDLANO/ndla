@@ -47,7 +47,7 @@ locals {
     kind       = "Certificate"
     metadata = {
       name      = "airbyte-certificate"
-      namespace = module.matomo[0].airbyte_namespace
+      namespace = var.enable_matomo ? module.matomo[0].airbyte_namespace : "airbyte"
     }
     spec = {
       secretName = local.airbyte_cert_secret_name
