@@ -68,7 +68,7 @@ def check_deploy_branch(args: Namespace) -> None:
                         colored("commits behind 'master'.", "yellow"),
                     ]
                 )
-                print("\n" + output)
+                print("\n" + output, file=sys.stderr)
 
                 if do_sync and not confirm("Do you want to continue?", default=False):
                     sys.exit(1)
