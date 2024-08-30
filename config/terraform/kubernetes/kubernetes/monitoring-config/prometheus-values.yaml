@@ -46,6 +46,8 @@ prometheus:
           interval: 15s
 
 grafana:
+  plugins:
+    - yesoreyeram-infinity-datasource
   sidecar:
     datasources:
       enabled: true
