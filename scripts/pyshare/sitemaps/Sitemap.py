@@ -187,7 +187,7 @@ class Sitemap:
         resources: list[dict[Any, Any]],
     ) -> dict[str, list[dict[Any, Any]]]:
         taxonomy = {}
-        root_topics = [topic for topic in topics if topic.get("parent") == subject]
+        root_topics = [topic for topic in topics if topic.get("parentId") == subject]
         for topic in root_topics:
             self.add_topics_to_topic(topic, topics, resources)
         taxonomy["topics"] = root_topics
@@ -200,7 +200,7 @@ class Sitemap:
         resources: list[dict[Any, Any]],
     ) -> None:
         child_topics = [
-            topic for topic in topics if topic.get("parent") == parent.get("id")
+            topic for topic in topics if topic.get("parentId") == parent.get("id")
         ]
         child_resources = [
             resource
