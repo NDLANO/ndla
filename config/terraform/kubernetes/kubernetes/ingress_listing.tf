@@ -4,7 +4,6 @@ locals {
     local.host_helpers.listingfrontendfriendly,
     local.host_helpers.listingfrontend_new,
     local.host_helpers.listingfrontendfriendly_new,
-    var.env_name == "prod" ? local.host_helpers.ff_liste_for_redirect : null,
   ])
 }
 

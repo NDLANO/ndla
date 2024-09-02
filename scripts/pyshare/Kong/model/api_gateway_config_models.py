@@ -101,7 +101,6 @@ class KongConsumers:
     prod: ConsumerEnvConfig
     staging: ConsumerEnvConfig
     test: ConsumerEnvConfig
-    ff: CopyConsumer
     local: CopyConsumer
 
     def getenv(self, env: str) -> ConsumerEnvConfig:
@@ -112,8 +111,6 @@ class KongConsumers:
                 return self.staging
             case "test":
                 return self.test
-            case "ff":
-                return self.getenv(self.ff.copy_env)
             case "local":
                 return self.getenv(self.local.copy_env)
         raise Exception(

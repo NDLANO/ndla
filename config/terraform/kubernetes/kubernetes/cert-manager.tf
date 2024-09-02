@@ -189,12 +189,6 @@ locals {
     listingfrontendfriendly_new      = replace("liste.${var.env_name}.ndla.no", "prod.", "")
     chartrepo_new                    = replace("charts.${var.env_name}.ndla.no", "prod.", "")
     bookstack_kvalitet               = replace("kvalitet.${var.env_name}.ndla.no", "prod.", "")
-    ff_main_for_redirect             = replace("ff.ndla.no", "prod.", "")
-    ff_www_for_redirect              = replace("www.ff.ndla.no", "prod.", "")
-    ff_stier_for_redirect            = replace("stier.ff.ndla.no", "prod.", "")
-    ff_liste_for_redirect            = replace("liste.ff.ndla.no", "prod.", "")
-    ff_ed_for_redirect               = replace("ed.ff.ndla.no", "prod.", "")
-    ff_ed_api_for_redirect           = replace("ed.ff.api.ndla.no", "prod.", "")
     matomo_domain                    = replace("tall.${var.env_name}.ndla.no", "prod.", "")
     grupper                          = replace("grupper.${var.env_name}.ndla.no", "prod.", "")
     airbyte                          = replace("airbyte.${var.env_name}.ndla.no", "prod.", "")
@@ -227,12 +221,6 @@ locals {
     local.host_helpers.airbyte,
     var.enable_matomo ? local.host_helpers.matomo_domain : null,
     var.enable_matomo ? local.host_helpers.metabase_domain : null,
-    var.env_name == "prod" ? local.host_helpers.ff_main_for_redirect : null,
-    var.env_name == "prod" ? local.host_helpers.ff_www_for_redirect : null,
-    var.env_name == "prod" ? local.host_helpers.ff_stier_for_redirect : null,
-    var.env_name == "prod" ? local.host_helpers.ff_liste_for_redirect : null,
-    var.env_name == "prod" ? local.host_helpers.ff_ed_for_redirect : null,
-    var.env_name == "prod" ? local.host_helpers.ff_ed_api_for_redirect : null,
     var.env_name == "test" ? local.host_helpers.chartrepo : null,
     var.env_name == "test" ? local.host_helpers.chartrepo_new : null,
   ])

@@ -5,8 +5,6 @@ locals {
     local.host_helpers.tld_new,
     local.host_helpers.ndlafrontend_new,
     local.host_helpers.ndlafrontendfriendly_new,
-    var.env_name == "prod" ? local.host_helpers.ff_main_for_redirect : null,
-    var.env_name == "prod" ? local.host_helpers.ff_www_for_redirect : null,
   ])
 
   ndlafrontend_no_cache_config = <<EOF

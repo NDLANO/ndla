@@ -10,8 +10,6 @@ locals {
     local.host_helpers.editorialfrontend_new,
     local.host_helpers.editorialfrontendfriendly,
     local.host_helpers.editorialfrontendfriendly_new,
-    var.env_name == "prod" ? local.host_helpers.ff_ed_for_redirect : null,
-    var.env_name == "prod" ? local.host_helpers.ff_ed_api_for_redirect : null,
   ])
 }
 

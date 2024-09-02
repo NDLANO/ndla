@@ -4,7 +4,6 @@ locals {
     local.host_helpers.learningpathfrontendfriendly,
     local.host_helpers.learningpathfrontend_new,
     local.host_helpers.learningpathfrontendfriendly_new,
-    local.host_helpers.ff_stier_for_redirect,
   ])
 
 
