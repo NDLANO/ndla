@@ -21,11 +21,16 @@ exports.onExecutePostLogin = async (event, api) => {
   // User is ed-user, make sure this is set on user object
   api.user.setAppMetadata("isOrWasEdUser", true);
 
-  const userRolesFromAuth0 = await management.getUserRoles({id: userId});
+  try {
+    const userRolesFromAuth0 = await management.getUserRoles({id: userId});
 
-  // The `ndla auth config <env>` script already sets app_metadata.permissions
-  // in `update_user_app_metadata_with_permissions`
-  if(userRolesFromAuth0.length > 0) return;
+    // The `ndla auth config <env>` script already sets app_metadata.permissions
+    // in `update_user_app_metadata_with_permissions`
+    if(userRolesFromAuth0.length > 0) return;
+
+  } catch (e) {
+    console.info("Error when fetching user from management api. Probably a new user", e)
+  }
 
   const userPermissions = [...new Set(users[userEmail].flatMap(userRole => roles[userRole]))];
   api.user.setAppMetadata("permissions", userPermissions);
