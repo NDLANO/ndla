@@ -42,7 +42,7 @@ resource "kubernetes_config_map" "editorial-frontend-config-map" {
 
   data = {
     H5PMETA_ENABLED            = "false"
-    QUALITY_EVALUATION_ENABLED = "false"
+    QUALITY_EVALUATION_ENABLED = "true"
   }
 }
 
