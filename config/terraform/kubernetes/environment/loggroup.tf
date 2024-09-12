@@ -24,7 +24,10 @@ locals {
     "concept-api",
     "myndla-api",
     "nodebb",
-    "kubernetes-rest"
+    "kubernetes-rest",
+    "chartmuseum",
+    "elasticsearch"
+
   ]
 
   plaintext_log_groups = [
@@ -32,7 +35,9 @@ locals {
     "proxy",
     "nodebb",
     "kubernetes-rest",
-    "ndla-ingress"
+    "ndla-ingress",
+    "chartmuseum",
+    "elasticsearch"
   ]
 
   json_log_groups = setsubtract(local.log_group_names, local.plaintext_log_groups)
