@@ -15,8 +15,7 @@ Contains scripts used for administrative tasks for the ndla components.
 2. Run `ndla aws plan test`
 3. Run `ndla aws apply test`
 4. Give new user a password in iam-console [IAM Console](https://us-east-1.console.aws.amazon.com/iamv2/home?region=eu-west-1#/users).
-
-- ![Fill out the form like the following](/img/add_pwd_to_user.png)
+   - ![Fill out the form like the following](/img/add_pwd_to_user.png)
 
 5. Tell user to create access-keys in the IAM Console for use as environment variables
 
@@ -32,7 +31,7 @@ Setup docker:
 
 <details>
    <summary>MacOS</summary>
-   To avoid paying for docker-desktop licenses we recommend using "rancher" as a virtual machine manager.
+   To avoid paying for docker-desktop licenses we recommend using [rancher](https://rancherdesktop.io/) or [colima](https://github.com/abiosoft/colima) as a virtual machine manager.
    Install rancher and the docker-cli with:
 
    Open the "Rancher Desktop" program and use the `dockerd` runtime (Others may also work, but `dockerd` is tested).
