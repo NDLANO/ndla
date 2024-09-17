@@ -1,12 +1,3 @@
-resource "aws_route53_record" "static-transfer-host" {
-  zone_id = var.zone_id
-
-  name    = "statisk-ftp"
-  type    = "CNAME"
-  ttl     = 3600
-  records = [aws_transfer_server.static-transfer-server.endpoint]
-}
-
 resource "aws_route53_record" "static-host" {
   zone_id = var.zone_id
 
