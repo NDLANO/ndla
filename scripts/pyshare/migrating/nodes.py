@@ -241,12 +241,29 @@ class ReplaceK8sNodes(Command):
             else:
                 milestone_message(f"Skipping: \n{instance}")
 
+    def _check_if_node_matches_filter(self, node: dict[Any, Any]) -> bool:
+        if len(self.args.node) == 0:
+            return True
+
+        for n in self.args.node:
+            if n in node["metadata"]["name"]:
+                return True
+
+        return False
+
+    def update_nodes_to_delete(self, nodecli: Nodes) -> None:
+        nodes = nodecli.list()
+        self.node_names = {
+            node["metadata"]["name"]: node
+            for node in nodes
+            if self._check_if_node_matches_filter(node)
+        }
+
     def start(self) -> None:
         kubernetes.config.load_kube_config(context=self.env)
 
         nodecli = Nodes(self.env, verbose=True)
-        nodes = nodecli.list()
-        self.node_names = {node["metadata"]["name"]: node for node in nodes}
+        self.update_nodes_to_delete(nodecli)
 
         with AWSClient(self.env) as awscli:
             response = awscli.ec2.describe_instances()
@@ -269,6 +286,9 @@ class ReplaceK8sNodes(Command):
     def add_args(parser: argparse.ArgumentParser) -> None:
         parser.description = ReplaceK8sNodes.help()
         parser.add_argument("environment", help="Environment to remove nodes in.")
+        parser.add_argument(
+            "node", nargs="*", help="Node(s) to remove. Can be a partial match."
+        )
         parser.add_argument(
             "--auto",
             action="store_true",
