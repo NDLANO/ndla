@@ -56,6 +56,9 @@ def __parse_environment(
     if "META_SERVER" in env:
         env["META_SERVER"] = "localhost"
 
+    if "SEARCH_SERVER" in env:
+        env["SEARCH_SERVER"] = "http://localhost:9200/"
+
     return env
 
 
