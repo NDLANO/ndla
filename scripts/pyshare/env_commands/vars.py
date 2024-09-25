@@ -53,8 +53,8 @@ def __parse_environment(
     if port:
         env["APPLICATION_PORT"] = port
 
-    env["SEARCH_SERVER"] = "http://localhost:9200/"
-    env["META_SERVER"] = "localhost"
+    if "META_SERVER" in env:
+        env["META_SERVER"] = "localhost"
 
     return env
 
