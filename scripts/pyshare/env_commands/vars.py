@@ -29,6 +29,7 @@ PORT_MAPPING = {
     "oembed-proxy": "1346",
     "concept-api": "1347",
     "myndla-api": "1348",
+    "taxonomy-api": "1349",
 }
 
 
@@ -52,8 +53,11 @@ def __parse_environment(
     if port:
         env["APPLICATION_PORT"] = port
 
-    env["SEARCH_SERVER"] = "http://localhost:9200/"
-    env["META_SERVER"] = "localhost"
+    if "META_SERVER" in env:
+        env["META_SERVER"] = "localhost"
+
+    if "SEARCH_SERVER" in env:
+        env["SEARCH_SERVER"] = "http://localhost:9200/"
 
     return env
 
