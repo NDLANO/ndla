@@ -29,6 +29,7 @@ PORT_MAPPING = {
     "oembed-proxy": "1346",
     "concept-api": "1347",
     "myndla-api": "1348",
+    "taxonomy-api": "1349",
 }
 
 
