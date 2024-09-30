@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
 
     env:
-      TERRAFORM_FILE: "config/terraform/scripts/nodebb/version.txt"
+      TERRAFORM_FILE: "ndla/deploy/config/terraform/scripts/nodebb/version.txt"
       DOCKER_TAG_FILE: "config/terraform/kubernetes/kubernetes/nodebb/docker-tag.txt"
       IMAGE_NAME: "nodebb"
       IMAGE_URL: "/repos/nodebb/nodebb/releases/latest"
@@ -33,7 +33,7 @@ jobs:
 
     steps:
       - name: Check Out Repository
-      - uses: actions/checkout@v4
+        uses: actions/checkout@v4
         with:
           path: ndla/${{ github.event.repository.name }}
 
@@ -63,11 +63,13 @@ jobs:
       - name: Check for Existing Pull Request
         id: check-pr
         run: |
+          cd $NDLA_DEPLOY
           PR_EXIST=$(gh pr list --head "update-docker-image-${{ env.IMAGE_NAME }}-${{ env.LATEST_TAG }}" --json number --jq ". | length")
           echo "PR_EXIST=$PR_EXIST" >> $GITHUB_ENV
       - name: Commit docker changes
         if: env.PR_EXIST == '0' && env.CURRENT_TAG != env.LATEST_TAG
         run: |
+          cd $NDLA_DEPLOY
           git config --global user.name 'github-actions'
           git config --global user.email ${{ secrets.KNOWIT_EMAIL }}
           PR_BRANCH="update-docker-image-${{ env.IMAGE_NAME }}-${{ env.LATEST_TAG }}"
@@ -112,8 +114,6 @@ jobs:
           # Setup the virtualenv in the repo to make caching of dependencies easier
           poetry config virtualenvs.create true --local
           poetry config virtualenvs.in-project true --local
-
-          # Install the deps!
           poetry --directory $NDLA_DEPLOY install
       - name: Download blackbox
         if: env.PR_EXIST == '0' && env.CURRENT_TAG != env.LATEST_TAG
@@ -124,7 +124,6 @@ jobs:
       - name: Install Blackbox and key
         if: env.PR_EXIST == '0' && env.CURRENT_TAG != env.LATEST_TAG
         run: |
-          # Move binaries to path
           sudo mv blackbox/bin/* /home/runner/bin/
           echo -n "$GPG_KEY" | base64 --decode | gpg --import
           gpg --keyring $NDLA_DEPLOY/.blackbox/pubring.kbx --export | gpg --import
@@ -158,14 +157,16 @@ jobs:
       - name: Commit image version
         if: env.PR_EXIST == '0' && env.CURRENT_TAG != env.LATEST_TAG
         run: |
+          cd $NDLA_DEPLOY
           poetry -C $NDLA_DEPLOY run ndla release $COMPONENT --latest-tag > $DOCKER_TAG_FILE
           git config --global user.name 'github-actions'
           git config --global user.email ${{ secrets.KNOWIT_EMAIL }}
           PR_BRANCH="update-docker-image-${{ env.IMAGE_NAME }}-${{ env.LATEST_TAG }}"
-          git checkout -b $PR_BRANCH
           git commit -am "Update nodebb image tag for $IMAGE_NAME to $LATEST_TAG"
+          git push -u origin $PR_BRANCH
       - name: Create New Pull Request
         if: env.PR_EXIST == '0' && env.CURRENT_TAG != env.LATEST_TAG
         run: |
-          git push origin $PR_BRANCH
+          cd $NDLA_DEPLOY
+          PR_BRANCH="update-docker-image-${{ env.IMAGE_NAME }}-${{ env.LATEST_TAG }}"
           gh pr create --title "Update Docker Tag for $IMAGE_NAME to $LATEST_TAG" --body "[Release Notes](https://github.com/NodeBB/NodeBB/releases/tag/$LATEST_TAG)" --head $PR_BRANCH --base master
