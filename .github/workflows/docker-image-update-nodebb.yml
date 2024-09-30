@@ -11,6 +11,7 @@ jobs:
 
     env:
       TERRAFORM_FILE: "config/terraform/scripts/nodebb/version.txt"
+      DOCKER_TAG_FILE: "config/terraform/kubernetes/kubernetes/nodebb/docker-tag.txt"
       IMAGE_NAME: "nodebb"
       IMAGE_URL: "/repos/nodebb/nodebb/releases/latest"
       RELEASE_NOTE_URL: "/repos/nodebb/nodebb/releases/tags"
@@ -32,7 +33,9 @@ jobs:
 
     steps:
       - name: Check Out Repository
-        uses: actions/checkout@v3
+      - uses: actions/checkout@v4
+        with:
+          path: ndla/${{ github.event.repository.name }}
 
       - name: Install jq
         run: sudo apt-get install jq
@@ -155,6 +158,7 @@ jobs:
       - name: Commit image version
         if: env.PR_EXIST == '0' && env.CURRENT_TAG != env.LATEST_TAG
         run: |
+          poetry -C $NDLA_DEPLOY run ndla release $COMPONENT --latest-tag > $DOCKER_TAG_FILE
           git config --global user.name 'github-actions'
           git config --global user.email ${{ secrets.KNOWIT_EMAIL }}
           PR_BRANCH="update-docker-image-${{ env.IMAGE_NAME }}-${{ env.LATEST_TAG }}"
