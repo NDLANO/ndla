@@ -59,10 +59,8 @@ class MigrateUsers(Command):
         users: list[EmailUser] = first_page.users
         pages = math.ceil(total_count / length)
         for p in range(1, pages + 2):
-            results = self.dump_cli.users.search_users(
-                query, include_totals=True, page=p
-            )
-            u = results["users"]
+            results = self.dump_cli.users.search_users(query, page=p)
+            u = results.users
             users.extend(u)
         return users
 
