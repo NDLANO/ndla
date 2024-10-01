@@ -2,11 +2,6 @@ name: 'Release: NodeBB'
 on:
   workflow_dispatch:
     inputs: {}
-  push:
-    branches:
-      - master
-    paths:
-      - 'config/terraform/scripts/nodebb/**'
 env:
   AWS_ACCESS_KEY_ID: ${{ secrets.CI_AWS_CLIENT_ID }}
   AWS_DEFAULT_REGION: eu-west-1
@@ -94,8 +89,7 @@ jobs:
           sudo mv /tmp/linux-amd64/helm /home/runner/bin/
           sudo chmod +x /home/runner/bin/helm
       - name: Build kubernetes config
-        run: poetry -C $NDLA_DEPLOY run ndla env kubeconfig test 
+        run: poetry -C $NDLA_DEPLOY run ndla env kubeconfig test
       - name: Do release
         shell: bash
         run: poetry -C $NDLA_DEPLOY run ndla release $COMPONENT
-        

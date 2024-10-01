@@ -415,7 +415,7 @@ def _get_repo_uri(component: str) -> str:
     return cast(str, next(map(lambda x: x["repositoryUri"], repo)))
 
 
-def _list_releases(component: str) -> None:
+def _get_release_list(component: str) -> list[Any]:
     images = _get_releases(component)
     repo_uri = _get_repo_uri(component)
     charts = get_all_charts_for_component(component)
@@ -437,6 +437,19 @@ def _list_releases(component: str) -> None:
                 get_branch_from_chart(charts.get(tag)),
             ]
         )
+    return releases
+
+
+def _latest_tag(component: str) -> None:
+    releases = _get_releases(component)
+    if not releases:
+        fail_with_message(f"No releases found for component '{component}'")
+
+    print(releases[-1]["imageTags"][0])
+
+
+def _list_releases(component: str) -> None:
+    releases = _get_release_list(component)
 
     latest = releases[0][:]
     latest[0] = "latest"
@@ -456,10 +469,12 @@ def _get_releasable_components() -> list[str]:
 
 class Release(Command):
     def start(self) -> None:
+        if self.args.latest_tag:
+            return _latest_tag(self.args.component)
+
         if self.args.list:
-            _list_releases(self.args.component)
-        else:
-            _release(self.args.component, self.args.update_chart)
+            return _list_releases(self.args.component)
+        return _release(self.args.component, self.args.update_chart)
 
     @staticmethod
     def add_args(parser: argparse.ArgumentParser) -> None:
@@ -477,6 +492,11 @@ class Release(Command):
             "--update-chart",
             action="store_true",
             help="Always answer yes to interactive update chart prompt. Useful for running from a script.",
+        )
+        parser.add_argument(
+            "--latest-tag",
+            action="store_true",
+            help="Just show the latest tag of a component.",
         )
 
     @staticmethod

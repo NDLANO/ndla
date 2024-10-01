@@ -10,15 +10,32 @@ jobs:
     runs-on: ubuntu-latest
 
     env:
-      TERRAFORM_FILE: "config/terraform/scripts/nodebb/version.txt"
+      TERRAFORM_FILE: "ndla/deploy/config/terraform/scripts/nodebb/version.txt"
+      DOCKER_TAG_FILE: "config/terraform/kubernetes/kubernetes/nodebb/docker-tag.txt"
       IMAGE_NAME: "nodebb"
       IMAGE_URL: "/repos/nodebb/nodebb/releases/latest"
       RELEASE_NOTE_URL: "/repos/nodebb/nodebb/releases/tags"
       GH_TOKEN: ${{ secrets.CI_GITHUB_TOKEN }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.CI_AWS_CLIENT_ID }}
+      AWS_DEFAULT_REGION: eu-west-1
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.CI_AWS_CLIENT_SECRET }}
+      NDLA_AWS_ECR_REPO: ${{ secrets.NDLA_AWS_ECR_REPO }}
+      CI_RELEASE_ROLE: ${{ secrets.CI_RELEASE_ROLE }}
+      CI_GITHUB_TOKEN: ${{ secrets.CI_GITHUB_TOKEN }}
+      DOCKER_HUB_PASSWORD: ${{ secrets.DOCKER_HUB_PASSWORD }}
+      DOCKER_HUB_USERNAME: ${{ secrets.DOCKER_HUB_USERNAME }}
+      NDLA_RELEASES: ${{ secrets.NDLA_RELEASES }}
+      NDLA_ENVIRONMENT: local
+      NDLA_HOME: ${{ github.workspace }}/ndla
+      NDLA_DEPLOY: ${{ github.workspace }}/ndla/deploy
+      COMPONENT: nodebb
+      GPG_KEY: ${{ secrets.DEPLOY_BLACKBOX_GPG_KEY_B64 }}
 
     steps:
       - name: Check Out Repository
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
+        with:
+          path: ndla/${{ github.event.repository.name }}
 
       - name: Install jq
         run: sudo apt-get install jq
@@ -46,16 +63,110 @@ jobs:
       - name: Check for Existing Pull Request
         id: check-pr
         run: |
+          cd $NDLA_DEPLOY
           PR_EXIST=$(gh pr list --head "update-docker-image-${{ env.IMAGE_NAME }}-${{ env.LATEST_TAG }}" --json number --jq ". | length")
           echo "PR_EXIST=$PR_EXIST" >> $GITHUB_ENV
-
-      - name: Create New Pull Request
+      - name: Commit docker changes
         if: env.PR_EXIST == '0' && env.CURRENT_TAG != env.LATEST_TAG
         run: |
+          cd $NDLA_DEPLOY
           git config --global user.name 'github-actions'
           git config --global user.email ${{ secrets.KNOWIT_EMAIL }}
           PR_BRANCH="update-docker-image-${{ env.IMAGE_NAME }}-${{ env.LATEST_TAG }}"
           git checkout -b $PR_BRANCH
           git commit -am "Update Docker tag for $IMAGE_NAME to $LATEST_TAG"
-          git push origin $PR_BRANCH
+      - uses: actions/setup-python@v4
+        if: env.PR_EXIST == '0' && env.CURRENT_TAG != env.LATEST_TAG
+        with:
+          python-version: '3.11'
+      - uses: abatilo/actions-poetry@v2
+        if: env.PR_EXIST == '0' && env.CURRENT_TAG != env.LATEST_TAG
+        with:
+          poetry-version: "1.6.1"
+      - name: Setup ~/bin directory
+        if: env.PR_EXIST == '0' && env.CURRENT_TAG != env.LATEST_TAG
+        run: |
+          mkdir -p /home/runner/bin
+          echo "/home/runner/bin" >> $GITHUB_PATH
+      - name: Login to ECR repo
+        if: env.PR_EXIST == '0' && env.CURRENT_TAG != env.LATEST_TAG
+        run: RES=$(aws sts assume-role --role-arn $CI_RELEASE_ROLE --role-session-name
+          github-actions-ecr-login) AWS_ACCESS_KEY_ID=$(echo $RES | jq -r .Credentials.AccessKeyId)
+          AWS_SECRET_ACCESS_KEY=$(echo $RES | jq -r .Credentials.SecretAccessKey) AWS_SESSION_TOKEN=$(echo
+          $RES | jq -r .Credentials.SessionToken) aws ecr get-login-password --region
+          eu-central-1 | docker login --username AWS --password-stdin $NDLA_AWS_ECR_REPO
+      - name: Login to dockerhub
+        if: env.PR_EXIST == '0' && env.CURRENT_TAG != env.LATEST_TAG
+        run: echo $DOCKER_HUB_PASSWORD | docker login --username $DOCKER_HUB_USERNAME
+          --password-stdin
+      - name: Cache pip
+        if: env.PR_EXIST == '0' && env.CURRENT_TAG != env.LATEST_TAG
+        uses: actions/cache@v3
+        with:
+          path: ndla/deploy/.venv
+          key: ${{ runner.os }}-pip-${{ hashFiles('ndla/deploy/poetry.lock')}}
+          restore-keys: |
+            ${{ runner.os }}-pip-
+            ${{ runner.os }}-
+      - name: Install python dependencies
+        if: env.PR_EXIST == '0' && env.CURRENT_TAG != env.LATEST_TAG
+        run: |
+          # Setup the virtualenv in the repo to make caching of dependencies easier
+          poetry config virtualenvs.create true --local
+          poetry config virtualenvs.in-project true --local
+          poetry --directory $NDLA_DEPLOY install
+      - name: Download blackbox
+        if: env.PR_EXIST == '0' && env.CURRENT_TAG != env.LATEST_TAG
+        uses: actions/checkout@v3
+        with:
+          repository: StackExchange/blackbox
+          path: blackbox
+      - name: Install Blackbox and key
+        if: env.PR_EXIST == '0' && env.CURRENT_TAG != env.LATEST_TAG
+        run: |
+          sudo mv blackbox/bin/* /home/runner/bin/
+          echo -n "$GPG_KEY" | base64 --decode | gpg --import
+          gpg --keyring $NDLA_DEPLOY/.blackbox/pubring.kbx --export | gpg --import
+      - name: Install kubectl
+        if: env.PR_EXIST == '0' && env.CURRENT_TAG != env.LATEST_TAG
+        run: |
+          curl -L https://storage.googleapis.com/kubernetes-release/release/v1.21.11/bin/linux/amd64/kubectl > kubectl
+          sudo mv kubectl /home/runner/bin/kubectl
+          sudo chmod +x /home/runner/bin/kubectl
+          mkdir -p ~/.kube
+      - name: Install aws-iam-authenticator
+        if: env.PR_EXIST == '0' && env.CURRENT_TAG != env.LATEST_TAG
+        run: |
+          sudo curl -L https://amazon-eks.s3-us-west-2.amazonaws.com/1.12.7/2019-03-27/bin/linux/amd64/aws-iam-authenticator > aws-iam-authenticator
+          sudo mv aws-iam-authenticator /home/runner/bin/aws-iam-authenticator
+          sudo chmod +x /home/runner/bin/aws-iam-authenticator
+      - name: Install helm /w push-plugin
+        if: env.PR_EXIST == '0' && env.CURRENT_TAG != env.LATEST_TAG
+        run: |
+          curl -L https://get.helm.sh/helm-v3.11.3-linux-amd64.tar.gz > /tmp/helm.tar.gz
+          tar xvzf /tmp/helm.tar.gz -C /tmp/
+          sudo mv /tmp/linux-amd64/helm /home/runner/bin/
+          sudo chmod +x /home/runner/bin/helm
+      - name: Build kubernetes config
+        if: env.PR_EXIST == '0' && env.CURRENT_TAG != env.LATEST_TAG
+        run: poetry -C $NDLA_DEPLOY run ndla env kubeconfig test
+      - name: Do release
+        if: env.PR_EXIST == '0' && env.CURRENT_TAG != env.LATEST_TAG
+        shell: bash
+        run: poetry -C $NDLA_DEPLOY run ndla release $COMPONENT
+      - name: Commit image version
+        if: env.PR_EXIST == '0' && env.CURRENT_TAG != env.LATEST_TAG
+        run: |
+          cd $NDLA_DEPLOY
+          poetry -C $NDLA_DEPLOY run ndla release $COMPONENT --latest-tag > $DOCKER_TAG_FILE
+          git config --global user.name 'github-actions'
+          git config --global user.email ${{ secrets.KNOWIT_EMAIL }}
+          PR_BRANCH="update-docker-image-${{ env.IMAGE_NAME }}-${{ env.LATEST_TAG }}"
+          git commit -am "Update nodebb image tag for $IMAGE_NAME to $LATEST_TAG"
+          git push -u origin $PR_BRANCH
+      - name: Create New Pull Request
+        if: env.PR_EXIST == '0' && env.CURRENT_TAG != env.LATEST_TAG
+        run: |
+          cd $NDLA_DEPLOY
+          PR_BRANCH="update-docker-image-${{ env.IMAGE_NAME }}-${{ env.LATEST_TAG }}"
           gh pr create --title "Update Docker Tag for $IMAGE_NAME to $LATEST_TAG" --body "[Release Notes](https://github.com/NodeBB/NodeBB/releases/tag/$LATEST_TAG)" --head $PR_BRANCH --base master

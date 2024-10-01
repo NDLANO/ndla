@@ -80,6 +80,7 @@ def get_all_charts_for_component(component: str) -> dict[Any, Any]:
     )
     if index_resp.status_code != 200:
         warning_message("Fetching helm index failed, branches will not be included...")
+        return {}
 
     return {chart.get("appVersion"): chart for chart in index_resp.json() or []}
 
