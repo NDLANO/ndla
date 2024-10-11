@@ -153,10 +153,10 @@ resource "aws_route53_record" "h5p-staging-ndla-no-NS" {
   type    = "NS"
   ttl     = "300"
   records = [
-    "ns-940.awsdns-53.net",
-    "ns-1669.awsdns-16.co.uk",
-    "ns-350.awsdns-43.com",
-    "ns-1442.awsdns-52.org"
+    "ns-324.awsdns-40.com",
+    "ns-904.awsdns-49.net",
+    "ns-1235.awsdns-26.org",
+    "ns-1910.awsdns-46.co.uk",
   ]
 }
 
