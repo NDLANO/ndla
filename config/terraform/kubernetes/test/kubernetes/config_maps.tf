@@ -43,6 +43,8 @@ resource "kubernetes_config_map" "editorial-frontend-config-map" {
   data = {
     H5PMETA_ENABLED            = "true"
     QUALITY_EVALUATION_ENABLED = "true"
+    NDLA_AI_MODEL_REGION       = "eu-central-1"
+    NDLA_AI_MODEL_ID           = "anthropic.claude-3-haiku-20240307-v1:0"
   }
 }
 
