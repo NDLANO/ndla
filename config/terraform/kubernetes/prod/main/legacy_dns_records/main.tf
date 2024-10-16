@@ -256,6 +256,14 @@ resource "aws_route53_record" "status-ndla-no-CNAME" {
   records = ["ndlano.github.io"]
 }
 
+resource "aws_route53_record" "support-ndla-no-CNAME" {
+  zone_id = var.tld_zone_id
+  name    = "support.ndla.no."
+  type    = "CNAME"
+  ttl     = "3600"
+  records = ["ndla.zendesk.com"]
+}
+
 resource "aws_route53_record" "arena-ndla-no-NS" {
   zone_id = var.tld_zone_id
   name    = "arena"
