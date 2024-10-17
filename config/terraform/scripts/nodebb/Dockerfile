@@ -17,7 +17,7 @@ RUN VERSION=$(cat /tmp/version.txt | tr -d " \t\n\r" ) \
     && cp install/package.json package.json \
     && npm install --only=prod \
     && npm cache clean --force \
-    && apt-get update && apt-get install -y vim
+    && apt-get update && apt-get install -y vim sendmail
 
 VOLUME /data
 COPY entrypoint.sh /entrypoint.sh
