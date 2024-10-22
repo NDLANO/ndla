@@ -73,6 +73,6 @@ resource "kubernetes_config_map" "taxonomy-api-config-map" {
   }
 
   data = {
-    NEW_URL_SEPARATOR = "false"
+    NEW_URL_SEPARATOR = "true"
   }
 }
