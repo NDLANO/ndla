@@ -64,3 +64,4 @@ config/terraform/environment/.terraform
 /config/secrets/kubernetes_secrets/learningpath-frontend-secrets.yaml
 /config/secrets/kubernetes_secrets/listing-frontend-secrets.yaml
 /config/secrets/kubernetes_secrets/ndla-chartmuseum-secrets.yaml
+/config/secrets/kubernetes_secrets/ndla-frontend-secrets.yaml
