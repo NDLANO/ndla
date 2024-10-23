@@ -46,7 +46,6 @@ config/terraform/environment/.terraform
 /config/terraform/kubernetes/test/main/github-actions-secrets.tf
 .decrypted_version
 /config/terraform/kubernetes/prod/kubernetes/secrets.tf
-/config/terraform/kubernetes/staging/kubernetes/secrets.tf
 /config/terraform/kubernetes/kubernetes/bookstack_credentials.tf
 /config/terraform/kubernetes/kubernetes/nodebb/nodebb-secret.tf
 /config/terraform/kubernetes/kubernetes/matomo/airbyte-secret.tf
