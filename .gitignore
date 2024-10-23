@@ -55,3 +55,4 @@ config/terraform/environment/.terraform
 /config/secrets/kubernetes_secrets/article-converter-secrets.yaml
 /config/secrets/kubernetes_secrets/audio-api-secrets.yaml
 /config/secrets/kubernetes_secrets/bookstack-token-secret.yaml
+/config/secrets/kubernetes_secrets/cronjob-index-search-api-secrets.yaml
