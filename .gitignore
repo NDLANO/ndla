@@ -51,3 +51,4 @@ config/terraform/environment/.terraform
 /config/terraform/kubernetes/kubernetes/monitoring_credentials.tf
 /scripts/pyshare/Kong/environment_secrets.yml
 /config/secrets/kubernetes_secrets/api-documentation-secrets.yaml
+/config/secrets/kubernetes_secrets/article-api-secrets.yaml
