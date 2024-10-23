@@ -58,3 +58,4 @@ config/terraform/environment/.terraform
 /config/secrets/kubernetes_secrets/cronjob-index-search-api-secrets.yaml
 /config/secrets/kubernetes_secrets/draft-api-secrets.yaml
 /config/secrets/kubernetes_secrets/editorial-frontend-secrets.yaml
+/config/secrets/kubernetes_secrets/graphql-api-secrets.yaml
