@@ -59,3 +59,4 @@ config/terraform/environment/.terraform
 /config/secrets/kubernetes_secrets/draft-api-secrets.yaml
 /config/secrets/kubernetes_secrets/editorial-frontend-secrets.yaml
 /config/secrets/kubernetes_secrets/graphql-api-secrets.yaml
+/config/secrets/kubernetes_secrets/image-api-secrets.yaml
