@@ -61,3 +61,4 @@ config/terraform/environment/.terraform
 /config/secrets/kubernetes_secrets/graphql-api-secrets.yaml
 /config/secrets/kubernetes_secrets/image-api-secrets.yaml
 /config/secrets/kubernetes_secrets/learningpath-api-secrets.yaml
+/config/secrets/kubernetes_secrets/learningpath-frontend-secrets.yaml
