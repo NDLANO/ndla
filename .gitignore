@@ -53,3 +53,4 @@ config/terraform/environment/.terraform
 /config/secrets/kubernetes_secrets/api-documentation-secrets.yaml
 /config/secrets/kubernetes_secrets/article-api-secrets.yaml
 /config/secrets/kubernetes_secrets/article-converter-secrets.yaml
+/config/secrets/kubernetes_secrets/audio-api-secrets.yaml
