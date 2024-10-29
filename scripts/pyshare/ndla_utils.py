@@ -112,7 +112,9 @@ def get_component_in_current_dir() -> str:
 
 
 def run_local(
-    command: str, env_vars: dict[str, str] | None = None, print_stderr: bool = False
+    command: str,
+    env_vars: dict[str, str] | None = None,
+    print_stderr_on_error: bool = True,
 ) -> int:
     if not env_vars:
         env_vars = {}
@@ -122,11 +124,14 @@ def run_local(
     out_bytes, err_bytes = proc.communicate()
     out, err = (str(out_bytes, "utf-8"), str(err_bytes, "utf-8"))
 
+    code = proc.returncode
+
     if out:
         print(out)
-    if print_stderr:
+    if code != 0 and print_stderr_on_error:
         print(err)
-    return proc.returncode
+
+    return code
 
 
 def password_with_length(length: int) -> str:
