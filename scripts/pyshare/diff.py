@@ -28,7 +28,7 @@ def get_file_at_commit(filename: str, commit: Optional[str]) -> bytes:
             )
         if not filename.endswith(".gpg"):
             return file_content
-    except subprocess.CalledProcessError:
+    except (subprocess.CalledProcessError, FileNotFoundError):
         return b""
 
     print(f"Decrypting: {commit}:{filename}")
