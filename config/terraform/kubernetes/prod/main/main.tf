@@ -38,7 +38,7 @@ module "prod" {
   db_components = {
     article_api_instance_type      = "db.t3.small"
     taxonomy_api_instance_type     = "db.t4g.xlarge"
-    matomo_instance_type           = "db.t3.xlarge"
+    matomo_instance_type           = "***REMOVED***"
     metabase_instance_type         = "db.t3.small"
     learningpath_api_instance_type = "db.t3.small"
     myndla_api_instance_type       = "db.t3.small"
