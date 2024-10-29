@@ -42,6 +42,7 @@ resource "kubernetes_config_map" "matomo-configmap" {
   data = {
     "nginx.conf" = file("${path.module}/nginx.conf")
     "php.ini"    = file("${path.module}/php.ini")
+    "www.conf"   = file("${path.module}/www.conf")
   }
 }
 
@@ -131,6 +132,11 @@ resource "kubernetes_deployment" "matomo-deployment" {
             mount_path = "/usr/local/etc/php/conf.d/php-special.ini"
             name       = "config"
             sub_path   = "php.ini"
+          }
+          volume_mount {
+            mount_path = "/usr/local/etc/php-fpm.d/www.conf"
+            name       = "config"
+            sub_path   = "www.conf"
           }
 
           env {
