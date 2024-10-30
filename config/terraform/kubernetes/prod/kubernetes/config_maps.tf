@@ -51,9 +51,8 @@ resource "kubernetes_config_map" "ndla-frontend-config-map" {
   }
 
   data = {
-    FEIDE_ENABLED   = "true"
-    ENABLE_NODEBB   = "true"
-    FOLDER_REDESIGN = "true"
+    ENABLE_NODEBB               = "true"
+    MYNDLA_LEARNINGPATH_ENABLED = "false"
   }
 }
 

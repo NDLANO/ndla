@@ -45,6 +45,7 @@ clients:
         - http://localhost:30019/login/silent-callback
         - http://localhost:30019/login/success
         - https://api.h5p-staging.ndla.no/admin/login/callback
+        - https://hub.h5p-staging.ndla.no/auth0/callback
         - https://api.staging.ndla.no/static/oauth2-redirect.html
         - https://ed.staging.api.ndla.no/login/silent-callback
         - https://ed.staging.api.ndla.no/login/success
@@ -113,6 +114,7 @@ clients:
         - http://localhost:3000
         - https://*.ndla.sh
         - https://api.h5p-staging.ndla.no
+        - https://hub.h5p-staging.ndla.no
         - https://api.staging.ndla.no
         - https://ed.staging.api.ndla.no
         - https://ed.staging.ndla.no
@@ -161,6 +163,7 @@ clients:
         - http://localhost:30019/
         - http://localhost:30019/login
         - https://api.h5p-staging.ndla.no/admin/logout/callback
+        - https://hub.h5p-staging.ndla.no/
         - https://api.staging.ndla.no
         - https://ed.staging.api.ndla.no/
         - https://ed.staging.api.ndla.no/login
@@ -999,7 +1002,6 @@ personal_roles:
         - ***REMOVED***
         - ***REMOVED***
         - ***REMOVED***
-        - ***REMOVED***
 
     editors:
       description: Collection of permissions for the Editor role
@@ -1039,7 +1041,6 @@ personal_roles:
           - learningpath:write
           - taxonomy:write
       emails:
-        - ***REMOVED***
         - ***REMOVED***
         - ***REMOVED***
         - ***REMOVED***

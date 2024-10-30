@@ -13,7 +13,7 @@ locals {
     dbname        = local.matomo_database_details["database"]
   }
 
-  matomo_docker_tag   = "3e5d675"
+  matomo_docker_tag   = "fd2a0e1"
   matomo_docker_image = "950645517739.dkr.ecr.eu-central-1.amazonaws.com/ndla/matomo"
 
   metabase_docker_tag   = trimspace("${file("${path.module}/metabase-version.txt")}")
@@ -42,6 +42,7 @@ resource "kubernetes_config_map" "matomo-configmap" {
   data = {
     "nginx.conf" = file("${path.module}/nginx.conf")
     "php.ini"    = file("${path.module}/php.ini")
+    "www.conf"   = file("${path.module}/www.conf")
   }
 }
 
@@ -131,6 +132,11 @@ resource "kubernetes_deployment" "matomo-deployment" {
             mount_path = "/usr/local/etc/php/conf.d/php-special.ini"
             name       = "config"
             sub_path   = "php.ini"
+          }
+          volume_mount {
+            mount_path = "/usr/local/etc/php-fpm.d/www.conf"
+            name       = "config"
+            sub_path   = "www.conf"
           }
 
           env {
