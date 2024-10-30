@@ -34,6 +34,7 @@ POLICY
 
 }
 
+// Grafana
 resource "aws_iam_policy" "grafana-policy" {
   name = "grafana-permissions-${var.env_name}"
 
@@ -104,5 +105,49 @@ output "grafana-user" {
     name              = aws_iam_user.grafana-user.name
     access_key_id     = aws_iam_access_key.grafana-credentials.id
     access_key_secret = aws_iam_access_key.grafana-credentials.secret
+  }
+}
+
+// Bedrock
+resource "aws_iam_policy" "bedrock-policy" {
+  name = "bedrock-permissions-${var.env_name}"
+
+  policy = <<POLICY
+  {
+      "Version": "2012-10-17",
+      "Statement": [
+          {
+              "Sid": "ProvisionedThroughputModelInvocation",
+              "Effect": "Allow",
+              "Action": [
+                  "bedrock:InvokeModel",
+                  "bedrock:InvokeModelWithResponseStream"
+              ],
+              "Resource": "arn:aws:bedrock:eu-central-1::foundation-model/anthropic.claude-3-haiku-20240307-v1:0"
+          }
+      ]
+  }
+POLICY
+
+}
+
+resource "aws_iam_user" "bedrock-user" {
+  name = "bedrock-${var.env_name}"
+}
+
+resource "aws_iam_user_policy_attachment" "bedrock-attach" {
+  user       = aws_iam_user.bedrock-user.name
+  policy_arn = aws_iam_policy.bedrock-policy.arn
+}
+
+resource "aws_iam_access_key" "bedrock-credentials" {
+  user = aws_iam_user.bedrock-user.name
+}
+
+output "bedrock-user" {
+  value = {
+    name              = aws_iam_user.bedrock-user.name
+    access_key_id     = aws_iam_access_key.bedrock-credentials.id
+    access_key_secret = aws_iam_access_key.bedrock-credentials.secret
   }
 }

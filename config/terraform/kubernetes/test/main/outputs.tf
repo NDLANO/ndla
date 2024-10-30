@@ -44,6 +44,11 @@ output "grafana_volume" {
   }
 }
 
+output "bedrock-user" {
+  sensitive = true
+  value     = module.test.bedrock-user
+}
+
 output "prometheus_volume" {
   value = {
     id   = module.test.prometheus_volume_id
