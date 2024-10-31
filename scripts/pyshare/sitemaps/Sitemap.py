@@ -14,7 +14,8 @@ class Sitemap:
     base = "https://{}ndla.no"
     sitemap_header = '<?xml version="1.0" encoding="UTF-8"?>\n\
     <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-    sitemap_template = "    <sitemap><loc>{}</loc></sitemap>\n"
+    sitemap_file_tpl = "    <sitemap><loc>{}</loc></sitemap>\n"
+    sitemap_line_tpl = "    {}\n"
     sitemap_footer = "</sitemapindex>\n"
 
     subjects: list[str] = []
@@ -64,13 +65,14 @@ class Sitemap:
         sitemap_data = self.sitemap_header
         if not self.__dry_run:
             self.delete_old_sitemaps()
+        sitemap_data += self.sitemap_line_tpl.format(self.__base_url.format("/minndla"))
         programme_file = self.populate_programme_file(root_url=root_url)
-        sitemap_data += self.sitemap_template.format(root_url + programme_file)
+        sitemap_data += self.sitemap_file_tpl.format(root_url + programme_file)
         self.fetch_subjects()
         for subject in self.subjects:
             filename = "sitemap-{}.txt".format(subject.replace(":", "-"))
             self.populate_sitemap_file(subject, filename=filename)
-            sitemap_data += self.sitemap_template.format(root_url + filename)
+            sitemap_data += self.sitemap_file_tpl.format(root_url + filename)
         sitemap_data += self.sitemap_footer
         if self.__dry_run:
             print(sitemap_data)
