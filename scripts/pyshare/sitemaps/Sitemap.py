@@ -15,7 +15,6 @@ class Sitemap:
     sitemap_header = '<?xml version="1.0" encoding="UTF-8"?>\n\
     <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     sitemap_file_tpl = "    <sitemap><loc>{}</loc></sitemap>\n"
-    sitemap_line_tpl = "    <url><loc>{}</loc></url>\n"
     sitemap_footer = "</sitemapindex>\n"
 
     subjects: list[str] = []
@@ -65,7 +64,6 @@ class Sitemap:
         sitemap_data = self.sitemap_header
         if not self.__dry_run:
             self.delete_old_sitemaps()
-        sitemap_data += self.sitemap_line_tpl.format(self.__base_url.format("/minndla"))
         programme_file = self.populate_programme_file(root_url=root_url)
         sitemap_data += self.sitemap_file_tpl.format(root_url + programme_file)
         self.fetch_subjects()
@@ -83,6 +81,7 @@ class Sitemap:
         programmes = self.fetch_programmes()
         filename = "sitemap-programmes.txt"
         programme_data = ""
+        programme_data += self.__base_url.format("/minndla\n")
         for programme in programmes:
             programme_data += root_url + f"utdanning{programme}\n"
         if self.__dry_run:
