@@ -140,7 +140,9 @@ class TaxonomyApiClient(InternApiClientBase):
 
     def get_node_tree(self, urn: str) -> dict[Any, Any]:
         root = self.get_node(urn).json()
-        children = self.get_child_nodes(urn, nodeType=["TOPIC"], recursive="true").json()
+        children = self.get_child_nodes(
+            urn, nodeType=["TOPIC"], recursive="true"
+        ).json()
         resources = self.get_child_resources(urn, recursive="true").json()
 
         root_children = [child for child in children if child.get("parentId") == urn]

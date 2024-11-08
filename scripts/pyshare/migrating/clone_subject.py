@@ -69,7 +69,7 @@ class CloneSubject(Command):
 
     def create_new_subject(self, name: str) -> str | None:
         new_subject_response = self.tax_cli.create_node(
-            {"name": name, "nodeType": "SUBJECT"}
+            {"name": name, "nodeType": "SUBJECT", "context": "true"}
         )
 
         if new_subject_response.status_code not in range(200, 300):
@@ -127,7 +127,7 @@ class CloneSubject(Command):
 
     def _clone_node(self, node: dict[Any, Any], parent_id: str | None) -> None:
         info_message(
-            f"Cloning topic {node.get('id')} {node.get('name')} {node.get('path')}"
+            f"Cloning node {node.get('id')} {node.get('name')} {node.get('path')}"
         )
         new_topic = self._clean_tax_element(node)
         new_topic.pop("id", None)  # Remove id field if it exists to create a clone
@@ -166,11 +166,12 @@ class CloneSubject(Command):
             )
 
             # Migrate subtopics
-            for node in node.get("nodes", []):
-                self._clone_node(node, created_topic_id)
+            for child in node.get("nodes", []):
+                self._clone_node(child, created_topic_id)
+
             # Migrate resources
-            for resources in node.get("resources", []):
-                self._clone_resource(resources, created_topic_id)
+            for resource in node.get("resources", []):
+                self._clone_resource(resource, created_topic_id)
 
     def _clone_resource(
         self, existing_resource: dict[Any, Any], parent_topic_id: str
@@ -198,13 +199,12 @@ class CloneSubject(Command):
         new_resource.pop("id", None)
         created_resource_id = None
         if not self.dry_run:
-            new_resource["contentUri"] = self._clone_content_uri(
-                new_resource["contentUri"]
-            )
+            new_contentUri = self._clone_content_uri(new_resource["contentUri"])
+            new_resource["contentUri"] = new_contentUri
             created_resource = self.tax_cli.create_node(new_resource)
             if created_resource.status_code not in range(200, 300):
                 error_message(
-                    f"Something went wrong when cloning '{existing_resource.get('id')}'"
+                    f"Something went wrong when cloning '{existing_resource.get('id')}'. Got {created_resource.status_code} with body '{created_resource.text}'"
                 )
                 return
 
@@ -275,6 +275,21 @@ class CloneSubject(Command):
         new_element = element.copy()
         new_element.pop("nodes", None)
         new_element.pop("resources", None)
+        new_element.pop("url", None)
+        new_element.pop("metadata", None)
+        new_element.pop("contextId", None)
+        new_element.pop("context", None)
+        new_element.pop("contexts", None)
+        new_element.pop("translations", None)
+        new_element.pop("breadcrumbs", None)
+        new_element.pop("path", None)
+        new_element.pop("paths", None)
+        new_element.pop("baseName", None)
+        new_element.pop("rank", None)
+        new_element.pop("primary", None)
+        new_element.pop("parentId", None)
+        new_element.pop("connectionId", None)
+        new_element.pop("resourceTypes", None)
         return new_element
 
     @staticmethod

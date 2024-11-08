@@ -95,12 +95,13 @@ class Sitemap:
         sitemap_data = root_url.format(subject.replace("urn:", "/") + "\n")
         topics = self.filter_missing_elements(
             self.__taxonomy.get_child_nodes(
-                subject, nodeType=["TOPIC"], recursive=True
+                subject, nodeType=["TOPIC"], recursive="true"
             ).json(),
             subject,
         )
         resources = self.filter_missing_elements(
-            self.__taxonomy.get_child_resources(subject, recursive=True).json(), subject
+            self.__taxonomy.get_child_resources(subject, recursive="true").json(),
+            subject,
         )
         taxonomy = self.create_taxonomy_tree(subject, topics, resources)
         for topic in taxonomy.get("topics", []):
