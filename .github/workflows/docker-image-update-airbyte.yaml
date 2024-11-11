@@ -32,7 +32,7 @@ jobs:
 
       - name: Retrieve latest helm chart version
         run: |
-          helm repo add airbyte https://airbytehq.github.io/helm-charts
+          helm repo add airbyte $CHART_REPO_URL
           helm repo update
           LATEST_TAG=$(helm show chart airbyte/airbyte | yq -r .version)
           echo "LATEST_TAG -> $LATEST_TAG"
@@ -47,18 +47,6 @@ jobs:
           PR_EXIST=$(gh pr list --head "update-docker-image-${{ env.IMAGE_NAME }}-${{ env.LATEST_TAG }}" --json number --jq ". | length")
           echo "PR_EXIST=$PR_EXIST" >> $GITHUB_ENV
 
-      - name: Fetch release notes
-        id: get-release
-        run: |
-          {
-            echo 'JSON_PAYLOAD<<EOF'
-            gh api \
-            -H "Accept: application/vnd.github+json" \
-            -H "X-GitHub-Api-Version: 2022-11-28" \
-            "${{ env.RELEASE_NOTE_URL}}/$(echo "${{ env.LATEST_TAG }}" | sed 's/version-//')" | jq -r ".body"
-            echo EOF
-          } >> $GITHUB_ENV
-
       - name: Create New Pull Request
         if: env.PR_EXIST == '0' && env.CURRENT_TAG != env.LATEST_TAG
         run: |
@@ -68,4 +56,4 @@ jobs:
           git checkout -b $PR_BRANCH
           git commit -am "Update helm chart version for $CHART_NAME to $LATEST_TAG"
           git push origin $PR_BRANCH
-          gh pr create --title "Update helm chart version for $CHART_NAME to $LATEST_TAG" --body "${{ env.JSON_PAYLOAD }}" --head $PR_BRANCH --base master
+          gh pr create --title "Update helm chart version for $CHART_NAME to $LATEST_TAG" --body "[Release Notes](https://github.com/airbytehq/airbyte/releases/tag/$LATEST_TAG)" --head $PR_BRANCH --base master
