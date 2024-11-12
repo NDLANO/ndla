@@ -58,6 +58,7 @@ resource "kubernetes_config_map" "ndla-frontend-config-map" {
 
   data = {
     MYNDLA_LEARNINGPATH_ENABLED = "true"
+    EXTERNAL_ARENA              = "true" // TODO: Temporary for user testing purposes
   }
 }
 
