@@ -1013,7 +1013,6 @@ personal_roles:
           - concept:write
           - drafts:responsible
           - drafts:write
-          - frontpage:admin
           - frontpage:write
           - images:write
           - learningpath:write
@@ -1024,7 +1023,6 @@ personal_roles:
           - concept:write
           - drafts:responsible
           - drafts:write
-          - frontpage:admin
           - frontpage:write
           - images:write
           - learningpath:write
@@ -1035,7 +1033,6 @@ personal_roles:
           - concept:write
           - drafts:responsible
           - drafts:write
-          - frontpage:admin
           - frontpage:write
           - images:write
           - learningpath:write
