@@ -28,7 +28,7 @@ class Auth0(ApiClientWithAuth):
 
         ONE_SECOND = 1
         rate_limit_for_env = {
-            "prod": 15,
+            "prod": 2,
             "staging": 2,
             "test": 2,
         }
