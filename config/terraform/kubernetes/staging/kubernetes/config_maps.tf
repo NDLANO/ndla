@@ -53,6 +53,7 @@ resource "kubernetes_config_map" "ndla-frontend-config-map" {
 
   data = {
     ENABLE_NODEBB               = "true"
+    PRETTY_URLS_ENABLED         = "false"
     MYNDLA_LEARNINGPATH_ENABLED = "false"
   }
 }
