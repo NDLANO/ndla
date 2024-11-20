@@ -2,9 +2,41 @@ locals {
   nodebb_namespace     = "default"
   persistent_volume_id = data.terraform_remote_state.environment_nodebb.outputs.nodebb-data.nodebb_persistent_volume
   nodebb_zone          = data.terraform_remote_state.environment_nodebb.outputs.nodebb-data.nodebb_availability_zone
+  efs_id               = data.terraform_remote_state.environment_nodebb.outputs.nodebb-data.nodebb_efs_id
+  access_point_id      = data.terraform_remote_state.environment_nodebb.outputs.nodebb-data.nodebb_access_point_id
+  redis_host           = data.terraform_remote_state.environment_nodebb.outputs.nodebb-data.nodebb_redis_host
+  nodebb_docker_tag    = trimspace(file("${path.module}/docker-tag.txt"))
+  nodebb_docker_image  = "950645517739.dkr.ecr.eu-central-1.amazonaws.com/ndla/nodebb"
+  num_replicas         = 2
 
-  nodebb_docker_tag   = trimspace(file("${path.module}/docker-tag.txt"))
-  nodebb_docker_image = "950645517739.dkr.ecr.eu-central-1.amazonaws.com/ndla/nodebb"
+
+  config_json = {
+    url          = replace("https://grupper.${var.env_name}.ndla.no", "prod.", "")
+    secret       = local.nodebb_secret
+    database     = "postgres",
+    port         = "4567",
+    isCluster    = true,
+    jobsDisabled = true,
+    postgres = {
+      host     = join("", slice(split(":", data.terraform_remote_state.environment_nodebb.outputs.postgres_configs["nodebb"].host), 0, 1)),
+      port     = tostring(data.terraform_remote_state.environment_nodebb.outputs.postgres_configs["nodebb"].port)
+      username = data.terraform_remote_state.environment_nodebb.outputs.postgres_configs["nodebb"].user
+      password = data.terraform_remote_state.environment_nodebb.outputs.postgres_configs["nodebb"].password
+      database = data.terraform_remote_state.environment_nodebb.outputs.postgres_configs["nodebb"].database,
+      ssl      = false
+    },
+    redis = {
+      host     = local.redis_host
+      port     = "6379",
+      database = 0
+    },
+    "socket.io" = {
+      "origins" : replace("https://grupper.${var.env_name}.ndla.no:*", "prod.", ""),
+      transports = ["websocket"]
+    }
+  }
+
+  main_config_json = merge(local.config_json, { jobsDisabled = false })
 }
 
 data "terraform_remote_state" "environment_nodebb" {
@@ -14,6 +46,17 @@ data "terraform_remote_state" "environment_nodebb" {
     bucket = "terraform-state-files.ndla"
     key    = "kubernetes/${var.env_name}-environment.tfstate"
     region = "eu-central-1"
+  }
+}
+
+resource "kubernetes_secret_v1" "nodebb-config-json" {
+  metadata {
+    name      = "nodebb-config-json"
+    namespace = local.nodebb_namespace
+  }
+  data = {
+    "config-main.json"    = jsonencode(local.main_config_json)
+    "config-replica.json" = jsonencode(local.config_json)
   }
 }
 
@@ -27,7 +70,7 @@ resource "kubernetes_deployment" "nodebb" {
         app = "nodebb"
       }
     }
-    replicas = 1 # Update with your desired number of replicas
+    replicas = 0
     template {
       metadata {
         labels = {
@@ -52,108 +95,11 @@ resource "kubernetes_deployment" "nodebb" {
         container {
           name  = "nodebb"
           image = "${local.nodebb_docker_image}:${local.nodebb_docker_tag}"
-          env {
-            name = "DATABASE"
-            value_from {
-              secret_key_ref {
-                name = kubernetes_secret.nodebb-admin-secret.metadata[0].name
-                key  = "DATABASE"
-              }
+          env_from {
+            secret_ref {
+              name = "nodebb-admin-secret"
             }
           }
-          env {
-            name = "URL"
-            value_from {
-              secret_key_ref {
-                name = kubernetes_secret.nodebb-admin-secret.metadata[0].name
-                key  = "URL"
-              }
-            }
-          }
-          env {
-            name = "PORT"
-            value_from {
-              secret_key_ref {
-                name = kubernetes_secret.nodebb-admin-secret.metadata[0].name
-                key  = "PORT"
-              }
-            }
-          }
-          env {
-            name = "DB_PORT"
-            value_from {
-              secret_key_ref {
-                name = kubernetes_secret.nodebb-admin-secret.metadata[0].name
-                key  = "DB_PORT"
-              }
-            }
-          }
-          env {
-            name = "DB_HOST"
-            value_from {
-              secret_key_ref {
-                name = kubernetes_secret.nodebb-admin-secret.metadata[0].name
-                key  = "DB_HOST"
-              }
-            }
-          }
-          env {
-            name = "DB_USER"
-            value_from {
-              secret_key_ref {
-                name = kubernetes_secret.nodebb-admin-secret.metadata[0].name
-                key  = "DB_USER"
-              }
-            }
-          }
-          env {
-            name = "DB_PASSWORD"
-            value_from {
-              secret_key_ref {
-                name = kubernetes_secret.nodebb-admin-secret.metadata[0].name
-                key  = "DB_PASSWORD"
-              }
-            }
-          }
-          env {
-            name = "DB_NAME"
-            value_from {
-              secret_key_ref {
-                name = kubernetes_secret.nodebb-admin-secret.metadata[0].name
-                key  = "DB_NAME"
-              }
-            }
-          }
-          env {
-            name = "ADMIN_EMAIL"
-            value_from {
-              secret_key_ref {
-                name = kubernetes_secret.nodebb-admin-secret.metadata[0].name
-                key  = "ADMIN_EMAIL"
-              }
-            }
-          }
-
-          env {
-            name = "ADMIN_PASSWORD"
-            value_from {
-              secret_key_ref {
-                name = kubernetes_secret.nodebb-admin-secret.metadata[0].name
-                key  = "ADMIN_PASSWORD"
-              }
-            }
-          }
-
-          env {
-            name = "ADMIN_USERNAME"
-            value_from {
-              secret_key_ref {
-                name = kubernetes_secret.nodebb-admin-secret.metadata[0].name
-                key  = "ADMIN_USERNAME"
-              }
-            }
-          }
-
           env_from {
             config_map_ref {
               name = "common"
@@ -164,13 +110,193 @@ resource "kubernetes_deployment" "nodebb" {
             name       = "nodebb-persistent-storage"
           }
           port {
-            container_port = 4567 # Replace with your desired NodeBB port
+            container_port = 4567
           }
         }
         volume {
           name = "nodebb-persistent-storage"
           aws_elastic_block_store {
             volume_id = local.persistent_volume_id
+          }
+        }
+      }
+    }
+  }
+}
+
+resource "kubernetes_persistent_volume_v1" "efs-pv" {
+  metadata {
+    name = "nodebb-efs-pv"
+    labels = {
+      "app.kubernetes.io/name" = "nodebb"
+    }
+  }
+
+  spec {
+    capacity = {
+      storage = "5Gi"
+    }
+
+    volume_mode                      = "Filesystem"
+    access_modes                     = ["ReadWriteMany"]
+    persistent_volume_reclaim_policy = "Retain"
+    storage_class_name               = "efs-sc"
+    persistent_volume_source {
+      csi {
+        driver        = "efs.csi.aws.com"
+        volume_handle = local.efs_id
+      }
+    }
+  }
+}
+
+resource "kubernetes_persistent_volume_claim_v1" "efs-pvc" {
+  metadata {
+    name = "nodebb-efs-pvc"
+  }
+  spec {
+    selector {
+      match_labels = {
+        "app.kubernetes.io/name" = "nodebb"
+      }
+    }
+    access_modes       = ["ReadWriteMany"]
+    storage_class_name = "efs-sc"
+    resources {
+      requests = {
+        storage = "5Gi"
+      }
+    }
+  }
+}
+
+resource "kubernetes_deployment" "nodebb-main" {
+  metadata {
+    name = "nodebb-main"
+  }
+  spec {
+    selector {
+      match_labels = {
+        app = "nodebb"
+      }
+    }
+    replicas = 1
+    template {
+      metadata {
+        labels = {
+          app         = "nodebb"
+          nodebb_type = "main"
+        }
+      }
+      spec {
+        container {
+          name  = "nodebb"
+          image = "${local.nodebb_docker_image}:${local.nodebb_docker_tag}"
+          env_from {
+            secret_ref {
+              name = "nodebb-admin-secret"
+            }
+          }
+          env_from {
+            config_map_ref {
+              name = "common"
+            }
+          }
+          volume_mount {
+            mount_path = "/data"
+            name       = "nodebb-persistent-storage-efs"
+          }
+
+          volume_mount {
+            mount_path = "/data/config.json"
+            sub_path   = "config-main.json"
+            name       = "nodebb-config"
+            read_only  = true
+          }
+
+          port {
+            container_port = 4567
+          }
+        }
+
+        volume {
+          name = "nodebb-config"
+          secret {
+            secret_name = kubernetes_secret_v1.nodebb-config-json.metadata[0].name
+          }
+        }
+
+        volume {
+          name = "nodebb-persistent-storage-efs"
+          persistent_volume_claim {
+            claim_name = kubernetes_persistent_volume_claim_v1.efs-pvc.metadata[0].name
+          }
+        }
+      }
+    }
+  }
+}
+
+resource "kubernetes_deployment" "nodebb-replicas" {
+  metadata {
+    name = "nodebb-replicas"
+  }
+  spec {
+    selector {
+      match_labels = {
+        app = "nodebb"
+      }
+    }
+    replicas = local.num_replicas
+    template {
+      metadata {
+        labels = {
+          app         = "nodebb"
+          nodebb_type = "replica"
+        }
+      }
+      spec {
+        container {
+          name  = "nodebb"
+          image = "${local.nodebb_docker_image}:${local.nodebb_docker_tag}"
+          env_from {
+            secret_ref {
+              name = "nodebb-admin-secret"
+            }
+          }
+          env_from {
+            config_map_ref {
+              name = "common"
+            }
+          }
+          volume_mount {
+            mount_path = "/data"
+            name       = "nodebb-persistent-storage-efs"
+          }
+
+          volume_mount {
+            mount_path = "/data/config.json"
+            sub_path   = "config-replica.json"
+            name       = "nodebb-config"
+            read_only  = true
+          }
+
+          port {
+            container_port = 4567
+          }
+        }
+
+        volume {
+          name = "nodebb-config"
+          secret {
+            secret_name = kubernetes_secret_v1.nodebb-config-json.metadata[0].name
+          }
+        }
+
+        volume {
+          name = "nodebb-persistent-storage-efs"
+          persistent_volume_claim {
+            claim_name = kubernetes_persistent_volume_claim_v1.efs-pvc.metadata[0].name
           }
         }
       }

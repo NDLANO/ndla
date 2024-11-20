@@ -107,5 +107,8 @@ output "nodebb-data" {
   value = {
     nodebb_availability_zone = local.nodebb_availability_zone
     nodebb_persistent_volume = try(aws_ebs_volume.nodebb-persistent-volume[0].id, null)
+    nodebb_efs_id            = aws_efs_file_system.nodebb-uploads.id
+    nodebb_access_point_id   = aws_efs_access_point.efs-access-point-nodebb.id
+    nodebb_redis_host        = aws_elasticache_cluster.nodebb-redis.cache_nodes[0].address
   }
 }

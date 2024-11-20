@@ -41,6 +41,76 @@ resource "aws_ebs_volume" "nodebb-persistent-volume" {
   availability_zone    = local.nodebb_availability_zone
   multi_attach_enabled = false
 }
+
+resource "aws_efs_file_system" "nodebb-uploads" {
+  tags = {
+    Name = "${var.env_name}-nodebb-uploads"
+  }
+}
+
+resource "aws_efs_mount_target" "efs-mount-targets" {
+  for_each        = toset(local.worker_private_subnets)
+  file_system_id  = aws_efs_file_system.nodebb-uploads.id
+  subnet_id       = each.value
+  security_groups = [aws_security_group.efs_sg.id]
+}
+
+resource "aws_efs_access_point" "efs-access-point-nodebb" {
+  file_system_id = aws_efs_file_system.nodebb-uploads.id
+
+  posix_user {
+    uid = 1000
+    gid = 1000
+  }
+
+  root_directory {
+    path = "/public/uploads"
+    creation_info {
+      owner_uid   = 1000
+      owner_gid   = 1000
+      permissions = "755"
+    }
+  }
+}
+
+resource "aws_security_group" "efs_sg" {
+  name        = "efs-sg"
+  description = "Allow NFS traffic to EFS"
+  vpc_id      = module.vpc.vpc_id
+
+  ingress {
+    from_port       = 2049
+    to_port         = 2049
+    protocol        = "tcp"
+    security_groups = [aws_security_group.worker_group_sg.id, aws_security_group.node_group_sg.id]
+  }
+
+  egress {
+    from_port       = 0
+    to_port         = 0
+    protocol        = "-1"
+    cidr_blocks     = ["0.0.0.0/0"]
+    security_groups = [aws_security_group.worker_group_sg.id, aws_security_group.node_group_sg.id]
+  }
+}
+
+resource "aws_elasticache_subnet_group" "nodebb-redis-subnet" {
+  name       = "nodebb-redis-subnet-${var.env_name}"
+  subnet_ids = module.vpc.private_subnets
+}
+
+resource "aws_elasticache_cluster" "nodebb-redis" {
+  cluster_id           = "nodebb-redis-${var.env_name}"
+  engine               = "redis"
+  node_type            = "cache.t2.medium"
+  num_cache_nodes      = 1
+  parameter_group_name = "default.redis5.0"
+  engine_version       = "5.0.6"
+  port                 = 6379
+  subnet_group_name    = aws_elasticache_subnet_group.nodebb-redis-subnet.name
+  security_group_ids   = [aws_security_group.worker_group_sg.id]
+}
+
 output "nodebb-url" {
   value = aws_route53_record.grupper[0].fqdn
 }
