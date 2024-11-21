@@ -102,7 +102,7 @@ resource "aws_elasticache_subnet_group" "nodebb-redis-subnet" {
 resource "aws_elasticache_cluster" "nodebb-redis" {
   cluster_id           = "nodebb-redis-${var.env_name}"
   engine               = "redis"
-  node_type            = "cache.t2.medium"
+  node_type            = "cache.t4g.micro"
   num_cache_nodes      = 1
   parameter_group_name = "default.redis5.0"
   engine_version       = "5.0.6"
