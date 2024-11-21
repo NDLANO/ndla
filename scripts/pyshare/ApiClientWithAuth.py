@@ -89,7 +89,7 @@ class ApiClientWithAuth(object):
         data: dict[Any, Any] | None = None,
         timeout: float | int | None = None,
         params: dict[Any, Any] | None = None,
-        headers: dict[Any, Any] = {},
+        headers: dict[str, str] = {},
         files: Any | None = None,
     ) -> Response:
         headers["Authorization"] = "Bearer {}".format(self.access_token())
@@ -103,7 +103,7 @@ class ApiClientWithAuth(object):
         )
 
     def patch(
-        self, path: str, data: dict[Any, Any] | None, headers: dict[Any, Any] = {}
+        self, path: str, data: dict[Any, Any] | None, headers: dict[str, str] = {}
     ) -> Response:
         headers["Authorization"] = "Bearer {}".format(self.access_token())
         return self.session.patch(
@@ -116,7 +116,7 @@ class ApiClientWithAuth(object):
         self,
         path: str,
         params: dict[Any, Any] | None = None,
-        headers: dict[Any, Any] = {},
+        headers: dict[str, str] = {},
     ) -> Response:
         headers["Authorization"] = "Bearer {}".format(self.access_token())
         return self.session.get(
@@ -129,7 +129,7 @@ class ApiClientWithAuth(object):
         self,
         path: str,
         data: dict[Any, Any] | None = None,
-        headers: dict[Any, Any] = {},
+        headers: dict[str, str] = {},
     ) -> Response:
         headers["Authorization"] = "Bearer {}".format(self.access_token())
         return self.session.delete(
@@ -144,7 +144,7 @@ class ApiClientWithAuth(object):
         data: dict[Any, Any],
         timeout: int | float | None = None,
         params: dict[Any, Any] | None = None,
-        headers: dict[Any, Any] = {},
+        headers: dict[str, str] = {},
     ) -> Response:
         headers["Authorization"] = "Bearer {}".format(self.access_token())
         return self.session.put(
