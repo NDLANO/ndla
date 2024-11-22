@@ -1,5 +1,8 @@
 #!/usr/bin/python
-from typing import Callable, Any
+from typing import Any, Callable, List, Optional
+from dataclasses import dataclass
+
+from dacite import from_dict, Config
 
 from ..s3 import S3
 
@@ -10,6 +13,24 @@ from ..ApiClients import (
 )
 
 
+@dataclass
+class Metadata:
+    visible: bool
+    customFields: dict[str, str]
+
+
+@dataclass
+class Node:
+    id: str
+    contentUri: Optional[str]
+    parentId: Optional[str]
+    path: Optional[str]
+    url: Optional[str]
+    metadata: Metadata
+    topics: Optional[List["Node"]]
+    resources: Optional[List["Node"]]
+
+
 class Sitemap:
     base = "https://{}ndla.no"
     sitemap_header = '<?xml version="1.0" encoding="UTF-8"?>\n\
@@ -17,7 +38,7 @@ class Sitemap:
     sitemap_file_tpl = "    <sitemap><loc>{}</loc></sitemap>\n"
     sitemap_footer = "</sitemapindex>\n"
 
-    subjects: list[str] = []
+    subjects: list[Node] = []
 
     def __init__(self, environment: str, dry_run: bool, s3client: S3):
         url_environment = environment.replace("_", "-")
@@ -42,13 +63,21 @@ class Sitemap:
 
     def fetch_subjects(self) -> None:
         taxonomy_subjects = self.__taxonomy.get_nodes(nodeType=["SUBJECT"]).json()
-        for subject in taxonomy_subjects:
-            metadata = subject.get("metadata", self.__metadata)
-            if metadata.get("visible") and (
-                metadata.get("customFields").get("subjectCategory") == "otherResources"
-                or metadata.get("customFields").get("subjectCategory") == "active"
+        subjects = [
+            from_dict(
+                data_class=Node,
+                data=elem,
+                config=Config(forward_references={"Node": Node}),
+            )
+            for elem in taxonomy_subjects
+        ]
+        for subject in subjects:
+            metadata = subject.metadata
+            if metadata.visible and (
+                metadata.customFields.get("subjectCategory") == "otherResources"
+                or metadata.customFields.get("subjectCategory") == "active"
             ):
-                self.subjects.append(subject["id"])
+                self.subjects.append(subject)
 
     def fetch_programmes(self) -> list[str]:
         programmes = []
@@ -68,7 +97,7 @@ class Sitemap:
         sitemap_data += self.sitemap_file_tpl.format(root_url + programme_file)
         self.fetch_subjects()
         for subject in self.subjects:
-            filename = "sitemap-{}.txt".format(subject.replace(":", "-"))
+            filename = "sitemap-{}.txt".format(subject.id.replace(":", "-"))
             self.populate_sitemap_file(subject, filename=filename)
             sitemap_data += self.sitemap_file_tpl.format(root_url + filename)
         sitemap_data += self.sitemap_footer
@@ -90,22 +119,27 @@ class Sitemap:
             self.send_to_s3(filename, programme_data)
         return filename
 
-    def populate_sitemap_file(self, subject: str, filename: str) -> None:
+    def populate_sitemap_file(self, subject: Node, filename: str) -> None:
         root_url = self.__base_url.format("{}")
-        sitemap_data = root_url.format(subject.replace("urn:", "/") + "\n")
+        sitemap_data = ""
+        if subject.url is not None:
+            sitemap_data = root_url.format(subject.url + "\n")
         topics = self.filter_missing_elements(
             self.__taxonomy.get_child_nodes(
-                subject, nodeType=["TOPIC"], recursive="true"
+                subject.id, nodeType=["TOPIC"], recursive="true"
             ).json(),
-            subject,
+            subject.id,
         )
+        topicNodes = [from_dict(data_class=Node, data=elem) for elem in topics]
         resources = self.filter_missing_elements(
-            self.__taxonomy.get_child_resources(subject, recursive="true").json(),
-            subject,
+            self.__taxonomy.get_child_resources(subject.id, recursive="true").json(),
+            subject.id,
         )
-        taxonomy = self.create_taxonomy_tree(subject, topics, resources)
-        for topic in taxonomy.get("topics", []):
-            sitemap_data += self.add_path_to_sitemap(root_url, topic)
+        resourceNodes = [from_dict(data_class=Node, data=elem) for elem in resources]
+        taxonomy = self.create_taxonomy_tree(subject, topicNodes, resourceNodes)
+        if taxonomy.topics is not None:
+            for topic in taxonomy.topics:
+                sitemap_data += self.add_path_to_sitemap(root_url, topic)
         if self.__dry_run:
             print(sitemap_data)
         else:
@@ -184,45 +218,39 @@ class Sitemap:
 
     def create_taxonomy_tree(
         self,
-        subject: str,
-        topics: list[dict[Any, Any]],
-        resources: list[dict[Any, Any]],
-    ) -> dict[str, list[dict[Any, Any]]]:
-        taxonomy = {}
-        root_topics = [topic for topic in topics if topic.get("parentId") == subject]
+        subject: Node,
+        topics: list[Node],
+        resources: list[Node],
+    ) -> Node:
+        root_topics = [topic for topic in topics if topic.parentId == subject.id]
         for topic in root_topics:
             self.add_topics_to_topic(topic, topics, resources)
-        taxonomy["topics"] = root_topics
-        return taxonomy
+        subject.topics = root_topics
+        return subject
 
     def add_topics_to_topic(
         self,
-        parent: dict[Any, Any],
-        topics: list[dict[Any, Any]],
-        resources: list[dict[Any, Any]],
+        parent: Node,
+        topics: list[Node],
+        resources: list[Node],
     ) -> None:
-        child_topics = [
-            topic for topic in topics if topic.get("parentId") == parent.get("id")
-        ]
+        child_topics = [topic for topic in topics if topic.parentId == parent.id]
         child_resources = [
-            resource
-            for resource in resources
-            if resource.get("parentId") == parent.get("id")
+            resource for resource in resources if resource.parentId == parent.id
         ]
-        parent["topics"] = child_topics
-        parent["resources"] = child_resources
+        parent.topics = child_topics
+        parent.resources = child_resources
         for topic in child_topics:
             self.add_topics_to_topic(topic, topics, resources)
 
-    def add_path_to_sitemap(self, root_url: str, tax_element: dict[str, Any]) -> str:
-        url = ""
-        if tax_element.get("metadata", self.__metadata).get("visible"):
-            if tax_element.get("path"):
-                url += f"{root_url.format(tax_element.get('path'))}\n"
-            if tax_element.get("topics"):
-                for topic in tax_element.get("topics", []):
-                    url += self.add_path_to_sitemap(root_url, topic)
-            if tax_element.get("resources"):
-                for resource in tax_element.get("resources", []):
-                    url += self.add_path_to_sitemap(root_url, resource)
-        return url
+    def add_path_to_sitemap(self, root_url: str, node: Node) -> str:
+        sitemap_data = ""
+        if node.metadata.visible:
+            sitemap_data += f"{root_url.format(node.url)}\n"
+            if node.topics is not None:
+                for topic in node.topics:
+                    sitemap_data += self.add_path_to_sitemap(root_url, topic)
+            if node.resources is not None:
+                for resource in node.resources:
+                    sitemap_data += self.add_path_to_sitemap(root_url, resource)
+        return sitemap_data
