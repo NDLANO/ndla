@@ -217,6 +217,18 @@ resource "kubernetes_deployment" "nodebb-main" {
           port {
             container_port = 4567
           }
+
+          readiness_probe {
+            http_get {
+              path = "/sping"
+              port = 4567
+            }
+            initial_delay_seconds = 5
+            success_threshold     = 2
+            failure_threshold     = 4
+            period_seconds        = 5
+            timeout_seconds       = 3
+          }
         }
 
         volume {
@@ -279,6 +291,18 @@ resource "kubernetes_deployment" "nodebb-replicas" {
             sub_path   = "config-replica.json"
             name       = "nodebb-config"
             read_only  = true
+          }
+
+          readiness_probe {
+            http_get {
+              path = "/sping"
+              port = 4567
+            }
+            initial_delay_seconds = 5
+            success_threshold     = 2
+            failure_threshold     = 4
+            period_seconds        = 5
+            timeout_seconds       = 3
           }
 
           port {
