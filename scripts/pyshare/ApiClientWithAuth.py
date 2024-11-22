@@ -89,35 +89,52 @@ class ApiClientWithAuth(object):
         data: dict[Any, Any] | None = None,
         timeout: float | int | None = None,
         params: dict[Any, Any] | None = None,
+        headers: dict[str, str] = {},
         files: Any | None = None,
     ) -> Response:
+        headers["Authorization"] = "Bearer {}".format(self.access_token())
         return self.session.post(
             self.__url(path),
-            headers={"Authorization": "Bearer {}".format(self.access_token())},
+            headers=headers,
             json=data,
             timeout=timeout,
             params=params,
             files=files,
         )
 
-    def patch(self, path: str, data: dict[Any, Any] | None) -> Response:
+    def patch(
+        self, path: str, data: dict[Any, Any] | None, headers: dict[str, str] = {}
+    ) -> Response:
+        headers["Authorization"] = "Bearer {}".format(self.access_token())
         return self.session.patch(
             self.__url(path),
-            headers={"Authorization": "Bearer {}".format(self.access_token())},
+            headers=headers,
             json=data,
         )
 
-    def get(self, path: str, params: dict[Any, Any] | None = None) -> Response:
+    def get(
+        self,
+        path: str,
+        params: dict[Any, Any] | None = None,
+        headers: dict[str, str] = {},
+    ) -> Response:
+        headers["Authorization"] = "Bearer {}".format(self.access_token())
         return self.session.get(
             self.__url(path),
-            headers={"Authorization": "Bearer {}".format(self.access_token())},
+            headers=headers,
             params=params,
         )
 
-    def delete(self, path: str, data: dict[Any, Any] | None = None) -> Response:
+    def delete(
+        self,
+        path: str,
+        data: dict[Any, Any] | None = None,
+        headers: dict[str, str] = {},
+    ) -> Response:
+        headers["Authorization"] = "Bearer {}".format(self.access_token())
         return self.session.delete(
             self.__url(path),
-            headers={"Authorization": "Bearer {}".format(self.access_token())},
+            headers=headers,
             json=data,
         )
 
@@ -127,10 +144,12 @@ class ApiClientWithAuth(object):
         data: dict[Any, Any],
         timeout: int | float | None = None,
         params: dict[Any, Any] | None = None,
+        headers: dict[str, str] = {},
     ) -> Response:
+        headers["Authorization"] = "Bearer {}".format(self.access_token())
         return self.session.put(
             self.__url(path),
-            headers={"Authorization": "Bearer {}".format(self.access_token())},
+            headers=headers,
             json=data,
             timeout=timeout,
             params=params,

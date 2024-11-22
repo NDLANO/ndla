@@ -117,22 +117,37 @@ class InternApiClientBase(ApiClientWithAuth):
         data: dict[Any, Any] | None = None,
         timeout: int | float | None = None,
         params: dict[Any, Any] | None = None,
+        headers: dict[Any, Any] = {},
         files: Any | None = None,
     ) -> Response:
         self.__make_sure_tunnel_started()
-        return super(InternApiClientBase, self).post(path, data, timeout, params, files)
+        return super(InternApiClientBase, self).post(
+            path, data, timeout, params, headers, files
+        )
 
-    def get(self, path: str, params: dict[Any, Any] | None = None) -> Response:
+    def get(
+        self,
+        path: str,
+        params: dict[Any, Any] | None = None,
+        headers: dict[Any, Any] = {},
+    ) -> Response:
         self.__make_sure_tunnel_started()
-        return super(InternApiClientBase, self).get(path, params)
+        return super(InternApiClientBase, self).get(path, params, headers)
 
-    def patch(self, path: str, data: dict[Any, Any] | None) -> Response:
+    def patch(
+        self, path: str, data: dict[Any, Any] | None, headers: dict[Any, Any] = {}
+    ) -> Response:
         self.__make_sure_tunnel_started()
-        return super(InternApiClientBase, self).patch(path, data)
+        return super(InternApiClientBase, self).patch(path, data, headers)
 
-    def delete(self, path: str, data: dict[Any, Any] | None = None) -> Response:
+    def delete(
+        self,
+        path: str,
+        data: dict[Any, Any] | None = None,
+        headers: dict[Any, Any] = {},
+    ) -> Response:
         self.__make_sure_tunnel_started()
-        return super(InternApiClientBase, self).delete(path, data)
+        return super(InternApiClientBase, self).delete(path, data, headers)
 
     def put(
         self,
@@ -140,9 +155,12 @@ class InternApiClientBase(ApiClientWithAuth):
         data: dict[Any, Any],
         timeout: int | float | None = None,
         params: dict[Any, Any] | None = None,
+        headers: dict[Any, Any] = {},
     ) -> Response:
         self.__make_sure_tunnel_started()
-        return super(InternApiClientBase, self).put(path, data, timeout, params)
+        return super(InternApiClientBase, self).put(
+            path, data, timeout, params, headers
+        )
 
     def get_dump(self, page: int, page_size: int, content_type: str) -> Response:
         params = {"page": page, "page-size": page_size, **self.dump_params}
