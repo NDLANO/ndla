@@ -29,10 +29,6 @@ locals {
       host     = local.redis_host
       port     = "6379",
       database = 0
-    },
-    "socket.io" = {
-      "origins" : replace("https://grupper.${var.env_name}.ndla.no:*", "prod.", ""),
-      transports = ["websocket"]
     }
   }
 
