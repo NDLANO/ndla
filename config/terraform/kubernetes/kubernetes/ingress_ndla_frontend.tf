@@ -55,6 +55,7 @@ proxy_cache_lock on;
 proxy_cache_use_stale error invalid_header timeout updating;
 proxy_cache_bypass  $http_cache_control;
 
+location /metrics { return 301 /404; }
 
 location ~ /about/(.*)/rss.xml {
     proxy_cache off;
