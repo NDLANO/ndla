@@ -173,7 +173,7 @@ resource "kubernetes_deployment" "nodebb-main" {
   spec {
     selector {
       match_labels = {
-        app = "nodebb"
+        nodebb_type = "main"
       }
     }
     replicas = 1
@@ -252,7 +252,7 @@ resource "kubernetes_deployment" "nodebb-replicas" {
   spec {
     selector {
       match_labels = {
-        app = "nodebb"
+        nodebb_type = "replica"
       }
     }
     replicas = local.num_replicas
