@@ -123,7 +123,7 @@ resource "helm_release" "ingress" {
   chart = "${path.module}/../../../charts/ndla-ingress"
   name  = "ndla-ingress-nginx"
 
-  version = "1.1.1"
+  version = "1.2.0"
 
   set {
     name  = "env"
