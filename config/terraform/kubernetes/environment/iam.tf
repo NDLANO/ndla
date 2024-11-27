@@ -151,3 +151,47 @@ output "bedrock-user" {
     access_key_secret = aws_iam_access_key.bedrock-credentials.secret
   }
 }
+
+resource "aws_iam_policy" "transcribe-policy" {
+  name = "transcribe-permissions-${var.env_name}"
+
+  policy = <<POLICY
+  {
+      "Version": "2012-10-17",
+      "Statement": [
+          {
+              "Sid": "AllowTranscribe",
+              "Effect": "Allow",
+              "Action": [
+                  "transcribe:StartTranscriptionJob",
+                  "transcribe:GetTranscriptionJob",
+                  "transcribe:ListTranscriptionJobs"
+              ],
+              "Resource": "*"
+          }
+      ]
+  }
+POLICY
+
+}
+
+resource "aws_iam_user" "transcribe-user" {
+  name = "transcribe-${var.env_name}"
+}
+
+resource "aws_iam_user_policy_attachment" "transcribe-attach" {
+  user       = aws_iam_user.transcribe-user.name
+  policy_arn = aws_iam_policy.transcribe-policy.arn
+}
+
+resource "aws_iam_access_key" "transcribe-credentials" {
+  user = aws_iam_user.transcribe-user.name
+}
+
+output "transcribe-user" {
+  value = {
+    name              = aws_iam_user.transcribe-user.name
+    access_key_id     = aws_iam_access_key.transcribe-credentials.id
+    access_key_secret = aws_iam_access_key.transcribe-credentials.secret
+  }
+}
