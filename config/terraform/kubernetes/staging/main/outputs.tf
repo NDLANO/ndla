@@ -52,3 +52,6 @@ output "prometheus_volume" {
     zone = module.staging.prometheus_volume_availability_zone
   }
 }
+output "airbyte-s3-bucket-name" {
+  value = module.staging.airbyte-s3-bucket-name
+}
