@@ -63,3 +63,20 @@ resource "aws_route53_record" "airbyte" {
     evaluate_target_health = true
   }
 }
+
+locals {
+  airbyte_bucket_name = "${replace(var.env_name, "_", "-")}.airbyte.ndla"
+}
+
+resource "aws_s3_bucket" "airbyte-storage-s3" {
+  bucket = local.airbyte_bucket_name
+
+  tags = {
+    Name        = local.airbyte_bucket_name
+    Environment = var.env_name
+  }
+}
+
+output "airbyte-s3-bucket-name" {
+  value = local.airbyte_bucket_name
+}

@@ -50,3 +50,7 @@ output "prometheus_volume" {
     zone = module.prod.prometheus_volume_availability_zone
   }
 }
+
+output "airbyte-s3-bucket-name" {
+  value = module.prod.airbyte-s3-bucket-name
+}

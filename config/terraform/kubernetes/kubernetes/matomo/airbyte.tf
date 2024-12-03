@@ -3,6 +3,7 @@ locals {
   airbyte_namespace     = "airbyte"
 
   airbyte_database_details = data.terraform_remote_state.matomo.outputs.matomo.airbyte-database-details
+  airbyte_s3_bucket_name   = data.terraform_remote_state.matomo.outputs.airbyte-s3-bucket-name
   airbyte_db = {
     host     = local.airbyte_database_details["address"]
     username = local.airbyte_database_details["user"]
@@ -144,4 +145,33 @@ resource "helm_release" "airbyte-release" {
     value = "DATABASE_PASSWORD"
   }
 
+  set {
+    name  = "global.storage.type"
+    value = "s3"
+  }
+
+  set {
+    name  = "global.storage.s3.region"
+    value = "eu-west-1"
+  }
+
+  set {
+    name  = "global.storage.s3.authenticationType"
+    value = "instanceProfile"
+  }
+
+  set {
+    name  = "global.storage.bucket.log"
+    value = local.airbyte_s3_bucket_name
+  }
+
+  set {
+    name  = "global.storage.bucket.state"
+    value = local.airbyte_s3_bucket_name
+  }
+
+  set {
+    name  = "global.storage.bucket.workloadOutput"
+    value = local.airbyte_s3_bucket_name
+  }
 }
