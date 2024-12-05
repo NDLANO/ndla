@@ -41,13 +41,15 @@ resource "kubernetes_config_map" "editorial-frontend-config-map" {
   }
 
   data = {
-    H5PMETA_ENABLED            = "true"
-    QUALITY_EVALUATION_ENABLED = "true"
-    NDLA_AI_MODEL_REGION       = "eu-central-1"
-    NDLA_AI_MODEL_ID           = "anthropic.claude-3-haiku-20240307-v1:0"
-    NDLA_AI_SECRET_ID          = data.terraform_remote_state.kubernetes.outputs.bedrock-user.access_key_id
-    NDLA_AI_SECRET_KEY         = data.terraform_remote_state.kubernetes.outputs.bedrock-user.access_key_secret
-    ENABLE_H5P_COPY            = "false"
+    H5PMETA_ENABLED              = "true"
+    QUALITY_EVALUATION_ENABLED   = "true"
+    NDLA_AI_MODEL_REGION         = "eu-central-1"
+    NDLA_AI_MODEL_ID             = "anthropic.claude-3-haiku-20240307-v1:0"
+    NDLA_AI_SECRET_ID            = data.terraform_remote_state.kubernetes.outputs.bedrock-user.access_key_id
+    NDLA_AI_SECRET_KEY           = data.terraform_remote_state.kubernetes.outputs.bedrock-user.access_key_secret
+    ENABLE_H5P_COPY              = "false"
+    S3_TRANSCRIPTION_BUCKET_NAME = data.terraform_remote_state.kubernetes.outputs.transcription-s3-bucket-name
+
   }
 }
 
