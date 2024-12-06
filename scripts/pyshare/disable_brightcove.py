@@ -44,7 +44,7 @@ class DisableBrightcove(Command):
         parser.formatter_class = argparse.RawDescriptionHelpFormatter
         parser.add_argument(
             "file",
-            help="File with brightcove video ids to disable",
+            help="File with brightcove video ids to disable. One id per line.",
             nargs="?",
         )
         parser.add_argument(
