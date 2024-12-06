@@ -124,6 +124,16 @@ resource "aws_iam_policy" "bedrock-policy" {
                   "bedrock:InvokeModelWithResponseStream"
               ],
               "Resource": "arn:aws:bedrock:eu-central-1::foundation-model/anthropic.claude-3-haiku-20240307-v1:0"
+          },
+          {
+              "Sid": "AllowTranscribe",
+              "Effect": "Allow",
+              "Action": [
+                  "transcribe:StartTranscriptionJob",
+                  "transcribe:GetTranscriptionJob",
+                  "transcribe:ListTranscriptionJobs"
+              ],
+              "Resource": "*"
           }
       ]
   }
@@ -149,49 +159,5 @@ output "bedrock-user" {
     name              = aws_iam_user.bedrock-user.name
     access_key_id     = aws_iam_access_key.bedrock-credentials.id
     access_key_secret = aws_iam_access_key.bedrock-credentials.secret
-  }
-}
-
-resource "aws_iam_policy" "transcribe-policy" {
-  name = "transcribe-permissions-${var.env_name}"
-
-  policy = <<POLICY
-  {
-      "Version": "2012-10-17",
-      "Statement": [
-          {
-              "Sid": "AllowTranscribe",
-              "Effect": "Allow",
-              "Action": [
-                  "transcribe:StartTranscriptionJob",
-                  "transcribe:GetTranscriptionJob",
-                  "transcribe:ListTranscriptionJobs"
-              ],
-              "Resource": "*"
-          }
-      ]
-  }
-POLICY
-
-}
-
-resource "aws_iam_user" "transcribe-user" {
-  name = "transcribe-${var.env_name}"
-}
-
-resource "aws_iam_user_policy_attachment" "transcribe-attach" {
-  user       = aws_iam_user.transcribe-user.name
-  policy_arn = aws_iam_policy.transcribe-policy.arn
-}
-
-resource "aws_iam_access_key" "transcribe-credentials" {
-  user = aws_iam_user.transcribe-user.name
-}
-
-output "transcribe-user" {
-  value = {
-    name              = aws_iam_user.transcribe-user.name
-    access_key_id     = aws_iam_access_key.transcribe-credentials.id
-    access_key_secret = aws_iam_access_key.transcribe-credentials.secret
   }
 }
