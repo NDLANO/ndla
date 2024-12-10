@@ -58,7 +58,7 @@ proxy_cache_bypass  $http_cache_control;
 
 location /metrics { return 301 /404; }
 
-location ~ /about/(.*)/rss.xml {
+location ~ /om/(.*)/rss.xml {
     proxy_cache off;
     proxy_pass https://api.${local.rss_domain_part}ndla.no/article-api/v2/articles/$1/rss.xml;
 }
