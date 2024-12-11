@@ -2,7 +2,7 @@ locals {
   env_name            = "prod"
   aws_region          = "eu-west-1"
   domain_name         = "api.ndla.no"
-  ingress_domain_name = "ae5b753273c4741c0a02d87e011e52a7-996081432.eu-west-1.elb.amazonaws.com"
+  ingress_domain_name = "ab867ae12eedf4635aadedc03a7ed54c-994191622.eu-west-1.elb.amazonaws.com"
 
   spot_price = "0.282"
   instance_type_list = [
