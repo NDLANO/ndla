@@ -1,13 +1,12 @@
-resource "kubernetes_ingress_v1" "nodebb-ingress" {
+resource "kubernetes_ingress_v1" "nodebb-ingress-2" {
   count = 1
   metadata {
-    name = "nodebb-ndla-ingress-ndla-ingress-nginx"
+    name = "nodebb"
     annotations = {
       "helm.sh/resource-policy"                             = "keep"
       "nginx.ingress.kubernetes.io/auth-type"               = "basic"
       "nginx.ingress.kubernetes.io/auth-secret"             = "nodebb-auth"
       "nginx.ingress.kubernetes.io/auth-realm"              = "Authentication Required - Check 1password"
-      "kubernetes.io/ingress.class"                         = "nginx"
       "nginx.ingress.kubernetes.io/rewrite-target"          = "/"
       "nginx.ingress.kubernetes.io/proxy-body-size"         = "0"
       "nginx.ingress.kubernetes.io/proxy-buffers-number"    = "8"
@@ -45,6 +44,7 @@ EOF
   }
 
   spec {
+    ingress_class_name = "main-nginx"
     tls {
       hosts       = ["grupper.${local.cert_base_domain_name}"]
       secret_name = local.cert_secret_name

@@ -145,7 +145,7 @@ additionalOutputs: |
 
   [OUTPUT]
       Name cloudwatch_logs
-      Match kube.var.log.containers.ndla-ingress**
+      Match kube.var.log.containers.ingress-nginx**
       region eu-west-1
       log_group_name ${NDLA_ENVIRONMENT}-ndla-ingress
       log_stream_prefix fluentbit-

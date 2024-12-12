@@ -18,6 +18,7 @@ from pyshare.link import Link
 from pyshare.melody import Melody
 from pyshare.migrate import Migrate
 from pyshare.migrate_concepts import Concepts
+from pyshare.disable_brightcove import DisableBrightcove
 from pyshare.populate_brightcove import PopulateBrightcove
 from pyshare.publishArticlesFromFile import PublishArticlesFromFile
 from pyshare.release import Release
@@ -45,6 +46,7 @@ def main() -> None:
         "link": Link,
         "melody": Melody,
         "migrate": Migrate,
+        "disablebrightcove": DisableBrightcove,
         "populatebrightcove": PopulateBrightcove,
         "release": Release,
         "secrets": RemoteSecrets,

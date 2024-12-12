@@ -1,0 +1,15 @@
+controller:
+  allowSnippetAnnotations: true
+  electionID: ingress-controller-leader
+  ingressClass: main-nginx
+  ingressClassResource:
+    name: main-nginx
+    enabled: true
+    default: false
+    controllerValue: "k8s.io/main-ingress-nginx"
+  config:
+    http-snippet: |
+      proxy_cache_path /tmp/nginx_cache levels=1:2 keys_zone=shared_frontend_cache:3072M max_size=4G inactive=1d;
+
+
+
