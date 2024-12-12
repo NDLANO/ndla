@@ -115,54 +115,6 @@ locals {
   cert_secret_name      = "letsencrypt-secret-${local.letsencrypt_env}-cert-secret"
 }
 
-resource "helm_release" "ingress" {
-  depends_on = [
-    helm_release.cert-manager
-  ]
-
-  chart = "${path.module}/../../../charts/ndla-ingress"
-  name  = "ndla-ingress-nginx"
-
-  version = "1.1.1"
-
-  set {
-    name  = "env"
-    value = var.env_name
-  }
-
-  set {
-    name  = "enableMatomo"
-    value = var.enable_matomo ? "true" : "false"
-  }
-
-  set {
-    name  = "ingress-nginx.defaultBackend.replicaCount"
-    value = local.ingressReplicaCount
-  }
-
-  set {
-    name  = "ingress-nginx.controller.replicaCount"
-    value = local.ingressReplicaCount
-  }
-
-  set {
-    name  = "secretName"
-    value = "letsencrypt-secret-${local.letsencrypt_env}-cert-secret"
-  }
-
-  set {
-    name  = "clusterIssuerName"
-    value = "letsencrypt-${local.letsencrypt_env}-cluster-issuer"
-  }
-
-  set {
-    name  = "ingress-nginx.controller.config.http-snippet"
-    value = <<EOF
-proxy_cache_path /tmp/nginx_cache levels=1:2 keys_zone=shared_frontend_cache:3072M max_size=4G inactive=1d;
-EOF
-  }
-}
-
 locals {
   host_helpers = {
     api_gateway                  = replace("${var.env_name}.api.ndla.no", "prod.", "")

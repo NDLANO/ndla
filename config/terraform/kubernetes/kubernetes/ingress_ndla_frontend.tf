@@ -28,13 +28,11 @@ EOF
   rss_domain_part = var.env_name == "prod" ? "" : "${var.env_name}."
 }
 
-resource "kubernetes_ingress_v1" "ndla-frontend-ingress" {
+resource "kubernetes_ingress_v1" "ndla-frontend-ingress-2" {
   count = 1
   metadata {
-    name = "ndla-frontend-ingress"
+    name = "ndla-frontend"
     annotations = {
-      "helm.sh/resource-policy"                           = "keep"
-      "kubernetes.io/ingress.class"                       = "nginx"
       "nginx.ingress.kubernetes.io/proxy-body-size"       = "0"
       "nginx.ingress.kubernetes.io/proxy-buffers-number"  = "8"
       "nginx.ingress.kubernetes.io/proxy-buffer-size"     = "256k"
@@ -89,6 +87,7 @@ EOF
   }
 
   spec {
+    ingress_class_name = "main-nginx"
     tls {
       hosts       = local.ndla_frontend_hosts
       secret_name = local.cert_secret_name

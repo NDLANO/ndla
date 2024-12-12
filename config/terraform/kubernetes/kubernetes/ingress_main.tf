@@ -13,13 +13,10 @@ locals {
   ])
 }
 
-resource "kubernetes_ingress_v1" "main-ingress" {
-  count = 1
+resource "kubernetes_ingress_v1" "main-ingress-2" {
   metadata {
-    name = "ndla-ingress-ndla-ingress-nginx"
+    name = "api"
     annotations = {
-      "helm.sh/resource-policy"                          = "keep"
-      "kubernetes.io/ingress.class"                      = "nginx"
       "nginx.ingress.kubernetes.io/rewrite-target"       = "/"
       "nginx.ingress.kubernetes.io/proxy-body-size"      = "0"
       "nginx.ingress.kubernetes.io/proxy-buffers-number" = "8"
@@ -28,6 +25,7 @@ resource "kubernetes_ingress_v1" "main-ingress" {
     }
   }
   spec {
+    ingress_class_name = "main-nginx"
     tls {
       hosts       = local.host_names
       secret_name = local.cert_secret_name

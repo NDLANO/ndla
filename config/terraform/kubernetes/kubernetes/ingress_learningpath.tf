@@ -18,13 +18,10 @@ EOF
 
 }
 
-resource "kubernetes_ingress_v1" "learningpath-frontend-ingress" {
-  count = 1
+resource "kubernetes_ingress_v1" "learningpath-frontend-ingress-2" {
   metadata {
-    name = "learningpath-frontend-ingress"
+    name = "learningpath-frontend"
     annotations = {
-      "helm.sh/resource-policy"                          = "keep"
-      "kubernetes.io/ingress.class"                      = "nginx"
       "nginx.ingress.kubernetes.io/rewrite-target"       = "/"
       "nginx.ingress.kubernetes.io/proxy-body-size"      = "0"
       "nginx.ingress.kubernetes.io/proxy-buffers-number" = "8"
@@ -64,6 +61,7 @@ EOF
   }
 
   spec {
+    ingress_class_name = "main-nginx"
     tls {
       hosts       = local.learningpath_frontend_hosts
       secret_name = local.cert_secret_name

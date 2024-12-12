@@ -24,14 +24,11 @@ resource "kubectl_manifest" "grafana-certificate" {
   yaml_body = yamlencode(local.grafana_certificate)
 }
 
-resource "kubernetes_ingress_v1" "grafana-ingress" {
-  count = 1
+resource "kubernetes_ingress_v1" "grafana-ingress-2" {
   metadata {
-    name      = "grafana-ingress"
+    name      = "grafana"
     namespace = kubernetes_namespace.monitoring-namespace.metadata.0.name
     annotations = {
-      "helm.sh/resource-policy"                          = "keep"
-      "kubernetes.io/ingress.class"                      = "nginx"
       "nginx.ingress.kubernetes.io/rewrite-target"       = "/"
       "nginx.ingress.kubernetes.io/proxy-body-size"      = "0"
       "nginx.ingress.kubernetes.io/proxy-buffers-number" = "8"
@@ -43,6 +40,7 @@ resource "kubernetes_ingress_v1" "grafana-ingress" {
     }
   }
   spec {
+    ingress_class_name = "main-nginx"
     tls {
       hosts       = [local.host_helpers.grafana]
       secret_name = local.grafana_certificate_secret
