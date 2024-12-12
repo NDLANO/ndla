@@ -23,7 +23,10 @@ resource "aws_iam_policy" "k8s_worker_policy" {
         "ec2:*",
         "route53:GetChange",
         "route53:ChangeResourceRecordSets",
-        "route53:ListHostedZonesByName"
+        "route53:ListHostedZonesByName",
+        "transcribe:StartTranscriptionJob",
+        "transcribe:GetTranscriptionJob",
+        "transcribe:ListTranscriptionJobs"
       ],
       "Effect": "Allow",
       "Resource": "*"
