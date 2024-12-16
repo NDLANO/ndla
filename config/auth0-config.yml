@@ -776,6 +776,7 @@ personal_roles:
       description: Collection of permissions for the Admin role
       permissions:
         prod:
+          - ai:access
           - articles:write
           - audio:admin
           - audio:write
@@ -796,6 +797,7 @@ personal_roles:
           - taxonomy:admin
           - taxonomy:write
         staging:
+          - ai:access
           - articles:write
           - audio:admin
           - audio:write
@@ -816,6 +818,7 @@ personal_roles:
           - taxonomy:admin
           - taxonomy:write
         test:
+          - ai:access
           - articles:write
           - audio:admin
           - audio:write
@@ -853,6 +856,23 @@ personal_roles:
         test:
           - edlib:superadmin
       emails:
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
+
+    ai-users:
+      description: Collection of permissions to give access to AI-features in ed
+      permissions:
+        prod:
+          - ai:access
+        staging:
+          - ai:access
+        test:
+          - ai:access
+      emails:
+        - ***REMOVED***
+        - ***REMOVED***
+        - ***REMOVED***
         - ***REMOVED***
         - ***REMOVED***
         - ***REMOVED***
@@ -1164,6 +1184,7 @@ personal_roles:
           - taxonomy:admin
           - taxonomy:write
         staging:
+          - ai:access
           - articles:write
           - audio:admin
           - audio:write
@@ -1184,6 +1205,7 @@ personal_roles:
           - taxonomy:admin
           - taxonomy:write
         test:
+          - ai:access
           - articles:write
           - audio:admin
           - audio:write
@@ -1226,6 +1248,7 @@ personal_roles:
           - taxonomy:admin
           - taxonomy:write
         staging:
+          - ai:access
           - articles:write
           - audio:admin
           - audio:write
@@ -1247,6 +1270,7 @@ personal_roles:
           - taxonomy:admin
           - taxonomy:write
         test:
+          - ai:access
           - articles:write
           - audio:admin
           - audio:write
@@ -1284,6 +1308,7 @@ personal_roles:
           - taxonomy:admin
           - taxonomy:write
         staging:
+          - ai:access
           - articles:write
           - audio:admin
           - audio:write
@@ -1303,6 +1328,7 @@ personal_roles:
           - taxonomy:admin
           - taxonomy:write
         test:
+          - ai:access
           - articles:write
           - audio:admin
           - audio:write
@@ -1525,6 +1551,7 @@ api:
   token_expiration: 14400
   token_expiration_browser_flows: 14400
   scopes:
+    ai:access: Access to advanced AI features
     articles:publish: Access to publish articles to article-api via draft-api
     articles:read: Read access to article-api (internal endpoints)
     articles:write: Write access to article-api (internal endpoints)
