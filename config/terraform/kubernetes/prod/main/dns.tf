@@ -304,11 +304,6 @@ resource "aws_s3_bucket" "ai-ndla-no" {
   bucket = "ai.ndla.no"
 }
 
-resource "aws_s3_bucket_acl" "ai-ndla-no" {
-  bucket = aws_s3_bucket.ai-ndla-no.id
-  acl    = "public-read"
-}
-
 resource "aws_s3_bucket_website_configuration" "ai-ndla-no" {
   bucket = aws_s3_bucket.ai-ndla-no.id
   index_document {
