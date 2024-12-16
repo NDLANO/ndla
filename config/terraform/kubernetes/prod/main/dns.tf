@@ -299,3 +299,54 @@ resource "aws_route53_record" "brukskvalitetsplattform-ndla-no-A" {
     zone_id                = module.cloudfront-distribution-brukskvalitetsplattform.cloudfront_hosted_zone_id
   }
 }
+
+resource "aws_s3_bucket" "ai-ndla-no" {
+  bucket = "ai.ndla.no"
+}
+
+resource "aws_s3_bucket_acl" "ai-ndla-no" {
+  bucket = aws_s3_bucket.ai-ndla-no.id
+  acl    = "public-read"
+}
+
+resource "aws_s3_bucket_website_configuration" "ai-ndla-no" {
+  bucket = aws_s3_bucket.ai-ndla-no.id
+  index_document {
+    suffix = "index.html"
+  }
+  routing_rules = <<EOF
+[
+    {
+        "Redirect": {
+            "Protocol": "https",
+            "HostName": "ndla-ki.no",
+            "ReplaceKeyWith": ""
+        }
+    }
+]
+EOF
+}
+
+module "cloudfront-distribution-ai" {
+  source = "../../../kubernetes/environment/cloudfront_distribution"
+
+  providers = {
+    aws.virginia = aws.virginia
+  }
+
+  domain_name     = "ai.ndla.no"
+  domain_endpoint = aws_s3_bucket_website_configuration.ai-ndla-no.website_endpoint
+  zone_id         = aws_route53_zone.ndla-no.zone_id
+  env_name        = "prod"
+}
+
+resource "aws_route53_record" "ai-ndla-no-A" {
+  zone_id = aws_route53_zone.ndla-no.zone_id
+  name    = "ai.ndla.no."
+  type    = "A"
+  alias {
+    evaluate_target_health = false
+    name                   = module.cloudfront-distribution-ai.cloudfront_domain_name
+    zone_id                = module.cloudfront-distribution-ai.cloudfront_hosted_zone_id
+  }
+}
