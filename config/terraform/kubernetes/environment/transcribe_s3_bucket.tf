@@ -1,5 +1,5 @@
 locals {
-  transcribe_bucket_name = "${replace(var.env_name, "_", "-")}.transcribe.ndla"
+  transcribe_bucket_name = "${var.env_name}.transcribe.ndla"
 }
 
 resource "aws_s3_bucket" "transcription_s3_bucket" {
