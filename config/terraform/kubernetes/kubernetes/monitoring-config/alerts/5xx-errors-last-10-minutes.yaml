@@ -41,7 +41,7 @@ groups:
               conditions:
                 - evaluator:
                     params:
-                      - 30
+                      - 150
                     type: gt
                   operator:
                     type: and
