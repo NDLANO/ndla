@@ -23,7 +23,10 @@ resource "aws_iam_policy" "k8s_worker_policy" {
         "ec2:*",
         "route53:GetChange",
         "route53:ChangeResourceRecordSets",
-        "route53:ListHostedZonesByName"
+        "route53:ListHostedZonesByName",
+        "transcribe:StartTranscriptionJob",
+        "transcribe:GetTranscriptionJob",
+        "transcribe:ListTranscriptionJobs"
       ],
       "Effect": "Allow",
       "Resource": "*"
@@ -124,6 +127,16 @@ resource "aws_iam_policy" "bedrock-policy" {
                   "bedrock:InvokeModelWithResponseStream"
               ],
               "Resource": "arn:aws:bedrock:eu-central-1::foundation-model/anthropic.claude-3-haiku-20240307-v1:0"
+          },
+          {
+              "Sid": "AllowTranscribe",
+              "Effect": "Allow",
+              "Action": [
+                  "transcribe:StartTranscriptionJob",
+                  "transcribe:GetTranscriptionJob",
+                  "transcribe:ListTranscriptionJobs"
+              ],
+              "Resource": "*"
           }
       ]
   }
