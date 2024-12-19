@@ -112,3 +112,7 @@ output "nodebb-data" {
     nodebb_redis_host        = aws_elasticache_cluster.nodebb-redis.cache_nodes[0].address
   }
 }
+
+output "transcription-s3-bucket-name" {
+  value = aws_s3_bucket.transcription_s3_bucket.id
+}

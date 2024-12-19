@@ -55,3 +55,6 @@ output "prometheus_volume" {
 output "airbyte-s3-bucket-name" {
   value = module.staging.airbyte-s3-bucket-name
 }
+output "transcription-s3-bucket-name" {
+  value = module.staging.transcription-s3-bucket-name
+}
