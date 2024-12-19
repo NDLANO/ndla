@@ -58,3 +58,6 @@ output "prometheus_volume" {
 output "airbyte-s3-bucket-name" {
   value = module.test.airbyte-s3-bucket-name
 }
+output "transcription-s3-bucket-name" {
+  value = module.test.transcription-s3-bucket-name
+}
