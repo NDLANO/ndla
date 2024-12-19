@@ -188,14 +188,14 @@ class Sitemap:
         for element in tax_elements:
             urn = element.get("contentUri")
             if urn is None:
-                element["path"] = None
+                element["url"] = None
             else:
                 if urn.startswith("urn:article"):
                     if int(article_id(urn)) not in found_article_ids:
-                        element["path"] = None
+                        element["url"] = None
                 else:
                     if int(learningpath_id(urn)) not in found_learningpath_ids:
-                        element["path"] = None
+                        element["url"] = None
 
         return tax_elements
 
@@ -245,7 +245,7 @@ class Sitemap:
 
     def add_path_to_sitemap(self, root_url: str, node: Node) -> str:
         sitemap_data = ""
-        if node.metadata.visible:
+        if node.metadata.visible and node.url is not None:
             sitemap_data += f"{root_url.format(node.url)}\n"
             if node.topics is not None:
                 for topic in node.topics:
