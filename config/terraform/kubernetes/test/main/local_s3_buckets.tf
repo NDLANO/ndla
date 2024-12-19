@@ -38,8 +38,7 @@ resource "aws_s3_bucket_cors_configuration" "local_article_attachments_bucket_co
 }
 
 resource "aws_s3_bucket" "local_audio_s3_bucket" {
-  provider = aws.central
-  bucket   = "local.audio.ndla"
+  bucket = "local.audio.ndla"
 
   tags = {
     Customer    = "NDLA"
