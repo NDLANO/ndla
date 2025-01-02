@@ -4,9 +4,6 @@ resource "kubernetes_ingress_v1" "nodebb-ingress-2" {
     name = "nodebb"
     annotations = {
       "helm.sh/resource-policy"                             = "keep"
-      "nginx.ingress.kubernetes.io/auth-type"               = "basic"
-      "nginx.ingress.kubernetes.io/auth-secret"             = "nodebb-auth"
-      "nginx.ingress.kubernetes.io/auth-realm"              = "Authentication Required - Check 1password"
       "nginx.ingress.kubernetes.io/rewrite-target"          = "/"
       "nginx.ingress.kubernetes.io/proxy-body-size"         = "0"
       "nginx.ingress.kubernetes.io/proxy-buffers-number"    = "8"
