@@ -17,6 +17,17 @@ resource "kubernetes_config_map" "article-api-config-map" {
   }
 }
 
+resource "kubernetes_config_map" "audio-api-config-map" {
+  metadata {
+    name = "audio-api-config"
+  }
+
+  data = {
+    TRANSCRIBE_FILE_S3_BUCKET        = data.terraform_remote_state.kubernetes.outputs.transcription-s3-bucket-name
+    TRANSCRIBE_FILE_S3_BUCKET_REGION = "eu-central-1"
+  }
+}
+
 resource "kubernetes_config_map" "concept-api-config-map" {
   metadata {
     name = "concept-api-config"
@@ -44,6 +55,11 @@ resource "kubernetes_config_map" "editorial-frontend-config-map" {
     H5PMETA_ENABLED            = "false"
     QUALITY_EVALUATION_ENABLED = "true"
     ENABLE_H5P_COPY            = "true"
+    NDLA_AI_MODEL_REGION       = "eu-central-1"
+    NDLA_AI_MODEL_ID           = "anthropic.claude-3-haiku-20240307-v1:0"
+    NDLA_AI_SECRET_ID          = data.terraform_remote_state.kubernetes.outputs.bedrock-user.access_key_id
+    NDLA_AI_SECRET_KEY         = data.terraform_remote_state.kubernetes.outputs.bedrock-user.access_key_secret
+    TRANSCRIBE_FILE_S3_BUCKET  = data.terraform_remote_state.kubernetes.outputs.transcription-s3-bucket-name
   }
 }
 
