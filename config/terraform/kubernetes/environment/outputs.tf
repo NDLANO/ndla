@@ -116,3 +116,7 @@ output "nodebb-data" {
 output "transcription-s3-bucket-name" {
   value = aws_s3_bucket.transcription_s3_bucket.id
 }
+
+output "transcription-s3-bucket-region" {
+  value = aws_s3_bucket.transcription_s3_bucket.region
+}

@@ -58,3 +58,7 @@ output "airbyte-s3-bucket-name" {
 output "transcription-s3-bucket-name" {
   value = module.prod.transcription-s3-bucket-name
 }
+
+output "transcription-s3-bucket-region" {
+  value = module.prod.transcription-s3-bucket-region
+}
