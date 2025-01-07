@@ -24,7 +24,7 @@ resource "kubernetes_config_map" "audio-api-config-map" {
 
   data = {
     TRANSCRIBE_FILE_S3_BUCKET        = data.terraform_remote_state.kubernetes.outputs.transcription-s3-bucket-name
-    TRANSCRIBE_FILE_S3_BUCKET_REGION = "eu-central-1"
+    TRANSCRIBE_FILE_S3_BUCKET_REGION = "eu-west-1"
   }
 }
 
