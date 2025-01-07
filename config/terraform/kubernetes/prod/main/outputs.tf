@@ -43,22 +43,22 @@ output "grafana_volume" {
     zone = module.prod.grafana_volume_availability_zone
   }
 }
-
+output "bedrock-user" {
+  sensitive = true
+  value     = module.prod.bedrock-user
+}
 output "prometheus_volume" {
   value = {
     id   = module.prod.prometheus_volume_id
     zone = module.prod.prometheus_volume_availability_zone
   }
 }
-
 output "airbyte-s3-bucket-name" {
   value = module.prod.airbyte-s3-bucket-name
 }
-
 output "transcription-s3-bucket-name" {
   value = module.prod.transcription-s3-bucket-name
 }
-
 output "transcription-s3-bucket-region" {
   value = module.prod.transcription-s3-bucket-region
 }

@@ -45,7 +45,10 @@ output "grafana_volume" {
     zone = module.staging.grafana_volume_availability_zone
   }
 }
-
+output "bedrock-user" {
+  sensitive = true
+  value     = module.staging.bedrock-user
+}
 output "prometheus_volume" {
   value = {
     id   = module.staging.prometheus_volume_id
@@ -58,7 +61,6 @@ output "airbyte-s3-bucket-name" {
 output "transcription-s3-bucket-name" {
   value = module.staging.transcription-s3-bucket-name
 }
-
 output "transcription-s3-bucket-region" {
   value = module.staging.transcription-s3-bucket-region
 }

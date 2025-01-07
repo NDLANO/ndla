@@ -43,12 +43,10 @@ output "grafana_volume" {
     zone = module.test.grafana_volume_availability_zone
   }
 }
-
 output "bedrock-user" {
   sensitive = true
   value     = module.test.bedrock-user
 }
-
 output "prometheus_volume" {
   value = {
     id   = module.test.prometheus_volume_id
@@ -61,7 +59,6 @@ output "airbyte-s3-bucket-name" {
 output "transcription-s3-bucket-name" {
   value = module.test.transcription-s3-bucket-name
 }
-
 output "transcription-s3-bucket-region" {
   value = module.test.transcription-s3-bucket-region
 }
