@@ -44,13 +44,13 @@ variable "major_engine_version" {
 variable "engine_version" {
   type        = string
   description = "The database engine version"
-  default     = "13.15"
+  default     = "16.3"
 }
 
 variable "db_family" {
   type        = string
   description = "The family of the DB parameter group"
-  default     = "postgres13"
+  default     = "postgres16"
 }
 
 variable "instance_class" {
