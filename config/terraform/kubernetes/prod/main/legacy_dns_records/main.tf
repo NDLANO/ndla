@@ -252,18 +252,6 @@ resource "aws_route53_record" "support-ndla-no-CNAME" {
   records = ["ndla.zendesk.com"]
 }
 
-resource "aws_route53_record" "arena-ndla-no-NS" {
-  zone_id = var.tld_zone_id
-  name    = "arena"
-  type    = "NS"
-  ttl     = "3600"
-  records = [
-    "ns1.wordpress.com",
-    "ns2.wordpress.com",
-    "ns3.wordpress.com"
-  ]
-}
-
 resource "aws_route53_record" "utforske-ndla-no-NS" {
   zone_id = var.tld_zone_id
   name    = "utforske"

@@ -43,11 +43,11 @@ EOF
   spec {
     ingress_class_name = "main-nginx"
     tls {
-      hosts       = ["grupper.${local.cert_base_domain_name}"]
+      hosts       = ["arena.${local.cert_base_domain_name}"]
       secret_name = local.cert_secret_name
     }
     rule {
-      host = "grupper.${local.cert_base_domain_name}"
+      host = "arena.${local.cert_base_domain_name}"
       http {
         path {
           path      = "/"

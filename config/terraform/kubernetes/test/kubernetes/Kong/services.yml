@@ -257,7 +257,7 @@ services:
   write_timeout: 300000
 - connect_timeout: 300000
   enabled: true
-  host: grupper.test.ndla.no
+  host: arena.test.ndla.no
   name: groups
   path: /api
   port: 443
