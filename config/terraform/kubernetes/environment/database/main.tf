@@ -59,6 +59,13 @@ module "db" {
     Environment = var.env_name
   }
 
+  parameters = [
+    {
+      name  = "rds.force_ssl"
+      value = "0"
+    }
+  ]
+
   # DB subnet group
   subnet_ids = var.subnet_ids
 
@@ -90,4 +97,3 @@ resource "random_password" "database-userpassword" {
     ]
   }
 }
-
