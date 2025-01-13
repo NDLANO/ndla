@@ -10,6 +10,12 @@ resource "random_string" "password" {
 
 locals {
   identifier = "${var.env_name}-${var.name}-rds"
+  ssl-params = var.engine == "postgres" ? [
+    {
+      name  = "rds.force_ssl"
+      value = "0"
+    }
+  ] : []
 }
 
 module "db" {
@@ -59,6 +65,8 @@ module "db" {
     Environment = var.env_name
   }
 
+  parameters = local.ssl-params
+
   # DB subnet group
   subnet_ids = var.subnet_ids
 
@@ -90,4 +98,3 @@ resource "random_password" "database-userpassword" {
     ]
   }
 }
-
