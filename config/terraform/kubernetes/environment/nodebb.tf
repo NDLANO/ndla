@@ -131,5 +131,5 @@ resource "aws_elasticache_cluster" "nodebb-redis" {
 }
 
 output "nodebb-url" {
-  value = aws_route53_record.grupper[0].fqdn
+  value = aws_route53_record.arena[0].fqdn
 }
