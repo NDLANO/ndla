@@ -1,30 +1,6 @@
 locals {
   nodebb-bucket-name       = "${var.env_name}.nodebb.ndla"
   nodebb_availability_zone = "eu-west-1c"
-  old-redirect-url         = replace("grupper.${var.env_name}.ndla.no", "prod.", "")
-}
-
-// Temp redirect for old grupper url
-resource "aws_s3_bucket" "grupper-ndla-no" {
-  bucket = local.old-redirect-url
-}
-
-resource "aws_s3_bucket_website_configuration" "grupper-ndla-no" {
-  bucket = aws_s3_bucket.grupper-ndla-no.id
-  index_document {
-    suffix = "index.html"
-  }
-  routing_rules = <<EOF
-[
-    {
-        "Redirect": {
-            "Protocol": "https",
-            "HostName": "${aws_route53_record.grupper[0].fqdn}",
-            "ReplaceKeyWith": ""
-        }
-    }
-]
-EOF
 }
 
 // us-east-1 provider needed to create certificates since CloudFront requires certs to be located in this region
@@ -33,36 +9,23 @@ provider "aws" {
   region = "us-east-1"
 }
 
-module "cloudfront-distribution-grupper" {
-  count  = local.create_dns_records && var.enable_nodebb ? 1 : 0
-  source = "./cloudfront_distribution"
-
-  providers = {
-    aws.virginia = aws.virginia
-  }
-
-  domain_name     = local.old-redirect-url
-  domain_endpoint = aws_s3_bucket_website_configuration.grupper-ndla-no.website_endpoint
-  zone_id         = var.env_name == "prod" ? local.env_ndla_no_zone_id : aws_route53_zone.env-ndla-no[count.index].id
-  env_name        = var.env_name
-}
-
-resource "aws_route53_record" "grupper-ndla-no-A" {
+resource "aws_route53_record" "arena" {
   count   = local.create_dns_records && var.enable_nodebb ? 1 : 0
   zone_id = var.env_name == "prod" ? local.env_ndla_no_zone_id : aws_route53_zone.env-ndla-no[count.index].id
-  name    = local.old-redirect-url
+  name    = "arena"
   type    = "A"
+
   alias {
-    evaluate_target_health = false
-    name                   = module.cloudfront-distribution-grupper[count.index].cloudfront_domain_name
-    zone_id                = module.cloudfront-distribution-grupper[count.index].cloudfront_hosted_zone_id
+    name                   = var.ingress_domain_name
+    zone_id                = local.elb_route_53_zone_ids[local.aws_region]
+    evaluate_target_health = true
   }
 }
 
 resource "aws_route53_record" "grupper" {
   count   = local.create_dns_records && var.enable_nodebb ? 1 : 0
   zone_id = var.env_name == "prod" ? local.env_ndla_no_zone_id : aws_route53_zone.env-ndla-no[count.index].id
-  name    = "arena"
+  name    = "grupper"
   type    = "A"
 
   alias {
