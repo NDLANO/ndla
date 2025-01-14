@@ -53,7 +53,7 @@ services:
   read_timeout: 300000
   retries: 5
   routes:
-  - hosts: null
+  - hosts: []
     https_redirect_status_code: 426
     id: cf69d5d1-e349-494b-8634-80e098673e80
     path_handling: v0
@@ -160,7 +160,7 @@ services:
   read_timeout: 300000
   retries: 5
   routes:
-  - hosts: null
+  - hosts: []
     https_redirect_status_code: 426
     id: efb89341-de71-4d1f-a6d4-8ecaafb6b257
     path_handling: v0
@@ -251,7 +251,7 @@ services:
   write_timeout: 300000
 - connect_timeout: 300000
   enabled: true
-  host: grupper.staging.ndla.no
+  host: arena.staging.ndla.no
   name: groups
   path: /api
   port: 443
@@ -259,7 +259,7 @@ services:
   read_timeout: 300000
   retries: 5
   routes:
-  - hosts: null
+  - hosts: []
     https_redirect_status_code: 426
     id: bedb5a2a-d2c1-4a39-8382-a8511dad75d1
     path_handling: v0
@@ -328,7 +328,7 @@ services:
   read_timeout: 300000
   retries: 5
   routes:
-  - hosts: null
+  - hosts: []
     https_redirect_status_code: 426
     id: 38c75820-40fc-43b1-8966-1df5c9cac52b
     path_handling: v0
@@ -407,7 +407,7 @@ services:
     request_buffering: true
     response_buffering: true
     strip_path: false
-  - hosts: null
+  - hosts: []
     https_redirect_status_code: 426
     id: e0cd9996-0229-4bcf-a469-fc6dae2a1b91
     path_handling: v0
@@ -477,7 +477,7 @@ services:
   read_timeout: 300000
   retries: 5
   routes:
-  - hosts: null
+  - hosts: []
     https_redirect_status_code: 426
     id: 947549ed-0c02-4d97-936d-2cb375e1c0fd
     path_handling: v0
@@ -566,7 +566,7 @@ services:
   read_timeout: 300000
   retries: 5
   routes:
-  - hosts: null
+  - hosts: []
     https_redirect_status_code: 426
     id: 47a1d04d-f3d8-47ab-832c-9ce6d0bd0bde
     path_handling: v0
@@ -653,7 +653,7 @@ services:
   read_timeout: 300000
   retries: 5
   routes:
-  - hosts: null
+  - hosts: []
     https_redirect_status_code: 426
     id: 019f53c1-7fef-4bac-a049-082f4471dcbf
     path_handling: v0
@@ -726,7 +726,7 @@ services:
     request_buffering: true
     response_buffering: true
     strip_path: false
-  - hosts: null
+  - hosts: []
     https_redirect_status_code: 426
     id: 02d9a656-7769-4ff8-9996-0fd3c973d6f1
     path_handling: v0
@@ -799,7 +799,7 @@ services:
     request_buffering: true
     response_buffering: true
     strip_path: false
-  - hosts: null
+  - hosts: []
     https_redirect_status_code: 426
     id: 0a0a2a33-5254-4706-b871-e88f30dd3701
     path_handling: v0
@@ -872,7 +872,7 @@ services:
     request_buffering: true
     response_buffering: true
     strip_path: true
-  - hosts: null
+  - hosts: []
     https_redirect_status_code: 426
     id: 10a04f7f-d5e1-4a8c-ac96-c6bdaea243c9
     path_handling: v0
@@ -945,7 +945,7 @@ services:
     request_buffering: true
     response_buffering: true
     strip_path: false
-  - hosts: null
+  - hosts: []
     https_redirect_status_code: 426
     id: 1153c019-9b06-4287-b6cf-c1ca7f6a33b5
     path_handling: v0
@@ -1018,7 +1018,7 @@ services:
     request_buffering: true
     response_buffering: true
     strip_path: false
-  - hosts: null
+  - hosts: []
     https_redirect_status_code: 426
     id: 15a9f6ed-b834-4f1c-8805-e364288a9e7f
     path_handling: v0
@@ -1111,7 +1111,7 @@ services:
     request_buffering: true
     response_buffering: true
     strip_path: false
-  - hosts: null
+  - hosts: []
     https_redirect_status_code: 426
     id: 1762450a-c8c4-4fd6-9612-01c22392ed5a
     path_handling: v0
@@ -1184,7 +1184,7 @@ services:
     request_buffering: true
     response_buffering: true
     strip_path: false
-  - hosts: null
+  - hosts: []
     https_redirect_status_code: 426
     id: 1e444b21-a937-4245-98d0-c53b57e070c9
     path_handling: v0
@@ -1277,7 +1277,7 @@ services:
     request_buffering: true
     response_buffering: true
     strip_path: false
-  - hosts: null
+  - hosts: []
     https_redirect_status_code: 426
     id: 1e687646-ac75-448e-affc-51c2e0d7c3eb
     path_handling: v0
@@ -1370,7 +1370,7 @@ services:
     request_buffering: true
     response_buffering: true
     strip_path: false
-  - hosts: null
+  - hosts: []
     https_redirect_status_code: 426
     id: 2d6871ca-7e50-46ea-8854-fe014c1b9e23
     path_handling: v0
@@ -1463,7 +1463,7 @@ services:
     request_buffering: true
     response_buffering: true
     strip_path: false
-  - hosts: null
+  - hosts: []
     https_redirect_status_code: 426
     id: 3aa1c87d-10b8-46dc-a17f-96ac2d803ab5
     path_handling: v0
@@ -1536,7 +1536,7 @@ services:
     request_buffering: true
     response_buffering: true
     strip_path: false
-  - hosts: null
+  - hosts: []
     https_redirect_status_code: 426
     id: 4195f698-61eb-439f-9448-0ddffac3996a
     path_handling: v0
@@ -1609,7 +1609,7 @@ services:
     request_buffering: true
     response_buffering: true
     strip_path: false
-  - hosts: null
+  - hosts: []
     https_redirect_status_code: 426
     id: 5c40cf00-a835-4f53-ad65-e6d58ac6b4c5
     path_handling: v0
@@ -1682,7 +1682,7 @@ services:
     request_buffering: true
     response_buffering: true
     strip_path: false
-  - hosts: null
+  - hosts: []
     https_redirect_status_code: 426
     id: 5eae925b-644a-46c5-85f4-4a178e9b9ed7
     path_handling: v0
@@ -1755,7 +1755,7 @@ services:
     request_buffering: true
     response_buffering: true
     strip_path: false
-  - hosts: null
+  - hosts: []
     https_redirect_status_code: 426
     id: 71ccceae-0f5e-418c-b91f-ffa3d14ca5e8
     path_handling: v0
@@ -1828,7 +1828,7 @@ services:
     request_buffering: true
     response_buffering: true
     strip_path: false
-  - hosts: null
+  - hosts: []
     https_redirect_status_code: 426
     id: 7ba18d72-a80e-4487-8901-f8d6692ed5ef
     path_handling: v0
@@ -1921,7 +1921,7 @@ services:
     request_buffering: true
     response_buffering: true
     strip_path: false
-  - hosts: null
+  - hosts: []
     https_redirect_status_code: 426
     id: a8d9856f-24e2-40db-aa6d-a68b3f754b76
     path_handling: v0
@@ -1994,7 +1994,7 @@ services:
     request_buffering: true
     response_buffering: true
     strip_path: true
-  - hosts: null
+  - hosts: []
     https_redirect_status_code: 426
     id: a9c8a75a-fb27-4f3a-a9e7-626724403175
     path_handling: v0
@@ -2087,7 +2087,7 @@ services:
     request_buffering: true
     response_buffering: true
     strip_path: true
-  - hosts: null
+  - hosts: []
     https_redirect_status_code: 426
     id: ba96e895-5054-4416-8585-442153203182
     path_handling: v0
@@ -2160,7 +2160,7 @@ services:
     request_buffering: true
     response_buffering: true
     strip_path: false
-  - hosts: null
+  - hosts: []
     https_redirect_status_code: 426
     id: bfb46213-3369-4361-a377-7834c6794fd9
     path_handling: v0
@@ -2253,7 +2253,7 @@ services:
     request_buffering: true
     response_buffering: true
     strip_path: false
-  - hosts: null
+  - hosts: []
     https_redirect_status_code: 426
     id: e1385df4-51c7-4f36-adba-f1a0272e6d50
     path_handling: v0
@@ -2346,7 +2346,7 @@ services:
     request_buffering: true
     response_buffering: true
     strip_path: false
-  - hosts: null
+  - hosts: []
     https_redirect_status_code: 426
     id: fadea430-8292-4914-8efa-9acf702d81c6
     path_handling: v0
@@ -2419,7 +2419,7 @@ services:
     request_buffering: true
     response_buffering: true
     strip_path: false
-  - hosts: null
+  - hosts: []
     https_redirect_status_code: 426
     id: fc8d83e4-60ff-40b6-b9a2-97a01075092f
     path_handling: v0
@@ -2512,7 +2512,7 @@ services:
   read_timeout: 300000
   retries: 5
   routes:
-  - hosts: null
+  - hosts: []
     https_redirect_status_code: 426
     id: 04e7c9d6-c716-471d-a9ad-2c6e91b1a7dd
     path_handling: v0

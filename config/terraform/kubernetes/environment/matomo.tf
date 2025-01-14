@@ -52,7 +52,7 @@ resource "aws_route53_record" "metabase" {
 }
 
 resource "aws_route53_record" "airbyte" {
-  count   = local.create_dns_records && var.enable_nodebb ? 1 : 0
+  count   = local.create_dns_records && var.enable_matomo ? 1 : 0
   zone_id = var.env_name == "prod" ? local.env_ndla_no_zone_id : aws_route53_zone.env-ndla-no[count.index].id
   name    = "airbyte"
   type    = "A"

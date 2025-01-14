@@ -73,6 +73,7 @@ resource "kubernetes_config_map" "ndla-frontend-config-map" {
     MYNDLA_LEARNINGPATH_ENABLED = "true"
     ENABLE_PRETTY_URLS          = "true"
     EXTERNAL_ARENA              = "true" // TODO: Temporary for user testing purposes
+    ARENA_DOMAIN                = data.terraform_remote_state.kubernetes.outputs.nodebb-url
   }
 }
 

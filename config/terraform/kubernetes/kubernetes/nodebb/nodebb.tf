@@ -11,7 +11,7 @@ locals {
 
 
   config_json = {
-    url          = replace("https://grupper.${var.env_name}.ndla.no", "prod.", "")
+    url          = replace("https://arena.${var.env_name}.ndla.no", "prod.", "")
     secret       = local.nodebb_secret
     database     = "postgres",
     port         = "4567",
