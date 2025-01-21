@@ -30,6 +30,9 @@ class DraftApiInternClient(InternApiClientBase):
             return cast(dict[Any, Any], c.json())
         return None
 
+    def import_article(self, article: dict[Any, Any]) -> Response:
+        return self.post("/intern/dump/article", data=article)
+
 
 class DraftApiClient(ApiClientBase):
     def __init__(self, env: str):

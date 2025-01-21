@@ -101,7 +101,7 @@ class TaxonomyApiClient(InternApiClientBase):
 
     def create_node_connection(self, connection: dict[Any, Any]) -> Response:
         return self.post(
-            f"{self.tax_path}/node-connections/",
+            f"{self.tax_path}/node-connections",
             data=connection,
             headers={"versionHash": self.versionHash},
         )
