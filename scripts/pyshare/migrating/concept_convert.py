@@ -1,11 +1,12 @@
 import argparse
 import csv
 from dataclasses import dataclass, asdict
+from datetime import datetime, timedelta
 from typing import List, Optional, Dict
 from uuid import uuid4
 
 from bs4 import BeautifulSoup
-from dacite import from_dict
+from dacite import from_dict, Config
 
 from ..command import Command
 from ..ApiClients.ConceptApiClient import ConceptInternClient
@@ -138,6 +139,12 @@ class ArticleDump:
     comments: List[str]
 
 @dataclass
+class Draft:
+    id: int
+    title: Title
+    status: Status
+
+@dataclass
 class NodePost:
     contentUri: Optional[str]
     language: str
@@ -147,6 +154,7 @@ class NodePost:
     visible: bool
 
 column_headers = [
+    "Forklaringsartikkel",
     "ForklaringsID",
     "Ansvarlig",
     "Nøkkelord",
@@ -155,11 +163,7 @@ column_headers = [
 ]
 
 
-def import_concepts(env: str, csv_file: str) -> None:
-    internal_concept_api = ConceptInternClient(env)
-    internal_draft_api = DraftApiInternClient(env)
-    draft_api = DraftApiClient(env)
-    taxonomy_api = TaxonomyApiClient(env)
+def import_concepts(self, env: str, csv_file: str) -> None:
     list_of_dicts = []
     with open(csv_file) as file:
         concepts = csv.DictReader(file)
@@ -172,130 +176,153 @@ def import_concepts(env: str, csv_file: str) -> None:
             return
 
         concept_id = row["ForklaringsID"]
-        if concept_id is not None:
-            json = internal_concept_api.get_concept_dump(int(row["ForklaringsID"])).json()
+        name = ""
+        if concept_id is not None and concept_id != "":
+            json = self.internal_concept_api.get_concept_dump(int(concept_id)).json()
             concept = from_dict(data_class=ConceptDump, data=json)
+            status = concept.status.current
+            inserted_draft = create_draft_from_concept(self, concept, row)
+            name=inserted_draft.title[0].title,
+        else:
+            json = create_draft_from_row(self, row)
+            print(json)
+            inserted_draft = from_dict(data_class=Draft, data=json, config=Config(strict=False))
+            status = inserted_draft.status.current
+            name = inserted_draft.title.title,
 
-            # Capitalize titles
-            for title in concept.title:
-                title.title = title.title.capitalize()
+        # create node
+        resource = NodePost(
+            contentUri= f"urn:article:{inserted_draft.id}",
+            language="nb",
+            name=str(name),
+            nodeType="RESOURCE",
+            context=False,
+            visible=True
+        )
+        res = self.taxonomy_api.create_node(asdict(resource))
+        if res.status_code != 204:
+            print(f"Creation failed with '{res.text}'...")
+        location = res.headers.get("Location") or ""
+        nodeId = location.replace("/v1/nodes/", "")
 
-            introductions = []
-            metaDescriptions = []
+        print(f"Created node with id {nodeId}")
 
-            for content in concept.content:
-                soup = BeautifulSoup(content.content, features="html.parser")
-                metaDescriptions.append(Content(content=content.content, language=content.language))
-                if len(soup.get_text()) < 300:
-                    introductions.append(
-                        Introduction(
-                            introduction=content.content,
-                            language=content.language
-                        )
-                    )
-                else:
-                    if soup.body is not None:
-                        firstP = str(soup.body.find('p')) or ""
-                        introductions.append(
-                            Introduction(
-                                introduction=firstP,
-                                language=content.language
-                            )
-                        )
-                for el in concept.visualElement:
-                    if el.language == content.language:
-                        content.content = f"<section>{el.visualElement}<p>{content.content}</p></section>"
+        # connect resource types
+        self.taxonomy_api.connect_resource_resourcetype({
+            "resourceId": nodeId,
+            "resourceTypeId": "urn:resourcetype:concept",
+        })
+        self.taxonomy_api.connect_resource_resourcetype({
+            "resourceId": nodeId,
+            "resourceTypeId": "urn:resourcetype:conceptArticle",
+        })
 
-            # Add tags
-            for tag in concept.tags:
-                tag.tags = tag.tags + row["Nøkkelord"].split(";")
-
-            new_article = ArticleDump(
-                id=None,
-                title=concept.title,
-                introduction=introductions,
-                content=concept.content,
-                copyright=concept.copyright,
-                created=concept.created,
-                updated=concept.updated,
-                updatedBy=concept.updatedBy[0],
-                metaImage=concept.metaImage,
-                metaDescription=metaDescriptions,
-                tags=concept.tags,
-                status=Status(current="IN_PROGRESS", other=list()),
-                published=concept.updated,
-                visualElement=[],
-                responsible=concept.responsible,
-                grepCodes=row["Kompetansemål"].split(";"),
-                articleType="standard",
-                priority="unspecified",
-                availability="everyone",
-                started=False,
-                disclaimer={},
-                requiredLibraries=list(),
-                notes=list(),
-                previousVersionsNotes=list(),
-                editorLabels=list(),
-                conceptIds=list(),
-                relatedContent=list(),
-                revisionMeta=[RevisionMeta(id = str(uuid4()), revisionDate = concept.updated, note = "Standard revision", status = "needs-revision")],
-                comments=list()
-            )
-
-            res = internal_draft_api.import_article(asdict(new_article))
-            if res.status_code != 200:
-                print(f"Creation failed with '{res.text}'...")
-
-            print(res.json())
-
-            inserted_draft = from_dict(data_class=ArticleDump, data=res.json())
-            if not inserted_draft.id:
-                print("Getting id failed...")
-                return
-
-            # create node
-            resource = NodePost(
-                contentUri= f"urn:article:{inserted_draft.id}",
-                language="nb",
-                name=inserted_draft.title[0].title,
-                nodeType="RESOURCE",
-                context=False,
-                visible=True
-            )
-            res = taxonomy_api.create_node(asdict(resource))
-            if res.status_code != 204:
-                print(f"Creation failed with '{res.text}'...")
-            location = res.headers.get("Location") or ""
-            nodeId = location.replace("/v1/nodes/", "")
-
-            print(f"Created node with id {nodeId}")
-
-            # connect resource types
-            taxonomy_api.connect_resource_resourcetype({
-                "resourceId": nodeId,
-                "resourceTypeId": "urn:resourcetype:concept",
+        # Connect to parents
+        for topic in row["Emner"].split(";"):
+            print(topic)
+            res = self.taxonomy_api.create_node_connection({
+                "childId": nodeId,
+                "parentId": topic,
             })
-            taxonomy_api.connect_resource_resourcetype({
-                "resourceId": nodeId,
-                "resourceTypeId": "urn:resourcetype:conceptArticle",
-            })
+            print(res.status_code)
 
-            # Connect to parents
-            for topic in row["Emner"].split(";"):
-                print(topic)
-                res = taxonomy_api.create_node_connection({
-                    "childId": nodeId,
-                    "parentId": topic,
-                })
-                print(res.status_code)
-
-            # Publish article if status is published
-            if concept.status.current == "PUBLISHED":
-                res = draft_api.publish_article(inserted_draft.id)
-
+        # Publish article if concept status is published
+        if status == "PUBLISHED":
+            res = self.draft_api.publish_article(inserted_draft.id)
 
         milestone_message(f"Created article from concept {concept_id}")
 
+def create_draft_from_row(self, row: dict) -> ArticleDump:
+    # return new article
+    today = datetime.now()
+    inFiveYears = today + timedelta(days=365 * 5)
+    new_article = {
+        "language": "nb",
+        "title": row["Forklaringsartikkel"].capitalize(),
+        "introduction": row["Forklaringsartikkel"],
+        "content": row["Forklaringsartikkel"],
+        "metaDescription": row["Forklaringsartikkel"],
+        "tags": row["Nøkkelord"].split(";"),
+        "grepCodes": row["Kompetansemål"].split(";"),
+        "articleType": "standard",
+        "priority": "unspecified",
+        "availability": "everyone",
+        "responsibleId": "TQ4PTLdcsPWRhfNxGVfRAlt9",
+        "revisionMeta": [{"new": "true", "revisionDate": inFiveYears.isoformat(timespec='seconds'), "note": "Standard revision", "status": "needs-revision"}]
+    }
+    res = self.draft_api.create_article(new_article)
+    return res.json()
+
+def create_draft_from_concept(self, concept: ConceptDump, row: dict) -> ArticleDump:
+    # Capitalize titles
+    for title in concept.title:
+        title.title = title.title.capitalize()
+
+    introductions = []
+    metaDescriptions = []
+
+    for content in concept.content:
+        soup = BeautifulSoup(content.content, features="html.parser")
+        metaDescriptions.append(Content(content=content.content, language=content.language))
+        if len(soup.get_text()) < 300:
+            introductions.append(
+                Introduction(
+                    introduction=content.content,
+                    language=content.language
+                )
+            )
+        else:
+            if soup.body is not None:
+                firstP = str(soup.body.find('p')) or ""
+                introductions.append(
+                    Introduction(
+                        introduction=firstP,
+                        language=content.language
+                    )
+                )
+        for el in concept.visualElement:
+            if el.language == content.language:
+                content.content = f"<section>{el.visualElement}<p>{content.content}</p></section>"
+
+    # Add tags
+    for tag in concept.tags:
+        tag.tags = tag.tags + row["Nøkkelord"].split(";")
+
+    new_article = ArticleDump(
+        id=None,
+        title=concept.title,
+        introduction=introductions,
+        content=concept.content,
+        copyright=concept.copyright,
+        created=concept.created,
+        updated=concept.updated,
+        updatedBy=concept.updatedBy[0],
+        metaImage=concept.metaImage,
+        metaDescription=metaDescriptions,
+        tags=concept.tags,
+        status=Status(current="IN_PROGRESS", other=list()),
+        published=concept.updated,
+        visualElement=[],
+        responsible=concept.responsible,
+        grepCodes=row["Kompetansemål"].split(";"),
+        articleType="standard",
+        priority="unspecified",
+        availability="everyone",
+        started=False,
+        disclaimer={},
+        requiredLibraries=list(),
+        notes=list(),
+        previousVersionsNotes=list(),
+        editorLabels=list(),
+        conceptIds=list(),
+        relatedContent=list(),
+        revisionMeta=[RevisionMeta(id = str(uuid4()), revisionDate = concept.updated, note = "Standard revision", status = "needs-revision")],
+        comments=list()
+    )
+
+    res = self.internal_draft_api.import_article(asdict(new_article))
+    inserted_draft = from_dict(data_class=ArticleDump, data=res.json())
+    return inserted_draft
 
 
 class ConceptConvert(Command):
@@ -303,11 +330,15 @@ class ConceptConvert(Command):
         super().__init__(args)
         self.env: str = self.args.environment
         self.dry_run: bool = self.args.dry_run
+        self.internal_concept_api = ConceptInternClient(self.env)
+        self.internal_draft_api = DraftApiInternClient(self.env)
+        self.draft_api = DraftApiClient(self.env)
+        self.taxonomy_api = TaxonomyApiClient(self.env)
 
     def start(self) -> None:
         csv_file = self.args.file
 
-        import_concepts(self.env, csv_file)
+        import_concepts(self, self.env, csv_file)
 
     @staticmethod
     def help() -> str:
