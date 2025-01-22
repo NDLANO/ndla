@@ -6,7 +6,7 @@ from typing import List, Optional
 from uuid import uuid4
 
 from bs4 import BeautifulSoup
-from dacite import from_dict, Config
+from dacite import from_dict, Config, exceptions
 
 from ..command import Command
 from ..ApiClients.ConceptApiClient import ConceptInternClient
@@ -44,7 +44,7 @@ class Content:
 
 @dataclass
 class Copyright:
-    license: str
+    license: Optional[str]
     origin: Optional[str]
     creators: List[Author]
     processors: List[Author]
@@ -79,7 +79,7 @@ class VisualElement:
 
 @dataclass
 class Responsible:
-    resplonsibleId: str
+    responsibleId: str
     lastUpdated: str
 
 
@@ -209,15 +209,21 @@ class ConceptConvert(Command):
             concept_id = row["ForklaringsID"]
             name = ""
             draftId = None
-            if concept_id is not None and concept_id != "":
+            status = ""
+            if concept_id is not None and concept_id != "" and concept_id != "#N/A":
                 json = self.internal_concept_api.get_concept_dump(
                     int(concept_id)
                 ).json()
-                concept = from_dict(data_class=ConceptDump, data=json)
-                status = concept.status.current
-                concept_draft = self.create_draft_from_concept(concept, row)
-                draftId = concept_draft.id
-                name = concept_draft.title[0].title
+                try:
+                    concept = from_dict(data_class=ConceptDump, data=json)
+                    status = concept.status.current
+                    concept_draft = self.create_draft_from_concept(concept, row)
+                    draftId = concept_draft.id
+                    name = concept_draft.title[0].title
+                except exceptions.MissingValueError as error:
+                    fail_with_message(
+                        f"Failed to create draft from concept. {concept_id} {error}"
+                    )
             else:
                 new_draft = self.create_draft_from_row(row)
                 draftId = new_draft.id
@@ -296,6 +302,12 @@ class ConceptConvert(Command):
                     "status": "needs-revision",
                 }
             ],
+            "copyright": {
+                "creators": [{"type": "writer", "name": "Haldor Hove"}],
+                "processors": [],
+                "rightsholders": [],
+                "processed": False,
+            },
         }
         res = self.draft_api.create_article(new_article)
         return from_dict(data_class=Draft, data=res.json(), config=Config(strict=False))
@@ -335,8 +347,12 @@ class ConceptConvert(Command):
 
         # Add tags
         for tag in concept.tags:
+            for tags in tag.tags:
+                if ":" in tags:
+                    tag.tags.remove(tags)
+                    tag.tags = list(set(tag.tags + tags.split(":")))
+                    tag.tags = [tags for tags in tag.tags if tags.strip()]
             tag.tags = tag.tags + row["Nøkkelord"].split(";")
-
         inFiveYears = datetime.now() + timedelta(days=365 * 5)
         new_article = ArticleDump(
             id=None,
