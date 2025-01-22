@@ -18,7 +18,7 @@ class ConceptInternClient(InternApiClientBase):
         return self.post("/intern/import/listing", params={"forceUpdate": force})
 
     def get_concept_dump(self, concept_id: int) -> Response:
-        return self.get(f"/intern/dump/draft-concept/{concept_id}" )
+        return self.get(f"/intern/dump/draft-concept/{concept_id}")
 
 
 class ConceptApiClient(ApiClientBase):
