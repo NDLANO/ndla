@@ -274,8 +274,6 @@ class ConceptConvert(Command):
             # Publish article if concept status is published
             if status == "PUBLISHED":
                 res = self.draft_api.publish_article(draftId)
-            else:
-                self.draft_api.update_article_status(draftId, "IN_PROGRESS")
 
             milestone_message("Created article from concept")
 
@@ -332,19 +330,15 @@ class ConceptConvert(Command):
                 content.content = f"<p>{content.content}</p>"
 
             soup = BeautifulSoup(content.content, features="html.parser")
-            paragraphs = soup.find_all("p")
-            firstP = paragraphs[0]
-            metaDescriptions.append(
-                Content(content=firstP.get_text(), language=content.language)
-            )
-            introductions.append(
-                Introduction(
-                    introduction=str(firstP.contents[0]), language=content.language
+            if(len(soup.get_text()) <= 155):
+                metaDescriptions.append(
+                    Content(content=soup.get_text(), language=content.language)
                 )
-            )
+            else:
+                metaDescriptions.append(
+                    Content(content=soup.get_text()[0:152] + "...", language=content.language)
+                )
 
-            firstP.extract()
-            content.content = str(soup)
             for el in concept.visualElement:
                 if el.language == content.language:
                     content.content = (
@@ -353,7 +347,7 @@ class ConceptConvert(Command):
 
         # Add tags
         for tag in concept.tags:
-            tag.tags = tag.tags + row["Nøkkelord"].split(":") + ["forklaring", "begrep"]
+            tag.tags = tag.tags + row["Nøkkelord"].split(":")
             # split old list of tags
             for tags in tag.tags:
                 if ":" in tags:
