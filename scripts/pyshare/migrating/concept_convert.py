@@ -84,7 +84,7 @@ class Responsible:
 
 
 @dataclass
-class EditorNotes:
+class EditorNote:
     note: str
     user: str
     status: Status
@@ -116,7 +116,7 @@ class ConceptDump:
     visualElement: List[VisualElement]
     responsible: Optional[Responsible]
     conceptType: str
-    editorNotes: List[EditorNotes]
+    editorNotes: List[EditorNote]
 
 
 @dataclass
@@ -142,7 +142,7 @@ class ArticleDump:
     priority: str
     started: bool
     disclaimer: dict[str, str]
-    notes: List[str]
+    notes: List[EditorNote]
     requiredLibraries: List[str]
     previousVersionsNotes: List[str]
     editorLabels: List[str]
@@ -323,22 +323,31 @@ class ConceptConvert(Command):
         metaDescriptions = []
 
         for content in concept.content:
+            # make sure we have some kind of paragraphs
+            if "\n" in content.content:
+                parts = content.content.split("\n")
+                content.content = "".join(f"<p>{part.strip()}</p>" for part in parts)
+            if "<p>" not in content.content:
+                content.content = f"<p>{content.content}</p>"
+
             soup = BeautifulSoup(content.content, features="html.parser")
+            paragraphs = soup.find_all("p")
+            firstP = paragraphs[0]
+            firstP.extract()
             metaDescriptions.append(
-                Content(content=content.content, language=content.language)
+                Content(content=firstP.get_text(), language=content.language)
             )
-            if len(soup.get_text()) < 300:
+            if len(content.content) < 300:
                 introductions.append(
                     Introduction(
                         introduction=content.content, language=content.language
                     )
                 )
             else:
-                if soup.body is not None:
-                    firstP = str(soup.body.find("p")) or ""
-                    introductions.append(
-                        Introduction(introduction=firstP, language=content.language)
-                    )
+                introductions.append(
+                    Introduction(introduction=str(firstP), language=content.language)
+                )
+            content.content = str(soup)
             for el in concept.visualElement:
                 if el.language == content.language:
                     content.content = (
@@ -347,12 +356,15 @@ class ConceptConvert(Command):
 
         # Add tags
         for tag in concept.tags:
+            tag.tags = tag.tags + row["Nøkkelord"].split(":")
+            # split old list of tags
             for tags in tag.tags:
                 if ":" in tags:
                     tag.tags.remove(tags)
                     tag.tags = list(set(tag.tags + tags.split(":")))
-                    tag.tags = [tags for tags in tag.tags if tags.strip()]
-            tag.tags = tag.tags + row["Nøkkelord"].split(";")
+            # remove empty tags
+            tag.tags = [tags for tags in tag.tags if len(tags) > 0]
+
         inFiveYears = datetime.now() + timedelta(days=365 * 5)
         new_article = ArticleDump(
             id=None,
@@ -377,7 +389,14 @@ class ConceptConvert(Command):
             started=False,
             disclaimer={},
             requiredLibraries=list(),
-            notes=list(),
+            notes=[
+                EditorNote(
+                    note=f"Imported from concept {concept.id}",
+                    user="System",
+                    status=Status(current="IN_PROGRESS", other=list()),
+                    timestamp=datetime.now().isoformat(timespec="seconds"),
+                )
+            ],
             previousVersionsNotes=list(),
             editorLabels=list(),
             conceptIds=list(),
