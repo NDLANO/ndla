@@ -326,6 +326,7 @@ class ConceptConvert(Command):
             # make sure we have some kind of paragraphs
             if "\n" in content.content:
                 parts = content.content.split("\n")
+                parts = [part for part in parts if len(part) > 0]
                 content.content = "".join(f"<p>{part.strip()}</p>" for part in parts)
             if "<p>" not in content.content:
                 content.content = f"<p>{content.content}</p>"
@@ -333,20 +334,16 @@ class ConceptConvert(Command):
             soup = BeautifulSoup(content.content, features="html.parser")
             paragraphs = soup.find_all("p")
             firstP = paragraphs[0]
-            firstP.extract()
             metaDescriptions.append(
                 Content(content=firstP.get_text(), language=content.language)
             )
-            if len(content.content) < 300:
-                introductions.append(
-                    Introduction(
-                        introduction=content.content, language=content.language
-                    )
+            introductions.append(
+                Introduction(
+                    introduction=str(firstP.contents[0]), language=content.language
                 )
-            else:
-                introductions.append(
-                    Introduction(introduction=str(firstP), language=content.language)
-                )
+            )
+
+            firstP.extract()
             content.content = str(soup)
             for el in concept.visualElement:
                 if el.language == content.language:
@@ -356,14 +353,14 @@ class ConceptConvert(Command):
 
         # Add tags
         for tag in concept.tags:
-            tag.tags = tag.tags + row["Nøkkelord"].split(":")
+            tag.tags = tag.tags + row["Nøkkelord"].split(":") + ["forklaring", "begrep"]
             # split old list of tags
             for tags in tag.tags:
                 if ":" in tags:
                     tag.tags.remove(tags)
                     tag.tags = list(set(tag.tags + tags.split(":")))
             # remove empty tags
-            tag.tags = [tags for tags in tag.tags if len(tags) > 0]
+            tag.tags = [tags for tags in tag.tags if tags != "" and tags != "\n"]
 
         inFiveYears = datetime.now() + timedelta(days=365 * 5)
         new_article = ArticleDump(
