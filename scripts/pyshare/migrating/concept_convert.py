@@ -2,7 +2,7 @@ import argparse
 import csv
 from dataclasses import dataclass, asdict
 from datetime import datetime, timedelta
-from typing import List, Optional
+from typing import List, Optional, Any
 from uuid import uuid4
 
 from bs4 import BeautifulSoup
@@ -141,7 +141,7 @@ class ArticleDump:
     articleType: str
     priority: str
     started: bool
-    disclaimer: dict[str, str]
+    disclaimer: Any
     notes: List[EditorNote]
     requiredLibraries: List[str]
     previousVersionsNotes: List[str]
