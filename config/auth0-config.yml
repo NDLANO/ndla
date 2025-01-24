@@ -1038,6 +1038,7 @@ personal_roles:
           - learningpath:write
           - taxonomy:write
         staging:
+          - articles:write
           - audio:write
           - concept:responsible
           - concept:write
@@ -1048,6 +1049,7 @@ personal_roles:
           - learningpath:write
           - taxonomy:write
         test:
+          - articles:write
           - audio:write
           - concept:responsible
           - concept:write
@@ -1413,6 +1415,7 @@ personal_roles:
       permissions:
         prod:
           - articles:read
+          - drafts:html
         staging:
           - articles:write
           - audio:admin
