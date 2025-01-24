@@ -330,13 +330,16 @@ class ConceptConvert(Command):
                 content.content = f"<p>{content.content}</p>"
 
             soup = BeautifulSoup(content.content, features="html.parser")
-            if(len(soup.get_text()) <= 155):
+            if len(soup.get_text()) <= 155:
                 metaDescriptions.append(
                     Content(content=soup.get_text(), language=content.language)
                 )
             else:
                 metaDescriptions.append(
-                    Content(content=soup.get_text()[0:152] + "...", language=content.language)
+                    Content(
+                        content=soup.get_text()[0:152] + "...",
+                        language=content.language,
+                    )
                 )
 
             for el in concept.visualElement:
