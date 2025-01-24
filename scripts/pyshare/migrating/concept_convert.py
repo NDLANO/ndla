@@ -349,10 +349,14 @@ class ConceptConvert(Command):
         for tag in concept.tags:
             tag.tags = tag.tags + row["Nøkkelord"].split(":")
             # split old list of tags
+            splitted = []
             for tags in tag.tags:
                 if ":" in tags:
-                    tag.tags.remove(tags)
-                    tag.tags = list(set(tag.tags + tags.split(":")))
+                    splitted = splitted + tags.split(":")
+                else:
+                    splitted = splitted + [tags]
+
+            tag.tags = list(set(splitted))
             # remove empty tags
             tag.tags = [tags for tags in tag.tags if tags != "" and tags != "\n"]
 
