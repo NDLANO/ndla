@@ -317,7 +317,6 @@ class ConceptConvert(Command):
         for title in concept.title:
             title.title = title.title[0].upper() + title.title[1:]
 
-        introductions = []
         metaDescriptions = []
 
         for content in concept.content:
@@ -352,7 +351,7 @@ class ConceptConvert(Command):
         for tag in concept.tags:
             tag.tags = tag.tags + row["Nøkkelord"].split(":")
             # split old list of tags
-            splitted = []
+            splitted: list[str] = []
             for tags in tag.tags:
                 if ":" in tags:
                     splitted = splitted + tags.split(":")
@@ -367,7 +366,7 @@ class ConceptConvert(Command):
         new_article = ArticleDump(
             id=None,
             title=concept.title,
-            introduction=introductions,
+            introduction=[],
             content=concept.content,
             copyright=concept.copyright,
             created=concept.created,
