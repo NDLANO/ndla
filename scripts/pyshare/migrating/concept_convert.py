@@ -282,7 +282,7 @@ class ConceptConvert(Command):
         inFiveYears = datetime.now() + timedelta(days=365 * 5)
         new_article = {
             "language": "nb",
-            "title": row["Forklaringsartikkel"].capitalize(),
+            "title": row["Forklaringsartikkel"],
             "introduction": row["Forklaringsartikkel"],
             "content": row["Forklaringsartikkel"],
             "metaDescription": row["Forklaringsartikkel"],
@@ -315,7 +315,7 @@ class ConceptConvert(Command):
     ) -> ArticleDump:
         # Capitalize titles
         for title in concept.title:
-            title.title = title.title.capitalize()
+            title.title = title.title[0].upper() + title.title[1:]
 
         introductions = []
         metaDescriptions = []
