@@ -169,6 +169,12 @@ class NodePost:
     visible: bool
 
 
+@dataclass
+class Node:
+    id: str
+    name: str
+
+
 column_headers = [
     "Forklaringsartikkel",
     "ForklaringsID",
@@ -188,6 +194,7 @@ class ConceptConvert(Command):
         self.internal_draft_api = DraftApiInternClient(self.env)
         self.draft_api = DraftApiClient(self.env)
         self.taxonomy_api = TaxonomyApiClient(self.env)
+        self.subjectDict: dict[str, Any] = {}
 
     def start(self) -> None:
         csv_file = self.args.file
@@ -296,7 +303,7 @@ class ConceptConvert(Command):
                 {
                     "new": "true",
                     "revisionDate": inFiveYears.isoformat(timespec="seconds"),
-                    "note": "Standard revision",
+                    "note": "Automatisk revisjonsdato satt av systemet.",
                     "status": "needs-revision",
                 }
             ],
@@ -324,7 +331,7 @@ class ConceptConvert(Command):
             if "\n" in content.content:
                 parts = content.content.split("\n")
                 parts = [part for part in parts if len(part) > 0]
-                content.content = "".join(f"<p>{part.strip()}</p>" for part in parts)
+                content.content = "".join(f"<p>{part.strip()} </p>" for part in parts)
             if "<p>" not in content.content:
                 content.content = f"<p>{content.content}</p>"
 
@@ -347,6 +354,14 @@ class ConceptConvert(Command):
                         f"<section>{el.visualElement}<p>{content.content}</p></section>"
                     )
 
+        # Fetch subjects
+        if len(concept.subjectIds) > 0:
+            for id in concept.subjectIds:
+                if id not in self.subjectDict:
+                    json = self.taxonomy_api.get_node(id).json()
+                    if json is not None:
+                        self.subjectDict[id] = from_dict(data_class=Node, data=json)
+
         # Add tags
         for tag in concept.tags:
             tag.tags = tag.tags + row["Nøkkelord"].split(":")
@@ -361,6 +376,9 @@ class ConceptConvert(Command):
             tag.tags = list(set(splitted))
             # remove empty tags
             tag.tags = [tags for tags in tag.tags if tags != "" and tags != "\n"]
+            # Add subjects as tag
+            for id in concept.subjectIds:
+                tag.tags = tag.tags + [self.subjectDict[id].name]
 
         inFiveYears = datetime.now() + timedelta(days=365 * 5)
         new_article = ArticleDump(
@@ -388,7 +406,7 @@ class ConceptConvert(Command):
             requiredLibraries=list(),
             notes=[
                 EditorNote(
-                    note=f"Imported from concept {concept.id}",
+                    note=f"Importert fra forklaring {concept.id}",
                     user="System",
                     status=Status(current="IN_PROGRESS", other=list()),
                     timestamp=datetime.now().isoformat(timespec="seconds"),
@@ -402,7 +420,7 @@ class ConceptConvert(Command):
                 RevisionMeta(
                     id=str(uuid4()),
                     revisionDate=inFiveYears.isoformat(timespec="seconds"),
-                    note="Standard revision",
+                    note="Automatisk revisjonsdato satt av systemet.",
                     status="needs-revision",
                 )
             ],
