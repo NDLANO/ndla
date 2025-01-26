@@ -22,6 +22,7 @@ from .migrating.image_sizes import MigrateImageSizes
 from .migrating.users import MigrateUsers
 from .migrating.app_metadata import MigrateAppMetadata
 from .migrating.glossimport import GlossImport
+from .migrating.concept_convert import ConceptConvert
 from typing import Type
 
 
@@ -47,6 +48,7 @@ class Migrate(Command):
         "users": MigrateUsers,
         "app_metadata": MigrateAppMetadata,
         "gloss": GlossImport,
+        "concept-convert": ConceptConvert,
     }
 
     def start(self) -> None:
@@ -58,7 +60,7 @@ class Migrate(Command):
     @staticmethod
     def add_args(parser: argparse.ArgumentParser) -> None:
         parser.description = "Script performing migration related tasks. From old aws environments to k8s environments."
-        parser.epilog = """Examples: 
+        parser.epilog = """Examples:
             $ {prog} lock test -c audio-api -c image-api # Will lock databases for audio-api and image-api in test environment.
             $ {prog} db test local -c audio-api -c image-api # Will migrate databases for audio-api and image-api from test to local.
             $ {prog} deployments test staging -c audio-api -c image-api # Deploy the versions deployed in test to the staging environment.
