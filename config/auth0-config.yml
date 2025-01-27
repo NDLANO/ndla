@@ -66,6 +66,7 @@ clients:
         - https://stier.staging.ndla.no/login/success
       test:
         - https://api.h5p-test.ndla.no/admin/login/callback
+        - https://hub.h5p-test.edlibdev.net/login/callback
         - http://localhost/
         - http://localhost/static/oauth2-redirect.html
         - http://localhost:3000/login/silent-callback
@@ -130,6 +131,7 @@ clients:
         - http://localhost:3000
         - https://*.ndla.sh
         - https://api.h5p-test.ndla.no
+        - https://hub.h5p-test.edlibdev.net/
         - https://api.test.ndla.no
         - https://ed.test.api.ndla.no
         - https://ed.test.ndla.no
@@ -192,6 +194,7 @@ clients:
         - http://localhost:30019/login
         - https://*.ndla.sh/
         - https://api.h5p-test.ndla.no/admin/logout/callback
+        - https://hub.h5p-test.edlibdev.net/
         - https://api.test.ndla.no
         - https://ed.test.api.ndla.no/
         - https://ed.test.api.ndla.no/login
