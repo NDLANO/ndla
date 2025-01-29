@@ -16,6 +16,7 @@ from .s3 import S3
 
 videotext_prefix = "videotekster"
 languages = {
+    "nb-NO": "Bokmål",
     "no-NO": "Bokmål",
     "nn-NO": "Nynorsk",
     "sma": "Sørsamisk",
