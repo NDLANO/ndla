@@ -4,7 +4,6 @@ locals {
     local.host_helpers.ndlafrontendfriendly,
     local.host_helpers.tld_new,
     local.host_helpers.ndlafrontend_new,
-    local.host_helpers.ndlafrontendfriendly_new,
   ])
 
   ndlafrontend_no_cache_config = <<EOF
