@@ -1,13 +1,11 @@
-#!/usr/bin/env python3
 import argparse
 
 from .command import Command
-from .concepts.migrate import MigrateConcepts
 from .concepts.unpublish import UnpublishConcepts
 
 
 class Concepts(Command):
-    available_commands = {"migrate": MigrateConcepts, "unpublish": UnpublishConcepts}
+    available_commands = {"unpublish": UnpublishConcepts}
 
     def start(self) -> None:
         chosen_command = self.available_commands.get(self.args.subcommand, None)
@@ -19,7 +17,7 @@ class Concepts(Command):
     def add_args(parser: argparse.ArgumentParser) -> None:
         parser.description = "Script performing concept related tasks."
         parser.epilog = """Examples:
-    $ {prog} migrate test -f # Forcefully call migrate concepts endpoint
+        $ {prog} unpublish test -f filename # unpublishes concepts with ids in filename
             """.format(prog=parser.prog)
         parser.formatter_class = argparse.RawTextHelpFormatter
 
@@ -33,4 +31,4 @@ class Concepts(Command):
 
     @staticmethod
     def help() -> str:
-        return "Migrate concepts command"
+        return "Concepts command"

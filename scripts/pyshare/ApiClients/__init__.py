@@ -5,8 +5,7 @@ Inneholder klienter for apier
 from .ArticleApiClient import ArticleApiClient, ArticleApiInternClient
 from .TaxonomyClient import TaxonomyApiClient
 from .LearningpathInternApiClient import LearningpathInternApiClient
-from .ImageApiClient import ImageApiClient
-from .ImageApiInternClient import ImageApiInternClient
+from .ImageApiClient import ImageApiClient, ImageApiInternClient
 from .AudioApiInternClient import AudioApiInternClient
 from .DraftApiClient import DraftApiInternClient
 from .FrontpageInternApiClient import FrontpageInternApiClient

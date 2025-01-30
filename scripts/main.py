@@ -10,6 +10,7 @@ from pyshare.aws import Aws
 from pyshare.benchmark import Benchmark
 from pyshare.index.index import Index
 from pyshare.command import Command
+from pyshare.concept import Concepts
 from pyshare.deploy import Deploy
 from pyshare.diff import Diff
 from pyshare.env import Env
@@ -17,7 +18,6 @@ from pyshare.forward import Forward
 from pyshare.link import Link
 from pyshare.melody import Melody
 from pyshare.migrate import Migrate
-from pyshare.migrate_concepts import Concepts
 from pyshare.disable_brightcove import DisableBrightcove
 from pyshare.populate_brightcove import PopulateBrightcove
 from pyshare.publishArticlesFromFile import PublishArticlesFromFile

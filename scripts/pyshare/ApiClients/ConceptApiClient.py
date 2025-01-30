@@ -11,12 +11,6 @@ class ConceptInternClient(InternApiClientBase):
     def __init__(self, env: str):
         InternApiClientBase.__init__(self, env, "concept-api", 80, 30018)
 
-    def do_concept_import(self, force: bool = False) -> Response:
-        return self.post("/intern/import/concept", params={"forceUpdate": force})
-
-    def do_listing_import(self, force: bool = False) -> Response:
-        return self.post("/intern/import/listing", params={"forceUpdate": force})
-
     def get_concept_dump(self, concept_id: int) -> Response:
         return self.get(f"/intern/dump/draft-concept/{concept_id}")
 

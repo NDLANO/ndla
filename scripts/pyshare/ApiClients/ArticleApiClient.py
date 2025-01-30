@@ -31,14 +31,6 @@ class ArticleApiInternClient(InternApiClientBase):
     def __init__(self, env: str):
         InternApiClientBase.__init__(self, env, "article-api", 80, 30002)
 
-    def get_embed_urls_by_subject(
-        self, external_subject_id: str
-    ) -> dict[Any, Any] | None:
-        c = self.get("/intern/embedurls/{}".format(external_subject_id))
-        if c.status_code == 200:
-            return cast(dict[Any, Any], c.json())
-        return None
-
     def get_article_dumps(self, page_no: int, page_size: int) -> dict[Any, Any] | None:
         c = self.get("/intern/dump/article", {"page": page_no, "page-size": page_size})
         if c.status_code == 200:
