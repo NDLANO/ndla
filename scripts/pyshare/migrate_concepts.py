@@ -3,10 +3,11 @@ import argparse
 
 from .command import Command
 from .concepts.migrate import MigrateConcepts
+from .concepts.unpublish import UnpublishConcepts
 
 
 class Concepts(Command):
-    available_commands = {"migrate": MigrateConcepts}
+    available_commands = {"migrate": MigrateConcepts, "unpublish": UnpublishConcepts}
 
     def start(self) -> None:
         chosen_command = self.available_commands.get(self.args.subcommand, None)
