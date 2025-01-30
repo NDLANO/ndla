@@ -22,25 +22,23 @@ class UnpublishConcepts(Command):
                         embedResource="concept", embedId=concept_id
                     ).json()
                     if result.get("totalCount") == 0:
-                        print(f"{concept_id}: Unpublishing concept")
+                        print(f"{concept_id}: Deleting concept")
                         try:
                             cli.update_status(int(concept_id), "UNPUBLISHED")
                             cli.update_status(int(concept_id), "ARCHIVED")
                         except Exception as e:
-                            print(f"Failed to unpublish concept with id {concept_id}")
+                            print(f"Failed to delete concept with id {concept_id}")
                             print(e)
                     else:
-                        print(
-                            f"{concept_id}: Concept is in use and cannot be unpublished"
-                        )
+                        print(f"{concept_id}: Concept is in use and cannot be deleted")
         else:
             print("No file provided")
 
     @staticmethod
     def add_args(parser: ArgumentParser) -> None:
-        parser.add_argument("environment", help="Environment to unpublish concepts in.")
+        parser.add_argument("environment", help="Environment to delete concepts in.")
         parser.add_argument(
             "--file",
             "-f",
-            help="File containing ids to unpublish if not in use.",
+            help="File containing ids to delete if not in use.",
         )
