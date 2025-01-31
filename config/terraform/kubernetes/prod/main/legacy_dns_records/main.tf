@@ -128,10 +128,10 @@ resource "aws_route53_record" "h5p-test-ndla-no-NS" {
   type    = "NS"
   ttl     = "300"
   records = [
-    "ns-785.awsdns-34.net",
-    "ns-1441.awsdns-52.org",
-    "ns-139.awsdns-17.com",
-    "ns-1812.awsdns-34.co.uk"
+    "ns-1203.awsdns-22.org",
+    "ns-1831.awsdns-36.co.uk",
+    "ns-42.awsdns-05.com",
+    "ns-631.awsdns-14.net"
   ]
 }
 
