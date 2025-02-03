@@ -78,11 +78,14 @@ jobs:
       - uses: actions/setup-python@v4
         if: env.PR_EXIST == '0' && env.CURRENT_TAG != env.LATEST_TAG
         with:
-          python-version: '3.11'
+          python-version: ${{ vars.PYTHON_VERSION }}
       - uses: abatilo/actions-poetry@v2
         if: env.PR_EXIST == '0' && env.CURRENT_TAG != env.LATEST_TAG
         with:
-          poetry-version: "1.6.1"
+          poetry-version: ${{ vars.POETRY_VERSION }}
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ vars.TERRAFORM_VERSION }}
       - name: Setup ~/bin directory
         if: env.PR_EXIST == '0' && env.CURRENT_TAG != env.LATEST_TAG
         run: |
@@ -90,14 +93,16 @@ jobs:
           echo "/home/runner/bin" >> $GITHUB_PATH
       - name: Login to ECR repo
         if: env.PR_EXIST == '0' && env.CURRENT_TAG != env.LATEST_TAG
-        run: RES=$(aws sts assume-role --role-arn $CI_RELEASE_ROLE --role-session-name
+        run:
+          RES=$(aws sts assume-role --role-arn $CI_RELEASE_ROLE --role-session-name
           github-actions-ecr-login) AWS_ACCESS_KEY_ID=$(echo $RES | jq -r .Credentials.AccessKeyId)
           AWS_SECRET_ACCESS_KEY=$(echo $RES | jq -r .Credentials.SecretAccessKey) AWS_SESSION_TOKEN=$(echo
           $RES | jq -r .Credentials.SessionToken) aws ecr get-login-password --region
           eu-central-1 | docker login --username AWS --password-stdin $NDLA_AWS_ECR_REPO
       - name: Login to dockerhub
         if: env.PR_EXIST == '0' && env.CURRENT_TAG != env.LATEST_TAG
-        run: echo $DOCKER_HUB_PASSWORD | docker login --username $DOCKER_HUB_USERNAME
+        run:
+          echo $DOCKER_HUB_PASSWORD | docker login --username $DOCKER_HUB_USERNAME
           --password-stdin
       - name: Cache pip
         if: env.PR_EXIST == '0' && env.CURRENT_TAG != env.LATEST_TAG

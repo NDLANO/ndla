@@ -1,4 +1,4 @@
-name: 'Release: NodeBB'
+name: "Release: NodeBB"
 on:
   workflow_dispatch:
     inputs: {}
@@ -27,22 +27,27 @@ jobs:
           path: ndla/${{ github.event.repository.name }}
       - uses: actions/setup-python@v4
         with:
-          python-version: '3.11'
+          python-version: ${{ vars.PYTHON_VERSION }}
       - uses: abatilo/actions-poetry@v2
         with:
-          poetry-version: "1.6.1"
+          poetry-version: ${{ vars.POETRY_VERSION }}
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ vars.TERRAFORM_VERSION }}
       - name: Setup ~/bin directory
         run: |
           mkdir -p /home/runner/bin
           echo "/home/runner/bin" >> $GITHUB_PATH
       - name: Login to ECR repo
-        run: RES=$(aws sts assume-role --role-arn $CI_RELEASE_ROLE --role-session-name
+        run:
+          RES=$(aws sts assume-role --role-arn $CI_RELEASE_ROLE --role-session-name
           github-actions-ecr-login) AWS_ACCESS_KEY_ID=$(echo $RES | jq -r .Credentials.AccessKeyId)
           AWS_SECRET_ACCESS_KEY=$(echo $RES | jq -r .Credentials.SecretAccessKey) AWS_SESSION_TOKEN=$(echo
           $RES | jq -r .Credentials.SessionToken) aws ecr get-login-password --region
           eu-central-1 | docker login --username AWS --password-stdin $NDLA_AWS_ECR_REPO
       - name: Login to dockerhub
-        run: echo $DOCKER_HUB_PASSWORD | docker login --username $DOCKER_HUB_USERNAME
+        run:
+          echo $DOCKER_HUB_PASSWORD | docker login --username $DOCKER_HUB_USERNAME
           --password-stdin
       - name: Cache pip
         uses: actions/cache@v3
@@ -61,7 +66,7 @@ jobs:
           # Install the deps!
           poetry --directory $NDLA_DEPLOY install
       - name: Download blackbox
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
         with:
           repository: StackExchange/blackbox
           path: blackbox
