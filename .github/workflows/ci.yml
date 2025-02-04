@@ -1,7 +1,7 @@
 name: CI
 on:
   workflow_dispatch:
-    inputs: { }
+    inputs: {}
   pull_request:
   push:
 env:
@@ -15,11 +15,11 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v4
         with:
-          python-version: "3.11"
+          python-version: ${{ vars.PYTHON_VERSION }}
       - name: Run image
         uses: abatilo/actions-poetry@v2
         with:
-          poetry-version: "1.7.1"
+          poetry-version: ${{ vars.POETRY_VERSION }}
       - name: Install dependencies
         run: poetry install
       - name: Check formatting
