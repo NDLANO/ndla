@@ -6,10 +6,10 @@ from .ApiClientBase import InternApiClientBase
 
 
 class TaxonomyApiClient(InternApiClientBase):
-    def __init__(self, env: str):
+    def __init__(self, env: str, versionHash: Any = "default"):
         super().__init__(env, "taxonomy-api", dest_port=5000, local_port=5000)
         self.tax_path = "/v1"
-        self.versionHash = "default"
+        self.versionHash = versionHash
 
     def get_node(self, urn: str) -> Response:
         return self.get(
