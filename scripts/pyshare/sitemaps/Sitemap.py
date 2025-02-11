@@ -43,7 +43,7 @@ class Sitemap:
     def __init__(self, environment: str, dry_run: bool, s3client: S3):
         url_environment = environment.replace("_", "-")
         self.s3 = s3client
-        self.__taxonomy = TaxonomyApiClient(url_environment)
+        self.__taxonomy = TaxonomyApiClient(url_environment, None)
         self.__article_api = ArticleApiClient(url_environment)
         self.__learningpath_api = LearningpathInternApiClient(url_environment)
         self.__dry_run = dry_run
