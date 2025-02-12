@@ -97,14 +97,6 @@ additionalOutputs: |
 
   [OUTPUT]
       Name cloudwatch_logs
-      Match kube.var.log.containers.article-converter**
-      region eu-west-1
-      log_group_name ${NDLA_ENVIRONMENT}-article-converter
-      log_stream_prefix fluentbit-
-      auto_create_group true
-
-  [OUTPUT]
-      Name cloudwatch_logs
       Match kube.var.log.containers.cronjob-sitemap**
       region eu-west-1
       log_group_name ${NDLA_ENVIRONMENT}-cronjob-sitemap
@@ -197,7 +189,7 @@ additionalOutputs: |
       region eu-west-1
       log_group_name ${NDLA_ENVIRONMENT}-myndla-api
       log_stream_prefix fluentbit-
-      auto_create_group true 
+      auto_create_group true
 
   [OUTPUT]
       Name cloudwatch_logs
@@ -205,8 +197,8 @@ additionalOutputs: |
       region eu-west-1
       log_group_name ${NDLA_ENVIRONMENT}-nodebb
       log_stream_prefix fluentbit-
-      auto_create_group true 
-  
+      auto_create_group true
+
   [OUTPUT]
       Name cloudwatch_logs
       Match kube.var.log.containers.eck-**
@@ -214,7 +206,7 @@ additionalOutputs: |
       log_group_name ${NDLA_ENVIRONMENT}-elasticsearch
       log_stream_prefix fluentbit-
       auto_create_group true
-  
+
   [OUTPUT]
       Name cloudwatch_logs
       Match_Regex ^(?!.*(concept\-api|taxonomy\-api|proxy\-proxy|oembed\-proxy|audio\-api|api\-documentation|ndla\-cert-manager|ndla\-ingress|api\-gateway|editorial\-frontend|listing\-frontend|learningpath\-api|frontpage\-api|cronjob\-sitemap|article\-converter|ndla\-frontend|search\-api|honest\-quokka\-chartmuseum|image\-api|graphql\-api|draft\-api|listing\-frontend|learningpath\-frontend|article\-api|myndla\-api|nodebb)).*
