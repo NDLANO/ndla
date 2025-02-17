@@ -52,7 +52,6 @@ config/terraform/environment/.terraform
 /scripts/pyshare/Kong/environment_secrets.yml
 /config/secrets/kubernetes_secrets/api-documentation-secrets.yaml
 /config/secrets/kubernetes_secrets/article-api-secrets.yaml
-/config/secrets/kubernetes_secrets/article-converter-secrets.yaml
 /config/secrets/kubernetes_secrets/audio-api-secrets.yaml
 /config/secrets/kubernetes_secrets/bookstack-token-secret.yaml
 /config/secrets/kubernetes_secrets/cronjob-index-search-api-secrets.yaml
