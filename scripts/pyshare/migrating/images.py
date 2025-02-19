@@ -4,7 +4,7 @@ from typing import cast, Any
 
 from .migrate_base import MigrateContentBase, get_extension
 from ..ApiClients.ApiClientBase import InternApiClientBase
-from ..ApiClients.ImageApiInternClient import ImageApiInternClient
+from ..ApiClients.ImageApiClient import ImageApiInternClient
 from ..ndla_utils import error_message
 from ..s3 import S3
 
