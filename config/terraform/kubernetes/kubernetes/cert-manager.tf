@@ -124,8 +124,6 @@ locals {
     editorialfrontendfriendly    = replace("ed.${var.env_name}.api.ndla.no", "prod.", "")
     learningpathfrontendfriendly = replace("stier.${var.env_name}.api.ndla.no", "prod.", "")
     learningpathfrontend         = replace("learningpath-frontend.${var.env_name}.api.ndla.no", "prod.", "")
-    listingfrontend              = replace("listing-frontend.${var.env_name}.api.ndla.no", "prod.", "")
-    listingfrontendfriendly      = replace("liste.${var.env_name}.api.ndla.no", "prod.", "")
     chartrepo                    = replace("charts.${var.env_name}.api.ndla.no", "prod.", "")
 
     tld_new                          = replace("${var.env_name}.ndla.no", "prod.", "")
@@ -137,8 +135,6 @@ locals {
     editorialfrontendfriendly_new    = replace("ed.${var.env_name}.ndla.no", "prod.", "")
     learningpathfrontendfriendly_new = replace("stier.${var.env_name}.ndla.no", "prod.", "")
     learningpathfrontend_new         = replace("learningpath-frontend.${var.env_name}.ndla.no", "prod.", "")
-    listingfrontend_new              = replace("listing-frontend.${var.env_name}.ndla.no", "prod.", "")
-    listingfrontendfriendly_new      = replace("liste.${var.env_name}.ndla.no", "prod.", "")
     chartrepo_new                    = replace("charts.${var.env_name}.ndla.no", "prod.", "")
     bookstack_kvalitet               = replace("kvalitet.${var.env_name}.ndla.no", "prod.", "")
     matomo_domain                    = replace("tall.${var.env_name}.ndla.no", "prod.", "")
@@ -156,8 +152,6 @@ locals {
     local.host_helpers.editorialfrontendfriendly,
     local.host_helpers.learningpathfrontend,
     local.host_helpers.learningpathfrontendfriendly,
-    local.host_helpers.listingfrontend,
-    local.host_helpers.listingfrontendfriendly,
     local.host_helpers.tld_new,
     local.host_helpers.grafana,
     local.host_helpers.api_gateway_new,
@@ -167,8 +161,6 @@ locals {
     local.host_helpers.editorialfrontendfriendly_new,
     local.host_helpers.learningpathfrontend_new,
     local.host_helpers.learningpathfrontendfriendly_new,
-    local.host_helpers.listingfrontend_new,
-    local.host_helpers.listingfrontendfriendly_new,
     local.host_helpers.bookstack_kvalitet,
     local.host_helpers.grupper,
     local.host_helpers.arena,

@@ -15,14 +15,6 @@ module "article-api-autoscaler" {
   replica_override_map  = var.num_pod_replica_overrides
 }
 
-module "article-converter-autoscaler" {
-  source                = "./pod_autoscaler"
-  service_name          = "article-converter"
-  target_cpu_avg_val    = "1"
-  target_memory_avg_val = "4000Mi"
-  replica_override_map  = var.num_pod_replica_overrides
-}
-
 module "audio-api-autoscaler" {
   source                = "./pod_autoscaler"
   service_name          = "audio-api"
@@ -90,14 +82,6 @@ module "learningpath-api-autoscaler" {
 module "learningpath-frontend-autoscaler" {
   source                = "./pod_autoscaler"
   service_name          = "learningpath-frontend"
-  target_cpu_avg_val    = "1"
-  target_memory_avg_val = "4000Mi"
-  replica_override_map  = var.num_pod_replica_overrides
-}
-
-module "listing-frontend-autoscaler" {
-  source                = "./pod_autoscaler"
-  service_name          = "listing-frontend"
   target_cpu_avg_val    = "1"
   target_memory_avg_val = "4000Mi"
   replica_override_map  = var.num_pod_replica_overrides
