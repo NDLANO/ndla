@@ -8,6 +8,7 @@ variable "usernames" {
     "mapoken",
     "evejoh",
     "rauboti",
+    "amatho"
   ]
 }
 
@@ -158,4 +159,3 @@ resource "aws_iam_group_policy_attachment" "admin" {
 resource "aws_iam_account_alias" "alias" {
   account_alias = "ndlano"
 }
-
