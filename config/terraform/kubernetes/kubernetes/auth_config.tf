@@ -44,7 +44,7 @@ locals {
     },
     {
       userarn  = "arn:aws:iam::784120951859:user/amatho"
-      username = "rauboti"
+      username = "amatho"
       groups   = ["system:masters"]
     }
   ]
