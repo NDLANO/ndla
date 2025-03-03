@@ -41,8 +41,12 @@ locals {
       userarn  = "arn:aws:iam::784120951859:user/rauboti"
       username = "rauboti"
       groups   = ["system:masters"]
+    },
+    {
+      userarn  = "arn:aws:iam::784120951859:user/amatho"
+      username = "amatho"
+      groups   = ["system:masters"]
     }
-
   ]
 
   # Additional AWS account numbers to add to the aws-auth configmap.
