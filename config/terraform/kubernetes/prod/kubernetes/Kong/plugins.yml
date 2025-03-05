@@ -2,40 +2,6 @@ plugins:
 - config:
     append:
       headers:
-      - upstream-url:http://article-converter.default.svc.cluster.local
-    remove:
-      headers:
-      - Authorization
-      - upstream-url
-  consumer: anonymous-access
-  enabled: true
-  name: request-transformer
-  protocols:
-  - grpc
-  - grpcs
-  - http
-  - https
-  route: c047f24c-6416-4d87-a370-a02b53a414c6
-- config:
-    append:
-      headers:
-      - upstream-url:http://article-converter.default.svc.cluster.local
-    remove:
-      headers:
-      - Authorization
-      - upstream-url
-  consumer: anonymous-access
-  enabled: true
-  name: request-transformer
-  protocols:
-  - grpc
-  - grpcs
-  - http
-  - https
-  route: 7dd1595a-f064-45a9-824e-4e8c523114cd
-- config:
-    append:
-      headers:
       - upstream-url:http://graphql-api.default.svc.cluster.local
     remove:
       headers:
