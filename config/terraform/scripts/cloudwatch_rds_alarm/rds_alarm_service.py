@@ -6,7 +6,7 @@ import requests
 import time
 from dateutil import parser
 
-slack_channel = "ndla-monitoring"
+slack_channel = "ndla-monitoring" if environ["NDLA_ENVIRONMENT"] == "prod" else "ndla-monitoring-test"
 slack_token = environ["SLACK_TOKEN"]
 slack_user = 'RDS Alarm Bot'
 slack_url = 'https://slack.com/api/chat.postMessage'
