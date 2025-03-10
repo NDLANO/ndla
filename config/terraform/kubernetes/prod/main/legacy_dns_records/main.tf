@@ -154,10 +154,10 @@ resource "aws_route53_record" "h5p-ndla-no-NS" {
   type    = "NS"
   ttl     = "300"
   records = [
-    "ns-550.awsdns-04.net",
-    "ns-1522.awsdns-62.org",
-    "ns-343.awsdns-42.com",
-    "ns-1862.awsdns-40.co.uk"
+    "ns-261.awsdns-32.com",
+    "ns-941.awsdns-53.net",
+    "ns-1362.awsdns-42.org",
+    "ns-2011.awsdns-59.co.uk"
   ]
 }
 
