@@ -2,8 +2,9 @@ locals {
   matomo_namespace            = "default"
   matomo_zone                 = "eu-west-1c"
   matomo_persistent_volume_id = data.terraform_remote_state.matomo.outputs.matomo.persistent-volume-id
+  efs_id                      = data.terraform_remote_state.matomo.outputs.matomo.matomo-efs-id
+  matomo_database_details     = data.terraform_remote_state.matomo.outputs.matomo.matomo-database-details
 
-  matomo_database_details = data.terraform_remote_state.matomo.outputs.matomo.matomo-database-details
   matomo_database = {
     host          = local.matomo_database_details["host"]
     adapter       = "mysql"
@@ -43,6 +44,52 @@ resource "kubernetes_config_map" "matomo-configmap" {
     "nginx.conf" = file("${path.module}/nginx.conf")
     "php.ini"    = file("${path.module}/php.ini")
     "www.conf"   = file("${path.module}/www.conf")
+  }
+}
+
+resource "kubernetes_persistent_volume_v1" "efs-pv" {
+  metadata {
+    name = "matomo-efs-pv"
+    labels = {
+      "app.kubernetes.io/name" = "matomo"
+    }
+  }
+
+  spec {
+    capacity = {
+      storage = "5Gi"
+    }
+
+    volume_mode                      = "Filesystem"
+    access_modes                     = ["ReadWriteMany"]
+    persistent_volume_reclaim_policy = "Retain"
+    storage_class_name               = "efs-sc"
+    persistent_volume_source {
+      csi {
+        driver        = "efs.csi.aws.com"
+        volume_handle = local.efs_id
+      }
+    }
+  }
+}
+
+resource "kubernetes_persistent_volume_claim_v1" "efs-pvc" {
+  metadata {
+    name = "matomo-efs-pvc"
+  }
+  spec {
+    selector {
+      match_labels = {
+        "app.kubernetes.io/name" = "matomo"
+      }
+    }
+    access_modes       = ["ReadWriteMany"]
+    storage_class_name = "efs-sc"
+    resources {
+      requests = {
+        storage = "5Gi"
+      }
+    }
   }
 }
 
@@ -107,7 +154,8 @@ resource "kubernetes_deployment" "matomo-deployment" {
           }
           volume_mount {
             mount_path = "/var/www/html"
-            name       = "html-vol"
+            name       = "matomo-efs"
+            sub_path   = "matomo"
           }
 
           command = ["nginx", "-g", "daemon off;", "-c", "/config/nginx.conf"]
@@ -126,8 +174,15 @@ resource "kubernetes_deployment" "matomo-deployment" {
 
           volume_mount {
             mount_path = "/var/www/html"
+            name       = "matomo-efs"
+            sub_path   = "matomo"
+          }
+
+          volume_mount {
+            mount_path = "/old-backup"
             name       = "html-vol"
           }
+
           volume_mount {
             mount_path = "/usr/local/etc/php/conf.d/php-special.ini"
             name       = "config"
@@ -176,6 +231,13 @@ resource "kubernetes_deployment" "matomo-deployment" {
           name = "html-vol"
           aws_elastic_block_store {
             volume_id = local.matomo_persistent_volume_id
+          }
+        }
+
+        volume {
+          name = "matomo-efs"
+          persistent_volume_claim {
+            claim_name = kubernetes_persistent_volume_claim_v1.efs-pvc.metadata[0].name
           }
         }
       }

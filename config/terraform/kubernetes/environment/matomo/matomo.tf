@@ -39,6 +39,37 @@ resource "aws_ebs_volume" "matomo-persistent-volume" {
   multi_attach_enabled = false
 }
 
+resource "aws_efs_file_system" "matomo-efs" {
+  tags = {
+    Name = "${var.env_name}-matomo-efs"
+  }
+}
+
+resource "aws_efs_mount_target" "efs-mount-targets" {
+  for_each        = toset(var.worker_private_subnets)
+  file_system_id  = aws_efs_file_system.matomo-efs.id
+  subnet_id       = each.value
+  security_groups = [var.efs_sg_id]
+}
+
+resource "aws_efs_access_point" "efs-access-point-matomo" {
+  file_system_id = aws_efs_file_system.matomo-efs.id
+
+  posix_user {
+    uid = 82
+    gid = 82
+  }
+
+  root_directory {
+    path = "/matomo"
+    creation_info {
+      owner_uid   = 82
+      owner_gid   = 82
+      permissions = "755"
+    }
+  }
+}
+
 
 module "metabase-postgres" {
   source = "../database"

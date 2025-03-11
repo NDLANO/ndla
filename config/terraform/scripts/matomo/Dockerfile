@@ -5,7 +5,8 @@ RUN apk add --update busybox-suid
 
 # Add auto archiving script to crontab
 COPY archive-reports /
+COPY entrypoint_wrapper.sh /
 RUN cat /archive-reports >> /etc/crontabs/www-data
 
 # Start crontab daemon in entrypoint script
-RUN sed -i 's/exec \"$@\"/crond\n\nexec \"$@\"/g' /entrypoint.sh
+RUN /entrypoint-wrapper.sh
