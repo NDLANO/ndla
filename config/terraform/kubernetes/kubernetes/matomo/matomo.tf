@@ -14,7 +14,7 @@ locals {
     dbname        = local.matomo_database_details["database"]
   }
 
-  matomo_docker_tag   = "98ee398"
+  matomo_docker_tag   = "b3738e6"
   matomo_docker_image = "950645517739.dkr.ecr.eu-central-1.amazonaws.com/ndla/matomo"
 
   metabase_docker_tag   = trimspace("${file("${path.module}/metabase-version.txt")}")
@@ -93,6 +93,7 @@ resource "kubernetes_persistent_volume_claim_v1" "efs-pvc" {
   }
 }
 
+# TODO: Delete this deployment after we migrate to efs in all environments.
 resource "kubernetes_deployment" "matomo-deployment" {
   metadata {
     name      = "matomo-deployment"
@@ -231,6 +232,234 @@ resource "kubernetes_deployment" "matomo-deployment" {
           name = "html-vol"
           aws_elastic_block_store {
             volume_id = local.matomo_persistent_volume_id
+          }
+        }
+
+        volume {
+          name = "matomo-efs"
+          persistent_volume_claim {
+            claim_name = kubernetes_persistent_volume_claim_v1.efs-pvc.metadata[0].name
+          }
+        }
+      }
+    }
+  }
+}
+
+resource "kubernetes_deployment" "matomo-frontend" {
+  metadata {
+    name      = "matomo-frontend"
+    namespace = local.matomo_namespace
+    labels = {
+      "app.kubernetes.io/managed-by" = "Terraform"
+    }
+  }
+  spec {
+    replicas = 2
+
+    strategy {
+      type = "Recreate"
+    }
+
+    selector {
+      match_labels = {
+        app = "matomo"
+      }
+    }
+    template {
+      metadata {
+        namespace = local.matomo_namespace
+        labels = {
+          app = "matomo"
+        }
+      }
+      spec {
+        container {
+          name              = "matomo-nginx"
+          image             = "nginx:alpine"
+          image_pull_policy = "IfNotPresent"
+
+          port {
+            name           = "http"
+            container_port = 80
+            protocol       = "TCP"
+          }
+
+          volume_mount {
+            mount_path = "/config"
+            name       = "config"
+          }
+          volume_mount {
+            mount_path = "/var/www/html"
+            name       = "matomo-efs"
+            sub_path   = "matomo"
+          }
+
+          command = ["nginx", "-g", "daemon off;", "-c", "/config/nginx.conf"]
+        }
+
+        container {
+          name              = "matomo"
+          image             = "${local.matomo_docker_image}:${local.matomo_docker_tag}"
+          image_pull_policy = "IfNotPresent"
+
+          port {
+            name           = "http"
+            container_port = 9000
+            protocol       = "TCP"
+          }
+
+          volume_mount {
+            mount_path = "/var/www/html"
+            name       = "matomo-efs"
+            sub_path   = "matomo"
+          }
+
+          volume_mount {
+            mount_path = "/usr/local/etc/php/conf.d/php-special.ini"
+            name       = "config"
+            sub_path   = "php.ini"
+          }
+          volume_mount {
+            mount_path = "/usr/local/etc/php-fpm.d/www.conf"
+            name       = "config"
+            sub_path   = "www.conf"
+          }
+
+          env {
+            name  = "MATOMO_DATABASE_HOST"
+            value = local.matomo_database.host
+          }
+          env {
+            name  = "MATOMO_DATABASE_ADAPTER"
+            value = local.matomo_database.adapter
+          }
+          env {
+            name  = "MATOMO_DATABASE_TABLES_PREFIX"
+            value = local.matomo_database.tables_prefix
+          }
+          env {
+            name  = "MATOMO_DATABASE_USERNAME"
+            value = local.matomo_database.username
+          }
+          env {
+            name  = "MATOMO_DATABASE_PASSWORD"
+            value = local.matomo_database.password
+          }
+          env {
+            name  = "MATOMO_DATABASE_DBNAME"
+            value = local.matomo_database.dbname
+          }
+        }
+
+        volume {
+          name = "config"
+          config_map {
+            name = kubernetes_config_map.matomo-configmap.metadata[0].name
+          }
+        }
+
+        volume {
+          name = "matomo-efs"
+          persistent_volume_claim {
+            claim_name = kubernetes_persistent_volume_claim_v1.efs-pvc.metadata[0].name
+          }
+        }
+      }
+    }
+  }
+}
+
+resource "kubernetes_deployment" "matomo-archiving" {
+  metadata {
+    name      = "matomo-archiving"
+    namespace = local.matomo_namespace
+    labels = {
+      "app.kubernetes.io/managed-by" = "Terraform"
+    }
+  }
+  spec {
+    replicas = 1
+
+    strategy {
+      type = "Recreate"
+    }
+
+    selector {
+      match_labels = {
+        app = "matomo-archiving"
+      }
+    }
+    template {
+      metadata {
+        namespace = local.matomo_namespace
+        labels = {
+          app = "matomo-archiving"
+        }
+      }
+      spec {
+        container {
+          name              = "matomo"
+          image             = "${local.matomo_docker_image}:${local.matomo_docker_tag}"
+          image_pull_policy = "IfNotPresent"
+
+          port {
+            name           = "http"
+            container_port = 9000
+            protocol       = "TCP"
+          }
+
+          volume_mount {
+            mount_path = "/var/www/html"
+            name       = "matomo-efs"
+            sub_path   = "matomo"
+          }
+
+          volume_mount {
+            mount_path = "/usr/local/etc/php/conf.d/php-special.ini"
+            name       = "config"
+            sub_path   = "php.ini"
+          }
+          volume_mount {
+            mount_path = "/usr/local/etc/php-fpm.d/www.conf"
+            name       = "config"
+            sub_path   = "www.conf"
+          }
+
+          env {
+            name  = "MATOMO_DATABASE_HOST"
+            value = local.matomo_database.host
+          }
+          env {
+            name  = "MATOMO_DATABASE_ADAPTER"
+            value = local.matomo_database.adapter
+          }
+          env {
+            name  = "MATOMO_DATABASE_TABLES_PREFIX"
+            value = local.matomo_database.tables_prefix
+          }
+          env {
+            name  = "MATOMO_DATABASE_USERNAME"
+            value = local.matomo_database.username
+          }
+          env {
+            name  = "MATOMO_DATABASE_PASSWORD"
+            value = local.matomo_database.password
+          }
+          env {
+            name  = "MATOMO_DATABASE_DBNAME"
+            value = local.matomo_database.dbname
+          }
+          env {
+            name  = "MATOMO_RUN_ARCHIVE_JOB"
+            value = "true"
+          }
+        }
+
+        volume {
+          name = "config"
+          config_map {
+            name = kubernetes_config_map.matomo-configmap.metadata[0].name
           }
         }
 
