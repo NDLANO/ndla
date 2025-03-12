@@ -3,10 +3,7 @@ FROM matomo:5.2.2-fpm-alpine
 # suid needed to run crontab as www-data
 RUN apk add --update busybox-suid
 
-# Add auto archiving script to crontab
 COPY archive-reports /
-COPY entrypoint_wrapper.sh /
-RUN cat /archive-reports >> /etc/crontabs/www-data
+COPY crond-setup.sh /
 
-# Start crontab daemon in entrypoint script
-RUN /entrypoint-wrapper.sh
+RUN sed -i '$d' /entrypoint.sh && cat /crond-setup.sh >> /entrypoint.sh && echo 'exec "$@"' >> /entrypoint.sh
