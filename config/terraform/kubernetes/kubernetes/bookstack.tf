@@ -30,6 +30,25 @@ locals {
     "https://*.vimeo.com",
     "https://viewer.diagrams.net/"
   ]
+  prod_robots_txt     = <<EOF
+User-agent: *
+Disallow: /books/*/export/
+EOF
+  disallow_robots_txt = <<EOF
+User-agent: *
+Disallow: /
+EOF
+}
+
+resource "kubernetes_config_map_v1" "bookstack_theme_misc_config" {
+  count = var.enable_bookstack ? 1 : 0
+  metadata {
+    name      = "bookstack-theme-views-misc-config"
+    namespace = local.bookstack_namespace
+  }
+  data = {
+    "robots.blade.php" = var.env_name == "prod" ? local.prod_robots_txt : local.disallow_robots_txt
+  }
 }
 
 resource "kubernetes_deployment" "bookstack-deployment" {
@@ -45,6 +64,11 @@ resource "kubernetes_deployment" "bookstack-deployment" {
     }
   }
   spec {
+
+    strategy {
+      type = "Recreate"
+    }
+
     replicas = 1
     selector {
       match_labels = {
@@ -125,10 +149,21 @@ resource "kubernetes_deployment" "bookstack-deployment" {
             }
           }
 
+          env {
+            name  = "APP_THEME"
+            value = "ndla"
+          }
+
           env_from {
             secret_ref {
               name = kubernetes_secret.bookstack-secret[0].metadata[0].name
             }
+          }
+
+          volume_mount {
+            mount_path = "/app/www/themes/ndla/misc"
+            name       = "theme"
+            read_only  = true
           }
 
           volume_mount {
@@ -144,6 +179,13 @@ resource "kubernetes_deployment" "bookstack-deployment" {
             }
           }
 
+        }
+
+        volume {
+          name = "theme"
+          config_map {
+            name = kubernetes_config_map_v1.bookstack_theme_misc_config[0].metadata[0].name
+          }
         }
 
         volume {
