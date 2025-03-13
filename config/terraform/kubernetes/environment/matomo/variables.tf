@@ -27,3 +27,13 @@ variable "mysql_engine_version" {
   description = "The version of mysql to use"
   type        = string
 }
+
+variable "worker_private_subnets" {
+  type        = list(string)
+  description = "A list of VPC subnet ids"
+}
+
+variable "efs_sg_id" {
+  type        = string
+  description = "The security group id associated with the efs"
+}

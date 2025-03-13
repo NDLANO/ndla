@@ -7,6 +7,14 @@ output "matomo-persistent-volume_id" {
   value       = aws_ebs_volume.matomo-persistent-volume.id
 }
 
+output "matomo-efs-id" {
+  value = aws_efs_file_system.matomo-efs.id
+}
+
+output "matomo-efs-access-point-id" {
+  value = aws_efs_access_point.efs-access-point-matomo.id
+}
+
 output "database-details" {
   value = module.matomo-mysql.database-details
 }

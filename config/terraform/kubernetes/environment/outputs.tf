@@ -94,10 +94,12 @@ output "redis_cache_port" {
 
 output "matomo" {
   value = {
-    persistent-volume-id      = try(module.matomo[0].matomo-persistent-volume_id, {})
-    matomo-database-details   = try(module.matomo[0].database-details, {})
-    metabase-database-details = try(module.matomo[0].metabase-database-details, {})
-    airbyte-database-details  = try(module.matomo[0].airbyte-database-details, {})
+    persistent-volume-id       = try(module.matomo[0].matomo-persistent-volume_id, {})
+    matomo-efs-id              = try(module.matomo[0].matomo-efs-id, {})
+    matomo-efs-access-point-id = try(module.matomo[0].matomo-efs-access-point-id, {})
+    matomo-database-details    = try(module.matomo[0].database-details, {})
+    metabase-database-details  = try(module.matomo[0].metabase-database-details, {})
+    airbyte-database-details   = try(module.matomo[0].airbyte-database-details, {})
   }
 }
 output "eks_role_name" { value = module.eks_cluster.cluster_iam_role_arn }
