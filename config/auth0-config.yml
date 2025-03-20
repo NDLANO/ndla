@@ -634,6 +634,7 @@ clients:
             - drafts:html
             - drafts:write
             - taxonomy:admin
+            - frontpage:write
         - grant_api: https://ndla-test.eu.auth0.com/api/v2/
           scope:
             - read:users
