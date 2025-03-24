@@ -104,10 +104,6 @@ resource "kubernetes_deployment" "matomo-frontend" {
   spec {
     replicas = 2
 
-    strategy {
-      type = "Recreate"
-    }
-
     selector {
       match_labels = {
         app = "matomo"
