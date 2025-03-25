@@ -6,7 +6,7 @@ resource "helm_release" "ingress-controller" {
   chart = "ingress-nginx/ingress-nginx"
   name  = "ingress-nginx"
 
-  version = "4.11.3"
+  version = "4.12.1"
 
   set {
     name  = "defaultBackend.replicaCount"
