@@ -51,6 +51,9 @@ locals {
     fairwinds = {
       url = "https://charts.fairwinds.com/stable"
     }
+
+    ingress-nginx = {
+      url = "https://kubernetes.github.io/ingress-nginx"
+    }
   }
 }
-
