@@ -54,7 +54,7 @@ resource "aws_iam_service_linked_role" "es" {
 
 module "vpc" {
   source  = "terraform-aws-modules/vpc/aws"
-  version = "5.13.0"
+  version = "5.19.0"
 
   name = local.vpc_name
   cidr = "10.1.0.0/16"
@@ -103,7 +103,7 @@ module "vpc" {
 
 module "eks_cluster" {
   source  = "terraform-aws-modules/eks/aws"
-  version = "20.24.0"
+  version = "20.34.0"
 
   cluster_version = "1.31" # UPDATE CLUSTER-AUTOSCALING WHEN UPGRADING VERSION https://github.com/kubernetes/autoscaler/tree/master/cluster-autoscaler#releases
 
