@@ -3,8 +3,9 @@ resource "helm_release" "ingress-controller" {
     helm_release.cert-manager
   ]
 
-  chart = "ingress-nginx/ingress-nginx"
-  name  = "ingress-nginx"
+  chart      = "ingress-nginx"
+  name       = "ingress-nginx"
+  repository = local.helm_repositories.ingress-nginx.url
 
   version = "4.12.1"
 
