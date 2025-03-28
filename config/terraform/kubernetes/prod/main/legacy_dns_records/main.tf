@@ -66,6 +66,46 @@ resource "aws_route53_record" "blogg-ndla-no-NS" {
   ]
 }
 
+resource "aws_route53_record" "sendgrid-CNAME-1" {
+  zone_id = var.tld_zone_id
+  name    = "url2729"
+  type    = "CNAME"
+  ttl     = "3600"
+  records = ["sendgrid.net"]
+}
+
+resource "aws_route53_record" "sendgrid-CNAME-2" {
+  zone_id = var.tld_zone_id
+  name    = "51613394"
+  type    = "CNAME"
+  ttl     = "3600"
+  records = ["sendgrid.net"]
+}
+
+resource "aws_route53_record" "sendgrid-CNAME-3" {
+  zone_id = var.tld_zone_id
+  name    = "em843"
+  type    = "CNAME"
+  ttl     = "3600"
+  records = ["u51613394.wl145.sendgrid.net"]
+}
+
+resource "aws_route53_record" "sendgrid-CNAME-4" {
+  zone_id = var.tld_zone_id
+  name    = "s1._domainkey"
+  type    = "CNAME"
+  ttl     = "3600"
+  records = ["s1.domainkey.u51613394.wl145.sendgrid.net"]
+}
+
+resource "aws_route53_record" "sendgrid-CNAME-5" {
+  zone_id = var.tld_zone_id
+  name    = "s2._domainkey"
+  type    = "CNAME"
+  ttl     = "3600"
+  records = ["s2.domainkey.u51613394.wl145.sendgrid.net"]
+}
+
 resource "aws_route53_record" "smtpapi-_domainkey-ndla-no-TXT" {
   zone_id = var.tld_zone_id
   name    = "smtpapi._domainkey.ndla.no."
