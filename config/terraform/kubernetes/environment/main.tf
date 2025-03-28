@@ -54,7 +54,7 @@ resource "aws_iam_service_linked_role" "es" {
 
 module "vpc" {
   source  = "terraform-aws-modules/vpc/aws"
-  version = "5.13.0"
+  version = "5.19.0"
 
   name = local.vpc_name
   cidr = "10.1.0.0/16"
@@ -103,7 +103,7 @@ module "vpc" {
 
 module "eks_cluster" {
   source  = "terraform-aws-modules/eks/aws"
-  version = "20.24.0"
+  version = "20.34.0"
 
   cluster_version = "1.31" # UPDATE CLUSTER-AUTOSCALING WHEN UPGRADING VERSION https://github.com/kubernetes/autoscaler/tree/master/cluster-autoscaler#releases
 
@@ -220,65 +220,60 @@ resource "aws_eks_addon" "ebs-csi-driver-addon-new" {
 
 resource "aws_security_group" "worker_group_sg" {
   vpc_id = module.vpc.vpc_id
-
-  ingress {
-    from_port   = 0
-    to_port     = 0
-    protocol    = -1
-    description = ""
-    self        = true
-  }
-
-  ingress {
-    from_port       = 0
-    to_port         = 65535
-    protocol        = "TCP"
-    description     = "Allow all traffic from control plane to the worker nodes"
-    security_groups = [aws_security_group.node_group_sg.id]
-  }
-
-  egress {
-    from_port   = 0
-    to_port     = 0
-    protocol    = -1
-    cidr_blocks = ["0.0.0.0/0"]
-  }
 }
 
-resource "aws_security_group_rule" "worker_node_rule" {
-  type                     = "ingress"
-  from_port                = 443
-  to_port                  = 443
-  protocol                 = "TCP"
-  source_security_group_id = aws_security_group.node_group_sg.id
-  security_group_id        = aws_security_group.worker_group_sg.id
+resource "aws_vpc_security_group_ingress_rule" "worker_group_ingress_rule" {
+  security_group_id            = aws_security_group.worker_group_sg.id
+  ip_protocol                  = -1
+  description                  = "Allow all traffic within the worker group"
+  referenced_security_group_id = aws_security_group.worker_group_sg.id
+}
+
+resource "aws_vpc_security_group_egress_rule" "worker_group_egress_rule" {
+  security_group_id = aws_security_group.worker_group_sg.id
+  cidr_ipv4         = "0.0.0.0/0"
+  ip_protocol       = -1
 }
 
 resource "aws_security_group" "node_group_sg" {
   vpc_id = module.vpc.vpc_id
-
-  egress {
-    from_port   = 0
-    to_port     = 0
-    protocol    = -1
-    cidr_blocks = ["0.0.0.0/0"]
-  }
 }
 
-resource "aws_security_group_rule" "node_worker_rule" {
-  type                     = "ingress"
-  from_port                = 443
-  to_port                  = 443
-  protocol                 = "TCP"
-  source_security_group_id = aws_security_group.worker_group_sg.id
-  security_group_id        = aws_security_group.node_group_sg.id
+resource "aws_vpc_security_group_egress_rule" "node_group_egress_rule" {
+  security_group_id = aws_security_group.node_group_sg.id
+  cidr_ipv4         = "0.0.0.0/0"
+  ip_protocol       = -1
 }
 
-resource "aws_security_group_rule" "worker_cluster_control_plane_rule" {
-  type                     = "ingress"
-  from_port                = 1025
-  to_port                  = 65535
-  protocol                 = "TCP"
-  security_group_id        = aws_security_group.node_group_sg.id
-  source_security_group_id = aws_security_group.worker_group_sg.id
+resource "aws_vpc_security_group_ingress_rule" "cluster_control_plane_worker_ingress_rule" {
+  security_group_id            = aws_security_group.worker_group_sg.id
+  from_port                    = 0
+  ip_protocol                  = "TCP"
+  to_port                      = 65535
+  description                  = "Allow all traffic from control plane to the worker nodes"
+  referenced_security_group_id = aws_security_group.node_group_sg.id
+}
+
+resource "aws_vpc_security_group_ingress_rule" "worker_node_ingress_rule" {
+  security_group_id            = aws_security_group.worker_group_sg.id
+  from_port                    = 443
+  ip_protocol                  = "TCP"
+  to_port                      = 443
+  referenced_security_group_id = aws_security_group.node_group_sg.id
+}
+
+resource "aws_vpc_security_group_ingress_rule" "node_worker_ingress_rule" {
+  security_group_id            = aws_security_group.node_group_sg.id
+  from_port                    = 443
+  ip_protocol                  = "TCP"
+  to_port                      = 443
+  referenced_security_group_id = aws_security_group.worker_group_sg.id
+}
+
+resource "aws_vpc_security_group_ingress_rule" "worker_cluster_control_plane_rule" {
+  security_group_id            = aws_security_group.node_group_sg.id
+  from_port                    = 1025
+  ip_protocol                  = "TCP"
+  to_port                      = 65535
+  referenced_security_group_id = aws_security_group.worker_group_sg.id
 }

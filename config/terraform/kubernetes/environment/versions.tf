@@ -6,22 +6,22 @@ terraform {
 
     aws = {
       source  = "hashicorp/aws"
-      version = "5.63.1"
+      version = "5.92.0"
     }
 
     kubernetes = {
       source  = "hashicorp/kubernetes"
-      version = "2.14.0"
+      version = "2.36.0"
     }
 
     helm = {
       source  = "hashicorp/helm"
-      version = "2.7.1"
+      version = "2.17.0"
     }
 
     github = {
       source  = "integrations/github"
-      version = "5.4.0"
+      version = "5.45.0"
     }
 
     kubectl = {
