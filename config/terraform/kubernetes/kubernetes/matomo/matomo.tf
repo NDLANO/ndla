@@ -194,7 +194,7 @@ resource "kubernetes_deployment" "matomo-frontend" {
             value = local.matomo_database.dbname
           }
 
-          // https://matomo.org/faq/how-to/faq_20278/
+          # https://matomo.org/faq/how-to/faq_20278/
           readiness_probe {
             success_threshold     = 1
             failure_threshold     = 5
@@ -207,18 +207,18 @@ resource "kubernetes_deployment" "matomo-frontend" {
             }
           }
 
-          // https://matomo.org/faq/how-to/faq_20278/
-          liveness_probe {
-            success_threshold     = 1
-            failure_threshold     = 5
-            period_seconds        = 10
-            timeout_seconds       = 10
-            initial_delay_seconds = 10
-            http_get {
-              port = "80"
-              path = "/index.php?module=Login"
-            }
-          }
+          # https://matomo.org/faq/how-to/faq_20278/
+          # liveness_probe {
+          #   success_threshold     = 1
+          #   failure_threshold     = 5
+          #   period_seconds        = 10
+          #   timeout_seconds       = 10
+          #   initial_delay_seconds = 10
+          #   http_get {
+          #     port = "80"
+          #     path = "/index.php?module=Login"
+          #   }
+          # }
         }
 
         volume {
