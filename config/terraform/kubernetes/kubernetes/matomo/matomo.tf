@@ -208,17 +208,17 @@ resource "kubernetes_deployment" "matomo-frontend" {
           }
 
           # https://matomo.org/faq/how-to/faq_20278/
-          # liveness_probe {
-          #   success_threshold     = 1
-          #   failure_threshold     = 5
-          #   period_seconds        = 10
-          #   timeout_seconds       = 10
-          #   initial_delay_seconds = 10
-          #   http_get {
-          #     port = "80"
-          #     path = "/index.php?module=Login"
-          #   }
-          # }
+          liveness_probe {
+            success_threshold     = 1
+            failure_threshold     = 5
+            period_seconds        = 10
+            timeout_seconds       = 10
+            initial_delay_seconds = 90
+            http_get {
+              port = "80"
+              path = "/matomo.php"
+            }
+          }
         }
 
         volume {
