@@ -66,44 +66,12 @@ resource "aws_route53_record" "blogg-ndla-no-NS" {
   ]
 }
 
-resource "aws_route53_record" "sendgrid-CNAME-1" {
+resource "aws_route53_record" "make-sndr-CNAME" {
   zone_id = var.tld_zone_id
-  name    = "url2729"
+  name    = "key1._domainkey"
   type    = "CNAME"
-  ttl     = "3600"
-  records = ["sendgrid.net"]
-}
-
-resource "aws_route53_record" "sendgrid-CNAME-2" {
-  zone_id = var.tld_zone_id
-  name    = "51613394"
-  type    = "CNAME"
-  ttl     = "3600"
-  records = ["sendgrid.net"]
-}
-
-resource "aws_route53_record" "sendgrid-CNAME-3" {
-  zone_id = var.tld_zone_id
-  name    = "em843"
-  type    = "CNAME"
-  ttl     = "3600"
-  records = ["u51613394.wl145.sendgrid.net"]
-}
-
-resource "aws_route53_record" "sendgrid-CNAME-4" {
-  zone_id = var.tld_zone_id
-  name    = "s1._domainkey"
-  type    = "CNAME"
-  ttl     = "3600"
-  records = ["s1.domainkey.u51613394.wl145.sendgrid.net"]
-}
-
-resource "aws_route53_record" "sendgrid-CNAME-5" {
-  zone_id = var.tld_zone_id
-  name    = "s2._domainkey"
-  type    = "CNAME"
-  ttl     = "3600"
-  records = ["s2.domainkey.u51613394.wl145.sendgrid.net"]
+  ttl     = "300"
+  records = ["dkim.sndr.no"]
 }
 
 resource "aws_route53_record" "smtpapi-_domainkey-ndla-no-TXT" {
@@ -249,7 +217,7 @@ resource "aws_route53_record" "ndla-no-TXT" {
   records = [
     "google-site-verification=d9oK3HixHGsU9IMsDP_xN17PqiAMbX6xzHBqK0Mpfw0",
     "facebook-domain-verification=2eq8la02awym5oztmznyv5zvm73ciu",
-    "v=spf1 include:_spf.google.com include:servers.mcsv.net include:mail.zendesk.com ip4:5.226.160.192/26 ip4:5.226.160.11 ip4:146.192.239.64/26 ip4:146.192.239.128/26 ip4:146.192.239.4 ~all",
+    "v=spf1 include:_spf.google.com include:servers.mcsv.net include:mail.zendesk.com include:_spf.sndr.no ip4:5.226.160.192/26 ip4:5.226.160.11 ip4:146.192.239.64/26 ip4:146.192.239.128/26 ip4:146.192.239.4 ~all",
   ]
 }
 
