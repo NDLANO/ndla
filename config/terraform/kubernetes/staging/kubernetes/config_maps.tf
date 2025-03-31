@@ -56,6 +56,7 @@ resource "kubernetes_config_map" "editorial-frontend-config-map" {
     QUALITY_EVALUATION_ENABLED = "true"
     ENABLE_H5P_COPY            = "true"
     ENABLE_MATOMO_DATA         = "false"
+    ENABLE_UPDATE_GREP_CODES   = "false"
     NDLA_AI_MODEL_REGION       = "eu-central-1"
     NDLA_AI_MODEL_ID           = "anthropic.claude-3-haiku-20240307-v1:0"
     NDLA_AI_SECRET_ID          = data.terraform_remote_state.kubernetes.outputs.bedrock-user.access_key_id
