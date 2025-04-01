@@ -66,12 +66,28 @@ resource "aws_route53_record" "blogg-ndla-no-NS" {
   ]
 }
 
-resource "aws_route53_record" "make-sndr-CNAME" {
+resource "aws_route53_record" "nyhetsbrev-CNAME" {
   zone_id = var.tld_zone_id
-  name    = "key1._domainkey"
+  name    = "nyhetsbrev"
+  type    = "CNAME"
+  ttl     = "300"
+  records = ["dns-mx.sndr.no"]
+}
+
+resource "aws_route53_record" "domainkey-nyhetsbrev-CNAME" {
+  zone_id = var.tld_zone_id
+  name    = "key1._domainkey.nyhetsbrev"
   type    = "CNAME"
   ttl     = "300"
   records = ["dkim.sndr.no"]
+}
+
+resource "aws_route53_record" "dmarc-nyhetsbrev-CNAME" {
+  zone_id = var.tld_zone_id
+  name    = "_dmarc.nyhetsbrev"
+  type    = "TXT"
+  ttl     = "300"
+  records = ["v=DMARC1; p=reject;"]
 }
 
 resource "aws_route53_record" "smtpapi-_domainkey-ndla-no-TXT" {
