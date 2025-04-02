@@ -130,6 +130,14 @@ resource "aws_route53_record" "k3-_domainkey-ndla-no-CNAME" {
   records = ["dkim3.mcsv.net"]
 }
 
+resource "aws_route53_record" "key1-_domainkey-ndla-no-CNAME" {
+  zone_id = var.tld_zone_id
+  name    = "key1._domainkey.ndla.no."
+  type    = "CNAME"
+  ttl     = "3600"
+  records = ["dkim.sndr.no"]
+}
+
 resource "aws_route53_record" "_dmarc-TXT" {
   zone_id = var.tld_zone_id
   name    = "_dmarc"
