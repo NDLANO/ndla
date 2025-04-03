@@ -41,9 +41,10 @@ resource "kubernetes_config_map" "matomo-configmap" {
   }
 
   data = {
-    "nginx.conf" = file("${path.module}/nginx.conf")
-    "php.ini"    = file("${path.module}/php.ini")
-    "www.conf"   = file("${path.module}/www.conf")
+    "nginx.conf"            = file("${path.module}/nginx.conf")
+    "php.ini"               = file("${path.module}/php.ini")
+    "www.conf"              = file("${path.module}/www.conf")
+    "common.config.ini.php" = file("${path.module}/common.config.ini.php")
   }
 }
 
@@ -142,7 +143,7 @@ resource "kubernetes_deployment" "matomo-frontend" {
 
           resources {
             limits = {
-              memory = "1Gi"
+              memory = "2Gi"
             }
             requests = {
               cpu    = "100m"
@@ -167,7 +168,6 @@ resource "kubernetes_deployment" "matomo-frontend" {
             name       = "matomo-efs"
             sub_path   = "matomo"
           }
-
           volume_mount {
             mount_path = "/usr/local/etc/php/conf.d/php-special.ini"
             name       = "config"
@@ -177,6 +177,11 @@ resource "kubernetes_deployment" "matomo-frontend" {
             mount_path = "/usr/local/etc/php-fpm.d/www.conf"
             name       = "config"
             sub_path   = "www.conf"
+          }
+          volume_mount {
+            mount_path = "/var/www/html/config/common.config.ini.php"
+            name       = "config"
+            sub_path   = "common.config.ini.php"
           }
 
           env {
@@ -303,7 +308,6 @@ resource "kubernetes_deployment" "matomo-archiving" {
             name       = "matomo-efs"
             sub_path   = "matomo"
           }
-
           volume_mount {
             mount_path = "/usr/local/etc/php/conf.d/php-special.ini"
             name       = "config"
@@ -313,6 +317,11 @@ resource "kubernetes_deployment" "matomo-archiving" {
             mount_path = "/usr/local/etc/php-fpm.d/www.conf"
             name       = "config"
             sub_path   = "www.conf"
+          }
+          volume_mount {
+            mount_path = "/var/www/html/config/common.config.ini.php"
+            name       = "config"
+            sub_path   = "common.config.ini.php"
           }
 
           env {
