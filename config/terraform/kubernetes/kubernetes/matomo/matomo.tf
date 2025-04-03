@@ -139,6 +139,16 @@ resource "kubernetes_deployment" "matomo-frontend" {
           }
 
           command = ["nginx", "-g", "daemon off;", "-c", "/config/nginx.conf"]
+
+          resources {
+            limits = {
+              memory = "1Gi"
+            }
+            requests = {
+              cpu    = "100m"
+              memory = "128Mi"
+            }
+          }
         }
 
         container {
@@ -192,6 +202,16 @@ resource "kubernetes_deployment" "matomo-frontend" {
           env {
             name  = "MATOMO_DATABASE_DBNAME"
             value = local.matomo_database.dbname
+          }
+
+          resources {
+            limits = {
+              memory = "2Gi"
+            }
+            requests = {
+              cpu    = "1000m"
+              memory = "2Gi"
+            }
           }
 
           # https://matomo.org/faq/how-to/faq_20278/
@@ -322,6 +342,16 @@ resource "kubernetes_deployment" "matomo-archiving" {
           env {
             name  = "MATOMO_RUN_ARCHIVE_JOB"
             value = "true"
+          }
+
+          resources {
+            limits = {
+              memory = "2Gi"
+            }
+            requests = {
+              cpu    = "1000m"
+              memory = "2Gi"
+            }
           }
         }
 
