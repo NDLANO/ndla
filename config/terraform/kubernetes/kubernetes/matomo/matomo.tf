@@ -41,9 +41,10 @@ resource "kubernetes_config_map" "matomo-configmap" {
   }
 
   data = {
-    "nginx.conf" = file("${path.module}/nginx.conf")
-    "php.ini"    = file("${path.module}/php.ini")
-    "www.conf"   = file("${path.module}/www.conf")
+    "nginx.conf"            = file("${path.module}/nginx.conf")
+    "php.ini"               = file("${path.module}/php.ini")
+    "www.conf"              = file("${path.module}/www.conf")
+    "common.config.ini.php" = file("${path.module}/common.config.ini.php")
   }
 }
 
@@ -139,6 +140,16 @@ resource "kubernetes_deployment" "matomo-frontend" {
           }
 
           command = ["nginx", "-g", "daemon off;", "-c", "/config/nginx.conf"]
+
+          resources {
+            limits = {
+              memory = "10Gi"
+            }
+            requests = {
+              cpu    = "1000m"
+              memory = "10Gi"
+            }
+          }
         }
 
         container {
@@ -157,7 +168,6 @@ resource "kubernetes_deployment" "matomo-frontend" {
             name       = "matomo-efs"
             sub_path   = "matomo"
           }
-
           volume_mount {
             mount_path = "/usr/local/etc/php/conf.d/php-special.ini"
             name       = "config"
@@ -167,6 +177,11 @@ resource "kubernetes_deployment" "matomo-frontend" {
             mount_path = "/usr/local/etc/php-fpm.d/www.conf"
             name       = "config"
             sub_path   = "www.conf"
+          }
+          volume_mount {
+            mount_path = "/var/www/html/config/common.config.ini.php"
+            name       = "config"
+            sub_path   = "common.config.ini.php"
           }
 
           env {
@@ -192,6 +207,16 @@ resource "kubernetes_deployment" "matomo-frontend" {
           env {
             name  = "MATOMO_DATABASE_DBNAME"
             value = local.matomo_database.dbname
+          }
+
+          resources {
+            limits = {
+              memory = "10Gi"
+            }
+            requests = {
+              cpu    = "1000m"
+              memory = "10Gi"
+            }
           }
 
           # https://matomo.org/faq/how-to/faq_20278/
@@ -283,7 +308,6 @@ resource "kubernetes_deployment" "matomo-archiving" {
             name       = "matomo-efs"
             sub_path   = "matomo"
           }
-
           volume_mount {
             mount_path = "/usr/local/etc/php/conf.d/php-special.ini"
             name       = "config"
@@ -293,6 +317,11 @@ resource "kubernetes_deployment" "matomo-archiving" {
             mount_path = "/usr/local/etc/php-fpm.d/www.conf"
             name       = "config"
             sub_path   = "www.conf"
+          }
+          volume_mount {
+            mount_path = "/var/www/html/config/common.config.ini.php"
+            name       = "config"
+            sub_path   = "common.config.ini.php"
           }
 
           env {
@@ -322,6 +351,16 @@ resource "kubernetes_deployment" "matomo-archiving" {
           env {
             name  = "MATOMO_RUN_ARCHIVE_JOB"
             value = "true"
+          }
+
+          resources {
+            limits = {
+              memory = "10Gi"
+            }
+            requests = {
+              cpu    = "1000m"
+              memory = "10Gi"
+            }
           }
         }
 
