@@ -14,7 +14,7 @@ from typing import Any, Generator
 from ruamel import yaml
 import json
 import traceback
-from git import Repo  # type: ignore
+from git import Repo
 from termcolor import colored
 from shutil import which
 from subprocess import Popen, PIPE

@@ -123,7 +123,7 @@ class RestoreDB(Command):
                 f"Renaming old schema '{conflict_schema}' to '{new_schema_name}"
             )
             cur.execute(
-                "ALTER SCHEMA {old_schema_name} " "RENAME TO {new_schema_name};".format(
+                "ALTER SCHEMA {old_schema_name} RENAME TO {new_schema_name};".format(
                     old_schema_name=conflict_schema, new_schema_name=new_schema_name
                 )
             )
