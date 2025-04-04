@@ -143,11 +143,11 @@ resource "kubernetes_deployment" "matomo-frontend" {
 
           resources {
             limits = {
-              memory = "2Gi"
+              memory = "10Gi"
             }
             requests = {
-              cpu    = "100m"
-              memory = "128Mi"
+              cpu    = "1000m"
+              memory = "10Gi"
             }
           }
         }
@@ -211,11 +211,11 @@ resource "kubernetes_deployment" "matomo-frontend" {
 
           resources {
             limits = {
-              memory = "2Gi"
+              memory = "10Gi"
             }
             requests = {
               cpu    = "1000m"
-              memory = "2Gi"
+              memory = "10Gi"
             }
           }
 
@@ -355,11 +355,11 @@ resource "kubernetes_deployment" "matomo-archiving" {
 
           resources {
             limits = {
-              memory = "2Gi"
+              memory = "10Gi"
             }
             requests = {
               cpu    = "1000m"
-              memory = "2Gi"
+              memory = "10Gi"
             }
           }
         }
