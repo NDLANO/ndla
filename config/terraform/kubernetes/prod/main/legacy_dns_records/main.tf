@@ -30,6 +30,22 @@ resource "aws_route53_record" "zendesk-mail4-CNAME" {
   records = ["mail4.zendesk.com"]
 }
 
+resource "aws_route53_record" "zendesk-domainkey1-CNAME" {
+  zone_id = var.tld_zone_id
+  name    = "zendesk1._domainkey"
+  type    = "CNAME"
+  ttl     = "300"
+  records = ["zendesk1._domainkey.zendesk.com"]
+}
+
+resource "aws_route53_record" "zendesk-domainkey2-CNAME" {
+  zone_id = var.tld_zone_id
+  name    = "zendesk2._domainkey"
+  type    = "CNAME"
+  ttl     = "300"
+  records = ["zendesk2._domainkey.zendesk.com"]
+}
+
 resource "aws_route53_record" "zendeskverification-TXXT" {
   name    = "zendeskverification"
   type    = "TXT"
