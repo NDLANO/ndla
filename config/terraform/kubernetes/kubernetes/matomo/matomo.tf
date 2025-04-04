@@ -143,11 +143,11 @@ resource "kubernetes_deployment" "matomo-frontend" {
 
           resources {
             limits = {
-              memory = "10Gi"
+              memory = "2Gi"
             }
             requests = {
               cpu    = "1000m"
-              memory = "10Gi"
+              memory = "2Gi"
             }
           }
         }
