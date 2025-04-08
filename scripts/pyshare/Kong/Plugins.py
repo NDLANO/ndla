@@ -39,9 +39,10 @@ class Plugin:
         self.info: KongRouteConfig = info
         self.uuids: dict[str, str] = uuids
         self.response_cache = self.info.response_caching
+        self.long_caching = self.info.long_caching
 
     def _generate_plugin_config(self) -> dict[Any, Any] | None:
-        if self.info.response_caching or self.info.response_caching == "long":
+        if self.info.response_caching:
             return self._generate_request_transformer(self.info)
         return None
 
@@ -74,7 +75,7 @@ class Plugin:
         return data.paths
 
     def _response_cache_name(self) -> str | None:
-        if self.response_cache and self.response_cache == "long":
+        if self.response_cache and self.long_caching:
             return "response_caching_long"
         elif self.response_cache:
             return "response_caching"
