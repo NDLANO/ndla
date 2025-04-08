@@ -30,6 +30,22 @@ resource "aws_route53_record" "zendesk-mail4-CNAME" {
   records = ["mail4.zendesk.com"]
 }
 
+resource "aws_route53_record" "zendesk-domainkey1-CNAME" {
+  zone_id = var.tld_zone_id
+  name    = "zendesk1._domainkey"
+  type    = "CNAME"
+  ttl     = "300"
+  records = ["zendesk1._domainkey.zendesk.com"]
+}
+
+resource "aws_route53_record" "zendesk-domainkey2-CNAME" {
+  zone_id = var.tld_zone_id
+  name    = "zendesk2._domainkey"
+  type    = "CNAME"
+  ttl     = "300"
+  records = ["zendesk2._domainkey.zendesk.com"]
+}
+
 resource "aws_route53_record" "zendeskverification-TXXT" {
   name    = "zendeskverification"
   type    = "TXT"
@@ -64,6 +80,30 @@ resource "aws_route53_record" "blogg-ndla-no-NS" {
     "ns2.wordpress.com",
     "ns3.wordpress.com"
   ]
+}
+
+resource "aws_route53_record" "nyhetsbrev-CNAME" {
+  zone_id = var.tld_zone_id
+  name    = "nyhetsbrev"
+  type    = "CNAME"
+  ttl     = "300"
+  records = ["dns-mx.sndr.no"]
+}
+
+resource "aws_route53_record" "domainkey-nyhetsbrev-CNAME" {
+  zone_id = var.tld_zone_id
+  name    = "key1._domainkey.nyhetsbrev"
+  type    = "CNAME"
+  ttl     = "300"
+  records = ["dkim.sndr.no"]
+}
+
+resource "aws_route53_record" "dmarc-nyhetsbrev-CNAME" {
+  zone_id = var.tld_zone_id
+  name    = "_dmarc.nyhetsbrev"
+  type    = "TXT"
+  ttl     = "300"
+  records = ["v=DMARC1; p=reject;"]
 }
 
 resource "aws_route53_record" "smtpapi-_domainkey-ndla-no-TXT" {
@@ -106,12 +146,20 @@ resource "aws_route53_record" "k3-_domainkey-ndla-no-CNAME" {
   records = ["dkim3.mcsv.net"]
 }
 
+resource "aws_route53_record" "key1-_domainkey-ndla-no-CNAME" {
+  zone_id = var.tld_zone_id
+  name    = "key1._domainkey.ndla.no."
+  type    = "CNAME"
+  ttl     = "3600"
+  records = ["dkim.sndr.no"]
+}
+
 resource "aws_route53_record" "_dmarc-TXT" {
   zone_id = var.tld_zone_id
   name    = "_dmarc"
   type    = "TXT"
   ttl     = "3600"
-  records = ["v=DMARC1; p=none; rua=mailto:hjelp+dmarc@ndla.no"]
+  records = ["v=DMARC1; p=quarantine; rua=mailto:hjelp+dmarc@ndla.no"]
 }
 
 resource "aws_route53_record" "www-ndla-no-CNAME" {
@@ -209,7 +257,7 @@ resource "aws_route53_record" "ndla-no-TXT" {
   records = [
     "google-site-verification=d9oK3HixHGsU9IMsDP_xN17PqiAMbX6xzHBqK0Mpfw0",
     "facebook-domain-verification=2eq8la02awym5oztmznyv5zvm73ciu",
-    "v=spf1 include:_spf.google.com include:servers.mcsv.net include:mail.zendesk.com ip4:5.226.160.192/26 ip4:5.226.160.11 ip4:146.192.239.64/26 ip4:146.192.239.128/26 ip4:146.192.239.4 ~all",
+    "v=spf1 include:_spf.google.com include:servers.mcsv.net include:mail.zendesk.com include:_spf.sndr.no ip4:5.226.160.192/26 ip4:5.226.160.11 ip4:146.192.239.64/26 ip4:146.192.239.128/26 ip4:146.192.239.4 ~all",
   ]
 }
 

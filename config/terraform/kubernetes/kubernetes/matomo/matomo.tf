@@ -14,7 +14,7 @@ locals {
     dbname        = local.matomo_database_details["database"]
   }
 
-  matomo_docker_tag   = "b3738e6"
+  matomo_docker_tag   = "cd2fab1"
   matomo_docker_image = "950645517739.dkr.ecr.eu-central-1.amazonaws.com/ndla/matomo"
 
   metabase_docker_tag   = trimspace("${file("${path.module}/metabase-version.txt")}")
@@ -41,9 +41,10 @@ resource "kubernetes_config_map" "matomo-configmap" {
   }
 
   data = {
-    "nginx.conf" = file("${path.module}/nginx.conf")
-    "php.ini"    = file("${path.module}/php.ini")
-    "www.conf"   = file("${path.module}/www.conf")
+    "nginx.conf"            = file("${path.module}/nginx.conf")
+    "php.ini"               = file("${path.module}/php.ini")
+    "www.conf"              = file("${path.module}/www.conf")
+    "common.config.ini.php" = file("${path.module}/common.config.ini.php")
   }
 }
 
@@ -139,6 +140,16 @@ resource "kubernetes_deployment" "matomo-frontend" {
           }
 
           command = ["nginx", "-g", "daemon off;", "-c", "/config/nginx.conf"]
+
+          resources {
+            limits = {
+              memory = "2Gi"
+            }
+            requests = {
+              cpu    = "1000m"
+              memory = "2Gi"
+            }
+          }
         }
 
         container {
@@ -157,7 +168,6 @@ resource "kubernetes_deployment" "matomo-frontend" {
             name       = "matomo-efs"
             sub_path   = "matomo"
           }
-
           volume_mount {
             mount_path = "/usr/local/etc/php/conf.d/php-special.ini"
             name       = "config"
@@ -167,6 +177,11 @@ resource "kubernetes_deployment" "matomo-frontend" {
             mount_path = "/usr/local/etc/php-fpm.d/www.conf"
             name       = "config"
             sub_path   = "www.conf"
+          }
+          volume_mount {
+            mount_path = "/var/www/html/config/common.config.ini.php"
+            name       = "config"
+            sub_path   = "common.config.ini.php"
           }
 
           env {
@@ -194,7 +209,17 @@ resource "kubernetes_deployment" "matomo-frontend" {
             value = local.matomo_database.dbname
           }
 
-          // https://matomo.org/faq/how-to/faq_20278/
+          resources {
+            limits = {
+              memory = "10Gi"
+            }
+            requests = {
+              cpu    = "1000m"
+              memory = "10Gi"
+            }
+          }
+
+          # https://matomo.org/faq/how-to/faq_20278/
           readiness_probe {
             success_threshold     = 1
             failure_threshold     = 5
@@ -207,16 +232,16 @@ resource "kubernetes_deployment" "matomo-frontend" {
             }
           }
 
-          // https://matomo.org/faq/how-to/faq_20278/
+          # https://matomo.org/faq/how-to/faq_20278/
           liveness_probe {
             success_threshold     = 1
             failure_threshold     = 5
             period_seconds        = 10
             timeout_seconds       = 10
-            initial_delay_seconds = 10
+            initial_delay_seconds = 90
             http_get {
               port = "80"
-              path = "/index.php?module=Login"
+              path = "/matomo.php"
             }
           }
         }
@@ -283,7 +308,6 @@ resource "kubernetes_deployment" "matomo-archiving" {
             name       = "matomo-efs"
             sub_path   = "matomo"
           }
-
           volume_mount {
             mount_path = "/usr/local/etc/php/conf.d/php-special.ini"
             name       = "config"
@@ -293,6 +317,11 @@ resource "kubernetes_deployment" "matomo-archiving" {
             mount_path = "/usr/local/etc/php-fpm.d/www.conf"
             name       = "config"
             sub_path   = "www.conf"
+          }
+          volume_mount {
+            mount_path = "/var/www/html/config/common.config.ini.php"
+            name       = "config"
+            sub_path   = "common.config.ini.php"
           }
 
           env {
@@ -322,6 +351,16 @@ resource "kubernetes_deployment" "matomo-archiving" {
           env {
             name  = "MATOMO_RUN_ARCHIVE_JOB"
             value = "true"
+          }
+
+          resources {
+            limits = {
+              memory = "10Gi"
+            }
+            requests = {
+              cpu    = "1000m"
+              memory = "10Gi"
+            }
           }
         }
 

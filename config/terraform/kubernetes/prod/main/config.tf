@@ -1,10 +1,11 @@
 terraform {
-  required_version = "= 1.9.2"
+  required_version = "= 1.11.3"
   backend "s3" {
-    bucket  = "terraform-state-files.ndla"
-    key     = "kubernetes/prod-environment.tfstate"
-    region  = "eu-central-1"
-    encrypt = true
+    bucket       = "terraform-state-files.ndla"
+    key          = "kubernetes/prod-environment.tfstate"
+    region       = "eu-central-1"
+    encrypt      = true
+    use_lockfile = true
   }
 }
 
