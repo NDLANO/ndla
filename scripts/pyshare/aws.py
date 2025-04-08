@@ -451,7 +451,13 @@ class Aws(Command):
             default=["all"],
             nargs="*",
             help="List of one or more components which haven't been been deployed before in this "
-            "environment and thus should have an initial deployment. Default is deploy of all components.",
+            "environment and thus should have an initial deployment. Default is deploy of all components. Use --no-deploy to omit deployment.",
+        )
+        parser.add_argument(
+            "-n",
+            "--no-deploy",
+            help="Don't deploy new components in environment",
+            action="store_true",
         )
         parser.add_argument(
             "--skip-terraform",
