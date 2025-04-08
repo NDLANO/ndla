@@ -43,11 +43,12 @@ class KongVersion:
 @dataclass
 class KongRouteConfig:
     type: Literal["secured", "open"]
-    response_caching: bool | str
+    response_caching: bool
     paths: list[str]
     upstream_path: str | None
     strip_path: bool = False
     preserve_host: bool = False
+    long_caching: bool = False
 
 
 @dataclass

@@ -3,7 +3,7 @@
 General settings for use in NDLA-scripts
 """
 
-from git import Repo  # type: ignore
+from git import Repo
 
 import dotenv
 import json
@@ -87,9 +87,6 @@ config_path = (
     os.path.join(ndla_deploy_path, "config") if ndla_deploy_path is not None else None
 )
 secrets_path = os.path.join(config_path, "secrets") if config_path is not None else None
-codedeploy_path = (
-    os.path.join(config_path, "codedeploy") if config_path is not None else None
-)
 local_docker_config_file = (
     os.path.join(config_path, "docker/local/all.yml")
     if config_path is not None

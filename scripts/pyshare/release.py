@@ -5,11 +5,7 @@ import argparse
 import git
 import os
 import sys
-import tempfile
 import subprocess
-import shutil
-import random
-import string
 import docker
 from docker.errors import ImageNotFound
 from ruamel import yaml
@@ -47,21 +43,12 @@ from typing import Tuple, Any, cast
 
 
 def _verify_clean_git_repo(component_dir: str) -> None:
-    repo = git.Repo(component_dir)  # type: ignore
+    repo = git.Repo(component_dir)
     diff = repo.index.diff(None) + repo.index.diff("HEAD")
     if len(diff) > 0:
         raise RuntimeError(
             "{} has uncommitted changes. Aborting release.".format(component_dir)
         )
-
-
-def _create_new_release_directory() -> str:
-    tempdir = tempfile.gettempdir()
-    target_dir = "".join(random.choices(string.ascii_uppercase + string.digits, k=20))
-    release_dir = os.path.join(tempdir, target_dir)
-
-    shutil.copytree(settings.codedeploy_path, "{}/".format(release_dir))
-    return release_dir
 
 
 def _build_release(component: ComponentInfo, release_name: str) -> bool:
@@ -293,6 +280,7 @@ def _prepare_and_push_helm_chart(
 
     with cd(chart_dir):
         chart_file = "Chart.yaml"
+        values_file = "values.yaml"
         info_message(f"Updating {chart_file}")
 
         chart_config, old_chart_contents = _load_yaml_file(chart_file)
@@ -314,7 +302,6 @@ def _prepare_and_push_helm_chart(
             should_update_chart_image = True
 
         if should_update_chart_image:
-            values_file = "values.yaml"
             info_message(f"Updating {values_file}")
 
             values_config, old_values_contents = _load_yaml_file(values_file)
@@ -355,7 +342,7 @@ def _prepare_and_push_helm_chart(
 
 def __get_release_info(component_dir: str) -> Tuple[str, str]:
     """Gets release commit, and the branch we're releasing from. Also handles branch name if on travis."""
-    repo = git.Repo(component_dir)  # type: ignore
+    repo = git.Repo(component_dir)
     full_release_hash = repo.head.commit.hexsha
     release_name = repo.git.rev_parse(full_release_hash, short=7)
     try:
