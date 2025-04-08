@@ -1,4 +1,4 @@
-FROM python:3
+FROM python:3.11
 
 ENV NDLA_HOME=/ndla
 ENV NDLA_DEPLOY=/ndla/deploy
@@ -17,10 +17,10 @@ RUN touch README.md
 
 COPY config/secrets/deploy_environment ./config/secrets
 COPY config/auth0-config.yml ./config
-COPY config/terraform ./config/terraform/kubernetes 
+COPY config/terraform ./config/terraform/kubernetes
 
 COPY scripts/ ./scripts
 
 RUN poetry -C $NDLA_DEPLOY install
 
-CMD poetry run ndla sitemap $NDLA_ENVIRONMENT
+CMD ["poetry", "run", "ndla", "sitemap", "$NDLA_ENVIRONMENT"]
