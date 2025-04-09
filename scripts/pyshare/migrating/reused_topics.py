@@ -35,7 +35,7 @@ class ReusedTopicLogging:
         if self.enable_logging:
             log_filename = (
                 self.filename
-                or f'reused-articles-{self.env}-{datetime.datetime.now().strftime("%d%m%Y-%H%M")}.txt'
+                or f"reused-articles-{self.env}-{datetime.datetime.now().strftime('%d%m%Y-%H%M')}.txt"
             )
             info_message(f"Logging to file: '{log_filename}'")
             self.logfile = open(log_filename, "w")

@@ -146,9 +146,10 @@ class MigrateContentBase(Command):
 
     def import_dumps(self, dumps: list[dict[Any, Any]]) -> list[Any]:
         # Fetching the credentials first is good so we don't need to fetch AWSCredentials for every call.
-        with AWSClient(self.from_env) as from_client, AWSClient(
-            self.to_env
-        ) as to_client:
+        with (
+            AWSClient(self.from_env) as from_client,
+            AWSClient(self.to_env) as to_client,
+        ):
             from_environment_credentials = from_client.get_credentials()
             to_environment_credentials = to_client.get_credentials()
 
