@@ -114,6 +114,17 @@ class Consumers:
     def _rate_limiting_config(
         self, rate_limits: RateLimitConfig, consumer_name: str
     ) -> dict[str, Any]:
+        redis_config = {
+            "database": 0,
+            "port": 6379,
+            "ssl": False,
+            "ssl_verify": False,
+            "timeout": 2000,
+            "password": None,
+            "username": None,
+            "host": None,
+            "server_name": None,
+        }
         base_config = {
             "day": None,
             "month": None,
@@ -126,29 +137,13 @@ class Consumers:
             "fault_tolerant": True,
             "hide_client_headers": False,
             "header_name": None,
-            "redis_database": 0,
-            "redis_port": 6379,
-            "redis_ssl": False,
-            "redis_ssl_verify": False,
-            "redis_timeout": 2000,
-            "redis_password": None,
-            "redis_username": None,
-            "redis_host": None,
-            "redis_server_name": None,
+            "redis": redis_config,
         }
         if self.env == "local":
-            base_config.update(
-                {
-                    "policy": "local",
-                }
-            )
+            base_config |= {"policy": "local"}
         else:
-            base_config.update(
-                {
-                    "policy": "redis",
-                    "redis_host": self.redis_host,
-                }
-            )
+            base_config |= {"policy": "redis"}
+            redis_config |= {"host": self.redis_host}
         return base_config
 
     def __get_redis_host(self) -> str:
