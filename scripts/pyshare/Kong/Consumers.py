@@ -114,7 +114,7 @@ class Consumers:
     def _rate_limiting_config(
         self, rate_limits: RateLimitConfig, consumer_name: str
     ) -> dict[str, Any]:
-        redis_config = {
+        redis_config: dict[str, int | str | bool | None] = {
             "database": 0,
             "port": 6379,
             "ssl": False,
