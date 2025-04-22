@@ -169,6 +169,7 @@ locals {
     var.enable_matomo ? local.host_helpers.metabase_domain : null,
     var.env_name == "test" ? local.host_helpers.chartrepo : null,
     var.env_name == "test" ? local.host_helpers.chartrepo_new : null,
+    var.env_name == "prod" ? "blogg.ndla.no" : null,
   ])
 
   certificate = {

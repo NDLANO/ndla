@@ -70,18 +70,6 @@ resource "aws_route53_record" "bing-verify-CNAME" {
   records = ["verify.bing.com."]
 }
 
-resource "aws_route53_record" "blogg-ndla-no-NS" {
-  zone_id = var.tld_zone_id
-  name    = "blogg"
-  type    = "NS"
-  ttl     = "300"
-  records = [
-    "ns1.wordpress.com",
-    "ns2.wordpress.com",
-    "ns3.wordpress.com"
-  ]
-}
-
 resource "aws_route53_record" "nyhetsbrev-CNAME" {
   zone_id = var.tld_zone_id
   name    = "nyhetsbrev"
