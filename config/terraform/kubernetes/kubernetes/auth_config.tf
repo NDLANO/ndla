@@ -28,11 +28,6 @@ locals {
       groups   = ["system:masters"]
     },
     {
-      userarn  = "arn:aws:iam::784120951859:user/mapoken"
-      username = "mapoken"
-      groups   = ["system:masters"]
-    },
-    {
       userarn  = "arn:aws:iam::784120951859:user/amatho"
       username = "amatho"
       groups   = ["system:masters"]
