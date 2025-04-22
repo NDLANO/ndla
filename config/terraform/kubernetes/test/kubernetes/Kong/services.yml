@@ -1110,102 +1110,6 @@ services:
     - api-gateway.ndla-local
     - api-gateway
     https_redirect_status_code: 426
-    id: 3b8c9a79-43f9-406e-8a65-ee63dc78bf4e
-    path_handling: v0
-    paths:
-    - /taxonomy
-    plugins:
-    - config:
-        echo_downstream: false
-        generator: uuid
-        header_name: X-Correlation-ID
-      enabled: true
-      name: correlation-id
-      protocols:
-      - grpc
-      - grpcs
-      - http
-      - https
-    - config:
-        credentials: true
-        exposed_headers:
-        - '*'
-        headers:
-        - DNT
-        - X-CustomHeader
-        - Keep-Alive
-        - User-Agent
-        - X-Requested-With
-        - If-Modified-Since
-        - Cache-Control
-        - Content-Type
-        - Authorization
-        - FeideAuthorization
-        - VersionHash
-        max_age: null
-        methods:
-        - GET
-        - POST
-        - PUT
-        - PATCH
-        - DELETE
-        - HEAD
-        origins:
-        - '*'
-        preflight_continue: false
-      enabled: true
-      name: cors
-      protocols:
-      - grpc
-      - grpcs
-      - http
-      - https
-    - config:
-        append:
-          headers:
-          - 'upstream-url: http://taxonomy-api.default.svc.cluster.local'
-        remove:
-          headers:
-          - upstream-url
-      enabled: true
-      name: request-transformer
-      protocols:
-      - grpc
-      - grpcs
-      - http
-      - https
-    - config:
-        anonymous: anonymous-access
-        claims_to_verify:
-        - exp
-        cookie_names: []
-        header_names:
-        - authorization
-        key_claim_name: azp
-        maximum_expiration: 0
-        run_on_preflight: true
-        secret_is_base64: false
-        uri_param_names:
-        - jwt
-      enabled: true
-      name: jwt
-      protocols:
-      - grpc
-      - grpcs
-      - http
-      - https
-    preserve_host: false
-    protocols:
-    - http
-    regex_priority: 0
-    request_buffering: true
-    response_buffering: true
-    strip_path: true
-  - hosts:
-    - '*.ndla.no'
-    - api-gateway.ndla-local
-    - api-gateway
-    https_redirect_status_code: 426
     id: 3e8d4ab9-ddf0-4c29-824b-619abc862cbc
     path_handling: v0
     paths:
@@ -1449,82 +1353,6 @@ services:
     request_buffering: true
     response_buffering: true
     strip_path: false
-  - hosts:
-    - '*.ndla.no'
-    - api-gateway.ndla-local
-    - api-gateway
-    https_redirect_status_code: 426
-    id: 686a49bb-a415-4531-ae48-715b3743cf95
-    path_handling: v0
-    paths:
-    - /grep
-    plugins:
-    - config:
-        echo_downstream: false
-        generator: uuid
-        header_name: X-Correlation-ID
-      enabled: true
-      name: correlation-id
-      protocols:
-      - grpc
-      - grpcs
-      - http
-      - https
-    - config:
-        credentials: true
-        exposed_headers:
-        - '*'
-        headers:
-        - DNT
-        - X-CustomHeader
-        - Keep-Alive
-        - User-Agent
-        - X-Requested-With
-        - If-Modified-Since
-        - Cache-Control
-        - Content-Type
-        - Authorization
-        - FeideAuthorization
-        - VersionHash
-        max_age: null
-        methods:
-        - GET
-        - POST
-        - PUT
-        - PATCH
-        - DELETE
-        - HEAD
-        origins:
-        - '*'
-        preflight_continue: false
-      enabled: true
-      name: cors
-      protocols:
-      - grpc
-      - grpcs
-      - http
-      - https
-    - config:
-        append:
-          headers:
-          - 'upstream-url: https://data.udir.no'
-        remove:
-          headers:
-          - upstream-url
-      enabled: true
-      name: request-transformer
-      protocols:
-      - grpc
-      - grpcs
-      - http
-      - https
-    preserve_host: false
-    protocols:
-    - http
-    regex_priority: 0
-    request_buffering: true
-    response_buffering: true
-    strip_path: true
   - hosts:
     - '*.ndla.no'
     - api-gateway.ndla-local
@@ -2410,7 +2238,179 @@ services:
   protocol: http
   read_timeout: 300000
   retries: 5
-  routes: []
+  routes:
+  - hosts:
+    - '*.ndla.no'
+    - api-gateway.ndla-local
+    - api-gateway
+    https_redirect_status_code: 426
+    id: 3b8c9a79-43f9-406e-8a65-ee63dc78bf4e
+    path_handling: v0
+    paths:
+    - /taxonomy
+    plugins:
+    - config:
+        echo_downstream: false
+        generator: uuid
+        header_name: X-Correlation-ID
+      enabled: true
+      name: correlation-id
+      protocols:
+      - grpc
+      - grpcs
+      - http
+      - https
+    - config:
+        credentials: true
+        exposed_headers:
+        - '*'
+        headers:
+        - DNT
+        - X-CustomHeader
+        - Keep-Alive
+        - User-Agent
+        - X-Requested-With
+        - If-Modified-Since
+        - Cache-Control
+        - Content-Type
+        - Authorization
+        - FeideAuthorization
+        - VersionHash
+        max_age: null
+        methods:
+        - GET
+        - POST
+        - PUT
+        - PATCH
+        - DELETE
+        - HEAD
+        origins:
+        - '*'
+        preflight_continue: false
+      enabled: true
+      name: cors
+      protocols:
+      - grpc
+      - grpcs
+      - http
+      - https
+    - config:
+        append:
+          headers:
+          - 'upstream-url: http://taxonomy-api.default.svc.cluster.local'
+        remove:
+          headers:
+          - upstream-url
+      enabled: true
+      name: request-transformer
+      protocols:
+      - grpc
+      - grpcs
+      - http
+      - https
+    - config:
+        anonymous: anonymous-access
+        claims_to_verify:
+        - exp
+        cookie_names: []
+        header_names:
+        - authorization
+        key_claim_name: azp
+        maximum_expiration: 0
+        run_on_preflight: true
+        secret_is_base64: false
+        uri_param_names:
+        - jwt
+      enabled: true
+      name: jwt
+      protocols:
+      - grpc
+      - grpcs
+      - http
+      - https
+    preserve_host: false
+    protocols:
+    - http
+    regex_priority: 0
+    request_buffering: true
+    response_buffering: true
+    strip_path: true
+  - hosts:
+    - '*.ndla.no'
+    - api-gateway.ndla-local
+    - api-gateway
+    https_redirect_status_code: 426
+    id: 686a49bb-a415-4531-ae48-715b3743cf95
+    path_handling: v0
+    paths:
+    - /grep
+    plugins:
+    - config:
+        echo_downstream: false
+        generator: uuid
+        header_name: X-Correlation-ID
+      enabled: true
+      name: correlation-id
+      protocols:
+      - grpc
+      - grpcs
+      - http
+      - https
+    - config:
+        credentials: true
+        exposed_headers:
+        - '*'
+        headers:
+        - DNT
+        - X-CustomHeader
+        - Keep-Alive
+        - User-Agent
+        - X-Requested-With
+        - If-Modified-Since
+        - Cache-Control
+        - Content-Type
+        - Authorization
+        - FeideAuthorization
+        - VersionHash
+        max_age: null
+        methods:
+        - GET
+        - POST
+        - PUT
+        - PATCH
+        - DELETE
+        - HEAD
+        origins:
+        - '*'
+        preflight_continue: false
+      enabled: true
+      name: cors
+      protocols:
+      - grpc
+      - grpcs
+      - http
+      - https
+    - config:
+        append:
+          headers:
+          - 'upstream-url: https://data.udir.no'
+        remove:
+          headers:
+          - upstream-url
+      enabled: true
+      name: request-transformer
+      protocols:
+      - grpc
+      - grpcs
+      - http
+      - https
+    preserve_host: false
+    protocols:
+    - http
+    regex_priority: 0
+    request_buffering: true
+    response_buffering: true
+    strip_path: true
   write_timeout: 300000
 - connect_timeout: 300000
   enabled: true

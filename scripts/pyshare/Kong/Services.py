@@ -280,7 +280,7 @@ class Service:
             service = self._configure_non_cached_routes(service)
         else:
             for _, route_value in self.route.items():
-                if route_value.response_caching:
+                if route_value.response_caching and not route_value.long_caching:
                     response_cache.append(
                         self._create_service_config(
                             route_value, only_route=True, cache=True
@@ -289,12 +289,16 @@ class Service:
                     if append_to_service or len(self.route.items()) == 1:
                         service.append(self._create_service_config(route_value))
                     append_to_service = True
+                elif route_value.response_caching and route_value.long_caching:
                     if route_value.long_caching:
                         response_long.append(
                             self._create_service_config(
                                 route_value, only_route=True, cache=True
                             )
                         )
+                        if append_to_service or len(self.route.items()) == 1:
+                            service.append(self._create_service_config(route_value))
+                        append_to_service = True
                 else:
                     service.append(self._create_service_config(route_value))
         return service, response_cache, response_long
