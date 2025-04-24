@@ -115,33 +115,31 @@ output "grafana-user" {
 resource "aws_iam_policy" "bedrock-policy" {
   name = "bedrock-permissions-${var.env_name}"
 
-  policy = <<POLICY
-  {
-      "Version": "2012-10-17",
-      "Statement": [
-          {
-              "Sid": "ProvisionedThroughputModelInvocation",
-              "Effect": "Allow",
-              "Action": [
-                  "bedrock:InvokeModel",
-                  "bedrock:InvokeModelWithResponseStream"
-              ],
-              "Resource": "arn:aws:bedrock:eu-central-1::foundation-model/anthropic.claude-3-haiku-20240307-v1:0"
-          },
-          {
-              "Sid": "AllowTranscribe",
-              "Effect": "Allow",
-              "Action": [
-                  "transcribe:StartTranscriptionJob",
-                  "transcribe:GetTranscriptionJob",
-                  "transcribe:ListTranscriptionJobs"
-              ],
-              "Resource": "*"
-          }
+  policy = jsonencode(
+    {
+      Version : "2012-10-17",
+      Statement = [
+        {
+          Sid    = "ProvisionedThroughputModelInvocation",
+          Effect = "Allow",
+          Action = [
+            "bedrock:InvokeModel",
+            "bedrock:InvokeModelWithResponseStream"
+          ],
+          Resource = aws_bedrock_inference_profile.bedrock_inference_profile.models[0].model_arn
+        },
+        {
+          Sid    = "AllowTranscribe",
+          Effect = "Allow",
+          Action = [
+            "transcribe:StartTranscriptionJob",
+            "transcribe:GetTranscriptionJob",
+            "transcribe:ListTranscriptionJobs"
+          ],
+          Resource = "*"
+        }
       ]
-  }
-POLICY
-
+  })
 }
 
 resource "aws_iam_user" "bedrock-user" {
