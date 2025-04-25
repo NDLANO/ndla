@@ -170,7 +170,7 @@ class Helm:
         return repos
 
     def purge_release_name(self, release_name: str) -> bool:
-        cmd = self.__build_command(f"delete --purge {release_name}")
+        cmd = self.__build_command(f"uninstall {release_name}")
 
         p = self._execute_command(cmd, hide_output=False)
         if p.wait() != 0:
