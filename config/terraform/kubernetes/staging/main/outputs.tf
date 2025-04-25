@@ -49,6 +49,9 @@ output "bedrock-user" {
   sensitive = true
   value     = module.staging.bedrock-user
 }
+output "bedrock-model" {
+  value = module.staging.bedrock-model
+}
 output "prometheus_volume" {
   value = {
     id   = module.staging.prometheus_volume_id
