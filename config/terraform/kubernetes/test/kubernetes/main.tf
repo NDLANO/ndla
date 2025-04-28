@@ -16,7 +16,7 @@ resource "helm_release" "ndla-chart-museum" {
   name       = "honest-quokka"
   repository = module.kubernetes.helm_repositories.stable.url
   chart      = "chartmuseum"
-  version    = "2.7.0"
+  version    = "3.10.3"
 
   values = [
     <<EOF

@@ -170,7 +170,7 @@ class Helm:
         return repos
 
     def purge_release_name(self, release_name: str) -> bool:
-        cmd = self.__build_command(f"delete --purge {release_name}")
+        cmd = self.__build_command(f"uninstall {release_name}")
 
         p = self._execute_command(cmd, hide_output=False)
         if p.wait() != 0:
@@ -195,7 +195,7 @@ class Helm:
         return plugins
 
     def add_push_plugin_if_missing(self) -> bool:
-        required_push_plugin_version = "0.10.1"
+        required_push_plugin_version = "0.10.4"
 
         plugins = self.get_plugin_list()
         push_plugin_version = plugins.get("cm-push")
