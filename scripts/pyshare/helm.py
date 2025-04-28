@@ -195,7 +195,7 @@ class Helm:
         return plugins
 
     def add_push_plugin_if_missing(self) -> bool:
-        required_push_plugin_version = "0.10.1"
+        required_push_plugin_version = "0.10.4"
 
         plugins = self.get_plugin_list()
         push_plugin_version = plugins.get("cm-push")
