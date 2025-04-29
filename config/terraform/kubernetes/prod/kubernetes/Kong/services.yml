@@ -719,79 +719,6 @@ services:
     strip_path: false
   - hosts: []
     https_redirect_status_code: 426
-    id: 0e7ae7bc-2f51-47c9-93c9-d1325d754222
-    path_handling: v0
-    paths:
-    - /grep
-    plugins:
-    - config:
-        echo_downstream: false
-        generator: uuid
-        header_name: X-Correlation-ID
-      enabled: true
-      name: correlation-id
-      protocols:
-      - grpc
-      - grpcs
-      - http
-      - https
-    - config:
-        credentials: true
-        exposed_headers:
-        - '*'
-        headers:
-        - DNT
-        - X-CustomHeader
-        - Keep-Alive
-        - User-Agent
-        - X-Requested-With
-        - If-Modified-Since
-        - Cache-Control
-        - Content-Type
-        - Authorization
-        - FeideAuthorization
-        - VersionHash
-        max_age: null
-        methods:
-        - GET
-        - POST
-        - PUT
-        - PATCH
-        - DELETE
-        - HEAD
-        origins:
-        - '*'
-        preflight_continue: false
-      enabled: true
-      name: cors
-      protocols:
-      - grpc
-      - grpcs
-      - http
-      - https
-    - config:
-        append:
-          headers:
-          - 'upstream-url: https://data.udir.no'
-        remove:
-          headers:
-          - upstream-url
-      enabled: true
-      name: request-transformer
-      protocols:
-      - grpc
-      - grpcs
-      - http
-      - https
-    preserve_host: false
-    protocols:
-    - http
-    regex_priority: 0
-    request_buffering: true
-    response_buffering: true
-    strip_path: true
-  - hosts: []
-    https_redirect_status_code: 426
     id: 115ae6cb-b75d-4774-a6b7-9eb894e82a25
     path_handling: v0
     paths:
@@ -1248,99 +1175,6 @@ services:
     request_buffering: true
     response_buffering: true
     strip_path: false
-  - hosts: []
-    https_redirect_status_code: 426
-    id: 63c6ac4e-0a75-4277-b5ab-7d5dd3791eaf
-    path_handling: v0
-    paths:
-    - /taxonomy
-    plugins:
-    - config:
-        echo_downstream: false
-        generator: uuid
-        header_name: X-Correlation-ID
-      enabled: true
-      name: correlation-id
-      protocols:
-      - grpc
-      - grpcs
-      - http
-      - https
-    - config:
-        credentials: true
-        exposed_headers:
-        - '*'
-        headers:
-        - DNT
-        - X-CustomHeader
-        - Keep-Alive
-        - User-Agent
-        - X-Requested-With
-        - If-Modified-Since
-        - Cache-Control
-        - Content-Type
-        - Authorization
-        - FeideAuthorization
-        - VersionHash
-        max_age: null
-        methods:
-        - GET
-        - POST
-        - PUT
-        - PATCH
-        - DELETE
-        - HEAD
-        origins:
-        - '*'
-        preflight_continue: false
-      enabled: true
-      name: cors
-      protocols:
-      - grpc
-      - grpcs
-      - http
-      - https
-    - config:
-        append:
-          headers:
-          - 'upstream-url: http://taxonomy-api.default.svc.cluster.local'
-        remove:
-          headers:
-          - upstream-url
-      enabled: true
-      name: request-transformer
-      protocols:
-      - grpc
-      - grpcs
-      - http
-      - https
-    - config:
-        anonymous: anonymous-access
-        claims_to_verify:
-        - exp
-        cookie_names: []
-        header_names:
-        - authorization
-        key_claim_name: azp
-        maximum_expiration: 0
-        run_on_preflight: true
-        secret_is_base64: false
-        uri_param_names:
-        - jwt
-      enabled: true
-      name: jwt
-      protocols:
-      - grpc
-      - grpcs
-      - http
-      - https
-    preserve_host: false
-    protocols:
-    - http
-    regex_priority: 0
-    request_buffering: true
-    response_buffering: true
-    strip_path: true
   - hosts: []
     https_redirect_status_code: 426
     id: 79b2afc7-43e6-4fe9-b9d5-6b5c9a0c3114
@@ -2326,7 +2160,173 @@ services:
   protocol: http
   read_timeout: 300000
   retries: 5
-  routes: []
+  routes:
+  - hosts: []
+    https_redirect_status_code: 426
+    id: 0e7ae7bc-2f51-47c9-93c9-d1325d754222
+    path_handling: v0
+    paths:
+    - /grep
+    plugins:
+    - config:
+        echo_downstream: false
+        generator: uuid
+        header_name: X-Correlation-ID
+      enabled: true
+      name: correlation-id
+      protocols:
+      - grpc
+      - grpcs
+      - http
+      - https
+    - config:
+        credentials: true
+        exposed_headers:
+        - '*'
+        headers:
+        - DNT
+        - X-CustomHeader
+        - Keep-Alive
+        - User-Agent
+        - X-Requested-With
+        - If-Modified-Since
+        - Cache-Control
+        - Content-Type
+        - Authorization
+        - FeideAuthorization
+        - VersionHash
+        max_age: null
+        methods:
+        - GET
+        - POST
+        - PUT
+        - PATCH
+        - DELETE
+        - HEAD
+        origins:
+        - '*'
+        preflight_continue: false
+      enabled: true
+      name: cors
+      protocols:
+      - grpc
+      - grpcs
+      - http
+      - https
+    - config:
+        append:
+          headers:
+          - 'upstream-url: https://data.udir.no'
+        remove:
+          headers:
+          - upstream-url
+      enabled: true
+      name: request-transformer
+      protocols:
+      - grpc
+      - grpcs
+      - http
+      - https
+    preserve_host: false
+    protocols:
+    - http
+    regex_priority: 0
+    request_buffering: true
+    response_buffering: true
+    strip_path: true
+  - hosts: []
+    https_redirect_status_code: 426
+    id: 63c6ac4e-0a75-4277-b5ab-7d5dd3791eaf
+    path_handling: v0
+    paths:
+    - /taxonomy
+    plugins:
+    - config:
+        echo_downstream: false
+        generator: uuid
+        header_name: X-Correlation-ID
+      enabled: true
+      name: correlation-id
+      protocols:
+      - grpc
+      - grpcs
+      - http
+      - https
+    - config:
+        credentials: true
+        exposed_headers:
+        - '*'
+        headers:
+        - DNT
+        - X-CustomHeader
+        - Keep-Alive
+        - User-Agent
+        - X-Requested-With
+        - If-Modified-Since
+        - Cache-Control
+        - Content-Type
+        - Authorization
+        - FeideAuthorization
+        - VersionHash
+        max_age: null
+        methods:
+        - GET
+        - POST
+        - PUT
+        - PATCH
+        - DELETE
+        - HEAD
+        origins:
+        - '*'
+        preflight_continue: false
+      enabled: true
+      name: cors
+      protocols:
+      - grpc
+      - grpcs
+      - http
+      - https
+    - config:
+        append:
+          headers:
+          - 'upstream-url: http://taxonomy-api.default.svc.cluster.local'
+        remove:
+          headers:
+          - upstream-url
+      enabled: true
+      name: request-transformer
+      protocols:
+      - grpc
+      - grpcs
+      - http
+      - https
+    - config:
+        anonymous: anonymous-access
+        claims_to_verify:
+        - exp
+        cookie_names: []
+        header_names:
+        - authorization
+        key_claim_name: azp
+        maximum_expiration: 0
+        run_on_preflight: true
+        secret_is_base64: false
+        uri_param_names:
+        - jwt
+      enabled: true
+      name: jwt
+      protocols:
+      - grpc
+      - grpcs
+      - http
+      - https
+    preserve_host: false
+    protocols:
+    - http
+    regex_priority: 0
+    request_buffering: true
+    response_buffering: true
+    strip_path: true
   write_timeout: 300000
 - connect_timeout: 300000
   enabled: true
