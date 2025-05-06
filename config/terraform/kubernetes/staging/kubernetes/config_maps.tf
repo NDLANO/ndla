@@ -55,7 +55,7 @@ resource "kubernetes_config_map" "editorial-frontend-config-map" {
     H5PMETA_ENABLED            = "false"
     QUALITY_EVALUATION_ENABLED = "true"
     ENABLE_H5P_COPY            = "true"
-    ENABLE_MATOMO_DATA         = "false"
+    ENABLE_MATOMO_DATA         = "true"
     ENABLE_UPDATE_GREP_CODES   = "true"
     NDLA_AI_MODEL_REGION       = data.terraform_remote_state.kubernetes.outputs.aws_region
     NDLA_AI_MODEL_ID           = data.terraform_remote_state.kubernetes.outputs.bedrock-model.model_id
