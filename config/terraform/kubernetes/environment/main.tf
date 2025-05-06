@@ -105,7 +105,7 @@ module "eks_cluster" {
   source  = "terraform-aws-modules/eks/aws"
   version = "20.34.0"
 
-  cluster_version = "1.31" # UPDATE CLUSTER-AUTOSCALING WHEN UPGRADING VERSION https://github.com/kubernetes/autoscaler/tree/master/cluster-autoscaler#releases
+  cluster_version = "1.32" # UPDATE CLUSTER-AUTOSCALING WHEN UPGRADING VERSION https://github.com/kubernetes/autoscaler/tree/master/cluster-autoscaler#releases
 
   cluster_name = "${local.cluster_name}-new"
   subnet_ids   = concat(local.control_plane_private_subnets, local.control_plane_public_subnets)
