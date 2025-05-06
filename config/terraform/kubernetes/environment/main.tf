@@ -125,6 +125,7 @@ module "eks_cluster" {
   cluster_additional_security_group_ids = [aws_security_group.node_group_sg.id]
 
   self_managed_node_group_defaults = {
+    ami_type              = "AL2023_x86_64_STANDARD"
     instance_type         = var.instance_type_list[0]
     autoscaling_enabled   = true
     protect_from_scale_in = true
