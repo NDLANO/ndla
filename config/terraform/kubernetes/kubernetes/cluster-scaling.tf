@@ -17,7 +17,7 @@ resource "helm_release" "cluster-autoscaler" {
   repository = local.helm_repositories.autoscaler.url
   chart      = "cluster-autoscaler"
   namespace  = "kube-system"
-  version    = "9.38.0"
+  version    = "9.46.6"
 
   values = [
     file("${path.module}/cluster-autoscaler-values.yaml")
