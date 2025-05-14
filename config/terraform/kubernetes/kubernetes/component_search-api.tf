@@ -13,10 +13,10 @@ module "search-api-multi-elasticsearch" {
   es-java-opts = "-Xmx4g -Xms4g"
   resources = {
     requests = {
-      memory = "4.5Gi"
+      memory = "6Gi"
     }
     limits = {
-      memory = "5Gi"
+      memory = "6Gi"
     }
   }
 
