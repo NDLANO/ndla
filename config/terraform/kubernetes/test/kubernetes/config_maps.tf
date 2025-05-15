@@ -52,16 +52,15 @@ resource "kubernetes_config_map" "editorial-frontend-config-map" {
   }
 
   data = {
-    H5PMETA_ENABLED            = "true"
-    QUALITY_EVALUATION_ENABLED = "true"
-    ENABLE_H5P_COPY            = "true"
-    ENABLE_MATOMO_DATA         = "true"
-    ENABLE_UPDATE_GREP_CODES   = "true"
-    NDLA_AI_MODEL_REGION       = data.terraform_remote_state.kubernetes.outputs.aws_region
-    NDLA_AI_MODEL_ID           = data.terraform_remote_state.kubernetes.outputs.bedrock-model.model_id
-    NDLA_AI_SECRET_ID          = data.terraform_remote_state.kubernetes.outputs.bedrock-user.access_key_id
-    NDLA_AI_SECRET_KEY         = data.terraform_remote_state.kubernetes.outputs.bedrock-user.access_key_secret
-    TRANSCRIBE_FILE_S3_BUCKET  = data.terraform_remote_state.kubernetes.outputs.transcription-s3-bucket-name
+    H5PMETA_ENABLED           = "true"
+    ENABLE_H5P_COPY           = "true"
+    ENABLE_MATOMO_DATA        = "true"
+    ENABLE_UPDATE_GREP_CODES  = "true"
+    NDLA_AI_MODEL_REGION      = data.terraform_remote_state.kubernetes.outputs.aws_region
+    NDLA_AI_MODEL_ID          = data.terraform_remote_state.kubernetes.outputs.bedrock-model.model_id
+    NDLA_AI_SECRET_ID         = data.terraform_remote_state.kubernetes.outputs.bedrock-user.access_key_id
+    NDLA_AI_SECRET_KEY        = data.terraform_remote_state.kubernetes.outputs.bedrock-user.access_key_secret
+    TRANSCRIBE_FILE_S3_BUCKET = data.terraform_remote_state.kubernetes.outputs.transcription-s3-bucket-name
 
   }
 }
@@ -72,10 +71,9 @@ resource "kubernetes_config_map" "ndla-frontend-config-map" {
   }
 
   data = {
-    ENABLE_NODEBB               = "true"
-    MYNDLA_LEARNINGPATH_ENABLED = "true"
-    EXTERNAL_ARENA              = "true"
-    ARENA_DOMAIN                = data.terraform_remote_state.kubernetes.outputs.nodebb-url
+    ENABLE_NODEBB       = "true"
+    ENABLE_NEW_MASTHEAD = "true"
+    ARENA_DOMAIN        = data.terraform_remote_state.kubernetes.outputs.nodebb-url
   }
 }
 
