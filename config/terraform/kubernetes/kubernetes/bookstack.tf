@@ -154,6 +154,11 @@ resource "kubernetes_deployment" "bookstack-deployment" {
             value = "ndla"
           }
 
+          env {
+            name  = "SESSION_LIFETIME"
+            value = "1440"
+          }
+
           env_from {
             secret_ref {
               name = kubernetes_secret.bookstack-secret[0].metadata[0].name
