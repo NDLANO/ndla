@@ -30,6 +30,10 @@ locals {
       url = "https://prometheus-community.github.io/helm-charts"
     }
 
+    chartmuseum = {
+      url = "https://chartmuseum.github.io/charts"
+    }
+
     ndla-charts = {
       url      = "https://charts.test.api.ndla.no"
       username = local.repo_username

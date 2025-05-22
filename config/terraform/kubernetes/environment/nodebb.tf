@@ -3,29 +3,10 @@ locals {
   nodebb_availability_zone = "eu-west-1c"
 }
 
-// us-east-1 provider needed to create certificates since CloudFront requires certs to be located in this region
-provider "aws" {
-  alias  = "virginia"
-  region = "us-east-1"
-}
-
 resource "aws_route53_record" "arena" {
   count   = local.create_dns_records && var.enable_nodebb ? 1 : 0
   zone_id = var.env_name == "prod" ? local.env_ndla_no_zone_id : aws_route53_zone.env-ndla-no[count.index].id
   name    = "arena"
-  type    = "A"
-
-  alias {
-    name                   = var.ingress_domain_name
-    zone_id                = local.elb_route_53_zone_ids[local.aws_region]
-    evaluate_target_health = true
-  }
-}
-
-resource "aws_route53_record" "grupper" {
-  count   = local.create_dns_records && var.enable_nodebb ? 1 : 0
-  zone_id = var.env_name == "prod" ? local.env_ndla_no_zone_id : aws_route53_zone.env-ndla-no[count.index].id
-  name    = "grupper"
   type    = "A"
 
   alias {

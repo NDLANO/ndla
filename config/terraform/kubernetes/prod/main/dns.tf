@@ -71,6 +71,19 @@ resource "aws_route53_record" "tall-ndla-no-A" {
   }
 }
 
+// Temp 410 to blogg
+resource "aws_route53_record" "blogg-ndla-no-A" {
+  zone_id = aws_route53_zone.ndla-no.zone_id
+  name    = "blogg.ndla.no"
+  type    = "A"
+
+  alias {
+    name                   = local.ingress_domain_name
+    zone_id                = module.prod.elb_route53_zone_ids[local.aws_region]
+    evaluate_target_health = true
+  }
+}
+
 // S3 buckets with redirects
 resource "aws_s3_bucket" "intranett-ndla-no" {
   bucket = "i.ndla.no"

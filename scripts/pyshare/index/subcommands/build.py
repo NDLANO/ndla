@@ -11,16 +11,16 @@ from ...componentinfo import ComponentInfo
 from ...deploy import get_helm_chart_version
 from ...helm import Helm
 from ...ndla_utils import (
+    confirm,
+    environment_state_path,
+    error_message,
+    fail_with_message,
     get_all_local_components,
     get_local_bind_port,
-    error_message,
-    milestone_message,
-    environment_state_path,
-    warning_message,
-    fail_with_message,
-    confirm,
-    random_string,
     info_message,
+    milestone_message,
+    random_string,
+    warning_message,
 )
 
 
@@ -85,9 +85,9 @@ def _index(
 
             application_specific = {
                 "search-api": {
-                    "javaOpts": "-Xmx8G",
-                    "resources.limits.memory": "10Gi",
-                    "resources.requests.memory": "10Gi",
+                    "javaOpts": "-Xmx12G",
+                    "resources.limits.memory": "13Gi",
+                    "resources.requests.memory": "13Gi",
                 }
             }
 
@@ -120,7 +120,7 @@ def _index(
                     f"Forwarding {client.tunnel.pod_name}:{client.tunnel.remote_port} -> {client.tunnel.local_bind_address}:{client.tunnel.local_bind_port}..."
                 )
                 info_message(
-                    f"See 'kubectl --context={component_info.environment} logs {client.tunnel.pod_name} {pod_to_forward} -f' to monitor logs..."
+                    f"See 'ndla logs {component_info.environment} {client.tunnel.pod_name}' to monitor logs..."
                 )
 
             elif component_info.environment == settings.local_environment:

@@ -4,8 +4,8 @@ module "search-api-multi-elasticsearch" {
   component_name          = "search-api"
   elasticsearch_namespace = kubernetes_namespace.elasticsearch-ns.metadata.0.name
   helm_repo_name          = local.helm_repositories.elastic.url
-  storage_size            = "5Gi"
-  data_node_count         = 5
+  storage_size            = "8Gi"
+  data_node_count         = 10
 
   eck_status   = var.crd_applied
   point_to_new = var.new_elasticsearch
@@ -13,10 +13,10 @@ module "search-api-multi-elasticsearch" {
   es-java-opts = "-Xmx4g -Xms4g"
   resources = {
     requests = {
-      memory = "4.5Gi"
+      memory = "6Gi"
     }
     limits = {
-      memory = "5Gi"
+      memory = "6Gi"
     }
   }
 

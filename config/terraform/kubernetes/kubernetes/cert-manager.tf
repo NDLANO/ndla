@@ -138,7 +138,6 @@ locals {
     chartrepo_new                    = replace("charts.${var.env_name}.ndla.no", "prod.", "")
     bookstack_kvalitet               = replace("kvalitet.${var.env_name}.ndla.no", "prod.", "")
     matomo_domain                    = replace("tall.${var.env_name}.ndla.no", "prod.", "")
-    grupper                          = replace("grupper.${var.env_name}.ndla.no", "prod.", "")
     arena                            = replace("arena.${var.env_name}.ndla.no", "prod.", "")
     airbyte                          = replace("airbyte.${var.env_name}.ndla.no", "prod.", "")
     metabase_domain                  = replace("metabase.${var.env_name}.ndla.no", "prod.", "")
@@ -162,13 +161,13 @@ locals {
     local.host_helpers.learningpathfrontend_new,
     local.host_helpers.learningpathfrontendfriendly_new,
     local.host_helpers.bookstack_kvalitet,
-    local.host_helpers.grupper,
     local.host_helpers.arena,
     local.host_helpers.airbyte,
     var.enable_matomo ? local.host_helpers.matomo_domain : null,
     var.enable_matomo ? local.host_helpers.metabase_domain : null,
     var.env_name == "test" ? local.host_helpers.chartrepo : null,
     var.env_name == "test" ? local.host_helpers.chartrepo_new : null,
+    var.env_name == "prod" ? "blogg.ndla.no" : null,
   ])
 
   certificate = {

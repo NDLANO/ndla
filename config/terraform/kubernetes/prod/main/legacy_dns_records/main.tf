@@ -70,18 +70,6 @@ resource "aws_route53_record" "bing-verify-CNAME" {
   records = ["verify.bing.com."]
 }
 
-resource "aws_route53_record" "blogg-ndla-no-NS" {
-  zone_id = var.tld_zone_id
-  name    = "blogg"
-  type    = "NS"
-  ttl     = "300"
-  records = [
-    "ns1.wordpress.com",
-    "ns2.wordpress.com",
-    "ns3.wordpress.com"
-  ]
-}
-
 resource "aws_route53_record" "nyhetsbrev-CNAME" {
   zone_id = var.tld_zone_id
   name    = "nyhetsbrev"
@@ -120,30 +108,6 @@ resource "aws_route53_record" "google-_domainkey-ndla-no-TXT" {
   type    = "TXT"
   ttl     = "3600"
   records = ["v=DKIM1; k=rsa; p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCk+hfjOYOxLwHKhEWGZbEo9CQOl4CBGKg+BsIC8LBWp0meR8rol1c10L12R65Ve/g1KxaVcEH40J2eMXFQRPeKx7bIIMUaDmDy3+pPHQlC53UpV97TfMln5Zy97CODI/xgA44LeZD2uItU5/MS9BcaVwEq4WXqa3/ipVb92w4noQIDAQAB"]
-}
-
-resource "aws_route53_record" "k1-_domainkey-ndla-no-CNAME" {
-  zone_id = var.tld_zone_id
-  name    = "k1._domainkey.ndla.no."
-  type    = "CNAME"
-  ttl     = "3600"
-  records = ["dkim.mcsv.net."]
-}
-
-resource "aws_route53_record" "k2-_domainkey-ndla-no-CNAME" {
-  zone_id = var.tld_zone_id
-  name    = "k2._domainkey.ndla.no."
-  type    = "CNAME"
-  ttl     = "3600"
-  records = ["dkim2.mcsv.net"]
-}
-
-resource "aws_route53_record" "k3-_domainkey-ndla-no-CNAME" {
-  zone_id = var.tld_zone_id
-  name    = "k3._domainkey.ndla.no."
-  type    = "CNAME"
-  ttl     = "3600"
-  records = ["dkim3.mcsv.net"]
 }
 
 resource "aws_route53_record" "key1-_domainkey-ndla-no-CNAME" {
@@ -257,7 +221,7 @@ resource "aws_route53_record" "ndla-no-TXT" {
   records = [
     "google-site-verification=d9oK3HixHGsU9IMsDP_xN17PqiAMbX6xzHBqK0Mpfw0",
     "facebook-domain-verification=2eq8la02awym5oztmznyv5zvm73ciu",
-    "v=spf1 include:_spf.google.com include:servers.mcsv.net include:mail.zendesk.com include:_spf.sndr.no ip4:5.226.160.192/26 ip4:5.226.160.11 ip4:146.192.239.64/26 ip4:146.192.239.128/26 ip4:146.192.239.4 ~all",
+    "v=spf1 include:_spf.google.com include:mail.zendesk.com include:_spf.sndr.no ip4:5.226.160.192/26 ip4:5.226.160.11 ip4:146.192.239.64/26 ip4:146.192.239.128/26 ip4:146.192.239.4 ~all",
   ]
 }
 

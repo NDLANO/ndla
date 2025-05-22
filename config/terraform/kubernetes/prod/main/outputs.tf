@@ -47,6 +47,9 @@ output "bedrock-user" {
   sensitive = true
   value     = module.prod.bedrock-user
 }
+output "bedrock-model" {
+  value = module.prod.bedrock-model
+}
 output "prometheus_volume" {
   value = {
     id   = module.prod.prometheus_volume_id
