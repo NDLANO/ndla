@@ -277,6 +277,7 @@ resource "kubernetes_deployment" "nodebb-replicas" {
     template {
       metadata {
         labels = {
+          name        = "nodebb-replicas"
           app         = "nodebb"
           nodebb_type = "replica"
         }
@@ -394,6 +395,7 @@ resource "kubernetes_service" "nodebb-service-replicas" {
       name        = "http"
     }
     selector = {
+      name        = "nodebb-replicas"
       app         = "nodebb"
       nodebb_type = "replica"
     }
