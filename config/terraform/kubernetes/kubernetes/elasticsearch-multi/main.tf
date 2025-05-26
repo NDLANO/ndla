@@ -8,8 +8,8 @@ terraform {
 
 locals {
   image               = "950645517739.dkr.ecr.eu-central-1.amazonaws.com/ndla/search-engine"
-  version             = "6409dd6"
-  es_version          = "8.11.4"
+  version             = "c3f7a34"
+  es_version          = "8.18.1"
   elasticsearch_image = "${local.image}:${local.version}"
   cluster_name        = "eck-${var.component_name}-${var.env_name}"
   endpoint            = "${local.cluster_name}-es-client.${var.elasticsearch_namespace}.svc.cluster.local:9200"
