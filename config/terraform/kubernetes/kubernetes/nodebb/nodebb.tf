@@ -74,7 +74,6 @@ resource "kubernetes_deployment" "nodebb" {
         }
       }
       spec {
-
         affinity {
           node_affinity {
             required_during_scheduling_ignored_during_execution {
@@ -107,6 +106,15 @@ resource "kubernetes_deployment" "nodebb" {
           }
           port {
             container_port = 4567
+          }
+          resources {
+            limits = {
+              memory = "1Gi"
+            }
+            requests = {
+              cpu    = "200m"
+              memory = "1Gi"
+            }
           }
         }
         volume {
@@ -214,6 +222,16 @@ resource "kubernetes_deployment" "nodebb-main" {
             container_port = 4567
           }
 
+          resources {
+            limits = {
+              memory = "1Gi"
+            }
+            requests = {
+              cpu    = "200m"
+              memory = "1Gi"
+            }
+          }
+
           readiness_probe {
             http_get {
               path = "/sping"
@@ -259,6 +277,7 @@ resource "kubernetes_deployment" "nodebb-replicas" {
     template {
       metadata {
         labels = {
+          name        = "nodebb-replicas"
           app         = "nodebb"
           nodebb_type = "replica"
         }
@@ -287,6 +306,16 @@ resource "kubernetes_deployment" "nodebb-replicas" {
             sub_path   = "config-replica.json"
             name       = "nodebb-config"
             read_only  = true
+          }
+
+          resources {
+            limits = {
+              memory = "1Gi"
+            }
+            requests = {
+              cpu    = "200m"
+              memory = "1Gi"
+            }
           }
 
           readiness_probe {

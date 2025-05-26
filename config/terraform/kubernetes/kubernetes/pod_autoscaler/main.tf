@@ -1,35 +1,7 @@
-variable "service_name" {
-  description = "Name of service, must match a kubernetes service deployed in the cluster, used to find scale_target_ref and naming"
-  type        = string
-}
-
-variable "target_cpu_util" {
-  description = "Target average cpu utilization. Ex: '50'"
-  type        = string
-  default     = null
-}
-
-variable "target_cpu_avg_val" {
-  description = "Target average cpu usage. Ex: '1'"
-  type        = string
-  default     = null
-}
-
-variable "target_memory_avg_val" {
-  description = "Target average memory usage. Ex: '500Mi'"
-  type        = string
-}
-
-variable "replica_override_map" {
-  type        = map(map(number))
-  description = "A map containing overriding replica settings for all components, key is component name and value is map with min and max values"
-}
-
 locals {
   min_replicas = lookup(lookup(var.replica_override_map, var.service_name, {}), "min", 2)
   max_replicas = lookup(lookup(var.replica_override_map, var.service_name, {}), "max", 6)
 }
-
 
 data "kubernetes_service" "kubeservice" {
   metadata {
@@ -94,7 +66,7 @@ resource "kubernetes_horizontal_pod_autoscaler_v2" "kubepodautoscaler" {
     scale_target_ref {
       api_version = "apps/v1"
       kind        = "Deployment"
-      name        = data.kubernetes_service.kubeservice.spec.0.selector.name
+      name        = var.deployment_name == null ? data.kubernetes_service.kubeservice.spec.0.selector.name : var.deployment_name
     }
   }
 }

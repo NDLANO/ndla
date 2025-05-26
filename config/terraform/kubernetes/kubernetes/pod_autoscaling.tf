@@ -126,3 +126,12 @@ module "taxonomy-api-autoscaler" {
   target_memory_avg_val = "4000Mi"
   replica_override_map  = var.num_pod_replica_overrides
 }
+
+module "nodebb-replica-autoscaler" {
+  source                = "./pod_autoscaler"
+  deployment_name       = "nodebb-replicas"
+  service_name          = "nodebb"
+  target_cpu_avg_val    = "3"
+  target_memory_avg_val = "300Mi"
+  replica_override_map  = var.num_pod_replica_overrides
+}
