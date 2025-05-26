@@ -372,32 +372,6 @@ resource "kubernetes_service" "nodebb-service" {
     }
     selector = {
       app         = "nodebb"
-      nodebb_type = "main"
-    }
-  }
-}
-
-resource "kubernetes_service" "nodebb-service-replicas" {
-  metadata {
-    name      = "nodebb-replicas"
-    namespace = local.nodebb_namespace
-    labels = {
-      "app.kubernetes.io/managed-by" = "Terraform"
-      app                            = "nodebb"
-    }
-  }
-  spec {
-    type = "ClusterIP"
-    port {
-      port        = 80
-      target_port = 4567
-      protocol    = "TCP"
-      name        = "http"
-    }
-    selector = {
-      name        = "nodebb-replicas"
-      app         = "nodebb"
-      nodebb_type = "replica"
     }
   }
 }

@@ -127,10 +127,10 @@ module "taxonomy-api-autoscaler" {
   replica_override_map  = var.num_pod_replica_overrides
 }
 
-# Must be added after service is created.
 module "nodebb-replica-autoscaler" {
   source                = "./pod_autoscaler"
-  service_name          = "nodebb-replicas"
+  deployment_name       = "nodebb-replicas"
+  service_name          = "nodebb"
   target_cpu_avg_val    = "3"
   target_memory_avg_val = "300Mi"
   replica_override_map  = var.num_pod_replica_overrides

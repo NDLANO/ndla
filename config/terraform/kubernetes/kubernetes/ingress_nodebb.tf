@@ -25,13 +25,13 @@ proxy_set_header Upgrade $http_upgrade;
 proxy_set_header Connection "upgrade";
 
 location /api {
-  set $proxy_upstream_name "default-nodebb-replicas-80";
+  set $proxy_upstream_name "default-nodebb-80";
   set $proxy_host          $proxy_upstream_name;
   auth_basic off;
   proxy_pass http://upstream_balancer;
 }
 location /assets {
-  set $proxy_upstream_name "default-nodebb-replicas-80";
+  set $proxy_upstream_name "default-nodebb-80";
   set $proxy_host          $proxy_upstream_name;
   auth_basic off;
   proxy_pass http://upstream_balancer;
@@ -56,7 +56,7 @@ EOF
           path_type = "Prefix"
           backend {
             service {
-              name = "nodebb-replicas"
+              name = "nodebb"
               port {
                 number = 80
               }
