@@ -371,7 +371,7 @@ resource "kubernetes_service" "nodebb-service" {
       name        = "http"
     }
     selector = {
-      app         = "nodebb"
+      app = "nodebb"
     }
   }
 }

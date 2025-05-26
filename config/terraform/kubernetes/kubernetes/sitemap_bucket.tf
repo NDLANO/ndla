@@ -4,7 +4,7 @@ resource "helm_release" "sitemap-cronjob" {
   repository          = local.helm_repositories.ndla-charts.url
   repository_username = local.helm_repositories.ndla-charts.username
   repository_password = local.helm_repositories.ndla-charts.password
-  version             = "0.0.41"
+  version             = "0.0.42"
 
   set {
     name  = "env"
