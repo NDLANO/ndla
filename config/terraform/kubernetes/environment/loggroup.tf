@@ -2,7 +2,6 @@ locals {
   retention_in_days = 365
   log_group_names = [
     "learningpath-frontend",
-    "listing-frontend",
     "draft-api",
     "graphql-api",
     "article-api",
@@ -23,16 +22,17 @@ locals {
     "concept-api",
     "myndla-api",
     "nodebb",
+    "matomo",
     "kubernetes-rest",
     "chartmuseum",
     "elasticsearch"
-
   ]
 
   plaintext_log_groups = [
     "api-gateway",
     "proxy",
     "nodebb",
+    "matomo",
     "kubernetes-rest",
     "ndla-ingress",
     "chartmuseum",
