@@ -41,14 +41,6 @@ additionalOutputs: |
 
   [OUTPUT]
       Name cloudwatch_logs
-      Match kube.var.log.containers.listing-frontend**
-      region eu-west-1
-      log_group_name ${NDLA_ENVIRONMENT}-listing-frontend
-      log_stream_prefix fluentbit-
-      auto_create_group true
-
-  [OUTPUT]
-      Name cloudwatch_logs
       Match kube.var.log.containers.draft-api**
       region eu-west-1
       log_group_name ${NDLA_ENVIRONMENT}-draft-api
@@ -199,6 +191,14 @@ additionalOutputs: |
       log_stream_prefix fluentbit-
       auto_create_group true
 
+    [OUTPUT]
+      Name cloudwatch_logs
+      Match kube.var.log.containers.matomo**
+      region eu-west-1
+      log_group_name ${NDLA_ENVIRONMENT}-matomo
+      log_stream_prefix fluentbit-
+      auto_create_group true
+
   [OUTPUT]
       Name cloudwatch_logs
       Match kube.var.log.containers.eck-**
@@ -209,7 +209,7 @@ additionalOutputs: |
 
   [OUTPUT]
       Name cloudwatch_logs
-      Match_Regex ^(?!.*(concept\-api|taxonomy\-api|proxy\-proxy|oembed\-proxy|audio\-api|api\-documentation|ndla\-cert-manager|ndla\-ingress|api\-gateway|editorial\-frontend|listing\-frontend|learningpath\-api|frontpage\-api|cronjob\-sitemap|article\-converter|ndla\-frontend|search\-api|honest\-quokka\-chartmuseum|image\-api|graphql\-api|draft\-api|listing\-frontend|learningpath\-frontend|article\-api|myndla\-api|nodebb)).*
+      Match_Regex ^(?!.*(concept\-api|taxonomy\-api|proxy\-proxy|oembed\-proxy|audio\-api|api\-documentation|ndla\-cert-manager|ingress\-nginx|api\-gateway|editorial\-frontend|learningpath\-api|frontpage\-api|cronjob\-sitemap|article\-converter|ndla\-frontend|search\-api|honest\-quokka\-chartmuseum|image\-api|graphql\-api|draft\-api|listing\-frontend|learningpath\-frontend|article\-api|myndla\-api|nodebb|matomo)).*
       region eu-west-1
       log_group_name ${NDLA_ENVIRONMENT}-kubernetes-rest
       log_stream_prefix fluentbit-
