@@ -191,7 +191,7 @@ additionalOutputs: |
       log_stream_prefix fluentbit-
       auto_create_group true
 
-    [OUTPUT]
+  [OUTPUT]
       Name cloudwatch_logs
       Match kube.var.log.containers.matomo**
       region eu-west-1
