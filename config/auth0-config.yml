@@ -882,6 +882,7 @@ personal_roles:
         - ***REMOVED***
         - ***REMOVED***
         - ***REMOVED***
+        - ***REMOVED***
 
     publishers:
       description: Collection of permissions for the Publisher role
