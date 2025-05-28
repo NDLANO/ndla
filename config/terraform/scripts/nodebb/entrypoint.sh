@@ -45,7 +45,7 @@ else
 fi
 
 if [ -f config.json ]; then
-    /usr/src/app/nodebb upgrade --package --install --plugins --schema --build
+    /usr/src/app/nodebb upgrade --package --install --schema --build
 fi
 
 exec "$@"
