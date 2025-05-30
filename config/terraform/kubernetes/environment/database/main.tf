@@ -98,3 +98,23 @@ resource "random_password" "database-userpassword" {
     ]
   }
 }
+
+resource "aws_secretsmanager_secret" "data_master_password_secret" {
+  name        = "${var.env_name}-${var.name}-data-master-password"
+  description = "Password for the data-master user"
+}
+
+resource "aws_secretsmanager_secret_version" "data_master_password_secret" {
+  secret_id     = aws_secretsmanager_secret.data_master_password_secret.id
+  secret_string = random_string.password.result
+}
+
+resource "aws_secretsmanager_secret" "user_password_secret" {
+  name        = "${var.env_name}-${var.name}-user-password"
+  description = "Password for the api user"
+}
+
+resource "aws_secretsmanager_secret_version" "user_password_secret" {
+  secret_id     = aws_secretsmanager_secret.user_password_secret.id
+  secret_string = random_password.database-userpassword.result
+}
