@@ -20,23 +20,24 @@ locals {
 
 module "db" {
   source  = "terraform-aws-modules/rds/aws"
-  version = "5.2.0"
+  version = "6.12.0"
 
   db_name    = "data_${var.env_name}_${replace(var.name, "-", "_")}_ndla"
   identifier = local.identifier
 
-  engine            = var.engine
-  engine_version    = var.engine_version
-  instance_class    = var.instance_class
-  allocated_storage = var.storage_size
-  storage_encrypted = false
+  engine                 = var.engine
+  engine_version         = var.engine_version
+  instance_class         = var.instance_class
+  allocated_storage      = var.storage_size
+  storage_encrypted      = false
+  database_insights_mode = "standard"
 
   multi_az          = var.multi_az
   availability_zone = var.availability_zone
 
-  username               = "data_master"
-  password               = random_string.password.result
-  create_random_password = false
+  username                    = "data_master"
+  password                    = random_string.password.result
+  manage_master_user_password = false
 
   apply_immediately           = var.apply_immediately
   allow_major_version_upgrade = var.allow_major_version_upgrade
