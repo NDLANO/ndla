@@ -27,7 +27,7 @@ locals {
     "chartmuseum",
     "elasticsearch"
   ]
-
+  # remove proxy in september 25, equals to 1 year retention
   plaintext_log_groups = [
     "api-gateway",
     "proxy",
