@@ -5,7 +5,8 @@ module "search-api-multi-elasticsearch" {
   elasticsearch_namespace = kubernetes_namespace.elasticsearch-ns.metadata.0.name
   helm_repo_name          = local.helm_repositories.elastic.url
   storage_size            = "8Gi"
-  data_node_count         = 10
+  # Scale up to 10 during exam periods
+  data_node_count = 5
 
   eck_status   = var.crd_applied
   point_to_new = var.new_elasticsearch
