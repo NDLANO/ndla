@@ -80,8 +80,8 @@ module "db" {
   # Database Deletion Protection
   deletion_protection = var.deletion_protection
 
-  maintenance_window = "Sun:02:00-Sun:05:00"
-  backup_window      = "00:00-02:00"
+  maintenance_window           = "Sun:02:00-Sun:05:00"
+  backup_window                = "00:00-02:00"
   performance_insights_enabled = true
 }
 
