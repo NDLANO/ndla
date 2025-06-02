@@ -82,8 +82,6 @@ module "db" {
 
   maintenance_window = "Sun:02:00-Sun:05:00"
   backup_window      = "00:00-02:00"
-
-  performance_insights_enabled = var.performance_insights
 }
 
 resource "random_password" "database-userpassword" {

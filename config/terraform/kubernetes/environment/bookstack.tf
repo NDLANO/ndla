@@ -24,7 +24,6 @@ module "bookstack-mysql" {
   engine_version       = var.mysql_engine_version
   db_family            = "mysql8.0"
   major_engine_version = "8.0"
-  performance_insights = false
 }
 
 resource "aws_ebs_volume" "bookstack-persistent-volume" {
