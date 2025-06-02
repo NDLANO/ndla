@@ -82,7 +82,8 @@ module "db" {
 
   maintenance_window           = "Sun:02:00-Sun:05:00"
   backup_window                = "00:00-02:00"
-  performance_insights_enabled = true
+  # RDS does not support insights for MySQL on micro and small instances
+  performance_insights_enabled = !(var.engine == "mysql" && (var.instance_class == "db.t3.micro" || var.instance_class == "db.t3.small"))
 }
 
 resource "random_password" "database-userpassword" {
