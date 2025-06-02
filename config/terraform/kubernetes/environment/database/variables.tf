@@ -142,9 +142,3 @@ variable "port" {
   default     = "5432"
   description = "Port for db to listen on"
 }
-
-variable "performance_insights" {
-  type        = bool
-  default     = true
-  description = "Whether we turn on performance_insight on the database"
-}
