@@ -16,6 +16,9 @@ locals {
       value = "0"
     }
   ] : []
+
+  # RDS does not support performance insights for MySQL on micro and small instances
+  performance_insights_disabled = var.engine == "mysql" && (var.instance_class == "db.t3.micro" || var.instance_class == "db.t3.small")
 }
 
 module "db" {
@@ -80,10 +83,10 @@ module "db" {
   # Database Deletion Protection
   deletion_protection = var.deletion_protection
 
-  maintenance_window           = "Sun:02:00-Sun:05:00"
-  backup_window                = "00:00-02:00"
-  # RDS does not support insights for MySQL on micro and small instances
-  performance_insights_enabled = !(var.engine == "mysql" && (var.instance_class == "db.t3.micro" || var.instance_class == "db.t3.small"))
+  maintenance_window = "Sun:02:00-Sun:05:00"
+  backup_window      = "00:00-02:00"
+
+  performance_insights_enabled = !local.performance_insights_disabled
 }
 
 resource "random_password" "database-userpassword" {
