@@ -1,11 +1,11 @@
-FROM python:3.11
+FROM python:3.11-alpine
 
 ENV NDLA_HOME=/ndla
 ENV NDLA_DEPLOY=/ndla/deploy
 ENV NDLA_DISABLE_DECRYPT=true
 
-RUN pip install poetry==1.6.1
-
+RUN apk add --no-cache gcc musl-dev python3-dev libffi-dev
+RUN pip install poetry==2.1.3
 RUN mkdir -p /ndla/deploy/config/secrets && \
     mkdir -p /ndla/deploy/scripts/ && \
     mkdir -p /ndla/deploy/config/terraform/kubernetes
