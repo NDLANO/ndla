@@ -42,6 +42,7 @@ resource "aws_efs_file_system" "matomo-efs" {
   tags = {
     Name = "${var.env_name}-matomo-efs"
   }
+  throughput_mode = "elastic"
 }
 
 resource "aws_efs_mount_target" "efs-mount-targets" {
