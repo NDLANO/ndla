@@ -17,6 +17,7 @@ module "cloudwatch_alert_lambda_function" {
 
   environment_variables = {
     SLACK_TOKEN      = replace(trimspace(file("${path.module}/knowit-slack-token.txt")), "\n", "")
+    SLACK_CHANNEL    = var.env_name == "prod" ? "ndla-monitoring" : "ndla-monitoring-test"
     NDLA_ENVIRONMENT = var.env_name
   }
 }

@@ -6,9 +6,10 @@ import requests
 import time
 from dateutil import parser
 
-slack_channel = "ndla-monitoring" if environ["NDLA_ENVIRONMENT"] == "prod" else "ndla-monitoring-test"
+ndla_environment = environ.get('NDLA_ENVIRONMENT', 'dev')
+slack_channel = environ['SLACK_CHANNEL']
 slack_token = environ["SLACK_TOKEN"]
-slack_user = 'NDLA Alarm Bot'
+slack_user = f'NDLA Alarm Bot - {ndla_environment}'
 slack_url = 'https://slack.com/api/chat.postMessage'
 
 def to_timestamp(timestring):

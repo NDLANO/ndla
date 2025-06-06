@@ -11,6 +11,7 @@ module "matomo" {
   db_vpc_private_subnets          = module.vpc.private_subnets
   efs_sg_id                       = aws_security_group.efs_sg.id
   worker_private_subnets          = local.worker_private_subnets
+  alarms_sns_topic_arn            = aws_sns_topic.alert-topic.arn
 }
 
 resource "aws_route53_record" "tall-env" {
