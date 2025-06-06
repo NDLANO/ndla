@@ -11,10 +11,14 @@ resource "aws_db_event_subscription" "db-event-subscription" {
     module.frontpage-api-postgres.db_instance_id,
     module.image-api-postgres.db_instance_id,
     module.learningpath-api-postgres.db_instance_id,
-    module.taxonomy-api-postgres.db_instance_id,
     module.myndla-api-postgres.db_instance_id,
+    module.taxonomy-api-postgres.db_instance_id,
     ],
-    module.matomo[*].db_instance_id
+    module.matomo[*].db_instance_id,
+    module.matomo[*].metabase_db_instance_id,
+    module.matomo[*].airbyte_db_instance_id,
+    module.nodebb-postgres[*].db_instance_id,
+    module.bookstack-mysql[*].db_instance_id,
   )
 
 
