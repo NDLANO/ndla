@@ -69,7 +69,6 @@ resource "kubernetes_config_map" "ndla-frontend-config-map" {
   }
 
   data = {
-    ENABLE_NODEBB            = "true"
     ENABLE_NEW_MASTHEAD      = "false"
     AUTOLOGIN_COOKIE_ENABLED = "false"
     ARENA_DOMAIN             = data.terraform_remote_state.kubernetes.outputs.nodebb-url
