@@ -6,7 +6,7 @@ module "matomo" {
   db_components        = var.db_components
   mysql_engine_version = var.mysql_engine_version
 
-  db_alarms_sns_topic_arn         = module.rds_cloudwatch_sns_alarm.sns_topic_arn
+  db_alarms_sns_topic_arn         = aws_sns_topic.alert-topic.arn
   db_eks_worker_security_group_id = [aws_security_group.worker_group_sg.id]
   db_vpc_private_subnets          = module.vpc.private_subnets
   efs_sg_id                       = aws_security_group.efs_sg.id

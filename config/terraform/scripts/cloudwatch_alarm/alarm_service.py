@@ -8,7 +8,7 @@ from dateutil import parser
 
 slack_channel = "ndla-monitoring" if environ["NDLA_ENVIRONMENT"] == "prod" else "ndla-monitoring-test"
 slack_token = environ["SLACK_TOKEN"]
-slack_user = 'RDS Alarm Bot'
+slack_user = 'NDLA Alarm Bot'
 slack_url = 'https://slack.com/api/chat.postMessage'
 
 def to_timestamp(timestring):
@@ -42,10 +42,11 @@ def send_slack(icon_emoji, attachment):
 
     requests.post(slack_url, data=payload)
 
-def parse_event(event_json):
-    sns_event = event_json["Records"][0]["Sns"]
-    new_state = json.loads(sns_event['Message'])['NewStateValue']
-    old_state = json.loads(sns_event['Message'])['OldStateValue']
+def parse_event(event):
+    sns_event = event['Sns']
+    event_json = json.loads(sns_event['Message'])
+    new_state = event_json['NewStateValue']
+    old_state = event_json['OldStateValue']
 
     # We only care about the event if there is a change in state
     if new_state == old_state:
@@ -60,17 +61,16 @@ def parse_event(event_json):
     if new_state == "OK":
         message = "{new_state}\n{reason}".format(new_state=new_state, reason=reason)
         color = "#008800"
-        icon_emoji = ":woohoo:"
     else:
         message = "{new_state}\n{reason}".format(new_state=new_state, reason=reason)
         color = "#ff0000"
-        icon_emoji = ":no:"
 
-    return icon_emoji, create_attachment(color, timestamp, title, message)
+    return create_attachment(color, timestamp, title, message)
 
 def lambda_handler(events, context):
-    icon_emoji, attachment = parse_event(events)
-    if attachment:
-        send_slack(icon_emoji, attachment)
+    for event in events['Records']:
+        attachment = parse_event(event)
+        if attachment:
+            send_slack(":abbor:", attachment)
 
     return events

@@ -18,6 +18,7 @@
 /config/terraform/scripts/index_searchapi/*
 /config/terraform/scripts/cloudwatch_rds_alarm/*
 /config/terraform/scripts/*.zip
+/config/terraform/kubernetes/*/main/builds/
 
 /scripts/pyshare/auth0/auth0_management_secrets.env
 /scripts/pyshare.egg-info/

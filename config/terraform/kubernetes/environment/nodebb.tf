@@ -29,7 +29,7 @@ module "nodebb-postgres" {
   multi_az          = false
 
   instance_class       = lookup(var.db_components, "image_api_instance_type", "db.t3.micro")
-  alarms_sns_topic_arn = module.rds_cloudwatch_sns_alarm.sns_topic_arn
+  alarms_sns_topic_arn = aws_sns_topic.alert-topic.arn
 }
 resource "aws_ebs_volume" "nodebb-persistent-volume" {
   count = var.enable_nodebb ? 1 : 0
