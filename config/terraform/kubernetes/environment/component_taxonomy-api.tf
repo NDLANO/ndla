@@ -9,6 +9,6 @@ module "taxonomy-api-postgres" {
 
   instance_class       = lookup(var.db_components, "taxonomy_api_instance_type", "db.t3.medium")
   storage_size         = 100
-  alarms_sns_topic_arn = module.rds_cloudwatch_sns_alarm.sns_topic_arn
+  alarms_sns_topic_arn = aws_sns_topic.alert-topic.arn
   multi_az             = var.env_name == "prod" ? true : false
 }

@@ -9,7 +9,6 @@ import re
 import shlex
 from argparse import RawTextHelpFormatter
 from glob import glob
-from shutil import make_archive
 from subprocess import call
 from typing import Tuple, Any
 from argparse import Namespace, ArgumentParser
@@ -40,14 +39,6 @@ from .ndla_utils import (
     environment_is_correctly_set_up,
 )
 from .ssh_utils import get_running_ec2_instances, format_server_list, PortForward
-
-
-def _generate_lambda_function_zip_files(env_name: str) -> None:
-    with cd(settings.config_path + "/terraform/scripts"):
-        rds_cloudwatch_path = "cloudwatch_rds_alarm"
-        with cd(rds_cloudwatch_path):
-            call("pip3 install -r requirements.txt -t .".split(" "))
-        make_archive(rds_cloudwatch_path, "zip", rds_cloudwatch_path)
 
 
 def _get_name_tag(tags: list[dict[str, str]]) -> str | None:
@@ -83,9 +74,6 @@ def _call_terraform_on_env(
 
     with AWSClient(env_name) as client:
         _initialize_local_state(env_name)
-
-        if command in ["plan", "apply"]:
-            _generate_lambda_function_zip_files(env_name)
 
         if skip_terraform:
             warning_message("Skipping terraform execution...")

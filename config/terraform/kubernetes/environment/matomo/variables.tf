@@ -37,3 +37,8 @@ variable "efs_sg_id" {
   type        = string
   description = "The security group id associated with the efs"
 }
+
+variable "alarms_sns_topic_arn" {
+  description = "The sns queue to which alarm events will be pushed"
+  type        = string
+}

@@ -8,7 +8,7 @@ module "audio-api-postgres" {
   security_group_id = [aws_security_group.worker_group_sg.id]
 
   instance_class       = lookup(var.db_components, "audio_api_instance_type", "db.t3.micro")
-  alarms_sns_topic_arn = module.rds_cloudwatch_sns_alarm.sns_topic_arn
+  alarms_sns_topic_arn = aws_sns_topic.alert-topic.arn
   multi_az             = var.env_name == "prod" ? true : false
 }
 
