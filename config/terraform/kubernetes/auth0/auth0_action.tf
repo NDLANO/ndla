@@ -1,0 +1,60 @@
+locals {
+  unreplaced_script = file("${path.root}/../../../../auth0/actions/add_roles_to_new_user.js")
+  role_script       = replace(local.unreplaced_script, "// {{roleNameToId}}", jsonencode(local.role_name_to_id))
+}
+
+resource "auth0_action" "add_custom_data_to_user" {
+  code    = file("${path.root}/../../../../auth0/actions/add_custom_data_to_user.js")
+  deploy  = true
+  name    = "Add custom data to user"
+  runtime = "node16"
+  dependencies {
+    name    = "uid-safe"
+    version = "2.1.5"
+  }
+  supported_triggers {
+    id      = "post-login"
+    version = "v2"
+  }
+}
+
+resource "auth0_action" "add_custom_data_to_access_token" {
+  code    = file("${path.root}/../../../../auth0/actions/add_custom_data_to_access_token.js")
+  deploy  = true
+  name    = "Add custom data to access token"
+  runtime = "node16"
+  supported_triggers {
+    id      = "post-login"
+    version = "v2"
+  }
+}
+
+resource "auth0_action" "link_accounts_with_same_email_address" {
+  code    = file("${path.root}/../../../../auth0/actions/link_accounts_with_the_same_email_address.js")
+  deploy  = true
+  name    = "Link accounts with same email address"
+  runtime = "node16"
+  dependencies {
+    name    = "auth0"
+    version = "2.37.0"
+  }
+  supported_triggers {
+    id      = "post-login"
+    version = "v2"
+  }
+}
+
+resource "auth0_action" "add_roles_to_new_users" {
+  code    = local.role_script
+  deploy  = true
+  name    = "Add roles to new users"
+  runtime = "node22"
+  dependencies {
+    name    = "auth0"
+    version = "4.26.0"
+  }
+  supported_triggers {
+    id      = "post-login"
+    version = "v3"
+  }
+}

@@ -7,5 +7,11 @@ terraform {
     encrypt      = true
     use_lockfile = true
   }
+
+  required_providers {
+    auth0 = {
+      source = "auth0/auth0"
+    }
+  }
 }
 

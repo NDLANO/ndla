@@ -8,40 +8,39 @@ exports.onExecutePostLogin = async (event, api) => {
     clientSecret: event.secrets.management_client_secret,
   });
 
-  const roles = {
-    // Inserting generated role-list from role definitions here
-  };
+  const roleNameToId = // {{roleNameToId}}
 
-  const users = {
-    // Inserting generated user-list from role definitions here
-  };
+  const roles = Object.entries(roleNameToId).filter(([_, roleData]) => {
+    return !!roleData.emails.includes(userEmail);
+  });
 
-  if(!(userEmail in users)) return;
-
-  // User is ed-user, make sure this is set on user object
+  const rolePermissions = roles.flatMap(([_, roleData]) => roleData.permissions);
+  const userPermissions = [...new Set(rolePermissions)];
   api.user.setAppMetadata("isOrWasEdUser", true);
-
-  try {
-    const userRolesFromAuth0 = await management.getUserRoles({id: userId});
-
-    // The `ndla auth config <env>` script already sets app_metadata.permissions
-    // in `update_user_app_metadata_with_permissions`
-    if(userRolesFromAuth0.length > 0) return;
-
-  } catch (e) {
-    console.info("Error when fetching user from management api. Probably a new user", e)
-  }
-
-  const userPermissions = [...new Set(users[userEmail].flatMap(userRole => roles[userRole]))];
   api.user.setAppMetadata("permissions", userPermissions);
 
   try {
-    const params = {id : userId};
-    const data = {"roles" : users[userEmail]};
+    const preExistingRoles = await management.users.getRoles({id: userId});
+    const preExistingRoleIds = new Set(preExistingRoles.data.map(r => r.id));
+    const wantedRoles = new Set(roles.map(([_, roleData]) => roleData.id));
 
-    // https://auth0.github.io/node-auth0/ManagementClient.html#assignRolestoUser
-    // `assignRolestoUser` is correct (with the small `to`)
-    management.assignRolestoUser(params, data)
+    const missingRoleIds = [...wantedRoles].filter(roleId => !preExistingRoleIds.has(roleId));
+    const surplusRoleIds = [...preExistingRoleIds].filter(roleId => !wantedRoles.has(roleId));
+    const promises = [];
+
+    if (missingRoleIds.length > 0) {
+      console.log("Assigning roles to user:", userId, missingRoleIds);
+      const promise = management.users.assignRoles({id: userId}, {roles: missingRoleIds})
+      promises.push(promise);
+    }
+
+    if (surplusRoleIds.length > 0) {
+      console.log("Deleting roles from user:", userId, missingRoleIds);
+      const promise = management.users.deleteRoles({id: userId}, {roles: surplusRoleIds})
+      promises.push(promise);
+    }
+
+    await Promise.all(promises);
   } catch (e) {
     console.log(e)
   }
