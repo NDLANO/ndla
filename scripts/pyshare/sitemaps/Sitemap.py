@@ -97,7 +97,7 @@ class Sitemap:
         sitemap_data += self.sitemap_file_tpl.format(root_url + programme_file)
         self.fetch_subjects()
         for subject in self.subjects:
-            filename = "sitemap-{}.txt".format(subject.url.replace("/", "-"))
+            filename = "sitemap{}.txt".format(subject.url.replace("/", "-"))
             self.populate_sitemap_file(subject, filename=filename)
             sitemap_data += self.sitemap_file_tpl.format(root_url + filename)
         sitemap_data += self.sitemap_footer
