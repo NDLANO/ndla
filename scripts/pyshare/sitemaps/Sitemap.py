@@ -25,7 +25,7 @@ class Node:
     contentUri: Optional[str]
     parentId: Optional[str]
     path: Optional[str]
-    url: Optional[str]
+    url: str
     metadata: Metadata
     topics: Optional[List["Node"]]
     resources: Optional[List["Node"]]
