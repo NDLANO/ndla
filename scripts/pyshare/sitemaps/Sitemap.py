@@ -25,7 +25,7 @@ class Node:
     contentUri: Optional[str]
     parentId: Optional[str]
     path: Optional[str]
-    url: str
+    url: Optional[str]
     metadata: Metadata
     topics: Optional[List["Node"]]
     resources: Optional[List["Node"]]
@@ -97,9 +97,10 @@ class Sitemap:
         sitemap_data += self.sitemap_file_tpl.format(root_url + programme_file)
         self.fetch_subjects()
         for subject in self.subjects:
-            filename = "sitemap{}.txt".format(subject.url.replace("/", "-"))
-            self.populate_sitemap_file(subject, filename=filename)
-            sitemap_data += self.sitemap_file_tpl.format(root_url + filename)
+            if subject.url is not None:
+                filename = "sitemap{}.txt".format(subject.url.replace("/", "-"))
+                self.populate_sitemap_file(subject, filename=filename)
+                sitemap_data += self.sitemap_file_tpl.format(root_url + filename)
         sitemap_data += self.sitemap_footer
         if self.__dry_run:
             print(sitemap_data)
