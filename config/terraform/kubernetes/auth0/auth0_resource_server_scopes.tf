@@ -1,9 +1,5 @@
 resource "auth0_resource_server_scopes" "auth0_management_api" {
-  resource_server_identifier = {
-    test    = "https://ndla-test.eu.auth0.com/api/v2/"
-    staging = "https://ndla-staging.eu.auth0.com/api/v2/"
-    prod    = "https://ndla.eu.auth0.com/api/v2/"
-  }[var.env_name]
+  resource_server_identifier = auth0_resource_server.auth0_management_api.id
 
   scopes {
     description = "Blacklist Tokens"
@@ -876,7 +872,7 @@ resource "auth0_resource_server_scopes" "auth0_management_api" {
 }
 
 resource "auth0_resource_server_scopes" "ndla_system_auth" {
-  resource_server_identifier = "ndla_system"
+  resource_server_identifier = auth0_resource_server.ndla_system_auth.identifier
   scopes {
     description = "Access to advanced AI features"
     name        = "ai:access"
