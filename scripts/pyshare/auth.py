@@ -7,6 +7,7 @@ from .command import Command
 from .ndla_boto3 import AWSClient
 from .ndla_utils import milestone_message, cd, fail_with_message, env_folders
 
+
 def config(env: str) -> None:
     milestone_message("Configuring auth0 for environment {}".format(env))
 
@@ -16,9 +17,12 @@ def config(env: str) -> None:
         with cd(tf_path, verbose=True):
             return_code = call(["terraform", "apply"])
             if return_code != 0:
-                fail_with_message("Terraform apply failed with non-zero exit code for auth0 configuration.")
+                fail_with_message(
+                    "Terraform apply failed with non-zero exit code for auth0 configuration."
+                )
 
         milestone_message("Time: {}".format(datetime.datetime.now().time().isoformat()))
+
 
 class Auth(Command):
     available_commands = {"config": config}
