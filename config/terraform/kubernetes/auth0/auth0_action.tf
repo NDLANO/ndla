@@ -7,14 +7,14 @@ resource "auth0_action" "add_custom_data_to_user" {
   code    = file("${path.root}/../../../../auth0/actions/add_custom_data_to_user.js")
   deploy  = true
   name    = "Add custom data to user"
-  runtime = "node16"
+  runtime = "node22"
   dependencies {
     name    = "uid-safe"
     version = "2.1.5"
   }
   supported_triggers {
     id      = "post-login"
-    version = "v2"
+    version = "v3"
   }
 }
 
@@ -22,10 +22,10 @@ resource "auth0_action" "add_custom_data_to_access_token" {
   code    = file("${path.root}/../../../../auth0/actions/add_custom_data_to_access_token.js")
   deploy  = true
   name    = "Add custom data to access token"
-  runtime = "node16"
+  runtime = "node22"
   supported_triggers {
     id      = "post-login"
-    version = "v2"
+    version = "v3"
   }
 }
 
@@ -33,14 +33,14 @@ resource "auth0_action" "link_accounts_with_same_email_address" {
   code    = file("${path.root}/../../../../auth0/actions/link_accounts_with_the_same_email_address.js")
   deploy  = true
   name    = "Link accounts with same email address"
-  runtime = "node16"
+  runtime = "node22"
   dependencies {
     name    = "auth0"
     version = "2.37.0"
   }
   supported_triggers {
     id      = "post-login"
-    version = "v2"
+    version = "v3"
   }
 }
 

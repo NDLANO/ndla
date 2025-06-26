@@ -1,5 +1,5 @@
 resource "auth0_resource_server_scopes" "auth0_management_api" {
-  resource_server_identifier = auth0_resource_server.auth0_management_api.id
+  resource_server_identifier = auth0_resource_server.auth0_management_api.identifier
 
   scopes {
     description = "Blacklist Tokens"
