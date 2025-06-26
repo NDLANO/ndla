@@ -254,11 +254,6 @@ import {
 }
 
 import {
-  to = module.auth0.auth0_resource_server_scopes.auth0_management_api
-  id = "58be72c63bcef9187d0e2b8a"
-}
-
-import {
   to = module.auth0.auth0_resource_server.ndla_system_auth
   id = "59ae81cc12225f097b1d3814"
 }
