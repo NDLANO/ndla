@@ -305,3 +305,6 @@ locals {
   }
 }
 
+resource "terraform_data" "users_data" {
+  input = local.role_name_to_id
+}
