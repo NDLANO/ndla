@@ -1,6 +1,5 @@
 resource "auth0_resource_server" "auth0_management_api" {
   allow_offline_access = false
-  consent_policy       = jsonencode(null)
   enforce_policies     = null
   identifier = {
     test    = "https://ndla-test.eu.auth0.com/api/v2/"
@@ -32,7 +31,6 @@ resource "auth0_resource_server" "auth0_management_api" {
 
 resource "auth0_resource_server" "ndla_system_auth" {
   allow_offline_access                            = false
-  consent_policy                                  = jsonencode(null)
   enforce_policies                                = true
   identifier                                      = "ndla_system"
   name                                            = "NDLA system auth"
