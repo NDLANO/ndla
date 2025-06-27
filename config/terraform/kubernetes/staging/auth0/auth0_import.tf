@@ -184,11 +184,6 @@ import {
 }
 
 import {
-  to = module.auth0.auth0_client_grant.ot3k5oalcihejtte6mzeqr7tyaomu9_ndla_system[0]
-  id = "cgr_hj2x7VL0hYY4gvvn"
-}
-
-import {
   to = module.auth0.auth0_connection.facebook
   id = "con_4OwCoUg6DCggpghL"
 }
