@@ -9,6 +9,5 @@ resource "auth0_tenant" "tenant" {
     allow_legacy_tokeninfo_endpoint     = true
     enable_idtoken_api2                 = true
     enable_legacy_profile               = true
-    enable_sso                          = var.env_name == "prod" ? false : true
   }
 }

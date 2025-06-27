@@ -1,6 +1,5 @@
 resource "auth0_connection" "facebook" {
   name     = "facebook"
-  realms   = ["facebook"]
   strategy = "facebook"
   options {
     scopes = ["email"]

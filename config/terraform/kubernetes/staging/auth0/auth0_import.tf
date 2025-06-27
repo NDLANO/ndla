@@ -184,16 +184,6 @@ import {
 }
 
 import {
-  to = module.auth0.auth0_connection.facebook
-  id = "con_4OwCoUg6DCggpghL"
-}
-
-import {
-  to = module.auth0.auth0_connection_clients.facebook
-  id = "con_4OwCoUg6DCggpghL"
-}
-
-import {
   to = module.auth0.auth0_connection.google_oauth2
   id = "con_y66y9uXurSv5CYYM"
 }
