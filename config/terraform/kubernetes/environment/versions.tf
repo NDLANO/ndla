@@ -29,10 +29,5 @@ terraform {
       version = ">= 2.0.4"
     }
 
-    auth0 = {
-      source  = "auth0/auth0"
-      version = ">= 1.21.0"
-    }
-
   }
 }
