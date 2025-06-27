@@ -15,6 +15,7 @@ Contains scripts used for administrative tasks for the ndla components.
 2. Run `ndla aws plan test`
 3. Run `ndla aws apply test`
 4. Give new user a password in iam-console [IAM Console](https://us-east-1.console.aws.amazon.com/iamv2/home?region=eu-west-1#/users).
+
    - ![Fill out the form like the following](/img/add_pwd_to_user.png)
 
 5. Tell user to create access-keys in the IAM Console for use as environment variables
@@ -24,6 +25,7 @@ Contains scripts used for administrative tasks for the ndla components.
 ### Setup docker
 
 Setup docker:
+
 <details>
    <summary>Linux</summary>
    Follow the regular install guide at https://docs.docker.com/install/
@@ -34,12 +36,12 @@ Setup docker:
    To avoid paying for docker-desktop licenses we recommend using [rancher](https://rancherdesktop.io/) or [colima](https://github.com/abiosoft/colima) as a virtual machine manager.
    Install rancher and the docker-cli with:
 
-   Open the "Rancher Desktop" program and use the `dockerd` runtime (Others may also work, but `dockerd` is tested).
+Open the "Rancher Desktop" program and use the `dockerd` runtime (Others may also work, but `dockerd` is tested).
 
-   ```sh
-   brew install --cask rancher
-   brew install docker
-   ```
+```sh
+brew install --cask rancher
+brew install docker
+```
 
 </details>
 
@@ -117,8 +119,8 @@ Install terraform (Make sure to get the version specified in the [environment fi
 
 Install python & dependencies
 
-The project requires python 3.x with [poetry](https://python-poetry.org/docs/#installation).
-To install the python dependencies you need to run `poetry -C $NDLA_DEPLOY install`.
+The project requires Python 3.x with [`uv`](https://docs.astral.sh/uv/getting-started/installation/).
+Running the project with `uv` will automatically download dependencies.
 
 <details>
     <summary>pg_config executable not found</summary>
@@ -127,6 +129,7 @@ To install the python dependencies you need to run `poetry -C $NDLA_DEPLOY insta
         sudo apt install libpq-dev python3-dev
 
     and installing python requirements again)
+
 </details>
 
 Install kubectl
@@ -141,25 +144,23 @@ This just needs exist on your PATH.
 
 Another requirement for deploying and releasing components is [Helm (v3)](https://helm.sh/):
 
-
 <details>
   <summary>Configuring kubectl & helm</summary>
   
   We have a command for setting up the kubectl configuration. 
   This requires the python dependencies to be installed, as well as [awscli v2](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html).
 
-  ```sh
-  # If using asdf
-  $ asdf plugin-add awscli && asdf install awscli 2.8.2 && asdf global awscli
+```sh
+# If using asdf
+$ asdf plugin-add awscli && asdf install awscli 2.8.2 && asdf global awscli
 
-  $ ndla env kubeconfig
-  ```
+$ ndla env kubeconfig
+```
 
 </details>
 
-
-
 ### Common commands
+
 <details>
   <summary>Common commands</summary>
 
@@ -198,18 +199,21 @@ Another requirement for deploying and releasing components is [Helm (v3)](https:
     ndla index build <environment> <component>
 
 ### Set up api-gateway before first use
+
     ndla deploy local api-gateway
     ndla gateway migrate local --init
     ndla gateway configure local
 
 ### Upgrading api-gateway without downtime
+
     ndla gateway migrate <env>
     # deploy new version
     ndla gateway migrate <env> --finish
-    
+
 ### Copying remote database to local (requires `pg_dump`, `pg_restore` and a local postgres running)
+
     ndla migrate db test local -c article-api -c draft-api # Use -c for each component you want to copy database from
-    
+
 </details>
 
 #### Helm variables
