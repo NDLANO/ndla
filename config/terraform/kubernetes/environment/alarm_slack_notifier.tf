@@ -2,7 +2,8 @@ locals {
   lambda_name = "AlarmSlackNotifier-${var.env_name}"
 }
 module "cloudwatch_alert_lambda_function" {
-  source = "terraform-aws-modules/lambda/aws"
+  source  = "terraform-aws-modules/lambda/aws"
+  version = "7.21.1"
 
   function_name = local.lambda_name
   description   = "A function that relays cloudwatch alarms to a slack channel"
