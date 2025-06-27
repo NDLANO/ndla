@@ -15,16 +15,6 @@ resource "auth0_client_grant" "test-client-ndla-grant" {
   }[var.env_name]
 }
 
-resource "auth0_client_grant" "editorial-frontend-ndla" {
-  audience  = auth0_resource_server.ndla_system_auth.identifier
-  client_id = auth0_client.editorial_frontend.client_id
-  scopes = {
-    test    = ["concept:write", "drafts:admin", "drafts:html", "drafts:write", "taxonomy:admin", "frontpage:write"]
-    staging = []
-    prod    = []
-  }[var.env_name]
-}
-
 resource "auth0_client_grant" "editorial-frontend-management" {
   audience  = auth0_resource_server.auth0_management_api.identifier
   client_id = auth0_client.editorial_frontend.client_id

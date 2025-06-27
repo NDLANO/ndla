@@ -154,11 +154,6 @@ import {
 }
 
 import {
-  to = module.auth0.auth0_client_grant.editorial-frontend-ndla
-  id = "cgr_BUB7hjGofuHf84fZ"
-}
-
-import {
   to = module.auth0.auth0_client_grant.learningpath-frontend-management
   id = "cgr_EEAdSAWLlAL9uzxq"
 }
