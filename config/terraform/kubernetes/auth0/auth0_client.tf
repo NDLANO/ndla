@@ -311,9 +311,9 @@ resource "auth0_client" "zendesk" {
 
 resource "auth0_client" "default_app" {
   name              = "Default App"
-  callbacks         = var.env_name == "prod" ? ["http://localhost/", "http://localhost/swagger/", "http://localhost:3000/login/success"] : []
+  callbacks         = []
   cross_origin_auth = true
-  grant_types       = var.env_name == "prod" ? ["implicit", "authorization_code", "client_credentials", "password", "refresh_token", "http://auth0.com/oauth/grant-type/password-realm", "http://auth0.com/oauth/legacy/grant-type/ro", "http://auth0.com/oauth/legacy/grant-type/ro/jwt-bearer", "http://auth0.com/oauth/legacy/grant-type/delegation/refresh_token", "http://auth0.com/oauth/legacy/grant-type/delegation/id_token", "http://auth0.com/oauth/legacy/grant-type/access_token", "http://auth0.com/oauth/grant-type/mfa-oob", "http://auth0.com/oauth/grant-type/mfa-otp", "http://auth0.com/oauth/grant-type/mfa-recovery-code"] : ["implicit", "authorization_code", "client_credentials", "refresh_token"]
+  grant_types       = ["implicit", "authorization_code", "client_credentials", "refresh_token"]
   oidc_conformant   = false
   jwt_configuration {
     alg                 = "HS256"
