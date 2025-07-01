@@ -7,6 +7,7 @@ resource "kubernetes_namespace" "elasticsearch-ns" {
 # https://www.elastic.co/guide/en/cloud-on-k8s/current/index.html
 resource "helm_release" "elastic-eck" {
   chart            = "eck-operator"
+  version          = "3.0.0"
   namespace        = "elastic-system"
   create_namespace = true
   repository       = local.helm_repositories.elastic.url
