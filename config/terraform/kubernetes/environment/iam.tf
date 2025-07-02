@@ -20,6 +20,7 @@ resource "aws_iam_policy" "k8s_worker_policy" {
         "autoscaling:DescribeTags",
         "autoscaling:SetDesiredCapacity",
         "autoscaling:TerminateInstanceInAutoScalingGroup",
+        "autoscaling:DescribeScalingActivities",
         "ec2:*",
         "route53:GetChange",
         "route53:ChangeResourceRecordSets",
