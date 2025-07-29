@@ -341,7 +341,7 @@ def _prepare_and_push_helm_chart(
 
 
 def __get_release_info(component_dir: str) -> Tuple[str, str]:
-    """Gets release commit, and the branch we're releasing from. Also handles branch name if on travis."""
+    """Gets release commit, and the branch we're releasing from. Also handles branch name if on ci."""
     repo = git.Repo(component_dir)
     full_release_hash = repo.head.commit.hexsha
     release_name = repo.git.rev_parse(full_release_hash, short=7)
@@ -349,12 +349,12 @@ def __get_release_info(component_dir: str) -> Tuple[str, str]:
         release_branch = repo.active_branch.name
     except TypeError:
         pr_postfix = (
-            "" if os.environ.get("TRAVIS_PULL_REQUEST", "false") == "false" else "-PR"
+            "" if os.environ.get("CI_PULL_REQUEST", "false") == "false" else "-PR"
         )
-        travis_branch = os.environ.get("TRAVIS_BRANCH")
-        if travis_branch:
-            info_message("Detected CI build, using env 'TRAVIS_BRANCH' for branch name")
-            release_branch = travis_branch + pr_postfix
+        ci_branch = os.environ.get("CI_BRANCH")
+        if ci_branch:
+            info_message("Detected CI build, using env 'CI_BRANCH' for branch name")
+            release_branch = ci_branch + pr_postfix
         else:
             warning_message(
                 "Could not detect branch of release, this is not supposed to happen."
