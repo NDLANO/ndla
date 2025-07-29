@@ -38,7 +38,7 @@ variable "engine" {
 variable "major_engine_version" {
   type        = string
   description = "The major database engine version"
-  default     = "13"
+  default     = "17"
 }
 
 variable "option_group_name" {
@@ -56,13 +56,13 @@ variable "create_option_group" {
 variable "engine_version" {
   type        = string
   description = "The database engine version"
-  default     = "16.3"
+  default     = "17.5"
 }
 
 variable "db_family" {
   type        = string
   description = "The family of the DB parameter group"
-  default     = "postgres16"
+  default     = "postgres17"
 }
 
 variable "instance_class" {
