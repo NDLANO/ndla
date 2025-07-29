@@ -17,12 +17,11 @@ module "matomo-mysql" {
   availability_zone = local.matomo_zone
   multi_az          = false
 
-  port = "3306"
-
+  port                 = "3306"
   engine               = "mysql"
-  engine_version       = var.mysql_engine_version
-  db_family            = "mysql8.0"
-  major_engine_version = "8.0"
+  engine_version       = "8.4.5"
+  db_family            = "mysql8.4"
+  major_engine_version = "8.4"
 
   storage_size         = var.env_name == "prod" ? "200" : "100"
   swap_usage_threshold = 400000000
