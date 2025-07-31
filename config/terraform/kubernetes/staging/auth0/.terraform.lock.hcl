@@ -6,6 +6,7 @@ provider "registry.terraform.io/auth0/auth0" {
   constraints = ">= 1.21.0"
   hashes = [
     "h1:4ULkwjyxzRhTUMoAuNJymuDe/hnmdDqsqC3MUMPmgYM=",
+    "h1:e+FOwmnSuHw3D65ltcAIOcEkZ+9W1vfbr9VCFq1Y9To=",
     "zh:0c40240bd3750b831111a8932c094db7d04835eea5bdb167f8e2e3af13c50e8a",
     "zh:56ba3e90d40d223e0d0f832afbd837213452def6c3b7e8ad89d8d4690a4fc722",
     "zh:765684045a306b1933277874d32557c5038f2a6dbce43bf5753c8925da66680a",

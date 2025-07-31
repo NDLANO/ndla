@@ -4,6 +4,11 @@ terraform {
       source  = "auth0/auth0"
       version = ">= 1.21.0"
     }
+
+    aws = {
+      source  = "hashicorp/aws"
+      version = "5.92.0"
+    }
   }
 }
 
