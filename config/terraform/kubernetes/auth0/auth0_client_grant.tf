@@ -97,5 +97,3 @@ resource "auth0_client_grant" "tv2" {
   client_id = auth0_client.tv2[count.index].client_id
   scopes    = []
 }
-
-
