@@ -25,7 +25,7 @@ resource "auth0_custom_domain_verification" "login_domain_verification" {
 }
 
 resource "aws_route53_record" "login_domain" {
-  zone_id = data.terraform_remote_state.environment.outputs.route53_zone_id
+  zone_id = data.terraform_remote_state.environment.outputs.route53_env_zone_id
   name    = "login"
   type    = "CNAME"
   ttl     = 300
