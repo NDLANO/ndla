@@ -23,11 +23,6 @@ variable "db_alarms_sns_topic_arn" {
   type        = string
 }
 
-variable "mysql_engine_version" {
-  description = "The version of mysql to use"
-  type        = string
-}
-
 variable "worker_private_subnets" {
   type        = list(string)
   description = "A list of VPC subnet ids"
