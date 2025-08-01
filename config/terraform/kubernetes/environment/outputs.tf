@@ -2,20 +2,12 @@ output "aws_region" {
   value = local.aws_region
 }
 
-output "route53_zone_name" {
-  value = aws_route53_zone.public.name
-}
-
-output "route53_zone_id" {
-  value = aws_route53_zone.public.id
-}
-
 output "route53_env_zone_id" {
   value = join(" ", aws_route53_zone.env-ndla-no.*.id)
 }
 
 output "route53_name_servers" {
-  value = aws_route53_zone.public.name_servers
+  value = aws_route53_zone.env-ndla-no.*.name_servers
 }
 
 output "route53_delegation_set_id" {
