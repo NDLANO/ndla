@@ -5,7 +5,7 @@ output "postgres_configs" {
   value     = module.test.postgres_configs
 }
 output "route53_zone_name" { value = module.test.route53_zone_name }
-output "route53_env_zone_id" { value = module.test.route53_env_zone_id }
+output "auth0_login_url" { value = module.test.auth0_login_url }
 output "route53_name_servers" { value = module.test.route53_name_servers }
 output "api_gateway_redis_host" { value = module.test.api_gateway_redis_host }
 output "article-api-attachments-s3-bucket-name" { value = module.test.article-api-attachments-s3-bucket-name }
