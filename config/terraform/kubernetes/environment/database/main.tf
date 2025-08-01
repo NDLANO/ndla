@@ -78,7 +78,10 @@ module "db" {
   family = var.db_family
 
   # DB option group
-  major_engine_version = var.major_engine_version
+  major_engine_version      = var.major_engine_version
+  option_group_name         = var.option_group_name
+  create_db_option_group    = var.create_option_group
+  option_group_skip_destroy = true # Skip destroying the option group when the module is destroyed because of snapshots
 
   # Database Deletion Protection
   deletion_protection = var.deletion_protection

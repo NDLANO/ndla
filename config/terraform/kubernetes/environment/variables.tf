@@ -91,9 +91,3 @@ variable "enable_bookstack_cronjob" {
   type        = bool
   default     = false
 }
-
-variable "mysql_engine_version" {
-  description = "Which engine version the mysql databases runs on"
-  type        = string
-  default     = "8.0.40"
-}

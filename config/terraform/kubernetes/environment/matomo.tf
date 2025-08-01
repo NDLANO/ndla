@@ -1,11 +1,8 @@
 module "matomo" {
-  source = "./matomo"
-
-  count                = var.enable_matomo ? 1 : 0
-  env_name             = var.env_name
-  db_components        = var.db_components
-  mysql_engine_version = var.mysql_engine_version
-
+  source                          = "./matomo"
+  count                           = var.enable_matomo ? 1 : 0
+  env_name                        = var.env_name
+  db_components                   = var.db_components
   db_alarms_sns_topic_arn         = aws_sns_topic.alert-topic.arn
   db_eks_worker_security_group_id = [aws_security_group.worker_group_sg.id]
   db_vpc_private_subnets          = module.vpc.private_subnets
