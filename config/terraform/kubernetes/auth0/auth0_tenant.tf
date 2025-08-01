@@ -19,8 +19,8 @@ resource "auth0_custom_domain" "login_domain" {
 }
 
 resource "auth0_custom_domain_verification" "login_domain_verification" {
-  depends_on        = [aws_route53_record.login_domain]
-  custom_domain_id  = auth0_custom_domain.login_domain.id
+  depends_on       = [aws_route53_record.login_domain]
+  custom_domain_id = auth0_custom_domain.login_domain.id
   timeouts { create = "15m" }
 }
 
