@@ -2,6 +2,10 @@ output "aws_region" {
   value = local.aws_region
 }
 
+output "route53_zone_name" {
+  value = aws_route53_zone.env-ndla-no.*.name
+}
+
 output "route53_env_zone_id" {
   value = join(" ", aws_route53_zone.env-ndla-no.*.id)
 }

@@ -4,6 +4,7 @@ output "postgres_configs" {
   sensitive = true
   value     = module.prod.postgres_configs
 }
+output "route53_zone_name" { value = aws_route53_zone.ndla-no.name }
 output "route53_name_servers" { value = module.prod.route53_name_servers }
 output "api_gateway_redis_host" { value = module.prod.api_gateway_redis_host }
 output "article-api-attachments-s3-bucket-name" { value = module.prod.article-api-attachments-s3-bucket-name }
