@@ -8,7 +8,7 @@ from ..helm import get_branch_from_chart
 
 class ChartMuseum:
     secrets = None
-    host = "charts.test.api.ndla.no"
+    host = "charts.test.ndla.no"
     base_url = f"https://{host}"
 
     def __init__(self) -> None:

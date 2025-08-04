@@ -35,7 +35,7 @@ locals {
     }
 
     ndla-charts = {
-      url      = "https://charts.test.api.ndla.no"
+      url      = "https://charts.test.ndla.no"
       username = local.repo_username
       password = local.repo_password
     }

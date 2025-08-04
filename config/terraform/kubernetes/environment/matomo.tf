@@ -1,11 +1,8 @@
 module "matomo" {
-  source = "./matomo"
-
-  count                = var.enable_matomo ? 1 : 0
-  env_name             = var.env_name
-  db_components        = var.db_components
-  mysql_engine_version = var.mysql_engine_version
-
+  source                          = "./matomo"
+  count                           = var.enable_matomo ? 1 : 0
+  env_name                        = var.env_name
+  db_components                   = var.db_components
   db_alarms_sns_topic_arn         = aws_sns_topic.alert-topic.arn
   db_eks_worker_security_group_id = [aws_security_group.worker_group_sg.id]
   db_vpc_private_subnets          = module.vpc.private_subnets
@@ -19,20 +16,6 @@ resource "aws_route53_record" "tall-env" {
   name    = "tall"
   type    = "A"
   zone_id = aws_route53_zone.env-ndla-no[count.index].zone_id
-
-  alias {
-    name                   = var.ingress_domain_name
-    zone_id                = local.elb_route_53_zone_ids[local.aws_region]
-    evaluate_target_health = true
-  }
-}
-
-
-resource "aws_route53_record" "tall" {
-  count   = local.create_dns_records && var.enable_matomo ? 1 : 0
-  zone_id = aws_route53_zone.public.zone_id
-  name    = "tall"
-  type    = "A"
 
   alias {
     name                   = var.ingress_domain_name

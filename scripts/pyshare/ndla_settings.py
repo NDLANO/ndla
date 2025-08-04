@@ -109,7 +109,7 @@ kong_local_config_file = (
 charts_path = os.path.join(config_path, "charts") if config_path is not None else None
 chart_repo_environment = "test"
 chart_repo_name = "ndla-charts"
-chart_museum_url = "https://charts.test.api.ndla.no"
+chart_museum_url = "https://charts.test.ndla.no"
 
 terraform_kubernetes_dir = (
     os.path.join(config_path, "terraform/kubernetes")

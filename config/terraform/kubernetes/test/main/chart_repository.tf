@@ -1,7 +1,7 @@
 # DNS Record for chart repository
 resource "aws_route53_record" "chart-repository-dns" {
-  count   = local.ingress_domain_name != "" ? 1 : 0 # Only create dns records if domain name is set
-  zone_id = module.test.route53_zone_id
+  count   = local.ingress_domain_name != "" ? 1 : 0
+  zone_id = module.test.route53_env_zone_id
   name    = "charts"
   type    = "A"
 

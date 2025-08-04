@@ -13,6 +13,7 @@ jobs:
       TERRAFORM_FILE: "ndla/deploy/config/terraform/scripts/nodebb/version.txt"
       NDLA_DEPLOY: ${{ github.workspace }}/ndla/deploy
       IMAGE_NAME: "nodebb"
+      GH_TOKEN: ${{ secrets.CI_GITHUB_TOKEN }}
 
     outputs:
       has-update: ${{ steps.check-pr.outputs.has-update }}
