@@ -46,12 +46,12 @@ def _get_name_tag(tags: list[dict[str, str]]) -> str | None:
     return tagdict.get("Name")
 
 
-def _handle_domain(env_name, action, dns_name=None):
+def _handle_domain(env_name: str, action: str, dns_name: Any = None) -> None:
     info_message("Editing prod DNS", bold=True)
     if dns_name is None:
         dns_name = TerraformOutput(env_name).get("route53_zone_name")
 
-    change_batch = {
+    change_batch: dict[str, list[dict[str, Any]]] = {
         "Changes": [
             {
                 "Action": action,
@@ -88,8 +88,9 @@ def _handle_domain(env_name, action, dns_name=None):
                 nameservers
             )
 
-        print(change_batch)
-        # client.route53.change_resource_record_sets(HostedZoneId=prod_zone_id, ChangeBatch=change_batch)
+        client.route53.change_resource_record_sets(
+            HostedZoneId=prod_zone_id, ChangeBatch=change_batch
+        )
         milestone_message("Did {} the dns-name {} in prod-dns".format(action, dns_name))
 
 
