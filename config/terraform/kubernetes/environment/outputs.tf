@@ -3,7 +3,7 @@ output "aws_region" {
 }
 
 output "route53_zone_name" {
-  value = aws_route53_zone.public.name
+  value = aws_route53_zone.env-ndla-no.*.name
 }
 
 output "route53_zone_id" {
