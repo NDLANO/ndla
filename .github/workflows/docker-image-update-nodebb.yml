@@ -79,6 +79,11 @@ jobs:
       GPG_KEY: ${{ secrets.DEPLOY_BLACKBOX_GPG_KEY_B64 }}
 
     steps:
+      - name: Check Out Repository
+        uses: actions/checkout@v4
+        with:
+          path: ndla/${{ github.event.repository.name }}
+
       - name: Commit docker changes
         run: |
           cd $NDLA_DEPLOY
