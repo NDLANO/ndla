@@ -43,6 +43,7 @@ module "prod" {
     learningpath_api_instance_type = "db.t3.small"
     myndla_api_instance_type       = "db.t3.small"
     api_gateway_instance_type      = "db.t3.small"
+    bookstack_instance_type        = "db.t3.small"
   }
 
   env-zone-id-override = aws_route53_zone.ndla-no.zone_id
