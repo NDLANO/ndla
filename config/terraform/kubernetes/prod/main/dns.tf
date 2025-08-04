@@ -14,21 +14,6 @@ resource "aws_route53_zone" "ndla-no" {
   }
 }
 
-# Other envs
-resource "aws_route53_record" "staging-ndla-no-NS" {
-  zone_id = aws_route53_zone.ndla-no.zone_id
-  name    = "staging.ndla.no"
-  type    = "NS"
-  records = [data.terraform_remote_state.staging.outputs.route53_name_servers]
-}
-
-resource "aws_route53_record" "test-ndla-no-NS" {
-  zone_id = aws_route53_zone.ndla-no.zone_id
-  name    = "test.ndla.no"
-  type    = "NS"
-  records = [data.terraform_remote_state.test.outputs.route53_name_servers]
-}
-
 # Pretty urls
 resource "aws_route53_record" "ndla-no-A" {
   zone_id = aws_route53_zone.ndla-no.zone_id
