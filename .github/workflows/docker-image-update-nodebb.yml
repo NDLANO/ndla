@@ -80,8 +80,6 @@ jobs:
 
     steps:
       - name: Commit docker changes
-        with:
-          path: ndla/${{ github.event.repository.name }}
         run: |
           cd $NDLA_DEPLOY
           git config --global user.name 'github-actions'
