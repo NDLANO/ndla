@@ -23,6 +23,10 @@ output "elb_route53_zone_ids" {
   value       = local.elb_route_53_zone_ids
 }
 
+output "auth0_login_url" {
+  value = join("", aws_route53_record.auth0_login_domain.*.fqdn)
+}
+
 output "public_services_hostnames" {
   description = "A map of internet-facing service hostnames"
   value = {

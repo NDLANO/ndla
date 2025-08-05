@@ -6,6 +6,7 @@ output "postgres_configs" {
 }
 #output "elasticsearch_hostnames" { value = module.staging.elasticsearch_hostnames }
 output "route53_zone_name" { value = module.staging.route53_zone_name }
+output "auth0_login_url" { value = module.staging.auth0_login_url }
 output "route53_name_servers" { value = module.staging.route53_name_servers }
 output "api_gateway_redis_host" { value = module.staging.api_gateway_redis_host }
 output "article-api-attachments-s3-bucket-name" { value = module.staging.article-api-attachments-s3-bucket-name }

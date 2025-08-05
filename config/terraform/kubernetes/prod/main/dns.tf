@@ -4,6 +4,16 @@ module "legacy_records" {
   tld_zone_id = aws_route53_zone.ndla-no.zone_id
 }
 
+data "terraform_remote_state" "auth0" {
+  backend = "s3"
+
+  config = {
+    bucket = "terraform-state-files.ndla"
+    key    = "kubernetes/${local.env_name}-auth0.tfstate"
+    region = "eu-central-1"
+  }
+}
+
 resource "aws_route53_zone" "ndla-no" {
   name    = "ndla.no"
   comment = "ndla.no"
@@ -252,6 +262,14 @@ resource "aws_route53_record" "grafana-ndla-no-A" {
     zone_id                = module.prod.elb_route53_zone_ids[local.aws_region]
     evaluate_target_health = true
   }
+}
+
+resource "aws_route53_record" "auth0_login_domain" {
+  zone_id = module.prod.elb_route53_zone_ids[local.aws_region]
+  name    = "login"
+  type    = "CNAME"
+  ttl     = "300"
+  records = [data.terraform_remote_state.auth0.outputs.auth0_custom_domain_record]
 }
 
 resource "aws_s3_bucket" "brukskvalitetsplattform-ndla-no" {

@@ -111,9 +111,6 @@ chart_repo_environment = "test"
 chart_repo_name = "ndla-charts"
 chart_museum_url = "https://charts.test.ndla.no"
 
-dockerhub_username = os.environ["DOCKERHUB_CI_USERNAME"]
-dockerhub_travis_token = os.environ["DOCKERHUB_CI_TOKEN"]
-
 terraform_kubernetes_dir = (
     os.path.join(config_path, "terraform/kubernetes")
     if config_path is not None
@@ -148,10 +145,9 @@ auth0_config_file = (
 )
 auth0_jwt_key_claim_name = "azp"
 
-github_token_for_travis_release = os.environ["GITHUB_TOKEN_FOR_TRAVIS_RELEASE"]
-
-travis_aws_release_client_id = os.environ["TRAVIS_AWS_RELEASE_CLIENT_ID"]
-travis_aws_release_client_secret = os.environ["TRAVIS_AWS_RELEASE_CLIENT_SECRET"]
+github_token_for_ci_release = os.environ["GITHUB_TOKEN_FOR_CI_RELEASE"]
+ci_aws_release_client_id = os.environ["CI_AWS_RELEASE_CLIENT_ID"]
+ci_aws_release_client_secret = os.environ["CI_AWS_RELEASE_CLIENT_SECRET"]
 
 ndla_slack_token = os.environ["NDLA_SLACK_TOKEN"]
 ndla_slack_username = os.environ["NDLA_SLACK_USERNAME"]

@@ -58,8 +58,8 @@ https://docs.docker.com/compose/install/
 
 For sbt to work as expected with nexus etc. use Java 11.
 
-The following needs to be added to your `~/.bash_profile`.  
-IDs and keys must be generated / obtained by someone with access.  
+The following needs to be added to your `~/.bash_profile`.
+IDs and keys must be generated / obtained by someone with access.
 (_Note: For some set-ups (e.g. `bash` in `gnome-terminal`), `.bash_profile` isn't automatically read. For cases like this, add `. ~/.bash_profile` at the bottom of your `~/.bashrc`_)
 
     # Path to where NDLA-repos are located. E.g:
@@ -83,7 +83,7 @@ IDs and keys must be generated / obtained by someone with access.
     # Optional tab-completion script (requires installed and activated argcomplete https://kislyuk.github.io/argcomplete/#installation)
     eval "$(register-python-argcomplete ndla)"
 
-Managing versions of installed dependencies can be annoying, we recommend using a version manager, like [asdf](https://asdf-vm.com)
+Managing versions of installed dependencies can be annoying, we recommend using a version manager, like [asdf](https://asdf-vm.com) or [mise](https://mise.jdx.dev)
 
 Download and install sbt from http://www.scala-sbt.org/download.html
 
@@ -91,7 +91,6 @@ Create the sbt-repositories file: ~/.sbt/repositories
 
     [repositories]
       local
-      other: https://nexus.knowit.no/nexus/content/groups/public/
       sbt: https://repo.typesafe.com/typesafe/ivy-releases/, [organization]/[module]/(scala_[scalaVersion]/)(sbt_[sbtVersion]/)[revision]/[type]s/[artifact](-[classifier]).[ext]
       maven-central: https://repo1.maven.org/maven2/
 
@@ -116,6 +115,9 @@ Install terraform (Make sure to get the version specified in the [environment fi
 
     # Using asdf
     $ asdf plugin add terraform && asdf install terraform 1.11.3 && asdf global terraform
+
+    # Using mise
+    $ mise use terraform@1.11.3
 
 Install python & dependencies
 
@@ -146,8 +148,8 @@ Another requirement for deploying and releasing components is [Helm (v3)](https:
 
 <details>
   <summary>Configuring kubectl & helm</summary>
-  
-  We have a command for setting up the kubectl configuration. 
+
+  We have a command for setting up the kubectl configuration.
   This requires the python dependencies to be installed, as well as [awscli v2](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html).
 
 ```sh
@@ -232,7 +234,7 @@ Contains the ndla executable.
 The actual python scripts, as well as shared data or script fragments.
 
 **pyshare/test**
-Tests for the python scripts in pyshare. Using the pytest framework (http://docs.pytest.org/en/latest/) and run by typing `py.test` in the terminal.  
+Tests for the python scripts in pyshare. Using the pytest framework (http://docs.pytest.org/en/latest/) and run by typing `py.test` in the terminal.
 _Note: It may be run from any folder as it will search for tests recursively in all subfolders and run the ones found)._
 
 ## Environments
@@ -252,14 +254,7 @@ It is expected that each component has exactly one configuration file.
 
 ### How to set up a new Amazon environment
 
-1. If the environment is supposed to run in a separate account follow the steps specified in `CreateNewEnvironmentInSeparateAccoutnHowto.md`
-
-### Things to rememeber when re-establishing a new environment
-
-1. Make sure the correct IP-address to the API-server is set in `environments/{environment}/proxy.yml`
-2. A proposed order of components to deploy are logged in `component_order_proposal.txt`
-3. Make sure the curl-commands in `kong.txt` are run
-4. Make sure the frontend projects have a setup for the project. (In particular `learningpath-frontend/htdocs/index.XXX.html`, `learningpath-frontend/nginx-default.conf`)
+1. If the environment is supposed to run in a separate account follow the steps specified in `CreateNewEnvironmentInSeparateAccountHowto.md`
 
 ### Secrets
 
@@ -280,42 +275,16 @@ The first time you use blackbox, you need to be enrolled as a user:
 ### API Gateway
 
 The system uses Kong as an API Gateway.
-The file `config/api-gateway-config.yml` defines the configuration of the gateway.
+The file `config/api-gateway-config.yml` is the basis for the configuration of the gateway. This file is used to generate secrets stored in the k8s environmnts.
 
-To configure the API Gateway run the following command `ndla gateway -h` to see available commands.
-
-#### Updating API gateway
-
-There are a few things to consider when updating api-gateway (Kong) versions.
-Before upgrading, you need to run a database migration so that the Kong database is up-to-date with the version you plan to update to.
-The database migration should be run **while the old version is running**. The running version will not be affected because kong keeps all its configuration
-and settings in-memory. It will only read the database on startup, and when performing configurations (as of writing this, kong latest is 0.14).
-
-The update procedure is this:
-
-1. Log into aws and find the autoscaling group for api-gateway, select the "Details" tab and click "Edit", then
-   1. Set "Health check type" to EC2
-   2. Add all available options in the "Suspended Processes" field (**very important**). This is to prevent autoscaling from triggering any automated
-      deplyments while we are updating Kong and its databases. Should any automated deployments happen, your day **will** be ruined. Autoscaling will
-      deploy an old Kong version which will be incompatible with the new database schema.
-2. Update the `kong.version` field in `config/api-gateway-config.yml` to the **next kong version in line from your current version**. This will be the version to which
-   we will migrate the databse.
-3. run `$ ndla gateway migrate <environment>` to perform the database migration
-4. Repeat step 2-3 until you reach the Kong-version you wish to update to. F.ex, if updating from version 0.10.1 to 0.14.1 you should run a migration for versions
-   0.11, 0.12, 0.13, and 0.14.
-5. Release the new version of api-gateway (`$ ndla release api-gateway`)
-6. Deploy the new version (`$ ndla deploy <environment> api-gateway latest`)
-7. When the deployment has finished you can run `$ ndla gateway migrate <environment> --finish` to finalize the migration.
-8. When the deployment has finished, and you have verified that ~~nothing is on fire~~ everything seems fine, run `$ ndla gateway configure <environment>`
-9. Verify that everything is working as it should
-10. Undo the changes you did for autoscaling in step 1
+To configure the API Gateway run the following command `ndla kong generate_config <env>` to generate for given environment. The config is then applied using terraform.
 
 ### Auth0
 
 The system uses Auth0 as an authentication service (online).
-The file `config/auth0-config.yml` defines the configuration of the authentication service.
+The configuration of the authentication service is defined in terraform in the files in `config/terraform/kubernetes/auth0/`.
 
-To configure Auth= run the following command `ndla auth -h` to see available commands.
+To configure Auth0 run the following command `ndla auth config <env>` to apply the configuration for the given environment.
 
 #### New terraform infrastructure documentation
 
