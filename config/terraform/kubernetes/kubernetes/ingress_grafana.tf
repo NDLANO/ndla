@@ -20,8 +20,9 @@ locals {
 }
 
 resource "kubectl_manifest" "grafana-certificate" {
-  count     = 1
-  yaml_body = yamlencode(local.grafana_certificate)
+  depends_on = [helm_release.cert-manager]
+  count      = 1
+  yaml_body  = yamlencode(local.grafana_certificate)
 }
 
 resource "kubernetes_ingress_v1" "grafana-ingress-2" {

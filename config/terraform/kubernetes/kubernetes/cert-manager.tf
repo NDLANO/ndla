@@ -20,11 +20,11 @@ resource "helm_release" "cert-manager" {
   name       = "cert-manager"
   namespace  = "cert-manager"
   repository = local.helm_repositories.jetstack.url
-  version    = "v1.9.1"
+  version    = "v1.18.2"
   wait       = true
 
   set {
-    name  = "installCRDs"
+    name  = "crds.enabled"
     value = "true"
   }
 
@@ -34,42 +34,56 @@ resource "helm_release" "cert-manager" {
   }
 
   set {
-
     name  = "ingressShim.defaultIssuerKind"
     value = "ClusterIssuer"
   }
-  set {
-
-    name  = "ingressShim.defaultACMEChallengeType"
-    value = "dns01"
-  }
-
-  set {
-    name  = "ingressShim.defaultACMEDNS01ChallengeProvider"
-    value = "route53"
-  }
-
 }
 
-resource "kubernetes_manifest" "staging-cluster-issuer" {
-  manifest = {
-    "apiVersion" = "cert-manager.io/v1"
-    "kind"       = "ClusterIssuer"
-    "metadata" = {
-      "name" = "letsencrypt-staging-cluster-issuer"
+locals {
+  staging_cluster_issuer = {
+    apiVersion = "cert-manager.io/v1"
+    kind       = "ClusterIssuer"
+    metadata = {
+      name = "letsencrypt-staging-cluster-issuer"
     }
-    "spec" = {
-      "acme" = {
-        "email" = "ndla@knowit.no"
-        "privateKeySecretRef" = {
-          "name" = "letsencrypt-secret-staging-cluster-issuer"
+    spec = {
+      acme = {
+        email = "ndla@knowit.no"
+        privateKeySecretRef = {
+          name = "letsencrypt-secret-staging-cluster-issuer"
         }
-        "server" = "https://acme-staging-v02.api.letsencrypt.org/directory"
-        "solvers" = [
+        server = "https://acme-staging-v02.api.letsencrypt.org/directory"
+        solvers = [
           {
-            "dns01" = {
-              "route53" = {
-                "region" = "eu-west-1"
+            dns01 = {
+              route53 = {
+                region = "eu-west-1"
+              }
+            }
+          },
+        ]
+      }
+    }
+  }
+
+  prod_cluster_issuer = {
+    apiVersion = "cert-manager.io/v1"
+    kind       = "ClusterIssuer"
+    metadata = {
+      name = "letsencrypt-prod-cluster-issuer"
+    }
+    spec = {
+      acme = {
+        email = "ndla@knowit.no"
+        privateKeySecretRef = {
+          name = "letsencrypt-secret-prod-cluster-issuer"
+        }
+        server = "https://acme-v02.api.letsencrypt.org/directory"
+        solvers = [
+          {
+            dns01 = {
+              route53 = {
+                region = "eu-west-1"
               }
             }
           },
@@ -79,32 +93,14 @@ resource "kubernetes_manifest" "staging-cluster-issuer" {
   }
 }
 
-resource "kubernetes_manifest" "prod-cluster-issuer" {
-  manifest = {
-    "apiVersion" = "cert-manager.io/v1"
-    "kind"       = "ClusterIssuer"
-    "metadata" = {
-      "name" = "letsencrypt-prod-cluster-issuer"
-    }
-    "spec" = {
-      "acme" = {
-        "email" = "ndla@knowit.no"
-        "privateKeySecretRef" = {
-          "name" = "letsencrypt-secret-prod-cluster-issuer"
-        }
-        "server" = "https://acme-v02.api.letsencrypt.org/directory"
-        "solvers" = [
-          {
-            "dns01" = {
-              "route53" = {
-                "region" = "eu-west-1"
-              }
-            }
-          },
-        ]
-      }
-    }
-  }
+resource "kubectl_manifest" "staging-cluster-issuer" {
+  depends_on = [helm_release.cert-manager]
+  yaml_body  = yamlencode(local.staging_cluster_issuer)
+}
+
+resource "kubectl_manifest" "prod-cluster-issuer" {
+  depends_on = [helm_release.cert-manager]
+  yaml_body  = yamlencode(local.prod_cluster_issuer)
 }
 
 locals {
@@ -189,6 +185,7 @@ locals {
 }
 
 resource "kubectl_manifest" "shared-certificate" {
-  count     = 1
-  yaml_body = yamlencode(local.certificate)
+  depends_on = [helm_release.cert-manager]
+  count      = 1
+  yaml_body  = yamlencode(local.certificate)
 }

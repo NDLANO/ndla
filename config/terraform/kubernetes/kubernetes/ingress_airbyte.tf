@@ -19,8 +19,9 @@ locals {
 }
 
 resource "kubectl_manifest" "airbyte-certificate" {
-  count     = var.enable_matomo ? 1 : 0
-  yaml_body = yamlencode(local.airbyte_certificate)
+  depends_on = [helm_release.cert-manager]
+  count      = var.enable_matomo ? 1 : 0
+  yaml_body  = yamlencode(local.airbyte_certificate)
 }
 
 resource "kubernetes_ingress_v1" "airbyte-ingress-2" {
