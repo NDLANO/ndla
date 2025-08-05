@@ -46,54 +46,6 @@ def _get_name_tag(tags: list[dict[str, str]]) -> str | None:
     return tagdict.get("Name")
 
 
-def _handle_domain(env_name: str, action: str, dns_name: Any = None) -> None:
-    info_message("Editing prod DNS", bold=True)
-    if dns_name is None:
-        dns_name = TerraformOutput(env_name).get("route53_zone_name")
-
-    change_batch: dict[str, list[dict[str, Any]]] = {
-        "Changes": [
-            {
-                "Action": action,
-                "ResourceRecordSet": {"Name": dns_name, "Type": "NS", "TTL": 60},
-            }
-        ]
-    }
-
-    if action != "DELETE":
-        # Gets nameservers from current env before logging into prod
-        nameservers = TerraformOutput(env_name).get("route53_name_servers")
-        resource_records = [{"Value": x} for x in nameservers]
-        change_batch["Changes"][0]["ResourceRecordSet"]["ResourceRecords"] = (
-            resource_records
-        )
-
-    with AWSClient(
-        "prod"
-    ) as client:  # Endringer i prod-DNS, må logge inn på den kontoen
-        prod_zone_id = [
-            zones
-            for zones in client.route53.list_hosted_zones()["HostedZones"]
-            if zones["Config"]["PrivateZone"] is False
-            and zones["Name"] == settings.route53_top_domain
-        ][0]["Id"]
-        if action == "DELETE":
-            record_sets = client.route53.list_resource_record_sets(
-                HostedZoneId=prod_zone_id,
-                StartRecordName=dns_name,
-                StartRecordType="NS",
-            )
-            nameservers = record_sets["ResourceRecordSets"][0]["ResourceRecords"]
-            change_batch["Changes"][0]["ResourceRecordSet"]["ResourceRecords"] = (
-                nameservers
-            )
-
-        client.route53.change_resource_record_sets(
-            HostedZoneId=prod_zone_id, ChangeBatch=change_batch
-        )
-        milestone_message("Did {} the dns-name {} in prod-dns".format(action, dns_name))
-
-
 def _initialize_local_state(env_name: str) -> None:
     for path in terraform_utils.terraform_env_dirs(env_name):
         terraform_utils.initialize_terraform(path)
@@ -131,7 +83,6 @@ def _call_terraform_on_env(
         if command == "apply" and not only_terraform:
             _prepare_databases(env_name)
             _make_initial_chart_deployments(env_name)
-            _handle_domain(env_name, "UPSERT")
         _print_accountinfo(client, env_name)
         milestone_message("Time: {}".format(datetime.datetime.now().time().isoformat()))
 
