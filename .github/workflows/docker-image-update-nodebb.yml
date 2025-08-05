@@ -13,6 +13,7 @@ jobs:
       TERRAFORM_FILE: "ndla/deploy/config/terraform/scripts/nodebb/version.txt"
       NDLA_DEPLOY: ${{ github.workspace }}/ndla/deploy
       IMAGE_NAME: "nodebb"
+      IMAGE_URL: "/repos/nodebb/nodebb/releases/latest"
       GH_TOKEN: ${{ secrets.CI_GITHUB_TOKEN }}
 
     outputs:
@@ -52,6 +53,7 @@ jobs:
         run: |
           cd $NDLA_DEPLOY
           PR_EXISTS=$(gh pr list --head "update-docker-image-${{ env.IMAGE_NAME }}-${{ env.LATEST_TAG }}" --json number --jq ". | length")
+          echo "PR_EXISTS=$PR_EXISTS" >> $GITHUB_ENV
 
       - name: Create New Pull Request
         if: ${{ env.PR_EXIST == '0' && env.CURRENT_TAG != env.LATEST_TAG && env.LATEST_TAG != '' && !contains(env.LATEST_TAG, 'RC') }}
