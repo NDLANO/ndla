@@ -10,10 +10,6 @@ output "route53_zone_id" {
   value = aws_route53_zone.public.id
 }
 
-output "route53_env_zone_id" {
-  value = join(" ", aws_route53_zone.env-ndla-no.*.id)
-}
-
 output "route53_name_servers" {
   value = aws_route53_zone.public.name_servers
 }
@@ -25,6 +21,10 @@ output "route53_delegation_set_id" {
 output "elb_route53_zone_ids" {
   description = "A map of elb route53 zone ids based on aws region"
   value       = local.elb_route_53_zone_ids
+}
+
+output "auth0_login_url" {
+  value = aws_route53_record.auth0_login_domain[0].fqdn
 }
 
 output "public_services_hostnames" {
