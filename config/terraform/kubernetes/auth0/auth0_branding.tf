@@ -15,5 +15,5 @@ resource "auth0_custom_domain" "login_domain" {
 
 resource "auth0_custom_domain_verification" "login_domain_verification" {
   custom_domain_id = auth0_custom_domain.login_domain.id
-  timeouts { create = "15m" }
+  timeouts { create = "1m" }
 }
