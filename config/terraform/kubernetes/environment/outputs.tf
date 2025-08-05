@@ -28,7 +28,7 @@ output "elb_route53_zone_ids" {
 }
 
 output "auth0_login_url" {
-  value = aws_route53_record.auth0_login_domain[0].fqdn
+  value = join("", aws_route53_record.auth0_login_domain.*.fqdn)
 }
 
 output "public_services_hostnames" {
