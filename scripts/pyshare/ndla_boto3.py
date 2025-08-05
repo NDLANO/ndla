@@ -127,11 +127,11 @@ class AWSClient:
         }
 
     def _role_to_use(self) -> str:
-        is_travis_key = (
-            settings.travis_aws_release_client_id
+        is_ci_key = (
+            settings.ci_aws_release_client_id
             == self.environment_aws_credentials["AWS_ACCESS_KEY_ID"]
         )
-        if self.env == "prod" and is_travis_key:
+        if self.env == "prod" and is_ci_key:
             return "releaseAccess"
         else:
             return "adminAccess"
