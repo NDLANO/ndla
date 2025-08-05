@@ -9,7 +9,7 @@ data "terraform_remote_state" "auth0" {
 
   config = {
     bucket = "terraform-state-files.ndla"
-    key    = "kubernetes/${var.env_name}-auth0.tfstate"
+    key    = "kubernetes/${local.env_name}-auth0.tfstate"
     region = "eu-central-1"
   }
 }
