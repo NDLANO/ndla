@@ -13,6 +13,7 @@ jobs:
       TERRAFORM_FILE: "ndla/deploy/config/terraform/scripts/nodebb/version.txt"
       NDLA_DEPLOY: ${{ github.workspace }}/ndla/deploy
       IMAGE_NAME: "nodebb"
+      IMAGE_URL: "/repos/nodebb/nodebb/releases/latest"
       GH_TOKEN: ${{ secrets.CI_GITHUB_TOKEN }}
 
     outputs:
@@ -42,7 +43,7 @@ jobs:
             -H "X-GitHub-Api-Version: 2022-11-28" \
             ${{ env.IMAGE_URL }} | jq -r '.tag_name'
             )
-          echo "LATEST_TAG=$LATEST_TAG" >> $GITHUB_OUTPUT
+          echo "LATEST_TAG=$LATEST_TAG" >> $GITHUB_ENV
 
       - name: Update the tag
         run: echo $LATEST_TAG > $TERRAFORM_FILE
@@ -52,130 +53,15 @@ jobs:
         run: |
           cd $NDLA_DEPLOY
           PR_EXISTS=$(gh pr list --head "update-docker-image-${{ env.IMAGE_NAME }}-${{ env.LATEST_TAG }}" --json number --jq ". | length")
-          if [ "$PR_EXISTS" -eq "0" ] && [ "$LATEST_TAG" -ne "$CURRENT_TAG" ]; then
-            echo "has-update=1" >> $GITHUB_OUTPUT
-          else
-            echo "has-update=0" >> $GITHUB_OUTPUT
-          fi
-
-  update-docker-tag:
-    runs-on: ubuntu-latest
-    needs: get-docker-tag
-    if: ${{ needs.get-docker-tag.outputs.has-update }} == "1"
-
-    env:
-      DOCKER_TAG_FILE: "config/terraform/kubernetes/kubernetes/nodebb/docker-tag.txt"
-      IMAGE_NAME: "nodebb"
-      IMAGE_URL: "/repos/nodebb/nodebb/releases/latest"
-      RELEASE_NOTE_URL: "/repos/nodebb/nodebb/releases/tags"
-      GH_TOKEN: ${{ secrets.CI_GITHUB_TOKEN }}
-      AWS_ACCESS_KEY_ID: ${{ secrets.CI_AWS_CLIENT_ID }}
-      AWS_DEFAULT_REGION: eu-west-1
-      AWS_SECRET_ACCESS_KEY: ${{ secrets.CI_AWS_CLIENT_SECRET }}
-      NDLA_ENVIRONMENT: local
-      NDLA_HOME: ${{ github.workspace }}/ndla
-      NDLA_DEPLOY: ${{ github.workspace }}/ndla/deploy
-      COMPONENT: nodebb
-      GPG_KEY: ${{ secrets.DEPLOY_BLACKBOX_GPG_KEY_B64 }}
-
-    steps:
-      - name: Check Out Repository
-        uses: actions/checkout@v4
-        with:
-          path: ndla/${{ github.event.repository.name }}
-
-      - name: Commit docker changes
-        run: |
-          cd $NDLA_DEPLOY
-          git config --global user.name 'github-actions'
-          git config --global user.email ${{ secrets.KNOWIT_EMAIL }}
-          PR_BRANCH="update-docker-image-${{ env.IMAGE_NAME }}-${{ needs.get-docker-tag.outputs.LATEST_TAG }}"
-          git checkout -b $PR_BRANCH
-          git commit -am "Update Docker tag for $IMAGE_NAME to $LATEST_TAG"
-
-      - uses: actions/setup-python@v5
-        with:
-          python-version: ${{ vars.PYTHON_VERSION }}
-
-      - name: Install uv
-        uses: astral-sh/setup-uv@v5
-        with:
-          version: ${{ vars.UV_VERSION }}
-
-      - uses: hashicorp/setup-terraform@v3
-        with:
-          terraform_version: ${{ vars.TERRAFORM_VERSION }}
-
-      - name: Setup ~/bin directory
-        run: |
-          mkdir -p /home/runner/bin
-          echo "/home/runner/bin" >> $GITHUB_PATH
-
-      - name: Login to ECR and Docker Hub
-        uses: ndlano/reusable-workflows/.github/actions/setup-ndla-login@main
-        with:
-          AWS_CLIENT_ID: ${{ secrets.CI_AWS_CLIENT_ID }}
-          AWS_CLIENT_SECRET: ${{ secrets.CI_AWS_CLIENT_SECRET }}
-          AWS_ECR_REPO: ${{ secrets.NDLA_AWS_ECR_REPO }}
-          DOCKER_HUB_PASSWORD: ${{ secrets.DOCKER_HUB_PASSWORD }}
-          DOCKER_HUB_USERNAME: ${{ secrets.DOCKER_HUB_USERNAME }}
-          RELEASE_ROLE: ${{ secrets.CI_RELEASE_ROLE }}
-
-      - name: Install python dependencies
-        run: |
-          uv --directory $NDLA_DEPLOY sync --locked
-
-      - name: Download blackbox
-        uses: actions/checkout@v3
-        with:
-          repository: StackExchange/blackbox
-          path: blackbox
-
-      - name: Install Blackbox and key
-        run: |
-          sudo mv blackbox/bin/* /home/runner/bin/
-          echo -n "$GPG_KEY" | base64 --decode | gpg --import
-          gpg --keyring $NDLA_DEPLOY/.blackbox/pubring.kbx --export | gpg --import
-
-      - name: Install kubectl
-        run: |
-          curl -L https://dl.k8s.io/release/v${{ vars.KUBECTL_VERSION }}/bin/linux/amd64/kubectl > kubectl
-          sudo mv kubectl /home/runner/bin/kubectl
-          sudo chmod +x /home/runner/bin/kubectl
-          mkdir -p ~/.kube
-
-      - name: Install aws-iam-authenticator
-        run: |
-          sudo curl -L https://github.com/kubernetes-sigs/aws-iam-authenticator/releases/download/v${{ vars.AWS_IAM_AUTHENTICATOR_VERSION }}/aws-iam-authenticator_${{ vars.AWS_IAM_AUTHENTICATOR_VERSION }}_linux_amd64 > aws-iam-authenticator
-          sudo mv aws-iam-authenticator /home/runner/bin/aws-iam-authenticator
-          sudo chmod +x /home/runner/bin/aws-iam-authenticator
-
-      - name: Install helm /w push-plugin
-        run: |
-          curl -L https://get.helm.sh/helm-v${{ vars.HELM_VERSION }}-linux-amd64.tar.gz > /tmp/helm.tar.gz
-          tar xvzf /tmp/helm.tar.gz -C /tmp/
-          sudo mv /tmp/linux-amd64/helm /home/runner/bin/
-          sudo chmod +x /home/runner/bin/helm
-
-      - name: Build kubernetes config
-        run: uv --directory $NDLA_DEPLOY run ndla env kubeconfig test
-
-      - name: Do release
-        shell: bash
-        run: uv --directory $NDLA_DEPLOY run ndla release $COMPONENT
-
-      - name: Commit image version
-        run: |
-          cd $NDLA_DEPLOY
-          uv --directory $NDLA_DEPLOY run ndla release $COMPONENT --latest-tag > $DOCKER_TAG_FILE
-          git config --global user.name 'github-actions'
-          git config --global user.email ${{ secrets.KNOWIT_EMAIL }}
-          PR_BRANCH="update-docker-image-${{ env.IMAGE_NAME }}-${{ env.LATEST_TAG }}"
-          git commit -am "Update nodebb image tag for $IMAGE_NAME to $LATEST_TAG"
-          git push -u origin $PR_BRANCH
+          echo "PR_EXISTS=$PR_EXISTS" >> $GITHUB_ENV
 
       - name: Create New Pull Request
+        if: ${{ env.PR_EXIST == '0' && env.CURRENT_TAG != env.LATEST_TAG && env.LATEST_TAG != '' && !contains(env.LATEST_TAG, 'RC') }}
         run: |
-          cd $NDLA_DEPLOY
+          git config --global user.name 'github-actions'
+          git config --global user.email ${{ secrets.KNOWIT_EMAIL }}
           PR_BRANCH="update-docker-image-${{ env.IMAGE_NAME }}-${{ env.LATEST_TAG }}"
+          git checkout -b $PR_BRANCH
+          git commit -am "Update Docker tag for $IMAGE_NAME to $LATEST_TAG"
+          git push origin $PR_BRANCH
           gh pr create --title "Update Docker Tag for $IMAGE_NAME to $LATEST_TAG" --body "[Release Notes](https://github.com/NodeBB/NodeBB/releases/tag/$LATEST_TAG)" --head $PR_BRANCH --base master
