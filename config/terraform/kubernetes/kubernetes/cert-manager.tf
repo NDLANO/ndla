@@ -111,37 +111,28 @@ locals {
   cluster_issuer_name   = "letsencrypt-${local.letsencrypt_env}-cluster-issuer"
   cert_base_domain_name = replace("${var.env_name}.ndla.no", "prod.", "")
   cert_secret_name      = "letsencrypt-secret-${local.letsencrypt_env}-cert-secret"
-}
 
-locals {
+  tld = var.env_name == "prod" ? "ndla.no" : "${var.env_name}.ndla.no"
   host_helpers = {
-    api_gateway                  = replace("${var.env_name}.api.ndla.no", "prod.", "")
-    ndlafrontendfriendly         = replace("www.${var.env_name}.api.ndla.no", "prod.", "")
-    ndlafrontend                 = replace("ndla-frontend.${var.env_name}.api.ndla.no", "prod.", "")
-    editorialfrontend            = replace("editorial-frontend.${var.env_name}.api.ndla.no", "prod.", "")
-    editorialfrontendfriendly    = replace("ed.${var.env_name}.api.ndla.no", "prod.", "")
-    learningpathfrontendfriendly = replace("stier.${var.env_name}.api.ndla.no", "prod.", "")
-    learningpathfrontend         = replace("learningpath-frontend.${var.env_name}.api.ndla.no", "prod.", "")
-    chartrepo                    = replace("charts.${var.env_name}.api.ndla.no", "prod.", "")
-
-    tld_new                          = replace("${var.env_name}.ndla.no", "prod.", "")
-    grafana                          = replace("grafana.${var.env_name}.ndla.no", "prod.", "")
-    api_gateway_new                  = replace("api.${var.env_name}.ndla.no", "prod.", "")
-    ndlafrontendfriendly_new         = replace("www.${var.env_name}.ndla.no", "prod.", "")
-    ndlafrontend_new                 = replace("ndla-frontend.${var.env_name}.ndla.no", "prod.", "")
-    editorialfrontend_new            = replace("editorial-frontend.${var.env_name}.ndla.no", "prod.", "")
-    editorialfrontendfriendly_new    = replace("ed.${var.env_name}.ndla.no", "prod.", "")
-    learningpathfrontendfriendly_new = replace("stier.${var.env_name}.ndla.no", "prod.", "")
-    learningpathfrontend_new         = replace("learningpath-frontend.${var.env_name}.ndla.no", "prod.", "")
-    chartrepo_new                    = replace("charts.${var.env_name}.ndla.no", "prod.", "")
-    bookstack_kvalitet               = replace("kvalitet.${var.env_name}.ndla.no", "prod.", "")
-    matomo_domain                    = replace("tall.${var.env_name}.ndla.no", "prod.", "")
-    arena                            = replace("arena.${var.env_name}.ndla.no", "prod.", "")
-    airbyte                          = replace("airbyte.${var.env_name}.ndla.no", "prod.", "")
-    metabase_domain                  = replace("metabase.${var.env_name}.ndla.no", "prod.", "")
+    grafana                      = "grafana.${local.tld}"
+    api_gateway                  = "api.${local.tld}"
+    ndlafrontendfriendly         = "www.${local.tld}"
+    ndlafrontend                 = "ndla-frontend.${local.tld}"
+    editorialfrontend            = "editorial-frontend.${local.tld}"
+    editorialfrontendfriendly    = "ed.${local.tld}"
+    learningpathfrontendfriendly = "stier.${local.tld}"
+    learningpathfrontend         = "learningpath-frontend.${local.tld}"
+    chartrepo                    = "charts.${local.tld}"
+    bookstack_kvalitet           = "kvalitet.${local.tld}"
+    matomo_domain                = "tall.${local.tld}"
+    arena                        = "arena.${local.tld}"
+    airbyte                      = "airbyte.${local.tld}"
+    metabase_domain              = "metabase.${local.tld}"
   }
 
   host_names = compact([
+    local.tld,
+    local.host_helpers.grafana,
     local.host_helpers.api_gateway,
     local.host_helpers.ndlafrontend,
     local.host_helpers.ndlafrontendfriendly,
@@ -149,22 +140,12 @@ locals {
     local.host_helpers.editorialfrontendfriendly,
     local.host_helpers.learningpathfrontend,
     local.host_helpers.learningpathfrontendfriendly,
-    local.host_helpers.tld_new,
-    local.host_helpers.grafana,
-    local.host_helpers.api_gateway_new,
-    local.host_helpers.ndlafrontend_new,
-    local.host_helpers.ndlafrontendfriendly_new,
-    local.host_helpers.editorialfrontend_new,
-    local.host_helpers.editorialfrontendfriendly_new,
-    local.host_helpers.learningpathfrontend_new,
-    local.host_helpers.learningpathfrontendfriendly_new,
     local.host_helpers.bookstack_kvalitet,
     local.host_helpers.arena,
     local.host_helpers.airbyte,
     var.enable_matomo ? local.host_helpers.matomo_domain : null,
     var.enable_matomo ? local.host_helpers.metabase_domain : null,
     var.env_name == "test" ? local.host_helpers.chartrepo : null,
-    var.env_name == "test" ? local.host_helpers.chartrepo_new : null,
     var.env_name == "prod" ? "blogg.ndla.no" : null,
   ])
 

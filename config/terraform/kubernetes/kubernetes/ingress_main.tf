@@ -1,15 +1,8 @@
 
 locals {
-  api_gateway_hosts = [
-    local.host_helpers.api_gateway,
-    local.host_helpers.api_gateway_new
-  ]
-
   editorial_frontend_hosts = compact([
     local.host_helpers.editorialfrontend,
-    local.host_helpers.editorialfrontend_new,
     local.host_helpers.editorialfrontendfriendly,
-    local.host_helpers.editorialfrontendfriendly_new,
   ])
 }
 
@@ -31,20 +24,17 @@ resource "kubernetes_ingress_v1" "main-ingress-2" {
       secret_name = local.cert_secret_name
     }
 
-    dynamic "rule" {
-      for_each = local.api_gateway_hosts
-      content {
-        host = rule.value
-        http {
-          path {
-            path      = "/"
-            path_type = "Prefix"
-            backend {
-              service {
-                name = "api-gateway"
-                port {
-                  number = 80
-                }
+    rule {
+      host = local.host_helpers.api_gateway
+      http {
+        path {
+          path      = "/"
+          path_type = "Prefix"
+          backend {
+            service {
+              name = "api-gateway"
+              port {
+                number = 80
               }
             }
           }
@@ -158,27 +148,6 @@ resource "kubernetes_ingress_v1" "main-ingress-2" {
       for_each = var.env_name == "test" ? [1] : []
       content {
         host = local.host_helpers.chartrepo
-        http {
-          path {
-            path      = "/"
-            path_type = "Prefix"
-            backend {
-              service {
-                name = "ndla-chartmuseum"
-                port {
-                  number = 8080
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-
-    dynamic "rule" {
-      for_each = var.env_name == "test" ? [1] : []
-      content {
-        host = local.host_helpers.chartrepo_new
         http {
           path {
             path      = "/"

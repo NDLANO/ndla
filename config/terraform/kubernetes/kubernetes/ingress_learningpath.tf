@@ -2,8 +2,6 @@ locals {
   learningpath_frontend_hosts = compact([
     local.host_helpers.learningpathfrontend,
     local.host_helpers.learningpathfrontendfriendly,
-    local.host_helpers.learningpathfrontend_new,
-    local.host_helpers.learningpathfrontendfriendly_new,
   ])
 
 

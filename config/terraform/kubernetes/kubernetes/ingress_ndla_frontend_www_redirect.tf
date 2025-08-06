@@ -1,9 +1,3 @@
-locals {
-  ndla_frontend_redirect_hosts = compact([
-    local.host_helpers.ndlafrontendfriendly_new,
-  ])
-}
-
 resource "kubernetes_ingress_v1" "ndla-frontend-redirect-ingress" {
   count = 1
   metadata {
@@ -17,7 +11,7 @@ resource "kubernetes_ingress_v1" "ndla-frontend-redirect-ingress" {
       "nginx.ingress.kubernetes.io/enable-cors"          = "true"
       "nginx.ingress.kubernetes.io/server-snippet"       = <<EOF
 ${local.nginx_compression_settings}
-      return 301 https://${local.host_helpers.tld_new}$request_uri;
+      return 301 https://${local.tld}$request_uri;
 EOF
     }
   }
@@ -25,15 +19,11 @@ EOF
   spec {
     ingress_class_name = "main-nginx"
     tls {
-      hosts       = local.ndla_frontend_redirect_hosts
+      hosts       = [local.host_helpers.ndlafrontendfriendly]
       secret_name = local.cert_secret_name
     }
-
-    dynamic "rule" {
-      for_each = local.ndla_frontend_redirect_hosts
-      content {
-        host = rule.value
-      }
+    rule {
+      host = local.host_helpers.ndlafrontendfriendly
     }
   }
 }
