@@ -52,7 +52,8 @@ locals {
         privateKeySecretRef = {
           name = "letsencrypt-secret-staging-cluster-issuer"
         }
-        server = "https://acme-staging-v02.api.letsencrypt.org/directory"
+        server  = "https://acme-staging-v02.api.letsencrypt.org/directory"
+        profile = "tlsserver"
         solvers = [
           {
             dns01 = {
@@ -78,7 +79,8 @@ locals {
         privateKeySecretRef = {
           name = "letsencrypt-secret-prod-cluster-issuer"
         }
-        server = "https://acme-v02.api.letsencrypt.org/directory"
+        server  = "https://acme-v02.api.letsencrypt.org/directory"
+        profile = "tlsserver"
         solvers = [
           {
             dns01 = {
