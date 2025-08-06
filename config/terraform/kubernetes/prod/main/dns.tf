@@ -261,7 +261,7 @@ resource "aws_route53_record" "grafana-ndla-no-A" {
 }
 
 resource "aws_route53_record" "auth0_login_domain" {
-  zone_id = module.prod.elb_route53_zone_ids[local.aws_region]
+  zone_id = aws_route53_zone.ndla-no.zone_id
   name    = "login"
   type    = "CNAME"
   ttl     = "300"
