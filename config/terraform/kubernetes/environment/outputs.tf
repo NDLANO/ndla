@@ -3,11 +3,7 @@ output "aws_region" {
 }
 
 output "route53_zone_name" {
-  value = aws_route53_zone.public.name
-}
-
-output "route53_zone_id" {
-  value = aws_route53_zone.public.id
+  value = aws_route53_zone.env-ndla-no.*.name
 }
 
 output "route53_env_zone_id" {
@@ -15,7 +11,7 @@ output "route53_env_zone_id" {
 }
 
 output "route53_name_servers" {
-  value = aws_route53_zone.public.name_servers
+  value = aws_route53_zone.env-ndla-no.*.name_servers
 }
 
 output "route53_delegation_set_id" {

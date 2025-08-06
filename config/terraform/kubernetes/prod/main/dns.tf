@@ -24,18 +24,22 @@ resource "aws_route53_zone" "ndla-no" {
   }
 }
 
-# Add NS to base zone
-resource "aws_route53_record" "api-ndla-no-NS" {
-  zone_id = aws_route53_zone.ndla-no.zone_id
-  name    = module.prod.route53_zone_name
-  type    = "NS"
-  ttl     = "60"
-  records = module.prod.route53_name_servers
-}
-
+# Pretty urls
 resource "aws_route53_record" "ndla-no-A" {
   zone_id = aws_route53_zone.ndla-no.zone_id
   name    = "ndla.no"
+  type    = "A"
+
+  alias {
+    name                   = local.ingress_domain_name
+    zone_id                = module.prod.elb_route53_zone_ids[local.aws_region]
+    evaluate_target_health = true
+  }
+}
+
+resource "aws_route53_record" "api-ndla-no-A" {
+  zone_id = aws_route53_zone.ndla-no.zone_id
+  name    = "api.ndla.no"
   type    = "A"
 
   alias {

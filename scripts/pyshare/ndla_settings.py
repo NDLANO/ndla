@@ -130,7 +130,6 @@ local_allowed_hosts = [
     "api-gateway",
 ]
 kubernetes_domain = "default.svc.cluster.local"
-
 grafana_username = os.environ["NDLA_GRAFANA_USERNAME"]
 grafana_password = os.environ["NDLA_GRAFANA_PASSWORD"]
 
