@@ -4,10 +4,10 @@ locals {
   ])
 }
 
-resource "kubernetes_ingress_v1" "blogg-redirect-ingress" {
+resource "kubernetes_ingress_v1" "redirect-gone-ingress" {
   count = var.env_name == "prod" ? 1 : 0
   metadata {
-    name = "blogg-redirect"
+    name = "redirect-gone"
     annotations = {
       "nginx.ingress.kubernetes.io/proxy-body-size"      = "0"
       "nginx.ingress.kubernetes.io/proxy-buffers-number" = "8"
