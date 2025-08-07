@@ -114,20 +114,17 @@ locals {
 
   tld = var.env_name == "prod" ? "ndla.no" : "${var.env_name}.ndla.no"
   host_helpers = {
-    grafana                      = "grafana.${local.tld}"
-    api_gateway                  = "api.${local.tld}"
-    ndlafrontendfriendly         = "www.${local.tld}"
-    ndlafrontend                 = "ndla-frontend.${local.tld}"
-    editorialfrontend            = "editorial-frontend.${local.tld}"
-    editorialfrontendfriendly    = "ed.${local.tld}"
-    learningpathfrontendfriendly = "stier.${local.tld}"
-    learningpathfrontend         = "learningpath-frontend.${local.tld}"
-    chartrepo                    = "charts.${local.tld}"
-    bookstack_kvalitet           = "kvalitet.${local.tld}"
-    matomo_domain                = "tall.${local.tld}"
-    arena                        = "arena.${local.tld}"
-    airbyte                      = "airbyte.${local.tld}"
-    metabase_domain              = "metabase.${local.tld}"
+    grafana              = "grafana.${local.tld}"
+    api_gateway          = "api.${local.tld}"
+    ndlafrontend         = "www.${local.tld}"
+    editorialfrontend    = "ed.${local.tld}"
+    learningpathfrontend = "stier.${local.tld}"
+    chartrepo            = "charts.${local.tld}"
+    bookstack_kvalitet   = "kvalitet.${local.tld}"
+    matomo_domain        = "tall.${local.tld}"
+    arena                = "arena.${local.tld}"
+    airbyte              = "airbyte.${local.tld}"
+    metabase_domain      = "metabase.${local.tld}"
   }
 
   host_names = compact([
@@ -135,11 +132,8 @@ locals {
     local.host_helpers.grafana,
     local.host_helpers.api_gateway,
     local.host_helpers.ndlafrontend,
-    local.host_helpers.ndlafrontendfriendly,
     local.host_helpers.editorialfrontend,
-    local.host_helpers.editorialfrontendfriendly,
     local.host_helpers.learningpathfrontend,
-    local.host_helpers.learningpathfrontendfriendly,
     local.host_helpers.bookstack_kvalitet,
     local.host_helpers.arena,
     local.host_helpers.airbyte,
