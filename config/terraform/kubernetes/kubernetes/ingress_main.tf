@@ -2,7 +2,6 @@
 locals {
   editorial_frontend_hosts = compact([
     local.host_helpers.editorialfrontend,
-    local.host_helpers.editorialfrontendfriendly,
   ])
 }
 

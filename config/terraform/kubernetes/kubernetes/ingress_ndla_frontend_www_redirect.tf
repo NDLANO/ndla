@@ -19,11 +19,11 @@ EOF
   spec {
     ingress_class_name = "main-nginx"
     tls {
-      hosts       = [local.host_helpers.ndlafrontendfriendly]
+      hosts       = [local.host_helpers.ndlafrontend]
       secret_name = local.cert_secret_name
     }
     rule {
-      host = local.host_helpers.ndlafrontendfriendly
+      host = local.host_helpers.ndlafrontend
     }
   }
 }

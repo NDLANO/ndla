@@ -1,9 +1,5 @@
 locals {
-  learningpath_frontend_hosts = compact([
-    local.host_helpers.learningpathfrontend,
-    local.host_helpers.learningpathfrontendfriendly,
-  ])
-
+  learningpath_frontend_hosts = compact([local.host_helpers.learningpathfrontend])
 
   learningpath_no_cache_config = <<EOF
 set $proxy_upstream_name "default-learningpath-frontend-80";
