@@ -69,3 +69,5 @@ config/terraform/environment/.terraform
 /config/terraform/kubernetes/staging/auth0/auth0.tf
 /config/terraform/kubernetes/test/auth0/auth0.tf
 /config/terraform/kubernetes/auth0/auth0_encrypted_locals.tf
+/config/secrets/kubernetes_secrets/common-video-secrets.yaml
+/config/secrets/kubernetes_secrets/common-frontend-secrets.yaml
