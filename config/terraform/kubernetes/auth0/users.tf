@@ -197,7 +197,6 @@ locals {
         "***REMOVED***",
         "***REMOVED***",
         "***REMOVED***",
-        "***REMOVED***",
         "***REMOVED***"
       ]
     }
@@ -215,7 +214,6 @@ locals {
       id          = auth0_role.cerpus.id
       permissions = auth0_role_permissions.cerpus.permissions.*.name
       emails = [
-        "***REMOVED***",
         "***REMOVED***",
         "***REMOVED***",
         "***REMOVED***",
