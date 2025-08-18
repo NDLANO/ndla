@@ -52,13 +52,25 @@ resource "kubernetes_ingress_v1" "airbyte-ingress-2" {
       host = "airbyte.${local.cert_base_domain_name}"
       http {
         path {
+          path      = "/api/v1/connector_builder/"
+          path_type = "Prefix"
+          backend {
+            service {
+              name = "airbyte-airbyte-connector-builder-server-svc"
+              port {
+                number = 80
+              }
+            }
+          }
+        }
+        path {
           path      = "/"
           path_type = "Prefix"
           backend {
             service {
-              name = "airbyte-airbyte-webapp-svc"
+              name = "airbyte-airbyte-server-svc"
               port {
-                number = 80
+                number = 8001
               }
             }
           }
