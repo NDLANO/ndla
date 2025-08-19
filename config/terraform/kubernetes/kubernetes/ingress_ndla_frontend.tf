@@ -1,7 +1,6 @@
 locals {
   ndla_frontend_hosts = compact([
     local.tld,
-    local.host_helpers.ndlafrontend,
   ])
 
   ndlafrontend_no_cache_config = <<EOF
