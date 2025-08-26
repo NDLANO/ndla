@@ -10,6 +10,8 @@ module "cloudwatch_alert_lambda_function" {
   handler       = "alarm_service.lambda_handler"
   runtime       = "python3.13"
 
+  cloudwatch_logs_retention_in_days = 365
+
   source_path = "../../../scripts/cloudwatch_alarm/"
 
   tags = {
