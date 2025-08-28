@@ -60,11 +60,6 @@ variable "spot_price" {
   default     = ""
 }
 
-variable "additional_kubelet_extra_args" {
-  type        = string
-  description = "Additional args to send to kubelet. Usually used for adding node label to allow use of spot instance."
-}
-
 variable "env-zone-id-override" {
   type        = string
   description = "The zone-id to use for env.ndla.no / ndla.no domain to use. Should only need to be overidden in tld environment (for ndla.no)"

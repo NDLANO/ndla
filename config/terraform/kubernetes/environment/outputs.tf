@@ -47,6 +47,16 @@ output "cluster_name" {
   value       = local.cluster_name
 }
 
+output "cluster_node_subnet_ids" {
+  description = "IDs for the private subnets used by the EKS cluster nodes"
+  value       = local.worker_private_subnets
+}
+
+output "karpenter_interruption_queue" {
+  description = "Name of the interruption SQS queue for Karpenter"
+  value       = module.karpenter.queue_name
+}
+
 # All database configurations must be added to this map in order for kubernetes secrets to be automatically generated
 output "postgres_configs" {
   sensitive = true

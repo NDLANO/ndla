@@ -100,7 +100,6 @@ module "vpc" {
   }
 }
 
-
 module "eks_cluster" {
   source  = "terraform-aws-modules/eks/aws"
   version = "20.34.0"
@@ -110,9 +109,7 @@ module "eks_cluster" {
   cluster_name = "${local.cluster_name}-new"
   subnet_ids   = concat(local.control_plane_private_subnets, local.control_plane_public_subnets)
   tags = {
-    Environment                                           = var.env_name
-    "k8s.io/cluster-autoscaler/enabled"                   = "true"
-    "k8s.io/cluster-autoscaler/${local.cluster_name}-new" = "enabled"
+    Environment = var.env_name
   }
   vpc_id = module.vpc.vpc_id
 
@@ -164,12 +161,10 @@ module "eks_cluster" {
       iam_role_name            = "main-group-worker-role-${var.env_name}"
       iam_role_use_name_prefix = false
 
-      bootstrap_extra_args = join(" ", [
-        "--kubelet_extra_args '",
-        "--node-labels=node.kubernetes.io/lifecycle=spot,node.kubernetes.io/spot-worker=true,custom/worker-ready=true,custom/main_group=true",
-        var.additional_kubelet_extra_args,
-        "'"
-      ])
+      autoscaling_group_tags = {
+        "k8s.io/cluster-autoscaler/enabled"                   = "true"
+        "k8s.io/cluster-autoscaler/${local.cluster_name}-new" = "enabled"
+      }
 
       use_mixed_instances_policy = true
       mixed_instances_policy = {
@@ -188,6 +183,74 @@ module "eks_cluster" {
       }
 
     }
+  }
+
+  eks_managed_node_groups = {
+    static_nodes = {
+      name = "static-nodes-${var.env_name}"
+
+      ami_type = "AL2023_x86_64_STANDARD"
+      instance_types = [
+        "t3a.2xlarge",
+        "t3.2xlarge",
+        "m5a.2xlarge",
+        "m5.2xlarge",
+        "r5a.2xlarge",
+        "r5.2xlarge"
+      ]
+      capacity_type = "SPOT"
+
+      min_size     = 1
+      max_size     = var.min_worker_instances
+      desired_size = 1
+
+      key_name               = aws_key_pair.worker_node_key_pair.key_name
+      subnet_ids             = local.worker_private_subnets
+      vpc_security_group_ids = [aws_security_group.worker_group_sg.id]
+
+      iam_role_use_name_prefix = false
+      iam_role_name            = "cluster-node-role-${var.env_name}"
+      iam_role_additional_policies = {
+        additional = aws_iam_policy.k8s_worker_policy.arn
+      }
+
+      metadata_options = {
+        http_put_response_hop_limit = 2 // Enable IMDSv2 within pods
+      }
+
+      block_device_mappings = {
+        xvda = {
+          device_name = "/dev/xvda"
+          ebs = {
+            delete_on_termination = true
+            encrypted             = false
+            volume_size           = 50
+            volume_type           = "gp3"
+          }
+        }
+      }
+
+      labels = {
+        "karpenter.sh/controller" = "true"
+      }
+    }
+  }
+}
+
+module "karpenter" {
+  source  = "terraform-aws-modules/eks/aws//modules/karpenter"
+  version = "20.34.0"
+
+  cluster_name = module.eks_cluster.cluster_name
+
+  create_node_iam_role            = false
+  node_iam_role_arn               = module.eks_cluster.eks_managed_node_groups["static_nodes"].iam_role_arn
+  create_pod_identity_association = true
+  create_access_entry             = false
+
+  tags = {
+    Environment = var.env_name
+    Terraform   = "true"
   }
 }
 
@@ -219,8 +282,18 @@ resource "aws_eks_addon" "ebs-csi-driver-addon-new" {
   resolve_conflicts_on_update = "OVERWRITE"
 }
 
+resource "aws_eks_addon" "eks-pod-identity-agent" {
+  cluster_name                = module.eks_cluster.cluster_name
+  addon_name                  = "eks-pod-identity-agent"
+  addon_version               = "v1.3.8-eksbuild.2"
+  resolve_conflicts_on_update = "OVERWRITE"
+}
+
 resource "aws_security_group" "worker_group_sg" {
   vpc_id = module.vpc.vpc_id
+  tags = {
+    "karpenter.sh/discovery" = "${local.cluster_name}-new"
+  }
 }
 
 resource "aws_vpc_security_group_ingress_rule" "worker_group_ingress_rule" {
