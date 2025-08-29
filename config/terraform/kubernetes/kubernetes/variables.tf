@@ -3,6 +3,11 @@ variable "env_name" {
   description = "The name to give the environment"
 }
 
+variable "max_additional_cluster_nodes" {
+  type        = number
+  description = "The maximum number of nodes (in addition to the existing 'static' nodes) that Karpenter should be allowed to scale up"
+}
+
 variable "num_pod_replica_overrides" {
   type        = map(map(number))
   description = "A map containing overriding replica settings for all components, key is component name and value is map with min and max values"
