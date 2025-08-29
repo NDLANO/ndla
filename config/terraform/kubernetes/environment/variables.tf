@@ -13,12 +13,6 @@ variable "instance_type_list" {
   description = "List of EC2 instance type to use for worker nodes in the K8s cluster"
 }
 
-variable "max_worker_instances" {
-  type        = string
-  description = "The maximum number of worker nodes to be present in the cluster at any given time"
-  default     = "20"
-}
-
 variable "min_worker_instances" {
   type        = string
   description = "The minimum number of worker nodes to be present in the cluster at any given time"

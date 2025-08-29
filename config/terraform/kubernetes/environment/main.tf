@@ -154,9 +154,9 @@ module "eks_cluster" {
     main_group = {
       name = "main_scaling_group-${var.env_name}"
 
-      min_size     = var.min_worker_instances
-      max_size     = var.max_worker_instances
-      desired_size = var.min_worker_instances
+      min_size     = 1
+      max_size     = 1
+      desired_size = 1
 
       iam_role_name            = "main-group-worker-role-${var.env_name}"
       iam_role_use_name_prefix = false
@@ -200,9 +200,9 @@ module "eks_cluster" {
       ]
       capacity_type = "SPOT"
 
-      min_size     = 1
+      min_size     = var.min_worker_instances
       max_size     = var.min_worker_instances
-      desired_size = 1
+      desired_size = var.min_worker_instances
 
       key_name               = aws_key_pair.worker_node_key_pair.key_name
       subnet_ids             = local.worker_private_subnets

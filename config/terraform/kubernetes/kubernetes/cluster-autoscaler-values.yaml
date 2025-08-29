@@ -9,7 +9,7 @@ awsRegion: "eu-west-1"
 autoDiscovery:
   enabled: true
 
-replicaCount: 5
+replicaCount: 0
 extraArgs:
   skip-nodes-with-local-storage: 'false'
   ignore-daemonsets-utilization: true

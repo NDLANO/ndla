@@ -14,7 +14,6 @@ locals {
     "r5a.2xlarge",
     "r5.2xlarge"
   ]
-  max_worker_instances = 20
   min_worker_instances = 6
 }
 
@@ -28,7 +27,6 @@ module "test" {
 
   instance_type_list   = local.instance_type_list
   spot_price           = local.spot_price
-  max_worker_instances = local.max_worker_instances
   min_worker_instances = local.min_worker_instances
 
   enable_matomo    = true
