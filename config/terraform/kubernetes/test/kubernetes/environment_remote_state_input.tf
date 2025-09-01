@@ -1,4 +1,4 @@
-data "terraform_remote_state" "kubernetes" {
+data "terraform_remote_state" "environment" {
   backend = "s3"
 
   config = {
@@ -6,4 +6,8 @@ data "terraform_remote_state" "kubernetes" {
     key    = "kubernetes/test-environment.tfstate"
     region = "eu-central-1"
   }
+}
+
+locals {
+  environment = data.terraform_remote_state.environment.outputs.all
 }

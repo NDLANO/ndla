@@ -7,3 +7,7 @@ data "terraform_remote_state" "environment" {
     region = "eu-central-1"
   }
 }
+
+locals {
+  environment = data.terraform_remote_state.environment.outputs.all
+}

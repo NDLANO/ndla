@@ -1,10 +1,11 @@
 locals {
   nodebb_namespace     = "default"
-  persistent_volume_id = data.terraform_remote_state.environment_nodebb.outputs.nodebb-data.nodebb_persistent_volume
-  nodebb_zone          = data.terraform_remote_state.environment_nodebb.outputs.nodebb-data.nodebb_availability_zone
-  efs_id               = data.terraform_remote_state.environment_nodebb.outputs.nodebb-data.nodebb_efs_id
-  access_point_id      = data.terraform_remote_state.environment_nodebb.outputs.nodebb-data.nodebb_access_point_id
-  redis_host           = data.terraform_remote_state.environment_nodebb.outputs.nodebb-data.nodebb_redis_host
+  environment          = data.terraform_remote_state.environment_nodebb.outputs.all
+  persistent_volume_id = local.environment.nodebb-data.nodebb_persistent_volume
+  nodebb_zone          = local.environment.nodebb-data.nodebb_availability_zone
+  efs_id               = local.environment.nodebb-data.nodebb_efs_id
+  access_point_id      = local.environment.nodebb-data.nodebb_access_point_id
+  redis_host           = local.environment.nodebb-data.nodebb_redis_host
   nodebb_docker_tag    = trimspace(file("${path.module}/docker-tag.txt"))
   nodebb_docker_image  = "950645517739.dkr.ecr.eu-central-1.amazonaws.com/ndla/nodebb"
   num_replicas         = 2
@@ -18,11 +19,11 @@ locals {
     isCluster    = true,
     jobsDisabled = true,
     postgres = {
-      host     = join("", slice(split(":", data.terraform_remote_state.environment_nodebb.outputs.postgres_configs["nodebb"].host), 0, 1)),
-      port     = tostring(data.terraform_remote_state.environment_nodebb.outputs.postgres_configs["nodebb"].port)
-      username = data.terraform_remote_state.environment_nodebb.outputs.postgres_configs["nodebb"].user
-      password = data.terraform_remote_state.environment_nodebb.outputs.postgres_configs["nodebb"].password
-      database = data.terraform_remote_state.environment_nodebb.outputs.postgres_configs["nodebb"].database,
+      host     = join("", slice(split(":", local.environment.postgres_configs["nodebb"].host), 0, 1)),
+      port     = tostring(local.environment.postgres_configs["nodebb"].port)
+      username = local.environment.postgres_configs["nodebb"].user
+      password = local.environment.postgres_configs["nodebb"].password
+      database = local.environment.postgres_configs["nodebb"].database,
       ssl      = false
     },
     redis = {

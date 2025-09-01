@@ -66,12 +66,12 @@ resource "helm_release" "kube-prometheus-stack" {
 
   set {
     name  = "prometheus.prometheusSpec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[0].matchExpressions[0].values[0]"
-    value = data.terraform_remote_state.environment.outputs.prometheus_volume.zone
+    value = local.environment.prometheus_volume_availability_zone
   }
 
   set {
     name  = "grafana.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[0].matchExpressions[0].values[0]"
-    value = data.terraform_remote_state.environment.outputs.grafana_volume.zone
+    value = local.environment.grafana_volume_availability_zone
   }
 
 }
@@ -87,7 +87,7 @@ resource "kubernetes_persistent_volume_v1" "grafana_pv" {
   spec {
     persistent_volume_source {
       aws_elastic_block_store {
-        volume_id = data.terraform_remote_state.environment.outputs.grafana_volume.id
+        volume_id = local.environment.grafana_volume_id
         fs_type   = "ext4"
       }
     }
@@ -132,7 +132,7 @@ resource "kubernetes_persistent_volume_v1" "prometheus_pv" {
   spec {
     persistent_volume_source {
       aws_elastic_block_store {
-        volume_id = data.terraform_remote_state.environment.outputs.prometheus_volume.id
+        volume_id = local.environment.prometheus_volume_id
         fs_type   = "ext4"
       }
     }
@@ -166,8 +166,8 @@ datasources:
       authType: keys
       defaultRegion: eu-west-1
     secureJsonData:
-      accessKey: '${data.terraform_remote_state.environment.outputs.grafana-user.access_key_id}'
-      secretKey: '${data.terraform_remote_state.environment.outputs.grafana-user.access_key_secret}'
+      accessKey: '${local.environment.grafana-user.access_key_id}'
+      secretKey: '${local.environment.grafana-user.access_key_secret}'
 EOF
   }
 }

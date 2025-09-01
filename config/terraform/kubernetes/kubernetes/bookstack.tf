@@ -1,20 +1,20 @@
 locals {
   bookstack_namespace = "default"
-  bookstack_zone      = try(data.terraform_remote_state.environment.outputs.bookstack-data.bookstack_availability_zone, null)
+  bookstack_zone      = try(local.environment.bookstack-data.bookstack_availability_zone, null)
   bookstack_url       = var.env_name == "prod" ? "https://kvalitet.ndla.no" : "https://kvalitet.${var.env_name}.ndla.no"
 
-  persistent_volume_id         = try(data.terraform_remote_state.environment.outputs.bookstack-data.bookstack_persistent_volume[0], null)
-  persistent_volume_sitemap_id = try(data.terraform_remote_state.environment.outputs.bookstack-data.bookstack_sitemap_volume[0], null)
+  persistent_volume_id         = try(local.environment.bookstack-data.bookstack_persistent_volume[0], null)
+  persistent_volume_sitemap_id = try(local.environment.bookstack-data.bookstack_sitemap_volume[0], null)
 
   bookstack_docker_image = "950645517739.dkr.ecr.eu-central-1.amazonaws.com/ndla/bookstack"
   bookstack_docker_tag   = "c79f6f9"
 
-  META_PASSWORD    = try(data.terraform_remote_state.environment.outputs.bookstack-data.database[0].password, null)
-  META_PORT        = try(data.terraform_remote_state.environment.outputs.bookstack-data.database[0].port, null)
-  META_RESOURCE    = try(data.terraform_remote_state.environment.outputs.bookstack-data.database[0].database, null)
-  META_SCHEMA      = try(data.terraform_remote_state.environment.outputs.bookstack-data.database[0].schema, null)
-  META_SERVER      = try(join("", slice(split(":", data.terraform_remote_state.environment.outputs.bookstack-data.database[0].host), 0, 1)), null)
-  META_USER_NAME   = try(data.terraform_remote_state.environment.outputs.bookstack-data.database[0].user, null)
+  META_PASSWORD    = try(local.environment.bookstack-data.database[0].password, null)
+  META_PORT        = try(local.environment.bookstack-data.database[0].port, null)
+  META_RESOURCE    = try(local.environment.bookstack-data.database[0].database, null)
+  META_SCHEMA      = try(local.environment.bookstack-data.database[0].schema, null)
+  META_SERVER      = try(join("", slice(split(":", local.environment.bookstack-data.database[0].host), 0, 1)), null)
+  META_USER_NAME   = try(local.environment.bookstack-data.database[0].user, null)
   bookstack_domain = replace("kvalitet.${var.env_name}.ndla.no", "prod.", "")
   whitelisted_domains = [
     "https://figma.com/",

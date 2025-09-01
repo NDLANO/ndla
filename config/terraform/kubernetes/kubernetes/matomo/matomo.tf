@@ -1,9 +1,9 @@
 locals {
   matomo_namespace            = "default"
   matomo_zone                 = "eu-west-1c"
-  matomo_persistent_volume_id = data.terraform_remote_state.matomo.outputs.matomo.persistent-volume-id
-  efs_id                      = data.terraform_remote_state.matomo.outputs.matomo.matomo-efs-id
-  matomo_database_details     = data.terraform_remote_state.matomo.outputs.matomo.matomo-database-details
+  matomo_persistent_volume_id = local.environment.matomo.persistent-volume-id
+  efs_id                      = local.environment.matomo.matomo-efs-id
+  matomo_database_details     = local.environment.matomo.matomo-database-details
 
   matomo_database = {
     host          = local.matomo_database_details["host"]
@@ -20,7 +20,7 @@ locals {
   metabase_docker_tag   = trimspace("${file("${path.module}/metabase-version.txt")}")
   metabase_docker_image = "metabase/metabase"
 
-  metabase_details = data.terraform_remote_state.matomo.outputs.matomo.metabase-database-details
+  metabase_details = local.environment.matomo.metabase-database-details
   metabase_database = {
     host     = local.metabase_details["address"]
     port     = 5432

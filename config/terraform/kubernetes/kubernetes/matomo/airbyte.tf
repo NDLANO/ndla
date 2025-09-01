@@ -2,8 +2,8 @@ locals {
   airbyte_chart_version = trimspace(file("${path.module}/airbyte-helm-chart-version.txt"))
   airbyte_namespace     = "airbyte"
 
-  airbyte_database_details = data.terraform_remote_state.matomo.outputs.matomo.airbyte-database-details
-  airbyte_s3_bucket_name   = data.terraform_remote_state.matomo.outputs.airbyte-s3-bucket-name
+  airbyte_database_details = local.environment.matomo.airbyte-database-details
+  airbyte_s3_bucket_name   = local.environment.airbyte-s3-bucket-name
   airbyte_db = {
     host     = local.airbyte_database_details["address"]
     username = local.airbyte_database_details["user"]

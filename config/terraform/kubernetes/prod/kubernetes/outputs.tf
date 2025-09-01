@@ -1,1 +1,3 @@
-output "elasticsearch_hostnames" { value = module.kubernetes.elasticsearch_hostnames }
+output "all" {
+  value = module.kubernetes
+}

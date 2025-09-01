@@ -1,4 +1,4 @@
-data "terraform_remote_state" "matomo" {
+data "terraform_remote_state" "environment" {
   backend = "s3"
 
   config = {
@@ -6,4 +6,8 @@ data "terraform_remote_state" "matomo" {
     key    = "kubernetes/${var.env_name}-environment.tfstate"
     region = "eu-central-1"
   }
+}
+
+locals {
+  environment = data.terraform_remote_state.environment.outputs.all
 }

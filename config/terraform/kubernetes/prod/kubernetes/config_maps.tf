@@ -22,8 +22,8 @@ resource "kubernetes_config_map" "audio-api-config-map" {
   }
 
   data = {
-    TRANSCRIBE_FILE_S3_BUCKET        = data.terraform_remote_state.kubernetes.outputs.transcription-s3-bucket-name
-    TRANSCRIBE_FILE_S3_BUCKET_REGION = data.terraform_remote_state.kubernetes.outputs.transcription-s3-bucket-region
+    TRANSCRIBE_FILE_S3_BUCKET        = local.environment.transcription-s3-bucket-name
+    TRANSCRIBE_FILE_S3_BUCKET_REGION = local.environment.transcription-s3-bucket-region
   }
 }
 
@@ -55,11 +55,11 @@ resource "kubernetes_config_map" "editorial-frontend-config-map" {
     ENABLE_H5P_COPY             = "true"
     ENABLE_LEARNINGPATH         = "false"
     AUTH0_CUSTOM_DOMAIN_ENABLED = "false"
-    NDLA_AI_MODEL_REGION        = data.terraform_remote_state.kubernetes.outputs.aws_region
-    NDLA_AI_MODEL_ID            = data.terraform_remote_state.kubernetes.outputs.bedrock-model.model_id
-    NDLA_AI_SECRET_ID           = data.terraform_remote_state.kubernetes.outputs.bedrock-user.access_key_id
-    NDLA_AI_SECRET_KEY          = data.terraform_remote_state.kubernetes.outputs.bedrock-user.access_key_secret
-    TRANSCRIBE_FILE_S3_BUCKET   = data.terraform_remote_state.kubernetes.outputs.transcription-s3-bucket-name
+    NDLA_AI_MODEL_REGION        = local.environment.aws_region
+    NDLA_AI_MODEL_ID            = local.environment.bedrock-model.model_id
+    NDLA_AI_SECRET_ID           = local.environment.bedrock-user.access_key_id
+    NDLA_AI_SECRET_KEY          = local.environment.bedrock-user.access_key_secret
+    TRANSCRIBE_FILE_S3_BUCKET   = local.environment.transcription-s3-bucket-name
   }
 }
 
@@ -71,7 +71,7 @@ resource "kubernetes_config_map" "ndla-frontend-config-map" {
   data = {
     ENABLE_NEW_MASTHEAD      = "true"
     AUTOLOGIN_COOKIE_ENABLED = "false"
-    ARENA_DOMAIN             = data.terraform_remote_state.kubernetes.outputs.nodebb-url
+    ARENA_DOMAIN             = local.environment.nodebb-url
   }
 }
 

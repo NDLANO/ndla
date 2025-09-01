@@ -1,5 +1,5 @@
 locals {
-  database_keys = keys(data.terraform_remote_state.environment.outputs.postgres_configs)
+  database_keys = keys(local.environment.postgres_configs)
 }
 resource "kubernetes_secret" "database-secrets" {
   for_each = toset(local.database_keys)
@@ -8,12 +8,12 @@ resource "kubernetes_secret" "database-secrets" {
   }
 
   data = {
-    META_PASSWORD : data.terraform_remote_state.environment.outputs.postgres_configs[each.value].user_password,
-    META_PORT : data.terraform_remote_state.environment.outputs.postgres_configs[each.value].port,
-    META_RESOURCE : data.terraform_remote_state.environment.outputs.postgres_configs[each.value].database,
-    META_SCHEMA : data.terraform_remote_state.environment.outputs.postgres_configs[each.value].schema,
-    META_SERVER : join("", slice(split(":", data.terraform_remote_state.environment.outputs.postgres_configs[each.value].host), 0, 1)),
-    META_USER_NAME : data.terraform_remote_state.environment.outputs.postgres_configs[each.value].schema,
+    META_PASSWORD : local.environment.postgres_configs[each.value].user_password,
+    META_PORT : local.environment.postgres_configs[each.value].port,
+    META_RESOURCE : local.environment.postgres_configs[each.value].database,
+    META_SCHEMA : local.environment.postgres_configs[each.value].schema,
+    META_SERVER : join("", slice(split(":", local.environment.postgres_configs[each.value].host), 0, 1)),
+    META_USER_NAME : local.environment.postgres_configs[each.value].schema,
   }
 }
 
