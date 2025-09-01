@@ -29,9 +29,8 @@ class TerraformOutput(object):
             for path in terraform_utils.terraform_env_dirs(self.env):
                 with cd(path):
                     out = subprocess.check_output("terraform output -json", shell=True)
-                    outputs = json.loads(out)
-                    for output_name, output_body in outputs.items():
-                        output_dict[output_name] = output_body.get("value")
+                    outputs = json.loads(out)["all"]["value"]
+                    output_dict.update(outputs)
 
         self._all_cached = output_dict
         return output_dict
