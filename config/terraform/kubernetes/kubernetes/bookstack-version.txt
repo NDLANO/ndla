@@ -1,1 +1,1 @@
-version-v25.07.1
+version-v25.07.2
