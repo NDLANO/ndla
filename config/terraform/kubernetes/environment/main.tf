@@ -104,7 +104,7 @@ module "eks_cluster" {
   source  = "terraform-aws-modules/eks/aws"
   version = "20.34.0"
 
-  cluster_version = "1.33" # UPDATE CLUSTER-AUTOSCALING WHEN UPGRADING VERSION https://github.com/kubernetes/autoscaler/tree/master/cluster-autoscaler#releases
+  cluster_version = "1.33"
 
   cluster_name = "${local.cluster_name}-new"
   subnet_ids   = concat(local.control_plane_private_subnets, local.control_plane_public_subnets)
@@ -120,70 +120,6 @@ module "eks_cluster" {
   cluster_endpoint_private_access = true
 
   cluster_additional_security_group_ids = [aws_security_group.node_group_sg.id]
-
-  self_managed_node_group_defaults = {
-    ami_type              = "AL2023_x86_64_STANDARD"
-    instance_type         = var.instance_type_list[0]
-    autoscaling_enabled   = true
-    protect_from_scale_in = true
-    enable_monitoring     = false
-    block_device_mappings = {
-      xvda = {
-        device_name = "/dev/xvda"
-        ebs = {
-          delete_on_termination = true
-          encrypted             = false
-          volume_size           = 50
-          volume_type           = "gp3"
-        }
-
-      }
-    }
-    key_name               = aws_key_pair.worker_node_key_pair.key_name
-    subnet_ids             = local.worker_private_subnets
-    vpc_security_group_ids = [aws_security_group.worker_group_sg.id]
-    iam_role_additional_policies = {
-      additional = aws_iam_policy.k8s_worker_policy.arn
-    }
-    metadata_options = {
-      http_tokens = "optional", # To enable IMDSv1
-    }
-  }
-
-  self_managed_node_groups = {
-    main_group = {
-      name = "main_scaling_group-${var.env_name}"
-
-      min_size     = 1
-      max_size     = 1
-      desired_size = 1
-
-      iam_role_name            = "main-group-worker-role-${var.env_name}"
-      iam_role_use_name_prefix = false
-
-      autoscaling_group_tags = {
-        "k8s.io/cluster-autoscaler/enabled"                   = "true"
-        "k8s.io/cluster-autoscaler/${local.cluster_name}-new" = "enabled"
-      }
-
-      use_mixed_instances_policy = true
-      mixed_instances_policy = {
-        instances_distribution = {
-          on_demand_base_capacity                  = 0
-          on_demand_percentage_above_base_capacity = 0
-          spot_allocation_strategy                 = "lowest-price"
-          spot_instance_pools                      = 10 // As recommended with `lowest-price` https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-mixed-instances-groups.html#spot-best-practices
-        }
-
-        override = [
-          for it in var.instance_type_list : {
-            instance_type = it
-          }
-        ]
-      }
-
-    }
-  }
 
   eks_managed_node_groups = {
     static_nodes = {

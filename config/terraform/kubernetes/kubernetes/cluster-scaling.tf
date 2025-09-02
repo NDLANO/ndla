@@ -11,50 +11,6 @@ resource "helm_release" "spot-termination-handler" {
   version    = "0.23.0"
 }
 
-// Scale cluster nodes automatically
-resource "helm_release" "cluster-autoscaler" {
-  name       = "cluster-autoscaler"
-  repository = local.helm_repositories.autoscaler.url
-  chart      = "cluster-autoscaler"
-  namespace  = "kube-system"
-  version    = "9.47.0"
-
-  values = [
-    file("${path.module}/cluster-autoscaler-values.yaml")
-  ]
-
-  set {
-    name = "autoDiscovery.clusterName"
-    #value = local.cluster_name-new
-    value = local.cluster_name
-  }
-
-  set {
-    name  = "extraArgs.expander"
-    value = "priority"
-  }
-
-  set {
-    name  = "extraArgs.max-node-provision-time"
-    value = "5m0s"
-  }
-}
-
-resource "kubernetes_config_map" "autoscaler-expander-map" {
-  metadata {
-    name      = "cluster-autoscaler-priority-expander"
-    namespace = helm_release.cluster-autoscaler.namespace
-  }
-  data = {
-    priorities = <<PRI
-50:
-  - .*main_scaling_group.*
-10:
-  - .*spotscalinggroup.*
-PRI
-  }
-}
-
 resource "helm_release" "metrics-server" {
   name       = "metrics-server"
   repository = local.helm_repositories.metrics-server.url

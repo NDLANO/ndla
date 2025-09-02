@@ -41,26 +41,12 @@ locals {
 
   map_roles = [
     {
-      rolearn  = data.aws_iam_role.main-group-node-role.arn
-      username = "system:node:{{EC2PrivateDNSName}}"
-      groups   = ["system:masters"]
-    },
-    {
-      rolearn  = data.aws_iam_role.main-group-node-role.arn
-      username = "system:node:{{EC2PrivateDNSName}}"
-      groups   = ["system:bootstrappers", "system:nodes"]
-    },
-    {
       rolearn  = data.aws_iam_role.cluster-node-role.arn
       username = "system:node:{{EC2PrivateDNSName}}"
       groups   = ["system:bootstrappers", "system:nodes"]
     }
   ]
 
-}
-
-data "aws_iam_role" "main-group-node-role" {
-  name = "main-group-worker-role-${var.env_name}"
 }
 
 data "aws_iam_role" "cluster-node-role" {
