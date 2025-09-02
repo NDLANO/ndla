@@ -89,5 +89,7 @@ resource "kubernetes_config_map" "taxonomy-api-config-map" {
     name = "taxonomy-api-config"
   }
 
-  data = {}
+  data = {
+    NEW_URL_SEPARATOR = "true"
+  }
 }
