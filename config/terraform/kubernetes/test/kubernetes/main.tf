@@ -7,6 +7,8 @@ module "kubernetes" {
   source   = "../../kubernetes"
   env_name = local.env_name
 
+  max_additional_cluster_nodes = 14
+
   enable_bookstack  = true
   enable_matomo     = true
   new_elasticsearch = var.new_elasticsearch

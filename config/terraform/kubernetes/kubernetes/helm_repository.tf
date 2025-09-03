@@ -59,5 +59,9 @@ locals {
     ingress-nginx = {
       url = "https://kubernetes.github.io/ingress-nginx"
     }
+
+    karpenter = {
+      url = "oci://public.ecr.aws/karpenter"
+    }
   }
 }
