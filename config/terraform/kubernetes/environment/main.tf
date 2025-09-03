@@ -54,7 +54,7 @@ resource "aws_iam_service_linked_role" "es" {
 
 module "vpc" {
   source  = "terraform-aws-modules/vpc/aws"
-  version = "5.19.0"
+  version = "6.0.1"
 
   name = local.vpc_name
   cidr = "10.1.0.0/16"
@@ -102,24 +102,27 @@ module "vpc" {
 
 module "eks_cluster" {
   source  = "terraform-aws-modules/eks/aws"
-  version = "20.34.0"
+  version = "21.1.5"
 
-  cluster_version = "1.33"
+  kubernetes_version = "1.33"
 
-  cluster_name = "${local.cluster_name}-new"
-  subnet_ids   = concat(local.control_plane_private_subnets, local.control_plane_public_subnets)
+  name       = "${local.cluster_name}-new"
+  subnet_ids = concat(local.control_plane_private_subnets, local.control_plane_public_subnets)
   tags = {
     Environment = var.env_name
   }
   vpc_id = module.vpc.vpc_id
 
-  create_kms_key            = false
-  cluster_encryption_config = {}
+  create_kms_key    = false
+  encryption_config = null
 
-  cluster_endpoint_public_access  = true
-  cluster_endpoint_private_access = true
+  endpoint_public_access  = true
+  endpoint_private_access = true
 
-  cluster_additional_security_group_ids = [aws_security_group.node_group_sg.id]
+  additional_security_group_ids = [aws_security_group.node_group_sg.id]
+  node_security_group_tags = {
+    "karpenter.sh/discovery" = "${local.cluster_name}-new"
+  }
 
   eks_managed_node_groups = {
     static_nodes = {
@@ -175,7 +178,7 @@ module "eks_cluster" {
 
 module "karpenter" {
   source  = "terraform-aws-modules/eks/aws//modules/karpenter"
-  version = "20.34.0"
+  version = "21.1.5"
 
   cluster_name = module.eks_cluster.cluster_name
 

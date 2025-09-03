@@ -6,7 +6,7 @@ terraform {
 
     aws = {
       source  = "hashicorp/aws"
-      version = "5.92.0"
+      version = "~> 6.11.0"
     }
 
     kubernetes = {
@@ -16,7 +16,7 @@ terraform {
 
     helm = {
       source  = "hashicorp/helm"
-      version = "2.17.0"
+      version = "~> 2.17.0"
     }
 
     github = {

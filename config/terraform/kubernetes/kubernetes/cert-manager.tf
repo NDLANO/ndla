@@ -1,11 +1,3 @@
-terraform {
-  required_providers {
-    kubectl = {
-      source = "alekc/kubectl"
-    }
-  }
-}
-
 resource "kubernetes_namespace" "cert-manager-ns" {
   metadata {
     name = "cert-manager"
