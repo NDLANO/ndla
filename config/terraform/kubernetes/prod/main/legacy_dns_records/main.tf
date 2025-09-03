@@ -123,7 +123,7 @@ resource "aws_route53_record" "_dmarc-TXT" {
   name    = "_dmarc"
   type    = "TXT"
   ttl     = "3600"
-  records = ["v=DMARC1; p=quarantine; rua=mailto:hjelp+dmarc@ndla.no"]
+  records = ["v=DMARC1; p=reject; rua=mailto:hjelp+dmarc@ndla.no"]
 }
 
 resource "aws_route53_record" "www-ndla-no-CNAME" {
