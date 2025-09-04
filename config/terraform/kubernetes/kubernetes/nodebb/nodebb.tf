@@ -1,14 +1,11 @@
 locals {
-  nodebb_namespace     = "default"
-  environment          = data.terraform_remote_state.environment_nodebb.outputs.all
-  persistent_volume_id = local.environment.nodebb-data.nodebb_persistent_volume
-  nodebb_zone          = local.environment.nodebb-data.nodebb_availability_zone
-  efs_id               = local.environment.nodebb-data.nodebb_efs_id
-  access_point_id      = local.environment.nodebb-data.nodebb_access_point_id
-  redis_host           = local.environment.nodebb-data.nodebb_redis_host
-  nodebb_docker_tag    = trimspace(file("${path.module}/docker-tag.txt"))
-  nodebb_docker_image  = "950645517739.dkr.ecr.eu-central-1.amazonaws.com/ndla/nodebb"
-  num_replicas         = 2
+  nodebb_namespace    = "default"
+  environment         = data.terraform_remote_state.environment_nodebb.outputs.all
+  efs_id              = local.environment.nodebb-data.nodebb_efs_id
+  redis_host          = local.environment.nodebb-data.nodebb_redis_host
+  nodebb_docker_tag   = trimspace(file("${path.module}/docker-tag.txt"))
+  nodebb_docker_image = "950645517739.dkr.ecr.eu-central-1.amazonaws.com/ndla/nodebb"
+  num_replicas        = 2
 
 
   config_json = {
@@ -54,78 +51,6 @@ resource "kubernetes_secret_v1" "nodebb-config-json" {
   data = {
     "config-main.json"    = jsonencode(local.main_config_json)
     "config-replica.json" = jsonencode(local.config_json)
-  }
-}
-
-resource "kubernetes_deployment" "nodebb" {
-  metadata {
-    name = "nodebb"
-  }
-  spec {
-    selector {
-      match_labels = {
-        app = "nodebb"
-      }
-    }
-    replicas = 0
-    template {
-      metadata {
-        labels = {
-          app = "nodebb"
-        }
-      }
-      spec {
-        affinity {
-          node_affinity {
-            required_during_scheduling_ignored_during_execution {
-              node_selector_term {
-                match_expressions {
-                  key      = "topology.kubernetes.io/zone"
-                  operator = "In"
-                  values   = [local.nodebb_zone]
-                }
-              }
-            }
-          }
-        }
-        container {
-          name  = "nodebb"
-          image = "${local.nodebb_docker_image}:${local.nodebb_docker_tag}"
-          env_from {
-            secret_ref {
-              name = "nodebb-admin-secret"
-            }
-          }
-          env_from {
-            config_map_ref {
-              name = "common"
-            }
-          }
-          volume_mount {
-            mount_path = "/data"
-            name       = "nodebb-persistent-storage"
-          }
-          port {
-            container_port = 4567
-          }
-          resources {
-            limits = {
-              memory = "1Gi"
-            }
-            requests = {
-              cpu    = "200m"
-              memory = "1Gi"
-            }
-          }
-        }
-        volume {
-          name = "nodebb-persistent-storage"
-          aws_elastic_block_store {
-            volume_id = local.persistent_volume_id
-          }
-        }
-      }
-    }
   }
 }
 

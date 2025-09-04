@@ -31,17 +31,6 @@ module "nodebb-postgres" {
   instance_class       = lookup(var.db_components, "image_api_instance_type", "db.t3.micro")
   alarms_sns_topic_arn = aws_sns_topic.alert-topic.arn
 }
-resource "aws_ebs_volume" "nodebb-persistent-volume" {
-  count = var.enable_nodebb ? 1 : 0
-  tags = {
-    Name = "${var.env_name}-nodebb-persistent-volume"
-  }
-  type                 = "gp3"
-  size                 = 20
-  availability_zone    = local.nodebb_availability_zone
-  multi_attach_enabled = false
-}
-
 resource "aws_efs_file_system" "nodebb-uploads" {
   tags = {
     Name = "${var.env_name}-nodebb-uploads"
