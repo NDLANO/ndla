@@ -24,7 +24,7 @@ from pyshare.publishArticlesFromFile import PublishArticlesFromFile
 from pyshare.release import Release
 from pyshare.remote_secrets import RemoteSecrets
 from pyshare.sitemap import SitemapCmd
-from pyshare.ssh import SSH
+from pyshare.ssh.ssh import SSH
 from pyshare.roll_nodes import RollNodes
 from pyshare.kong_gateway import Kong
 from pyshare.logs.logs import Logs

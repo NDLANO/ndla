@@ -220,15 +220,21 @@ class cd:
 def get_selection(message: str, start: int, end: int, default: int = 0) -> int:
     """Make the user select a number in the range start-end.
     If the user passes an empty line, default is returned"""
-    print("{} ({}-{})[{}]:".format(message, start, end, default), end=" ")
-    text_input = input()
-    selection = default if len(text_input) == 0 else int(text_input)
 
-    if selection > end or selection < start:
-        print("Enter a number between %d and %d" % (start, end))
-        sys.exit(1)
+    try:
+        print("{} ({}-{})[{}]:".format(message, start, end, default), end=" ")
+        text_input = input()
+        selection = default if len(text_input) == 0 else int(text_input)
 
-    return selection
+        if selection > end or selection < start:
+            print("Enter a number between %d and %d" % (start, end))
+            sys.exit(1)
+
+        return selection
+    except ValueError:
+        fail_with_message(
+            "Invalid input, enter a number between %d and %d" % (start, end)
+        )
 
 
 def confirm(msg: str, default: bool = False) -> bool:

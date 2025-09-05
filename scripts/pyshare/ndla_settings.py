@@ -117,6 +117,11 @@ terraform_kubernetes_dir = (
     else None
 )
 
+worker_ssh_private_key_file = os.path.join(
+    terraform_kubernetes_dir, "environment", "worker_private_key"
+)
+
+
 batch_path = os.path.join(config_path, "batch") if config_path is not None else None
 snapshot_tag = "SNAPSHOT"
 latest_tag = "latest"

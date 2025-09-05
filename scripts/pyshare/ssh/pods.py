@@ -1,13 +1,21 @@
-#!/usr/bin/env python
-from argparse import ArgumentParser
+import argparse
+from argparse import Namespace
+from ..ndla_utils import get_selection
+from ..kubectl import Pods, format_pod_list
+from ..command import Command
+from .. import ndla_settings
 
-from .command import Command
-from .ndla_utils import get_selection
-from . import ndla_settings
-from .kubectl import Pods, format_pod_list
 
+class SSHPods(Command):
+    @staticmethod
+    def help() -> str:
+        return "Opens a shell to a pod in the specified environment"
 
-class SSH(Command):
+    def __init__(self, args: Namespace):
+        super().__init__(args)
+        self.env: str = self.args.environment
+        self.service_name = self.args.service_name
+
     def start(self) -> None:
         if self.args.environment == ndla_settings.local_environment:
             print("Only for remote servers. Use docker ps to get local servers.")
@@ -28,16 +36,7 @@ class SSH(Command):
         cli.exec(pods[selection].get("name", ""), command="sh")
 
     @staticmethod
-    def add_args(parser: ArgumentParser) -> None:
+    def add_args(parser: argparse.ArgumentParser) -> None:
+        parser.description = SSHPods.help()
         parser.add_argument("environment", help="the target environment")
         parser.add_argument("-s", "--service-name", help="which service to ssh into")
-        parser.add_argument(
-            "-f",
-            "--force-update",
-            help="force update the cached server list",
-            action="store_true",
-        )
-
-    @staticmethod
-    def help() -> str:
-        return "SSH into an instance in a specified environment"
