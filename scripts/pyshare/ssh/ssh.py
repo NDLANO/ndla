@@ -1,11 +1,6 @@
 #!/usr/bin/env python
 import argparse
-from argparse import ArgumentParser
-
-from .. import ndla_settings
 from ..command import Command
-from ..kubectl import Pods, format_pod_list
-from ..ndla_utils import get_selection
 from .nodes import SSHNodes
 from .pods import SSHPods
 

@@ -48,6 +48,7 @@ dev = [
     "types-psycopg2>=2.9.21,<3",
     "types-setuptools>=70.0.0,<71",
     "types-pillow>=10.2.0,<11",
+    "types-python-dateutil"
 ]
 
 [tool.uv]

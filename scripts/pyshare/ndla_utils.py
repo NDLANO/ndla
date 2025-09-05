@@ -235,6 +235,7 @@ def get_selection(message: str, start: int, end: int, default: int = 0) -> int:
         fail_with_message(
             "Invalid input, enter a number between %d and %d" % (start, end)
         )
+        return -1
 
 
 def confirm(msg: str, default: bool = False) -> bool:
