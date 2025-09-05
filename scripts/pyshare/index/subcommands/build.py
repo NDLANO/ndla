@@ -56,6 +56,7 @@ def _index(
     delete: bool,
     search_server: Optional[str],
     num_shards: Optional[int],
+    selected_index: Optional[str],
 ) -> None:
     milestone_message(
         f"Indexing {component_info.component_name} in '{component_info.environment}' environment..."
@@ -128,7 +129,7 @@ def _index(
                     f"See 'docker logs {component_info.component_name} -f' to monitor logs..."
                 )
 
-            response = client.index(delete, num_shards)
+            response = client.index(delete, num_shards, selected_index)
             if response.status_code != 200:
                 error_message(
                     "Failed to index '{}'. \nStatus code = '{}'\nMessage = {}".format(
@@ -183,6 +184,7 @@ class BuildIndex(Command):
                 delete=self.delete,
                 search_server=self.args.search_server,
                 num_shards=num_shards,
+                selected_index=self.args.selected_index,
             )
 
     @staticmethod
@@ -211,6 +213,10 @@ class BuildIndex(Command):
             help="Override search-server url. Useful for doing blue-green deployments of search-components (Must be reachable from within cluster).",
         )
         parser.add_argument("--num-shards", help="number of shards :^)")
+        parser.add_argument(
+            "--selected-index",
+            help="Name of specific index to rebuild, useful in search-api where we have multiple indexes that are expensive to build.",
+        )
 
     @staticmethod
     def help() -> str:
