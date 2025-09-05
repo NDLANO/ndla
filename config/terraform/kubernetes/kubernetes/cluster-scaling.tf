@@ -85,6 +85,9 @@ spec:
         deleteOnTermination: true
   tags:
     karpenter.sh/discovery: ${local.cluster_name}
+  userData: |
+    #!/bin/bash
+    echo "${local.environment.worker_node_key_pair}" >> /home/ec2-user/.ssh/authorized_keys
 YAML
 }
 
