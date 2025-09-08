@@ -7,7 +7,7 @@ module "kubernetes" {
 
   new_elasticsearch = var.new_elasticsearch
 
-  max_additional_cluster_nodes = 33
+  max_cluster_nodes = 40
 
   num_pod_replica_overrides = {
     api-gateway      = { min = 7, max = 30 }

@@ -139,9 +139,9 @@ module "eks_cluster" {
       ]
       capacity_type = "SPOT"
 
-      min_size     = var.min_worker_instances
-      max_size     = var.min_worker_instances
-      desired_size = var.min_worker_instances
+      min_size     = 0
+      max_size     = 1
+      desired_size = 0
 
       key_name               = aws_key_pair.worker_node_key_pair.key_name
       subnet_ids             = local.worker_private_subnets

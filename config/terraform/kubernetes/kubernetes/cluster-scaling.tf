@@ -125,7 +125,7 @@ spec:
         name: default
       expireAfter: 720h # 30 * 24h = 720h
   limits:
-    cpu: "${var.max_additional_cluster_nodes * 8}"
+    cpu: "${var.max_cluster_nodes * 8}"
   disruption:
     consolidationPolicy: WhenEmptyOrUnderutilized
     consolidateAfter: 1m

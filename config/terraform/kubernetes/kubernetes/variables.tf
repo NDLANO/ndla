@@ -3,7 +3,7 @@ variable "env_name" {
   description = "The name to give the environment"
 }
 
-variable "max_additional_cluster_nodes" {
+variable "max_cluster_nodes" {
   type        = number
   description = "The maximum number of nodes (in addition to the existing 'static' nodes) that Karpenter should be allowed to scale up"
 }
