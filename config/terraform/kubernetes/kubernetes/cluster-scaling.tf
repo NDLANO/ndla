@@ -29,23 +29,25 @@ resource "helm_release" "metrics-server" {
 }
 
 resource "helm_release" "karpenter" {
-  name       = "karpenter"
-  namespace  = "kube-system"
-  repository = local.helm_repositories.karpenter.url
-  chart      = "karpenter"
-  version    = "1.6.2"
-  wait       = false
+  name             = "karpenter"
+  namespace        = "karpenter"
+  create_namespace = true
+  repository       = local.helm_repositories.karpenter.url
+  chart            = "karpenter"
+  version          = "1.6.2"
+  wait             = false
 
   values = [
     <<-EOT
-    replicas: 3
-    nodeSelector:
-      karpenter.sh/controller: 'true'
+    replicas: 2
     dnsPolicy: Default
     settings:
       clusterName: ${local.environment.cluster_name}-new
       clusterEndpoint: ${local.environment.kubernetes_provider_info_cluster.host}
       interruptionQueue: ${local.environment.karpenter_interruption_queue}
+    serviceAccount:
+      annotations:
+        eks.amazonaws.com/role-arn: ${local.environment.karpenter_controller_iam_role_arn}
     webhook:
       enabled: false
     EOT

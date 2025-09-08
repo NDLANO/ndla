@@ -174,6 +174,43 @@ module "eks_cluster" {
       }
     }
   }
+
+  fargate_profiles = {
+    karpenter = {
+      subnet_ids = local.control_plane_private_subnets
+      selectors = [
+        {
+          namespace = "karpenter"
+        }
+      ]
+    }
+  }
+}
+
+data "aws_iam_policy_document" "karpenter_controller_assume_role_policy" {
+  statement {
+    effect = "Allow"
+
+    principals {
+      type        = "Federated"
+      identifiers = [module.eks_cluster.oidc_provider_arn]
+    }
+
+    condition {
+      test     = "StringEquals"
+      variable = "${module.eks_cluster.oidc_provider}:sub"
+      values   = ["system:serviceaccount:karpenter:karpenter"]
+    }
+
+    # https://aws.amazon.com/premiumsupport/knowledge-center/eks-troubleshoot-oidc-and-irsa/?nc1=h_ls
+    condition {
+      test     = "StringEquals"
+      variable = "${module.eks_cluster.oidc_provider}:aud"
+      values   = ["sts.amazonaws.com"]
+    }
+
+    actions = ["sts:AssumeRoleWithWebIdentity"]
+  }
 }
 
 module "karpenter" {
@@ -186,6 +223,9 @@ module "karpenter" {
   node_iam_role_arn               = module.eks_cluster.eks_managed_node_groups["static_nodes"].iam_role_arn
   create_pod_identity_association = true
   create_access_entry             = false
+  iam_role_source_assume_policy_documents = [
+    data.aws_iam_policy_document.karpenter_controller_assume_role_policy.json
+  ]
 
   tags = {
     Environment = var.env_name
