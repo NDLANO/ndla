@@ -124,55 +124,41 @@ module "eks_cluster" {
     "karpenter.sh/discovery" = "${local.cluster_name}-new"
   }
 
-  eks_managed_node_groups = {
-    static_nodes = {
-      name = "static-nodes-${var.env_name}"
-
-      ami_type = "AL2023_x86_64_STANDARD"
-      instance_types = [
-        "t3a.2xlarge",
-        "t3.2xlarge",
-        "m5a.2xlarge",
-        "m5.2xlarge",
-        "r5a.2xlarge",
-        "r5.2xlarge"
-      ]
-      capacity_type = "SPOT"
-
-      min_size     = var.min_worker_instances
-      max_size     = var.min_worker_instances
-      desired_size = var.min_worker_instances
-
-      key_name               = aws_key_pair.worker_node_key_pair.key_name
-      subnet_ids             = local.worker_private_subnets
-      vpc_security_group_ids = [aws_security_group.worker_group_sg.id]
-
-      iam_role_use_name_prefix = false
-      iam_role_name            = "cluster-node-role-${var.env_name}"
-      iam_role_additional_policies = {
-        additional = aws_iam_policy.k8s_worker_policy.arn
-      }
-
-      metadata_options = {
-        http_put_response_hop_limit = 2 // Enable IMDSv2 within pods
-      }
-
-      block_device_mappings = {
-        xvda = {
-          device_name = "/dev/xvda"
-          ebs = {
-            delete_on_termination = true
-            encrypted             = false
-            volume_size           = 50
-            volume_type           = "gp3"
-          }
+  fargate_profiles = {
+    karpenter = {
+      subnet_ids = local.control_plane_private_subnets
+      selectors = [
+        {
+          namespace = "karpenter"
         }
-      }
-
-      labels = {
-        "karpenter.sh/controller" = "true"
-      }
+      ]
     }
+  }
+}
+
+data "aws_iam_policy_document" "karpenter_controller_assume_role_policy" {
+  statement {
+    effect = "Allow"
+
+    principals {
+      type        = "Federated"
+      identifiers = [module.eks_cluster.oidc_provider_arn]
+    }
+
+    condition {
+      test     = "StringEquals"
+      variable = "${module.eks_cluster.oidc_provider}:sub"
+      values   = ["system:serviceaccount:karpenter:karpenter"]
+    }
+
+    # https://aws.amazon.com/premiumsupport/knowledge-center/eks-troubleshoot-oidc-and-irsa/?nc1=h_ls
+    condition {
+      test     = "StringEquals"
+      variable = "${module.eks_cluster.oidc_provider}:aud"
+      values   = ["sts.amazonaws.com"]
+    }
+
+    actions = ["sts:AssumeRoleWithWebIdentity"]
   }
 }
 
@@ -182,8 +168,16 @@ module "karpenter" {
 
   cluster_name = module.eks_cluster.cluster_name
 
-  create_node_iam_role            = false
-  node_iam_role_arn               = module.eks_cluster.eks_managed_node_groups["static_nodes"].iam_role_arn
+  iam_role_source_assume_policy_documents = [
+    data.aws_iam_policy_document.karpenter_controller_assume_role_policy.json
+  ]
+
+  node_iam_role_use_name_prefix = false
+  node_iam_role_name            = "karpenter-node-role-${var.env_name}"
+  node_iam_role_additional_policies = {
+    additional = aws_iam_policy.k8s_worker_policy.arn
+  }
+
   create_pod_identity_association = true
   create_access_entry             = false
 

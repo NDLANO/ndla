@@ -57,6 +57,11 @@ output "karpenter_interruption_queue" {
   value       = module.karpenter.queue_name
 }
 
+output "karpenter_controller_iam_role_arn" {
+  description = "IAM role ARN for the Karpenter controller"
+  value       = module.karpenter.iam_role_arn
+}
+
 # All database configurations must be added to this map in order for kubernetes secrets to be automatically generated
 output "postgres_configs" {
   sensitive = true
@@ -130,8 +135,4 @@ output "transcription-s3-bucket-name" {
 
 output "transcription-s3-bucket-region" {
   value = aws_s3_bucket.transcription_s3_bucket.region
-}
-
-output "worker_node_key_pair" {
-  value = aws_key_pair.worker_node_key_pair.public_key
 }

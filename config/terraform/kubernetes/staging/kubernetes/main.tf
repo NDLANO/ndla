@@ -6,7 +6,7 @@ module "kubernetes" {
   source   = "../../kubernetes"
   env_name = local.env_name
 
-  max_additional_cluster_nodes = 13
+  max_cluster_nodes = 20
 
   enable_bookstack  = false
   enable_matomo     = false
