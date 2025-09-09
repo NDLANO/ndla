@@ -197,14 +197,6 @@ resource "aws_route53_record" "google6bb0d0e41f284fef-ndla-no-CNAME" {
   records = ["google.com."]
 }
 
-resource "aws_route53_record" "red-ndla-no-CNAME" {
-  zone_id = var.tld_zone_id
-  name    = "red.ndla.no."
-  type    = "CNAME"
-  ttl     = "3600"
-  records = ["legacy-red.ndlah5p.com"]
-}
-
 resource "aws_route53_record" "f893fde9b029b8b43f3c45f6799d6fb7-ndla-no-CNAME" {
   zone_id = var.tld_zone_id
   name    = "f893fde9b029b8b43f3c45f6799d6fb7.ndla.no."
