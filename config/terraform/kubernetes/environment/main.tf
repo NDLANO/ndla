@@ -219,13 +219,18 @@ module "karpenter" {
 
   cluster_name = module.eks_cluster.cluster_name
 
-  create_node_iam_role            = false
-  node_iam_role_arn               = module.eks_cluster.eks_managed_node_groups["static_nodes"].iam_role_arn
-  create_pod_identity_association = true
-  create_access_entry             = false
   iam_role_source_assume_policy_documents = [
     data.aws_iam_policy_document.karpenter_controller_assume_role_policy.json
   ]
+
+  node_iam_role_use_name_prefix = false
+  node_iam_role_name            = "karpenter-node-role-${var.env_name}"
+  node_iam_role_additional_policies = {
+    additional = aws_iam_policy.k8s_worker_policy.arn
+  }
+
+  create_pod_identity_association = true
+  create_access_entry             = false
 
   tags = {
     Environment = var.env_name

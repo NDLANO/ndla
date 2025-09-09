@@ -58,9 +58,12 @@ locals {
   subnet_selectors = join("\n", [for id in local.environment.cluster_node_subnet_ids : "- id: ${id}"])
 }
 
-// The following EC2NodeClass spec should match the config of the managed node group in
-// `config/terraform/kubernetes/environment/main.tf`
-resource "kubectl_manifest" "karpenter-node-class" {
+moved {
+  from = kubectl_manifest.karpenter-node-class
+  to   = kubectl_manifest.karpenter-node-class-old
+}
+
+resource "kubectl_manifest" "karpenter-node-class-old" {
   depends_on = [helm_release.karpenter]
   yaml_body  = <<YAML
 apiVersion: karpenter.k8s.aws/v1
@@ -93,8 +96,41 @@ spec:
 YAML
 }
 
+resource "kubectl_manifest" "karpenter-node-class-v1" {
+  depends_on = [helm_release.karpenter]
+  yaml_body  = <<YAML
+apiVersion: karpenter.k8s.aws/v1
+kind: EC2NodeClass
+metadata:
+  name: node-class-v1
+spec:
+  amiSelectorTerms:
+    - alias: al2023@v20250821
+  role: karpenter-node-role-${var.env_name}
+  subnetSelectorTerms:
+    ${indent(4, local.subnet_selectors)}
+  securityGroupSelectorTerms:
+    - tags:
+        karpenter.sh/discovery: ${local.cluster_name}
+  metadataOptions:
+    httpPutResponseHopLimit: 2
+  blockDeviceMappings:
+    - deviceName: /dev/xvda
+      ebs:
+        volumeSize: 50Gi
+        volumeType: gp3
+        encrypted: false
+        deleteOnTermination: true
+  tags:
+    karpenter.sh/discovery: ${local.cluster_name}
+  userData: |
+    #!/bin/bash
+    echo "${local.environment.worker_node_key_pair}" >> /home/ec2-user/.ssh/authorized_keys
+YAML
+}
+
 resource "kubectl_manifest" "karpenter-node-pool" {
-  depends_on = [kubectl_manifest.karpenter-node-class]
+  depends_on = [kubectl_manifest.karpenter-node-class-v1]
   yaml_body  = <<YAML
 apiVersion: karpenter.sh/v1
 kind: NodePool
@@ -122,7 +158,7 @@ spec:
       nodeClassRef:
         group: karpenter.k8s.aws
         kind: EC2NodeClass
-        name: default
+        name: node-class-v1
       expireAfter: 720h # 30 * 24h = 720h
   limits:
     cpu: "${var.max_cluster_nodes * 8}"
