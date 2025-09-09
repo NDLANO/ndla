@@ -170,7 +170,7 @@ resource "aws_s3_bucket_website_configuration" "om-ndla-no" {
         "Redirect": {
             "Protocol": "https",
             "HostName": "ndla.no",
-            "ReplaceKeyWith": "about/om-ndla"
+            "ReplaceKeyWith": "om/om-ndla"
         }
     }
 ]
