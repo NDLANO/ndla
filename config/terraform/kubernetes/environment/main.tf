@@ -124,57 +124,6 @@ module "eks_cluster" {
     "karpenter.sh/discovery" = "${local.cluster_name}-new"
   }
 
-  eks_managed_node_groups = {
-    static_nodes = {
-      name = "static-nodes-${var.env_name}"
-
-      ami_type = "AL2023_x86_64_STANDARD"
-      instance_types = [
-        "t3a.2xlarge",
-        "t3.2xlarge",
-        "m5a.2xlarge",
-        "m5.2xlarge",
-        "r5a.2xlarge",
-        "r5.2xlarge"
-      ]
-      capacity_type = "SPOT"
-
-      min_size     = 0
-      max_size     = 1
-      desired_size = 0
-
-      key_name               = aws_key_pair.worker_node_key_pair.key_name
-      subnet_ids             = local.worker_private_subnets
-      vpc_security_group_ids = [aws_security_group.worker_group_sg.id]
-
-      iam_role_use_name_prefix = false
-      iam_role_name            = "cluster-node-role-${var.env_name}"
-      iam_role_additional_policies = {
-        additional = aws_iam_policy.k8s_worker_policy.arn
-      }
-
-      metadata_options = {
-        http_put_response_hop_limit = 2 // Enable IMDSv2 within pods
-      }
-
-      block_device_mappings = {
-        xvda = {
-          device_name = "/dev/xvda"
-          ebs = {
-            delete_on_termination = true
-            encrypted             = false
-            volume_size           = 50
-            volume_type           = "gp3"
-          }
-        }
-      }
-
-      labels = {
-        "karpenter.sh/controller" = "true"
-      }
-    }
-  }
-
   fargate_profiles = {
     karpenter = {
       subnet_ids = local.control_plane_private_subnets
