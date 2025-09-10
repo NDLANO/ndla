@@ -15,6 +15,19 @@ ndla_deploy_path = os.environ["NDLA_DEPLOY"]
 ndla_home_path = os.environ["NDLA_HOME"]
 runtime_env = os.environ.get("NDLA_ENVIRONMENT", "local")
 
+
+def get_env(var_name: str) -> str:
+    """Function to get environment variables, raises error if not found.
+    If running in pytest and variable is not found, returns TEST-{var_name} instead."""
+    value = os.environ.get(var_name)
+    if value is None:
+        is_testing = "PYTEST_CURRENT_TEST" in os.environ
+        if is_testing:
+            return f"TEST-{var_name}"
+        raise EnvironmentError(f"Missing required environment variable: {var_name}")
+    return value
+
+
 encrypted_version_path = os.path.join(ndla_deploy_path, ".decrypted_version")
 
 
@@ -70,9 +83,9 @@ dotenv.load_dotenv(DEPLOY_ENVIRONMENT_FILE)
 ORIGINAL_ENV = os.environ.copy()
 
 aws_accounts: dict[str, str] = {
-    "prod": os.environ["PROD_AWS_ACCOUNT_ID"],
-    "staging": os.environ["STAGING_AWS_ACCOUNT_ID"],
-    "test": os.environ["TEST_AWS_ACCOUNT_ID"],
+    "prod": get_env("PROD_AWS_ACCOUNT_ID"),
+    "staging": get_env("STAGING_AWS_ACCOUNT_ID"),
+    "test": get_env("TEST_AWS_ACCOUNT_ID"),
 }
 
 environments_path = (
@@ -135,13 +148,13 @@ local_allowed_hosts = [
     "api-gateway",
 ]
 kubernetes_domain = "default.svc.cluster.local"
-grafana_username = os.environ["NDLA_GRAFANA_USERNAME"]
-grafana_password = os.environ["NDLA_GRAFANA_PASSWORD"]
+grafana_username = get_env("NDLA_GRAFANA_USERNAME")
+grafana_password = get_env("NDLA_GRAFANA_PASSWORD")
 
-ndla_brightcove_account_id = os.environ["BRIGHTCOVE_ACCOUNT_ID"]
-ndla_brightcove_player_id = os.environ["BRIGHTCOVE_PLAYER_ID"]
-brightcove_api_client_id = os.environ["BRIGHTCOVE_API_CLIENT_ID"]
-brightcove_api_client_secret = os.environ["BRIGHTCOVE_API_CLIENT_SECRET"]
+ndla_brightcove_account_id = get_env("BRIGHTCOVE_ACCOUNT_ID")
+ndla_brightcove_player_id = get_env("BRIGHTCOVE_PLAYER_ID")
+brightcove_api_client_id = get_env("BRIGHTCOVE_API_CLIENT_ID")
+brightcove_api_client_secret = get_env("BRIGHTCOVE_API_CLIENT_SECRET")
 
 auth0_config_file = (
     os.path.join(config_path, "auth0-config.yml")
@@ -150,12 +163,12 @@ auth0_config_file = (
 )
 auth0_jwt_key_claim_name = "azp"
 
-github_token_for_ci_release = os.environ["GITHUB_TOKEN_FOR_CI_RELEASE"]
-ci_aws_release_client_id = os.environ["CI_AWS_RELEASE_CLIENT_ID"]
-ci_aws_release_client_secret = os.environ["CI_AWS_RELEASE_CLIENT_SECRET"]
+github_token_for_ci_release = os.environ.get("GITHUB_TOKEN_FOR_CI_RELEASE")
+ci_aws_release_client_id = os.environ.get("CI_AWS_RELEASE_CLIENT_ID")
+ci_aws_release_client_secret = os.environ.get("CI_AWS_RELEASE_CLIENT_SECRET")
 
-ndla_slack_token = os.environ["NDLA_SLACK_TOKEN"]
-ndla_slack_username = os.environ["NDLA_SLACK_USERNAME"]
+ndla_slack_token = os.environ.get("NDLA_SLACK_TOKEN")
+ndla_slack_username = os.environ.get("NDLA_SLACK_USERNAME")
 ndla_backend_services = [
     "article-api",
     "audio-api",
