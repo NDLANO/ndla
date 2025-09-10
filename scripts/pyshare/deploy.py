@@ -33,6 +33,7 @@ from .ndla_utils import (
     environment_is_correctly_set_up,
     error_message,
     get_selection,
+    env_folders,
 )
 
 
@@ -412,15 +413,19 @@ class Deploy(Command):
         """.format(prog=parser.prog)
         parser.formatter_class = argparse.RawDescriptionHelpFormatter
 
-        parser.add_argument("environment", help="Environment")
         parser.add_argument(
+            "environment", help="Environment", choices=env_folders(include_local=True)
+        )
+        component_arg = parser.add_argument(
             "component", nargs="?", help="Component to deploy. Pass 'all' to deploy all"
         )
-        parser.add_argument(
+        component_arg.completer = lambda **kwargs: get_all_local_components() + ["all"]  # type: ignore[attr-defined]
+        tag_arg = parser.add_argument(
             "tag",
             nargs="?",
             help="Revision of component to deploy, pass latest to deploy last master release.",
         )
+        tag_arg.completer = lambda **kwargs: ["latest"]  # type: ignore[attr-defined]
         parser.add_argument(
             "--timeout",
             "-t",

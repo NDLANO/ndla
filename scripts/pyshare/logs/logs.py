@@ -18,8 +18,7 @@ from collections import OrderedDict
 from .. import ndla_settings
 from ..command import Command
 from .log_level import LOG_LEVEL_COLORS, LOG_LEVEL_ORDER, AVAILABLE_ANSI_COLORS
-
-DEFAULT_ENVIRONMENT = "prod"
+from ..ndla_utils import env_folders, get_all_chart_components
 
 
 @dataclass
@@ -272,15 +271,15 @@ Log level rankings: \n  {level_str}"""
         parser.formatter_class = argparse.RawTextHelpFormatter
         parser.add_argument(
             "environment",
-            nargs="?",
-            help=f"Environment to get logs from, defaults to '{DEFAULT_ENVIRONMENT}'.",
-            default=DEFAULT_ENVIRONMENT,
+            help="Environment to get logs from.",
+            choices=env_folders(include_local=True),
         )
-        parser.add_argument(
+        pqarg = parser.add_argument(
             "pod_query",
             nargs="?",
             help="Pod query to pass to stern, a regex matching pod name.",
         )
+        pqarg.completer = lambda **kwargs: get_all_chart_components()  # type: ignore[attr-defined]
         parser.add_argument(
             "--hide-pod-names",
             "-p",
@@ -304,9 +303,13 @@ Log level rankings: \n  {level_str}"""
             action="store_true",
             help="Use awslogs cli to get cloudwatch logs instead of stern / kubernetes",
         )
-        parser.add_argument(
+        level_arg = parser.add_argument(
             "--level", "-l", help="Only show logs higher than or equal to this level."
         )
+
+        level_arg.completer = lambda **kwargs: [  # type: ignore[attr-defined]
+            x.lower() for x in list(LOG_LEVEL_COLORS.keys())
+        ]
         parser.add_argument(
             "--since",
             help="Return logs newer than a relative duration like 5s, 2m, or 3h. (default 48h0m0s). Only works for remote environments.",

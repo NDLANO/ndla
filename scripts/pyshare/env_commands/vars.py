@@ -62,6 +62,11 @@ def __parse_environment(
     return env
 
 
+def get_all_components() -> list[str]:
+    yml = yaml.safe_load(open(settings.local_docker_config_file, "r"))
+    return [x for x in list(yml["services"].keys())]
+
+
 def get_environment_for_component(component: str, skip_parsing: bool) -> Dict[str, str]:
     yml = yaml.safe_load(open(settings.local_docker_config_file, "r"))
     comp_info = yml["services"].get(component, None)
@@ -108,7 +113,10 @@ class Vars(Command):
     def add_args(parser: ArgumentParser) -> None:
         parser.description = Vars.help()
 
-        parser.add_argument("component", help="Component to get environment for.")
+        component_arg = parser.add_argument(
+            "component", help="Component to get environment for."
+        )
+        component_arg.completer = lambda **kwargs: get_all_components()  # type: ignore[attr-defined]
         parser.add_argument(
             "-s",
             "--skip-parsing",
