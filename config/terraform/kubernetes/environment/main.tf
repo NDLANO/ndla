@@ -7,13 +7,11 @@ data "aws_eks_cluster_auth" "cluster_new" {
 }
 
 locals {
-  aws_region          = var.aws_region
-  cluster_name        = "${var.env_name}-eks-cluster"
-  kubeconfig_filename = "kubeconfig-${var.env_name}"
+  aws_region   = var.aws_region
+  cluster_name = "${var.env_name}-eks-cluster-new"
 
-  vpc_name            = "${var.env_name}-vpc"
-  default_domain_name = "${var.env_name}.api.ndla.no"
-  domain_name         = replace(var.domain_name, "_", "-")
+  vpc_name    = "${var.env_name}-vpc"
+  domain_name = replace(var.domain_name, "_", "-")
 
   create_dns_records = var.ingress_domain_name != ""
 
@@ -23,11 +21,6 @@ locals {
   elb_route_53_zone_ids = {
     "eu-west-1" = "Z32O12XQLNTSW2"
   }
-
-  # Additional AWS account numbers to add to the aws-auth configmap.
-  map_accounts = [
-    "784120951859",
-  ]
 
   control_plane_private_subnets = [
     module.vpc.private_subnets[0],
@@ -87,12 +80,9 @@ module "vpc" {
   map_public_ip_on_launch = true
 
   tags = {
-    Terraform   = "true"
-    Environment = var.env_name
     // See this for an explanation of why we need this tag
     // https://docs.aws.amazon.com/eks/latest/userguide/network_reqs.html
-    "kubernetes.io/cluster/${local.cluster_name}"     = "shared"
-    "kubernetes.io/cluster/${local.cluster_name}-new" = "shared"
+    "kubernetes.io/cluster/${local.cluster_name}" = "shared"
   }
 
   private_subnet_tags = {
@@ -106,12 +96,9 @@ module "eks_cluster" {
 
   kubernetes_version = "1.33"
 
-  name       = "${local.cluster_name}-new"
+  name       = local.cluster_name
   subnet_ids = concat(local.control_plane_private_subnets, local.control_plane_public_subnets)
-  tags = {
-    Environment = var.env_name
-  }
-  vpc_id = module.vpc.vpc_id
+  vpc_id     = module.vpc.vpc_id
 
   create_kms_key    = false
   encryption_config = null
@@ -121,7 +108,7 @@ module "eks_cluster" {
 
   additional_security_group_ids = [aws_security_group.node_group_sg.id]
   node_security_group_tags = {
-    "karpenter.sh/discovery" = "${local.cluster_name}-new"
+    "karpenter.sh/discovery" = local.cluster_name
   }
 
   fargate_profiles = {
@@ -180,11 +167,6 @@ module "karpenter" {
 
   create_pod_identity_association = true
   create_access_entry             = false
-
-  tags = {
-    Environment = var.env_name
-    Terraform   = "true"
-  }
 }
 
 resource "aws_eks_addon" "kube-proxy-addon-new" {
@@ -225,7 +207,7 @@ resource "aws_eks_addon" "eks-pod-identity-agent" {
 resource "aws_security_group" "worker_group_sg" {
   vpc_id = module.vpc.vpc_id
   tags = {
-    "karpenter.sh/discovery" = "${local.cluster_name}-new"
+    "karpenter.sh/discovery" = local.cluster_name
   }
 }
 

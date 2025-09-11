@@ -1,7 +1,3 @@
-locals {
-  cluster_name = "${var.env_name}-eks-cluster-new"
-}
-
 // Gracefully drain nodes when workers receive spot termination warnings
 resource "helm_release" "spot-termination-handler" {
   name       = "node-termination-handler"
@@ -42,7 +38,7 @@ resource "helm_release" "karpenter" {
     replicas: 2
     dnsPolicy: Default
     settings:
-      clusterName: ${local.environment.cluster_name}-new
+      clusterName: ${local.environment.cluster_name}
       clusterEndpoint: ${local.environment.kubernetes_provider_info_cluster.host}
       interruptionQueue: ${local.environment.karpenter_interruption_queue}
     serviceAccount:
@@ -75,7 +71,7 @@ spec:
     ${indent(4, local.subnet_selectors)}
   securityGroupSelectorTerms:
     - tags:
-        karpenter.sh/discovery: ${local.cluster_name}
+        karpenter.sh/discovery: ${local.environment.cluster_name}
   metadataOptions:
     httpPutResponseHopLimit: 2
   blockDeviceMappings:
@@ -86,7 +82,7 @@ spec:
         encrypted: false
         deleteOnTermination: true
   tags:
-    karpenter.sh/discovery: ${local.cluster_name}
+    karpenter.sh/discovery: ${local.environment.cluster_name}
   userData: |
     #!/bin/bash
     echo "${local.worker_node_public_key}" >> /home/ec2-user/.ssh/authorized_keys

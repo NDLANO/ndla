@@ -6,9 +6,8 @@ resource "aws_s3_bucket" "transcription_s3_bucket" {
   bucket = local.transcribe_bucket_name
 
   tags = {
-    Customer    = "NDLA"
-    Environment = var.env_name
-    Name        = local.transcribe_bucket_name
+    Customer = "NDLA"
+    Name     = local.transcribe_bucket_name
   }
 }
 

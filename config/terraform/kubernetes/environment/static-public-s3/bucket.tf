@@ -6,9 +6,8 @@ resource "aws_s3_bucket" "static-uploaded-bucket" {
   bucket = local.domain_name
 
   tags = {
-    Customer    = "NDLA"
-    Environment = var.env_name
-    Name        = local.domain_name
+    Customer = "NDLA"
+    Name     = local.domain_name
   }
 }
 

@@ -18,9 +18,8 @@ resource "aws_route53_zone" "ndla-no" {
   name    = "ndla.no"
   comment = "ndla.no"
   tags = {
-    Customer    = "NDLA"
-    Environment = local.env_name
-    Name        = "ndla.no"
+    Customer = "NDLA"
+    Name     = "ndla.no"
   }
 }
 

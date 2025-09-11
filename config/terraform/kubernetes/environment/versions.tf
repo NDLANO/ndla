@@ -1,9 +1,7 @@
-
 terraform {
   required_version = ">= 1.11.3"
 
   required_providers {
-
     aws = {
       source  = "hashicorp/aws"
       version = "~> 6.11.0"
@@ -28,6 +26,14 @@ terraform {
       source  = "alekc/kubectl"
       version = ">= 2.0.4"
     }
+  }
+}
 
+provider "aws" {
+  default_tags {
+    tags = {
+      Environment = var.env_name
+      Terraform   = "true"
+    }
   }
 }

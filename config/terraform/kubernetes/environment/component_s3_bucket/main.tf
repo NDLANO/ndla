@@ -32,9 +32,8 @@ resource "aws_s3_bucket" "s3_bucket" {
   bucket = local.bucket_name
 
   tags = {
-    Customer    = "NDLA"
-    Environment = var.env_name
-    Name        = local.bucket_name
+    Customer = "NDLA"
+    Name     = local.bucket_name
   }
 }
 

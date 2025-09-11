@@ -17,9 +17,8 @@ resource "aws_route53_zone" "env-ndla-no" {
   delegation_set_id = aws_route53_delegation_set.main.id
   comment           = "${var.env_name}.ndla.no"
   tags = {
-    Customer    = "NDLA"
-    Environment = var.env_name
-    Name        = "${var.env_name}.ndla.no"
+    Customer = "NDLA"
+    Name     = "${var.env_name}.ndla.no"
   }
 }
 

@@ -58,8 +58,7 @@ resource "aws_s3_bucket" "airbyte-storage-s3" {
   bucket = local.airbyte_bucket_name
 
   tags = {
-    Name        = local.airbyte_bucket_name
-    Environment = var.env_name
+    Name = local.airbyte_bucket_name
   }
 }
 

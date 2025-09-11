@@ -65,8 +65,7 @@ module "db" {
   create_db_subnet_group = true
 
   tags = {
-    Component   = var.name
-    Environment = var.env_name
+    Component = var.name
   }
 
   parameters = local.ssl-params
