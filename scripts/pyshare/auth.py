@@ -57,9 +57,9 @@ class Auth(Command):
         $ {prog} init test # Updating local auth0 dependencies
         """.format(prog=parser.prog)
 
-        parser.add_argument(
-            "subcommand", help="|".join(list(Auth.available_commands.keys()))
-        )
+        subcommand_choices = list(Auth.available_commands.keys())
+
+        parser.add_argument("subcommand", choices=subcommand_choices)
         parser.add_argument("environment", help="environment", choices=env_folders())
 
     @staticmethod

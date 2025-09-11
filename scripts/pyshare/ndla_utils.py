@@ -85,7 +85,7 @@ def env_folders(include_local: bool = False) -> list[str]:
     for name in os.listdir(settings.terraform_kubernetes_dir):
         if os.path.isdir(
             os.path.join(settings.terraform_kubernetes_dir, name)
-        ) and name not in ["environment", "kubernetes"]:
+        ) and name not in ["environment", "kubernetes", "auth0"]:
             envs.append(name)
     if include_local:
         envs.append("local")

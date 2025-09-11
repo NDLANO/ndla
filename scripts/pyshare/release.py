@@ -202,9 +202,7 @@ def _build_and_push_docker_image(
 
     repoless_component = get_repoless_component(component_name)
 
-    if component_name not in _get_releasable_components() + list(
-        map(lambda c: c.name, get_repoless_components())
-    ):
+    if component_name not in _get_all_releasable_components():
         fail_with_message(
             "Component name {} is not releasable. "
             "Component has to be one of these: {}".format(
@@ -454,6 +452,12 @@ def _get_releasable_components() -> list[str]:
     return [name for name in get_all_local_components() if name not in ["postgres"]]
 
 
+def _get_all_releasable_components() -> list[str]:
+    return _get_releasable_components() + list(
+        map(lambda c: c.name, get_repoless_components())
+    )
+
+
 class Release(Command):
     def start(self) -> None:
         if self.args.latest_tag:
@@ -470,7 +474,8 @@ class Release(Command):
         $ {prog} <component> # Release component and upload to artifact registry.
         """.format(prog=parser.prog)
         parser.formatter_class = argparse.RawDescriptionHelpFormatter
-        parser.add_argument("component", help="Component to release")
+        component_arg = parser.add_argument("component", help="Component to release")
+        component_arg.completer = lambda **kwargs: _get_all_releasable_components()  # type: ignore[attr-defined]
         parser.add_argument(
             "-l", "--list", action="store_true", help="List releases for a component"
         )

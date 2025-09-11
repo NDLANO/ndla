@@ -1,92 +1,137 @@
 #!/usr/bin/env python3
 # PYTHON_ARGCOMPLETE_OK
 import argparse
+import importlib
+import os
+import sys
+from typing import Dict, Type, cast
 import argcomplete
-
-from pyshare.ndla_utils import check_deploy_branch
-from pyshare.articles import Articles
-from pyshare.auth import Auth
-from pyshare.aws import Aws
-from pyshare.benchmark import Benchmark
-from pyshare.index.index import Index
 from pyshare.command import Command
-from pyshare.concept import Concepts
-from pyshare.deploy import Deploy
-from pyshare.diff import Diff
-from pyshare.env import Env
-from pyshare.forward import Forward
-from pyshare.link import Link
-from pyshare.melody import Melody
-from pyshare.migrate import Migrate
-from pyshare.disable_brightcove import DisableBrightcove
-from pyshare.populate_brightcove import PopulateBrightcove
-from pyshare.publishArticlesFromFile import PublishArticlesFromFile
-from pyshare.release import Release
-from pyshare.remote_secrets import RemoteSecrets
-from pyshare.sitemap import SitemapCmd
-from pyshare.ssh.ssh import SSH
-from pyshare.roll_nodes import RollNodes
-from pyshare.kong_gateway import Kong
-from pyshare.logs.logs import Logs
+
+# NOTE: To keep startup fast, we avoid importing heavy modules here.
+# We define a lightweight registry that maps subcommand names to their
+# import path and class name. Help strings are kept lightweight here to
+# avoid importing each module just to construct help text.
+
+type CommandDict = Dict[str, CmdRef]
+
+
+class CmdRef:
+    """A reference to a command class, including its module path, class name, and help text."""
+
+    module_path: str
+    class_name: str
+    help_text: str
+
+    def __init__(self, module_path: str, class_name: str, help_text: str) -> None:
+        self.module_path = module_path
+        self.class_name = class_name
+        self.help_text = help_text
+
+
+# fmt: off
+available_commands: CommandDict = {
+    "articles":           CmdRef("pyshare.articles", "Articles", "scripts related to searching articles"),
+    "auth":               CmdRef("pyshare.auth", "Auth", "Perform auth0 related tasks"),
+    "aws":                CmdRef("pyshare.aws", "Aws", "AWS related commands"),
+    "benchmark":          CmdRef("pyshare.benchmark", "Benchmark", "Benchmarking commands"),
+    "concepts":           CmdRef("pyshare.concept", "Concepts", "Concepts command"),
+    "deploy":             CmdRef("pyshare.deploy", "Deploy", "Deploy a component to the given environment"),
+    "diff":               CmdRef("pyshare.diff", "Diff", "Perform diffing including encrypted files"),
+    "env":                CmdRef("pyshare.env", "Env", "Get environment variables for component"),
+    "filepublish":        CmdRef("pyshare.publishArticlesFromFile", "PublishArticlesFromFile", "Publish article ids in provided file"),
+    "forward":            CmdRef("pyshare.forward", "Forward", "Perform port forwarding related tasks"),
+    "index":              CmdRef("pyshare.index.index", "Index", "Perform index/elasticsearch related tasks."),
+    "link":               CmdRef("pyshare.link", "Link", "Link local packages from frontend-packages to target application"),
+    "melody":             CmdRef("pyshare.melody", "Melody", "show javamelody information for an instance in a specified environment"),
+    "migrate":            CmdRef("pyshare.migrate", "Migrate", "Script performing migration related tasks."),
+    "disablebrightcove":  CmdRef("pyshare.disable_brightcove", "DisableBrightcove", "Disables brightcove videos"),
+    "populatebrightcove": CmdRef("pyshare.populate_brightcove", "PopulateBrightcove", "Update brightcove videos with text files"),
+    "release":            CmdRef("pyshare.release", "Release", "Releases a component"),
+    "secrets":            CmdRef("pyshare.remote_secrets", "RemoteSecrets", "Get secrets for a component"),
+    "sitemap":            CmdRef("pyshare.sitemap", "SitemapCmd", "Generate sitemapfiles for a specified environment"),
+    "ssh":                CmdRef("pyshare.ssh.ssh", "SSH", "SSH into an instance in a specified environment"),
+    "roll":               CmdRef("pyshare.roll_nodes", "RollNodes", "Script performing rolling nodes within an environment."),
+    "kong":               CmdRef("pyshare.kong_gateway", "Kong", "Perform Kong declerative config related tasks"),
+    "logs":               CmdRef("pyshare.logs.logs", "Logs", "Print logs for a service in some environment"),
+}
+# fmt: on
+
+
+def _load_command(command_name: str, cmds: CommandDict) -> Type[Command]:
+    spec = cmds.get(command_name)
+    if not spec:
+        raise Exception(
+            f"Unknown command: {command_name}, not found in [{cmds.keys()}]"
+        )
+    module = importlib.import_module(spec.module_path)
+    return cast(Type[Command], getattr(module, spec.class_name))
+
+
+def get_chosen_command() -> str | None:
+    argv = sys.argv[1:]
+    for a in argv:
+        if a in available_commands:
+            return a
+    is_autocompleting = bool(
+        os.environ.get("_ARGCOMPLETE") or os.environ.get("ARGCOMPLETE_ACTIVE")
+    )
+
+    if is_autocompleting:
+        comp_line = os.environ.get("COMP_LINE", "")
+        for token in comp_line.split():
+            if token in available_commands:
+                return token
+    return None
+
+
+def setup_subcommand_parser_and_load_command(
+    parser: argparse.ArgumentParser,
+) -> Type[Command] | None:
+    chosen = get_chosen_command()
+    command_class: Type[Command] | None = None
+    subparser = parser.add_subparsers(
+        title="subcommands", description="valid subcommands", dest="command"
+    )
+    for name, unloaded_cmd in available_commands.items():
+        if name != chosen:
+            subparser.add_parser(name, help=unloaded_cmd.help_text)
+            continue
+
+        command_class = _load_command(name, available_commands)
+        subcmd_parser = subparser.add_parser(name, help=unloaded_cmd.help_text)
+        subcmd_parser.description = unloaded_cmd.help_text
+        command_class.add_args(subcmd_parser)
+
+    argcomplete.autocomplete(parser, always_complete_options=False)
+    return command_class
+
+
+def _check_deploy_branch(args: argparse.Namespace) -> None:
+    from pyshare.ndla_utils import check_deploy_branch
+
+    check_deploy_branch(args)
 
 
 def main() -> None:
-    available_commands: dict[str, type[Command]] = {
-        "articles": Articles,
-        "auth": Auth,
-        "aws": Aws,
-        "benchmark": Benchmark,
-        "concepts": Concepts,
-        "deploy": Deploy,
-        "diff": Diff,
-        "env": Env,
-        "filepublish": PublishArticlesFromFile,
-        "forward": Forward,
-        "index": Index,
-        "link": Link,
-        "melody": Melody,
-        "migrate": Migrate,
-        "disablebrightcove": DisableBrightcove,
-        "populatebrightcove": PopulateBrightcove,
-        "release": Release,
-        "secrets": RemoteSecrets,
-        "sitemap": SitemapCmd,
-        "ssh": SSH,
-        "roll": RollNodes,
-        "kong": Kong,
-        "logs": Logs,
-    }
-
     parser = argparse.ArgumentParser(
         prog="ndla",
         description="CLI to manage NDLA project.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
 
-    subparser = parser.add_subparsers(
-        title="subcommands",
-        description="valid subcommands",
-        dest="command",
-    )
+    command_class = setup_subcommand_parser_and_load_command(parser)
+    args = parser.parse_args()
 
-    for command_name, command in available_commands.items():
-        subcmd_parser = subparser.add_parser(command_name, help=command.help())
-        command.add_args(subcmd_parser)
+    if args.command in available_commands:
+        if command_class is None:
+            command_class = _load_command(args.command, available_commands)
 
-    argcomplete.autocomplete(parser)
-
-    parsed = parser.parse_known_args()
-    args, unknown_args = parsed
-
-    check_deploy_branch(args)
-
-    chosen_command = available_commands.get(args.command, None)
-    if chosen_command:
-        c = chosen_command(args)
+        _check_deploy_branch(args)
+        c = command_class(args)
         return c.start()
 
     parser.print_help()
-    return
 
 
 if __name__ == "__main__":
