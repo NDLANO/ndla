@@ -1,0 +1,90 @@
+
+locals {
+  redirects = {
+    metrics = {
+      from = "/metrics"
+      to   = "/404"
+      type = 301
+      host = var.host_helpers.tld
+    }
+    grafana-metrics = {
+      from = "/metrics"
+      to   = "/"
+      type = 404
+      host = var.host_helpers.grafana
+    }
+    forlarere = {
+      from = "/forlarere"
+      to   = "https://statisk.ndla.no/forlarere/"
+      type = 301
+      host = var.host_helpers.tld
+    }
+    # TODO: redirect www.ndla.no to ndla.no (remember path translation)
+    # TODO: blogg.ndla.no should return 410
+  }
+
+
+  redirect_plugins = {
+    for name, config in local.redirects : name => {
+      apiVersion = "configuration.konghq.com/v1"
+      kind       = "KongPlugin"
+      metadata = {
+        name      = "redirect-${name}"
+        namespace = local.service_namespace
+      }
+      plugin = "redirect"
+      config = {
+        keep_incoming_path = try(config.keep_incoming_path, false)
+        location           = startswith(config.to, "http") ? config.to : "https://${config.host}${config.to}"
+      }
+    }
+  }
+
+  redirect_http_routes = {
+    for name, config in local.redirects : name => {
+      apiVersion = "gateway.networking.k8s.io/v1"
+      kind       = "HTTPRoute"
+      metadata = {
+        name      = "redirect-${name}-route"
+        namespace = local.service_namespace
+        annotations = {
+          "konghq.com/plugins" = join(", ", compact([
+            "redirect-${name}",
+            try(config.cors, true) == false ? null : "cors"
+          ]))
+        }
+      }
+      spec = {
+        parentRefs = [
+          {
+            name        = local.gateway_name
+            namespace   = local.kong_namespace
+            sectionName = "https"
+          }
+        ]
+        hostnames = try(config.host, null) != null ? [config.host] : [var.host_helpers.api_gateway]
+        rules = [{
+          matches = [
+            {
+              path = {
+                type  = "PathPrefix"
+                value = config.from
+              }
+            }
+          ]
+          backendRefs = []
+        }]
+      }
+    }
+  }
+}
+
+resource "kubectl_manifest" "redirect-plugins" {
+  for_each  = local.redirect_plugins
+  yaml_body = yamlencode(each.value)
+}
+
+resource "kubectl_manifest" "redirect-http-routes" {
+  for_each  = local.redirect_http_routes
+  yaml_body = yamlencode(each.value)
+}

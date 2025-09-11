@@ -106,6 +106,7 @@ locals {
 
   tld = var.env_name == "prod" ? "ndla.no" : "${var.env_name}.ndla.no"
   host_helpers = {
+    tld                  = local.tld
     grafana              = "grafana.${local.tld}"
     api_gateway          = "api.${local.tld}"
     ndlafrontend         = "www.${local.tld}"
