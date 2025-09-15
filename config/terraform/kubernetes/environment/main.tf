@@ -7,8 +7,9 @@ data "aws_eks_cluster_auth" "cluster_new" {
 }
 
 locals {
-  aws_region   = var.aws_region
-  cluster_name = "${var.env_name}-eks-cluster-new"
+  aws_region         = var.aws_region
+  cluster_name       = "${var.env_name}-eks-cluster-new"
+  kubernetes_version = "1.33"
 
   vpc_name    = "${var.env_name}-vpc"
   domain_name = replace(var.domain_name, "_", "-")
@@ -94,7 +95,7 @@ module "eks_cluster" {
   source  = "terraform-aws-modules/eks/aws"
   version = "21.1.5"
 
-  kubernetes_version = "1.33"
+  kubernetes_version = local.kubernetes_version
 
   name       = local.cluster_name
   subnet_ids = concat(local.control_plane_private_subnets, local.control_plane_public_subnets)

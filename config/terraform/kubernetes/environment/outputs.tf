@@ -47,6 +47,10 @@ output "cluster_name" {
   value       = local.cluster_name
 }
 
+output "kubernetes_version" {
+  value = local.kubernetes_version
+}
+
 output "cluster_node_subnet_ids" {
   description = "IDs for the private subnets used by the EKS cluster nodes"
   value       = local.worker_private_subnets
