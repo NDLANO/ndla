@@ -3,8 +3,9 @@ terraform {
 
   required_providers {
     aws = {
-      source  = "hashicorp/aws"
-      version = "~> 6.11.0"
+      source                = "hashicorp/aws"
+      version               = "~> 6.11.0"
+      configuration_aliases = [aws.virginia]
     }
 
     kubernetes = {
@@ -25,15 +26,6 @@ terraform {
     kubectl = {
       source  = "alekc/kubectl"
       version = ">= 2.0.4"
-    }
-  }
-}
-
-provider "aws" {
-  default_tags {
-    tags = {
-      Environment = var.env_name
-      Terraform   = "true"
     }
   }
 }

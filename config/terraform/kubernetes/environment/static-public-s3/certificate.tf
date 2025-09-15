@@ -1,7 +1,12 @@
 // us-east-1 provider needed to create certificates since CloudFront requires certs to be located in this region
-provider "aws" {
-  alias  = "virginia"
-  region = "us-east-1"
+terraform {
+  required_providers {
+    aws = {
+      source                = "hashicorp/aws"
+      version               = ">= 5.0.0"
+      configuration_aliases = [aws.virginia]
+    }
+  }
 }
 
 resource "aws_acm_certificate" "cloudfront_cert" {

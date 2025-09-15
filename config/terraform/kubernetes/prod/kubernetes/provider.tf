@@ -23,10 +23,6 @@ provider "kubernetes" {
   }
 }
 
-provider "aws" {
-  region = "eu-west-1"
-}
-
 provider "kubectl" {
   host                   = local.environment.kubernetes_provider_info_cluster.host
   cluster_ca_certificate = local.environment.kubernetes_provider_info_cluster.cluster_ca_certificate

@@ -1,8 +1,13 @@
 locals {
+  account_id          = "360689109834"
   env_name            = "staging"
   aws_region          = "eu-west-1"
   domain_name         = "${local.env_name}.api.ndla.no"
   ingress_domain_name = "a56c73c93da5744678bab9c21ebba32f-16225947.eu-west-1.elb.amazonaws.com"
+  default_tags = {
+    Environment = "staging"
+    Terraform   = "true"
+  }
 }
 
 module "staging" {
@@ -20,4 +25,8 @@ module "staging" {
   enable_matomo    = false
   enable_nodebb    = true
   enable_bookstack = false
+
+  providers = {
+    aws.virginia = aws.virginia
+  }
 }

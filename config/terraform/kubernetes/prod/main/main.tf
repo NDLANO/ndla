@@ -1,8 +1,13 @@
 locals {
+  account_id          = "950645517739"
   env_name            = "prod"
   aws_region          = "eu-west-1"
   domain_name         = "api.ndla.no"
   ingress_domain_name = "ab867ae12eedf4635aadedc03a7ed54c-994191622.eu-west-1.elb.amazonaws.com"
+  default_tags = {
+    Environment = "prod"
+    Terraform   = "true"
+  }
 }
 
 module "prod" {
@@ -29,4 +34,8 @@ module "prod" {
 
   domain_name         = local.domain_name
   ingress_domain_name = local.ingress_domain_name
+
+  providers = {
+    aws.virginia = aws.virginia
+  }
 }

@@ -12,10 +12,6 @@ resource "aws_bedrock_inference_profile" "bedrock_inference_profile" {
     # Include account ID to use inference profiles
     copy_from = "arn:aws:bedrock:${var.aws_region}:${data.aws_caller_identity.current.account_id}:inference-profile/eu.${local.bedrock-model}"
   }
-
-  tags = {
-    environment = var.env_name
-  }
 }
 
 output "bedrock-model" {

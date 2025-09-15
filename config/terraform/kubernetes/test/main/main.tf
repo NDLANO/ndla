@@ -1,9 +1,14 @@
 locals {
+  account_id = "784120951859"
   env_name   = "test"
   aws_region = "eu-west-1"
 
   domain_name         = "${local.env_name}.api.ndla.no"
   ingress_domain_name = "aab7858b7c7184c549e4df8b2bdd9f5e-2004935477.eu-west-1.elb.amazonaws.com"
+  default_tags = {
+    Environment = "test"
+    Terraform   = "true"
+  }
 }
 
 module "test" {
@@ -17,4 +22,8 @@ module "test" {
   enable_matomo    = true
   enable_nodebb    = true
   enable_bookstack = true
+
+  providers = {
+    aws.virginia = aws.virginia
+  }
 }
