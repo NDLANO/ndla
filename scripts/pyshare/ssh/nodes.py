@@ -36,7 +36,7 @@ def get_capacity_type(node: dict[Any, Any]) -> str:
     labels = node.get("metadata", {}).get("labels", {})
     static_label = labels.get("eks.amazonaws.com/capacityType")
     karpenter_label = labels.get("karpenter.sh/capacity-type")
-    result = static_label or karpenter_label.lower() or "n/a"
+    result = static_label or karpenter_label or "n/a"
     return result.lower()
 
 
