@@ -131,7 +131,7 @@ terraform_kubernetes_dir = (
 )
 
 worker_ssh_private_key_file = os.path.join(
-    terraform_kubernetes_dir, "environment", "worker_private_key"
+    terraform_kubernetes_dir, "kubernetes", "worker_private_key"
 )
 
 
