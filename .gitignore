@@ -71,3 +71,4 @@ config/terraform/environment/.terraform
 /config/terraform/kubernetes/auth0/auth0_encrypted_locals.tf
 /config/secrets/kubernetes_secrets/common-video-secrets.yaml
 /config/secrets/kubernetes_secrets/common-frontend-secrets.yaml
+/config/terraform/kubernetes/kubernetes/worker_node_password.txt
