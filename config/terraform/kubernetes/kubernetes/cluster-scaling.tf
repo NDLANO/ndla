@@ -93,6 +93,17 @@ spec:
     #!/bin/bash
     echo "${local.worker_node_public_key}" >> /home/ec2-user/.ssh/authorized_keys
     echo "ec2-user:${local.worker_node_password}" | chpasswd
+  kubelet:
+    systemReserved:
+      cpu: 500m
+      memory: 1Gi
+    kubeReserved:
+      cpu: 1000m
+      memory: 1Gi
+    evictionHard:
+      memory.available: 500Mi
+      nodefs.available: 10%
+      nodefs.inodesFree: 5%
 YAML
 
   lifecycle {
