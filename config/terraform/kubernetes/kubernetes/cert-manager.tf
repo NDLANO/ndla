@@ -106,16 +106,16 @@ locals {
 
   tld = var.env_name == "prod" ? "ndla.no" : "${var.env_name}.ndla.no"
   host_helpers = {
-    grafana              = "grafana.${local.tld}"
-    api_gateway          = "api.${local.tld}"
-    ndlafrontend         = "www.${local.tld}"
-    editorialfrontend    = "ed.${local.tld}"
-    chartrepo            = "charts.${local.tld}"
-    bookstack_kvalitet   = "kvalitet.${local.tld}"
-    matomo_domain        = "tall.${local.tld}"
-    arena                = "arena.${local.tld}"
-    airbyte              = "airbyte.${local.tld}"
-    metabase_domain      = "metabase.${local.tld}"
+    grafana            = "grafana.${local.tld}"
+    api_gateway        = "api.${local.tld}"
+    ndlafrontend       = "www.${local.tld}"
+    editorialfrontend  = "ed.${local.tld}"
+    chartrepo          = "charts.${local.tld}"
+    bookstack_kvalitet = "kvalitet.${local.tld}"
+    matomo_domain      = "tall.${local.tld}"
+    arena              = "arena.${local.tld}"
+    airbyte            = "airbyte.${local.tld}"
+    metabase_domain    = "metabase.${local.tld}"
   }
 
   host_names = compact([
