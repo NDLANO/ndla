@@ -155,7 +155,7 @@ import {
 
 import {
   to = module.auth0.auth0_client_grant.learningpath-frontend-management
-  id = "cgr_EEAdSAWLlAL9uzxq"
+  id = "cgr_EN8VGiup4k8y9ido"
 }
 
 import {
@@ -195,7 +195,7 @@ import {
 
 import {
   to = module.auth0.auth0_client_grant.learningpath-frontend-ndla
-  id = "cgr_uqDMZ5UrVhcmE7W1"
+  id = "cgr_cAqNrOMiCVFgzMDT"
 }
 
 import {
