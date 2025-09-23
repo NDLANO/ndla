@@ -69,7 +69,7 @@ resource "kubernetes_config_map" "ndla-frontend-config-map" {
   }
 
   data = {
-    ENABLE_NEW_MASTHEAD      = "true"
+    ENABLE_NEW_ABOUT_PAGE    = "false"
     AUTOLOGIN_COOKIE_ENABLED = "false"
     ARENA_DOMAIN             = local.environment.nodebb-url
   }
