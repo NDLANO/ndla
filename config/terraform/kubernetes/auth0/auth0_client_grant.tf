@@ -25,26 +25,6 @@ resource "auth0_client_grant" "editorial-frontend-management" {
   }[var.env_name]
 }
 
-resource "auth0_client_grant" "learningpath-frontend-ndla" {
-  client_id = auth0_client.learningpath_frontend.client_id
-  audience  = auth0_resource_server.ndla_system_auth.identifier
-  scopes = {
-    test    = []
-    staging = []
-    prod    = []
-  }[var.env_name]
-}
-
-resource "auth0_client_grant" "learningpath-frontend-management" {
-  client_id = auth0_client.learningpath_frontend.client_id
-  audience  = auth0_resource_server.auth0_management_api.identifier
-  scopes = {
-    test    = ["read:users", "read:user_idp_tokens"]
-    staging = ["read:users", "read:user_idp_tokens"]
-    prod    = ["read:users", "read:user_idp_tokens"]
-  }[var.env_name]
-}
-
 resource "auth0_client_grant" "management-client-grant" {
   client_id = auth0_client.management_client.client_id
   audience  = auth0_resource_server.auth0_management_api.identifier

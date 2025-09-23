@@ -99,16 +99,6 @@ import {
 }
 
 import {
-  to = module.auth0.auth0_client.learningpath_frontend
-  id = "qAS6L299c42ccEB9KXCN8homeIK5gNup"
-}
-
-import {
-  to = module.auth0.auth0_client_credentials.learningpath_frontend
-  id = "qAS6L299c42ccEB9KXCN8homeIK5gNup"
-}
-
-import {
   to = module.auth0.auth0_client.open_public_test
   id = "***REMOVED***"
 }
@@ -136,16 +126,6 @@ import {
 import {
   to = module.auth0.auth0_client_credentials.zendesk
   id = "mzn9kauFKV1v3ihxekd4ZY99L2ZcOIxY"
-}
-
-import {
-  to = module.auth0.auth0_client_grant.learningpath-frontend-ndla
-  id = "cgr_3u4XWb6mqamBkCEm"
-}
-
-import {
-  to = module.auth0.auth0_client_grant.learningpath-frontend-management
-  id = "cgr_PCt1ipIpPhANcbzh"
 }
 
 import {

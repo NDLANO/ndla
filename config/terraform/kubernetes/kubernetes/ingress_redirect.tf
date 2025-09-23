@@ -1,6 +1,7 @@
 locals {
   redirect_hosts = compact([
-    "blogg.ndla.no"
+    "blogg.ndla.no",
+    "stier.ndla.no"
   ])
 }
 

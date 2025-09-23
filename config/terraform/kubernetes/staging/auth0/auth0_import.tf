@@ -99,16 +99,6 @@ import {
 }
 
 import {
-  to = module.auth0.auth0_client.learningpath_frontend
-  id = "***REMOVED***"
-}
-
-import {
-  to = module.auth0.auth0_client_credentials.learningpath_frontend
-  id = "***REMOVED***"
-}
-
-import {
   to = module.auth0.auth0_client.open_public_test
   id = "***REMOVED***"
 }
@@ -139,11 +129,6 @@ import {
 }
 
 import {
-  to = module.auth0.auth0_client_grant.learningpath-frontend-ndla
-  id = "cgr_60Pk1gY4qxu5MCCa"
-}
-
-import {
   to = module.auth0.auth0_client_grant.article-publish-grant
   id = "cgr_7OGd5Tx40fVBQxL6"
 }
@@ -161,11 +146,6 @@ import {
 import {
   to = module.auth0.auth0_client_grant.management-client-grant
   id = "cgr_FBv9gppOV9IDBpC0"
-}
-
-import {
-  to = module.auth0.auth0_client_grant.learningpath-frontend-management
-  id = "cgr_GPlxm6He3EyKqSCG"
 }
 
 import {

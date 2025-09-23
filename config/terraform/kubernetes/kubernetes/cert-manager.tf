@@ -110,7 +110,6 @@ locals {
     api_gateway          = "api.${local.tld}"
     ndlafrontend         = "www.${local.tld}"
     editorialfrontend    = "ed.${local.tld}"
-    learningpathfrontend = "stier.${local.tld}"
     chartrepo            = "charts.${local.tld}"
     bookstack_kvalitet   = "kvalitet.${local.tld}"
     matomo_domain        = "tall.${local.tld}"
@@ -125,7 +124,6 @@ locals {
     local.host_helpers.api_gateway,
     local.host_helpers.ndlafrontend,
     local.host_helpers.editorialfrontend,
-    local.host_helpers.learningpathfrontend,
     local.host_helpers.bookstack_kvalitet,
     local.host_helpers.arena,
     local.host_helpers.airbyte,
