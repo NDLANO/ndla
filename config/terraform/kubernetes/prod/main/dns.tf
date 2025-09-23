@@ -60,18 +60,6 @@ resource "aws_route53_record" "ed-ndla-no-A" {
   }
 }
 
-resource "aws_route53_record" "stier-ndla-no-A" {
-  zone_id = aws_route53_zone.ndla-no.zone_id
-  name    = "stier.ndla.no"
-  type    = "A"
-
-  alias {
-    name                   = local.ingress_domain_name
-    zone_id                = module.prod.elb_route53_zone_ids[local.aws_region]
-    evaluate_target_health = true
-  }
-}
-
 resource "aws_route53_record" "tall-ndla-no-A" {
   zone_id = aws_route53_zone.ndla-no.zone_id
   name    = "tall.ndla.no"
@@ -98,6 +86,46 @@ resource "aws_route53_record" "blogg-ndla-no-A" {
 }
 
 // S3 buckets with redirects
+resource "aws_s3_bucket" "stier-ndla-no" {
+  bucket = "stier.ndla.no"
+}
+
+resource "aws_s3_bucket_acl" "stier-ndla-no" {
+  bucket = aws_s3_bucket.stier-ndla-no.id
+  acl    = "public-read"
+}
+
+resource "aws_s3_bucket_website_configuration" "stier-ndla-no" {
+  bucket = aws_s3_bucket.stier-ndla-no.id
+  index_document {
+    suffix = "index.html"
+  }
+  routing_rules = <<EOF
+[
+    {
+        "Redirect": {
+            "Protocol": "https",
+            "HostName": "ed.ndla.no",
+            "ReplaceKeyWith": "/"
+        }
+    }
+]
+EOF
+}
+
+module "cloudfront-distribution-stier" {
+  source = "../../../kubernetes/environment/cloudfront_distribution"
+
+  providers = {
+    aws.virginia = aws.virginia
+  }
+
+  domain_name     = "stier.ndla.no"
+  domain_endpoint = aws_s3_bucket_website_configuration.stier-ndla-no.website_endpoint
+  zone_id         = aws_route53_zone.ndla-no.zone_id
+  env_name        = "prod"
+}
+
 resource "aws_s3_bucket" "intranett-ndla-no" {
   bucket = "i.ndla.no"
 }
