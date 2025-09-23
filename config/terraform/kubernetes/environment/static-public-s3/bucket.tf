@@ -64,3 +64,10 @@ resource "aws_s3_bucket_website_configuration" "static-bucket-website-configurat
     suffix = "index.html"
   }
 }
+
+resource "aws_s3_object" "robots_txt" {
+  count   = var.env_name == "prod" ? 0 : 1
+  key     = "robots.txt"
+  bucket  = aws_s3_bucket.static-uploaded-bucket.id
+  content = "User-agent: *\nDisallow: /"
+}
