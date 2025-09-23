@@ -105,8 +105,8 @@ resource "aws_s3_bucket_website_configuration" "stier-ndla-no" {
     {
         "Redirect": {
             "Protocol": "https",
-            "HostName": "ed.ndla.no",
-            "ReplaceKeyWith": "/"
+            "HostName": "ndla.no",
+            "ReplaceKeyWith": "/minndla"
         }
     }
 ]
