@@ -92,6 +92,9 @@ def _call_terraform_for_all_states(
 ) -> None:
     for path in terraform_utils.terraform_env_dirs(env_name):
         with cd(path, verbose=True):
+            if command == "init":
+                call(shlex.split("terraform init -reconfigure"))
+
             call(shlex.split("terraform get"))
 
             variable_command = "".join([f" -var {var}" for var in tfenvs or []])
@@ -382,6 +385,7 @@ class Aws(Command):
         "plan",
         "apply",
         "refresh",
+        "init",
         "destroy",
         "killserver",
         "versions",

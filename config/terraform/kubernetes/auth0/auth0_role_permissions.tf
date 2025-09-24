@@ -61,6 +61,7 @@ resource "auth0_role_permissions" "knowit" {
         "drafts:write",
         "frontpage:admin",
         "frontpage:write",
+        "learningpath:write",
         "taxonomy:admin",
         "taxonomy:write",
       ]
@@ -135,9 +136,10 @@ resource "auth0_role_permissions" "cerpus" {
         "concept:write",
         "drafts:html",
         "drafts:write",
+        "edlib:superadmin",
         "frontpage:admin",
         "frontpage:write",
-        "edlib:superadmin",
+        "learningpath:write",
         "taxonomy:admin",
         "taxonomy:write",
       ]
@@ -202,6 +204,7 @@ resource "auth0_role_permissions" "bouvet" {
         "drafts:write",
         "frontpage:admin",
         "frontpage:write",
+        "learningpath:write",
         "taxonomy:admin",
         "taxonomy:write",
       ]
