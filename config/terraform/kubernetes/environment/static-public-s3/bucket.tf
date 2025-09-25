@@ -1,5 +1,6 @@
 locals {
   domain_name = replace("statisk.${var.env_name}.ndla.no", "prod.", "")
+  robots_txt  = var.env_name == "prod" ? "User-agent: *\nAllow: /" : "User-agent: *\nDisallow: /"
 }
 
 resource "aws_s3_bucket" "static-uploaded-bucket" {
@@ -66,8 +67,7 @@ resource "aws_s3_bucket_website_configuration" "static-bucket-website-configurat
 }
 
 resource "aws_s3_object" "robots_txt" {
-  count   = var.env_name == "prod" ? 0 : 1
   key     = "robots.txt"
   bucket  = aws_s3_bucket.static-uploaded-bucket.id
-  content = "User-agent: *\nDisallow: /"
+  content = local.robots_txt
 }
