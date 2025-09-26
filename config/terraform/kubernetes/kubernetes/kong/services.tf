@@ -177,7 +177,7 @@ locals {
       cache        = true
       paths        = ["/"]
       secured      = false
-      hosts        = [var.host_helpers.tld, var.host_helpers.ndlafrontend]
+      hosts        = [var.host_helpers.tld]
     }
 
     ndla-frontend-nocache = {
@@ -186,7 +186,7 @@ locals {
       paths        = ["/minndla", "/login", "/logout"]
       regex_paths  = ["/[a-z]+/minndla", "/[a-z]+/login", "/[a-z]+/logout"]
       secured      = false
-      hosts        = [var.host_helpers.tld, var.host_helpers.ndlafrontend]
+      hosts        = [var.host_helpers.tld]
     }
 
 
@@ -202,7 +202,7 @@ locals {
       service_name  = "article-api"
       cache         = true
       regex_paths   = ["/om/(.*)/rss.xml"]
-      hosts         = [var.host_helpers.tld, var.host_helpers.ndlafrontend]
+      hosts         = [var.host_helpers.tld]
       extra_plugins = ["om-ndla-xml-rewrite"]
     }
 

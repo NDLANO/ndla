@@ -19,7 +19,13 @@ locals {
       type = 301
       host = var.host_helpers.tld
     }
-    # TODO: redirect www.ndla.no to ndla.no (remember path translation)
+    www = {
+      from               = "/"
+      to                 = "https://${var.host_helpers.tld}"
+      type               = 301
+      host               = var.host_helpers.ndlafrontend
+      keep_incoming_path = true
+    }
     # TODO: blogg.ndla.no should return 410
   }
 

@@ -40,7 +40,7 @@ locals {
       regex_paths    = ["/sitemap(.*)"]
       host           = "${var.env_name}.sitemap.ndla.s3.amazonaws.com"
       extra_plugins  = ["flag-download-query", "add-download-header"]
-      hosts          = [var.host_helpers.tld, var.host_helpers.ndlafrontend]
+      hosts          = [var.host_helpers.tld]
     }
 
     files-s3 = {

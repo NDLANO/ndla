@@ -118,6 +118,7 @@ locals {
     arena                = "arena.${local.tld}"
     airbyte              = "airbyte.${local.tld}"
     metabase_domain      = "metabase.${local.tld}"
+    blogg                = "blogg.${local.tld}"
   }
 
   host_names = compact([
