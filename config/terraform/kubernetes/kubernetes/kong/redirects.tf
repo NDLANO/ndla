@@ -26,7 +26,13 @@ locals {
       host               = var.host_helpers.ndlafrontend
       keep_incoming_path = true
     }
-    # TODO: blogg.ndla.no should return 410
+    blogg = {
+      enabled = var.env_name == "prod"
+      from    = "/"
+      to      = "https://${var.host_helpers.tld}"
+      host    = var.host_helpers.blogg
+      type    = 410
+    }
   }
 
 
@@ -42,8 +48,9 @@ locals {
       config = {
         keep_incoming_path = try(config.keep_incoming_path, false)
         location           = startswith(config.to, "http") ? config.to : "https://${config.host}${config.to}"
+        status_code        = config.type
       }
-    }
+    } if try(config.enabled, true) == true
   }
 
   redirect_http_routes = {
@@ -81,7 +88,7 @@ locals {
           backendRefs = []
         }]
       }
-    }
+    } if try(config.enabled, true) == true
   }
 }
 
