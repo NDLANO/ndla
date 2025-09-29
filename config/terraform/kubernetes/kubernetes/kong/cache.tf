@@ -21,6 +21,7 @@ resource "kubectl_manifest" "apicache" {
       content_type   = local.cached_content_types_with_charsets
       vary_headers   = ["FeideAuthorization", "VersionHash"]
       cache_ttl      = 300
+      cache_control  = true
     }
   })
 }
@@ -41,6 +42,7 @@ resource "kubectl_manifest" "apicachelong" {
       content_type   = local.cached_content_types_with_charsets
       vary_headers   = ["FeideAuthorization", "VersionHash"]
       cache_ttl      = 900
+      cache_control  = true
     }
   })
 }
