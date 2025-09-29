@@ -4,7 +4,7 @@ resource "kubernetes_config_map" "common" {
     namespace = "default"
   }
   data = {
-    API_GATEWAY_HOST : "kong-gateway-proxy.kong.svc.cluster.local"
+    API_GATEWAY_HOST : "api-gateway"
     ARTICLE_API_HOST : "article-api"
     ARTICLE_ATTACHMENT_S3_BUCKET : local.environment.article-api-attachments-s3-bucket-name
     AUDIO_API_HOST : "audio-api"
