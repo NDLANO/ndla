@@ -103,7 +103,7 @@ resource "kubectl_manifest" "external-routes" {
         namespace   = local.kong_namespace
         sectionName = "https"
       }]
-      hostnames = try(each.value.hosts, [var.host_helpers.api_gateway])
+      hostnames = try(each.value.hosts, local.api_gateway_hosts)
       rules = [{
         matches = concat(try([for p in each.value.paths : {
           path = {
