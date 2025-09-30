@@ -1,8 +1,5 @@
 locals {
   service_namespace = "default"
-  # TODO: Finn ut hvordan vi løser lokalt setup?
-  #       Kanskje vi bare genererer yaml-filer fra terraform og bruker gammelt oppsett?
-  #       Alternativt lokal kubernetes?
 
   api_gateway_hosts = [
     var.host_helpers.api_gateway,
