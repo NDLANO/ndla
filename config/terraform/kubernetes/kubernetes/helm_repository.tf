@@ -63,5 +63,9 @@ locals {
     karpenter = {
       url = "oci://public.ecr.aws/karpenter"
     }
+
+    kong = {
+      url = "https://charts.konghq.com"
+    }
   }
 }

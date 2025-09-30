@@ -12,7 +12,8 @@ locals {
   es_version          = "8.18.1"
   elasticsearch_image = "${local.image}:${local.version}"
   cluster_name        = "eck-${var.component_name}-${var.env_name}"
-  endpoint            = "${local.cluster_name}-es-client.${var.elasticsearch_namespace}.svc.cluster.local:9200"
+  service_name        = kubernetes_service_v1.client_node_service.metadata.0.name
+  endpoint            = "${local.service_name}.${var.elasticsearch_namespace}.svc.cluster.local:9200"
   storage             = var.storage_size
   master_count        = 3
   client_count        = 2
