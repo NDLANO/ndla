@@ -285,8 +285,10 @@ resource "kubernetes_service" "nodebb-service" {
     namespace = local.nodebb_namespace
     labels = {
       "app.kubernetes.io/managed-by" = "Terraform"
-      "konghq.com/upstream-policy"   = "nodebb-sticky-sessions"
       app                            = "nodebb"
+    }
+    annotations = {
+      "konghq.com/upstream-policy" = "nodebb-sticky-sessions"
     }
   }
   spec {
