@@ -85,7 +85,7 @@ resource "auth0_resource_server_scopes" "ndla_system_auth" {
     name        = "images:write"
   }
   scopes {
-    description = "Write access to learningpath-api in exam periods"
+    description = "Write access to learningpath-api"
     name        = "learningpath:write"
   }
   scopes {

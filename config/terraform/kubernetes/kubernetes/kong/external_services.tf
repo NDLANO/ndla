@@ -55,7 +55,6 @@ locals {
   }
 }
 
-
 resource "kubernetes_service" "external-services" {
   for_each = local.external_service
   metadata {

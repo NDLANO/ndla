@@ -1,5 +1,3 @@
-
-
 locals {
   test_robots_txt = <<-EOF
 User-agent: *

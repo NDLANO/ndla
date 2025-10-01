@@ -186,7 +186,6 @@ locals {
       hosts        = [var.host_helpers.tld]
     }
 
-
     editorial-frontend = {
       service_name = "editorial-frontend"
       cache        = false
@@ -201,29 +200,6 @@ locals {
       regex_paths   = ["/om/(.*)/rss.xml"]
       hosts         = [var.host_helpers.tld]
       extra_plugins = ["om-ndla-xml-rewrite"]
-    }
-
-    learningpath-frontend = {
-      service_name = "learningpath-frontend"
-      cache        = true
-      secured      = false
-      hosts        = [var.host_helpers.learningpathfrontend]
-      paths        = ["/"]
-    }
-
-    learningpath-frontend-nocache = {
-      service_name = "learningpath-frontend"
-      cache        = true
-      hosts        = [var.host_helpers.learningpathfrontend]
-      paths        = ["/minside", "/learningpaths/new", "/pinterest-proxy/", "/login/silent-callback"]
-      regex_paths = [
-        "/lti/[0-9a-zA-Z]+/step/[0-9a-zA-Z]+",
-        "/lti/[0-9a-zA-Z]+/step/new",
-        "/learningpaths/[0-9a-zA-Z]+/edit",
-        "/learningpaths/[0-9a-zA-Z]+/step/[0-9a-zA-Z]+/edit",
-        "/learningpaths/[0-9a-zA-Z]+/step/new",
-        "/learningpaths/[0-9a-zA-Z]+/step/sort"
-      ]
     }
 
     grafana = {

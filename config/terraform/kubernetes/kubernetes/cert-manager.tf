@@ -127,6 +127,7 @@ locals {
     local.host_helpers.api_gateway,
     local.host_helpers.ndlafrontend,
     local.host_helpers.editorialfrontend,
+    local.host_helpers.learningpathfrontend,
     local.host_helpers.bookstack_kvalitet,
     local.host_helpers.arena,
     local.host_helpers.airbyte,
