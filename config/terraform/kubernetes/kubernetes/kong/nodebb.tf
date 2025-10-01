@@ -7,8 +7,11 @@ resource "kubectl_manifest" "nodebb-sticky-sessions-policy" {
       namespace = local.service_namespace
     }
     spec = {
-      algorithm              = "sticky-sessions"
-      sticky_sessions_cookie = "nodebb-ingress-session"
+      algorithm = "consistent-hashing"
+      hashOn = {
+        cookie     = "session_id"
+        cookiePath = "/"
+      }
     }
   })
 }
