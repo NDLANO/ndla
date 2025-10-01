@@ -3,7 +3,7 @@ locals {
   env_name            = "staging"
   aws_region          = "eu-west-1"
   domain_name         = "${local.env_name}.api.ndla.no"
-  ingress_domain_name = "a56c73c93da5744678bab9c21ebba32f-16225947.eu-west-1.elb.amazonaws.com"
+  ingress_domain_name = "a63c43ca433684f719883a4d2946b5f1-887919819.eu-west-1.elb.amazonaws.com"
   default_tags = {
     Environment = "staging"
     Terraform   = "true"
