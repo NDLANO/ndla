@@ -34,11 +34,10 @@ locals {
       host    = var.host_helpers.blogg
     }
     stier = {
-      enabled = var.env_name == "prod"
-      from    = "/"
-      to      = "https://${var.host_helpers.tld}/minndla"
-      type    = 301
-      host    = var.host_helpers.learningpathfrontend
+      from = "/"
+      to   = "https://${var.host_helpers.tld}/minndla"
+      type = 301
+      host = var.host_helpers.learningpathfrontend
     }
   }
 
