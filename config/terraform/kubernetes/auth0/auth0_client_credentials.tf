@@ -49,11 +49,6 @@ resource "auth0_client_credentials" "now_sh" {
   count                 = var.env_name == "test" ? 1 : 0
 }
 
-resource "auth0_client_credentials" "learningpath_frontend" {
-  authentication_method = "client_secret_post"
-  client_id             = auth0_client.learningpath_frontend.client_id
-}
-
 resource "auth0_client_credentials" "cerpus" {
   authentication_method = "client_secret_post"
   client_id             = auth0_client.cerpus[count.index].client_id

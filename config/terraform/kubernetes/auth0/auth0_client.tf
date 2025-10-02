@@ -40,10 +40,7 @@ resource "auth0_client" "ndla" {
       "https://api.test.ndla.no",
       "https://ed.test.ndla.no/",
       "https://ed.test.ndla.no/login",
-      "https://stier.test.ndla.no/",
-      "https://stier.test.ndla.no/login",
       "https://editorial-frontend*.vercel.app/",
-      "https://learningpath-frontend*.vercel.app/",
     ]
     staging = [
       "http://localhost:3000",
@@ -57,16 +54,12 @@ resource "auth0_client" "ndla" {
       "https://api.staging.ndla.no",
       "https://ed.staging.ndla.no/",
       "https://ed.staging.ndla.no/login",
-      "https://stier.staging.ndla.no/",
-      "https://stier.staging.ndla.no/login",
     ]
     prod = [
       "https://api.h5p.ndla.no/admin/logout/callback",
       "https://api.ndla.no",
       "https://ed.ndla.no/",
       "https://ed.ndla.no/login",
-      "https://stier.ndla.no/",
-      "https://stier.ndla.no/login"
     ]
   }[var.env_name]
   app_type = "spa"
@@ -79,27 +72,19 @@ resource "auth0_client" "ndla" {
       "http://localhost/static/oauth2-redirect.html",
       "http://localhost:3000/login/silent-callback",
       "http://localhost:3000/login/success",
-      "http://localhost:30007/login/silent-callback",
-      "http://localhost:30007/login/success",
       "http://localhost:30019/login/silent-callback",
       "http://localhost:30019/login/success",
       "https://editorial-frontend*.vercel.app/login/silent-callback",
       "https://editorial-frontend*.vercel.app/login/success",
-      "https://learningpath-frontend*.vercel.app/login/silent-callback",
-      "https://learningpath-frontend*.vercel.app/login/success",
       "https://api.test.ndla.no/static/oauth2-redirect.html",
       "https://ed.test.ndla.no/login/silent-callback",
       "https://ed.test.ndla.no/login/success",
-      "https://stier.test.ndla.no/login/silent-callback",
-      "https://stier.test.ndla.no/login/success",
     ]
     staging = [
       "http://localhost/",
       "http://localhost/static/oauth2-redirect.html",
       "http://localhost:3000/login/silent-callback",
       "http://localhost:3000/login/success",
-      "http://localhost:30007/login/silent-callback",
-      "http://localhost:30007/login/success",
       "http://localhost:30019/login/silent-callback",
       "http://localhost:30019/login/success",
       "https://api.h5p-staging.ndla.no/admin/login/callback",
@@ -107,16 +92,12 @@ resource "auth0_client" "ndla" {
       "https://api.staging.ndla.no/static/oauth2-redirect.html",
       "https://ed.staging.ndla.no/login/silent-callback",
       "https://ed.staging.ndla.no/login/success",
-      "https://stier.staging.ndla.no/login/silent-callback",
-      "https://stier.staging.ndla.no/login/success"
     ]
     prod = [
       "https://api.h5p.ndla.no/admin/login/callback",
       "https://api.ndla.no/static/oauth2-redirect.html",
       "https://ed.ndla.no/login/silent-callback",
       "https://ed.ndla.no/login/success",
-      "https://stier.ndla.no/login/silent-callback",
-      "https://stier.ndla.no/login/success"
     ]
   }[var.env_name]
   cross_origin_auth = true
@@ -130,9 +111,7 @@ resource "auth0_client" "ndla" {
       "https://hub.h5p-test.ndla.no/",
       "https://api.test.ndla.no",
       "https://ed.test.ndla.no",
-      "https://stier.test.ndla.no",
       "https://editorial-frontend*.vercel.app",
-      "https://learningpath-frontend*.vercel.app",
     ]
     staging = [
       "http://localhost",
@@ -141,13 +120,11 @@ resource "auth0_client" "ndla" {
       "https://hub.h5p-staging.ndla.no",
       "https://api.staging.ndla.no",
       "https://ed.staging.ndla.no",
-      "https://stier.staging.ndla.no"
     ]
     prod = [
       "https://api.h5p.ndla.no",
       "https://api.ndla.no",
       "https://ed.ndla.no",
-      "https://stier.ndla.no"
     ]
   }[var.env_name]
   addons {
@@ -258,18 +235,6 @@ resource "auth0_client" "test_client" {
   grant_types       = ["client_credentials"]
   addons {
   }
-  jwt_configuration {
-    alg                 = "HS256"
-    lifetime_in_seconds = 1800
-  }
-}
-
-resource "auth0_client" "learningpath_frontend" {
-  name              = "learningpath-frontend"
-  app_type          = "non_interactive"
-  cross_origin_auth = true
-  description       = "Client for learningpath-frontend without personal auth"
-  grant_types       = ["client_credentials"]
   jwt_configuration {
     alg                 = "HS256"
     lifetime_in_seconds = 1800

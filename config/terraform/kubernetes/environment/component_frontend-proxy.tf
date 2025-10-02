@@ -11,10 +11,10 @@ resource "aws_route53_record" "www-env" {
   }
 }
 
-resource "aws_route53_record" "learningpath-frontend-friendly-env" {
+resource "aws_route53_record" "friendly-tld-env" {
   count   = local.create_dns_records && var.env_name != "prod" ? 1 : 0
-  zone_id = aws_route53_zone.env-ndla-no[count.index].id
-  name    = "stier"
+  zone_id = aws_route53_zone.env-ndla-no[count.index].zone_id
+  name    = ""
   type    = "A"
 
   alias {
@@ -24,10 +24,10 @@ resource "aws_route53_record" "learningpath-frontend-friendly-env" {
   }
 }
 
-resource "aws_route53_record" "friendly-tld-env" {
+resource "aws_route53_record" "learningpath-frontend-friendly-env" {
   count   = local.create_dns_records && var.env_name != "prod" ? 1 : 0
-  zone_id = aws_route53_zone.env-ndla-no[count.index].zone_id
-  name    = ""
+  zone_id = aws_route53_zone.env-ndla-no[count.index].id
+  name    = "stier"
   type    = "A"
 
   alias {

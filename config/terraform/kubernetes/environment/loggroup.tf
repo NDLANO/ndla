@@ -1,7 +1,6 @@
 locals {
   retention_in_days = 365
   log_group_names = [
-    "learningpath-frontend",
     "draft-api",
     "graphql-api",
     "article-api",

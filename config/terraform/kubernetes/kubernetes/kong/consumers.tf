@@ -45,14 +45,6 @@ locals {
       }[var.env_name]
       rate_limit = "high"
     }
-    learningpath-frontend = {
-      id = {
-        test    = "qAS6L299c42ccEB9KXCN8homeIK5gNup"
-        staging = "***REMOVED***"
-        prod    = "***REMOVED***"
-      }[var.env_name]
-      rate_limit = "high"
-    }
     open-public-test = {
       id = {
         test    = "***REMOVED***"
