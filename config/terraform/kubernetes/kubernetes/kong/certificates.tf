@@ -19,6 +19,7 @@ locals {
         var.host_helpers.arena,
         var.host_helpers.matomo_domain,
         var.host_helpers.bookstack_kvalitet,
+        var.host_helpers.airbyte,
         var.host_helpers.metabase_domain,
         var.host_helpers.chartrepo
       ]
