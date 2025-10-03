@@ -222,12 +222,15 @@ locals {
     }
 
     airbyte = {
-      service_name   = "airbyte"
-      cache          = false
-      cors           = false
-      correlation_id = false
-      paths          = ["/"]
-      hosts          = [var.host_helpers.airbyte]
+      service_name      = "airbyte-airbyte-server-svc"
+      service_port      = 8001
+      service_namespace = local.airbyte_namespace
+      cache             = false
+      cors              = false
+      correlation_id    = false
+      paths             = ["/"]
+      hosts             = [var.host_helpers.airbyte]
+      extra_plugins     = ["airbyte-basic-auth"]
     }
 
     bookstack = {
