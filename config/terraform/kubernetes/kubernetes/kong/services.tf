@@ -221,6 +221,15 @@ locals {
       hosts          = [var.host_helpers.arena]
     }
 
+    airbyte = {
+      service_name   = "airbyte"
+      cache          = false
+      cors           = false
+      correlation_id = false
+      paths          = ["/"]
+      hosts          = [var.host_helpers.airbyte]
+    }
+
     bookstack = {
       service_name   = "bookstack"
       cache          = false
