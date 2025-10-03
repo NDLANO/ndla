@@ -143,7 +143,7 @@ resource "kubectl_manifest" "s3-plugins" {
       plugin = "request-transformer"
       config = {
         remove = {
-          headers = ["Host"]
+          headers = ["Host", "Referer"]
         }
         add = {
           headers = [
