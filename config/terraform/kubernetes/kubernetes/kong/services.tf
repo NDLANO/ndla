@@ -99,13 +99,13 @@ locals {
       service_name = "oembed-proxy"
       cache        = true
       secured      = true
-      paths        = ["/oembed"]
+      paths        = ["/oembed-proxy"]
     }
 
     oembed-proxy-open = {
       service_name = "oembed-proxy"
       cache        = true
-      paths        = ["/oembed/api-docs"]
+      paths        = ["/oembed-proxy/api-docs"]
     }
 
     search-api-secured = {
