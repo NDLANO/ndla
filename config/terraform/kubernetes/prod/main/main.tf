@@ -3,7 +3,7 @@ locals {
   env_name            = "prod"
   aws_region          = "eu-west-1"
   domain_name         = "api.ndla.no"
-  ingress_domain_name = "ab867ae12eedf4635aadedc03a7ed54c-994191622.eu-west-1.elb.amazonaws.com"
+  ingress_domain_name = "a2365b117254c46eca056de03f26f3ba-1064696310.eu-west-1.elb.amazonaws.com"
   default_tags = {
     Environment = "prod"
     Terraform   = "true"
