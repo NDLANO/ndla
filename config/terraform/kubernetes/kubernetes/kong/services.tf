@@ -222,6 +222,7 @@ locals {
     }
 
     airbyte = {
+      enabled           = var.enable_matomo
       service_name      = "airbyte-airbyte-server-svc"
       service_port      = 8001
       service_namespace = local.airbyte_namespace
