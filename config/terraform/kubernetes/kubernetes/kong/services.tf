@@ -16,6 +16,7 @@ locals {
     article-api-secured = {
       service_name = "article-api"
       cache        = true
+      secured      = true
       paths        = ["/article-api"]
     }
 
@@ -27,6 +28,7 @@ locals {
 
     concept-api-secured = {
       service_name = "concept-api"
+      secured      = true
       cache        = true
       paths        = ["/concept-api"]
     }
@@ -40,6 +42,7 @@ locals {
     draft-api-secured = {
       service_name = "draft-api"
       cache        = false
+      secured      = true
       paths        = ["/draft-api"]
     }
 
@@ -86,6 +89,7 @@ locals {
     learningpath-api-secured = {
       service_name = "learningpath-api"
       cache        = false
+      secured      = true
       paths        = ["/learningpath-api"]
     }
 
