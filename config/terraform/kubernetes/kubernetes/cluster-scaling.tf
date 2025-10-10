@@ -30,24 +30,26 @@ resource "helm_release" "karpenter" {
   create_namespace = true
   repository       = local.helm_repositories.karpenter.url
   chart            = "karpenter"
-  version          = "1.6.2"
+  version          = "1.8.1"
   wait             = false
 
-  values = [
-    <<-EOT
-    replicas: 2
-    dnsPolicy: Default
-    settings:
-      clusterName: ${local.environment.cluster_name}
-      clusterEndpoint: ${local.environment.kubernetes_provider_info_cluster.host}
-      interruptionQueue: ${local.environment.karpenter_interruption_queue}
-    serviceAccount:
-      annotations:
-        eks.amazonaws.com/role-arn: ${local.environment.karpenter_controller_iam_role_arn}
-    webhook:
-      enabled: false
-    EOT
-  ]
+  values = [yamlencode({
+    replicas  = 2
+    dnsPolicy = "Default"
+    settings = {
+      clusterName       = local.environment.cluster_name
+      clusterEndpoint   = local.environment.kubernetes_provider_info_cluster.host
+      interruptionQueue = local.environment.karpenter_interruption_queue
+    }
+    serviceAccount = {
+      annotations = {
+        "eks.amazonaws.com/role-arn" = local.environment.karpenter_controller_iam_role_arn
+      }
+    }
+    webhook = {
+      enabled = false
+    }
+  })]
 }
 
 data "aws_ssm_parameter" "al2023_ami_version" {
@@ -64,47 +66,60 @@ locals {
 
 resource "kubectl_manifest" "karpenter-node-class-v1" {
   depends_on = [helm_release.karpenter]
-  yaml_body  = <<YAML
-apiVersion: karpenter.k8s.aws/v1
-kind: EC2NodeClass
-metadata:
-  name: node-class-v1
-spec:
-  amiSelectorTerms:
-    - alias: al2023@v${local.ami_alias}
-  role: karpenter-node-role-${var.env_name}
-  subnetSelectorTerms:
-    ${indent(4, local.subnet_selectors)}
-  securityGroupSelectorTerms:
-    - tags:
-        karpenter.sh/discovery: ${local.environment.cluster_name}
-  metadataOptions:
-    httpPutResponseHopLimit: 2
-  blockDeviceMappings:
-    - deviceName: /dev/xvda
-      ebs:
-        volumeSize: 50Gi
-        volumeType: gp3
-        encrypted: false
-        deleteOnTermination: true
-  tags:
-    karpenter.sh/discovery: ${local.environment.cluster_name}
-  userData: |
-    #!/bin/bash
-    echo "${local.worker_node_public_key}" >> /home/ec2-user/.ssh/authorized_keys
-    echo "ec2-user:${local.worker_node_password}" | chpasswd
-  kubelet:
-    systemReserved:
-      cpu: 500m
-      memory: 1Gi
-    kubeReserved:
-      cpu: 1000m
-      memory: 1Gi
-    evictionHard:
-      memory.available: 500Mi
-      nodefs.available: 10%
-      nodefs.inodesFree: 5%
-YAML
+  yaml_body = yamlencode({
+    apiVersion = "karpenter.k8s.aws/v1"
+    kind       = "EC2NodeClass"
+    metadata = {
+      name = "node-class-v1"
+    }
+    spec = {
+      amiSelectorTerms = [{
+        alias = "al2023@v${local.ami_alias}"
+      }]
+      role                = "karpenter-node-role-${var.env_name}"
+      subnetSelectorTerms = [for id in local.environment.cluster_node_subnet_ids : { id = id }]
+      securityGroupSelectorTerms = [{
+        tags = {
+          "karpenter.sh/discovery" = local.environment.cluster_name
+        }
+      }]
+      metadataOptions = {
+        httpPutResponseHopLimit = 2
+      }
+      blockDeviceMappings = [{
+        deviceName = "/dev/xvda"
+        ebs = {
+          volumeSize          = "50Gi"
+          volumeType          = "gp3"
+          encrypted           = false
+          deleteOnTermination = true
+        }
+      }]
+      tags = {
+        "karpenter.sh/discovery" = local.environment.cluster_name
+      }
+      userData = <<-EOT
+        #!/bin/bash
+        echo "${local.worker_node_public_key}" >> /home/ec2-user/.ssh/authorized_keys
+        echo "ec2-user:${local.worker_node_password}" | chpasswd
+        EOT
+      kubelet = {
+        systemReserved = {
+          cpu    = "500m"
+          memory = "1Gi"
+        }
+        kubeReserved = {
+          cpu    = "1000m"
+          memory = "1Gi"
+        }
+        evictionHard = {
+          "memory.available"  = "500Mi"
+          "nodefs.available"  = "10%"
+          "nodefs.inodesFree" = "5%"
+        }
+      }
+    }
+  })
 
   lifecycle {
     precondition {
@@ -116,39 +131,57 @@ YAML
 
 resource "kubectl_manifest" "karpenter-node-pool" {
   depends_on = [kubectl_manifest.karpenter-node-class-v1]
-  yaml_body  = <<YAML
-apiVersion: karpenter.sh/v1
-kind: NodePool
-metadata:
-  name: default
-spec:
-  template:
-    spec:
-      requirements:
-        - key: kubernetes.io/arch
-          operator: In
-          values: ["amd64"]
-        - key: kubernetes.io/os
-          operator: In
-          values: ["linux"]
-        - key: karpenter.sh/capacity-type
-          operator: In
-          values: ["spot"]
-        - key: karpenter.k8s.aws/instance-family
-          operator: In
-          values: ["t3a", "t3", "m5a", "m5", "r5a", "r5"]
-        - key: "karpenter.k8s.aws/instance-cpu"
-          operator: In
-          values: ["8"]
-      nodeClassRef:
-        group: karpenter.k8s.aws
-        kind: EC2NodeClass
-        name: node-class-v1
-      expireAfter: 720h # 30 * 24h = 720h
-  limits:
-    cpu: "${var.max_cluster_nodes * 8}"
-  disruption:
-    consolidationPolicy: WhenEmptyOrUnderutilized
-    consolidateAfter: 1m
-YAML
+  yaml_body = yamlencode({
+    apiVersion = "karpenter.sh/v1"
+    kind       = "NodePool"
+    metadata = {
+      name = "default"
+    }
+    spec = {
+      template = {
+        spec = {
+          requirements = [
+            {
+              key      = "kubernetes.io/arch"
+              operator = "In"
+              values   = ["amd64"]
+            },
+            {
+              key      = "kubernetes.io/os"
+              operator = "In"
+              values   = ["linux"]
+            },
+            {
+              key      = "karpenter.sh/capacity-type"
+              operator = "In"
+              values   = ["spot"]
+            },
+            {
+              key      = "karpenter.k8s.aws/instance-family"
+              operator = "In"
+              values   = ["t3a", "t3", "m5a", "m5", "r5a", "r5"]
+            },
+            {
+              key      = "karpenter.k8s.aws/instance-cpu"
+              operator = "In"
+              values   = ["8"]
+            }
+          ]
+          nodeClassRef = {
+            group = "karpenter.k8s.aws"
+            kind  = "EC2NodeClass"
+            name  = "node-class-v1"
+          }
+          expireAfter = "720h" // 30 * 24h = 720h
+        }
+      }
+      limits = {
+        cpu = var.max_cluster_nodes * 8
+      }
+      disruption = {
+        consolidationPolicy = "WhenEmptyOrUnderutilized"
+        consolidateAfter    = "1m"
+      }
+    }
+  })
 }
