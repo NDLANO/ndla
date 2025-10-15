@@ -67,7 +67,7 @@ locals {
 
     image-api-secured = {
       service_name = "image-api"
-      cache        = false
+      cache        = true
       secured      = true
       paths        = ["/image-api"]
     }
@@ -80,7 +80,7 @@ locals {
 
     image-api-raw = {
       service_name  = "image-api"
-      cache         = "long"
+      cache         = false
       secured       = false
       paths         = ["/image-api/raw"]
       extra_plugins = ["flag-download-query", "add-download-header"]
@@ -191,11 +191,11 @@ locals {
     }
 
     ndla-frontend-blocked = {
-      service_name = "ndla-frontend"
-      cache        = true
-      paths        = ["/image", "/nb/image", "/nb/image", "/en/image", "/se/image"]
-      secured      = false
-      hosts        = [var.host_helpers.tld]
+      service_name  = "ndla-frontend"
+      cache         = true
+      paths         = ["/image", "/nb/image", "/nb/image", "/en/image", "/se/image"]
+      secured       = false
+      hosts         = [var.host_helpers.tld]
       extra_plugins = ["route-blocking"]
     }
 

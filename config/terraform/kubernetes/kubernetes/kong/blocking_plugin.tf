@@ -9,7 +9,7 @@ resource "kubectl_manifest" "route_blocking_plugin" {
     plugin = "request-termination"
     config = {
       status_code = 503
-      message = "Temporary Unavailable"
+      message     = "Temporary Unavailable"
     }
   })
 }
