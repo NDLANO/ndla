@@ -71,6 +71,14 @@ module "image-api-autoscaler" {
   replica_override_map  = var.num_pod_replica_overrides
 }
 
+module "image-api-raw-autoscaler" {
+  source                = "./pod_autoscaler"
+  service_name          = "image-api-raw"
+  target_cpu_avg_val    = "1"
+  target_memory_avg_val = "4000Mi"
+  replica_override_map  = var.num_pod_replica_overrides
+}
+
 module "learningpath-api-autoscaler" {
   source                = "./pod_autoscaler"
   service_name          = "learningpath-api"
