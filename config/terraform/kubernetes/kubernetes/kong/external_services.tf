@@ -20,7 +20,7 @@ locals {
         staging = "arena.staging.ndla.no"
         prod    = "arena.ndla.no"
       }[var.env_name]
-      paths         = ["/groups/api"]
+      paths         = ["/groups"]
       upstream_path = "/api"
     }
 
