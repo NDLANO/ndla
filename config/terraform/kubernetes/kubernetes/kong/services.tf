@@ -80,8 +80,8 @@ locals {
 
     image-api-raw = {
       service_name  = "image-api"
-      cache         = false
-      secured       = true
+      cache         = "long"
+      secured       = false
       paths         = ["/image-api/raw"]
       extra_plugins = ["flag-download-query", "add-download-header"]
     }
