@@ -190,6 +190,15 @@ locals {
       hosts        = [var.host_helpers.tld]
     }
 
+    ndla-frontend-blocked = {
+      service_name = "ndla-frontend"
+      cache        = true
+      paths        = ["/image", "/nb/image", "/nb/image", "/en/image", "/se/image"]
+      secured      = false
+      hosts        = [var.host_helpers.tld]
+      extra_plugins = ["route-blocking"]
+    }
+
     editorial-frontend = {
       service_name = "editorial-frontend"
       cache        = false
