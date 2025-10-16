@@ -79,7 +79,7 @@ locals {
     }
 
     image-api-raw = {
-      service_name  = "image-api"
+      service_name  = "image-api-raw"
       cache         = false
       secured       = false
       paths         = ["/image-api/raw"]

@@ -16,7 +16,8 @@ module "kubernetes" {
     concept-api      = { min = 4 }
     frontpage-api    = { min = 5 }
     graphql-api      = { min = 5 }
-    image-api        = { min = 6 }
+    image-api        = { min = 2 }
+    image-api-raw    = { min = 6 }
     learningpath-api = { min = 4 }
     myndla-api       = { min = 4 }
     ndla-frontend    = { min = 6, max = 30 }

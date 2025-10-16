@@ -176,6 +176,7 @@ ndla_backend_services = [
     "draft-api",
     "frontpage-api",
     "image-api",
+    "image-api-raw",
     "learningpath-api",
     "myndla-api",
     "oembed-proxy",
