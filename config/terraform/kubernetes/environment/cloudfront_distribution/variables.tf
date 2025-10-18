@@ -14,3 +14,21 @@ variable "domain_endpoint" {
 variable "zone_id" {
   description = "ID of Zone to put DNS records"
 }
+
+variable "origin_path" {
+  description = "The path to the origin."
+  type        = string
+  default     = ""
+}
+
+variable "forward_query_string" {
+  description = "A boolean to indicate whether to forward query strings."
+  type        = bool
+  default     = false
+}
+
+variable "origin_protocol_policy" {
+  description = "The protocol policy for the origin."
+  type        = string
+  default     = "http-only"
+}
