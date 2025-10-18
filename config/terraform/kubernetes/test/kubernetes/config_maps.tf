@@ -74,6 +74,16 @@ resource "kubernetes_config_map" "ndla-frontend-config-map" {
   }
 }
 
+resource "kubernetes_config_map" "image-api-config-map" {
+  metadata {
+    name = "image-api-config"
+  }
+
+  data = {
+    CLOUDFRONT_DOMAIN = "https://images.test.ndla.no/"
+  }
+}
+
 resource "kubernetes_config_map" "api-gatway-config" {
   metadata {
     name = "api-gateway-config"
