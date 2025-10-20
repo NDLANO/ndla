@@ -81,7 +81,8 @@ resource "kubernetes_config_map" "image-api-config-map" {
   }
 
   data = {
-    CLOUDFRONT_DOMAIN = "https://images.staging.ndla.no/"
+    CLOUDFRONT_DOMAIN           = "https://images.staging.ndla.no"
+    IMAGE_API_CLOUDFRONT_DOMAIN = "https://images.staging.ndla.no"
   }
 }
 
