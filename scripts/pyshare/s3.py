@@ -3,8 +3,6 @@ import time
 import io
 from typing import Any, cast
 
-from typing_extensions import Self
-
 from .ndla_boto3 import AWSClient
 from botocore.exceptions import ClientError
 import random
@@ -24,17 +22,13 @@ def with_extension(fn: str, ext: str | None) -> str:
 
 
 class S3(object):
-    bucket_name = None
-
     def __init__(
         self,
+        aws_client: AWSClient,
         bucket_name: str,
-        env_name: str,
-        aws_credentials: dict[str, str] | None = None,
     ):
-        self.env_name = env_name
+        self._aws_client = aws_client
         self.bucket_name = bucket_name
-        self._aws_client: AWSClient | None = None
 
     def upload_as_json(
         self,
@@ -50,7 +44,7 @@ class S3(object):
                 existing_json_document, json_document
             )
 
-        self.aws_client.s3.put_object(
+        self._aws_client.s3.put_object(
             Body=bytes(json.dumps(json_document), "utf-8"),
             Bucket=bucket,
             Key=remote_file_name,
@@ -67,14 +61,13 @@ class S3(object):
 
     def download_as_json(self, file_name: str) -> dict[Any, Any]:
         bucket = self.bucket_name
-        with AWSClient(self.env_name) as client:
-            s3_response_object = client.s3.get_object(Bucket=bucket, Key=file_name)
-            try:
-                return cast(
-                    dict[Any, Any], json.loads(s3_response_object["Body"].read())
-                )
-            except Exception:
-                return {}
+        s3_response_object = self._aws_client.s3.get_object(
+            Bucket=bucket, Key=file_name
+        )
+        try:
+            return cast(dict[Any, Any], json.loads(s3_response_object["Body"].read()))
+        except Exception:
+            return {}
 
     def file_exists(self, key: str) -> bool:
         def get_code(response: Any) -> int | None:
@@ -94,7 +87,7 @@ class S3(object):
     def get_object_meta(self, key: str) -> dict[Any, Any]:
         return cast(
             dict[Any, Any],
-            self.aws_client.s3.head_object(Bucket=self.bucket_name, Key=key),
+            self._aws_client.s3.head_object(Bucket=self.bucket_name, Key=key),
         )
 
     def list_objects(self, prefix: str = "") -> list[Any]:
@@ -107,7 +100,7 @@ class S3(object):
                 reverse=newest_first,
             )
 
-        paginator = self.aws_client.s3.get_paginator("list_objects_v2")
+        paginator = self._aws_client.s3.get_paginator("list_objects_v2")
         objects = []
         for page in paginator.paginate(Bucket=self.bucket_name, Prefix=prefix):
             objects.extend(page.get("Contents", []))
@@ -115,11 +108,11 @@ class S3(object):
         return s3_objects_sort_by_date(objects)
 
     def download_file(self, filename: str, destination: str) -> None:
-        self.aws_client.s3.download_file(self.bucket_name, filename, destination)
+        self._aws_client.s3.download_file(self.bucket_name, filename, destination)
 
     def download_fileobj(self, filename: str) -> io.BytesIO:
         obj = io.BytesIO()
-        self.aws_client.s3.download_fileobj(self.bucket_name, filename, obj)
+        self._aws_client.s3.download_fileobj(self.bucket_name, filename, obj)
         return obj
 
     def upload_fileobj(
@@ -129,7 +122,7 @@ class S3(object):
         content_type: str = "binary/octet-stream",
     ) -> None:
         bytes_obj.seek(0)  # This is to make sure the entire bytes object is uploaded
-        self.aws_client.s3.upload_fileobj(
+        self._aws_client.s3.upload_fileobj(
             bytes_obj,
             self.bucket_name,
             filename,
@@ -142,8 +135,8 @@ class S3(object):
         dest_key: str,
         content_type: str = "binary/octet-stream",
     ) -> None:
-        print(self.aws_client)
-        self.aws_client.s3.upload_file(
+        print(self._aws_client)
+        self._aws_client.s3.upload_file(
             src_filepath,
             self.bucket_name,
             dest_key,
@@ -151,7 +144,7 @@ class S3(object):
         )
 
     def upload_as_file(self, remote_file_name: str, document: str) -> None:
-        self.aws_client.s3.put_object(
+        self._aws_client.s3.put_object(
             Body=bytes(document, "utf-8"),
             Bucket=self.bucket_name,
             Key=remote_file_name,
@@ -159,29 +152,16 @@ class S3(object):
         )
 
     def delete_files(self, prefix: str) -> None:
-        objects = self.aws_client.s3.list_objects(
+        objects = self._aws_client.s3.list_objects(
             Bucket=self.bucket_name, Prefix=prefix
         )
         for object in objects.get("Contents", []):
-            self.aws_client.s3.delete_object(Bucket=self.bucket_name, Key=object["Key"])
+            self._aws_client.s3.delete_object(
+                Bucket=self.bucket_name, Key=object["Key"]
+            )
 
     def get_unused_filename(self, extension: str | None) -> str:
         attempt: str | None = None
         while not attempt or self.file_exists(attempt):
             attempt = with_extension(random_string(15), extension)
         return attempt
-
-    @property
-    def aws_client(self) -> AWSClient:
-        if not self._aws_client:
-            raise Exception("Tried to access aws_client before it was initialized")
-        return self._aws_client
-
-    def __enter__(self, aws_credentials: dict[str, str] | None = None) -> Self:
-        with AWSClient(self.env_name, aws_credentials=aws_credentials) as client:
-            self._aws_client = client
-        return self
-
-    def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> None:
-        if self._aws_client is not None:
-            self._aws_client.stop_credential_refresh()

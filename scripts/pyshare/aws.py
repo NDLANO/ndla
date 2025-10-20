@@ -299,9 +299,8 @@ def _kill_server(env: str) -> None:
 
 def _assume_role(env: str) -> None:
     with AWSClient(env) as client:
-        creds = client.aws_credentials or {}
-        for key in creds:
-            print("export {}={}".format(key.upper(), creds[key]))
+        for key, val in client.env_vars.items():
+            print(f"export {key}={val}")
 
 
 def __print_legend() -> None:

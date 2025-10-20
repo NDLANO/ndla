@@ -21,7 +21,7 @@ def get_extension(fn: str) -> str | None:
 class MigrateContentBase(Command):
     dump_cli: InternApiClientBase
     upload_cli: InternApiClientBase
-    ids_in_file = None
+    ids_in_file: list[int] | None = None
 
     def __init__(
         self,
@@ -63,8 +63,8 @@ class MigrateContentBase(Command):
         self,
         api_cli: InternApiClientBase,
         dump: dict[Any, Any],
-        from_aws_credentials: dict[str, str],
-        to_aws_credentials: dict[str, str],
+        from_aws_client: AWSClient,
+        to_aws_client: AWSClient,
     ) -> dict[Any, Any]:
         raise NotImplementedError("Abstract method not implemented")
 
@@ -150,15 +150,10 @@ class MigrateContentBase(Command):
             AWSClient(self.from_env) as from_client,
             AWSClient(self.to_env) as to_client,
         ):
-            from_environment_credentials = from_client.get_credentials()
-            to_environment_credentials = to_client.get_credentials()
 
             def import_func(dump: dict[Any, Any]) -> dict[Any, Any]:
                 return self.import_single_dump(
-                    self.upload_cli,
-                    dump,
-                    from_environment_credentials,
-                    to_environment_credentials,
+                    self.upload_cli, dump, from_client, to_client
                 )
 
             # TODO: When draft-api doesn't have race conditions when creating articles

@@ -244,18 +244,10 @@ def confirm(msg: str, default: bool = False) -> bool:
     return res == "yes" or res == "y" or res == "" and default
 
 
-def verify_env_variables_are_set() -> bool:
-    """Validates that necessary environment variables are set"""
-    missing = {"AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "NDLA_DEPLOY"} - set(
-        os.environ
-    )
-    if missing:
-        error_message(f"Environment variable(s) missing: {', '.join(missing)}")
-    return len(missing) > 0
-
-
 def environment_is_correctly_set_up() -> bool:
-    is_missing_env_vars = verify_env_variables_are_set()
+    is_missing_deploy_var = not os.environ.get("NDLA_DEPLOY")
+    if is_missing_deploy_var:
+        error_message("Missing NDLA_DEPLOY environment variable")
 
     required_programs = ["kubectl", "aws-iam-authenticator", "helm", "terraform"]
     missing_programs = [
@@ -288,7 +280,7 @@ def environment_is_correctly_set_up() -> bool:
         if is_missing_helm_plugins:
             error_message(f"Missing helm plugins: {', '.join(missing_helm_plugins)}")
 
-    return not (is_missing_env_vars or is_missing_programs or is_missing_helm_plugins)
+    return not (is_missing_deploy_var or is_missing_programs or is_missing_helm_plugins)
 
 
 def unified_diff(before: Any, after: Any, filename: str) -> Generator[Any, Any, Any]:

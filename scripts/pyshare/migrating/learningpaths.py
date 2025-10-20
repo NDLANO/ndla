@@ -6,6 +6,7 @@ from .migrate_base import MigrateContentBase
 from ..ApiClients.ApiClientBase import InternApiClientBase
 from ..ApiClients.LearningpathInternApiClient import LearningpathInternApiClient
 from ..ndla_utils import warning_message, error_message
+from ..ndla_boto3 import AWSClient
 
 
 class MigrateLearningpaths(MigrateContentBase):
@@ -96,8 +97,8 @@ class MigrateLearningpaths(MigrateContentBase):
         self,
         api_cli: InternApiClientBase,
         dump: dict[Any, Any],
-        from_aws_credentials: dict[str, str],
-        to_aws_credentials: dict[str, str],
+        from_aws_client: AWSClient,
+        to_aws_client: AWSClient,
     ) -> dict[Any, Any]:
         old_id = int(dump["id"])
 

@@ -14,6 +14,7 @@ from .. import ndla_settings as settings
 from ..Terraform import TerraformOutput
 from ..forward import forward_to_db
 from ..ndla_utils import error_message, warning_message
+from ..ndla_boto3 import AWSClient
 from ..s3 import S3
 from ..ssh_utils import DbTunnel, PortForward
 
@@ -88,7 +89,8 @@ class MigrateImageSizes(Command):
             skip_image = False
         if not skip_image:
             try:
-                with S3(self.s3_bucket, self.env) as s3client:
+                with AWSClient(self.env) as aws_client:
+                    s3client = S3(aws_client, self.s3_bucket)
                     image = s3client.download_fileobj(image_key)
                     pillow_image = Image.open(image)
                     size = pillow_image.size

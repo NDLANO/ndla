@@ -1,14 +1,16 @@
 #!/usr/bin/python
-from argparse import Namespace, ArgumentParser
+from argparse import ArgumentParser, Namespace
 
 from .command import Command
+from .ndla_boto3 import AWSClient
 from .s3 import S3
 from .sitemaps import Sitemap
 
 
 def generate_sitemaps(args: Namespace) -> None:
     url_environment = args.environment.replace("_", "-")
-    with S3("{}.sitemap.ndla".format(url_environment), args.environment) as s3client:
+    with AWSClient(args.environment) as aws_client:
+        s3client = S3(aws_client, "{}.sitemap.ndla".format(url_environment))
         s = Sitemap(args.environment, args.dry_run, s3client)
         s.build_sitemaps_index()
 
