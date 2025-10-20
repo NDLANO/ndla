@@ -6,6 +6,21 @@ locals {
     "kong-gateway-proxy.kong.svc.cluster.local"
   ]
 
+  image_api_raw_query_params = [
+    "appKey",
+    "width",
+    "height",
+    "cropStartX",
+    "cropStartY",
+    "cropEndX",
+    "cropEndY",
+    "cropUnit",
+    "focalX",
+    "focalY",
+    "ratio",
+    "language"
+  ]
+
   api_services = {
     graphql-api-secured = {
       service_name = "graphql-api"
@@ -79,10 +94,29 @@ locals {
     }
 
     image-api-raw = {
-      service_name  = "image-api-raw"
-      cache         = false
-      secured       = false
-      paths         = ["/image-api/raw"]
+      service_name = "image-api-raw"
+      cache        = false
+      secured      = false
+      matches = concat([
+        {
+          path = {
+            type  = "PathPrefix"
+            value = "/image-api/raw/id/"
+          }
+        }
+        ], [
+        for qp in local.image_api_raw_query_params : {
+          path = {
+            type  = "PathPrefix"
+            value = "/image-api/raw"
+          }
+          queryParams = [{
+            name  = qp
+            type  = "RegularExpression"
+            value = ".*"
+          }]
+        }
+      ])
       extra_plugins = ["flag-download-query", "add-download-header"]
     }
 
@@ -317,7 +351,8 @@ locals {
                 type  = "RegularExpression"
                 value = rp
               }
-            }], [])
+            }], []),
+            try(config.matches, [])
           )
           filters = try(config.filters, [])
           backendRefs = [{
@@ -333,6 +368,7 @@ locals {
 }
 
 resource "kubectl_manifest" "api-services" {
-  for_each  = local.service_data
-  yaml_body = yamlencode(each.value)
+  for_each   = local.service_data
+  yaml_body  = yamlencode(each.value)
+  depends_on = [helm_release.kong-ingress-controller]
 }
