@@ -38,6 +38,7 @@ locals {
     article-api-open = {
       service_name = "article-api"
       cache        = true
+      openapi      = true
       paths        = ["/article-api/api-docs"]
     }
 
@@ -51,6 +52,7 @@ locals {
     concept-api-open = {
       service_name = "concept-api"
       cache        = true
+      openapi      = true
       paths        = ["/concept-api/api-docs"]
     }
 
@@ -64,6 +66,7 @@ locals {
     draft-api-open = {
       service_name = "draft-api"
       cache        = true
+      openapi      = true
       paths        = ["/draft-api/api-docs"]
     }
 
@@ -77,6 +80,7 @@ locals {
     audio-api-open = {
       service_name = "audio-api"
       cache        = true
+      openapi      = true
       paths        = ["/audio-api/api-docs"]
     }
 
@@ -90,6 +94,7 @@ locals {
     image-api-open = {
       service_name = "image-api"
       cache        = false
+      openapi      = true
       paths        = ["/image-api/api-docs"]
     }
 
@@ -130,6 +135,7 @@ locals {
     learningpath-api-open = {
       service_name = "learningpath-api"
       cache        = true
+      openapi      = true
       paths        = ["/learningpath-api/api-docs"]
     }
 
@@ -143,6 +149,7 @@ locals {
     oembed-proxy-open = {
       service_name = "oembed-proxy"
       cache        = true
+      openapi      = true
       paths        = ["/oembed-proxy/api-docs"]
     }
 
@@ -156,6 +163,7 @@ locals {
     search-api-open = {
       service_name = "search-api"
       cache        = true
+      openapi      = true
       paths        = ["/search-api/api-docs"]
     }
 
@@ -169,6 +177,7 @@ locals {
     frontpage-api-open = {
       service_name = "frontpage-api"
       cache        = true
+      openapi      = true
       paths        = ["/frontpage-api/api-docs"]
     }
 
@@ -182,6 +191,7 @@ locals {
     myndla-api-open = {
       service_name = "myndla-api"
       cache        = true
+      openapi      = true
       paths        = ["/myndla-api/api-docs"]
     }
 
@@ -191,6 +201,14 @@ locals {
       secured      = true
       strip_path   = true
       paths        = ["/taxonomy"]
+    }
+
+    taxonomy-api-open = {
+      service_name  = "taxonomy-api"
+      cache         = true
+      openapi       = true
+      paths         = ["/taxonomy/api-docs"]
+      extra_plugins = ["taxonomy-api-api-docs-strip-path"]
     }
 
     api-documentation = {
