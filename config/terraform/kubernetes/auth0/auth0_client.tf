@@ -102,7 +102,17 @@ resource "auth0_client" "ndla" {
   }[var.env_name]
   cross_origin_auth = true
   description       = "Personal authentication"
-  grant_types       = ["implicit", "authorization_code"]
+  oidc_conformant   = true
+  grant_types       = ["implicit", "authorization_code", "refresh_token"]
+  refresh_token {
+    rotation_type                = "rotating"
+    expiration_type              = "expiring"
+    leeway                       = 0
+    token_lifetime               = 2592000
+    infinite_token_lifetime      = false
+    infinite_idle_token_lifetime = false
+    idle_token_lifetime          = 86400
+  }
   web_origins = {
     test = [
       "http://localhost",
