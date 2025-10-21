@@ -6,21 +6,6 @@ locals {
     "kong-gateway-proxy.kong.svc.cluster.local"
   ]
 
-  image_api_raw_query_params = [
-    "appKey",
-    "width",
-    "height",
-    "cropStartX",
-    "cropStartY",
-    "cropEndX",
-    "cropEndY",
-    "cropUnit",
-    "focalX",
-    "focalY",
-    "ratio",
-    "language"
-  ]
-
   api_services = {
     graphql-api-secured = {
       service_name = "graphql-api"
@@ -98,7 +83,7 @@ locals {
       paths        = ["/image-api/api-docs"]
     }
 
-    image-api-raw = {
+    image-api-raw-id = {
       service_name = "image-api-raw"
       cache        = false
       secured      = false
@@ -109,19 +94,31 @@ locals {
             value = "/image-api/raw/id/"
           }
         }
-        ], [
-        for qp in local.image_api_raw_query_params : {
+      ])
+      extra_plugins = ["flag-download-query", "add-download-header"]
+    }
+
+    image-api-raw = {
+      service_name = "image-api-raw"
+      cache        = false
+      secured      = false
+      matches = [
+        {
           path = {
             type  = "PathPrefix"
             value = "/image-api/raw"
           }
-          queryParams = [{
-            name  = qp
-            type  = "RegularExpression"
-            value = ".*"
-          }]
+          headers = [
+            # NOTE: This is a semi-hacky way to only match requests with queries to image-api
+            #       Requests that has query-parameters will match the `image-api-raw-s3` service in `external_services.tf`
+            #       This header is being set by the "mark-queries-with-header" plugin defined in `add_query_header.tf`
+            {
+              name  = "X-Has-Query"
+              value = "true"
+            }
+          ]
         }
-      ])
+      ]
       extra_plugins = ["flag-download-query", "add-download-header"]
     }
 
