@@ -1,4 +1,5 @@
 import atexit
+import os
 import threading
 from typing import Any, cast
 
@@ -70,6 +71,8 @@ class AWSClient:
             and not is_test_account
         ):
             warning_message(f"Using existing credentials for AWS account in {self.env}")
+
+        os.environ.update(self.env_vars)
 
         if hasattr(self, "_refresh_timer") and self._refresh_timer:
             self._refresh_timer.cancel()
