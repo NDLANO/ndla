@@ -23,7 +23,7 @@ class AWSClient:
         self.region = region
 
         try:
-            self._session = boto3.Session()
+            self._session = boto3.Session(region_name=self.region)
         except Exception as e:
             fail_with_message(
                 f"AWS credentials or config is invalid. Error from Boto3:\n  {e}"
@@ -58,6 +58,7 @@ class AWSClient:
                 aws_access_key_id=sts_creds.get("AccessKeyId"),
                 aws_secret_access_key=sts_creds.get("SecretAccessKey"),
                 aws_session_token=sts_creds.get("SessionToken"),
+                region_name=self.region,
             )
         elif not is_correct_account:
             fail_with_message(
