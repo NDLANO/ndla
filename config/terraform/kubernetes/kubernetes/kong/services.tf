@@ -23,6 +23,7 @@ locals {
     article-api-open = {
       service_name = "article-api"
       cache        = true
+      openapi      = true
       paths        = ["/article-api/api-docs"]
     }
 
@@ -36,6 +37,7 @@ locals {
     concept-api-open = {
       service_name = "concept-api"
       cache        = true
+      openapi      = true
       paths        = ["/concept-api/api-docs"]
     }
 
@@ -49,6 +51,7 @@ locals {
     draft-api-open = {
       service_name = "draft-api"
       cache        = true
+      openapi      = true
       paths        = ["/draft-api/api-docs"]
     }
 
@@ -62,6 +65,7 @@ locals {
     audio-api-open = {
       service_name = "audio-api"
       cache        = true
+      openapi      = true
       paths        = ["/audio-api/api-docs"]
     }
 
@@ -75,14 +79,46 @@ locals {
     image-api-open = {
       service_name = "image-api"
       cache        = false
+      openapi      = true
       paths        = ["/image-api/api-docs"]
     }
 
+    image-api-raw-id = {
+      service_name = "image-api-raw"
+      cache        = false
+      secured      = false
+      matches = concat([
+        {
+          path = {
+            type  = "PathPrefix"
+            value = "/image-api/raw/id/"
+          }
+        }
+      ])
+      extra_plugins = ["flag-download-query", "add-download-header"]
+    }
+
     image-api-raw = {
-      service_name  = "image-api-raw"
-      cache         = false
-      secured       = false
-      paths         = ["/image-api/raw"]
+      service_name = "image-api-raw"
+      cache        = false
+      secured      = false
+      matches = [
+        {
+          path = {
+            type  = "PathPrefix"
+            value = "/image-api/raw"
+          }
+          headers = [
+            # NOTE: This is a semi-hacky way to only match requests with queries to image-api
+            #       Requests that has query-parameters will match the `image-api-raw-s3` service in `external_services.tf`
+            #       This header is being set by the "mark-queries-with-header" plugin defined in `add_query_header.tf`
+            {
+              name  = "X-Has-Query"
+              value = "true"
+            }
+          ]
+        }
+      ]
       extra_plugins = ["flag-download-query", "add-download-header"]
     }
 
@@ -96,6 +132,7 @@ locals {
     learningpath-api-open = {
       service_name = "learningpath-api"
       cache        = true
+      openapi      = true
       paths        = ["/learningpath-api/api-docs"]
     }
 
@@ -109,6 +146,7 @@ locals {
     oembed-proxy-open = {
       service_name = "oembed-proxy"
       cache        = true
+      openapi      = true
       paths        = ["/oembed-proxy/api-docs"]
     }
 
@@ -122,6 +160,7 @@ locals {
     search-api-open = {
       service_name = "search-api"
       cache        = true
+      openapi      = true
       paths        = ["/search-api/api-docs"]
     }
 
@@ -135,6 +174,7 @@ locals {
     frontpage-api-open = {
       service_name = "frontpage-api"
       cache        = true
+      openapi      = true
       paths        = ["/frontpage-api/api-docs"]
     }
 
@@ -148,6 +188,7 @@ locals {
     myndla-api-open = {
       service_name = "myndla-api"
       cache        = true
+      openapi      = true
       paths        = ["/myndla-api/api-docs"]
     }
 
@@ -157,6 +198,14 @@ locals {
       secured      = true
       strip_path   = true
       paths        = ["/taxonomy"]
+    }
+
+    taxonomy-api-open = {
+      service_name  = "taxonomy-api"
+      cache         = true
+      openapi       = true
+      paths         = ["/taxonomy/api-docs"]
+      extra_plugins = ["taxonomy-api-api-docs-strip-path"]
     }
 
     api-documentation = {
@@ -317,7 +366,8 @@ locals {
                 type  = "RegularExpression"
                 value = rp
               }
-            }], [])
+            }], []),
+            try(config.matches, [])
           )
           filters = try(config.filters, [])
           backendRefs = [{
@@ -333,6 +383,7 @@ locals {
 }
 
 resource "kubectl_manifest" "api-services" {
-  for_each  = local.service_data
-  yaml_body = yamlencode(each.value)
+  for_each   = local.service_data
+  yaml_body  = yamlencode(each.value)
+  depends_on = [helm_release.kong-ingress-controller]
 }

@@ -17,6 +17,9 @@ resource "helm_release" "kong-ingress-controller" {
     yamlencode({
       controller = {
         replicaCount = 2
+        env = {
+          router_flavor = "expressions"
+        }
       }
       gateway = {
         replicaCount = {
@@ -34,6 +37,7 @@ resource "helm_release" "kong-ingress-controller" {
           nginx_proxy_gzip_types      = "text/plain text/css application/json application/javascript application/octet-stream text/xml application/xml application/xml+rss text/javascript"
           nginx_proxy_gzip_proxied    = "any"
           nginx_proxy_gzip_comp_level = "6"
+          router_flavor               = "expressions"
         }
       }
     })

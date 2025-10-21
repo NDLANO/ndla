@@ -52,6 +52,15 @@ locals {
       extra_plugins  = ["flag-download-query", "add-download-header"]
     }
 
+    image-api-raw-s3 = {
+      correlation_id = false
+      s3             = true
+      strip_path     = true
+      paths          = ["/image-api/raw"]
+      host           = "${local.environment.image-api-s3-bucket-name}.s3.amazonaws.com"
+      extra_plugins  = ["flag-download-query", "add-download-header"]
+    }
+
   }
 }
 
@@ -125,6 +134,7 @@ resource "kubectl_manifest" "external-routes" {
       }]
     }
   })
+  depends_on = [helm_release.kong-ingress-controller]
 }
 
 resource "kubectl_manifest" "s3-plugins" {
