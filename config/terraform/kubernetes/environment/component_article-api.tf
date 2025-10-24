@@ -22,8 +22,7 @@ module "article-api-attachments-s3" {
 
   env_name    = var.env_name
   bucket_name = "article-attachments.2.ndla"
-
-  force_destroy = false
+  versioning  = true
 
   cors_rules = [
     {

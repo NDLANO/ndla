@@ -1,6 +1,5 @@
 variable "env_name" {}
 variable "bucket_name" {}
-variable "force_destroy" { default = false }
 
 variable "cors_rules" {
   type = list(object({
@@ -10,4 +9,9 @@ variable "cors_rules" {
     allowed_origins = list(string)
   }))
   default = []
+}
+
+variable "versioning" {
+  type        = bool
+  description = "Whether to enable versioning on the S3 bucket. NOTE: Disabling this after having versioning enabled will not actually disable versioning (not allowed in S3 API), you must disable versioning in AWS console manually."
 }

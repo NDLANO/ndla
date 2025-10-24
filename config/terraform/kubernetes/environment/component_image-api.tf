@@ -17,8 +17,7 @@ module "image-api-s3" {
 
   env_name    = var.env_name
   bucket_name = "images.2.ndla"
-
-  force_destroy = false
+  versioning  = true
 }
 
 output "image-api-s3-bucket-name" {

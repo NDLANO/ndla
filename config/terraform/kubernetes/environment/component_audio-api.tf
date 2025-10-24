@@ -17,8 +17,7 @@ module "audio-api-s3" {
 
   env_name    = var.env_name
   bucket_name = "audio.2.ndla"
-
-  force_destroy = false
+  versioning  = true
 }
 
 output "audio-api-s3-bucket-name" {
