@@ -16,7 +16,6 @@ locals {
     "api-documentation",
     "audio-api",
     "oembed-proxy",
-    "proxy",
     "taxonomy-api",
     "concept-api",
     "myndla-api",
@@ -24,12 +23,11 @@ locals {
     "matomo",
     "kubernetes-rest",
     "chartmuseum",
-    "elasticsearch"
+    "elasticsearch",
+    "kong"
   ]
-  # remove proxy in september 25, equals to 1 year retention
   plaintext_log_groups = [
     "api-gateway",
-    "proxy",
     "nodebb",
     "matomo",
     "kubernetes-rest",
