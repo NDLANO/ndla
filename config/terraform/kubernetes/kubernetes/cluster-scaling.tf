@@ -13,15 +13,13 @@ resource "helm_release" "metrics-server" {
   chart      = "metrics-server"
   version    = "3.11.0"
 
-  set {
+  set = [{
     name  = "replicas"
     value = "2"
-  }
-
-  set {
+    }, {
     name  = "args"
     value = "{--kubelet-preferred-address-types=InternalIP}" #  Wrapped in {} for making array
-  }
+  }]
 }
 
 resource "helm_release" "karpenter" {

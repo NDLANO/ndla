@@ -41,137 +41,86 @@ resource "helm_release" "airbyte-release" {
   repository = var.repositories.airbyte.url
   namespace  = local.airbyte_namespace
 
-  set {
+  set = [{
     // https://github.com/airbytehq/airbyte/issues/7211#issuecomment-2166752822
     name  = "global.serviceAccountName"
     value = "airbyte-admin"
-  }
-
-  set {
+    }, {
     // https://github.com/airbytehq/airbyte/issues/7211#issuecomment-2166752822
     name  = "serviceAccount.create"
     value = "true"
-  }
-
-  set {
+    }, {
     // https://github.com/airbytehq/airbyte/issues/7211#issuecomment-2166752822
     name  = "serviceAccount.name"
     value = "airbyte-admin"
-  }
-
-  set {
+    }, {
     name  = "postgresql.enabled"
     value = "false"
-  }
-
-  set {
+    }, {
     name  = "externalDatabase.host"
     value = local.airbyte_db.host
-  }
-
-  set {
+    }, {
     name  = "externalDatabase.user"
     value = local.airbyte_db.username
-  }
-
-  set {
+    }, {
     name  = "externalDatabase.database"
     value = local.airbyte_db.database
-  }
-
-  set {
+    }, {
     name  = "externalDatabase.password"
     value = ""
-  }
-
-  set {
+    }, {
     name  = "externalDatabase.existingSecret"
     value = kubernetes_secret_v1.airbyte-db-secret.metadata.0.name
-  }
-
-  set {
+    }, {
     name  = "externalDatabase.existingSecretPasswordKey"
     value = "DATABASE_PASSWORD"
-  }
-
-
-  set {
+    }, {
     name  = "externalDatabase.port"
     value = local.airbyte_db.port
-  }
-
-  set {
+    }, {
     name  = "externalDatabase.jdbcUrl"
     value = ""
-  }
-
-  set {
+    }, {
     name  = "global.database.type"
     value = "external"
-  }
-
-  set {
+    }, {
     name  = "global.database.host"
     value = local.airbyte_db.host
-  }
-
-  set {
+    }, {
     name  = "global.database.port"
     value = local.airbyte_db.port
-  }
-
-  set {
+    }, {
     name  = "global.database.user"
     value = local.airbyte_db.username
-  }
-
-  set {
+    }, {
     name  = "global.database.database"
     value = local.airbyte_db.database
-  }
-
-
-  set {
+    }, {
     name  = "global.database.secretName"
     value = kubernetes_secret_v1.airbyte-db-secret.metadata.0.name
-  }
-
-  set {
+    }, {
     name  = "global.database.userSecretKey"
     value = "DATABASE_USER"
-  }
-  set {
+    }, {
     name  = "global.database.passwordSecretKey"
     value = "DATABASE_PASSWORD"
-  }
-
-  set {
+    }, {
     name  = "global.storage.type"
     value = "s3"
-  }
-
-  set {
+    }, {
     name  = "global.storage.s3.region"
     value = "eu-west-1"
-  }
-
-  set {
+    }, {
     name  = "global.storage.s3.authenticationType"
     value = "instanceProfile"
-  }
-
-  set {
+    }, {
     name  = "global.storage.bucket.log"
     value = local.airbyte_s3_bucket_name
-  }
-
-  set {
+    }, {
     name  = "global.storage.bucket.state"
     value = local.airbyte_s3_bucket_name
-  }
-
-  set {
+    }, {
     name  = "global.storage.bucket.workloadOutput"
     value = local.airbyte_s3_bucket_name
-  }
+  }]
 }

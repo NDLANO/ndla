@@ -11,8 +11,8 @@ resource "helm_release" "goldilocks" {
   namespace  = kubernetes_namespace_v1.goldilocks-namespace.metadata.0.name
   version    = "8.0.2"
 
-  set {
+  set = [{
     name  = "vpa.enabled"
     value = "true"
-  }
+  }]
 }

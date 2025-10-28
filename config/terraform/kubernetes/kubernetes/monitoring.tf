@@ -18,61 +18,44 @@ resource "helm_release" "kube-prometheus-stack" {
   chart      = "kube-prometheus-stack"
   name       = "monitoring-stack"
   repository = local.helm_repositories.prometheus_community.url
-  version    = data.local_file.kube-prometheus-stack-version.content
+  version    = trimspace(data.local_file.kube-prometheus-stack-version.content)
   namespace  = kubernetes_namespace.monitoring-namespace.metadata.0.name
   values = [
     file("${path.module}/monitoring-config/prometheus-values.yaml")
   ]
 
-  set {
+  set = [{
     name  = "grafana.adminPassword"
     value = local.grafana_password
-  }
-
-  set {
+    }, {
     name  = "grafana.grafana\\.ini.server.domain"
     value = local.grafana_domain
-  }
-
-  set {
+    }, {
     name  = "grafana.grafana\\.ini.server.root_url"
     value = "https://${local.grafana_domain}"
-  }
-
-  set {
+    }, {
     name  = "grafana.persistence.enabled"
     value = "true"
-  }
-
-  set {
+    }, {
     name  = "grafana.persistence.existingClaim"
     value = kubernetes_persistent_volume_claim_v1.grafana_pvc.metadata.0.name
-  }
-
-  set {
+    }, {
     name  = "prometheus.prometheusSpec.storageSpec.volumeClaimTemplate.spec.selector.matchLabels.app\\.kubernetes\\.io/name"
     value = "prometheus"
-  }
-
-  set {
+    }, {
     name  = "prometheus.prometheusSpec.storageSpec.volumeClaimTemplate.spec.storageClassName"
     value = "gp3"
-  }
-
-  set {
+    }, {
     name  = "prometheus.prometheusSpec.storageSpec.volumeClaimTemplate.spec.resources.requests.storage"
     value = "200Gi"
-  }
-
-  set {
+    }, {
     name  = "prometheus.prometheusSpec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[0].matchExpressions[0].values[0]"
     value = local.environment.prometheus_volume_availability_zone
-  }
-
-  set {
+    }, {
     name  = "grafana.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[0].matchExpressions[0].values[0]"
     value = local.environment.grafana_volume_availability_zone
-  }
+    }
+  ]
 
 }
 
