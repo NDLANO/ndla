@@ -5,7 +5,7 @@ locals {
     kind       = "Certificate"
     metadata = {
       name      = "airbyte-certificate"
-      namespace = var.enable_matomo ? module.matomo[0].airbyte_namespace : "airbyte"
+      namespace = var.enable_matomo ? module.matomo[0].airbyte_v2_namespace : "airbyte"
     }
     spec = {
       secretName = local.airbyte_cert_secret_name
@@ -28,7 +28,7 @@ resource "kubernetes_ingress_v1" "airbyte-ingress-2" {
   count = var.enable_matomo ? 1 : 0
   metadata {
     name      = "airbyte"
-    namespace = module.matomo[0].airbyte_namespace
+    namespace = module.matomo[0].airbyte_v2_namespace
     annotations = {
       "nginx.ingress.kubernetes.io/auth-type"            = "basic"
       "nginx.ingress.kubernetes.io/auth-secret"          = "airbyte-auth"
@@ -56,7 +56,7 @@ resource "kubernetes_ingress_v1" "airbyte-ingress-2" {
           path_type = "Prefix"
           backend {
             service {
-              name = "airbyte-airbyte-connector-builder-server-svc"
+              name = "airbyte-v2-airbyte-connector-builder-server-svc"
               port {
                 number = 80
               }
@@ -68,7 +68,7 @@ resource "kubernetes_ingress_v1" "airbyte-ingress-2" {
           path_type = "Prefix"
           backend {
             service {
-              name = "airbyte-airbyte-server-svc"
+              name = "airbyte-v2-airbyte-server-svc"
               port {
                 number = 8001
               }

@@ -1,5 +1,5 @@
 locals {
-  airbyte_namespace = "airbyte"
+  airbyte_namespace = "airbyte-v2"
 }
 
 resource "kubectl_manifest" "airbyte-basic-auth" {
@@ -24,9 +24,9 @@ resource "kubectl_manifest" "airbyte-consumer" {
     metadata = {
       name      = "airbyte-user"
       namespace = local.airbyte_namespace
-    }
-    annotations = {
-      "kubernetes.io/ingress.class" = "kong"
+      annotations = {
+        "kubernetes.io/ingress.class" = "kong"
+      }
     }
     username    = "airbyte-user"
     credentials = ["airbyte-auth-credentials"]
