@@ -7,11 +7,11 @@ locals {
   airbyte_v2_database_details = local.environment.matomo.airbyte-database-details
   airbyte_v2_s3_bucket_name   = local.environment.airbyte-s3-bucket-name
   airbyte_v2_db = {
-    host     = local.airbyte_database_details["address"]
-    username = local.airbyte_database_details["user"]
-    port     = local.airbyte_database_details["port"]
-    password = local.airbyte_database_details["password"]
-    database = local.airbyte_database_details["database"]
+    host     = local.airbyte_v2_database_details["address"]
+    username = local.airbyte_v2_database_details["user"]
+    port     = local.airbyte_v2_database_details["port"]
+    password = local.airbyte_v2_database_details["password"]
+    database = local.airbyte_v2_database_details["database"]
   }
 }
 
