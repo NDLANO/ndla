@@ -5,12 +5,11 @@ resource "helm_release" "index-cron-job" {
   repository_username = var.repositories.ndla-charts.username
   repository_password = var.repositories.ndla-charts.password
   version             = "0.0.4"
-  set {
+  set = [{
     name  = "ApiHostVariable"
     value = var.api_host_variable
-  }
-  set {
+    }, {
     name  = "ComponentName"
     value = var.component_name
-  }
+  }]
 }

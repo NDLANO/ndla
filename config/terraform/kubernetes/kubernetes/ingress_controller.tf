@@ -9,15 +9,13 @@ resource "helm_release" "ingress-controller" {
 
   version = "4.12.1"
 
-  set {
+  set = [{
     name  = "defaultBackend.replicaCount"
     value = local.ingressReplicaCount
-  }
-
-  set {
+    }, {
     name  = "controller.replicaCount"
     value = local.ingressReplicaCount
-  }
+  }]
 
   values = [
     file("${path.module}/ingress_controller_values.yaml")

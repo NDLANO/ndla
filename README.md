@@ -114,10 +114,10 @@ Install terraform (Make sure to get the version specified in the [environment fi
     # Update PATH
 
     # Using asdf
-    $ asdf plugin add terraform && asdf install terraform 1.11.3 && asdf global terraform
+    $ asdf plugin add terraform && asdf install terraform 1.13.4 && asdf global terraform
 
     # Using mise
-    $ mise use terraform@1.11.3
+    $ mise use terraform@1.13.4
 
 Install python & dependencies
 

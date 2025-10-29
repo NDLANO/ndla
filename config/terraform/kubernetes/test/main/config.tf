@@ -1,5 +1,5 @@
 terraform {
-  required_version = "= 1.11.3"
+  required_version = "= 1.13.4"
   backend "s3" {
     bucket              = "terraform-state-files.ndla"
     key                 = "kubernetes/test-environment.tfstate"
@@ -9,4 +9,3 @@ terraform {
     allowed_account_ids = ["784120951859"]
   }
 }
-

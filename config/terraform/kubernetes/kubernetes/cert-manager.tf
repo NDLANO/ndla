@@ -15,20 +15,16 @@ resource "helm_release" "cert-manager" {
   version    = "v1.18.2"
   wait       = true
 
-  set {
+  set = [{
     name  = "crds.enabled"
     value = "true"
-  }
-
-  set {
+    }, {
     name  = "ingressShim.defaultIssuerName"
     value = "letsencrypt-staging"
-  }
-
-  set {
+    }, {
     name  = "ingressShim.defaultIssuerKind"
     value = "ClusterIssuer"
-  }
+  }]
 }
 
 locals {
