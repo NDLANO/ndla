@@ -1,7 +1,7 @@
 locals {
   // Chart version is different from app version!
   airbyte_v2_chart_version = trimspace(file("${path.module}/airbyte-v2-helm-chart-version.txt"))
-  airbyte_version          = trimspace(file("${path.module}/airbyte-helm-chart-version.txt"))
+  airbyte_version          = trimspace(file("${path.module}/airbyte-helm-app-version.txt"))
   airbyte_v2_namespace     = "airbyte-v2"
 
   airbyte_v2_database_details = local.environment.matomo.airbyte-database-details
