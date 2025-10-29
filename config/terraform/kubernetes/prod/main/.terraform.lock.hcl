@@ -29,6 +29,7 @@ provider "registry.terraform.io/hashicorp/aws" {
   constraints = ">= 5.92.0, >= 6.0.0, >= 6.9.0, >= 6.17.0, ~> 6.17.0"
   hashes = [
     "h1:65zxvr7oxROr5hqTWQtoS5HsGOBwUko7douoc9Azptc=",
+    "h1:V7rm9KGpo/dNJG2u8XfiB9nZIsfYTbAyUE0C0eA5lTc=",
     "zh:157063d66cd4b5fc650f20f56127e19c9da5d135f4231f9ca0c19a1c0bf6e29d",
     "zh:2050dc03304b42204e6c58bbb1a2afd4feeac7db55d7c06be77c6b1e2ab46a0f",
     "zh:2a7f7751eef636ca064700cc4574b9b54a2596d9e2e86b91c45127410d9724c6",
@@ -94,6 +95,7 @@ provider "registry.terraform.io/hashicorp/helm" {
   constraints = "3.0.2"
   hashes = [
     "h1:+tHGl509bhyUrvvj9GQTBsdK+ImHJnRuo6ppDZPavqY=",
+    "h1:tOye2RnjFNXH236AsqGaIWtz4j6PZrpPuJhOSBt0KxU=",
     "zh:2778de76c7dfb2e85c75fe6de3c11172a25551ed499bfb9e9f940a5be81167b0",
     "zh:3b4c436a41e4fbae5f152852a9bd5c97db4460af384e26977477a40adf036690",
     "zh:617a372f5bb2288f3faf5fd4c878a68bf08541cf418a3dbb8a19bc41ad4a0bf2",
@@ -114,6 +116,7 @@ provider "registry.terraform.io/hashicorp/kubernetes" {
   constraints = "2.38.0"
   hashes = [
     "h1:5CkveFo5ynsLdzKk+Kv+r7+U9rMrNjfZPT3a0N/fhgE=",
+    "h1:soK8Lt0SZ6dB+HsypFRDzuX/npqlMU6M0fvyaR1yW0k=",
     "zh:0af928d776eb269b192dc0ea0f8a3f0f5ec117224cd644bdacdc682300f84ba0",
     "zh:1be998e67206f7cfc4ffe77c01a09ac91ce725de0abaec9030b22c0a832af44f",
     "zh:326803fe5946023687d603f6f1bab24de7af3d426b01d20e51d4e6fbe4e7ec1b",
@@ -238,6 +241,7 @@ provider "registry.terraform.io/integrations/github" {
   version     = "6.7.1"
   constraints = "6.7.1"
   hashes = [
+    "h1:Qkf13o6QBGonJosqmTvQEkbqTvTdrVPjHP/+KCmGA1o=",
     "h1:zn1fKzwYdwFi1oGgx3TzFRYI5faBU/dUGe9s9uI5dXg=",
     "zh:09a7721e865ce3921cf8639cafe236f7cbe3ae697f9187b59c211b6bf9829ee5",
     "zh:1a1bcae681e0d04e919ffbd3aaf48d0d635fc8022e9c1a9037eab04f2ce606cd",

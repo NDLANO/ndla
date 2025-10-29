@@ -22,14 +22,20 @@ resource "helm_release" "metrics-server" {
   }]
 }
 
+data "aws_ecrpublic_authorization_token" "token" {
+  region = "us-east-1"
+}
+
 resource "helm_release" "karpenter" {
-  name             = "karpenter"
-  namespace        = "karpenter"
-  create_namespace = true
-  repository       = local.helm_repositories.karpenter.url
-  chart            = "karpenter"
-  version          = "1.8.1"
-  wait             = false
+  name                = "karpenter"
+  namespace           = "karpenter"
+  create_namespace    = true
+  repository          = local.helm_repositories.karpenter.url
+  repository_username = data.aws_ecrpublic_authorization_token.token.user_name
+  repository_password = data.aws_ecrpublic_authorization_token.token.password
+  chart               = "karpenter"
+  version             = "1.8.1"
+  wait                = false
 
   values = [yamlencode({
     replicas  = 2
