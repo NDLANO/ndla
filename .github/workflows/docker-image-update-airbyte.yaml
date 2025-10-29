@@ -10,9 +10,10 @@ jobs:
     runs-on: ubuntu-latest
 
     env:
-      TERRAFORM_FILE: "config/terraform/kubernetes/kubernetes/matomo/airbyte-helm-chart-version.txt"
+      TERRAFORM_APP_FILE: "config/terraform/kubernetes/kubernetes/matomo/airbyte-helm-app-version.txt"
+      TERRAFORM_CHART_FILE: "config/terraform/kubernetes/kubernetes/matomo/airbyte-v2-helm-chart-version.txt"
       CHART_NAME: "airbyte"
-      CHART_REPO_URL: "https://airbytehq.github.io/helm-charts"
+      CHART_REPO_URL: "https://airbytehq.github.io/charts"
       GH_TOKEN: ${{ secrets.CI_GITHUB_TOKEN }}
 
     steps:
@@ -24,36 +25,43 @@ jobs:
           sudo apt-get install jq
           sudo pip install yq
 
-      - name: Retrieve Current Tag
-        id: current-tag
+      - name: Retrieve Current Versions
+        id: current-versions
         run: |
-          CURRENT_TAG=$(cat ${{ env.TERRAFORM_FILE }})
-          echo "CURRENT_TAG=$CURRENT_TAG" >> $GITHUB_ENV
+          CURRENT_APP_VERSION=$(cat ${{ env.TERRAFORM_APP_FILE }})
+          CURRENT_CHART_VERSION=$(cat ${{ env.TERRAFORM_CHART_FILE }})
+          echo "CURRENT_APP_VERSION=$CURRENT_APP_VERSION" >> $GITHUB_ENV
+          echo "CURRENT_CHART_VERSION=$CURRENT_CHART_VERSION" >> $GITHUB_ENV
 
-      - name: Retrieve latest helm chart version
+      - name: Retrieve latest helm chart versions
         run: |
-          helm repo add airbyte $CHART_REPO_URL
+          helm repo add airbyte-v2 $CHART_REPO_URL
           helm repo update
-          LATEST_TAG=$(helm show chart airbyte/airbyte | yq -r .version)
-          echo "LATEST_TAG -> $LATEST_TAG"
-          echo "LATEST_TAG=$LATEST_TAG" >> $GITHUB_ENV
+          LATEST_APP_VERSION=$(helm show chart airbyte-v2/airbyte | yq -r .appVersion)
+          LATEST_CHART_VERSION=$(helm show chart airbyte-v2/airbyte | yq -r .version)
+          echo "LATEST_APP_VERSION -> $LATEST_APP_VERSION"
+          echo "LATEST_CHART_VERSION -> $LATEST_CHART_VERSION"
+          echo "LATEST_APP_VERSION=$LATEST_APP_VERSION" >> $GITHUB_ENV
+          echo "LATEST_CHART_VERSION=$LATEST_CHART_VERSION" >> $GITHUB_ENV
 
       - name: Update the tag
-        run: echo $LATEST_TAG > $TERRAFORM_FILE
+        run: |
+          echo $LATEST_APP_VERSION > $TERRAFORM_APP_FILE
+          echo $LATEST_CHART_VERSION > $TERRAFORM_CHART_FILE
 
       - name: Check for Existing Pull Request
         id: check-pr
         run: |
-          PR_EXIST=$(gh pr list --head "update-docker-image-${{ env.IMAGE_NAME }}-${{ env.LATEST_TAG }}" --json number --jq ". | length")
+          PR_EXIST=$(gh pr list --head "update-docker-image-${{ env.IMAGE_NAME }}-${{ env.LATEST_CHART_VERSION }}" --json number --jq ". | length")
           echo "PR_EXIST=$PR_EXIST" >> $GITHUB_ENV
 
       - name: Create New Pull Request
-        if: env.PR_EXIST == '0' && env.CURRENT_TAG != env.LATEST_TAG
+        if: env.PR_EXIST == '0' && env.CURRENT_CHART_VERSION != env.LATEST_CHART_VERSION
         run: |
           git config --global user.name 'github-action'
           git config --global user.email ${{ secrets.KNOWIT_EMAIL }}
-          PR_BRANCH="update-docker-image-${{ env.CHART_NAME }}-${{ env.LATEST_TAG }}"
+          PR_BRANCH="update-docker-image-${{ env.CHART_NAME }}-${{ env.LATEST_CHART_VERSION }}"
           git checkout -b $PR_BRANCH
-          git commit -am "Update helm chart version for $CHART_NAME to $LATEST_TAG"
+          git commit -am "Update helm chart version for $CHART_NAME to $LATEST_CHART_VERSION"
           git push origin $PR_BRANCH
-          gh pr create --title "Update helm chart version for $CHART_NAME to $LATEST_TAG" --body "[Release Notes](https://github.com/airbytehq/airbyte/releases/tag/$LATEST_TAG)" --head $PR_BRANCH --base master
+          gh pr create --title "Update helm chart version for $CHART_NAME to $LATEST_CHART_VERSION and version $LATEST_APP_VERSION" --body "[Release Notes](https://github.com/airbytehq/airbyte/releases/tag/v$LATEST_APP_VERSION)" --head $PR_BRANCH --base master

@@ -48,10 +48,6 @@ locals {
       url = "https://kubernetes-sigs.github.io/metrics-server/"
     }
 
-    airbyte = {
-      url = "https://airbytehq.github.io/helm-charts"
-    }
-
     airbyte-v2 = {
       url = "https://airbytehq.github.io/charts"
     }
