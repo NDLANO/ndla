@@ -287,6 +287,19 @@ locals {
       extra_plugins     = ["airbyte-basic-auth"]
     }
 
+    airbyte-connector = {
+      enabled           = var.enable_matomo
+      service_name      = "airbyte-v2-airbyte-connector-builder-server-svc"
+      service_port      = 80
+      service_namespace = local.airbyte_namespace
+      cache             = false
+      cors              = false
+      correlation_id    = false
+      paths             = ["/api/v1/connector_builder/"]
+      hosts             = [var.host_helpers.airbyte]
+      extra_plugins     = ["airbyte-basic-auth"]
+    }
+
     bookstack = {
       service_name   = "bookstack"
       cache          = false
