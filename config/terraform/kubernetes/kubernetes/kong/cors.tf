@@ -4,7 +4,8 @@ locals {
 }
 
 resource "kubectl_manifest" "cors" {
-  yaml_body = <<-YAML
+  depends_on = [helm_release.kong-ingress-controller]
+  yaml_body  = <<-YAML
 apiVersion: configuration.konghq.com/v1
 kind: KongPlugin
 metadata:

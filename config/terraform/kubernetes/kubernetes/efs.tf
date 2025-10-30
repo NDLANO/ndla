@@ -1,4 +1,5 @@
 resource "helm_release" "efs_csi_driver" {
+  count      = local.aws_count
   name       = "aws-efs-csi-driver"
   repository = "https://kubernetes-sigs.github.io/aws-efs-csi-driver"
   chart      = "aws-efs-csi-driver"
@@ -14,6 +15,7 @@ resource "helm_release" "efs_csi_driver" {
 }
 
 resource "kubernetes_manifest" "efs_storage_class" {
+  count = local.aws_count
   manifest = {
     "apiVersion" = "storage.k8s.io/v1"
     "kind"       = "StorageClass"

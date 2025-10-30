@@ -1,4 +1,5 @@
 resource "kubectl_manifest" "om_ndla_xml_rewrite_plugin" {
+  depends_on = [helm_release.kong-ingress-controller]
   yaml_body = yamlencode({
     apiVersion = "configuration.konghq.com/v1"
     kind       = "KongPlugin"

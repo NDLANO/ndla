@@ -1,4 +1,5 @@
 resource "kubectl_manifest" "nodebb-sticky-sessions-policy" {
+  depends_on = [helm_release.kong-ingress-controller]
   yaml_body = yamlencode({
     apiVersion = "configuration.konghq.com/v1beta1"
     kind       = "KongUpstreamPolicy"

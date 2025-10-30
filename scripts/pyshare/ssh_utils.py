@@ -234,6 +234,11 @@ class FakeDbTunnel:
     local_bind_port = 5432
 
 
+class FakeK3dTunnel(FakeDbTunnel):
+    local_bind_address = "localhost"
+    local_bind_port = 31020
+
+
 class DbTunnel:
     """Opens a tunnel to database of component"""
 
@@ -246,6 +251,8 @@ class DbTunnel:
     def __enter__(self) -> FakeDbTunnel | PortForward:
         if self.environment == settings.local_environment:
             return FakeDbTunnel()
+        elif self.environment.startswith("k3d-"):
+            return FakeK3dTunnel()
         else:
             self.tunnel = PortForward(
                 self.environment, self.db_secrets.host, self.db_secrets.port

@@ -19,8 +19,9 @@ variable "enable_matomo" {
   type        = bool
 }
 
-variable "new_elasticsearch" {
-  description = "Whether or not to use the new elasticsearch containers :^)"
+variable "elasticsearch" {
+  description = "Whether or not to install elasticsearch clusters"
+  default     = true
 }
 
 variable "crd_applied" {

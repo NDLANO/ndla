@@ -1,8 +1,8 @@
 
 locals {
-  public_key          = trimspace(file("${path.module}/public_keys/${var.env_name}.pub"))
+  public_key          = trimspace(file("${path.module}/public_keys/${local.lookup_env}.pub"))
   environment_secrets = yamldecode(file("${path.module}/../../../../../scripts/pyshare/Kong/environment_secrets.yml"))
-  secrets             = local.environment_secrets[var.env_name]
+  secrets             = local.environment_secrets[local.lookup_env]
 
   consumers = {
     personal-client = {
@@ -10,7 +10,7 @@ locals {
         test    = "FK35FD3YHOeaYcXG80EVCbBmAfiFGziV"
         staging = "***REMOVED***"
         prod    = "***REMOVED***"
-      }[var.env_name]
+      }[local.lookup_env]
       rate_limit = "very-high"
     }
     test-client = {
@@ -18,7 +18,7 @@ locals {
         test    = "***REMOVED***"
         staging = "***REMOVED***"
         prod    = "***REMOVED***"
-      }[var.env_name]
+      }[local.lookup_env]
       rate_limit = "very-high"
     }
     content-import = {
@@ -26,7 +26,7 @@ locals {
         test    = "***REMOVED***"
         staging = "***REMOVED***"
         prod    = "***REMOVED***"
-      }[var.env_name]
+      }[local.lookup_env]
       rate_limit = "very-high"
     }
     article-publish = {
@@ -34,7 +34,7 @@ locals {
         test    = "***REMOVED***"
         staging = "***REMOVED***"
         prod    = "***REMOVED***"
-      }[var.env_name]
+      }[local.lookup_env]
       rate_limit = "high"
     }
     editorial-frontend = {
@@ -42,7 +42,7 @@ locals {
         test    = "***REMOVED***"
         staging = "***REMOVED***"
         prod    = "***REMOVED***"
-      }[var.env_name]
+      }[local.lookup_env]
       rate_limit = "high"
     }
     open-public-test = {
@@ -50,19 +50,19 @@ locals {
         test    = "***REMOVED***"
         staging = "***REMOVED***"
         prod    = "***REMOVED***"
-      }[var.env_name]
+      }[local.lookup_env]
       rate_limit = {
         test    = "medium"
         staging = "low"
         prod    = "low"
-      }[var.env_name]
+      }[local.lookup_env]
     }
     "now.sh" = {
       id = {
         test    = "***REMOVED***"
         staging = null
         prod    = null
-      }[var.env_name]
+      }[local.lookup_env]
       rate_limit = "medium"
     }
     cerpus = {
@@ -70,7 +70,7 @@ locals {
         test    = null
         staging = "***REMOVED***"
         prod    = "***REMOVED***"
-      }[var.env_name]
+      }[local.lookup_env]
       rate_limit = "medium"
     }
     tv2 = {
@@ -78,7 +78,7 @@ locals {
         test    = null
         staging = null
         prod    = "***REMOVED***"
-      }[var.env_name]
+      }[local.lookup_env]
       rate_limit = "extra-high"
     }
   }
@@ -113,8 +113,9 @@ locals {
 }
 
 resource "kubectl_manifest" "personal-client" {
-  for_each  = local.consumer_data
-  yaml_body = yamlencode(each.value)
+  depends_on = [helm_release.kong-ingress-controller]
+  for_each   = local.consumer_data
+  yaml_body  = yamlencode(each.value)
 }
 
 resource "kubernetes_secret_v1" "jwt-secret" {
@@ -136,6 +137,7 @@ resource "kubernetes_secret_v1" "jwt-secret" {
 }
 
 resource "kubectl_manifest" "anonymous" {
+  depends_on = [helm_release.kong-ingress-controller]
   yaml_body = yamlencode({
     apiVersion = "configuration.konghq.com/v1"
     kind       = "KongConsumer"

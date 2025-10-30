@@ -61,6 +61,7 @@ locals {
 }
 
 resource "kubectl_manifest" "rate_limiting" {
-  for_each  = local.rate_limiting_plugins
-  yaml_body = yamlencode(each.value)
+  depends_on = [helm_release.kong-ingress-controller]
+  for_each   = local.rate_limiting_plugins
+  yaml_body  = yamlencode(each.value)
 }

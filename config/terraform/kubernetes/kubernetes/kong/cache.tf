@@ -6,6 +6,7 @@ locals {
 }
 
 resource "kubectl_manifest" "apicache" {
+  depends_on = [helm_release.kong-ingress-controller]
   yaml_body = yamlencode({
     apiVersion = "configuration.konghq.com/v1"
     kind       = "KongPlugin"
@@ -27,6 +28,7 @@ resource "kubectl_manifest" "apicache" {
 }
 
 resource "kubectl_manifest" "apicachelong" {
+  depends_on = [helm_release.kong-ingress-controller]
   yaml_body = yamlencode({
     apiVersion = "configuration.konghq.com/v1"
     kind       = "KongPlugin"

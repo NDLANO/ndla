@@ -1,4 +1,5 @@
 resource "kubernetes_storage_class" "gp3-base-storage-class" {
+  count               = local.aws_count
   storage_provisioner = "ebs.csi.aws.com"
   metadata {
     name = "gp3"
@@ -10,6 +11,7 @@ resource "kubernetes_storage_class" "gp3-base-storage-class" {
 }
 
 resource "kubernetes_storage_class" "gp3-default-storage-class" {
+  count               = local.aws_count
   storage_provisioner = "ebs.csi.aws.com"
   metadata {
     name = "gp3-default"
@@ -25,6 +27,7 @@ resource "kubernetes_storage_class" "gp3-default-storage-class" {
 }
 
 resource "kubernetes_storage_class" "gp2" {
+  count               = local.aws_count
   storage_provisioner = "kubernetes.io/aws-ebs"
   metadata {
     name = "gp2"
@@ -41,6 +44,7 @@ resource "kubernetes_storage_class" "gp2" {
 
 # This resource is used to remove the default storage class annotation from the gp2 storage class
 resource "kubernetes_annotations" "default-storageclass" {
+  count       = local.aws_count
   api_version = "storage.k8s.io/v1"
   kind        = "StorageClass"
   force       = "true"

@@ -1,5 +1,6 @@
 // Gracefully drain nodes when workers receive spot termination warnings
 resource "helm_release" "spot-termination-handler" {
+  count      = local.aws_count
   name       = "node-termination-handler"
   repository = "oci://public.ecr.aws/aws-ec2/helm"
   chart      = "aws-node-termination-handler"
@@ -8,6 +9,7 @@ resource "helm_release" "spot-termination-handler" {
 }
 
 resource "helm_release" "metrics-server" {
+  count      = local.aws_count
   name       = "metrics-server"
   repository = local.helm_repositories.metrics-server.url
   chart      = "metrics-server"
@@ -27,6 +29,7 @@ data "aws_ecrpublic_authorization_token" "token" {
 }
 
 resource "helm_release" "karpenter" {
+  count               = local.aws_count
   name                = "karpenter"
   namespace           = "karpenter"
   create_namespace    = true
@@ -57,18 +60,20 @@ resource "helm_release" "karpenter" {
 }
 
 data "aws_ssm_parameter" "al2023_ami_version" {
-  name = "/aws/service/eks/optimized-ami/${local.environment.kubernetes_version}/amazon-linux-2023/x86_64/standard/recommended/release_version"
+  count = local.aws_count
+  name  = "/aws/service/eks/optimized-ami/${local.environment.kubernetes_version}/amazon-linux-2023/x86_64/standard/recommended/release_version"
 }
 
 locals {
-  ami_alias        = split("-", data.aws_ssm_parameter.al2023_ami_version.value)[1]
-  subnet_selectors = join("\n", [for id in local.environment.cluster_node_subnet_ids : "- id: ${id}"])
+  ami_alias        = try(split("-", data.aws_ssm_parameter.al2023_ami_version.0.value)[1], null)
+  subnet_selectors = try(join("\n", [for id in local.environment.cluster_node_subnet_ids : "- id: ${id}"]), null)
   // This is the public key of the private key called `worker_private_key` in the same directory as this file
   worker_node_public_key = "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAAEAQC/vAXyZs9iMTYtjF50LXunA7Nlvehds1JUdRR3rd3VotqaSUXQZtBFLL0f35GaBDYVSeKqBbuktDbyh1xT0FlrRd2K4E1UEUZZ0BJ+M8f6hPPUan+SdNVMb9Oc5b/Ovv2YekgU3hDDP8aTw5Hbrlqga0hnFT0WC9AiDF/W4AvoSd18jgv13+62Wzjhp3lzTACRxjZ073uNSj3OOW91Xkhk4xs527ne1DG/XAt/OCmU1NwB+J9KmJNwZoo/ieFwFlnHb5/LO3BVh8eb+HucVd2doF0C8nwHGtW9I+c/kSmRgjLI7p97EIVNJ027hXkrd6EeRHFREtnkdgqoYoodK48k/3iydr91w2W9b37NFZqvG3g9uwwVQL3ec0I+9vBiuohnORDb1QF2A/gYYVT2NpcReuQxmrGSt0dU9PXmshxSgD5NEJoD3t2TvTQJ3LOw7mAFDCEj87szd0KWr6R4DyCTk1TpyRlY13289ANcsbGM9InZtTJpE/OxAXYILvZBlzc3TDgxNkIkb1j+10uoCdWCoBXUYC71r3G3ff9Coo+tdV3jNkY2M43ewwLO2vNPj7iksfEou3RFxnr62cOvpgHWS68eXDkfVgT5ixU+pggXRH+qFpb6uv2a0nxKEe4fIMb8AXqF+Yq2YiOADEBng66PDCqZqS4lnqrdEXk1qonQ633MISF6+Wb6tBp2R7/eYjXx8AxlC0kJ54x4xJxTbvU/0HGUXClIeNPMJljpG8+orLt8aWnV79yy9vOw/+5H6GtJBiUNOGbyZuzGGL9Mjb1WovlkHDSeynfZq2H3m2m17FK8jho0KBwUn2JRbls3jn5CKUfdqM7QrdfNnhrth8fhnjv+eUN3HplUt4Izf2n/3ZirI/C4a4oS6NJURzpPyLk1X5+rOenlOCzSgzbOmf/2NXWK0q2i1Q5HBQaM1MN+80kDQpJmdaS23sB/NM0IMqztuEwm7umtpRHGlE+DQgS9uPK3664HZAUPTWo4ralPch2bWz5zdlkRK4vxe6V2xSLbGko8QEnsJlJV5Z9YnBFA1IR1JboGI3eLvkg3ab/gPLsi7oJa1fxwiUgF0wuehjPGBE2T4t8eEljzxlBB6gZZNU/vq3RCSJtw1sub/JvFJzlEx2V15G0jRrIdrvyHFyM/bwcib7Ye8k08zsrAl1bvpPSyok2aaJg4OTWs1+lWEUFG1Ax+eZkhGk2gg3ZjO4AEw7xbja8E5tqQ12kOzbYipaQi/CCaQKBnyyldH95AZWm4uJzTLIXGcN3T4EXuJkjnzpmDUPzFZaL0ZAYgkH1HGHpJ13f7V3uiPMuj9yCrlkFtcJ4Rld0JU3FykfZT7oWSqQ1OM+Zkgcad+7kZX6+v auth@ndla.no"
   worker_node_password   = file("${path.module}/worker_node_password.txt")
 }
 
 resource "kubectl_manifest" "karpenter-node-class-v1" {
+  count      = local.aws_count
   depends_on = [helm_release.karpenter]
   yaml_body = yamlencode({
     apiVersion = "karpenter.k8s.aws/v1"
@@ -134,6 +139,7 @@ resource "kubectl_manifest" "karpenter-node-class-v1" {
 }
 
 resource "kubectl_manifest" "karpenter-node-pool" {
+  count      = local.aws_count
   depends_on = [kubectl_manifest.karpenter-node-class-v1]
   yaml_body = yamlencode({
     apiVersion = "karpenter.sh/v1"

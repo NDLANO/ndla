@@ -41,7 +41,10 @@ def get_helm_chart_version(
     env: str, component_name: str, version_str: str | None
 ) -> str:
     versions = []
-    for version_ent in Helm(env, verbose=False).list_releases(component_name):
+    helm_releases = Helm(env, verbose=False).list_releases(component_name)
+    if version_str == "SNAPSHOT":
+        return helm_releases[0]["chart_version"]
+    for version_ent in helm_releases:
         if version_str in [version_ent["chart_version"], version_ent["app_version"]]:
             versions.append(version_ent)
 
@@ -67,7 +70,29 @@ def get_helm_chart_version(
     return versions[0]["chart_version"]
 
 
+def preload_k3d_image(component_info: ComponentInfo) -> None:
+    k3d_cluster_name = component_info.environment.removeprefix("k3d-")
+    image_name = f"ndla/{component_info.component_name}:{component_info.tag}"
+    info_message(
+        f"Preloading image '{image_name}' into k3d cluster '{k3d_cluster_name}'"
+    )
+
+    subprocess.call(
+        [
+            "k3d",
+            "image",
+            "import",
+            image_name,
+            "--cluster",
+            k3d_cluster_name,
+        ]
+    )
+
+
 def _validate_branch(component_info: ComponentInfo) -> None:
+    if component_info.is_local_env():
+        return
+
     branch = get_branch_of_component(component_info.component_name, component_info.tag)
     if branch != "master":
         warning_message(
@@ -107,6 +132,19 @@ def _deploy_to_server(
 
     helm_releases = helm.get_release(component_info.component_name)
     is_deployed = len(helm_releases) > 0
+
+    if component_info.is_k3d_env():
+        if component_info.is_ndla_component():
+            if component_info.is_snapshot_tag():
+                _build_snapshot_component(component_info)
+            else:
+                _fetch_and_load_component(component_info)
+        preload_k3d_image(component_info)
+        values["image.repository"] = "ndla/{}".format(component_info.component_name)
+        values["image.tag"] = component_info.tag
+        values["resources"] = "null"
+        values["replicaCount"] = "1"
+    print("Deploying chart version: {}".format(chart_version))
 
     if is_deployed:
         helm.upgrade(
@@ -327,7 +365,7 @@ def deploy(
         )
     )
 
-    if component_info.is_local_env():
+    if component_info.is_docker_env():
         _deploy_to_local(component_info)
     else:
         _deploy_to_server(component_info, timeout, values)
@@ -413,9 +451,8 @@ class Deploy(Command):
         """.format(prog=parser.prog)
         parser.formatter_class = argparse.RawDescriptionHelpFormatter
 
-        parser.add_argument(
-            "environment", help="Environment", choices=env_folders(include_local=True)
-        )
+        env_arg = parser.add_argument("environment", help="Environment")
+        env_arg.completer = lambda **kwargs: env_folders(include_local=True)  # type: ignore[attr-defined]
         component_arg = parser.add_argument(
             "component", nargs="?", help="Component to deploy. Pass 'all' to deploy all"
         )

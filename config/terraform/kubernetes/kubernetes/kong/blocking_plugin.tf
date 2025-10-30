@@ -1,4 +1,5 @@
 resource "kubectl_manifest" "route_blocking_plugin" {
+  depends_on = [helm_release.kong-ingress-controller]
   yaml_body = yamlencode({
     apiVersion = "configuration.konghq.com/v1"
     kind       = "KongPlugin"

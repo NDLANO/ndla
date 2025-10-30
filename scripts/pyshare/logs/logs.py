@@ -269,11 +269,11 @@ Log level rankings: \n  {level_str}"""
   $ {prog} prod ndla-frontend --aws --start="2024-07-23T08:50:35" --end="2024-07-24T08:50:35" # get logs between unix timestamps
   """.format(prog=parser.prog)
         parser.formatter_class = argparse.RawTextHelpFormatter
-        parser.add_argument(
+        env = parser.add_argument(
             "environment",
             help="Environment to get logs from.",
-            choices=env_folders(include_local=True),
         )
+        env.completer = lambda **kwargs: env_folders(include_local=True)  # type: ignore[attr-defined]
         pqarg = parser.add_argument(
             "pod_query",
             nargs="?",

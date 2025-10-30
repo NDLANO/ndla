@@ -7,10 +7,7 @@ terraform {
 }
 
 locals {
-  image               = "950645517739.dkr.ecr.eu-central-1.amazonaws.com/ndla/search-engine"
-  version             = "c3f7a34"
-  es_version          = "8.18.1"
-  elasticsearch_image = "${local.image}:${local.version}"
+  elasticsearch_image = "${var.image}:${var.image-tag}"
   cluster_name        = "eck-${var.component_name}-${var.env_name}"
   service_name        = kubernetes_service_v1.client_node_service.metadata.0.name
   endpoint            = "${local.service_name}.${var.elasticsearch_namespace}.svc.cluster.local:9200"
@@ -81,50 +78,86 @@ locals {
       }
     ]
   }
+
+  multi_node_set = [
+    merge({
+      name  = "master"
+      count = local.master_count
+      config = {
+        "node.roles"       = ["master"]
+        "xpack.ml.enabled" = false
+      }
+    }, local.default_pod_template, local.storage_object),
+    merge({
+      name  = "client"
+      count = local.client_count
+      config = {
+        "node.roles"       = []
+        "xpack.ml.enabled" = false
+        "xpack.security.authc" = {
+          anonymous = {
+            username        = "anonymous"
+            roles           = "superuser"
+            authz_exception = false
+          }
+        }
+      }
+    }, local.default_pod_template, local.storage_object),
+    merge({
+      name  = "data"
+      count = local.data_count
+      config = {
+        "node.roles"       = ["data", "ingest"]
+        "xpack.ml.enabled" = false
+      }
+    }, local.data_pod_template, local.storage_object)
+  ]
+
+  single_node_set = [
+    merge({
+      name  = "all-in-one"
+      count = 1
+      config = {
+        "node.roles"       = ["master", "data", "ingest"]
+        "xpack.ml.enabled" = true
+        "xpack.security.authc" = {
+          anonymous = {
+            username        = "anonymous"
+            roles           = "superuser"
+            authz_exception = false
+          }
+        }
+      }
+    }, local.data_pod_template)
+  ]
+}
+
+locals {
+  # NOTE: Conditional yamlencode to avoid issues with terraform typing, this is a hacky workaround
+  #       If you have a better solution please let me know :^)
+  nodesetsyaml = var.single_node ? yamlencode(local.single_node_set) : yamlencode(local.multi_node_set)
 }
 
 resource "kubectl_manifest" "elasticsearch-cluster-resource" {
-  count     = var.eck_status ? 1 : 0
-  yaml_body = <<YAML
-apiVersion: elasticsearch.k8s.elastic.co/v1
-kind: "Elasticsearch"
-metadata:
-  name: ${local.cluster_name}
-  namespace: ${var.elasticsearch_namespace}
-spec:
-  version: ${local.es_version}
-  image: ${local.elasticsearch_image}
-  http:
-    tls:
-      selfSignedCertificate:
-        disabled: true
-  nodeSets:
-    - name: "master"
-      count: ${local.master_count}
-      config:
-        node.roles: ["master"]
-        xpack.ml.enabled: false
-      ${indent(6, yamlencode(local.default_pod_template))}
-      ${indent(6, yamlencode(local.storage_object))}
-    - name: "client"
-      count: ${local.client_count}
-      config:
-        node.roles: []
-        xpack.ml.enabled: false
-        xpack.security.authc:
-          anonymous:
-            username: anonymous
-            roles: superuser
-            authz_exception: false
-      ${indent(6, yamlencode(local.default_pod_template))}
-      ${indent(6, yamlencode(local.storage_object))}
-    - name: "data"
-      count: ${local.data_count}
-      config:
-        node.roles: ["data", "ingest"]
-        xpack.ml.enabled: false
-      ${indent(6, yamlencode(local.data_pod_template))}
-      ${indent(6, yamlencode(local.storage_object))}
-
-YAML
+  count = var.eck_status ? 1 : 0
+  yaml_body = yamlencode({
+    apiVersion = "elasticsearch.k8s.elastic.co/v1"
+    kind       = "Elasticsearch"
+    metadata = {
+      name      = local.cluster_name
+      namespace = var.elasticsearch_namespace
+    }
+    spec = {
+      version = var.es-version
+      image   = local.elasticsearch_image
+      http = {
+        tls = {
+          selfSignedCertificate = {
+            disabled = true
+          }
+        }
+      }
+      nodeSets = yamldecode(local.nodesetsyaml)
+    }
+  })
 }

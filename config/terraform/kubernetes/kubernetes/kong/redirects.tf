@@ -27,7 +27,7 @@ locals {
       keep_incoming_path = true
     }
     blogg = {
-      enabled = var.env_name == "prod"
+      enabled = local.lookup_env == "prod"
       from    = "/"
       to      = "https://${var.host_helpers.tld}"
       type    = 410
@@ -98,11 +98,13 @@ locals {
 }
 
 resource "kubectl_manifest" "redirect-plugins" {
-  for_each  = local.redirect_plugins
-  yaml_body = yamlencode(each.value)
+  depends_on = [helm_release.kong-ingress-controller]
+  for_each   = local.redirect_plugins
+  yaml_body  = yamlencode(each.value)
 }
 
 resource "kubectl_manifest" "redirect-http-routes" {
-  for_each  = local.redirect_http_routes
-  yaml_body = yamlencode(each.value)
+  depends_on = [helm_release.kong-ingress-controller]
+  for_each   = local.redirect_http_routes
+  yaml_body  = yamlencode(each.value)
 }

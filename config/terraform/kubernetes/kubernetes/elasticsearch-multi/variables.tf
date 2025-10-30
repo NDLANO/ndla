@@ -2,6 +2,11 @@ variable "env_name" {}
 
 variable "component_name" {}
 
+variable "single_node" {
+  description = "Whether or not to deploy a single node cluster, useful for local deployments"
+  default     = false
+}
+
 variable "data_node_count" {
   description = "Number of data nodes in the cluster"
   default     = 2
@@ -9,14 +14,6 @@ variable "data_node_count" {
 
 variable "elasticsearch_namespace" {
   description = "Kubernetes namespace to install elasticsearch deployments in."
-}
-
-variable "helm_repo_name" {
-  description = "Helm repo to fetch elasticsearch from."
-}
-
-variable "point_to_new" {
-  description = "Whether the configmap should point to old or new elasticsearch"
 }
 
 variable "es-java-opts" {
@@ -42,4 +39,19 @@ variable "eck_status" {
 variable "storage_size" {
   description = "Size of the storage for the elasticsearch data nodes"
   default     = "3Gi"
+}
+
+variable "image" {
+  description = "Elasticsearch image to use"
+  default     = "950645517739.dkr.ecr.eu-central-1.amazonaws.com/ndla/search-engine"
+}
+
+variable "image-tag" {
+  description = "Elasticsearch image tag to use"
+  default     = "c3f7a34"
+}
+
+variable "es-version" {
+  description = "Elasticsearch version"
+  default     = "8.18.1"
 }

@@ -42,6 +42,7 @@ available_commands: CommandDict = {
     "filepublish":        CmdRef("pyshare.publishArticlesFromFile", "PublishArticlesFromFile", "Publish article ids in provided file"),
     "forward":            CmdRef("pyshare.forward", "Forward", "Perform port forwarding related tasks"),
     "index":              CmdRef("pyshare.index.index", "Index", "Perform index/elasticsearch related tasks."),
+    "k3d":                CmdRef("pyshare.k3d.k3d", "K3d", "Perform k3d related tasks."),
     "link":               CmdRef("pyshare.link", "Link", "Link local packages from frontend-packages to target application"),
     "melody":             CmdRef("pyshare.melody", "Melody", "show javamelody information for an instance in a specified environment"),
     "migrate":            CmdRef("pyshare.migrate", "Migrate", "Script performing migration related tasks."),

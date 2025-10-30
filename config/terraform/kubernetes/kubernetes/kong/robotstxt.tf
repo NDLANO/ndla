@@ -13,10 +13,11 @@ EOF
     test    = local.test_robots_txt
     staging = local.test_robots_txt
     prod    = local.prod_robots_txt
-  }[var.env_name]
+  }[local.lookup_env]
 }
 
 resource "kubectl_manifest" "robots-termination-plugin" {
+  depends_on = [helm_release.kong-ingress-controller]
   yaml_body = yamlencode({
     apiVersion = "configuration.konghq.com/v1"
     kind       = "KongPlugin"

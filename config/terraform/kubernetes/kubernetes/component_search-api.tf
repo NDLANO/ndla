@@ -1,15 +1,14 @@
 module "search-api-multi-elasticsearch" {
+  count                   = var.elasticsearch ? 1 : 0
   source                  = "./elasticsearch-multi"
   env_name                = var.env_name
   component_name          = "search-api"
   elasticsearch_namespace = kubernetes_namespace.elasticsearch-ns.metadata.0.name
-  helm_repo_name          = local.helm_repositories.elastic.url
   storage_size            = "8Gi"
   # Scale up to 10 during exam periods
   data_node_count = 5
 
-  eck_status   = var.crd_applied
-  point_to_new = var.new_elasticsearch
+  eck_status = var.crd_applied
 
   es-java-opts = "-Xmx4g -Xms4g"
   resources = {

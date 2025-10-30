@@ -3,7 +3,8 @@ locals {
 }
 
 resource "kubectl_manifest" "airbyte-basic-auth" {
-  count = var.enable_matomo ? 1 : 0
+  depends_on = [helm_release.kong-ingress-controller]
+  count      = var.enable_matomo ? 1 : 0
   yaml_body = yamlencode({
     apiVersion = "configuration.konghq.com/v1"
     kind       = "KongPlugin"
@@ -17,7 +18,8 @@ resource "kubectl_manifest" "airbyte-basic-auth" {
 }
 
 resource "kubectl_manifest" "airbyte-consumer" {
-  count = var.enable_matomo ? 1 : 0
+  depends_on = [helm_release.kong-ingress-controller]
+  count      = var.enable_matomo ? 1 : 0
   yaml_body = yamlencode({
     apiVersion = "configuration.konghq.com/v1"
     kind       = "KongConsumer"

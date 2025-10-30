@@ -1,4 +1,5 @@
 resource "helm_release" "ingress-controller" {
+  count = local.aws_count
   depends_on = [
     helm_release.cert-manager
   ]

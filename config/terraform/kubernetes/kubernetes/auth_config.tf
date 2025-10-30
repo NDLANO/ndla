@@ -36,7 +36,7 @@ locals {
 
   map_roles = [
     {
-      rolearn  = data.aws_iam_role.karpenter-node-role.arn
+      rolearn  = try(data.aws_iam_role.karpenter-node-role.0.arn, null)
       username = "system:node:{{EC2PrivateDNSName}}"
       groups   = ["system:bootstrappers", "system:nodes"]
     }
@@ -45,10 +45,12 @@ locals {
 }
 
 data "aws_iam_role" "karpenter-node-role" {
-  name = "karpenter-node-role-${var.env_name}"
+  count = var.env_name == "local" ? 0 : 1
+  name  = "karpenter-node-role-${var.env_name}"
 }
 
 resource "kubernetes_config_map" "auth_aws" {
+  count = var.env_name == "local" ? 0 : 1
   metadata {
     name      = "aws-auth"
     namespace = "kube-system"

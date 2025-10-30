@@ -19,7 +19,7 @@ locals {
         test    = "arena.test.ndla.no"
         staging = "arena.staging.ndla.no"
         prod    = "arena.ndla.no"
-      }[var.env_name]
+      }[local.lookup_env]
       paths         = ["/groups"]
       upstream_path = "/api"
     }
@@ -38,7 +38,7 @@ locals {
       s3             = true
       strip_path     = false
       regex_paths    = ["/sitemap(.*)"]
-      host           = "${var.env_name}.sitemap.ndla.s3.amazonaws.com"
+      host           = "${local.lookup_env}.sitemap.ndla.s3.amazonaws.com"
       extra_plugins  = ["flag-download-query", "add-download-header"]
       hosts          = [var.host_helpers.tld]
     }
@@ -86,7 +86,8 @@ resource "kubernetes_service" "external-services" {
 }
 
 resource "kubectl_manifest" "external-routes" {
-  for_each = local.external_service
+  depends_on = [helm_release.kong-ingress-controller]
+  for_each   = local.external_service
   yaml_body = yamlencode({
     apiVersion = "gateway.networking.k8s.io/v1"
     kind       = "HTTPRoute"
@@ -134,10 +135,10 @@ resource "kubectl_manifest" "external-routes" {
       }]
     }
   })
-  depends_on = [helm_release.kong-ingress-controller]
 }
 
 resource "kubectl_manifest" "s3-plugins" {
+  depends_on = [helm_release.kong-ingress-controller]
   for_each = {
     for name, svc in local.external_service : name => {
       apiVersion = "configuration.konghq.com/v1"

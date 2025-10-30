@@ -119,6 +119,15 @@ class ComponentInfo(object):
         return self._component
 
     def is_local_env(self) -> bool:
+        return (
+            self._environment == settings.local_environment
+            or self._environment.startswith("k3d-")
+        )
+
+    def is_k3d_env(self) -> bool:
+        return self._environment.startswith("k3d-")
+
+    def is_docker_env(self) -> bool:
         return self._environment == settings.local_environment
 
     def is_production_env(self) -> bool:

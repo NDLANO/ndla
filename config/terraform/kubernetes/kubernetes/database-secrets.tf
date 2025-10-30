@@ -1,5 +1,8 @@
 locals {
   database_keys = keys(local.environment.postgres_configs)
+  db_max_connections_obj = var.env_name == "local" ? {
+    META_MAX_CONNECTIONS : "2"
+  } : {}
 }
 resource "kubernetes_secret" "database-secrets" {
   for_each = toset(local.database_keys)
@@ -7,13 +10,13 @@ resource "kubernetes_secret" "database-secrets" {
     name = "${each.value}-database"
   }
 
-  data = {
+  data = merge({
     META_PASSWORD : local.environment.postgres_configs[each.value].user_password,
     META_PORT : local.environment.postgres_configs[each.value].port,
     META_RESOURCE : local.environment.postgres_configs[each.value].database,
     META_SCHEMA : local.environment.postgres_configs[each.value].schema,
     META_SERVER : join("", slice(split(":", local.environment.postgres_configs[each.value].host), 0, 1)),
-    META_USER_NAME : local.environment.postgres_configs[each.value].schema,
-  }
+    META_USER_NAME : local.environment.postgres_configs[each.value].username,
+  }, local.db_max_connections_obj)
 }
 

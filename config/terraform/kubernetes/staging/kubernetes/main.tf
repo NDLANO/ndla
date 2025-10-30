@@ -8,7 +8,6 @@ module "kubernetes" {
 
   max_cluster_nodes = 20
 
-  enable_bookstack  = false
-  enable_matomo     = false
-  new_elasticsearch = var.new_elasticsearch
+  enable_bookstack = false
+  enable_matomo    = false
 }

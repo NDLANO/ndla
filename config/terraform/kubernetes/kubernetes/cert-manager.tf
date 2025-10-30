@@ -1,3 +1,7 @@
+locals {
+  cert_manager_namespace = "cert-manager"
+}
+
 resource "kubernetes_namespace" "cert-manager-ns" {
   metadata {
     name = "cert-manager"
@@ -8,9 +12,10 @@ resource "kubernetes_namespace" "cert-manager-ns" {
 }
 
 resource "helm_release" "cert-manager" {
+  count      = 1
   chart      = "cert-manager"
   name       = "cert-manager"
-  namespace  = "cert-manager"
+  namespace  = local.cert_manager_namespace
   repository = local.helm_repositories.jetstack.url
   version    = "v1.18.2"
   wait       = true
@@ -84,19 +89,82 @@ locals {
 }
 
 resource "kubectl_manifest" "staging-cluster-issuer" {
+  count      = local.aws_count
   depends_on = [helm_release.cert-manager]
   yaml_body  = yamlencode(local.staging_cluster_issuer)
 }
 
 resource "kubectl_manifest" "prod-cluster-issuer" {
+  count      = local.aws_count
   depends_on = [helm_release.cert-manager]
   yaml_body  = yamlencode(local.prod_cluster_issuer)
+}
+
+resource "kubectl_manifest" "self-signed-issuer" {
+  count      = local.is_aws ? 0 : 1
+  depends_on = [helm_release.cert-manager]
+  yaml_body = yamlencode({
+    apiVersion = "cert-manager.io/v1"
+    kind       = "ClusterIssuer"
+    metadata = {
+      name = "selfsigned-issuer"
+    }
+    spec = {
+      selfSigned = {}
+    }
+  })
+}
+
+resource "kubectl_manifest" "root-ca-certificate" {
+  count      = local.is_aws ? 0 : 1
+  depends_on = [helm_release.cert-manager]
+  yaml_body = yamlencode({
+
+    apiVersion = "cert-manager.io/v1"
+    kind       = "Certificate"
+    metadata = {
+      name      = "selfsigned-ca-cert"
+      namespace = local.cert_manager_namespace
+    }
+    spec = {
+      isCA       = true
+      commonName = "selfsigned-root-certificate"
+      secretName = "root-ca-secret"
+      privateKey = {
+        algorithm = "ECDSA"
+        size      = 256
+      }
+      issuerRef = {
+        name  = "selfsigned-issuer"
+        kind  = "ClusterIssuer"
+        group = "cert-manager.io"
+      }
+
+    }
+  })
+}
+
+resource "kubectl_manifest" "ca-issuer" {
+  count      = local.is_aws ? 0 : 1
+  depends_on = [helm_release.cert-manager]
+  yaml_body = yamlencode({
+    apiVersion = "cert-manager.io/v1"
+    kind       = "ClusterIssuer"
+    metadata = {
+      name = "ca-issuer"
+    }
+    spec = {
+      ca = {
+        secretName = "root-ca-secret"
+      }
+    }
+  })
 }
 
 locals {
   letsencrypt_env       = "prod"
   ingressReplicaCount   = var.env_name == "test" ? "2" : "10"
-  cluster_issuer_name   = "letsencrypt-${local.letsencrypt_env}-cluster-issuer"
+  cluster_issuer_name   = local.is_aws ? "letsencrypt-${local.letsencrypt_env}-cluster-issuer" : "ca-issuer"
   cert_base_domain_name = replace("${var.env_name}.ndla.no", "prod.", "")
   cert_secret_name      = "letsencrypt-secret-${local.letsencrypt_env}-cert-secret"
 
@@ -152,7 +220,7 @@ locals {
 }
 
 resource "kubectl_manifest" "shared-certificate" {
+  count      = local.aws_count
   depends_on = [helm_release.cert-manager]
-  count      = 1
   yaml_body  = yamlencode(local.certificate)
 }

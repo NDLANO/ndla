@@ -1,4 +1,5 @@
 data "terraform_remote_state" "environment" {
+  count   = var.aws_count
   backend = "s3"
 
   config = {
@@ -8,6 +9,12 @@ data "terraform_remote_state" "environment" {
   }
 }
 
+variable "fallback-environment" {
+  description = "Fallback environment to use when remote main state does not exists (local state)"
+  default     = {}
+  type        = any
+}
+
 locals {
-  environment = data.terraform_remote_state.environment.outputs.all
+  environment = try(data.terraform_remote_state.environment[0].outputs.all, var.fallback-environment)
 }

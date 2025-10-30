@@ -197,8 +197,10 @@ def _get_owners_in_schema(
 
 
 def _get_db_secrets(components: list[str], env: str) -> dict[str, DBSecret]:
+    is_k3d_env = env.startswith("k3d-")
+    is_local_env = env == settings.local_environment or is_k3d_env
     d: dict[str, DBSecret] = {}
-    if env == settings.local_environment:
+    if is_local_env:
         for c in components:
             d[c] = from_dict(
                 DBSecret,
@@ -206,7 +208,7 @@ def _get_db_secrets(components: list[str], env: str) -> dict[str, DBSecret]:
                     "schema": c.replace("-", "_"),
                     "database": "postgres",
                     "host": "localhost",
-                    "port": "5432",
+                    "port": "31020" if is_k3d_env else "5432",
                     "master_username": "postgres",
                     "master_password": "hemmelig",
                     "api_username": "postgres",

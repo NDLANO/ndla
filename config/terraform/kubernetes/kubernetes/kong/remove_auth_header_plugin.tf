@@ -1,5 +1,6 @@
 resource "kubectl_manifest" "remove-auth-header-plugin" {
-  yaml_body = <<-YAML
+  depends_on = [helm_release.kong-ingress-controller]
+  yaml_body  = <<-YAML
 apiVersion: configuration.konghq.com/v1
 kind: KongPlugin
 metadata:

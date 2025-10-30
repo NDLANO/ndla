@@ -5,8 +5,6 @@ module "kubernetes" {
   source   = "../../kubernetes"
   env_name = local.env_name
 
-  new_elasticsearch = var.new_elasticsearch
-
   max_cluster_nodes = 40
 
   num_pod_replica_overrides = {

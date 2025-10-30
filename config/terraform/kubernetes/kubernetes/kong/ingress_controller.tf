@@ -11,7 +11,7 @@ resource "helm_release" "kong-ingress-controller" {
 
   repository       = var.helm_repositories.kong.url
   create_namespace = true
-  depends_on       = [var.cert-manager]
+  depends_on       = [var.cert-manager, kubectl_manifest.gateway_crds, kubectl_manifest.gateway_rest]
 
   values = [
     yamlencode({
@@ -26,7 +26,7 @@ resource "helm_release" "kong-ingress-controller" {
           test    = 2
           staging = 2
           prod    = 8
-        }[var.env_name]
+        }[local.lookup_env]
         env = {
           nginx_proxy_client_max_body_size = "0"
           nginx_proxy_proxy_buffers        = "8 256k"
@@ -38,6 +38,8 @@ resource "helm_release" "kong-ingress-controller" {
           nginx_proxy_gzip_proxied    = "any"
           nginx_proxy_gzip_comp_level = "6"
           router_flavor               = "expressions"
+          status_listen               = "0.0.0.0:8100"
+          status_allowed_ips          = "0.0.0.0/0"
         }
       }
     })

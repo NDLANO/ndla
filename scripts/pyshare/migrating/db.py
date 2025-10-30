@@ -199,16 +199,14 @@ class MigrateDB(Command):
     @staticmethod
     def add_args(parser: argparse.ArgumentParser) -> None:
         parser.description = MigrateDB.help()
-        parser.add_argument(
-            "from_environment",
-            help="Environment to dump database from.",
-            choices=env_folders(),
+        from_env_arg = parser.add_argument(
+            "from_environment", help="Environment to dump database from."
         )
-        parser.add_argument(
-            "to_environment",
-            help="Environment to restore the database in.",
-            choices=env_folders(include_local=True),
+        from_env_arg.completer = lambda **kwargs: env_folders(include_local=False)  # type: ignore[attr-defined]
+        to_env_arg = parser.add_argument(
+            "to_environment", help="Environment to restore the database in."
         )
+        to_env_arg.completer = lambda **kwargs: env_folders(include_local=True)  # type: ignore[attr-defined]
 
         parser.add_argument(
             "-c",

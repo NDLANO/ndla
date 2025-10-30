@@ -32,3 +32,7 @@ variable "enable_matomo" {
   type        = bool
   description = "Whether to enable Matomo and Metabase ingress rules"
 }
+
+variable "aws_count" {
+  type = number
+}

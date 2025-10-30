@@ -472,8 +472,9 @@ class Secrets(Kubectl):
         except json.decoder.JSONDecodeError:
             return []
 
-    def get(self, name: str) -> dict[Any, Any]:
-        cmd = self._build_command(f"get secret {name} -o json")
+    def get(self, name: str, namespace: str | None = None) -> dict[Any, Any]:
+        namespace_str = namespace and f"-n {namespace} " or ""
+        cmd = self._build_command(f"{namespace_str}get secret {name} -o json")
         p = self._execute_command(cmd)
         try:
             secret = stdout_to_json_dict(p)

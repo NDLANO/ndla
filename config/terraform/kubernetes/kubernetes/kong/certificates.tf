@@ -32,6 +32,6 @@ locals {
 }
 
 resource "kubectl_manifest" "gateway-certificate" {
-  depends_on = [var.cert-manager, helm_release.kong-ingress-controller]
+  depends_on = [helm_release.kong-ingress-controller]
   yaml_body  = yamlencode(local.gateway_certificate)
 }

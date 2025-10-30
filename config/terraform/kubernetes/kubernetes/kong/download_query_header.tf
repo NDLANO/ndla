@@ -14,6 +14,7 @@ EOF
 }
 
 resource "kubectl_manifest" "prefunc_download_flag" {
+  depends_on = [helm_release.kong-ingress-controller]
   yaml_body = yamlencode({
     apiVersion = "configuration.konghq.com/v1"
     kind       = "KongPlugin"
@@ -29,6 +30,7 @@ resource "kubectl_manifest" "prefunc_download_flag" {
 }
 
 resource "kubectl_manifest" "postfunc_download_header" {
+  depends_on = [helm_release.kong-ingress-controller]
   yaml_body = yamlencode({
     apiVersion = "configuration.konghq.com/v1"
     kind       = "KongPlugin"

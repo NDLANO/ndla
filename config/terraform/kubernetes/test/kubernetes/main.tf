@@ -9,9 +9,8 @@ module "kubernetes" {
 
   max_cluster_nodes = 20
 
-  enable_bookstack  = true
-  enable_matomo     = true
-  new_elasticsearch = var.new_elasticsearch
+  enable_bookstack = true
+  enable_matomo    = true
 }
 
 resource "helm_release" "ndla-chart-museum" {

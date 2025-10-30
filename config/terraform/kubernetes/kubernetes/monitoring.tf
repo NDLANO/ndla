@@ -15,6 +15,7 @@ data "local_file" "kube-prometheus-stack-version" {
 
 // https://github.com/prometheus-community/helm-charts/tree/main/charts/kube-prometheus-stack
 resource "helm_release" "kube-prometheus-stack" {
+  count      = local.aws_count # TODO: This should work locally as well, but not right now boss
   chart      = "kube-prometheus-stack"
   name       = "monitoring-stack"
   repository = local.helm_repositories.prometheus_community.url
@@ -24,7 +25,7 @@ resource "helm_release" "kube-prometheus-stack" {
     file("${path.module}/monitoring-config/prometheus-values.yaml")
   ]
 
-  set = [{
+  set = concat([{
     name  = "grafana.adminPassword"
     value = local.grafana_password
     }, {
@@ -35,10 +36,10 @@ resource "helm_release" "kube-prometheus-stack" {
     value = "https://${local.grafana_domain}"
     }, {
     name  = "grafana.persistence.enabled"
-    value = "true"
-    }, {
+    value = local.is_aws ? "true" : "false"
+    }], local.is_aws ? [{
     name  = "grafana.persistence.existingClaim"
-    value = kubernetes_persistent_volume_claim_v1.grafana_pvc.metadata.0.name
+    value = kubernetes_persistent_volume_claim_v1.grafana_pvc.0.metadata.0.name
     }, {
     name  = "prometheus.prometheusSpec.storageSpec.volumeClaimTemplate.spec.selector.matchLabels.app\\.kubernetes\\.io/name"
     value = "prometheus"
@@ -55,11 +56,12 @@ resource "helm_release" "kube-prometheus-stack" {
     name  = "grafana.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[0].matchExpressions[0].values[0]"
     value = local.environment.grafana_volume_availability_zone
     }
-  ]
+  ] : [])
 
 }
 
 resource "kubernetes_persistent_volume_v1" "grafana_pv" {
+  count = local.aws_count
   metadata {
     name = "grafana-pv"
     labels = {
@@ -84,6 +86,7 @@ resource "kubernetes_persistent_volume_v1" "grafana_pv" {
 }
 
 resource "kubernetes_persistent_volume_claim_v1" "grafana_pvc" {
+  count = local.aws_count
   metadata {
     name      = "grafana-pvc"
     namespace = kubernetes_namespace.monitoring-namespace.metadata.0.name
@@ -105,6 +108,7 @@ resource "kubernetes_persistent_volume_claim_v1" "grafana_pvc" {
 }
 
 resource "kubernetes_persistent_volume_v1" "prometheus_pv" {
+  count = local.aws_count
   metadata {
     name = "prometheus-pv"
     labels = {
