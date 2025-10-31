@@ -194,7 +194,7 @@ locals {
 
     taxonomy-api-secured = {
       service_name = "taxonomy-api"
-      cache        = "long"
+      cache        = "15m"
       secured      = true
       strip_path   = true
       paths        = ["/taxonomy"]
@@ -351,9 +351,11 @@ locals {
           "konghq.com/plugins" = join(", ", compact(concat([
             try(config.correlation_id, true) == false ? null : "correlation-id",
             try(config.cors, true) == false ? null : "cors",
-            try(config.cache, false) != false ? (config.cache == "long" ? "cache-15m" : "cache-5m") : null,
             try(config.secured, false) ? "jwt" : null
-          ], try(config.extra_plugins, [])))),
+            ],
+            try(config.extra_plugins, []),
+            try(lookup(local.cache_configs, try(config.cache, false) == true ? "5m" : try(config.cache, false), { plugins = [] }).plugins)
+          ))),
           "konghq.com/strip-path" = tostring(try(config.strip_path, false)),
         }, try(config.annotations, {}))
       }

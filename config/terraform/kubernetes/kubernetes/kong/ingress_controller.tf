@@ -40,6 +40,7 @@ resource "helm_release" "kong-ingress-controller" {
           router_flavor               = "expressions"
           status_listen               = "0.0.0.0:8100"
           status_allowed_ips          = "0.0.0.0/0"
+          nginx_http_lua_shared_dict  = "kong_proxy_cache 2048m"
         }
       }
     })

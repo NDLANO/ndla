@@ -99,8 +99,10 @@ resource "kubectl_manifest" "external-routes" {
           try(each.value.s3, false) == true ? "${each.key}-s3-plugin" : null,
           try(each.value.correlation_id, true) == true ? "correlation-id" : null,
           try(each.value.cors, null) == false ? null : "cors",
-          try(each.value.cache, null) != null ? (each.value.cache == "long" ? "cache-15m" : "cache-5m") : null,
-        ], try(each.value.extra_plugins, []))))
+          ],
+          try(each.value.extra_plugins, []),
+          try(lookup(local.cache_configs, try(each.value.cache, false) == true ? "5m" : try(each.value.cache, false), { plugins = [] }).plugins)
+        ))),
         "konghq.com/preserve-host"    = "false"
         "konghq.com/strip-path"       = tostring(try(each.value.strip_path, false)),
         "kubernetes.io/ingress.class" = "kong"

@@ -25,14 +25,14 @@ resource "helm_release" "metrics-server" {
 }
 
 resource "helm_release" "karpenter" {
-  count               = local.aws_count
-  name                = "karpenter"
-  namespace           = "karpenter"
-  create_namespace    = true
-  repository          = local.helm_repositories.karpenter.url
-  chart               = "karpenter"
-  version             = "1.8.1"
-  wait                = false
+  count            = local.aws_count
+  name             = "karpenter"
+  namespace        = "karpenter"
+  create_namespace = true
+  repository       = local.helm_repositories.karpenter.url
+  chart            = "karpenter"
+  version          = "1.8.1"
+  wait             = false
 
   values = [yamlencode({
     replicas  = 2
