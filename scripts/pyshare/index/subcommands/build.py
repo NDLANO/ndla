@@ -65,7 +65,7 @@ def _index(
     helm_cli = None
     release_name = None
 
-    if component_info.environment == settings.local_environment:
+    if component_info.environment in settings.local_environments:
         info_message("Using deployed version when running locally...")
         pod_to_forward = component_info.component_name
     else:

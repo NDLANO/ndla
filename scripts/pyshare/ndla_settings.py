@@ -138,6 +138,7 @@ worker_ssh_private_key_file = os.path.join(
 batch_path = os.path.join(config_path, "batch") if config_path is not None else None
 snapshot_tag = "SNAPSHOT"
 latest_tag = "latest"
+local_environments = ["local", "k3d-ndlalocal"]
 local_environment = "local"
 production_environment = "prod"
 ndla_allowed_hosts = ["*.ndla.no", "api-gateway.ndla-local", "api-gateway"]
