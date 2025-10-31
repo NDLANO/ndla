@@ -35,6 +35,7 @@ resource "auth0_client" "ndla" {
       "http://localhost:30019",
       "http://localhost:30019/",
       "http://localhost:30019/login",
+      "https://api.local.ndla.no",
       "https://ed.local.ndla.no/",
       "https://ed.local.ndla.no/login",
       "https://api.h5p-test.ndla.no/admin/logout/callback",
@@ -76,6 +77,7 @@ resource "auth0_client" "ndla" {
       "http://localhost:3000/login/success",
       "http://localhost:30019/login/silent-callback",
       "http://localhost:30019/login/success",
+      "https://api.test.ndla.no/static/oauth2-redirect.html",
       "https://ed.local.ndla.no/login/silent-callback",
       "https://ed.local.ndla.no/login/success",
       "https://editorial-frontend*.vercel.app/login/silent-callback",
@@ -111,6 +113,7 @@ resource "auth0_client" "ndla" {
     test = [
       "http://localhost",
       "http://localhost:3000",
+      "https://api.local.ndla.no",
       "https://ed.local.ndla.no",
       "https://api.h5p-test.ndla.no",
       "https://hub.h5p-test.ndla.no/",
