@@ -77,7 +77,7 @@ resource "auth0_client" "ndla" {
       "http://localhost:3000/login/success",
       "http://localhost:30019/login/silent-callback",
       "http://localhost:30019/login/success",
-      "https://api.test.ndla.no/static/oauth2-redirect.html",
+      "https://api.local.ndla.no/static/oauth2-redirect.html",
       "https://ed.local.ndla.no/login/silent-callback",
       "https://ed.local.ndla.no/login/success",
       "https://editorial-frontend*.vercel.app/login/silent-callback",
