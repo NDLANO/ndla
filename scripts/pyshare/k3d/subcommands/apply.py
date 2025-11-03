@@ -57,5 +57,5 @@ class Apply(Command):
         if self.args.init:
             self.run_terraform(["terraform", "init"])
 
-        apply_command = ["terraform", "apply", *terraform_args]
+        apply_command = ["terraform", "apply", "-auto-approve", *terraform_args]
         self.run_terraform(apply_command)

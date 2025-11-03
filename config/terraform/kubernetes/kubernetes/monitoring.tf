@@ -15,48 +15,14 @@ data "local_file" "kube-prometheus-stack-version" {
 
 // https://github.com/prometheus-community/helm-charts/tree/main/charts/kube-prometheus-stack
 resource "helm_release" "kube-prometheus-stack" {
-  count      = local.aws_count # TODO: This should work locally as well, but not right now boss
+  count      = 1
   chart      = "kube-prometheus-stack"
   name       = "monitoring-stack"
   repository = local.helm_repositories.prometheus_community.url
   version    = trimspace(data.local_file.kube-prometheus-stack-version.content)
   namespace  = kubernetes_namespace.monitoring-namespace.metadata.0.name
-  values = [
-    file("${path.module}/monitoring-config/prometheus-values.yaml")
-  ]
+  values     = [yamlencode(local.monitoring_stack_values)]
 
-  set = concat([{
-    name  = "grafana.adminPassword"
-    value = local.grafana_password
-    }, {
-    name  = "grafana.grafana\\.ini.server.domain"
-    value = local.grafana_domain
-    }, {
-    name  = "grafana.grafana\\.ini.server.root_url"
-    value = "https://${local.grafana_domain}"
-    }, {
-    name  = "grafana.persistence.enabled"
-    value = local.is_aws ? "true" : "false"
-    }], local.is_aws ? [{
-    name  = "grafana.persistence.existingClaim"
-    value = kubernetes_persistent_volume_claim_v1.grafana_pvc.0.metadata.0.name
-    }, {
-    name  = "prometheus.prometheusSpec.storageSpec.volumeClaimTemplate.spec.selector.matchLabels.app\\.kubernetes\\.io/name"
-    value = "prometheus"
-    }, {
-    name  = "prometheus.prometheusSpec.storageSpec.volumeClaimTemplate.spec.storageClassName"
-    value = "gp3"
-    }, {
-    name  = "prometheus.prometheusSpec.storageSpec.volumeClaimTemplate.spec.resources.requests.storage"
-    value = "200Gi"
-    }, {
-    name  = "prometheus.prometheusSpec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[0].matchExpressions[0].values[0]"
-    value = local.environment.prometheus_volume_availability_zone
-    }, {
-    name  = "grafana.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[0].matchExpressions[0].values[0]"
-    value = local.environment.grafana_volume_availability_zone
-    }
-  ] : [])
 
 }
 
