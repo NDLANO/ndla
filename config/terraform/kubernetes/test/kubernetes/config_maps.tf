@@ -81,8 +81,8 @@ resource "kubernetes_config_map" "image-api-config-map" {
   }
 
   data = {
-    CLOUDFRONT_DOMAIN           = "https://images.test.ndla.no"
-    IMAGE_API_CLOUDFRONT_DOMAIN = "https://images.test.ndla.no"
+    IMAGE_SCALING_ULTRA_MIN_SIZE = "400"
+    IMAGE_API_CLOUDFRONT_DOMAIN  = "https://images.test.ndla.no"
   }
 }
 
