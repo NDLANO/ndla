@@ -1,232 +1,21 @@
 #!/usr/bin/env python3
 # coding:utf-8
 
-import datetime
-import json
-import multiprocessing.dummy
-import os
-import re
-import shlex
-from argparse import RawTextHelpFormatter
-from glob import glob
-from subprocess import call
-from typing import Tuple, Any
-from argparse import Namespace, ArgumentParser
+from argparse import ArgumentParser, Namespace, RawTextHelpFormatter
+from typing import Type
 
-import tabulate
-from termcolor import colored
-
-from . import ndla_settings as settings
-from . import terraform_utils
-from .Terraform import TerraformOutput
-from .command import Command
-from .componentinfo import ComponentInfo
-from .database import Database
-from .deploy import deploy
-from .helm import Helm
-from .ndla_boto3 import AWSClient
-from .ndla_utils import (
-    milestone_message,
-    env_folders,
-    fail_with_message,
-    warning_message,
-    error_message,
-    cd,
-    get_all_chart_components,
-    get_selection,
-    info_message,
-    confirm,
-    environment_is_correctly_set_up,
+from .aws_commands import (
+    ApplyCommand,
+    AssumeRoleCommand,
+    DestroyCommand,
+    InitCommand,
+    KillServerCommand,
+    PlanCommand,
+    RefreshCommand,
+    VersionsCommand,
 )
-from .ssh_utils import get_running_ec2_instances, format_server_list, PortForward
-
-
-def _get_name_tag(tags: list[dict[str, str]]) -> str | None:
-    tagdict = dict([(x["Key"], x["Value"]) for x in tags or []])
-    return tagdict.get("Name")
-
-
-def _initialize_local_state(env_name: str) -> None:
-    for path in terraform_utils.terraform_env_dirs(env_name):
-        terraform_utils.initialize_terraform(path)
-
-
-def _call_terraform_on_env(
-    command: str,
-    env_name: str,
-    skip_terraform: bool = False,
-    only_terraform: bool = False,
-    tfenvs: list[str] | None = None,
-) -> None:
-    if tfenvs is None:
-        tfenvs = []
-
-    if not environment_is_correctly_set_up():
-        error_message("Environment is not correctly set up. Bailing out")
-        return
-
-    if env_name == settings.production_environment and command in ["apply"]:
-        if not confirm(
-            "Do you really want to alter {}?".format(env_name), default=False
-        ):
-            milestone_message("Aborted altering of {}".format(env_name))
-            return
-
-    with AWSClient(env_name) as client:
-        _initialize_local_state(env_name)
-
-        if skip_terraform:
-            warning_message("Skipping terraform execution...")
-        else:
-            _call_terraform_for_all_states(command, env_name, tfenvs)
-
-        if command == "apply" and not only_terraform:
-            _prepare_databases(env_name)
-            _make_initial_chart_deployments(env_name)
-        _print_accountinfo(client, env_name)
-        milestone_message("Time: {}".format(datetime.datetime.now().time().isoformat()))
-
-
-def _call_terraform_for_all_states(
-    command: str, env_name: str, tfenvs: list[str]
-) -> None:
-    for path in terraform_utils.terraform_env_dirs(env_name):
-        with cd(path, verbose=True):
-            if command == "init":
-                call(shlex.split("terraform init -reconfigure"))
-
-            call(shlex.split("terraform get"))
-
-            variable_command = "".join([f" -var {var}" for var in tfenvs or []])
-            built_command = f"terraform {command}{variable_command}"
-
-            return_code = call(shlex.split(built_command))
-            if return_code != 0:
-                fail_with_message("Terraform terminated with non-zero exit-code.")
-
-
-def _make_initial_chart_deployments(env: str) -> None:
-    info_message("Checking for charts with missing deployment.", bold=True)
-
-    skip_for_all = [
-        settings.specific_env_deployments[e] for e in settings.specific_env_deployments
-    ]
-    skip_for_all_flat = set([x for y in skip_for_all for x in y])
-    blacklisted_in_env = settings.blacklisted_deployments.get(env, [])
-    skip_in_env = set(
-        [
-            x
-            for x in skip_for_all_flat
-            if x not in settings.specific_env_deployments.get(env, [])
-        ]
-        + blacklisted_in_env
-    )
-
-    helm_cli = Helm(env)
-    deployed = helm_cli.list()
-    deployed_charts = ["-".join(c["chart"].split("-")[:-1]) for c in deployed]
-    all_charts = map(
-        lambda path: str(os.path.basename(path)),
-        glob(os.path.join(settings.charts_path, "*")),
-    )
-    not_deployed = [
-        x for x in all_charts if x not in deployed_charts and x not in skip_in_env
-    ]
-
-    deployed_blacklisted = [
-        chart
-        for chart in deployed
-        if "-".join(chart["chart"].split("-")[:-1]) in blacklisted_in_env
-    ]
-    if deployed_blacklisted:
-        warning_message(
-            "Found blacklisted deployments in environment '{}': '{}'".format(
-                env, "', '".join(str(deployed_blacklisted))
-            )
-        )
-        if confirm(
-            "Do you want this script to attempt purging the releases?", default=False
-        ):
-            for chart in deployed_blacklisted:
-                if not helm_cli.purge_release_name(chart["name"]):
-                    error_message(f"Purging {chart.get('chart')} failed...")
-
-    if not_deployed:
-        warning_message(
-            "Found not deployed charts in environment '{}': '{}'".format(
-                env, "', '".join(not_deployed)
-            )
-        )
-        if confirm(
-            "Do you want the latest version(s) to be attempted deployed by the script?",
-            default=False,
-        ):
-            for chart_name in not_deployed:
-                component = ComponentInfo(env, chart_name, "latest")
-                deploy(component)
-        else:
-            warning_message(
-                "The environment will be 'incomplete' until the components are deployed.\n"
-                "\tIf you to ignore a chart for deploy every time this script is ran, it should be added to the settings."
-            )
-    else:
-        milestone_message("All charts has a deployment.")
-
-
-def _print_accountinfo(aws_client: AWSClient, env_name: str) -> None:
-    account_id = aws_client.sts.get_caller_identity().get("Account")
-    vpcs = aws_client.ec2.describe_vpcs()
-    print(
-        "\nAccount used for env {}: {} containing the following vpc's:".format(
-            colored(env_name, attrs=["bold"]), colored(account_id, "yellow")
-        )
-    )
-    print(
-        "\n".join(
-            "{} - (id:{})".format(
-                colored(_get_name_tag(vpc.get("Tags")) or "", "cyan"), vpc.get("VpcId")
-            )
-            for vpc in vpcs.get("Vpcs")
-        )
-    )
-
-
-def _prepare_database(
-    env_name__db_name__db_details: Tuple[str, str, dict[str, Any]],
-) -> None:
-    env_name, db_name, db_details = env_name__db_name__db_details
-
-    user_password = db_details["user_password"]
-    component_name = db_name
-
-    info_message(f"Preparing database for '{component_name}'")
-
-    db_host = re.sub(":\\d+$", "", db_details["host"])  # strip port from hostname
-
-    with PortForward(env_name, db_host, db_details["port"]) as tunnel:
-        database = Database(
-            tunnel.local_bind_address,
-            tunnel.local_bind_port,
-            db_details["database"],
-            db_details["user"],
-            db_details["password"],
-        )
-        database.create_schema_and_user_if_not_existing(
-            db_details["schema"], user_password
-        )
-
-        milestone_message("Database initialized or updated for {}".format(db_name))
-
-
-def _prepare_databases(env_name: str) -> list[tuple[Any, ...]]:
-    info_message("Preparing databases", bold=True)
-    databases = TerraformOutput(env_name).databases()
-
-    dbs_with_env = list(map(lambda x: (env_name,) + x, databases.items()))
-    with multiprocessing.dummy.Pool(len(databases)) as p:
-        db_properties = p.map(_prepare_database, dbs_with_env)
-
-    return list(filter(lambda x: x is not None, db_properties))
+from .command import Command
+from .ndla_utils import env_folders, fail_with_message, get_all_chart_components
 
 
 def _validate_args(args: Namespace, available_commands: list[str]) -> None:
@@ -237,183 +26,63 @@ def _validate_args(args: Namespace, available_commands: list[str]) -> None:
             )
         )
 
-    if args.components and len(args.components) != len(set(args.components)):
+    components = getattr(args, "components", None)
+
+    if components and len(components) != len(set(components)):
         fail_with_message(
             "Invalid component list: {}. Each component must be unique.".format(
-                args.components
+                components
             )
         )
 
-    if "all" in args.components:
-        if len(args.components) > 1:
+    if not components:
+        return
+
+    if "all" in components:
+        if len(components) > 1:
             fail_with_message(
                 "Invalid component list: {}. If using 'all' it must be the only item.".format(
-                    args.components
+                    components
                 )
             )
     else:
         available_components = get_all_chart_components()
-        for component in args.components:
+        for component in components:
             if component not in available_components:
                 fail_with_message(
                     "Invalid component list: {}. Component {} is not applicable for environment {}.".format(
-                        args.components, component, args.env
+                        components, component, args.env
                     )
                 )
 
 
-def _kill_server(env: str) -> None:
-    instances = get_running_ec2_instances(env)
-    meta = []
-    for server in instances:
-        instance = server["instance"]
-        meta.append(
-            {
-                "name": server["name"],
-                "ami id": instance.image_id,
-                "created": instance.launch_time,
-                "instance": instance,
-            }
-        )
-
-    meta = sorted(meta, key=lambda x: x["name"])
-
-    print(format_server_list(meta))
-    selection = get_selection("Select server to kill", 0, len(meta))
-
-    instance_to_kill = meta[selection]
-    warning_message(
-        "Are you sure you would like to kill {}? (yes/no): ".format(
-            list(instance_to_kill.values())
-        )
-    )
-    choice = input().strip()
-
-    if choice != "yes":
-        milestone_message("Ok, I will not kill it")
-        return
-    milestone_message("Killing server")
-    kill_status = instance_to_kill["instance"].terminate()
-    print(json.dumps(kill_status, indent=4))
-
-
-def _assume_role(env: str) -> None:
-    with AWSClient(env) as client:
-        for key, val in client.env_vars.items():
-            print(f"export {key}={val}")
-
-
-def __print_legend() -> None:
-    legend_rows = [
-        colored("Green: Latest version", "green"),
-        colored("Yellow: Not latest version", "yellow"),
-    ]
-    print("Legend:")
-    for row in legend_rows:
-        print(f"\t{row}")
-    print("")
-
-
-chart_version_exclusions = ["cluster-autoscaler", "ndla-ingress"]
-
-
-def _get_container_versions(env: str) -> None:
-    helm = Helm(env)
-    releases = helm.list()
-    latest_releases = helm.get_all_latest()
-
-    headers = [
-        "#",
-        "COMPONENT_NAME",
-        "RELEASE_NAME",
-        "REVISION",
-        "STATUS",
-        "IMAGE_VERSION",
-        "CHART_VERSION",
-        "UPDATED",
-    ]
-
-    formatted_release_rows = []
-
-    __print_legend()
-
-    for idx, release in enumerate(releases):
-        component_name = "-".join(release["chart"].split("-")[:-1])
-        image_version = release["app_version"]
-        chart_version = release["chart"].split("-")[-1]
-        latest = latest_releases.get(component_name)
-        latest_version: str | None = None
-        latest_chart_version: str | None = None
-
-        if latest:
-            latest_version = latest.get("app_version")
-            if component_name not in chart_version_exclusions:
-                latest_chart_version = latest.get("chart_version")
-
-        if latest_version and latest_version == image_version:
-            image_version = colored(image_version, "green")
-        elif latest_version and latest_version != image_version:
-            image_version = colored(image_version, "yellow")
-
-        if latest_chart_version and latest_chart_version == chart_version:
-            chart_version = colored(chart_version, "green")
-        elif latest_chart_version and latest_chart_version != image_version:
-            chart_version = colored(chart_version, "yellow")
-
-        formatted_release_rows.append(
-            [
-                idx,
-                component_name,
-                release["name"],
-                release["revision"],
-                release["status"],
-                image_version,
-                chart_version,
-                release["updated"],
-            ]
-        )
-
-    formatted_string = tabulate.tabulate(
-        formatted_release_rows, headers, tablefmt="plain"
-    )
-    print(formatted_string)
-
-
 class Aws(Command):
-    available_commands = [
-        "plan",
-        "apply",
-        "refresh",
-        "init",
-        "destroy",
-        "killserver",
-        "versions",
-        "assumerole",
-    ]
+    available_commands: dict[str, Type[Command]] = {
+        "plan": PlanCommand,
+        "apply": ApplyCommand,
+        "refresh": RefreshCommand,
+        "init": InitCommand,
+        "destroy": DestroyCommand,
+        "killserver": KillServerCommand,
+        "versions": VersionsCommand,
+        "assumerole": AssumeRoleCommand,
+    }
 
     def start(self) -> None:
-        _validate_args(self.args, Aws.available_commands)
+        _validate_args(self.args, list(Aws.available_commands.keys()))
 
-        if self.args.no_deploy:
+        if getattr(self.args, "no_deploy", False):
             self.args.components = []
 
-        if self.args.subcommand == "killserver":
-            _kill_server(self.args.env)
-
-        elif self.args.subcommand == "assumerole":
-            _assume_role(self.args.env)
-
-        elif self.args.subcommand == "versions":
-            _get_container_versions(self.args.env)
-
-        else:
-            _call_terraform_on_env(
-                self.args.subcommand,
-                self.args.env,
-                self.args.skip_terraform,
-                self.args.only_terraform,
-                self.args.tfvar,
+        command_class = Aws.available_commands.get(self.args.subcommand)
+        if not command_class:
+            fail_with_message(
+                f"Invalid command: {self.args.subcommand}. Valid commands are: {list(Aws.available_commands.keys())}"
             )
+            return
+
+        command_instance = command_class(self.args)
+        command_instance.start()
 
     @staticmethod
     def add_args(parser: ArgumentParser) -> None:
@@ -431,56 +100,23 @@ class Aws(Command):
         $ {prog} versions <env> -r # Show the date of the current release for each server.
         """.format(prog=parser.prog)
 
-        parser.add_argument(
-            "subcommand",
-            help="|".join(Aws.available_commands),
-            choices=Aws.available_commands,
+        subparsers = parser.add_subparsers(
+            title="subcommands",
+            description="valid subcommands",
+            dest="subcommand",
         )
-        parser.add_argument("env", help="environment", choices=env_folders())
-        parser.add_argument(
-            "components",
-            default=["all"],
-            nargs="*",
-            help="List of one or more components which haven't been been deployed before in this "
-            "environment and thus should have an initial deployment. Default is deploy of all components. Use --no-deploy to omit deployment.",
-        )
-        parser.add_argument(
-            "-n",
-            "--no-deploy",
-            help="Don't deploy new components in environment",
-            action="store_true",
-        )
-        parser.add_argument(
-            "--skip-terraform",
-            "-s",
-            help="Skip terraform execution for {prog} apply <env>.\n"
-            "Useful for debugging commands ran after terraform apply.".format(
-                prog=parser.prog
-            ),
-            action="store_true",
-        )
-        parser.add_argument(
-            "--only-terraform",
-            "-t",
-            help="Execute only terraform.\n"
-            "Useful for terraform applying without waiting for other operations.",
-            action="store_true",
-        )
-        parser.add_argument(
-            "-r",
-            "--release-date",
-            help="Only used for {prog} versions <env>. This takes precedence over '-w'.".format(
-                prog=parser.prog
-            ),
-            action="store_false",
-        )
-        parser.add_argument(
-            "-e",
-            "--tfvar",
-            action="append",
-            help="Pass some variable to terraform.",
-            nargs="?",
-        )
+        subparsers.required = True
+
+        for command_name, command in Aws.available_commands.items():
+            subparser = subparsers.add_parser(
+                command_name,
+                help=command.help(),
+            )
+            env_arg = subparser.add_argument("env", help="Environment")
+            env_arg.completer = (  # type: ignore[attr-defined]
+                lambda **kwargs: env_folders(include_local=True)
+            )
+            command.add_args(subparser)
 
     @staticmethod
     def help() -> str:
