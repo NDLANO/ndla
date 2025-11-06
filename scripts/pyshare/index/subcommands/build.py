@@ -1,6 +1,8 @@
 import argparse
+import subprocess
+from copy import deepcopy
 from os import path
-from typing import Optional
+from typing import Optional, Any, Dict, Tuple
 
 from ruamel import yaml
 
@@ -8,8 +10,7 @@ from ... import ndla_settings as settings
 from ...ApiClients.InternApiIndexClient import InternApiIndexClient
 from ...command import Command
 from ...componentinfo import ComponentInfo
-from ...deploy import get_helm_chart_version
-from ...helm import Helm
+from ...kubectl import Kubectl
 from ...ndla_utils import (
     confirm,
     environment_state_path,
@@ -24,17 +25,50 @@ from ...ndla_utils import (
 )
 
 
-def get_version_from_environment(
-    helm_cli: Helm, component_info: ComponentInfo
-) -> ComponentInfo:
-    release = helm_cli.get_release(component_info.component_name)
+def get_version_from_environment(component_info: ComponentInfo) -> ComponentInfo:
+    kubectl = Kubectl(component_info.environment)
+    namespace = component_info.namespace
+
     try:
-        found_version = release[0]["app_version"]
-    except (IndexError, KeyError):
-        found_version = None
-        warning_message("Could not find release version in environment...")
+        deployment = kubectl.get_deployment(
+            component_info.component_name, namespace=namespace
+        )
+    except subprocess.CalledProcessError as exc:
+        kubectl.fail_from_kubectl(exc)
+        return component_info  # Unreachable, keeps type checkers satisfied.
+    except RuntimeError as exc:
+        fail_with_message(str(exc))
+
+    containers = (
+        deployment.get("spec", {})
+        .get("template", {})
+        .get("spec", {})
+        .get("containers", [])
+    )
+    if not containers:
+        fail_with_message(
+            f"No containers found in deployment {component_info.component_name}."
+        )
+
+    container = next(
+        (
+            c
+            for c in containers
+            if c.get("name") == component_info.component_name and isinstance(c, dict)
+        ),
+        containers[0],
+    )
+    image = container.get("image")
+    if not image:
+        warning_message("Could not determine running image version from environment...")
         if not confirm("Continue using latest version?", default=False):
             fail_with_message("Quitting...")
+        return component_info
+
+    if ":" in image:
+        found_version = image.rsplit(":", 1)[-1]
+    else:
+        found_version = None
 
     if found_version:
         milestone_message(
@@ -47,6 +81,103 @@ def get_version_from_environment(
         )
 
     return component_info
+
+
+def _set_env_value(container: Dict[str, Any], name: str, value: str) -> None:
+    env_list = container.setdefault("env", [])
+    for env in env_list:
+        if env.get("name") == name:
+            env["value"] = value
+            return
+    env_list.append({"name": name, "value": value})
+
+
+def _build_index_pod_manifest(
+    kubectl: Kubectl,
+    component_info: ComponentInfo,
+    pod_name: str,
+    search_server: Optional[str],
+) -> Dict[str, Any]:
+    try:
+        deployment = kubectl.get_deployment(
+            component_info.component_name, namespace=component_info.namespace
+        )
+    except subprocess.CalledProcessError as exc:
+        kubectl.fail_from_kubectl(exc)
+    except RuntimeError as exc:
+        fail_with_message(str(exc))
+
+    template = deployment.get("spec", {}).get("template")
+    if not template:
+        fail_with_message(
+            f"Deployment template missing for {component_info.component_name}."
+        )
+
+    pod_spec = deepcopy(template.get("spec", {}))
+    if not pod_spec.get("containers"):
+        fail_with_message(
+            f"No containers found for {component_info.component_name} deployment template."
+        )
+
+    container = pod_spec["containers"][0]
+    resources = container.setdefault("resources", {})
+    limits = resources.setdefault("limits", {})
+    requests = resources.setdefault("requests", {})
+
+    limits["cpu"] = "3"
+    if component_info.component_name == "search-api":
+        limits["memory"] = "13Gi"
+        requests["memory"] = "13Gi"
+        _set_env_value(container, "JAVA_OPTS", "-Xmx12G")
+
+    if search_server:
+        _set_env_value(container, "SEARCH_SERVER", search_server)
+
+    metadata = template.get("metadata", {})
+    labels = deepcopy(metadata.get("labels", {}) or {})
+    labels["ndla.no/index-job"] = "true"
+    annotations = deepcopy(metadata.get("annotations", {}) or {})
+
+    manifest: Dict[str, Any] = {
+        "apiVersion": "v1",
+        "kind": "Pod",
+        "metadata": {
+            "name": pod_name,
+            "namespace": component_info.namespace,
+            "labels": labels,
+            "annotations": annotations,
+        },
+        "spec": pod_spec,
+    }
+
+    return manifest
+
+
+def _create_temporary_index_pod(
+    kubectl: Kubectl,
+    component_info: ComponentInfo,
+    search_server: Optional[str],
+) -> Tuple[str, Dict[str, Any]]:
+    pod_name = (
+        f"tmp-{component_info.component_name}-indexjob-{random_string(5).lower()}"
+    )
+    manifest = _build_index_pod_manifest(
+        kubectl, component_info, pod_name, search_server
+    )
+
+    info_message(f"Creating temporary pod '{pod_name}' for indexing...")
+    if not kubectl.apply(manifest):
+        fail_with_message(f"Failed to create temporary pod '{pod_name}'.")
+
+    try:
+        kubectl.wait_for_pod_ready(
+            pod_name, timeout="600s", namespace=component_info.namespace
+        )
+    except subprocess.CalledProcessError as exc:
+        kubectl.delete(manifest)
+        kubectl.fail_from_kubectl(exc)
+
+    return pod_name, manifest
 
 
 def _index(
@@ -62,52 +193,29 @@ def _index(
         f"Indexing {component_info.component_name} in '{component_info.environment}' environment..."
     )
 
-    helm_cli = None
-    release_name = None
+    kubectl: Kubectl | None = None
+    pod_manifest: Dict[str, Any] | None = None
+    temp_pod_name: Optional[str] = None
 
-    if component_info.environment in settings.local_environments:
+    if component_info.is_local_env() and not component_info.is_k3d_env():
         info_message("Using deployed version when running locally...")
         pod_to_forward = component_info.component_name
     else:
-        helm_cli = Helm(component_info.environment)
+        kubectl = Kubectl(component_info.environment)
 
         if get_version_from_env:
-            component_info = get_version_from_environment(helm_cli, component_info)
+            component_info = get_version_from_environment(component_info)
 
         if spawn_new_instance:
-            release_name = f"tmp-{component_info.component_name}-indexjob-{random_string(5).lower()}"
-            pod_to_forward = f"{component_info.component_name}-{release_name}"
-
-            chart_version = get_helm_chart_version(
-                component_info.environment,
-                component_info.component_name,
-                component_info.tag,
+            temp_pod_name, pod_manifest = _create_temporary_index_pod(
+                kubectl, component_info, search_server
             )
-
-            application_specific = {
-                "search-api": {
-                    "javaOpts": "-Xmx12G",
-                    "resources.limits.memory": "13Gi",
-                    "resources.requests.memory": "13Gi",
-                }
-            }
-
-            deploy_values = {
-                "standaloneDeployment": "true",
-                "resources.limits.cpu": "3",
-                **application_specific.get(component_info.component_name, {}),
-            }
-            if search_server:
-                deploy_values["extraEnvs[0].name"] = "SEARCH_SERVER"
-                deploy_values["extraEnvs[0].value"] = search_server
-
-            helm_cli.install(
-                component_info=component_info,
-                version=chart_version,
-                name=release_name,
-                values=deploy_values,
-            )
+            pod_to_forward = temp_pod_name
         else:
+            if search_server:
+                warning_message(
+                    "Ignoring '--search-server' when reusing the existing deployment."
+                )
             pod_to_forward = component_info.component_name
 
     try:
@@ -141,10 +249,12 @@ def _index(
             else:
                 milestone_message(response.text)
     finally:
-        if release_name:
-            if not helm_cli:
-                raise Exception("helm_cli was not initialized, this is a bug.")
-            helm_cli.uninstall(release_name)
+        if temp_pod_name and kubectl and pod_manifest:
+            info_message(f"Deleting temporary pod '{temp_pod_name}'...")
+            if not kubectl.delete(pod_manifest):
+                warning_message(
+                    f"Failed to delete temporary pod '{temp_pod_name}'. Please remove it manually."
+                )
 
 
 def _get_available_components() -> list[str]:

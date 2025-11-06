@@ -4,13 +4,11 @@ import argparse
 
 import git
 import os
-import sys
 import subprocess
 import docker
 from docker.errors import ImageNotFound
-from ruamel import yaml
-from ruamel.yaml.scalarstring import SingleQuotedScalarString
 import json
+import re
 from tqdm import tqdm
 from base64 import b64decode
 from tabulate import tabulate
@@ -28,7 +26,7 @@ from .ndla_utils import (
     info_message,
     error_message,
     environment_is_correctly_set_up,
-    unified_diff,
+    sanitize_docker_tag,
 )
 from .componentinfo import (
     get_repoless_component,
@@ -37,8 +35,6 @@ from .componentinfo import (
     RepolessComponent,
 )
 from .ecr import ECR
-from .helm import Helm
-from .helm import get_all_charts_for_component, get_branch_from_chart
 from typing import Tuple, Any, cast
 
 
@@ -62,7 +58,8 @@ def _build_release(component: ComponentInfo, release_name: str) -> bool:
 
     try:
         existing_releases = [
-            image.get("imageTags", [""])[0] for image in _get_releases(component_name)
+            _primary_tag(image.get("imageTags", []))
+            for image in _get_releases(component_name)
         ]
     except Exception:
         warning_message(
@@ -129,15 +126,44 @@ def _image_exists_locally(image_name_with_tag_and_prefix: str) -> bool:
         return False
 
 
-def _push_image(image_name: str, tag: str) -> None:
+def _push_image(image_name: str, release_tag: str, release_branch: str) -> None:
     cli = docker.from_env(version="auto")
-    image = "{}:{}".format(image_name, tag)
+    local_reference = f"{image_name}:{release_tag}"
+
+    try:
+        image = cli.images.get(local_reference)
+    except ImageNotFound:
+        fail_with_message(
+            f"Local image '{local_reference}' not found. Did the build step complete?"
+        )
+
+    branch_tag = sanitize_docker_tag(release_branch)
+    tags = [release_tag]
+
+    if branch_tag and branch_tag not in tags:
+        tags.append(branch_tag)
+
+    latest_tag = settings.latest_tag
+    if latest_tag and latest_tag not in tags:
+        tags.append(latest_tag)
+
+    # Preserve insertion order and avoid duplicates, even if branch equals latest
+    tags = list(dict.fromkeys(tags))
+
     repo_url = "{account_id}.dkr.ecr.eu-central-1.amazonaws.com/{image}".format(
-        account_id=settings.aws_accounts["prod"], image=image
+        account_id=settings.aws_accounts["prod"], image=image_name
     )
 
-    if not cli.images.get(image).tag(repo_url):
-        warning_message("Failed to tag image!")
+    info_message(
+        f"Tagging image '{image_name}' with: {', '.join(tags)}",
+    )
+
+    for tag in tags:
+        if not image.tag(repo_url, tag):
+            warning_message(f"Failed to tag image '{repo_url}:{tag}'!")
+        else:
+            # Make the additional tags available locally as well for convenience
+            image.tag(image_name, tag)
 
     auth_token = ECR().get_login_token()
     username, password = (
@@ -149,18 +175,25 @@ def _push_image(image_name: str, tag: str) -> None:
         "registry": auth_token["proxyEndpoint"],
     }
 
-    print("pushing,", repo_url)
+    for tag in tags:
+        repo_with_tag = f"{repo_url}:{tag}"
+        info_message(f"Pushing {repo_with_tag}")
 
-    progress_bars: dict[str, tqdm[Any]] = {}
-    previous_uploaded: dict[str, int] = {}
+        progress_bars: dict[str, tqdm[Any]] = {}
+        previous_uploaded: dict[str, int] = {}
 
-    for lines in cli.images.push(repo_url, auth_config=auth_config, stream=True):
-        for line in lines.decode("utf-8").splitlines():
-            x = json.loads(line)
-            status: str | None = x.get("status")
-            if status:
+        for lines in cli.images.push(
+            repo_with_tag, auth_config=auth_config, stream=True
+        ):
+            for line in lines.decode("utf-8").splitlines():
+                if not line:
+                    continue
+                x = json.loads(line)
+                status: str | None = x.get("status")
+                if not status:
+                    continue
+
                 uid: str | None = x.get("id")
-
                 if not uid:
                     continue
 
@@ -169,21 +202,23 @@ def _push_image(image_name: str, tag: str) -> None:
                     progress_bars[uid].set_description(f"{status}: {uid}")
 
                 if status == "Pushed":
-                    tqdm.write(f"Id: '{uid}' uploaded sucessfully...")
+                    tqdm.write(f"Id: '{uid}' uploaded successfully...")
                     progress_bars[uid].clear()
                     progress_bars[uid].close()
                     del progress_bars[uid]
+                    continue
 
                 progress_detail: dict[Any, Any] = x.get("progressDetail", {})
 
-                if progress_detail.get("total"):
-                    progress_bars[uid].total = progress_detail.get("total")
+                total = progress_detail.get("total")
+                if total:
+                    progress_bars[uid].total = total
 
                 current = progress_detail.get("current")
-                if current:
-                    update_with = current - previous_uploaded.get(uid, 0)
-                    previous_uploaded[current] = current
-                    progress_bars[uid].update(update_with)
+                if current is not None:
+                    previous = previous_uploaded.get(uid, 0)
+                    progress_bars[uid].update(current - previous)
+                    previous_uploaded[uid] = current
 
 
 def _create_repository(repo_name: str) -> None:
@@ -195,7 +230,7 @@ def _create_repository(repo_name: str) -> None:
 
 
 def _build_and_push_docker_image(
-    component_info: ComponentInfo, release_name: str
+    component_info: ComponentInfo, release_name: str, release_branch: str
 ) -> bool:
     component_name = component_info.component_name
     component_with_prefix = "ndla/{}".format(component_name)
@@ -227,115 +262,10 @@ def _build_and_push_docker_image(
             ):
                 _create_repository(component_with_prefix)
 
-        _push_image(component_with_prefix, release_name)
+        _push_image(component_with_prefix, release_name, release_branch)
 
     return True
 
-
-def _load_yaml_file(filename: str) -> Tuple[dict[Any, Any], list[str]]:
-    with open(filename, "r") as f:
-        yaml_content = yaml.safe_load(f)
-        f.seek(0)
-        file_content = f.read().splitlines(keepends=True)
-        return yaml_content, file_content
-
-
-def _write_yaml_file(filename: str, content: dict[Any, Any]) -> list[str]:
-    with open(filename, "w+") as f:
-        yaml.round_trip_dump(content, f, default_flow_style=False)
-        f.seek(0)
-        return f.read().splitlines(keepends=True)
-
-
-def _get_latest_chart_version(component_name: str) -> list[int] | None:
-    helm = Helm(settings.chart_repo_environment)
-    releases = helm.list_releases(component_name)
-
-    if len(releases) > 0:
-        try:
-            return list(map(int, releases[0]["chart_version"].split(".")))
-        except ValueError:
-            warning_message(
-                "Something weird happened when fetching latest chart version. Might not be a number"
-            )
-    return None
-
-
-def _prepare_and_push_helm_chart(
-    component_name: str, release_version: str, release_branch: str, update_chart: bool
-) -> bool:
-    chart_dir = os.path.join(settings.charts_path, component_name)
-    if not os.path.isdir(chart_dir):
-        error_message(
-            f"No chart with name {component_name} exists at {chart_dir}. No Helm chart will be released"
-        )
-        return False
-
-    helm = Helm(settings.chart_repo_environment, verbose=True)
-
-    latest_version = _get_latest_chart_version(component_name) or [0, 0, 0]
-    latest_version[-1] += 1
-
-    with cd(chart_dir):
-        chart_file = "Chart.yaml"
-        values_file = "values.yaml"
-        info_message(f"Updating {chart_file}")
-
-        chart_config, old_chart_contents = _load_yaml_file(chart_file)
-        # This need to be quouted since some git hashes can actually be represented as scientific numbers and that is bad in this case.
-        chart_config["appVersion"] = SingleQuotedScalarString(release_version)
-        chart_config["version"] = SingleQuotedScalarString(
-            ".".join(map(str, latest_version))
-        )
-        chart_config["keywords"] = chart_config.get("keywords", []) + [
-            f"branch={release_branch}"
-        ]
-
-        new_chart_contents = _write_yaml_file(chart_file, chart_config)
-
-        rl_component = get_repoless_component(component_name)
-        if rl_component:
-            should_update_chart_image = rl_component.should_build
-        else:
-            should_update_chart_image = True
-
-        if should_update_chart_image:
-            info_message(f"Updating {values_file}")
-
-            values_config, old_values_contents = _load_yaml_file(values_file)
-            # This need to be quouted since some git hashes can actually be represented as scientific numbers and that is bad in this case.
-            values_config["image"]["tag"] = SingleQuotedScalarString(release_version)
-            new_values_contents = _write_yaml_file(values_file, values_config)
-
-            values_diff = unified_diff(
-                old_values_contents, new_values_contents, values_file
-            )
-            sys.stdout.writelines(values_diff)
-
-    chart_diff = unified_diff(old_chart_contents, new_chart_contents, chart_file)
-
-    sys.stdout.writelines(chart_diff)
-
-    if not update_chart:
-        if not confirm(
-            "\nThese are the changes made to the chart. Please update the file(s) manually if it is not correct, then press <Enter>. Does this look OK?",
-            default=True,
-        ):
-            warning_message("Ok, the chart will not be released..")
-            return False
-
-    helm.push(component_name)
-    helm.repo_update()
-
-    with cd(chart_dir):
-        old_chart_yaml = yaml.safe_load("\n".join(old_chart_contents))
-        _write_yaml_file(chart_file, old_chart_yaml)
-
-        if should_update_chart_image:
-            old_values_yaml = yaml.safe_load("\n".join(old_values_contents))
-            _write_yaml_file(values_file, old_values_yaml)
-
-    return True
 
 
 def __get_release_info(component_dir: str) -> Tuple[str, str]:
@@ -361,7 +291,7 @@ def __get_release_info(component_dir: str) -> Tuple[str, str]:
     return release_name, release_branch
 
 
-def _release(component_name: str, update_chart: bool) -> None:
+def _release(component_name: str) -> None:
     if not environment_is_correctly_set_up():
         error_message("Environment is not correctly set up. Cant release")
         return
@@ -371,15 +301,11 @@ def _release(component_name: str, update_chart: bool) -> None:
     _verify_clean_git_repo(component_info.build_directory)
     release_version, release_branch = __get_release_info(component_info.build_directory)
 
-    if not _build_and_push_docker_image(component_info, release_version):
+    if not _build_and_push_docker_image(
+        component_info, release_version, release_branch
+    ):
         warning_message("Failed to release component. Aborting.")
         return
-
-    if component_info.is_helm_component():
-        if not _prepare_and_push_helm_chart(
-            component_name, release_version, release_branch, update_chart
-        ):
-            return
 
     milestone_message("Component released")
 
@@ -387,7 +313,7 @@ def _release(component_name: str, update_chart: bool) -> None:
 def _get_releases(component: str) -> list[dict[Any, Any]]:
     ecr = ECR()
     images = ecr.get_images("ndla/{}".format(component))
-    images.sort(key=lambda x: x["imagePushedAt"], reverse=False)
+    images.sort(key=lambda x: x["imagePushedAt"], reverse=True)
     return images
 
 
@@ -400,26 +326,53 @@ def _get_repo_uri(component: str) -> str:
     return cast(str, next(map(lambda x: x["repositoryUri"], repo)))
 
 
+_COMMIT_TAG_PATTERN = re.compile(r"^[0-9a-f]{7}$")
+
+
+def _primary_tag(tags: list[str]) -> str:
+    if not tags:
+        return "?"
+
+    for tag in tags:
+        if _COMMIT_TAG_PATTERN.fullmatch(tag):
+            return tag
+
+    for tag in tags:
+        if tag != settings.latest_tag:
+            return tag
+
+    return tags[0]
+
+
+def _branch_tag(tags: list[str], primary_tag: str) -> str | None:
+    for tag in tags:
+        if tag in (primary_tag, settings.latest_tag):
+            continue
+        return tag
+    return None
+
+
 def _get_release_list(component: str) -> list[Any]:
     images = _get_releases(component)
     repo_uri = _get_repo_uri(component)
-    charts = get_all_charts_for_component(component)
 
     releases = []
 
     for image in images:
-        tag = image.get("imageTags", ["?"])[0]
+        tags = image.get("imageTags", [])
+        primary = _primary_tag(tags)
+        branch = _branch_tag(tags, primary) or ""
         release_date = image["imagePushedAt"].strftime("%c")
         image_size_mib = image["imageSizeInBytes"] / 1024 / 1024
-        repo = "{uri}:{tag}".format(uri=repo_uri, tag=tag)
+        repo = f"{repo_uri}:{primary}"
 
         releases.append(
             [
-                tag,
+                primary,
                 release_date,
                 image_size_mib,
                 repo,
-                get_branch_from_chart(charts.get(tag)),
+                branch,
             ]
         )
     return releases
@@ -430,14 +383,18 @@ def _latest_tag(component: str) -> None:
     if not releases:
         fail_with_message(f"No releases found for component '{component}'")
 
-    print(releases[-1]["imageTags"][0])
+    latest = releases[0]
+    print(_primary_tag(latest.get("imageTags", [])))
 
 
 def _list_releases(component: str) -> None:
     releases = _get_release_list(component)
 
+    if not releases:
+        fail_with_message(f"No releases found for component '{component}'")
+
     latest = releases[0][:]
-    latest[0] = "latest"
+    latest[0] = settings.latest_tag
 
     print(
         tabulate(
@@ -465,7 +422,7 @@ class Release(Command):
 
         if self.args.list:
             return _list_releases(self.args.component)
-        return _release(self.args.component, self.args.update_chart)
+        return _release(self.args.component)
 
     @staticmethod
     def add_args(parser: argparse.ArgumentParser) -> None:
@@ -478,12 +435,6 @@ class Release(Command):
         component_arg.completer = lambda **kwargs: _get_all_releasable_components()  # type: ignore[attr-defined]
         parser.add_argument(
             "-l", "--list", action="store_true", help="List releases for a component"
-        )
-        parser.add_argument(
-            "-u",
-            "--update-chart",
-            action="store_true",
-            help="Always answer yes to interactive update chart prompt. Useful for running from a script.",
         )
         parser.add_argument(
             "--latest-tag",

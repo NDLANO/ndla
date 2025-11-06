@@ -118,6 +118,12 @@ class ComponentInfo(object):
     def component_name(self) -> str:
         return self._component
 
+    @property
+    def namespace(self) -> str:
+        if self.repoless_component:
+            return self.repoless_component.namespace
+        return "default"
+
     def is_local_env(self) -> bool:
         return (
             self._environment == settings.local_environment
