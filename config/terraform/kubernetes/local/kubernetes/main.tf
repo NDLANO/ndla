@@ -58,11 +58,11 @@ module "kubernetes" {
     learningpath-api   = { min = 1, max = 1 }
     myndla-api         = { min = 1, max = 1 }
     ndla-frontend      = { min = 1, max = 1 }
+    nodebb-replicas    = { min = 1, max = 1 }
     oembed-proxy       = { min = 1, max = 1 }
     proxy              = { min = 1, max = 1 }
     search-api         = { min = 1, max = 1 }
     taxonomy-api       = { min = 1, max = 1 }
-    nodebb-replicas    = { min = 1, max = 1 }
   }
 
   fallback-environment = local.environment

@@ -8,11 +8,3 @@ module "learningpath-api-multi-elasticsearch" {
 
   eck_status = var.crd_applied
 }
-
-module "learningpath-api-index-cronjob" {
-  count             = local.aws_count
-  source            = "./index_api"
-  component_name    = "learningpath-api"
-  api_host_variable = "LEARNINGPATH_API_HOST"
-  repositories      = local.helm_repositories
-}

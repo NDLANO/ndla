@@ -8,12 +8,3 @@ module "image-api-multi-elasticsearch" {
 
   eck_status = var.crd_applied
 }
-
-
-module "image-api-index-cronjob" {
-  count             = local.aws_count
-  source            = "./index_api"
-  component_name    = "image-api"
-  api_host_variable = "IMAGE_API_HOST"
-  repositories      = local.helm_repositories
-}

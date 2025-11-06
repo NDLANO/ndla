@@ -8,11 +8,3 @@ module "draft-api-multi-elasticsearch" {
 
   eck_status = var.crd_applied
 }
-
-module "draft-api-index-cronjob" {
-  count             = local.aws_count
-  source            = "./index_api"
-  component_name    = "draft-api"
-  api_host_variable = "DRAFT_API_HOST"
-  repositories      = local.helm_repositories
-}

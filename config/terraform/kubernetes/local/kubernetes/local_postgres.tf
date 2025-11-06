@@ -99,28 +99,6 @@ resource "kubernetes_service_v1" "postgres-service" {
   }
 }
 
-resource "kubernetes_service_v1" "postgres-external-service" {
-  metadata {
-    name      = "postgres-external"
-    namespace = "default"
-    labels = {
-      app = "postgres"
-    }
-  }
-  spec {
-    selector = {
-      app = "postgres"
-    }
-    port {
-      port        = 5432
-      target_port = 5432
-      node_port   = 31020
-    }
-    type = "NodePort"
-  }
-
-}
-
 resource "kubernetes_persistent_volume_claim_v1" "postgres-volume-claim" {
   metadata {
     name      = "postgres-pv-claim"

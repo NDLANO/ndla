@@ -56,23 +56,3 @@ resource "kubernetes_service_v1" "redis-service" {
   }
 }
 
-resource "kubernetes_service_v1" "redis-external-service" {
-  metadata {
-    name      = "redis-external"
-    namespace = "default"
-    labels = {
-      app = "redis"
-    }
-  }
-  spec {
-    selector = {
-      app = "redis"
-    }
-    port {
-      port        = local.local_redis_port
-      target_port = local.local_redis_port
-      node_port   = 31021
-    }
-    type = "NodePort"
-  }
-}

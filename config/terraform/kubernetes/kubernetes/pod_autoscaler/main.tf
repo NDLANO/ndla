@@ -1,16 +1,11 @@
 locals {
-  min_replicas = lookup(lookup(var.replica_override_map, var.service_name, {}), "min", 2)
-  max_replicas = lookup(lookup(var.replica_override_map, var.service_name, {}), "max", 6)
-}
-
-data "kubernetes_service" "kubeservice" {
-  metadata {
-    name = var.service_name
-  }
+  min_replicas    = lookup(lookup(var.replica_override_map, var.service_name, {}), "min", 2)
+  max_replicas    = lookup(lookup(var.replica_override_map, var.service_name, {}), "max", 6)
+  deployment_name = var.deployment_name == null ? var.service_name : var.deployment_name
 }
 
 resource "kubernetes_horizontal_pod_autoscaler_v2" "kubepodautoscaler" {
-  count = data.kubernetes_service.kubeservice.spec == null ? 0 : 1
+  count = 1
   metadata {
     name = "${var.service_name}-autoscaler"
   }
@@ -66,7 +61,7 @@ resource "kubernetes_horizontal_pod_autoscaler_v2" "kubepodautoscaler" {
     scale_target_ref {
       api_version = "apps/v1"
       kind        = "Deployment"
-      name        = var.deployment_name == null ? data.kubernetes_service.kubeservice.spec.0.selector.name : var.deployment_name
+      name        = local.deployment_name
     }
   }
 }
