@@ -35,5 +35,8 @@ resource "kubernetes_config_map_v1" "local-api-search-secrets" {
   data = {
     SEARCH_SERVER                   = "http://${module.local-elasticsearch.endpoint}"
     RUN_WITH_SIGNED_SEARCH_REQUESTS = "false"
+    ARTICLE_SEARCH_INDEX_NAME       = "articles-search"
+    DRAFT_SEARCH_INDEX_NAME         = "drafts-search"
+    LEARNINGPATH_SEARCH_INDEX_NAME  = "learningpaths-search"
   }
 }

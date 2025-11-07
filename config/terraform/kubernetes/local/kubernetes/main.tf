@@ -44,24 +44,25 @@ module "kubernetes" {
 
 
   num_pod_replica_overrides = {
-    api-documentation = { min = 1, max = 1 }
-    api-gateway       = { min = 1, max = 1 }
-    article-api       = { min = 1, max = 1 }
-    audio-api         = { min = 1, max = 1 }
-    draft-api         = { min = 1, max = 1 }
-    concept-api       = { min = 1, max = 1 }
-    frontpage-api     = { min = 1, max = 1 }
-    graphql-api       = { min = 1, max = 1 }
-    image-api         = { min = 1, max = 1 }
-    image-api-raw     = { min = 1, max = 1 }
-    learningpath-api  = { min = 1, max = 1 }
-    myndla-api        = { min = 1, max = 1 }
-    ndla-frontend     = { min = 1, max = 1 }
-    oembed-proxy      = { min = 1, max = 1 }
-    proxy             = { min = 1, max = 1 }
-    search-api        = { min = 1, max = 1 }
-    taxonomy-api      = { min = 1, max = 1 }
-    nodebb-replicas   = { min = 1, max = 1 }
+    api-documentation  = { min = 1, max = 1 }
+    api-gateway        = { min = 1, max = 1 }
+    article-api        = { min = 1, max = 1 }
+    audio-api          = { min = 1, max = 1 }
+    concept-api        = { min = 1, max = 1 }
+    draft-api          = { min = 1, max = 1 }
+    editorial-frontend = { min = 1, max = 1 }
+    frontpage-api      = { min = 1, max = 1 }
+    graphql-api        = { min = 1, max = 1 }
+    image-api          = { min = 1, max = 1 }
+    image-api-raw      = { min = 1, max = 1 }
+    learningpath-api   = { min = 1, max = 1 }
+    myndla-api         = { min = 1, max = 1 }
+    ndla-frontend      = { min = 1, max = 1 }
+    oembed-proxy       = { min = 1, max = 1 }
+    proxy              = { min = 1, max = 1 }
+    search-api         = { min = 1, max = 1 }
+    taxonomy-api       = { min = 1, max = 1 }
+    nodebb-replicas    = { min = 1, max = 1 }
   }
 
   fallback-environment = local.environment
