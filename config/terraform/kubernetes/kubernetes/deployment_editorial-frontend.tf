@@ -13,126 +13,45 @@ resource "kubernetes_config_map" "editorial_frontend_runtime" {
   }
 }
 
-resource "kubernetes_deployment_v1" "editorial_frontend" {
-  count = local.deployment_count
-  metadata {
-    name      = "editorial-frontend"
-    namespace = "default"
-    labels = {
-      component = "editorial-frontend"
-      name      = "editorial-frontend"
+module "deployment_editorial_frontend" {
+  source = "../modules/deployment"
+  count  = local.deployment_count
+
+  name      = "editorial-frontend"
+  component = "editorial-frontend"
+  replicas  = 1
+  image     = local.component_images["editorial-frontend"]
+  resources = local.kubernetes_resources["editorial-frontend"]
+
+  ports = [
+    {
+      name           = "http"
+      container_port = 3000
     }
+  ]
+
+  env_from_config_maps = [
+    "common",
+    kubernetes_config_map.editorial_frontend_runtime.metadata[0].name,
+    "editorial-frontend-config",
+  ]
+
+  env_from_secrets = [
+    "common-frontend-secrets",
+    "common-video-secrets",
+    "editorial-frontend-secrets",
+  ]
+
+  startup_probe = {
+    path = "/health"
   }
 
-  lifecycle {
-    ignore_changes = [
-      metadata[0].annotations["kubernetes.io/change-cause"],
-      spec[0].template[0].spec[0].container[0].image,
-    ]
+  liveness_probe = {
+    path = "/health"
   }
 
-  spec {
-    replicas               = 1
-    revision_history_limit = 50
-
-    selector {
-      match_labels = {
-        name = "editorial-frontend"
-      }
-    }
-
-    template {
-      metadata {
-        labels = {
-          component = "editorial-frontend"
-          name      = "editorial-frontend"
-        }
-      }
-
-      spec {
-        container {
-          name  = "editorial-frontend"
-          image = local.component_images["editorial-frontend"]
-
-          port {
-            name           = "http"
-            container_port = 3000
-          }
-
-          resources {
-            limits   = local.kubernetes_resources["editorial-frontend"].limits
-            requests = local.kubernetes_resources["editorial-frontend"].requests
-          }
-
-          env_from {
-            config_map_ref {
-              name = "common"
-            }
-          }
-
-          env_from {
-            config_map_ref {
-              name = kubernetes_config_map.editorial_frontend_runtime.metadata[0].name
-            }
-          }
-
-          env_from {
-            config_map_ref {
-              name = "editorial-frontend-config"
-            }
-          }
-
-          env_from {
-            secret_ref {
-              name = "common-frontend-secrets"
-            }
-          }
-
-          env_from {
-            secret_ref {
-              name = "common-video-secrets"
-            }
-          }
-
-          env_from {
-            secret_ref {
-              name = "editorial-frontend-secrets"
-            }
-          }
-
-          startup_probe {
-            http_get {
-              path = "/health"
-              port = 3000
-            }
-            failure_threshold = 120
-            period_seconds    = 5
-            timeout_seconds   = 5
-          }
-
-          liveness_probe {
-            http_get {
-              path = "/health"
-              port = 3000
-            }
-            failure_threshold = 4
-            period_seconds    = 30
-            timeout_seconds   = 15
-          }
-
-          readiness_probe {
-            http_get {
-              path = "/health"
-              port = 3000
-            }
-            success_threshold = 2
-            failure_threshold = 1
-            period_seconds    = 5
-            timeout_seconds   = 5
-          }
-        }
-      }
-    }
+  readiness_probe = {
+    path = "/health"
   }
 }
 
@@ -158,26 +77,6 @@ resource "kubernetes_service_v1" "editorial_frontend" {
       name        = "http"
       port        = 80
       target_port = 3000
-    }
-  }
-}
-
-resource "kubernetes_pod_disruption_budget_v1" "editorial_frontend" {
-  metadata {
-    name      = "editorial-frontend"
-    namespace = "default"
-    labels = {
-      name = "editorial-frontend"
-    }
-  }
-
-  spec {
-    min_available = 1
-
-    selector {
-      match_labels = {
-        name = "editorial-frontend"
-      }
     }
   }
 }

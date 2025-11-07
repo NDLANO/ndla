@@ -14,114 +14,46 @@ resource "kubernetes_config_map" "api_documentation_config" {
   }
 }
 
-resource "kubernetes_deployment_v1" "api_documentation" {
-  count = local.deployment_count
-  metadata {
-    name      = "api-documentation"
-    namespace = "default"
-    labels = {
-      component = "api-documentation"
-      name      = "api-documentation"
+module "deployment_api_documentation" {
+  source = "../modules/deployment"
+  count  = local.deployment_count
+
+  name      = "api-documentation"
+  component = "api-documentation"
+  replicas  = 1
+  image     = local.component_images["api-documentation"]
+  resources = local.kubernetes_resources["api-documentation"]
+
+  ports = [
+    {
+      name           = "api-doc"
+      container_port = 3000
     }
+  ]
+
+  env_from_config_maps = [
+    "common",
+    kubernetes_config_map.api_documentation_config.metadata[0].name,
+    "api-docs-openapi-endpoints",
+  ]
+
+  env_from_secrets = [
+    "api-documentation-secrets",
+  ]
+
+  startup_probe = {
+    path = "/health"
+    port = 3000
   }
 
-  lifecycle {
-    ignore_changes = [
-      metadata[0].annotations["kubernetes.io/change-cause"],
-      spec[0].template[0].spec[0].container[0].image,
-    ]
+  liveness_probe = {
+    path = "/health"
+    port = 3000
   }
 
-  spec {
-    revision_history_limit = 50
-    replicas               = 1
-
-    selector {
-      match_labels = {
-        name = "api-documentation"
-      }
-    }
-
-    template {
-      metadata {
-        labels = {
-          component = "api-documentation"
-          name      = "api-documentation"
-        }
-      }
-
-      spec {
-        container {
-          name  = "api-documentation"
-          image = local.component_images["api-documentation"]
-
-          port {
-            name           = "api-doc"
-            container_port = 3000
-          }
-
-          resources {
-            limits   = local.kubernetes_resources["api-documentation"].limits
-            requests = local.kubernetes_resources["api-documentation"].requests
-          }
-
-          env_from {
-            config_map_ref {
-              name = "common"
-            }
-          }
-
-          env_from {
-            config_map_ref {
-              name = kubernetes_config_map.api_documentation_config.metadata[0].name
-            }
-          }
-
-          env_from {
-            config_map_ref {
-              name = "api-docs-openapi-endpoints"
-            }
-          }
-
-          env_from {
-            secret_ref {
-              name = "api-documentation-secrets"
-            }
-          }
-
-          startup_probe {
-            http_get {
-              path = "/health"
-              port = 3000
-            }
-            failure_threshold = 120
-            period_seconds    = 5
-            timeout_seconds   = 5
-          }
-
-          liveness_probe {
-            http_get {
-              path = "/health"
-              port = 3000
-            }
-            failure_threshold = 4
-            period_seconds    = 30
-            timeout_seconds   = 15
-          }
-
-          readiness_probe {
-            http_get {
-              path = "/health"
-              port = 3000
-            }
-            success_threshold = 2
-            failure_threshold = 1
-            period_seconds    = 5
-            timeout_seconds   = 5
-          }
-        }
-      }
-    }
+  readiness_probe = {
+    path = "/health"
+    port = 3000
   }
 }
 
@@ -147,26 +79,6 @@ resource "kubernetes_service_v1" "api_documentation" {
       name        = "http"
       port        = 80
       target_port = "api-doc"
-    }
-  }
-}
-
-resource "kubernetes_pod_disruption_budget_v1" "api_documentation" {
-  metadata {
-    name      = "api-documentation"
-    namespace = "default"
-    labels = {
-      name = "api-documentation"
-    }
-  }
-
-  spec {
-    min_available = 1
-
-    selector {
-      match_labels = {
-        name = "api-documentation"
-      }
     }
   }
 }
