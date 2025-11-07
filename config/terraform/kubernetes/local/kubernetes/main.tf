@@ -8,6 +8,7 @@ locals {
     audio-api-s3-bucket-name               = "local.audio.ndla"
     transcription-s3-bucket-name           = "local.transcribe.ndla"
     transcription-s3-bucket-region         = "eu-west-1"
+    audio-api-s3-bucket-region             = "eu-west-1"
     image-api-s3-bucket-name               = "local.images.ndla"
     api_gateway_redis_host                 = "redis"
     redis_cache_address                    = "redis"

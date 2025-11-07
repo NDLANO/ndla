@@ -26,7 +26,7 @@ resource "kubernetes_config_map" "audio-api-config-map" {
     TRANSCRIBE_FILE_S3_BUCKET        = local.environment.transcription-s3-bucket-name
     TRANSCRIBE_FILE_S3_BUCKET_REGION = local.environment.transcription-s3-bucket-region
     AUDIO_FILE_S3_BUCKET             = local.environment.audio-api-s3-bucket-name
-    AUDIO_FILE_S3_BUCKET_REGION      = "eu-central-1"
+    AUDIO_FILE_S3_BUCKET_REGION      = local.environment.audio-api-s3-bucket-region
   }, local.s3_aws_credentials_object)
 }
 
