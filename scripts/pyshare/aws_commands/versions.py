@@ -85,7 +85,6 @@ class VersionsCommand(Command):
         for deployment in deployments:
             metadata = deployment.get("metadata", {})
             spec = deployment.get("spec", {})
-            labels = metadata.get("labels", {})
             annotations = metadata.get("annotations", {})
             status = deployment.get("status", {})
 

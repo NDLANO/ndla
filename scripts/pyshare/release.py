@@ -267,7 +267,6 @@ def _build_and_push_docker_image(
     return True
 
 
-
 def __get_release_info(component_dir: str) -> Tuple[str, str]:
     """Gets release commit, and the branch we're releasing from. Also handles branch name if on ci."""
     repo = git.Repo(component_dir)

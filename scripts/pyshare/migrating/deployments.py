@@ -71,7 +71,9 @@ def _image_digest(image: str) -> str | None:
 
 def _repository_from_image(image: str) -> str | None:
     without_digest = image.split("@", 1)[0]
-    without_tag = without_digest.rsplit(":", 1)[0] if ":" in without_digest else without_digest
+    without_tag = (
+        without_digest.rsplit(":", 1)[0] if ":" in without_digest else without_digest
+    )
     parts = without_tag.split("/", 1)
     if len(parts) == 2:
         return parts[1]
@@ -308,16 +310,16 @@ class MigrateDeployments(Command):
 
         for entry in self._get_ecr_images(repository, env):
             if entry.get("imageDigest") == digest:
-                tags = entry.get("imageTags") or []
-                if tags:
-                    tag = tags[0]
+                raw_tags = entry.get("imageTags")
+                if not isinstance(raw_tags, list):
+                    continue
+                tag = next((t for t in raw_tags if isinstance(t, str)), None)
+                if tag is not None:
                     self._digest_tag_cache[cache_key] = tag
                     return tag
         return None
 
-    def _get_ecr_images(
-        self, repository: str, env: str
-    ) -> list[dict[str, Any]]:
+    def _get_ecr_images(self, repository: str, env: str) -> list[dict[str, Any]]:
         cache_key = (env, repository)
         if cache_key in self._ecr_cache:
             return self._ecr_cache[cache_key]

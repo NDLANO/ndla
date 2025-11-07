@@ -245,6 +245,7 @@ AttachmentDict = TypedDict(
 
 def send_ndla_slack_message(component_info: ComponentInfo) -> None:
     """Notify NDLA's Slack channel about a successful production deployment."""
+
     def create_attachment(
         clr: str, timestamp: struct_time, title: str, text: str, link: str
     ) -> AttachmentDict:
