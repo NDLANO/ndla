@@ -24,6 +24,13 @@ resource "kubernetes_deployment_v1" "taxonomy_api" {
     }
   }
 
+  lifecycle {
+    ignore_changes = [
+      metadata[0].annotations["kubernetes.io/change-cause"],
+      spec[0].template[0].spec[0].container[0].image,
+    ]
+  }
+
   spec {
     revision_history_limit = 50
 

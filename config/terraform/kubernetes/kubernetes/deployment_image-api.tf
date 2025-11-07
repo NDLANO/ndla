@@ -24,6 +24,13 @@ resource "kubernetes_deployment_v1" "image_api" {
     }
   }
 
+  lifecycle {
+    ignore_changes = [
+      metadata[0].annotations["kubernetes.io/change-cause"],
+      spec[0].template[0].spec[0].container[0].image,
+    ]
+  }
+
   spec {
     revision_history_limit = 50
 
@@ -137,6 +144,13 @@ resource "kubernetes_deployment_v1" "image_api_raw" {
       component = "image-api"
       name      = "image-api-raw"
     }
+  }
+
+  lifecycle {
+    ignore_changes = [
+      metadata[0].annotations["kubernetes.io/change-cause"],
+      spec[0].template[0].spec[0].container[0].image,
+    ]
   }
 
   spec {

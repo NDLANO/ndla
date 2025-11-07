@@ -24,6 +24,13 @@ resource "kubernetes_deployment_v1" "editorial_frontend" {
     }
   }
 
+  lifecycle {
+    ignore_changes = [
+      metadata[0].annotations["kubernetes.io/change-cause"],
+      spec[0].template[0].spec[0].container[0].image,
+    ]
+  }
+
   spec {
     replicas               = 1
     revision_history_limit = 50
