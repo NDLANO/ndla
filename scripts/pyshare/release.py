@@ -8,7 +8,6 @@ import subprocess
 import docker
 from docker.errors import ImageNotFound
 import json
-import re
 from tqdm import tqdm
 from base64 import b64decode
 from tabulate import tabulate
@@ -35,6 +34,11 @@ from .componentinfo import (
     RepolessComponent,
 )
 from .ecr import ECR
+from .docker_tags import (
+    COMMIT_TAG_PATTERN,
+    build_commit_branch_tag,
+    extract_branch_from_tags,
+)
 from typing import Tuple, Any, cast
 
 
@@ -136,12 +140,17 @@ def _push_image(image_name: str, release_tag: str, release_branch: str) -> None:
         fail_with_message(
             f"Local image '{local_reference}' not found. Did the build step complete?"
         )
+        return  # unreachable
 
     branch_tag = sanitize_docker_tag(release_branch)
     tags = [release_tag]
 
     if branch_tag and branch_tag not in tags:
         tags.append(branch_tag)
+
+    commit_branch_tag = build_commit_branch_tag(release_tag, branch_tag)
+    if commit_branch_tag and commit_branch_tag not in tags:
+        tags.append(commit_branch_tag)
 
     latest_tag = settings.latest_tag
     if latest_tag and latest_tag not in tags:
@@ -325,15 +334,12 @@ def _get_repo_uri(component: str) -> str:
     return cast(str, next(map(lambda x: x["repositoryUri"], repo)))
 
 
-_COMMIT_TAG_PATTERN = re.compile(r"^[0-9a-f]{7}$")
-
-
 def _primary_tag(tags: list[str]) -> str:
     if not tags:
         return "?"
 
     for tag in tags:
-        if _COMMIT_TAG_PATTERN.fullmatch(tag):
+        if COMMIT_TAG_PATTERN.fullmatch(tag):
             return tag
 
     for tag in tags:
@@ -344,6 +350,13 @@ def _primary_tag(tags: list[str]) -> str:
 
 
 def _branch_tag(tags: list[str], primary_tag: str) -> str | None:
+    commit_for_lookup = (
+        primary_tag if COMMIT_TAG_PATTERN.fullmatch(primary_tag) else None
+    )
+    encoded_branch = extract_branch_from_tags(tags, commit_for_lookup)
+    if encoded_branch:
+        return encoded_branch
+
     for tag in tags:
         if tag in (primary_tag, settings.latest_tag):
             continue

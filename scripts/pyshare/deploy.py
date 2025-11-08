@@ -7,7 +7,7 @@ import time
 from base64 import b64decode
 from datetime import datetime
 from time import struct_time
-from typing import Any, Optional, TypedDict
+from typing import Any, Optional, TypedDict, cast
 
 import docker
 import requests
@@ -16,6 +16,7 @@ from . import ndla_settings as settings
 from .command import Command
 from .componentinfo import ComponentInfo
 from .ecr import ECR
+from .docker_tags import COMMIT_TAG_PATTERN, extract_branch_from_tags
 from .helm import get_branch_of_component
 from .kubectl import Kubectl
 from .ndla_boto3 import AWSClient
@@ -62,13 +63,41 @@ def _validate_branch(component_info: ComponentInfo) -> None:
     if component_info.is_local_env():
         return
 
-    branch = get_branch_of_component(component_info.component_name, component_info.tag)
+    branch = _release_branch_from_ecr(component_info)
+    if not branch:
+        branch = get_branch_of_component(
+            component_info.component_name, component_info.tag
+        )
     if branch != "master":
         warning_message(
             f"WARNING This release is not from master, but released from another branch ({branch})."
         )
         if not confirm("Are you sure you want to deploy?", default=False):
             fail_with_message("Canceled by user...")
+
+
+def _release_branch_from_ecr(component_info: ComponentInfo) -> str | None:
+    """Fetch the release branch encoded in the Docker image tags, if available."""
+    release_tag = component_info.tag
+    if not release_tag:
+        return None
+
+    image = ECR().get_image_by_tag(f"ndla/{component_info.component_name}", release_tag)
+    if not image:
+        return None
+
+    tags = cast(list[str], image.get("imageTags", []))
+    commit_tag = release_tag if COMMIT_TAG_PATTERN.fullmatch(release_tag) else None
+    branch = extract_branch_from_tags(tags, commit_tag)
+    if branch:
+        return branch
+
+    for tag in tags:
+        if tag in (release_tag, settings.latest_tag):
+            continue
+        return tag
+
+    return None
 
 
 def _extract_container_image(

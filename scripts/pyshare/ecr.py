@@ -28,6 +28,21 @@ class ECR(object):
                 image_details.extend(page["imageDetails"])
             return image_details
 
+    def get_image_by_tag(self, repo: str, tag: str) -> dict[str, Any] | None:
+        with AWSClient(self.env_name, self.region) as client:
+            ecr_client = client.ecr
+            try:
+                response = ecr_client.describe_images(
+                    repositoryName=repo, imageIds=[{"imageTag": tag}]
+                )
+            except ecr_client.exceptions.ImageNotFoundException:
+                return None
+
+            details = response.get("imageDetails", [])
+            if not details:
+                return None
+            return cast(dict[str, Any], details[0])
+
     def create_repository(self, name: str) -> dict[Any, Any]:
         policy_document = {
             "Version": "2008-10-17",
