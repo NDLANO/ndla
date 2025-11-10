@@ -11,12 +11,6 @@ variable "namespace" {
   default = "default"
 }
 
-variable "replicas" {
-  type     = number
-  default  = null
-  nullable = true
-}
-
 variable "image" {
   type = string
 }
@@ -216,7 +210,6 @@ resource "kubernetes_deployment_v1" "this" {
 
   spec {
     revision_history_limit = 50
-    replicas               = var.replicas
 
     selector {
       match_labels = local.selector_labels

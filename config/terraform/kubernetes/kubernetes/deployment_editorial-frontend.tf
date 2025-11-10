@@ -19,7 +19,6 @@ module "deployment_editorial_frontend" {
 
   name      = "editorial-frontend"
   component = "editorial-frontend"
-  replicas  = 1
   image     = local.component_images["editorial-frontend"]
   resources = local.kubernetes_resources["editorial-frontend"]
 

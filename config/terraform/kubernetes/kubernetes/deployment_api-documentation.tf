@@ -20,7 +20,6 @@ module "deployment_api_documentation" {
 
   name      = "api-documentation"
   component = "api-documentation"
-  replicas  = 1
   image     = local.component_images["api-documentation"]
   resources = local.kubernetes_resources["api-documentation"]
 
