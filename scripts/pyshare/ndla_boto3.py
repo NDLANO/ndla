@@ -20,6 +20,8 @@ class AWSClient:
         environment: str,
         region: str | None = None,
     ):
+        self._original_env_values: dict[str, str | None] = {}
+        self._env_overridden = False
         self.env = environment
         self.region = region
 
@@ -72,7 +74,7 @@ class AWSClient:
         ):
             warning_message(f"Using existing credentials for AWS account in {self.env}")
 
-        os.environ.update(self.env_vars)
+        self._apply_env_vars()
 
         if hasattr(self, "_refresh_timer") and self._refresh_timer:
             self._refresh_timer.cancel()
@@ -92,6 +94,26 @@ class AWSClient:
         if self._refresh_timer:
             self._refresh_timer.cancel()
             self._refresh_timer = None
+        self._restore_env_vars()
+
+    def _apply_env_vars(self) -> None:
+        env_vars = self.env_vars
+        for key, value in env_vars.items():
+            if key not in self._original_env_values:
+                self._original_env_values[key] = os.environ.get(key)
+            os.environ[key] = value
+        self._env_overridden = True
+
+    def _restore_env_vars(self) -> None:
+        if not self._env_overridden:
+            return
+        for key, original_value in self._original_env_values.items():
+            if original_value is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = original_value
+        self._original_env_values.clear()
+        self._env_overridden = False
 
     @property
     def env_vars(self) -> dict[str, str]:
