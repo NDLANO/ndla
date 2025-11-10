@@ -66,6 +66,9 @@ resource "kubernetes_service_v1" "api_documentation" {
       component = "api-documentation"
       name      = "api-documentation"
     }
+    annotations = {
+      "helm.sh/resource-policy" = "keep"
+    }
   }
 
   spec {

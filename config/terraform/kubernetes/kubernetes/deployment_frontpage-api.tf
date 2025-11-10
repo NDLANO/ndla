@@ -27,6 +27,9 @@ resource "kubernetes_service_v1" "frontpage_api" {
       name               = "frontpage-api"
       prometheus-enabled = "true"
     }
+    annotations = {
+      "helm.sh/resource-policy" = "keep"
+    }
   }
 
   spec {

@@ -127,6 +127,9 @@ resource "kubernetes_service_v1" "taxonomy_api" {
       component = "taxonomy-api"
       name      = "taxonomy-api"
     }
+    annotations = {
+      "helm.sh/resource-policy" = "keep"
+    }
   }
 
   spec {

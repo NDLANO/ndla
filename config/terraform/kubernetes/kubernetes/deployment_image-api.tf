@@ -67,6 +67,9 @@ resource "kubernetes_service_v1" "image_api" {
       name               = "image-api"
       prometheus-enabled = "true"
     }
+    annotations = {
+      "helm.sh/resource-policy" = "keep"
+    }
   }
 
   spec {
@@ -93,6 +96,9 @@ resource "kubernetes_service_v1" "image_api_raw" {
       component          = "image-api"
       name               = "image-api-raw"
       prometheus-enabled = "true"
+    }
+    annotations = {
+      "helm.sh/resource-policy" = "keep"
     }
   }
 

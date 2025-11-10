@@ -29,6 +29,9 @@ resource "kubernetes_service_v1" "learningpath_api" {
       name               = "learningpath-api"
       prometheus-enabled = "true"
     }
+    annotations = {
+      "helm.sh/resource-policy" = "keep"
+    }
   }
 
   spec {

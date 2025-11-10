@@ -38,6 +38,9 @@ resource "kubernetes_service_v1" "article_api" {
       name               = "article-api"
       prometheus-enabled = "true"
     }
+    annotations = {
+      "helm.sh/resource-policy" = "keep"
+    }
   }
 
   spec {

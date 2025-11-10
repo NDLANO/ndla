@@ -22,6 +22,9 @@ resource "kubernetes_service_v1" "oembed_proxy" {
       name               = "oembed-proxy"
       prometheus-enabled = "true"
     }
+    annotations = {
+      "helm.sh/resource-policy" = "keep"
+    }
   }
 
   spec {

@@ -49,6 +49,9 @@ resource "kubernetes_service_v1" "graphql_api" {
       component = "graphql-api"
       name      = "graphql-api"
     }
+    annotations = {
+      "helm.sh/resource-policy" = "keep"
+    }
   }
 
   spec {

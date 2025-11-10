@@ -42,6 +42,9 @@ resource "kubernetes_service_v1" "search_api" {
       name               = "search-api"
       prometheus-enabled = "true"
     }
+    annotations = {
+      "helm.sh/resource-policy" = "keep"
+    }
   }
 
   spec {

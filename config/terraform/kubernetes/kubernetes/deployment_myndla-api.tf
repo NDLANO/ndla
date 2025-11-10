@@ -27,6 +27,9 @@ resource "kubernetes_service_v1" "myndla_api" {
       name               = "myndla-api"
       prometheus-enabled = "true"
     }
+    annotations = {
+      "helm.sh/resource-policy" = "keep"
+    }
   }
 
   spec {

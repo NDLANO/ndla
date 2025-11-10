@@ -49,6 +49,9 @@ resource "kubernetes_service_v1" "ndla_frontend" {
       component = "ndla-frontend"
       name      = "ndla-frontend"
     }
+    annotations = {
+      "helm.sh/resource-policy" = "keep"
+    }
   }
 
   spec {

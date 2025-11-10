@@ -64,6 +64,9 @@ resource "kubernetes_service_v1" "editorial_frontend" {
       component = "editorial-frontend"
       name      = "editorial-frontend"
     }
+    annotations = {
+      "helm.sh/resource-policy" = "keep"
+    }
   }
 
   spec {
