@@ -7,6 +7,10 @@ locals {
     "image-api"        = "IMAGE_API_HOST"
     "learningpath-api" = "LEARNINGPATH_API_HOST"
   } : {}
+
+  index-api-image-tag = "3c53c18"
+  index-api-image     = "${local.ecr_repository}/ndla/cronjob-index-api:${local.index-api-image-tag}"
+
 }
 
 resource "kubernetes_cron_job_v1" "cronjob_index_api" {
@@ -47,7 +51,7 @@ resource "kubernetes_cron_job_v1" "cronjob_index_api" {
 
             container {
               name  = "cronjob-index-api"
-              image = local.component_images["cronjob-index-api"]
+              image = local.index-api-image
 
               env_from {
                 config_map_ref {

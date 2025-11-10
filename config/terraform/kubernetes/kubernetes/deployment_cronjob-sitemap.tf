@@ -1,3 +1,9 @@
+locals {
+  sitemap-cronjob-image-tag = "e3b5a20"
+  sitemap-cronjob-image     = "${local.ecr_repository}/ndla/cronjob-sitemap:${local.sitemap-cronjob-image-tag}"
+}
+
+
 resource "kubernetes_cron_job_v1" "cronjob_sitemap" {
   count = local.cronjob_count
   metadata {
@@ -35,7 +41,7 @@ resource "kubernetes_cron_job_v1" "cronjob_sitemap" {
 
             container {
               name  = "cronjob-sitemap"
-              image = local.component_images["cronjob-sitemap"]
+              image = local.sitemap-cronjob-image
 
               env_from {
                 config_map_ref {
