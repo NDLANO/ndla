@@ -96,7 +96,8 @@ def _print_legend() -> None:
     legend_rows = [
         colored("Green: Latest version", "green"),
         colored("Yellow: Not latest version", "yellow"),
-        colored("Blue: Lookup skipped or missing", "blue"),
+        colored("Blue: Tag is SNAPSHOT", "blue"),
+        colored("Grey: Lookup skipped or missing", "grey"),
     ]
     print("Legend:")
     for row in legend_rows:
@@ -170,12 +171,14 @@ def _colorize_image_version(
     version: str, repository: str | None, latest_versions: dict[str, str]
 ) -> str:
     display_value = version or "-"
-    if not repository:
+    if version == "SNAPSHOT":
         return colored(display_value, "blue")
+    if not repository:
+        return colored(display_value, "grey")
 
     latest_version = latest_versions.get(repository)
     if latest_version is None:
-        return colored(display_value, "blue")
+        return colored(display_value, "grey")
 
     if version == latest_version:
         return colored(display_value, "green")
