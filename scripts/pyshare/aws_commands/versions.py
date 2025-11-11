@@ -2,6 +2,8 @@ import datetime
 import re
 import subprocess
 from argparse import ArgumentParser
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from dataclasses import dataclass
 from typing import Any
 
 import tabulate
@@ -25,14 +27,6 @@ class VersionsCommand(Command):
 
     @staticmethod
     def add_args(parser: ArgumentParser) -> None:
-        parser.add_argument(
-            "-r",
-            "--release-date",
-            help="Only used for {prog} versions <env>. This takes precedence over '-w'.".format(
-                prog=parser.prog
-            ),
-            action="store_false",
-        )
         parser.add_argument(
             "-n",
             "--namespace",
@@ -59,19 +53,15 @@ class VersionsCommand(Command):
             fail_with_message(str(exc))
             return
 
-        component_names = {
-            name
-            for name in (
-                _extract_component_name(deployment) for deployment in deployments
-            )
-            if name and name != "unknown"
-        }
-
-        latest_versions = _get_latest_component_versions(component_names)
+        rows = [_build_deployment_row(deployment) for deployment in deployments]
+        repositories = {
+            row.repository for row in rows if row.repository
+        }  # Only NDLA repos
+        latest_versions = _get_latest_repo_versions(repositories)
 
         headers = [
             "#",
-            "COMPONENT_NAME",
+            "DEPLOYMENT",
             "NAMESPACE",
             "REVISION",
             "READY",
@@ -81,55 +71,19 @@ class VersionsCommand(Command):
 
         _print_legend()
 
-        rows = []
-        for deployment in deployments:
-            metadata = deployment.get("metadata", {})
-            spec = deployment.get("spec", {})
-            annotations = metadata.get("annotations", {})
-            status = deployment.get("status", {})
-
-            component_name = _extract_component_name(deployment)
-
-            namespace = metadata.get("namespace", "default")
-            revision = annotations.get("deployment.kubernetes.io/revision", "?")
-
-            conditions = status.get("conditions", [])
-
-            image_version, plain_image_version = _get_primary_image_version(spec)
-            latest_version = latest_versions.get(component_name)
-            if latest_version:
-                if latest_version == plain_image_version:
-                    image_version = colored(image_version, "green")
-                else:
-                    image_version = colored(image_version, "yellow")
-
-            ready = _format_ready(status, spec)
-            updated = _format_deployment_timestamp(metadata, conditions)
-
-            rows.append(
-                {
-                    "component_name": component_name,
-                    "namespace": namespace,
-                    "revision": revision,
-                    "ready": ready,
-                    "image_version": image_version,
-                    "updated": updated,
-                }
-            )
-
-        rows.sort(key=lambda row: row["component_name"])
+        rows.sort(key=lambda row: row.name)
 
         formatted_rows = [
             [
                 idx,
-                row["component_name"],
-                row["namespace"],
-                row["revision"],
-                row["ready"],
-                row["image_version"],
-                row["updated"],
+                row.name,
+                row.namespace,
+                row.revision,
+                row.ready,
+                _colorize_image_version(row.image_version, row.repository, latest_versions),
+                row.updated,
             ]
-            for idx, row in enumerate(rows)
+            for idx, row in enumerate(rows, start=1)
         ]
 
         formatted_string = tabulate.tabulate(formatted_rows, headers, tablefmt="plain")
@@ -140,6 +94,7 @@ def _print_legend() -> None:
     legend_rows = [
         colored("Green: Latest version", "green"),
         colored("Yellow: Not latest version", "yellow"),
+        colored("Blue: Lookup skipped or missing", "blue"),
     ]
     print("Legend:")
     for row in legend_rows:
@@ -147,15 +102,83 @@ def _print_legend() -> None:
     print("")
 
 
-def _get_primary_image_version(spec: dict[str, Any]) -> tuple[str, str]:
+@dataclass(frozen=True)
+class DeploymentRow:
+    name: str
+    namespace: str
+    revision: str
+    ready: str
+    updated: str
+    image_version: str
+    repository: str | None
+
+
+def _build_deployment_row(deployment: dict[str, Any]) -> DeploymentRow:
+    metadata = deployment.get("metadata", {}) or {}
+    spec = deployment.get("spec", {}) or {}
+    status = deployment.get("status", {}) or {}
+    annotations = metadata.get("annotations", {}) or {}
+    namespace = metadata.get("namespace", "default")
+    name = metadata.get("name") or "unknown"
+
+    ready = _format_ready(status, spec)
+    updated = _format_deployment_timestamp(metadata, status.get("conditions", []) or [])
+    revision = annotations.get("deployment.kubernetes.io/revision", "?")
+    image_version, repository = _get_primary_image_details(spec)
+
+    return DeploymentRow(
+        name=name,
+        namespace=namespace,
+        revision=revision,
+        ready=ready,
+        updated=updated,
+        image_version=image_version,
+        repository=repository,
+    )
+
+
+def _get_primary_image_details(spec: dict[str, Any]) -> tuple[str, str | None]:
     containers = spec.get("template", {}).get("spec", {}).get("containers", []) or []
     if not containers:
-        return "", ""
+        return "", None
 
-    primary_container = containers[0]
-    image = primary_container.get("image", "")
+    image = containers[0].get("image", "") or ""
     version = _extract_image_version(image)
-    return version, version
+    repository = _extract_ndla_repository_name(image)
+    return version, repository
+
+
+def _extract_ndla_repository_name(image: str) -> str | None:
+    if not image:
+        return None
+
+    reference = image.split("@", 1)[0]
+    last_slash = reference.rfind("/")
+    last_colon = reference.rfind(":")
+    repo_path = reference if last_colon <= last_slash else reference[:last_colon]
+
+    ndla_index = repo_path.find("ndla/")
+    if ndla_index == -1:
+        return None
+
+    return repo_path[ndla_index:]
+
+
+def _colorize_image_version(
+    version: str, repository: str | None, latest_versions: dict[str, str]
+) -> str:
+    display_value = version or "-"
+    if not repository:
+        return colored(display_value, "blue")
+
+    latest_version = latest_versions.get(repository)
+    if latest_version is None:
+        return colored(display_value, "blue")
+
+    if version == latest_version:
+        return colored(display_value, "green")
+
+    return colored(display_value, "yellow")
 
 
 def _extract_image_version(image: str) -> str:
@@ -198,21 +221,20 @@ def _format_deployment_timestamp(
         return latest_ts
 
 
-def _get_latest_component_versions(components: set[str]) -> dict[str, str]:
-    if not components:
+def _get_latest_repo_versions(repositories: set[str]) -> dict[str, str]:
+    if not repositories:
         return {}
 
-    ecr = ECR()
-    master_tag = sanitize_docker_tag("master")
     latest_versions: dict[str, str] = {}
 
-    for component in components:
-        repository = f"ndla/{component}"
+    ecr = ECR()
+
+    def _fetch_latest_tag(repository: str) -> str | None:
         try:
             images = ecr.get_images(repository)
         except Exception as exc:  # pragma: no cover - defensive
-            warning_message(f"Failed to fetch image info for {component}: {exc}")
-            continue
+            warning_message(f"Failed to fetch image info for {repository}: {exc}")
+            return None
 
         images.sort(
             key=lambda image: image.get("imagePushedAt")
@@ -222,15 +244,29 @@ def _get_latest_component_versions(components: set[str]) -> dict[str, str]:
 
         for image in images:
             tags = image.get("imageTags", []) or []
-            if master_tag not in tags:
-                continue
-
             primary_tag = _primary_tag(tags)
-            if not primary_tag:
+            if primary_tag:
+                return primary_tag
+
+        return None
+
+    max_workers = min(8, len(repositories))
+    with ThreadPoolExecutor(max_workers=max_workers) as executor:
+        future_to_repo = {
+            executor.submit(_fetch_latest_tag, repository): repository
+            for repository in repositories
+        }
+
+        for future in as_completed(future_to_repo):
+            repository = future_to_repo[future]
+            try:
+                latest_tag = future.result()
+            except Exception as exc:  # pragma: no cover - defensive
+                warning_message(f"Failed to resolve latest version for {repository}: {exc}")
                 continue
 
-            latest_versions[component] = primary_tag
-            break
+            if latest_tag:
+                latest_versions[repository] = latest_tag
 
     return latest_versions
 
@@ -268,15 +304,3 @@ def _primary_tag(tags: list[str]) -> str:
             return tag
 
     return tags[0]
-
-
-def _extract_component_name(deployment: dict[str, Any]) -> str:
-    metadata = deployment.get("metadata", {}) or {}
-    labels = metadata.get("labels", {}) or {}
-
-    return (
-        labels.get("component")
-        or labels.get("app.kubernetes.io/name")
-        or metadata.get("name")
-        or "unknown"
-    )
