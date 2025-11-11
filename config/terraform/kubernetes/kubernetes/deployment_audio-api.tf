@@ -1,5 +1,5 @@
 module "deployment_audio_api" {
-  source = "../modules/deployment"
+  source = "./deployment"
   count  = local.deployment_count
 
   name      = "audio-api"

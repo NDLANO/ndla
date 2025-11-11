@@ -14,7 +14,7 @@ resource "kubernetes_config_map" "editorial_frontend_runtime" {
 }
 
 module "deployment_editorial_frontend" {
-  source = "../modules/deployment"
+  source = "./deployment"
   count  = local.deployment_count
 
   name      = "editorial-frontend"

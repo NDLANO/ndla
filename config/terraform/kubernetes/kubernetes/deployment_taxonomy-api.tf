@@ -14,7 +14,7 @@ resource "kubernetes_config_map" "taxonomy_api_runtime" {
 }
 
 module "deployment_taxonomy_api" {
-  source = "../modules/deployment"
+  source = "./deployment"
   count  = local.deployment_count
 
   name      = "taxonomy-api"

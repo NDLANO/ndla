@@ -16,7 +16,7 @@ resource "kubernetes_config_map" "search_api_config" {
 }
 
 module "deployment_search_api" {
-  source = "../modules/deployment"
+  source = "./deployment"
   count  = local.deployment_count
 
   name      = "search-api"

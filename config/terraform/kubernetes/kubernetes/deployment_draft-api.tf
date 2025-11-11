@@ -1,5 +1,5 @@
 module "deployment_draft_api" {
-  source = "../modules/deployment"
+  source = "./deployment"
   count  = local.deployment_count
 
   name      = "draft-api"

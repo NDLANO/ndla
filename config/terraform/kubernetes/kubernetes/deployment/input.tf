@@ -1,0 +1,125 @@
+variable "name" {
+  type = string
+}
+
+variable "component" {
+  type = string
+}
+
+variable "namespace" {
+  type    = string
+  default = "default"
+}
+
+variable "image" {
+  type = string
+}
+
+variable "container_name" {
+  type     = string
+  default  = null
+  nullable = true
+}
+
+variable "ports" {
+  type = list(object({
+    name           = optional(string)
+    container_port = number
+  }))
+  default = [
+    {
+      name           = "http"
+      container_port = 80
+    }
+  ]
+
+  validation {
+    condition     = length(var.ports) > 0
+    error_message = "At least one container port must be defined."
+  }
+}
+
+variable "resources" {
+  type     = any
+  default  = null
+  nullable = true
+}
+
+variable "env_from_config_maps" {
+  type    = list(string)
+  default = []
+}
+
+variable "env_from_secrets" {
+  type    = list(string)
+  default = []
+}
+
+variable "env" {
+  type = list(object({
+    name  = string
+    value = optional(string)
+    value_from_secret = optional(object({
+      name = string
+      key  = string
+    }))
+  }))
+  default = []
+}
+
+variable "startup_probe" {
+  type = object({
+    path                  = optional(string)
+    port                  = optional(number)
+    failure_threshold     = optional(number)
+    period_seconds        = optional(number)
+    timeout_seconds       = optional(number)
+    initial_delay_seconds = optional(number)
+  })
+  default  = null
+  nullable = true
+}
+
+variable "liveness_probe" {
+  type = object({
+    path                  = optional(string)
+    port                  = optional(number)
+    failure_threshold     = optional(number)
+    period_seconds        = optional(number)
+    timeout_seconds       = optional(number)
+    initial_delay_seconds = optional(number)
+  })
+  default  = null
+  nullable = true
+}
+
+variable "readiness_probe" {
+  type = object({
+    path                  = optional(string)
+    port                  = optional(number)
+    success_threshold     = optional(number)
+    failure_threshold     = optional(number)
+    period_seconds        = optional(number)
+    timeout_seconds       = optional(number)
+    initial_delay_seconds = optional(number)
+  })
+  default  = null
+  nullable = true
+}
+
+variable "pre_stop_command" {
+  type     = list(string)
+  default  = null
+  nullable = true
+}
+
+variable "create_pdb" {
+  type    = bool
+  default = true
+}
+
+variable "pdb_min_available" {
+  type    = number
+  default = 1
+}
+

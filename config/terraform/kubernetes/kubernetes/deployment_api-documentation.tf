@@ -15,7 +15,7 @@ resource "kubernetes_config_map" "api_documentation_config" {
 }
 
 module "deployment_api_documentation" {
-  source = "../modules/deployment"
+  source = "./deployment"
   count  = local.deployment_count
 
   name      = "api-documentation"

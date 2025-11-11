@@ -1,5 +1,5 @@
 module "deployment_article_api" {
-  source = "../modules/deployment"
+  source = "./deployment"
   count  = local.deployment_count
 
   name      = "article-api"

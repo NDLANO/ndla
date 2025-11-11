@@ -14,7 +14,7 @@ resource "kubernetes_config_map" "ndla_frontend_runtime" {
 }
 
 module "deployment_ndla_frontend" {
-  source = "../modules/deployment"
+  source = "./deployment"
   count  = local.deployment_count
 
   name      = "ndla-frontend"

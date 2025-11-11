@@ -1,5 +1,5 @@
 module "deployment_frontpage_api" {
-  source = "../modules/deployment"
+  source = "./deployment"
   count  = local.deployment_count
 
   name      = "frontpage-api"

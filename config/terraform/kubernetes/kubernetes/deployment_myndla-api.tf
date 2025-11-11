@@ -1,5 +1,5 @@
 module "deployment_myndla_api" {
-  source = "../modules/deployment"
+  source = "./deployment"
   count  = local.deployment_count
 
   name      = "myndla-api"
