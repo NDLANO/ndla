@@ -325,18 +325,18 @@ class MigrateDeployments(Command):
             return self._ecr_cache[cache_key]
 
         client_env = env if env in settings.aws_accounts else "prod"
-        client = self._get_ecr_client(client_env)
-        try:
-            images = client.get_images(repository)
-        except Exception as exc:  # noqa: BLE001
-            info_message(
-                f"Failed to fetch images for repository '{repository}' in '{client_env}': {exc}",
-                bold=False,
-            )
-            images = []
+        with self._get_ecr_client(client_env) as client:
+            try:
+                images = client.get_images(repository)
+            except Exception as exc:  # noqa: BLE001
+                info_message(
+                    f"Failed to fetch images for repository '{repository}' in '{client_env}': {exc}",
+                    bold=False,
+                )
+                images = []
 
-        self._ecr_cache[cache_key] = images
-        return images
+            self._ecr_cache[cache_key] = images
+            return images
 
     def _get_ecr_client(self, env: str) -> ECR:
         if env not in self._ecr_clients:

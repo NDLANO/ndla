@@ -8,7 +8,7 @@ from .common import call_terraform_on_env
 class TerraformCommand(Command):
     command_name: str = ""
 
-    def start(self) -> None:  # pragma: no cover - CLI integration
+    def start(self) -> None:
         call_terraform_on_env(
             self.command_name,
             self.args.env,

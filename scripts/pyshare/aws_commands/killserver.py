@@ -11,7 +11,7 @@ class KillServerCommand(Command):
     def help() -> str:
         return "Terminate a server instance in the selected environment"
 
-    def start(self) -> None:  # pragma: no cover - interactive command
+    def start(self) -> None:
         instances = get_running_ec2_instances(self.args.env)
         meta: list[dict[str, Any]] = []
         for server in instances:

@@ -34,7 +34,7 @@ class VersionsCommand(Command):
             help="Namespace to inspect. Use 'all' to include every namespace.",
         )
 
-    def start(self) -> None:  # pragma: no cover - CLI integration
+    def start(self) -> None:
         kubectl = Kubectl(self.args.env)
         namespace_arg = getattr(self.args, "namespace", "default") or "default"
         namespace_arg = namespace_arg.strip()
@@ -46,7 +46,7 @@ class VersionsCommand(Command):
                 namespace=namespace_filter,
                 all_namespaces=all_namespaces,
             )
-        except Exception as exc:  # pragma: no cover - defensive
+        except Exception as exc:
             if isinstance(exc, subprocess.CalledProcessError):
                 kubectl.fail_from_kubectl(exc)
                 return
@@ -80,7 +80,9 @@ class VersionsCommand(Command):
                 row.namespace,
                 row.revision,
                 row.ready,
-                _colorize_image_version(row.image_version, row.repository, latest_versions),
+                _colorize_image_version(
+                    row.image_version, row.repository, latest_versions
+                ),
                 row.updated,
             ]
             for idx, row in enumerate(rows, start=1)
@@ -227,48 +229,50 @@ def _get_latest_repo_versions(repositories: set[str]) -> dict[str, str]:
 
     latest_versions: dict[str, str] = {}
 
-    ecr = ECR()
+    with ECR() as ecr:
 
-    def _fetch_latest_tag(repository: str) -> str | None:
-        try:
-            images = ecr.get_images(repository)
-        except Exception as exc:  # pragma: no cover - defensive
-            warning_message(f"Failed to fetch image info for {repository}: {exc}")
+        def _fetch_latest_tag(repository: str) -> str | None:
+            try:
+                images = ecr.get_images(repository)
+            except Exception as exc:
+                warning_message(f"Failed to fetch image info for {repository}: {exc}")
+                return None
+
+            images.sort(
+                key=lambda image: image.get("imagePushedAt")
+                or datetime.datetime.min.replace(tzinfo=datetime.timezone.utc),
+                reverse=True,
+            )
+
+            for image in images:
+                tags = image.get("imageTags", []) or []
+                primary_tag = _primary_tag(tags)
+                if primary_tag:
+                    return primary_tag
+
             return None
 
-        images.sort(
-            key=lambda image: image.get("imagePushedAt")
-            or datetime.datetime.min.replace(tzinfo=datetime.timezone.utc),
-            reverse=True,
-        )
+        max_workers = min(8, len(repositories))
+        with ThreadPoolExecutor(max_workers=max_workers) as executor:
+            future_to_repo = {
+                executor.submit(_fetch_latest_tag, repository): repository
+                for repository in repositories
+            }
 
-        for image in images:
-            tags = image.get("imageTags", []) or []
-            primary_tag = _primary_tag(tags)
-            if primary_tag:
-                return primary_tag
+            for future in as_completed(future_to_repo):
+                repository = future_to_repo[future]
+                try:
+                    latest_tag = future.result()
+                except Exception as exc:
+                    warning_message(
+                        f"Failed to resolve latest version for {repository}: {exc}"
+                    )
+                    continue
 
-        return None
+                if latest_tag:
+                    latest_versions[repository] = latest_tag
 
-    max_workers = min(8, len(repositories))
-    with ThreadPoolExecutor(max_workers=max_workers) as executor:
-        future_to_repo = {
-            executor.submit(_fetch_latest_tag, repository): repository
-            for repository in repositories
-        }
-
-        for future in as_completed(future_to_repo):
-            repository = future_to_repo[future]
-            try:
-                latest_tag = future.result()
-            except Exception as exc:  # pragma: no cover - defensive
-                warning_message(f"Failed to resolve latest version for {repository}: {exc}")
-                continue
-
-            if latest_tag:
-                latest_versions[repository] = latest_tag
-
-    return latest_versions
+        return latest_versions
 
 
 def _format_ready(status: dict[str, Any], spec: dict[str, Any]) -> str:

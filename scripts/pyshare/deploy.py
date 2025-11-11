@@ -82,7 +82,11 @@ def _release_branch_from_ecr(component_info: ComponentInfo) -> str | None:
     if not release_tag:
         return None
 
-    image = ECR().get_image_by_tag(f"ndla/{component_info.component_name}", release_tag)
+    with ECR() as ecr:
+        image = ecr.get_image_by_tag(
+            f"ndla/{component_info.component_name}", release_tag
+        )
+
     if not image:
         return None
 
@@ -173,7 +177,9 @@ def _pull_docker_image(image_name: str, tag: str) -> None:
         f"{settings.aws_accounts['prod']}.dkr.ecr.eu-central-1.amazonaws.com/{image}"
     )
 
-    auth_token = ECR().get_login_token()
+    with ECR() as ecr:
+        auth_token = ecr.get_login_token()
+
     username, password = (
         b64decode(auth_token["authorizationToken"]).decode("utf-8").split(":")
     )

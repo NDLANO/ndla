@@ -174,7 +174,8 @@ def _push_image(image_name: str, release_tag: str, release_branch: str) -> None:
             # Make the additional tags available locally as well for convenience
             image.tag(image_name, tag)
 
-    auth_token = ECR().get_login_token()
+    with ECR() as ecr:
+        auth_token = ecr.get_login_token()
     username, password = (
         b64decode(auth_token["authorizationToken"]).decode("utf-8").split(":")
     )
@@ -231,11 +232,11 @@ def _push_image(image_name: str, release_tag: str, release_branch: str) -> None:
 
 
 def _create_repository(repo_name: str) -> None:
-    ecr = ECR()
-    resp = ecr.create_repository(repo_name)
-    info_message(
-        "Created repository with name {}".format(resp["repositoryName"]), bold=True
-    )
+    with ECR() as ecr:
+        resp = ecr.create_repository(repo_name)
+        info_message(
+            "Created repository with name {}".format(resp["repositoryName"]), bold=True
+        )
 
 
 def _build_and_push_docker_image(
@@ -262,7 +263,8 @@ def _build_and_push_docker_image(
         should_push = _build_release(component_info, release_name)
 
     if should_push:
-        repos = [repo["repositoryName"] for repo in ECR().get_repositories()]
+        with ECR() as ecr:
+            repos = [repo["repositoryName"] for repo in ecr.get_repositories()]
         if component_with_prefix not in repos:
             if confirm(
                 "No repository with name {} exists. Do you wish to create it?".format(
@@ -319,18 +321,19 @@ def _release(component_name: str) -> None:
 
 
 def _get_releases(component: str) -> list[dict[Any, Any]]:
-    ecr = ECR()
-    images = ecr.get_images("ndla/{}".format(component))
-    images.sort(key=lambda x: x["imagePushedAt"], reverse=True)
-    return images
+    with ECR() as ecr:
+        images = ecr.get_images("ndla/{}".format(component))
+        images.sort(key=lambda x: x["imagePushedAt"], reverse=True)
+        return images
 
 
 def _get_repo_uri(component: str) -> str:
     component_with_prefix = "ndla/" + component
-    repo = filter(
-        lambda repo: repo["repositoryName"] == component_with_prefix,
-        ECR().get_repositories(),
-    )
+    with ECR() as ecr:
+        repo = filter(
+            lambda repo: repo["repositoryName"] == component_with_prefix,
+            ecr.get_repositories(),
+        )
     return cast(str, next(map(lambda x: x["repositoryUri"], repo)))
 
 
