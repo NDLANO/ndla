@@ -103,7 +103,7 @@ resource "kubernetes_deployment" "matomo-frontend" {
     }
   }
   spec {
-    replicas = 2
+    replicas = var.env_name == "prod" ? 4 : 2
 
     selector {
       match_labels = {
