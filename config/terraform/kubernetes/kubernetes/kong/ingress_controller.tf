@@ -1,6 +1,14 @@
 locals {
-  nginx_compression_settings = {
-  }
+  # NOTE: We enable proxy_protocol on AWS to support the PROXY protocol to allow passing client IPs from the AWS Load Balancer to Kong.
+  #       And we add an internal listener to avoid dealing with PROXY protocol on internal traffic.
+  internal_proxy_config = "0.0.0.0:8500, [::]:8500"
+  local_proxy_config    = "0.0.0.0:8000, [::]:8000, 0.0.0.0:8443 http2 ssl, [::]:8443 http2 ssl, ${local.internal_proxy_config}"
+  aws_proxy_config      = "0.0.0.0:8000 proxy_protocol, [::]:8000 proxy_protocol, 0.0.0.0:8443 http2 ssl proxy_protocol, [::]:8443 http2 ssl proxy_protocol, ${local.internal_proxy_config}"
+
+  # TODO: Change this to `var.aws_count == 1` when we have restarted all application after apply
+  use_proxy_protocol = var.aws_count == -1
+
+  proxy_listen_config = local.use_proxy_protocol ? local.aws_proxy_config : local.local_proxy_config
 }
 
 resource "helm_release" "kong-ingress-controller" {
@@ -44,19 +52,37 @@ resource "helm_release" "kong-ingress-controller" {
           trusted_ips                 = "0.0.0.0/0,::/0"
           real_ip_header              = "proxy_protocol"
           real_ip_recursive           = "on"
+          proxy_listen                = local.proxy_listen_config
         }
-        proxy = {
+        proxy = local.use_proxy_protocol ? {
           annotations = {
+            # Enables proxy protocol on AWS Load Balancer
             "service.beta.kubernetes.io/aws-load-balancer-proxy-protocol" = "*"
           }
-          tls = {
-            parameters = [
-              "http2",
-              "proxy_protocol"
-            ]
-          }
-        }
+        } : {}
       }
     })
   ]
+}
+
+
+resource "kubernetes_service_v1" "kong_internal_endpoint" {
+  metadata {
+    name      = "internal-kong-proxy"
+    namespace = local.kong_namespace
+  }
+
+  spec {
+    type = "ClusterIP"
+    selector = {
+      "app.kubernetes.io/component" = "app"
+      "app.kubernetes.io/instance"  = "kong"
+      "app.kubernetes.io/name"      = "gateway"
+    }
+    port {
+      name        = "http"
+      port        = 80
+      target_port = 8500
+    }
+  }
 }
