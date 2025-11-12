@@ -41,6 +41,20 @@ resource "helm_release" "kong-ingress-controller" {
           status_listen               = "0.0.0.0:8100"
           status_allowed_ips          = "0.0.0.0/0"
           nginx_http_lua_shared_dict  = "kong_proxy_cache 2048m"
+          trusted_ips                 = "0.0.0.0/0,::/0"
+          real_ip_header              = "proxy_protocol"
+          real_ip_recursive           = "on"
+        }
+        proxy = {
+          annotations = {
+            "service.beta.kubernetes.io/aws-load-balancer-proxy-protocol" = "*"
+          }
+          tls = {
+            parameters = [
+              "http2",
+              "proxy_protocol"
+            ]
+          }
         }
       }
     })
