@@ -3,8 +3,8 @@ resource "kubernetes_config_map" "taxonomy_api_runtime" {
     name      = "taxonomy-api-config-runtime"
     namespace = "default"
     labels = {
-      component = "taxonomy-api"
-      name      = "taxonomy-api"
+      component = local.component_names.taxonomy_api
+      name      = local.component_names.taxonomy_api
     }
   }
 
@@ -17,10 +17,10 @@ module "deployment_taxonomy_api" {
   source = "./deployment"
   count  = local.deployment_count
 
-  name      = "taxonomy-api"
-  component = "taxonomy-api"
-  image     = local.component_images["taxonomy-api"]
-  resources = local.kubernetes_resources["taxonomy-api"]
+  name      = local.component_names.taxonomy_api
+  component = local.component_names.taxonomy_api
+  image     = local.component_images[local.component_names.taxonomy_api]
+  resources = local.kubernetes_resources[local.component_names.taxonomy_api]
 
   ports = [
     {
@@ -121,11 +121,11 @@ module "deployment_taxonomy_api" {
 resource "kubernetes_service_v1" "taxonomy_api" {
   count = local.deployment_service_count
   metadata {
-    name      = "taxonomy-api"
+    name      = local.component_names.taxonomy_api
     namespace = "default"
     labels = {
-      component = "taxonomy-api"
-      name      = "taxonomy-api"
+      component = local.component_names.taxonomy_api
+      name      = local.component_names.taxonomy_api
     }
     annotations = {
       "helm.sh/resource-policy" = "keep"
@@ -134,7 +134,7 @@ resource "kubernetes_service_v1" "taxonomy_api" {
 
   spec {
     selector = {
-      component = "taxonomy-api"
+      component = local.component_names.taxonomy_api
     }
 
     type = "ClusterIP"

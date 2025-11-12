@@ -3,8 +3,8 @@ resource "kubernetes_config_map" "search_api_config" {
     name      = "search-api-config-runtime"
     namespace = "default"
     labels = {
-      component = "search-api"
-      name      = "search-api"
+      component = local.component_names.search_api
+      name      = local.component_names.search_api
     }
   }
 
@@ -19,10 +19,10 @@ module "deployment_search_api" {
   source = "./deployment"
   count  = local.deployment_count
 
-  name      = "search-api"
-  component = "search-api"
-  image     = local.component_images["search-api"]
-  resources = local.kubernetes_resources["search-api"]
+  name      = local.component_names.search_api
+  component = local.component_names.search_api
+  image     = local.component_images[local.component_names.search_api]
+  resources = local.kubernetes_resources[local.component_names.search_api]
 
   env_from_config_maps = [
     "common",
@@ -35,11 +35,11 @@ module "deployment_search_api" {
 resource "kubernetes_service_v1" "search_api" {
   count = local.deployment_service_count
   metadata {
-    name      = "search-api"
+    name      = local.component_names.search_api
     namespace = "default"
     labels = {
-      component          = "search-api"
-      name               = "search-api"
+      component          = local.component_names.search_api
+      name               = local.component_names.search_api
       prometheus-enabled = "true"
     }
     annotations = {
@@ -49,7 +49,7 @@ resource "kubernetes_service_v1" "search_api" {
 
   spec {
     selector = {
-      component = "search-api"
+      component = local.component_names.search_api
     }
 
     type = "ClusterIP"
@@ -69,7 +69,7 @@ resource "kubernetes_cron_job_v1" "search_api_index" {
     name      = "search-api-index-job"
     namespace = "default"
     labels = {
-      component = "search-api"
+      component = local.component_names.search_api
       name      = "search-api-index-job"
     }
   }
@@ -81,7 +81,7 @@ resource "kubernetes_cron_job_v1" "search_api_index" {
     job_template {
       metadata {
         labels = {
-          component = "search-api"
+          component = local.component_names.search_api
         }
       }
 
@@ -89,7 +89,7 @@ resource "kubernetes_cron_job_v1" "search_api_index" {
         template {
           metadata {
             labels = {
-              component = "search-api"
+              component = local.component_names.search_api
             }
           }
 
@@ -98,7 +98,7 @@ resource "kubernetes_cron_job_v1" "search_api_index" {
 
             container {
               name  = "search-api-index-job"
-              image = local.component_images["search-api"]
+              image = local.component_images[local.component_names.search_api]
 
               env_from {
                 config_map_ref {

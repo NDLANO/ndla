@@ -3,8 +3,8 @@ resource "kubernetes_config_map" "editorial_frontend_runtime" {
     name      = "editorial-frontend-config-runtime"
     namespace = "default"
     labels = {
-      component = "editorial-frontend"
-      name      = "editorial-frontend"
+      component = local.component_names.editorial_frontend
+      name      = local.component_names.editorial_frontend
     }
   }
 
@@ -17,10 +17,10 @@ module "deployment_editorial_frontend" {
   source = "./deployment"
   count  = local.deployment_count
 
-  name      = "editorial-frontend"
-  component = "editorial-frontend"
-  image     = local.component_images["editorial-frontend"]
-  resources = local.kubernetes_resources["editorial-frontend"]
+  name      = local.component_names.editorial_frontend
+  component = local.component_names.editorial_frontend
+  image     = local.component_images[local.component_names.editorial_frontend]
+  resources = local.kubernetes_resources[local.component_names.editorial_frontend]
 
   ports = [
     {
@@ -57,11 +57,11 @@ module "deployment_editorial_frontend" {
 resource "kubernetes_service_v1" "editorial_frontend" {
   count = local.deployment_service_count
   metadata {
-    name      = "editorial-frontend"
+    name      = local.component_names.editorial_frontend
     namespace = "default"
     labels = {
-      component = "editorial-frontend"
-      name      = "editorial-frontend"
+      component = local.component_names.editorial_frontend
+      name      = local.component_names.editorial_frontend
     }
     annotations = {
       "helm.sh/resource-policy" = "keep"
@@ -70,7 +70,7 @@ resource "kubernetes_service_v1" "editorial_frontend" {
 
   spec {
     selector = {
-      component = "editorial-frontend"
+      component = local.component_names.editorial_frontend
     }
 
     type = "ClusterIP"

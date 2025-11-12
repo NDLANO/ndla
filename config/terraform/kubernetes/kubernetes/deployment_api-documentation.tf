@@ -3,8 +3,8 @@ resource "kubernetes_config_map" "api_documentation_config" {
     name      = "api-documentation-config"
     namespace = "default"
     labels = {
-      component = "api-documentation"
-      name      = "api-documentation"
+      component = local.component_names.api_documentation
+      name      = local.component_names.api_documentation
     }
   }
 
@@ -18,10 +18,10 @@ module "deployment_api_documentation" {
   source = "./deployment"
   count  = local.deployment_count
 
-  name      = "api-documentation"
-  component = "api-documentation"
-  image     = local.component_images["api-documentation"]
-  resources = local.kubernetes_resources["api-documentation"]
+  name      = local.component_names.api_documentation
+  component = local.component_names.api_documentation
+  image     = local.component_images[local.component_names.api_documentation]
+  resources = local.kubernetes_resources[local.component_names.api_documentation]
 
   ports = [
     {
@@ -59,11 +59,11 @@ module "deployment_api_documentation" {
 resource "kubernetes_service_v1" "api_documentation" {
   count = local.deployment_service_count
   metadata {
-    name      = "api-documentation"
+    name      = local.component_names.api_documentation
     namespace = "default"
     labels = {
-      component = "api-documentation"
-      name      = "api-documentation"
+      component = local.component_names.api_documentation
+      name      = local.component_names.api_documentation
     }
     annotations = {
       "helm.sh/resource-policy" = "keep"
@@ -72,7 +72,7 @@ resource "kubernetes_service_v1" "api_documentation" {
 
   spec {
     selector = {
-      component = "api-documentation"
+      component = local.component_names.api_documentation
     }
 
     type = "ClusterIP"

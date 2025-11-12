@@ -3,8 +3,8 @@ resource "kubernetes_config_map" "ndla_frontend_runtime" {
     name      = "ndla-frontend-config-runtime"
     namespace = "default"
     labels = {
-      component = "ndla-frontend"
-      name      = "ndla-frontend"
+      component = local.component_names.ndla_frontend
+      name      = local.component_names.ndla_frontend
     }
   }
 
@@ -17,10 +17,10 @@ module "deployment_ndla_frontend" {
   source = "./deployment"
   count  = local.deployment_count
 
-  name      = "ndla-frontend"
-  component = "ndla-frontend"
-  image     = local.component_images["ndla-frontend"]
-  resources = local.kubernetes_resources["ndla-frontend"]
+  name      = local.component_names.ndla_frontend
+  component = local.component_names.ndla_frontend
+  image     = local.component_images[local.component_names.ndla_frontend]
+  resources = local.kubernetes_resources[local.component_names.ndla_frontend]
 
   ports = [
     {
@@ -43,11 +43,11 @@ module "deployment_ndla_frontend" {
 resource "kubernetes_service_v1" "ndla_frontend" {
   count = local.deployment_service_count
   metadata {
-    name      = "ndla-frontend"
+    name      = local.component_names.ndla_frontend
     namespace = "default"
     labels = {
-      component = "ndla-frontend"
-      name      = "ndla-frontend"
+      component = local.component_names.ndla_frontend
+      name      = local.component_names.ndla_frontend
     }
     annotations = {
       "helm.sh/resource-policy" = "keep"
@@ -56,7 +56,7 @@ resource "kubernetes_service_v1" "ndla_frontend" {
 
   spec {
     selector = {
-      component = "ndla-frontend"
+      component = local.component_names.ndla_frontend
     }
 
     type = "ClusterIP"

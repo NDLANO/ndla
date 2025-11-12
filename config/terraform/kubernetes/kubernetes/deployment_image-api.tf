@@ -3,8 +3,8 @@ resource "kubernetes_config_map" "image_api_runtime" {
     name      = "image-api-config-runtime"
     namespace = "default"
     labels = {
-      component = "image-api"
-      name      = "image-api"
+      component = local.component_names.image_api
+      name      = local.component_names.image_api
     }
   }
 
@@ -17,10 +17,10 @@ module "deployment_image_api" {
   source = "./deployment"
   count  = local.deployment_count
 
-  name      = "image-api"
-  component = "image-api"
-  image     = local.component_images["image-api"]
-  resources = local.kubernetes_resources["image-api"]
+  name      = local.component_names.image_api
+  component = local.component_names.image_api
+  image     = local.component_images[local.component_names.image_api]
+  resources = local.kubernetes_resources[local.component_names.image_api]
 
   env_from_config_maps = [
     "common",
@@ -39,10 +39,10 @@ module "deployment_image_api_raw" {
   source = "./deployment"
   count  = local.deployment_count
 
-  name      = "image-api-raw"
-  component = "image-api"
-  image     = local.component_images["image-api"]
-  resources = local.kubernetes_resources["image-api-raw"]
+  name      = local.component_names.image_api_raw
+  component = local.component_names.image_api
+  image     = local.component_images[local.component_names.image_api]
+  resources = local.kubernetes_resources[local.component_names.image_api_raw]
 
   env_from_config_maps = [
     "common",
@@ -60,11 +60,11 @@ module "deployment_image_api_raw" {
 resource "kubernetes_service_v1" "image_api" {
   count = local.deployment_service_count
   metadata {
-    name      = "image-api"
+    name      = local.component_names.image_api
     namespace = "default"
     labels = {
-      component          = "image-api"
-      name               = "image-api"
+      component          = local.component_names.image_api
+      name               = local.component_names.image_api
       prometheus-enabled = "true"
     }
     annotations = {
@@ -74,7 +74,7 @@ resource "kubernetes_service_v1" "image_api" {
 
   spec {
     selector = {
-      component = "image-api"
+      component = local.component_names.image_api
     }
 
     type = "ClusterIP"
@@ -90,11 +90,11 @@ resource "kubernetes_service_v1" "image_api" {
 resource "kubernetes_service_v1" "image_api_raw" {
   count = local.deployment_service_count
   metadata {
-    name      = "image-api-raw"
+    name      = local.component_names.image_api_raw
     namespace = "default"
     labels = {
-      component          = "image-api"
-      name               = "image-api-raw"
+      component          = local.component_names.image_api
+      name               = local.component_names.image_api_raw
       prometheus-enabled = "true"
     }
     annotations = {
@@ -104,7 +104,7 @@ resource "kubernetes_service_v1" "image_api_raw" {
 
   spec {
     selector = {
-      name = "image-api-raw"
+      name = local.component_names.image_api_raw
     }
 
     type = "ClusterIP"

@@ -2,10 +2,10 @@ module "deployment_article_api" {
   source = "./deployment"
   count  = local.deployment_count
 
-  name      = "article-api"
-  component = "article-api"
-  image     = local.component_images["article-api"]
-  resources = local.kubernetes_resources["article-api"]
+  name      = local.component_names.article_api
+  component = local.component_names.article_api
+  image     = local.component_images[local.component_names.article_api]
+  resources = local.kubernetes_resources[local.component_names.article_api]
 
   env_from_config_maps = [
     "common",
@@ -31,11 +31,11 @@ module "deployment_article_api" {
 resource "kubernetes_service_v1" "article_api" {
   count = local.deployment_service_count
   metadata {
-    name      = "article-api"
+    name      = local.component_names.article_api
     namespace = "default"
     labels = {
-      component          = "article-api"
-      name               = "article-api"
+      component          = local.component_names.article_api
+      name               = local.component_names.article_api
       prometheus-enabled = "true"
     }
     annotations = {
@@ -45,7 +45,7 @@ resource "kubernetes_service_v1" "article_api" {
 
   spec {
     selector = {
-      component = "article-api"
+      component = local.component_names.article_api
     }
 
     type = "ClusterIP"

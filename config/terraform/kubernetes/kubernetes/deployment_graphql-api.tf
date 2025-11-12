@@ -3,8 +3,8 @@ resource "kubernetes_config_map" "graphql_api_config" {
     name      = "graphql-api-config"
     namespace = "default"
     labels = {
-      component = "graphql-api"
-      name      = "graphql-api"
+      component = local.component_names.graphql_api
+      name      = local.component_names.graphql_api
     }
   }
 
@@ -17,10 +17,10 @@ module "deployment_graphql_api" {
   source = "./deployment"
   count  = local.deployment_count
 
-  name      = "graphql-api"
-  component = "graphql-api"
-  image     = local.component_images["graphql-api"]
-  resources = local.kubernetes_resources["graphql-api"]
+  name      = local.component_names.graphql_api
+  component = local.component_names.graphql_api
+  image     = local.component_images[local.component_names.graphql_api]
+  resources = local.kubernetes_resources[local.component_names.graphql_api]
 
   ports = [
     {
@@ -43,11 +43,11 @@ module "deployment_graphql_api" {
 resource "kubernetes_service_v1" "graphql_api" {
   count = local.deployment_service_count
   metadata {
-    name      = "graphql-api"
+    name      = local.component_names.graphql_api
     namespace = "default"
     labels = {
-      component = "graphql-api"
-      name      = "graphql-api"
+      component = local.component_names.graphql_api
+      name      = local.component_names.graphql_api
     }
     annotations = {
       "helm.sh/resource-policy" = "keep"
@@ -56,7 +56,7 @@ resource "kubernetes_service_v1" "graphql_api" {
 
   spec {
     selector = {
-      component = "graphql-api"
+      component = local.component_names.graphql_api
     }
 
     type = "ClusterIP"

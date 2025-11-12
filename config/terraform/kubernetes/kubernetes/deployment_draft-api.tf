@@ -2,10 +2,10 @@ module "deployment_draft_api" {
   source = "./deployment"
   count  = local.deployment_count
 
-  name      = "draft-api"
-  component = "draft-api"
-  image     = local.component_images["draft-api"]
-  resources = local.kubernetes_resources["draft-api"]
+  name      = local.component_names.draft_api
+  component = local.component_names.draft_api
+  image     = local.component_images[local.component_names.draft_api]
+  resources = local.kubernetes_resources[local.component_names.draft_api]
 
   env_from_config_maps = [
     "common",
@@ -30,11 +30,11 @@ module "deployment_draft_api" {
 resource "kubernetes_service_v1" "draft_api" {
   count = local.deployment_service_count
   metadata {
-    name      = "draft-api"
+    name      = local.component_names.draft_api
     namespace = "default"
     labels = {
-      component          = "draft-api"
-      name               = "draft-api"
+      component          = local.component_names.draft_api
+      name               = local.component_names.draft_api
       prometheus-enabled = "true"
     }
     annotations = {
@@ -44,7 +44,7 @@ resource "kubernetes_service_v1" "draft_api" {
 
   spec {
     selector = {
-      component = "draft-api"
+      component = local.component_names.draft_api
     }
 
     type = "ClusterIP"

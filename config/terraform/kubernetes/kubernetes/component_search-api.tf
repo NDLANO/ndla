@@ -2,7 +2,7 @@ module "search-api-multi-elasticsearch" {
   count                   = var.elasticsearch ? 1 : 0
   source                  = "./elasticsearch-multi"
   env_name                = var.env_name
-  component_name          = "search-api"
+  component_name          = local.component_names.search_api
   elasticsearch_namespace = kubernetes_namespace.elasticsearch-ns.metadata.0.name
   storage_size            = "8Gi"
   # Scale up to 10 during exam periods

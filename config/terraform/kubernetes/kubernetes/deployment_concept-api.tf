@@ -2,10 +2,10 @@ module "deployment_concept_api" {
   source = "./deployment"
   count  = local.deployment_count
 
-  name      = "concept-api"
-  component = "concept-api"
-  image     = local.component_images["concept-api"]
-  resources = local.kubernetes_resources["concept-api"]
+  name      = local.component_names.concept_api
+  component = local.component_names.concept_api
+  image     = local.component_images[local.component_names.concept_api]
+  resources = local.kubernetes_resources[local.component_names.concept_api]
 
   env_from_config_maps = [
     "common",
@@ -21,11 +21,11 @@ module "deployment_concept_api" {
 resource "kubernetes_service_v1" "concept_api" {
   count = local.deployment_service_count
   metadata {
-    name      = "concept-api"
+    name      = local.component_names.concept_api
     namespace = "default"
     labels = {
-      component          = "concept-api"
-      name               = "concept-api"
+      component          = local.component_names.concept_api
+      name               = local.component_names.concept_api
       prometheus-enabled = "true"
     }
     annotations = {
@@ -35,7 +35,7 @@ resource "kubernetes_service_v1" "concept_api" {
 
   spec {
     selector = {
-      component = "concept-api"
+      component = local.component_names.concept_api
     }
 
     type = "ClusterIP"

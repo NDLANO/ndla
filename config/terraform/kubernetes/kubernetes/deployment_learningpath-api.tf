@@ -2,10 +2,10 @@ module "deployment_learningpath_api" {
   source = "./deployment"
   count  = local.deployment_count
 
-  name      = "learningpath-api"
-  component = "learningpath-api"
-  image     = local.component_images["learningpath-api"]
-  resources = local.kubernetes_resources["learningpath-api"]
+  name      = local.component_names.learningpath_api
+  component = local.component_names.learningpath_api
+  image     = local.component_images[local.component_names.learningpath_api]
+  resources = local.kubernetes_resources[local.component_names.learningpath_api]
 
   env_from_config_maps = [
     "common",
@@ -22,11 +22,11 @@ module "deployment_learningpath_api" {
 resource "kubernetes_service_v1" "learningpath_api" {
   count = local.deployment_service_count
   metadata {
-    name      = "learningpath-api"
+    name      = local.component_names.learningpath_api
     namespace = "default"
     labels = {
-      component          = "learningpath-api"
-      name               = "learningpath-api"
+      component          = local.component_names.learningpath_api
+      name               = local.component_names.learningpath_api
       prometheus-enabled = "true"
     }
     annotations = {
@@ -36,7 +36,7 @@ resource "kubernetes_service_v1" "learningpath_api" {
 
   spec {
     selector = {
-      component = "learningpath-api"
+      component = local.component_names.learningpath_api
     }
 
     type = "ClusterIP"

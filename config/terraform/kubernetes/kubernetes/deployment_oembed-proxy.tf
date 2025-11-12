@@ -2,10 +2,10 @@ module "deployment_oembed_proxy" {
   source = "./deployment"
   count  = local.deployment_count
 
-  name      = "oembed-proxy"
-  component = "oembed-proxy"
-  image     = local.component_images["oembed-proxy"]
-  resources = local.kubernetes_resources["oembed-proxy"]
+  name      = local.component_names.oembed_proxy
+  component = local.component_names.oembed_proxy
+  image     = local.component_images[local.component_names.oembed_proxy]
+  resources = local.kubernetes_resources[local.component_names.oembed_proxy]
 
   env_from_config_maps = [
     "common",
@@ -15,11 +15,11 @@ module "deployment_oembed_proxy" {
 resource "kubernetes_service_v1" "oembed_proxy" {
   count = local.deployment_service_count
   metadata {
-    name      = "oembed-proxy"
+    name      = local.component_names.oembed_proxy
     namespace = "default"
     labels = {
-      component          = "oembed-proxy"
-      name               = "oembed-proxy"
+      component          = local.component_names.oembed_proxy
+      name               = local.component_names.oembed_proxy
       prometheus-enabled = "true"
     }
     annotations = {
@@ -29,7 +29,7 @@ resource "kubernetes_service_v1" "oembed_proxy" {
 
   spec {
     selector = {
-      component = "oembed-proxy"
+      component = local.component_names.oembed_proxy
     }
 
     type = "ClusterIP"

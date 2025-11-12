@@ -2,10 +2,10 @@ module "deployment_myndla_api" {
   source = "./deployment"
   count  = local.deployment_count
 
-  name      = "myndla-api"
-  component = "myndla-api"
-  image     = local.component_images["myndla-api"]
-  resources = local.kubernetes_resources["myndla-api"]
+  name      = local.component_names.myndla_api
+  component = local.component_names.myndla_api
+  image     = local.component_images[local.component_names.myndla_api]
+  resources = local.kubernetes_resources[local.component_names.myndla_api]
 
   env_from_config_maps = [
     "common",
@@ -20,11 +20,11 @@ module "deployment_myndla_api" {
 resource "kubernetes_service_v1" "myndla_api" {
   count = local.deployment_service_count
   metadata {
-    name      = "myndla-api"
+    name      = local.component_names.myndla_api
     namespace = "default"
     labels = {
-      component          = "myndla-api"
-      name               = "myndla-api"
+      component          = local.component_names.myndla_api
+      name               = local.component_names.myndla_api
       prometheus-enabled = "true"
     }
     annotations = {
@@ -34,7 +34,7 @@ resource "kubernetes_service_v1" "myndla_api" {
 
   spec {
     selector = {
-      component = "myndla-api"
+      component = local.component_names.myndla_api
     }
 
     type = "ClusterIP"

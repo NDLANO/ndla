@@ -3,7 +3,7 @@ module "draft-api-multi-elasticsearch" {
   source = "./elasticsearch-multi"
 
   env_name                = var.env_name
-  component_name          = "draft-api"
+  component_name          = local.component_names.draft_api
   elasticsearch_namespace = kubernetes_namespace.elasticsearch-ns.metadata.0.name
 
   eck_status = var.crd_applied

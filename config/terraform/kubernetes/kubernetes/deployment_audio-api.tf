@@ -2,10 +2,10 @@ module "deployment_audio_api" {
   source = "./deployment"
   count  = local.deployment_count
 
-  name      = "audio-api"
-  component = "audio-api"
-  image     = local.component_images["audio-api"]
-  resources = local.kubernetes_resources["audio-api"]
+  name      = local.component_names.audio_api
+  component = local.component_names.audio_api
+  image     = local.component_images[local.component_names.audio_api]
+  resources = local.kubernetes_resources[local.component_names.audio_api]
 
   env_from_config_maps = [
     "common",
@@ -22,11 +22,11 @@ module "deployment_audio_api" {
 resource "kubernetes_service_v1" "audio_api" {
   count = local.deployment_service_count
   metadata {
-    name      = "audio-api"
+    name      = local.component_names.audio_api
     namespace = "default"
     labels = {
-      component          = "audio-api"
-      name               = "audio-api"
+      component          = local.component_names.audio_api
+      name               = local.component_names.audio_api
       prometheus-enabled = "true"
     }
     annotations = {
@@ -36,7 +36,7 @@ resource "kubernetes_service_v1" "audio_api" {
 
   spec {
     selector = {
-      component = "audio-api"
+      component = local.component_names.audio_api
     }
 
     type = "ClusterIP"

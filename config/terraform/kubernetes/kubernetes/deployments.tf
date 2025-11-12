@@ -158,4 +158,23 @@ locals {
     for name, values in local.kubernetes_resource_defaults :
     name => var.env_name == "local" ? { limits = null, requests = null } : values
   }
+
+  component_names = {
+    api_documentation  = "api-documentation"
+    article_api        = "article-api"
+    audio_api          = "audio-api"
+    concept_api        = "concept-api"
+    draft_api          = "draft-api"
+    editorial_frontend = "editorial-frontend"
+    frontpage_api      = "frontpage-api"
+    graphql_api        = "graphql-api"
+    image_api          = "image-api"
+    image_api_raw      = "image-api-raw"
+    learningpath_api   = "learningpath-api"
+    myndla_api         = "myndla-api"
+    ndla_frontend      = "ndla-frontend"
+    oembed_proxy       = "oembed-proxy"
+    search_api         = "search-api"
+    taxonomy_api       = "taxonomy-api"
+  }
 }

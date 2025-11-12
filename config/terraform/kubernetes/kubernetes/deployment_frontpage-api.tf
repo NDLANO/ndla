@@ -2,10 +2,10 @@ module "deployment_frontpage_api" {
   source = "./deployment"
   count  = local.deployment_count
 
-  name      = "frontpage-api"
-  component = "frontpage-api"
-  image     = local.component_images["frontpage-api"]
-  resources = local.kubernetes_resources["frontpage-api"]
+  name      = local.component_names.frontpage_api
+  component = local.component_names.frontpage_api
+  image     = local.component_images[local.component_names.frontpage_api]
+  resources = local.kubernetes_resources[local.component_names.frontpage_api]
 
   env_from_config_maps = [
     "common",
@@ -20,11 +20,11 @@ module "deployment_frontpage_api" {
 resource "kubernetes_service_v1" "frontpage_api" {
   count = local.deployment_service_count
   metadata {
-    name      = "frontpage-api"
+    name      = local.component_names.frontpage_api
     namespace = "default"
     labels = {
-      component          = "frontpage-api"
-      name               = "frontpage-api"
+      component          = local.component_names.frontpage_api
+      name               = local.component_names.frontpage_api
       prometheus-enabled = "true"
     }
     annotations = {
@@ -34,7 +34,7 @@ resource "kubernetes_service_v1" "frontpage_api" {
 
   spec {
     selector = {
-      component = "frontpage-api"
+      component = local.component_names.frontpage_api
     }
 
     type = "ClusterIP"
