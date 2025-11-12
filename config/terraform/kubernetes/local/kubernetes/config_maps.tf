@@ -3,10 +3,9 @@
 
 locals {
   s3_aws_credentials_object = {
-    AWS_ACCESS_KEY_ID           = data.external.aws_credentials.result.AccessKeyId
-    AWS_SECRET_ACCESS_KEY       = data.external.aws_credentials.result.SecretAccessKey
-    IMAGE_FILE_S3_BUCKET_REGION = "eu-central-1"
-    AWS_REGION                  = "eu-central-1"
+    AWS_ACCESS_KEY_ID     = data.external.aws_credentials.result.AccessKeyId
+    AWS_SECRET_ACCESS_KEY = data.external.aws_credentials.result.SecretAccessKey
+    AWS_REGION            = "eu-central-1"
   }
 }
 
@@ -26,6 +25,8 @@ resource "kubernetes_config_map" "audio-api-config-map" {
   data = merge({
     TRANSCRIBE_FILE_S3_BUCKET        = local.environment.transcription-s3-bucket-name
     TRANSCRIBE_FILE_S3_BUCKET_REGION = local.environment.transcription-s3-bucket-region
+    AUDIO_FILE_S3_BUCKET             = local.environment.audio-api-s3-bucket-name
+    AUDIO_FILE_S3_BUCKET_REGION      = local.environment.audio-api-s3-bucket-region
   }, local.s3_aws_credentials_object)
 }
 
@@ -92,7 +93,9 @@ resource "kubernetes_config_map" "image-api-config-map" {
     name = "image-api-config"
   }
 
-  data = local.s3_aws_credentials_object
+  data = merge({
+    IMAGE_FILE_S3_BUCKET_REGION = "eu-central-1"
+  }, local.s3_aws_credentials_object)
 }
 
 resource "kubernetes_config_map" "coredns-custom" {

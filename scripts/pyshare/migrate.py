@@ -9,6 +9,7 @@ from .migrating.s3 import MigrateS3Command
 from .migrating.dns import MigrateDNS
 from .migrating.nodes import ReplaceK8sNodes
 from .migrating.deployments import MigrateDeployments
+from .migrating.component_images import ExportComponentImages
 from .migrating.reused_topics import ReusedTopicArticles
 from .migrating.images import MigrateImages
 from .migrating.audios import MigrateAudios
@@ -23,6 +24,7 @@ from .migrating.users import MigrateUsers
 from .migrating.app_metadata import MigrateAppMetadata
 from .migrating.glossimport import GlossImport
 from .migrating.concept_convert import ConceptConvert
+from .migrating.helm_keep_services import KeepHelmServices
 from typing import Type
 
 
@@ -35,6 +37,7 @@ class Migrate(Command):
         "dns": MigrateDNS,
         "nodes": ReplaceK8sNodes,
         "deployments": MigrateDeployments,
+        "component-images": ExportComponentImages,
         "reused-topics": ReusedTopicArticles,
         "images": MigrateImages,
         "audios": MigrateAudios,
@@ -49,6 +52,7 @@ class Migrate(Command):
         "app_metadata": MigrateAppMetadata,
         "gloss": GlossImport,
         "concept-convert": ConceptConvert,
+        "helm-keep-services": KeepHelmServices,
     }
 
     def start(self) -> None:

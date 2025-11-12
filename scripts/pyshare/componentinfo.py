@@ -118,6 +118,12 @@ class ComponentInfo(object):
     def component_name(self) -> str:
         return self._component
 
+    @property
+    def namespace(self) -> str:
+        if self.repoless_component:
+            return self.repoless_component.namespace
+        return "default"
+
     def is_local_env(self) -> bool:
         return (
             self._environment == settings.local_environment
@@ -160,8 +166,9 @@ class ComponentInfo(object):
         return self.__get_latest_ecr_tag()
 
     def __get_latest_ecr_tag(self) -> str:
-        ecr = ECR()
-        images = ecr.get_images("ndla/{}".format(self.component_name))
+        with ECR() as ecr:
+            images = ecr.get_images("ndla/{}".format(self.component_name))
+
         images.sort(key=lambda x: x["imagePushedAt"], reverse=True)
         image = images[0]  # first element should be latest after it was sorted
         tag = image.get("imageTags", ["?"])[0]

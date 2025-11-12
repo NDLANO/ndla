@@ -1,76 +1,45 @@
 #!/usr/bin/env python
 # coding:utf-8
 import argparse
-import os
-from typing import Optional, List, Dict, TypedDict
-
-import subprocess
-import requests
-import tabulate
 import json
+import subprocess
 import time
-import docker
-from .Kong.GenerateConfig import GenerateConfig
-from time import struct_time
-
-from .command import Command
 from base64 import b64decode
-from .ndla_boto3 import AWSClient
-from .ecr import ECR
+from datetime import datetime
+from time import struct_time
+from typing import Any, Optional, TypedDict, cast
+
+import docker
+import requests
+
 from . import ndla_settings as settings
+from .command import Command
 from .componentinfo import ComponentInfo
-from .helm import Helm, get_branch_of_component
+from .ecr import ECR
+from .docker_tags import COMMIT_TAG_PATTERN, extract_branch_from_tags
+from .helm import get_branch_of_component
+from .kubectl import Kubectl
+from .ndla_boto3 import AWSClient
 from .ndla_utils import (
-    get_all_local_components,
-    milestone_message,
-    warning_message,
-    fail_with_message,
-    get_component_in_current_dir,
-    run_local,
     cd,
-    info_message,
     confirm,
     environment_is_correctly_set_up,
-    error_message,
-    get_selection,
     env_folders,
+    error_message,
+    fail_with_message,
+    get_all_local_components,
+    get_component_in_current_dir,
+    info_message,
+    milestone_message,
+    run_local,
+    warning_message,
 )
 
-
-def get_helm_chart_version(
-    env: str, component_name: str, version_str: str | None
-) -> str:
-    versions = []
-    helm_releases = Helm(env, verbose=False).list_releases(component_name)
-    if version_str == "SNAPSHOT":
-        return helm_releases[0]["chart_version"]
-    for version_ent in helm_releases:
-        if version_str in [version_ent["chart_version"], version_ent["app_version"]]:
-            versions.append(version_ent)
-
-    if not versions:
-        fail_with_message(
-            f"Could not find any charts with version {version_str} for component {component_name}"
-        )
-
-    if len(versions) > 1:
-        headers = ["#"] + ["CHART VERSION", "APP VERSION", "DESCRIPTION"]
-        rows = [
-            [num] + [v["chart_version"], v["app_version"], v["description"]]
-            for num, v in enumerate(versions)
-        ]
-        print(tabulate.tabulate(rows, headers, tablefmt="plain"))
-        selection = get_selection(
-            "Found several matching versions. Please select which one",
-            0,
-            len(versions) - 1,
-        )
-        return versions[selection]["chart_version"]
-
-    return versions[0]["chart_version"]
+SLACK_ENDPOINT = "https://slack.com/api/chat.postMessage"
 
 
 def preload_k3d_image(component_info: ComponentInfo) -> None:
+    """Preload the desired image into the k3d cluster to speed up deployment."""
     k3d_cluster_name = component_info.environment.removeprefix("k3d-")
     image_name = f"ndla/{component_info.component_name}:{component_info.tag}"
     info_message(
@@ -90,10 +59,15 @@ def preload_k3d_image(component_info: ComponentInfo) -> None:
 
 
 def _validate_branch(component_info: ComponentInfo) -> None:
+    """Warn the user when deploying a non-master branch to remote environments."""
     if component_info.is_local_env():
         return
 
-    branch = get_branch_of_component(component_info.component_name, component_info.tag)
+    branch = _release_branch_from_ecr(component_info)
+    if not branch:
+        branch = get_branch_of_component(
+            component_info.component_name, component_info.tag
+        )
     if branch != "master":
         warning_message(
             f"WARNING This release is not from master, but released from another branch ({branch})."
@@ -102,83 +76,110 @@ def _validate_branch(component_info: ComponentInfo) -> None:
             fail_with_message("Canceled by user...")
 
 
-def _deploy_to_server(
-    component_info: ComponentInfo, timeout: str, values: dict[str, str]
-) -> None:
-    if not environment_is_correctly_set_up():
-        error_message("Environment is not correctly set up. Cant deploy")
-        return
+def _release_branch_from_ecr(component_info: ComponentInfo) -> str | None:
+    """Fetch the release branch encoded in the Docker image tags, if available."""
+    release_tag = component_info.tag
+    if not release_tag:
+        return None
 
-    if component_info.component_name in settings.blacklisted_deployments.get(
-        component_info.environment, []
-    ):
-        error_message(
-            "The following components are blacklisted in environment: '{}': [{}]".format(
-                component_info.environment,
-                ", ".join(
-                    settings.blacklisted_deployments.get(component_info.environment, [])
-                ),
-            )
+    with ECR() as ecr:
+        image = ecr.get_image_by_tag(
+            f"ndla/{component_info.component_name}", release_tag
         )
-        return
 
-    _validate_branch(component_info)
+    if not image:
+        return None
 
-    chart_version = get_helm_chart_version(
-        component_info.environment, component_info.component_name, component_info.tag
+    tags = cast(list[str], image.get("imageTags", []))
+    commit_tag = release_tag if COMMIT_TAG_PATTERN.fullmatch(release_tag) else None
+    branch = extract_branch_from_tags(tags, commit_tag)
+    if branch:
+        return branch
+
+    for tag in tags:
+        if tag in (release_tag, settings.latest_tag):
+            continue
+        return tag
+
+    return None
+
+
+def _extract_container_image(
+    deployment: dict[str, Any], component_info: ComponentInfo
+) -> tuple[str, str]:
+    """Return the container name and image currently used by the deployment."""
+    containers = (
+        deployment.get("spec", {})
+        .get("template", {})
+        .get("spec", {})
+        .get("containers", [])
     )
 
-    helm = Helm(component_info.environment, verbose=False)
-
-    helm_releases = helm.get_release(component_info.component_name)
-    is_deployed = len(helm_releases) > 0
-
-    if component_info.is_k3d_env():
-        if component_info.is_ndla_component():
-            if component_info.is_snapshot_tag():
-                _build_snapshot_component(component_info)
-            else:
-                _fetch_and_load_component(component_info)
-        preload_k3d_image(component_info)
-        values["image.repository"] = "ndla/{}".format(component_info.component_name)
-        values["image.tag"] = component_info.tag
-        values["resources"] = "null"
-        values["replicaCount"] = "1"
-    print("Deploying chart version: {}".format(chart_version))
-
-    if is_deployed:
-        helm.upgrade(
-            component_info,
-            version=chart_version,
-            releases=helm_releases,
-            timeout=timeout,
-            values=values,
+    if not containers:
+        fail_with_message(
+            f"No containers found in deployment {component_info.component_name}."
         )
+
+    container = next(
+        (
+            c
+            for c in containers
+            if c.get("name") == component_info.component_name and isinstance(c, dict)
+        ),
+        containers[0],
+    )
+    if not isinstance(container, dict):
+        fail_with_message(
+            f"Unexpected container definition for {component_info.component_name}."
+        )
+
+    container_name = container.get("name", component_info.component_name)
+    image = container.get("image")
+
+    if not image:
+        fail_with_message(
+            f"Could not determine current image for deployment {component_info.component_name}."
+        )
+
+    return str(container_name), str(image)
+
+
+def _build_target_image(current_image: str, tag: str) -> str:
+    """Replace tag or digest in the current image reference with a new tag."""
+    if "@" in current_image:
+        base = current_image.split("@", 1)[0]
+    elif ":" in current_image:
+        base = current_image.rsplit(":", 1)[0]
     else:
-        helm.install(
-            component_info, version=chart_version, timeout=timeout, values=values
-        )
+        base = current_image
+    return f"{base}:{tag}"
 
-    if component_info.is_production_env():
-        send_ndla_slack_message(component_info)
+
+def _component_tag_key(component_name: str) -> str:
+    """Derive the environment variable name that stores the component tag."""
+    return f"{component_name.upper().replace('-', '_')}_TAG"
 
 
 def _build_snapshot_component(component_info: ComponentInfo) -> dict[str, str]:
+    """Build a snapshot artifact and return the environment variable mapping."""
     with cd(component_info.build_directory):
         subprocess.call(component_info.build_command())
 
-    tag_key = "%s_TAG" % component_info.component_name.upper().replace("-", "_")
+    tag_key = _component_tag_key(component_info.component_name)
     return {tag_key: component_info.tag}
 
 
 def _pull_docker_image(image_name: str, tag: str) -> None:
+    """Pull a docker image from ECR and re-tag it for local use."""
     cli = docker.from_env(version="auto")
-    image = "ndla/{}:{}".format(image_name, tag)
-    repo_url = "{account_id}.dkr.ecr.eu-central-1.amazonaws.com/{image}".format(
-        account_id=settings.aws_accounts["prod"], image=image
+    image = f"ndla/{image_name}:{tag}"
+    repo_url = (
+        f"{settings.aws_accounts['prod']}.dkr.ecr.eu-central-1.amazonaws.com/{image}"
     )
 
-    auth_token = ECR().get_login_token()
+    with ECR() as ecr:
+        auth_token = ecr.get_login_token()
+
     username, password = (
         b64decode(auth_token["authorizationToken"]).decode("utf-8").split(":")
     )
@@ -188,17 +189,18 @@ def _pull_docker_image(image_name: str, tag: str) -> None:
         "registry": auth_token["proxyEndpoint"],
     }
 
-    info_message("Pulling docker image '{}'".format(repo_url))
+    info_message(f"Pulling docker image '{repo_url}'")
     info_message("This might take some time...")
     pulled_image = cli.images.pull(repo_url, auth_config=auth_config)
 
     pulled_image.tag(image)
 
     if pulled_image:
-        milestone_message("Docker image '{}' pulled successfully...".format(repo_url))
+        milestone_message(f"Docker image '{repo_url}' pulled successfully...")
 
 
 def _fetch_and_load_component(component_info: ComponentInfo) -> dict[str, str]:
+    """Fetch the correct docker image for a component and expose the tag."""
     if component_info.is_latest_tag():
         version = component_info.get_latest_release_key()
     else:
@@ -206,11 +208,12 @@ def _fetch_and_load_component(component_info: ComponentInfo) -> dict[str, str]:
 
     _pull_docker_image(component_info.component_name, version)
 
-    tag_key = "%s_TAG" % component_info.component_name.upper().replace("-", "_")
+    tag_key = _component_tag_key(component_info.component_name)
     return {tag_key: version}
 
 
 def _fetch_and_load_all_components() -> dict[str, str]:
+    """Load docker images for all default components."""
     component_tags = {}
     all_components = [
         component_name
@@ -230,15 +233,12 @@ def _fetch_and_load_all_components() -> dict[str, str]:
 
 
 def _deploy_to_local(component_info: ComponentInfo) -> None:
+    """Deploy a component to the local docker-compose environment."""
     if component_info.is_full_deployment():
         env_vars = _fetch_and_load_all_components()
-        run_local(
-            "docker compose -f {} stop".format(component_info.all_compose_file),
-            env_vars,
-        )
+        run_local(f"docker compose -f {component_info.all_compose_file} stop", env_vars)
         if run_local(
-            "docker compose -f {} up -d".format(component_info.all_compose_file),
-            env_vars,
+            f"docker compose -f {component_info.all_compose_file} up -d", env_vars
         ):
             milestone_message("Successfully deployed all components")
         return
@@ -250,36 +250,20 @@ def _deploy_to_local(component_info: ComponentInfo) -> None:
             env_vars = _fetch_and_load_component(component_info)
     else:
         env_vars = {}
-    if component_info.component_name == "api-gateway" and not os.path.isfile(
-        settings.kong_local_config_file
-    ):
-        args = type(
-            "Args",
-            (),
-            {
-                "env": component_info.environment,
-                "auto_apply_local": False,
-                "update_uuid_for_service": "",
-                "apply_local": False,
-            },
-        )
-        generator = GenerateConfig(args)  # type: ignore
-        generator.start()
+
     run_local(
-        "docker compose -f {} stop {}".format(
-            component_info.all_compose_file, component_info.component_name
-        ),
+        f"docker compose -f {component_info.all_compose_file} "
+        f"stop {component_info.component_name}",
         env_vars,
     )
     up_return_code = run_local(
-        "docker compose -f {} up -d --no-deps {}".format(
-            component_info.all_compose_file, component_info.component_name
-        ),
+        f"docker compose -f {component_info.all_compose_file} up -d --no-deps "
+        f"{component_info.component_name}",
         env_vars,
     )
 
     if up_return_code == 0:
-        milestone_message("Successfully deployed {}".format(component_info))
+        milestone_message(f"Successfully deployed {component_info}")
 
 
 AttachmentDict = TypedDict(
@@ -295,6 +279,8 @@ AttachmentDict = TypedDict(
 
 
 def send_ndla_slack_message(component_info: ComponentInfo) -> None:
+    """Notify NDLA's Slack channel about a successful production deployment."""
+
     def create_attachment(
         clr: str, timestamp: struct_time, title: str, text: str, link: str
     ) -> AttachmentDict:
@@ -319,11 +305,9 @@ def send_ndla_slack_message(component_info: ComponentInfo) -> None:
         else component_info.component_name
     )
     github_url = f"https://github.com/NDLANO/{repo}/tree/{tag}"
-    description = "Ny versjon av {release} med commit {commit} er lagt ut i {env} av {username}\n".format(
-        release=component_info.component_name,
-        commit=tag,
-        env=component_info.environment,
-        username=aws_username,
+    description = (
+        f"Ny versjon av {component_info.component_name} med commit {tag} er lagt ut "
+        f"i {component_info.environment} av {aws_username}\n"
     )
     color = "#66e066"
     attachment = create_attachment(
@@ -339,116 +323,211 @@ def send_ndla_slack_message(component_info: ComponentInfo) -> None:
     }
 
     # Send message
-    resp = requests.post("https://slack.com/api/chat.postMessage", data=payload)
+    resp = requests.post(SLACK_ENDPOINT, data=payload)
     if resp.status_code != 200:
         raise Exception(
-            "Failed to publish results to slack: response ({}) body was '{}'".format(
-                resp.status_code, resp.text
-            )
+            f"Failed to publish results to slack: response ({resp.status_code}) "
+            f"body was '{resp.text}'"
         )
 
 
-def deploy(
-    component_info: ComponentInfo,
-    timeout: str = "5m0s",
-    values: dict[str, str] | None = None,
-) -> None:
-    if values is None:
-        values = {}
-
-    component_info.verify_for_deployment()
-    milestone_message(
-        "Deploying {}:{} to {}".format(
-            component_info.component_name,
-            component_info.tag,
-            component_info.environment,
-        )
-    )
-
-    if component_info.is_docker_env():
-        _deploy_to_local(component_info)
-    else:
-        _deploy_to_server(component_info, timeout, values)
+def deploy(component_info: ComponentInfo, timeout: str = "5m0s") -> None:
+    """Deploy a component using the default command wiring."""
+    deploy_command = Deploy(argparse.Namespace())
+    deploy_command.kubectl = Kubectl(component_info.environment)
+    deploy_command.deploy_component(component_info, timeout=timeout)
 
 
-def get_extra_env_values(extra_env: Optional[List[str]]) -> Dict[str, str]:
-    if not extra_env:
-        return {}
-
-    d: Dict[str, str] = {}
-    for idx, key_and_value in enumerate(extra_env):
-        split = key_and_value.split("=")
-        if len(split) != 2:
-            warning_message(
-                f"'{key_and_value}' format is incorrect, it should be '--extra-env KEY=VALUE'"
-            )
-            continue
-        key, value = split
-        d[f"extraEnvs[{idx}].name"] = key
-        d[f"extraEnvs[{idx}].value"] = value
-
-    return d
-
-
-def get_values(sets: Optional[List[str]]) -> Dict[str, str]:
-    if not sets:
-        return {}
-
-    d: Dict[str, str] = {}
-    for key_and_value in sets:
-        split = key_and_value.split("=")
-        if len(split) != 2:
-            warning_message(
-                f"'{key_and_value}' format is incorrect, it should be '--set KEY=VALUE'"
-            )
-            continue
-        key, value = split
-        d[key] = value
-    return d
-
-
-def get_timeout(timeout: Optional[str], migration: Optional[bool]) -> str:
+def get_timeout(timeout: Optional[str], migration: bool | None = None) -> str:
+    """Return a timeout value based on manual overrides and migration hints."""
     if timeout:
         return timeout
     if migration:
-        return "60m0s"
+        return "30m0s"
     return "5m0s"
 
 
 class Deploy(Command):
+    kubectl: Kubectl | None = None
+
+    def _require_kubectl(self) -> Kubectl:
+        """Ensure kubectl has been initialised before it is used."""
+        if self.kubectl is None:
+            raise RuntimeError("Kubectl client is not initialized")
+        return self.kubectl
+
+    def deploy_component(
+        self, component_info: ComponentInfo, timeout: str = "5m0s"
+    ) -> None:
+        """Deploy a specific component to its environment."""
+        component_info.verify_for_deployment()
+        milestone_message(
+            f"Deploying {component_info.component_name}:{component_info.tag} "
+            f"to {component_info.environment}"
+        )
+
+        if component_info.is_docker_env():
+            _deploy_to_local(component_info)
+        else:
+            self._deploy_to_server(component_info, timeout)
+
+    def _deploy_to_server(
+        self,
+        component_info: ComponentInfo,
+        timeout: str,
+    ) -> None:
+        """Handle deployment to remote (non-local) Kubernetes clusters."""
+        if not environment_is_correctly_set_up():
+            error_message("Environment is not correctly set up. Cant deploy")
+            return
+
+        blacklisted_components = settings.blacklisted_deployments.get(
+            component_info.environment, []
+        )
+        if component_info.component_name in blacklisted_components:
+            error_message(
+                f"The following components are blacklisted in environment "
+                f"'{component_info.environment}': "
+                f"[{', '.join(blacklisted_components)}]"
+            )
+            return
+
+        _validate_branch(component_info)
+
+        if component_info.is_k3d_env():
+            if component_info.is_ndla_component():
+                if component_info.is_snapshot_tag():
+                    _build_snapshot_component(component_info)
+                else:
+                    _fetch_and_load_component(component_info)
+            preload_k3d_image(component_info)
+
+        new_image = self._update_deployment_image(component_info, timeout)
+        milestone_message(
+            f"Deployment '{component_info.component_name}' is running image '{new_image}'."
+        )
+
+        if component_info.is_production_env():
+            send_ndla_slack_message(component_info)
+
+    def _update_deployment_image(
+        self, component_info: ComponentInfo, timeout: str
+    ) -> str:
+        """Patch the deployment to point to a new image and wait for rollout."""
+        namespace = component_info.namespace
+        deployment = self._get_deployment(component_info, namespace)
+        container_name, current_image = _extract_container_image(
+            deployment, component_info
+        )
+        desired_image = _build_target_image(current_image, component_info.tag)
+
+        if current_image == desired_image:
+            info_message(
+                f"Deployment '{component_info.component_name}' already uses image '{desired_image}'."
+            )
+            return current_image
+        info_message(
+            f"Updating deployment '{component_info.component_name}' in namespace "
+            f"'{namespace}' from '{current_image}' to '{desired_image}'."
+        )
+        kubectl = self._require_kubectl()
+        try:
+            kubectl.set_deployment_image(
+                component_info.component_name,
+                container_name,
+                desired_image,
+                namespace=namespace,
+            )
+        except subprocess.CalledProcessError as exc:
+            kubectl.fail_from_kubectl(exc)
+
+        self._annotate_change_cause(component_info, namespace, desired_image)
+        self._wait_for_rollout(component_info, namespace, timeout)
+
+        return desired_image
+
+    def _get_deployment(
+        self, component_info: ComponentInfo, namespace: str
+    ) -> dict[str, Any]:
+        """Retrieve the deployment definition for the given component."""
+        kubectl = self._require_kubectl()
+        try:
+            deployment = kubectl.get_deployment(
+                component_info.component_name, namespace=namespace
+            )
+            return deployment
+        except subprocess.CalledProcessError as exc:
+            kubectl.fail_from_kubectl(exc)
+        except RuntimeError as exc:
+            fail_with_message(str(exc))
+        except json.JSONDecodeError as exc:
+            fail_with_message(
+                f"Failed to parse deployment information for "
+                f"{component_info.component_name}: {exc}"
+            )
+        raise RuntimeError("Unreachable code reached in _get_deployment")
+
+    def _annotate_change_cause(
+        self, component_info: ComponentInfo, namespace: str, image: str
+    ) -> None:
+        """Add a change-cause annotation with deployment metadata."""
+        timestamp = datetime.utcnow().replace(microsecond=0).isoformat() + "Z"
+        change_cause = (
+            f"Deployed {image} to {component_info.environment} at {timestamp}"
+        )
+        kubectl = self._require_kubectl()
+        try:
+            kubectl.annotate_deployment(
+                component_info.component_name,
+                {"kubernetes.io/change-cause": change_cause},
+                namespace=namespace,
+                overwrite=True,
+            )
+        except subprocess.CalledProcessError as exc:
+            kubectl.fail_from_kubectl(exc)
+
+    def _wait_for_rollout(
+        self, component_info: ComponentInfo, namespace: str, timeout: str
+    ) -> None:
+        """Wait for the Kubernetes rollout to finish."""
+        info_message(
+            f"Waiting for rollout of deployment '{component_info.component_name}' (timeout {timeout})."
+        )
+        kubectl = self._require_kubectl()
+        try:
+            kubectl.wait_for_deployment_rollout(
+                component_info.component_name,
+                timeout,
+                namespace=namespace,
+            )
+        except subprocess.CalledProcessError as exc:
+            kubectl.fail_from_kubectl(exc)
+
     def start(self) -> None:
+        """Entry point when the command is invoked from the CLI."""
         self.args.component = (
             get_component_in_current_dir()
             if self.args.component is None
             else self.args.component
         )
 
-        extra_env_values = get_extra_env_values(self.args.extra_env)
-        migration_values = (
-            {"disableLivenessProbe": "true"} if self.args.migration else {}
-        )
-        set_values = get_values(self.args.set)
-
-        timeout = get_timeout(self.args.timeout, self.args.migration)
-
+        timeout = get_timeout(self.args.timeout)
         component = ComponentInfo(
             self.args.environment, self.args.component, self.args.tag
         )
-        values = {**extra_env_values, **migration_values, **set_values}
-        deploy(component, timeout=timeout, values=values)
-
-        if self.args.migration:
-            milestone_message("Redeploying without migration variables...")
-            deploy(component, timeout=timeout, values=extra_env_values)
+        self.kubectl = Kubectl(component.environment)
+        self.deploy_component(component, timeout=timeout)
 
     @staticmethod
     def add_args(parser: argparse.ArgumentParser) -> None:
+        """Register CLI arguments for the deploy command."""
         parser.description = "Deploy a component to specified environment"
-        parser.epilog = """Example:
-        $ {prog} <environment> <component> <tag> # Deploys component with specified tag to specified environment.
-        $ {prog} <environment> <component> # Deploys the latest revision from master of the component to specified environment.
-        $ {prog} <environment> # Deploys the latest revision from master of the component in current directory to specified environment.
-        """.format(prog=parser.prog)
+        parser.epilog = (
+            "Example:\n"
+            f"        $ {parser.prog} <environment> <component> <tag> # Deploys component with specified tag to specified environment.\n"
+            f"        $ {parser.prog} <environment> <component> # Deploys the latest revision from master of the component to specified environment.\n"
+            f"        $ {parser.prog} <environment> # Deploys the latest revision from master of the component in current directory to specified environment.\n"
+        )
         parser.formatter_class = argparse.RawDescriptionHelpFormatter
 
         env_arg = parser.add_argument("environment", help="Environment")
@@ -467,24 +546,6 @@ class Deploy(Command):
             "--timeout",
             "-t",
             help="Timeout before rollback if atomic upgrade not finished, defaults to: 5m0s",
-        )
-        parser.add_argument(
-            "--extra-env",
-            "-e",
-            help="Extra environment variable to add to deployment",
-            action="append",
-        )
-        parser.add_argument(
-            "--set",
-            "-s",
-            help="Extra sets to pass to the underlying helm chart",
-            action="append",
-        )
-        parser.add_argument(
-            "--migration",
-            "-m",
-            help="Pass migration environment variable to chart, this will disable liveness health checks and allow deployment to take a long time.",
-            action="store_true",
         )
 
     @staticmethod

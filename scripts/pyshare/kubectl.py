@@ -8,7 +8,7 @@ import traceback
 import socket
 import os
 from os import _Environ
-from typing import List, Any, cast
+from typing import List, Any, Dict, Optional, cast
 from typing_extensions import Self
 
 import tabulate
@@ -16,7 +16,7 @@ import re
 import subprocess
 from time import sleep
 from subprocess import Popen, PIPE
-from .ndla_utils import info_message, warning_message
+from .ndla_utils import info_message, warning_message, fail_with_message
 
 
 def get_config_env(env: str) -> _Environ[str]:
@@ -41,9 +41,38 @@ class Kubectl(object):
         self.verbose = verbose
         self.kubectl_cmd = "kubectl --context {}".format(context)
 
+    def _run(
+        self,
+        args_string: str,
+        namespace: Optional[str] = None,
+        capture_output: bool = False,
+    ) -> subprocess.CompletedProcess[str]:
+        namespace_str = f"-n {namespace} " if namespace else ""
+        cmd = self._build_command(f"{namespace_str}{args_string}")
+        return subprocess.run(
+            cmd,
+            check=True,
+            capture_output=capture_output,
+            text=True,
+            env=get_config_env(self.context),
+        )
+
     def _build_command(self, args_string: str) -> list[str]:
         cmd = "{kubectl} {args}".format(kubectl=self.kubectl_cmd, args=args_string)
         return shlex.split(cmd)
+
+    def fail_from_kubectl(self, exc: subprocess.CalledProcessError) -> None:
+        stdout = exc.stdout if isinstance(exc.stdout, str) else ""
+        stderr = exc.stderr if isinstance(exc.stderr, str) else ""
+        message = (stderr or stdout or str(exc)).strip()
+        cmd = exc.cmd
+        if isinstance(cmd, list):
+            cmd_str = " ".join(str(part) for part in cmd)
+        else:
+            cmd_str = str(cmd)
+        fail_with_message(
+            f"kubectl command '{cmd_str}' failed with exit code {exc.returncode}: {message}"
+        )
 
     def _execute_command(
         self,
@@ -150,6 +179,82 @@ class Kubectl(object):
             print(f"kubectl: failed to execute command, output was: '{out!r}{err!r}'")
             return False
         return True
+
+    def get_deployment(
+        self, name: str, namespace: Optional[str] = None
+    ) -> Dict[Any, Any]:
+        proc = self._run(
+            f"get deployment {name} -o json",
+            namespace=namespace,
+            capture_output=True,
+        )
+        if not proc.stdout:
+            raise RuntimeError(f"kubectl get deployment {name} returned no output.")
+        return cast(Dict[Any, Any], json.loads(proc.stdout))
+
+    def set_deployment_image(
+        self,
+        name: str,
+        container: str,
+        image: str,
+        namespace: Optional[str] = None,
+    ) -> None:
+        self._run(
+            f"set image deployment/{name} {container}={image}",
+            namespace=namespace,
+        )
+
+    def annotate_deployment(
+        self,
+        name: str,
+        annotations: Dict[str, str],
+        namespace: Optional[str] = None,
+        overwrite: bool = True,
+    ) -> None:
+        if not annotations:
+            return
+        annotations_str = " ".join(
+            shlex.quote(f"{key}={value}") for key, value in annotations.items()
+        )
+        overwrite_flag = " --overwrite" if overwrite else ""
+        self._run(
+            f"annotate deployment {name} {annotations_str}{overwrite_flag}",
+            namespace=namespace,
+        )
+
+    def wait_for_deployment_rollout(
+        self, name: str, timeout: str, namespace: Optional[str] = None
+    ) -> None:
+        self._run(
+            f"rollout status deployment/{name} --timeout={timeout}",
+            namespace=namespace,
+        )
+
+    def wait_for_pod_ready(
+        self, name: str, timeout: str = "300s", namespace: Optional[str] = None
+    ) -> None:
+        self._run(
+            f"wait --for=condition=Ready pod/{name} --timeout={timeout}",
+            namespace=namespace,
+        )
+
+    def list_deployments(
+        self,
+        namespace: Optional[str] = None,
+        all_namespaces: bool = False,
+    ) -> list[dict[Any, Any]]:
+        args = "get deployments -o json"
+        if all_namespaces:
+            args = f"{args} -A"
+            namespace = None
+
+        proc = self._run(args, namespace=namespace, capture_output=True)
+        if not proc.stdout:
+            return []
+
+        data = json.loads(proc.stdout)
+        items = data.get("items", [])
+        return cast(list[dict[Any, Any]], items)
 
 
 class Deployments(Kubectl):

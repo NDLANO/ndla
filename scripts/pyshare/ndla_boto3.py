@@ -20,6 +20,8 @@ class AWSClient:
         environment: str,
         region: str | None = None,
     ):
+        self._original_env_values: dict[str, str | None] = {}
+        self._env_overridden = False
         self.env = environment
         self.region = region
 
@@ -33,9 +35,9 @@ class AWSClient:
         self._ec2_resource = None
 
         self._refresh_timer: threading.Timer | None = None
-        atexit.register(self.stop_credential_refresh)
+        atexit.register(self.logout)
 
-    def _login(self) -> None:
+    def login(self, override_environment: bool = True) -> None:
         """Called in order to login to separate AWS accounts.
         This will not change environment, but only create a session/update credentials.
         """
@@ -72,7 +74,8 @@ class AWSClient:
         ):
             warning_message(f"Using existing credentials for AWS account in {self.env}")
 
-        os.environ.update(self.env_vars)
+        if override_environment:
+            self._apply_env_vars()
 
         if hasattr(self, "_refresh_timer") and self._refresh_timer:
             self._refresh_timer.cancel()
@@ -86,12 +89,32 @@ class AWSClient:
 
     def _refresh_credentials(self) -> None:
         print("Refreshing AWS credentials.")
-        self._login()
+        self.login()
 
-    def stop_credential_refresh(self) -> None:
+    def logout(self) -> None:
         if self._refresh_timer:
             self._refresh_timer.cancel()
             self._refresh_timer = None
+        self._restore_env_vars()
+
+    def _apply_env_vars(self) -> None:
+        env_vars = self.env_vars
+        for key, value in env_vars.items():
+            if key not in self._original_env_values:
+                self._original_env_values[key] = os.environ.get(key)
+            os.environ[key] = value
+        self._env_overridden = True
+
+    def _restore_env_vars(self) -> None:
+        if not self._env_overridden:
+            return
+        for key, original_value in self._original_env_values.items():
+            if original_value is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = original_value
+        self._original_env_values.clear()
+        self._env_overridden = False
 
     @property
     def env_vars(self) -> dict[str, str]:
@@ -116,11 +139,11 @@ class AWSClient:
 
     def __enter__(self) -> Self:
         """Calls login. Not thread safe."""
-        self._login()
+        self.login()
         return self
 
     def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> None:
-        self.stop_credential_refresh()
+        self.logout()
 
     @staticmethod
     def get_current_user() -> dict[Any, Any]:

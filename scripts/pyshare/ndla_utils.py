@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import os
 import random
+import re
 import string
 
 import sys
@@ -88,7 +89,7 @@ def env_folders(include_local: bool = False) -> list[str]:
         ) and name not in ["environment", "kubernetes", "auth0"]:
             envs.append(name)
     if include_local:
-        envs.append("local")
+        envs.extend(settings.local_environments)
     return envs
 
 
@@ -142,6 +143,29 @@ def password_with_length(length: int) -> str:
 
 def random_string(length: int) -> str:
     return password_with_length(length)
+
+
+_INVALID_TAG_CHARS = re.compile(r"[^a-z0-9_.-]+")
+_TAG_SEPARATOR_RE = re.compile(r"[-_.]{2,}")
+
+
+def sanitize_docker_tag(tag: str | None) -> str:
+    """Return a Docker-compatible tag derived from ``tag``.
+
+    Lower-case input, replace path separators with hyphens, collapse duplicate
+    separators, and drop leading/trailing punctuation. Returns an empty string if
+    the result would be empty after sanitisation.
+    """
+
+    if not tag:
+        return ""
+
+    sanitized = tag.strip().lower().replace("/", "-")
+    sanitized = _INVALID_TAG_CHARS.sub("-", sanitized)
+    sanitized = _TAG_SEPARATOR_RE.sub("-", sanitized)
+    sanitized = sanitized.strip(".-_")
+
+    return sanitized[:128]
 
 
 def fail_with_message(message: Any) -> None:

@@ -13,7 +13,7 @@ class LoadImage(Command):
         parser.description = "Helper to load images into k3d cluster"
         parser.formatter_class = argparse.RawDescriptionHelpFormatter
         parser.add_argument(
-            "image-name", nargs="+", help="Name of the image to load into k3d"
+            "image_name", nargs="+", help="Name of the image to load into k3d"
         )
 
     @staticmethod
@@ -23,7 +23,8 @@ class LoadImage(Command):
     def load_image_into_k3d_cluster(self, image_name: str, cluster_name: str) -> None:
         print(f"Loading image '{image_name}' into k3d cluster '{cluster_name}'...")
         subprocess.run(
-            ["k3d", "image", "import", image_name, "-c", cluster_name], check=True
+            ["k3d", "image", "import", image_name, "--cluster", cluster_name],
+            check=True,
         )
         print(
             f"Successfully loaded image '{image_name}' into k3d cluster '{cluster_name}'."
