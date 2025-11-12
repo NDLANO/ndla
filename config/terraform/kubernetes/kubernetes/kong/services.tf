@@ -3,7 +3,8 @@ locals {
 
   api_gateway_hosts = [
     var.host_helpers.api_gateway,
-    "kong-gateway-proxy.kong.svc.cluster.local"
+    "kong-gateway-proxy.kong.svc.cluster.local",
+    "internal-kong-proxy.kong.svc.cluster.local"
   ]
 
   api_services = {

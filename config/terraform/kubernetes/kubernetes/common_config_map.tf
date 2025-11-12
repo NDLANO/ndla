@@ -4,7 +4,7 @@ resource "kubernetes_config_map" "common" {
     namespace = "default"
   }
   data = merge({
-    API_GATEWAY_HOST : "kong-gateway-proxy.kong.svc.cluster.local"
+    API_GATEWAY_HOST : "internal-kong-proxy.kong.svc.cluster.local"
     ARTICLE_API_HOST : "article-api.default.svc.cluster.local"
     ARTICLE_ATTACHMENT_S3_BUCKET : local.environment.article-api-attachments-s3-bucket-name
     AUDIO_API_HOST : "audio-api.default.svc.cluster.local"
