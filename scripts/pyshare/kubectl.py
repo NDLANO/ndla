@@ -192,6 +192,16 @@ class Kubectl(object):
             raise RuntimeError(f"kubectl get deployment {name} returned no output.")
         return cast(Dict[Any, Any], json.loads(proc.stdout))
 
+    def get_cronjob(self, name: str, namespace: Optional[str] = None) -> Dict[Any, Any]:
+        proc = self._run(
+            f"get cronjob {name} -o json",
+            namespace=namespace,
+            capture_output=True,
+        )
+        if not proc.stdout:
+            raise RuntimeError(f"kubectl get cronjob {name} returned no output.")
+        return cast(Dict[Any, Any], json.loads(proc.stdout))
+
     def set_deployment_image(
         self,
         name: str,
@@ -201,6 +211,18 @@ class Kubectl(object):
     ) -> None:
         self._run(
             f"set image deployment/{name} {container}={image}",
+            namespace=namespace,
+        )
+
+    def set_cronjob_image(
+        self,
+        name: str,
+        container: str,
+        image: str,
+        namespace: Optional[str] = None,
+    ) -> None:
+        self._run(
+            f"set image cronjob/{name} {container}={image}",
             namespace=namespace,
         )
 
@@ -219,6 +241,24 @@ class Kubectl(object):
         overwrite_flag = " --overwrite" if overwrite else ""
         self._run(
             f"annotate deployment {name} {annotations_str}{overwrite_flag}",
+            namespace=namespace,
+        )
+
+    def annotate_cronjob(
+        self,
+        name: str,
+        annotations: Dict[str, str],
+        namespace: Optional[str] = None,
+        overwrite: bool = True,
+    ) -> None:
+        if not annotations:
+            return
+        annotations_str = " ".join(
+            shlex.quote(f"{key}={value}") for key, value in annotations.items()
+        )
+        overwrite_flag = " --overwrite" if overwrite else ""
+        self._run(
+            f"annotate cronjob {name} {annotations_str}{overwrite_flag}",
             namespace=namespace,
         )
 

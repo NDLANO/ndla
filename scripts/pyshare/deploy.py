@@ -5,9 +5,10 @@ import json
 import subprocess
 import time
 from base64 import b64decode
+from dataclasses import dataclass
 from datetime import datetime
 from time import struct_time
-from typing import Any, Optional, TypedDict, cast
+from typing import Any, Literal, Optional, TypedDict, cast
 
 import docker
 import requests
@@ -36,6 +37,69 @@ from .ndla_utils import (
 )
 
 SLACK_ENDPOINT = "https://slack.com/api/chat.postMessage"
+
+
+@dataclass(frozen=True)
+class CompanionResource:
+    """Describe an additional Kubernetes workload that should share the deployed image."""
+
+    kind: Literal["deployment", "cronjob"]
+    name: str
+    container_name: str | None = None
+    namespace: str | None = None
+
+
+COMPANION_RESOURCES: dict[str, tuple[CompanionResource, ...]] = {
+    "image-api": (CompanionResource(kind="deployment", name="image-api-raw"),),
+    "search-api": (CompanionResource(kind="cronjob", name="search-api-index-job"),),
+}
+
+
+def _build_change_cause(component_info: ComponentInfo, image: str) -> str:
+    """Return a change-cause annotation string shared between resources."""
+    timestamp = datetime.utcnow().replace(microsecond=0).isoformat() + "Z"
+    return f"Deployed {image} to {component_info.environment} at {timestamp}"
+
+
+def _resolve_container_image(
+    containers: list[Any],
+    component_name: str,
+    resource_label: str,
+    container_hint: str | None = None,
+) -> tuple[str, str]:
+    """Pick the most relevant container from a pod template and return its name and image."""
+    if not containers:
+        fail_with_message(f"No containers found in {resource_label} {component_name}.")
+
+    def _is_valid_container(entry: Any) -> bool:
+        return bool(isinstance(entry, dict) and entry.get("image"))
+
+    preferred_name = container_hint or component_name
+    container = next(
+        (
+            c
+            for c in containers
+            if _is_valid_container(c) and c.get("name") == preferred_name
+        ),
+        None,
+    )
+
+    if container is None:
+        container = next((c for c in containers if _is_valid_container(c)), None)
+
+    if not isinstance(container, dict):
+        fail_with_message(
+            f"Unexpected container definition for {resource_label} {component_name}."
+        )
+    typed_container = cast(dict[str, Any], container)
+
+    container_name = typed_container.get("name", preferred_name)
+    image = typed_container.get("image")
+    if not image:
+        fail_with_message(
+            f"Could not determine current image for {resource_label} {component_name}."
+        )
+    return str(container_name), str(image)
 
 
 def preload_k3d_image(component_info: ComponentInfo) -> None:
@@ -105,7 +169,9 @@ def _release_branch_from_ecr(component_info: ComponentInfo) -> str | None:
 
 
 def _extract_container_image(
-    deployment: dict[str, Any], component_info: ComponentInfo
+    deployment: dict[str, Any],
+    component_info: ComponentInfo,
+    container_hint: str | None = None,
 ) -> tuple[str, str]:
     """Return the container name and image currently used by the deployment."""
     containers = (
@@ -115,33 +181,28 @@ def _extract_container_image(
         .get("containers", [])
     )
 
-    if not containers:
-        fail_with_message(
-            f"No containers found in deployment {component_info.component_name}."
-        )
-
-    container = next(
-        (
-            c
-            for c in containers
-            if c.get("name") == component_info.component_name and isinstance(c, dict)
-        ),
-        containers[0],
+    return _resolve_container_image(
+        containers, component_info.component_name, "deployment", container_hint
     )
-    if not isinstance(container, dict):
-        fail_with_message(
-            f"Unexpected container definition for {component_info.component_name}."
-        )
 
-    container_name = container.get("name", component_info.component_name)
-    image = container.get("image")
 
-    if not image:
-        fail_with_message(
-            f"Could not determine current image for deployment {component_info.component_name}."
-        )
-
-    return str(container_name), str(image)
+def _extract_cronjob_container_image(
+    cronjob: dict[str, Any],
+    component_info: ComponentInfo,
+    container_hint: str | None = None,
+) -> tuple[str, str]:
+    """Return container details from a CronJob job template."""
+    containers = (
+        cronjob.get("spec", {})
+        .get("jobTemplate", {})
+        .get("spec", {})
+        .get("template", {})
+        .get("spec", {})
+        .get("containers", [])
+    )
+    return _resolve_container_image(
+        containers, component_info.component_name, "cronjob", container_hint
+    )
 
 
 def _build_target_image(current_image: str, tag: str) -> str:
@@ -406,18 +467,58 @@ class Deploy(Command):
         milestone_message(
             f"Deployment '{component_info.component_name}' is running image '{new_image}'."
         )
+        self._deploy_companions(component_info, timeout)
 
         if component_info.is_production_env():
             send_ndla_slack_message(component_info)
 
+    def _deploy_companions(self, component_info: ComponentInfo, timeout: str) -> None:
+        """Update any companion workloads that should inherit this deployment's image."""
+        companions = COMPANION_RESOURCES.get(component_info.component_name, ())
+        if not companions:
+            return
+
+        tag = component_info.tag
+        for companion in companions:
+            companion_info = ComponentInfo(
+                component_info.environment,
+                companion.name,
+                tag,
+            )
+            namespace = companion.namespace or companion_info.namespace
+            info_message(
+                f"Updating companion {companion.kind} '{companion.name}' "
+                f"in namespace '{namespace}' to match '{component_info.component_name}'."
+            )
+
+            match companion.kind:
+                case "deployment":
+                    self._update_deployment_image(
+                        companion_info,
+                        timeout,
+                        namespace_override=namespace,
+                        container_hint=companion.container_name,
+                    )
+                case "cronjob":
+                    self._update_cronjob_image(
+                        companion_info,
+                        namespace,
+                        container_hint=companion.container_name,
+                    )
+
     def _update_deployment_image(
-        self, component_info: ComponentInfo, timeout: str
+        self,
+        component_info: ComponentInfo,
+        timeout: str,
+        *,
+        namespace_override: str | None = None,
+        container_hint: str | None = None,
     ) -> str:
         """Patch the deployment to point to a new image and wait for rollout."""
-        namespace = component_info.namespace
+        namespace = namespace_override or component_info.namespace
         deployment = self._get_deployment(component_info, namespace)
         container_name, current_image = _extract_container_image(
-            deployment, component_info
+            deployment, component_info, container_hint
         )
         desired_image = _build_target_image(current_image, component_info.tag)
 
@@ -431,6 +532,7 @@ class Deploy(Command):
             f"'{namespace}' from '{current_image}' to '{desired_image}'."
         )
         kubectl = self._require_kubectl()
+
         try:
             kubectl.set_deployment_image(
                 component_info.component_name,
@@ -444,6 +546,44 @@ class Deploy(Command):
         self._annotate_change_cause(component_info, namespace, desired_image)
         self._wait_for_rollout(component_info, namespace, timeout)
 
+        return desired_image
+
+    def _update_cronjob_image(
+        self,
+        component_info: ComponentInfo,
+        namespace: str,
+        *,
+        container_hint: str | None = None,
+    ) -> str:
+        """Patch a CronJob to ensure it runs the same image tag."""
+        cronjob = self._get_cronjob(component_info, namespace)
+        container_name, current_image = _extract_cronjob_container_image(
+            cronjob, component_info, container_hint
+        )
+        desired_image = _build_target_image(current_image, component_info.tag)
+
+        if current_image == desired_image:
+            info_message(
+                f"CronJob '{component_info.component_name}' already uses image '{desired_image}'."
+            )
+            return current_image
+
+        info_message(
+            f"Updating CronJob '{component_info.component_name}' in namespace "
+            f"'{namespace}' from '{current_image}' to '{desired_image}'."
+        )
+        kubectl = self._require_kubectl()
+        try:
+            kubectl.set_cronjob_image(
+                component_info.component_name,
+                container_name,
+                desired_image,
+                namespace=namespace,
+            )
+        except subprocess.CalledProcessError as exc:
+            kubectl.fail_from_kubectl(exc)
+
+        self._annotate_cronjob_change_cause(component_info, namespace, desired_image)
         return desired_image
 
     def _get_deployment(
@@ -467,17 +607,51 @@ class Deploy(Command):
             )
         raise RuntimeError("Unreachable code reached in _get_deployment")
 
+    def _get_cronjob(
+        self, component_info: ComponentInfo, namespace: str
+    ) -> dict[str, Any]:
+        """Retrieve the CronJob definition for the given component."""
+        kubectl = self._require_kubectl()
+        try:
+            cronjob = kubectl.get_cronjob(
+                component_info.component_name, namespace=namespace
+            )
+            return cronjob
+        except subprocess.CalledProcessError as exc:
+            kubectl.fail_from_kubectl(exc)
+        except RuntimeError as exc:
+            fail_with_message(str(exc))
+        except json.JSONDecodeError as exc:
+            fail_with_message(
+                f"Failed to parse cronjob information for "
+                f"{component_info.component_name}: {exc}"
+            )
+        raise RuntimeError("Unreachable code reached in _get_cronjob")
+
     def _annotate_change_cause(
         self, component_info: ComponentInfo, namespace: str, image: str
     ) -> None:
         """Add a change-cause annotation with deployment metadata."""
-        timestamp = datetime.utcnow().replace(microsecond=0).isoformat() + "Z"
-        change_cause = (
-            f"Deployed {image} to {component_info.environment} at {timestamp}"
-        )
+        change_cause = _build_change_cause(component_info, image)
         kubectl = self._require_kubectl()
         try:
             kubectl.annotate_deployment(
+                component_info.component_name,
+                {"kubernetes.io/change-cause": change_cause},
+                namespace=namespace,
+                overwrite=True,
+            )
+        except subprocess.CalledProcessError as exc:
+            kubectl.fail_from_kubectl(exc)
+
+    def _annotate_cronjob_change_cause(
+        self, component_info: ComponentInfo, namespace: str, image: str
+    ) -> None:
+        """Add a change-cause annotation for CronJobs."""
+        change_cause = _build_change_cause(component_info, image)
+        kubectl = self._require_kubectl()
+        try:
+            kubectl.annotate_cronjob(
                 component_info.component_name,
                 {"kubernetes.io/change-cause": change_cause},
                 namespace=namespace,
