@@ -1,9 +1,7 @@
 import datetime
 import multiprocessing.dummy
-import os
 import re
 import shlex
-from glob import glob
 from subprocess import call
 from typing import Any, Tuple
 
@@ -12,10 +10,7 @@ from termcolor import colored
 from .. import ndla_settings as settings
 from .. import terraform_utils
 from ..Terraform import TerraformOutput
-from ..componentinfo import ComponentInfo
 from ..database import Database
-from ..deploy import deploy
-from ..helm import Helm
 from ..ndla_boto3 import AWSClient
 from ..ndla_utils import (
     milestone_message,
@@ -69,7 +64,6 @@ def call_terraform_on_env(
 
         if command == "apply" and not only_terraform:
             prepare_databases(env_name)
-            make_initial_chart_deployments(env_name)
         print_accountinfo(client, env_name)
         milestone_message("Time: {}".format(datetime.datetime.now().time().isoformat()))
 
@@ -90,74 +84,6 @@ def call_terraform_for_all_states(
             return_code = call(shlex.split(built_command))
             if return_code != 0:
                 fail_with_message("Terraform terminated with non-zero exit-code.")
-
-
-def make_initial_chart_deployments(env: str) -> None:
-    info_message("Checking for charts with missing deployment.", bold=True)
-
-    skip_for_all = [
-        settings.specific_env_deployments[e] for e in settings.specific_env_deployments
-    ]
-    skip_for_all_flat = set([x for y in skip_for_all for x in y])
-    blacklisted_in_env = settings.blacklisted_deployments.get(env, [])
-    skip_in_env = set(
-        [
-            x
-            for x in skip_for_all_flat
-            if x not in settings.specific_env_deployments.get(env, [])
-        ]
-        + blacklisted_in_env
-    )
-
-    helm_cli = Helm(env)
-    deployed = helm_cli.list()
-    deployed_charts = ["-".join(c["chart"].split("-")[:-1]) for c in deployed]
-    all_charts = map(
-        lambda path: str(os.path.basename(path)),
-        glob(os.path.join(settings.charts_path, "*")),
-    )
-    not_deployed = [
-        x for x in all_charts if x not in deployed_charts and x not in skip_in_env
-    ]
-
-    deployed_blacklisted = [
-        chart
-        for chart in deployed
-        if "-".join(chart["chart"].split("-")[:-1]) in blacklisted_in_env
-    ]
-    if deployed_blacklisted:
-        warning_message(
-            "Found blacklisted deployments in environment '{}': '{}'".format(
-                env, "', '".join(str(deployed_blacklisted))
-            )
-        )
-        if confirm(
-            "Do you want this script to attempt purging the releases?", default=False
-        ):
-            for chart in deployed_blacklisted:
-                if not helm_cli.purge_release_name(chart["name"]):
-                    error_message(f"Purging {chart.get('chart')} failed...")
-
-    if not_deployed:
-        warning_message(
-            "Found not deployed charts in environment '{}': '{}'".format(
-                env, "', '".join(not_deployed)
-            )
-        )
-        if confirm(
-            "Do you want the latest version(s) to be attempted deployed by the script?",
-            default=False,
-        ):
-            for chart_name in not_deployed:
-                component = ComponentInfo(env, chart_name, "latest")
-                deploy(component)
-        else:
-            warning_message(
-                "The environment will be 'incomplete' until the components are deployed.\n"
-                "\tIf you to ignore a chart for deploy every time this script is ran, it should be added to the settings."
-            )
-    else:
-        milestone_message("All charts has a deployment.")
 
 
 def print_accountinfo(aws_client: AWSClient, env_name: str) -> None:
