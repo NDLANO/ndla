@@ -5,9 +5,7 @@ locals {
   local_proxy_config    = "0.0.0.0:8000, [::]:8000, 0.0.0.0:8443 http2 ssl, [::]:8443 http2 ssl, ${local.internal_proxy_config}"
   aws_proxy_config      = "0.0.0.0:8000 proxy_protocol, [::]:8000 proxy_protocol, 0.0.0.0:8443 http2 ssl proxy_protocol, [::]:8443 http2 ssl proxy_protocol, ${local.internal_proxy_config}"
 
-  # TODO: Change this to `var.aws_count == 1` when we have restarted all application after apply
-  use_proxy_protocol = var.aws_count == -1
-
+  use_proxy_protocol  = var.aws_count == 1
   proxy_listen_config = local.use_proxy_protocol ? local.aws_proxy_config : local.local_proxy_config
 }
 
