@@ -80,6 +80,7 @@ resource "kubernetes_deployment_v1" "this" {
     ignore_changes = [
       metadata[0].annotations["kubernetes.io/change-cause"],
       spec[0].template[0].spec[0].container[0].image,
+      spec[0].template[0].metadata[0].annotations
     ]
   }
 
