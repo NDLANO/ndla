@@ -30,7 +30,7 @@ resource "auth0_resource_server" "auth0_management_api" {
 }
 
 resource "auth0_resource_server" "ndla_system_auth" {
-  allow_offline_access                            = false
+  allow_offline_access                            = true
   enforce_policies                                = true
   identifier                                      = "ndla_system"
   name                                            = "NDLA system auth"
