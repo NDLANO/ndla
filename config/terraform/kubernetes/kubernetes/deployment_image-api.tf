@@ -74,7 +74,7 @@ resource "kubernetes_service_v1" "image_api" {
 
   spec {
     selector = {
-      component = local.component_names.image_api
+      name = local.component_names.image_api
     }
 
     type = "ClusterIP"
