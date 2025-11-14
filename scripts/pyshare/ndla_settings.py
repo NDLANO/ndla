@@ -3,18 +3,17 @@
 General settings for use in NDLA-scripts
 """
 
-import sys
-from git import Repo
-
-import dotenv
-import json
-import logging
 import os
-import subprocess
 
-ndla_deploy_path = os.environ["NDLA_DEPLOY"]
-ndla_home_path = os.environ["NDLA_HOME"]
-runtime_env = os.environ.get("NDLA_ENVIRONMENT", "local")
+from .ndla_paths import (
+    ndla_home_path as _ndla_home_path,
+    ndla_deploy_path as _ndla_deploy_path,
+    runtime_env as _runtime_env,
+)
+
+ndla_deploy_path: str = _ndla_deploy_path
+ndla_home_path: str = _ndla_home_path
+runtime_env: str = _runtime_env
 
 
 def _is_pytest() -> bool:
@@ -32,60 +31,6 @@ def get_env(var_name: str) -> str:
     return value
 
 
-encrypted_version_path = os.path.join(ndla_deploy_path, ".decrypted_version")
-
-
-def __should_attempt_skip_decrypt() -> bool:
-    if not os.path.exists(encrypted_version_path):
-        return False
-    if os.environ.get("NDLA_ALWAYS_DECRYPT") == "true":
-        return False
-
-    return True
-
-
-def __decrypt_encrypted_files() -> None:
-    """Decrypt all files encrypted with blackbox"""
-    if _is_pytest():
-        return
-    if os.environ.get("NDLA_DISABLE_DECRYPT") == "true":
-        return
-
-    repo = Repo(path=ndla_deploy_path)
-    current_git_version = repo.head.commit.hexsha
-
-    if __should_attempt_skip_decrypt():
-        with open(encrypted_version_path) as enc:
-            encrypted_version = json.load(enc)
-        if encrypted_version.get("version") == current_git_version:
-            return
-
-    try:
-        subprocess.call(
-            ["blackbox_decrypt_all_files"],
-            cwd=ndla_deploy_path,
-            stdout=open(os.devnull, "w"),
-            stderr=open(os.devnull, "w"),
-            close_fds=True,
-        )
-
-        with open(encrypted_version_path, "w") as enc:
-            encrypted_version = {"version": current_git_version}
-            json.dump(encrypted_version, enc)
-
-    except subprocess.CalledProcessError as e:
-        print(
-            "Got error when trying to access blackbox. You have it installed? (see the Secrets section of README.md for details)"
-        )
-        raise e
-
-
-__decrypt_encrypted_files()
-
-DEPLOY_ENVIRONMENT_FILE = os.path.join(
-    ndla_deploy_path, "config", "secrets", "deploy_environment"
-)
-dotenv.load_dotenv(DEPLOY_ENVIRONMENT_FILE)
 ORIGINAL_ENV = os.environ.copy()
 
 aws_accounts: dict[str, str] = {
@@ -106,23 +51,10 @@ config_path = (
     os.path.join(ndla_deploy_path, "config") if ndla_deploy_path is not None else None
 )
 secrets_path = os.path.join(config_path, "secrets") if config_path is not None else None
-local_docker_config_file = (
-    os.path.join(config_path, "docker/local/all.yml")
-    if config_path is not None
-    else None
-)
+local_docker_config_file_path = os.path.join(config_path, "docker/local/all.yml")
+
 remote_docker_config_folder = (
     os.path.join(config_path, "docker/remote") if config_path is not None else None
-)
-kong_config_file = (
-    os.path.join(config_path, "api-gateway-config.yml")
-    if config_path is not None
-    else None
-)
-kong_local_config_file = (
-    os.path.join(ndla_deploy_path, "scripts/pyshare/Kong/locals/kong.yml")
-    if config_path is not None
-    else None
 )
 
 charts_path = os.path.join(config_path, "charts") if config_path is not None else None
@@ -170,7 +102,6 @@ auth0_config_file = (
 )
 auth0_jwt_key_claim_name = "azp"
 
-github_token_for_ci_release = os.environ.get("GITHUB_TOKEN_FOR_CI_RELEASE")
 ci_aws_release_client_id = os.environ.get("CI_AWS_RELEASE_CLIENT_ID")
 ci_aws_release_client_secret = os.environ.get("CI_AWS_RELEASE_CLIENT_SECRET")
 
@@ -232,14 +163,3 @@ def import_client_creds(env: str) -> tuple[str, str]:
             os.environ["TEST_IMPORT_CLIENT_ID"],
             os.environ["TEST_IMPORT_CLIENT_SECRET"],
         )
-
-
-def ___setup_logging() -> logging.Logger | None:
-    if runtime_env != "local":
-        logging.basicConfig(level=logging.INFO)
-        logger = logging.getLogger(__name__)
-        return logger
-    return None
-
-
-logger = ___setup_logging()

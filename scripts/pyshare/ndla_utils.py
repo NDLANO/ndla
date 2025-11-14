@@ -12,7 +12,6 @@ import threading
 from argparse import Namespace
 from typing import Any, Generator
 
-from ruamel import yaml
 import json
 import traceback
 from git import Repo
@@ -23,20 +22,12 @@ import difflib
 
 from typing import TYPE_CHECKING
 from . import ndla_settings as settings
-from .ndla_settings import logger
+from .logger import logger
+from .onepassword.files import local_docker_config_file
 
 # TODO: Maybe try to restructure the code so we don't have to avoid cyclic references like this
 if TYPE_CHECKING:
-    from .componentinfo import ComponentInfo
     from typing_extensions import Self
-
-
-def get_local_bind_port(component: ComponentInfo) -> int:
-    with open(settings.local_docker_config_file, "r") as stream:
-        yamlcontent = yaml.safe_load(stream)
-        return int(
-            yamlcontent["services"][component.component_name]["ports"][0].split(":")[0]
-        )
 
 
 def check_deploy_branch(args: Namespace) -> None:
@@ -98,7 +89,7 @@ def environment_state_path(environment: str) -> str:
 
 
 def get_all_local_components() -> list[str]:
-    components_config = yaml.safe_load(open(settings.local_docker_config_file, "r"))
+    components_config = local_docker_config_file.yaml_content
     return list(components_config["services"].keys())
 
 

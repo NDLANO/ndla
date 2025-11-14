@@ -89,7 +89,7 @@ locals {
       alerts      = { enabled = true }
     }
     affinity      = local.monitoring_affinity
-    adminPassword = local.grafana_password
+    adminPassword = data.onepassword_item.grafana_password.password
     "grafana.ini" = {
       server = {
         domain   = local.grafana_domain
@@ -114,4 +114,9 @@ locals {
     prometheus = local.prometheus_values
     grafana    = local.grafana_values
   }
+}
+
+data "onepassword_item" "grafana_password" {
+  vault = data.onepassword_vault.ndla-vault.uuid
+  title = "Grafana"
 }

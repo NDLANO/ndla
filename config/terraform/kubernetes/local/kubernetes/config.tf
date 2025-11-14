@@ -16,5 +16,11 @@ terraform {
       source  = "hashicorp/helm"
       version = "3.0.2"
     }
+
+    onepassword = {
+      source  = "1Password/onepassword"
+      version = "2.2.0"
+    }
+
   }
 }

@@ -1,10 +1,9 @@
+data "onepassword_item" "helm-repo-credentials" {
+  vault = data.onepassword_vault.ndla-vault.uuid
+  title = "ChartMuseum"
+}
+
 locals {
-  repo_secret_path = "${path.root}/../../../../secrets/ndla-chartmuseum.secrets.yml"
-  repo_secret_yaml = yamldecode(file(local.repo_secret_path))
-
-  repo_username = local.repo_secret_yaml.test.BASIC_AUTH_USERNAME
-  repo_password = local.repo_secret_yaml.test.BASIC_AUTH_PASSWORD
-
   helm_repositories = {
     stable = {
       url = "https://charts.helm.sh/stable"
@@ -36,8 +35,8 @@ locals {
 
     ndla-charts = {
       url      = "https://charts.test.ndla.no"
-      username = local.repo_username
-      password = local.repo_password
+      username = data.onepassword_item.helm-repo-credentials.username
+      password = data.onepassword_item.helm-repo-credentials.password
     }
 
     eks = {

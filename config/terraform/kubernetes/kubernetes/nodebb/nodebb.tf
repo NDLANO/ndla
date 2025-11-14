@@ -10,7 +10,7 @@ locals {
 
   config_json = {
     url          = replace("https://arena.${var.env_name}.ndla.no", "prod.", "")
-    secret       = local.nodebb_secret
+    secret       = trimspace(data.onepassword_item.nodebb-secret.credential)
     database     = "postgres",
     port         = "4567",
     isCluster    = true,

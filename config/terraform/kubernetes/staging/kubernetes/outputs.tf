@@ -1,3 +1,4 @@
 output "all" {
-  value = module.kubernetes
+  value     = module.kubernetes
+  sensitive = true
 }

@@ -15,3 +15,7 @@ provider "aws" {
     tags = local.default_tags
   }
 }
+
+provider "onepassword" {
+  account = "knowit.1password.eu"
+}

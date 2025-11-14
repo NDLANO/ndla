@@ -19,10 +19,19 @@ module "cloudwatch_alert_lambda_function" {
   }
 
   environment_variables = {
-    SLACK_TOKEN      = replace(trimspace(file("${path.module}/knowit-slack-token.txt")), "\n", "")
+    SLACK_TOKEN      = data.onepassword_item.grafana-slack-app-token.credential
     SLACK_CHANNEL    = var.env_name == "prod" ? "ndla-monitoring" : "ndla-monitoring-test"
     NDLA_ENVIRONMENT = var.env_name
   }
+}
+
+data "onepassword_item" "grafana-slack-app-token" {
+  title = "knowit-slack-token"
+  vault = data.onepassword_vault.ndla-vault.uuid
+}
+
+data "onepassword_vault" "ndla-vault" {
+  name = "320-NDLA"
 }
 
 data "aws_caller_identity" "default" {

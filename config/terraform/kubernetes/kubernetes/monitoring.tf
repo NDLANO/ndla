@@ -139,6 +139,11 @@ resource "kubernetes_config_map" "grafana-dashboards" {
   }
 }
 
+data "onepassword_item" "grafana-slack-app-token" {
+  title = "knowit-slack-token"
+  vault = data.onepassword_vault.ndla-vault.uuid
+}
+
 resource "kubernetes_secret" "grafana-contact-point" {
   metadata {
     name      = "grafana-contact-point"
@@ -158,7 +163,7 @@ contactPoints:
           type: slack
           settings:
             recipient: ${local.slack_channel}
-            token: ${local.slack_app_token}
+            token: ${data.onepassword_item.grafana-slack-app-token.credential}
           disableResolveMessage: false
 EOF
   }

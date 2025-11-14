@@ -18,3 +18,7 @@ provider "kubectl" {
   config_path    = "~/.kube/config"
   config_context = local.kubecontext
 }
+
+provider "onepassword" {
+  account = "knowit.1password.eu"
+}
