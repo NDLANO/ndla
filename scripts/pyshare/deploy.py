@@ -3,25 +3,30 @@
 import argparse
 import json
 import subprocess
-import time
-from base64 import b64decode
-from datetime import datetime
-from time import struct_time
-from typing import Any, Optional, TypedDict, cast
-
-import docker
-import requests
+from typing import Any, Optional, cast
 
 from . import ndla_settings as settings
 from .command import Command
 from .componentinfo import ComponentInfo
 from .ecr import ECR
 from .docker_tags import COMMIT_TAG_PATTERN, extract_branch_from_tags
+from .deploy_helpers.companions import get_companions
+from .deploy_helpers.images import (
+    build_change_cause,
+    build_target_image,
+    extract_cronjob_container_image,
+    extract_deployment_container_image,
+)
+from .deploy_helpers.local import (
+    build_snapshot_component,
+    deploy_to_local_environment,
+    fetch_and_load_component,
+    preload_k3d_image,
+)
+from .deploy_helpers.notifications import send_ndla_slack_message
 from .helm import get_branch_of_component
 from .kubectl import Kubectl
-from .ndla_boto3 import AWSClient
 from .ndla_utils import (
-    cd,
     confirm,
     environment_is_correctly_set_up,
     env_folders,
@@ -31,31 +36,8 @@ from .ndla_utils import (
     get_component_in_current_dir,
     info_message,
     milestone_message,
-    run_local,
     warning_message,
 )
-
-SLACK_ENDPOINT = "https://slack.com/api/chat.postMessage"
-
-
-def preload_k3d_image(component_info: ComponentInfo) -> None:
-    """Preload the desired image into the k3d cluster to speed up deployment."""
-    k3d_cluster_name = component_info.environment.removeprefix("k3d-")
-    image_name = f"ndla/{component_info.component_name}:{component_info.tag}"
-    info_message(
-        f"Preloading image '{image_name}' into k3d cluster '{k3d_cluster_name}'"
-    )
-
-    subprocess.call(
-        [
-            "k3d",
-            "image",
-            "import",
-            image_name,
-            "--cluster",
-            k3d_cluster_name,
-        ]
-    )
 
 
 def _validate_branch(component_info: ComponentInfo) -> None:
@@ -104,233 +86,6 @@ def _release_branch_from_ecr(component_info: ComponentInfo) -> str | None:
     return None
 
 
-def _extract_container_image(
-    deployment: dict[str, Any], component_info: ComponentInfo
-) -> tuple[str, str]:
-    """Return the container name and image currently used by the deployment."""
-    containers = (
-        deployment.get("spec", {})
-        .get("template", {})
-        .get("spec", {})
-        .get("containers", [])
-    )
-
-    if not containers:
-        fail_with_message(
-            f"No containers found in deployment {component_info.component_name}."
-        )
-
-    container = next(
-        (
-            c
-            for c in containers
-            if c.get("name") == component_info.component_name and isinstance(c, dict)
-        ),
-        containers[0],
-    )
-    if not isinstance(container, dict):
-        fail_with_message(
-            f"Unexpected container definition for {component_info.component_name}."
-        )
-
-    container_name = container.get("name", component_info.component_name)
-    image = container.get("image")
-
-    if not image:
-        fail_with_message(
-            f"Could not determine current image for deployment {component_info.component_name}."
-        )
-
-    return str(container_name), str(image)
-
-
-def _build_target_image(current_image: str, tag: str) -> str:
-    """Replace tag or digest in the current image reference with a new tag."""
-    if "@" in current_image:
-        base = current_image.split("@", 1)[0]
-    elif ":" in current_image:
-        base = current_image.rsplit(":", 1)[0]
-    else:
-        base = current_image
-    return f"{base}:{tag}"
-
-
-def _component_tag_key(component_name: str) -> str:
-    """Derive the environment variable name that stores the component tag."""
-    return f"{component_name.upper().replace('-', '_')}_TAG"
-
-
-def _build_snapshot_component(component_info: ComponentInfo) -> dict[str, str]:
-    """Build a snapshot artifact and return the environment variable mapping."""
-    with cd(component_info.build_directory):
-        subprocess.call(component_info.build_command())
-
-    tag_key = _component_tag_key(component_info.component_name)
-    return {tag_key: component_info.tag}
-
-
-def _pull_docker_image(image_name: str, tag: str) -> None:
-    """Pull a docker image from ECR and re-tag it for local use."""
-    cli = docker.from_env(version="auto")
-    image = f"ndla/{image_name}:{tag}"
-    repo_url = (
-        f"{settings.aws_accounts['prod']}.dkr.ecr.eu-central-1.amazonaws.com/{image}"
-    )
-
-    with ECR() as ecr:
-        auth_token = ecr.get_login_token()
-
-    username, password = (
-        b64decode(auth_token["authorizationToken"]).decode("utf-8").split(":")
-    )
-    auth_config = {
-        "username": username,
-        "password": password,
-        "registry": auth_token["proxyEndpoint"],
-    }
-
-    info_message(f"Pulling docker image '{repo_url}'")
-    info_message("This might take some time...")
-    pulled_image = cli.images.pull(repo_url, auth_config=auth_config)
-
-    pulled_image.tag(image)
-
-    if pulled_image:
-        milestone_message(f"Docker image '{repo_url}' pulled successfully...")
-
-
-def _fetch_and_load_component(component_info: ComponentInfo) -> dict[str, str]:
-    """Fetch the correct docker image for a component and expose the tag."""
-    if component_info.is_latest_tag():
-        version = component_info.get_latest_release_key()
-    else:
-        version = component_info.tag
-
-    _pull_docker_image(component_info.component_name, version)
-
-    tag_key = _component_tag_key(component_info.component_name)
-    return {tag_key: version}
-
-
-def _fetch_and_load_all_components() -> dict[str, str]:
-    """Load docker images for all default components."""
-    component_tags = {}
-    all_components = [
-        component_name
-        for component_name in get_all_local_components()
-        if component_name not in settings.custom_components
-    ]
-    for component in all_components:
-        tag_key, tag = list(
-            _fetch_and_load_component(
-                ComponentInfo(
-                    settings.local_environment, component, settings.latest_tag
-                )
-            ).items()
-        )[0]
-        component_tags[tag_key] = tag
-    return component_tags
-
-
-def _deploy_to_local(component_info: ComponentInfo) -> None:
-    """Deploy a component to the local docker-compose environment."""
-    if component_info.is_full_deployment():
-        env_vars = _fetch_and_load_all_components()
-        run_local(f"docker compose -f {component_info.all_compose_file} stop", env_vars)
-        if run_local(
-            f"docker compose -f {component_info.all_compose_file} up -d", env_vars
-        ):
-            milestone_message("Successfully deployed all components")
-        return
-
-    if component_info.is_ndla_component():
-        if component_info.is_snapshot_tag():
-            env_vars = _build_snapshot_component(component_info)
-        else:
-            env_vars = _fetch_and_load_component(component_info)
-    else:
-        env_vars = {}
-
-    run_local(
-        f"docker compose -f {component_info.all_compose_file} "
-        f"stop {component_info.component_name}",
-        env_vars,
-    )
-    up_return_code = run_local(
-        f"docker compose -f {component_info.all_compose_file} up -d --no-deps "
-        f"{component_info.component_name}",
-        env_vars,
-    )
-
-    if up_return_code == 0:
-        milestone_message(f"Successfully deployed {component_info}")
-
-
-AttachmentDict = TypedDict(
-    "AttachmentDict",
-    {
-        "title": str,
-        "title_link": str,
-        "color": str,
-        "ts": struct_time,
-        "text": str,
-    },
-)
-
-
-def send_ndla_slack_message(component_info: ComponentInfo) -> None:
-    """Notify NDLA's Slack channel about a successful production deployment."""
-
-    def create_attachment(
-        clr: str, timestamp: struct_time, title: str, text: str, link: str
-    ) -> AttachmentDict:
-        return {
-            "title": title,
-            "title_link": link,
-            "color": clr,
-            "ts": timestamp,
-            "text": text,
-        }
-
-    print("Sending slack message to NDLA")
-    aws_username = (
-        AWSClient.get_current_user().get("User", {}).get("UserName", "unknown")
-    )
-    tag = component_info.tag
-    if tag == "latest":
-        tag = component_info.get_latest_tag()
-    repo = (
-        "backend"
-        if component_info.is_backend_component()
-        else component_info.component_name
-    )
-    github_url = f"https://github.com/NDLANO/{repo}/tree/{tag}"
-    description = (
-        f"Ny versjon av {component_info.component_name} med commit {tag} er lagt ut "
-        f"i {component_info.environment} av {aws_username}\n"
-    )
-    color = "#66e066"
-    attachment = create_attachment(
-        color, time.localtime(), component_info.component_name, description, github_url
-    )
-
-    payload_attachment = json.dumps([attachment])
-    payload = {
-        "token": settings.ndla_slack_token,
-        "channel": "deploy",
-        "username": settings.ndla_slack_username,
-        "attachments": payload_attachment,
-    }
-
-    # Send message
-    resp = requests.post(SLACK_ENDPOINT, data=payload)
-    if resp.status_code != 200:
-        raise Exception(
-            f"Failed to publish results to slack: response ({resp.status_code}) "
-            f"body was '{resp.text}'"
-        )
-
-
 def deploy(component_info: ComponentInfo, timeout: str = "5m0s") -> None:
     """Deploy a component using the default command wiring."""
     deploy_command = Deploy(argparse.Namespace())
@@ -367,7 +122,7 @@ class Deploy(Command):
         )
 
         if component_info.is_docker_env():
-            _deploy_to_local(component_info)
+            deploy_to_local_environment(component_info)
         else:
             self._deploy_to_server(component_info, timeout)
 
@@ -397,29 +152,69 @@ class Deploy(Command):
         if component_info.is_k3d_env():
             if component_info.is_ndla_component():
                 if component_info.is_snapshot_tag():
-                    _build_snapshot_component(component_info)
+                    build_snapshot_component(component_info)
                 else:
-                    _fetch_and_load_component(component_info)
+                    fetch_and_load_component(component_info)
             preload_k3d_image(component_info)
 
         new_image = self._update_deployment_image(component_info, timeout)
         milestone_message(
             f"Deployment '{component_info.component_name}' is running image '{new_image}'."
         )
+        self._deploy_companions(component_info, timeout)
 
         if component_info.is_production_env():
             send_ndla_slack_message(component_info)
 
+    def _deploy_companions(self, component_info: ComponentInfo, timeout: str) -> None:
+        """Update any companion workloads that should inherit this deployment's image."""
+        companions = get_companions(component_info.component_name)
+        if not companions:
+            return
+
+        tag = component_info.tag
+        for companion in companions:
+            companion_info = ComponentInfo(
+                component_info.environment,
+                companion.name,
+                tag,
+            )
+            namespace = companion.namespace or companion_info.namespace
+            info_message(
+                f"Updating companion {companion.kind} '{companion.name}' "
+                f"in namespace '{namespace}' to match '{component_info.component_name}'."
+            )
+
+            match companion.kind:
+                case "deployment":
+                    self._update_deployment_image(
+                        companion_info,
+                        timeout,
+                        namespace_override=namespace,
+                        container_hint=companion.container_name,
+                    )
+                case "cronjob":
+                    self._update_cronjob_image(
+                        companion_info,
+                        namespace,
+                        container_hint=companion.container_name,
+                    )
+
     def _update_deployment_image(
-        self, component_info: ComponentInfo, timeout: str
+        self,
+        component_info: ComponentInfo,
+        timeout: str,
+        *,
+        namespace_override: str | None = None,
+        container_hint: str | None = None,
     ) -> str:
         """Patch the deployment to point to a new image and wait for rollout."""
-        namespace = component_info.namespace
+        namespace = namespace_override or component_info.namespace
         deployment = self._get_deployment(component_info, namespace)
-        container_name, current_image = _extract_container_image(
-            deployment, component_info
+        container_name, current_image = extract_deployment_container_image(
+            deployment, component_info, container_hint
         )
-        desired_image = _build_target_image(current_image, component_info.tag)
+        desired_image = build_target_image(current_image, component_info.tag)
 
         if current_image == desired_image:
             info_message(
@@ -431,6 +226,7 @@ class Deploy(Command):
             f"'{namespace}' from '{current_image}' to '{desired_image}'."
         )
         kubectl = self._require_kubectl()
+
         try:
             kubectl.set_deployment_image(
                 component_info.component_name,
@@ -444,6 +240,44 @@ class Deploy(Command):
         self._annotate_change_cause(component_info, namespace, desired_image)
         self._wait_for_rollout(component_info, namespace, timeout)
 
+        return desired_image
+
+    def _update_cronjob_image(
+        self,
+        component_info: ComponentInfo,
+        namespace: str,
+        *,
+        container_hint: str | None = None,
+    ) -> str:
+        """Patch a CronJob to ensure it runs the same image tag."""
+        cronjob = self._get_cronjob(component_info, namespace)
+        container_name, current_image = extract_cronjob_container_image(
+            cronjob, component_info, container_hint
+        )
+        desired_image = build_target_image(current_image, component_info.tag)
+
+        if current_image == desired_image:
+            info_message(
+                f"CronJob '{component_info.component_name}' already uses image '{desired_image}'."
+            )
+            return current_image
+
+        info_message(
+            f"Updating CronJob '{component_info.component_name}' in namespace "
+            f"'{namespace}' from '{current_image}' to '{desired_image}'."
+        )
+        kubectl = self._require_kubectl()
+        try:
+            kubectl.set_cronjob_image(
+                component_info.component_name,
+                container_name,
+                desired_image,
+                namespace=namespace,
+            )
+        except subprocess.CalledProcessError as exc:
+            kubectl.fail_from_kubectl(exc)
+
+        self._annotate_cronjob_change_cause(component_info, namespace, desired_image)
         return desired_image
 
     def _get_deployment(
@@ -467,17 +301,51 @@ class Deploy(Command):
             )
         raise RuntimeError("Unreachable code reached in _get_deployment")
 
+    def _get_cronjob(
+        self, component_info: ComponentInfo, namespace: str
+    ) -> dict[str, Any]:
+        """Retrieve the CronJob definition for the given component."""
+        kubectl = self._require_kubectl()
+        try:
+            cronjob = kubectl.get_cronjob(
+                component_info.component_name, namespace=namespace
+            )
+            return cronjob
+        except subprocess.CalledProcessError as exc:
+            kubectl.fail_from_kubectl(exc)
+        except RuntimeError as exc:
+            fail_with_message(str(exc))
+        except json.JSONDecodeError as exc:
+            fail_with_message(
+                f"Failed to parse cronjob information for "
+                f"{component_info.component_name}: {exc}"
+            )
+        raise RuntimeError("Unreachable code reached in _get_cronjob")
+
     def _annotate_change_cause(
         self, component_info: ComponentInfo, namespace: str, image: str
     ) -> None:
         """Add a change-cause annotation with deployment metadata."""
-        timestamp = datetime.utcnow().replace(microsecond=0).isoformat() + "Z"
-        change_cause = (
-            f"Deployed {image} to {component_info.environment} at {timestamp}"
-        )
+        change_cause = build_change_cause(component_info, image)
         kubectl = self._require_kubectl()
         try:
             kubectl.annotate_deployment(
+                component_info.component_name,
+                {"kubernetes.io/change-cause": change_cause},
+                namespace=namespace,
+                overwrite=True,
+            )
+        except subprocess.CalledProcessError as exc:
+            kubectl.fail_from_kubectl(exc)
+
+    def _annotate_cronjob_change_cause(
+        self, component_info: ComponentInfo, namespace: str, image: str
+    ) -> None:
+        """Add a change-cause annotation for CronJobs."""
+        change_cause = build_change_cause(component_info, image)
+        kubectl = self._require_kubectl()
+        try:
+            kubectl.annotate_cronjob(
                 component_info.component_name,
                 {"kubernetes.io/change-cause": change_cause},
                 namespace=namespace,
