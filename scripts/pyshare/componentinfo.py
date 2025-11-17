@@ -1,9 +1,7 @@
 # coding=utf-8
 import os
-from typing import cast
 
 from . import ndla_settings as settings
-from .ApiClients.ChartMuseum import ChartMuseum
 from .ecr import ECR
 from .helm import Helm
 
@@ -160,19 +158,11 @@ class ComponentInfo(object):
         if self.repoless_component:
             return self._get_latest_tag_helm()
 
-        latest_chart = ChartMuseum().get_latest_master_chart(self.component_name)
-        if latest_chart:
-            return cast(str, latest_chart["appVersion"])
         return self.__get_latest_ecr_tag()
 
     def __get_latest_ecr_tag(self) -> str:
         with ECR() as ecr:
-            images = ecr.get_images("ndla/{}".format(self.component_name))
-
-        images.sort(key=lambda x: x["imagePushedAt"], reverse=True)
-        image = images[0]  # first element should be latest after it was sorted
-        tag = image.get("imageTags", ["?"])[0]
-        return cast(str, tag)
+            return ecr.get_latest_component_tag(self.component_name)
 
     def _get_latest_tag_helm(self) -> str:
         releases = Helm(self._environment).list_releases(self.component_name)

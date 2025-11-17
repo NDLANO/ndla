@@ -2,8 +2,9 @@ import json
 from typing import Any, cast
 from typing_extensions import Self
 
+from .docker_tags import COMMIT_TAG_PATTERN
 from .ndla_boto3 import AWSClient
-from .ndla_settings import aws_accounts
+from .ndla_settings import aws_accounts, latest_tag
 
 
 class ECR(object):
@@ -48,6 +49,59 @@ class ECR(object):
         if not details:
             return None
         return cast(dict[str, Any], details[0])
+
+    def get_latest_component_tag(self, component_name: str) -> str:
+        """Return a deployable tag for the component matching the preferred branch."""
+        preferred_tag: str = "master"
+        repository = f"ndla/{component_name}"
+        skip_tags = self._build_skip_tags(preferred_tag)
+        preferred_image = self.get_image_by_tag(repository, preferred_tag)
+        tag = self._extract_tag_from_image(preferred_image, skip_tags)
+        if tag:
+            return tag
+
+        latest_image = self._get_latest_image(repository)
+        tag = self._extract_tag_from_image(latest_image, skip_tags)
+        if tag:
+            return tag
+
+        raise RuntimeError(f"No images found in ECR repository {repository}")
+
+    def _get_latest_image(self, repository: str) -> dict[str, Any] | None:
+        images = self.get_images(repository)
+        if not images:
+            return None
+        images.sort(key=lambda x: x["imagePushedAt"], reverse=True)
+        return images[0]
+
+    def _extract_tag_from_image(
+        self, image: dict[str, Any] | None, skip_tags: set[str]
+    ) -> str | None:
+        if not image:
+            return None
+        tags = cast(list[str], image.get("imageTags", []))
+        for tag in tags:
+            if self._is_valid_candidate(
+                tag, skip_tags
+            ) and COMMIT_TAG_PATTERN.fullmatch(tag):
+                return tag
+
+        for tag in tags:
+            if self._is_valid_candidate(tag, skip_tags):
+                return tag
+
+        return None
+
+    def _is_valid_candidate(self, tag: str | None, skip_tags: set[str]) -> bool:
+        if not tag:
+            return False
+        return tag not in skip_tags
+
+    def _build_skip_tags(self, preferred_tag: str | None) -> set[str]:
+        skip = {latest_tag}
+        if preferred_tag:
+            skip.add(preferred_tag)
+        return skip
 
     def create_repository(self, name: str) -> dict[Any, Any]:
         policy_document = {
