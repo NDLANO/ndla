@@ -1,16 +1,17 @@
+import math
+import time
+from multiprocessing.dummy import Pool
 from typing import Any, cast
-from typing_extensions import Self
 
 from requests import Response
 from ruamel import yaml
+from typing_extensions import Self
+
 from .. import ndla_settings as settings
 from ..ApiClientWithAuth import ApiClientWithAuth
 from ..kubectl import Pods
-from ..ndla_settings import runtime_env, auth0_config_file
-from ..ndla_utils import error_message, warning_message, info_message, milestone_message
-import math
-from multiprocessing.dummy import Pool
-import time
+from ..ndla_settings import auth0_config_file, runtime_env
+from ..ndla_utils import error_message, info_message, milestone_message, warning_message
 
 
 def _get_auth0_tenant(env: str) -> dict[str, str]:
@@ -30,9 +31,11 @@ class ApiClientBase(ApiClientWithAuth):
         if env == "local":
             base_url = "http://localhost"
         elif env == runtime_env:
-            base_url = _get_component_base_url(env, "api-gateway")
+            base_url = _get_component_base_url(
+                env, "internal-kong-proxy.kong.svc.cluster.local"
+            )
         elif env != "prod":
-            base_url = "https://{}.api.ndla.no".format(env)
+            base_url = "https://api.{}.ndla.no".format(env)
         else:
             base_url = "https://api.ndla.no"
 
