@@ -1,5 +1,5 @@
 locals {
-  sitemap-cronjob-image-tag = "e3b5a20"
+  sitemap-cronjob-image-tag = "a5dc153"
   sitemap-cronjob-image     = "${local.ecr_repository}/ndla/cronjob-sitemap:${local.sitemap-cronjob-image-tag}"
 }
 
