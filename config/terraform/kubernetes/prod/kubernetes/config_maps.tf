@@ -53,8 +53,6 @@ resource "kubernetes_config_map" "editorial-frontend-config-map" {
   data = {
     H5PMETA_ENABLED             = "false"
     ENABLE_H5P_COPY             = "true"
-    ENABLE_LEARNINGPATH         = "true"
-    AUTH0_CUSTOM_DOMAIN_ENABLED = "false"
     NDLA_AI_MODEL_REGION        = local.environment.aws_region
     NDLA_AI_MODEL_ID            = local.environment.bedrock-model.model_id
     NDLA_AI_SECRET_ID           = local.environment.bedrock-user.access_key_id
