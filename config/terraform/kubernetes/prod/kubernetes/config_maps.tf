@@ -51,13 +51,13 @@ resource "kubernetes_config_map" "editorial-frontend-config-map" {
   }
 
   data = {
-    H5PMETA_ENABLED             = "false"
-    ENABLE_H5P_COPY             = "true"
-    NDLA_AI_MODEL_REGION        = local.environment.aws_region
-    NDLA_AI_MODEL_ID            = local.environment.bedrock-model.model_id
-    NDLA_AI_SECRET_ID           = local.environment.bedrock-user.access_key_id
-    NDLA_AI_SECRET_KEY          = local.environment.bedrock-user.access_key_secret
-    TRANSCRIBE_FILE_S3_BUCKET   = local.environment.transcription-s3-bucket-name
+    H5PMETA_ENABLED           = "false"
+    ENABLE_H5P_COPY           = "true"
+    NDLA_AI_MODEL_REGION      = local.environment.aws_region
+    NDLA_AI_MODEL_ID          = local.environment.bedrock-model.model_id
+    NDLA_AI_SECRET_ID         = local.environment.bedrock-user.access_key_id
+    NDLA_AI_SECRET_KEY        = local.environment.bedrock-user.access_key_secret
+    TRANSCRIBE_FILE_S3_BUCKET = local.environment.transcription-s3-bucket-name
   }
 }
 
