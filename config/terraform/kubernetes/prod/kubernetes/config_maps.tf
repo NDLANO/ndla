@@ -67,8 +67,9 @@ resource "kubernetes_config_map" "ndla-frontend-config-map" {
   }
 
   data = {
-    AUTOLOGIN_COOKIE_ENABLED = "false"
-    ARENA_DOMAIN             = local.environment.nodebb-url
+    AUTOLOGIN_COOKIE_ENABLED   = "false"
+    ALL_RESOURCE_TYPES_ENABLED = "true"
+    ARENA_DOMAIN               = local.environment.nodebb-url
   }
 }
 
@@ -78,7 +79,6 @@ resource "kubernetes_config_map" "image-api-config-map" {
   }
 
   data = {
-    CLOUDFRONT_DOMAIN           = "https://images.ndla.no"
     IMAGE_API_CLOUDFRONT_DOMAIN = "https://images.ndla.no"
   }
 }
