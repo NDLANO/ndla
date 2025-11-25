@@ -50,7 +50,7 @@
   "editable": true,
   "fiscalYearStartMonth": 0,
   "graphTooltip": 0,
-  "id": 5556,
+  "id": 4,
   "links": [],
   "panels": [
     {
@@ -112,43 +112,7 @@
             ]
           }
         },
-        "overrides": [
-          {
-            "__systemRef": "hideSeriesFrom",
-            "matcher": {
-              "id": "byNames",
-              "options": {
-                "mode": "exclude",
-                "names": [
-                  "article-api",
-                  "audio-api",
-                  "concept-api",
-                  "draft-api",
-                  "frontpage-api",
-                  "image-api",
-                  "image-api-raw",
-                  "learningpath-api",
-                  "myndla-api",
-                  "oembed-proxy",
-                  "search-api",
-                  "taxonomy-api"
-                ],
-                "prefix": "All except:",
-                "readOnly": true
-              }
-            },
-            "properties": [
-              {
-                "id": "custom.hideFrom",
-                "value": {
-                  "legend": false,
-                  "tooltip": true,
-                  "viz": true
-                }
-              }
-            ]
-          }
-        ]
+        "overrides": []
       },
       "gridPos": {
         "h": 10,
