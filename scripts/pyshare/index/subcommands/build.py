@@ -134,8 +134,6 @@ def _build_index_pod_manifest(
         _set_env_value(container, "SEARCH_SERVER", search_server)
 
     metadata = template.get("metadata", {})
-    labels = deepcopy(metadata.get("labels", {}) or {})
-    labels["ndla.no/index-job"] = "true"
     annotations = deepcopy(metadata.get("annotations", {}) or {})
 
     manifest: Dict[str, Any] = {
@@ -144,7 +142,10 @@ def _build_index_pod_manifest(
         "metadata": {
             "name": pod_name,
             "namespace": component_info.namespace,
-            "labels": labels,
+            "labels": {
+                "index-job-component-name": component_info.component_name,
+                "index-job": "true",
+            },
             "annotations": annotations,
         },
         "spec": pod_spec,
