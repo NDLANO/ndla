@@ -19,14 +19,13 @@
           "uid": "grafana"
         },
         "enable": true,
+        "hide": false,
         "iconColor": "blue",
         "name": "Expected events",
         "target": {
           "limit": 100,
           "matchAny": false,
-          "tags": [
-            "expected"
-          ],
+          "tags": ["expected"],
           "type": "tags"
         }
       },
@@ -36,14 +35,13 @@
           "uid": "grafana"
         },
         "enable": true,
+        "hide": false,
         "iconColor": "purple",
         "name": "Deploy",
         "target": {
           "limit": 100,
           "matchAny": false,
-          "tags": [
-            "deploy"
-          ],
+          "tags": ["deploy"],
           "type": "tags"
         }
       }
@@ -136,7 +134,7 @@
           "sort": "desc"
         }
       },
-      "pluginVersion": "12.2.0",
+      "pluginVersion": "12.2.1",
       "targets": [
         {
           "datasource": {
@@ -183,7 +181,7 @@
           },
           "editorMode": "code",
           "expr": "sum(rate(kong_nginx_requests_total[$interval]))",
-          "hide": false,
+          "hide": true,
           "instant": false,
           "legendFormat": "kong-ingress",
           "range": true,
@@ -275,7 +273,7 @@
           "sort": "desc"
         }
       },
-      "pluginVersion": "12.2.0",
+      "pluginVersion": "12.2.1",
       "targets": [
         {
           "datasource": {
@@ -398,7 +396,7 @@
           "sort": "desc"
         }
       },
-      "pluginVersion": "12.2.0",
+      "pluginVersion": "12.2.1",
       "targets": [
         {
           "datasource": {
@@ -524,7 +522,7 @@
           "sort": "desc"
         }
       },
-      "pluginVersion": "12.2.0",
+      "pluginVersion": "12.2.1",
       "targets": [
         {
           "datasource": {
@@ -648,7 +646,7 @@
           "sort": "desc"
         }
       },
-      "pluginVersion": "12.2.0",
+      "pluginVersion": "12.2.1",
       "targets": [
         {
           "datasource": {
@@ -776,7 +774,7 @@
           "sort": "desc"
         }
       },
-      "pluginVersion": "12.2.0",
+      "pluginVersion": "12.2.1",
       "targets": [
         {
           "datasource": {
