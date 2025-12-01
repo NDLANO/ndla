@@ -20,21 +20,19 @@ class LoadImage(Command):
     def help() -> str:
         return "Helper to load images into k3d cluster"
 
-    def load_image_into_k3d_cluster(self, image_name: str, cluster_name: str) -> None:
-        print(f"Loading image '{image_name}' into k3d cluster '{cluster_name}'...")
+    def load_image_into_k3d_cluster(self, image_name: str) -> None:
+        print(f"Loading image '{image_name}' into k3d cluster '{self.cluster_name}'...")
         subprocess.run(
-            ["k3d", "image", "import", image_name, "--cluster", cluster_name],
+            ["k3d", "image", "import", image_name, "--cluster", self.cluster_name],
             check=True,
         )
         print(
-            f"Successfully loaded image '{image_name}' into k3d cluster '{cluster_name}'."
+            f"Successfully loaded image '{image_name}' into k3d cluster '{self.cluster_name}'."
         )
 
     def start(self) -> None:
         self.cluster_name = "ndlalocal"
-        env_name = f"k3d-{self.cluster_name}"
-
         image_names = self.args.image_name
 
         for image_name in image_names:
-            self.load_image_into_k3d_cluster(image_name, env_name)
+            self.load_image_into_k3d_cluster(image_name)
