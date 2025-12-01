@@ -273,7 +273,7 @@ def environment_is_correctly_set_up() -> bool:
     if is_missing_deploy_var:
         error_message("Missing NDLA_DEPLOY environment variable")
 
-    required_programs = ["kubectl", "aws-iam-authenticator", "helm", "terraform"]
+    required_programs = ["kubectl", "aws-iam-authenticator", "terraform"]
     missing_programs = [
         program for program in required_programs if which(program) is None
     ]
@@ -284,27 +284,7 @@ def environment_is_correctly_set_up() -> bool:
             f"Missing program(s) need to be installed: {', '.join(missing_programs)}"
         )
 
-    is_missing_helm_plugins = True
-    if "helm" not in missing_programs:
-        p = Popen(shlex.split("helm plugin list"), stdout=PIPE)
-        if p.wait() != 0:
-            error_message("Failed to fetch installed helm plugins!")
-            return False
-
-        if not p.stdout:
-            raise Exception("Failed to fetch installed helm plugins!")
-        plugins = {
-            row.decode("utf-8").split("\t")[0]
-            for row in p.stdout.read().splitlines()[1:]
-        }
-        required_helm_plugins = {"cm-push"}
-        missing_helm_plugins = required_helm_plugins - plugins
-
-        is_missing_helm_plugins = len(missing_helm_plugins) > 0
-        if is_missing_helm_plugins:
-            error_message(f"Missing helm plugins: {', '.join(missing_helm_plugins)}")
-
-    return not (is_missing_deploy_var or is_missing_programs or is_missing_helm_plugins)
+    return not (is_missing_deploy_var or is_missing_programs)
 
 
 def unified_diff(before: Any, after: Any, filename: str) -> Generator[Any, Any, Any]:
