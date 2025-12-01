@@ -150,11 +150,11 @@ resource "kubernetes_deployment" "nodebb-main" {
 
           resources {
             limits = {
-              memory = "1Gi"
+              memory = "2Gi"
             }
             requests = {
               cpu    = "200m"
-              memory = "1Gi"
+              memory = "2Gi"
             }
           }
 
@@ -236,11 +236,11 @@ resource "kubernetes_deployment" "nodebb-replicas" {
 
           resources {
             limits = {
-              memory = "1Gi"
+              memory = "2Gi"
             }
             requests = {
               cpu    = "200m"
-              memory = "1Gi"
+              memory = "2Gi"
             }
           }
 
