@@ -23,7 +23,11 @@ from .deploy_helpers.local import (
     fetch_and_load_component,
     preload_k3d_image,
 )
-from .deploy_helpers.notifications import send_ndla_slack_message
+from .deploy_helpers.notifications import (
+    send_ndla_slack_message,
+    post_grafana_annotation,
+    DeploymentInfo,
+)
 from .helm import get_branch_of_component
 from .kubectl import Kubectl
 from .ndla_utils import (
@@ -157,14 +161,15 @@ class Deploy(Command):
                     fetch_and_load_component(component_info)
             preload_k3d_image(component_info)
 
-        new_image = self._update_deployment_image(component_info, timeout)
+        deploy_info = self._update_deployment_image(component_info, timeout)
         milestone_message(
-            f"Deployment '{component_info.component_name}' is running image '{new_image}'."
+            f"Deployment '{component_info.component_name}' is running image '{deploy_info.new_image}'."
         )
         self._deploy_companions(component_info, timeout)
 
         if component_info.is_production_env():
             send_ndla_slack_message(component_info)
+        post_grafana_annotation(deploy_info, component_info.environment)
 
     def _deploy_companions(self, component_info: ComponentInfo, timeout: str) -> None:
         """Update any companion workloads that should inherit this deployment's image."""
@@ -207,7 +212,7 @@ class Deploy(Command):
         *,
         namespace_override: str | None = None,
         container_hint: str | None = None,
-    ) -> str:
+    ) -> DeploymentInfo:
         """Patch the deployment to point to a new image and wait for rollout."""
         namespace = namespace_override or component_info.namespace
         deployment = self._get_deployment(component_info, namespace)
@@ -215,12 +220,15 @@ class Deploy(Command):
             deployment, component_info, container_hint
         )
         desired_image = build_target_image(current_image, component_info.tag)
+        deploy_info = DeploymentInfo(
+            component_info.component_name, current_image, desired_image
+        )
 
         if current_image == desired_image:
             info_message(
                 f"Deployment '{component_info.component_name}' already uses image '{desired_image}'."
             )
-            return current_image
+            return deploy_info
         info_message(
             f"Updating deployment '{component_info.component_name}' in namespace "
             f"'{namespace}' from '{current_image}' to '{desired_image}'."
@@ -240,7 +248,7 @@ class Deploy(Command):
         self._annotate_change_cause(component_info, namespace, desired_image)
         self._wait_for_rollout(component_info, namespace, timeout)
 
-        return desired_image
+        return deploy_info
 
     def _update_cronjob_image(
         self,

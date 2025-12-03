@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import time
+from dataclasses import dataclass
 from time import struct_time
 from typing import TypedDict
 
@@ -10,6 +11,7 @@ import requests
 from .. import ndla_settings as settings
 from ..componentinfo import ComponentInfo
 from ..ndla_boto3 import AWSClient
+from ..ApiClients.grafana import GrafanaApiClient
 
 SLACK_ENDPOINT = "https://slack.com/api/chat.postMessage"
 
@@ -77,3 +79,21 @@ def send_ndla_slack_message(component_info: ComponentInfo) -> None:
             f"Failed to publish results to slack: response ({resp.status_code}) "
             f"body was '{resp.text}'"
         )
+
+
+@dataclass
+class DeploymentInfo:
+    name: str
+    old_image: str
+    new_image: str
+
+
+def post_grafana_annotation(deploy_info: DeploymentInfo, env: str) -> None:
+    """Post an annotation to Grafana about a successful production deployment."""
+
+    grafana = GrafanaApiClient(env=env)
+    annotation_string = (
+        f"Deployed: '{deploy_info.name}:{deploy_info.new_image}'.\n"
+        f"Upgraded from previous version '{deploy_info.name}:{deploy_info.old_image}'"
+    )
+    grafana.post_annotation(annotation_string, ["deploy"])
