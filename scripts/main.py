@@ -48,7 +48,7 @@ available_commands: CommandDict = {
     "migrate":            CmdRef("pyshare.migrate", "Migrate", "Script performing migration related tasks."),
     "disablebrightcove":  CmdRef("pyshare.disable_brightcove", "DisableBrightcove", "Disables brightcove videos"),
     "populatebrightcove": CmdRef("pyshare.populate_brightcove", "PopulateBrightcove", "Update brightcove videos with text files"),
-    "release":            CmdRef("pyshare.release", "Release", "Releases a component"),
+    "release":            CmdRef("pyshare.release.release", "Release", "Releases a component"),
     "secrets":            CmdRef("pyshare.remote_secrets", "RemoteSecrets", "Get secrets for a component"),
     "sitemap":            CmdRef("pyshare.sitemap", "SitemapCmd", "Generate sitemapfiles for a specified environment"),
     "ssh":                CmdRef("pyshare.ssh.ssh", "SSH", "SSH into an instance in a specified environment"),

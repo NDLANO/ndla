@@ -5,14 +5,13 @@ import subprocess
 from argparse import ArgumentParser
 
 from ..command import Command
-from ..helm import Helm
 from ..ndla_boto3 import AWSClient
 from ..ndla_utils import error_message
 from shutil import which
 
 
 def environment_is_good() -> bool:
-    required_programs = ["aws", "kubectl", "aws-iam-authenticator", "helm"]
+    required_programs = ["aws", "kubectl", "aws-iam-authenticator"]
     missing_programs = [
         program for program in required_programs if which(program) is None
     ]
@@ -75,17 +74,7 @@ class KubeConfig(Command):
                 env={**os.environ, **client.env_vars},
             )
 
-    def add_helm_repository(self) -> None:
-        helm_cli = Helm("test")
-        helm_cli.add_repositories_if_missing()
-
-    def add_helm_push_plugin(self) -> None:
-        helm_cli = Helm("test")
-        helm_cli.add_push_plugin_if_missing()
-
     def start(self) -> None:
         if not environment_is_good():
             return
         self.handle_kubeconfigs()
-        self.add_helm_push_plugin()
-        self.add_helm_repository()

@@ -4,10 +4,16 @@ locals {
     postgres = {
       port      = 5432
       node_port = 31020
+      selector = {
+        app = "postgres"
+      }
     }
     redis = {
       port      = local.local_redis_port
       node_port = 31021
+      selector = {
+        app = "redis"
+      }
     }
     elasticsearch = {
       namespace = module.kubernetes.elasticsearch-ns-name
@@ -17,6 +23,18 @@ locals {
         "elasticsearch.k8s.elastic.co/cluster-name" = module.local-elasticsearch.cluster-name
       }
     }
+
+    article-api      = { node_port = 31023 }
+    audio-api        = { node_port = 31024 }
+    concept-api      = { node_port = 31025 }
+    draft-api        = { node_port = 31026 }
+    frontpage-api    = { node_port = 31027 }
+    image-api        = { node_port = 31028 }
+    learningpath-api = { node_port = 31029 }
+    myndla-api       = { node_port = 31030 }
+    oembed-proxy     = { node_port = 31031 }
+    search-api       = { node_port = 31032 }
+    taxonomy-api     = { node_port = 31033 }
   }
 }
 
@@ -28,11 +46,11 @@ resource "kubernetes_service_v1" "services" {
   }
   spec {
     selector = try(each.value.selector, {
-      app = each.key
+      component = each.key
     })
     port {
-      port        = each.value.port
-      target_port = try(each.value.target_port, each.value.port)
+      port        = try(each.value.port, 80)
+      target_port = try(each.value.target_port, each.value.port, 80)
       node_port   = each.value.node_port
     }
     type = "NodePort"
