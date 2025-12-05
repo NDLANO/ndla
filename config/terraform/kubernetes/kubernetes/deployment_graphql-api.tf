@@ -1,6 +1,6 @@
 resource "kubernetes_config_map" "graphql_api_config" {
   metadata {
-    name      = "graphql-api-config"
+    name      = "graphql-api-config-runtime"
     namespace = "default"
     labels = {
       component = local.component_names.graphql_api
@@ -32,6 +32,7 @@ module "deployment_graphql_api" {
   env_from_config_maps = [
     "common",
     kubernetes_config_map.graphql_api_config.metadata[0].name,
+    "graphql-api-config"
   ]
 
   env_from_secrets = [

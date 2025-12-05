@@ -62,6 +62,15 @@ resource "kubernetes_config_map" "editorial-frontend-config-map" {
   }
 }
 
+resource "kubernetes_config_map" "graphql-api-config-map" {
+  metadata {
+    name = "graphql-api-config"
+  }
+
+  data = {
+  }
+}
+
 resource "kubernetes_config_map" "ndla-frontend-config-map" {
   metadata {
     name = "ndla-frontend-config"
@@ -82,16 +91,6 @@ resource "kubernetes_config_map" "image-api-config-map" {
   data = {
     IMAGE_SCALING_ULTRA_MIN_SIZE = "400"
     IMAGE_API_CLOUDFRONT_DOMAIN  = "https://images.test.ndla.no"
-  }
-}
-
-resource "kubernetes_config_map" "api-gatway-config" {
-  metadata {
-    name = "api-gateway-config"
-  }
-
-  data = {
-    "kong.yml" = join("\n", [for f in local.files_in_order : file("${local.directory_config}/${f}")])
   }
 }
 

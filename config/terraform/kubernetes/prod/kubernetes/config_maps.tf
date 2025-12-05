@@ -61,6 +61,15 @@ resource "kubernetes_config_map" "editorial-frontend-config-map" {
   }
 }
 
+resource "kubernetes_config_map" "graphql-api-config-map" {
+  metadata {
+    name = "graphql-api-config"
+  }
+
+  data = {
+  }
+}
+
 resource "kubernetes_config_map" "ndla-frontend-config-map" {
   metadata {
     name = "ndla-frontend-config"
