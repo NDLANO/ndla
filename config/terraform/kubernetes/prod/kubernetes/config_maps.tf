@@ -67,7 +67,7 @@ resource "kubernetes_config_map" "graphql-api-config-map" {
   }
 
   data = {
-    IP_RANGES = "oslo=***REMOVED***,***REMOVED***,***REMOVED***;akershus=***REMOVED***;vestland=***REMOVED***,***REMOVED***"
+    IP_RANGES = "oslo=***REMOVED***,***REMOVED***,***REMOVED***,***REMOVED***,***REMOVED***,***REMOVED***,***REMOVED***,***REMOVED***,***REMOVED***;akershus=***REMOVED***;vestland=***REMOVED***,***REMOVED***"
   }
 }
 
