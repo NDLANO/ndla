@@ -5,9 +5,9 @@ resource "aws_route53_record" "www-env" {
   type    = "A"
 
   alias {
-    name                   = var.ingress_domain_name
-    zone_id                = local.elb_route_53_zone_ids[local.aws_region]
-    evaluate_target_health = true
+    name                   = local.frontend_alias_target.name
+    zone_id                = local.frontend_alias_target.zone_id
+    evaluate_target_health = local.frontend_alias_target.evaluate_target_health
   }
 }
 
@@ -18,9 +18,9 @@ resource "aws_route53_record" "friendly-tld-env" {
   type    = "A"
 
   alias {
-    name                   = var.ingress_domain_name
-    zone_id                = local.elb_route_53_zone_ids[local.aws_region]
-    evaluate_target_health = true
+    name                   = local.frontend_alias_target.name
+    zone_id                = local.frontend_alias_target.zone_id
+    evaluate_target_health = local.frontend_alias_target.evaluate_target_health
   }
 }
 
@@ -31,8 +31,8 @@ resource "aws_route53_record" "learningpath-frontend-friendly-env" {
   type    = "A"
 
   alias {
-    name                   = var.ingress_domain_name
-    zone_id                = local.elb_route_53_zone_ids[local.aws_region]
-    evaluate_target_health = true
+    name                   = local.frontend_alias_target.name
+    zone_id                = local.frontend_alias_target.zone_id
+    evaluate_target_health = local.frontend_alias_target.evaluate_target_health
   }
 }

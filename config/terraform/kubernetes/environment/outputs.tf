@@ -34,6 +34,14 @@ output "public_services_hostnames" {
   }
 }
 
+output "frontend_cloudfront" {
+  description = "CloudFront distribution details for the public frontend when enabled"
+  value = try(aws_cloudfront_distribution.frontend[0].domain_name, null) != null ? {
+    domain_name    = aws_cloudfront_distribution.frontend[0].domain_name
+    hosted_zone_id = aws_cloudfront_distribution.frontend[0].hosted_zone_id
+  } : null
+}
+
 output "static_cloudfront_domain_name" {
   value = module.static-host-with-ftp.cloudfront_domain_name
 }
@@ -139,4 +147,8 @@ output "transcription-s3-bucket-name" {
 
 output "transcription-s3-bucket-region" {
   value = aws_s3_bucket.transcription_s3_bucket.region
+}
+
+output "registered-region-cidr-map" {
+  value = local.registered_cidrs
 }

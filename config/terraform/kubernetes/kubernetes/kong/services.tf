@@ -225,7 +225,7 @@ locals {
 
     ndla-frontend = {
       service_name = "ndla-frontend"
-      cache        = true
+      cache        = false
       paths        = ["/"]
       secured      = false
       hosts        = [var.host_helpers.tld]

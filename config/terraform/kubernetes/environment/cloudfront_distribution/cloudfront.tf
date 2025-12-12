@@ -19,6 +19,8 @@ resource "aws_cloudfront_distribution" "s3_cloudfront" {
 
   aliases = [var.domain_name]
 
+  price_class = "PriceClass_100"
+
   default_cache_behavior {
     allowed_methods        = ["GET", "HEAD", "OPTIONS"]
     cached_methods         = ["GET", "HEAD"]
