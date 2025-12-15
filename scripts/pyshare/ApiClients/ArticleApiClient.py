@@ -24,6 +24,18 @@ class ArticleApiClient(ApiClientBase):
         )
         return c
 
+    def article_ids(self, page: int, page_size: int = 100, ids: str = "") -> Response:
+        c = self.get(
+            "/article-api/v2/articles/ids",
+            params={
+                "language": "*",
+                "page-size": page_size,
+                "page": page,
+                "ids": ids,
+            },
+        )
+        return c
+
 
 class ArticleApiInternClient(InternApiClientBase):
     default_content_type = "article"

@@ -2,7 +2,7 @@ from typing import Any, cast
 
 from requests import Response
 
-from .ApiClientBase import InternApiClientBase, ApiClientBase
+from .ApiClientBase import ApiClientBase, InternApiClientBase
 
 
 class LearningpathApiClient(ApiClientBase):

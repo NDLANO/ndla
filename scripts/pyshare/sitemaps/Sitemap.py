@@ -1,16 +1,16 @@
 #!/usr/bin/python
-from typing import Any, Callable, List, Optional
 from dataclasses import dataclass
+from typing import Any, Callable, List, Optional
 
-from dacite import from_dict, Config
-
-from ..s3 import S3
+from dacite import Config, from_dict
 
 from ..ApiClients import (
-    TaxonomyApiClient,
     ArticleApiClient,
+    FrontpageInternApiClient,
     LearningpathInternApiClient,
+    TaxonomyApiClient,
 )
+from ..s3 import S3
 
 
 @dataclass
@@ -44,6 +44,7 @@ class Sitemap:
         url_environment = environment.replace("_", "-")
         self.s3 = s3client
         self.__taxonomy = TaxonomyApiClient(url_environment, None)
+        self.__frontpage_api = FrontpageInternApiClient(url_environment)
         self.__article_api = ArticleApiClient(url_environment)
         self.__learningpath_api = LearningpathInternApiClient(url_environment)
         self.__dry_run = dry_run
@@ -88,6 +89,25 @@ class Sitemap:
                 programmes.append(programme["url"])
         return programmes
 
+    def fetch_about_menu(self):
+        article_ids: list[str] = []
+        frontpage_data = self.__frontpage_api.get_frontpage_data().json()
+        menu = frontpage_data.get("menu", [])
+
+        def extract_article_ids(menu_item):
+            if "articleId" in menu_item:
+                article_ids.append(f"{menu_item['articleId']}")
+            if "menu" in menu_item and isinstance(menu_item["menu"], list):
+                for item in menu_item["menu"]:
+                    extract_article_ids(item)
+
+        extract_article_ids(menu[0])
+        article_search = self.__article_api.article_ids(
+            page=1, page_size=len(article_ids), ids=",".join(article_ids)
+        ).json()
+        found_article_slugs = list(map(lambda a: a.get("slug"), article_search))
+        return found_article_slugs
+
     def build_sitemaps_index(self) -> None:
         root_url = self.__base_url.format("/")
         sitemap_data = self.sitemap_header
@@ -95,6 +115,8 @@ class Sitemap:
             self.delete_old_sitemaps()
         programme_file = self.populate_programme_file(root_url=root_url)
         sitemap_data += self.sitemap_file_tpl.format(root_url + programme_file)
+        about_file = self.populate_about_file(root_url=root_url)
+        sitemap_data += self.sitemap_file_tpl.format(root_url + about_file)
         self.fetch_subjects()
         for subject in self.subjects:
             if subject.url is not None:
@@ -106,6 +128,18 @@ class Sitemap:
             print(sitemap_data)
         else:
             self.send_to_s3("sitemap.xml", sitemap_data)
+
+    def populate_about_file(self, root_url: str) -> str:
+        slugs = self.fetch_about_menu()
+        filename = "sitemap-about.txt"
+        about_data = ""
+        for slug in slugs:
+            about_data += root_url + f"om/{slug}\n"
+        if self.__dry_run:
+            print(about_data)
+        else:
+            self.send_to_s3(filename, about_data)
+        return filename
 
     def populate_programme_file(self, root_url: str) -> str:
         programmes = self.fetch_programmes()
