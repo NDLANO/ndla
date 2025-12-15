@@ -108,10 +108,10 @@ class Sitemap:
                 extract_article_ids(menu_item.menu)
 
         extract_article_ids(menu.menu)
-        article_search = self.__article_api.article_ids(
+        articles = self.__article_api.article_ids(
             page=1, page_size=len(article_ids), ids=",".join(map(str, article_ids))
         ).json()
-        found_article_slugs = [a.get("slug") for a in article_search]
+        found_article_slugs = [a.get("slug") for a in articles]
         return found_article_slugs
 
     def build_sitemaps_index(self) -> None:
