@@ -111,7 +111,7 @@ class Sitemap:
         article_search = self.__article_api.article_ids(
             page=1, page_size=len(article_ids), ids=",".join(map(str, article_ids))
         ).json()
-        found_article_slugs = list(map(lambda a: a.get("slug"), article_search))
+        found_article_slugs = [a.get("slug") for a in article_search]
         return found_article_slugs
 
     def build_sitemaps_index(self) -> None:
