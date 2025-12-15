@@ -26,6 +26,18 @@ locals {
       access_key_id     = "mock"
       access_key_secret = "mock"
     }
+    registered_cidrs = {
+      "oslo" = {
+        restrict = true
+        cidrs    = []
+      }
+      "akershus" = {
+        cidrs = []
+      },
+      "vestland" = {
+        cidrs = []
+      }
+    }
   }
 
 }
