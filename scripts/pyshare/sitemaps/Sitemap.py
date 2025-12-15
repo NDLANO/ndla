@@ -31,6 +31,12 @@ class Node:
     resources: Optional[List["Node"]]
 
 
+@dataclass
+class Menu:
+    articleId: int
+    menu: Optional[List["Menu"]]
+
+
 class Sitemap:
     base = "https://{}ndla.no"
     sitemap_header = '<?xml version="1.0" encoding="UTF-8"?>\n\
@@ -89,21 +95,21 @@ class Sitemap:
                 programmes.append(programme["url"])
         return programmes
 
-    def fetch_about_menu(self):
-        article_ids: list[str] = []
+    def fetch_about_menu(self) -> list[str]:
+        article_ids: list[int] = []
         frontpage_data = self.__frontpage_api.get_frontpage_data().json()
-        menu = frontpage_data.get("menu", [])
+        menu = from_dict(data_class=Menu, data=frontpage_data)
 
-        def extract_article_ids(menu_item):
-            if "articleId" in menu_item:
-                article_ids.append(f"{menu_item['articleId']}")
-            if "menu" in menu_item and isinstance(menu_item["menu"], list):
-                for item in menu_item["menu"]:
-                    extract_article_ids(item)
+        def extract_article_ids(menu_items: List[Menu] | None) -> None:
+            if menu_items is None:
+                return
+            for menu_item in menu_items:
+                article_ids.append(menu_item.articleId)
+                extract_article_ids(menu_item.menu)
 
-        extract_article_ids(menu[0])
+        extract_article_ids(menu.menu)
         article_search = self.__article_api.article_ids(
-            page=1, page_size=len(article_ids), ids=",".join(article_ids)
+            page=1, page_size=len(article_ids), ids=",".join(map(str, article_ids))
         ).json()
         found_article_slugs = list(map(lambda a: a.get("slug"), article_search))
         return found_article_slugs
