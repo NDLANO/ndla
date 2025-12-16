@@ -28,6 +28,7 @@ from .deploy_helpers.notifications import (
     post_grafana_annotation,
     DeploymentInfo,
 )
+from pyshare.deploy_helpers.deploy_hooks import run_post_deploy_hooks
 from .helm import get_branch_of_component
 from .kubectl import Kubectl
 from .ndla_utils import (
@@ -166,6 +167,8 @@ class Deploy(Command):
             f"Deployment '{component_info.component_name}' is running image '{deploy_info.new_image}'."
         )
         self._deploy_companions(component_info, timeout)
+
+        run_post_deploy_hooks(component_info, deploy_info)
 
         if component_info.is_production_env():
             send_ndla_slack_message(component_info)

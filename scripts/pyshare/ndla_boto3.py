@@ -185,5 +185,9 @@ class AWSClient:
         return self._session.client("route53")
 
     @property
+    def cloudfront(self) -> Any:
+        return self._session.client("cloudfront", region_name=self.region)
+
+    @property
     def iam(self) -> Any:
         return self._session.client("iam")
