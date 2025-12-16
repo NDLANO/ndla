@@ -8,7 +8,7 @@ locals {
 
   registered_cidrs = {
     "oslo" = {
-      restrict = true
+      restrict = contains(["test", "staging"], var.env_name)
       cidrs = [
         "***REMOVED***",
         "***REMOVED***",
@@ -29,11 +29,6 @@ locals {
         "***REMOVED***",
         "***REMOVED***"
       ]
-    }
-    # TODO: This is for testing purposes only, remove when done
-    "jonas" = {
-      restrict = true
-      cidrs    = ["***REMOVED***"]
     }
   }
 
