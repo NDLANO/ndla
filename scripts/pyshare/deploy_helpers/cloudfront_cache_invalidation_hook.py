@@ -23,7 +23,7 @@ def _find_distribution_id(
 
 
 def _invalidate_frontend_cloudfront(
-    component_info: ComponentInfo, deploy_info: DeploymentInfo | None
+    component_info: ComponentInfo, deploy_info: DeploymentInfo
 ) -> None:
     env = component_info.environment
     if env not in settings.aws_accounts:

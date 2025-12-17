@@ -81,6 +81,13 @@ def send_ndla_slack_message(component_info: ComponentInfo) -> None:
         )
 
 
+def send_ndla_slack_message_hook(
+    component_info: ComponentInfo, _deploy_info: DeploymentInfo
+) -> None:
+    if component_info.is_production_env():
+        send_ndla_slack_message(component_info)
+
+
 @dataclass
 class DeploymentInfo:
     name: str
@@ -88,9 +95,12 @@ class DeploymentInfo:
     new_image: str
 
 
-def post_grafana_annotation(deploy_info: DeploymentInfo, env: str) -> None:
+def post_grafana_annotation(
+    component_info: ComponentInfo, deploy_info: DeploymentInfo
+) -> None:
     """Post an annotation to Grafana about a successful production deployment."""
 
+    env = component_info.environment
     grafana = GrafanaApiClient(env=env)
     annotation_string = (
         f"Deployed: '{deploy_info.name}:{deploy_info.new_image}'.\n"
