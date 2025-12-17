@@ -3,6 +3,7 @@
 General settings for use in NDLA-scripts
 """
 
+import sys
 from git import Repo
 
 import dotenv
@@ -16,13 +17,16 @@ ndla_home_path = os.environ["NDLA_HOME"]
 runtime_env = os.environ.get("NDLA_ENVIRONMENT", "local")
 
 
+def _is_pytest() -> bool:
+    return "PYTEST_CURRENT_TEST" in os.environ or "pytest" in sys.modules
+
+
 def get_env(var_name: str) -> str:
     """Function to get environment variables, raises error if not found.
     If running in pytest and variable is not found, returns TEST-{var_name} instead."""
     value = os.environ.get(var_name)
     if value is None:
-        is_testing = "PYTEST_CURRENT_TEST" in os.environ
-        if is_testing:
+        if _is_pytest():
             return f"TEST-{var_name}"
         raise EnvironmentError(f"Missing required environment variable: {var_name}")
     return value
@@ -42,6 +46,8 @@ def __should_attempt_skip_decrypt() -> bool:
 
 def __decrypt_encrypted_files() -> None:
     """Decrypt all files encrypted with blackbox"""
+    if _is_pytest():
+        return
     if os.environ.get("NDLA_DISABLE_DECRYPT") == "true":
         return
 
