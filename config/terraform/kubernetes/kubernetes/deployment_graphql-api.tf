@@ -14,8 +14,9 @@ resource "kubernetes_config_map" "graphql_api_config" {
 }
 
 module "deployment_graphql_api" {
-  source = "./deployment"
-  count  = local.deployment_count
+  source   = "./deployment"
+  count    = local.deployment_count
+  env_name = var.env_name
 
   name      = local.component_names.graphql_api
   component = local.component_names.graphql_api

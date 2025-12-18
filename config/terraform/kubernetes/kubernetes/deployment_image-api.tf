@@ -14,8 +14,9 @@ resource "kubernetes_config_map" "image_api_runtime" {
 }
 
 module "deployment_image_api" {
-  source = "./deployment"
-  count  = local.deployment_count
+  source   = "./deployment"
+  count    = local.deployment_count
+  env_name = var.env_name
 
   name      = local.component_names.image_api
   component = local.component_names.image_api
@@ -36,8 +37,9 @@ module "deployment_image_api" {
 }
 
 module "deployment_image_api_raw" {
-  source = "./deployment"
-  count  = local.deployment_count
+  source   = "./deployment"
+  count    = local.deployment_count
+  env_name = var.env_name
 
   name      = local.component_names.image_api_raw
   component = local.component_names.image_api

@@ -76,6 +76,8 @@ resource "kubernetes_deployment_v1" "this" {
     labels    = local.metadata_labels
   }
 
+  wait_for_rollout = var.env_name != "local"
+
   lifecycle {
     ignore_changes = [
       metadata[0].annotations["kubernetes.io/change-cause"],

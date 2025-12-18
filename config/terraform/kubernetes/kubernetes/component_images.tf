@@ -1,16 +1,4 @@
-data "external" "component_images" {
-  program = [
-    "uv",
-    "run",
-    "ndla",
-    "migrate",
-    "component-images",
-    var.env_name
-  ]
-}
-
 locals {
-  component_images_result = data.external.component_images.result
   components = [
     "api-documentation",
     "article-api",
@@ -30,9 +18,11 @@ locals {
     "search-api",
     "taxonomy-api",
   ]
+
+  ecr_repo = "950645517739.dkr.ecr.eu-central-1.amazonaws.com"
   component_images = {
     for component in local.components :
-    component => lookup(local.component_images_result, component, "ndla/${component}:SNAPSHOT")
+    component => "${local.ecr_repo}/ndla/${component}:master"
   }
 }
 

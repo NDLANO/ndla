@@ -26,7 +26,7 @@ locals {
       access_key_id     = "mock"
       access_key_secret = "mock"
     }
-    registered_cidrs = {
+    registered-region-cidr-map = {
       "oslo" = {
         restrict = true
         cidrs    = []

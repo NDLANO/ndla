@@ -2,11 +2,9 @@
 locals {
   ecr_repo              = "950645517739.dkr.ecr.eu-central-1.amazonaws.com"
   apps_to_build_locally = ["search-engine"]
-  images_to_import = concat([
-    "ndla/search-engine:SNAPSHOT"
-    ],
-    values(module.kubernetes.component_images)
-  )
+  component_images      = values(tomap(module.kubernetes.component_images))
+  images_to_import      = concat(["ndla/search-engine:SNAPSHOT"], local.component_images)
+
   k3d_cluster_name = "ndlalocal"
 }
 
@@ -24,6 +22,12 @@ aws ecr get-login-password --region eu-central-1 | docker login --username AWS -
 for app in ${join(" ", local.apps_to_build_locally)}; do
   cd $NDLA_HOME/$app
   ./build.sh SNAPSHOT
+done
+
+# Making sure all images are pulled locally
+for image in ${join(" ", local.component_images)}; do
+  echo "Pulling image: $image"
+  docker pull $image
 done
 
 for image in ${join(" ", local.images_to_import)}; do
