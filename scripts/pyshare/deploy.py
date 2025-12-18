@@ -23,11 +23,8 @@ from .deploy_helpers.local import (
     fetch_and_load_component,
     preload_k3d_image,
 )
-from .deploy_helpers.notifications import (
-    send_ndla_slack_message,
-    post_grafana_annotation,
-    DeploymentInfo,
-)
+from .deploy_helpers.notifications import DeploymentInfo
+from pyshare.deploy_helpers.deploy_hooks import run_post_deploy_hooks
 from .helm import get_branch_of_component
 from .kubectl import Kubectl
 from .ndla_utils import (
@@ -167,9 +164,7 @@ class Deploy(Command):
         )
         self._deploy_companions(component_info, timeout)
 
-        if component_info.is_production_env():
-            send_ndla_slack_message(component_info)
-        post_grafana_annotation(deploy_info, component_info.environment)
+        run_post_deploy_hooks(component_info, deploy_info)
 
     def _deploy_companions(self, component_info: ComponentInfo, timeout: str) -> None:
         """Update any companion workloads that should inherit this deployment's image."""
