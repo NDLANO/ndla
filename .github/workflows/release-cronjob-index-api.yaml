@@ -1,0 +1,16 @@
+name: "Release: Cronjob Index API"
+on:
+  workflow_dispatch:
+    inputs: {}
+  push:
+    branches:
+      - master
+    paths:
+      - "config/terraform/scripts/index_api/**"
+jobs:
+  release:
+    uses: ndlano/reusable-workflows/.github/workflows/release.yaml@main
+    secrets: inherit
+    with:
+      component: cronjob-index-api
+      single-runner: true

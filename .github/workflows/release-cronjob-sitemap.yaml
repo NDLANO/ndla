@@ -1,0 +1,16 @@
+name: "Release: Cronjob Sitemap"
+on:
+  workflow_dispatch:
+    inputs: {}
+  push:
+    branches:
+      - master
+    paths:
+      - "config/terraform/scripts/sitemap/**"
+jobs:
+  release:
+    uses: ndlano/reusable-workflows/.github/workflows/release.yaml@main
+    secrets: inherit
+    with:
+      component: cronjob-sitemap
+      single-runner: true
