@@ -120,6 +120,11 @@ resource "kubernetes_config_map" "ndla-frontend-config-map" {
 
   data = merge(
     {
+      NDLA_RESTRICTED_REGION_CIDRS = jsonencode({
+        for region, config in local.environment.registered-region-cidr-map :
+        region => config.cidrs
+        if lookup(config, "restrict", false)
+      })
       ARENA_DOMAIN               = local.environment.nodebb-url
       AUTOLOGIN_COOKIE_ENABLED   = "false"
       ALL_RESOURCE_TYPES_ENABLED = "true"
