@@ -39,18 +39,23 @@ resource "helm_release" "kong-ingress-controller" {
           nginx_proxy_proxy_buffer_size    = "256k"
           nginx_proxy_proxy_buffering      = "on"
 
+          nginx_proxy_brotli            = "on"
+          nginx_proxy_brotli_types      = "text/plain text/css application/json application/javascript application/octet-stream text/xml application/xml application/xml+rss text/javascript"
+          nginx_proxy_brotli_comp_level = "6"
+
           nginx_proxy_gzip            = "on"
           nginx_proxy_gzip_types      = "text/plain text/css application/json application/javascript application/octet-stream text/xml application/xml application/xml+rss text/javascript"
           nginx_proxy_gzip_proxied    = "any"
           nginx_proxy_gzip_comp_level = "6"
-          router_flavor               = "expressions"
-          status_listen               = "0.0.0.0:8100"
-          status_allowed_ips          = "0.0.0.0/0"
-          nginx_http_lua_shared_dict  = "kong_proxy_cache 2048m"
-          trusted_ips                 = "0.0.0.0/0,::/0"
-          real_ip_header              = "proxy_protocol"
-          real_ip_recursive           = "on"
-          proxy_listen                = local.proxy_listen_config
+
+          router_flavor              = "expressions"
+          status_listen              = "0.0.0.0:8100"
+          status_allowed_ips         = "0.0.0.0/0"
+          nginx_http_lua_shared_dict = "kong_proxy_cache 2048m"
+          trusted_ips                = "0.0.0.0/0,::/0"
+          real_ip_header             = "proxy_protocol"
+          real_ip_recursive          = "on"
+          proxy_listen               = local.proxy_listen_config
         }
         proxy = local.use_proxy_protocol ? {
           annotations = {
