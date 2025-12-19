@@ -13,6 +13,12 @@ locals {
     AWS_SECRET_ACCESS_KEY = data.external.aws_credentials[0].result.SecretAccessKey
     AWS_REGION            = "eu-central-1"
   } : {}
+
+  restricted_region_to_cidr_list_json = jsonencode({
+    for region, config in local.environment.registered-region-cidr-map :
+    region => config.cidrs
+    if lookup(config, "restrict", false)
+  })
 }
 
 resource "kubernetes_config_map" "article-api-config-map" {
@@ -120,14 +126,10 @@ resource "kubernetes_config_map" "ndla-frontend-config-map" {
 
   data = merge(
     {
-      NDLA_RESTRICTED_REGION_CIDRS = jsonencode({
-        for region, config in local.environment.registered-region-cidr-map :
-        region => config.cidrs
-        if lookup(config, "restrict", false)
-      })
-      ARENA_DOMAIN               = local.environment.nodebb-url
-      AUTOLOGIN_COOKIE_ENABLED   = "false"
-      ALL_RESOURCE_TYPES_ENABLED = "true"
+      NDLA_RESTRICTED_REGION_CIDRS = local.restricted_region_to_cidr_list_json
+      ARENA_DOMAIN                 = local.environment.nodebb-url
+      AUTOLOGIN_COOKIE_ENABLED     = "false"
+      ALL_RESOURCE_TYPES_ENABLED   = "true"
     },
     lookup({
       test = {

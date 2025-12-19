@@ -26,16 +26,30 @@ locals {
       access_key_id     = "mock"
       access_key_secret = "mock"
     }
+
     registered-region-cidr-map = {
-      "oslo" = {
+      "Oslo" = {
         restrict = true
-        cidrs    = []
+        cidrs = [
+          "***REMOVED***",
+          "***REMOVED***",
+          "***REMOVED***",
+          "***REMOVED***",
+          "***REMOVED***",
+          "***REMOVED***",
+          "***REMOVED***",
+          "***REMOVED***",
+          "***REMOVED***"
+        ]
       }
-      "akershus" = {
-        cidrs = []
+      "Akershus" = {
+        cidrs = ["***REMOVED***"]
       },
-      "vestland" = {
-        cidrs = []
+      "Vestland" = {
+        cidrs = [
+          "***REMOVED***",
+          "***REMOVED***"
+        ]
       }
     }
   }

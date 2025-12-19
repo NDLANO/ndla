@@ -23,7 +23,16 @@ class LoadImage(Command):
     def load_image_into_k3d_cluster(self, image_name: str) -> None:
         print(f"Loading image '{image_name}' into k3d cluster '{self.cluster_name}'...")
         subprocess.run(
-            ["k3d", "image", "import", image_name, "--cluster", self.cluster_name],
+            [
+                "k3d",
+                "image",
+                "import",
+                image_name,
+                "--cluster",
+                self.cluster_name,
+                "--mode",
+                "direct",
+            ],
             check=True,
         )
         print(
