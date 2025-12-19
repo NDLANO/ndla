@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 import subprocess
 from base64 import b64decode
-from typing import Dict
+from typing import Callable, Dict, Any, cast
 
 import docker
 from docker import DockerClient
@@ -25,7 +25,9 @@ def component_tag_key(component_name: str) -> str:
     return f"{component_name.upper().replace('-', '_')}_TAG"
 
 
-def preload_k3d_image(full_image_tag: str | None, component_info: ComponentInfo) -> None:
+def preload_k3d_image(
+    full_image_tag: str | None, component_info: ComponentInfo
+) -> None:
     """Preload the desired image into the k3d cluster to speed up deployment."""
     k3d_cluster_name = component_info.environment.removeprefix("k3d-")
     if full_image_tag:
@@ -59,6 +61,7 @@ def build_snapshot_component(component_info: ComponentInfo) -> dict[str, str]:
     tag_key = component_tag_key(component_info.component_name)
     return {tag_key: component_info.tag}
 
+
 def normalize_arch(value: str) -> str:
     match value.lower():
         case "aarch64" | "arm64":
@@ -69,7 +72,9 @@ def normalize_arch(value: str) -> str:
             return value
 
 
-def resolve_platform_digest(image_name: str, tag: str, ecr: ECR, cli: DockerClient) -> str | None:
+def resolve_platform_digest(
+    image_name: str, tag: str, ecr: ECR, cli: DockerClient
+) -> str | None:
     repo = f"ndla/{image_name}"
     response = ecr.aws_cli.ecr.batch_get_image(
         repositoryName=repo,
@@ -90,22 +95,28 @@ def resolve_platform_digest(image_name: str, tag: str, ecr: ECR, cli: DockerClie
     if not manifests:
         return None
 
-    info = cli.info()
+    info_fn = cast(Callable[[], dict[str, Any]], getattr(cli, "info"))
+    info = info_fn()
     os_type = str(info.get("OSType", "linux")).lower()
     arch = normalize_arch(str(info.get("Architecture", "")))
     for entry in manifests:
         platform = entry.get("platform", {})
         if (
-                platform.get("os") == os_type
-                and normalize_arch(platform.get("architecture", "")) == arch
+            platform.get("os") == os_type
+            and normalize_arch(platform.get("architecture", "")) == arch
         ):
-            return entry.get("digest")
+            digest = entry.get("digest")
+            if isinstance(digest, str):
+                return digest
+            return None
 
     return None
+
 
 def get_remote_image_name(image_name: str, tag: str) -> str:
     image = f"ndla/{image_name}:{tag}"
     return f"{settings.aws_accounts['prod']}.dkr.ecr.eu-central-1.amazonaws.com/{image}"
+
 
 def pull_docker_image(image_name: str, tag: str) -> None:
     """Pull a docker image from ECR and re-tag it for local use."""
