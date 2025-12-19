@@ -5,6 +5,8 @@ import json
 import subprocess
 from typing import Any, Optional, cast
 
+from pyshare.deploy_helpers.local import get_remote_image_name
+
 from . import ndla_settings as settings
 from .command import Command
 from .componentinfo import ComponentInfo
@@ -151,12 +153,15 @@ class Deploy(Command):
         _validate_branch(component_info)
 
         if component_info.is_k3d_env():
+            full_image_tag = None
             if component_info.is_ndla_component():
                 if component_info.is_snapshot_tag():
                     build_snapshot_component(component_info)
+                    full_image_tag = f"ndla/{component_info.component_name}:{component_info.tag}"
                 else:
                     fetch_and_load_component(component_info)
-            preload_k3d_image(component_info)
+                    full_image_tag = get_remote_image_name(component_info.component_name, component_info.tag)
+            preload_k3d_image(full_image_tag, component_info)
 
         deploy_info = self._update_deployment_image(component_info, timeout)
         milestone_message(
