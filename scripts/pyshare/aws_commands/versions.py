@@ -33,10 +33,17 @@ class VersionsCommand(Command):
             default="default",
             help="Namespace to inspect. Use 'all' to include every namespace.",
         )
+        parser.add_argument(
+            "-s",
+            "--skip-colors",
+            action="store_true",
+            help="Skip colored output for image versions to speed up the command.",
+        )
 
     def start(self) -> None:
         kubectl = Kubectl(self.args.env)
         namespace_arg = getattr(self.args, "namespace", "default") or "default"
+        skip_colors = getattr(self.args, "skip_colors", False)
         namespace_arg = namespace_arg.strip()
         all_namespaces = namespace_arg.lower() == "all"
         namespace_filter = None if all_namespaces else namespace_arg
@@ -54,10 +61,11 @@ class VersionsCommand(Command):
             return
 
         rows = [_build_deployment_row(deployment) for deployment in deployments]
-        repositories = {
-            row.repository for row in rows if row.repository
-        }  # Only NDLA repos
-        latest_versions = _get_latest_repo_versions(repositories)
+        if skip_colors:
+            latest_versions = {}
+        else:
+            repositories = {row.repository for row in rows if row.repository}
+            latest_versions = _get_latest_repo_versions(repositories)
 
         headers = [
             "#",
@@ -69,7 +77,7 @@ class VersionsCommand(Command):
             "UPDATED",
         ]
 
-        _print_legend()
+        _print_legend(skip_colors)
 
         rows.sort(key=lambda row: row.name)
 
@@ -81,7 +89,7 @@ class VersionsCommand(Command):
                 row.revision,
                 row.ready,
                 _colorize_image_version(
-                    row.image_version, row.repository, latest_versions
+                    row.image_version, row.repository, latest_versions, skip_colors
                 ),
                 row.updated,
             ]
@@ -92,7 +100,9 @@ class VersionsCommand(Command):
         print(formatted_string)
 
 
-def _print_legend() -> None:
+def _print_legend(skip_colors: bool) -> None:
+    if skip_colors:
+        return
     legend_rows = [
         colored("Green: Latest version", "green"),
         colored("Yellow: Not latest version", "yellow"),
@@ -168,9 +178,14 @@ def _extract_ndla_repository_name(image: str) -> str | None:
 
 
 def _colorize_image_version(
-    version: str, repository: str | None, latest_versions: dict[str, str]
+    version: str,
+    repository: str | None,
+    latest_versions: dict[str, str],
+    skip_colors: bool,
 ) -> str:
     display_value = version or "-"
+    if skip_colors:
+        return display_value
     if version == "SNAPSHOT":
         return colored(display_value, "blue")
     if not repository:
