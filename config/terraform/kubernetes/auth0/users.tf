@@ -222,7 +222,6 @@ locals {
         "***REMOVED***",
         "***REMOVED***",
         "***REMOVED***",
-        "***REMOVED***",
       ]
     }
     evry = {
@@ -233,15 +232,12 @@ locals {
         "***REMOVED***",
         "***REMOVED***",
         "***REMOVED***",
-        "***REMOVED***"
       ]
     }
     testusers = {
       id          = auth0_role.testusers.id
       permissions = auth0_role_permissions.testusers.permissions.*.name
       emails = [
-        "***REMOVED***",
-        "***REMOVED***",
         "***REMOVED***",
         "***REMOVED***",
         "***REMOVED***",
