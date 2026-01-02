@@ -32,7 +32,6 @@ locals {
         "***REMOVED***",
         "***REMOVED***",
         "***REMOVED***",
-        "***REMOVED***",
         "***REMOVED***"
       ]
     }
@@ -40,8 +39,6 @@ locals {
       id          = auth0_role.publishers.id
       permissions = auth0_role_permissions.publishers.permissions.*.name
       emails = [
-        "***REMOVED***",
-        "***REMOVED***",
         "***REMOVED***",
         "***REMOVED***",
         "***REMOVED***",
@@ -84,17 +81,6 @@ locals {
       id          = auth0_role.editors.id
       permissions = auth0_role_permissions.editors.permissions.*.name
       emails = [
-        "***REMOVED***",
-        "***REMOVED***",
-        "***REMOVED***",
-        "***REMOVED***",
-        "***REMOVED***",
-        "***REMOVED***",
-        "***REMOVED***",
-        "***REMOVED***",
-        "***REMOVED***",
-        "***REMOVED***",
-        "***REMOVED***",
         "***REMOVED***",
         "***REMOVED***",
         "***REMOVED***",
