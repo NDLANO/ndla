@@ -5,6 +5,7 @@ This directory contains the Terraform configuration used to recreate a productio
 ## Prerequisites
 
 - [`k3d`](https://k3d.io/#installation) available on your `PATH`
+- [`jq`](https://jqlang.github.io/jq/) available on your `PATH` (used when resolving multi-arch image manifests)
 
 ## Bootstrapping the k3d cluster
 
@@ -72,7 +73,7 @@ Use the `load-image` helper when you want to import locally built images into k3
 uv run ndla k3d load-image ndla/some-component:tag another/image:latest
 ```
 
-Behind the scenes this runs `k3d image import ... -c k3d-ndlalocal` for each image.
+Behind the scenes this runs `k3d image import --mode direct ... -c k3d-ndlalocal` for each image.
 
 ## Apply the Terraform state
 

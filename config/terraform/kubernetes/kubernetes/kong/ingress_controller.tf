@@ -70,6 +70,7 @@ resource "helm_release" "kong-ingress-controller" {
 
 
 resource "kubernetes_service_v1" "kong_internal_endpoint" {
+  depends_on = [helm_release.kong-ingress-controller]
   metadata {
     name      = "internal-kong-proxy"
     namespace = local.kong_namespace

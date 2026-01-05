@@ -10,6 +10,16 @@ from ... import ndla_settings as settings
 from ...ApiClients.InternApiIndexClient import InternApiIndexClient
 from ...command import Command
 from ...componentinfo import ComponentInfo
+from ...deploy_helpers.images import (
+    build_target_image,
+    extract_deployment_container_image,
+)
+from ...deploy_helpers.local import (
+    build_snapshot_component,
+    fetch_and_load_component,
+    get_remote_image_name,
+    preload_k3d_image,
+)
 from ...kubectl import Kubectl
 from ...ndla_utils import (
     confirm,
@@ -119,16 +129,33 @@ def _build_index_pod_manifest(
             f"No containers found for {component_info.component_name} deployment template."
         )
 
-    container = pod_spec["containers"][0]
+    container_name, current_image = extract_deployment_container_image(
+        deployment, component_info
+    )
+    container = next(
+        (
+            c
+            for c in pod_spec["containers"]
+            if isinstance(c, dict) and c.get("name") == container_name
+        ),
+        pod_spec["containers"][0],
+    )
+    if not isinstance(container, dict):
+        fail_with_message(
+            f"Unexpected container definition for deployment {component_info.component_name}."
+        )
+    if component_info.tag:
+        container["image"] = build_target_image(current_image, component_info.tag)
     resources = container.setdefault("resources", {})
     limits = resources.setdefault("limits", {})
     requests = resources.setdefault("requests", {})
 
-    limits["cpu"] = "3"
-    if component_info.component_name == "search-api":
-        limits["memory"] = "13Gi"
-        requests["memory"] = "13Gi"
-        _set_env_value(container, "JAVA_OPTS", "-Xmx12G")
+    if not component_info.is_k3d_env():
+        limits["cpu"] = "3"
+        if component_info.component_name == "search-api":
+            limits["memory"] = "13Gi"
+            requests["memory"] = "13Gi"
+            _set_env_value(container, "JAVA_OPTS", "-Xmx12G")
 
     if search_server:
         _set_env_value(container, "SEARCH_SERVER", search_server)
@@ -206,6 +233,21 @@ def _index(
 
         if get_version_from_env:
             component_info = get_version_from_environment(component_info)
+
+        if spawn_new_instance and component_info.is_k3d_env():
+            full_image_tag = None
+            if component_info.is_ndla_component():
+                if component_info.is_snapshot_tag():
+                    build_snapshot_component(component_info)
+                    full_image_tag = (
+                        f"ndla/{component_info.component_name}:{component_info.tag}"
+                    )
+                else:
+                    fetch_and_load_component(component_info)
+                    full_image_tag = get_remote_image_name(
+                        component_info.component_name, component_info.tag
+                    )
+            preload_k3d_image(full_image_tag, component_info)
 
         if spawn_new_instance:
             temp_pod_name, pod_manifest = _create_temporary_index_pod(

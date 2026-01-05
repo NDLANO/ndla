@@ -123,3 +123,5 @@ variable "pdb_min_available" {
   default = 1
 }
 
+variable "env_name" {}
+

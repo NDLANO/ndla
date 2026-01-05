@@ -1,6 +1,7 @@
 module "deployment_concept_api" {
-  source = "./deployment"
-  count  = local.deployment_count
+  source   = "./deployment"
+  count    = local.deployment_count
+  env_name = var.env_name
 
   name      = local.component_names.concept_api
   component = local.component_names.concept_api
