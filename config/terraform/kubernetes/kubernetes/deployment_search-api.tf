@@ -66,6 +66,15 @@ resource "kubernetes_service_v1" "search_api" {
 
 resource "kubernetes_cron_job_v1" "search_api_index" {
   count = local.cronjob_count
+
+  lifecycle {
+    ignore_changes = [
+      metadata[0].annotations["kubernetes.io/change-cause"],
+      spec[0].job_template[0].spec[0].template[0].spec[0].container[0].image,
+      spec[0].job_template[0].spec[0].template[0].metadata[0].annotations
+    ]
+  }
+
   metadata {
     name      = "search-api-index-job"
     namespace = "default"
