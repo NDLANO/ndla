@@ -206,10 +206,6 @@ locals {
       id          = auth0_role.evry.id
       permissions = auth0_role_permissions.evry.permissions.*.name
       emails = [
-        "***REMOVED***",
-        "***REMOVED***",
-        "***REMOVED***",
-        "***REMOVED***"
       ]
     }
     testusers = {
