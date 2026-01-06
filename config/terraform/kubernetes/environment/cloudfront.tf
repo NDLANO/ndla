@@ -5,11 +5,12 @@ locals {
     "www.${local.frontend_base_domain}",
     "stier.${local.frontend_base_domain}"
   ]
-
+  // ***REMOVED***
   registered_cidrs = {
     "Oslo" = {
       restrict = true
       cidrs = [
+        "***REMOVED***/32",
         "***REMOVED***",
         "***REMOVED***",
         "***REMOVED***",
