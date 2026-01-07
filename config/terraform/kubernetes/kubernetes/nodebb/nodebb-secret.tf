@@ -24,17 +24,6 @@ resource "kubernetes_secret" "nodebb-admin-secret" {
   }
 
   data = {
-    "DATABASE"       = "postgres"
-    "URL"            = "grupper.test.ndla.no"
-    "PORT"           = "4567"
-    "DB_PORT"        = local.environment.postgres_configs["nodebb"].port
-    "DB_HOST"        = join("", slice(split(":", local.environment.postgres_configs["nodebb"].host), 0, 1))
-    "DB_USER"        = local.environment.postgres_configs["nodebb"].user
-    "DB_PASSWORD"    = local.environment.postgres_configs["nodebb"].password
-    "DB_NAME"        = local.environment.postgres_configs["nodebb"].database
-    "ADMIN_EMAIL"    = "ndla@knowit.no"
-    "ADMIN_PASSWORD" = data.onepassword_item.nodebb_admin_login.password
-    "ADMIN_USERNAME" = data.onepassword_item.nodebb_admin_login.username
   }
 
   type = "Opaque"
