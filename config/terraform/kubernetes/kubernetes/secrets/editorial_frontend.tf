@@ -13,9 +13,9 @@ data "onepassword_item" "matomo_api_token" {
   title = "matomo-api-token-${local.lookup_env}"
 }
 
-data "onepassword_item" "ndkm" {
+data "onepassword_item" "ntb-token" {
   vault = var.onepassword_vault_uuid
-  title = "ndkm-user-${local.lookup_env}"
+  title = "ntb-token"
 }
 
 locals {
@@ -52,7 +52,6 @@ resource "kubernetes_secret" "editorial-frontend-secret" {
     NDLA_EDITORIAL_CLIENT_SECRET = data.onepassword_item.auth0_ed_client.credential
     NDLA_PERSONAL_CLIENT_ID      = data.onepassword_item.auth0_personal_client.username
     MATOMO_API_TOKEN             = data.onepassword_item.matomo_api_token.credential
-    NDKM_USER                    = data.onepassword_item.ndkm.username
-    NDKM_TOKEN                   = data.onepassword_item.ndkm.credential
+    NTB_TOKEN                    = data.onepassword_item.ntb-token.credential
   }, local.ed_env_data)
 }
