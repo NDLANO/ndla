@@ -62,6 +62,43 @@ locals {
     }
 
   }
+
+  external_routes = flatten([
+    for name, svc in local.external_service : (
+      try(svc.hosts, null) == null ? [
+        {
+          name              = name
+          svc               = svc
+          name_suffix       = "external"
+          hostnames         = [var.host_helpers.api_gateway]
+          extra_annotations = {}
+        },
+        {
+          name              = name
+          svc               = svc
+          name_suffix       = "internal"
+          hostnames         = local.internal_gateway_hosts
+          extra_annotations = { "konghq.com/protocols" = "http,https" }
+        }
+        ] : [
+        {
+          name              = name
+          svc               = svc
+          name_suffix       = ""
+          hostnames         = svc.hosts
+          extra_annotations = {}
+        }
+      ]
+    )
+  ])
+
+  external_routes_data = {
+    for route in local.external_routes : format(
+      "%s%s-route",
+      route.name,
+      route.name_suffix != "" ? "-${route.name_suffix}" : ""
+    ) => route
+  }
 }
 
 resource "kubernetes_service" "external-services" {
@@ -87,26 +124,28 @@ resource "kubernetes_service" "external-services" {
 
 resource "kubectl_manifest" "external-routes" {
   depends_on = [helm_release.kong-ingress-controller]
-  for_each   = local.external_service
+  for_each   = local.external_routes_data
   yaml_body = yamlencode({
     apiVersion = "gateway.networking.k8s.io/v1"
     kind       = "HTTPRoute"
     metadata = {
-      name      = "${each.key}-route"
+      name      = each.key
       namespace = local.service_namespace
-      annotations = {
+      annotations = merge({
         "konghq.com/plugins" = join(", ", compact(concat([
-          try(each.value.s3, false) == true ? "${each.key}-s3-plugin" : null,
-          try(each.value.correlation_id, true) == true ? "correlation-id" : null,
-          try(each.value.cors, null) == false ? null : "cors",
+          try(each.value.svc.s3, false) == true ? "${each.value.name}-s3-plugin" : null,
+          try(each.value.svc.correlation_id, true) == true ? "correlation-id" : null,
+          try(each.value.svc.cors, null) == false ? null : "cors",
           ],
-          try(each.value.extra_plugins, []),
-          try(lookup(local.cache_configs, try(each.value.cache, false) == true ? "5m" : try(each.value.cache, false), { plugins = [] }).plugins)
+          try(each.value.svc.extra_plugins, []),
+          try(lookup(local.cache_configs, try(each.value.svc.cache, false) == true ? "5m" : try(each.value.svc.cache, false), { plugins = [] }).plugins)
         ))),
-        "konghq.com/preserve-host"    = "false"
-        "konghq.com/strip-path"       = tostring(try(each.value.strip_path, false)),
-        "kubernetes.io/ingress.class" = "kong"
-      }
+        "konghq.com/protocols"                  = "https",
+        "konghq.com/https-redirect-status-code" = "301",
+        "konghq.com/preserve-host"              = "false"
+        "konghq.com/strip-path"                 = tostring(try(each.value.svc.strip_path, false)),
+        "kubernetes.io/ingress.class"           = "kong"
+      }, each.value.extra_annotations)
     }
     spec = {
       parentRefs = [{
@@ -114,22 +153,22 @@ resource "kubectl_manifest" "external-routes" {
         namespace   = local.kong_namespace
         sectionName = "https"
       }]
-      hostnames = try(each.value.hosts, local.api_gateway_hosts)
+      hostnames = each.value.hostnames
       rules = [{
-        matches = concat(try([for p in each.value.paths : {
+        matches = concat(try([for p in each.value.svc.paths : {
           path = {
             type  = "PathPrefix"
             value = p
           }
           }], []),
-          try([for rp in each.value.regex_paths : {
+          try([for rp in each.value.svc.regex_paths : {
             path = {
               type  = "RegularExpression"
               value = rp
             }
         }], []))
         backendRefs = [{
-          name      = each.key
+          name      = each.value.name
           namespace = local.service_namespace
           kind      = "Service"
           port      = 443
