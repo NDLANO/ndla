@@ -381,18 +381,16 @@ locals {
 
   service_data = {
     for route in local.api_routes : format(
-      "%s-%s%s-route",
+      "%s%s-route",
       route.service_name,
-      try(route.config.secured, false) == true ? "secured" : "open",
       length(route.name_suffix) > 0 ? "-${route.name_suffix}" : ""
       ) => {
       apiVersion = "gateway.networking.k8s.io/v1"
       kind       = "HTTPRoute"
       metadata = {
         name = format(
-          "%s-%s%s-route",
+          "%s%s-route",
           route.service_name,
-          try(route.config.secured, false) == true ? "secured" : "open",
           length(route.name_suffix) > 0 ? "-${route.name_suffix}" : ""
         )
         namespace = try(route.config.service_namespace, local.service_namespace)
