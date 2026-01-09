@@ -1,11 +1,14 @@
 locals {
   service_namespace = "default"
 
-  api_gateway_hosts = [
-    var.host_helpers.api_gateway,
+  internal_gateway_hosts = [
     "kong-gateway-proxy.kong.svc.cluster.local",
     "internal-kong-proxy.kong.svc.cluster.local"
   ]
+
+  api_gateway_hosts = concat([
+    var.host_helpers.api_gateway,
+  ], local.internal_gateway_hosts)
 
   api_services = {
     graphql-api-secured = {
@@ -341,24 +344,69 @@ locals {
     }
   }
 
+  // NOTE: Intermediate data structure to expand api_services into internal and external routes
+  api_routes = flatten([
+    for name, config in local.api_services : (
+      try(config.enabled, true) == false ? [] :
+      try(config.hosts, null) == null ? [
+        // NOTE: No custom hosts defined, create both internal and external routes
+        {
+          service_name      = name
+          config            = config
+          name_suffix       = "external"
+          hostnames         = [var.host_helpers.api_gateway]
+          extra_annotations = {}
+        },
+        {
+          service_name = name
+          config       = config
+          name_suffix  = "internal"
+          hostnames    = local.internal_gateway_hosts
+          extra_annotations = {
+            "konghq.com/protocols" = "http,https"
+          }
+        }
+        ] : [
+        // NOTE: Custom hosts explicitly defined, create only one route with those hosts
+        {
+          service_name      = name
+          config            = config
+          name_suffix       = ""
+          hostnames         = config.hosts
+          extra_annotations = {}
+        }
+      ]
+    )
+  ])
+
   service_data = {
-    for name, config in local.api_services : name => {
+    for route in local.api_routes : format(
+      "%s%s-route",
+      route.service_name,
+      length(route.name_suffix) > 0 ? "-${route.name_suffix}" : ""
+      ) => {
       apiVersion = "gateway.networking.k8s.io/v1"
       kind       = "HTTPRoute"
       metadata = {
-        name      = "${name}-${try(config.secured, false) == true ? "secured" : "open"}-route"
-        namespace = try(config.service_namespace, local.service_namespace)
+        name = format(
+          "%s%s-route",
+          route.service_name,
+          length(route.name_suffix) > 0 ? "-${route.name_suffix}" : ""
+        )
+        namespace = try(route.config.service_namespace, local.service_namespace)
         annotations = merge({
           "konghq.com/plugins" = join(", ", compact(concat([
-            try(config.correlation_id, true) == false ? null : "correlation-id",
-            try(config.cors, true) == false ? null : "cors",
-            try(config.secured, false) ? "jwt" : null
+            try(route.config.correlation_id, true) == false ? null : "correlation-id",
+            try(route.config.cors, true) == false ? null : "cors",
+            try(route.config.secured, false) ? "jwt" : null
             ],
-            try(config.extra_plugins, []),
-            try(lookup(local.cache_configs, try(config.cache, false) == true ? "5m" : try(config.cache, false), { plugins = [] }).plugins)
+            try(route.config.extra_plugins, []),
+            try(lookup(local.cache_configs, try(route.config.cache, false) == true ? "5m" : try(route.config.cache, false), { plugins = [] }).plugins)
           ))),
-          "konghq.com/strip-path" = tostring(try(config.strip_path, false)),
-        }, try(config.annotations, {}))
+          "konghq.com/protocols"                  = "https",
+          "konghq.com/https-redirect-status-code" = "301",
+          "konghq.com/strip-path"                 = tostring(try(route.config.strip_path, false)),
+        }, route.extra_annotations, try(route.config.annotations, {}))
       }
       spec = {
         parentRefs = [
@@ -368,33 +416,33 @@ locals {
             sectionName = "https"
           }
         ]
-        hostnames = try(config.hosts, null) != null ? config.hosts : local.api_gateway_hosts
+        hostnames = route.hostnames
         rules = [{
           matches = concat(
-            try([for p in config.paths : {
+            try([for p in route.config.paths : {
               path = {
                 type  = "PathPrefix"
                 value = p
               }
             }], []),
-            try([for rp in config.regex_paths : {
+            try([for rp in route.config.regex_paths : {
               path = {
                 type  = "RegularExpression"
                 value = rp
               }
             }], []),
-            try(config.matches, [])
+            try(route.config.matches, [])
           )
-          filters = try(config.filters, [])
+          filters = try(route.config.filters, [])
           backendRefs = [{
-            name      = config.service_name
-            namespace = try(config.service_namespace, local.service_namespace)
-            port      = try(config.service_port, 80)
+            name      = route.config.service_name
+            namespace = try(route.config.service_namespace, local.service_namespace)
+            port      = try(route.config.service_port, 80)
             kind      = "Service"
           }]
         }]
       }
-    } if try(config.enabled, true) != false
+    }
   }
 }
 
