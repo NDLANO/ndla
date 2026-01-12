@@ -9,7 +9,7 @@ data "aws_eks_cluster_auth" "cluster_new" {
 locals {
   aws_region         = var.aws_region
   cluster_name       = "${var.env_name}-eks-cluster-new"
-  kubernetes_version = "1.33"
+  kubernetes_version = "1.34"
 
   vpc_name    = "${var.env_name}-vpc"
   domain_name = replace(var.domain_name, "_", "-")
