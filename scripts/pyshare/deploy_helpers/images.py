@@ -2,6 +2,7 @@ from datetime import datetime
 from typing import Any, cast
 
 from ..componentinfo import ComponentInfo
+from .local import get_remote_image_name
 from ..ndla_utils import fail_with_message
 
 
@@ -97,3 +98,14 @@ def build_target_image(current_image: str, tag: str) -> str:
     else:
         base = current_image
     return f"{base}:{tag}"
+
+
+def build_target_image_for_component(
+    current_image: str, component_info: ComponentInfo
+) -> str:
+    """Resolve the desired image for a component, with k3d snapshot overrides."""
+    if component_info.is_k3d_env() and component_info.is_ndla_component():
+        if component_info.is_snapshot_tag():
+            return f"ndla/{component_info.component_name}:{component_info.tag}"
+        return get_remote_image_name(component_info.component_name, component_info.tag)
+    return build_target_image(current_image, component_info.tag)
