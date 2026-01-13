@@ -9,7 +9,7 @@ data "aws_eks_cluster_auth" "cluster_new" {
 locals {
   aws_region         = var.aws_region
   cluster_name       = "${var.env_name}-eks-cluster-new"
-  kubernetes_version = "1.33"
+  kubernetes_version = "1.34"
 
   vpc_name    = "${var.env_name}-vpc"
   domain_name = replace(var.domain_name, "_", "-")
@@ -185,7 +185,7 @@ resource "aws_eks_addon" "kube-proxy-addon-new" {
   cluster_name                = module.eks_cluster.cluster_name
   addon_name                  = "kube-proxy"
   resolve_conflicts_on_update = "OVERWRITE"
-  addon_version               = "v1.33.3-eksbuild.10"
+  addon_version               = "v1.34.1-eksbuild.2"
 }
 
 resource "aws_eks_addon" "coredns-addon-new" {
@@ -198,21 +198,21 @@ resource "aws_eks_addon" "coredns-addon-new" {
 resource "aws_eks_addon" "vpc-cni-addon-new" {
   cluster_name                = module.eks_cluster.cluster_name
   addon_name                  = "vpc-cni"
-  addon_version               = "v1.20.3-eksbuild.1"
+  addon_version               = "v1.21.1-eksbuild.1"
   resolve_conflicts_on_update = "OVERWRITE"
 }
 
 resource "aws_eks_addon" "ebs-csi-driver-addon-new" {
   cluster_name                = module.eks_cluster.cluster_name
   addon_name                  = "aws-ebs-csi-driver"
-  addon_version               = "v1.49.0-eksbuild.1"
+  addon_version               = "v1.54.0-eksbuild.1"
   resolve_conflicts_on_update = "OVERWRITE"
 }
 
 resource "aws_eks_addon" "eks-pod-identity-agent" {
   cluster_name                = module.eks_cluster.cluster_name
   addon_name                  = "eks-pod-identity-agent"
-  addon_version               = "v1.3.8-eksbuild.2"
+  addon_version               = "v1.3.10-eksbuild.2"
   resolve_conflicts_on_update = "OVERWRITE"
 }
 
