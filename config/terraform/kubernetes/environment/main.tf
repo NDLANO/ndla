@@ -138,6 +138,20 @@ module "eks_cluster" {
           namespace = local.karpenter_namespace
         }
       ]
+      iam_role_policy_statements = [
+        {
+          sid    = "AllowCloudWatchLogs"
+          effect = "Allow"
+          actions = [
+            "logs:CreateLogStream",
+            "logs:CreateLogGroup",
+            "logs:DescribeLogStreams",
+            "logs:PutLogEvents",
+            "logs:PutRetentionPolicy"
+          ]
+          resources = ["*"]
+        }
+      ]
     }
   }
 }
