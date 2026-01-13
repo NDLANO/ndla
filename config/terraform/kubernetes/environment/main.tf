@@ -7,12 +7,12 @@ data "aws_eks_cluster_auth" "cluster_new" {
 }
 
 locals {
-  aws_region         = var.aws_region
-  cluster_name       = "${var.env_name}-eks-cluster-new"
-  kubernetes_version = "1.34"
+  aws_region          = var.aws_region
+  cluster_name        = "${var.env_name}-eks-cluster-new"
+  kubernetes_version  = "1.34"
+  karpenter_namespace = "karpenter"
 
-  vpc_name    = "${var.env_name}-vpc"
-  domain_name = replace(var.domain_name, "_", "-")
+  vpc_name = "${var.env_name}-vpc"
 
   create_dns_records = var.ingress_domain_name != ""
 
@@ -104,7 +104,7 @@ resource "aws_vpc_endpoint" "s3" {
 
 module "eks_cluster" {
   source  = "terraform-aws-modules/eks/aws"
-  version = "21.1.5"
+  version = "21.12.0"
 
   kubernetes_version = local.kubernetes_version
 
@@ -128,13 +128,14 @@ module "eks_cluster" {
       subnet_ids = local.control_plane_private_subnets
       selectors = [
         {
-          namespace = "karpenter"
+          namespace = local.karpenter_namespace
         }
       ]
     }
   }
 }
 
+// Policy for allowing IRSA with Karpenter Service Account
 data "aws_iam_policy_document" "karpenter_controller_assume_role_policy" {
   statement {
     effect = "Allow"
@@ -147,7 +148,7 @@ data "aws_iam_policy_document" "karpenter_controller_assume_role_policy" {
     condition {
       test     = "StringEquals"
       variable = "${module.eks_cluster.oidc_provider}:sub"
-      values   = ["system:serviceaccount:karpenter:karpenter"]
+      values   = ["system:serviceaccount:${local.karpenter_namespace}:karpenter"]
     }
 
     # https://aws.amazon.com/premiumsupport/knowledge-center/eks-troubleshoot-oidc-and-irsa/?nc1=h_ls
@@ -163,10 +164,11 @@ data "aws_iam_policy_document" "karpenter_controller_assume_role_policy" {
 
 module "karpenter" {
   source  = "terraform-aws-modules/eks/aws//modules/karpenter"
-  version = "21.1.5"
+  version = "21.12.0"
 
   cluster_name = module.eks_cluster.cluster_name
 
+  // Fargate does not support Pod Identity, so we need to use IRSA. This policy allows this.
   iam_role_source_assume_policy_documents = [
     data.aws_iam_policy_document.karpenter_controller_assume_role_policy.json
   ]
@@ -177,7 +179,8 @@ module "karpenter" {
     additional = aws_iam_policy.k8s_worker_policy.arn
   }
 
-  create_pod_identity_association = true
+  create_pod_identity_association = false // No need to create this as long as we use Fargate
+  namespace                       = local.karpenter_namespace
   create_access_entry             = false
 }
 

@@ -24,14 +24,29 @@ resource "helm_release" "metrics-server" {
   }]
 }
 
+locals {
+  karpenter_chart_version = "1.8.4"
+}
+
+resource "helm_release" "karpenter_crd" {
+  count            = local.aws_count
+  name             = "karpenter-crd"
+  namespace        = "karpenter"
+  create_namespace = true
+  repository       = local.helm_repositories.karpenter.url
+  chart            = "karpenter-crd"
+  version          = local.karpenter_chart_version
+}
+
 resource "helm_release" "karpenter" {
+  depends_on       = [helm_release.karpenter_crd]
   count            = local.aws_count
   name             = "karpenter"
   namespace        = "karpenter"
   create_namespace = true
   repository       = local.helm_repositories.karpenter.url
   chart            = "karpenter"
-  version          = "1.8.1"
+  version          = local.karpenter_chart_version
   wait             = false
 
   values = [yamlencode({
