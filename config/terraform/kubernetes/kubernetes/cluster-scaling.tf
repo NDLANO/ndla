@@ -25,7 +25,7 @@ resource "helm_release" "metrics-server" {
 }
 
 locals {
-  karpenter_chart_version = "1.8.1"
+  karpenter_chart_version = "1.8.4"
 }
 
 resource "helm_release" "karpenter_crd" {
