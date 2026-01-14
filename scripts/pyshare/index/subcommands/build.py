@@ -11,7 +11,7 @@ from ...ApiClients.InternApiIndexClient import InternApiIndexClient
 from ...command import Command
 from ...componentinfo import ComponentInfo
 from ...deploy_helpers.images import (
-    build_target_image,
+    build_target_image_for_component,
     extract_deployment_container_image,
 )
 from ...deploy_helpers.local import (
@@ -145,7 +145,9 @@ def _build_index_pod_manifest(
             f"Unexpected container definition for deployment {component_info.component_name}."
         )
     if component_info.tag:
-        container["image"] = build_target_image(current_image, component_info.tag)
+        container["image"] = build_target_image_for_component(
+            current_image, component_info
+        )
     resources = container.setdefault("resources", {})
     limits = resources.setdefault("limits", {})
     requests = resources.setdefault("requests", {})

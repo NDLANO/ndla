@@ -15,7 +15,7 @@ from .docker_tags import COMMIT_TAG_PATTERN, extract_branch_from_tags
 from .deploy_helpers.companions import get_companions
 from .deploy_helpers.images import (
     build_change_cause,
-    build_target_image,
+    build_target_image_for_component,
     extract_cronjob_container_image,
     extract_deployment_container_image,
 )
@@ -223,7 +223,7 @@ class Deploy(Command):
         container_name, current_image = extract_deployment_container_image(
             deployment, component_info, container_hint
         )
-        desired_image = build_target_image(current_image, component_info.tag)
+        desired_image = build_target_image_for_component(current_image, component_info)
         deploy_info = DeploymentInfo(
             component_info.component_name, current_image, desired_image
         )
@@ -266,7 +266,7 @@ class Deploy(Command):
         container_name, current_image = extract_cronjob_container_image(
             cronjob, component_info, container_hint
         )
-        desired_image = build_target_image(current_image, component_info.tag)
+        desired_image = build_target_image_for_component(current_image, component_info)
 
         if current_image == desired_image:
             info_message(
