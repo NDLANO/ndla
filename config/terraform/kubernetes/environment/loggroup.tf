@@ -48,7 +48,7 @@ resource "aws_cloudwatch_log_group" "log_group" {
 
 resource "aws_cloudwatch_log_metric_filter" "warn_metric_filter" {
   for_each       = local.json_log_groups
-  log_group_name = "${var.env_name}-${each.value}"
+  log_group_name = aws_cloudwatch_log_group.log_group[each.value].name
   name           = "warn_log_count"
   pattern        = "{ $.data.level = \"warn\" || $.data.level = \"WARN\" }"
   metric_transformation {
@@ -63,7 +63,7 @@ resource "aws_cloudwatch_log_metric_filter" "warn_metric_filter" {
 
 resource "aws_cloudwatch_log_metric_filter" "error_metric_filter" {
   for_each       = local.json_log_groups
-  log_group_name = "${var.env_name}-${each.value}"
+  log_group_name = aws_cloudwatch_log_group.log_group[each.value].name
   name           = "error_log_count"
   pattern        = "{ $.data.level = \"error\" || $.data.level = \"ERROR\" }"
   metric_transformation {
