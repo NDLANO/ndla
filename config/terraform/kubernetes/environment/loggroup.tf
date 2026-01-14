@@ -24,7 +24,8 @@ locals {
     "kubernetes-rest",
     "chartmuseum",
     "elasticsearch",
-    "kong"
+    "kong",
+    "karpenter"
   ]
   plaintext_log_groups = [
     "api-gateway",

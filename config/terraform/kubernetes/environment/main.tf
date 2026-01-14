@@ -91,15 +91,22 @@ module "vpc" {
   }
 }
 
-resource "aws_vpc_endpoint" "s3" {
-  vpc_id            = module.vpc.vpc_id
-  service_name      = "com.amazonaws.${local.aws_region}.s3"
-  vpc_endpoint_type = "Gateway"
+module "vpc_endpoints" {
+  source  = "terraform-aws-modules/vpc/aws//modules/vpc-endpoints"
+  version = "6.0.1"
 
-  route_table_ids = concat(
-    module.vpc.private_route_table_ids,
-    module.vpc.public_route_table_ids,
-  )
+  vpc_id = module.vpc.vpc_id
+
+  endpoints = {
+    s3 = {
+      service      = "s3"
+      service_type = "Gateway"
+      route_table_ids = concat(
+        module.vpc.private_route_table_ids,
+        module.vpc.public_route_table_ids,
+      )
+    }
+  }
 }
 
 module "eks_cluster" {
@@ -129,6 +136,20 @@ module "eks_cluster" {
       selectors = [
         {
           namespace = local.karpenter_namespace
+        }
+      ]
+      iam_role_policy_statements = [
+        {
+          sid    = "AllowCloudWatchLogs"
+          effect = "Allow"
+          actions = [
+            "logs:CreateLogStream",
+            "logs:CreateLogGroup",
+            "logs:DescribeLogStreams",
+            "logs:PutLogEvents",
+            "logs:PutRetentionPolicy"
+          ]
+          resources = ["*"]
         }
       ]
     }
