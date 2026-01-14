@@ -57,6 +57,18 @@ resource "helm_release" "karpenter" {
       clusterEndpoint   = local.environment.kubernetes_provider_info_cluster.host
       interruptionQueue = local.environment.karpenter_interruption_queue
     }
+    controller = {
+      resources = {
+        requests = {
+          cpu    = "0.5"
+          memory = "1Gi"
+        }
+        limits = {
+          cpu    = "0.5"
+          memory = "1Gi"
+        }
+      }
+    }
     serviceAccount = {
       annotations = {
         "eks.amazonaws.com/role-arn" = local.environment.karpenter_controller_iam_role_arn

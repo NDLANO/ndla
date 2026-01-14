@@ -29,6 +29,7 @@ provider "registry.terraform.io/hashicorp/aws" {
   constraints = ">= 5.92.0, >= 6.0.0, ~> 6.0, >= 6.28.0"
   hashes = [
     "h1:RwoFuX1yGMVaKJaUmXDKklEaQ/yUCEdt5k2kz+/g08c=",
+    "h1:wzZdGs0FFmNqIgPyo9tKnGKJ37BGNSgwRrEXayL29+0=",
     "zh:0ba0d5eb6e0c6a933eb2befe3cdbf22b58fbc0337bf138f95bf0e8bb6e6df93e",
     "zh:23eacdd4e6db32cf0ff2ce189461bdbb62e46513978d33c5de4decc4670870ec",
     "zh:307b06a15fc00a8e6fd243abde2cbe5112e9d40371542665b91bec1018dd6e3c",
@@ -93,6 +94,7 @@ provider "registry.terraform.io/hashicorp/github" {
   version = "6.9.1"
   hashes = [
     "h1:otwqaUj7Ucv0j17y/W1hs1CwawzV7Bvu57yxduOO0l4=",
+    "h1:xcM9p+i+CyJzuJ9Up9x9Nj+fajmEnkBvFst77c0o5TI=",
     "zh:11a731ca2c343ea30c865cf33a5877654580b1accfb57732f4f6535d94ad921c",
     "zh:11e941839f979fa3731092be7ce9403cfa4cc077001c3579ce01a3cda544789c",
     "zh:164d943b102da7b3ee38ab7295ee114b0f5b4c51aaf0c7fdf76fae0fc031a6fb",
@@ -158,6 +160,7 @@ provider "registry.terraform.io/hashicorp/local" {
   constraints = ">= 1.0.0"
   hashes = [
     "h1:DbiR/D2CPigzCGweYIyJH0N0x04oyI5xiZ9wSW/s3kQ=",
+    "h1:LMoX85QLTgCCqRuy2aXoz47P7gZ4WRPSA00fUPC/Rho=",
     "zh:10050d08f416de42a857e4b6f76809aae63ea4ec6f5c852a126a915dede814b4",
     "zh:2df2a3ebe9830d4759c59b51702e209fe053f47453cb4688f43c063bac8746b7",
     "zh:2e759568bcc38c86ca0e43701d34cf29945736fdc8e429c5b287ddc2703c7b18",
