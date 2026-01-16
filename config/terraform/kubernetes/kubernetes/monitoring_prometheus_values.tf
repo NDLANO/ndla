@@ -82,6 +82,9 @@ locals {
   }
 
   grafana_values = {
+    serviceAccount = {
+      name = "grafana"
+    }
     plugins = ["yesoreyeram-infinity-datasource"]
     sidecar = {
       datasources = { enabled = true }

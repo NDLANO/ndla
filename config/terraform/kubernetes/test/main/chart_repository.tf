@@ -79,3 +79,32 @@ resource "aws_s3_bucket_policy" "chart-repository-bucket-policy" {
 }
 POLICY
 }
+
+module "chart_museum_pod_identity" {
+  source  = "terraform-aws-modules/eks-pod-identity/aws"
+  version = "2.7.0"
+
+  name                 = "ndla-chartmuseum"
+  attach_custom_policy = true
+
+  policy_statements = [
+    {
+      effect = "Allow"
+      actions = [
+        "s3:ListBucket",
+        "s3:DeleteObject",
+        "s3:GetObject",
+        "s3:PutObject"
+      ]
+      resources = [aws_s3_bucket.chart-repository-bucket.arn, "${aws_s3_bucket.chart-repository-bucket.arn}/*"]
+    }
+  ]
+
+  associations = {
+    this = {
+      cluster_name    = module.test.cluster_name
+      namespace       = "default"
+      service_account = "ndla-chartmuseum"
+    }
+  }
+}

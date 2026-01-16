@@ -1,3 +1,5 @@
+data "aws_caller_identity" "current" {}
+
 data "aws_eks_cluster" "cluster_new" {
   name = module.eks_cluster.cluster_name
 }
@@ -196,9 +198,6 @@ module "karpenter" {
 
   node_iam_role_use_name_prefix = false
   node_iam_role_name            = "karpenter-node-role-${var.env_name}"
-  node_iam_role_additional_policies = {
-    additional = aws_iam_policy.k8s_worker_policy.arn
-  }
 
   create_pod_identity_association = false // No need to create this as long as we use Fargate
   namespace                       = local.karpenter_namespace

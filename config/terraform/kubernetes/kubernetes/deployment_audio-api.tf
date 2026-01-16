@@ -3,10 +3,12 @@ module "deployment_audio_api" {
   count    = local.deployment_count
   env_name = var.env_name
 
-  name      = local.component_names.audio_api
-  component = local.component_names.audio_api
-  image     = local.component_images[local.component_names.audio_api]
-  resources = local.kubernetes_resources[local.component_names.audio_api]
+  name                   = local.component_names.audio_api
+  component              = local.component_names.audio_api
+  image                  = local.component_images[local.component_names.audio_api]
+  resources              = local.kubernetes_resources[local.component_names.audio_api]
+  create_service_account = true
+  service_account_name   = local.component_names.audio_api
 
   env_from_config_maps = [
     "common",

@@ -19,17 +19,14 @@ resource "helm_release" "cert-manager" {
   repository = local.helm_repositories.jetstack.url
   version    = "v1.18.2"
   wait       = true
-
-  set = [{
-    name  = "crds.enabled"
-    value = "true"
-    }, {
-    name  = "ingressShim.defaultIssuerName"
-    value = "letsencrypt-staging"
-    }, {
-    name  = "ingressShim.defaultIssuerKind"
-    value = "ClusterIssuer"
-  }]
+  values = [yamlencode({
+    crds = {
+      enabled = true
+    }
+    serviceAccount = {
+      name = "cert-manager"
+    }
+  })]
 }
 
 locals {

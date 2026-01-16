@@ -15,10 +15,6 @@ locals {
     redis_cache_port                       = local.local_redis_port
     nodebb-url                             = "localhost"
     aws_region                             = "eu-west-1"
-    grafana-user = {
-      access_key_id     = "mock"
-      access_key_secret = "mock"
-    }
     bedrock-model = {
       model_id = "mock-bedrock-model-id"
     }

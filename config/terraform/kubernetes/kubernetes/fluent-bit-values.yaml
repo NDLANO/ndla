@@ -1,9 +1,18 @@
+image:
+  # Required because this chart has not been updated for the last 2 years for some stupid reason, and Pod Identity was
+  # introduced in version 2.32.5.
+  tag: 2.32.5.20250626
+
 env:
   - name: NDLA_ENVIRONMENT
     valueFrom:
       configMapKeyRef:
         name: common
         key: NDLA_ENVIRONMENT
+
+serviceAccount:
+  create: true
+  name: fluent-bit
 
 firehose:
   enabled: false

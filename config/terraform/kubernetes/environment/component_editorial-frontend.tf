@@ -10,3 +10,83 @@ resource "aws_route53_record" "ed-env" {
     evaluate_target_health = true
   }
 }
+
+locals {
+  bedrock-model = "anthropic.claude-3-haiku-20240307-v1:0"
+}
+
+resource "aws_bedrock_inference_profile" "bedrock_inference_profile" {
+  name        = "NDLA AI Claude 3 Haiku"
+  description = "Profile for AI functionality"
+
+  model_source {
+    # Include account ID to use inference profiles
+    copy_from = "arn:aws:bedrock:${var.aws_region}:${data.aws_caller_identity.current.account_id}:inference-profile/eu.${local.bedrock-model}"
+  }
+}
+
+output "bedrock-model" {
+  value = {
+    model_id = local.bedrock-model
+  }
+}
+
+module "editorial_frontend_pod_identity" {
+  source  = "terraform-aws-modules/eks-pod-identity/aws"
+  version = "2.7.0"
+
+  name                 = "editorial-frontend"
+  attach_custom_policy = true
+
+  policy_statements = [
+    {
+      sid    = "ProvisionedThroughputModelInvocation",
+      effect = "Allow",
+      actions = [
+        "bedrock:InvokeModel",
+        "bedrock:InvokeModelWithResponseStream"
+      ],
+      resources = [aws_bedrock_inference_profile.bedrock_inference_profile.models[0].model_arn]
+    },
+    {
+      sid    = "AllowTranscribe",
+      effect = "Allow",
+      actions = [
+        "transcribe:StartTranscriptionJob",
+        "transcribe:GetTranscriptionJob",
+        "transcribe:ListTranscriptionJobs"
+      ],
+      resources = ["*"]
+    }
+  ]
+
+  associations = {
+    this = {
+      cluster_name    = module.eks_cluster.cluster_name
+      namespace       = "default"
+      service_account = "editorial-frontend"
+    }
+  }
+}
+
+// TODO: Remove the IAM user after ED has migrated to use default credential provider chain (which uses Pod Identity)
+resource "aws_iam_user" "bedrock-user" {
+  name = "bedrock-${var.env_name}"
+}
+
+resource "aws_iam_user_policy_attachment" "bedrock-attach" {
+  user       = aws_iam_user.bedrock-user.name
+  policy_arn = module.editorial_frontend_pod_identity.iam_policy_arn
+}
+
+resource "aws_iam_access_key" "bedrock-credentials" {
+  user = aws_iam_user.bedrock-user.name
+}
+
+output "bedrock-user" {
+  value = {
+    name              = aws_iam_user.bedrock-user.name
+    access_key_id     = aws_iam_access_key.bedrock-credentials.id
+    access_key_secret = aws_iam_access_key.bedrock-credentials.secret
+  }
+}

@@ -18,10 +18,12 @@ module "deployment_image_api" {
   count    = local.deployment_count
   env_name = var.env_name
 
-  name      = local.component_names.image_api
-  component = local.component_names.image_api
-  image     = local.component_images[local.component_names.image_api]
-  resources = local.kubernetes_resources[local.component_names.image_api]
+  name                   = local.component_names.image_api
+  component              = local.component_names.image_api
+  image                  = local.component_images[local.component_names.image_api]
+  resources              = local.kubernetes_resources[local.component_names.image_api]
+  create_service_account = true
+  service_account_name   = local.component_names.image_api
 
   env_from_config_maps = [
     "common",
@@ -41,10 +43,11 @@ module "deployment_image_api_raw" {
   count    = local.deployment_count
   env_name = var.env_name
 
-  name      = local.component_names.image_api_raw
-  component = local.component_names.image_api
-  image     = local.component_images[local.component_names.image_api]
-  resources = local.kubernetes_resources[local.component_names.image_api_raw]
+  name                 = local.component_names.image_api_raw
+  component            = local.component_names.image_api
+  image                = local.component_images[local.component_names.image_api]
+  resources            = local.kubernetes_resources[local.component_names.image_api_raw]
+  service_account_name = module.deployment_image_api[0].service_account_name
 
   env_from_config_maps = [
     "common",

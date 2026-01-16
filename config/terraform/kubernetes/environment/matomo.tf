@@ -65,3 +65,36 @@ resource "aws_s3_bucket" "airbyte-storage-s3" {
 output "airbyte-s3-bucket-name" {
   value = local.airbyte_bucket_name
 }
+
+module "airbyte_pod_identity" {
+  source  = "terraform-aws-modules/eks-pod-identity/aws"
+  version = "2.7.0"
+
+  name                 = "airbyte"
+  attach_custom_policy = true
+
+  policy_statements = [
+    { actions = ["s3:ListAllMyBuckets"], resources = ["*"], effect = "Allow" },
+    {
+      actions = [
+        "s3:ListBucket",
+        "s3:GetBucketLocation",
+        "s3:GetObject",
+        "s3:GetObjectAcl",
+        "s3:PutObject",
+        "s3:PutObjectAcl",
+        "s3:DeleteObject"
+      ]
+      resources = [aws_s3_bucket.airbyte-storage-s3.arn, "${aws_s3_bucket.airbyte-storage-s3.arn}/*"]
+      effect    = "Allow"
+    }
+  ]
+
+  associations = {
+    this = {
+      cluster_name    = module.eks_cluster.cluster_name
+      namespace       = "airbyte-v2"
+      service_account = "airbyte-admin"
+    }
+  }
+}
