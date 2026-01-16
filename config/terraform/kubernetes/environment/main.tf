@@ -204,41 +204,6 @@ module "karpenter" {
   create_access_entry             = false
 }
 
-resource "aws_eks_addon" "kube-proxy-addon-new" {
-  cluster_name                = module.eks_cluster.cluster_name
-  addon_name                  = "kube-proxy"
-  resolve_conflicts_on_update = "OVERWRITE"
-  addon_version               = "v1.34.1-eksbuild.2"
-}
-
-resource "aws_eks_addon" "coredns-addon-new" {
-  cluster_name                = module.eks_cluster.cluster_name
-  addon_name                  = "coredns"
-  resolve_conflicts_on_update = "OVERWRITE"
-  addon_version               = "v1.12.4-eksbuild.1"
-}
-
-resource "aws_eks_addon" "vpc-cni-addon-new" {
-  cluster_name                = module.eks_cluster.cluster_name
-  addon_name                  = "vpc-cni"
-  addon_version               = "v1.21.1-eksbuild.1"
-  resolve_conflicts_on_update = "OVERWRITE"
-}
-
-resource "aws_eks_addon" "ebs-csi-driver-addon-new" {
-  cluster_name                = module.eks_cluster.cluster_name
-  addon_name                  = "aws-ebs-csi-driver"
-  addon_version               = "v1.54.0-eksbuild.1"
-  resolve_conflicts_on_update = "OVERWRITE"
-}
-
-resource "aws_eks_addon" "eks-pod-identity-agent" {
-  cluster_name                = module.eks_cluster.cluster_name
-  addon_name                  = "eks-pod-identity-agent"
-  addon_version               = "v1.3.10-eksbuild.2"
-  resolve_conflicts_on_update = "OVERWRITE"
-}
-
 resource "aws_security_group" "worker_group_sg" {
   vpc_id = module.vpc.vpc_id
   tags = {
