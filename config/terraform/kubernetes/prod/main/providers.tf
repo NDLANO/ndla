@@ -17,5 +17,5 @@ provider "aws" {
 }
 
 provider "onepassword" {
-  account = "knowit.1password.eu"
+
 }

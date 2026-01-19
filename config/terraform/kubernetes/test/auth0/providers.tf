@@ -15,5 +15,5 @@ provider "auth0" {
 }
 
 provider "onepassword" {
-  account = "knowit.1password.eu"
+
 }

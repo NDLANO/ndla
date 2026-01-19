@@ -80,6 +80,10 @@ IDs and keys must be generated / obtained by someone with access.
     # Setup `ndla` command alias
     eval "$($NDLA_DEPLOY/scripts/bin/ndla init -)"
 
+    # Tell terraform which 1password account to use, if you already use the 1password cli for other things
+    # you might have to set this differently
+    OP_ACCOUNT=knowit.1password.eu
+
     # Optional tab-completion script (requires installed and activated argcomplete https://kislyuk.github.io/argcomplete/#installation)
     eval "$(register-python-argcomplete ndla)"
 
@@ -263,6 +267,7 @@ Secrets such as shared AWS credentials and API tokens live in the NDLA 1Password
 1. Ask the team for access to the relevant vault(s) in 1Password (320-NDLA).
 2. [Install the 1Password CLI](https://developer.1password.com/docs/cli/get-started/)
 3. Add the knowit account once: `op signin`.
+4. Add the `OP_ACCOUNT=knowit.1password.eu` environment variable to your environment variables.
 4. It should now magically work since the `ndla` tool uses the 1Password CLI under the hood to fetch secrets as needed.
 
 ### Auth0
