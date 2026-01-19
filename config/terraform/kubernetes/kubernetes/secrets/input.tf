@@ -9,8 +9,12 @@ terraform {
   }
 }
 
-variable "onepassword_vault_uuid" {}
-variable "env_name" {}
+variable "onepassword_vault_uuid" {
+  type = string
+}
+variable "env_name" {
+  type = string
+}
 
 locals {
   lookup_env = var.env_name == "local" ? "test" : var.env_name

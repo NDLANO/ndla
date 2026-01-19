@@ -3,4 +3,6 @@ variable "env_name" {
   description = "The name to give the environment"
 }
 
-variable "onepassword_vault_uuid" {}
+variable "onepassword_vault_uuid" {
+  type = string
+}

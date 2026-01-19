@@ -15,7 +15,9 @@ variable "fallback-environment" {
   type        = any
 }
 
-variable "onepassword_vault_uuid" {}
+variable "onepassword_vault_uuid" {
+  type = string
+}
 
 locals {
   environment = try(data.terraform_remote_state.environment[0].outputs.all, var.fallback-environment)
