@@ -10,14 +10,11 @@ from .ndla_paths import (
     ndla_deploy_path as _ndla_deploy_path,
     runtime_env as _runtime_env,
 )
+from .test_utils import is_pytest
 
 ndla_deploy_path: str = _ndla_deploy_path
 ndla_home_path: str = _ndla_home_path
 runtime_env: str = _runtime_env
-
-
-def _is_pytest() -> bool:
-    return "PYTEST_CURRENT_TEST" in os.environ or "pytest" in sys.modules
 
 
 def get_env(var_name: str) -> str:
@@ -25,7 +22,7 @@ def get_env(var_name: str) -> str:
     If running in pytest and variable is not found, returns TEST-{var_name} instead."""
     value = os.environ.get(var_name)
     if value is None:
-        if _is_pytest():
+        if is_pytest():
             return f"TEST-{var_name}"
         raise EnvironmentError(f"Missing required environment variable: {var_name}")
     return value

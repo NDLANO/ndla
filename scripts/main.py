@@ -7,6 +7,7 @@ import sys
 from typing import Dict, Type, cast
 import argcomplete
 from pyshare.command import Command
+from pyshare.test_utils import is_pytest
 
 # NOTE: To keep startup fast, we avoid importing heavy modules here.
 # We define a lightweight registry that maps subcommand names to their
@@ -72,7 +73,8 @@ def _load_command(command_name: str, cmds: CommandDict) -> Type[Command]:
             f"Unknown command: {command_name}, not found in [{cmds.keys()}]"
         )
 
-    __load_environment()
+    if not is_pytest():
+        __load_environment()
 
     module = importlib.import_module(spec.module_path)
     return cast(Type[Command], getattr(module, spec.class_name))
