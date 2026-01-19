@@ -18,6 +18,11 @@ data "onepassword_item" "ndla-terraform-private-key" {
   title = "ndla-terraform-private-key.pem"
 }
 
+data "onepassword_item" "onepassword-service-account" {
+  vault = local.onepassword_vault_id
+  title = "svc-320-NDLA"
+}
+
 locals {
   onepassword_vault_id = data.onepassword_vault.ndla-vault.uuid
 }
@@ -71,6 +76,28 @@ data "onepassword_item" "ci_aws_credentials" {
   vault = local.onepassword_vault_id
   title = "CI_AWS_CLIENT"
 }
+
+resource "github_actions_organization_secret" "ndla_service_account_username" {
+  secret_name             = "ONEPASSWORD_SERVICE_ACCOUNT_USERNAME"
+  plaintext_value         = data.onepassword_item.onepassword-service-account.username
+  visibility              = "selected"
+  selected_repository_ids = local.knowit_repository_ids
+}
+
+resource "github_actions_organization_secret" "ndla_service_account_password" {
+  secret_name             = "ONEPASSWORD_SERVICE_ACCOUNT_PASSWORD"
+  plaintext_value         = data.onepassword_item.onepassword-service-account.credential
+  visibility              = "selected"
+  selected_repository_ids = local.knowit_repository_ids
+}
+
+resource "github_actions_organization_secret" "op_service_account_token" {
+  secret_name             = "OP_SERVICE_ACCOUNT_TOKEN"
+  plaintext_value         = data.onepassword_item.onepassword-service-account.credential
+  visibility              = "selected"
+  selected_repository_ids = local.knowit_repository_ids
+}
+
 resource "github_actions_organization_secret" "ci_aws_client_id" {
   secret_name             = "CI_AWS_CLIENT_ID"
   plaintext_value         = data.onepassword_item.ci_aws_credentials.username
