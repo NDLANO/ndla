@@ -1,4 +1,5 @@
 import json
+import os
 from typing import cast
 
 from ratelimit import limits  # type: ignore[import-untyped]
@@ -6,7 +7,7 @@ from ratelimit import limits  # type: ignore[import-untyped]
 from .internal.Users import Users
 from .. import ndla_settings as settings
 from ..ApiClientWithAuth import ApiClientWithAuth
-from ..Blackbox.Blackbox import blackbox_read_file
+from ..onepassword.util.onepasswordfile import OnePasswordFile
 
 
 class Auth0(ApiClientWithAuth):
@@ -34,7 +35,12 @@ class Auth0(ApiClientWithAuth):
         self.users: Users = Users.with_rate_limiter(self, ratelimiter)
 
     def read_secrets(self, env: str) -> dict[str, str]:
-        filepath = "scripts/pyshare/auth0/auth0_management_secrets.json"
-        content = blackbox_read_file(filepath, settings.ndla_deploy_path)
+        file = OnePasswordFile(
+            os.path.join(
+                settings.ndla_deploy_path,
+                "scripts/pyshare/auth0/auth0_management_secrets.json",
+            )
+        )
+        content = file.content
         secrets = cast(dict[str, dict[str, str]], json.loads(content))
         return secrets[env]

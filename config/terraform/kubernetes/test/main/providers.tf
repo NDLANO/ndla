@@ -26,3 +26,7 @@ provider "aws" {
     }
   }
 }
+
+provider "onepassword" {
+
+}

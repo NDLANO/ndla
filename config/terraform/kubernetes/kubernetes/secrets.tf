@@ -1,35 +1,67 @@
-locals {
-  secret_path       = "${path.module}/../../../secrets/kubernetes_secrets"
-  secret_files      = fileset(local.secret_path, "*.yaml")
-  secret_lookup_env = var.env_name == "local" ? "test" : var.env_name
+module "secrets" {
+  source                 = "./secrets"
+  onepassword_vault_uuid = data.onepassword_vault.ndla-vault.uuid
+  env_name               = var.env_name
 }
 
-resource "kubernetes_secret" "generated-secrets" {
-  # NOTE: If this logic is updated, please also update the documentation at `${secret_path}/README.md`
-
-  for_each = {
-    // Terraform for_each loops are not very readable, but this just creates a config_map
-    // for each one in the secret directory that has a value for the current environment
-    for file_name in fileset(local.secret_path, "*.yaml") : file_name =>
-    merge(
-      # Lookup shared environment variables
-      lookup(try(yamldecode(file("${local.secret_path}/${file_name}")), {}), "all", {}),
-      # Lookup environment variable for specific file
-      lookup(try(yamldecode(file("${local.secret_path}/${file_name}")), {}), local.secret_lookup_env, {})
-    )
-    # Avoid creating the secret altogether if there are no secrets for the environment
-    # and allow_empty_secret is not set.
-    if
-    lookup(try(yamldecode(file("${local.secret_path}/${file_name}")), {}), local.secret_lookup_env, null) != null
-    || lookup(try(yamldecode(file("${local.secret_path}/${file_name}")), {}), "all", null) != null
-    || lookup(try(yamldecode(file("${local.secret_path}/${file_name}")), {}), "allow_empty_secret", false)
-  }
-
-  metadata {
-    name      = trimsuffix(each.key, ".yaml")
-    namespace = lookup(try(yamldecode(file("${local.secret_path}/${each.key}")), {}), "namespace", "default")
-  }
-
-  type = "Opaque"
-  data = { for k, v in each.value : k => v }
+# TODO: Remove these moved blocks after applying the changes
+moved {
+  from = kubernetes_secret.generated-secrets["draft-api-secrets.yaml"]
+  to   = module.secrets.kubernetes_secret.draft-api-secret
+}
+moved {
+  from = kubernetes_secret.generated-secrets["taxonomy-api-secrets.yaml"]
+  to   = module.secrets.kubernetes_secret.taxonomy-api-secret
+}
+moved {
+  from = kubernetes_secret.generated-secrets["ndla-frontend-secrets.yaml"]
+  to   = module.secrets.kubernetes_secret.ndla-frontend-secret
+}
+moved {
+  from = kubernetes_secret.generated-secrets["api-documentation-secrets.yaml"]
+  to   = module.secrets.kubernetes_secret.api-documentation-secret
+}
+moved {
+  from = kubernetes_secret.generated-secrets["article-api-secrets.yaml"]
+  to   = module.secrets.kubernetes_secret.article-api-secret
+}
+moved {
+  from = kubernetes_secret.generated-secrets["audio-api-secrets.yaml"]
+  to   = module.secrets.kubernetes_secret.audio-api-secret
+}
+moved {
+  from = kubernetes_secret.generated-secrets["bookstack-token-secret.yaml"]
+  to   = module.secrets.kubernetes_secret.bookstack-token-secret[0]
+}
+moved {
+  from = kubernetes_secret.generated-secrets["common-frontend-secrets.yaml"]
+  to   = module.secrets.kubernetes_secret.common-frontend-secret
+}
+moved {
+  from = kubernetes_secret.generated-secrets["common-video-secrets.yaml"]
+  to   = module.secrets.kubernetes_secret.common-video-secret
+}
+moved {
+  from = kubernetes_secret.generated-secrets["cronjob-index-search-api-secrets.yaml"]
+  to   = module.secrets.kubernetes_secret.cronjob-index-secret
+}
+moved {
+  from = kubernetes_secret.generated-secrets["editorial-frontend-secrets.yaml"]
+  to   = module.secrets.kubernetes_secret.editorial-frontend-secret
+}
+moved {
+  from = kubernetes_secret.generated-secrets["graphql-api-secrets.yaml"]
+  to   = module.secrets.kubernetes_secret.graphql-api-secret
+}
+moved {
+  from = kubernetes_secret.generated-secrets["image-api-secrets.yaml"]
+  to   = module.secrets.kubernetes_secret.image-api-secret
+}
+moved {
+  from = kubernetes_secret.generated-secrets["learningpath-api-secrets.yaml"]
+  to   = module.secrets.kubernetes_secret.learningpath-api-secret
+}
+moved {
+  from = kubernetes_secret.generated-secrets["ndla-chartmuseum-secrets.yaml"]
+  to   = module.secrets.kubernetes_secret.chartmuseum-secret
 }

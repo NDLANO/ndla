@@ -13,6 +13,9 @@ terraform {
     kubectl = {
       source = "alekc/kubectl"
     }
+    onepassword = {
+      source = "1Password/onepassword"
+    }
   }
 }
 

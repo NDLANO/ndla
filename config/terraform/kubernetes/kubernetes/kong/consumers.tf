@@ -1,56 +1,24 @@
 
 locals {
-  public_key          = trimspace(file("${path.module}/public_keys/${local.lookup_env}.pub"))
-  environment_secrets = yamldecode(file("${path.module}/../../../../../scripts/pyshare/Kong/environment_secrets.yml"))
-  secrets             = local.environment_secrets[local.lookup_env]
+  public_key = trimspace(file("${path.module}/public_keys/${local.lookup_env}.pub"))
 
   consumers = {
     personal-client = {
-      id = {
-        test    = "FK35FD3YHOeaYcXG80EVCbBmAfiFGziV"
-        staging = "***REMOVED***"
-        prod    = "***REMOVED***"
-      }[local.lookup_env]
       rate_limit = "very-high"
     }
     test-client = {
-      id = {
-        test    = "***REMOVED***"
-        staging = "***REMOVED***"
-        prod    = "***REMOVED***"
-      }[local.lookup_env]
       rate_limit = "very-high"
     }
     content-import = {
-      id = {
-        test    = "***REMOVED***"
-        staging = "***REMOVED***"
-        prod    = "***REMOVED***"
-      }[local.lookup_env]
       rate_limit = "very-high"
     }
     article-publish = {
-      id = {
-        test    = "***REMOVED***"
-        staging = "***REMOVED***"
-        prod    = "***REMOVED***"
-      }[local.lookup_env]
       rate_limit = "high"
     }
     editorial-frontend = {
-      id = {
-        test    = "***REMOVED***"
-        staging = "***REMOVED***"
-        prod    = "***REMOVED***"
-      }[local.lookup_env]
       rate_limit = "high"
     }
     open-public-test = {
-      id = {
-        test    = "***REMOVED***"
-        staging = "***REMOVED***"
-        prod    = "***REMOVED***"
-      }[local.lookup_env]
       rate_limit = {
         test    = "medium"
         staging = "low"
@@ -58,27 +26,15 @@ locals {
       }[local.lookup_env]
     }
     "now.sh" = {
-      id = {
-        test    = "***REMOVED***"
-        staging = null
-        prod    = null
-      }[local.lookup_env]
+      enabled    = local.lookup_env == "test"
       rate_limit = "medium"
     }
     cerpus = {
-      id = {
-        test    = null
-        staging = "***REMOVED***"
-        prod    = "***REMOVED***"
-      }[local.lookup_env]
+      enabled    = contains(["staging", "prod"], local.lookup_env)
       rate_limit = "medium"
     }
     tv2 = {
-      id = {
-        test    = null
-        staging = null
-        prod    = "***REMOVED***"
-      }[local.lookup_env]
+      enabled    = local.lookup_env == "prod"
       rate_limit = "extra-high"
     }
   }
@@ -99,17 +55,14 @@ locals {
       }
       username    = name
       credentials = ["${name}-jwt-secret"]
-    } if info.id != null
+    } if try(info.enabled, true) != false
   }
+}
 
-  secret_data = {
-    for name, info in local.consumers : name => {
-      name        = name
-      secret_name = "${name}-jwt-secret"
-      id          = info.id
-      secret      = local.secrets[name]
-    } if info.id != null
-  }
+data "onepassword_item" "onepassword-secret" {
+  for_each = { for name, info in local.consumers : name => info if try(info.enabled, true) != false }
+  vault    = var.onepassword_vault_uuid
+  title    = "kong-${each.key}-${local.lookup_env}"
 }
 
 resource "kubectl_manifest" "personal-client" {
@@ -119,9 +72,9 @@ resource "kubectl_manifest" "personal-client" {
 }
 
 resource "kubernetes_secret_v1" "jwt-secret" {
-  for_each = local.secret_data
+  for_each = { for name, info in local.consumers : name => info if try(info.enabled, true) != false }
   metadata {
-    name      = each.value.secret_name
+    name      = "${each.key}-jwt-secret"
     namespace = local.service_namespace
     labels = {
       "konghq.com/credential" = "jwt"
@@ -129,10 +82,10 @@ resource "kubernetes_secret_v1" "jwt-secret" {
   }
   type = "Opaque"
   data = {
-    key            = each.value.id
+    key            = data.onepassword_item.onepassword-secret[each.key].username
     algorithm      = "RS256"
     rsa_public_key = local.public_key
-    secret         = each.value.secret
+    secret         = data.onepassword_item.onepassword-secret[each.key].password
   }
 }
 

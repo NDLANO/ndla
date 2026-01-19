@@ -21,5 +21,10 @@ terraform {
       source  = "alekc/kubectl"
       version = ">= 2.1.3"
     }
+
+    onepassword = {
+      source  = "1Password/onepassword"
+      version = "2.2.0"
+    }
   }
 }

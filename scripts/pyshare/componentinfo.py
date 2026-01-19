@@ -4,6 +4,7 @@ import os
 from . import ndla_settings as settings
 from .ecr import ECR
 from .helm import Helm
+from .onepassword.files import local_docker_config_file
 
 
 # Releasable components that are contained in this repository or no repository at all
@@ -187,7 +188,7 @@ class ComponentInfo(object):
 
     @property
     def all_compose_file(self) -> str:
-        return settings.local_docker_config_file
+        return local_docker_config_file.decrypted_path
 
     @property
     def is_backend_monorepo(self) -> bool:

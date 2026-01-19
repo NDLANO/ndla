@@ -238,6 +238,15 @@ resource "kubernetes_service" "bookstack-service" {
   }
 }
 
+data "onepassword_vault" "ndla-vault" {
+  name = "320-NDLA"
+}
+
+data "onepassword_item" "bookstack_gmail_credentials" {
+  vault = data.onepassword_vault.ndla-vault.uuid
+  title = "Bookstack GMAIL Credentials"
+}
+
 resource "kubernetes_secret" "bookstack-secret" {
   count = var.enable_bookstack ? 1 : 0
   metadata {
@@ -261,9 +270,9 @@ resource "kubernetes_secret" "bookstack-secret" {
     MAIL_PORT       = "587"
     MAIL_ENCRYPTION = "tls"
 
-    MAIL_USERNAME  = local.bookstack_gmail_username
-    MAIL_PASSWORD  = local.bookstack_gmail_password
-    MAIL_FROM      = local.bookstack_gmail_username
+    MAIL_USERNAME  = data.onepassword_item.bookstack_gmail_credentials.username
+    MAIL_PASSWORD  = data.onepassword_item.bookstack_gmail_credentials.password
+    MAIL_FROM      = data.onepassword_item.bookstack_gmail_credentials.username
     MAIL_FROM_NAME = "NDLA - BookStack"
 
     // https://www.bookstackapp.com/docs/admin/security/#iframe-src-control

@@ -7,6 +7,7 @@ import sys
 from typing import Dict, Type, cast
 import argcomplete
 from pyshare.command import Command
+from pyshare.test_utils import is_pytest
 
 # NOTE: To keep startup fast, we avoid importing heavy modules here.
 # We define a lightweight registry that maps subcommand names to their
@@ -50,13 +51,19 @@ available_commands: CommandDict = {
     "populatebrightcove": CmdRef("pyshare.populate_brightcove", "PopulateBrightcove", "Update brightcove videos with text files"),
     "release":            CmdRef("pyshare.release.release", "Release", "Releases a component"),
     "secrets":            CmdRef("pyshare.remote_secrets", "RemoteSecrets", "Get secrets for a component"),
+    "op":                 CmdRef("pyshare.onepassword.onepassword", "OnePassword", "1Password related commands"),
     "sitemap":            CmdRef("pyshare.sitemap", "SitemapCmd", "Generate sitemapfiles for a specified environment"),
     "ssh":                CmdRef("pyshare.ssh.ssh", "SSH", "SSH into an instance in a specified environment"),
     "roll":               CmdRef("pyshare.roll_nodes", "RollNodes", "Script performing rolling nodes within an environment."),
-    "kong":               CmdRef("pyshare.kong_gateway", "Kong", "Perform Kong declerative config related tasks"),
     "logs":               CmdRef("pyshare.logs.logs", "Logs", "Print logs for a service in some environment"),
 }
 # fmt: on
+
+
+def __load_environment() -> None:
+    from pyshare.onepassword.util.env import load_env
+
+    load_env()
 
 
 def _load_command(command_name: str, cmds: CommandDict) -> Type[Command]:
@@ -65,6 +72,10 @@ def _load_command(command_name: str, cmds: CommandDict) -> Type[Command]:
         raise Exception(
             f"Unknown command: {command_name}, not found in [{cmds.keys()}]"
         )
+
+    if not is_pytest():
+        __load_environment()
+
     module = importlib.import_module(spec.module_path)
     return cast(Type[Command], getattr(module, spec.class_name))
 

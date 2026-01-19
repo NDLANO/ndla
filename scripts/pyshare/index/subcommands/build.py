@@ -1,10 +1,7 @@
 import argparse
 import subprocess
 from copy import deepcopy
-from os import path
 from typing import Optional, Any, Dict, Tuple
-
-from ruamel import yaml
 
 from ... import ndla_settings as settings
 from ...ApiClients.InternApiIndexClient import InternApiIndexClient
@@ -23,16 +20,22 @@ from ...deploy_helpers.local import (
 from ...kubectl import Kubectl
 from ...ndla_utils import (
     confirm,
-    environment_state_path,
     error_message,
     fail_with_message,
     get_all_local_components,
-    get_local_bind_port,
     info_message,
     milestone_message,
     random_string,
     warning_message,
 )
+from ...onepassword.files import local_docker_config_file
+
+
+def get_local_bind_port(component: ComponentInfo) -> int:
+    yamlcontent = local_docker_config_file.yaml_content
+    return int(
+        yamlcontent["services"][component.component_name]["ports"][0].split(":")[0]
+    )
 
 
 def get_version_from_environment(component_info: ComponentInfo) -> ComponentInfo:
@@ -303,11 +306,7 @@ def _index(
 
 
 def _get_available_components() -> list[str]:
-    local_environment_dir = environment_state_path(settings.local_environment)
-    with open(
-        path.join(local_environment_dir, settings.local_docker_config_file)
-    ) as stream:
-        yamlcontent = yaml.safe_load(stream)
+    yamlcontent = local_docker_config_file.yaml_content
 
     def component_depends_on(component_name: str, dependency_component: str) -> bool:
         component_config = yamlcontent["services"][component_name]

@@ -6,13 +6,22 @@ resource "auth0_connection" "facebook" {
   }
 }
 
+data "onepassword_vault" "ndla-vault" {
+  name = "320-NDLA"
+}
+
+data "onepassword_item" "google-oauth2-credentials" {
+  vault = data.onepassword_vault.ndla-vault.uuid
+  title = "GOOGLE_CLIENT_AUTH0"
+}
+
 resource "auth0_connection" "google_oauth2" {
   name     = "google-oauth2"
   realms   = ["google-oauth2"]
   strategy = "google-oauth2"
   options {
-    client_id     = local.google_client_id
-    client_secret = local.google_client_secret
+    client_id     = data.onepassword_item.google-oauth2-credentials.username
+    client_secret = data.onepassword_item.google-oauth2-credentials.credential
     scopes        = ["email", "profile"]
   }
 }

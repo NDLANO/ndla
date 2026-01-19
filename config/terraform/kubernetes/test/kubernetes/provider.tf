@@ -33,3 +33,7 @@ provider "kubectl" {
     command     = "aws"
   }
 }
+
+provider "onepassword" {
+
+}

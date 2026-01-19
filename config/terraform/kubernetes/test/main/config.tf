@@ -8,4 +8,14 @@ terraform {
     use_lockfile        = true
     allowed_account_ids = ["784120951859"]
   }
+
+  required_providers {
+    onepassword = {
+      source = "1password/onepassword"
+    }
+
+    github = {
+      source = "integrations/github"
+    }
+  }
 }

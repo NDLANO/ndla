@@ -13,6 +13,8 @@ from datetime import datetime, timezone, timedelta
 import random
 import subprocess
 
+from ..onepassword.util.onepasswordfile import OnePasswordReferenceFile
+
 
 def get_node_status(node: dict[Any, Any]) -> str:
     conditions = node.get("status", {}).get("conditions", [])
@@ -153,7 +155,8 @@ class SSHNodes(Command):
         if not tunnel:
             fail_with_message(f"Could not establish tunnel to {forward_string}")
 
-        fix_ssh_key_permissions()
+        file = OnePasswordReferenceFile("op://320-NDLA/ec2_worker_ssh_key/notesPlain")
+        file.ensure_file_exists(ndla_settings.worker_ssh_private_key_file, 0o600)
 
         ssh_command = [
             "ssh",

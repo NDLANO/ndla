@@ -1,11 +1,10 @@
 #!/usr/bin/env python
 from argparse import ArgumentParser
 from typing import Tuple, Dict, Optional, List, Any, cast
-from ruamel import yaml
 
 from ..command import Command
-from .. import ndla_settings as settings
 from ..ndla_utils import fail_with_message
+from ..onepassword.files import local_docker_config_file
 
 
 def __parse_env_str(string: str) -> Tuple[str, str]:
@@ -63,16 +62,16 @@ def __parse_environment(
 
 
 def get_all_components() -> list[str]:
-    yml = yaml.safe_load(open(settings.local_docker_config_file, "r"))
+    yml = local_docker_config_file.yaml_content
     return [x for x in list(yml["services"].keys())]
 
 
 def get_environment_for_component(component: str, skip_parsing: bool) -> Dict[str, str]:
-    yml = yaml.safe_load(open(settings.local_docker_config_file, "r"))
+    yml = local_docker_config_file.yaml_content
     comp_info = yml["services"].get(component, None)
     if not comp_info:
         fail_with_message(
-            f"Could not find component in {settings.local_docker_config_file}"
+            f"Could not find component in {local_docker_config_file.decrypted_path}"
         )
 
     variables: List[str] = comp_info.get("environment", [])

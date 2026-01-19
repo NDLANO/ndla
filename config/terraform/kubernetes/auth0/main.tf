@@ -4,5 +4,10 @@ terraform {
       source  = "auth0/auth0"
       version = ">= 1.25.0"
     }
+
+    onepassword = {
+      source  = "1Password/onepassword"
+      version = "2.2.0"
+    }
   }
 }

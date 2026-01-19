@@ -6,3 +6,7 @@ variable "env_name" {
 variable "repositories" {
   description = "Helm repositories map"
 }
+
+variable "onepassword_vault_uuid" {
+  type = string
+}

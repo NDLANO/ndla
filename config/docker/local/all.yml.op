@@ -1,0 +1,476 @@
+version: "2.1"
+
+networks:
+  ndla-network:
+    driver: bridge
+
+services:
+  postgres:
+    image: postgres:17.5
+    restart: unless-stopped
+    container_name: postgres
+    ports:
+      - 5432:5432
+    networks:
+      - ndla-network
+    command: -N 1000
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready"]
+      interval: 30s
+      timeout: 30s
+      retries: 3
+    environment:
+      - POSTGRES_PASSWORD=hemmelig
+    volumes:
+      - ./backup:/backup
+
+  redis:
+    image: redis:6.2
+    restart: unless-stopped
+    container_name: redis
+    ports:
+      - 6379:6379
+    networks:
+      - ndla-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "--raw", "incr", "ping"]
+      interval: 30s
+      timeout: 30s
+      retries: 3
+
+  search-engine:
+    image: ndla/search-engine:${SEARCH_ENGINE_TAG}
+    restart: unless-stopped
+    container_name: search-engine
+    ports:
+      - 9200:9200
+      - 9300:9300
+    networks:
+      ndla-network:
+        aliases:
+          - search-engine.ndla-local
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://0:9200/_cat/health?h=status"]
+      interval: 30s
+      timeout: 30s
+      retries: 3
+    environment:
+      - NDLA_ENVIRONMENT=local
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xms1g -Xmx1g
+
+  api-documentation:
+    image: ndla/api-documentation:${API_DOCUMENTATION_TAG}
+    container_name: api-documentation
+    restart: unless-stopped
+    ports:
+      - 30000:80
+    networks:
+      ndla-network:
+        aliases:
+          - api-documentation.ndla-local
+    environment:
+      - NDLA_ENVIRONMENT=local
+      - API_DOCUMENTATION_PORT=80
+      - AUTH0_PERSONAL_CLIENT_ID="op://320-NDLA/AUTH0_PERSONAL_CLIENT_ID/test"
+
+  ndla-frontend:
+    image: ndla/ndla-frontend:${NDLA_FRONTEND_TAG}
+    container_name: ndla-frontend
+    restart: unless-stopped
+    ports:
+      - 30017:80
+    networks:
+      ndla-network:
+        aliases:
+          - ndla-frontend.ndla-local
+    environment:
+      - NDLA_ENVIRONMENT=local
+      # Application
+      - NDLA_FRONTEND_PORT=80
+      - NDLA_ZENDESK_WIDGET_KEY="op://320-NDLA/zendesk-widget-key/credential"
+      - NDLA_LTI_OAUTH_SECRET_KEY="op://320-NDLA/NDLA_LTI_OAUTH_SECRET_KEY/credential"
+
+      - FEIDE_CLIENT_SECRET="op://320-NDLA/feide-client-test/credential"
+      - FEIDE_CLIENT_ID="op://320-NDLA/feide-client-test/username"
+
+      - FEIDE_TEACHER_USER_NAME="op://320-NDLA/zcpepicubucysnjcr5cpay2swa/feidename"
+      - FEIDE_TEACHER_USER_PASSWORD="op://320-NDLA/zcpepicubucysnjcr5cpay2swa/password"
+
+  oembed-proxy:
+    image: ndla/oembed-proxy:${OEMBED_PROXY_TAG}
+    restart: unless-stopped
+    container_name: oembed-proxy
+    ports:
+      - 30009:80
+    networks:
+      ndla-network:
+        aliases:
+          - oembed-proxy.ndla-local
+    healthcheck:
+      test: ["CMD", "wget", "0/health", "-O", "/dev/null"]
+      interval: 5s
+      timeout: 10s
+      retries: 2
+    environment:
+      - NDLA_ENVIRONMENT=local
+
+  article-api:
+    image: ndla/article-api:${ARTICLE_API_TAG}
+    restart: unless-stopped
+    container_name: article-api
+    ports:
+      - 30002:80
+    networks:
+      ndla-network:
+        aliases:
+          - article-api.ndla-local
+    healthcheck:
+      test: ["CMD", "wget", "0/health", "-O", "/dev/null"]
+      interval: 5s
+      timeout: 10s
+      retries: 2
+    environment:
+      - NDLA_ENVIRONMENT=local
+
+      - ENABLE_JOUBEL_H5P_OEMBED=true
+      - ALLOW_HTML_IN_TITLE=true
+
+      # For integration with DB
+      - META_USER_NAME=postgres
+      - META_PASSWORD=hemmelig
+      - META_RESOURCE=postgres
+      - META_SERVER=postgres
+      - META_PORT=5432
+      - META_SCHEMA=article_api
+
+      # Search
+      - SEARCH_SERVER=http://search-engine:9200/
+
+      - BRIGHTCOVE_ACCOUNT_ID=4806596774001
+      - BRIGHTCOVE_PLAYER_ID=BkLm8fT
+      - BRIGHTCOVE_API_CLIENT_ID="op://320-NDLA/BRIGHTCOVE_API_CLIENT/username"
+      - BRIGHTCOVE_API_CLIENT_SECRET="op://320-NDLA/BRIGHTCOVE_API_CLIENT/credential"
+
+      - AWS_ACCESS_KEY_ID
+      - AWS_SECRET_ACCESS_KEY
+
+  draft-api:
+    image: ndla/draft-api:${DRAFT_API_TAG}
+    restart: unless-stopped
+    container_name: draft-api
+    ports:
+      - 30022:80
+    networks:
+      ndla-network:
+        aliases:
+          - draft-api.ndla-local
+    healthcheck:
+      test: ["CMD", "wget", "0/health", "-O", "/dev/null"]
+      interval: 5s
+      timeout: 10s
+      retries: 2
+    environment:
+      - NDLA_ENVIRONMENT=local
+      - ALLOW_HTML_IN_TITLE=true
+
+      # For integration with DB
+      - META_USER_NAME=postgres
+      - META_PASSWORD=hemmelig
+      - META_RESOURCE=postgres
+      - META_SERVER=postgres
+      - META_PORT=5432
+      - META_SCHEMA=draft_api
+
+      # Search
+      - SEARCH_SERVER=http://search-engine:9200/
+
+      # Auth0
+      - AUTH0_MANAGEMENT_CLIENT_ID="op://320-NDLA/Auth0 Management Client - test/username"
+      - AUTH0_MANAGEMENT_CLIENT_SECRET="op://320-NDLA/Auth0 Management Client - test/credential"
+
+      - BRIGHTCOVE_ACCOUNT_ID=4806596774001
+      - BRIGHTCOVE_PLAYER_ID=BkLm8fT
+      - BRIGHTCOVE_API_CLIENT_ID="op://320-NDLA/BRIGHTCOVE_API_CLIENT/username"
+      - BRIGHTCOVE_API_CLIENT_SECRET="op://320-NDLA/BRIGHTCOVE_API_CLIENT/credential"
+      - ARTICLE_ATTACHMENT_S3_BUCKET_REGION=eu-central-1
+
+  concept-api:
+    image: ndla/concept-api:${CONCEPT_API_TAG}
+    restart: unless-stopped
+    container_name: concept-api
+    ports:
+      - 30018:80
+    networks:
+      ndla-network:
+        aliases:
+          - concept-api.ndla-local
+    healthcheck:
+      test: ["CMD", "wget", "0/health", "-O", "/dev/null"]
+      interval: 5s
+      timeout: 10s
+      retries: 2
+    environment:
+      - NDLA_ENVIRONMENT=local
+      - ALLOW_HTML=true
+
+      # For integration with DB
+      - META_USER_NAME=postgres
+      - META_PASSWORD=hemmelig
+      - META_RESOURCE=postgres
+      - META_SERVER=postgres
+      - META_PORT=5432
+      - META_SCHEMA=concept_api
+
+      # Search
+      - SEARCH_SERVER=http://search-engine:9200/
+
+  image-api:
+    image: ndla/image-api:${IMAGE_API_TAG}
+    restart: unless-stopped
+    container_name: image-api
+    ports:
+      - 30001:80
+    networks:
+      ndla-network:
+        aliases:
+          - image-api.ndla-local
+    healthcheck:
+      test: ["CMD", "wget", "0/health", "-O", "/dev/null"]
+      interval: 5s
+      timeout: 10s
+      retries: 2
+    environment:
+      - NDLA_ENVIRONMENT=local
+
+      # For integration with DB
+      - META_USER_NAME=postgres
+      - META_PASSWORD=hemmelig
+      - META_RESOURCE=postgres
+      - META_SERVER=postgres
+      - META_PORT=5432
+      - META_SCHEMA=image_api
+
+      - AWS_ACCESS_KEY_ID
+      - AWS_SECRET_ACCESS_KEY
+
+      - SEARCH_SERVER=http://search-engine:9200/
+      - IMAGE_FILE_S3_BUCKET_REGION=eu-central-1
+
+  learningpath-api:
+    image: ndla/learningpath-api:${LEARNINGPATH_API_TAG}
+    restart: unless-stopped
+    container_name: learningpath-api
+    ports:
+      - 30008:80
+    networks:
+      ndla-network:
+        aliases:
+          - learningpath-api.ndla-local
+    healthcheck:
+      test: ["CMD", "wget", "0/health", "-O", "/dev/null"]
+      interval: 5s
+      timeout: 10s
+      retries: 2
+    environment:
+      - NDLA_ENVIRONMENT=local
+
+      # Database
+      - META_USER_NAME=postgres
+      - META_PASSWORD=hemmelig
+      - META_RESOURCE=postgres
+      - META_SERVER=postgres
+      - META_PORT=5432
+      - META_SCHEMA=learningpath_api
+
+      # Search
+      - SEARCH_SERVER=http://search-engine:9200/
+      - SEARCH_REGION=eu-central-1
+
+  audio-api:
+    image: ndla/audio-api:${AUDIO_API_TAG}
+    restart: unless-stopped
+    container_name: audio-api
+    ports:
+      - 30014:80
+    networks:
+      ndla-network:
+        aliases:
+          - audio-api.ndla-local
+    healthcheck:
+      test: ["CMD", "wget", "0/health", "-O", "/dev/null"]
+      interval: 5s
+      timeout: 10s
+      retries: 2
+    environment:
+      - NDLA_ENVIRONMENT=local
+
+      - META_USER_NAME=postgres
+      - META_PASSWORD=hemmelig
+      - META_RESOURCE=postgres
+      - META_SERVER=postgres
+      - META_PORT=5432
+      - META_SCHEMA=audio_api
+
+      - SEARCH_SERVER=http://search-engine:9200/
+
+      - AWS_ACCESS_KEY_ID
+      - AWS_SECRET_ACCESS_KEY
+      - AUDIO_FILE_S3_BUCKET_REGION=eu-central-1
+      - BRIGHTCOVE_API_CLIENT_ID="op://320-NDLA/BRIGHTCOVE_API_CLIENT/username"
+      - BRIGHTCOVE_API_CLIENT_SECRET="op://320-NDLA/BRIGHTCOVE_API_CLIENT/credential"
+      - BRIGHTCOVE_ACCOUNT_ID=4806596774001
+      - TRANSCRIBE_FILE_S3_BUCKET_REGION=eu-west-1
+      - TRANSCRIBE_FILE_S3_BUCKET=test.transcribe.ndla
+
+  editorial-frontend:
+    image: ndla/editorial-frontend:${EDITORIAL_FRONTEND_TAG}
+    container_name: editorial-frontend
+    restart: unless-stopped
+    ports:
+      - 30019:3000
+    networks:
+      ndla-network:
+        aliases:
+          - editorial-frontend.ndla-local
+    environment:
+      - NDLA_ENVIRONMENT=local
+      # Application
+      - EDITORIAL_PORT=3000
+      - BRIGHTCOVE_ACCOUNT_ID=4806596774001
+      - BRIGHTCOVE_PLAYER_ID=BkLm8fT
+      - BRIGHTCOVE_PLAYER_ED_ID=10TpUPqB5
+      - BRIGHTCOVE_PLAYER_360_ID=oB5bDFv99
+      - BRIGHTCOVE_PLAYER_COPYRIGHT_ID=wWQ015NyI
+      - BRIGHTCOVE_API_CLIENT_ID="op://320-NDLA/BRIGHTCOVE_API_CLIENT/username"
+      - BRIGHTCOVE_API_CLIENT_SECRET="op://320-NDLA/BRIGHTCOVE_API_CLIENT/credential"
+      - NDLA_EDITORIAL_CLIENT_ID="op://320-NDLA/auth0-editorial-frontend-test/username"
+      - NDLA_EDITORIAL_CLIENT_SECRET="op://320-NDLA/auth0-editorial-frontend-test/credential"
+      - NDLA_PERSONAL_CLIENT_ID=FK35FD3YHOeaYcXG80EVCbBmAfiFGziV
+      - CYPRESS_NDLA_END_TO_END_TESTING_CLIENT_ID="op://320-NDLA/auth0-open-public-test-test/username"
+      - CYPRESS_NDLA_END_TO_END_TESTING_CLIENT_SECRET="op://320-NDLA/auth0-open-public-test-test/credential"
+      - CYPRESS_NDLA_END_TO_END_TESTING_GRANT_TYPE=client_credentials
+      - CYPRESS_NDLA_END_TO_END_TESTING_AUDIENCE=ndla_system
+      - NDLA_AI_MODEL_REGION=eu-west-1
+      - NDLA_AI_MODEL_ID=anthropic.claude-3-haiku-20240307-v1:0
+      - NDLA_AI_SECRET_ID="op://320-NDLA/NDLA_AI_SECRET/username"
+      - NDLA_AI_SECRET_KEY="op://320-NDLA/NDLA_AI_SECRET/credential"
+      - TRANSCRIBE_FILE_S3_BUCKET=test.transcribe.ndla
+
+  search-api:
+    image: ndla/search-api:${SEARCH_API_TAG}
+    container_name: search-api
+    restart: unless-stopped
+    ports:
+      - 30021:80
+    networks:
+      ndla-network:
+        aliases:
+          - search-api.ndla-local
+    healthcheck:
+      test: ["CMD", "wget", "0/health", "-O", "/dev/null"]
+      interval: 5s
+      timeout: 10s
+      retries: 2
+    environment:
+      - NDLA_ENVIRONMENT=local
+
+      # Search
+      - SEARCH_SERVER=http://search-engine:9200/
+      # If running search-api locally override index names to avoid collisions from separate apis
+      - ARTICLE_SEARCH_INDEX_NAME=article-search
+      - DRAFT_SEARCH_INDEX_NAME=drafts-search
+      - LEARNINGPATH_SEARCH_INDEX_NAME=learningpath-search
+
+  graphql-api:
+    image: ndla/graphql-api:${GRAPHQL_API_TAG}
+    container_name: graphql-api
+    restart: unless-stopped
+    ports:
+      - 30024:80
+    networks:
+      ndla-network:
+        aliases:
+          - graphql-api.ndla-local
+    environment:
+      - NDLA_ENVIRONMENT=local
+      - BRIGHTCOVE_ACCOUNT_ID=4806596774001
+      - BRIGHTCOVE_API_CLIENT_ID="op://320-NDLA/BRIGHTCOVE_API_CLIENT/username"
+      - BRIGHTCOVE_API_CLIENT_SECRET="op://320-NDLA/BRIGHTCOVE_API_CLIENT/credential"
+      - NDLA_GOOGLE_API_KEY="op://320-NDLA/NDLA_GOOGLE_API_KEY/credential"
+      # Application
+      - PORT=80
+
+  frontpage-api:
+    image: ndla/frontpage-api:${FRONTPAGE_API_TAG}
+    container_name: frontpage-api
+    restart: unless-stopped
+    ports:
+      - 30025:80
+    networks:
+      ndla-network:
+        aliases:
+          - frontpage-api.ndla-local
+    healthcheck:
+      test: ["CMD", "wget", "0/health", "-O", "/dev/null"]
+      interval: 5s
+      timeout: 10s
+      retries: 2
+    environment:
+      - NDLA_ENVIRONMENT=local
+      - META_USER_NAME=postgres
+      - META_PASSWORD=hemmelig
+      - META_RESOURCE=postgres
+      - META_SERVER=postgres
+      - META_PORT=5432
+      - META_SCHEMA=frontpage_api
+      - BRIGHTCOVE_ACCOUNT_ID=4806596774001
+      - BRIGHTCOVE_PLAYER_ID=BkLm8fT
+
+  myndla-api:
+    image: ndla/myndla-api:${MYNDLA_API_TAG}
+    container_name: myndla-api
+    restart: unless-stopped
+    ports:
+      - 30026:80
+    networks:
+      ndla-network:
+        aliases:
+          - myndla-api.ndla-local
+    healthcheck:
+      test: ["CMD", "wget", "0/health", "-O", "/dev/null"]
+      interval: 5s
+      timeout: 10s
+      retries: 2
+    environment:
+      - NDLA_ENVIRONMENT=local
+      - META_USER_NAME=postgres
+      - META_PASSWORD=hemmelig
+      - META_RESOURCE=postgres
+      - META_SERVER=postgres
+      - META_PORT=5432
+      - META_SCHEMA=myndla_api
+
+  taxonomy-api:
+    image: ndla/taxonomy-api:${TAXONOMY_API_TAG}
+    container_name: taxonomy-api
+    restart: unless-stopped
+    ports:
+      - 30036:5000
+      - 5000:5000
+      - 5001:5001
+    networks:
+      ndla-network:
+        aliases:
+          - taxonomy-api.ndla-local
+    environment:
+      - HEAPSPACE_MAX=4G
+      - SPRING_PROFILES_ACTIVE=auth
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/postgres
+      - SPRING_DATASOURCE_USERNAME=postgres
+      - SPRING_DATASOURCE_PASSWORD=hemmelig
+      - SPRING_DATASOURCE_HIKARI_SCHEMA=taxonomy_api
+      - AUTH0_ISSUER=https://ndla-test.eu.auth0.com/
+      - AUTH0_JWKS_KID=QzlEOTQ5M0NGMDk4NjExOEJGMjc2MjVFODhEQkE1NUI2NkE0RTQyRg
+      - SERVICE=ndla-taxonomy-local
