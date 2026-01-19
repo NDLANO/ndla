@@ -20,8 +20,6 @@ class OnePassword(Command):
     @staticmethod
     def add_args(parser: argparse.ArgumentParser) -> None:
         parser.description = "Perform 1password related tasks."
-        parser.epilog = """Examples: 
-            """
         parser.formatter_class = argparse.RawTextHelpFormatter
 
         subparser = parser.add_subparsers(
