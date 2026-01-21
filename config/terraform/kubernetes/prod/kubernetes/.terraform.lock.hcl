@@ -6,6 +6,7 @@ provider "registry.terraform.io/1password/onepassword" {
   constraints = "2.2.0"
   hashes = [
     "h1:azNm/U8kF5+yxp3sf6fJLTyQz7+tuwuTB930YK+Pu8g=",
+    "h1:wwHhh6wFkJusVC+dHtmAAp5tnESIVvhxCwpjxAV1cmM=",
     "zh:0e3bdd1bfa18c48184c35d7d0b43649cb30c173f3e63d8864d199e4b5d448f65",
     "zh:1177490581b520af89db3f8c2fc1bf0d19075dd2b706d1dea8305035b2902d82",
     "zh:391272491ba5687408c2d45e44af1f36efd15738f9cba7579e19ab566639a401",

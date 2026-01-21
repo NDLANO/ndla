@@ -8,7 +8,7 @@ locals {
   // ***REMOVED***
   registered_cidrs = {
     "Oslo" = {
-      restrict = true
+      restrict = false
       cidrs = [
         "***REMOVED***/32",
         "***REMOVED***",
