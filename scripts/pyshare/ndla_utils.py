@@ -74,10 +74,12 @@ def check_deploy_branch(args: Namespace) -> None:
 
 def env_folders(include_local: bool = False) -> list[str]:
     envs = []
-    for name in os.listdir(settings.terraform_kubernetes_dir):
-        if os.path.isdir(
-            os.path.join(settings.terraform_kubernetes_dir, name)
-        ) and name not in ["environment", "kubernetes", "auth0"]:
+    for name in os.listdir(settings.terraform_dir):
+        if os.path.isdir(os.path.join(settings.terraform_dir, name)) and name not in [
+            "environment",
+            "kubernetes",
+            "auth0",
+        ]:
             envs.append(name)
     if include_local:
         envs.extend(settings.local_environments)

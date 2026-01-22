@@ -7,7 +7,7 @@ from . import ndla_utils
 
 def terraform_base_dir(env: str) -> str:
     return (
-        os.path.join(settings.terraform_kubernetes_dir, env)
+        os.path.join(settings.terraform_dir, env)
         if settings.config_path is not None
         else None
     )

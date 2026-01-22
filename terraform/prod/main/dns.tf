@@ -138,7 +138,7 @@ EOF
 }
 
 module "cloudfront-distribution-intranett" {
-  source = "../../../kubernetes/environment/cloudfront_distribution"
+  source = "../../environment/cloudfront_distribution"
 
   providers = {
     aws.virginia = aws.virginia
@@ -192,7 +192,7 @@ EOF
 }
 
 module "cloudfront-distribution-om" {
-  source = "../../../kubernetes/environment/cloudfront_distribution"
+  source = "../../environment/cloudfront_distribution"
 
   providers = {
     aws.virginia = aws.virginia
@@ -246,7 +246,7 @@ EOF
 }
 
 module "cloudfront-distribution-brukskvalitet" {
-  source = "../../../kubernetes/environment/cloudfront_distribution"
+  source = "../../environment/cloudfront_distribution"
 
   providers = {
     aws.virginia = aws.virginia
@@ -320,7 +320,7 @@ EOF
 }
 
 module "cloudfront-distribution-brukskvalitetsplattform" {
-  source = "../../../kubernetes/environment/cloudfront_distribution"
+  source = "../../environment/cloudfront_distribution"
 
   providers = {
     aws.virginia = aws.virginia
@@ -369,7 +369,7 @@ EOF
 }
 
 module "cloudfront-distribution-ai" {
-  source = "../../../kubernetes/environment/cloudfront_distribution"
+  source = "../../environment/cloudfront_distribution"
 
   providers = {
     aws.virginia = aws.virginia
