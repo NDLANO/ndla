@@ -11,7 +11,7 @@ Contains scripts used for administrative tasks for the ndla components.
 
 ### Add AWS user
 
-1. Someone with administrative access adds a new username in the file [iam_admin.tf](/config/terraform/kubernetes/test/iam_admin.tf) and [main.tf](/config/terraform/kubernetes/environment/main.tf)
+1. Someone with administrative access adds a new username in the file [iam_admin.tf](/terraform/test/main/iam_admin.tf) and [auth_config.tf](/terraform/kubernetes/auth_config.tf)
 2. Run `ndla aws plan test`
 3. Run `ndla aws apply test`
 4. Give new user a password in iam-console [IAM Console](https://us-east-1.console.aws.amazon.com/iamv2/home?region=eu-west-1#/users).
@@ -107,7 +107,7 @@ The following header should be present in the top of all source-code files:
 
     See LICENSE
 
-Install terraform (Make sure to get the version specified in the [environment files](./config/terraform/kubernetes/test/config.tf))
+Install terraform (Make sure to get the version specified in the [environment files](./terraform/test/main/config.tf))
 
     # OSX
     brew install terraform
@@ -273,13 +273,13 @@ Secrets such as shared AWS credentials and API tokens live in the NDLA 1Password
 ### Auth0
 
 The system uses Auth0 as an authentication service (online).
-The configuration of the authentication service is defined in terraform in the files in `config/terraform/kubernetes/auth0/`.
+The configuration of the authentication service is defined in terraform in the files in `terraform/auth0/`.
 
 To configure Auth0 run the following command `ndla auth config <env>` to apply the configuration for the given environment.
 
 #### New terraform infrastructure documentation
 
-See [kubernetes/README.md](./config/terraform/kubernetes/README.md)
+See [terraform/README.md](./terraform/README.md)
 
 ## Windows setup
 

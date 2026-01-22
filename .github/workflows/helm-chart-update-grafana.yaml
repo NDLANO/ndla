@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
 
     env:
-      VERSION_FILE: "config/terraform/kubernetes/kubernetes/kube-prometheus-stack-version.txt"
+      VERSION_FILE: "terraform/kubernetes/kube-prometheus-stack-version.txt"
       HELM_REPOSITORY: "https://prometheus-community.github.io/helm-charts"
       HELM_CHART: "kube-prometheus-stack"
       GH_TOKEN: ${{ secrets.CI_GITHUB_TOKEN }}

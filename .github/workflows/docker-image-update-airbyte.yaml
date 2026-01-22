@@ -10,8 +10,8 @@ jobs:
     runs-on: ubuntu-latest
 
     env:
-      TERRAFORM_APP_FILE: "config/terraform/kubernetes/kubernetes/matomo/airbyte-helm-app-version.txt"
-      TERRAFORM_CHART_FILE: "config/terraform/kubernetes/kubernetes/matomo/airbyte-v2-helm-chart-version.txt"
+      TERRAFORM_APP_FILE: "terraform/kubernetes/matomo/airbyte-helm-app-version.txt"
+      TERRAFORM_CHART_FILE: "terraform/kubernetes/matomo/airbyte-v2-helm-chart-version.txt"
       CHART_NAME: "airbyte"
       CHART_REPO_URL: "https://airbytehq.github.io/charts"
       GH_TOKEN: ${{ secrets.CI_GITHUB_TOKEN }}

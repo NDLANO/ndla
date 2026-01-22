@@ -11,17 +11,17 @@ RUN apk add --no-cache gcc \
     kubectl
 RUN mkdir -p /ndla/deploy/config/secrets && \
     mkdir -p /ndla/deploy/scripts/ && \
-    mkdir -p /ndla/deploy/config/terraform/kubernetes
+    mkdir -p /ndla/deploy/terraform
 
 WORKDIR /ndla/deploy
 
 COPY pyproject.toml uv.lock ./
 RUN touch README.md
 
-COPY config/terraform/scripts/sitemap/run-sitemap.sh ./
+COPY config/scripts/sitemap/run-sitemap.sh ./
 COPY config/secrets/deploy_environment ./config/secrets
 COPY config/auth0-config.yml ./config
-COPY config/terraform ./config/terraform/kubernetes
+COPY terraform ./terraform
 
 COPY scripts/ ./scripts
 

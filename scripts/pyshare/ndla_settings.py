@@ -59,14 +59,14 @@ chart_repo_environment = "test"
 chart_repo_name = "ndla-charts"
 chart_museum_url = "https://charts.test.ndla.no"
 
-terraform_kubernetes_dir = (
-    os.path.join(config_path, "terraform/kubernetes")
-    if config_path is not None
+terraform_dir = (
+    os.path.join(ndla_deploy_path, "terraform")
+    if ndla_deploy_path is not None
     else None
 )
 
 worker_ssh_private_key_file = os.path.join(
-    terraform_kubernetes_dir, "kubernetes", "worker_private_key"
+    terraform_dir, "kubernetes", "worker_private_key"
 )
 
 

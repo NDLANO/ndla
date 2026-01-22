@@ -6,7 +6,7 @@ on:
     branches:
       - master
     paths:
-      - "config/terraform/scripts/index_api/**"
+      - "config/scripts/index_api/**"
 jobs:
   release:
     uses: ndlano/reusable-workflows/.github/workflows/release.yaml@main

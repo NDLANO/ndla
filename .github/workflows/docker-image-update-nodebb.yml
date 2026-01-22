@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
 
     env:
-      TERRAFORM_FILE: "ndla/deploy/config/terraform/scripts/nodebb/version.txt"
+      TERRAFORM_FILE: "ndla/deploy/config/scripts/nodebb/version.txt"
       NDLA_DEPLOY: ${{ github.workspace }}/ndla/deploy
       IMAGE_NAME: "nodebb"
       IMAGE_URL: "/repos/nodebb/nodebb/releases/latest"

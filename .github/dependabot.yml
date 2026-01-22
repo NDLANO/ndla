@@ -6,13 +6,13 @@
 version: 2
 updates:
   - package-ecosystem: "docker"
-    directory: "/config/terraform/scripts/bookstack"
+    directory: "/config/scripts/bookstack"
     schedule:
       interval: "daily"
 
 version: 2
 updates:
   - package-ecosystem: "docker"
-    directory: "/config/terraform/scripts/matomo"
+    directory: "/config/scripts/matomo"
     schedule:
       interval: "daily"

@@ -80,7 +80,7 @@ Behind the scenes this runs `k3d image import --mode direct ... -c k3d-ndlalocal
 1. Make sure `kubectl config get-contexts` shows `k3d-ndlalocal`. Terraform providers in `provider.tf` expect that context.
 2. Change to the configuration directory:
    ```sh
-   cd $NDLA_DEPLOY/config/terraform/kubernetes/local/kubernetes
+   cd $NDLA_DEPLOY/terraform/local/kubernetes
    ```
 3. Initialise Terraform and apply the state:
    ```sh

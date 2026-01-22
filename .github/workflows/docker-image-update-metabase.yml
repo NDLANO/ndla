@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
 
     env:
-      TERRAFORM_FILE: "config/terraform/kubernetes/kubernetes/matomo/metabase-version.txt"
+      TERRAFORM_FILE: "terraform/kubernetes/matomo/metabase-version.txt"
       IMAGE_NAME: "metabase"
       IMAGE_URL: "https://registry.hub.docker.com/v2/repositories/metabase/metabase/tags/"
       RELEASE_NOTE_URL: "/repos/metabase/metabase/releases/tags"

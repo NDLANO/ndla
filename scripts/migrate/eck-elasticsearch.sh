@@ -19,7 +19,7 @@ source <(ndla aws assumerole $ENV)
 COMPS=('image-api' 'search-api' 'article-api' 'draft-api' 'concept-api' 'learningpath-api' 'audio-api')
 
 CURDIR=$(pwd)
-cd "$NDLA_DEPLOY/config/terraform/kubernetes/$ENV"
+cd "$NDLA_DEPLOY/terraform/$ENV"
 echo "executing in $(pwd)"
 
 for comp in "${COMPS[@]}"
