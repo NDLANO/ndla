@@ -6,7 +6,7 @@ on:
     branches:
       - master
     paths:
-      - "config/terraform/scripts/sitemap/**"
+      - "config/scripts/sitemap/**"
 jobs:
   release:
     uses: ndlano/reusable-workflows/.github/workflows/release.yaml@main

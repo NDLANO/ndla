@@ -12,7 +12,7 @@ module "cloudwatch_alert_lambda_function" {
 
   cloudwatch_logs_retention_in_days = 365
 
-  source_path = "../../../scripts/cloudwatch_alarm/"
+  source_path = "../../../../scripts/cloudwatch_alarm/"
 
   tags = {
     Name = local.lambda_name

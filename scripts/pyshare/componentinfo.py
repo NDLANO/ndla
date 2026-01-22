@@ -41,37 +41,27 @@ def get_repoless_components() -> list[RepolessComponent]:
     return [
         RepolessComponent(
             "cronjob-index-api",
-            dockerfile_path=os.path.join(
-                settings.config_path, "terraform", "scripts", "index_api"
-            ),
+            dockerfile_path=os.path.join(settings.config_path, "scripts", "index_api"),
         ),
         RepolessComponent(
             "cronjob-sitemap",
-            dockerfile_path=os.path.join(
-                settings.config_path, "terraform", "scripts", "sitemap"
-            ),
+            dockerfile_path=os.path.join(settings.config_path, "scripts", "sitemap"),
             build_context=os.path.join(settings.ndla_deploy_path),
         ),
         RepolessComponent("ndla-cert-manager", namespace="cert-manager"),
         RepolessComponent(
             "matomo",
-            dockerfile_path=os.path.join(
-                settings.config_path, "terraform", "scripts", "matomo"
-            ),
+            dockerfile_path=os.path.join(settings.config_path, "scripts", "matomo"),
             helm=False,
         ),
         RepolessComponent(
             "nodebb",
-            dockerfile_path=os.path.join(
-                settings.config_path, "terraform", "scripts", "nodebb"
-            ),
+            dockerfile_path=os.path.join(settings.config_path, "scripts", "nodebb"),
             helm=False,
         ),
         RepolessComponent(
             "bookstack",
-            dockerfile_path=os.path.join(
-                settings.config_path, "terraform", "scripts", "bookstack"
-            ),
+            dockerfile_path=os.path.join(settings.config_path, "scripts", "bookstack"),
             helm=False,
         ),
     ]

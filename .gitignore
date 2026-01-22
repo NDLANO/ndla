@@ -13,9 +13,9 @@
 /environments
 /config/batch/*.zip
 
-/config/terraform/scripts/index_searchapi/*
-/config/terraform/scripts/cloudwatch_rds_alarm/*
-/config/terraform/scripts/*.zip
+/config/scripts/index_searchapi/*
+/config/scripts/cloudwatch_rds_alarm/*
+/config/scripts/*.zip
 /config/terraform/kubernetes/*/main/builds/
 
 /scripts/pyshare.egg-info/

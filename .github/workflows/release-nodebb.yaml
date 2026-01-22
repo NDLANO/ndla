@@ -6,7 +6,7 @@ on:
     branches:
       - master
     paths:
-      - "config/terraform/scripts/nodebb/version.txt"
+      - "config/scripts/nodebb/version.txt"
 
 jobs:
   release:
