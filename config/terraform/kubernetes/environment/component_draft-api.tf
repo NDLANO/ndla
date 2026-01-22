@@ -13,3 +13,34 @@ module "draft-api-postgres" {
   multi_az                  = var.env_name == "prod" ? true : false
 }
 
+module "draft_api_pod_identity" {
+  source  = "terraform-aws-modules/eks-pod-identity/aws"
+  version = "2.7.0"
+
+  name                 = "draft-api"
+  attach_custom_policy = true
+
+  policy_statements = [
+    {
+      actions = [
+        "s3:ListBucket",
+        "s3:GetObject",
+        "s3:PutObject",
+        "s3:PutObjectAcl",
+        "s3:PutObjectTagging",
+        "s3:DeleteObject",
+        "s3:DeleteObjectVersion"
+      ]
+      resources = [module.article-api-attachments-s3.bucket_arn, "${module.article-api-attachments-s3.bucket_arn}/*"]
+      effect    = "Allow"
+    }
+  ]
+
+  associations = {
+    this = {
+      cluster_name    = module.eks_cluster.cluster_name
+      namespace       = "default"
+      service_account = "draft-api"
+    }
+  }
+}

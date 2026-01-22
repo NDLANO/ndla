@@ -34,9 +34,6 @@ data "onepassword_vault" "ndla-vault" {
   name = "320-NDLA"
 }
 
-data "aws_caller_identity" "default" {
-}
-
 resource "aws_sns_topic" "alert-topic" {
   name = "${var.env_name}-alerts"
 }
@@ -77,7 +74,7 @@ data "aws_iam_policy_document" "alert_topic_policy_document" {
       variable = "AWS:SourceOwner"
 
       values = [
-        data.aws_caller_identity.default.account_id,
+        data.aws_caller_identity.current.account_id,
       ]
     }
   }

@@ -116,11 +116,8 @@ datasources:
   - name: CloudWatch
     type: cloudwatch
     jsonData:
-      authType: keys
+      authType: default
       defaultRegion: eu-west-1
-    secureJsonData:
-      accessKey: '${local.environment.grafana-user.access_key_id}'
-      secretKey: '${local.environment.grafana-user.access_key_secret}'
 EOF
   }
 }

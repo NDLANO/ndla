@@ -1,3 +1,12 @@
+terraform {
+  required_providers {
+    kubernetes = {
+      source  = "hashicorp/kubernetes"
+      version = "2.38.0"
+    }
+  }
+}
+
 locals {
   metadata_labels = {
     component = var.component
@@ -69,6 +78,14 @@ locals {
   }
 }
 
+resource "kubernetes_service_account_v1" "this" {
+  count = var.create_service_account ? 1 : 0
+  metadata {
+    name      = var.service_account_name
+    namespace = var.namespace
+  }
+}
+
 resource "kubernetes_deployment_v1" "this" {
   metadata {
     name      = var.name
@@ -99,6 +116,8 @@ resource "kubernetes_deployment_v1" "this" {
       }
 
       spec {
+        service_account_name = var.create_service_account ? kubernetes_service_account_v1.this[0].metadata[0].name : var.service_account_name
+
         container {
           name  = local.container_name
           image = var.image

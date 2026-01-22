@@ -15,6 +15,22 @@ variable "image" {
   type = string
 }
 
+variable "create_service_account" {
+  type     = bool
+  nullable = false
+  default  = false
+  validation {
+    condition     = var.service_account_name != "default" || var.create_service_account == false
+    error_message = "Service account name cannot be 'default' when creating a service account."
+  }
+}
+
+variable "service_account_name" {
+  type     = string
+  nullable = false
+  default  = "default"
+}
+
 variable "container_name" {
   type     = string
   default  = null

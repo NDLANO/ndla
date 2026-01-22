@@ -19,23 +19,26 @@ resource "helm_release" "ndla-chart-museum" {
   chart      = "chartmuseum"
   version    = "3.10.3"
 
-  values = [
-    <<EOF
-env:
-  open:
-    STORAGE: amazon
-    STORAGE_AMAZON_BUCKET: chart-repository.ndla
-    STORAGE_AMAZON_PREFIX:
-    STORAGE_AMAZON_REGION: eu-west-1
-    DISABLE_API: false
-  existingSecret: ndla-chartmuseum-secrets
-  existingSecretMappings:
-    BASIC_AUTH_USER: BASIC_AUTH_USERNAME
-    BASIC_AUTH_PASS: BASIC_AUTH_PASSWORD
-
-service:
-  servicename: ndla-chartmuseum
-EOF
-  ]
-
+  values = [yamlencode({
+    env = {
+      open = {
+        STORAGE               = "amazon"
+        STORAGE_AMAZON_BUCKET = "chart-repository.ndla"
+        STORAGE_AMAZON_REGION = "eu-west-1"
+        DISABLE_API           = false
+      }
+      existingSecret = "ndla-chartmuseum-secrets"
+      existingSecretMappings = {
+        BASIC_AUTH_USER = "BASIC_AUTH_USERNAME"
+        BASIC_AUTH_PASS = "BASIC_AUTH_PASSWORD"
+      }
+    }
+    service = {
+      servicename = "ndla-chartmuseum"
+    }
+    serviceAccount = {
+      create = true
+      name   = "ndla-chartmuseum"
+    }
+  })]
 }

@@ -24,4 +24,43 @@ output "audio-api-s3-bucket-name" {
   value = module.audio-api-s3.bucket-name
 }
 
+module "audio_api_pod_identity" {
+  source  = "terraform-aws-modules/eks-pod-identity/aws"
+  version = "2.7.0"
 
+  name                 = "audio-api"
+  attach_custom_policy = true
+
+  policy_statements = [
+    {
+      actions = [
+        "s3:ListBucket",
+        "s3:GetObject",
+        "s3:PutObject",
+        "s3:PutObjectAcl",
+        "s3:PutObjectTagging",
+        "s3:DeleteObject",
+        "s3:DeleteObjectVersion"
+      ]
+      resources = [module.audio-api-s3.bucket_arn, "${module.audio-api-s3.bucket_arn}/*"]
+      effect    = "Allow"
+    },
+    {
+      actions = [
+        "transcribe:StartTranscriptionJob",
+        "transcribe:GetTranscriptionJob",
+        "transcribe:ListTranscriptionJobs"
+      ]
+      resources = ["*"]
+      effect    = "Allow"
+    }
+  ]
+
+  associations = {
+    this = {
+      cluster_name    = module.eks_cluster.cluster_name
+      namespace       = "default"
+      service_account = "audio-api"
+    }
+  }
+}

@@ -1,3 +1,5 @@
+data "aws_caller_identity" "current" {}
+
 data "aws_eks_cluster" "cluster_new" {
   name = module.eks_cluster.cluster_name
 }
@@ -196,48 +198,10 @@ module "karpenter" {
 
   node_iam_role_use_name_prefix = false
   node_iam_role_name            = "karpenter-node-role-${var.env_name}"
-  node_iam_role_additional_policies = {
-    additional = aws_iam_policy.k8s_worker_policy.arn
-  }
 
   create_pod_identity_association = false // No need to create this as long as we use Fargate
   namespace                       = local.karpenter_namespace
   create_access_entry             = false
-}
-
-resource "aws_eks_addon" "kube-proxy-addon-new" {
-  cluster_name                = module.eks_cluster.cluster_name
-  addon_name                  = "kube-proxy"
-  resolve_conflicts_on_update = "OVERWRITE"
-  addon_version               = "v1.34.1-eksbuild.2"
-}
-
-resource "aws_eks_addon" "coredns-addon-new" {
-  cluster_name                = module.eks_cluster.cluster_name
-  addon_name                  = "coredns"
-  resolve_conflicts_on_update = "OVERWRITE"
-  addon_version               = "v1.12.4-eksbuild.1"
-}
-
-resource "aws_eks_addon" "vpc-cni-addon-new" {
-  cluster_name                = module.eks_cluster.cluster_name
-  addon_name                  = "vpc-cni"
-  addon_version               = "v1.21.1-eksbuild.1"
-  resolve_conflicts_on_update = "OVERWRITE"
-}
-
-resource "aws_eks_addon" "ebs-csi-driver-addon-new" {
-  cluster_name                = module.eks_cluster.cluster_name
-  addon_name                  = "aws-ebs-csi-driver"
-  addon_version               = "v1.54.0-eksbuild.1"
-  resolve_conflicts_on_update = "OVERWRITE"
-}
-
-resource "aws_eks_addon" "eks-pod-identity-agent" {
-  cluster_name                = module.eks_cluster.cluster_name
-  addon_name                  = "eks-pod-identity-agent"
-  addon_version               = "v1.3.10-eksbuild.2"
-  resolve_conflicts_on_update = "OVERWRITE"
 }
 
 resource "aws_security_group" "worker_group_sg" {
