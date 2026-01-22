@@ -95,10 +95,6 @@ def get_all_local_components() -> list[str]:
     return list(components_config["services"].keys())
 
 
-def get_all_chart_components() -> list[str]:
-    return next(os.walk(settings.charts_path))[1]
-
-
 def get_component_in_current_dir() -> str:
     curdir = os.getcwd()
     containingdir = os.path.dirname(curdir)

@@ -24,7 +24,6 @@ from .migrating.users import MigrateUsers
 from .migrating.app_metadata import MigrateAppMetadata
 from .migrating.glossimport import GlossImport
 from .migrating.concept_convert import ConceptConvert
-from .migrating.helm_keep_services import KeepHelmServices
 from typing import Type
 
 
@@ -52,7 +51,6 @@ class Migrate(Command):
         "app_metadata": MigrateAppMetadata,
         "gloss": GlossImport,
         "concept-convert": ConceptConvert,
-        "helm-keep-services": KeepHelmServices,
     }
 
     def start(self) -> None:

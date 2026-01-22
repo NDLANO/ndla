@@ -15,7 +15,7 @@ from .aws_commands import (
     VersionsCommand,
 )
 from .command import Command
-from .ndla_utils import env_folders, fail_with_message, get_all_chart_components
+from .ndla_utils import env_folders, fail_with_message
 
 
 def _validate_args(args: Namespace, available_commands: list[str]) -> None:
@@ -45,15 +45,6 @@ def _validate_args(args: Namespace, available_commands: list[str]) -> None:
                     components
                 )
             )
-    else:
-        available_components = get_all_chart_components()
-        for component in components:
-            if component not in available_components:
-                fail_with_message(
-                    "Invalid component list: {}. Component {} is not applicable for environment {}.".format(
-                        components, component, args.env
-                    )
-                )
 
 
 class Aws(Command):

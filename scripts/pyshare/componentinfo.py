@@ -3,7 +3,6 @@ import os
 
 from . import ndla_settings as settings
 from .ecr import ECR
-from .helm import Helm
 from .onepassword.files import local_docker_config_file
 
 
@@ -48,7 +47,6 @@ def get_repoless_components() -> list[RepolessComponent]:
             dockerfile_path=os.path.join(settings.config_path, "scripts", "sitemap"),
             build_context=os.path.join(settings.ndla_deploy_path),
         ),
-        RepolessComponent("ndla-cert-manager", namespace="cert-manager"),
         RepolessComponent(
             "matomo",
             dockerfile_path=os.path.join(settings.config_path, "scripts", "matomo"),
@@ -146,18 +144,12 @@ class ComponentInfo(object):
     def _get_latest_tag(self) -> str:
         if self.is_full_deployment():
             return "latest"
-        if self.repoless_component:
-            return self._get_latest_tag_helm()
 
         return self.__get_latest_ecr_tag()
 
     def __get_latest_ecr_tag(self) -> str:
         with ECR() as ecr:
             return ecr.get_latest_component_tag(self.component_name)
-
-    def _get_latest_tag_helm(self) -> str:
-        releases = Helm(self._environment).list_releases(self.component_name)
-        return releases[0]["app_version"]
 
     def get_latest_release_key(self) -> str:
         return self._get_latest_tag()

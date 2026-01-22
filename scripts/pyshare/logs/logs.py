@@ -18,7 +18,7 @@ from collections import OrderedDict
 from .. import ndla_settings
 from ..command import Command
 from .log_level import LOG_LEVEL_COLORS, LOG_LEVEL_ORDER, AVAILABLE_ANSI_COLORS
-from ..ndla_utils import env_folders, get_all_chart_components
+from ..ndla_utils import env_folders, get_all_local_components
 
 
 @dataclass
@@ -279,7 +279,7 @@ Log level rankings: \n  {level_str}"""
             nargs="?",
             help="Pod query to pass to stern, a regex matching pod name.",
         )
-        pqarg.completer = lambda **kwargs: get_all_chart_components()  # type: ignore[attr-defined]
+        pqarg.completer = lambda **kwargs: get_all_local_components()  # type: ignore[attr-defined]
         parser.add_argument(
             "--hide-pod-names",
             "-p",
