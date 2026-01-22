@@ -10,6 +10,7 @@ resource "kubernetes_config_map" "editorial_frontend_runtime" {
 
   data = {
     EDITORIAL_FRONTEND_PORT = "3000"
+    NORGESFILM_NEW_URL      = "true"
   }
 }
 
