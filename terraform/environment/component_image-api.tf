@@ -25,9 +25,8 @@ output "image-api-s3-bucket-name" {
 }
 
 locals {
-  image_api_base_domain     = var.env_name == "prod" ? "ndla.no" : "${var.env_name}.ndla.no"
-  image_api_domain_name     = "images.${local.image_api_base_domain}"
-  image_api_domain_endpoint = "api.${local.image_api_base_domain}"
+  image_api_cf_domain = "images.${local.dns_root_domain}"
+  image_api_cf_origin = "api.${local.dns_root_domain}"
 }
 
 module "image_api_cloudfront" {
@@ -37,9 +36,9 @@ module "image_api_cloudfront" {
     aws.virginia = aws.virginia
   }
 
-  domain_name            = local.image_api_domain_name
-  domain_endpoint        = local.image_api_domain_endpoint
-  zone_id                = local.env_ndla_no_zone_id
+  domain_name            = local.image_api_cf_domain
+  domain_endpoint        = local.image_api_cf_origin
+  zone_id                = aws_route53_zone.env-ndla-no[0].zone_id
   env_name               = var.env_name
   origin_path            = "/image-api/raw"
   forward_query_string   = true
@@ -47,8 +46,8 @@ module "image_api_cloudfront" {
 }
 
 resource "aws_route53_record" "images_ndla_no_A" {
-  zone_id = local.env_ndla_no_zone_id
-  name    = "${local.image_api_domain_name}."
+  zone_id = aws_route53_zone.env-ndla-no[0].zone_id
+  name    = "${local.image_api_cf_domain}."
   type    = "A"
   alias {
     evaluate_target_health = false

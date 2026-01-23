@@ -49,21 +49,8 @@ resource "aws_ebs_volume" "bookstack-sitemap-volume" {
 }
 
 resource "aws_route53_record" "kvalitet-bookstack" {
-  count   = local.create_dns_records && var.enable_bookstack && var.env_name != "prod" ? 1 : 0
+  count   = local.create_dns_records && var.enable_bookstack ? 1 : 0
   zone_id = aws_route53_zone.env-ndla-no[count.index].id
-  name    = "kvalitet"
-  type    = "A"
-
-  alias {
-    name                   = var.ingress_domain_name
-    zone_id                = local.elb_route_53_zone_ids[local.aws_region]
-    evaluate_target_health = true
-  }
-}
-
-resource "aws_route53_record" "kvalitet-bookstack-prod" {
-  count   = local.create_dns_records && var.env_name == "prod" ? 1 : 0
-  zone_id = local.env_ndla_no_zone_id
   name    = "kvalitet"
   type    = "A"
 

@@ -18,8 +18,6 @@ locals {
 
   create_dns_records = var.ingress_domain_name != ""
 
-  env_ndla_no_zone_id = var.env-zone-id-override != null ? var.env-zone-id-override : aws_route53_zone.env-ndla-no.0.zone_id
-
   // https://docs.aws.amazon.com/general/latest/gr/rande.html
   elb_route_53_zone_ids = {
     "eu-west-1" = "Z32O12XQLNTSW2"

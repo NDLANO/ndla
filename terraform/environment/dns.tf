@@ -9,23 +9,32 @@ data "terraform_remote_state" "auth0" {
 }
 
 resource "aws_route53_delegation_set" "main" {
+  count = var.env_name != "prod" ? 1 : 0
+}
+
+locals {
+  dns_root_domain = var.env_name != "prod" ? "${var.env_name}.ndla.no" : "ndla.no"
 }
 
 resource "aws_route53_zone" "env-ndla-no" {
-  count             = local.create_dns_records && var.env_name != "prod" ? 1 : 0
-  name              = "${var.env_name}.ndla.no"
-  delegation_set_id = aws_route53_delegation_set.main.id
-  comment           = "${var.env_name}.ndla.no"
+  count             = local.create_dns_records ? 1 : 0
+  name              = local.dns_root_domain
+  delegation_set_id = try(aws_route53_delegation_set.main[0].id, null)
+  comment           = local.dns_root_domain
   tags = {
     Customer = "NDLA"
-    Name     = "${var.env_name}.ndla.no"
+    Name     = local.dns_root_domain
+  }
+
+  lifecycle {
+    prevent_destroy = true
   }
 }
 
 resource "aws_route53_record" "grafana-env-ndla-no" {
-  count   = local.create_dns_records && var.env_name != "prod" ? 1 : 0
-  zone_id = aws_route53_zone.env-ndla-no[count.index].id
-  name    = "grafana"
+  count   = local.create_dns_records ? 1 : 0
+  zone_id = aws_route53_zone.env-ndla-no[0].id
+  name    = "grafana.${local.dns_root_domain}"
   type    = "A"
 
   alias {
@@ -36,8 +45,8 @@ resource "aws_route53_record" "grafana-env-ndla-no" {
 }
 
 resource "aws_route53_record" "auth0_login_domain" {
-  count   = local.create_dns_records && var.env_name != "prod" ? 1 : 0
-  zone_id = aws_route53_zone.env-ndla-no[count.index].id
+  count   = local.create_dns_records ? 1 : 0
+  zone_id = aws_route53_zone.env-ndla-no[0].id
   name    = "login"
   type    = "CNAME"
   ttl     = "300"

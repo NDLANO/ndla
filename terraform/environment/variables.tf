@@ -10,13 +10,9 @@ variable "env_name" {
 
 variable "ingress_domain_name" {
   type        = string
+  nullable    = false
   description = "The hostname of the ingress handling all ingress traffic to the cluster"
   default     = ""
-}
-
-variable "domain_name" {
-  type        = string
-  description = "Override the automatically created domain name for this environment"
 }
 
 variable "vpc_availability_zones" {
@@ -29,12 +25,6 @@ variable "db_components" {
   type        = map(string)
   description = "A map containing overriding database settings for a specific component"
   default     = {}
-}
-
-variable "env-zone-id-override" {
-  type        = string
-  description = "The zone-id to use for env.ndla.no / ndla.no domain to use. Should only need to be overidden in tld environment (for ndla.no)"
-  default     = null
 }
 
 variable "enable_matomo" {

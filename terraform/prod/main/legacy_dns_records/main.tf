@@ -126,14 +126,6 @@ resource "aws_route53_record" "_dmarc-TXT" {
   records = ["v=DMARC1; p=reject; rua=mailto:hjelp+dmarc@ndla.no"]
 }
 
-resource "aws_route53_record" "www-ndla-no-CNAME" {
-  zone_id = var.tld_zone_id
-  name    = "www.ndla.no."
-  type    = "CNAME"
-  ttl     = "3600"
-  records = ["ndla.no."]
-}
-
 resource "aws_route53_record" "h5p-test-ndla-no-NS" {
   zone_id = var.tld_zone_id
   name    = "h5p-test"

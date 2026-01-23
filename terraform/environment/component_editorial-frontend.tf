@@ -1,7 +1,7 @@
 resource "aws_route53_record" "ed-env" {
-  count   = local.create_dns_records && var.env_name != "prod" ? 1 : 0
+  count   = local.create_dns_records ? 1 : 0
   zone_id = aws_route53_zone.env-ndla-no[count.index].id
-  name    = "ed"
+  name    = "ed.${local.dns_root_domain}"
   type    = "A"
 
   alias {

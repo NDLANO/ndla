@@ -1,7 +1,7 @@
 module "legacy_records" {
   source      = "./legacy_dns_records"
   env_name    = local.env_name
-  tld_zone_id = aws_route53_zone.ndla-no.zone_id
+  tld_zone_id = module.prod.route53_zone_id
 }
 
 data "terraform_remote_state" "auth0" {
@@ -14,15 +14,6 @@ data "terraform_remote_state" "auth0" {
   }
 }
 
-resource "aws_route53_zone" "ndla-no" {
-  name    = "ndla.no"
-  comment = "ndla.no"
-  tags = {
-    Customer = "NDLA"
-    Name     = "ndla.no"
-  }
-}
-
 locals {
   frontend_route53_alias = module.prod.frontend_cloudfront != null ? {
     name                   = module.prod.frontend_cloudfront.domain_name
@@ -30,75 +21,14 @@ locals {
     evaluate_target_health = false
     } : {
     name                   = local.ingress_domain_name
-    zone_id                = module.prod.elb_route53_zone_ids[local.aws_region]
-    evaluate_target_health = true
-  }
-}
-
-# Pretty urls
-resource "aws_route53_record" "ndla-no-A" {
-  zone_id = aws_route53_zone.ndla-no.zone_id
-  name    = "ndla.no"
-  type    = "A"
-
-  alias {
-    name                   = local.frontend_route53_alias.name
-    zone_id                = local.frontend_route53_alias.zone_id
-    evaluate_target_health = local.frontend_route53_alias.evaluate_target_health
-  }
-}
-
-resource "aws_route53_record" "api-ndla-no-A" {
-  zone_id = aws_route53_zone.ndla-no.zone_id
-  name    = "api.ndla.no"
-  type    = "A"
-
-  alias {
-    name                   = local.ingress_domain_name
-    zone_id                = module.prod.elb_route53_zone_ids[local.aws_region]
-    evaluate_target_health = true
-  }
-}
-
-resource "aws_route53_record" "ed-ndla-no-A" {
-  zone_id = aws_route53_zone.ndla-no.zone_id
-  name    = "ed.ndla.no"
-  type    = "A"
-
-  alias {
-    name                   = local.ingress_domain_name
-    zone_id                = module.prod.elb_route53_zone_ids[local.aws_region]
-    evaluate_target_health = true
-  }
-}
-
-resource "aws_route53_record" "stier-ndla-no-A" {
-  zone_id = aws_route53_zone.ndla-no.zone_id
-  name    = "stier.ndla.no"
-  type    = "A"
-
-  alias {
-    name                   = local.frontend_route53_alias.name
-    zone_id                = local.frontend_route53_alias.zone_id
-    evaluate_target_health = local.frontend_route53_alias.evaluate_target_health
-  }
-}
-
-resource "aws_route53_record" "tall-ndla-no-A" {
-  zone_id = aws_route53_zone.ndla-no.zone_id
-  name    = "tall.ndla.no"
-  type    = "A"
-
-  alias {
-    name                   = local.ingress_domain_name
-    zone_id                = module.prod.elb_route53_zone_ids[local.aws_region]
+    zone_id                = module.prod.route53_zone_id
     evaluate_target_health = true
   }
 }
 
 // Temp 410 to blogg
 resource "aws_route53_record" "blogg-ndla-no-A" {
-  zone_id = aws_route53_zone.ndla-no.zone_id
+  zone_id = module.prod.route53_zone_id
   name    = "blogg.ndla.no"
   type    = "A"
 
@@ -146,7 +76,7 @@ module "cloudfront-distribution-intranett" {
 
   domain_name            = "i.ndla.no"
   domain_endpoint        = aws_s3_bucket_website_configuration.intranett-ndla-no.website_endpoint
-  zone_id                = aws_route53_zone.ndla-no.zone_id
+  zone_id                = module.prod.route53_zone_id
   env_name               = "prod"
   origin_path            = ""
   forward_query_string   = false
@@ -154,7 +84,7 @@ module "cloudfront-distribution-intranett" {
 }
 
 resource "aws_route53_record" "i-ndla-no-A" {
-  zone_id = aws_route53_zone.ndla-no.zone_id
+  zone_id = module.prod.route53_zone_id
   name    = "i.ndla.no."
   type    = "A"
   alias {
@@ -200,7 +130,7 @@ module "cloudfront-distribution-om" {
 
   domain_name            = "om.ndla.no"
   domain_endpoint        = aws_s3_bucket_website_configuration.om-ndla-no.website_endpoint
-  zone_id                = aws_route53_zone.ndla-no.zone_id
+  zone_id                = module.prod.route53_zone_id
   env_name               = "prod"
   origin_path            = ""
   forward_query_string   = false
@@ -208,7 +138,7 @@ module "cloudfront-distribution-om" {
 }
 
 resource "aws_route53_record" "om-ndla-no-A" {
-  zone_id = aws_route53_zone.ndla-no.zone_id
+  zone_id = module.prod.route53_zone_id
   name    = "om.ndla.no."
   type    = "A"
   alias {
@@ -254,7 +184,7 @@ module "cloudfront-distribution-brukskvalitet" {
 
   domain_name            = "brukskvalitet.ndla.no"
   domain_endpoint        = aws_s3_bucket_website_configuration.brukskvalitet-ndla-no.website_endpoint
-  zone_id                = aws_route53_zone.ndla-no.zone_id
+  zone_id                = module.prod.route53_zone_id
   env_name               = "prod"
   origin_path            = ""
   forward_query_string   = false
@@ -262,7 +192,7 @@ module "cloudfront-distribution-brukskvalitet" {
 }
 
 resource "aws_route53_record" "brukskvalitet-ndla-no-A" {
-  zone_id = aws_route53_zone.ndla-no.zone_id
+  zone_id = module.prod.route53_zone_id
   name    = "brukskvalitet.ndla.no."
   type    = "A"
   alias {
@@ -270,26 +200,6 @@ resource "aws_route53_record" "brukskvalitet-ndla-no-A" {
     name                   = module.cloudfront-distribution-brukskvalitet.cloudfront_domain_name
     zone_id                = module.cloudfront-distribution-brukskvalitet.cloudfront_hosted_zone_id
   }
-}
-
-resource "aws_route53_record" "grafana-ndla-no-A" {
-  zone_id = aws_route53_zone.ndla-no.zone_id
-  name    = "grafana.ndla.no"
-  type    = "A"
-
-  alias {
-    name                   = local.ingress_domain_name
-    zone_id                = module.prod.elb_route53_zone_ids[local.aws_region]
-    evaluate_target_health = true
-  }
-}
-
-resource "aws_route53_record" "auth0_login_domain" {
-  zone_id = aws_route53_zone.ndla-no.zone_id
-  name    = "login"
-  type    = "CNAME"
-  ttl     = "300"
-  records = [data.terraform_remote_state.auth0.outputs.auth0_custom_domain_record]
 }
 
 resource "aws_s3_bucket" "brukskvalitetsplattform-ndla-no" {
@@ -328,7 +238,7 @@ module "cloudfront-distribution-brukskvalitetsplattform" {
 
   domain_name            = "brukskvalitetsplattform.ndla.no"
   domain_endpoint        = aws_s3_bucket_website_configuration.brukskvalitetsplattform-ndla-no.website_endpoint
-  zone_id                = aws_route53_zone.ndla-no.zone_id
+  zone_id                = module.prod.route53_zone_id
   env_name               = "prod"
   origin_path            = ""
   forward_query_string   = false
@@ -336,7 +246,7 @@ module "cloudfront-distribution-brukskvalitetsplattform" {
 }
 
 resource "aws_route53_record" "brukskvalitetsplattform-ndla-no-A" {
-  zone_id = aws_route53_zone.ndla-no.zone_id
+  zone_id = module.prod.route53_zone_id
   name    = "brukskvalitetsplattform.ndla.no."
   type    = "A"
   alias {
@@ -377,7 +287,7 @@ module "cloudfront-distribution-ai" {
 
   domain_name            = "ai.ndla.no"
   domain_endpoint        = aws_s3_bucket_website_configuration.ai-ndla-no.website_endpoint
-  zone_id                = aws_route53_zone.ndla-no.zone_id
+  zone_id                = module.prod.route53_zone_id
   env_name               = "prod"
   origin_path            = ""
   forward_query_string   = false
@@ -385,7 +295,7 @@ module "cloudfront-distribution-ai" {
 }
 
 resource "aws_route53_record" "ai-ndla-no-A" {
-  zone_id = aws_route53_zone.ndla-no.zone_id
+  zone_id = module.prod.route53_zone_id
   name    = "ai.ndla.no."
   type    = "A"
   alias {
