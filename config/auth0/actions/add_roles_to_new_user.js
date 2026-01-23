@@ -16,7 +16,7 @@ exports.onExecutePostLogin = async (event, api) => {
 
   const rolePermissions = roles.flatMap(([_, roleData]) => roleData.permissions);
   const userPermissions = [...new Set(rolePermissions)];
-  api.user.setAppMetadata("isOrWasEdUser", true);
+  api.user.setAppMetadata("isOrWasEdUser", userPermissions.length > 0);
   api.user.setAppMetadata("permissions", userPermissions);
 
   try {
