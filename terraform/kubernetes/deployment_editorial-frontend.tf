@@ -19,10 +19,12 @@ module "deployment_editorial_frontend" {
   count    = local.deployment_count
   env_name = var.env_name
 
-  name      = local.component_names.editorial_frontend
-  component = local.component_names.editorial_frontend
-  image     = local.component_images[local.component_names.editorial_frontend]
-  resources = local.kubernetes_resources[local.component_names.editorial_frontend]
+  name                   = local.component_names.editorial_frontend
+  component              = local.component_names.editorial_frontend
+  image                  = local.component_images[local.component_names.editorial_frontend]
+  resources              = local.kubernetes_resources[local.component_names.editorial_frontend]
+  create_service_account = true
+  service_account_name   = local.component_names.editorial_frontend
 
   ports = [
     {
