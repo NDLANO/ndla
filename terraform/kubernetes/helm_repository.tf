@@ -1,8 +1,3 @@
-data "onepassword_item" "helm-repo-credentials" {
-  vault = data.onepassword_vault.ndla-vault.uuid
-  title = "ChartMuseum"
-}
-
 locals {
   helm_repositories = {
     stable = {
@@ -27,16 +22,6 @@ locals {
 
     prometheus_community = {
       url = "https://prometheus-community.github.io/helm-charts"
-    }
-
-    chartmuseum = {
-      url = "https://chartmuseum.github.io/charts"
-    }
-
-    ndla-charts = {
-      url      = "https://charts.test.ndla.no"
-      username = data.onepassword_item.helm-repo-credentials.username
-      password = data.onepassword_item.helm-repo-credentials.password
     }
 
     eks = {

@@ -27,7 +27,6 @@ from .deploy_helpers.local import (
 )
 from .deploy_helpers.notifications import DeploymentInfo
 from pyshare.deploy_helpers.deploy_hooks import run_post_deploy_hooks
-from .helm import get_branch_of_component
 from .kubectl import Kubectl
 from .ndla_utils import (
     confirm,
@@ -49,10 +48,6 @@ def _validate_branch(component_info: ComponentInfo) -> None:
         return
 
     branch = _release_branch_from_ecr(component_info)
-    if not branch:
-        branch = get_branch_of_component(
-            component_info.component_name, component_info.tag
-        )
     if branch != "master":
         warning_message(
             f"WARNING This release is not from master, but released from another branch ({branch})."

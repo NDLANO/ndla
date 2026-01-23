@@ -54,11 +54,6 @@ remote_docker_config_folder = (
     os.path.join(config_path, "docker/remote") if config_path is not None else None
 )
 
-charts_path = os.path.join(config_path, "charts") if config_path is not None else None
-chart_repo_environment = "test"
-chart_repo_name = "ndla-charts"
-chart_museum_url = "https://charts.test.ndla.no"
-
 terraform_dir = (
     os.path.join(ndla_deploy_path, "terraform")
     if ndla_deploy_path is not None
