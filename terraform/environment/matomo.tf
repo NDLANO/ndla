@@ -12,8 +12,8 @@ module "matomo" {
 }
 
 resource "aws_route53_record" "tall-env" {
-  count   = local.create_dns_records && var.enable_matomo && var.env_name != "prod" ? 1 : 0
-  name    = "tall"
+  count   = local.create_dns_records && var.enable_matomo ? 1 : 0
+  name    = "tall.${local.dns_root_domain}"
   type    = "A"
   zone_id = aws_route53_zone.env-ndla-no[count.index].zone_id
 
@@ -26,7 +26,7 @@ resource "aws_route53_record" "tall-env" {
 
 resource "aws_route53_record" "metabase" {
   count   = local.create_dns_records && var.enable_matomo ? 1 : 0
-  zone_id = local.env_ndla_no_zone_id
+  zone_id = aws_route53_zone.env-ndla-no[0].zone_id
   name    = "metabase"
   type    = "A"
 
@@ -39,7 +39,7 @@ resource "aws_route53_record" "metabase" {
 
 resource "aws_route53_record" "airbyte" {
   count   = local.create_dns_records && var.enable_matomo ? 1 : 0
-  zone_id = var.env_name == "prod" ? local.env_ndla_no_zone_id : aws_route53_zone.env-ndla-no[count.index].id
+  zone_id = aws_route53_zone.env-ndla-no[count.index].id
   name    = "airbyte"
   type    = "A"
 

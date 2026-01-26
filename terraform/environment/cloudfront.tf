@@ -40,15 +40,10 @@ locals {
 
   frontend_origin_id = "${var.env_name}-frontend"
 
-  // TODO: Remove logic to point to ELB when all environments use CloudFront
-  frontend_alias_target = true ? {
+  frontend_alias_target = {
     name                   = aws_cloudfront_distribution.frontend[0].domain_name
     zone_id                = aws_cloudfront_distribution.frontend[0].hosted_zone_id
     evaluate_target_health = false
-    } : {
-    name                   = var.ingress_domain_name
-    zone_id                = local.elb_route_53_zone_ids[local.aws_region]
-    evaluate_target_health = true
   }
 }
 
@@ -75,7 +70,7 @@ resource "aws_route53_record" "frontend_certificate_validation" {
   records         = [each.value.record]
   ttl             = 60
   type            = each.value.type
-  zone_id         = local.env_ndla_no_zone_id
+  zone_id         = aws_route53_zone.env-ndla-no[0].zone_id
 }
 
 resource "aws_acm_certificate_validation" "frontend" {

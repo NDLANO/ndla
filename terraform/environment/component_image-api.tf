@@ -24,6 +24,38 @@ output "image-api-s3-bucket-name" {
   value = module.image-api-s3.bucket-name
 }
 
+locals {
+  image_api_cf_domain = "images.${local.dns_root_domain}"
+  image_api_cf_origin = "api.${local.dns_root_domain}"
+}
+
+module "image_api_cloudfront" {
+  source = "./cloudfront_distribution"
+
+  providers = {
+    aws.virginia = aws.virginia
+  }
+
+  domain_name            = local.image_api_cf_domain
+  domain_endpoint        = local.image_api_cf_origin
+  zone_id                = aws_route53_zone.env-ndla-no[0].zone_id
+  env_name               = var.env_name
+  origin_path            = "/image-api/raw"
+  forward_query_string   = true
+  origin_protocol_policy = "https-only"
+}
+
+resource "aws_route53_record" "images_ndla_no_A" {
+  zone_id = aws_route53_zone.env-ndla-no[0].zone_id
+  name    = "${local.image_api_cf_domain}."
+  type    = "A"
+  alias {
+    evaluate_target_health = false
+    name                   = module.image_api_cloudfront.cloudfront_domain_name
+    zone_id                = module.image_api_cloudfront.cloudfront_hosted_zone_id
+  }
+}
+
 module "image_api_pod_identity" {
   source  = "terraform-aws-modules/eks-pod-identity/aws"
   version = "2.7.0"

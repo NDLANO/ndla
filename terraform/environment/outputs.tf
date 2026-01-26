@@ -2,36 +2,13 @@ output "aws_region" {
   value = local.aws_region
 }
 
-output "route53_zone_name" {
-  value = aws_route53_zone.env-ndla-no.*.name
-}
-
-output "route53_env_zone_id" {
-  value = join(" ", aws_route53_zone.env-ndla-no.*.id)
-}
-
-output "route53_name_servers" {
-  value = aws_route53_zone.env-ndla-no.*.name_servers
-}
-
-output "route53_delegation_set_id" {
-  value = aws_route53_delegation_set.main.id
+output "route53_zone_id" {
+  value = try(aws_route53_zone.env-ndla-no[0].zone_id, null)
 }
 
 output "elb_route53_zone_ids" {
   description = "A map of elb route53 zone ids based on aws region"
   value       = local.elb_route_53_zone_ids
-}
-
-output "auth0_login_url" {
-  value = join("", aws_route53_record.auth0_login_domain.*.fqdn)
-}
-
-output "public_services_hostnames" {
-  description = "A map of internet-facing service hostnames"
-  value = {
-    ingress_controller = var.ingress_domain_name
-  }
 }
 
 output "frontend_cloudfront" {
@@ -40,14 +17,6 @@ output "frontend_cloudfront" {
     domain_name    = aws_cloudfront_distribution.frontend[0].domain_name
     hosted_zone_id = aws_cloudfront_distribution.frontend[0].hosted_zone_id
   } : null
-}
-
-output "static_cloudfront_domain_name" {
-  value = module.static-host-with-ftp.cloudfront_domain_name
-}
-
-output "static_cloudfront_hosted_zone_id" {
-  value = module.static-host-with-ftp.cloudfront_hosted_zone_id
 }
 
 output "cluster_name" {

@@ -8,61 +8,41 @@ variable "usernames" {
   ]
 }
 
-resource "aws_iam_user" "travisci-release" {
-  name = "travisci-release"
+resource "aws_iam_user" "ndla_release" {
+  name = "ndla-release"
 }
 
-resource "aws_iam_user_policy" "travisci-assumerole-policy" {
-  policy = <<POLICY
-{
-    "Version": "2012-10-17",
-    "Statement": [
-      {
-          "Sid": "AllowS3ListGet",
-          "Effect": "Allow",
-          "Action": [
-            "s3:ListBucket"
-          ],
-          "Resource": "arn:aws:s3:::codedeploy.releases.ndla"
-      },
-      {
-          "Sid": "AllowS3PutObjectRelease",
-          "Effect": "Allow",
-          "Action": [
-            "s3:PutObject",
-            "s3:GetObject",
-            "s3:DeleteObject"
-          ],
-          "Resource": "arn:aws:s3:::codedeploy.releases.ndla/*"
-      },
-      {
-          "Sid": "AllowAssumeRole",
-          "Effect": "Allow",
-          "Action": "sts:AssumeRole",
-          "Resource": "arn:aws:iam::950645517739:role/releaseAccess"
-      },
-      {
-          "Sid": "AllowDockerLoginToECR",
-          "Effect": "Allow",
-          "Action": "ecr:GetAuthorizationToken",
-          "Resource": "*"
-      },
-      {
-          "Sid": "AllowKubeConfigGeneration",
-          "Effect": "Allow",
-          "Action": [
-            "eks:ListClusters",
-            "eks:AccessKubernetesApi",
-            "eks:DescribeCluster"
-          ],
-          "Resource": "*"
-      }
+resource "aws_iam_user_policy" "ndla_release" {
+  name   = "travisci-assumerole-policy"
+  user   = aws_iam_user.ndla_release.name
+  policy = data.aws_iam_policy_document.ndla_release.json
+}
+
+data "aws_iam_policy_document" "ndla_release" {
+  statement {
+    sid       = "AllowAssumeRole"
+    effect    = "Allow"
+    actions   = ["sts:AssumeRole"]
+    resources = ["arn:aws:iam::950645517739:role/releaseAccess"]
+  }
+
+  statement {
+    sid       = "AllowDockerLoginToECR"
+    effect    = "Allow"
+    actions   = ["ecr:GetAuthorizationToken"]
+    resources = ["*"]
+  }
+
+  statement {
+    sid    = "AllowKubeConfigGeneration"
+    effect = "Allow"
+    actions = [
+      "eks:ListClusters",
+      "eks:AccessKubernetesApi",
+      "eks:DescribeCluster"
     ]
-}
-POLICY
-
-  user = aws_iam_user.travisci-release.name
-  name = "travisci-assumerole-policy"
+    resources = ["*"]
+  }
 }
 
 resource "aws_iam_user" "statisk-release" {
@@ -70,34 +50,31 @@ resource "aws_iam_user" "statisk-release" {
 }
 
 resource "aws_iam_user_policy" "statisk-s3-policy" {
-  policy = <<POLICY
-{
-    "Version": "2012-10-17",
-    "Statement": [
-      {
-          "Sid": "AllowS3ListGet",
-          "Effect": "Allow",
-          "Action": [
-            "s3:ListBucket"
-          ],
-          "Resource": "arn:aws:s3:::statisk.test.ndla.no"
-      },
-      {
-          "Sid": "AllowS3PutObjectRelease",
-          "Effect": "Allow",
-          "Action": [
-            "s3:PutObject",
-            "s3:GetObject",
-            "s3:DeleteObject"
-          ],
-          "Resource": "arn:aws:s3:::statisk.test.ndla.no/*"
-      }
-    ]
+  name   = "statisk-s3-policy"
+  user   = aws_iam_user.statisk-release.name
+  policy = data.aws_iam_policy_document.statisk_release.json
 }
-POLICY
 
-  user = aws_iam_user.statisk-release.name
-  name = "statisk-s3-policy"
+data "aws_iam_policy_document" "statisk_release" {
+  statement {
+    sid    = "AllowS3ListGet"
+    effect = "Allow"
+    actions = [
+      "s3:ListBucket"
+    ]
+    resources = ["arn:aws:s3:::statisk.test.ndla.no"]
+  }
+
+  statement {
+    sid    = "AllowS3PutObjectRelease"
+    effect = "Allow"
+    actions = [
+      "s3:PutObject",
+      "s3:GetObject",
+      "s3:DeleteObject"
+    ]
+    resources = ["arn:aws:s3:::statisk.test.ndla.no/*"]
+  }
 }
 
 resource "aws_iam_user" "iam-users" {

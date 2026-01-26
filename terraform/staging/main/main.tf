@@ -2,7 +2,6 @@ locals {
   account_id          = "360689109834"
   env_name            = "staging"
   aws_region          = "eu-west-1"
-  domain_name         = "${local.env_name}.api.ndla.no"
   ingress_domain_name = "a63c43ca433684f719883a4d2946b5f1-887919819.eu-west-1.elb.amazonaws.com"
   default_tags = {
     Environment = "staging"
@@ -19,7 +18,6 @@ module "staging" {
     article_api_instance_type = "db.t3.small"
   }
 
-  domain_name         = local.domain_name
   ingress_domain_name = local.ingress_domain_name
 
   enable_matomo    = false
