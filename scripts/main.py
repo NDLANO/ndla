@@ -61,8 +61,22 @@ available_commands: CommandDict = {
 
 
 def __load_environment() -> None:
+    from shutil import which
+    from termcolor import colored
     from pyshare.onepassword.util.env import load_env
 
+    if which("op") is None:
+        print(
+            colored(
+                ">>> Missing required 'op' binary for 1Password integration.", "red"
+            )
+        )
+        print(
+            colored(
+                ">>> See: https://developer.1password.com/docs/cli/get-started/", "red"
+            )
+        )
+        sys.exit(1)
     load_env()
 
 
