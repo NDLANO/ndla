@@ -373,7 +373,7 @@ resource "github_actions_organization_variable" "uv-version" {
 
 resource "github_actions_organization_variable" "java-version" {
   variable_name           = "JAVA_VERSION"
-  value                   = "21"
+  value                   = "25"
   visibility              = "selected"
   selected_repository_ids = local.knowit_repository_ids
 }
