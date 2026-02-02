@@ -3,6 +3,12 @@ locals {
   sitemap-cronjob-image     = "${local.ecr_repository}/ndla/cronjob-sitemap:${local.sitemap-cronjob-image-tag}"
 }
 
+resource "kubernetes_service_account_v1" "cronjob_sitemap" {
+  metadata {
+    name      = "cronjob-sitemap"
+    namespace = "default"
+  }
+}
 
 resource "kubernetes_cron_job_v1" "cronjob_sitemap" {
   count = local.cronjob_count
@@ -37,7 +43,8 @@ resource "kubernetes_cron_job_v1" "cronjob_sitemap" {
           }
 
           spec {
-            restart_policy = "Never"
+            service_account_name = kubernetes_service_account_v1.cronjob_sitemap.metadata[0].name
+            restart_policy       = "Never"
 
             container {
               name  = "cronjob-sitemap"
