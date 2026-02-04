@@ -10,6 +10,7 @@ module "deployment_article_api" {
 
   env_from_config_maps = [
     "common",
+    kubernetes_config_map_v1.common_java_opts.metadata[0].name,
     "article-api-config",
     "article-api-search",
     "backend-redis-config",
@@ -19,13 +20,6 @@ module "deployment_article_api" {
     "common-video-secrets",
     "article-api-database",
     "article-api-secrets",
-  ]
-
-  env = [
-    {
-      name  = "JAVA_OPTS"
-      value = "-Xmx5G"
-    }
   ]
 }
 
