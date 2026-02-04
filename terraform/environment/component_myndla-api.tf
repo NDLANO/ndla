@@ -15,3 +15,30 @@ module "myndla-api-postgres" {
   alarms_sns_topic_arn = aws_sns_topic.alert-topic.arn
   multi_az             = var.env_name == "prod" ? true : false
 }
+
+module "myndla_api_pod_identity" {
+  source  = "terraform-aws-modules/eks-pod-identity/aws"
+  version = "2.7.0"
+
+  name                 = "myndla-api"
+  attach_custom_policy = true
+
+  policy_statements = [
+    {
+      actions = [
+        "ses:SendEmail",
+        "ses:SendRawEmail"
+      ]
+      resources = ["*"]
+      effect    = "Allow"
+    }
+  ]
+
+  associations = {
+    this = {
+      cluster_name    = module.eks_cluster.cluster_name
+      namespace       = "default"
+      service_account = "myndla-api"
+    }
+  }
+}
