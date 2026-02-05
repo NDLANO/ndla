@@ -109,6 +109,14 @@ resource "kubernetes_cron_job_v1" "search_api_index" {
             container {
               name  = "search-api-index-job"
               image = local.component_images[local.component_names.search_api]
+              resources {
+                limits = {
+                  memory = "14G"
+                }
+                requests = {
+                  cpu = local.kubernetes_resources[local.component_names.search_api].requests.cpu
+                }
+              }
 
               env_from {
                 config_map_ref {
