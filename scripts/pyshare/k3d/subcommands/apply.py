@@ -13,9 +13,7 @@ class Apply(Command):
         self.cluster_name = "ndlalocal"
         self.terraform_dir = os.path.join(
             ndla_deploy_path,
-            "config",
             "terraform",
-            "kubernetes",
             "local",
             "kubernetes",
         )
