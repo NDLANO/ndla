@@ -11,7 +11,6 @@ resource "kubernetes_config_map" "search_api_config" {
   data = {
     SEARCH_INDEX_SHARDS   = "1"
     SEARCH_INDEX_REPLICAS = "4"
-    JAVA_OPTS             = "-Xmx6G"
   }
 }
 
@@ -27,6 +26,7 @@ module "deployment_search_api" {
 
   env_from_config_maps = [
     "common",
+    kubernetes_config_map_v1.common_java_opts.metadata[0].name,
     "search-api-search",
     kubernetes_config_map.search_api_config.metadata[0].name,
     "backend-redis-config",
@@ -109,10 +109,24 @@ resource "kubernetes_cron_job_v1" "search_api_index" {
             container {
               name  = "search-api-index-job"
               image = local.component_images[local.component_names.search_api]
+              resources {
+                limits = {
+                  memory = "14G"
+                }
+                requests = {
+                  cpu = local.kubernetes_resources[local.component_names.search_api].requests.cpu
+                }
+              }
 
               env_from {
                 config_map_ref {
                   name = "common"
+                }
+              }
+
+              env_from {
+                config_map_ref {
+                  name = kubernetes_config_map_v1.common_java_opts.metadata[0].name
                 }
               }
 
@@ -142,11 +156,6 @@ resource "kubernetes_cron_job_v1" "search_api_index" {
               env {
                 name  = "SLACK_ERROR_ENABLED"
                 value = "true"
-              }
-
-              env {
-                name  = "JAVA_OPTS"
-                value = "-Xmx12G"
               }
             }
           }

@@ -160,7 +160,6 @@ def _build_index_pod_manifest(
         if component_info.component_name == "search-api":
             limits["memory"] = "13Gi"
             requests["memory"] = "13Gi"
-            _set_env_value(container, "JAVA_OPTS", "-Xmx12G")
 
     if search_server:
         _set_env_value(container, "SEARCH_SERVER", search_server)

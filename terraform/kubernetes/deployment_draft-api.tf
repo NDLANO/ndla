@@ -12,6 +12,7 @@ module "deployment_draft_api" {
 
   env_from_config_maps = [
     "common",
+    kubernetes_config_map_v1.common_java_opts.metadata[0].name,
     "draft-api-config",
     "draft-api-search",
   ]
@@ -20,13 +21,6 @@ module "deployment_draft_api" {
     "common-video-secrets",
     "draft-api-database",
     "draft-api-secrets",
-  ]
-
-  env = [
-    {
-      name  = "JAVA_OPTS"
-      value = "-Xmx5G"
-    }
   ]
 }
 

@@ -36,6 +36,7 @@ module "deployment_taxonomy_api" {
 
   env_from_config_maps = [
     "common",
+    kubernetes_config_map_v1.common_java_opts.metadata[0].name,
     kubernetes_config_map.taxonomy_api_runtime.metadata[0].name,
     "taxonomy-api-config",
   ]
@@ -45,10 +46,6 @@ module "deployment_taxonomy_api" {
   ]
 
   env = [
-    {
-      name  = "HEAPSPACE_MAX"
-      value = "4G"
-    },
     {
       name = "SPRING_DATASOURCE_USERNAME"
       value_from_secret = {

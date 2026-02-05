@@ -465,7 +465,7 @@ services:
         aliases:
           - taxonomy-api.ndla-local
     environment:
-      - HEAPSPACE_MAX=4G
+      - JAVA_OPTS="-Xms4G -Xmx4G"
       - SPRING_PROFILES_ACTIVE=auth
       - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/postgres
       - SPRING_DATASOURCE_USERNAME=postgres
