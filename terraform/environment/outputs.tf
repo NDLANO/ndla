@@ -121,3 +121,11 @@ output "transcription-s3-bucket-region" {
 output "registered-region-cidr-map" {
   value = local.registered_cidrs
 }
+
+output "image_api_cloudfront_domain" {
+  value = aws_route53_record.images_ndla_no_A.fqdn
+}
+
+output "image_api_cloudfront_distribution_id" {
+  value = module.image_api_cloudfront.cloudfront_distribution_id
+}

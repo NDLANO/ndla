@@ -22,7 +22,7 @@ resource "kubernetes_config_map" "common" {
     NDLA_IS_KUBERNETES : "obviously"
     SEARCH_API_HOST : "search-api.default.svc.cluster.local"
     TAXONOMY_API_HOST : "taxonomy-api.default.svc.cluster.local"
-    IMAGE_API_CLOUDFRONT_DOMAIN = replace("https://images.${var.env_name}.ndla.no", ".prod", "")
+    IMAGE_API_CLOUDFRONT_DOMAIN = local.environment.image_api_cloudfront_domain
   }, local.local_common_config_map_extras)
 }
 
