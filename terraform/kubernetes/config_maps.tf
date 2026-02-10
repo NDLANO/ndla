@@ -150,18 +150,10 @@ resource "kubernetes_config_map" "image-api-config-map" {
 
   data = merge(
     {
-      IMAGE_SCALING_ULTRA_MIN_SIZE = "400"
+      IMAGE_SCALING_ULTRA_MIN_SIZE         = "400"
+      IMAGE_API_CLOUDFRONT_DISTRIBUTION_ID = local.environment.image_api_cloudfront_id
     },
     lookup({
-      prod = {
-        IMAGE_API_CLOUDFRONT_DOMAIN = "https://images.ndla.no"
-      }
-      staging = {
-        IMAGE_API_CLOUDFRONT_DOMAIN = "https://images.staging.ndla.no"
-      }
-      test = {
-        IMAGE_API_CLOUDFRONT_DOMAIN = "https://images.test.ndla.no"
-      }
       local = merge(
         { IMAGE_FILE_S3_BUCKET_REGION = "eu-central-1" },
         local.s3_aws_credentials_object,

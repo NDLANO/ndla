@@ -1,18 +1,3 @@
-resource "kubernetes_config_map_v1" "image_api_config_runtime" {
-  metadata {
-    name      = "image-api-config-runtime"
-    namespace = "default"
-    labels = {
-      component = local.component_names.image_api
-      name      = local.component_names.image_api
-    }
-  }
-
-  data = {
-    IMAGE_API_CLOUDFRONT_DISTRIBUTION_ID = local.environment.image_api_cloudfront_id
-  }
-}
-
 module "deployment_image_api" {
   source   = "./deployment"
   count    = local.deployment_count
@@ -28,7 +13,6 @@ module "deployment_image_api" {
   env_from_config_maps = [
     "common",
     kubernetes_config_map_v1.common_java_opts.metadata[0].name,
-    kubernetes_config_map_v1.image_api_config_runtime.metadata[0].name,
     "image-api-config",
     "image-api-search",
   ]
