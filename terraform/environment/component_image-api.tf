@@ -76,6 +76,13 @@ module "image_api_pod_identity" {
       ]
       resources = [module.image-api-s3.bucket_arn, "${module.image-api-s3.bucket_arn}/*"]
       effect    = "Allow"
+    },
+    {
+      actions = [
+        "cloudfront:CreateInvalidation",
+      ]
+      resources = [module.image_api_cloudfront.cloudfront_distribution_arn]
+      effect    = "Allow"
     }
   ]
 

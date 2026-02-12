@@ -6,6 +6,10 @@ output "cloudfront_distribution_id" {
   value = aws_cloudfront_distribution.s3_cloudfront.id
 }
 
+output "cloudfront_distribution_arn" {
+  value = aws_cloudfront_distribution.s3_cloudfront.arn
+}
+
 output "cloudfront_hosted_zone_id" {
   value = aws_cloudfront_distribution.s3_cloudfront.hosted_zone_id
 }
