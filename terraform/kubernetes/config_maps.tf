@@ -151,7 +151,7 @@ resource "kubernetes_config_map" "image-api-config-map" {
   data = merge(
     {
       IMAGE_SCALING_ULTRA_MIN_SIZE         = "400"
-      IMAGE_API_CLOUDFRONT_DISTRIBUTION_ID = local.environment.image_api_cloudfront_id
+      IMAGE_API_CLOUDFRONT_DISTRIBUTION_ID = local.environment.image_api_cloudfront_distribution_id
     },
     lookup({
       local = merge(
