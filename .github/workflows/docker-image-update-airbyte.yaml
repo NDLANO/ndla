@@ -18,12 +18,13 @@ jobs:
 
     steps:
       - name: Check Out Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
+
+      - uses: jdx/mise-action@v3
 
       - name: Install jq & yq
         run: |
-          sudo apt-get install jq
-          sudo pip install yq
+          sudo apt-get install jq yq
 
       - name: Retrieve Current Versions
         id: current-versions

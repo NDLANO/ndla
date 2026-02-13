@@ -262,7 +262,7 @@ def environment_is_correctly_set_up() -> bool:
     if is_missing_deploy_var:
         error_message("Missing NDLA_DEPLOY environment variable")
 
-    required_programs = ["kubectl", "aws-iam-authenticator", "terraform"]
+    required_programs = ["kubectl", "terraform"]
     missing_programs = [
         program for program in required_programs if which(program) is None
     ]

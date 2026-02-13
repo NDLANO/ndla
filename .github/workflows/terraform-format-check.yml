@@ -8,12 +8,9 @@ jobs:
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
-      - name: Set up Terraform
-        uses: hashicorp/setup-terraform@v3
-        with:
-          terraform_version: ${{ vars.TERRAFORM_VERSION }}
+      - uses: jdx/mise-action@v3
 
       - name: Terraform Format
         run: terraform fmt -check -recursive

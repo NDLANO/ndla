@@ -1,0 +1,6 @@
+[tools]
+1password-cli = "2.32.1"
+helm = "3.20"
+kubectl = "1.35"
+terraform = "1.13.5"
+uv = "0.7.22"

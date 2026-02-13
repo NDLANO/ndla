@@ -11,7 +11,7 @@ from shutil import which
 
 
 def environment_is_good() -> bool:
-    required_programs = ["aws", "kubectl", "aws-iam-authenticator"]
+    required_programs = ["aws", "kubectl"]
     missing_programs = [
         program for program in required_programs if which(program) is None
     ]

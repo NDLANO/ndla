@@ -17,16 +17,12 @@ jobs:
 
     steps:
       - name: Check Out Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
-      - name: Install helm
-        run: curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+      - uses: jdx/mise-action@v3
 
-      - name: Install yq
-        run: sudo curl -L -o /usr/bin/yq https://github.com/mikefarah/yq/releases/latest/download/yq_linux_amd64 && sudo chmod +x /usr/bin/yq
-
-      - name: Install jq
-        run: sudo apt-get install jq
+      - name: Install jq & yq
+        run: sudo apt-get install jq yq
 
       - name: Retrieve current version
         run: |
