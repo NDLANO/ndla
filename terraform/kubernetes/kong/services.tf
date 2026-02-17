@@ -6,10 +6,6 @@ locals {
     "internal-kong-proxy.kong.svc.cluster.local"
   ]
 
-  api_gateway_hosts = concat([
-    var.host_helpers.api_gateway,
-  ], local.internal_gateway_hosts)
-
   api_services = {
     graphql-api-secured = {
       service_name = "graphql-api"
@@ -332,16 +328,6 @@ locals {
       service_name   = "metabase"
       hosts          = [var.host_helpers.metabase_domain]
     }
-
-    chartmuseum = {
-      enabled      = var.env_name == "test"
-      cache        = false
-      cors         = false
-      paths        = ["/"]
-      service_name = "ndla-chartmuseum"
-      service_port = 8080
-      hosts        = [var.host_helpers.chartrepo]
-    }
   }
 
   // NOTE: Intermediate data structure to expand api_services into internal and external routes
@@ -411,7 +397,7 @@ locals {
       spec = {
         parentRefs = [
           {
-            name        = local.gateway_name
+            name        = kubectl_manifest.kong_gateway.name
             namespace   = local.kong_namespace
             sectionName = "https"
           }

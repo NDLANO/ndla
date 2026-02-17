@@ -1,5 +1,10 @@
 locals {
-  env_name = "prod"
+  account_id = "950645517739"
+  env_name   = "prod"
+  default_tags = {
+    Environment = "prod"
+    Terraform   = "true"
+  }
 }
 module "kubernetes" {
   source   = "../../kubernetes"
@@ -8,7 +13,6 @@ module "kubernetes" {
   max_cluster_nodes = 40
 
   num_pod_replica_overrides = {
-    api-gateway      = { min = 7, max = 30 }
     article-api      = { min = 4 }
     audio-api        = { min = 4 }
     concept-api      = { min = 4 }
@@ -20,7 +24,6 @@ module "kubernetes" {
     myndla-api       = { min = 4 }
     ndla-frontend    = { min = 6, max = 30 }
     oembed-proxy     = { min = 4 }
-    proxy            = { min = 6, max = 30 }
     search-api       = { min = 6, max = 40 }
     taxonomy-api     = { min = 4, max = 10 }
     nodebb-replicas  = { min = 2, max = 10 }
@@ -28,4 +31,9 @@ module "kubernetes" {
   enable_matomo    = true
   enable_nodebb    = true
   enable_bookstack = true
+}
+
+import {
+  to = module.kubernetes.module.kong[0].kubernetes_namespace_v1.kong
+  id = "kong"
 }

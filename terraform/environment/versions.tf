@@ -23,11 +23,6 @@ terraform {
       version = "6.7.1"
     }
 
-    kubectl = {
-      source  = "alekc/kubectl"
-      version = ">= 2.1.3"
-    }
-
     onepassword = {
       source  = "1Password/onepassword"
       version = "3.1.2"

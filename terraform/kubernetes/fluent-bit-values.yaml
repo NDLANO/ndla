@@ -66,14 +66,6 @@ additionalOutputs: |
 
   [OUTPUT]
       Name cloudwatch_logs
-      Match kube.var.log.containers.ndla-chartmuseum**
-      region eu-west-1
-      log_group_name ${NDLA_ENVIRONMENT}-chartmuseum
-      log_stream_prefix fluentbit-
-      auto_create_group true
-
-  [OUTPUT]
-      Name cloudwatch_logs
       Match kube.var.log.containers.search-api**
       region eu-west-1
       log_group_name ${NDLA_ENVIRONMENT}-search-api
@@ -117,22 +109,6 @@ additionalOutputs: |
       Match kube.var.log.containers.editorial-frontend**
       region eu-west-1
       log_group_name ${NDLA_ENVIRONMENT}-editorial-frontend
-      log_stream_prefix fluentbit-
-      auto_create_group true
-
-  [OUTPUT]
-      Name cloudwatch_logs
-      Match kube.var.log.containers.api-gateway**
-      region eu-west-1
-      log_group_name ${NDLA_ENVIRONMENT}-api-gateway
-      log_stream_prefix fluentbit-
-      auto_create_group true
-
-  [OUTPUT]
-      Name cloudwatch_logs
-      Match kube.var.log.containers.ingress-nginx**
-      region eu-west-1
-      log_group_name ${NDLA_ENVIRONMENT}-ndla-ingress
       log_stream_prefix fluentbit-
       auto_create_group true
 
@@ -218,7 +194,7 @@ additionalOutputs: |
 
   [OUTPUT]
       Name cloudwatch_logs
-      Match_Regex ^(?!.*(concept\-api|taxonomy\-api|proxy\-proxy|oembed\-proxy|audio\-api|api\-documentation|ndla\-cert-manager|ingress\-nginx|api\-gateway|editorial\-frontend|learningpath\-api|frontpage\-api|cronjob\-sitemap|article\-converter|ndla\-frontend|search\-api|honest\-quokka\-chartmuseum|image\-api|graphql\-api|draft\-api|article\-api|myndla\-api|nodebb|matomo|kong)).*
+      Match_Regex ^(?!.*(concept\-api|taxonomy\-api|proxy\-proxy|oembed\-proxy|audio\-api|api\-documentation|ndla\-cert-manager|editorial\-frontend|learningpath\-api|frontpage\-api|cronjob\-sitemap|article\-converter|ndla\-frontend|search\-api|image\-api|graphql\-api|draft\-api|article\-api|myndla\-api|nodebb|matomo|kong)).*
       region eu-west-1
       log_group_name ${NDLA_ENVIRONMENT}-kubernetes-rest
       log_stream_prefix fluentbit-

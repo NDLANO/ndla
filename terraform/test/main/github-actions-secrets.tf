@@ -28,7 +28,6 @@ locals {
 }
 
 data "github_repository" "api-documentation" { full_name = "NDLANO/api-documentation" }
-data "github_repository" "api-gateway" { full_name = "NDLANO/api-gateway" }
 data "github_repository" "editorial-frontend" { full_name = "NDLANO/editorial-frontend" }
 data "github_repository" "frontend-packages" { full_name = "NDLANO/frontend-packages" }
 data "github_repository" "graphql-api" { full_name = "NDLANO/graphql-api" }
@@ -48,7 +47,6 @@ data "github_repositories" "statisk" {
 locals {
   knowit_repository_ids = [
     data.github_repository.api-documentation.repo_id,
-    data.github_repository.api-gateway.repo_id,
     data.github_repository.editorial-frontend.repo_id,
     data.github_repository.frontend-packages.repo_id,
     data.github_repository.graphql-api.repo_id,

@@ -65,20 +65,11 @@ worker_ssh_private_key_file = os.path.join(
 )
 
 
-batch_path = os.path.join(config_path, "batch") if config_path is not None else None
 snapshot_tag = "SNAPSHOT"
 latest_tag = "latest"
 local_environments = ["local", "k3d-ndlalocal"]
 local_environment = "local"
 production_environment = "prod"
-ndla_allowed_hosts = ["*.ndla.no", "api-gateway.ndla-local", "api-gateway"]
-local_allowed_hosts = [
-    "localhost",
-    "local.ndla.no",
-    "api-gateway.ndla-local",
-    "api-gateway",
-]
-kubernetes_domain = "default.svc.cluster.local"
 grafana_username = get_env("NDLA_GRAFANA_USERNAME")
 grafana_password = get_env("NDLA_GRAFANA_PASSWORD")
 
@@ -112,21 +103,6 @@ ndla_backend_services = [
     "oembed-proxy",
     "search-api",
 ]
-
-# If a chart appears in this dictionary it will only be (initially) deployed in the environment it is specified under.
-specific_env_deployments = {
-    "test": ["ndla-chartmuseum"],
-    "otherwise-managed": [
-        # "otherwise-managed" means that chart should not be deployed by script in any environment
-        # Usually deployed by terraform
-        "ndla-ingress",
-        "ndla-cert-manager",
-        "bookstack",
-    ],
-}
-
-# If a chart appears in this dictionary, deployment will be refused in the environment it is specified under.
-blacklisted_deployments = {"example-env": ["example-api"]}
 
 custom_components = ["postgres", "redis"]
 

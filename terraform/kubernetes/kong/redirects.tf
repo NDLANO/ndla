@@ -75,7 +75,7 @@ locals {
       spec = {
         parentRefs = [
           {
-            name        = local.gateway_name
+            name        = kubectl_manifest.kong_gateway.name
             namespace   = local.kong_namespace
             sectionName = "https"
           }

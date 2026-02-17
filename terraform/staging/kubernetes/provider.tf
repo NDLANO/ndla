@@ -1,39 +1,38 @@
+provider "aws" {
+  region              = "eu-west-1"
+  allowed_account_ids = [local.account_id]
+  default_tags {
+    tags = local.default_tags
+  }
+}
+
+data "aws_eks_cluster" "this" {
+  name = local.environment.cluster_name
+}
+
+data "aws_eks_cluster_auth" "this" {
+  name = local.environment.cluster_name
+}
 
 provider "helm" {
   kubernetes = {
-    host                   = local.environment.kubernetes_provider_info_cluster.host
-    cluster_ca_certificate = local.environment.kubernetes_provider_info_cluster.cluster_ca_certificate
-
-    exec = {
-      api_version = "client.authentication.k8s.io/v1beta1"
-      args        = ["--region", "eu-west-1", "eks", "get-token", "--cluster-name", "${local.env_name}-eks-cluster-new"]
-      command     = "aws"
-    }
+    host                   = data.aws_eks_cluster.this.endpoint
+    cluster_ca_certificate = base64decode(data.aws_eks_cluster.this.certificate_authority[0].data)
+    token                  = data.aws_eks_cluster_auth.this.token
   }
 }
 
 provider "kubernetes" {
-  host                   = local.environment.kubernetes_provider_info_cluster.host
-  cluster_ca_certificate = local.environment.kubernetes_provider_info_cluster.cluster_ca_certificate
-
-  exec {
-    api_version = "client.authentication.k8s.io/v1beta1"
-    args        = ["--region", "eu-west-1", "eks", "get-token", "--cluster-name", "${local.env_name}-eks-cluster-new"]
-    command     = "aws"
-  }
+  host                   = data.aws_eks_cluster.this.endpoint
+  cluster_ca_certificate = base64decode(data.aws_eks_cluster.this.certificate_authority[0].data)
+  token                  = data.aws_eks_cluster_auth.this.token
 }
 
 provider "kubectl" {
-  host                   = local.environment.kubernetes_provider_info_cluster.host
-  cluster_ca_certificate = local.environment.kubernetes_provider_info_cluster.cluster_ca_certificate
-
-  exec {
-    api_version = "client.authentication.k8s.io/v1beta1"
-    args        = ["--region", "eu-west-1", "eks", "get-token", "--cluster-name", "${local.env_name}-eks-cluster-new"]
-    command     = "aws"
-  }
+  host                   = data.aws_eks_cluster.this.endpoint
+  cluster_ca_certificate = base64decode(data.aws_eks_cluster.this.certificate_authority[0].data)
+  token                  = data.aws_eks_cluster_auth.this.token
 }
 
 provider "onepassword" {
-
 }

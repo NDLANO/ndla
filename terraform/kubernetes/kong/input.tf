@@ -8,16 +8,6 @@ variable "host_helpers" {
   description = "A map of host helpers to use for constructing hostnames"
 }
 
-variable "kong_namespace" {
-  type        = string
-  description = "The namespace in which to deploy kong"
-}
-
-variable "cert-manager" {
-  type        = any
-  description = "The helm release of cert-manager"
-}
-
 variable "cluster_issuer_name" {
   type        = string
   description = "The name of the cert-manager cluster issuer to use for issuing certificates"

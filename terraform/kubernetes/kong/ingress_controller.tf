@@ -10,14 +10,12 @@ locals {
 }
 
 resource "helm_release" "kong-ingress-controller" {
-  name      = "kong"
-  chart     = "ingress"
-  version   = "0.21.0"
-  namespace = local.kong_namespace
-
-  repository       = var.helm_repositories.kong.url
-  create_namespace = true
-  depends_on       = [var.cert-manager, kubectl_manifest.gateway_crds, kubectl_manifest.gateway_rest]
+  depends_on = [kubectl_manifest.kong_gateway]
+  name       = "kong"
+  chart      = "ingress"
+  version    = "0.21.0"
+  repository = var.helm_repositories.kong.url
+  namespace  = local.kong_namespace
 
   values = [
     yamlencode({

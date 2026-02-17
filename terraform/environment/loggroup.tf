@@ -22,7 +22,6 @@ locals {
     "nodebb",
     "matomo",
     "kubernetes-rest",
-    "chartmuseum",
     "elasticsearch",
     "kong",
     "karpenter"
@@ -33,7 +32,6 @@ locals {
     "matomo",
     "kubernetes-rest",
     "ndla-ingress",
-    "chartmuseum",
     "elasticsearch"
   ]
 

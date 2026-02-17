@@ -1,5 +1,10 @@
 locals {
-  env_name = "staging"
+  account_id = "360689109834"
+  env_name   = "staging"
+  default_tags = {
+    Environment = "staging"
+    Terraform   = "true"
+  }
 }
 
 module "kubernetes" {
@@ -10,4 +15,9 @@ module "kubernetes" {
 
   enable_bookstack = false
   enable_matomo    = false
+}
+
+import {
+  to = module.kubernetes.module.kong[0].kubernetes_namespace_v1.kong
+  id = "kong"
 }

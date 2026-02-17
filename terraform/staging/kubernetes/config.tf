@@ -10,9 +10,13 @@ terraform {
   }
 
   required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~> 6.0"
+    }
     kubectl = {
       source  = "alekc/kubectl"
-      version = ">= 2.0.4"
+      version = "2.1.3"
     }
     onepassword = {
       source  = "1Password/onepassword"

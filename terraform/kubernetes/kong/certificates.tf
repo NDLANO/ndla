@@ -5,7 +5,7 @@ locals {
     kind       = "Certificate"
     metadata = {
       name      = "kic-gateway-certificate"
-      namespace = var.kong_namespace
+      namespace = local.kong_namespace
     }
     spec = {
       secretName = local.gateway_certificate_name
@@ -20,8 +20,7 @@ locals {
         var.host_helpers.matomo_domain,
         var.host_helpers.bookstack_kvalitet,
         var.host_helpers.airbyte,
-        var.host_helpers.metabase_domain,
-        var.host_helpers.chartrepo
+        var.host_helpers.metabase_domain
       ]
       issuerRef = {
         name = var.cluster_issuer_name

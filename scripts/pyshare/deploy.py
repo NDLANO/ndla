@@ -134,17 +134,6 @@ class Deploy(Command):
             error_message("Environment is not correctly set up. Cant deploy")
             return
 
-        blacklisted_components = settings.blacklisted_deployments.get(
-            component_info.environment, []
-        )
-        if component_info.component_name in blacklisted_components:
-            error_message(
-                f"The following components are blacklisted in environment "
-                f"'{component_info.environment}': "
-                f"[{', '.join(blacklisted_components)}]"
-            )
-            return
-
         _validate_branch(component_info)
 
         if component_info.is_k3d_env():
