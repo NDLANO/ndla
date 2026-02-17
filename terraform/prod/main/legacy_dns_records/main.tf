@@ -197,18 +197,6 @@ resource "aws_route53_record" "f893fde9b029b8b43f3c45f6799d6fb7-ndla-no-CNAME" {
   records = ["verify.bing.com."]
 }
 
-resource "aws_route53_record" "ndla-no-TXT" {
-  zone_id = var.tld_zone_id
-  name    = "ndla.no."
-  type    = "TXT"
-  ttl     = "3600"
-  records = [
-    "google-site-verification=d9oK3HixHGsU9IMsDP_xN17PqiAMbX6xzHBqK0Mpfw0",
-    "facebook-domain-verification=2eq8la02awym5oztmznyv5zvm73ciu",
-    "v=spf1 include:_spf.google.com include:mail.zendesk.com include:_spf.sndr.no ip4:5.226.160.192/26 ip4:5.226.160.11 ip4:146.192.239.64/26 ip4:146.192.239.128/26 ip4:146.192.239.4 ~all",
-  ]
-}
-
 resource "aws_route53_record" "stier-TXT" {
   count   = var.env_name == "prod" ? 1 : 0
   zone_id = var.tld_zone_id
