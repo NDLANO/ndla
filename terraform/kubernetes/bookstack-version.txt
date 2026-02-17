@@ -1,1 +1,1 @@
-version-v25.12.2
+version-v25.12.3
