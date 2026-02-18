@@ -17,6 +17,7 @@ locals {
 }
 
 resource "aws_kms_key" "hosted_zone_kms_key" {
+  provider                 = aws.virginia
   customer_master_key_spec = "ECC_NIST_P256"
   deletion_window_in_days  = 7
   key_usage                = "SIGN_VERIFY"
@@ -66,6 +67,7 @@ resource "aws_route53_zone" "env-ndla-no" {
 }
 
 resource "aws_route53_key_signing_key" "hosted_zone_key_signing_key" {
+  provider                   = aws.virginia
   hosted_zone_id             = aws_route53_zone.env-ndla-no[0].id
   key_management_service_arn = aws_kms_key.hosted_zone_kms_key.arn
   name                       = "${local.dns_root_domain}-signing-key"
