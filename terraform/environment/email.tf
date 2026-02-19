@@ -75,5 +75,5 @@ resource "aws_route53_record" "dmarc" {
   name    = "_dmarc.${local.dns_root_domain}"
   type    = "TXT"
   ttl     = 300
-  records = ["v=DMARC1; p=none; rua=mailto:ndla@knowit.no; adkim=s; aspf=s"]
+  records = ["v=DMARC1; p=reject; rua=mailto:hjelp+dmarc@ndla.no"]
 }

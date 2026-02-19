@@ -118,14 +118,6 @@ resource "aws_route53_record" "key1-_domainkey-ndla-no-CNAME" {
   records = ["dkim.sndr.no"]
 }
 
-resource "aws_route53_record" "_dmarc-TXT" {
-  zone_id = var.tld_zone_id
-  name    = "_dmarc"
-  type    = "TXT"
-  ttl     = "3600"
-  records = ["v=DMARC1; p=reject; rua=mailto:hjelp+dmarc@ndla.no"]
-}
-
 resource "aws_route53_record" "h5p-test-ndla-no-NS" {
   zone_id = var.tld_zone_id
   name    = "h5p-test"
