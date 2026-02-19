@@ -168,5 +168,7 @@ resource "kubernetes_config_map" "taxonomy-api-config-map" {
   }
 
   data = {
+    // TODO: Remove this once the image in prod is updated to use `JAVA_OPTS`
+    HEAPSPACE_MAX = "4G"
   }
 }
