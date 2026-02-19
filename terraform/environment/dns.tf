@@ -67,6 +67,7 @@ resource "aws_route53_zone" "env-ndla-no" {
 }
 
 resource "aws_route53_key_signing_key" "hosted_zone_key_signing_key" {
+  count                      = local.create_dns_records ? 1 : 0
   provider                   = aws.virginia
   hosted_zone_id             = aws_route53_zone.env-ndla-no[0].id
   key_management_service_arn = aws_kms_key.hosted_zone_kms_key.arn
@@ -75,10 +76,9 @@ resource "aws_route53_key_signing_key" "hosted_zone_key_signing_key" {
 
 resource "aws_route53_hosted_zone_dnssec" "hosted_zone_dnssec" {
   depends_on = [
-    aws_route53_zone.env-ndla-no[0],
-    aws_route53_key_signing_key.hosted_zone_key_signing_key
+    aws_route53_key_signing_key.hosted_zone_key_signing_key[0]
   ]
-  hosted_zone_id = aws_route53_key_signing_key.hosted_zone_key_signing_key.hosted_zone_id
+  hosted_zone_id = aws_route53_key_signing_key.hosted_zone_key_signing_key[0].hosted_zone_id
 }
 
 resource "aws_route53_record" "grafana-env-ndla-no" {
