@@ -75,9 +75,6 @@ resource "aws_route53_key_signing_key" "hosted_zone_key_signing_key" {
 }
 
 resource "aws_route53_hosted_zone_dnssec" "hosted_zone_dnssec" {
-  depends_on = [
-    aws_route53_key_signing_key.hosted_zone_key_signing_key[0]
-  ]
   hosted_zone_id = aws_route53_key_signing_key.hosted_zone_key_signing_key[0].hosted_zone_id
 }
 
