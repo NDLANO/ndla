@@ -21,9 +21,6 @@ jobs:
 
       - uses: jdx/mise-action@v3
 
-      - name: Install jq & yq
-        run: sudo apt-get install jq yq
-
       - name: Retrieve current version
         run: |
           CURRENT_VERSION=$(cat "$VERSION_FILE")
