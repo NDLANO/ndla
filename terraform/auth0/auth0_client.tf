@@ -111,13 +111,15 @@ resource "auth0_client" "ndla" {
   oidc_conformant   = true
   grant_types       = ["implicit", "authorization_code", "refresh_token"]
   refresh_token {
-    rotation_type                = "rotating"
-    expiration_type              = "expiring"
-    leeway                       = 0
-    token_lifetime               = 2592000
-    infinite_token_lifetime      = false
+    rotation_type   = "rotating"
+    expiration_type = "expiring"
+    leeway          = 0
+    // How long an *unused* refresh token will be valid. Gets reset when rotating refresh token.
+    idle_token_lifetime          = 2592000 // 30 days
     infinite_idle_token_lifetime = false
-    idle_token_lifetime          = 86400
+    // The absolute lifetime of a refresh token "family". Does *not* get reset when a refresh token is rotated!
+    token_lifetime          = 5184000 // 60 days
+    infinite_token_lifetime = false
   }
   web_origins = {
     test = [

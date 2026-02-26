@@ -5,6 +5,7 @@ provider "registry.terraform.io/1password/onepassword" {
   version     = "3.1.2"
   constraints = "3.1.2"
   hashes = [
+    "h1:KWSCRFW5zHm9rQ4jgxehBzg9EhPdmsqfqYg1QX6EcWE=",
     "h1:X494pBHVmvGnSX424ITY2bWGaBtrckxlCAnvPiI39ak=",
     "zh:3759a4345b94497ef27d764bb2e92c252927e9c6635788ec63ba04e07c02b8b6",
     "zh:5165a1f59632c7fb32101470f17cc26aa24b7ad63ba43a69c43e6840e655a06a",
@@ -22,6 +23,7 @@ provider "registry.terraform.io/auth0/auth0" {
   constraints = ">= 1.25.0"
   hashes = [
     "h1:TKy+iImAlLCTpxwIdQrAZGGcRhEafTTKszBirJ6m6jg=",
+    "h1:g8f4I7ovAyHh2C0NVfHGB/HPgVGhatERDaSjNNC6hJw=",
     "zh:0838aba891dc908ce19e429534a908d412ddc779cb45357512cb5ddc78f0cb29",
     "zh:18dcb1e63de6bc5b37a821459bf3823fde6258b2231ab114f3aa35932427bde0",
     "zh:2a7c437b8021195abdd7b58b458d1b5373daba214171416f9fad8f51d80a8622",
