@@ -14,7 +14,7 @@ locals {
     dbname        = local.matomo_database_details["database"]
   }
 
-  matomo_docker_tag   = "b598c98"
+  matomo_docker_tag   = "a173996"
   matomo_docker_image = "950645517739.dkr.ecr.eu-central-1.amazonaws.com/ndla/matomo"
 
   metabase_docker_tag   = trimspace("${file("${path.module}/metabase-version.txt")}")
