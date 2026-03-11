@@ -98,7 +98,7 @@ resource "kubectl_manifest" "karpenter-node-class-v1" {
         }
       }]
       metadataOptions = {
-        httpPutResponseHopLimit = 2
+        httpPutResponseHopLimit = 1
       }
       blockDeviceMappings = [{
         deviceName = "/dev/xvda"
