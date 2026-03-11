@@ -2,14 +2,14 @@ resource "aws_eks_addon" "kube-proxy-addon-new" {
   cluster_name                = module.eks_cluster.cluster_name
   addon_name                  = "kube-proxy"
   resolve_conflicts_on_update = "OVERWRITE"
-  addon_version               = "v1.34.1-eksbuild.2"
+  addon_version               = "v1.35.0-eksbuild.2"
 }
 
 resource "aws_eks_addon" "coredns-addon-new" {
   cluster_name                = module.eks_cluster.cluster_name
   addon_name                  = "coredns"
   resolve_conflicts_on_update = "OVERWRITE"
-  addon_version               = "v1.12.4-eksbuild.1"
+  addon_version               = "v1.13.2-eksbuild.1"
 }
 
 resource "aws_eks_addon" "vpc-cni-addon-new" {
@@ -17,7 +17,7 @@ resource "aws_eks_addon" "vpc-cni-addon-new" {
   addon_name   = "vpc-cni"
   // NOTE: Only update one minor version at a time!
   // See: https://docs.aws.amazon.com/eks/latest/userguide/workloads-add-ons-available-eks.html#add-ons-vpc-cni
-  addon_version               = "v1.21.1-eksbuild.1"
+  addon_version               = "v1.21.1-eksbuild.3"
   resolve_conflicts_on_update = "OVERWRITE"
 
   pod_identity_association {
@@ -47,7 +47,7 @@ resource "aws_eks_addon" "eks-pod-identity-agent" {
 resource "aws_eks_addon" "ebs-csi-driver-addon-new" {
   cluster_name                = module.eks_cluster.cluster_name
   addon_name                  = "aws-ebs-csi-driver"
-  addon_version               = "v1.54.0-eksbuild.1"
+  addon_version               = "v1.56.0-eksbuild.1"
   resolve_conflicts_on_update = "OVERWRITE"
 
   pod_identity_association {
@@ -67,7 +67,7 @@ module "ebs_csi_driver_pod_identity" {
 resource "aws_eks_addon" "efs_csi_driver" {
   cluster_name                = module.eks_cluster.cluster_name
   addon_name                  = "aws-efs-csi-driver"
-  addon_version               = "v2.2.0-eksbuild.1"
+  addon_version               = "v2.3.0-eksbuild.2"
   resolve_conflicts_on_update = "OVERWRITE"
 
   pod_identity_association {
