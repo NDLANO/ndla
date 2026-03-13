@@ -73,3 +73,9 @@ class OnePasswordReferenceFile:
             fp.write(content)
         if chmod is not None:
             os.chmod(path, chmod)
+
+
+def onepassword_reference_string(ref: str) -> str:
+    cmd = ["op", "read", ref, "--no-newline"]
+    output_bytes = subprocess.check_output(cmd)
+    return str(output_bytes, "utf-8")
