@@ -251,3 +251,19 @@ resource "aws_route53_record" "explore-ndla-no-NS" {
     "ns3.wordpress.com"
   ]
 }
+
+resource "aws_route53_record" "services-ndla-no-CNAME" {
+  zone_id = var.tld_zone_id
+  name    = "services.ndla.no"
+  type    = "CNAME"
+  ttl     = "3600"
+  records = ["ndla-s-mcp.calmcliff-aeec019e.norwayeast.azurecontainerapps.io"]
+}
+
+resource "aws_route53_record" "services-ndla-no-TXT" {
+  zone_id = var.tld_zone_id
+  name    = "asuid.services.ndla.no"
+  type    = "TXT"
+  ttl     = "3600"
+  records = ["CD639095EA056AA23F46966C7C2334FBBE509729007DBCF17177DC048D89F75F"]
+}
