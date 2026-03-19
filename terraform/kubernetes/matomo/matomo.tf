@@ -14,6 +14,7 @@ locals {
     dbname        = local.matomo_database_details["database"]
   }
 
+  // To update php version, release new image using action and update tag
   matomo_docker_tag   = "a173996"
   matomo_docker_image = "950645517739.dkr.ecr.eu-central-1.amazonaws.com/ndla/matomo"
 
