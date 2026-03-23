@@ -26,6 +26,27 @@ cloudWatchLogs:
 
 filter.keepLog: "Off"
 
+additionalFilters: |
+  [FILTER]
+      Name nest
+      Match_Regex kube\.var\.log\.containers\.(elastic\-operator|eck\-).*
+      Operation lift
+      Nested_under data
+      Add_prefix data_
+
+  [FILTER]
+      Name modify
+      Match_Regex kube\.var\.log\.containers\.(elastic\-operator|eck\-).*
+      Rename data_log.level data_level
+
+  [FILTER]
+      Name nest
+      Match_Regex kube\.var\.log\.containers\.(elastic\-operator|eck\-).*
+      Operation nest
+      Wildcard data_*
+      Nest_under data
+      Remove_prefix data_
+
 additionalOutputs: |
   [OUTPUT]
       Name cloudwatch_logs
@@ -173,6 +194,14 @@ additionalOutputs: |
 
   [OUTPUT]
       Name cloudwatch_logs
+      Match kube.var.log.containers.elastic-operator**
+      region eu-west-1
+      log_group_name ${NDLA_ENVIRONMENT}-elastic-operator
+      log_stream_prefix fluentbit-
+      auto_create_group true
+
+  [OUTPUT]
+      Name cloudwatch_logs
       Match kube.var.log.containers.eck-**
       region eu-west-1
       log_group_name ${NDLA_ENVIRONMENT}-elasticsearch
@@ -189,7 +218,7 @@ additionalOutputs: |
 
   [OUTPUT]
       Name cloudwatch_logs
-      Match_Regex ^(?!.*(concept\-api|taxonomy\-api|proxy\-proxy|oembed\-proxy|audio\-api|api\-documentation|ndla\-cert-manager|editorial\-frontend|learningpath\-api|frontpage\-api|cronjob\-sitemap|article\-converter|ndla\-frontend|search\-api|image\-api|graphql\-api|draft\-api|article\-api|myndla\-api|nodebb|matomo|kong)).*
+      Match_Regex ^(?!.*(concept\-api|taxonomy\-api|proxy\-proxy|oembed\-proxy|audio\-api|api\-documentation|ndla\-cert-manager|editorial\-frontend|learningpath\-api|frontpage\-api|cronjob\-sitemap|article\-converter|ndla\-frontend|search\-api|image\-api|graphql\-api|draft\-api|article\-api|myndla\-api|nodebb|matomo|kong|elastic\-operator)).*
       region eu-west-1
       log_group_name ${NDLA_ENVIRONMENT}-kubernetes-rest
       log_stream_prefix fluentbit-

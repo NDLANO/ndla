@@ -22,6 +22,7 @@ locals {
     "nodebb",
     "matomo",
     "kubernetes-rest",
+    "elastic-operator",
     "elasticsearch",
     "kong",
     "karpenter"
