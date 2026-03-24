@@ -32,8 +32,7 @@ locals {
     "nodebb",
     "matomo",
     "kubernetes-rest",
-    "ndla-ingress",
-    "elasticsearch"
+    "ndla-ingress"
   ]
 
   json_log_groups = setsubtract(local.log_group_names, local.plaintext_log_groups)
