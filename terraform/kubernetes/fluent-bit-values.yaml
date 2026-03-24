@@ -218,7 +218,7 @@ additionalOutputs: |
 
   [OUTPUT]
       Name cloudwatch_logs
-      Match_Regex ^(?!.*(concept\-api|taxonomy\-api|proxy\-proxy|oembed\-proxy|audio\-api|api\-documentation|ndla\-cert-manager|editorial\-frontend|learningpath\-api|frontpage\-api|cronjob\-sitemap|article\-converter|ndla\-frontend|search\-api|image\-api|graphql\-api|draft\-api|article\-api|myndla\-api|nodebb|matomo|kong|elastic\-operator)).*
+      Match_Regex ^kube\.var\.log\.containers\.(?!.*((article|audio|concept|draft|frontpage|graphql|image|learningpath|myndla|search|taxonomy)-api|(editorial|ndla)-frontend|oembed-proxy|api-documentation|cronjob-sitemap|nodebb|matomo|kong|elastic-operator|eck-)).*
       region eu-west-1
       log_group_name ${NDLA_ENVIRONMENT}-kubernetes-rest
       log_stream_prefix fluentbit-
