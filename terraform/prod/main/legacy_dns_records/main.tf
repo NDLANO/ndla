@@ -252,18 +252,15 @@ resource "aws_route53_record" "explore-ndla-no-NS" {
   ]
 }
 
-resource "aws_route53_record" "services-ndla-no-CNAME" {
+resource "aws_route53_record" "services-ndla-no-NS" {
   zone_id = var.tld_zone_id
-  name    = "services.ndla.no"
-  type    = "CNAME"
+  name    = "services"
+  type    = "NS"
   ttl     = "3600"
-  records = ["ndla-s-mcp.calmcliff-aeec019e.norwayeast.azurecontainerapps.io"]
-}
-
-resource "aws_route53_record" "services-ndla-no-TXT" {
-  zone_id = var.tld_zone_id
-  name    = "asuid.services.ndla.no"
-  type    = "TXT"
-  ttl     = "3600"
-  records = ["CD639095EA056AA23F46966C7C2334FBBE509729007DBCF17177DC048D89F75F"]
+  records = [
+    "ns1-03.azure-dns.com",
+    "ns2-03.azure-dns.net",
+    "ns3-03.azure-dns.org",
+    "ns4-03.azure-dns.info"
+  ]
 }
