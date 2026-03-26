@@ -53,3 +53,47 @@ resource "kubernetes_service_v1" "draft_api" {
     }
   }
 }
+
+locals {
+  draft_api_cronjob_labels = {
+    component  = "cronjob-draft-api-refresh-views"
+    job        = "draft-api-refresh-views-cronjob"
+    relates_to = "draft-api"
+  }
+}
+
+resource "kubernetes_cron_job_v1" "refresh_views_cronjob" {
+  metadata {
+    name      = "refresh-views"
+    namespace = "default"
+    labels    = local.draft_api_cronjob_labels
+  }
+
+  spec {
+    schedule                      = "*/15 * * * *"
+    successful_jobs_history_limit = 1
+
+    job_template {
+      metadata {
+        labels = local.draft_api_cronjob_labels
+      }
+
+      spec {
+        template {
+          metadata {
+            labels = local.draft_api_cronjob_labels
+          }
+
+          spec {
+            restart_policy = "Never"
+            container {
+              name  = "curl"
+              image = "curlimages/curl:latest"
+              args  = ["-X", "POST", "http://draft-api.default.svc.cluster.local/intern/refreshViews"]
+            }
+          }
+        }
+      }
+    }
+  }
+}
