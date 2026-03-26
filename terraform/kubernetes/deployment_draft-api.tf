@@ -70,7 +70,7 @@ resource "kubernetes_cron_job_v1" "refresh_views_cronjob" {
   }
 
   spec {
-    schedule                      = "*/5 * * * *"
+    schedule                      = "*/15 * * * *"
     successful_jobs_history_limit = 1
 
     job_template {
