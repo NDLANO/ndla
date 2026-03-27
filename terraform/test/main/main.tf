@@ -3,7 +3,7 @@ locals {
   env_name   = "test"
   aws_region = "eu-west-1"
 
-  ingress_domain_name = "a601131914df24b129dc8756f0ac9c79-1823379477.eu-west-1.elb.amazonaws.com"
+  ingress_domain_name = "a55ab73b8a8dd4fa490e2d33d8909ec7-1992831660.eu-west-1.elb.amazonaws.com"
   default_tags = {
     Environment = "test"
     Terraform   = "true"

@@ -32,8 +32,3 @@ module "kubernetes" {
   enable_nodebb    = true
   enable_bookstack = true
 }
-
-import {
-  to = module.kubernetes.module.kong[0].kubernetes_namespace_v1.kong
-  id = "kong"
-}

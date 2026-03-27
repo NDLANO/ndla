@@ -16,8 +16,3 @@ module "kubernetes" {
   enable_bookstack = true
   enable_matomo    = true
 }
-
-import {
-  to = module.kubernetes.module.kong[0].kubernetes_namespace_v1.kong
-  id = "kong"
-}
