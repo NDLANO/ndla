@@ -1,6 +1,6 @@
 locals {
   karpenter_namespace     = "karpenter"
-  karpenter_chart_version = "1.8.4"
+  karpenter_chart_version = "1.10.0"
 }
 
 resource "helm_release" "karpenter_crd" {
