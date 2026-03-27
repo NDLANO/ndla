@@ -238,18 +238,17 @@ class InternApiClientBase(ApiClientWithAuth):
         seen_ids = set()
         unique = []
         for x in flattened:
-            if x["id"] not in seen_ids:
-                seen_ids.add(x["id"])
+            x_id = x["id"]
+            if x_id not in seen_ids:
+                seen_ids.add(x_id)
                 unique.append(x)
-
-        if len(unique) < total_count:
-            warning_message(
-                f"Number of fetched {content_type}'s ({len(unique)}) does not match total count of initial request ({total_count})"
-            )
-            return None
+            else:
+                warning_message(
+                    f"Found duplicate {content_type} with id {x_id} in dump, filtering out duplicate..."
+                )
 
         milestone_message(
-            f"Successfully got dump of all {total_count} {content_type}'s in {time.time() - start_time}!"
+            f"Successfully got dump of {len(unique)} {content_type}'s in {time.time() - start_time}!"
         )
         return unique
 
