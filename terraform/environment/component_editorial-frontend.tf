@@ -27,7 +27,7 @@ resource "aws_bedrock_inference_profile" "bedrock_inference_profile" {
 
 output "bedrock-model" {
   value = {
-    model_id = local.bedrock-model
+    model_id = aws_bedrock_inference_profile.bedrock_inference_profile.arn
   }
 }
 
