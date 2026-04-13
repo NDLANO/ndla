@@ -12,11 +12,11 @@ resource "aws_route53_record" "ed-env" {
 }
 
 locals {
-  bedrock-model = "anthropic.claude-3-haiku-20240307-v1:0"
+  bedrock-model = "anthropic.claude-haiku-4-5-20251001-v1:0"
 }
 
 resource "aws_bedrock_inference_profile" "bedrock_inference_profile" {
-  name        = "NDLA AI Claude 3 Haiku"
+  name        = "NDLA AI Claude 4.5 Haiku"
   description = "Profile for AI functionality"
 
   model_source {

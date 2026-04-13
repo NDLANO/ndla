@@ -353,7 +353,7 @@ services:
       - CYPRESS_NDLA_END_TO_END_TESTING_GRANT_TYPE=client_credentials
       - CYPRESS_NDLA_END_TO_END_TESTING_AUDIENCE=ndla_system
       - NDLA_AI_MODEL_REGION=eu-west-1
-      - NDLA_AI_MODEL_ID=anthropic.claude-3-haiku-20240307-v1:0
+      - NDLA_AI_MODEL_ID=anthropic.claude-haiku-4-5-20251001-v1:0
       - NDLA_AI_SECRET_ID="op://320-NDLA/NDLA_AI_SECRET/username"
       - NDLA_AI_SECRET_KEY="op://320-NDLA/NDLA_AI_SECRET/credential"
       - TRANSCRIBE_FILE_S3_BUCKET=test.transcribe.ndla
