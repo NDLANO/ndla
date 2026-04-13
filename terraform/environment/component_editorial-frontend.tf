@@ -46,7 +46,7 @@ module "editorial_frontend_pod_identity" {
         "bedrock:InvokeModel",
         "bedrock:InvokeModelWithResponseStream"
       ],
-      resources = [aws_bedrock_inference_profile.bedrock_inference_profile.models[0].model_arn]
+      resources = concat(aws_bedrock_inference_profile.bedrock_inference_profile.models[*].model_arn, [aws_bedrock_inference_profile.bedrock_inference_profile.arn])
     },
     {
       sid    = "AllowTranscribe",
