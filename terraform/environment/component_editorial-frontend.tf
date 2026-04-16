@@ -12,11 +12,11 @@ resource "aws_route53_record" "ed-env" {
 }
 
 locals {
-  bedrock-model = "anthropic.claude-3-haiku-20240307-v1:0"
+  bedrock-model = "anthropic.claude-haiku-4-5-20251001-v1:0"
 }
 
 resource "aws_bedrock_inference_profile" "bedrock_inference_profile" {
-  name        = "NDLA AI Claude 3 Haiku"
+  name        = "NDLA AI Claude 4.5 Haiku"
   description = "Profile for AI functionality"
 
   model_source {
@@ -27,7 +27,7 @@ resource "aws_bedrock_inference_profile" "bedrock_inference_profile" {
 
 output "bedrock-model" {
   value = {
-    model_id = local.bedrock-model
+    model_id = aws_bedrock_inference_profile.bedrock_inference_profile.arn
   }
 }
 
@@ -46,7 +46,7 @@ module "editorial_frontend_pod_identity" {
         "bedrock:InvokeModel",
         "bedrock:InvokeModelWithResponseStream"
       ],
-      resources = [aws_bedrock_inference_profile.bedrock_inference_profile.models[0].model_arn]
+      resources = concat(aws_bedrock_inference_profile.bedrock_inference_profile.models[*].model_arn, [aws_bedrock_inference_profile.bedrock_inference_profile.arn])
     },
     {
       sid    = "AllowTranscribe",
