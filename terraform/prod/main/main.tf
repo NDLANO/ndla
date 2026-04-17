@@ -27,6 +27,8 @@ module "prod" {
     myndla_api_instance_type       = "db.t3.small"
     api_gateway_instance_type      = "db.t3.small"
     bookstack_instance_type        = "db.t3.small"
+    nodebb_instance_type           = "db.t3.small"
+    airbyte_instance_type          = "db.t4g.small"
   }
 
   ingress_domain_name = local.ingress_domain_name

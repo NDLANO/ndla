@@ -97,7 +97,11 @@ module "airbyte-postgres" {
   subnet_ids        = var.db_vpc_private_subnets
   security_group_id = var.db_eks_worker_security_group_id
 
-  instance_class       = "db.t4g.micro"
+  instance_class = lookup(
+    var.db_components,
+    "airbyte_instance_type",
+    "db.t4g.micro",
+  )
   alarms_sns_topic_arn = var.db_alarms_sns_topic_arn
   multi_az             = false
 }
