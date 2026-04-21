@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 import argparse
 import subprocess
+import sys
 import time
 from typing import Tuple, Any
 from urllib.parse import urlparse
@@ -137,10 +138,17 @@ def forward_to_elasticsearch(env: str, string: str) -> PortForward | None:
 def open_dbeaver(data: dict[str, Any], local_port: int | str) -> None:
     driver = data.get("META_DRIVER", "postgresql")
     name = data.get("META_SCHEMA", "")
+
+    match sys.platform:
+        case "darwin":
+            binary = "/Applications/DBeaver.app/Contents/MacOS/dbeaver"
+        case _:
+            binary = "dbeaver"
+
     if name:
         name += "-"
     command = [
-        "dbeaver",
+        binary,
         "-con",
         f"name=NDLA-{name}{data.get('META_RESOURCE')}-{data.get('META_USER_NAME')}|driver={driver}|host=localhost|port={local_port}|database={data.get('META_RESOURCE')}|openConsole=true|user={data.get('META_USER_NAME')}|password={data.get('META_PASSWORD')}",
     ]
