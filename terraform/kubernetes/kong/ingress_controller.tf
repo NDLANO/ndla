@@ -25,7 +25,7 @@ resource "helm_release" "kong-ingress-controller" {
             // Pin image because of breaking changes in a patch release (!!!)
             // See https://github.com/Kong/kubernetes-ingress-controller/issues/7869
             // (Issue mentions release 3.4.12, but this is a backported fix that also appears in 3.5.5)
-            tag = "3.5.4"
+            tag = "3.5.6"
           }
         }
         replicaCount = 2
