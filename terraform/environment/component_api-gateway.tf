@@ -27,3 +27,17 @@ resource "aws_elasticache_cluster" "api_gateway_redis" {
   subnet_group_name    = aws_elasticache_subnet_group.api-gateway-redis-subnet.name
   security_group_ids   = [aws_security_group.worker_group_sg.id]
 }
+
+// TODO: Only for testing during deployment, remove in cleanup
+resource "aws_route53_record" "kgtw-env" {
+  count   = local.create_dns_records && var.kgateway_ingress_domain_name != "" ? 1 : 0
+  zone_id = aws_route53_zone.env-ndla-no[0].id
+  name    = "kgtw.${local.dns_root_domain}"
+  type    = "A"
+
+  alias {
+    name                   = var.kgateway_ingress_domain_name
+    zone_id                = "Z2IFOLAFXWLO4F"
+    evaluate_target_health = true
+  }
+}

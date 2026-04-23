@@ -22,6 +22,7 @@ resource "kubernetes_secret" "basic_auth_secret-v2" {
   }
   data = {
     "auth" : data.onepassword_item.airbyte-v2-auth-credentials.section_map.htpasswd.field_map.password.value
+    ".htpasswd" = data.onepassword_item.airbyte-v2-auth-credentials.section_map.htpasswd-sha1.field_map.password.value
   }
 }
 

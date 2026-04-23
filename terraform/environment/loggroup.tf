@@ -19,6 +19,7 @@ locals {
     myndla-api         = { json = true }
     kong               = { json = true }
     karpenter          = { json = true }
+    kgateway           = { json = true }
     elastic-operator   = { json = true, component_label = "app.kubernetes.io/name" }
     elasticsearch      = { json = true, component_label = "elasticsearch.k8s.elastic.co/cluster-name" }
 

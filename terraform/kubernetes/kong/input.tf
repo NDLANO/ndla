@@ -32,3 +32,8 @@ variable "enable_matomo" {
 variable "aws_count" {
   type = number
 }
+
+variable "enable_kgateway" {
+  type     = bool
+  nullable = false
+}

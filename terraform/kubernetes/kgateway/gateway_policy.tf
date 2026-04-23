@@ -1,0 +1,78 @@
+resource "kubectl_manifest" "gateway_policy" {
+  depends_on = [kubectl_manifest.kgateway_gateway, kubectl_manifest.jwt_extension]
+
+  yaml_body = yamlencode({
+    apiVersion = "gateway.kgateway.dev/v1alpha1"
+    kind       = "TrafficPolicy"
+    metadata = {
+      name      = "kgateway"
+      namespace = local.kgateway_namespace
+    }
+    spec = {
+      targetRefs = [
+        {
+          group = "gateway.networking.k8s.io"
+          kind  = "Gateway"
+          name  = local.gateway_name
+        }
+      ]
+      jwtAuth = {
+        extensionRef = {
+          name      = local.jwt_extension_name
+          namespace = local.kgateway_namespace
+        }
+      }
+      cors = {
+        allowOrigins     = ["*"]
+        allowMethods     = ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD"]
+        allowCredentials = true
+        allowHeaders = [
+          "DNT",
+          "X-CustomHeader",
+          "Keep-Alive",
+          "User-Agent",
+          "X-Requested-With",
+          "If-Modified-Since",
+          "Cache-Control",
+          "Content-Type",
+          "Authorization",
+          "FeideAuthorization",
+          "VersionHash",
+        ]
+        exposeHeaders = ["*"]
+      }
+      headerModifiers = {
+        response = {
+          set = [
+            {
+              name  = "Strict-Transport-Security"
+              value = "max-age=31536000; includeSubDomains"
+            }
+          ]
+        }
+      }
+      transformation = {
+        request = {
+          set = [
+            {
+              name = "X-Correlation-Id"
+              // Re-use existing correlation ID if present, otherwise fall back to kgateway request ID
+              value = <<-EOT
+              {%- if request_header("x-correlation-id") != "" -%}
+                {{ request_header("x-correlation-id") }}
+              {%- else -%}
+                {{ request_header("x-request-id") }}
+              {%- endif -%}
+              EOT
+            }
+          ]
+          body = {
+            // NOTE: This is needed to disable request body buffering, which would otherwise hit the per-connection
+            // buffer limit (default 1MiB) for large payloads.
+            parseAs = "None"
+          }
+        }
+      }
+    }
+  })
+}

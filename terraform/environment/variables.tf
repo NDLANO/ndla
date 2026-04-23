@@ -47,3 +47,19 @@ variable "enable_bookstack_cronjob" {
   type        = bool
   default     = false
 }
+
+// TODO: Remove when fully migrated
+variable "kgateway_ingress_domain_name" {
+  type        = string
+  nullable    = false
+  description = "kgateway AWS LB domain name"
+  default     = ""
+}
+
+// TODO: Remove when fully migrated
+variable "use_network_load_balancer" {
+  type        = bool
+  nullable    = false
+  description = "If true, point DNS to NLB zone ID. Otherwise, use classic ELB zone ID."
+  default     = false
+}
