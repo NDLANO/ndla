@@ -49,9 +49,9 @@ resource "kubernetes_secret" "ndla-frontend-secret" {
 
   data = merge({
     test = {
-      MATOMO_URL           = "https://tall.test.ndla.no"
+      MATOMO_URL           = "https://tall.ndla.no"
       MATOMO_SITE_ID       = "2"
-      MATOMO_TAGMANAGER_ID = "container_TFaF8AAo_dev_e5dee3ccc6e98dd900a181f5"
+      MATOMO_TAGMANAGER_ID = "container_sp23zBP7_test_8c894f44539601c6f3ce54df"
     }
     staging = {
       MATOMO_SITE_ID       = "2"
