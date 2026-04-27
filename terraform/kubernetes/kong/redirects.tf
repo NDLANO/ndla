@@ -39,6 +39,12 @@ locals {
       type = 301
       host = var.host_helpers.learningpathfrontend
     }
+    webconfigworkaraoundmakehelsecertstopcomplaining = {
+      from = "/web.config"
+      to   = "/"
+      type = 404
+      host = var.host_helpers.bookstack_kvalitet
+    }
   }
 
   redirect_plugins = {
