@@ -56,8 +56,6 @@ https://docs.docker.com/compose/install/
 
 #### Setup
 
-For sbt to work as expected with nexus etc. use Java 11.
-
 The following needs to be added to your `~/.bash_profile`.
 IDs and keys must be generated / obtained by someone with access.
 (_Note: For some set-ups (e.g. `bash` in `gnome-terminal`), `.bash_profile` isn't automatically read. For cases like this, add `. ~/.bash_profile` at the bottom of your `~/.bashrc`_)
@@ -89,15 +87,6 @@ IDs and keys must be generated / obtained by someone with access.
 
 Managing versions of installed dependencies can be annoying, we recommend using a version manager, like [asdf](https://asdf-vm.com) or [mise](https://mise.jdx.dev)
 
-Download and install sbt from http://www.scala-sbt.org/download.html
-
-Create the sbt-repositories file: ~/.sbt/repositories
-
-    [repositories]
-      local
-      sbt: https://repo.typesafe.com/typesafe/ivy-releases/, [organization]/[module]/(scala_[scalaVersion]/)(sbt_[sbtVersion]/)[revision]/[type]s/[artifact](-[classifier]).[ext]
-      maven-central: https://repo1.maven.org/maven2/
-
 Remember to use correct License-header for every source file
 The following header should be present in the top of all source-code files:
 (The snippet is a Copyright-profile for IntelliJ)
@@ -109,6 +98,12 @@ The following header should be present in the top of all source-code files:
 
 Install terraform (Make sure to get the version specified in the [environment files](./terraform/test/main/config.tf))
 
+    # Using asdf
+    $ asdf plugin add terraform && asdf install terraform 1.13.5 && asdf global terraform
+
+    # Using mise
+    $ mise use terraform@1.13.5
+
     # OSX
     brew install terraform
 
@@ -117,11 +112,6 @@ Install terraform (Make sure to get the version specified in the [environment fi
     # Unpack and install (/usr/local/, maybe?)
     # Update PATH
 
-    # Using asdf
-    $ asdf plugin add terraform && asdf install terraform 1.13.5 && asdf global terraform
-
-    # Using mise
-    $ mise use terraform@1.13.5
 
 Install python & dependencies
 
@@ -143,10 +133,10 @@ Install kubectl
 To be able to release and deploy components to the kubernetes environments you will need to setup [Kubectl](https://kubernetes.io/docs/reference/kubectl/kubectl/)
 
 An installation guide can be found [here](https://kubernetes.io/docs/tasks/tools/install-kubectl/).
-Make sure you install maximum 1 version above the kubernetes version we are targeting (Ex: We are currently targeting 1.30, so 1.31 can be installed).
+Make sure you install maximum 1 version above the kubernetes version we are targeting (Ex: We are currently targeting 1.35, so 1.36 can be installed).
 
 <details>
-  <summary>Configuring kubectl & helm</summary>
+  <summary>Configuring kubectl</summary>
 
   We have a command for setting up the kubectl configuration.
   This requires the python dependencies to be installed, as well as [awscli v2](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html).
@@ -198,18 +188,6 @@ $ ndla env kubeconfig
 ### Index the search-engine for a component
 
     ndla index build <environment> <component>
-
-### Set up api-gateway before first use
-
-    ndla deploy local api-gateway
-    ndla gateway migrate local --init
-    ndla gateway configure local
-
-### Upgrading api-gateway without downtime
-
-    ndla gateway migrate <env>
-    # deploy new version
-    ndla gateway migrate <env> --finish
 
 ### Copying remote database to local (requires `pg_dump`, `pg_restore` and a local postgres running)
 
