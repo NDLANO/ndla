@@ -106,10 +106,11 @@ resource "auth0_client" "ndla" {
       "https://ed.ndla.no/login/success",
     ]
   }[var.env_name]
-  cross_origin_auth = true
-  description       = "Personal authentication"
-  oidc_conformant   = true
-  grant_types       = ["implicit", "authorization_code", "refresh_token"]
+  cross_origin_auth                                    = true
+  description                                          = "Personal authentication"
+  oidc_conformant                                      = true
+  grant_types                                          = ["implicit", "authorization_code", "refresh_token"]
+  skip_non_verifiable_callback_uri_confirmation_prompt = { test = true, staging = false, prod = false }[var.env_name]
   refresh_token {
     rotation_type   = "rotating"
     expiration_type = "expiring"
