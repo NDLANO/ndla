@@ -10,7 +10,7 @@ resource "kubernetes_config_map" "search_api_config" {
 
   data = {
     SEARCH_INDEX_SHARDS   = "1"
-    SEARCH_INDEX_REPLICAS = "4"
+    SEARCH_INDEX_REPLICAS = "9"
   }
 }
 

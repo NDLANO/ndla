@@ -6,7 +6,7 @@ module "search-api-multi-elasticsearch" {
   elasticsearch_namespace = kubernetes_namespace.elasticsearch-ns.metadata.0.name
   storage_size            = "8Gi"
   # Scale up to 10 during exam periods
-  data_node_count = 5
+  data_node_count = 10
 
   eck_status = var.crd_applied
 
