@@ -35,6 +35,13 @@ locals {
         "***REMOVED***"
       ]
     }
+    image_batch_users = {
+      id          = auth0_role.image_batch_users.id
+      permissions = auth0_role_permissions.image_batch_users.permissions.*.name
+      emails = [
+        "***REMOVED***",
+      ]
+    }
     publishers = {
       id          = auth0_role.publishers.id
       permissions = auth0_role_permissions.publishers.permissions.*.name

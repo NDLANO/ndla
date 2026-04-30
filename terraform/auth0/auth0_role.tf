@@ -3,6 +3,11 @@ resource "auth0_role" "ai_users" {
   name        = "ai-users"
 }
 
+resource "auth0_role" "image_batch_users" {
+  description = "Collection of permissions to give access to batch image operations in ed"
+  name        = "image-batch-users"
+}
+
 resource "auth0_role" "editors" {
   description = "Collection of permissions for the Editor role"
   name        = "editors"

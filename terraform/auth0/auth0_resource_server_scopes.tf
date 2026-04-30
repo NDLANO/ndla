@@ -85,6 +85,10 @@ resource "auth0_resource_server_scopes" "ndla_system_auth" {
     name        = "images:write"
   }
   scopes {
+    description = "Batch write access to image-api"
+    name        = "images:batch"
+  }
+  scopes {
     description = "Write access to learningpath-api"
     name        = "learningpath:write"
   }
