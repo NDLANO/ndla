@@ -32,3 +32,10 @@ variable "origin_protocol_policy" {
   type        = string
   default     = "http-only"
 }
+
+variable "enable_additional_metrics" {
+  description = "Whether to enable additional metrics like cache hit rate, origin latency, etc."
+  type        = bool
+  nullable    = false
+  default     = false
+}
