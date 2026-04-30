@@ -14,14 +14,9 @@ resource "aws_s3_bucket_policy" "s3_bucket_policy" {
           "Effect": "Allow",
           "Principal": "*",
           "Action": [
-            "s3:Get*"
+            "s3:GetObject"
           ],
-          "Resource": "arn:aws:s3:::${local.bucket_name}/*",
-          "Condition": {
-		    "StringLike": {
-			  "aws:Referer": "ndla_proxy"
-            }
-          }
+          "Resource": "arn:aws:s3:::${local.bucket_name}/*"
       }
   ]
 }
