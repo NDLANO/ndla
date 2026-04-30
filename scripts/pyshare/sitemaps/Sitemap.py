@@ -119,7 +119,9 @@ class Sitemap:
         sitemap_data = self.sitemap_header
         if not self.__dry_run:
             self.delete_old_sitemaps()
-        programme_file = self.populate_programme_file(root_url=root_url)
+        programme_file = self.populate_programme_file(
+            root_url=self.__base_url.format("")
+        )
         sitemap_data += self.sitemap_file_tpl.format(root_url + programme_file)
         about_file = self.populate_about_file(root_url=root_url)
         sitemap_data += self.sitemap_file_tpl.format(root_url + about_file)
@@ -151,9 +153,12 @@ class Sitemap:
         programmes = self.fetch_programmes()
         filename = "sitemap-programmes.txt"
         programme_data = ""
-        programme_data += self.__base_url.format("/minndla\n")
+        programme_data += f"{root_url}/minndla\n"
         for programme in programmes:
-            programme_data += root_url + f"utdanning{programme}\n"
+            if "/utdanning" in programme:
+                programme_data += root_url + f"{programme}\n"
+            else:
+                programme_data += root_url + f"/utdanning{programme}\n"
         if self.__dry_run:
             print(programme_data)
         else:
