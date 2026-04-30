@@ -36,13 +36,14 @@ module "image_api_cloudfront" {
     aws.virginia = aws.virginia
   }
 
-  domain_name            = local.image_api_cf_domain
-  domain_endpoint        = local.image_api_cf_origin
-  zone_id                = aws_route53_zone.env-ndla-no[0].zone_id
-  env_name               = var.env_name
-  origin_path            = "/image-api/raw"
-  forward_query_string   = true
-  origin_protocol_policy = "https-only"
+  domain_name               = local.image_api_cf_domain
+  domain_endpoint           = local.image_api_cf_origin
+  zone_id                   = aws_route53_zone.env-ndla-no[0].zone_id
+  env_name                  = var.env_name
+  origin_path               = "/image-api/raw"
+  forward_query_string      = true
+  origin_protocol_policy    = "https-only"
+  enable_additional_metrics = true
 }
 
 resource "aws_route53_record" "images_ndla_no_A" {
