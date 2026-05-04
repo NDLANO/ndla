@@ -24,7 +24,9 @@ cloudWatchLogs:
 
 # Remember to add new logs to be captured both as a new output and as a new group in the regex in the kubernetes-rest loggroup
 
-filter.keepLog: "Off"
+filter:
+  keepLog: "Off"
+  bufferSize: 0
 
 additionalFilters: |
   [FILTER]
