@@ -130,10 +130,17 @@ resource "kubernetes_config_map" "ndla-frontend-config-map" {
       ARENA_DOMAIN                 = local.environment.nodebb-url
       AUTOLOGIN_COOKIE_ENABLED     = "false"
       ALL_RESOURCE_TYPES_ENABLED   = "true"
+      RUN_WITH_OLD_TAXONOMY_API    = "false"
     },
     lookup({
       test = {
         AUTOLOGIN_COOKIE_ENABLED = "true"
+      }
+      staging = {
+        RUN_WITH_OLD_TAXONOMY_API = "true"
+      }
+      prod = {
+        RUN_WITH_OLD_TAXONOMY_API = "true"
       }
       local = {
         AUTOLOGIN_COOKIE_ENABLED = "true"
