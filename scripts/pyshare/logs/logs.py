@@ -1,24 +1,23 @@
 import argparse
-import json
-import sys
-import subprocess
-import textwrap
 import datetime
+import json
+import shutil
+import subprocess
+import sys
+import textwrap
+from collections import OrderedDict
 from dataclasses import dataclass
-from typing import Iterator, Any
+from typing import Any, Iterator
 
 import dacite
-import shutil
-
-from ..ndla_boto3 import AWSClient
 from termcolor import colored
 from xtermcolor import colorize  # type: ignore[import-untyped]
-from collections import OrderedDict
 
 from .. import ndla_settings
 from ..command import Command
-from .log_level import LOG_LEVEL_COLORS, LOG_LEVEL_ORDER, AVAILABLE_ANSI_COLORS
+from ..ndla_boto3 import AWSClient
 from ..ndla_utils import env_folders, get_all_local_components
+from .log_level import AVAILABLE_ANSI_COLORS, LOG_LEVEL_COLORS, LOG_LEVEL_ORDER
 
 
 @dataclass
@@ -264,7 +263,7 @@ Log level rankings: \n  {level_str}"""
         parser.description = Logs.help()
         parser.epilog = """Examples:
   $ {prog} test ndla-frontend         # tail logs for ndla-frontend in test environment
-  $ {prog} ndla-frontend --level warn # tail warnings and errors for ndla-frontend 
+  $ {prog} ndla-frontend --level warn # tail warnings and errors for ndla-frontend
   $ {prog} prod ndla-frontend --aws --start="1721009252" --end="1721009254" # get logs between unix timestamps
   $ {prog} prod ndla-frontend --aws --start="2024-07-23T08:50:35" --end="2024-07-24T08:50:35" # get logs between unix timestamps
   """.format(prog=parser.prog)
@@ -555,6 +554,7 @@ Log level rankings: \n  {level_str}"""
             "stern",
             "--context",
             env,
+            "-A",
             "--color",
             "always",
             "-o",
