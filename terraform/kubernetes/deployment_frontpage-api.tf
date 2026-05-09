@@ -16,6 +16,7 @@ module "deployment_frontpage_api" {
   env_from_secrets = [
     "common-video-secrets",
     "frontpage-api-database",
+    "frontpage-api-matomo-secrets"
   ]
 }
 
