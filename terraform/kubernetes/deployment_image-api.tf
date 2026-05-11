@@ -15,6 +15,7 @@ module "deployment_image_api" {
     kubernetes_config_map_v1.common_java_opts.metadata[0].name,
     "image-api-config",
     "image-api-search",
+    "backend-redis-config",
   ]
 
   env_from_secrets = [
