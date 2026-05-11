@@ -155,6 +155,7 @@ class Sitemap:
         programme_data = ""
         programme_data += f"{root_url}/minndla\n"
         for programme in programmes:
+            # TODO: New and old taxonomy urls. Simplify when all envs are updated.
             if "/utdanning" in programme:
                 programme_data += root_url + f"{programme}\n"
             else:
