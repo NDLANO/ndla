@@ -180,12 +180,38 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
+          "expr": "sum(rate(envoy_http_downstream_rq_total{pod=~\"kgateway-edge-.*\"}[$interval]))",
+          "hide": true,
+          "instant": false,
+          "legendFormat": "kgateway-edge",
+          "range": true,
+          "refId": "D"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "sum(rate(envoy_http_downstream_rq_total{pod=~\"kgateway-internal-.*\"}[$interval]))",
+          "hide": true,
+          "instant": false,
+          "legendFormat": "kgateway-internal",
+          "range": true,
+          "refId": "E"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
           "expr": "sum(rate(kong_nginx_requests_total[$interval]))",
           "hide": true,
           "instant": false,
           "legendFormat": "kong-ingress",
           "range": true,
-          "refId": "D"
+          "refId": "F"
         }
       ],
       "title": "Requests / second",
