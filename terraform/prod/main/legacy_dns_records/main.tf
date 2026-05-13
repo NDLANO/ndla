@@ -70,6 +70,14 @@ resource "aws_route53_record" "bing-verify-CNAME" {
   records = ["verify.bing.com."]
 }
 
+resource "aws_route53_record" "slack-verify-TXT" {
+  zone_id = var.tld_zone_id
+  name    = "_slack-challenge"
+  type    = "TXT"
+  ttl     = "3600"
+  records = ["slack-domain-verification=gQ77tT212tSYfEaoWQBwSIbiKwhJzzMtx7jBuuce"]
+}
+
 resource "aws_route53_record" "nyhetsbrev-CNAME" {
   zone_id = var.tld_zone_id
   name    = "nyhetsbrev"
