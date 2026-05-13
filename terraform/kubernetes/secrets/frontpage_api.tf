@@ -12,6 +12,7 @@ resource "kubernetes_secret_v1" "frontpage_api_matomo_secrets" {
   data = {
     MATOMO_URL = "https://tall.ndla.no"
     MATOMO_SITE_ID = {
+      local   = "1"
       test    = "1"
       staging = "2"
       prod    = "3"
