@@ -9,8 +9,8 @@ resource "auth0_client_grant" "test-client-ndla-grant" {
   audience  = auth0_resource_server.ndla_system_auth.identifier
   client_id = auth0_client.test_client.client_id
   scopes = {
-    test    = ["articles:publish", "articles:write", "audio:write", "concept:admin", "concept:write", "drafts:admin", "drafts:publish", "drafts:write", "frontpage:write", "frontpage:admin", "images:write", "learningpath:admin", "learningpath:publish", "learningpath:write", "taxonomy:admin", "taxonomy:write"]
-    staging = ["articles:publish", "articles:write", "audio:write", "concept:admin", "concept:write", "drafts:admin", "drafts:publish", "drafts:write", "frontpage:write", "frontpage:admin", "images:write", "learningpath:admin", "learningpath:publish", "learningpath:write", "taxonomy:admin", "taxonomy:write"]
+    test    = ["articles:publish", "articles:write", "audio:write", "concept:admin", "concept:write", "drafts:admin", "drafts:publish", "drafts:write", "frontpage:write", "frontpage:admin", "images:write", "images:batch", "learningpath:admin", "learningpath:publish", "learningpath:write", "taxonomy:admin", "taxonomy:write"]
+    staging = ["articles:publish", "articles:write", "audio:write", "concept:admin", "concept:write", "drafts:admin", "drafts:publish", "drafts:write", "frontpage:write", "frontpage:admin", "images:write", "images:batch", "learningpath:admin", "learningpath:publish", "learningpath:write", "taxonomy:admin", "taxonomy:write"]
     prod    = []
   }[var.env_name]
 }
