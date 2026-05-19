@@ -46,3 +46,10 @@ variable "enable_bookstack_cronjob" {
   type        = bool
   default     = false
 }
+
+// TODO: Remove when fully migrated
+variable "enable_kgateway" {
+  description = "Whether to deploy kgateway alongside Kong"
+  type        = bool
+  default     = false
+}

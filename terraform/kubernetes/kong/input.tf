@@ -1,3 +1,9 @@
+variable "gateway_api" {
+  type        = any
+  nullable    = false
+  description = "Dummy variable to force a dependency on the K8s Gateway API CRDs"
+}
+
 variable "env_name" {
   type        = string
   description = "The name of the environment"
@@ -25,4 +31,9 @@ variable "enable_matomo" {
 
 variable "aws_count" {
   type = number
+}
+
+variable "enable_kgateway" {
+  type     = bool
+  nullable = false
 }

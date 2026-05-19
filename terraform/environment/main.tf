@@ -20,7 +20,7 @@ locals {
 
   // https://docs.aws.amazon.com/general/latest/gr/rande.html
   elb_route_53_zone_ids = {
-    "eu-west-1" = "Z32O12XQLNTSW2"
+    "eu-west-1" = var.use_network_load_balancer ? "Z2IFOLAFXWLO4F" : "Z32O12XQLNTSW2"
   }
 
   control_plane_private_subnets = [

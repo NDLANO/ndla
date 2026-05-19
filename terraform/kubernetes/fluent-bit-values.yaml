@@ -217,6 +217,14 @@ additionalOutputs: |
       log_group_name ${NDLA_ENVIRONMENT}-kong
       log_stream_prefix fluentbit-
       auto_create_group true
+  
+  [OUTPUT]
+      Name cloudwatch_logs
+      Match kube.var.log.containers.kgateway-**
+      region eu-west-1
+      log_group_name ${NDLA_ENVIRONMENT}-kgateway
+      log_stream_prefix fluentbit-
+      auto_create_group true
 
   [OUTPUT]
       Name cloudwatch_logs
