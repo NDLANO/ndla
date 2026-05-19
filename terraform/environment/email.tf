@@ -65,7 +65,7 @@ resource "aws_route53_record" "txt-dns-record" {
   records = [
     "google-site-verification=d9oK3HixHGsU9IMsDP_xN17PqiAMbX6xzHBqK0Mpfw0",
     "facebook-domain-verification=2eq8la02awym5oztmznyv5zvm73ciu",
-    "slack-domain-verification=gQ77tT212tSYfEaoWQBwSIbiKwhJzzMtx7jBuuce",
+    "slack-domain-verification=fFAfNYu0hA0G7Lr1G3s0UE8Nb3DuDwbAO5X09bOq",
     "v=spf1 include:amazonses.com include:_spf.google.com include:mail.zendesk.com include:_spf.sndr.no ip4:5.226.160.192/26 ip4:5.226.160.11 ip4:146.192.239.64/26 ip4:146.192.239.128/26 ip4:146.192.239.4 ~all",
   ]
 }
