@@ -47,8 +47,9 @@ resource "kubernetes_service_v1" "ndla_frontend" {
     name      = local.component_names.ndla_frontend
     namespace = "default"
     labels = {
-      component = local.component_names.ndla_frontend
-      name      = local.component_names.ndla_frontend
+      component          = local.component_names.ndla_frontend
+      name               = local.component_names.ndla_frontend
+      prometheus-enabled = "true"
     }
     annotations = {
       "helm.sh/resource-policy" = "keep"

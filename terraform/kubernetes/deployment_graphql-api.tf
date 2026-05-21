@@ -48,8 +48,9 @@ resource "kubernetes_service_v1" "graphql_api" {
     name      = local.component_names.graphql_api
     namespace = "default"
     labels = {
-      component = local.component_names.graphql_api
-      name      = local.component_names.graphql_api
+      component          = local.component_names.graphql_api
+      name               = local.component_names.graphql_api
+      prometheus-enabled = "true"
     }
     annotations = {
       "helm.sh/resource-policy" = "keep"

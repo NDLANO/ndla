@@ -64,8 +64,9 @@ resource "kubernetes_service_v1" "editorial_frontend" {
     name      = local.component_names.editorial_frontend
     namespace = "default"
     labels = {
-      component = local.component_names.editorial_frontend
-      name      = local.component_names.editorial_frontend
+      component          = local.component_names.editorial_frontend
+      name               = local.component_names.editorial_frontend
+      prometheus-enabled = "true"
     }
     annotations = {
       "helm.sh/resource-policy" = "keep"
