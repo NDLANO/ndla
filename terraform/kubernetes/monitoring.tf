@@ -26,6 +26,19 @@ resource "helm_release" "kube-prometheus-stack" {
 
 }
 
+resource "kubernetes_secret" "grafana-database" {
+  count = local.aws_count
+  metadata {
+    name      = "grafana-database"
+    namespace = kubernetes_namespace.monitoring-namespace.metadata.0.name
+  }
+  data = {
+    GF_DATABASE_PASSWORD = local.environment.grafana-database-details.password
+  }
+}
+
+// TODO: Delete this after applying grafana in all environments.
+//  Grafana no longer claims this PVC — see persistence.enabled = false in grafana_values.
 resource "kubernetes_persistent_volume_v1" "grafana_pv" {
   count = local.aws_count
   metadata {
@@ -194,16 +207,10 @@ resource "kubernetes_secret" "grafana-noticiation-policy" {
 apiVersion: 1
 policies:
     - orgId: 1
-      receiver: grafana-default-email
+      receiver: slack-monitoring
       group_by:
         - grafana_folder
         - alertname
-      routes:
-        - receiver: slack-monitoring
-          object_matchers:
-            - - notify_slack
-              - =
-              - "true"
 EOF
   }
 }
