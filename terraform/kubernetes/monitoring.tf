@@ -37,55 +37,6 @@ resource "kubernetes_secret" "grafana-database" {
   }
 }
 
-// TODO: Delete this after applying grafana in all environments.
-//  Grafana no longer claims this PVC — see persistence.enabled = false in grafana_values.
-resource "kubernetes_persistent_volume_v1" "grafana_pv" {
-  count = local.aws_count
-  metadata {
-    name = "grafana-pv"
-    labels = {
-      "app.kubernetes.io/name" = "grafana"
-    }
-  }
-
-  spec {
-    persistent_volume_source {
-      aws_elastic_block_store {
-        volume_id = local.environment.grafana_volume_id
-        fs_type   = "ext4"
-      }
-    }
-    capacity = {
-      storage = "20Gi"
-    }
-    access_modes                     = ["ReadWriteOnce"]
-    persistent_volume_reclaim_policy = "Retain"
-    storage_class_name               = "gp3"
-  }
-}
-
-resource "kubernetes_persistent_volume_claim_v1" "grafana_pvc" {
-  count = local.aws_count
-  metadata {
-    name      = "grafana-pvc"
-    namespace = kubernetes_namespace.monitoring-namespace.metadata.0.name
-  }
-  spec {
-    selector {
-      match_labels = {
-        "app.kubernetes.io/name" = "grafana"
-      }
-    }
-    access_modes       = ["ReadWriteOnce"]
-    storage_class_name = "gp3"
-    resources {
-      requests = {
-        storage = "20Gi"
-      }
-    }
-  }
-}
-
 resource "kubernetes_persistent_volume_v1" "prometheus_pv" {
   count = local.aws_count
   metadata {
