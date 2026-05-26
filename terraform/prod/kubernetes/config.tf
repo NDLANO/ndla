@@ -5,18 +5,16 @@ terraform {
     key                 = "kubernetes/prod-kubernetes-new-terraform.tfstate"
     region              = "eu-central-1"
     encrypt             = true
+    use_lockfile        = true
     allowed_account_ids = ["950645517739"]
   }
 
   required_providers {
     kubectl = {
-      source  = "alekc/kubectl"
-      version = "2.1.3"
+      source = "alekc/kubectl"
     }
-
     onepassword = {
-      source  = "1Password/onepassword"
-      version = "3.3.1"
+      source = "1Password/onepassword"
     }
   }
 }
