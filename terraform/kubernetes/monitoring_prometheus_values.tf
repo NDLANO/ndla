@@ -81,6 +81,14 @@ locals {
     additionalServiceMonitors = local.prometheus_service_monitors
   }
 
+  grafana_database_ini = local.is_aws ? {
+    type     = "postgres"
+    host     = local.environment.grafana-database-details.host
+    name     = local.environment.grafana-database-details.database
+    user     = local.environment.grafana-database-details.user
+    ssl_mode = "require"
+  } : null
+
   grafana_values = {
     serviceAccount = {
       name = "grafana"
@@ -91,19 +99,19 @@ locals {
       notifiers   = { enabled = true }
       alerts      = { enabled = true }
     }
-    affinity      = local.monitoring_affinity
     adminPassword = data.onepassword_item.grafana_password.password
-    "grafana.ini" = {
-      server = {
-        domain   = local.grafana_domain
-        root_url = "https://${local.grafana_domain}"
-      }
-    }
-    persistence = local.is_aws ? {
-      enabled       = "true"
-      existingClaim = kubernetes_persistent_volume_claim_v1.grafana_pvc.0.metadata.0.name
-      } : {
-      enabled = "false"
+    envFromSecret = local.is_aws ? kubernetes_secret.grafana-database[0].metadata[0].name : ""
+    "grafana.ini" = merge(
+      {
+        server = {
+          domain   = local.grafana_domain
+          root_url = "https://${local.grafana_domain}"
+        }
+      },
+      local.grafana_database_ini == null ? {} : { database = local.grafana_database_ini }
+    )
+    persistence = {
+      enabled = false
     }
   }
 

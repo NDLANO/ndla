@@ -1,14 +1,7 @@
 locals {
   monitoring_zone = "eu-west-1a"
 }
-resource "aws_ebs_volume" "grafana_volume" {
-  availability_zone = local.monitoring_zone
-  size              = 20
-  type              = "gp3"
-  tags = {
-    Name = "grafana-volume"
-  }
-}
+
 resource "aws_ebs_volume" "prometheus_volume" {
   availability_zone = local.monitoring_zone
   size              = 200
@@ -17,13 +10,6 @@ resource "aws_ebs_volume" "prometheus_volume" {
     Name = "grafana-volume"
   }
 }
-output "grafana_volume_id" {
-  value = aws_ebs_volume.grafana_volume.id
-}
-
-output "grafana_volume_availability_zone" {
-  value = aws_ebs_volume.grafana_volume.availability_zone
-}
 
 output "prometheus_volume_id" {
   value = aws_ebs_volume.prometheus_volume.id
@@ -31,6 +17,26 @@ output "prometheus_volume_id" {
 
 output "prometheus_volume_availability_zone" {
   value = aws_ebs_volume.prometheus_volume.availability_zone
+}
+
+module "grafana-postgres" {
+  source = "./database"
+
+  name     = "grafana"
+  env_name = var.env_name
+
+  subnet_ids        = module.vpc.private_subnets
+  security_group_id = [aws_security_group.worker_group_sg.id]
+  availability_zone = local.monitoring_zone
+  multi_az          = false
+
+  instance_class       = lookup(var.db_components, "grafana_instance_type", "db.t4g.micro")
+  alarms_sns_topic_arn = aws_sns_topic.alert-topic.arn
+}
+
+output "grafana-database-details" {
+  sensitive = true
+  value     = module.grafana-postgres.database-details
 }
 
 module "grafana_pod_identity" {

@@ -13,6 +13,7 @@ resource "aws_db_event_subscription" "db-event-subscription" {
     module.learningpath-api-postgres.db_instance_id,
     module.myndla-api-postgres.db_instance_id,
     module.taxonomy-api-postgres.db_instance_id,
+    module.grafana-postgres.db_instance_id,
     ],
     module.matomo[*].db_instance_id,
     module.matomo[*].metabase_db_instance_id,
