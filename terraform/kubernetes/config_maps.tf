@@ -137,7 +137,7 @@ resource "kubernetes_config_map" "ndla-frontend-config-map" {
         AUTOLOGIN_COOKIE_ENABLED = "true"
       }
       prod = {
-        RUN_WITH_OLD_TAXONOMY_API = "true"
+        RUN_WITH_OLD_TAXONOMY_API = "false"
       }
       local = {
         AUTOLOGIN_COOKIE_ENABLED = "true"
