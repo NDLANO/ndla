@@ -129,15 +129,11 @@ resource "kubernetes_config_map" "ndla-frontend-config-map" {
       NDLA_RESTRICTED_REGION_CIDRS = local.restricted_region_to_cidr_list_json
       ARENA_DOMAIN                 = local.environment.nodebb-url
       AUTOLOGIN_COOKIE_ENABLED     = "false"
-      ALL_RESOURCE_TYPES_ENABLED   = "true"
       RUN_WITH_OLD_TAXONOMY_API    = "false"
     },
     lookup({
       test = {
         AUTOLOGIN_COOKIE_ENABLED = "true"
-      }
-      prod = {
-        RUN_WITH_OLD_TAXONOMY_API = "false"
       }
       local = {
         AUTOLOGIN_COOKIE_ENABLED = "true"
