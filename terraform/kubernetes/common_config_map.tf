@@ -1,3 +1,17 @@
+locals {
+  feide_env = contains(["test", "staging"], local.lookup_env) ? "test" : "prod"
+
+  local_common_config_map_extras = var.env_name == "local" ? {
+    NODE_TLS_REJECT_UNAUTHORIZED = "0"
+    BACKEND_API_DOMAIN           = "https://api.local.ndla.no"
+  } : {}
+}
+
+data "onepassword_item" "feide_client" {
+  vault = data.onepassword_vault.ndla-vault.uuid
+  title = "feide-client-${local.feide_env}"
+}
+
 resource "kubernetes_config_map" "common" {
   metadata {
     name      = "common"
@@ -23,12 +37,6 @@ resource "kubernetes_config_map" "common" {
     SEARCH_API_HOST : "search-api.default.svc.cluster.local"
     TAXONOMY_API_HOST : "taxonomy-api.default.svc.cluster.local"
     IMAGE_API_CLOUDFRONT_DOMAIN = "https://${local.environment.image_api_cloudfront_domain}"
+    FEIDE_CLIENT_ID             = data.onepassword_item.feide_client.username
   }, local.local_common_config_map_extras)
-}
-
-locals {
-  local_common_config_map_extras = var.env_name == "local" ? {
-    NODE_TLS_REJECT_UNAUTHORIZED = "0"
-    BACKEND_API_DOMAIN           = "https://api.local.ndla.no"
-  } : {}
 }
