@@ -104,7 +104,7 @@ ndla_backend_services = [
     "search-api",
 ]
 
-custom_components = ["postgres", "redis"]
+custom_components = ["postgres", "redis", "search-engine"]
 
 
 def ndla_frontend_host(env: str) -> str:

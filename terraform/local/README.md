@@ -93,7 +93,7 @@ Terraform provisions:
 - Kong ingress, frontend, API backends, and supporting config identical to production modules
 - Local PostgreSQL (`local_postgres.tf`) and Redis (`local_redis.tf`) services exposed on node ports (`31020`, `31021`, …)
 - A single-node Elasticsearch cluster (`local_elasticsearch.tf`) plus search configuration
-- Image preloading logic (`k3d_preload.tf`) that builds `ndla/search-engine:SNAPSHOT` under `$NDLA_HOME` and imports it into k3d
+- Image preloading logic (`k3d_preload.tf`) that pulls component images from ECR and imports them into k3d
 
 When `terraform apply` completes, verify the deployment with:
 

@@ -7,4 +7,9 @@ module "draft-api-multi-elasticsearch" {
   elasticsearch_namespace = kubernetes_namespace.elasticsearch-ns.metadata.0.name
 
   eck_status = var.crd_applied
+
+  depends_on = [
+    kubernetes_config_map_v1.elasticsearch_hyph,
+    kubernetes_config_map_v1.elasticsearch_compound_words,
+  ]
 }

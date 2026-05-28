@@ -39,7 +39,7 @@ services:
       retries: 3
 
   search-engine:
-    image: ndla/search-engine:${SEARCH_ENGINE_TAG}
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.18.1
     restart: unless-stopped
     container_name: search-engine
     ports:
@@ -59,6 +59,9 @@ services:
       - discovery.type=single-node
       - xpack.security.enabled=false
       - ES_JAVA_OPTS=-Xms1g -Xmx1g
+    volumes:
+      - ../../../terraform/kubernetes/elasticsearch-multi/files/hyph:/usr/share/elasticsearch/config/hyph:ro
+      - ../../../terraform/kubernetes/elasticsearch-multi/files/compound-words-norwegian-wordlist.txt:/usr/share/elasticsearch/config/compound-words-norwegian-wordlist.txt:ro
 
   api-documentation:
     image: ndla/api-documentation:${API_DOCUMENTATION_TAG}

@@ -7,14 +7,13 @@ terraform {
 }
 
 locals {
-  elasticsearch_image = "${var.image}:${var.image-tag}"
-  cluster_name        = "eck-${var.component_name}-${var.env_name}"
-  service_name        = kubernetes_service_v1.client_node_service.metadata.0.name
-  endpoint            = "${local.service_name}.${var.elasticsearch_namespace}.svc.cluster.local:9200"
-  storage             = var.storage_size
-  master_count        = 3
-  client_count        = 2
-  data_count          = var.data_node_count
+  cluster_name = "eck-${var.component_name}-${var.env_name}"
+  service_name = kubernetes_service_v1.client_node_service.metadata.0.name
+  endpoint     = "${local.service_name}.${var.elasticsearch_namespace}.svc.cluster.local:9200"
+  storage      = var.storage_size
+  master_count = 3
+  client_count = 2
+  data_count   = var.data_node_count
 
   init_container_spec = {
     initContainers = [
@@ -29,6 +28,45 @@ locals {
     ]
   }
 
+  dictionary_volumes = [
+    {
+      name = "hyph"
+      configMap = {
+        name = "elasticsearch-hyph"
+      }
+    },
+    {
+      name = "compound-words"
+      configMap = {
+        name = "elasticsearch-compound-words"
+      }
+    },
+  ]
+
+  dictionary_mounts = [
+    {
+      name      = "hyph"
+      mountPath = "/usr/share/elasticsearch/config/hyph"
+      readOnly  = true
+    },
+    {
+      name      = "compound-words"
+      mountPath = "/usr/share/elasticsearch/config/compound-words-norwegian-wordlist.txt"
+      subPath   = "compound-words-norwegian-wordlist.txt"
+      readOnly  = true
+    },
+  ]
+
+  dictionary_container_spec = {
+    containers = [
+      {
+        name         = "elasticsearch"
+        volumeMounts = local.dictionary_mounts
+      }
+    ]
+    volumes = local.dictionary_volumes
+  }
+
   data_container_spec = {
     containers = [
       {
@@ -40,13 +78,18 @@ locals {
             value = var.es-java-opts
           }
         ]
+        volumeMounts = local.dictionary_mounts
       }
     ]
+    volumes = local.dictionary_volumes
   }
 
   default_pod_template = {
     podTemplate = {
-      spec = local.init_container_spec
+      spec = merge(
+        local.init_container_spec,
+        local.dictionary_container_spec
+      )
     }
   }
 
@@ -149,7 +192,6 @@ resource "kubectl_manifest" "elasticsearch-cluster-resource" {
     }
     spec = {
       version = var.es-version
-      image   = local.elasticsearch_image
       http = {
         tls = {
           selfSignedCertificate = {

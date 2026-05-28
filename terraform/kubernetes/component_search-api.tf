@@ -20,4 +20,8 @@ module "search-api-multi-elasticsearch" {
     }
   }
 
+  depends_on = [
+    kubernetes_config_map_v1.elasticsearch_hyph,
+    kubernetes_config_map_v1.elasticsearch_compound_words,
+  ]
 }
