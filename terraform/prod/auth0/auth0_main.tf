@@ -1,18 +1,18 @@
 terraform {
   required_version = "= 1.13.5"
   backend "s3" {
-    bucket       = "terraform-state-files.ndla"
-    key          = "kubernetes/prod-auth0.tfstate"
-    region       = "eu-central-1"
-    encrypt      = true
-    use_lockfile = true
+    bucket              = "terraform-state-files.ndla"
+    key                 = "kubernetes/prod-auth0.tfstate"
+    region              = "eu-central-1"
+    encrypt             = true
+    use_lockfile        = true
+    allowed_account_ids = ["950645517739"]
   }
 
   required_providers {
     auth0 = {
       source = "auth0/auth0"
     }
-
     onepassword = {
       source = "1Password/onepassword"
     }

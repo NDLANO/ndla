@@ -10,12 +10,15 @@ terraform {
   }
 
   required_providers {
-    onepassword = {
-      source = "1password/onepassword"
+    aws = {
+      source = "hashicorp/aws"
     }
-
+    onepassword = {
+      source = "1Password/onepassword"
+    }
     github = {
-      source = "integrations/github"
+      source  = "integrations/github"
+      version = "6.7.1"
     }
   }
 }
