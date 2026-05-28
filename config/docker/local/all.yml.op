@@ -427,6 +427,9 @@ services:
       - META_SCHEMA=frontpage_api
       - BRIGHTCOVE_ACCOUNT_ID=4806596774001
       - BRIGHTCOVE_PLAYER_ID=BkLm8fT
+      - MATOMO_URL=https://tall.ndla.no
+      - MATOMO_SITE_ID=3
+      - MATOMO_API_TOKEN="op://320-NDLA/frontpage-api-matomo-token/credential"
 
   myndla-api:
     image: ndla/myndla-api:${MYNDLA_API_TAG}
