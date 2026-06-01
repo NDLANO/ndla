@@ -45,3 +45,13 @@ variable "es-version" {
   description = "Elasticsearch version"
   default     = "8.18.1"
 }
+
+variable "hyph_config_map_name" {
+  description = "Name of the ConfigMap holding the hyphenation pattern dictionaries"
+  default     = "elasticsearch-hyph"
+}
+
+variable "compound_words_config_map_name" {
+  description = "Name of the ConfigMap holding the Norwegian compound-words wordlist"
+  default     = "elasticsearch-compound-words"
+}

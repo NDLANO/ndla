@@ -32,13 +32,13 @@ locals {
     {
       name = "hyph"
       configMap = {
-        name = "elasticsearch-hyph"
+        name = var.hyph_config_map_name
       }
     },
     {
       name = "compound-words"
       configMap = {
-        name = "elasticsearch-compound-words"
+        name = var.compound_words_config_map_name
       }
     },
   ]

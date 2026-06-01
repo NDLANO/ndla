@@ -8,8 +8,6 @@ module "concept-api-multi-elasticsearch" {
 
   eck_status = var.crd_applied
 
-  depends_on = [
-    kubernetes_config_map_v1.elasticsearch_hyph,
-    kubernetes_config_map_v1.elasticsearch_compound_words,
-  ]
+  hyph_config_map_name           = kubernetes_config_map_v1.elasticsearch_hyph.metadata[0].name
+  compound_words_config_map_name = kubernetes_config_map_v1.elasticsearch_compound_words.metadata[0].name
 }
