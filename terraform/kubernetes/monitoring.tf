@@ -106,6 +106,7 @@ data "onepassword_item" "grafana-slack-app-token" {
 }
 
 resource "kubernetes_secret" "grafana-contact-point" {
+  count = local.aws_count
   metadata {
     name      = "grafana-contact-point"
     namespace = kubernetes_namespace.monitoring-namespace.metadata.0.name
@@ -145,6 +146,7 @@ resource "kubernetes_secret" "grafana-alerts" {
 }
 
 resource "kubernetes_secret" "grafana-noticiation-policy" {
+  count = local.aws_count
   metadata {
     name      = "grafana-notification-policy"
     namespace = kubernetes_namespace.monitoring-namespace.metadata.0.name
