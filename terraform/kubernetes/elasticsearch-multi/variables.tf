@@ -41,17 +41,17 @@ variable "storage_size" {
   default     = "3Gi"
 }
 
-variable "image" {
-  description = "Elasticsearch image to use"
-  default     = "950645517739.dkr.ecr.eu-central-1.amazonaws.com/ndla/search-engine"
-}
-
-variable "image-tag" {
-  description = "Elasticsearch image tag to use"
-  default     = "c3f7a34"
-}
-
 variable "es-version" {
   description = "Elasticsearch version"
   default     = "8.18.1"
+}
+
+variable "hyph_config_map_name" {
+  description = "Name of the ConfigMap holding the hyphenation pattern dictionaries"
+  default     = "elasticsearch-hyph"
+}
+
+variable "compound_words_config_map_name" {
+  description = "Name of the ConfigMap holding the Norwegian compound-words wordlist"
+  default     = "elasticsearch-compound-words"
 }

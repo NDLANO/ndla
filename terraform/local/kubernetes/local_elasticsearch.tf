@@ -8,9 +8,6 @@ module "local-elasticsearch" {
   eck_status              = true
   es-java-opts            = "-Xmx1g -Xms1g"
   resources               = {}
-
-  image     = "ndla/search-engine"
-  image-tag = "SNAPSHOT"
 }
 
 locals {
