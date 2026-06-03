@@ -1,11 +1,9 @@
-
 locals {
   cronjob_frontpage_top_pages_labels = {
     component  = "cronjob-frontpage-top-pages"
     job        = "cronjob-frontpage-top-pages"
     relates_to = "frontpage-api"
   }
-
 }
 
 resource "kubernetes_cron_job_v1" "cronjob_frontpage_top_pages" {
@@ -33,16 +31,18 @@ resource "kubernetes_cron_job_v1" "cronjob_frontpage_top_pages" {
           }
 
           spec {
-            restart_policy       = "Never"
+            restart_policy = "Never"
             container {
-                name  = "curl"
-                image = "curlimages/curl:latest"
-                  env_from {
-                    config_map_ref {
-                      name = "common"
-                    }
-                  }
-                  args  = ["-X", "POST", "http://$(FRONTPAGE_API_HOST)/intern/frontpage/top-pages-endpoint"]
+              name  = "curl"
+              image = "curlimages/curl:latest"
+
+              env_from {
+                config_map_ref {
+                  name = "common"
+                }
+              }
+
+              args = ["-X", "POST", "http://$(FRONTPAGE_API_HOST)/intern/frontpage/top-pages-endpoint"]
             }
           }
         }
