@@ -24,6 +24,7 @@ resource "kubernetes_cron_job_v1" "cronjob_sitemap" {
   spec {
     schedule                      = "0 2 * * 1"
     successful_jobs_history_limit = 1
+    suspend                       = local.cronjob_suspend
 
     job_template {
       metadata {

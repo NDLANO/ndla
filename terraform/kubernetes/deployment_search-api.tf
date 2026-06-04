@@ -87,6 +87,7 @@ resource "kubernetes_cron_job_v1" "search_api_index" {
   spec {
     schedule                      = "0 4 * * *"
     successful_jobs_history_limit = 1
+    suspend                       = local.cronjob_suspend
 
     job_template {
       metadata {
@@ -109,12 +110,15 @@ resource "kubernetes_cron_job_v1" "search_api_index" {
             container {
               name  = "search-api-index-job"
               image = local.component_images[local.component_names.search_api]
-              resources {
-                limits = {
-                  memory = "14G"
-                }
-                requests = {
-                  cpu = local.kubernetes_resources[local.component_names.search_api].requests.cpu
+              dynamic "resources" {
+                for_each = local.kubernetes_resources[local.component_names.search_api].requests == null ? [] : [local.kubernetes_resources[local.component_names.search_api]]
+                content {
+                  limits = {
+                    memory = "14G"
+                  }
+                  requests = {
+                    cpu = resources.value.requests.cpu
+                  }
                 }
               }
 

@@ -1,7 +1,8 @@
 locals {
   deployment_count         = 1
   deployment_service_count = 1
-  cronjob_count            = var.env_name == "local" ? 0 : 1
+  cronjob_count            = 1
+  cronjob_suspend          = var.env_name == "local"
 
   ecr_repository = "950645517739.dkr.ecr.eu-central-1.amazonaws.com"
 
