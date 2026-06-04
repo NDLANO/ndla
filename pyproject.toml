@@ -2,7 +2,6 @@
 name = "deploy"
 version = "0.1.3"
 description = "Python settings for ndla deploy repository"
-authors = []
 requires-python = "==3.13.*"
 readme = "README.md"
 dependencies = [
@@ -27,18 +26,16 @@ dependencies = [
     "awslogs==0.15.0",
     "durationpy==0.9",
     "msgpack==1.1.2",
+    "editables>=0.5",
 ]
 
 [project.scripts]
-ndla = "main:main"
+ndla = "pyshare.main:main"
 
 [dependency-groups]
-test = [
-    "ruff==0.11.3",
-    "mypy==1.15.0",
-    "pytest==8.4.2",
-]
 dev = [
+    "ruff==0.11.3",
+    "pytest==8.4.2",
     "types-tabulate>=0.9.0,<0.10",
     "types-termcolor>=1.1.6.2,<2",
     "types-beautifulsoup4>=4.12.0,<5",
@@ -49,36 +46,22 @@ dev = [
     "types-psycopg2>=2.9.21,<3",
     "types-setuptools>=70.0.0,<71",
     "types-pillow>=10.2.0,<11",
-    "types-python-dateutil"
-]
-
-[tool.uv]
-default-groups = [
-    "test",
-    "dev",
-]
-
-[tool.hatch.build.targets.sdist]
-include = [
-    "scripts/main.py",
-    "scripts/pyshare",
+    "types-python-dateutil",
+    "zuban>=0.8.0",
 ]
 
 [tool.hatch.build.targets.wheel]
-include = [
-    "scripts/main.py",
-    "scripts/pyshare",
-]
-
-[tool.hatch.build.targets.wheel.sources]
-"scripts/main.py" = "main.py"
-"scripts/pyshare" = "pyshare"
+packages = ["scripts/pyshare"]
+dev-mode-exact = true
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
-[tool.mypy]
-files = ["scripts"]
-incremental = true
+[tool.zuban]
 strict = true
+
+[[tool.zuban.overrides]]
+module = ["kubernetes.*", "ratelimit.*"]
+follow_untyped_imports = false
+implicit_reexport = true

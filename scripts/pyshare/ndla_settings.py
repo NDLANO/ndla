@@ -37,29 +37,17 @@ aws_accounts: dict[str, str] = {
     "test": get_env("TEST_AWS_ACCOUNT_ID"),
 }
 
-environments_path = (
-    os.path.join(ndla_deploy_path, "environments")
-    if ndla_deploy_path is not None
-    else None
-)
-if environments_path is not None and not os.path.exists(environments_path):
+environments_path = os.path.join(ndla_deploy_path, "environments")
+if not os.path.exists(environments_path):
     os.makedirs(environments_path)
 
-config_path = (
-    os.path.join(ndla_deploy_path, "config") if ndla_deploy_path is not None else None
-)
-secrets_path = os.path.join(config_path, "secrets") if config_path is not None else None
+config_path = os.path.join(ndla_deploy_path, "config")
+secrets_path = os.path.join(config_path, "secrets")
 local_docker_config_file_path = os.path.join(config_path, "docker/local/all.yml")
 
-remote_docker_config_folder = (
-    os.path.join(config_path, "docker/remote") if config_path is not None else None
-)
+remote_docker_config_folder = os.path.join(config_path, "docker/remote")
 
-terraform_dir = (
-    os.path.join(ndla_deploy_path, "terraform")
-    if ndla_deploy_path is not None
-    else None
-)
+terraform_dir = os.path.join(ndla_deploy_path, "terraform")
 
 worker_ssh_private_key_file = os.path.join(
     terraform_dir, "kubernetes", "worker_private_key"
@@ -83,11 +71,7 @@ ndla_brightcove_player_id = get_env("BRIGHTCOVE_PLAYER_ID")
 brightcove_api_client_id = get_env("BRIGHTCOVE_API_CLIENT_ID")
 brightcove_api_client_secret = get_env("BRIGHTCOVE_API_CLIENT_SECRET")
 
-auth0_config_file = (
-    os.path.join(config_path, "auth0-config.yml")
-    if config_path is not None
-    else os.path.join(os.path.realpath("."), "pyshare/auth0-config.yml")
-)
+auth0_config_file = os.path.join(config_path, "auth0-config.yml")
 auth0_jwt_key_claim_name = "azp"
 
 ci_aws_release_client_id = os.environ.get("CI_AWS_RELEASE_CLIENT_ID")

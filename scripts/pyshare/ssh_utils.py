@@ -33,7 +33,7 @@ def get_running_ec2_instances(env: str) -> list[InstanceDict]:
         )
 
         for instance in instances:
-            instance_tags = getattr(instance, "tags") or []
+            instance_tags: list[Any] = getattr(instance, "tags") or []
             tags = {
                 k: v for k, v in [(x["Key"].lower(), x["Value"]) for x in instance_tags]
             }

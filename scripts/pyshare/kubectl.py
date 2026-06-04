@@ -8,7 +8,7 @@ import traceback
 import socket
 import os
 from os import _Environ
-from typing import List, Any, Dict, Optional, cast
+from typing import List, Any, Dict, NoReturn, Optional, cast
 from typing_extensions import Self
 
 import tabulate
@@ -61,7 +61,7 @@ class Kubectl(object):
         cmd = "{kubectl} {args}".format(kubectl=self.kubectl_cmd, args=args_string)
         return shlex.split(cmd)
 
-    def fail_from_kubectl(self, exc: subprocess.CalledProcessError) -> None:
+    def fail_from_kubectl(self, exc: subprocess.CalledProcessError) -> NoReturn:
         stdout = exc.stdout if isinstance(exc.stdout, str) else ""
         stderr = exc.stderr if isinstance(exc.stderr, str) else ""
         message = (stderr or stdout or str(exc)).strip()

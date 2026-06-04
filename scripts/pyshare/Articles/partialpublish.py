@@ -15,8 +15,8 @@ class PartialPublish(Command):
         self.draft_cli = DraftApiClient(self.env)
 
     def derive_payload_object(self) -> PartialPublishPayload | None:
-        ids = self.args.id or []
-        fields = self.args.field or []
+        ids: list[int] = self.args.id or []
+        fields: list[str] = self.args.field or []
         if self.args.filename:
             with open(self.args.filename, "r") as jf:
                 file = json.load(jf)

@@ -1,4 +1,5 @@
 from os import environ
+from typing import Any
 import json
 import time
 import requests
@@ -13,7 +14,7 @@ hostname = environ[host_variable]
 component_name = environ["COMPONENT_NAME"]
 
 
-def index_search_api():
+def index_search_api() -> dict[str, str]:
     response = requests.post("http://{}:80/intern/index".format(hostname))
 
     if response.status_code not in range(200, 300):
@@ -26,11 +27,13 @@ def index_search_api():
     return {"code": "success", "message": response.text}
 
 
-def create_attachment(clr, timestamp, title, text):
+def create_attachment(
+    clr: str, timestamp: float, title: str, text: str
+) -> dict[str, Any]:
     return {"title": title, "color": clr, "ts": timestamp, "text": text}
 
 
-def send_slack(attachment):
+def send_slack(attachment: dict[str, Any]) -> None:
     """
     Receive attachment and send message to the correct Slack channel
     :param attachment:

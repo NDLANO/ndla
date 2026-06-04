@@ -1,9 +1,14 @@
 #!/usr/bin/env python3
 import argparse
 import time
-from typing import Any
+from typing import Any, cast
 
 import kubernetes  # type: ignore[import-untyped]
+from kubernetes.client.models import (  # type: ignore[import-untyped]
+    V1DaemonSetList,
+    V1PodList,
+    V1StatefulSetList,
+)
 
 from ..ndla_boto3 import AWSClient
 from ..command import Command
@@ -114,8 +119,11 @@ class ReplaceK8sNodes(Command):
                 fail_with_message("Canceled by user...")
 
     def check_statefulset_state(self) -> bool:
-        statefuls = kubernetes.client.AppsV1Api().list_stateful_set_for_all_namespaces()
-        for stateful in statefuls.items:
+        statefuls = cast(
+            V1StatefulSetList,
+            kubernetes.client.AppsV1Api().list_stateful_set_for_all_namespaces(),
+        )
+        for stateful in statefuls.items or []:
             avail = stateful.status.available_replicas
             ready = stateful.status.ready_replicas
             expected = stateful.status.replicas
@@ -124,8 +132,11 @@ class ReplaceK8sNodes(Command):
         return True
 
     def check_daemonset_state(self) -> bool:
-        daemonsets = kubernetes.client.AppsV1Api().list_daemon_set_for_all_namespaces()
-        for daemon in daemonsets.items:
+        daemonsets = cast(
+            V1DaemonSetList,
+            kubernetes.client.AppsV1Api().list_daemon_set_for_all_namespaces(),
+        )
+        for daemon in daemonsets.items or []:
             s = daemon.status
             expected = s.desired_number_scheduled
             if expected == 0:
@@ -139,8 +150,10 @@ class ReplaceK8sNodes(Command):
         return True
 
     def check_pod_state(self) -> bool:
-        pods = kubernetes.client.CoreV1Api().list_pod_for_all_namespaces()
-        for pod in pods.items:
+        pods = cast(
+            V1PodList, kubernetes.client.CoreV1Api().list_pod_for_all_namespaces()
+        )
+        for pod in pods.items or []:
             cs = pod.status.container_statuses
             if pod.status.phase not in ["Running", "Succeeded"]:
                 return False
@@ -260,7 +273,9 @@ class ReplaceK8sNodes(Command):
         }
 
     def start(self) -> None:
-        kubernetes.config.load_kube_config(context=self.env)
+        kubernetes.config.load_kube_config(  # type: ignore[no-untyped-call]
+            context=self.env
+        )
 
         nodecli = Nodes(self.env, verbose=True)
         self.update_nodes_to_delete(nodecli)

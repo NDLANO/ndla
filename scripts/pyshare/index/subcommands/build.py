@@ -48,7 +48,6 @@ def get_version_from_environment(component_info: ComponentInfo) -> ComponentInfo
         )
     except subprocess.CalledProcessError as exc:
         kubectl.fail_from_kubectl(exc)
-        return component_info  # Unreachable, keeps type checkers satisfied.
     except RuntimeError as exc:
         fail_with_message(str(exc))
 
@@ -165,7 +164,7 @@ def _build_index_pod_manifest(
         _set_env_value(container, "SEARCH_SERVER", search_server)
 
     metadata = template.get("metadata", {})
-    annotations = deepcopy(metadata.get("annotations", {}) or {})
+    annotations: Dict[str, Any] = deepcopy(metadata.get("annotations", {}) or {})
 
     manifest: Dict[str, Any] = {
         "apiVersion": "v1",

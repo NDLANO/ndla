@@ -56,9 +56,7 @@ class VersionsCommand(Command):
         except Exception as exc:
             if isinstance(exc, subprocess.CalledProcessError):
                 kubectl.fail_from_kubectl(exc)
-                return
             fail_with_message(str(exc))
-            return
 
         rows = [_build_deployment_row(deployment) for deployment in deployments]
         if skip_colors:
@@ -127,10 +125,10 @@ class DeploymentRow:
 
 
 def _build_deployment_row(deployment: dict[str, Any]) -> DeploymentRow:
-    metadata = deployment.get("metadata", {}) or {}
-    spec = deployment.get("spec", {}) or {}
-    status = deployment.get("status", {}) or {}
-    annotations = metadata.get("annotations", {}) or {}
+    metadata: dict[str, Any] = deployment.get("metadata", {}) or {}
+    spec: dict[str, Any] = deployment.get("spec", {}) or {}
+    status: dict[str, Any] = deployment.get("status", {}) or {}
+    annotations: dict[str, Any] = metadata.get("annotations", {}) or {}
     namespace = metadata.get("namespace", "default")
     name = metadata.get("name") or "unknown"
 
@@ -151,7 +149,9 @@ def _build_deployment_row(deployment: dict[str, Any]) -> DeploymentRow:
 
 
 def _get_primary_image_details(spec: dict[str, Any]) -> tuple[str, str | None]:
-    containers = spec.get("template", {}).get("spec", {}).get("containers", []) or []
+    containers: list[Any] = (
+        spec.get("template", {}).get("spec", {}).get("containers", []) or []
+    )
     if not containers:
         return "", None
 
@@ -263,7 +263,7 @@ def _get_latest_repo_versions(repositories: set[str]) -> dict[str, str]:
             )
 
             for image in images:
-                tags = image.get("imageTags", []) or []
+                tags: list[str] = image.get("imageTags", []) or []
                 primary_tag = _primary_tag(tags)
                 if primary_tag:
                     return primary_tag

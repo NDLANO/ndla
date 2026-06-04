@@ -149,7 +149,7 @@ class MigrateDeployments(Command):
         return tabs
 
     def start(self) -> None:
-        raw_components = self.args.component or []
+        raw_components: list[str] = self.args.component or []
         if not raw_components:
             fail_with_message(
                 "No components specified. Use -c/--component to list components to migrate."

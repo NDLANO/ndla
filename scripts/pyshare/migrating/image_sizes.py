@@ -21,7 +21,7 @@ from ..ssh_utils import DbTunnel, PortForward
 
 class MigrateImageSizes(Command):
     env: str
-    s3_client = None
+    s3_client: S3 | None = None
 
     def __init__(self, args: Namespace):
         super().__init__(args)
@@ -94,12 +94,7 @@ class MigrateImageSizes(Command):
                     image = s3client.download_fileobj(image_key)
                     pillow_image = Image.open(image)
                     size = pillow_image.size
-                    if len(size) == 2:
-                        self.add_image_size(schema, cur, con, row, size)
-                    else:
-                        warning_message(
-                            f"Could not derive size from id '{image_id}': '{image_key}', this is weird :^)"
-                        )
+                    self.add_image_size(schema, cur, con, row, size)
             except ClientError as ce:
                 error_message(
                     f"Something went wrong when fetching id '{image_id}': '{image_key}': {ce}"

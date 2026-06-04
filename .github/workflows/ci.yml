@@ -26,7 +26,7 @@ jobs:
         run: uv run ruff check ./
 
       - name: Check type hinting
-        run: uv run mypy
+        run: uv run zuban check --pretty
 
       - name: Run tests
         run: uv run pytest

@@ -10,7 +10,7 @@ import sys
 import shlex
 import threading
 from argparse import Namespace
-from typing import Any, Generator
+from typing import Any, Generator, NoReturn
 
 import json
 import traceback
@@ -162,7 +162,7 @@ def sanitize_docker_tag(tag: str | None) -> str:
     return sanitized[:128]
 
 
-def fail_with_message(message: Any) -> None:
+def fail_with_message(message: Any) -> NoReturn:
     print(colored(">>> {}".format(message), "red"))
     exit(1)
 
@@ -253,7 +253,6 @@ def get_selection(message: str, start: int, end: int, default: int = 0) -> int:
         fail_with_message(
             "Invalid input, enter a number between %d and %d" % (start, end)
         )
-        return -1
 
 
 def confirm(msg: str, default: bool = False) -> bool:

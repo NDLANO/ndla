@@ -8,7 +8,7 @@ from .ndla_settings import aws_accounts, latest_tag
 
 
 class ECR(object):
-    bucket_name = None
+    bucket_name: str | None = None
 
     def __init__(self, env_name: str = "prod"):
         self.env_name: str = env_name

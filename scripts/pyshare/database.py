@@ -4,11 +4,11 @@ import psycopg2
 
 
 class Database(object):
-    host = None
-    port = None
-    db_name = None
-    user = None
-    password = None
+    host: str | None = None
+    port: int | None = None
+    db_name: str | None = None
+    user: str | None = None
+    password: str | None = None
 
     def __init__(self, host: str, port: int, dbname: str, user: str, password: str):
         self.host = host

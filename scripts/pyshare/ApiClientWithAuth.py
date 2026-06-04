@@ -27,7 +27,7 @@ class CookieBlocker(CookiePolicy):
 
 
 class ApiClientWithAuth(object):
-    base_url = None
+    base_url: str | None = None
 
     def __init__(
         self,
@@ -68,7 +68,7 @@ class ApiClientWithAuth(object):
                 )
             )
 
-        self.__access_token = {
+        self.__access_token: dict[str, Any] = {
             "token": token_response.json()["access_token"],
             "expiration_date": dt.datetime.now()
             + dt.timedelta(seconds=int(token_response.json()["expires_in"])),

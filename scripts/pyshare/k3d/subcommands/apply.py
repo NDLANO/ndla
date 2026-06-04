@@ -48,7 +48,7 @@ class Apply(Command):
                 "Make sure the repository is in sync."
             )
 
-        terraform_args = self.args.terraform_args or []
+        terraform_args: list[str] = self.args.terraform_args or []
         if terraform_args and terraform_args[0] == "--":
             terraform_args = terraform_args[1:]
 

@@ -14,7 +14,7 @@ def _find_distribution_id(
     paginator = cloudfront_client.get_paginator("list_distributions")
     for page in paginator.paginate():
         distribution_list = page.get("DistributionList", {})
-        items = distribution_list.get("Items", []) or []
+        items: list[Any] = distribution_list.get("Items", []) or []
         for distribution in items:
             aliases = set(distribution.get("Aliases", {}).get("Items", []) or [])
             if candidate_aliases.intersection(aliases):

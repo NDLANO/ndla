@@ -1,7 +1,7 @@
 from argparse import Namespace
 
 from pyshare import ndla_settings as settings
-from main import _resolve_environment_aliases
+from pyshare.main import _resolve_environment_aliases
 
 
 def test_resolve_environment_expands_k3d_alias() -> None:
