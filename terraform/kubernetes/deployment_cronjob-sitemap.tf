@@ -3,6 +3,11 @@ locals {
   sitemap-cronjob-image     = "${local.ecr_repository}/ndla/cronjob-sitemap:${local.sitemap-cronjob-image-tag}"
 }
 
+data "onepassword_item" "onepassword-service-account" {
+  vault = data.onepassword_vault.ndla-vault.uuid
+  title = "svc-320-NDLA"
+}
+
 resource "kubernetes_service_account_v1" "cronjob_sitemap" {
   metadata {
     name      = "cronjob-sitemap"
@@ -60,6 +65,10 @@ resource "kubernetes_cron_job_v1" "cronjob_sitemap" {
               env {
                 name  = "ENVIRONMENT"
                 value = var.env_name
+              }
+              env {
+                name  = "OP_SERVICE_ACCOUNT_TOKEN"
+                value = data.onepassword_item.onepassword-service-account.credential
               }
             }
           }

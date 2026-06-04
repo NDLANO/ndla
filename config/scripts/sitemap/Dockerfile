@@ -9,6 +9,18 @@ RUN apk add --no-cache gcc \
     libffi-dev \
     git \
     kubectl
+
+ARG OP_VERSION=2.34.0
+RUN ARCH=$(apk --print-arch) && \
+    case "$ARCH" in \
+        x86_64) OP_ARCH=amd64 ;; \
+        aarch64) OP_ARCH=arm64 ;; \
+        *) echo "Unsupported architecture: $ARCH" && exit 1 ;; \
+    esac && \
+    wget -O /tmp/op.zip "https://cache.agilebits.com/dist/1P/op2/pkg/v${OP_VERSION}/op_linux_${OP_ARCH}_v${OP_VERSION}.zip" && \
+    unzip -o /tmp/op.zip -d /usr/local/bin op && \
+    rm /tmp/op.zip
+
 RUN mkdir -p /ndla/deploy/config/secrets && \
     mkdir -p /ndla/deploy/scripts/ && \
     mkdir -p /ndla/deploy/terraform
