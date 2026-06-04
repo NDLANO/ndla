@@ -38,6 +38,10 @@ def check_deploy_branch(args: Namespace) -> None:
     def _check_branch_sync() -> None:
         if settings.runtime_env == "local":
             deploy_repo_path = "{}/deploy".format(os.environ["NDLA_HOME"])
+
+            if not os.path.isdir(os.path.join(deploy_repo_path, ".git")):
+                return
+
             repo = Repo(path=deploy_repo_path)
             git = repo.git
 

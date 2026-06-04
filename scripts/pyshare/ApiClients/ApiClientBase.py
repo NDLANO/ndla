@@ -28,7 +28,7 @@ def _get_component_base_url(env: str, component_name: str) -> str:
 class ApiClientBase(ApiClientWithAuth):
     def __init__(self, env: str):
         auth0_tenant = _get_auth0_tenant(env)
-        if env == "local":
+        if env == "local" and not settings.is_kubernetes:
             base_url = "http://localhost"
         elif env == runtime_env:
             base_url = _get_component_base_url(
@@ -70,7 +70,7 @@ class InternApiClientBase(ApiClientWithAuth):
         self.__tunnel_started = False
         self.tunnel: Pods.PortForward | None = None
 
-        if env == "local":
+        if env == "local" and not settings.is_kubernetes:
             self.__needs_tunnel = False
         elif env != runtime_env:
             self.__needs_tunnel = True

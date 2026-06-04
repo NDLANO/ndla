@@ -47,12 +47,15 @@ class AWSClient:
 
         current_account_id = self.sts.get_caller_identity()["Account"]
         is_test_account = current_account_id == settings.aws_accounts["test"]
-        is_correct_account = current_account_id == settings.aws_accounts.get(self.env)
+        account_env = "test" if self.env in settings.local_environments else self.env
+        is_correct_account = current_account_id == settings.aws_accounts.get(
+            account_env
+        )
 
         if not is_correct_account and is_test_account:
             role_name = self._role_to_use()
             role_arn = "arn:aws:iam::{}:role/{}".format(
-                settings.aws_accounts.get(self.env), role_name
+                settings.aws_accounts.get(account_env), role_name
             )
             sts_creds = self.sts.assume_role(
                 RoleArn=role_arn, RoleSessionName=credentials.access_key

@@ -15,6 +15,7 @@ from .test_utils import is_pytest
 ndla_deploy_path: str = _ndla_deploy_path
 ndla_home_path: str = _ndla_home_path
 runtime_env: str = _runtime_env
+is_kubernetes: bool = os.environ.get("NDLA_IS_KUBERNETES") is not None
 
 
 def get_env(var_name: str) -> str:

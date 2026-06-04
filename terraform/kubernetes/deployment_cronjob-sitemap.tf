@@ -70,6 +70,16 @@ resource "kubernetes_cron_job_v1" "cronjob_sitemap" {
                 name  = "OP_SERVICE_ACCOUNT_TOKEN"
                 value = data.onepassword_item.onepassword-service-account.credential
               }
+
+              # Locally there is no node role to provide AWS credentials,
+              # so we pass along credentials from the host machine.
+              dynamic "env" {
+                for_each = local.s3_aws_credentials_object
+                content {
+                  name  = env.key
+                  value = env.value
+                }
+              }
             }
           }
         }
