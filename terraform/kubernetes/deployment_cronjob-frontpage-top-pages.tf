@@ -16,7 +16,7 @@ resource "kubernetes_cron_job_v1" "cronjob_frontpage_top_pages" {
   }
 
   spec {
-    schedule                      = "0 0 * * 0"
+    schedule                      = "0 2 * * 1"
     successful_jobs_history_limit = 1
 
     job_template {
@@ -35,19 +35,11 @@ resource "kubernetes_cron_job_v1" "cronjob_frontpage_top_pages" {
             container {
               name  = "curl"
               image = "curlimages/curl:latest"
-
-              env_from {
-                config_map_ref {
-                  name = "common"
-                }
-              }
-
-              args = ["-X", "POST", "http://$(FRONTPAGE_API_HOST)/intern/frontpage/top-pages-endpoint"]
+              args = ["-X", "POST", "http://frontpage-api.default.svc.cluster.local/intern/matomo/popular-articles"]
             }
           }
         }
       }
     }
-    suspend = true
   }
 }
