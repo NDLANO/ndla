@@ -87,7 +87,7 @@ resource "kubernetes_cron_job_v1" "cronjob_frontpage_top_pages" {
             container {
               name  = "curl"
               image = "curlimages/curl:latest"
-              args  = ["-X", "POST", "http://frontpage-api.default.svc.cluster.local/intern/matomo/popular-articles?period=week&date=last1"]
+              args  = ["-X", "POST", "http://frontpage-api.default.svc.cluster.local/intern/matomo/popular-articles"]
             }
           }
         }
