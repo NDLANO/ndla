@@ -63,6 +63,11 @@ resource "kubernetes_cron_job_v1" "cronjob_sitemap" {
               }
 
               env {
+                name  = "OTEL_SERVICE_NAME"
+                value = "cronjob-sitemap"
+              }
+
+              env {
                 name  = "ENVIRONMENT"
                 value = var.env_name
               }

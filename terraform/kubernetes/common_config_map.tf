@@ -34,6 +34,9 @@ resource "kubernetes_config_map" "common" {
     MYNDLA_API_HOST : "myndla-api.default.svc.cluster.local"
     NDLA_ENVIRONMENT : var.env_name
     NDLA_IS_KUBERNETES : "obviously"
+    OTEL_EXPORTER_OTLP_ENDPOINT : "http://opentelemetry-collector.monitoring.svc.cluster.local:4318"
+    OTEL_EXPORTER_OTLP_PROTOCOL : "http/protobuf"
+    OTEL_RESOURCE_ATTRIBUTES : "deployment.environment=${var.env_name}"
     SEARCH_API_HOST : "search-api.default.svc.cluster.local"
     TAXONOMY_API_HOST : "taxonomy-api.default.svc.cluster.local"
     IMAGE_API_CLOUDFRONT_DOMAIN = "https://${local.environment.image_api_cloudfront_domain}"

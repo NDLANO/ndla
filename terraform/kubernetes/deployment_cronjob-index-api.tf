@@ -67,6 +67,11 @@ resource "kubernetes_cron_job_v1" "cronjob_index_api" {
               }
 
               env {
+                name  = "OTEL_SERVICE_NAME"
+                value = "index-${each.key}-job"
+              }
+
+              env {
                 name  = "API_HOST_VARIABLE"
                 value = each.value
               }

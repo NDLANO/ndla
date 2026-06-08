@@ -155,6 +155,11 @@ resource "kubernetes_deployment_v1" "this" {
             }
           }
 
+          env {
+            name  = "OTEL_SERVICE_NAME"
+            value = var.name
+          }
+
           dynamic "env" {
             for_each = var.env
             content {

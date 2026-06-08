@@ -153,6 +153,11 @@ resource "kubernetes_cron_job_v1" "search_api_index" {
               }
 
               env {
+                name  = "OTEL_SERVICE_NAME"
+                value = "search-api-index-job"
+              }
+
+              env {
                 name  = "STANDALONE_INDEXING_ENABLED"
                 value = "true"
               }

@@ -51,5 +51,13 @@ locals {
     kgateway = {
       url = "oci://cr.kgateway.dev/kgateway-dev/charts"
     }
+
+    grafana_community = {
+      url = "https://grafana-community.github.io/helm-charts"
+    }
+
+    opentelemetry = {
+      url = "https://open-telemetry.github.io/opentelemetry-helm-charts"
+    }
   }
 }
