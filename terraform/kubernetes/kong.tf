@@ -1,6 +1,6 @@
 module "kong" {
   source                 = "./kong"
-  count                  = 1
+  count                  = var.env_name == "local" ? 0 : 1
   gateway_api            = kubectl_manifest.gateway_api
   aws_count              = local.aws_count
   env_name               = var.env_name

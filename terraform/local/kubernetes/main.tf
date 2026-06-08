@@ -89,4 +89,5 @@ module "kubernetes" {
   }
 
   fallback-environment = local.environment
+  enable_kgateway      = true
 }
