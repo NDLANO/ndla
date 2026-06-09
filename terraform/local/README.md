@@ -1,6 +1,6 @@
 # Local k3d Terraform Environment
 
-This directory contains the Terraform configuration used to recreate a production-like NDLA Kubernetes environment on top of a local [k3d](https://k3d.io) cluster. Running it gives you the same Kubernetes resources that are deployed in production, but backed by local PostgreSQL, Redis, and Elasticsearch instances and container images that you control.
+This directory contains the Terraform configuration used to recreate a production-like NDLA Kubernetes environment on top of a local [k3d](https://k3d.io) cluster. Running it gives you the same Kubernetes resources that are deployed in production, but backed by local PostgreSQL, Valkey, and Elasticsearch instances and container images that you control.
 
 ## Prerequisites
 
@@ -19,7 +19,7 @@ This creates (or restarts) a cluster named `ndlalocal` with:
 
 - Traefik disabled (Kong ingress controller from Terraform takes over ingress)
 - Host ports `80` and `443` forwarded from the k3d load balancer
-- Node ports `31000-31040` exposed for internal services (PostgreSQL, Redis, etc.)
+- Node ports `31000-31040` exposed for internal services (PostgreSQL, Valkey, etc.)
 - A custom resolver (`scripts/pyshare/k3d/k3d-resolv.conf`) that keeps pod DNS resolution working when CoreDNS rewrites `local.ndla.no`
 
 Flags from `bootstrap.py` can be used to skip exposing the HTTP or HTTPS ports:
@@ -91,7 +91,7 @@ Behind the scenes this runs `k3d image import --mode direct ... -c k3d-ndlalocal
 Terraform provisions:
 
 - Kong ingress, frontend, API backends, and supporting config identical to production modules
-- Local PostgreSQL (`local_postgres.tf`) and Redis (`local_redis.tf`) services exposed on node ports (`31020`, `31021`, …)
+- Local PostgreSQL (`local_postgres.tf`) and Valkey (`local_valkey.tf`) services exposed on node ports (`31020`, `31021`, …)
 - A single-node Elasticsearch cluster (`local_elasticsearch.tf`) plus search configuration
 - Image preloading logic (`k3d_preload.tf`) that pulls component images from ECR and imports them into k3d
 

@@ -8,11 +8,11 @@ locals {
         app = "postgres"
       }
     }
-    redis = {
-      port      = local.local_redis_port
+    valkey = {
+      port      = local.local_valkey_port
       node_port = 31021
       selector = {
-        app = "redis"
+        app = "valkey"
       }
     }
     elasticsearch = {
