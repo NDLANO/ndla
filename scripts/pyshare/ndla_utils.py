@@ -87,6 +87,7 @@ def env_folders(include_local: bool = False) -> list[str]:
             envs.append(name)
     if include_local:
         envs.extend(settings.local_environments)
+        envs.extend(settings.environment_aliases.keys())
     return envs
 
 

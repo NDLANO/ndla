@@ -70,7 +70,11 @@ snapshot_tag = "SNAPSHOT"
 latest_tag = "latest"
 local_environments = ["local", "k3d-ndlalocal"]
 local_environment = "local"
+k3d_environment = "k3d-ndlalocal"
 production_environment = "prod"
+
+# User-facing shorthand aliases that expand to canonical environment names.
+environment_aliases: dict[str, str] = {"k3d": k3d_environment}
 grafana_username = get_env("NDLA_GRAFANA_USERNAME")
 grafana_password = get_env("NDLA_GRAFANA_PASSWORD")
 
@@ -106,6 +110,14 @@ ndla_backend_services = [
 ]
 
 custom_components = ["postgres", "redis", "search-engine"]
+
+
+def resolve_environment(environment: str) -> str:
+    """Expand a known environment alias (e.g. 'k3d' -> 'k3d-ndlalocal').
+
+    Unknown names are returned unchanged, so this is safe to apply to any
+    user-supplied environment argument."""
+    return environment_aliases.get(environment, environment)
 
 
 def ndla_frontend_host(env: str) -> str:
