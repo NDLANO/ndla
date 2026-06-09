@@ -33,9 +33,9 @@ class ExportCertificates(Command):
         self.cluster_name = "ndlalocal"
         env_name = f"k3d-{self.cluster_name}"
         secrets = Secrets(env_name)
-        kic = secrets.get("kic-certificate", "kong")["data"]
+        kg = secrets.get("kgateway-certificate", "kgateway-system")["data"]
         root = secrets.get("root-ca-secret", "cert-manager")["data"]
         tempdir = tempfile.mkdtemp()
-        self.write_certificate_secret("kong", tempdir, kic)
+        self.write_certificate_secret("kgateway", tempdir, kg)
         self.write_certificate_secret("root-ca", tempdir, root)
         print("Wrote certificate files to:", Path(tempdir).resolve())
