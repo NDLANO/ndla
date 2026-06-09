@@ -139,6 +139,19 @@ def _check_deploy_branch(args: argparse.Namespace) -> None:
     check_deploy_branch(args)
 
 
+def _resolve_environment_aliases(args: argparse.Namespace) -> None:
+    """Expand environment aliases (e.g. 'k3d' -> 'k3d-ndlalocal') in-place.
+
+    Applied centrally so every command (deploy, migrate, ...) accepts the
+    shorthand regardless of which argument name holds the environment."""
+    from pyshare import ndla_settings as settings
+
+    for attr in ("environment", "from_environment", "to_environment", "env"):
+        value = getattr(args, attr, None)
+        if isinstance(value, str):
+            setattr(args, attr, settings.resolve_environment(value))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         prog="ndla",
@@ -153,6 +166,7 @@ def main() -> None:
         if command_class is None:
             command_class = _load_command(args.command, available_commands)
 
+        _resolve_environment_aliases(args)
         _check_deploy_branch(args)
         c = command_class(args)
         return c.start()
