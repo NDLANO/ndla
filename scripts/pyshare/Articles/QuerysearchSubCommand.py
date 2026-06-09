@@ -5,7 +5,7 @@ from argparse import ArgumentParser, Namespace
 from datetime import datetime
 
 from itertools import groupby
-from typing import Callable, Any, cast
+from typing import Callable, Any, TypeGuard, cast
 
 from bs4 import BeautifulSoup, ResultSet, Tag
 from pathlib import Path
@@ -58,7 +58,7 @@ class QuerysearchSubCommand(Command):
     def _get_embeds(
         self, article: dict[Any, Any], embeds: list[Any], attribute: str
     ) -> dict[Any, Any] | None:
-        def not_empty(x: str | None) -> bool:
+        def not_empty(x: str | None) -> TypeGuard[str]:
             return x not in [None, ""]
 
         urls = list(filter(not_empty, [x.attrs[attribute] for x in embeds]))
@@ -137,6 +137,8 @@ class QuerysearchSubCommand(Command):
             else ArticleApiInternClient(self.env)
         )
         dump = cli.get_entire_dump("article", 100)
+        if dump is None:
+            raise RuntimeError(f"Failed to fetch {self.type} dump from {self.env}")
         with dumpfile.open("w") as df:
             info_message(f"Saving dump of {len(dump)} {self.type}'s")
             json.dump(

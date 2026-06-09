@@ -8,7 +8,7 @@ from .ndla_boto3 import AWSClient
 
 
 class TerraformOutput(object):
-    _all_cached = None
+    _all_cached: dict[Any, Any] | None = None
 
     def __init__(self, env: str):
         self.env = env

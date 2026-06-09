@@ -103,7 +103,6 @@ class MigrateDB(Command):
             fail_with_message(
                 f"Could not find credentials for owner '{owner}', of tables in schema '{schema}'."
             )
-        return None
 
     def start(self) -> None:
         components_to_migrate = list(

@@ -35,7 +35,9 @@ class RollNodes(Command):
         self.env = self.args.environment
         self.keep_version = self.args.keep_version
         self.auto = self.args.auto
-        kubernetes.config.load_kube_config(context=self.env)
+        kubernetes.config.load_kube_config(  # type: ignore[no-untyped-call]
+            context=self.env
+        )
 
         migrate_nodes = ReplaceK8sNodes(self.args)
 
@@ -47,12 +49,19 @@ class RollNodes(Command):
             response = awsclient.ec2.describe_instances()
             instances = migrate_nodes.parse_instances(response)
 
+            asg_name = None
+            desired_capacity = None
             asgs = awsclient.autoscaling.describe_auto_scaling_groups()
             for asg in asgs["AutoScalingGroups"]:
                 for tag in asg["Tags"]:
                     if tag["Key"] == "Name" and tag["Value"] == self.args.tag:
                         asg_name = asg["AutoScalingGroupName"]
                         desired_capacity = asg["DesiredCapacity"]
+
+            if asg_name is None or desired_capacity is None:
+                raise RuntimeError(
+                    f"Found no auto scaling group with tag Name={self.args.tag}"
+                )
 
             filtered_instances = list(
                 filter(

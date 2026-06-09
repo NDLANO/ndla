@@ -6,11 +6,7 @@ from . import ndla_utils
 
 
 def terraform_base_dir(env: str) -> str:
-    return (
-        os.path.join(settings.terraform_dir, env)
-        if settings.config_path is not None
-        else None
-    )
+    return os.path.join(settings.terraform_dir, env)
 
 
 def terraform_env_dir(env: str, state: str) -> str:

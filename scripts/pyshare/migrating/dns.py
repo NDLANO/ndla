@@ -13,7 +13,7 @@ class MigrateDNS(Command):
     def help() -> str:
         return "This command fetches route53_dns.aws_route53_records from old prod state, and imports them in the new state."
 
-    env = None
+    env: str | None = None
 
     old_tf_path = os.path.join(settings.config_path, "terraform/environment")
     new_tf_path = os.path.join(settings.config_path, "terraform/kubernetes/prod")

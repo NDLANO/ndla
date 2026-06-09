@@ -125,11 +125,11 @@ class ExportComponentImages(Command):
     @staticmethod
     def _component_name(item: Dict[str, Any]) -> str | None:
         metadata = item.get("metadata", {})
-        labels = metadata.get("labels", {}) or {}
+        labels: Dict[str, Any] = metadata.get("labels", {}) or {}
 
         component = labels.get("component")
         if not component:
-            annotations = metadata.get("annotations", {}) or {}
+            annotations: Dict[str, Any] = metadata.get("annotations", {}) or {}
             release = annotations.get("meta.helm.sh/release-name")
             if release:
                 component = ExportComponentImages._strip_numeric_suffix(release)
@@ -145,7 +145,7 @@ class ExportComponentImages(Command):
     def _first_container_image(containers: list[Any]) -> str | None:
         if not containers:
             return None
-        container = containers[0] or {}
+        container: Dict[str, Any] = containers[0] or {}
         return container.get("image")
 
     @staticmethod

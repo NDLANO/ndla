@@ -182,7 +182,6 @@ def _get_component_db_secrets(environment: str, component: str) -> DBSecret | No
         fail_with_message(
             f"Could not find all database secrets for '{component}' in '{environment}'."
         )
-        return None
 
 
 def _get_owners_in_schema(

@@ -54,7 +54,7 @@ class Sitemap:
         self.__article_api = ArticleApiClient(url_environment)
         self.__learningpath_api = LearningpathInternApiClient(url_environment)
         self.__dry_run = dry_run
-        self.__metadata = {"visible": "true", "customFields": {}}
+        self.__metadata: dict[str, Any] = {"visible": "true", "customFields": {}}
         if environment == "prod":
             self.__base_url = self.base.format("") + "{}"
         else:

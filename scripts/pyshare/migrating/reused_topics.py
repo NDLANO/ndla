@@ -1,7 +1,7 @@
 import argparse
 import datetime
 from argparse import Namespace
-from typing import Any, Callable, cast
+from typing import Any, Callable, TextIO, cast
 
 from typing_extensions import Self
 
@@ -12,18 +12,16 @@ from ..ndla_utils import milestone_message, error_message, info_message
 
 
 class ReusedTopicLogging:
-    logfile = None
-    enable_logging = None
-    env = None
+    logfile: TextIO | None = None
 
     def log(
         self, msg: Any, print_function: Callable[[Any], None] = info_message
     ) -> None:
         print_function(msg)
-        if self.enable_logging:
+        if self.enable_logging and self.logfile is not None:
             try:
                 self.logfile.write(msg + "\n")
-            except (IOError, AttributeError):
+            except IOError:
                 error_message("Could not write to logfile.")
 
     def __init__(self, env: str, filename: str, enable_logging: bool):
@@ -73,47 +71,46 @@ class ReusedTopicArticles(Command):
 
         for idx, topic in enumerate(topics):
             if idx != 0:  # Skip first topic since that can keep original.
-                if not self.args.dry_run:
-                    copied_article_id = self.clone_and_publish_article(int(article_id))
-                    if not copied_article_id:
-                        self.logger.log(
-                            f"Could not clone '{article_urn}' to use for '{topic.get('id')}'",
-                            error_message,
-                        )
-                        continue
-
-                    self.logger.log(
-                        f"Cloned article '{article_id}', with new id: '{copied_article_id}'",
-                        milestone_message,
-                    )
-                else:
+                if self.args.dry_run:
                     self.logger.log(
                         f"Dry run: Would clone article '{article_id}'",
                         milestone_message,
                     )
-
-                if not self.args.dry_run:
-                    taxonomy_res = self.taxonomy_client.update_node(
-                        topic.get("id"),
-                        {**topic, "contentUri": f"urn:article:{copied_article_id}"},
-                    )
-
-                    if taxonomy_res.status_code not in range(200, 300):
-                        self.logger.log(
-                            f"Could not update contentUri of '{topic.get('id')}'",
-                            error_message,
-                        )
-                        continue
-
-                    self.logger.log(
-                        f"Updated contentUri of '{topic.get('id')}' to copied article '{copied_article_id}' (Originally '{article_id}')",
-                        milestone_message,
-                    )
-                else:
                     self.logger.log(
                         f"Dry run: Would update contentUri of '{topic.get('id')}' to copied article of '{article_id}'",
                         milestone_message,
                     )
+                    continue
+
+                copied_article_id = self.clone_and_publish_article(int(article_id))
+                if not copied_article_id:
+                    self.logger.log(
+                        f"Could not clone '{article_urn}' to use for '{topic.get('id')}'",
+                        error_message,
+                    )
+                    continue
+
+                self.logger.log(
+                    f"Cloned article '{article_id}', with new id: '{copied_article_id}'",
+                    milestone_message,
+                )
+
+                taxonomy_res = self.taxonomy_client.update_node(
+                    topic.get("id"),
+                    {**topic, "contentUri": f"urn:article:{copied_article_id}"},
+                )
+
+                if taxonomy_res.status_code not in range(200, 300):
+                    self.logger.log(
+                        f"Could not update contentUri of '{topic.get('id')}'",
+                        error_message,
+                    )
+                    continue
+
+                self.logger.log(
+                    f"Updated contentUri of '{topic.get('id')}' to copied article '{copied_article_id}' (Originally '{article_id}')",
+                    milestone_message,
+                )
 
     def clone_and_publish_article(self, article_id: int) -> int | None:
         cloned_res = self.draft_client.copy_article(article_id)

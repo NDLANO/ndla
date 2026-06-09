@@ -205,7 +205,7 @@ class ParsedMessage:
             return ""
 
         ansi_color = get_correlation_id_color(correlation_id)
-        colored = colorize(correlation_id, ansi=ansi_color)
+        colored = colorize(correlation_id, ansi=ansi_color)  # type: ignore[no-untyped-call]
         return f"({colored}) "
 
 

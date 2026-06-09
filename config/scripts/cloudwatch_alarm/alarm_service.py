@@ -1,6 +1,7 @@
 from __future__ import print_function
 
 from os import environ
+from typing import Any
 import json
 import requests
 import time
@@ -13,15 +14,17 @@ slack_user = f"NDLA Alarm Bot - {ndla_environment}"
 slack_url = "https://slack.com/api/chat.postMessage"
 
 
-def to_timestamp(timestring):
+def to_timestamp(timestring: str) -> int:
     return int(time.mktime(parser.parse(timestring).timetuple()))
 
 
-def create_attachment(clr, timestamp, title, text):
+def create_attachment(
+    clr: str, timestamp: int, title: str, text: str
+) -> dict[str, Any]:
     return {"title": title, "color": clr, "ts": timestamp, "text": text}
 
 
-def send_slack(icon_emoji, attachment):
+def send_slack(icon_emoji: str, attachment: dict[str, Any]) -> None:
     """
     Receive attachment and send message to the correct Slack channel
 
@@ -41,7 +44,7 @@ def send_slack(icon_emoji, attachment):
     requests.post(slack_url, data=payload)
 
 
-def parse_event(event):
+def parse_event(event: dict[str, Any]) -> dict[str, Any] | None:
     sns_event = event["Sns"]
     event_json = json.loads(sns_event["Message"])
     new_state = event_json["NewStateValue"]
@@ -49,7 +52,7 @@ def parse_event(event):
 
     # We only care about the event if there is a change in state
     if new_state == old_state:
-        return None, None
+        return None
 
     metric = json.loads(sns_event["Message"])["AlarmName"]
     summary = f"The alarm has changed from {old_state} to {new_state}"
@@ -67,7 +70,7 @@ def parse_event(event):
     return create_attachment(color, timestamp, title, message)
 
 
-def lambda_handler(events, context):
+def lambda_handler(events: dict[str, Any], context: Any) -> dict[str, Any]:
     for event in events["Records"]:
         attachment = parse_event(event)
         if attachment:

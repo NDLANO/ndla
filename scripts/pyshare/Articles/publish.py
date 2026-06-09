@@ -14,7 +14,7 @@ class Publish(Command):
         self.draft_cli = DraftApiClient(self.env)
 
     def derive_ids(self) -> list[int] | None:
-        ids = self.args.id or []
+        ids: list[int] = self.args.id or []
         if self.args.filename:
             with open(self.args.filename, "r") as jf:
                 ids_from_file = json.load(jf)

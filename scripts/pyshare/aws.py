@@ -70,7 +70,6 @@ class Aws(Command):
             fail_with_message(
                 f"Invalid command: {self.args.subcommand}. Valid commands are: {list(Aws.available_commands.keys())}"
             )
-            return
 
         command_instance = command_class(self.args)
         command_instance.start()
