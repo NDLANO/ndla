@@ -1,8 +1,0 @@
-module.exports = [
-  {
-    "id": "1",
-    "name": "kong",
-    "type": "default",
-    "kong_admin_url": "http://api-gateway.default.svc.cluster.local:8001",
-  },
-];
