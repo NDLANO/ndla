@@ -78,14 +78,14 @@ output "kubernetes_provider_info_cluster" {
 
 }
 
-output "redis_cache_address" {
-  description = "Output of the redis_cache node address"
-  value       = aws_elasticache_cluster.backend-redis.cache_nodes[0].address
+output "valkey_cache_address" {
+  description = "Output of the valkey_cache node address"
+  value       = aws_elasticache_replication_group.backend_valkey.primary_endpoint_address
 }
 
-output "redis_cache_port" {
-  description = "Output of the redis_cache node port"
-  value       = aws_elasticache_cluster.backend-redis.cache_nodes[0].port
+output "valkey_cache_port" {
+  description = "Output of the valkey_cache node port"
+  value       = aws_elasticache_replication_group.backend_valkey.port
 }
 
 output "matomo" {
@@ -106,7 +106,7 @@ output "nodebb-data" {
     nodebb_availability_zone = local.nodebb_availability_zone
     nodebb_efs_id            = aws_efs_file_system.nodebb-uploads.id
     nodebb_access_point_id   = aws_efs_access_point.efs-access-point-nodebb.id
-    nodebb_redis_host        = aws_elasticache_cluster.nodebb-redis.cache_nodes[0].address
+    nodebb_redis_host        = aws_elasticache_replication_group.nodebb_valkey.primary_endpoint_address
   }
 }
 

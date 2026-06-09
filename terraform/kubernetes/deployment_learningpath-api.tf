@@ -12,7 +12,7 @@ module "deployment_learningpath_api" {
     "common",
     kubernetes_config_map_v1.common_java_opts.metadata[0].name,
     "learningpath-api-search",
-    "backend-redis-config",
+    "backend-valkey-config",
   ]
 
   env_from_secrets = [

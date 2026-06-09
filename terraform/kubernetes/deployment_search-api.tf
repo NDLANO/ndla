@@ -29,7 +29,7 @@ module "deployment_search_api" {
     kubernetes_config_map_v1.common_java_opts.metadata[0].name,
     "search-api-search",
     kubernetes_config_map.search_api_config.metadata[0].name,
-    "backend-redis-config",
+    "backend-valkey-config",
   ]
 }
 
