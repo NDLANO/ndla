@@ -93,7 +93,7 @@ ndla_backend_services = [
     "search-api",
 ]
 
-custom_components = ["postgres", "redis", "search-engine"]
+custom_components = ["postgres", "valkey", "search-engine"]
 
 
 def resolve_environment(environment: str) -> str:

@@ -24,16 +24,16 @@ services:
     volumes:
       - ./backup:/backup
 
-  redis:
-    image: redis:6.2
+  valkey:
+    image: valkey/valkey:9.0
     restart: unless-stopped
-    container_name: redis
+    container_name: valkey
     ports:
       - 6379:6379
     networks:
       - ndla-network
     healthcheck:
-      test: ["CMD", "redis-cli", "--raw", "incr", "ping"]
+      test: ["CMD", "valkey-cli", "--raw", "incr", "ping"]
       interval: 30s
       timeout: 30s
       retries: 3

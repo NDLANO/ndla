@@ -12,9 +12,9 @@ locals {
     image-api-s3-bucket-name               = "local.images.ndla"
     image_api_cloudfront_domain            = "images.test.ndla.no"
     image_api_cloudfront_distribution_id   = "E1NOIP2VEJEIRG"
-    api_gateway_redis_host                 = "redis"
-    redis_cache_address                    = "redis"
-    redis_cache_port                       = local.local_redis_port
+    api_gateway_redis_host                 = "valkey"
+    valkey_cache_address                   = "valkey"
+    valkey_cache_port                      = local.local_valkey_port
     nodebb-url                             = "localhost"
     aws_region                             = "eu-west-1"
     bedrock-model = {
