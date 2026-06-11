@@ -3,6 +3,7 @@
 import argparse
 import json
 import subprocess
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import Any, Optional, cast
 
 from pyshare.deploy_helpers.local import get_remote_image_name
@@ -114,6 +115,11 @@ class Deploy(Command):
     ) -> None:
         """Deploy a specific component to its environment."""
         component_info.verify_for_deployment()
+
+        if component_info.is_full_deployment() and component_info.is_k3d_env():
+            self._deploy_all_to_k3d(component_info, timeout)
+            return
+
         milestone_message(
             f"Deploying {component_info.component_name}:{component_info.tag} "
             f"to {component_info.environment}"
@@ -123,6 +129,73 @@ class Deploy(Command):
             deploy_to_local_environment(component_info)
         else:
             self._deploy_to_server(component_info, timeout)
+
+    def _k3d_deployable_components(self) -> list[str]:
+        """Return NDLA components that exist as deployments in the k3d cluster."""
+        kubectl = self._require_kubectl()
+        try:
+            deployments = kubectl.list_deployments(all_namespaces=True)
+        except subprocess.CalledProcessError as exc:
+            kubectl.fail_from_kubectl(exc)
+
+        deployment_names = {
+            deployment.get("metadata", {}).get("name") for deployment in deployments
+        }
+        return [
+            component
+            for component in get_all_local_components()
+            if component not in settings.custom_components
+            and component in deployment_names
+        ]
+
+    def _deploy_all_to_k3d(self, component_info: ComponentInfo, timeout: str) -> None:
+        """Build and deploy every NDLA component to the k3d cluster in parallel."""
+        if not environment_is_correctly_set_up():
+            error_message("Environment is not correctly set up. Cant deploy")
+            return
+
+        components = self._k3d_deployable_components()
+        if not components:
+            warning_message(
+                f"No deployable NDLA components found in '{component_info.environment}'."
+            )
+            return
+
+        requested_tag = component_info.requested_tag
+        workers = min(getattr(self.args, "jobs", None) or 4, len(components))
+        milestone_message(
+            f"Deploying {len(components)} components to "
+            f"{component_info.environment} ({workers} in parallel)."
+        )
+
+        def deploy_one(component_name: str) -> None:
+            info = ComponentInfo(
+                component_info.environment, component_name, requested_tag
+            )
+            self._deploy_to_server(info, timeout)
+
+        failures: dict[str, str] = {}
+        succeeded: list[str] = []
+        with ThreadPoolExecutor(max_workers=workers) as executor:
+            futures = {executor.submit(deploy_one, name): name for name in components}
+            for future in as_completed(futures):
+                name = futures[future]
+                try:
+                    # fail_with_message raises SystemExit, so catch BaseException.
+                    future.result()
+                    succeeded.append(name)
+                    milestone_message(f"[{name}] deploy finished.")
+                except BaseException as exc:  # noqa: BLE001
+                    failures[name] = str(exc) or exc.__class__.__name__
+                    error_message(f"[{name}] deploy failed: {failures[name]}")
+
+        milestone_message(
+            f"Deployed {len(succeeded)}/{len(components)} components to "
+            f"{component_info.environment}."
+        )
+        if failures:
+            failed_list = ", ".join(sorted(failures))
+            fail_with_message(f"Failed to deploy: {failed_list}")
 
     def _deploy_to_server(
         self,
@@ -213,6 +286,15 @@ class Deploy(Command):
         )
 
         if current_image == desired_image:
+            if component_info.is_k3d_env():
+                info_message(
+                    f"Deployment '{component_info.component_name}' already uses image "
+                    f"'{desired_image}'; restarting to pick up the rebuilt image."
+                )
+                self._restart_deployment(
+                    component_info, namespace, timeout, desired_image
+                )
+                return deploy_info
             info_message(
                 f"Deployment '{component_info.component_name}' already uses image '{desired_image}'."
             )
@@ -237,6 +319,26 @@ class Deploy(Command):
         self._wait_for_rollout(component_info, namespace, timeout)
 
         return deploy_info
+
+    def _restart_deployment(
+        self,
+        component_info: ComponentInfo,
+        namespace: str,
+        timeout: str,
+        image: str,
+    ) -> None:
+        """Restart a deployment so it picks up a rebuilt image reusing the same tag."""
+        kubectl = self._require_kubectl()
+        try:
+            kubectl.restart_deployment(
+                component_info.component_name,
+                namespace=namespace,
+            )
+        except subprocess.CalledProcessError as exc:
+            kubectl.fail_from_kubectl(exc)
+
+        self._annotate_change_cause(component_info, namespace, image)
+        self._wait_for_rollout(component_info, namespace, timeout)
 
     def _update_cronjob_image(
         self,
@@ -391,6 +493,7 @@ class Deploy(Command):
             f"        $ {parser.prog} <environment> <component> <tag> # Deploys component with specified tag to specified environment.\n"
             f"        $ {parser.prog} <environment> <component> # Deploys the latest revision from master of the component to specified environment.\n"
             f"        $ {parser.prog} <environment> # Deploys the latest revision from master of the component in current directory to specified environment.\n"
+            f"        $ {parser.prog} k3d all # Builds and deploys all NDLA components to the k3d cluster in parallel.\n"
         )
         parser.formatter_class = argparse.RawDescriptionHelpFormatter
 
@@ -410,6 +513,13 @@ class Deploy(Command):
             "--timeout",
             "-t",
             help="Timeout before rollback if atomic upgrade not finished, defaults to: 5m0s",
+        )
+        parser.add_argument(
+            "--jobs",
+            "-j",
+            type=int,
+            default=4,
+            help="Number of components to build/deploy in parallel when deploying 'all' to k3d, defaults to: 4",
         )
 
     @staticmethod

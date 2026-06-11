@@ -262,6 +262,12 @@ class Kubectl(object):
             namespace=namespace,
         )
 
+    def restart_deployment(self, name: str, namespace: Optional[str] = None) -> None:
+        self._run(
+            f"rollout restart deployment/{name}",
+            namespace=namespace,
+        )
+
     def wait_for_deployment_rollout(
         self, name: str, timeout: str, namespace: Optional[str] = None
     ) -> None:

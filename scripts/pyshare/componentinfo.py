@@ -98,6 +98,11 @@ class ComponentInfo(object):
         return True
 
     @property
+    def requested_tag(self) -> str | None:
+        """Return the tag exactly as requested, before any resolution."""
+        return self._tag
+
+    @property
     def environment(self) -> str:
         return self._environment
 
