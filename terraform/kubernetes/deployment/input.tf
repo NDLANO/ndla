@@ -141,3 +141,16 @@ variable "pdb_min_available" {
 
 variable "env_name" {}
 
+# When set, annotates the pod template so the OpenTelemetry Operator injects
+# auto-instrumentation. Use "java" for the Scala/Tapir services and "nodejs" for
+# the Node apps. null disables injection.
+variable "instrumentation_inject" {
+  type     = string
+  default  = null
+  nullable = true
+  validation {
+    condition     = var.instrumentation_inject == null || contains(["java", "nodejs"], var.instrumentation_inject)
+    error_message = "instrumentation_inject must be one of: java, nodejs."
+  }
+}
+

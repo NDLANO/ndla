@@ -1,22 +1,8 @@
-resource "kubernetes_config_map" "graphql_api_config" {
-  metadata {
-    name      = "graphql-api-config-runtime"
-    namespace = "default"
-    labels = {
-      component = local.component_names.graphql_api
-      name      = local.component_names.graphql_api
-    }
-  }
-
-  data = {
-    NODE_OPTIONS = "--max-old-space-size=1536"
-  }
-}
-
 module "deployment_graphql_api" {
-  source   = "./deployment"
-  count    = local.deployment_count
-  env_name = var.env_name
+  source                 = "./deployment"
+  count                  = local.deployment_count
+  env_name               = var.env_name
+  instrumentation_inject = "nodejs"
 
   name      = local.component_names.graphql_api
   component = local.component_names.graphql_api
@@ -32,13 +18,21 @@ module "deployment_graphql_api" {
 
   env_from_config_maps = [
     "common",
-    kubernetes_config_map.graphql_api_config.metadata[0].name,
     "graphql-api-config"
   ]
 
   env_from_secrets = [
     "common-video-secrets",
     "graphql-api-secrets",
+  ]
+
+  # Set as a direct container env (not via configmap envFrom) so the operator
+  # appends its --require flag to NODE_OPTIONS instead of overriding it.
+  env = [
+    {
+      name  = "NODE_OPTIONS"
+      value = "--max-old-space-size=1536"
+    },
   ]
 }
 

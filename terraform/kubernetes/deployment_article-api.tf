@@ -1,7 +1,8 @@
 module "deployment_article_api" {
-  source   = "./deployment"
-  count    = local.deployment_count
-  env_name = var.env_name
+  source                 = "./deployment"
+  count                  = local.deployment_count
+  env_name               = var.env_name
+  instrumentation_inject = "java"
 
   name      = local.component_names.article_api
   component = local.component_names.article_api

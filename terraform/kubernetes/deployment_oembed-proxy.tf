@@ -1,7 +1,8 @@
 module "deployment_oembed_proxy" {
-  source   = "./deployment"
-  count    = local.deployment_count
-  env_name = var.env_name
+  source                 = "./deployment"
+  count                  = local.deployment_count
+  env_name               = var.env_name
+  instrumentation_inject = "java"
 
   name      = local.component_names.oembed_proxy
   component = local.component_names.oembed_proxy

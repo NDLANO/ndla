@@ -14,9 +14,10 @@ resource "kubernetes_config_map" "taxonomy_api_runtime" {
 }
 
 module "deployment_taxonomy_api" {
-  source   = "./deployment"
-  count    = local.deployment_count
-  env_name = var.env_name
+  source                 = "./deployment"
+  count                  = local.deployment_count
+  env_name               = var.env_name
+  instrumentation_inject = "java"
 
   name      = local.component_names.taxonomy_api
   component = local.component_names.taxonomy_api

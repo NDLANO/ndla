@@ -15,9 +15,10 @@ resource "kubernetes_config_map" "search_api_config" {
 }
 
 module "deployment_search_api" {
-  source   = "./deployment"
-  count    = local.deployment_count
-  env_name = var.env_name
+  source                 = "./deployment"
+  count                  = local.deployment_count
+  env_name               = var.env_name
+  instrumentation_inject = "java"
 
   name      = local.component_names.search_api
   component = local.component_names.search_api
