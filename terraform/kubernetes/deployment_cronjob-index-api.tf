@@ -45,6 +45,9 @@ resource "kubernetes_cron_job_v1" "cronjob_index_api" {
               component = "cronjob-index-api"
               job       = each.key
             }
+            annotations = {
+              "instrumentation.opentelemetry.io/inject-java" = "true"
+            }
           }
 
           spec {

@@ -103,10 +103,14 @@ resource "kubernetes_cron_job_v1" "search_api_index" {
             labels = {
               component = local.component_names.search_api
             }
+            annotations = {
+              "instrumentation.opentelemetry.io/inject-java" = "true"
+            }
           }
 
           spec {
             restart_policy = "Never"
+
 
             container {
               name  = "search-api-index-job"
