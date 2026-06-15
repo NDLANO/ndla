@@ -22,7 +22,7 @@ resource "kubectl_manifest" "nodebb_sticky_sessions_policy" {
           hashPolicies = [
             {
               cookie = {
-                name = "session_id"
+                name = "express.sid" // Use NodeBB's own session cookie for sticky sessions
                 path = "/"
               }
               terminal = true

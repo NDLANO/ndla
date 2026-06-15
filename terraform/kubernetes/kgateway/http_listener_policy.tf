@@ -1,11 +1,11 @@
-resource "kubectl_manifest" "access_logs" {
+resource "kubectl_manifest" "http_listener_policy" {
   depends_on = [kubectl_manifest.kgateway_gateway]
 
   yaml_body = yamlencode({
     apiVersion = "gateway.kgateway.dev/v1alpha1"
     kind       = "HTTPListenerPolicy"
     metadata = {
-      name      = "access-logs"
+      name      = "http-listener-policy"
       namespace = local.kgateway_namespace
     }
     spec = {
@@ -21,6 +21,10 @@ resource "kubectl_manifest" "access_logs" {
           name  = local.internal_gateway_name
         }
       ]
+      upgradeConfig = {
+        // Envoy disables WebSockets by default. We need them enabled for e.g., NodeBB
+        enabledUpgrades = ["websocket"]
+      }
       accessLog = [
         {
           fileSink = {
