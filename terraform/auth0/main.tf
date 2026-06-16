@@ -2,7 +2,7 @@ terraform {
   required_providers {
     auth0 = {
       source  = "auth0/auth0"
-      version = "1.46.0"
+      version = "1.49.0"
     }
 
     onepassword = {
