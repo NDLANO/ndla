@@ -18,8 +18,7 @@ locals {
       backend = local.is_aws ? "s3" : "local"
       wal     = { path = "/var/tempo/wal" }
     },
-    local.is_aws ? local.tempo_aws_storage_settings : {},
-    local.is_aws ? {} : local.tempo_local_storage_settings,
+    local.is_aws ? local.tempo_aws_storage_settings : local.tempo_local_storage_settings,
   )
 
   tempo_values = {
