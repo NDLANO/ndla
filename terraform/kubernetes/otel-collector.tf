@@ -17,11 +17,19 @@ locals {
           }
         }
       }
+      receivers = {
+        jaeger     = null
+        prometheus = null
+        zipkin     = null
+      }
       service = {
         pipelines = {
           traces = {
             exporters = ["otlp"]
+            receivers = ["otlp"]
           }
+          metrics = null
+          logs    = null
         }
       }
     }
