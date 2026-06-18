@@ -15,9 +15,10 @@ resource "kubernetes_config_map" "search_api_config" {
 }
 
 module "deployment_search_api" {
-  source   = "./deployment"
-  count    = local.deployment_count
-  env_name = var.env_name
+  source                 = "./deployment"
+  count                  = local.deployment_count
+  env_name               = var.env_name
+  instrumentation_inject = "java"
 
   name      = local.component_names.search_api
   component = local.component_names.search_api
@@ -102,10 +103,14 @@ resource "kubernetes_cron_job_v1" "search_api_index" {
             labels = {
               component = local.component_names.search_api
             }
+            annotations = {
+              "instrumentation.opentelemetry.io/inject-java" = "true"
+            }
           }
 
           spec {
             restart_policy = "Never"
+
 
             container {
               name  = "search-api-index-job"
@@ -150,6 +155,11 @@ resource "kubernetes_cron_job_v1" "search_api_index" {
                 secret_ref {
                   name = "cronjob-index-search-api-secrets"
                 }
+              }
+
+              env {
+                name  = "OTEL_SERVICE_NAME"
+                value = "search-api-index-job"
               }
 
               env {

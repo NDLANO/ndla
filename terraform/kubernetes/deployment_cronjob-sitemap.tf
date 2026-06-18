@@ -46,6 +46,9 @@ resource "kubernetes_cron_job_v1" "cronjob_sitemap" {
               component   = "cronjob-sitemap"
               environment = var.env_name
             }
+            annotations = {
+              "instrumentation.opentelemetry.io/inject-java" = "true"
+            }
           }
 
           spec {
@@ -60,6 +63,11 @@ resource "kubernetes_cron_job_v1" "cronjob_sitemap" {
                 config_map_ref {
                   name = "common"
                 }
+              }
+
+              env {
+                name  = "OTEL_SERVICE_NAME"
+                value = "cronjob-sitemap"
               }
 
               env {

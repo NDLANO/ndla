@@ -20,6 +20,10 @@ locals {
   container_name  = coalesce(var.container_name, var.name)
   primary_port    = var.ports[0].container_port
 
+  template_annotations = var.instrumentation_inject == null ? {} : {
+    "instrumentation.opentelemetry.io/inject-${var.instrumentation_inject}" = "true"
+  }
+
   default_startup_probe = {
     path                  = "/health/liveness"
     port                  = local.primary_port
@@ -98,7 +102,7 @@ resource "kubernetes_deployment_v1" "this" {
     ignore_changes = [
       metadata[0].annotations["kubernetes.io/change-cause"],
       spec[0].template[0].spec[0].container[0].image,
-      spec[0].template[0].metadata[0].annotations
+      spec[0].template[0].metadata[0].annotations["kubectl.kubernetes.io/restartedAt"]
     ]
   }
 
@@ -111,7 +115,8 @@ resource "kubernetes_deployment_v1" "this" {
 
     template {
       metadata {
-        labels = local.template_labels
+        labels      = local.template_labels
+        annotations = local.template_annotations
       }
 
       spec {
@@ -153,6 +158,11 @@ resource "kubernetes_deployment_v1" "this" {
                 name = env_from.value
               }
             }
+          }
+
+          env {
+            name  = "OTEL_SERVICE_NAME"
+            value = var.name
           }
 
           dynamic "env" {

@@ -153,11 +153,20 @@ locals {
     }
   }
 
-  # Resource requirements are intentionally skipped for the local environment
-  # to avoid forcing limits when running against k3d or other lightweight setups.
+  # Resource requirements are mostly skipped for the local environment to avoid
+  # forcing limits when running against k3d or other lightweight setups.
+  local_memory_limits = {
+    "search-api"   = "3Gi"
+    "taxonomy-api" = "3Gi"
+    "article-api"  = "1Gi"
+    "draft-api"    = "1Gi"
+  }
   kubernetes_resources = {
     for name, values in local.kubernetes_resource_defaults :
-    name => var.env_name == "local" ? { limits = null, requests = null } : values
+    name => var.env_name == "local" ? {
+      limits   = try({ memory = local.local_memory_limits[name] }, null)
+      requests = null
+    } : values
   }
 
   component_names = {

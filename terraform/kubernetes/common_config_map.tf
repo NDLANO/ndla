@@ -32,6 +32,7 @@ resource "kubernetes_config_map" "common" {
     IMAGE_FILE_S3_BUCKET : local.environment.image-api-s3-bucket-name
     LEARNINGPATH_API_HOST : "learningpath-api.default.svc.cluster.local"
     MYNDLA_API_HOST : "myndla-api.default.svc.cluster.local"
+    GRAPHQL_API_HOST : "graphql-api.default.svc.cluster.local"
     NDLA_ENVIRONMENT : var.env_name
     NDLA_IS_KUBERNETES : "obviously"
     SEARCH_API_HOST : "search-api.default.svc.cluster.local"
