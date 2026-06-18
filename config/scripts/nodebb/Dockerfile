@@ -10,7 +10,7 @@ RUN mkdir -p /usr/src/app
 RUN mkdir -p /data
 WORKDIR /usr/src/app
 
-RUN apk add --no-cache wget tar vim
+RUN apk add --no-cache wget tar vim git
 
 RUN VERSION=$(cat /tmp/version.txt | tr -d " \t\n\r" ) \
     && wget https://github.com/NodeBB/NodeBB/archive/refs/tags/${VERSION}.tar.gz -O nodebb.tar.gz \
