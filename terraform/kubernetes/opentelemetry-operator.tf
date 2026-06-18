@@ -12,7 +12,7 @@ locals {
   otel_exporter_endpoint = "http://opentelemetry-collector.monitoring.svc.cluster.local:4318"
 
   opentelemetry_operator_values = {
-    # Use the cluster's existing cert-manager to issue the webhook certificates.
+    replicaCount = local.is_aws ? 2 : 1
     admissionWebhooks = {
       certManager = {
         enabled = true
@@ -61,6 +61,14 @@ resource "kubectl_manifest" "ndla-instrumentation" {
         {
           name  = "OTEL_EXPORTER_OTLP_PROTOCOL"
           value = "http/protobuf"
+        },
+        {
+          name  = "OTEL_METRICS_EXPORTER"
+          value = "none"
+        },
+        {
+          name  = "OTEL_LOGS_EXPORTER"
+          value = "none"
         },
       ]
       java = {
