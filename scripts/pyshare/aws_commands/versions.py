@@ -257,8 +257,10 @@ def _get_latest_repo_versions(repositories: set[str]) -> dict[str, str]:
                 return None
 
             images.sort(
-                key=lambda image: image.get("imagePushedAt")
-                or datetime.datetime.min.replace(tzinfo=datetime.timezone.utc),
+                key=lambda image: (
+                    image.get("imagePushedAt")
+                    or datetime.datetime.min.replace(tzinfo=datetime.timezone.utc)
+                ),
                 reverse=True,
             )
 
