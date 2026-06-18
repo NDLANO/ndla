@@ -87,6 +87,10 @@ resource "kubectl_manifest" "ndla-instrumentation" {
             name  = "OTEL_INSTRUMENTATION_NETTY_4_1_ENABLED"
             value = "false"
           },
+          {
+            name  = "OTEL_JAVAAGENT_LOGGING"
+            value = "application"
+          },
         ]
       }
       nodejs = {
