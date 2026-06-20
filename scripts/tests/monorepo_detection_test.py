@@ -1,0 +1,128 @@
+from pathlib import Path
+
+import pytest
+
+from pyshare import ndla_settings as settings
+from pyshare.componentinfo import ComponentInfo
+
+
+def _make_monorepo(
+    root: Path,
+    *,
+    backend_components: tuple[str, ...] = (),
+    frontend_components: tuple[str, ...] = (),
+) -> None:
+    (root / "backend").mkdir(parents=True, exist_ok=True)
+    (root / "frontend").mkdir(parents=True, exist_ok=True)
+    for component in backend_components:
+        (root / "backend" / component).mkdir(parents=True, exist_ok=True)
+    for component in frontend_components:
+        component_dir = root / "frontend" / component
+        component_dir.mkdir(parents=True, exist_ok=True)
+        # build_command requires a build.sh for frontend components.
+        (component_dir / "build.sh").touch()
+
+
+@pytest.fixture
+def ndla_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    monkeypatch.setattr(settings, "ndla_home_path", str(tmp_path))
+    monkeypatch.delenv("NDLA_MONOREPO", raising=False)
+    return tmp_path
+
+
+def test_backend_component_resolves_to_monorepo_backend(ndla_home: Path) -> None:
+    root = ndla_home / "ndla"
+    _make_monorepo(root, backend_components=("article-api",))
+
+    component = ComponentInfo("test", "article-api", None)
+
+    assert component.build_directory == str(root / "backend")
+    assert component.build_command(["1.2.3"]) == [
+        str(root / "backend" / "build.sh"),
+        "article-api",
+        "1.2.3",
+    ]
+
+
+def test_frontend_component_resolves_to_monorepo_frontend(ndla_home: Path) -> None:
+    root = ndla_home / "ndla"
+    _make_monorepo(root, frontend_components=("ndla-frontend",))
+
+    component = ComponentInfo("test", "ndla-frontend", None)
+
+    assert component.build_directory == str(root / "frontend" / "ndla-frontend")
+    assert component.build_command(["1.2.3"]) == [
+        str(root / "frontend" / "ndla-frontend" / "build.sh"),
+        "1.2.3",
+    ]
+
+
+def test_no_monorepo_falls_back_to_per_repo_layout(ndla_home: Path) -> None:
+    legacy_repo = ndla_home / "ndla-frontend"
+    legacy_repo.mkdir()
+    (legacy_repo / "build.sh").touch()
+
+    component = ComponentInfo("test", "ndla-frontend", None)
+
+    assert component._monorepo_root is None
+    assert component.build_directory == str(legacy_repo)
+
+
+def test_legacy_backend_monorepo_layout_still_works(ndla_home: Path) -> None:
+    # The backend repo used to be checked out on its own as `backend`.
+    (ndla_home / "backend" / "article-api").mkdir(parents=True)
+
+    component = ComponentInfo("test", "article-api", None)
+
+    assert component._monorepo_root is None
+    assert component.build_directory == str(ndla_home / "backend")
+    assert component.build_command(["1.2.3"]) == [
+        str(ndla_home / "backend" / "build.sh"),
+        "article-api",
+        "1.2.3",
+    ]
+
+
+def test_directory_without_backend_and_frontend_is_not_a_monorepo(
+    ndla_home: Path,
+) -> None:
+    (ndla_home / "ndla" / "backend" / "article-api").mkdir(parents=True)
+
+    component = ComponentInfo("test", "article-api", None)
+
+    assert component._monorepo_root is None
+
+
+def test_env_override_with_absolute_path(
+    ndla_home: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = ndla_home / "elsewhere" / "checkout"
+    _make_monorepo(root, backend_components=("article-api",))
+    monkeypatch.setenv("NDLA_MONOREPO", str(root))
+
+    component = ComponentInfo("test", "article-api", None)
+
+    assert component.build_directory == str(root / "backend")
+
+
+def test_env_override_with_relative_name(
+    ndla_home: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = ndla_home / "custom-checkout"
+    _make_monorepo(root, backend_components=("article-api",))
+    monkeypatch.setenv("NDLA_MONOREPO", "custom-checkout")
+
+    component = ComponentInfo("test", "article-api", None)
+
+    assert component.build_directory == str(root / "backend")
+
+
+def test_env_override_pointing_at_non_monorepo_is_ignored(
+    ndla_home: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (ndla_home / "bogus").mkdir()
+    monkeypatch.setenv("NDLA_MONOREPO", str(ndla_home / "bogus"))
+
+    component = ComponentInfo("test", "article-api", None)
+
+    assert component._monorepo_root is None

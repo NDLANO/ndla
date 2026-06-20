@@ -120,7 +120,7 @@ def _buildx_env(repo_url: str, tags: list[str], platforms: list[str]) -> dict[st
 
 
 def _verify_clean_git_repo(component_dir: str) -> None:
-    repo = git.Repo(component_dir)
+    repo = git.Repo(component_dir, search_parent_directories=True)
     diff = repo.index.diff(None) + repo.index.diff("HEAD")
     if len(diff) > 0:
         raise RuntimeError(
@@ -315,7 +315,7 @@ def _write_github_step_summary(result: ReleaseSummary) -> ReleaseSummary:
 
 def __get_release_info(component_dir: str) -> Tuple[str, str]:
     """Gets release commit, and the branch we're releasing from. Also handles branch name if on ci."""
-    repo = git.Repo(component_dir)
+    repo = git.Repo(component_dir, search_parent_directories=True)
     full_release_hash = repo.head.commit.hexsha
     release_name = repo.git.rev_parse(full_release_hash, short=7)
     try:
