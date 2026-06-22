@@ -173,6 +173,37 @@ resource "aws_wafv2_web_acl_rule" "api_known_bad_inputs" {
   }
 }
 
+resource "aws_cloudfront_cache_policy" "api" {
+  count = local.create_dns_records ? 1 : 0
+
+  name    = "${var.env_name}-api-cache"
+  comment = "Cache policy for the NDLA backend API."
+
+  min_ttl     = 0
+  default_ttl = 300      // 5 minutes
+  max_ttl     = 31536000 // 1 year
+
+  parameters_in_cache_key_and_forwarded_to_origin {
+    enable_accept_encoding_brotli = true
+    enable_accept_encoding_gzip   = true
+
+    headers_config {
+      header_behavior = "whitelist"
+      headers {
+        items = ["Authorization", "FeideAuthorization", "Ndla-Bypass-Cache", "VersionHash"]
+      }
+    }
+
+    cookies_config {
+      cookie_behavior = "none"
+    }
+
+    query_strings_config {
+      query_string_behavior = "all"
+    }
+  }
+}
+
 resource "aws_cloudfront_origin_request_policy" "api" {
   count = local.create_dns_records ? 1 : 0
 
@@ -222,8 +253,7 @@ resource "aws_cloudfront_distribution" "api" {
     cached_methods   = ["GET", "HEAD"]
     target_origin_id = local.api_origin_id
 
-    // Managed-CachingDisabled — no caching of API responses.
-    cache_policy_id          = "4135ea2d-6df8-44a3-9df3-4b5a84be39ad"
+    cache_policy_id          = aws_cloudfront_cache_policy.api[0].id
     origin_request_policy_id = aws_cloudfront_origin_request_policy.api[0].id
     viewer_protocol_policy   = "redirect-to-https"
     compress                 = true

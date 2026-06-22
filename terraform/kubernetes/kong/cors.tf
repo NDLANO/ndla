@@ -30,5 +30,6 @@ config:
     - Authorization
     - FeideAuthorization
     - VersionHash
+    - Ndla-Bypass-Cache
 YAML
 }
