@@ -15,9 +15,9 @@ The helper commands live in `scripts/pyshare/k3d/k3d.py` and are exposed through
 uv run ndla k3d bootstrap
 ```
 
-This creates (or restarts) a cluster named `ndlalocal` with:
+This creates (or restarts) a K3s cluster named `ndlalocal` with:
 
-- Traefik disabled (Kong ingress controller from Terraform takes over ingress)
+- Traefik disabled (the Gateway is managed with Terraform)
 - Host ports `80` and `443` forwarded from the k3d load balancer
 - Node ports `31000-31040` exposed for internal services (PostgreSQL, Valkey, etc.)
 - A custom resolver (`scripts/pyshare/k3d/k3d-resolv.conf`) that keeps pod DNS resolution working when CoreDNS rewrites `local.ndla.no`
@@ -39,7 +39,7 @@ To tear everything down later, run `k3d cluster delete ndlalocal`.
 
 ## Configure `local.ndla.no`
 
-The Terraform module configures CoreDNS to rewrite `local.ndla.no` and `api.local.ndla.no` to the Kong ingress. Add matching host entries so that requests from your machine go to the local load balancer:
+The Terraform module configures CoreDNS to rewrite `local.ndla.no` and `api.local.ndla.no` to the cluster Gateway. Add matching host entries so that requests from your machine go to the local load balancer:
 
 ```
 127.0.0.1 local.ndla.no
@@ -56,7 +56,7 @@ The local cluster issues self-signed TLS certificates. Run the export helper aft
 uv run ndla k3d certificate-export
 ```
 
-This pulls the `kong/kic-certificate` and `cert-manager/root-ca-secret` secrets, writes them to a temporary directory, and prints the path (for example `/var/folders/.../tmpabcd`). Import the `root-ca-*.crt` file into your operating system or browser trust store:
+This pulls the `cert-manager/root-ca-secret` secret, the root certificate in a temporary directory, and prints the path (for example `/var/folders/.../tmpabcd/ca.crt`). Import the `ca.crt` file into your operating system or browser trust store:
 
 - **macOS**: open Keychain Access → System → File → Import Items…, then mark the certificate as “Always Trust”.
 - **Linux** (with `p11-kit`/`trust`): `sudo trust anchor /path/to/root-ca-tls.crt`.
@@ -90,7 +90,7 @@ Behind the scenes this runs `k3d image import --mode direct ... -c k3d-ndlalocal
 
 Terraform provisions:
 
-- Kong ingress, frontend, API backends, and supporting config identical to production modules
+- Gateway, frontend, API backends, and supporting config identical to production modules
 - Local PostgreSQL (`local_postgres.tf`) and Valkey (`local_valkey.tf`) services exposed on node ports (`31020`, `31021`, …)
 - A single-node Elasticsearch cluster (`local_elasticsearch.tf`) plus search configuration
 - Image preloading logic (`k3d_preload.tf`) that pulls component images from ECR and imports them into k3d
@@ -106,10 +106,10 @@ If `terraform apply` fails while building or importing images, confirm that `$ND
 
 ## Helper command summary
 
-| Command                          | Location                                                 | Purpose                                                                                                                    |
-| -------------------------------- | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `ndla k3d bootstrap`             | `scripts/pyshare/k3d/subcommands/bootstrap.py`           | Creates or restarts the `ndlalocal` k3d cluster with required port mappings and resolver configuration.                    |
-| `ndla k3d certificate-export`    | `scripts/pyshare/k3d/subcommands/export_certificates.py` | Fetches Kong and root CA certificates from the cluster and writes them to disk so they can be trusted by your browsers/OS. |
-| `ndla k3d load-image <image...>` | `scripts/pyshare/k3d/subcommands/load_image.py`          | Imports one or more Docker images into the cluster (`k3d image import`) for rapid iteration.                               |
+| Command                          | Location                                                 | Purpose                                                                                                          |
+| -------------------------------- | -------------------------------------------------------- |------------------------------------------------------------------------------------------------------------------|
+| `ndla k3d bootstrap`             | `scripts/pyshare/k3d/subcommands/bootstrap.py`           | Creates or restarts the `ndlalocal` k3d cluster with required port mappings and resolver configuration.          |
+| `ndla k3d certificate-export`    | `scripts/pyshare/k3d/subcommands/export_certificates.py` | Fetches the root CA certificate from the cluster and writes it to disk so it can be trusted by your browsers/OS. |
+| `ndla k3d load-image <image...>` | `scripts/pyshare/k3d/subcommands/load_image.py`          | Imports one or more Docker images into the cluster (`k3d image import`) for rapid iteration.                     |
 
 All helpers assume the cluster is called `ndlalocal` and therefore use the Kubernetes context `k3d-ndlalocal`.

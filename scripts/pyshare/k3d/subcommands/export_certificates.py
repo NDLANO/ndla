@@ -1,7 +1,6 @@
 import argparse
 import os
 from pathlib import Path
-from typing import Any
 import tempfile
 
 from ...command import Command
@@ -21,21 +20,22 @@ class ExportCertificates(Command):
     def help() -> str:
         return "Export self signed certificates from k3d cluster, so they can be trusted by the host machine."
 
-    def write_certificate_secret(
-        self, name: str, output_dir: str, secret_data: dict[Any, Any]
-    ) -> None:
-        for key, value in secret_data.items():
-            file_path = os.path.join(output_dir, f"{name}-{key}")
-            with open(file_path, "w+") as cert_file:
-                cert_file.write(value)
-
     def start(self) -> None:
         self.cluster_name = "ndlalocal"
         env_name = f"k3d-{self.cluster_name}"
         secrets = Secrets(env_name)
-        kg = secrets.get("kgateway-certificate", "kgateway-system")["data"]
-        root = secrets.get("root-ca-secret", "cert-manager")["data"]
+
+        root_ca_secret_data = secrets.get("root-ca-secret", "cert-manager").get("data")
+        if root_ca_secret_data is None:
+            raise ValueError("Missing 'data' in 'root-ca-secret'")
+
+        root_ca = root_ca_secret_data.get("ca.crt")
+        if root_ca is None:
+            raise ValueError("Missing 'ca.crt' in 'root-ca-secret' data")
+
         tempdir = tempfile.mkdtemp()
-        self.write_certificate_secret("kgateway", tempdir, kg)
-        self.write_certificate_secret("root-ca", tempdir, root)
-        print("Wrote certificate files to:", Path(tempdir).resolve())
+        root_ca_path = os.path.join(tempdir, "ca.crt")
+        with open(root_ca_path, "w+") as f:
+            f.write(root_ca)
+
+        print("Wrote root certificate to:", Path(root_ca_path).resolve())
