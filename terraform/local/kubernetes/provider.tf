@@ -4,18 +4,18 @@ locals {
 
 provider "helm" {
   kubernetes = {
-    config_path    = "~/.kube/config"
+    config_path    = "${path.module}/.kubeconfig"
     config_context = local.kubecontext
   }
 }
 
 provider "kubernetes" {
-  config_path    = "~/.kube/config"
+  config_path    = "${path.module}/.kubeconfig"
   config_context = local.kubecontext
 }
 
 provider "kubectl" {
-  config_path    = "~/.kube/config"
+  config_path    = "${path.module}/.kubeconfig"
   config_context = local.kubecontext
 }
 
