@@ -65,15 +65,6 @@ def get_repoless_components() -> list[RepolessComponent]:
     ]
 
 
-_MONOREPO_DIR_NAMES = ("ndla", "code")
-
-
-def _looks_like_monorepo(path: str) -> bool:
-    return os.path.isdir(os.path.join(path, "backend")) and os.path.isdir(
-        os.path.join(path, "frontend")
-    )
-
-
 class ComponentInfo(object):
     def __init__(self, environment: str, component: str, tag: str | None):
         self._environment = environment
@@ -191,40 +182,25 @@ class ComponentInfo(object):
         return self._component.replace("ndla/", "")
 
     @property
-    def _monorepo_root(self) -> str | None:
-        override = os.environ.get("NDLA_MONOREPO")
-        if override:
-            candidate = (
-                override
-                if os.path.isabs(override)
-                else os.path.join(settings.ndla_home_path, override)
-            )
-            return candidate if _looks_like_monorepo(candidate) else None
-
-        for name in _MONOREPO_DIR_NAMES:
-            candidate = os.path.join(settings.ndla_home_path, name)
-            if _looks_like_monorepo(candidate):
-                return candidate
-        return None
-
-    @property
     def is_backend_monorepo(self) -> bool:
-        return os.path.exists(
+        return os.path.isdir(
             os.path.join(self.backend_monorepo_path, self._component_directory)
         )
 
     @property
     def backend_monorepo_path(self) -> str:
-        if self._monorepo_root:
-            return os.path.join(self._monorepo_root, "backend")
+        if settings.monorepo_root:
+            return os.path.join(settings.monorepo_root, "backend")
         return os.path.join(settings.ndla_home_path, "backend")
 
     @property
     def frontend_monorepo_component_path(self) -> str | None:
         """Path to a frontend component inside the monorepo, if it exists there."""
-        if not self._monorepo_root:
+        if not settings.monorepo_root:
             return None
-        path = os.path.join(self._monorepo_root, "frontend", self._component_directory)
+        path = os.path.join(
+            settings.monorepo_root, "frontend", self._component_directory
+        )
         return path if os.path.isdir(path) else None
 
     @property

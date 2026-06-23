@@ -96,6 +96,39 @@ ndla_backend_services = [
 custom_components = ["postgres", "valkey", "search-engine"]
 
 
+_MONOREPO_DIR_NAMES = ("ndla", "code")
+
+
+def _looks_like_monorepo(path: str) -> bool:
+    return os.path.isdir(os.path.join(path, "backend")) and os.path.isdir(
+        os.path.join(path, "frontend")
+    )
+
+
+def _resolve_monorepo_root() -> str | None:
+    override = os.environ.get("NDLA_MONOREPO")
+    if override:
+        candidate = (
+            override
+            if os.path.isabs(override)
+            else os.path.join(ndla_home_path, override)
+        )
+        if not _looks_like_monorepo(candidate):
+            raise EnvironmentError(
+                "You have set `NDLA_MONOREPO` to a none monorepo path. Have you checked out the `NDLANO/ndla` repository at that path?"
+            )
+        return candidate
+
+    for name in _MONOREPO_DIR_NAMES:
+        candidate = os.path.join(ndla_home_path, name)
+        if _looks_like_monorepo(candidate):
+            return candidate
+    return None
+
+
+monorepo_root: str | None = _resolve_monorepo_root()
+
+
 def resolve_environment(environment: str) -> str:
     """Expand a known environment alias (e.g. 'k3d' -> 'k3d-ndlalocal').
 
