@@ -2,7 +2,6 @@ import argparse
 import json
 import os
 import subprocess
-import sys
 import shutil
 from typing import Any, cast
 
@@ -12,7 +11,7 @@ from ...ndla_utils import (
     fail_with_message,
     milestone_message,
 )
-from ...ndla_settings import ndla_deploy_path
+from ...ndla_settings import ndla_deploy_path, terraform_dir
 
 
 class Bootstrap(Command):
@@ -34,7 +33,7 @@ class Bootstrap(Command):
     def help() -> str:
         return "Initialize and bootstrap a k3d cluster that can be used for production-like local development"
 
-    def check_if_k3d_installed(self) -> None:
+    def fail_if_k3d_not_installed(self) -> None:
         if shutil.which("k3d") is None:
             fail_with_message(
                 "k3d is not installed. Please install k3d before bootstrapping a k3d cluster. Visit https://k3d.io/#installation for installation instructions."
@@ -49,7 +48,7 @@ class Bootstrap(Command):
 
         return cast(list[dict[Any, Any]], cluster_json_str)
 
-    def check_if_cluster_exists(self) -> None:
+    def check_if_cluster_exists(self) -> bool:
         clusters = self.list_clusters()
         for cluster in clusters:
             if cluster["name"] == self.cluster_name:
@@ -62,7 +61,8 @@ class Bootstrap(Command):
                     subprocess.run(
                         ["k3d", "cluster", "start", self.cluster_name], check=True
                     )
-                sys.exit(0)
+                return True
+        return False
 
     def bootstrap_k3d_cluster(self) -> None:
         port_range = "31000-31040"
@@ -100,9 +100,20 @@ class Bootstrap(Command):
         subprocess.run(cmd, check=True)
         milestone_message(f"k3d cluster '{self.cluster_name}' created successfully.")
 
+    def write_kubeconfig(self) -> None:
+        kubeconfig_path = os.path.join(terraform_dir, "local/kubernetes/.kubeconfig")
+        info_message(f"Writing kubeconfig to '{kubeconfig_path}'...")
+        kubeconfig = subprocess.check_output(
+            ["k3d", "kubeconfig", "get", self.cluster_name], text=True
+        )
+        with open(kubeconfig_path, "w") as f:
+            f.write(kubeconfig)
+        milestone_message(f"Kubeconfig written to '{kubeconfig_path}'.")
+
     def start(self) -> None:
         self.cluster_name = "ndlalocal"
-        self.check_if_k3d_installed()
-        self.check_if_cluster_exists()
-        info_message("Bootstrapping k3d cluster...")
-        self.bootstrap_k3d_cluster()
+        self.fail_if_k3d_not_installed()
+        if not self.check_if_cluster_exists():
+            info_message("Bootstrapping k3d cluster...")
+            self.bootstrap_k3d_cluster()
+        self.write_kubeconfig()

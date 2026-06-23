@@ -20,6 +20,8 @@
 /terraform/staging/main/kubeconfig_staging-eks-cluster
 /terraform/prod/main/kubeconfig_prod-eks-cluster
 
+/terraform/local/kubernetes/.kubeconfig
+
 /config/scripts/index_searchapi/*
 /config/scripts/cloudwatch_rds_alarm/*
 /config/scripts/*.zip

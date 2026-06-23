@@ -52,6 +52,23 @@ locals {
           interval = "15s"
         }
       ]
+    },
+    {
+      name = "ndla-kgateway-service-monitor"
+      selector = {
+        matchLabels = {
+          kgateway = "kube-gateway"
+        }
+      }
+      namespaceSelector = {
+        matchNames = ["kgateway-system"]
+      }
+      endpoints = [
+        {
+          port     = "http-monitoring"
+          interval = "15s"
+        }
+      ]
     }
   ]
 
