@@ -27,6 +27,7 @@ locals {
   onepassword_vault_id = data.onepassword_vault.ndla-vault.uuid
 }
 
+data "github_repository" "ndla" { full_name = "NDLANO/ndla" }
 data "github_repository" "api-documentation" { full_name = "NDLANO/api-documentation" }
 data "github_repository" "editorial-frontend" { full_name = "NDLANO/editorial-frontend" }
 data "github_repository" "frontend-packages" { full_name = "NDLANO/frontend-packages" }
@@ -46,6 +47,7 @@ data "github_repositories" "statisk" {
 
 locals {
   knowit_repository_ids = [
+    data.github_repository.ndla.repo_id,
     data.github_repository.api-documentation.repo_id,
     data.github_repository.editorial-frontend.repo_id,
     data.github_repository.frontend-packages.repo_id,
@@ -59,10 +61,12 @@ locals {
     data.github_repository.nodebb-oauth-plugin.repo_id
   ]
   frontend_repository_ids = [
+    data.github_repository.ndla.repo_id,
     data.github_repository.ndla-frontend.repo_id,
     data.github_repository.editorial-frontend.repo_id
   ]
   frontend_extended_repository_ids = [
+    data.github_repository.ndla.repo_id,
     data.github_repository.ndla-frontend.repo_id,
     data.github_repository.editorial-frontend.repo_id,
     data.github_repository.frontend-packages.repo_id

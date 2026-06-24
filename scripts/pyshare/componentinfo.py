@@ -178,28 +178,45 @@ class ComponentInfo(object):
         return local_docker_config_file.decrypted_path
 
     @property
+    def _component_directory(self) -> str:
+        return self._component.replace("ndla/", "")
+
+    @property
     def is_backend_monorepo(self) -> bool:
-        component_directory = self._component.replace("ndla/", "")
-        return os.path.exists(
-            os.path.join(self.backend_monorepo_path, component_directory)
+        return os.path.isdir(
+            os.path.join(self.backend_monorepo_path, self._component_directory)
         )
 
     @property
     def backend_monorepo_path(self) -> str:
-        monorepo_path = os.path.join(settings.ndla_home_path, "backend")
-        return os.path.join(monorepo_path)
+        if settings.monorepo_root:
+            return os.path.join(settings.monorepo_root, "backend")
+        return os.path.join(settings.ndla_home_path, "backend")
+
+    @property
+    def frontend_monorepo_component_path(self) -> str | None:
+        """Path to a frontend component inside the monorepo, if it exists there."""
+        if not settings.monorepo_root:
+            return None
+        path = os.path.join(
+            settings.monorepo_root, "frontend", self._component_directory
+        )
+        return path if os.path.isdir(path) else None
 
     @property
     def build_directory(self) -> str:
         if self.is_backend_monorepo:
             return self.backend_monorepo_path
 
+        frontend_path = self.frontend_monorepo_component_path
+        if frontend_path:
+            return frontend_path
+
         if self.repoless_component:
             return settings.ndla_deploy_path
 
-        component_directory = self._component.replace("ndla/", "")
         regular_component_path = os.path.join(
-            settings.ndla_home_path, component_directory
+            settings.ndla_home_path, self._component_directory
         )
         return regular_component_path
 
@@ -210,7 +227,7 @@ class ComponentInfo(object):
         if self.is_backend_monorepo:
             cmd = [
                 os.path.join(self.backend_monorepo_path, "build.sh"),
-                self.component_name.replace("ndla/", ""),
+                self._component_directory,
             ]
             return cmd + args
 
