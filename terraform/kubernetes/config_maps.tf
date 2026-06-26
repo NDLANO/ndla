@@ -126,14 +126,16 @@ resource "kubernetes_config_map" "ndla-frontend-config-map" {
 
   data = merge(
     {
-      NDLA_RESTRICTED_REGION_CIDRS = local.restricted_region_to_cidr_list_json
-      ARENA_DOMAIN                 = local.environment.nodebb-url
-      AUTOLOGIN_COOKIE_ENABLED     = "false"
-      RUN_WITH_OLD_TAXONOMY_API    = "false"
+      NDLA_RESTRICTED_REGION_CIDRS   = local.restricted_region_to_cidr_list_json
+      ARENA_DOMAIN                   = local.environment.nodebb-url
+      AUTOLOGIN_COOKIE_ENABLED       = "false"
+      RUN_WITH_OLD_TAXONOMY_API      = "false"
+      DISPLAY_STATIC_OTHER_RESOURCES = "false"
     },
     lookup({
       test = {
-        AUTOLOGIN_COOKIE_ENABLED = "true"
+        AUTOLOGIN_COOKIE_ENABLED       = "true"
+        DISPLAY_STATIC_OTHER_RESOURCES = "true"
       }
       local = {
         AUTOLOGIN_COOKIE_ENABLED = "true"
