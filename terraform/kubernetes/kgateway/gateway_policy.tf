@@ -23,9 +23,8 @@ resource "kubectl_manifest" "gateway_policy" {
         }
       }
       cors = {
-        allowOrigins     = ["*"]
-        allowMethods     = ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD"]
-        allowCredentials = true
+        allowOrigins = ["*"]
+        allowMethods = ["*"]
         allowHeaders = [
           "DNT",
           "X-CustomHeader",
