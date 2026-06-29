@@ -94,6 +94,6 @@ resource "kubernetes_cron_job_v1" "inactive_users_cronjob" {
         }
       }
     }
-    suspend = true
+    suspend = false
   }
 }
