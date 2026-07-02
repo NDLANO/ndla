@@ -1,6 +1,6 @@
 module "fluent_bit_pod_identity" {
   source  = "terraform-aws-modules/eks-pod-identity/aws"
-  version = "2.7.0"
+  version = "2.8.1"
 
   name                 = "fluent-bit"
   attach_custom_policy = true

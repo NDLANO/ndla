@@ -102,7 +102,7 @@ resource "aws_route53_record" "auth0_login_domain" {
 
 module "cert_manager_pod_identity" {
   source  = "terraform-aws-modules/eks-pod-identity/aws"
-  version = "2.7.0"
+  version = "2.8.1"
 
   name                          = "cert-manager"
   attach_cert_manager_policy    = true

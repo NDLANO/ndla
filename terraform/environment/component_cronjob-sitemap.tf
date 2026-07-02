@@ -48,7 +48,7 @@ data "aws_iam_policy_document" "sitemaps" {
 
 module "cronjob_sitemap_pod_identity" {
   source  = "terraform-aws-modules/eks-pod-identity/aws"
-  version = "2.7.0"
+  version = "2.8.1"
 
   name                 = "cronjob-sitemap"
   attach_custom_policy = true

@@ -9,8 +9,12 @@ data "aws_eks_cluster_auth" "cluster_new" {
 }
 
 locals {
-  aws_region          = var.aws_region
-  cluster_name        = "${var.env_name}-eks-cluster-new"
+  aws_region   = var.aws_region
+  cluster_name = "${var.env_name}-eks-cluster-new"
+  // NOTE: When updating K8s, you should check compatibility with:
+  // Karpenter: https://karpenter.sh/docs/upgrading/compatibility/
+  // ECK: https://www.elastic.co/support/matrix#matrix_kubernetes
+  // As well as the installed EKS addons.
   kubernetes_version  = "1.35"
   karpenter_namespace = "karpenter"
 

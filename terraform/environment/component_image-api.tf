@@ -59,7 +59,7 @@ resource "aws_route53_record" "images_ndla_no_A" {
 
 module "image_api_pod_identity" {
   source  = "terraform-aws-modules/eks-pod-identity/aws"
-  version = "2.7.0"
+  version = "2.8.1"
 
   name                 = "image-api"
   attach_custom_policy = true

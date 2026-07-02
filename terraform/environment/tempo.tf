@@ -49,7 +49,7 @@ output "tempo-s3-bucket-region" {
 
 module "tempo_pod_identity" {
   source  = "terraform-aws-modules/eks-pod-identity/aws"
-  version = "2.7.0"
+  version = "2.8.1"
 
   name                 = "tempo"
   attach_custom_policy = true
