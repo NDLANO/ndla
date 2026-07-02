@@ -111,7 +111,7 @@ module "vpc_endpoints" {
 
 module "eks_cluster" {
   source  = "terraform-aws-modules/eks/aws"
-  version = "21.12.0"
+  version = "21.24.0"
 
   kubernetes_version = local.kubernetes_version
 
@@ -185,9 +185,11 @@ data "aws_iam_policy_document" "karpenter_controller_assume_role_policy" {
 
 module "karpenter" {
   source  = "terraform-aws-modules/eks/aws//modules/karpenter"
-  version = "21.12.0"
+  version = "21.24.0"
 
   cluster_name = module.eks_cluster.cluster_name
+
+  enable_inline_policy = true // Avoids hitting policy size limit
 
   // Fargate does not support Pod Identity, so we need to use IRSA. This policy allows this.
   iam_role_source_assume_policy_documents = [
