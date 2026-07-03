@@ -26,7 +26,7 @@ output "audio-api-s3-bucket-name" {
 
 module "audio_api_pod_identity" {
   source  = "terraform-aws-modules/eks-pod-identity/aws"
-  version = "2.7.0"
+  version = "2.8.1"
 
   name                 = "audio-api"
   attach_custom_policy = true

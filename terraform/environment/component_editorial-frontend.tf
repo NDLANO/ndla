@@ -33,7 +33,7 @@ output "bedrock-model" {
 
 module "editorial_frontend_pod_identity" {
   source  = "terraform-aws-modules/eks-pod-identity/aws"
-  version = "2.7.0"
+  version = "2.8.1"
 
   name                 = "editorial-frontend"
   attach_custom_policy = true
@@ -66,27 +66,5 @@ module "editorial_frontend_pod_identity" {
       namespace       = "default"
       service_account = "editorial-frontend"
     }
-  }
-}
-
-// TODO: Remove the IAM user after ED has migrated to use default credential provider chain (which uses Pod Identity)
-resource "aws_iam_user" "bedrock-user" {
-  name = "bedrock-${var.env_name}"
-}
-
-resource "aws_iam_user_policy_attachment" "bedrock-attach" {
-  user       = aws_iam_user.bedrock-user.name
-  policy_arn = module.editorial_frontend_pod_identity.iam_policy_arn
-}
-
-resource "aws_iam_access_key" "bedrock-credentials" {
-  user = aws_iam_user.bedrock-user.name
-}
-
-output "bedrock-user" {
-  value = {
-    name              = aws_iam_user.bedrock-user.name
-    access_key_id     = aws_iam_access_key.bedrock-credentials.id
-    access_key_secret = aws_iam_access_key.bedrock-credentials.secret
   }
 }
