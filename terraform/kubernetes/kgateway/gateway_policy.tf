@@ -23,9 +23,8 @@ resource "kubectl_manifest" "gateway_policy" {
         }
       }
       cors = {
-        allowOrigins     = ["*"]
-        allowMethods     = ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD"]
-        allowCredentials = true
+        allowOrigins = ["*"]
+        allowMethods = ["*"]
         allowHeaders = [
           "DNT",
           "X-CustomHeader",
@@ -38,6 +37,7 @@ resource "kubectl_manifest" "gateway_policy" {
           "Authorization",
           "FeideAuthorization",
           "VersionHash",
+          "Ndla-Bypass-Cache",
         ]
         exposeHeaders = ["*"]
       }
@@ -71,6 +71,20 @@ resource "kubectl_manifest" "gateway_policy" {
             // buffer limit (default 1MiB) for large payloads.
             parseAs = "None"
           }
+        }
+        response = {
+          set = [
+            {
+              name  = "Cache-Control"
+              value = <<-EOT
+              {%- if request_header("Ndla-Bypass-Cache") != "" -%}
+                no-cache, no-store, must-revalidate
+              {%- else -%}
+                {{ header("Cache-Control") }}
+              {%- endif -%}
+              EOT
+            }
+          ]
         }
       }
     }
