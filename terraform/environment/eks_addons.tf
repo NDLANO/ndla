@@ -2,7 +2,7 @@ resource "aws_eks_addon" "kube-proxy-addon-new" {
   cluster_name                = module.eks_cluster.cluster_name
   addon_name                  = "kube-proxy"
   resolve_conflicts_on_update = "OVERWRITE"
-  addon_version               = "v1.35.3-eksbuild.13"
+  addon_version               = "v1.36.0-eksbuild.9"
 }
 
 resource "aws_eks_addon" "coredns-addon-new" {

@@ -15,7 +15,7 @@ locals {
   // Karpenter: https://karpenter.sh/docs/upgrading/compatibility/
   // ECK: https://www.elastic.co/support/matrix#matrix_kubernetes
   // As well as the installed EKS addons.
-  kubernetes_version  = "1.35"
+  kubernetes_version  = "1.36"
   karpenter_namespace = "karpenter"
 
   vpc_name = "${var.env_name}-vpc"
