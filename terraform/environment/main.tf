@@ -77,8 +77,9 @@ module "vpc" {
     "10.1.103.0/24"
   ]
 
-  enable_nat_gateway = true
-  enable_vpn_gateway = false
+  enable_nat_gateway     = true
+  one_nat_gateway_per_az = true
+  single_nat_gateway     = contains(["test", "staging"], var.env_name)
 
   enable_dns_hostnames = true
 
