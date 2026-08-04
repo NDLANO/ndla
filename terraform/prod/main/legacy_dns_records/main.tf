@@ -62,6 +62,14 @@ resource "aws_route53_record" "github-verify-TXT" {
   records = ["19cecc1276"]
 }
 
+resource "aws_route53_record" "vercel-verify-TXT" {
+  zone_id = var.tld_zone_id
+  name    = "_vercel"
+  type    = "TXT"
+  ttl     = "3600"
+  records = ["vc-domain-verify=ndla.no,836216c0d595f1b2dcb0"]
+}
+
 resource "aws_route53_record" "bing-verify-CNAME" {
   zone_id = var.tld_zone_id
   name    = "56919909720d8c37e048cc198c71f7c1"
