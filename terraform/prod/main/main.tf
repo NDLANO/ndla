@@ -1,8 +1,10 @@
 locals {
-  account_id          = "950645517739"
-  env_name            = "prod"
-  aws_region          = "eu-west-1"
-  ingress_domain_name = "a2365b117254c46eca056de03f26f3ba-1064696310.eu-west-1.elb.amazonaws.com"
+  account_id = "950645517739"
+  env_name   = "prod"
+  aws_region = "eu-west-1"
+  // TODO: Remove in cleanup
+  kong_ingress_domain_name = "a2365b117254c46eca056de03f26f3ba-1064696310.eu-west-1.elb.amazonaws.com"
+  ingress_domain_name      = "aa523297aeb7d4d85a3806cdb9ec40b7-2cc49bf171efd3de.elb.eu-west-1.amazonaws.com"
   default_tags = {
     Environment = "prod"
     Terraform   = "true"
@@ -31,7 +33,8 @@ module "prod" {
     airbyte_instance_type          = "db.t4g.small"
   }
 
-  ingress_domain_name = local.ingress_domain_name
+  ingress_domain_name       = local.ingress_domain_name
+  use_network_load_balancer = true
 
   providers = {
     aws.virginia = aws.virginia
