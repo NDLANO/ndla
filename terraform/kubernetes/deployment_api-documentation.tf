@@ -10,7 +10,7 @@ resource "kubernetes_config_map" "api_documentation_config" {
 
   data = {
     API_DOCUMENTATION_PORT = "3000"
-    NDLA_API_URL           = "https://kong-gateway-admin.kong.svc.cluster.local:8444"
+    NDLA_API_URL           = "https://kgateway-internal.kgateway-system.svc.cluster.local"
   }
 }
 

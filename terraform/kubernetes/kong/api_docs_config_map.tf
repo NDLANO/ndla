@@ -9,7 +9,7 @@ locals {
 }
 
 resource "kubernetes_config_map_v1" "openapi-endpoints" {
-  count = var.enable_kgateway ? 0 : 1
+  count = 0
   metadata {
     name      = "api-docs-openapi-endpoints"
     namespace = local.service_namespace

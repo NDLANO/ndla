@@ -32,7 +32,7 @@ class ApiClientBase(ApiClientWithAuth):
             base_url = "http://localhost"
         elif env == runtime_env:
             base_url = _get_component_base_url(
-                env, "internal-kong-proxy.kong.svc.cluster.local"
+                env, "kgateway-internal.kgateway-system.svc.cluster.local"
             )
         elif env != "prod":
             base_url = "https://api.{}.ndla.no".format(env)

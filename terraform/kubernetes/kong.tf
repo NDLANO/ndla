@@ -10,5 +10,4 @@ module "kong" {
   enable_matomo          = var.enable_matomo
   fallback-environment   = var.fallback-environment
   onepassword_vault_uuid = data.onepassword_vault.ndla-vault.uuid
-  enable_kgateway        = var.enable_kgateway
 }

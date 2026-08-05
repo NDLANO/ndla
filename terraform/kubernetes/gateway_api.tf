@@ -14,9 +14,3 @@ resource "kubectl_manifest" "gateway_api" {
   for_each  = data.kubectl_file_documents.gateway_api.manifests
   yaml_body = each.value
 }
-
-// TODO: Remove in cleanup
-moved {
-  from = module.kong[0].kubectl_manifest.gateway_api
-  to   = kubectl_manifest.gateway_api
-}

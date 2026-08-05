@@ -1,6 +1,6 @@
 module "kgateway" {
   source              = "./kgateway"
-  count               = var.enable_kgateway ? 1 : 0
+  count               = 1
   gateway_api         = kubectl_manifest.gateway_api
   aws_count           = local.aws_count
   env_name            = var.env_name

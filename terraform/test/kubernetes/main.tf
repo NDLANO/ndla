@@ -15,6 +15,4 @@ module "kubernetes" {
 
   enable_bookstack = true
   enable_matomo    = true
-
-  enable_kgateway = true
 }

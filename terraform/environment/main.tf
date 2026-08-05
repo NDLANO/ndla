@@ -22,9 +22,9 @@ locals {
 
   create_dns_records = var.ingress_domain_name != ""
 
-  // https://docs.aws.amazon.com/general/latest/gr/rande.html
+  // https://docs.aws.amazon.com/general/latest/gr/elb.html
   elb_route_53_zone_ids = {
-    "eu-west-1" = var.use_network_load_balancer ? "Z2IFOLAFXWLO4F" : "Z32O12XQLNTSW2"
+    "eu-west-1" = "Z2IFOLAFXWLO4F"
   }
 
   control_plane_private_subnets = [

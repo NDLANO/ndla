@@ -3,9 +3,7 @@ locals {
   env_name   = "test"
   aws_region = "eu-west-1"
 
-  // TODO: Remove in cleanup
-  kong_ingress_domain_name     = "a55ab73b8a8dd4fa490e2d33d8909ec7-1992831660.eu-west-1.elb.amazonaws.com"
-  kgateway_ingress_domain_name = "a2050a2b5a0f948a39d90ba8f19d294c-03c2efc6ec23aaa9.elb.eu-west-1.amazonaws.com"
+  ingress_domain_name = "a2050a2b5a0f948a39d90ba8f19d294c-03c2efc6ec23aaa9.elb.eu-west-1.amazonaws.com"
 
   default_tags = {
     Environment = "test"
@@ -18,8 +16,7 @@ module "test" {
   env_name   = local.env_name
   aws_region = local.aws_region
 
-  ingress_domain_name       = local.kgateway_ingress_domain_name
-  use_network_load_balancer = true
+  ingress_domain_name = local.ingress_domain_name
 
   enable_matomo    = true
   enable_nodebb    = true
