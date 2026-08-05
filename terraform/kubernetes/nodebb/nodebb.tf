@@ -5,8 +5,6 @@ locals {
   redis_host          = local.environment.nodebb-data.nodebb_redis_host
   nodebb_docker_tag   = trimspace(file("${path.module}/docker-tag.txt"))
   nodebb_docker_image = "950645517739.dkr.ecr.eu-central-1.amazonaws.com/ndla/nodebb"
-  num_replicas        = 2
-
 
   config_json = {
     url          = replace("https://arena.${var.env_name}.ndla.no", "prod.", "")
@@ -200,7 +198,6 @@ resource "kubernetes_deployment" "nodebb-replicas" {
         nodebb_type = "replica"
       }
     }
-    replicas = local.num_replicas
     template {
       metadata {
         labels = {
