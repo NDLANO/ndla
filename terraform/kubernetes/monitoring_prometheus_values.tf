@@ -44,7 +44,7 @@ locals {
         }
       }
       namespaceSelector = {
-        matchNames = ["default", "kong"]
+        matchNames = ["default"]
       }
       endpoints = [
         {

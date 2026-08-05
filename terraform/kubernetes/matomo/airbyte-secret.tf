@@ -25,20 +25,3 @@ resource "kubernetes_secret" "basic_auth_secret-v2" {
     ".htpasswd" = data.onepassword_item.airbyte-v2-auth-credentials.section_map.htpasswd-sha1.field_map.password.value
   }
 }
-
-
-resource "kubernetes_secret_v1" "airbyte-v2-auth-credentials" {
-  metadata {
-    name      = "airbyte-auth-credentials"
-    namespace = local.airbyte_v2_namespace
-    labels = {
-      "konghq.com/credential" = "basic-auth"
-    }
-  }
-
-  data = {
-    kongCredType = "basic-auth"
-    username     = data.onepassword_item.airbyte-v2-auth-credentials.username
-    password     = data.onepassword_item.airbyte-v2-auth-credentials.password
-  }
-}

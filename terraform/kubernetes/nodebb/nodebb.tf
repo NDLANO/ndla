@@ -288,9 +288,6 @@ resource "kubernetes_service" "nodebb-service" {
       "app.kubernetes.io/managed-by" = "Terraform"
       app                            = "nodebb"
     }
-    annotations = {
-      "konghq.com/upstream-policy" = "nodebb-sticky-sessions"
-    }
   }
   spec {
     type = "ClusterIP"

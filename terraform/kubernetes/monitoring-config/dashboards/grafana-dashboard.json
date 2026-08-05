@@ -199,19 +199,6 @@
           "legendFormat": "kgateway-internal",
           "range": true,
           "refId": "E"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "editorMode": "code",
-          "expr": "sum(rate(kong_nginx_requests_total[$interval]))",
-          "hide": true,
-          "instant": false,
-          "legendFormat": "kong-ingress",
-          "range": true,
-          "refId": "F"
         }
       ],
       "title": "Requests / second",

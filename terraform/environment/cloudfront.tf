@@ -86,7 +86,7 @@ resource "aws_cloudfront_origin_request_policy" "frontend" {
   count = 1
 
   name    = "${var.env_name}-frontend-origin-request"
-  comment = "Forward host, cookies, and query strings to Kong for frontend routing."
+  comment = "Forward host, cookies, and query strings to gateway for frontend routing."
 
   headers_config {
     header_behavior = "whitelist"

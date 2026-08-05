@@ -44,10 +44,6 @@ locals {
       url = "oci://public.ecr.aws/karpenter"
     }
 
-    kong = {
-      url = "https://charts.konghq.com"
-    }
-
     kgateway = {
       url = "oci://cr.kgateway.dev/kgateway-dev/charts"
     }

@@ -27,7 +27,6 @@
 /config/scripts/*.zip
 
 /scripts/pyshare.egg-info/
-/scripts/pyshare/Kong/locals
 # ------
 /config/docker/local/all.yml
 /config/secrets/deploy_environment

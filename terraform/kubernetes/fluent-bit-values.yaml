@@ -209,14 +209,6 @@ additionalOutputs: |
       log_group_name ${NDLA_ENVIRONMENT}-elasticsearch
       log_stream_prefix fluentbit-
       auto_create_group true
-
-  [OUTPUT]
-      Name cloudwatch_logs
-      Match kube.var.log.containers.kong-**
-      region eu-west-1
-      log_group_name ${NDLA_ENVIRONMENT}-kong
-      log_stream_prefix fluentbit-
-      auto_create_group true
   
   [OUTPUT]
       Name cloudwatch_logs
@@ -228,7 +220,7 @@ additionalOutputs: |
 
   [OUTPUT]
       Name cloudwatch_logs
-      Match_Regex ^kube\.var\.log\.containers\.(?!(article|audio|concept|draft|frontpage|graphql|image|learningpath|myndla|search|taxonomy)-api|(editorial|ndla)-frontend|oembed-proxy|api-documentation|cronjob-sitemap|nodebb|matomo|kong|elastic-operator|eck-).*
+      Match_Regex ^kube\.var\.log\.containers\.(?!(article|audio|concept|draft|frontpage|graphql|image|learningpath|myndla|search|taxonomy)-api|(editorial|ndla)-frontend|oembed-proxy|api-documentation|cronjob-sitemap|nodebb|matomo|elastic-operator|eck-).*
       region eu-west-1
       log_group_name ${NDLA_ENVIRONMENT}-kubernetes-rest
       log_stream_prefix fluentbit-
