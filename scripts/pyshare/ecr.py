@@ -52,7 +52,7 @@ class ECR(object):
 
     def get_latest_component_tag(self, component_name: str) -> str:
         """Return a deployable tag for the component matching the preferred branch."""
-        preferred_tag: str = "master"
+        preferred_tag: str = "main"
         repository = f"ndla/{component_name}"
         skip_tags = self._build_skip_tags(preferred_tag)
         preferred_image = self.get_image_by_tag(repository, preferred_tag)
