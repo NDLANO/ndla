@@ -36,11 +36,11 @@ class ECR(object):
             image_details.extend(page["imageDetails"])
         return image_details
 
-    def get_image_by_tag(self, repo: str, tag: str) -> dict[str, Any] | None:
+    def get_image_by_tag(self, repo: str, tag: list[str]) -> dict[str, Any] | None:
         ecr_client = self.aws_cli.ecr
         try:
             response = ecr_client.describe_images(
-                repositoryName=repo, imageIds=[{"imageTag": tag}]
+                repositoryName=repo, imageIds=[{"imageTag": t} for t in tag]
             )
         except ecr_client.exceptions.ImageNotFoundException:
             return None
@@ -52,10 +52,10 @@ class ECR(object):
 
     def get_latest_component_tag(self, component_name: str) -> str:
         """Return a deployable tag for the component matching the preferred branch."""
-        preferred_tag: str = "main"
+        preferred_tags: list[str] = ["main", "master"]
         repository = f"ndla/{component_name}"
-        skip_tags = self._build_skip_tags(preferred_tag)
-        preferred_image = self.get_image_by_tag(repository, preferred_tag)
+        skip_tags = self._build_skip_tags(preferred_tags)
+        preferred_image = self.get_image_by_tag(repository, preferred_tags)
         tag = self._extract_tag_from_image(preferred_image, skip_tags)
         if tag:
             return tag
@@ -97,10 +97,10 @@ class ECR(object):
             return False
         return tag not in skip_tags
 
-    def _build_skip_tags(self, preferred_tag: str | None) -> set[str]:
+    def _build_skip_tags(self, preferred_tags: list[str] | None) -> set[str]:
         skip = {latest_tag}
-        if preferred_tag:
-            skip.add(preferred_tag)
+        if preferred_tags:
+            skip.update(preferred_tags)
         return skip
 
     def create_repository(self, name: str) -> dict[Any, Any]:
