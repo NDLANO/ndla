@@ -85,6 +85,11 @@ resource "kubectl_manifest" "gateway_policy" {
               EOT
             }
           ]
+          body = {
+            // NOTE: This is needed to disable response body buffering, which would otherwise hit the per-connection
+            // buffer limit (default 1MiB) for large payloads.
+            parseAs = "None"
+          }
         }
       }
     }
