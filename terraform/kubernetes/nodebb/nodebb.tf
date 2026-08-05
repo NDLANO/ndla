@@ -15,7 +15,7 @@ locals {
     port         = "4567",
     isCluster    = true,
     jobsDisabled = true,
-    trust_proxy   = true,
+    trust_proxy  = true,
     postgres = {
       host     = join("", slice(split(":", local.environment.postgres_configs["nodebb"].host), 0, 1)),
       port     = tostring(local.environment.postgres_configs["nodebb"].port)
