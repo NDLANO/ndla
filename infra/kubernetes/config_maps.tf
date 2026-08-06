@@ -137,6 +137,9 @@ resource "kubernetes_config_map" "ndla-frontend-config-map" {
         DISPLAY_STATIC_OTHER_RESOURCES = "true"
         ENABLE_DIALOG_API              = "true"
       }
+      staging = {
+        ENABLE_DIALOG_API = "true"
+      }
       local = {
         AUTOLOGIN_COOKIE_ENABLED = "true"
         NDLA_API_URL             = "https://api.local.ndla.no"
