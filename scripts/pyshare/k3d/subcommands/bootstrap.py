@@ -11,7 +11,7 @@ from ...ndla_utils import (
     fail_with_message,
     milestone_message,
 )
-from ...ndla_settings import ndla_deploy_path, terraform_dir
+from ...ndla_settings import ndla_deploy_path, tofu_dir
 
 
 class Bootstrap(Command):
@@ -101,7 +101,7 @@ class Bootstrap(Command):
         milestone_message(f"k3d cluster '{self.cluster_name}' created successfully.")
 
     def write_kubeconfig(self) -> None:
-        kubeconfig_path = os.path.join(terraform_dir, "local/kubernetes/.kubeconfig")
+        kubeconfig_path = os.path.join(tofu_dir, "local/kubernetes/.kubeconfig")
         info_message(f"Writing kubeconfig to '{kubeconfig_path}'...")
         kubeconfig = subprocess.check_output(
             ["k3d", "kubeconfig", "get", self.cluster_name], text=True

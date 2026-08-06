@@ -6,7 +6,7 @@ import time
 from typing import Tuple, Any
 from urllib.parse import urlparse
 
-from .Terraform import TerraformOutput
+from .OpenTofu import TofuOutput
 from .command import Command
 from .kubectl import Pods, Secrets, ConfigMaps
 from .ndla_utils import warning_message, error_message, milestone_message
@@ -155,8 +155,8 @@ def open_dbeaver(data: dict[str, Any], local_port: int | str) -> None:
     subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
 
 
-def get_db_credentials_from_terraform(environment: str) -> dict[str, Any]:
-    master_secrets = TerraformOutput(environment).databases()
+def get_db_credentials_from_tofu(environment: str) -> dict[str, Any]:
+    master_secrets = TofuOutput(environment).databases()
     return master_secrets
 
 
@@ -189,7 +189,7 @@ class Forward(Command):
                 tunnels.append(t)
 
         if self.args.data_master:
-            data_master_credentials = get_db_credentials_from_terraform(
+            data_master_credentials = get_db_credentials_from_tofu(
                 self.args.environment
             )
         else:

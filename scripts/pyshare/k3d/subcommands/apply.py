@@ -11,49 +11,49 @@ class Apply(Command):
     def __init__(self, args: argparse.Namespace):
         super().__init__(args)
         self.cluster_name = "ndlalocal"
-        self.terraform_dir = os.path.join(
+        self.tofu_dir = os.path.join(
             ndla_deploy_path,
-            "terraform",
+            "infra",
             "local",
             "kubernetes",
         )
 
     @staticmethod
     def add_args(parser: argparse.ArgumentParser) -> None:
-        parser.description = "Run terraform apply for the local k3d environment."
+        parser.description = "Run tofu apply for the local k3d environment."
         parser.formatter_class = argparse.RawDescriptionHelpFormatter
         parser.add_argument(
             "--init",
             action="store_true",
-            help="Run terraform init before executing terraform apply.",
+            help="Run tofu init before executing tofu apply.",
         )
         parser.add_argument(
-            "terraform_args",
+            "tofu_args",
             nargs=argparse.REMAINDER,
-            help="Additional arguments forwarded to terraform apply.",
+            help="Additional arguments forwarded to tofu apply.",
         )
 
     @staticmethod
     def help() -> str:
-        return "Run terraform apply for the local k3d environment."
+        return "Run tofu apply for the local k3d environment."
 
-    def run_terraform(self, args: list[str]) -> None:
-        info_message(f"Running '{' '.join(args)}' in {self.terraform_dir}", bold=True)
-        subprocess.run(args, check=True, cwd=self.terraform_dir)
+    def run_tofu(self, args: list[str]) -> None:
+        info_message(f"Running '{' '.join(args)}' in {self.tofu_dir}", bold=True)
+        subprocess.run(args, check=True, cwd=self.tofu_dir)
 
     def start(self) -> None:
-        if not os.path.isdir(self.terraform_dir):
+        if not os.path.isdir(self.tofu_dir):
             fail_with_message(
-                f"Terraform directory '{self.terraform_dir}' does not exist. "
+                f"OpenTofu directory '{self.tofu_dir}' does not exist. "
                 "Make sure the repository is in sync."
             )
 
-        terraform_args: list[str] = self.args.terraform_args or []
-        if terraform_args and terraform_args[0] == "--":
-            terraform_args = terraform_args[1:]
+        tofu_args: list[str] = self.args.tofu_args or []
+        if tofu_args and tofu_args[0] == "--":
+            tofu_args = tofu_args[1:]
 
         if self.args.init:
-            self.run_terraform(["terraform", "init"])
+            self.run_tofu(["tofu", "init"])
 
-        apply_command = ["terraform", "apply", "-auto-approve", *terraform_args]
-        self.run_terraform(apply_command)
+        apply_command = ["tofu", "apply", "-auto-approve", *tofu_args]
+        self.run_tofu(apply_command)

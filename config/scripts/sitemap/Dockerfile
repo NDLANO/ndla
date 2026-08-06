@@ -23,7 +23,7 @@ RUN ARCH=$(apk --print-arch) && \
 
 RUN mkdir -p /ndla/deploy/config/secrets && \
     mkdir -p /ndla/deploy/scripts/ && \
-    mkdir -p /ndla/deploy/terraform
+    mkdir -p /ndla/deploy/infra
 
 WORKDIR /ndla/deploy
 
@@ -33,7 +33,7 @@ RUN touch README.md
 COPY config/scripts/sitemap/run-sitemap.sh ./
 COPY config/secrets/deploy_environment ./config/secrets
 COPY config/auth0-config.yml ./config
-COPY terraform ./terraform
+COPY infra ./infra
 
 COPY scripts/ ./scripts
 

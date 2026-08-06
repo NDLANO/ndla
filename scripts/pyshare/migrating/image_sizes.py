@@ -11,7 +11,7 @@ from tqdm import tqdm
 from ..command import Command
 from .db_util import _get_component_db_secrets, get_db_connection, DBSecret
 from .. import ndla_settings as settings
-from ..Terraform import TerraformOutput
+from ..OpenTofu import TofuOutput
 from ..forward import forward_to_db
 from ..ndla_utils import error_message, warning_message
 from ..ndla_boto3 import AWSClient
@@ -132,7 +132,7 @@ class MigrateImageSizes(Command):
     def __get_s3_bucket(self) -> str:
         if self.env == settings.local_environment:
             return "local.images.ndla"
-        tf_out = TerraformOutput(self.env)
+        tf_out = TofuOutput(self.env)
         return cast(str, tf_out.get("image-api-s3-bucket-name"))
 
     def start(self) -> None:

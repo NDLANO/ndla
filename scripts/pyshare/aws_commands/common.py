@@ -8,8 +8,8 @@ from typing import Any, Tuple
 from termcolor import colored
 
 from .. import ndla_settings as settings
-from .. import terraform_utils
-from ..Terraform import TerraformOutput
+from .. import tofu_utils
+from ..OpenTofu import TofuOutput
 from ..database import Database
 from ..ndla_boto3 import AWSClient
 from ..ndla_utils import (
@@ -31,15 +31,15 @@ def get_name_tag(tags: list[dict[str, str]]) -> str | None:
 
 
 def initialize_local_state(env_name: str) -> None:
-    for path in terraform_utils.terraform_env_dirs(env_name):
-        terraform_utils.initialize_terraform(path)
+    for path in tofu_utils.tofu_env_dirs(env_name):
+        tofu_utils.initialize_tofu(path)
 
 
-def call_terraform_on_env(
+def call_tofu_on_env(
     command: str,
     env_name: str,
-    skip_terraform: bool = False,
-    only_terraform: bool = False,
+    skip_tofu: bool = False,
+    only_tofu: bool = False,
     tfenvs: list[str] | None = None,
 ) -> None:
     if tfenvs is None:
@@ -57,33 +57,31 @@ def call_terraform_on_env(
     with AWSClient(env_name) as client:
         initialize_local_state(env_name)
 
-        if skip_terraform:
-            warning_message("Skipping terraform execution...")
+        if skip_tofu:
+            warning_message("Skipping OpenTofu execution...")
         else:
-            call_terraform_for_all_states(command, env_name, tfenvs)
+            call_tofu_for_all_states(command, env_name, tfenvs)
 
-        if command == "apply" and not only_terraform:
+        if command == "apply" and not only_tofu:
             prepare_databases(env_name)
         print_accountinfo(client, env_name)
         milestone_message("Time: {}".format(datetime.datetime.now().time().isoformat()))
 
 
-def call_terraform_for_all_states(
-    command: str, env_name: str, tfenvs: list[str]
-) -> None:
-    for path in terraform_utils.terraform_env_dirs(env_name):
+def call_tofu_for_all_states(command: str, env_name: str, tfenvs: list[str]) -> None:
+    for path in tofu_utils.tofu_env_dirs(env_name):
         with cd(path, verbose=True):
             if command == "init":
-                call(shlex.split("terraform init -reconfigure"))
+                call(shlex.split("tofu init -reconfigure"))
 
-            call(shlex.split("terraform get"))
+            call(shlex.split("tofu get"))
 
             variable_command = "".join([f" -var {var}" for var in tfenvs or []])
-            built_command = f"terraform {command}{variable_command}"
+            built_command = f"tofu {command}{variable_command}"
 
             return_code = call(shlex.split(built_command))
             if return_code != 0:
-                fail_with_message("Terraform terminated with non-zero exit-code.")
+                fail_with_message("OpenTofu terminated with non-zero exit-code.")
 
 
 def print_accountinfo(aws_client: AWSClient, env_name: str) -> None:
@@ -134,7 +132,7 @@ def prepare_database(
 
 def prepare_databases(env_name: str) -> list[tuple[Any, ...]]:
     info_message("Preparing databases", bold=True)
-    databases = TerraformOutput(env_name).databases()
+    databases = TofuOutput(env_name).databases()
 
     dbs_with_env = list(map(lambda x: (env_name,) + x, databases.items()))
     with multiprocessing.dummy.Pool(len(databases)) as p:

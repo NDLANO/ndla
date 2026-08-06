@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
 
     env:
-      TERRAFORM_FILE: "ndla/deploy/config/scripts/nodebb/version.txt"
+      VERSION_FILE: "ndla/deploy/config/scripts/nodebb/version.txt"
       NDLA_DEPLOY: ${{ github.workspace }}/ndla/deploy
       IMAGE_NAME: "nodebb"
       IMAGE_URL: "/repos/nodebb/nodebb/releases/latest"
@@ -31,7 +31,7 @@ jobs:
       - name: Retrieve Current Tag
         id: current-tag
         run: |
-          CURRENT_TAG=$(cat ${{ env.TERRAFORM_FILE }})
+          CURRENT_TAG=$(cat ${{ env.VERSION_FILE }})
           echo "CURRENT_TAG=$CURRENT_TAG" >> $GITHUB_ENV
 
       - name: Retrieve Latest Docker Tag
@@ -46,7 +46,7 @@ jobs:
           echo "LATEST_TAG=$LATEST_TAG" >> $GITHUB_ENV
 
       - name: Update the tag
-        run: echo $LATEST_TAG > $TERRAFORM_FILE
+        run: echo $LATEST_TAG > $VERSION_FILE
 
       - name: Check for Existing Pull Request
         id: check-pr

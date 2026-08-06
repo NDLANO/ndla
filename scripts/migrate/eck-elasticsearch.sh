@@ -19,13 +19,13 @@ source <(ndla aws assumerole $ENV)
 COMPS=('image-api' 'search-api' 'article-api' 'draft-api' 'concept-api' 'learningpath-api' 'audio-api')
 
 CURDIR=$(pwd)
-cd "$NDLA_DEPLOY/terraform/$ENV"
+cd "$NDLA_DEPLOY/infra/$ENV"
 echo "executing in $(pwd)"
 
 for comp in "${COMPS[@]}"
 do
 	echo "importing $comp"
-	terraform import -var "new_elasticsearch=false" "module.$ENV.module.$comp-multi-elasticsearch.kubernetes_config_map.search-config-map" "default/$comp-search" || true
+	tofu import -var "new_elasticsearch=false" "module.$ENV.module.$comp-multi-elasticsearch.kubernetes_config_map.search-config-map" "default/$comp-search" || true
 done
 
 # Reset environment

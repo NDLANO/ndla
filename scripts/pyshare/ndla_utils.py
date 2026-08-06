@@ -78,8 +78,8 @@ def check_deploy_branch(args: Namespace) -> None:
 
 def env_folders(include_local: bool = False) -> list[str]:
     envs = []
-    for name in os.listdir(settings.terraform_dir):
-        if os.path.isdir(os.path.join(settings.terraform_dir, name)) and name not in [
+    for name in os.listdir(settings.tofu_dir):
+        if os.path.isdir(os.path.join(settings.tofu_dir, name)) and name not in [
             "environment",
             "kubernetes",
             "auth0",
@@ -266,7 +266,7 @@ def environment_is_correctly_set_up() -> bool:
     if is_missing_deploy_var:
         error_message("Missing NDLA_DEPLOY environment variable")
 
-    required_programs = ["kubectl", "terraform"]
+    required_programs = ["kubectl", "tofu"]
     missing_programs = [
         program for program in required_programs if which(program) is None
     ]

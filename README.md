@@ -11,7 +11,7 @@ Contains scripts used for administrative tasks for the ndla components.
 
 ### Add AWS user
 
-1. Someone with administrative access adds a new username in the file [iam_admin.tf](/terraform/test/main/iam_admin.tf) and [auth_config.tf](/terraform/kubernetes/auth_config.tf)
+1. Someone with administrative access adds a new username in the file [iam_admin.tf](/infra/test/main/iam_admin.tf) and [auth_config.tf](/infra/kubernetes/auth_config.tf)
 2. Run `ndla aws plan test`
 3. Run `ndla aws apply test`
 4. Give new user a password in iam-console [IAM Console](https://us-east-1.console.aws.amazon.com/iamv2/home?region=eu-west-1#/users).
@@ -78,7 +78,7 @@ IDs and keys must be generated / obtained by someone with access.
     # Setup `ndla` command alias
     eval "$($NDLA_DEPLOY/scripts/bin/ndla init -)"
 
-    # Tell terraform which 1password account to use, if you already use the 1password cli for other things
+    # Tell OpenTofu which 1password account to use, if you already use the 1password cli for other things
     # you might have to set this differently
     OP_ACCOUNT=knowit.1password.eu
 
@@ -96,21 +96,14 @@ The following header should be present in the top of all source-code files:
 
     See LICENSE
 
-Install terraform (Make sure to get the version specified in the [environment files](./terraform/test/main/config.tf))
+Install OpenTofu. Using `mise` is recommended to ensure that the installed version is consistent with other team members and CI:
 
-    # Using asdf
-    $ asdf plugin add terraform && asdf install terraform 1.13.5 && asdf global terraform
+```sh
+# Run 'install' while in the repository to install all missing tools
+$ mise install
+```
 
-    # Using mise
-    $ mise use terraform@1.13.5
-
-    # OSX
-    brew install terraform
-
-    # Linux
-    # Download .zip file from https://www.terraform.io/downloads.html
-    # Unpack and install (/usr/local/, maybe?)
-    # Update PATH
+If you would rather install OpenTofu manually, see the [OpenTofu documentation](https://opentofu.org/docs/intro/install/).
 
 
 Install python & dependencies
@@ -239,13 +232,13 @@ Secrets such as shared AWS credentials and API tokens live in the NDLA 1Password
 ### Auth0
 
 The system uses Auth0 as an authentication service (online).
-The configuration of the authentication service is defined in terraform in the files in `terraform/auth0/`.
+The configuration of the authentication service is defined in `infra/auth0/`.
 
 To configure Auth0 run the following command `ndla auth config <env>` to apply the configuration for the given environment.
 
-#### New terraform infrastructure documentation
+#### New OpenTofu infrastructure documentation
 
-See [terraform/README.md](./terraform/README.md)
+See [infra/README.md](./infra/README.md)
 
 ## Windows setup
 

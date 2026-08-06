@@ -7,7 +7,7 @@ from typing import Any, Tuple, List, Set, cast
 import psycopg2
 
 from .. import ndla_settings as settings
-from ..Terraform import TerraformOutput
+from ..OpenTofu import TofuOutput
 from ..kubectl import Secrets as K8sSecrets
 from ..ndla_utils import info_message, fail_with_message
 
@@ -163,7 +163,7 @@ def db_schema_unlock(
 
 def _get_component_db_secrets(environment: str, component: str) -> DBSecret | None:
     master_secrets = cast(
-        dict[Any, Any], TerraformOutput(environment).databases().get(component)
+        dict[Any, Any], TofuOutput(environment).databases().get(component)
     )
     api_secrets = K8sSecrets(environment).get(f"{component}-database").get("data", {})
 

@@ -1,14 +1,14 @@
 from argparse import ArgumentParser
 
-from .terraform_base import TerraformCommand
+from .tofu_base import TofuCommand
 
 
-class ApplyCommand(TerraformCommand):
+class ApplyCommand(TofuCommand):
     command_name = "apply"
 
     @staticmethod
     def help() -> str:
-        return "Run terraform apply for the given environment"
+        return "Run tofu apply for the given environment"
 
     @staticmethod
     def add_args(parser: ArgumentParser) -> None:
@@ -25,4 +25,4 @@ class ApplyCommand(TerraformCommand):
             help="Don't deploy new components in environment",
             action="store_true",
         )
-        TerraformCommand.add_common_arguments(parser, include_execution_flags=True)
+        TofuCommand.add_common_arguments(parser, include_execution_flags=True)

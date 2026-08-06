@@ -1,15 +1,15 @@
 from argparse import ArgumentParser
 
-from .terraform_base import TerraformCommand
+from .tofu_base import TofuCommand
 
 
-class DestroyCommand(TerraformCommand):
+class DestroyCommand(TofuCommand):
     command_name = "destroy"
 
     @staticmethod
     def help() -> str:
-        return "Run terraform destroy for the given environment"
+        return "Run tofu destroy for the given environment"
 
     @staticmethod
     def add_args(parser: ArgumentParser) -> None:
-        TerraformCommand.add_common_arguments(parser)
+        TofuCommand.add_common_arguments(parser)

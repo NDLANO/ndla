@@ -10,8 +10,8 @@ jobs:
     runs-on: ubuntu-latest
 
     env:
-      TERRAFORM_APP_FILE: "terraform/kubernetes/matomo/airbyte-helm-app-version.txt"
-      TERRAFORM_CHART_FILE: "terraform/kubernetes/matomo/airbyte-v2-helm-chart-version.txt"
+      APP_VERSION_FILE: "infra/kubernetes/matomo/airbyte-helm-app-version.txt"
+      CHART_VERSION_FILE: "infra/kubernetes/matomo/airbyte-v2-helm-chart-version.txt"
       CHART_NAME: "airbyte"
       CHART_REPO_URL: "https://airbytehq.github.io/charts"
       GH_TOKEN: ${{ secrets.CI_GITHUB_TOKEN }}
@@ -29,8 +29,8 @@ jobs:
       - name: Retrieve Current Versions
         id: current-versions
         run: |
-          CURRENT_APP_VERSION=$(cat ${{ env.TERRAFORM_APP_FILE }})
-          CURRENT_CHART_VERSION=$(cat ${{ env.TERRAFORM_CHART_FILE }})
+          CURRENT_APP_VERSION=$(cat ${{ env.APP_VERSION_FILE }})
+          CURRENT_CHART_VERSION=$(cat ${{ env.CHART_VERSION_FILE }})
           echo "CURRENT_APP_VERSION=$CURRENT_APP_VERSION" >> $GITHUB_ENV
           echo "CURRENT_CHART_VERSION=$CURRENT_CHART_VERSION" >> $GITHUB_ENV
 
@@ -47,8 +47,8 @@ jobs:
 
       - name: Update the tag
         run: |
-          echo $LATEST_APP_VERSION > $TERRAFORM_APP_FILE
-          echo $LATEST_CHART_VERSION > $TERRAFORM_CHART_FILE
+          echo $LATEST_APP_VERSION > $APP_VERSION_FILE
+          echo $LATEST_CHART_VERSION > $CHART_VERSION_FILE
 
       - name: Check for Existing Pull Request
         id: check-pr

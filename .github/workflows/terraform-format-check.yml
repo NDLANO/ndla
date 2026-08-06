@@ -1,16 +1,11 @@
-name: Terraform Format Check
-
+name: OpenTofu Format Check
 on: [push, pull_request]
-
 jobs:
-  terraform-fmt:
+  tofu-fmt:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v6
-
       - uses: jdx/mise-action@v3
-
-      - name: Terraform Format
-        run: terraform fmt -check -recursive
+      - name: OpenTofu Format
+        run: tofu fmt -check -recursive

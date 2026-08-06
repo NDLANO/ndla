@@ -1,15 +1,15 @@
 from argparse import ArgumentParser
 
-from .terraform_base import TerraformCommand
+from .tofu_base import TofuCommand
 
 
-class PlanCommand(TerraformCommand):
+class PlanCommand(TofuCommand):
     command_name = "plan"
 
     @staticmethod
     def help() -> str:
-        return "Run terraform plan for the given environment"
+        return "Run tofu plan for the given environment"
 
     @staticmethod
     def add_args(parser: ArgumentParser) -> None:
-        TerraformCommand.add_common_arguments(parser)
+        TofuCommand.add_common_arguments(parser)

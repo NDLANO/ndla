@@ -1,9 +1,9 @@
-from .terraform_base import TerraformCommand
+from .tofu_base import TofuCommand
 
 
-class InitCommand(TerraformCommand):
+class InitCommand(TofuCommand):
     command_name = "init"
 
     @staticmethod
     def help() -> str:
-        return "Initialize terraform state for the given environment"
+        return "Initialize OpenTofu state for the given environment"

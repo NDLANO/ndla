@@ -15,12 +15,12 @@ class MigrateDNS(Command):
 
     env: str | None = None
 
-    old_tf_path = os.path.join(settings.config_path, "terraform/environment")
-    new_tf_path = os.path.join(settings.config_path, "terraform/kubernetes/prod")
+    old_tf_path = os.path.join(settings.config_path, "infra/environment")
+    new_tf_path = os.path.join(settings.config_path, "infra/kubernetes/prod")
 
     def get_list(self) -> list[str]:
         with cd(self.old_tf_path):
-            list = subprocess.check_output(["terraform", "state", "list"])
+            list = subprocess.check_output(["tofu", "state", "list"])
             return [
                 i
                 for i in str(list, "utf-8").splitlines()
@@ -48,7 +48,7 @@ class MigrateDNS(Command):
     def remove_from_old_state(self, path: str) -> bool:
         with cd(self.old_tf_path):
             try:
-                code = subprocess.call(["terraform", "state", "rm", f"{path}"])
+                code = subprocess.call(["tofu", "state", "rm", f"{path}"])
             except Exception:
                 code = 1
 
@@ -58,7 +58,7 @@ class MigrateDNS(Command):
         with cd(self.old_tf_path):
             try:
                 output_bytes: bytes = subprocess.check_output(
-                    ["terraform", "state", "show", path]
+                    ["tofu", "state", "show", path]
                 )
                 output = str(output_bytes, "utf-8")
                 ol = output.splitlines()
@@ -79,9 +79,7 @@ class MigrateDNS(Command):
     def tf_import(self, name: str, resource_id: str) -> int:
         try:
             with cd(self.new_tf_path):
-                code = subprocess.call(
-                    ["terraform", "import", f"{name}", f"{resource_id}"]
-                )
+                code = subprocess.call(["tofu", "import", f"{name}", f"{resource_id}"])
         except Exception:
             print("Something went wrong during import")
             code = 1

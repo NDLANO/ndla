@@ -2,7 +2,7 @@ from argparse import ArgumentParser
 import datetime
 from subprocess import call
 
-from . import terraform_utils
+from . import tofu_utils
 from .command import Command
 from .ndla_boto3 import AWSClient
 from .ndla_utils import milestone_message, cd, fail_with_message, env_folders
@@ -12,13 +12,13 @@ def config(env: str) -> None:
     milestone_message("Configuring auth0 for environment {}".format(env))
 
     with AWSClient(env):
-        tf_path = terraform_utils.terraform_env_dir(env, "auth0")
-        terraform_utils.initialize_terraform(tf_path)
+        tf_path = tofu_utils.tofu_env_dir(env, "auth0")
+        tofu_utils.initialize_tofu(tf_path)
         with cd(tf_path, verbose=True):
-            return_code = call(["terraform", "apply"])
+            return_code = call(["tofu", "apply"])
             if return_code != 0:
                 fail_with_message(
-                    "Terraform apply failed with non-zero exit code for auth0 configuration."
+                    "tofu apply failed with non-zero exit code for auth0 configuration."
                 )
 
         milestone_message("Time: {}".format(datetime.datetime.now().time().isoformat()))
@@ -30,13 +30,13 @@ def init(env: str) -> None:
     )
 
     with AWSClient(env):
-        tf_path = terraform_utils.terraform_env_dir(env, "auth0")
-        terraform_utils.initialize_terraform(tf_path)
+        tf_path = tofu_utils.tofu_env_dir(env, "auth0")
+        tofu_utils.initialize_tofu(tf_path)
         with cd(tf_path, verbose=True):
-            return_code = call(["terraform", "init", "-upgrade"])
+            return_code = call(["tofu", "init", "-upgrade"])
             if return_code != 0:
                 fail_with_message(
-                    "Terraform apply failed with non-zero exit code for auth0 initialization."
+                    "tofu init failed with non-zero exit code for auth0 configuration."
                 )
 
         milestone_message("Time: {}".format(datetime.datetime.now().time().isoformat()))
