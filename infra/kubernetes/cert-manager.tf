@@ -29,6 +29,7 @@ locals {
     tld                  = local.tld
     grafana              = "grafana.${local.tld}"
     api_gateway          = "api.${local.tld}"
+    images               = "images.${local.tld}"
     ndlafrontend         = "www.${local.tld}"
     editorialfrontend    = "ed.${local.tld}"
     learningpathfrontend = "stier.${local.tld}"

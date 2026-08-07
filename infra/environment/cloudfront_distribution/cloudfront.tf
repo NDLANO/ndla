@@ -1,6 +1,58 @@
 
 locals {
-  s3_origin_id = var.domain_name
+  s3_origin_id          = var.domain_name
+  policy_name           = "${var.env_name}-${replace(var.domain_name, ".", "-")}"
+  forwarded_headers     = var.forward_host ? ["Host", "Origin"] : ["Origin"]
+  query_string_behavior = var.forward_query_string ? "all" : "none"
+}
+
+resource "aws_cloudfront_cache_policy" "this" {
+  name    = "${local.policy_name}-cache"
+  comment = "Cache policy for ${var.domain_name}."
+
+  min_ttl     = 0
+  default_ttl = 300
+  max_ttl     = 31536000
+
+  parameters_in_cache_key_and_forwarded_to_origin {
+    enable_accept_encoding_brotli = true
+    enable_accept_encoding_gzip   = true
+
+    headers_config {
+      header_behavior = "whitelist"
+      headers {
+        items = local.forwarded_headers
+      }
+    }
+
+    cookies_config {
+      cookie_behavior = "none"
+    }
+
+    query_strings_config {
+      query_string_behavior = local.query_string_behavior
+    }
+  }
+}
+
+resource "aws_cloudfront_origin_request_policy" "this" {
+  name    = "${local.policy_name}-origin-request"
+  comment = "Origin request policy for ${var.domain_name}."
+
+  headers_config {
+    header_behavior = "whitelist"
+    headers {
+      items = local.forwarded_headers
+    }
+  }
+
+  cookies_config {
+    cookie_behavior = "none"
+  }
+
+  query_strings_config {
+    query_string_behavior = local.query_string_behavior
+  }
 }
 
 resource "aws_cloudfront_distribution" "s3_cloudfront" {
@@ -27,18 +79,10 @@ resource "aws_cloudfront_distribution" "s3_cloudfront" {
     target_origin_id       = local.s3_origin_id
     viewer_protocol_policy = "redirect-to-https"
 
-    forwarded_values {
-      query_string = var.forward_query_string
-      headers      = ["Origin"]
-      cookies {
-        forward = "none"
-      }
-    }
+    cache_policy_id          = aws_cloudfront_cache_policy.this.id
+    origin_request_policy_id = aws_cloudfront_origin_request_policy.this.id
 
-    min_ttl     = 0
-    default_ttl = 300
-    max_ttl     = 31536000
-    compress    = true
+    compress = true
   }
   restrictions {
     geo_restriction {

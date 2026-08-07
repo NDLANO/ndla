@@ -8,20 +8,20 @@ locals {
 
   kgateway_services = {
     api-documentation  = { paths = ["/"] }
-    article-api        = { paths = ["/article-api"], openapi = true }
-    audio-api          = { paths = ["/audio-api"], openapi = true }
-    concept-api        = { paths = ["/concept-api"], openapi = true }
-    draft-api          = { paths = ["/draft-api"], openapi = true }
+    article-api        = { paths = ["/article-api"] }
+    audio-api          = { paths = ["/audio-api"] }
+    concept-api        = { paths = ["/concept-api"] }
+    draft-api          = { paths = ["/draft-api"] }
     editorial-frontend = { paths = ["/"], hosts = [var.host_helpers.editorialfrontend] }
-    frontpage-api      = { paths = ["/frontpage-api"], openapi = true }
+    frontpage-api      = { paths = ["/frontpage-api"] }
     graphql-api        = { paths = ["/graphql-api"] }
-    image-api          = { paths = ["/image-api"], openapi = true }
-    learningpath-api   = { paths = ["/learningpath-api"], openapi = true }
-    myndla-api         = { paths = ["/myndla-api"], openapi = true }
+    image-api          = { paths = ["/image-api"], extra_hosts = [var.host_helpers.images] }
+    learningpath-api   = { paths = ["/learningpath-api"] }
+    myndla-api         = { paths = ["/myndla-api"] }
     ndla-frontend      = { paths = ["/"], hosts = [var.host_helpers.tld] }
-    oembed-proxy       = { paths = ["/oembed-proxy"], openapi = true }
-    search-api         = { paths = ["/search-api"], openapi = true }
-    taxonomy-api       = { paths = ["/taxonomy"], strip_path = true, openapi = true }
+    oembed-proxy       = { paths = ["/oembed-proxy"] }
+    search-api         = { paths = ["/search-api"] }
+    taxonomy-api       = { paths = ["/taxonomy"], strip_path = true }
 
     bookstack = { paths = ["/"], hosts = [var.host_helpers.bookstack_kvalitet] }
     matomo    = { enabled = var.enable_matomo, paths = ["/"], hosts = [var.host_helpers.matomo_domain] }
@@ -62,7 +62,7 @@ locals {
       service_namespace     = try(cfg.service_namespace, local.service_namespace)
       service_port          = try(cfg.service_port, 80)
       paths                 = cfg.paths
-      hostnames             = try(cfg.hosts, [var.host_helpers.api_gateway])
+      hostnames             = concat(try(cfg.hosts, [var.host_helpers.api_gateway]), try(cfg.extra_hosts, []))
       strip_path            = try(cfg.strip_path, false)
       basic_auth_secret_ref = try(cfg.basic_auth_secret_ref, null)
       internal_eligible     = try(cfg.hosts, null) == null

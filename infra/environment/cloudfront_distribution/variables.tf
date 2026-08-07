@@ -27,6 +27,13 @@ variable "forward_query_string" {
   default     = false
 }
 
+variable "forward_host" {
+  description = "Whether to forward the Host header to the origin."
+  type        = bool
+  nullable    = false
+  default     = false
+}
+
 variable "origin_protocol_policy" {
   description = "The protocol policy for the origin."
   type        = string
