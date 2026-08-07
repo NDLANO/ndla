@@ -78,7 +78,6 @@ module "kubernetes" {
     frontpage-api      = { min = 1, max = 1 }
     graphql-api        = { min = 1, max = 1 }
     image-api          = { min = 1, max = 1 }
-    image-api-raw      = { min = 1, max = 1 }
     learningpath-api   = { min = 1, max = 1 }
     myndla-api         = { min = 1, max = 1 }
     ndla-frontend      = { min = 1, max = 1 }

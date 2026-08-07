@@ -88,15 +88,6 @@ locals {
         memory = "15Gi"
       }
     }
-    "image-api-raw" = {
-      limits = {
-        memory = "15Gi"
-      }
-      requests = {
-        cpu    = "1200m"
-        memory = "15Gi"
-      }
-    }
     "learningpath-api" = {
       limits = {
         memory = "768Mi"
@@ -179,7 +170,6 @@ locals {
     frontpage_api      = "frontpage-api"
     graphql_api        = "graphql-api"
     image_api          = "image-api"
-    image_api_raw      = "image-api-raw"
     learningpath_api   = "learningpath-api"
     myndla_api         = "myndla-api"
     ndla_frontend      = "ndla-frontend"

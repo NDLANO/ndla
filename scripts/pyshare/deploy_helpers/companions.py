@@ -13,7 +13,6 @@ class CompanionResource:
 
 
 COMPANION_RESOURCES: dict[str, Tuple[CompanionResource, ...]] = {
-    "image-api": (CompanionResource(kind="deployment", name="image-api-raw"),),
     "search-api": (CompanionResource(kind="cronjob", name="search-api-index-job"),),
 }
 
