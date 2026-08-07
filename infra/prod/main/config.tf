@@ -1,5 +1,10 @@
+language {
+  compatible_with {
+    opentofu = "~> 1.12.0"
+  }
+}
+
 terraform {
-  required_version = "= 1.13.5"
   backend "s3" {
     bucket              = "terraform-state-files.ndla"
     key                 = "kubernetes/prod-environment.tfstate"
