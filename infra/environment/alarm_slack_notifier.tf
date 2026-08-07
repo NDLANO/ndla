@@ -3,7 +3,7 @@ locals {
 }
 module "cloudwatch_alert_lambda_function" {
   source  = "terraform-aws-modules/lambda/aws"
-  version = "8.1.0"
+  version = local.module_versions.lambda
 
   function_name = local.lambda_name
   description   = "A function that relays cloudwatch alarms to a slack channel"

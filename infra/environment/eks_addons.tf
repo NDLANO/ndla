@@ -28,7 +28,7 @@ resource "aws_eks_addon" "vpc-cni-addon-new" {
 
 module "vpc_cni_pod_identity" {
   source  = "terraform-aws-modules/eks-pod-identity/aws"
-  version = "2.8.1"
+  version = local.module_versions.eks_pod_identity
 
   name                      = "vpc-cni"
   attach_aws_vpc_cni_policy = true
@@ -58,7 +58,7 @@ resource "aws_eks_addon" "ebs-csi-driver-addon-new" {
 
 module "ebs_csi_driver_pod_identity" {
   source  = "terraform-aws-modules/eks-pod-identity/aws"
-  version = "2.8.1"
+  version = local.module_versions.eks_pod_identity
 
   name                      = "aws-ebs-csi-driver"
   attach_aws_ebs_csi_policy = true
@@ -85,7 +85,7 @@ resource "aws_eks_addon" "efs_csi_driver" {
 // since the eks-pod-identity module's policies are outdated.
 module "efs_csi_controller_pod_identity" {
   source  = "terraform-aws-modules/eks-pod-identity/aws"
-  version = "2.8.1"
+  version = local.module_versions.eks_pod_identity
 
   name = "aws-efs-csi-controller"
   additional_policy_arns = {
@@ -97,7 +97,7 @@ module "efs_csi_controller_pod_identity" {
 
 module "efs_csi_node_pod_identity" {
   source  = "terraform-aws-modules/eks-pod-identity/aws"
-  version = "2.8.1"
+  version = local.module_versions.eks_pod_identity
 
   name = "aws-efs-csi-node"
   additional_policy_arns = {

@@ -52,7 +52,7 @@ resource "aws_iam_service_linked_role" "es" {
 
 module "vpc" {
   source  = "terraform-aws-modules/vpc/aws"
-  version = "6.0.1"
+  version = local.module_versions.vpc
 
   name = local.vpc_name
   cidr = "10.1.0.0/16"
@@ -98,7 +98,7 @@ module "vpc" {
 
 module "vpc_endpoints" {
   source  = "terraform-aws-modules/vpc/aws//modules/vpc-endpoints"
-  version = "6.0.1"
+  version = local.module_versions.vpc
 
   vpc_id = module.vpc.vpc_id
 
@@ -116,7 +116,7 @@ module "vpc_endpoints" {
 
 module "eks_cluster" {
   source  = "terraform-aws-modules/eks/aws"
-  version = "21.24.0"
+  version = local.module_versions.eks
 
   kubernetes_version = local.kubernetes_version
 
@@ -190,7 +190,7 @@ data "aws_iam_policy_document" "karpenter_controller_assume_role_policy" {
 
 module "karpenter" {
   source  = "terraform-aws-modules/eks/aws//modules/karpenter"
-  version = "21.24.0"
+  version = local.module_versions.eks
 
   cluster_name = module.eks_cluster.cluster_name
 

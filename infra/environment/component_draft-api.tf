@@ -15,7 +15,7 @@ module "draft-api-postgres" {
 
 module "draft_api_pod_identity" {
   source  = "terraform-aws-modules/eks-pod-identity/aws"
-  version = "2.8.1"
+  version = local.module_versions.eks_pod_identity
 
   name                 = "draft-api"
   attach_custom_policy = true

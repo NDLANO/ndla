@@ -11,7 +11,7 @@ terraform {
     region              = "eu-central-1"
     encrypt             = true
     use_lockfile        = true
-    allowed_account_ids = ["784120951859"]
+    allowed_account_ids = [local.account_id]
   }
 
   required_providers {
