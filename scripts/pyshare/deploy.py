@@ -49,9 +49,9 @@ def _validate_branch(component_info: ComponentInfo) -> None:
         return
 
     branch = _release_branch_from_ecr(component_info)
-    if branch != "master":
+    if branch not in ["main", "master"]:
         warning_message(
-            f"WARNING This release is not from master, but released from another branch ({branch})."
+            f"WARNING This release is not from default branch, but released from another branch ({branch})."
         )
         if not confirm("Are you sure you want to deploy?", default=False):
             fail_with_message("Canceled by user...")
@@ -65,7 +65,7 @@ def _release_branch_from_ecr(component_info: ComponentInfo) -> str | None:
 
     with ECR() as ecr:
         image = ecr.get_image_by_tag(
-            f"ndla/{component_info.component_name}", release_tag
+            f"ndla/{component_info.component_name}", [release_tag]
         )
 
     if not image:
