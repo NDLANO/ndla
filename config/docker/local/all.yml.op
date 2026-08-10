@@ -6,7 +6,7 @@ networks:
 
 services:
   postgres:
-    image: postgres:17.5
+    image: postgres:17.9
     restart: unless-stopped
     container_name: postgres
     ports:

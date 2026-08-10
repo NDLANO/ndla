@@ -1,5 +1,5 @@
 locals {
-  local_postgres_image = "postgres:17.5"
+  local_postgres_image = "postgres:17.9"
 
   postgres_schemas = [
     "article-api",
