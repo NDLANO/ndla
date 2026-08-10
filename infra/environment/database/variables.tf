@@ -56,7 +56,7 @@ variable "create_option_group" {
 variable "engine_version" {
   type        = string
   description = "The database engine version"
-  default     = "17.5"
+  default     = "17.9"
 }
 
 variable "db_family" {
