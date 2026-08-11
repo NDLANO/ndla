@@ -58,7 +58,12 @@ resource "kubectl_manifest" "traffic_policy" {
             name = each.value.basic_auth_secret_ref
           }
         }
-      } : {}
+      } : {},
+      each.value.jwt_auth ? {} : {
+        jwtAuth = {
+          disable = {}
+        }
+      },
     )
   })
 }

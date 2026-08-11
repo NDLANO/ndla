@@ -23,10 +23,10 @@ locals {
     search-api         = { paths = ["/search-api"] }
     taxonomy-api       = { paths = ["/taxonomy"], strip_path = true }
 
-    bookstack = { paths = ["/"], hosts = [var.host_helpers.bookstack_kvalitet] }
-    matomo    = { enabled = var.enable_matomo, paths = ["/"], hosts = [var.host_helpers.matomo_domain] }
-    metabase  = { enabled = var.enable_matomo, paths = ["/"], hosts = [var.host_helpers.metabase_domain] }
-    nodebb    = { paths = ["/"], hosts = [var.host_helpers.arena] }
+    bookstack = { paths = ["/"], hosts = [var.host_helpers.bookstack_kvalitet], jwt_auth = false }
+    matomo    = { enabled = var.enable_matomo, paths = ["/"], hosts = [var.host_helpers.matomo_domain], jwt_auth = false }
+    metabase  = { enabled = var.enable_matomo, paths = ["/"], hosts = [var.host_helpers.metabase_domain], jwt_auth = false }
+    nodebb    = { paths = ["/"], hosts = [var.host_helpers.arena], jwt_auth = false }
 
     airbyte = {
       enabled               = var.enable_matomo
@@ -35,6 +35,7 @@ locals {
       service_port          = 8001
       paths                 = ["/"]
       hosts                 = [var.host_helpers.airbyte]
+      jwt_auth              = false
       basic_auth_secret_ref = local.airbyte_basic_auth_secret
     }
 
@@ -44,6 +45,7 @@ locals {
       service_namespace     = local.airbyte_namespace
       paths                 = ["/api/v1/connector_builder/"]
       hosts                 = [var.host_helpers.airbyte]
+      jwt_auth              = false
       basic_auth_secret_ref = local.airbyte_basic_auth_secret
     }
 
@@ -52,6 +54,7 @@ locals {
       service_namespace = "monitoring"
       paths             = ["/"]
       hosts             = [var.host_helpers.grafana]
+      jwt_auth          = false
     }
   }
 
@@ -65,6 +68,7 @@ locals {
       hostnames             = concat(try(cfg.hosts, [var.host_helpers.api_gateway]), try(cfg.extra_hosts, []))
       strip_path            = try(cfg.strip_path, false)
       basic_auth_secret_ref = try(cfg.basic_auth_secret_ref, null)
+      jwt_auth              = try(cfg.jwt_auth, true)
       internal_eligible     = try(cfg.hosts, null) == null
     }
     if try(cfg.enabled, true)
@@ -79,6 +83,7 @@ locals {
       validate_jwt   = true
       internal       = false
     })
+    if route.jwt_auth
   }
 
   anon_route_variants = {
