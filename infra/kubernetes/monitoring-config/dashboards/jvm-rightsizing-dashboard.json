@@ -5,17 +5,22 @@
     "name": "admkwz7",
     "namespace": "default",
     "uid": "b6ffb21a-0f97-45af-949b-1bafc8d707e3",
-    "resourceVersion": "1786345564071969",
-    "generation": 4,
+    "resourceVersion": "1786532614172772",
+    "generation": 6,
     "creationTimestamp": "2026-08-03T10:31:22Z",
     "labels": {
       "grafana.app/deprecatedInternalID": "3562580517179392"
     },
     "annotations": {
       "grafana.app/createdBy": "user:cfnm9pn6n5mgwb",
-      "grafana.app/saved-from-ui": "Grafana v13.1.3 (45a27d64b6)",
-      "grafana.app/updatedBy": "user:cfnm9pn6n5mgwb",
-      "grafana.app/updatedTimestamp": "2026-08-10T07:06:04Z"
+      "grafana.app/managedBy": "classic-file-provisioning",
+      "grafana.app/managerId": "sidecarProvider",
+      "grafana.app/sourceChecksum": "6562b34efac9a8a08878a7ac0eb56c7f",
+      "grafana.app/sourcePath": "/tmp/dashboards/jvm-rightsizing-dashboard.json",
+      "grafana.app/sourceTimestamp": "1786513593000",
+      "grafana.app/updatedBy": "access-policy:service",
+      "grafana.app/updatedTimestamp": "2026-08-12T11:03:34Z",
+      "grafana.app/folder": ""
     }
   },
   "spec": {
@@ -23,20 +28,20 @@
       {
         "kind": "AnnotationQuery",
         "spec": {
-          "query": {
-            "kind": "DataQuery",
-            "group": "grafana",
-            "version": "v0",
-            "datasource": {
-              "name": "-- Grafana --"
-            },
-            "spec": {}
-          },
+          "builtIn": true,
           "enable": true,
           "hide": true,
           "iconColor": "rgba(0, 211, 255, 1)",
           "name": "Annotations & Alerts",
-          "builtIn": true
+          "query": {
+            "datasource": {
+              "name": "-- Grafana --"
+            },
+            "group": "grafana",
+            "kind": "DataQuery",
+            "spec": {},
+            "version": "v0"
+          }
         }
       }
     ],
@@ -46,10 +51,6 @@
       "panel-1": {
         "kind": "Panel",
         "spec": {
-          "id": 1,
-          "title": "Memory Limit by Service Based on Estimated Max Heap Size",
-          "description": "Finds the memory limit by estimating the maximum G1 Old Generation size, based on data from the last 14 days.",
-          "links": [],
           "data": {
             "kind": "QueryGroup",
             "spec": {
@@ -57,70 +58,46 @@
                 {
                   "kind": "PanelQuery",
                   "spec": {
+                    "hidden": false,
                     "query": {
-                      "kind": "DataQuery",
-                      "group": "prometheus",
-                      "version": "v0",
                       "datasource": {
-                        "name": "prometheus"
+                        "name": "-- Dashboard --"
                       },
+                      "group": "datasource",
+                      "kind": "DataQuery",
                       "spec": {
-                        "editorMode": "code",
-                        "expr": "max by (job) (\n    max_over_time(\n        min_over_time(\n            jvm_memory_pool_used_bytes{job=~\"$job\", pod=~\"$pod\", pool=~\".*Old Gen.*\"}[30m]\n        )[14d:30m]\n    )\n) * $headroom / $maxRamPercentage\n\nor\n\n# for taxonomy-api\nmax by (job) (\n    max_over_time(\n        jvm_gc_live_data_size_bytes{job=~\"$job\", pod=~\"$pod\"}[14d]\n    )\n) * $headroom / $maxRamPercentage",
-                        "instant": false,
-                        "legendFormat": "__auto",
-                        "range": true
-                      }
+                        "panelId": 5
+                      },
+                      "version": "v0"
                     },
-                    "refId": "A",
-                    "hidden": false
+                    "refId": "A"
                   }
                 }
               ],
-              "transformations": [],
-              "queryOptions": {}
+              "queryOptions": {},
+              "transformations": [
+                {
+                  "group": "filterByRefId",
+                  "kind": "Transformation",
+                  "spec": {
+                    "options": {
+                      "include": "/^(?:LimitOldGen)$/"
+                    }
+                  }
+                }
+              ]
             }
           },
+          "description": "Finds the memory limit by estimating the maximum G1 Old Generation size, based on data from the last 14 days.",
+          "id": 1,
+          "links": [],
+          "title": "Memory Limit by Service Based on Estimated Max Heap Size",
           "vizConfig": {
-            "kind": "VizConfig",
             "group": "timeseries",
-            "version": "13.1.3",
+            "kind": "VizConfig",
             "spec": {
-              "options": {
-                "annotations": {
-                  "clustering": -1,
-                  "multiLane": false
-                },
-                "legend": {
-                  "calcs": [],
-                  "displayMode": "list",
-                  "enableFacetedFilter": false,
-                  "overflow": "ellipsis",
-                  "placement": "bottom",
-                  "showLegend": true
-                },
-                "tooltip": {
-                  "hideZeros": false,
-                  "mode": "single",
-                  "sort": "none"
-                }
-              },
               "fieldConfig": {
                 "defaults": {
-                  "unit": "bytes",
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "value": 0,
-                        "color": "green"
-                      },
-                      {
-                        "value": 80,
-                        "color": "red"
-                      }
-                    ]
-                  },
                   "color": {
                     "mode": "palette-classic"
                   },
@@ -157,21 +134,51 @@
                     "thresholdsStyle": {
                       "mode": "off"
                     }
-                  }
+                  },
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "green",
+                        "value": 0
+                      },
+                      {
+                        "color": "red",
+                        "value": 80
+                      }
+                    ]
+                  },
+                  "unit": "bytes"
                 },
                 "overrides": []
+              },
+              "options": {
+                "annotations": {
+                  "clustering": -1,
+                  "multiLane": false
+                },
+                "legend": {
+                  "calcs": [],
+                  "displayMode": "list",
+                  "enableFacetedFilter": false,
+                  "overflow": "ellipsis",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "single",
+                  "sort": "none"
+                }
               }
-            }
+            },
+            "version": "13.1.3"
           }
         }
       },
       "panel-2": {
         "kind": "Panel",
         "spec": {
-          "id": 2,
-          "title": "Memory Limit by Service Based on Non-heap/Native Overhead",
-          "description": "Finds the memory limit based on the size of the non-head/native memory usage, based on data from the last 7 days.",
-          "links": [],
           "data": {
             "kind": "QueryGroup",
             "spec": {
@@ -179,69 +186,46 @@
                 {
                   "kind": "PanelQuery",
                   "spec": {
+                    "hidden": false,
                     "query": {
-                      "kind": "DataQuery",
-                      "group": "prometheus",
-                      "version": "v0",
                       "datasource": {
-                        "name": "prometheus"
+                        "name": "-- Dashboard --"
                       },
+                      "group": "datasource",
+                      "kind": "DataQuery",
                       "spec": {
-                        "editorMode": "code",
-                        "expr": "max by (job) (\n    max_over_time(\n        (\n            max by (job) (\n                label_replace(\n                    container_memory_working_set_bytes{container=~\"$job\", pod=~\"$pod\"},\n                    \"job\", \"$1\", \"container\", \"(.*)\"\n                )\n            )\n            - on (job)\n            max by (job) (\n                jvm_memory_committed_bytes{job=~\"$job\", pod=~\"$pod\", area=\"heap\"}\n            )\n        )[7d:5m]\n    )\n) / (1 - $maxRamPercentage)",
-                        "legendFormat": "__auto",
-                        "range": true
-                      }
+                        "panelId": 5
+                      },
+                      "version": "v0"
                     },
-                    "refId": "A",
-                    "hidden": false
+                    "refId": "A"
                   }
                 }
               ],
-              "transformations": [],
-              "queryOptions": {}
+              "queryOptions": {},
+              "transformations": [
+                {
+                  "group": "filterByRefId",
+                  "kind": "Transformation",
+                  "spec": {
+                    "options": {
+                      "include": "/^(?:LimitNonHeap)$/"
+                    }
+                  }
+                }
+              ]
             }
           },
+          "description": "Finds the memory limit based on the size of the non-head/native memory usage, based on data from the last 7 days.",
+          "id": 2,
+          "links": [],
+          "title": "Memory Limit by Service Based on Non-heap/Native Overhead",
           "vizConfig": {
-            "kind": "VizConfig",
             "group": "timeseries",
-            "version": "13.1.3",
+            "kind": "VizConfig",
             "spec": {
-              "options": {
-                "annotations": {
-                  "clustering": -1,
-                  "multiLane": false
-                },
-                "legend": {
-                  "calcs": [],
-                  "displayMode": "list",
-                  "enableFacetedFilter": false,
-                  "overflow": "ellipsis",
-                  "placement": "bottom",
-                  "showLegend": true
-                },
-                "tooltip": {
-                  "hideZeros": false,
-                  "mode": "single",
-                  "sort": "none"
-                }
-              },
               "fieldConfig": {
                 "defaults": {
-                  "unit": "bytes",
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "value": 0,
-                        "color": "green"
-                      },
-                      {
-                        "value": 80,
-                        "color": "red"
-                      }
-                    ]
-                  },
                   "color": {
                     "mode": "palette-classic"
                   },
@@ -278,21 +262,51 @@
                     "thresholdsStyle": {
                       "mode": "off"
                     }
-                  }
+                  },
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "green",
+                        "value": 0
+                      },
+                      {
+                        "color": "red",
+                        "value": 80
+                      }
+                    ]
+                  },
+                  "unit": "bytes"
                 },
                 "overrides": []
+              },
+              "options": {
+                "annotations": {
+                  "clustering": -1,
+                  "multiLane": false
+                },
+                "legend": {
+                  "calcs": [],
+                  "displayMode": "list",
+                  "enableFacetedFilter": false,
+                  "overflow": "ellipsis",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "single",
+                  "sort": "none"
+                }
               }
-            }
+            },
+            "version": "13.1.3"
           }
         }
       },
       "panel-3": {
         "kind": "Panel",
         "spec": {
-          "id": 3,
-          "title": "Memory Limit by Service",
-          "description": "",
-          "links": [],
           "data": {
             "kind": "QueryGroup",
             "spec": {
@@ -300,71 +314,46 @@
                 {
                   "kind": "PanelQuery",
                   "spec": {
+                    "hidden": false,
                     "query": {
-                      "kind": "DataQuery",
-                      "group": "prometheus",
-                      "version": "v0",
                       "datasource": {
-                        "name": "prometheus"
+                        "name": "-- Dashboard --"
                       },
+                      "group": "datasource",
+                      "kind": "DataQuery",
                       "spec": {
-                        "editorMode": "code",
-                        "expr": "max by (job) (\n    label_replace(\n        max by (job) (\n            max_over_time(\n                min_over_time(\n                    jvm_memory_pool_used_bytes{job=~\"$job\", pod=~\"$pod\", pool=~\".*Old Gen.*\"}[30m]\n                )[14d:30m]\n            )\n        ) * $headroom / $maxRamPercentage,\n        \"src\", \"heap\", \"\", \"\"\n    )\n\n    or\n\n    # for taxonomy-api\n    label_replace(\n        max by (job) (\n            max_over_time(\n                jvm_gc_live_data_size_bytes{job=~\"$job\", pod=~\"$pod\"}[14d]\n            )\n        ) * $headroom / $maxRamPercentage,\n        \"src\", \"heap\", \"\", \"\"\n    )\n\n    or\n\n    label_replace(\n        max by (job) (\n            max_over_time(\n                (\n                    max by (job) (\n                        label_replace(\n                            container_memory_working_set_bytes{container=~\"$job\", pod=~\"$pod\"},\n                            \"job\", \"$1\", \"container\", \"(.*)\"\n                        )\n                    )\n                    - on (job)\n                    max by (job) (\n                        jvm_memory_committed_bytes{job=~\"$job\", pod=~\"$pod\", area=\"heap\"}\n                    )\n                )[7d:5m]\n            )\n        ) / (1 - $maxRamPercentage),\n        \"src\", \"nonheap\", \"\", \"\"\n    )\n)",
-                        "instant": false,
-                        "legendFormat": "__auto",
-                        "panelId": 1,
-                        "range": true
-                      }
+                        "panelId": 5
+                      },
+                      "version": "v0"
                     },
-                    "refId": "A",
-                    "hidden": false
+                    "refId": "A"
                   }
                 }
               ],
-              "transformations": [],
-              "queryOptions": {}
+              "queryOptions": {},
+              "transformations": [
+                {
+                  "group": "filterByRefId",
+                  "kind": "Transformation",
+                  "spec": {
+                    "options": {
+                      "include": "/^(?:Limit)$/"
+                    }
+                  }
+                }
+              ]
             }
           },
+          "description": "",
+          "id": 3,
+          "links": [],
+          "title": "Memory Limit by Service",
           "vizConfig": {
-            "kind": "VizConfig",
             "group": "timeseries",
-            "version": "13.1.3",
+            "kind": "VizConfig",
             "spec": {
-              "options": {
-                "annotations": {
-                  "clustering": -1,
-                  "multiLane": false
-                },
-                "legend": {
-                  "calcs": [],
-                  "displayMode": "list",
-                  "enableFacetedFilter": false,
-                  "overflow": "ellipsis",
-                  "placement": "bottom",
-                  "showLegend": true
-                },
-                "tooltip": {
-                  "hideZeros": false,
-                  "mode": "single",
-                  "sort": "none"
-                }
-              },
               "fieldConfig": {
                 "defaults": {
-                  "unit": "bytes",
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "value": 0,
-                        "color": "green"
-                      },
-                      {
-                        "value": 80,
-                        "color": "red"
-                      }
-                    ]
-                  },
                   "color": {
                     "mode": "palette-classic"
                   },
@@ -401,21 +390,51 @@
                     "thresholdsStyle": {
                       "mode": "off"
                     }
-                  }
+                  },
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "green",
+                        "value": 0
+                      },
+                      {
+                        "color": "red",
+                        "value": 80
+                      }
+                    ]
+                  },
+                  "unit": "bytes"
                 },
                 "overrides": []
+              },
+              "options": {
+                "annotations": {
+                  "clustering": -1,
+                  "multiLane": false
+                },
+                "legend": {
+                  "calcs": [],
+                  "displayMode": "list",
+                  "enableFacetedFilter": false,
+                  "overflow": "ellipsis",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "single",
+                  "sort": "none"
+                }
               }
-            }
+            },
+            "version": "13.1.3"
           }
         }
       },
       "panel-4": {
         "kind": "Panel",
         "spec": {
-          "id": 4,
-          "title": "Maximum GC Old Generation Size",
-          "description": "",
-          "links": [],
           "data": {
             "kind": "QueryGroup",
             "spec": {
@@ -423,69 +442,46 @@
                 {
                   "kind": "PanelQuery",
                   "spec": {
+                    "hidden": false,
                     "query": {
-                      "kind": "DataQuery",
-                      "group": "prometheus",
-                      "version": "v0",
                       "datasource": {
-                        "name": "prometheus"
+                        "name": "-- Dashboard --"
                       },
+                      "group": "datasource",
+                      "kind": "DataQuery",
                       "spec": {
-                        "editorMode": "code",
-                        "expr": "max by (job) (\n    max_over_time(\n        min_over_time(\n            jvm_memory_pool_used_bytes{job=~\"$job\", pod=~\"$pod\", pool=~\".*Old Gen.*\"}[30m]\n        )[14d:30m]\n    )\n)\n\nor\n\n# for taxonomy-api\nmax by (job) (\n    max_over_time(\n        jvm_gc_live_data_size_bytes{job=~\"$job\", pod=~\"$pod\"}[14d]\n    )\n)",
-                        "legendFormat": "__auto",
-                        "range": true
-                      }
+                        "panelId": 5
+                      },
+                      "version": "v0"
                     },
-                    "refId": "A",
-                    "hidden": false
+                    "refId": "A"
                   }
                 }
               ],
-              "transformations": [],
-              "queryOptions": {}
+              "queryOptions": {},
+              "transformations": [
+                {
+                  "group": "filterByRefId",
+                  "kind": "Transformation",
+                  "spec": {
+                    "options": {
+                      "include": "/^(?:MaxOldGen)$/"
+                    }
+                  }
+                }
+              ]
             }
           },
+          "description": "",
+          "id": 4,
+          "links": [],
+          "title": "Maximum GC Old Generation Size",
           "vizConfig": {
-            "kind": "VizConfig",
             "group": "timeseries",
-            "version": "13.1.3",
+            "kind": "VizConfig",
             "spec": {
-              "options": {
-                "annotations": {
-                  "clustering": -1,
-                  "multiLane": false
-                },
-                "legend": {
-                  "calcs": [],
-                  "displayMode": "list",
-                  "enableFacetedFilter": false,
-                  "overflow": "ellipsis",
-                  "placement": "bottom",
-                  "showLegend": true
-                },
-                "tooltip": {
-                  "hideZeros": false,
-                  "mode": "single",
-                  "sort": "none"
-                }
-              },
               "fieldConfig": {
                 "defaults": {
-                  "unit": "bytes",
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "value": 0,
-                        "color": "green"
-                      },
-                      {
-                        "value": 80,
-                        "color": "red"
-                      }
-                    ]
-                  },
                   "color": {
                     "mode": "palette-classic"
                   },
@@ -522,21 +518,51 @@
                     "thresholdsStyle": {
                       "mode": "off"
                     }
-                  }
+                  },
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "green",
+                        "value": 0
+                      },
+                      {
+                        "color": "red",
+                        "value": 80
+                      }
+                    ]
+                  },
+                  "unit": "bytes"
                 },
                 "overrides": []
+              },
+              "options": {
+                "annotations": {
+                  "clustering": -1,
+                  "multiLane": false
+                },
+                "legend": {
+                  "calcs": [],
+                  "displayMode": "list",
+                  "enableFacetedFilter": false,
+                  "overflow": "ellipsis",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "single",
+                  "sort": "none"
+                }
               }
-            }
+            },
+            "version": "13.1.3"
           }
         }
       },
       "panel-5": {
         "kind": "Panel",
         "spec": {
-          "id": 5,
-          "title": "Maximum Non-heap/Native Memory Usage",
-          "description": "",
-          "links": [],
           "data": {
             "kind": "QueryGroup",
             "spec": {
@@ -544,69 +570,137 @@
                 {
                   "kind": "PanelQuery",
                   "spec": {
+                    "hidden": false,
                     "query": {
-                      "kind": "DataQuery",
-                      "group": "prometheus",
-                      "version": "v0",
                       "datasource": {
                         "name": "prometheus"
                       },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "max by (job) (\n    max_over_time(\n        (\n            max by (job) (\n                label_replace(\n                    container_memory_working_set_bytes{container=~\"$job\", pod=~\"$pod\"},\n                    \"job\", \"$1\", \"container\", \"(.*)\"\n                )\n            )\n            - on (job)\n            max by (job) (\n                jvm_memory_committed_bytes{job=~\"$job\", pod=~\"$pod\", area=\"heap\"}\n            )\n        )[7d:5m]\n    )\n)",
+                        "expr": "max by (job) (\n    max_over_time(\n        min_over_time(\n            jvm_memory_pool_used_bytes{job=~\"$job\", pod=~\"$pod\", pool=~\".*Old Gen.*\"}[30m]\n        )[14d:30m]\n    )\n)\n\nor\n\n# for taxonomy-api\nmax by (job) (\n    max_over_time(\n        jvm_gc_live_data_size_bytes{job=~\"$job\", pod=~\"$pod\"}[14d]\n    )\n)",
+                        "instant": false,
                         "legendFormat": "__auto",
                         "range": true
-                      }
+                      },
+                      "version": "v0"
                     },
-                    "refId": "A",
-                    "hidden": false
+                    "refId": "MaxOldGen"
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "prometheus"
+                      },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "max by (job) (\n    max_over_time(\n        (\n            max by (job, pod) (\n                label_replace(\n                    container_memory_working_set_bytes{container=~\"$job\", pod=~\"$pod\"},\n                    \"job\", \"$1\", \"container\", \"(.*)\"\n                )\n            )\n            - on (job, pod)\n            max by (job, pod) (\n                jvm_memory_committed_bytes{job=~\"$job\", pod=~\"$pod\", area=\"heap\"}\n            )\n        )[7d:5m]\n    )\n)",
+                        "legendFormat": "__auto",
+                        "range": true
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "MaxNonHeap"
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "__expr__"
+                      },
+                      "group": "__expr__",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "expression": "$MaxOldGen + $MaxNonHeap",
+                        "type": "math"
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "SumOldGenAndNonHeap"
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "__expr__"
+                      },
+                      "group": "__expr__",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "expression": "$MaxOldGen * $headroom / $maxRamPercentage",
+                        "type": "math"
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "LimitOldGen"
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "__expr__"
+                      },
+                      "group": "__expr__",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "expression": "$MaxNonHeap / (1 - $maxRamPercentage)",
+                        "type": "math"
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "LimitNonHeap"
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "__expr__"
+                      },
+                      "group": "__expr__",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "expression": "($LimitOldGen + $LimitNonHeap + abs($LimitOldGen - $LimitNonHeap)) / 2",
+                        "type": "math"
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "Limit"
                   }
                 }
               ],
-              "transformations": [],
-              "queryOptions": {}
+              "queryOptions": {},
+              "transformations": []
             }
           },
+          "description": "",
+          "id": 5,
+          "links": [],
+          "title": "Source Queries",
           "vizConfig": {
-            "kind": "VizConfig",
             "group": "timeseries",
-            "version": "13.1.3",
+            "kind": "VizConfig",
             "spec": {
-              "options": {
-                "annotations": {
-                  "clustering": -1,
-                  "multiLane": false
-                },
-                "legend": {
-                  "calcs": [],
-                  "displayMode": "list",
-                  "enableFacetedFilter": false,
-                  "overflow": "ellipsis",
-                  "placement": "bottom",
-                  "showLegend": true
-                },
-                "tooltip": {
-                  "hideZeros": false,
-                  "mode": "single",
-                  "sort": "none"
-                }
-              },
               "fieldConfig": {
                 "defaults": {
-                  "unit": "bytes",
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "value": 0,
-                        "color": "green"
-                      },
-                      {
-                        "value": 80,
-                        "color": "red"
-                      }
-                    ]
-                  },
                   "color": {
                     "mode": "palette-classic"
                   },
@@ -643,21 +737,51 @@
                     "thresholdsStyle": {
                       "mode": "off"
                     }
-                  }
+                  },
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "green",
+                        "value": 0
+                      },
+                      {
+                        "color": "red",
+                        "value": 80
+                      }
+                    ]
+                  },
+                  "unit": "bytes"
                 },
                 "overrides": []
+              },
+              "options": {
+                "annotations": {
+                  "clustering": -1,
+                  "multiLane": false
+                },
+                "legend": {
+                  "calcs": [],
+                  "displayMode": "list",
+                  "enableFacetedFilter": false,
+                  "overflow": "ellipsis",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "single",
+                  "sort": "none"
+                }
               }
-            }
+            },
+            "version": "13.1.3"
           }
         }
       },
       "panel-7": {
         "kind": "Panel",
         "spec": {
-          "id": 7,
-          "title": "Maximum Old Generation + Non-heap Memory Usage",
-          "description": "",
-          "links": [],
           "data": {
             "kind": "QueryGroup",
             "spec": {
@@ -665,69 +789,46 @@
                 {
                   "kind": "PanelQuery",
                   "spec": {
+                    "hidden": false,
                     "query": {
-                      "kind": "DataQuery",
-                      "group": "prometheus",
-                      "version": "v0",
                       "datasource": {
-                        "name": "prometheus"
+                        "name": "-- Dashboard --"
                       },
+                      "group": "datasource",
+                      "kind": "DataQuery",
                       "spec": {
-                        "editorMode": "code",
-                        "expr": "(\n    max by (job) (\n        max_over_time(\n            min_over_time(\n                jvm_memory_pool_used_bytes{job=~\"$job\", pod=~\"$pod\", pool=~\".*Old Gen.*\"}[30m]\n            )[14d:30m]\n        )\n    )\n\n    or\n\n    # for taxonomy-api\n    max by (job) (\n        max_over_time(\n            jvm_gc_live_data_size_bytes{job=~\"$job\", pod=~\"$pod\"}[14d]\n        )\n    )\n)\n\n+ on (job)\n\nmax by (job) (\n    max_over_time(\n        (\n            max by (job) (\n                label_replace(\n                    container_memory_working_set_bytes{container=~\"$job\", pod=~\"$pod\"},\n                    \"job\", \"$1\", \"container\", \"(.*)\"\n                )\n            )\n            - on (job)\n            max by (job) (\n                jvm_memory_committed_bytes{job=~\"$job\", pod=~\"$pod\", area=\"heap\"}\n            )\n        )[7d:5m]\n    )\n)",
-                        "legendFormat": "__auto",
-                        "range": true
-                      }
+                        "panelId": 5
+                      },
+                      "version": "v0"
                     },
-                    "refId": "A",
-                    "hidden": false
+                    "refId": "A"
                   }
                 }
               ],
-              "transformations": [],
-              "queryOptions": {}
+              "queryOptions": {},
+              "transformations": [
+                {
+                  "group": "filterByRefId",
+                  "kind": "Transformation",
+                  "spec": {
+                    "options": {
+                      "include": "/^(?:SumOldGenAndNonHeap)$/"
+                    }
+                  }
+                }
+              ]
             }
           },
+          "description": "",
+          "id": 7,
+          "links": [],
+          "title": "Maximum Old Generation + Non-heap Memory Usage",
           "vizConfig": {
-            "kind": "VizConfig",
             "group": "timeseries",
-            "version": "13.1.3",
+            "kind": "VizConfig",
             "spec": {
-              "options": {
-                "annotations": {
-                  "clustering": -1,
-                  "multiLane": false
-                },
-                "legend": {
-                  "calcs": [],
-                  "displayMode": "list",
-                  "enableFacetedFilter": false,
-                  "overflow": "ellipsis",
-                  "placement": "bottom",
-                  "showLegend": true
-                },
-                "tooltip": {
-                  "hideZeros": false,
-                  "mode": "single",
-                  "sort": "none"
-                }
-              },
               "fieldConfig": {
                 "defaults": {
-                  "unit": "bytes",
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "value": 0,
-                        "color": "green"
-                      },
-                      {
-                        "value": 80,
-                        "color": "red"
-                      }
-                    ]
-                  },
                   "color": {
                     "mode": "palette-classic"
                   },
@@ -764,11 +865,173 @@
                     "thresholdsStyle": {
                       "mode": "off"
                     }
-                  }
+                  },
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "green",
+                        "value": 0
+                      },
+                      {
+                        "color": "red",
+                        "value": 80
+                      }
+                    ]
+                  },
+                  "unit": "bytes"
                 },
                 "overrides": []
+              },
+              "options": {
+                "annotations": {
+                  "clustering": -1,
+                  "multiLane": false
+                },
+                "legend": {
+                  "calcs": [],
+                  "displayMode": "list",
+                  "enableFacetedFilter": false,
+                  "overflow": "ellipsis",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "single",
+                  "sort": "none"
+                }
               }
+            },
+            "version": "13.1.3"
+          }
+        }
+      },
+      "panel-8": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "-- Dashboard --"
+                      },
+                      "group": "datasource",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "panelId": 5
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": [
+                {
+                  "group": "filterByRefId",
+                  "kind": "Transformation",
+                  "spec": {
+                    "options": {
+                      "include": "/^(?:MaxNonHeap)$/"
+                    }
+                  }
+                }
+              ]
             }
+          },
+          "description": "",
+          "id": 8,
+          "links": [],
+          "title": "Maximum Non-heap/Native Memory Usage",
+          "vizConfig": {
+            "group": "timeseries",
+            "kind": "VizConfig",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "barAlignment": 0,
+                    "barWidthFactor": 0.6,
+                    "drawStyle": "line",
+                    "fillOpacity": 0,
+                    "gradientMode": "none",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": false,
+                    "lineInterpolation": "linear",
+                    "lineWidth": 1,
+                    "pointSize": 5,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "showPoints": "auto",
+                    "showValues": false,
+                    "spanNulls": false,
+                    "stacking": {
+                      "group": "A",
+                      "mode": "none"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  },
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "green",
+                        "value": 0
+                      },
+                      {
+                        "color": "red",
+                        "value": 80
+                      }
+                    ]
+                  },
+                  "unit": "bytes"
+                },
+                "overrides": []
+              },
+              "options": {
+                "annotations": {
+                  "clustering": -1,
+                  "multiLane": false
+                },
+                "legend": {
+                  "calcs": [],
+                  "displayMode": "list",
+                  "enableFacetedFilter": false,
+                  "overflow": "ellipsis",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "single",
+                  "sort": "none"
+                }
+              }
+            },
+            "version": "13.1.3"
           }
         }
       }
@@ -780,7 +1043,6 @@
           {
             "kind": "RowsLayoutRow",
             "spec": {
-              "title": "Memory Limit Estimation",
               "collapse": false,
               "fillScreen": false,
               "layout": {
@@ -790,51 +1052,51 @@
                     {
                       "kind": "GridLayoutItem",
                       "spec": {
-                        "x": 0,
-                        "y": 0,
-                        "width": 24,
-                        "height": 8,
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-3"
-                        }
+                        },
+                        "height": 8,
+                        "width": 24,
+                        "x": 0,
+                        "y": 0
                       }
                     },
                     {
                       "kind": "GridLayoutItem",
                       "spec": {
-                        "x": 0,
-                        "y": 8,
-                        "width": 12,
-                        "height": 8,
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-1"
-                        }
+                        },
+                        "height": 8,
+                        "width": 12,
+                        "x": 0,
+                        "y": 8
                       }
                     },
                     {
                       "kind": "GridLayoutItem",
                       "spec": {
-                        "x": 12,
-                        "y": 8,
-                        "width": 12,
-                        "height": 8,
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-2"
-                        }
+                        },
+                        "height": 8,
+                        "width": 12,
+                        "x": 12,
+                        "y": 8
                       }
                     }
                   ]
                 }
-              }
+              },
+              "title": "Memory Limit Estimation"
             }
           },
           {
             "kind": "RowsLayoutRow",
             "spec": {
-              "title": "Memory Usage",
               "collapse": false,
               "layout": {
                 "kind": "GridLayout",
@@ -843,45 +1105,73 @@
                     {
                       "kind": "GridLayoutItem",
                       "spec": {
-                        "x": 0,
-                        "y": 0,
-                        "width": 24,
-                        "height": 8,
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-7"
-                        }
+                        },
+                        "height": 8,
+                        "width": 24,
+                        "x": 0,
+                        "y": 0
                       }
                     },
                     {
                       "kind": "GridLayoutItem",
                       "spec": {
-                        "x": 0,
-                        "y": 8,
-                        "width": 12,
-                        "height": 8,
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-4"
-                        }
+                        },
+                        "height": 8,
+                        "width": 12,
+                        "x": 0,
+                        "y": 8
                       }
                     },
                     {
                       "kind": "GridLayoutItem",
                       "spec": {
-                        "x": 12,
-                        "y": 8,
-                        "width": 12,
-                        "height": 8,
                         "element": {
                           "kind": "ElementReference",
-                          "name": "panel-5"
-                        }
+                          "name": "panel-8"
+                        },
+                        "height": 8,
+                        "width": 12,
+                        "x": 12,
+                        "y": 8
                       }
                     }
                   ]
                 }
-              }
+              },
+              "title": "Memory Usage"
+            }
+          },
+          {
+            "kind": "RowsLayoutRow",
+            "spec": {
+              "collapse": true,
+              "layout": {
+                "kind": "GridLayout",
+                "spec": {
+                  "items": [
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-5"
+                        },
+                        "height": 8,
+                        "width": 12,
+                        "x": 0,
+                        "y": 0
+                      }
+                    }
+                  ]
+                }
+              },
+              "title": "Queries"
             }
           }
         ]
@@ -889,12 +1179,17 @@
     },
     "links": [],
     "liveNow": false,
+    "preferences": {
+      "layout": {
+        "kind": "GridLayout",
+        "spec": {
+          "items": []
+        }
+      }
+    },
     "preload": false,
     "tags": [],
     "timeSettings": {
-      "timezone": "browser",
-      "from": "now-3h",
-      "to": "now",
       "autoRefresh": "5m",
       "autoRefreshIntervals": [
         "5s",
@@ -908,131 +1203,126 @@
         "2h",
         "1d"
       ],
+      "fiscalYearStartMonth": 0,
+      "from": "now-3h",
       "hideTimepicker": false,
-      "fiscalYearStartMonth": 0
+      "timezone": "browser",
+      "to": "now"
     },
     "title": "JVM Rightsizing",
     "variables": [
       {
         "kind": "QueryVariable",
         "spec": {
-          "name": "job",
+          "allValue": ".*",
+          "allowCustomValue": false,
           "current": {
             "text": "All",
             "value": [
               "$__all"
             ]
           },
-          "label": "Service",
+          "definition": "label_values(jvm_memory_used_bytes,job)",
           "hide": "dontHide",
-          "refresh": "onDashboardLoad",
-          "skipUrlSync": false,
+          "includeAll": true,
+          "label": "Service",
+          "multi": true,
+          "name": "job",
+          "options": [],
           "query": {
-            "kind": "DataQuery",
-            "group": "prometheus",
-            "version": "v0",
             "datasource": {
               "name": "prometheus"
             },
+            "group": "prometheus",
+            "kind": "DataQuery",
             "spec": {
               "qryType": 1,
               "query": "label_values(jvm_memory_used_bytes,job)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
-            }
+            },
+            "version": "v0"
           },
+          "refresh": "onDashboardLoad",
           "regex": "",
           "regexApplyTo": "value",
-          "sort": "disabled",
-          "definition": "label_values(jvm_memory_used_bytes,job)",
-          "options": [],
-          "multi": true,
-          "includeAll": true,
-          "allValue": ".*",
-          "allowCustomValue": false
+          "skipUrlSync": false,
+          "sort": "disabled"
         }
       },
       {
         "kind": "QueryVariable",
         "spec": {
-          "name": "pod",
+          "allValue": ".*",
+          "allowCustomValue": false,
           "current": {
             "text": "All",
             "value": "$__all"
           },
-          "label": "Pod",
+          "definition": "label_values(jvm_memory_used_bytes{job=\"$job\"},pod)",
           "hide": "dontHide",
-          "refresh": "onDashboardLoad",
-          "skipUrlSync": false,
+          "includeAll": true,
+          "label": "Pod",
+          "multi": true,
+          "name": "pod",
+          "options": [],
           "query": {
-            "kind": "DataQuery",
-            "group": "prometheus",
-            "version": "v0",
             "datasource": {
               "name": "prometheus"
             },
+            "group": "prometheus",
+            "kind": "DataQuery",
             "spec": {
               "qryType": 1,
               "query": "label_values(jvm_memory_used_bytes{job=\"$job\"},pod)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
-            }
+            },
+            "version": "v0"
           },
+          "refresh": "onDashboardLoad",
           "regex": "",
           "regexApplyTo": "value",
-          "sort": "disabled",
-          "definition": "label_values(jvm_memory_used_bytes{job=\"$job\"},pod)",
-          "options": [],
-          "multi": true,
-          "includeAll": true,
-          "allValue": ".*",
-          "allowCustomValue": false
+          "skipUrlSync": false,
+          "sort": "disabled"
         }
       },
       {
         "kind": "CustomVariable",
         "spec": {
-          "name": "maxRamPercentage",
-          "query": "",
+          "allowCustomValue": true,
           "current": {
             "text": "0.75",
             "value": "0.75"
           },
-          "options": [],
-          "multi": false,
+          "hide": "dontHide",
           "includeAll": false,
           "label": "-XX:MaxRamPercentage",
-          "hide": "dontHide",
+          "multi": false,
+          "name": "maxRamPercentage",
+          "options": [],
+          "query": "",
           "skipUrlSync": false,
-          "allowCustomValue": true,
           "valuesFormat": "csv"
         }
       },
       {
         "kind": "CustomVariable",
         "spec": {
-          "name": "headroom",
-          "query": "",
+          "allowCustomValue": true,
           "current": {
             "text": "2.5",
             "value": "2.5"
           },
-          "options": [],
-          "multi": false,
+          "hide": "dontHide",
           "includeAll": false,
           "label": "Headroom",
-          "hide": "dontHide",
+          "multi": false,
+          "name": "headroom",
+          "options": [],
+          "query": "",
           "skipUrlSync": false,
-          "allowCustomValue": true,
           "valuesFormat": "csv"
         }
       }
-    ],
-    "preferences": {
-      "layout": {
-        "kind": "GridLayout",
-        "spec": {
-          "items": []
-        }
-      }
-    }
+    ]
   }
 }
