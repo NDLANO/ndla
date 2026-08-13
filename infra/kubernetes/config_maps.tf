@@ -168,8 +168,8 @@ resource "kubernetes_config_map" "ndla-frontend-config-map" {
     },
     lookup({
       test = {
-        AUTOLOGIN_COOKIE_ENABLED       = "true"
-        ENABLE_DIALOG_API              = "true"
+        AUTOLOGIN_COOKIE_ENABLED = "true"
+        ENABLE_DIALOG_API        = "true"
       }
       staging = {
         ENABLE_DIALOG_API = "true"
