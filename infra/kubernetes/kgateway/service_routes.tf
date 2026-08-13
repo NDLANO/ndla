@@ -7,21 +7,24 @@ locals {
   airbyte_basic_auth_secret = "airbyte-auth"
 
   kgateway_services = {
-    api-documentation  = { paths = ["/"] }
-    article-api        = { paths = ["/article-api"] }
-    audio-api          = { paths = ["/audio-api"] }
-    concept-api        = { paths = ["/concept-api"] }
-    draft-api          = { paths = ["/draft-api"] }
-    editorial-frontend = { paths = ["/"], hosts = [var.host_helpers.editorialfrontend] }
-    frontpage-api      = { paths = ["/frontpage-api"] }
-    graphql-api        = { paths = ["/graphql-api"] }
-    image-api          = { paths = ["/image-api"], extra_hosts = [var.host_helpers.images] }
-    learningpath-api   = { paths = ["/learningpath-api"] }
-    myndla-api         = { paths = ["/myndla-api"] }
-    ndla-frontend      = { paths = ["/"], hosts = [var.host_helpers.tld] }
-    oembed-proxy       = { paths = ["/oembed-proxy"] }
-    search-api         = { paths = ["/search-api"] }
-    taxonomy-api       = { paths = ["/taxonomy"], strip_path = true }
+    api-documentation   = { paths = ["/"] }
+    article-api         = { paths = ["/article-api"] }
+    audio-api           = { paths = ["/audio-api"] }
+    concept-api         = { paths = ["/concept-api"] }
+    draft-api           = { paths = ["/draft-api"] }
+    editorial-frontend  = { paths = ["/"], hosts = [var.host_helpers.editorialfrontend] }
+    frontpage-api       = { paths = ["/frontpage-api"] }
+    graphql-api         = { paths = ["/graphql-api"] }
+    image-api           = { paths = ["/image-api"], extra_hosts = [var.host_helpers.images] }
+    learningpath-api    = { paths = ["/learningpath-api"] }
+    myndla-api          = { paths = ["/myndla-api"] }
+    ndla-frontend       = { paths = ["/"], hosts = [var.host_helpers.tld] }
+    oembed-proxy        = { paths = ["/oembed-proxy"] }
+    search-api          = { paths = ["/search-api"] }
+    taxonomy-api        = { paths = ["/taxonomy"], strip_path = true }
+    edlib               = { enabled = var.enable_edlib, paths = ["/"], hosts = [var.host_helpers.edlib] }
+    edlib-hub           = { enabled = var.enable_edlib, paths = ["/"], hosts = [var.host_helpers.edlib_hub] }
+    edlib-contentauthor = { enabled = var.enable_edlib, paths = ["/"], hosts = [var.host_helpers.edlib_ca] }
 
     bookstack = { paths = ["/"], hosts = [var.host_helpers.bookstack_kvalitet], jwt_auth = false }
     matomo    = { enabled = var.enable_matomo, paths = ["/"], hosts = [var.host_helpers.matomo_domain], jwt_auth = false }

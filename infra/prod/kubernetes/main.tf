@@ -30,4 +30,5 @@ module "kubernetes" {
   enable_matomo    = true
   enable_nodebb    = true
   enable_bookstack = true
+  enable_edlib     = false
 }

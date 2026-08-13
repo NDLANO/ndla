@@ -22,9 +22,11 @@ module "staging" {
 
   ingress_domain_name = local.ingress_domain_name
 
-  enable_matomo    = false
-  enable_nodebb    = true
-  enable_bookstack = false
+  enable_matomo     = false
+  enable_nodebb     = true
+  enable_bookstack  = false
+  enable_edlib      = false
+  enable_edlib_urls = false
 
   providers = {
     aws.virginia = aws.virginia

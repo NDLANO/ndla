@@ -8,5 +8,6 @@ module "kgateway" {
   helm_repositories   = local.helm_repositories
   cluster_issuer_name = local.cluster_issuer_name
   enable_matomo       = var.enable_matomo
+  enable_edlib        = var.enable_edlib
   environment         = local.environment
 }

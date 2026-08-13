@@ -11,6 +11,7 @@ module "deployment_oembed_proxy" {
 
   env_from_config_maps = [
     "common",
+    "oembed-proxy-config",
     kubernetes_config_map_v1.common_java_opts.metadata[0].name,
   ]
 }

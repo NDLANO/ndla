@@ -46,3 +46,15 @@ variable "enable_additional_metrics" {
   nullable    = false
   default     = false
 }
+
+variable "is_s3_origin" {
+  description = "Whether the origin is a native S3 bucket (uses OAC instead of custom origin config)."
+  type        = bool
+  default     = false
+}
+
+variable "normalize_double_slashes" {
+  description = "When true, attaches a CloudFront Function that rewrites consecutive slashes in the URI to a single slash before cache lookup."
+  type        = bool
+  default     = false
+}

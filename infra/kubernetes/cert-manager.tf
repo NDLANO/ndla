@@ -39,6 +39,9 @@ locals {
     airbyte              = "airbyte.${local.tld}"
     metabase_domain      = "metabase.${local.tld}"
     blogg                = "blogg.${local.tld}"
+    edlib_hub            = "hub.h5p.${local.tld}"
+    edlib_ca             = "ca.h5p.${local.tld}"
+    edlib                = "h5p.${local.tld}"
   }
 }
 

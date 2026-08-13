@@ -18,7 +18,7 @@ locals {
   ] : []
 
   # RDS does not support performance insights for MySQL on micro and small instances
-  performance_insights_disabled = var.engine == "mysql" && (var.instance_class == "db.t3.micro" || var.instance_class == "db.t3.small")
+  performance_insights_disabled = (var.engine == "mysql" || var.engine == "mariadb") && (var.instance_class == "db.t3.micro" || var.instance_class == "db.t3.small")
 }
 
 module "db" {

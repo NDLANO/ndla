@@ -20,6 +20,8 @@ resource "aws_db_event_subscription" "db-event-subscription" {
     module.matomo[*].airbyte_db_instance_id,
     module.nodebb-postgres[*].db_instance_id,
     module.bookstack-mysql[*].db_instance_id,
+    module.edlib-hub-postgres[*].db_instance_id,
+    module.edlib-contentauthor-mariadb[*].db_instance_id,
   )
 
 

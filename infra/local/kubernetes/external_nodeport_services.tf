@@ -23,18 +23,27 @@ locals {
         "elasticsearch.k8s.elastic.co/cluster-name" = module.local-elasticsearch.cluster-name
       }
     }
+    mysql = {
+      port      = 3306
+      node_port = 31036
+      selector = {
+        app = "mysql"
+      }
+    }
 
-    article-api      = { node_port = 31023 }
-    audio-api        = { node_port = 31024 }
-    concept-api      = { node_port = 31025 }
-    draft-api        = { node_port = 31026 }
-    frontpage-api    = { node_port = 31027 }
-    image-api        = { node_port = 31028 }
-    learningpath-api = { node_port = 31029 }
-    myndla-api       = { node_port = 31030 }
-    oembed-proxy     = { node_port = 31031 }
-    search-api       = { node_port = 31032 }
-    taxonomy-api     = { node_port = 31033 }
+    article-api         = { node_port = 31023 }
+    audio-api           = { node_port = 31024 }
+    concept-api         = { node_port = 31025 }
+    draft-api           = { node_port = 31026 }
+    frontpage-api       = { node_port = 31027 }
+    image-api           = { node_port = 31028 }
+    learningpath-api    = { node_port = 31029 }
+    myndla-api          = { node_port = 31030 }
+    oembed-proxy        = { node_port = 31031 }
+    search-api          = { node_port = 31032 }
+    taxonomy-api        = { node_port = 31033 }
+    edlib-hub           = { node_port = 31034 }
+    edlib-contentauthor = { node_port = 31035 }
   }
 }
 

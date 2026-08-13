@@ -40,6 +40,8 @@ resource "auth0_client" "ndla" {
       "https://ed.local.ndla.no/login",
       "https://api.h5p-test.ndla.no/admin/logout/callback",
       "https://hub.h5p-test.ndla.no/",
+      "https://hub.h5p.local.ndla.no/",
+      "https://hub.h5p.test.ndla.no/",
       "https://api.test.ndla.no",
       "https://ed.test.ndla.no/",
       "https://ed.test.ndla.no/login",
@@ -54,6 +56,7 @@ resource "auth0_client" "ndla" {
       "http://localhost:30019/login",
       "https://api.h5p-staging.ndla.no/admin/logout/callback",
       "https://hub.h5p-staging.ndla.no/",
+      "https://hub.h5p.staging.ndla.no/",
       "https://api.staging.ndla.no",
       "https://ed.staging.ndla.no/",
       "https://ed.staging.ndla.no/login",
@@ -63,6 +66,7 @@ resource "auth0_client" "ndla" {
       "https://api.ndla.no",
       "https://ed.ndla.no/",
       "https://ed.ndla.no/login",
+      "https://hub.h5p.ndla.no/",
     ]
   }[var.env_name]
   app_type = "spa"
@@ -71,6 +75,10 @@ resource "auth0_client" "ndla" {
       "https://api.h5p-test.ndla.no/admin/login/callback",
       "https://hub.h5p-test.ndla.no/login/callback",
       "https://hub.h5p-test.ndla.no/auth0/callback",
+      "https://hub.h5p.test.ndla.no/login/callback",
+      "https://hub.h5p.test.ndla.no/auth0/callback",
+      "https://hub.h5p.local.ndla.no/login/callback",
+      "https://hub.h5p.local.ndla.no/auth0/callback",
       "http://localhost/",
       "http://localhost/static/oauth2-redirect.html",
       "http://localhost:3000/login/silent-callback",
@@ -95,6 +103,8 @@ resource "auth0_client" "ndla" {
       "http://localhost:30019/login/success",
       "https://api.h5p-staging.ndla.no/admin/login/callback",
       "https://hub.h5p-staging.ndla.no/auth0/callback",
+      "https://hub.h5p.staging.ndla.no/login/callback",
+      "https://hub.h5p.staging.ndla.no/auth0/callback",
       "https://api.staging.ndla.no/static/oauth2-redirect.html",
       "https://ed.staging.ndla.no/login/silent-callback",
       "https://ed.staging.ndla.no/login/success",
@@ -104,6 +114,8 @@ resource "auth0_client" "ndla" {
       "https://api.ndla.no/static/oauth2-redirect.html",
       "https://ed.ndla.no/login/silent-callback",
       "https://ed.ndla.no/login/success",
+      "https://hub.h5p.ndla.no/login/callback",
+      "https://hub.h5p.ndla.no/auth0/callback",
     ]
   }[var.env_name]
   cross_origin_auth                                    = true

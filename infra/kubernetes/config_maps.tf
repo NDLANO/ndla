@@ -29,7 +29,10 @@ resource "kubernetes_config_map" "article-api-config-map" {
   data = merge(
     {},
     lookup({
-      local = local.s3_aws_credentials_object
+      local = local.s3_aws_credentials_object,
+      test = {
+        NDLA_H5P_ADDRESS = "https://${local.host_helpers.edlib}"
+      }
     }, var.env_name, {}),
   )
 }
@@ -61,7 +64,14 @@ resource "kubernetes_config_map" "concept-api-config-map" {
     name = "concept-api-config"
   }
 
-  data = {}
+  data = merge(
+    {},
+    lookup({
+      test = {
+        NDLA_H5P_ADDRESS = "https://${local.host_helpers.edlib}"
+      }
+    }, var.env_name, {}),
+  )
 }
 
 resource "kubernetes_config_map" "draft-api-config-map" {
@@ -72,7 +82,25 @@ resource "kubernetes_config_map" "draft-api-config-map" {
   data = merge(
     {},
     lookup({
-      local = local.s3_aws_credentials_object
+      local = local.s3_aws_credentials_object,
+      test = {
+        NDLA_H5P_ADDRESS = "https://${local.host_helpers.edlib}"
+      }
+    }, var.env_name, {}),
+  )
+}
+
+resource "kubernetes_config_map" "oembed-proxy-config-map" {
+  metadata {
+    name = "oembed-proxy-config"
+  }
+
+  data = merge(
+    {},
+    lookup({
+      test = {
+        NDLA_H5P_ADDRESS = "https://${local.host_helpers.edlib}"
+      }
     }, var.env_name, {}),
   )
 }
@@ -92,7 +120,8 @@ resource "kubernetes_config_map" "editorial-frontend-config-map" {
     },
     lookup({
       test = {
-        H5PMETA_ENABLED = "true"
+        H5PMETA_ENABLED = "true",
+        H5P_API_URL     = "https://${local.host_helpers.edlib}"
       }
       local = {
         H5PMETA_ENABLED = "true"
@@ -106,7 +135,7 @@ resource "kubernetes_config_map" "graphql-api-config-map" {
     name = "graphql-api-config"
   }
 
-  data = {
+  data = merge({
     IP_RANGES = join(
       ";",
       [
@@ -114,7 +143,13 @@ resource "kubernetes_config_map" "graphql-api-config-map" {
         "${name}=${join(",", region.cidrs)}"
       ]
     )
-  }
+    },
+    lookup({
+      test = {
+        H5P_HOST = "https://${local.host_helpers.edlib_hub}"
+      }
+    }, var.env_name, {}),
+  )
 }
 
 resource "kubernetes_config_map" "ndla-frontend-config-map" {
@@ -175,5 +210,107 @@ resource "kubernetes_config_map" "taxonomy-api-config-map" {
   data = {
     // TODO: Remove this once the image in prod is updated to use `JAVA_OPTS`
     HEAPSPACE_MAX = "4G"
+  }
+}
+
+resource "kubernetes_config_map" "edlib-hub-config-map" {
+  count = var.enable_edlib ? 1 : 0
+  metadata {
+    name = "edlib-hub-config"
+  }
+
+  data = {
+    APP_NAME  = "NDLA ${var.env_name} Edlib"
+    APP_URL   = "https://${local.host_helpers.edlib_hub}"
+    APP_DEBUG = var.env_name != "prod" ? "true" : "false"
+
+    AWS_DEFAULT_REGION = "eu-west-1"
+
+    HTTPS = "1"
+
+    CONTENTAUTHOR_HOST = local.host_helpers.edlib_ca
+
+    LOG_CHANNEL        = "stack"
+    LOG_STACK_CHANNELS = "single"
+    LOG_LEVEL          = var.env_name == "prod" ? "info" : "debug"
+
+    DB_CONNECTION = "pgsql"
+
+    CACHE_DRIVER     = "redis"
+    QUEUE_CONNECTION = "redis"
+    REDIS_CLIENT     = "phpredis"
+    SCOUT_DRIVER     = "meilisearch"
+    SESSION_DRIVER   = "redis"
+
+    FILESYSTEM_DISK  = var.env_name == "local" ? "local" : "s3"
+    FILESYSTEM_CLOUD = var.env_name == "local" ? "local" : "s3"
+
+    NDLA_LEGACY_CONTENTAUTHOR_HOST     = local.host_helpers.edlib_ca
+    NDLA_LEGACY_DOMAIN                 = local.host_helpers.edlib
+    NDLA_LEGACY_PUBLIC_KEY_OR_JWKS_URI = replace("https://ndla-${var.env_name}.eu.auth0.com/.well-known/jwks.json", "-prod.", "")
+
+    FEATURE_CA_CONTENT_TYPE_DISPLAY   = "h5p_title"
+    FEATURE_NOINDEX                   = var.env_name == "prod" ? "false" : "true"
+    FEATURE_RESET_PASSWORD_ENABLED    = "false"
+    FEATURE_SIGNUP_ENABLED            = "false"
+    FEATURE_SOCIAL_USERS_ARE_VERIFIED = "true"
+
+  }
+}
+
+resource "kubernetes_config_map" "edlib-contentauthor-config-map" {
+  count = var.enable_edlib ? 1 : 0
+  metadata {
+    name = "edlib-contentauthor-config"
+  }
+
+  data = {
+    # APP_NAME      = "NDLA ${var.env_name} Content Author"
+    APP_URL       = "https://${local.host_helpers.edlib_ca}"
+    APP_LOG_LEVEL = "debug"
+
+    APP_ENV   = var.env_name == "prod" ? "production" : var.env_name
+    APP_DEBUG = var.env_name != "prod" ? "true" : "false"
+
+    AWS_DEFAULT_REGION = "eu-west-1"
+    CDN_WITH_PREFIX    = replace("https://cdn.${var.env_name}.ndla.no", "prod.", "")
+
+    LOG_CHANNEL        = "stack"
+    LOG_STACK_CHANNELS = "single,syslog,stderr"
+    LOG_LEVEL          = var.env_name == "prod" ? "info" : "debug"
+
+    DB_CONNECTION     = "mysql"
+    CACHE_DRIVER      = "redis"
+    FILESYSTEM_DRIVER = var.env_name == "local" ? "local" : "s3"
+
+    H5P_ADAPTER                      = "ndla"
+    H5P_CKEDITOR_TEXT_PART_LANGUAGES = "en,nb,nn,es,sma,sme,uk,de,zh"
+    H5P_CROSSORIGIN                  = "true"
+    H5P_CROSSORIGIN_REGEXP           = "^(https?:)?//([a-z0-9-]+\\.)*ndla\\.no($|/)"
+    H5P_DEFAULT_EXPORT_OPTION        = 3
+    H5P_DEFAULT_SHARE_SETTING        = "share"
+    H5P_DQ_DISABLE_FULLSCREEN        = "true"
+    H5P_IS_HUB_ENABLED               = "true"
+    H5P_OVERRIDE_DISABLE_SETTING     = "4"
+    H5P_SAVE_FREQUENCY               = "false"
+
+    H5P_TRANSLATOR = "nynorskroboten"
+
+    H5P_VIDEO_ADAPTER       = "ndla"
+    NDLA_H5P_VIDEO_URL      = "https://cms.api.brightcove.com"
+    NDLA_H5P_VIDEO_AUTH_URL = "https://oauth.brightcove.com/v4/access_token"
+
+    H5P_IMAGE_ADAPTER               = "ndla"
+    NDLA_H5P_IMAGE_URL              = "https://api.${replace("${var.env_name}.ndla.no", "prod.", "")}"
+    NDLA_H5P_IMAGE_PROPERTIES_WIDTH = "1920"
+
+    H5P_AUDIO_ADAPTER  = "ndla"
+    NDLA_H5P_AUDIO_URL = "https://api.${replace("${var.env_name}.ndla.no", "prod.", "")}"
+
+    IMPORT_USERID = "ndlauser"
+
+    ENABLE_LICENSING            = "false"
+    FEATURE_ENABLE_USER_PUBLISH = "true"
+    FEATURE_LINEAR_VERSIONING   = "true"
   }
 }

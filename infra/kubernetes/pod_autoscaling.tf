@@ -119,3 +119,39 @@ module "nodebb-replica-autoscaler" {
   target_memory_avg_val = "300Mi"
   replica_override_map  = var.num_pod_replica_overrides
 }
+
+module "edlib-hub-autoscaler" {
+  count                 = var.enable_edlib ? 1 : 0
+  source                = "./pod_autoscaler"
+  service_name          = "edlib-hub"
+  target_cpu_util       = "75"
+  target_memory_avg_val = "700Mi"
+  replica_override_map  = var.num_pod_replica_overrides
+}
+
+module "edlib-contentauthor-autoscaler" {
+  count                 = var.enable_edlib ? 1 : 0
+  source                = "./pod_autoscaler"
+  service_name          = "edlib-contentauthor"
+  target_cpu_util       = "75"
+  target_memory_avg_val = "1000Mi"
+  replica_override_map  = var.num_pod_replica_overrides
+}
+
+module "edlib-hub-worker-autoscaler" {
+  count                 = var.enable_edlib ? 1 : 0
+  source                = "./pod_autoscaler"
+  service_name          = "edlib-hub-worker"
+  target_cpu_util       = "70"
+  target_memory_avg_val = "350Mi"
+  replica_override_map  = var.num_pod_replica_overrides
+}
+
+module "edlib-contentauthor-worker-autoscaler" {
+  count                 = var.enable_edlib ? 1 : 0
+  source                = "./pod_autoscaler"
+  service_name          = "edlib-contentauthor-worker"
+  target_cpu_util       = "70"
+  target_memory_avg_val = "500Mi"
+  replica_override_map  = var.num_pod_replica_overrides
+}

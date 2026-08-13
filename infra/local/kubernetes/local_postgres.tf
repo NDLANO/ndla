@@ -11,7 +11,8 @@ locals {
     "learningpath-api",
     "taxonomy-api",
     "myndla-api",
-    "nodebb"
+    "nodebb",
+    "edlib-hub"
   ]
 
   local_postgres_password = "hemmelig"

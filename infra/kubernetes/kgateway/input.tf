@@ -40,6 +40,12 @@ variable "enable_matomo" {
   description = "Whether matomo / metabase / airbyte are deployed in this environment — gates the corresponding HTTPRoutes"
 }
 
+variable "enable_edlib" {
+  description = "Whether Edlib (Hub + Content Author + Meilisearch) should be installed or not"
+  type        = bool
+  default     = false
+}
+
 variable "environment" {
   type        = any
   nullable    = false

@@ -3,13 +3,13 @@ import argparse
 import subprocess
 import sys
 import time
-from typing import Tuple, Any
+from typing import Any, Tuple
 from urllib.parse import urlparse
 
 from .OpenTofu import TofuOutput
 from .command import Command
-from .kubectl import Pods, Secrets, ConfigMaps
-from .ndla_utils import warning_message, error_message, milestone_message
+from .kubectl import ConfigMaps, Pods, Secrets
+from .ndla_utils import error_message, milestone_message, warning_message
 from .ssh_utils import PortForward
 
 
@@ -135,6 +135,28 @@ def forward_to_elasticsearch(env: str, string: str) -> PortForward | None:
     return forwarded
 
 
+def forward_to_valkey(env: str, string: str) -> PortForward | None:
+    parsed = parse_connect_string(string, default_ports=(6379, 6379))
+
+    if not parsed:
+        return None
+
+    local_port, name, _ = parsed
+
+    cli = ConfigMaps(env)
+    config = cli.get(f"{name}-valkey-config") or {}
+    server = config.get("data", {}).get("REDIS_HOST")
+    port = config.get("data", {}).get("REDIS_PORT", 6379)
+
+    if not server:
+        return None
+
+    parsed_server = urlparse(f"http://{server}")
+    forwarded = forward_to_host(env, f"{local_port}:{parsed_server.hostname}:{port}")
+
+    return forwarded
+
+
 def open_dbeaver(data: dict[str, Any], local_port: int | str) -> None:
     driver = data.get("META_DRIVER", "postgresql")
     name = data.get("META_SCHEMA", "")
@@ -188,6 +210,14 @@ class Forward(Command):
                 )
                 tunnels.append(t)
 
+        for v in self.args.valkey or []:
+            t = forward_to_valkey(self.args.environment, v)
+            if t:
+                milestone_message(
+                    f"Tunnel {t.local_bind_port}:{t.pod_name}:{t.pod_port} in {self.args.environment} established"
+                )
+                tunnels.append(t)
+
         if self.args.data_master:
             data_master_credentials = get_db_credentials_from_tofu(
                 self.args.environment
@@ -229,6 +259,7 @@ class Forward(Command):
     $ {prog} test -c 5555:image-api:80           # Open tunnel from local port 5555 image-api pod port 80
     $ {prog} test -r 5555:some-url:80            # Open tunnel from local port 5555 some-url's port 80 from inside the cluster
     $ {prog} test -e 5555:article-api            # Open tunnel from local port 5555 article-api's elasticsearch cluster
+    $ {prog} test -v 5555:backend                # Open tunnel from local port 5555 backend's valkey cluster
     $ {prog} test -b -d draft-api -d article-api # Open tunnels on default ports for draft-api & article-api and launch dbeaver with connections
             """.format(prog=parser.prog)
         parser.formatter_class = argparse.RawDescriptionHelpFormatter
@@ -247,6 +278,14 @@ class Forward(Command):
             action="append",
             help="Forward port directly to an elasticsearch pod related to a component in the format of "
             "<localport>:<component-name> "
+            "Can be specified multiple times.",
+        )
+        parser.add_argument(
+            "--valkey",
+            "-v",
+            action="append",
+            help="Forward port directly to a valkey cache in the format of "
+            "<localport>:<component-name>:<remoteport> "
             "Can be specified multiple times.",
         )
         parser.add_argument(

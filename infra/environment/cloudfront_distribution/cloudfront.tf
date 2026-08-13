@@ -55,17 +55,49 @@ resource "aws_cloudfront_origin_request_policy" "this" {
   }
 }
 
+resource "aws_cloudfront_function" "normalize_url" {
+  provider = aws.virginia
+  count    = var.normalize_double_slashes ? 1 : 0
+
+  name    = "${replace(var.domain_name, ".", "-")}-normalize-url"
+  runtime = "cloudfront-js-2.0"
+  comment = "Rewrite consecutive slashes to a single slash."
+  publish = true
+
+  code = <<-EOT
+    function handler(event) {
+        var request = event.request;
+        request.uri = request.uri.replace(/\/+/g, '/');
+        return request;
+    }
+  EOT
+}
+
+resource "aws_cloudfront_origin_access_control" "s3" {
+  count = var.is_s3_origin ? 1 : 0
+
+  name                              = var.domain_name
+  origin_access_control_origin_type = "s3"
+  signing_behavior                  = "always"
+  signing_protocol                  = "sigv4"
+}
+
 resource "aws_cloudfront_distribution" "s3_cloudfront" {
   enabled = true
   origin {
-    domain_name = var.domain_endpoint
-    origin_id   = local.s3_origin_id
-    origin_path = var.origin_path
-    custom_origin_config {
-      http_port              = 80
-      https_port             = 443
-      origin_protocol_policy = var.origin_protocol_policy
-      origin_ssl_protocols   = ["TLSv1.2"]
+    domain_name              = var.domain_endpoint
+    origin_id                = local.s3_origin_id
+    origin_path              = var.origin_path
+    origin_access_control_id = var.is_s3_origin ? aws_cloudfront_origin_access_control.s3[0].id : null
+
+    dynamic "custom_origin_config" {
+      for_each = var.is_s3_origin ? [] : [1]
+      content {
+        http_port              = 80
+        https_port             = 443
+        origin_protocol_policy = var.origin_protocol_policy
+        origin_ssl_protocols   = ["TLSv1.2"]
+      }
     }
   }
 
@@ -83,6 +115,14 @@ resource "aws_cloudfront_distribution" "s3_cloudfront" {
     origin_request_policy_id = aws_cloudfront_origin_request_policy.this.id
 
     compress = true
+
+    dynamic "function_association" {
+      for_each = var.normalize_double_slashes ? [1] : []
+      content {
+        event_type   = "viewer-request"
+        function_arn = aws_cloudfront_function.normalize_url[0].arn
+      }
+    }
   }
   restrictions {
     geo_restriction {

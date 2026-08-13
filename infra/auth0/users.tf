@@ -18,6 +18,7 @@ locals {
       emails = [
         "***REMOVED***",
         "***REMOVED***",
+        "***REMOVED***",
         "***REMOVED***"
       ]
     }

@@ -18,9 +18,11 @@ module "test" {
 
   ingress_domain_name = local.ingress_domain_name
 
-  enable_matomo    = true
-  enable_nodebb    = true
-  enable_bookstack = true
+  enable_matomo     = true
+  enable_nodebb     = true
+  enable_bookstack  = true
+  enable_edlib      = true
+  enable_edlib_urls = true
 
   providers = {
     aws.virginia = aws.virginia

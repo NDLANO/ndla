@@ -13,6 +13,7 @@ resource "kubectl_manifest" "gateway-certificate" {
       dnsNames = [
         var.host_helpers.tld,
         "*.${var.host_helpers.tld}",
+        "*.h5p.${var.host_helpers.tld}",
       ]
       issuerRef = {
         name = var.cluster_issuer_name

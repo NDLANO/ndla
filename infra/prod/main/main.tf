@@ -14,9 +14,12 @@ module "prod" {
   env_name   = local.env_name
   aws_region = local.aws_region
 
-  enable_matomo    = true
-  enable_nodebb    = true
-  enable_bookstack = true
+  enable_matomo     = true
+  enable_nodebb     = true
+  enable_bookstack  = true
+  enable_edlib      = false
+  enable_edlib_urls = false
+
 
   db_components = {
     article_api_instance_type      = "db.t3.small"

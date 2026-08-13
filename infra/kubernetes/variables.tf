@@ -41,6 +41,18 @@ variable "enable_bookstack" {
   default     = true
 }
 
+variable "enable_edlib" {
+  description = "Whether Edlib (Hub + Content Author + Meilisearch) should be installed or not"
+  type        = bool
+  default     = false
+}
+
+variable "edlib_ca_h5p_storage_claim" {
+  description = "Name of a PVC to mount at /app/storage/app in Content Author (for persistent H5P library storage). Leave null to use ephemeral pod storage (acceptable when FILESYSTEM_DISK=s3)."
+  type        = string
+  default     = null
+}
+
 variable "enable_bookstack_cronjob" {
   description = "Whether bookstack cronjob should be installed and own image used"
   type        = bool

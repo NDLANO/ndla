@@ -24,6 +24,25 @@ locals {
       access_key_id     = "mock"
       access_key_secret = "mock"
     }
+    "edlib-data" = {
+      valkey = {
+        host = "valkey"
+        port = local.local_valkey_port
+      }
+      contentauthor = {
+        s3_bucket_name = "local.h5p-contentauthor.ndla"
+        database       = local.local_mysql_config
+        storage        = kubernetes_persistent_volume_claim_v1.edlib-contentauthor-h5p-storage.metadata[0].name
+      }
+      hub = {
+        s3_bucket_name = "local.h5p-hub.ndla"
+      }
+      meilisearch = {
+        volume_id         = ""
+        master_key        = "MASTER_KEY"
+        availability_zone = ""
+      }
+    }
 
     registered-region-cidr-map = {
       "Oslo" = {
@@ -54,6 +73,41 @@ locals {
 
 }
 
+resource "kubernetes_persistent_volume_claim_v1" "meilisearch-volume-claim" {
+  metadata {
+    name      = "meilisearch"
+    namespace = "default"
+  }
+  spec {
+    access_modes       = ["ReadWriteOnce"]
+    storage_class_name = "local-path"
+    resources {
+      requests = {
+        storage = "1Gi"
+      }
+    }
+  }
+  wait_until_bound = false
+}
+
+# Without this PVC, local H5P libraries are lost on restart (full re-install).
+resource "kubernetes_persistent_volume_claim_v1" "edlib-contentauthor-h5p-storage" {
+  metadata {
+    name      = "edlib-contentauthor-h5p-storage"
+    namespace = "default"
+  }
+  spec {
+    access_modes       = ["ReadWriteOnce"]
+    storage_class_name = "local-path"
+    resources {
+      requests = {
+        storage = "2Gi"
+      }
+    }
+  }
+  wait_until_bound = false
+}
+
 module "kubernetes" {
   source   = "../../kubernetes"
   env_name = local.env_name
@@ -63,28 +117,32 @@ module "kubernetes" {
   enable_matomo    = false
   enable_nodebb    = false
   elasticsearch    = false
+  enable_edlib     = true
 
   # This doesn't matter when using local k3d
   max_cluster_nodes = null
 
-
   num_pod_replica_overrides = {
-    api-documentation  = { min = 1, max = 1 }
-    article-api        = { min = 1, max = 1 }
-    audio-api          = { min = 1, max = 1 }
-    concept-api        = { min = 1, max = 1 }
-    draft-api          = { min = 1, max = 1 }
-    editorial-frontend = { min = 1, max = 1 }
-    frontpage-api      = { min = 1, max = 1 }
-    graphql-api        = { min = 1, max = 1 }
-    image-api          = { min = 1, max = 1 }
-    learningpath-api   = { min = 1, max = 1 }
-    myndla-api         = { min = 1, max = 1 }
-    ndla-frontend      = { min = 1, max = 1 }
-    nodebb-replicas    = { min = 1, max = 1 }
-    oembed-proxy       = { min = 1, max = 1 }
-    search-api         = { min = 1, max = 1 }
-    taxonomy-api       = { min = 1, max = 1 }
+    api-documentation          = { min = 1, max = 1 }
+    article-api                = { min = 1, max = 1 }
+    audio-api                  = { min = 1, max = 1 }
+    concept-api                = { min = 1, max = 1 }
+    draft-api                  = { min = 1, max = 1 }
+    editorial-frontend         = { min = 1, max = 1 }
+    frontpage-api              = { min = 1, max = 1 }
+    graphql-api                = { min = 1, max = 1 }
+    image-api                  = { min = 1, max = 1 }
+    learningpath-api           = { min = 1, max = 1 }
+    myndla-api                 = { min = 1, max = 1 }
+    ndla-frontend              = { min = 1, max = 1 }
+    nodebb-replicas            = { min = 1, max = 1 }
+    oembed-proxy               = { min = 1, max = 1 }
+    search-api                 = { min = 1, max = 1 }
+    taxonomy-api               = { min = 1, max = 1 }
+    edlib-hub                  = { min = 1, max = 1 }
+    edlib-contentauthor        = { min = 1, max = 1 }
+    edlib-hub-worker           = { min = 1, max = 1 }
+    edlib-contentauthor-worker = { min = 1, max = 1 }
   }
 
   fallback-environment = local.environment

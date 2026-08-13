@@ -57,6 +57,7 @@ output "postgres_configs" {
     "taxonomy-api"     = module.taxonomy-api-postgres.database-details
     "myndla-api"       = module.myndla-api-postgres.database-details
     "nodebb"           = try(module.nodebb-postgres[0].database-details, null)
+    "edlib-hub"        = try(module.edlib-hub-postgres[0].database-details, null)
   }
 }
 
@@ -79,12 +80,12 @@ output "kubernetes_provider_info_cluster" {
 }
 
 output "valkey_cache_address" {
-  description = "Output of the valkey_cache node address"
+  description = "Output of the backend valkey_cache node address"
   value       = aws_elasticache_replication_group.backend_valkey.primary_endpoint_address
 }
 
 output "valkey_cache_port" {
-  description = "Output of the valkey_cache node port"
+  description = "Output of the backend valkey_cache node port"
   value       = aws_elasticache_replication_group.backend_valkey.port
 }
 
@@ -107,6 +108,34 @@ output "nodebb-data" {
     nodebb_efs_id            = aws_efs_file_system.nodebb-uploads.id
     nodebb_access_point_id   = aws_efs_access_point.efs-access-point-nodebb.id
     nodebb_redis_host        = aws_elasticache_replication_group.nodebb_valkey.primary_endpoint_address
+    nodebb_redis_port        = aws_elasticache_replication_group.nodebb_valkey.port
+  }
+}
+
+output "edlib-data" {
+  description = "Connection details and bucket names for the Edlib applications"
+  sensitive   = true
+  value = {
+    hub = {
+      s3_bucket_name = try(module.edlib-hub-s3[0].bucket-name, null)
+      s3_bucket_arn  = try(module.edlib-hub-s3[0].bucket_arn, null)
+      s3_bucket_url  = try(module.edlib-hub-s3[0].bucket_domain_name, null)
+    }
+    contentauthor = {
+      database       = try(module.edlib-contentauthor-mariadb[0].database-details, null)
+      s3_bucket_name = try(module.edlib-contentauthor-s3[0].bucket-name, null)
+      s3_bucket_arn  = try(module.edlib-contentauthor-s3[0].bucket_arn, null)
+      s3_bucket_url  = try(module.edlib_contentauthor_cloudfront[0].cloudfront_domain_name, null)
+    }
+    valkey = {
+      host = try(aws_elasticache_replication_group.edlib_valkey[0].primary_endpoint_address, null)
+      port = try(aws_elasticache_replication_group.edlib_valkey[0].port, null)
+    }
+    meilisearch = {
+      availability_zone = local.edlib_meilisearch_availability_zone
+      volume_id         = try(aws_ebs_volume.edlib_meilisearch[0].id, null)
+      master_key        = try(aws_secretsmanager_secret_version.edlib_meilisearch_master_key[0].secret_string, null)
+    }
   }
 }
 

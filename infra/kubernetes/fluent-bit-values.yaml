@@ -209,7 +209,7 @@ additionalOutputs: |
       log_group_name ${NDLA_ENVIRONMENT}-elasticsearch
       log_stream_prefix fluentbit-
       auto_create_group true
-  
+
   [OUTPUT]
       Name cloudwatch_logs
       Match kube.var.log.containers.kgateway-**
@@ -220,7 +220,23 @@ additionalOutputs: |
 
   [OUTPUT]
       Name cloudwatch_logs
-      Match_Regex ^kube\.var\.log\.containers\.(?!(article|audio|concept|draft|frontpage|graphql|image|learningpath|myndla|search|taxonomy)-api|(editorial|ndla)-frontend|oembed-proxy|api-documentation|cronjob-sitemap|nodebb|matomo|elastic-operator|eck-).*
+      Match kube.var.log.containers.edlib-hub**
+      region eu-west-1
+      log_group_name ${NDLA_ENVIRONMENT}-edlib-hub
+      log_stream_prefix fluentbit-
+      auto_create_group true
+
+  [OUTPUT]
+      Name cloudwatch_logs
+      Match kube.var.log.containers.edlib-contentauthor**
+      region eu-west-1
+      log_group_name ${NDLA_ENVIRONMENT}-edlib-contentauthor
+      log_stream_prefix fluentbit-
+      auto_create_group true
+
+  [OUTPUT]
+      Name cloudwatch_logs
+      Match_Regex ^kube\.var\.log\.containers\.(?!(article|audio|concept|draft|frontpage|graphql|image|learningpath|myndla|search|taxonomy)-api|(editorial|ndla)-frontend|edlib-(hub|contentauthor)|oembed-proxy|api-documentation|cronjob-sitemap|nodebb|matomo|elastic-operator|eck-).*
       region eu-west-1
       log_group_name ${NDLA_ENVIRONMENT}-kubernetes-rest
       log_stream_prefix fluentbit-

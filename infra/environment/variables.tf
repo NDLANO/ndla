@@ -42,6 +42,18 @@ variable "enable_bookstack" {
   type        = bool
 }
 
+variable "enable_edlib" {
+  description = "Whether to provision Edlib (Hub + Content Author) infrastructure in the environment or not"
+  type        = bool
+  default     = false
+}
+
+variable "enable_edlib_urls" {
+  description = "Whether to provision URLs for Edlib (Hub + Content Author) infrastructure in the environment or not"
+  type        = bool
+  default     = false
+}
+
 variable "enable_bookstack_cronjob" {
   description = "Whether bookstack EBS for cronjob should be created"
   type        = bool

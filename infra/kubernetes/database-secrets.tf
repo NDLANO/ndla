@@ -1,5 +1,5 @@
 locals {
-  database_keys = keys(local.environment.postgres_configs)
+  database_keys = [for k, v in local.environment.postgres_configs : k if v != null]
   db_max_connections_obj = var.env_name == "local" ? {
     META_MAX_CONNECTIONS : "2"
   } : {}
