@@ -109,7 +109,7 @@ def prepare_database(
     env_name, db_name, db_details = env_name__db_name__db_details
 
     if db_details is None:
-      return
+        return
 
     user_password = db_details["user_password"]
     component_name = db_name
