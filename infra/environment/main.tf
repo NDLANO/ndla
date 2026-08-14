@@ -115,8 +115,9 @@ module "vpc_endpoints" {
 }
 
 module "eks_cluster" {
-  source  = "terraform-aws-modules/eks/aws"
-  version = local.module_versions.eks
+  // TODO: Change to upstream when they support `kube_scheduler_config`: https://github.com/terraform-aws-modules/terraform-aws-eks/pull/3741
+  source = "github.com/amatho/terraform-aws-eks?ref=cd0e2c822471ce0182e8913c00e486d748fb25a5"
+  // version = local.module_versions.eks
 
   kubernetes_version = local.kubernetes_version
 
@@ -133,6 +134,14 @@ module "eks_cluster" {
   additional_security_group_ids = [aws_security_group.node_group_sg.id]
   node_security_group_tags = {
     "karpenter.sh/discovery" = local.cluster_name
+  }
+
+  kube_scheduler_config = {
+    node_resources_fit = {
+      scoring_strategy = {
+        type = "MostAllocated"
+      }
+    }
   }
 
   fargate_profiles = {
