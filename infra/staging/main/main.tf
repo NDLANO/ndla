@@ -25,8 +25,8 @@ module "staging" {
   enable_matomo     = false
   enable_nodebb     = true
   enable_bookstack  = false
-  enable_edlib      = false
-  enable_edlib_urls = false
+  enable_edlib      = true
+  enable_edlib_urls = true
 
   providers = {
     aws.virginia = aws.virginia

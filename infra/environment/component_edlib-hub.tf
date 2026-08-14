@@ -52,7 +52,7 @@ module "edlib-hub-s3" {
         Resource = "${module.edlib-hub-s3[0].bucket_arn}/*"
         Condition = {
           ArnLike = {
-            "aws:SourceArn" = "arn:aws:s3:::edlib-ndla-test-hub"
+            "aws:SourceArn" = "arn:aws:s3:::edlib-ndla-${var.env_name}-hub"
           }
           StringEquals = {
             "aws:SourceAccount" = "980921752051",
