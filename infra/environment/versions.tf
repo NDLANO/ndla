@@ -21,7 +21,7 @@ terraform {
 
 locals {
   module_versions = {
-    eks              = "21.24.0" # terraform-aws-modules/eks/aws
+    eks              = "21.25.0" # terraform-aws-modules/eks/aws
     eks_pod_identity = "2.8.1"   # terraform-aws-modules/eks-pod-identity/aws
     lambda           = "8.1.0"   # terraform-aws-modules/lambda/aws
     vpc              = "6.0.1"   # terraform-aws-modules/vpc/aws
