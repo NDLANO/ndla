@@ -8,20 +8,20 @@ locals {
 
   kgateway_services = {
     api-documentation   = { paths = ["/"] }
-    article-api         = { paths = ["/article-api"] }
-    audio-api           = { paths = ["/audio-api"] }
-    concept-api         = { paths = ["/concept-api"] }
-    draft-api           = { paths = ["/draft-api"] }
+    article-api         = { paths = ["/article-api"], openapi = true }
+    audio-api           = { paths = ["/audio-api"], openapi = true }
+    concept-api         = { paths = ["/concept-api"], openapi = true }
+    draft-api           = { paths = ["/draft-api"], openapi = true }
     editorial-frontend  = { paths = ["/"], hosts = [var.host_helpers.editorialfrontend] }
-    frontpage-api       = { paths = ["/frontpage-api"] }
+    frontpage-api       = { paths = ["/frontpage-api"], openapi = true }
     graphql-api         = { paths = ["/graphql-api"] }
-    image-api           = { paths = ["/image-api"], extra_hosts = [var.host_helpers.images] }
-    learningpath-api    = { paths = ["/learningpath-api"] }
-    myndla-api          = { paths = ["/myndla-api"] }
+    image-api           = { paths = ["/image-api"], openapi = true, extra_hosts = [var.host_helpers.images] }
+    learningpath-api    = { paths = ["/learningpath-api"], openapi = true }
+    myndla-api          = { paths = ["/myndla-api"], openapi = true }
     ndla-frontend       = { paths = ["/"], hosts = [var.host_helpers.tld] }
-    oembed-proxy        = { paths = ["/oembed-proxy"] }
-    search-api          = { paths = ["/search-api"] }
-    taxonomy-api        = { paths = ["/taxonomy"], strip_path = true }
+    oembed-proxy        = { paths = ["/oembed-proxy"], openapi = true }
+    search-api          = { paths = ["/search-api"], openapi = true }
+    taxonomy-api        = { paths = ["/taxonomy"], openapi = true, strip_path = true }
     edlib               = { enabled = var.enable_edlib, paths = ["/"], hosts = [var.host_helpers.edlib] }
     edlib-hub           = { enabled = var.enable_edlib, paths = ["/"], hosts = [var.host_helpers.edlib_hub] }
     edlib-contentauthor = { enabled = var.enable_edlib, paths = ["/"], hosts = [var.host_helpers.edlib_ca] }
