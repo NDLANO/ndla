@@ -172,14 +172,24 @@ resource "kubectl_manifest" "karpenter-node-pool" {
               values   = ["spot"]
             },
             {
-              key      = "karpenter.k8s.aws/instance-family"
+              key      = "karpenter.k8s.aws/instance-category"
               operator = "In"
-              values   = ["t3a", "t3", "m5a", "m5", "r5a", "r5"]
+              values   = ["r"]
+            },
+            {
+              key      = "karpenter.k8s.aws/instance-generation"
+              operator = "Gt"
+              values   = ["4"]
             },
             {
               key      = "karpenter.k8s.aws/instance-cpu"
               operator = "In"
               values   = ["8"]
+            },
+            {
+              key      = "karpenter.k8s.aws/instance-memory"
+              operator = "In"
+              values   = ["65536"]
             }
           ]
           nodeClassRef = {
