@@ -32,6 +32,7 @@ module "prod" {
     bookstack_instance_type        = "db.t3.small"
     nodebb_instance_type           = "db.t3.small"
     airbyte_instance_type          = "db.t4g.small"
+    edlib_hub_instance_type        = "db.m5.large"
   }
 
   ingress_domain_name = local.ingress_domain_name
