@@ -33,6 +33,9 @@ resource "kubernetes_config_map" "article-api-config-map" {
       test = {
         NDLA_H5P_ADDRESS = "https://${local.host_helpers.edlib}"
       }
+      staging = {
+        NDLA_H5P_ADDRESS = "https://${local.host_helpers.edlib}"
+      }
     }, var.env_name, {}),
   )
 }
@@ -70,6 +73,9 @@ resource "kubernetes_config_map" "concept-api-config-map" {
       test = {
         NDLA_H5P_ADDRESS = "https://${local.host_helpers.edlib}"
       }
+      staging = {
+        NDLA_H5P_ADDRESS = "https://${local.host_helpers.edlib}"
+      }
     }, var.env_name, {}),
   )
 }
@@ -86,6 +92,9 @@ resource "kubernetes_config_map" "draft-api-config-map" {
       test = {
         NDLA_H5P_ADDRESS = "https://${local.host_helpers.edlib}"
       }
+      staging = {
+        NDLA_H5P_ADDRESS = "https://${local.host_helpers.edlib}"
+      }
     }, var.env_name, {}),
   )
 }
@@ -99,6 +108,9 @@ resource "kubernetes_config_map" "oembed-proxy-config-map" {
     {},
     lookup({
       test = {
+        NDLA_H5P_ADDRESS = "https://${local.host_helpers.edlib}"
+      }
+      staging = {
         NDLA_H5P_ADDRESS = "https://${local.host_helpers.edlib}"
       }
     }, var.env_name, {}),
@@ -123,6 +135,9 @@ resource "kubernetes_config_map" "editorial-frontend-config-map" {
         H5PMETA_ENABLED = "true",
         H5P_API_URL     = "https://${local.host_helpers.edlib}"
       }
+      staging = {
+        H5P_API_URL = "https://${local.host_helpers.edlib}"
+      }
       local = {
         H5PMETA_ENABLED = "true"
       }
@@ -146,6 +161,9 @@ resource "kubernetes_config_map" "graphql-api-config-map" {
     },
     lookup({
       test = {
+        H5P_HOST = "https://${local.host_helpers.edlib_hub}"
+      }
+      staging = {
         H5P_HOST = "https://${local.host_helpers.edlib_hub}"
       }
     }, var.env_name, {}),
