@@ -22,6 +22,9 @@ resource "kubectl_manifest" "gateway_policy" {
           namespace = local.kgateway_namespace
         }
       }
+      timeouts = {
+        request = "2m" // Match the max timeout of CloudFront
+      }
       cors = {
         allowOrigins = ["*"]
         allowMethods = ["*"]
@@ -91,6 +94,31 @@ resource "kubectl_manifest" "gateway_policy" {
             parseAs = "None"
           }
         }
+      }
+    }
+  })
+}
+
+resource "kubectl_manifest" "internal_gateway_policy" {
+  depends_on = [kubectl_manifest.kgateway_internal_gateway]
+
+  yaml_body = yamlencode({
+    apiVersion = "gateway.kgateway.dev/v1alpha1"
+    kind       = "TrafficPolicy"
+    metadata = {
+      name      = local.internal_gateway_name
+      namespace = local.kgateway_namespace
+    }
+    spec = {
+      targetRefs = [
+        {
+          group = "gateway.networking.k8s.io"
+          kind  = "Gateway"
+          name  = local.internal_gateway_name
+        }
+      ]
+      timeouts = {
+        request = "1h"
       }
     }
   })

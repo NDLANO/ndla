@@ -1,8 +1,4 @@
 locals {
-  route_timeouts = {
-    request = "120s"
-  }
-
   airbyte_namespace         = "airbyte-v2"
   airbyte_basic_auth_secret = "airbyte-auth"
 
@@ -145,7 +141,6 @@ resource "kubectl_manifest" "service_route" {
       hostnames = each.value.hostnames
       rules = [
         {
-          timeouts = local.route_timeouts
           matches = [
             for p in each.value.paths : merge(
               { path = { type = "PathPrefix", value = p } },

@@ -154,7 +154,6 @@ resource "kubectl_manifest" "external_route" {
       ]
       hostnames = each.value.hostnames
       rules = [for download in try(each.value.downloadable, false) ? [true, false] : [false] : {
-        timeouts = local.route_timeouts
         matches = [
           for path in concat(
             [for p in try(each.value.paths, []) : { type = "PathPrefix", value = p }],

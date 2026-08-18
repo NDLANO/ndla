@@ -1,5 +1,5 @@
 locals {
-  kgateway_version = "2.3.0"
+  kgateway_version = "2.4.2"
 }
 
 resource "helm_release" "kgateway-crds" {
