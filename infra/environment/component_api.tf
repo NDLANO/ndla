@@ -95,6 +95,11 @@ resource "aws_wafv2_web_acl_rule" "api_trusted_allow" {
   }
 }
 
+data "onepassword_item" "upptime_bot_token" {
+  vault = data.onepassword_vault.ndla-vault.uuid
+  title = "upptime-bot-token"
+}
+
 resource "aws_wafv2_web_acl_rule" "api_upptime_bot_allow" {
   provider    = aws.virginia
   count       = local.create_dns_records ? 1 : 0
@@ -108,14 +113,14 @@ resource "aws_wafv2_web_acl_rule" "api_upptime_bot_allow" {
   }
 
   statement {
-    size_constraint_statement {
+    byte_match_statement {
       field_to_match {
         single_header {
           name = "ndla-upptime-bot"
         }
       }
-      comparison_operator = "GE"
-      size                = 0
+      positional_constraint = "EXACTLY"
+      search_string         = data.onepassword_item.upptime_bot_token.credential
 
       text_transformation {
         priority = 0

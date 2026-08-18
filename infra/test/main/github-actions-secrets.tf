@@ -40,6 +40,8 @@ data "github_repository" "deploy" { full_name = "NDLANO/deploy" }
 data "github_repository" "nodebb-plugin" { full_name = "NDLANO/nodebb-plugin-session-sharing-feide" }
 data "github_repository" "nodebb-oauth-plugin" { full_name = "NDLANO/nodebb-plugin-feide-oauth" }
 
+data "github_repository" "upptime" { full_name = "NDLANO/oppetid" }
+
 data "github_repositories" "statisk" {
   query           = "org:NDLANO statisk in:topic"
   include_repo_id = true
@@ -336,4 +338,17 @@ resource "github_actions_organization_secret" "statisk_test_s3_client_secret" {
   visibility              = "selected"
   destroy_on_drift        = false
   selected_repository_ids = data.github_repositories.statisk.repo_ids
+}
+
+data "onepassword_item" "upptime_bot_token" {
+  vault = local.onepassword_vault_id
+  title = "upptime-bot-token"
+}
+
+resource "github_actions_organization_secret" "upptime_token" {
+  secret_name             = "UPPTIME_BOT_TOKEN"
+  plaintext_value         = data.onepassword_item.upptime_bot_token.credential
+  visibility              = "selected"
+  destroy_on_drift        = false
+  selected_repository_ids = [data.github_repository.upptime.repo_id]
 }
