@@ -22,7 +22,7 @@ module "edlib-contentauthor-mariadb" {
 
   port                 = "3306"
   engine               = "mariadb"
-  engine_version       = "11.4.7"
+  engine_version       = "11.4.10"
   db_family            = "mariadb11.4"
   major_engine_version = "11.4"
 }
