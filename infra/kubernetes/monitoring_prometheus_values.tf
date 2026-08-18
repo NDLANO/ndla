@@ -54,16 +54,36 @@ locals {
       ]
     },
     {
-      name = "ndla-kgateway-service-monitor"
+      name = "ndla-kgateway-controller-service-monitor"
       selector = {
         matchLabels = {
-          kgateway = "kube-gateway"
+          "app.kubernetes.io/component" = "controller"
         }
       }
       namespaceSelector = {
         matchNames = ["kgateway-system"]
       }
       endpoints = [
+        {
+          port     = "metrics"
+          interval = "15s"
+        }
+      ]
+    }
+  ]
+
+  prometheus_pod_monitors = [
+    {
+      name = "ndla-kgateway-proxy-pod-monitor"
+      selector = {
+        matchLabels = {
+          "app.kubernetes.io/component" = "proxy"
+        }
+      }
+      namespaceSelector = {
+        matchNames = ["kgateway-system"]
+      }
+      podMetricsEndpoints = [
         {
           port     = "http-monitoring"
           interval = "15s"
@@ -96,6 +116,7 @@ locals {
       } : {}
     }
     additionalServiceMonitors = local.prometheus_service_monitors
+    additionalPodMonitors     = local.prometheus_pod_monitors
   }
 
   grafana_database_ini = local.is_aws ? {
