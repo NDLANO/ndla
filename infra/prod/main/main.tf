@@ -17,7 +17,7 @@ module "prod" {
   enable_matomo     = true
   enable_nodebb     = true
   enable_bookstack  = true
-  enable_edlib      = false
+  enable_edlib      = true
   enable_edlib_urls = false
 
 
