@@ -123,12 +123,6 @@ variable "readiness_probe" {
   nullable = true
 }
 
-variable "pre_stop_command" {
-  type     = list(string)
-  default  = null
-  nullable = true
-}
-
 variable "create_pdb" {
   type    = bool
   default = true

@@ -113,8 +113,6 @@ module "deployment_taxonomy_api" {
     path = "/actuator/health/readiness"
     port = 5001
   }
-
-  pre_stop_command = ["sleep", "10"]
 }
 
 resource "kubernetes_service_v1" "taxonomy_api" {

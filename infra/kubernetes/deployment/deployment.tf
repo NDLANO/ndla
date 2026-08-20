@@ -217,13 +217,10 @@ resource "kubernetes_deployment_v1" "this" {
             initial_delay_seconds = try(local.readiness_probe.initial_delay_seconds, null)
           }
 
-          dynamic "lifecycle" {
-            for_each = var.pre_stop_command == null ? [] : [var.pre_stop_command]
-            content {
-              pre_stop {
-                exec {
-                  command = lifecycle.value
-                }
+          lifecycle {
+            pre_stop {
+              exec {
+                command = ["sleep", "7"]
               }
             }
           }
