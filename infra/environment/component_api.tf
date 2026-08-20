@@ -95,13 +95,54 @@ resource "aws_wafv2_web_acl_rule" "api_trusted_allow" {
   }
 }
 
+data "onepassword_item" "upptime_bot_token" {
+  vault = data.onepassword_vault.ndla-vault.uuid
+  title = "upptime-bot-token"
+}
+
+resource "aws_wafv2_web_acl_rule" "api_upptime_bot_allow" {
+  provider    = aws.virginia
+  count       = local.create_dns_records ? 1 : 0
+  web_acl_arn = aws_wafv2_web_acl.api[0].arn
+
+  name     = "AllowNdlaUpptimeBot"
+  priority = 1
+
+  action {
+    allow {}
+  }
+
+  statement {
+    byte_match_statement {
+      field_to_match {
+        single_header {
+          name = "ndla-upptime-bot"
+        }
+      }
+      positional_constraint = "EXACTLY"
+      search_string         = data.onepassword_item.upptime_bot_token.credential
+
+      text_transformation {
+        priority = 0
+        type     = "NONE"
+      }
+    }
+  }
+
+  visibility_config {
+    cloudwatch_metrics_enabled = true
+    metric_name                = "AllowNdlaUpptimeBot"
+    sampled_requests_enabled   = true
+  }
+}
+
 resource "aws_wafv2_web_acl_rule" "api_rate_limit" {
   provider    = aws.virginia
   count       = local.create_dns_records ? 1 : 0
   web_acl_arn = aws_wafv2_web_acl.api[0].arn
 
   name     = "AWS-RateBasedRule-IP"
-  priority = 1
+  priority = 2
 
   action {
     count {}
@@ -127,7 +168,7 @@ resource "aws_wafv2_web_acl_rule" "api_ip_reputation" {
   web_acl_arn = aws_wafv2_web_acl.api[0].arn
 
   name     = "AWS-AWSManagedRulesAmazonIpReputationList"
-  priority = 2
+  priority = 3
 
   override_action {
     none {}
@@ -153,7 +194,7 @@ resource "aws_wafv2_web_acl_rule" "api_known_bad_inputs" {
   web_acl_arn = aws_wafv2_web_acl.api[0].arn
 
   name     = "AWS-AWSManagedRulesKnownBadInputsRuleSet"
-  priority = 3
+  priority = 4
 
   override_action {
     none {}
