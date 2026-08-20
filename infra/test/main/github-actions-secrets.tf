@@ -65,7 +65,7 @@ resource "github_actions_organization_secret" "ndla_service_account_username" {
   value       = data.onepassword_item.onepassword-service-account.username
   visibility  = "selected"
 }
-resource "github_actions_organization_secret_repositories" "example" {
+resource "github_actions_organization_secret_repositories" "ndla_service_account_username" {
   secret_name             = github_actions_organization_secret.ndla_service_account_username.secret_name
   selected_repository_ids = local.knowit_repository_ids
 }
