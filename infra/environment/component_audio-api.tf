@@ -53,6 +53,16 @@ module "audio_api_pod_identity" {
       ]
       resources = ["*"]
       effect    = "Allow"
+    },
+    {
+      actions = [
+        "s3:ListBucket",
+        "s3:GetObject",
+        "s3:PutObject",
+        "s3:DeleteObject"
+      ]
+      resources = [aws_s3_bucket.transcription_s3_bucket.arn, "${aws_s3_bucket.transcription_s3_bucket.arn}/*"]
+      effect    = "Allow"
     }
   ]
 

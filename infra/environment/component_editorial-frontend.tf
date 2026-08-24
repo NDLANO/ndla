@@ -57,6 +57,15 @@ module "editorial_frontend_pod_identity" {
         "transcribe:ListTranscriptionJobs"
       ],
       resources = ["*"]
+    },
+    {
+      sid    = "AllowTranscribeOutputBucket",
+      effect = "Allow",
+      actions = [
+        "s3:PutObject",
+        "s3:DeleteObject"
+      ],
+      resources = ["${aws_s3_bucket.transcription_s3_bucket.arn}/*"]
     }
   ]
 
