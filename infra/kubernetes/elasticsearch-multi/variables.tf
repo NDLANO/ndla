@@ -43,7 +43,7 @@ variable "storage_size" {
 
 variable "es-version" {
   description = "Elasticsearch version"
-  default     = "8.18.1"
+  default     = "9.5.2"
 }
 
 variable "hyph_config_map_name" {

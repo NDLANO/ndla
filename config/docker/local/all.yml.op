@@ -39,7 +39,7 @@ services:
       retries: 3
 
   search-engine:
-    image: docker.elastic.co/elasticsearch/elasticsearch:8.18.1
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.5.2
     restart: unless-stopped
     container_name: search-engine
     ports:
