@@ -53,7 +53,7 @@ module "edlib-contentauthor-s3" {
         Principal = {
           Service = "cloudfront.amazonaws.com"
         }
-        Action   = "s3:GetObject"
+        Action   = ["s3:GetObject", "s3:PutObject"]
         Resource = "${module.edlib-contentauthor-s3[0].bucket_arn}/*"
         Condition = {
           StringEquals = {
