@@ -161,10 +161,10 @@ resource "kubernetes_config_map" "graphql-api-config-map" {
     },
     lookup({
       test = {
-        H5P_HOST = "https://${local.host_helpers.edlib_hub}"
+        H5P_HOST = "https://${local.host_helpers.edlib}"
       }
       staging = {
-        H5P_HOST = "https://${local.host_helpers.edlib_hub}"
+        H5P_HOST = "https://${local.host_helpers.edlib}"
       }
     }, var.env_name, {}),
   )
