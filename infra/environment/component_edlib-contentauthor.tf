@@ -141,13 +141,7 @@ module "edlib_contentauthor_pod_identity" {
   policy_statements = [
     {
       actions = [
-        "s3:ListBucket",
-        "s3:GetObject",
-        "s3:PutObject",
-        "s3:PutObjectAcl",
-        "s3:PutObjectTagging",
-        "s3:DeleteObject",
-        "s3:DeleteObjectVersion"
+        "s3:*"
       ]
       resources = [
         module.edlib-contentauthor-s3[0].bucket_arn,
