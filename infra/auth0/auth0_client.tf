@@ -142,6 +142,7 @@ resource "auth0_client" "ndla" {
       "https://ed.local.ndla.no",
       "https://api.h5p-test.ndla.no",
       "https://hub.h5p-test.ndla.no/",
+      "https://hub.h5p.test.ndla.no/",
       "https://api.test.ndla.no",
       "https://ed.test.ndla.no",
       "https://editorial-frontend*.vercel.app",
@@ -151,11 +152,13 @@ resource "auth0_client" "ndla" {
       "http://localhost:3000",
       "https://api.h5p-staging.ndla.no",
       "https://hub.h5p-staging.ndla.no",
+      "https://hub.h5p.staging.ndla.no",
       "https://api.staging.ndla.no",
       "https://ed.staging.ndla.no",
     ]
     prod = [
       "https://api.h5p.ndla.no",
+      "https://hub.h5p.ndla.no",
       "https://api.ndla.no",
       "https://ed.ndla.no",
     ]
