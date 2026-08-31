@@ -81,6 +81,7 @@ resource "auth0_client" "ndla" {
       "https://hub.h5p.local.ndla.no/auth0/callback",
       "http://localhost/",
       "http://localhost/static/oauth2-redirect.html",
+      "http://localhost:3000/static/oauth2-redirect.html",
       "http://localhost:3000/login/silent-callback",
       "http://localhost:3000/login/success",
       "http://localhost:30019/login/silent-callback",
