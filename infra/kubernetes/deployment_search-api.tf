@@ -32,6 +32,10 @@ module "deployment_search_api" {
     kubernetes_config_map.search_api_config.metadata[0].name,
     "backend-valkey-config",
   ]
+
+  env_from_secrets = [
+    "search-api-secrets",
+  ]
 }
 
 resource "kubernetes_service_v1" "search_api" {
