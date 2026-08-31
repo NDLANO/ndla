@@ -122,7 +122,7 @@ resource "aws_cloudfront_cache_policy" "frontend" {
   count = 1
 
   name    = "${var.env_name}-frontend-cache"
-  comment = "Cache frontend responses while keeping host, cookies, and query strings in the key."
+  comment = "Cache frontend responses while keeping host, session cookies, and query strings in the key."
 
   default_ttl = 0
   max_ttl     = 86400
@@ -133,7 +133,10 @@ resource "aws_cloudfront_cache_policy" "frontend" {
     enable_accept_encoding_brotli = true
 
     cookies_config {
-      cookie_behavior = "all"
+      cookie_behavior = "whitelist"
+      cookies {
+        items = ["ndla_session_expires_at_v2", "feide_id_token"]
+      }
     }
 
     headers_config {
