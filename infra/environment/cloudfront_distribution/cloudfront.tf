@@ -2,7 +2,6 @@
 locals {
   s3_origin_id          = var.domain_name
   policy_name           = "${var.env_name}-${replace(var.domain_name, ".", "-")}"
-  forwarded_headers     = var.forward_host ? ["Host", "Origin"] : ["Origin"]
   query_string_behavior = var.forward_query_string ? "all" : "none"
 }
 
@@ -21,7 +20,7 @@ resource "aws_cloudfront_cache_policy" "this" {
     headers_config {
       header_behavior = "whitelist"
       headers {
-        items = local.forwarded_headers
+        items = ["Host"]
       }
     }
 
@@ -40,7 +39,15 @@ resource "aws_cloudfront_origin_request_policy" "this" {
   comment = "Origin request policy for ${var.domain_name}."
 
   headers_config {
-    header_behavior = "allViewer"
+    header_behavior = var.forward_host ? "allViewer" : "allExcept"
+
+    dynamic "headers" {
+      for_each = var.forward_host ? [] : [1]
+
+      content {
+        items = ["Host"]
+      }
+    }
   }
 
   cookies_config {
