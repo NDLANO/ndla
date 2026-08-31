@@ -16,4 +16,5 @@ module "kubernetes" {
   enable_bookstack = true
   enable_matomo    = true
   enable_edlib     = true
+  edlib_version    = "1a317410ec99bc52509e38812e6f0502326733ed"
 }
