@@ -40,10 +40,7 @@ resource "aws_cloudfront_origin_request_policy" "this" {
   comment = "Origin request policy for ${var.domain_name}."
 
   headers_config {
-    header_behavior = "whitelist"
-    headers {
-      items = local.forwarded_headers
-    }
+    header_behavior = "allViewer"
   }
 
   cookies_config {
