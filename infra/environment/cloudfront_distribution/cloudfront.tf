@@ -19,8 +19,9 @@ resource "aws_cloudfront_cache_policy" "this" {
 
     headers_config {
       header_behavior = "whitelist"
+
       headers {
-        items = ["Host"]
+        items = var.forward_host ? ["Host"] : ["Origin"]
       }
     }
 
