@@ -199,3 +199,39 @@ resource "aws_cloudfront_distribution" "frontend" {
 
   depends_on = [aws_acm_certificate_validation.frontend]
 }
+
+resource "aws_cloudwatch_log_group" "frontend_access_logs" {
+  provider = aws.virginia
+
+  name              = "/aws/vendedlogs/cloudfront/${var.env_name}-frontend"
+  retention_in_days = local.cloudfront_access_log_retention_in_days
+}
+
+resource "aws_cloudwatch_log_delivery_source" "frontend_access_logs" {
+  provider = aws.virginia
+
+  name         = "${var.env_name}-frontend-access-logs"
+  log_type     = "ACCESS_LOGS"
+  resource_arn = aws_cloudfront_distribution.frontend[0].arn
+}
+
+resource "aws_cloudwatch_log_delivery_destination" "frontend_access_logs" {
+  provider = aws.virginia
+
+  name          = "${var.env_name}-frontend-access-logs"
+  output_format = "json"
+
+  delivery_destination_configuration {
+    destination_resource_arn = aws_cloudwatch_log_group.frontend_access_logs.arn
+  }
+}
+
+resource "aws_cloudwatch_log_delivery" "frontend_access_logs" {
+  provider = aws.virginia
+
+  delivery_source_name     = aws_cloudwatch_log_delivery_source.frontend_access_logs.name
+  delivery_destination_arn = aws_cloudwatch_log_delivery_destination.frontend_access_logs.arn
+  record_fields            = local.cloudfront_access_log_fields
+
+  depends_on = [aws_cloudwatch_log_resource_policy.cloudfront_vended_logs]
+}

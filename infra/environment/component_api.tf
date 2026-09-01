@@ -313,6 +313,46 @@ resource "aws_cloudfront_distribution" "api" {
   }
 }
 
+resource "aws_cloudwatch_log_group" "api_access_logs" {
+  provider = aws.virginia
+  count    = local.create_dns_records ? 1 : 0
+
+  name              = "/aws/vendedlogs/cloudfront/${var.env_name}-api"
+  retention_in_days = local.cloudfront_access_log_retention_in_days
+}
+
+resource "aws_cloudwatch_log_delivery_source" "api_access_logs" {
+  provider = aws.virginia
+  count    = local.create_dns_records ? 1 : 0
+
+  name         = "${var.env_name}-api-access-logs"
+  log_type     = "ACCESS_LOGS"
+  resource_arn = aws_cloudfront_distribution.api[0].arn
+}
+
+resource "aws_cloudwatch_log_delivery_destination" "api_access_logs" {
+  provider = aws.virginia
+  count    = local.create_dns_records ? 1 : 0
+
+  name          = "${var.env_name}-api-access-logs"
+  output_format = "json"
+
+  delivery_destination_configuration {
+    destination_resource_arn = aws_cloudwatch_log_group.api_access_logs[0].arn
+  }
+}
+
+resource "aws_cloudwatch_log_delivery" "api_access_logs" {
+  provider = aws.virginia
+  count    = local.create_dns_records ? 1 : 0
+
+  delivery_source_name     = aws_cloudwatch_log_delivery_source.api_access_logs[0].name
+  delivery_destination_arn = aws_cloudwatch_log_delivery_destination.api_access_logs[0].arn
+  record_fields            = local.cloudfront_access_log_fields
+
+  depends_on = [aws_cloudwatch_log_resource_policy.cloudfront_vended_logs]
+}
+
 resource "aws_route53_record" "api" {
   count   = local.create_dns_records ? 1 : 0
   zone_id = aws_route53_zone.env-ndla-no[count.index].id
