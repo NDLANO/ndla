@@ -109,10 +109,10 @@ module "edlib_contentauthor_cloudfront" {
   }
 
   domain_name              = local.edlib_contentauthor_cdn_domain
-  domain_endpoint          = module.edlib-contentauthor-s3[0].bucket_regional_domain_name
+  origin_domain_name       = module.edlib-contentauthor-s3[0].bucket_regional_domain_name
   zone_id                  = aws_route53_zone.env-ndla-no[0].zone_id
   env_name                 = var.env_name
-  is_s3_origin             = true
+  origin_type              = "s3"
   normalize_double_slashes = true
 }
 

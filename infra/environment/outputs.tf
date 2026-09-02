@@ -12,11 +12,11 @@ output "elb_route53_zone_ids" {
 }
 
 output "frontend_cloudfront" {
-  description = "CloudFront distribution details for the public frontend when enabled"
-  value = try(aws_cloudfront_distribution.frontend[0].domain_name, null) != null ? {
-    domain_name    = aws_cloudfront_distribution.frontend[0].domain_name
-    hosted_zone_id = aws_cloudfront_distribution.frontend[0].hosted_zone_id
-  } : null
+  description = "CloudFront distribution details for the public frontend"
+  value = {
+    domain_name    = module.frontend_cloudfront.cloudfront_domain_name
+    hosted_zone_id = module.frontend_cloudfront.cloudfront_hosted_zone_id
+  }
 }
 
 output "cluster_name" {

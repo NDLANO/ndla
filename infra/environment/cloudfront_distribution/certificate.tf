@@ -1,16 +1,8 @@
-terraform {
-  required_providers {
-    aws = {
-      source                = "hashicorp/aws"
-      configuration_aliases = [aws.virginia]
-    }
-  }
-}
-
 resource "aws_acm_certificate" "cloudfront_cert" {
-  provider          = aws.virginia
-  domain_name       = var.domain_name
-  validation_method = "DNS"
+  provider                  = aws.virginia
+  domain_name               = var.domain_name
+  subject_alternative_names = length(var.additional_domain_names) > 0 ? var.additional_domain_names : null
+  validation_method         = "DNS"
 }
 
 resource "aws_route53_record" "cloudfront_cert_validation" {
@@ -34,4 +26,6 @@ resource "aws_route53_record" "cloudfront_cert_validation" {
 resource "aws_acm_certificate_validation" "cloudfront_cert_validation" {
   provider        = aws.virginia
   certificate_arn = aws_acm_certificate.cloudfront_cert.arn
+
+  depends_on = [aws_route53_record.cloudfront_cert_validation]
 }

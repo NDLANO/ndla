@@ -1,30 +1,3 @@
-locals {
-  cloudfront_access_log_retention_in_days = 90
-
-  // Available fields: https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/standard-logs-reference.html
-  // CloudFront incurs charges for log delivery of over 750 bytes (per request), so keep that in mind when adding fields.
-  cloudfront_access_log_fields = [
-    "x-edge-request-id",
-    "c-ip",
-    "c-country",
-    "cs-method",
-    "cs(Host)",
-    "cs-uri-stem",
-    "cs-uri-query",
-    "cs-protocol-version",
-    "cs(Referer)",
-    "cs(User-Agent)",
-    "cs-bytes",
-    "sc-status",
-    "sc-bytes",
-    "time-taken",
-    "time-to-first-byte",
-    "origin-fbl",
-    "x-edge-location",
-    "x-edge-detailed-result-type",
-  ]
-}
-
 // Without this AWS creates a policy per log group when the delivery is created, which
 // eventually runs into the resource policy size limit. A single wildcard policy on the
 // /aws/vendedlogs/ prefix covers every current and future log delivery instead.

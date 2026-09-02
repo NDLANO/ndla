@@ -36,13 +36,12 @@ module "image_api_cloudfront" {
   }
 
   domain_name               = local.image_api_cf_domain
-  domain_endpoint           = var.ingress_domain_name
+  origin_domain_name        = var.ingress_domain_name
   zone_id                   = aws_route53_zone.env-ndla-no[0].zone_id
   env_name                  = var.env_name
   origin_path               = "/image-api/raw"
   forward_query_string      = true
   forward_host              = true
-  origin_protocol_policy    = "https-only"
   enable_additional_metrics = true
 }
 

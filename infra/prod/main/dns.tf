@@ -74,13 +74,11 @@ module "cloudfront-distribution-intranett" {
     aws.virginia = aws.virginia
   }
 
-  domain_name            = "i.ndla.no"
-  domain_endpoint        = aws_s3_bucket_website_configuration.intranett-ndla-no.website_endpoint
-  zone_id                = module.prod.route53_zone_id
-  env_name               = "prod"
-  origin_path            = ""
-  forward_query_string   = false
-  origin_protocol_policy = "http-only"
+  domain_name        = "i.ndla.no"
+  origin_domain_name = aws_s3_bucket_website_configuration.intranett-ndla-no.website_endpoint
+  zone_id            = module.prod.route53_zone_id
+  env_name           = local.env_name
+  origin_type        = "s3_website"
 }
 
 resource "aws_route53_record" "i-ndla-no-A" {
@@ -128,13 +126,11 @@ module "cloudfront-distribution-om" {
     aws.virginia = aws.virginia
   }
 
-  domain_name            = "om.ndla.no"
-  domain_endpoint        = aws_s3_bucket_website_configuration.om-ndla-no.website_endpoint
-  zone_id                = module.prod.route53_zone_id
-  env_name               = "prod"
-  origin_path            = ""
-  forward_query_string   = false
-  origin_protocol_policy = "http-only"
+  domain_name        = "om.ndla.no"
+  origin_domain_name = aws_s3_bucket_website_configuration.om-ndla-no.website_endpoint
+  zone_id            = module.prod.route53_zone_id
+  env_name           = local.env_name
+  origin_type        = "s3_website"
 }
 
 resource "aws_route53_record" "om-ndla-no-A" {
@@ -182,13 +178,11 @@ module "cloudfront-distribution-brukskvalitet" {
     aws.virginia = aws.virginia
   }
 
-  domain_name            = "brukskvalitet.ndla.no"
-  domain_endpoint        = aws_s3_bucket_website_configuration.brukskvalitet-ndla-no.website_endpoint
-  zone_id                = module.prod.route53_zone_id
-  env_name               = "prod"
-  origin_path            = ""
-  forward_query_string   = false
-  origin_protocol_policy = "http-only"
+  domain_name        = "brukskvalitet.ndla.no"
+  origin_domain_name = aws_s3_bucket_website_configuration.brukskvalitet-ndla-no.website_endpoint
+  zone_id            = module.prod.route53_zone_id
+  env_name           = local.env_name
+  origin_type        = "s3_website"
 }
 
 resource "aws_route53_record" "brukskvalitet-ndla-no-A" {
@@ -236,13 +230,11 @@ module "cloudfront-distribution-brukskvalitetsplattform" {
     aws.virginia = aws.virginia
   }
 
-  domain_name            = "brukskvalitetsplattform.ndla.no"
-  domain_endpoint        = aws_s3_bucket_website_configuration.brukskvalitetsplattform-ndla-no.website_endpoint
-  zone_id                = module.prod.route53_zone_id
-  env_name               = "prod"
-  origin_path            = ""
-  forward_query_string   = false
-  origin_protocol_policy = "http-only"
+  domain_name        = "brukskvalitetsplattform.ndla.no"
+  origin_domain_name = aws_s3_bucket_website_configuration.brukskvalitetsplattform-ndla-no.website_endpoint
+  zone_id            = module.prod.route53_zone_id
+  env_name           = local.env_name
+  origin_type        = "s3_website"
 }
 
 resource "aws_route53_record" "brukskvalitetsplattform-ndla-no-A" {
@@ -285,13 +277,11 @@ module "cloudfront-distribution-ai" {
     aws.virginia = aws.virginia
   }
 
-  domain_name            = "ai.ndla.no"
-  domain_endpoint        = aws_s3_bucket_website_configuration.ai-ndla-no.website_endpoint
-  zone_id                = module.prod.route53_zone_id
-  env_name               = "prod"
-  origin_path            = ""
-  forward_query_string   = false
-  origin_protocol_policy = "http-only"
+  domain_name        = "ai.ndla.no"
+  origin_domain_name = aws_s3_bucket_website_configuration.ai-ndla-no.website_endpoint
+  zone_id            = module.prod.route53_zone_id
+  env_name           = local.env_name
+  origin_type        = "s3_website"
 }
 
 resource "aws_route53_record" "ai-ndla-no-A" {

@@ -6,7 +6,7 @@ resource "aws_route53_record" "static-host" {
 
   alias {
     evaluate_target_health = false
-    name                   = aws_cloudfront_distribution.s3_cloudfront.domain_name
-    zone_id                = aws_cloudfront_distribution.s3_cloudfront.hosted_zone_id
+    name                   = module.cloudfront.cloudfront_domain_name
+    zone_id                = module.cloudfront.cloudfront_hosted_zone_id
   }
 }
