@@ -31,7 +31,8 @@ module "api_cloudfront" {
   forward_cookies      = true
   forward_host         = true
 
-  enable_access_logs = true
+  enable_access_logs        = true
+  enable_additional_metrics = true
 
   enable_waf               = true
   waf_trusted_ip_addresses = [for ip in module.vpc.nat_public_ips : "${ip}/32"]

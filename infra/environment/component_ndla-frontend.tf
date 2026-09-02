@@ -86,5 +86,6 @@ module "frontend_cloudfront" {
 
   viewer_request_function_arn = aws_cloudfront_function.frontend_restricted[0].arn
 
-  enable_access_logs = true
+  enable_access_logs        = true
+  enable_additional_metrics = true
 }

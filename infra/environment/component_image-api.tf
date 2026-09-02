@@ -35,6 +35,8 @@ module "image_api_cloudfront" {
     aws.virginia = aws.virginia
   }
 
+  depends_on = [aws_cloudwatch_log_resource_policy.cloudfront_vended_logs]
+
   domain_name               = local.image_api_cf_domain
   origin_domain_name        = var.ingress_domain_name
   zone_id                   = aws_route53_zone.env-ndla-no[0].zone_id
@@ -42,6 +44,7 @@ module "image_api_cloudfront" {
   origin_path               = "/image-api/raw"
   forward_query_string      = true
   forward_host              = true
+  enable_access_logs        = true
   enable_additional_metrics = true
 }
 
