@@ -26,9 +26,10 @@ module "kubernetes" {
     search-api       = { min = 6, max = 40 }
     taxonomy-api     = { min = 4, max = 10 }
     nodebb-replicas  = { min = 2, max = 10 }
+    edlib-hub        = { min = 2, max = 4 }
   }
   enable_matomo    = true
   enable_nodebb    = true
   enable_bookstack = true
-  enable_edlib     = false
+  enable_edlib     = true
 }
