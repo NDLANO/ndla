@@ -142,6 +142,24 @@ locals {
         memory = "6G"
       }
     }
+    "edlib-hub" = {
+      limits = {
+        memory = "2Gi"
+      }
+      requests = {
+        cpu    = "60m"
+        memory = "2Gi"
+      }
+    }
+    "edlib-contentauthor" = {
+      limits = {
+        memory = "2Gi"
+      }
+      requests = {
+        cpu    = "60m"
+        memory = "2Gi"
+      }
+    }
   }
 
   # Resource requirements are mostly skipped for the local environment to avoid
