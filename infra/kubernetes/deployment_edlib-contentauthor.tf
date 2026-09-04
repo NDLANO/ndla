@@ -1,6 +1,6 @@
 locals {
   edlib_ca_image = "ghcr.io/cerpus/edlib-contentauthor"
-  edlib_ca_tag   = trimspace(file("${path.module}/edlib-version.txt"))
+  edlib_ca_tag   = var.edlib_version != null ? var.edlib_version : trimspace(file("${path.module}/edlib-version.txt"))
 
   # php-/web- tags select the FPM and nginx images from the same repo.
   edlib_ca_app_image = "${local.edlib_ca_image}:php-${local.edlib_ca_tag}"

@@ -47,6 +47,13 @@ variable "enable_edlib" {
   default     = false
 }
 
+variable "edlib_version" {
+  description = "Version of Edlib to install"
+  type        = string
+  default     = null
+}
+
+
 variable "edlib_ca_h5p_storage_claim" {
   description = "Name of a PVC to mount at /app/storage/app in Content Author (for persistent H5P library storage). Leave null to use ephemeral pod storage (acceptable when FILESYSTEM_DISK=s3)."
   type        = string
