@@ -50,8 +50,12 @@ wordclass_mapping: dict[str, str] = {
 }
 
 
-def convert_word_class(ordklasse: str) -> str:
-    return wordclass_mapping[ordklasse]
+def convert_word_class(ordklasse: str) -> list[str]:
+    return [
+        wordclass_mapping[word_class.strip()]
+        for word_class in ordklasse.split(";")
+        if word_class.strip()
+    ]
 
 
 def import_gloss(
@@ -213,6 +217,7 @@ def parse_csv_list(
             gloss_dict[name] = {
                 "gloss": name,
                 "originalWordClass": gloss[glosses_headers.index("Ordklasse")],
+                # "Ordklasse" may contain multiple word classes separated by ";"
                 "wordClass": convert_word_class(
                     gloss[glosses_headers.index("Ordklasse")]
                 ),
