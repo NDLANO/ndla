@@ -3,10 +3,10 @@
 if [ "$1" = "init" ]; then
   cat << EOF
 function ndla() {
-  uv --directory $NDLA_DEPLOY run ndla \$@
+  uv --project $NDLA_DEPLOY run ndla \$@
 }
 EOF
 else
-  uv --directory $NDLA_DEPLOY run ndla $@
+  uv --project $NDLA_DEPLOY run ndla $@
 fi
 
