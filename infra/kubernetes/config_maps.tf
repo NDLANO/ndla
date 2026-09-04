@@ -264,7 +264,7 @@ resource "kubernetes_config_map" "edlib-hub-config-map" {
 
     NDLA_LEGACY_CONTENTAUTHOR_HOST     = local.host_helpers.edlib_ca
     NDLA_LEGACY_DOMAIN                 = local.host_helpers.edlib
-    NDLA_LEGACY_PUBLIC_KEY_OR_JWKS_URI = replace("https://ndla-${var.env_name}.eu.auth0.com/.well-known/jwks.json", "-prod.", "")
+    NDLA_LEGACY_PUBLIC_KEY_OR_JWKS_URI = replace("https://ndla-${var.env_name}.eu.auth0.com/.well-known/jwks.json", "-prod", "")
 
     FEATURE_CA_CONTENT_TYPE_DISPLAY   = "h5p_title"
     FEATURE_NOINDEX                   = var.env_name == "prod" ? "false" : "true"
