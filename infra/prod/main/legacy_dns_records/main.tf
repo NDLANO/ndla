@@ -152,18 +152,18 @@ resource "aws_route53_record" "h5p-staging-ndla-no-NS" {
   ]
 }
 
-resource "aws_route53_record" "h5p-ndla-no-NS" {
-  zone_id = var.tld_zone_id
-  name    = "h5p"
-  type    = "NS"
-  ttl     = "300"
-  records = [
-    "ns-261.awsdns-32.com",
-    "ns-941.awsdns-53.net",
-    "ns-1362.awsdns-42.org",
-    "ns-2011.awsdns-59.co.uk"
-  ]
-}
+# resource "aws_route53_record" "h5p-ndla-no-NS" {
+#   zone_id = var.tld_zone_id
+#   name    = "h5p"
+#   type    = "NS"
+#   ttl     = "300"
+#   records = [
+#     "ns-261.awsdns-32.com",
+#     "ns-941.awsdns-53.net",
+#     "ns-1362.awsdns-42.org",
+#     "ns-2011.awsdns-59.co.uk"
+#   ]
+# }
 
 resource "aws_route53_record" "zeit-verify-CNAME" {
   zone_id = var.tld_zone_id

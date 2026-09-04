@@ -18,7 +18,7 @@ module "prod" {
   enable_nodebb     = true
   enable_bookstack  = true
   enable_edlib      = true
-  enable_edlib_urls = false
+  enable_edlib_urls = true
 
 
   db_components = {
