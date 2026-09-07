@@ -32,26 +32,51 @@ possible_examples_headers = [
 ]
 
 wordclass_mapping: dict[str, str] = {
-    "substantiv": "noun",
-    "uttrykk": "expression",
-    "preposisjon": "preposition",
-    "konjunksjon": "conjunction",
     "adjektiv": "adjective",
-    "subjunksjon": "subordinating-conjunction",
     "adverb": "adverb",
-    "verb": "verb",
-    "personlig pronomen": "personal-pronoun",
-    "tilstandsverb": "stative-verb",
+    "determinativ": "determiner",
     "egennavn": "proper-noun",
+    "hjelpeord": "auxiliary",
+    "interjeksjon": "interjection",
+    "komplement": "complement",
+    "konjunksjon": "conjunction",
+    "koverb": "coverb",
+    "kvantor": "quantifier",
+    "markør": "marker",
+    "modalverb": "modal-verb",
+    "målord": "measure-word",
     "nomen": "noun-zh",
-    "suffiks": "suffix",
-    "spørreord": "question-word",
+    "nominalfrase": "noun-phrase",
+    "onomatopoetikon": "onomatopoeia",
     "partikkel": "particle",
+    "pekeord": "demonstrative",
+    "personlig pronomen": "personal-pronoun",
+    "prefiks": "suffix",  # TODO
+    "preposisjon": "preposition",
+    "pronomen": "pronoun",
+    "spørreord": "question-word",
+    "stedsord": "location-word",
+    "subjunksjon": "subordinating-conjunction",
+    "substantiv": "noun",
+    "suffiks": "suffix",
+    "tallord": "numeral",
+    "tidsord": "time-word",
+    "tidsuttrykk": "time-expression",
+    "tilstandsverb": "stative-verb",
+    "utropsord": "exclamation-word",
+    "uttrykk": "expression",
+    "verb": "verb",
+    "verb-komplement": "verb-complement",
+    "verb-objekt": "verb-object",
 }
 
 
-def convert_word_class(ordklasse: str) -> str:
-    return wordclass_mapping[ordklasse]
+def convert_word_class(ordklasse: str) -> list[str]:
+    return [
+        wordclass_mapping[word_class.strip()]
+        for word_class in ordklasse.split(";")
+        if word_class.strip()
+    ]
 
 
 def import_gloss(
@@ -213,6 +238,7 @@ def parse_csv_list(
             gloss_dict[name] = {
                 "gloss": name,
                 "originalWordClass": gloss[glosses_headers.index("Ordklasse")],
+                # "Ordklasse" may contain multiple word classes separated by ";"
                 "wordClass": convert_word_class(
                     gloss[glosses_headers.index("Ordklasse")]
                 ),
