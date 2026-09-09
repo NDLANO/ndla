@@ -5,7 +5,11 @@ from typing import Any
 
 from ruamel import yaml
 
-from .util import with_extension, without_extension
+from .util import (
+    decrypted_file_is_out_of_date,
+    with_extension,
+    without_extension,
+)
 
 
 class OnePasswordFile:
@@ -18,19 +22,27 @@ class OnePasswordFile:
             self.__decrypt_single_file()
 
     def __decrypt_single_file(self) -> bool:
-        if self.decrypted and not self.force:
-            return True
-
-        if not self.force and os.path.exists(self.dec_path):
+        if self.decrypted:
             return True
 
         if not os.path.exists(self.enc_path):
-            return False
+            return os.path.exists(self.dec_path)
 
-        cmd = ["op", "inject", "--in-file", self.enc_path, "--out-file", self.dec_path]
-        if self.force:
-            cmd.append("--force")
+        if not self.force and not decrypted_file_is_out_of_date(self.enc_path):
+            self.decrypted = True
+            return True
+
+        cmd = [
+            "op",
+            "inject",
+            "--force",
+            "--in-file",
+            self.enc_path,
+            "--out-file",
+            self.dec_path,
+        ]
         subprocess.run(cmd, check=True)
+        self.decrypted = True
         return True
 
     @property

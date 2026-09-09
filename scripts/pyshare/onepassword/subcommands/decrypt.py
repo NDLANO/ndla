@@ -3,6 +3,7 @@ import os
 import subprocess
 
 from pyshare.onepassword.util.util import (
+    decrypted_file_is_out_of_date,
     without_extension,
     with_extension,
     find_encrypted_files,
@@ -32,7 +33,7 @@ class Decrypt(Command):
             "--force-reload",
             "-f",
             action="store_true",
-            help="Fetch and reload secrets from 1password even if the decrypted files exists already.",
+            help="Fetch and reload secrets from 1password even if the decrypted files are already up to date.",
         )
 
     @staticmethod
@@ -43,17 +44,23 @@ class Decrypt(Command):
         op_path = with_extension(input_path)
         decrypted_path = without_extension(input_path)
 
-        if not self.args.force_reload and os.path.exists(decrypted_path):
-            info_message(f"Skipping decryption for existing file: {decrypted_path}")
+        if not os.path.exists(op_path):
+            return error_message(f"Encrypted input file does not exist: {op_path}")
+
+        if not self.args.force_reload and not decrypted_file_is_out_of_date(op_path):
+            info_message(f"Skipping decryption for up to date file: {decrypted_path}")
             return None
 
-        if not os.path.exists(op_path):
-            return error_message(f"Decrypted input file does not exist: {op_path}")
-
         info_message(f"Decrypting file: {op_path} -> {decrypted_path}")
-        cmd = ["op", "inject", "--in-file", op_path, "--out-file", decrypted_path]
-        if self.args.force_reload:
-            cmd.append("--force")
+        cmd = [
+            "op",
+            "inject",
+            "--force",
+            "--in-file",
+            op_path,
+            "--out-file",
+            decrypted_path,
+        ]
         subprocess.run(cmd, check=True)
         return None
 
