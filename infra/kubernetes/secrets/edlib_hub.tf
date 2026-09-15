@@ -56,7 +56,7 @@ resource "kubernetes_secret" "edlib_hub" {
     MEILISEARCH_KEY  = local.edlib_hub_meili_key
 
     AUTH0_CLIENT_ID = try(data.onepassword_item.auth0_personal_client.username, "")
-    AUTH0_BASE_URL  = replace(replace("https://ndla-${var.env_name}.eu.auth0.com", "-local.", "-test."), "-prod.", "")
+    AUTH0_BASE_URL  = replace(replace("https://ndla-${var.env_name}.eu.auth0.com", "-local.", "-test."), "-prod", "")
 
     CONTENTAUTHOR_LTI_KEY    = try(data.onepassword_item.contentauthor_lti[0].username, "")
     CONTENTAUTHOR_LTI_SECRET = try(data.onepassword_item.contentauthor_lti[0].credential, "")
