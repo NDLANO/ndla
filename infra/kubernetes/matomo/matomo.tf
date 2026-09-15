@@ -15,7 +15,7 @@ locals {
   }
 
   // To update php version, release new image using action and update tag
-  matomo_docker_tag   = "9dc32ac"
+  matomo_docker_tag   = "e7a326d"
   matomo_docker_image = "950645517739.dkr.ecr.eu-central-1.amazonaws.com/ndla/matomo"
 
   metabase_docker_tag   = trimspace("${file("${path.module}/metabase-version.txt")}")
