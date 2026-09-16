@@ -85,6 +85,6 @@ resource "kubernetes_secret" "edlib_contentauthor" {
 
     NDLA_H5P_VIDEO_ACCOUNT_ID     = "4806596774001"
     NDLA_H5P_VIDEO_ADAPTER_KEY    = try(data.onepassword_item.edlib_ca_brightcove[0].username, "")
-    NDLA_H5P_VIDEO_ADAPTER_SECRET = try(data.onepassword_item.edlib_ca_brightcove[0].password, "")
+    NDLA_H5P_VIDEO_ADAPTER_SECRET = try(data.onepassword_item.edlib_ca_brightcove[0].credential, "")
   }
 }
