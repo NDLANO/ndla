@@ -698,6 +698,28 @@ class Jobs(Kubectl):
                 return entry
         return {}
 
+    def get_job(self, name: str, namespace: str | None = None) -> dict[Any, Any]:
+        proc = self._run(
+            f"get job {name} -o json",
+            namespace=namespace,
+            capture_output=True,
+        )
+        if not proc.stdout:
+            raise RuntimeError(f"kubectl get job {name} returned no output.")
+        return cast(dict[Any, Any], json.loads(proc.stdout))
+
+    def follow_logs(
+        self,
+        name: str,
+        namespace: str | None = None,
+        pod_running_timeout: str = "10m",
+    ) -> None:
+        """Stream the logs of a job, waiting for its pod to start running."""
+        self._run(
+            f"logs --follow --pod-running-timeout={pod_running_timeout} job/{name}",
+            namespace=namespace,
+        )
+
     def delete_job(self, job_name: str) -> str:
         cmd = self._build_command("delete jobs {}".format(job_name))
         p = self._execute_command(cmd)
