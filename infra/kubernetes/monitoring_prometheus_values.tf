@@ -145,10 +145,6 @@ locals {
           domain   = local.grafana_domain
           root_url = "https://${local.grafana_domain}"
         }
-        # Auto updating plugins doesn't work with persistence disabled, since this causes the filesystem to be read-only
-        plugins = {
-          preinstall_auto_update = false
-        }
       },
       local.grafana_database_ini == null ? {} : { database = local.grafana_database_ini }
     )
