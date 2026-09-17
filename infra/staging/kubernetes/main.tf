@@ -16,5 +16,5 @@ module "kubernetes" {
   enable_bookstack = false
   enable_matomo    = false
   enable_edlib     = true
-  edlib_version    = "feat-upgrade-to-h5p-core-1.28"
+  edlib_version    = "68a39ed057e0e381934142259f26859259dbca33"
 }
