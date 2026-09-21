@@ -31,8 +31,10 @@ resource "kubernetes_secret_v1" "airbyte-v2-db-secret" {
     namespace = local.airbyte_v2_namespace
   }
   data = {
-    "DATABASE_USER"     = local.airbyte_v2_db.username
-    "DATABASE_PASSWORD" = local.airbyte_v2_db.password
+    "DATABASE_USER"                    = local.airbyte_v2_db.username
+    "DATABASE_PASSWORD"                = local.airbyte_v2_db.password
+    "CONFIG_DATABASE_REPLICA_USER"     = local.airbyte_v2_db.username
+    "CONFIG_DATABASE_REPLICA_PASSWORD" = local.airbyte_v2_db.password
   }
 }
 
@@ -46,6 +48,9 @@ resource "helm_release" "airbyte-v2-release" {
   set = [{
     name  = "global.image.tag"
     value = local.airbyte_version
+    }, {
+    name  = "global.auth.enabled"
+    value = "false"
     }, {
     // https://github.com/airbytehq/airbyte/issues/7211#issuecomment-2166752822
     name  = "global.serviceAccountName"
