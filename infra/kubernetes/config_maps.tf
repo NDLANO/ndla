@@ -129,17 +129,21 @@ resource "kubernetes_config_map" "editorial-frontend-config-map" {
       NDLA_AI_MODEL_ID          = local.environment.bedrock-model.model_id
       TRANSCRIBE_FILE_S3_BUCKET = local.environment.transcription-s3-bucket-name
       H5PMETA_ENABLED           = "false"
+      ENABLE_SENTRY             = "true"
     },
     lookup({
       test = {
         H5PMETA_ENABLED = "true",
         H5P_API_URL     = "https://${local.host_helpers.edlib}"
+        ENABLE_SENTRY   = "false"
       }
       staging = {
-        H5P_API_URL = "https://${local.host_helpers.edlib}"
+        H5P_API_URL   = "https://${local.host_helpers.edlib}"
+        ENABLE_SENTRY = "false"
       }
       local = {
         H5PMETA_ENABLED = "true"
+        ENABLE_SENTRY   = "false"
       }
     }, var.env_name, {}),
   )
@@ -183,18 +187,22 @@ resource "kubernetes_config_map" "ndla-frontend-config-map" {
       RUN_WITH_OLD_TAXONOMY_API      = "false"
       DISPLAY_STATIC_OTHER_RESOURCES = "true"
       ENABLE_DIALOG_API              = "false"
+      ENABLE_SENTRY                  = "true"
     },
     lookup({
       test = {
         AUTOLOGIN_COOKIE_ENABLED = "true"
         ENABLE_DIALOG_API        = "false"
+        ENABLE_SENTRY            = "false"
       }
       staging = {
         ENABLE_DIALOG_API = "false"
+        ENABLE_SENTRY     = "false"
       }
       local = {
         AUTOLOGIN_COOKIE_ENABLED = "true"
         NDLA_API_URL             = "https://api.local.ndla.no"
+        ENABLE_SENTRY            = "false"
       }
     }, var.env_name, {}),
   )
