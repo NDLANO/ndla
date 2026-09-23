@@ -135,11 +135,9 @@ resource "kubernetes_config_map" "editorial-frontend-config-map" {
       test = {
         H5PMETA_ENABLED = "true",
         H5P_API_URL     = "https://${local.host_helpers.edlib}"
-        ENABLE_SENTRY   = "false"
       }
       staging = {
-        H5P_API_URL   = "https://${local.host_helpers.edlib}"
-        ENABLE_SENTRY = "false"
+        H5P_API_URL = "https://${local.host_helpers.edlib}"
       }
       local = {
         H5PMETA_ENABLED = "true"
