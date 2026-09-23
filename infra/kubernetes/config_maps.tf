@@ -193,11 +193,9 @@ resource "kubernetes_config_map" "ndla-frontend-config-map" {
       test = {
         AUTOLOGIN_COOKIE_ENABLED = "true"
         ENABLE_DIALOG_API        = "false"
-        ENABLE_SENTRY            = "false"
       }
       staging = {
         ENABLE_DIALOG_API = "false"
-        ENABLE_SENTRY     = "false"
       }
       local = {
         AUTOLOGIN_COOKIE_ENABLED = "true"
