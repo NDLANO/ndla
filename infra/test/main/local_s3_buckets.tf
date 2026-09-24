@@ -33,11 +33,27 @@ resource "aws_s3_bucket_cors_configuration" "local_article_attachments_bucket_co
 }
 
 resource "aws_s3_bucket" "local_audio_s3_bucket" {
-  provider = aws.central_local
-  bucket   = "local.audio.ndla"
+  bucket = "local.audio.ndla"
 
   tags = {
     Customer = "NDLA"
     Name     = "local.audio.ndla"
+  }
+}
+
+resource "aws_s3_bucket" "local_edlib_hub_bucket" {
+  bucket = "local.h5p-hub.ndla"
+
+  tags = {
+    Customer = "NDLA"
+    Name     = "local.h5p-hub.ndla"
+  }
+}
+resource "aws_s3_bucket" "local_edlib_ca_bucket" {
+  bucket = "local.h5p-contentauthor.ndla"
+
+  tags = {
+    Customer = "NDLA"
+    Name     = "local.h5p-contentauthor.ndla"
   }
 }
