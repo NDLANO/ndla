@@ -186,11 +186,13 @@ resource "kubernetes_config_map" "ndla-frontend-config-map" {
       DISPLAY_STATIC_OTHER_RESOURCES = "true"
       ENABLE_DIALOG_API              = "false"
       ENABLE_SENTRY                  = "true"
+      ENABLE_QUIZ                    = "false"
     },
     lookup({
       test = {
         AUTOLOGIN_COOKIE_ENABLED = "true"
         ENABLE_DIALOG_API        = "false"
+        ENABLE_QUIZ              = "true"
       }
       staging = {
         ENABLE_DIALOG_API = "false"
@@ -199,6 +201,7 @@ resource "kubernetes_config_map" "ndla-frontend-config-map" {
         AUTOLOGIN_COOKIE_ENABLED = "true"
         NDLA_API_URL             = "https://api.local.ndla.no"
         ENABLE_SENTRY            = "false"
+        ENABLE_QUIZ              = "true"
       }
     }, var.env_name, {}),
   )
