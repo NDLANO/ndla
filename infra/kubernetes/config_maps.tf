@@ -278,6 +278,8 @@ resource "kubernetes_config_map" "edlib-hub-config-map" {
     FEATURE_RESET_PASSWORD_ENABLED    = "false"
     FEATURE_SIGNUP_ENABLED            = "false"
     FEATURE_SOCIAL_USERS_ARE_VERIFIED = "true"
+    FEATURE_LIST_POLLING_INTERVAL     = "30s"
+    FEATURE_DETAILS_POLLING_INTERVAL  = "30s"
 
   }
 }
