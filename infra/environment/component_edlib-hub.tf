@@ -42,25 +42,6 @@ module "edlib-hub-s3" {
     Version = "2012-10-17"
     Statement = [
       {
-        # Allow S3 inventory and analytics to write to the bucket
-        Sid    = "InventoryAndAnalyticsExamplePolicy"
-        Effect = "Allow"
-        Principal = {
-          Service = "s3.amazonaws.com"
-        }
-        Action   = "s3:PutObject"
-        Resource = "${module.edlib-hub-s3[0].bucket_arn}/*"
-        Condition = {
-          ArnLike = {
-            "aws:SourceArn" = "arn:aws:s3:::edlib-ndla-${var.env_name}-hub"
-          }
-          StringEquals = {
-            "aws:SourceAccount" = "980921752051",
-            "s3:x-amz-acl"      = "bucket-owner-full-control"
-          }
-        }
-      },
-      {
         Sid       = "IPAllow",
         Effect    = "Allow",
         Principal = "*",
@@ -71,18 +52,6 @@ module "edlib-hub-s3" {
       }
     ]
   })
-}
-
-# TODO: Remove when h5p import is no longer needed
-module "hub_batch_copy_role" {
-  count  = var.enable_edlib ? 1 : 0
-  source = "./s3_batch_copy"
-
-  env_name                = var.env_name
-  service_name            = "edlib-hub"
-  source_account_id       = "980921752051"
-  source_bucket_name      = "edlib-ndla-${var.env_name}-hub"
-  destination_bucket_name = module.edlib-hub-s3[0].bucket-name
 }
 
 module "edlib_hub_pod_identity" {

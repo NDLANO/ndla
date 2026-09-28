@@ -60,40 +60,9 @@ module "edlib-contentauthor-s3" {
             "AWS:SourceArn" = module.edlib_contentauthor_cloudfront[0].cloudfront_distribution_arn
           }
         }
-      },
-      {
-        # Allow S3 inventory and analytics to write to the bucket
-        Sid    = "InventoryAndAnalyticsExamplePolicy"
-        Effect = "Allow"
-        Principal = {
-          Service = "s3.amazonaws.com"
-        }
-        Action   = "s3:PutObject"
-        Resource = "${module.edlib-contentauthor-s3[0].bucket_arn}/*"
-        Condition = {
-          ArnLike = {
-            "aws:SourceArn" = "arn:aws:s3:::edlib-ndla-${var.env_name}-ca"
-          }
-          StringEquals = {
-            "aws:SourceAccount" = "980921752051",
-            "s3:x-amz-acl"      = "bucket-owner-full-control"
-          }
-        }
       }
     ]
   })
-}
-
-# TODO: Remove when h5p import is no longer needed
-module "contentauthor_batch_copy_role" {
-  count  = var.enable_edlib ? 1 : 0
-  source = "./s3_batch_copy"
-
-  env_name                = var.env_name
-  service_name            = "edlib-contentauthor"
-  source_account_id       = "980921752051"
-  source_bucket_name      = "edlib-ndla-${var.env_name}-ca"
-  destination_bucket_name = module.edlib-contentauthor-s3[0].bucket-name
 }
 
 locals {
@@ -108,12 +77,11 @@ module "edlib_contentauthor_cloudfront" {
     aws.virginia = aws.virginia
   }
 
-  domain_name              = local.edlib_contentauthor_cdn_domain
-  origin_domain_name       = module.edlib-contentauthor-s3[0].bucket_regional_domain_name
-  zone_id                  = aws_route53_zone.env-ndla-no[0].zone_id
-  env_name                 = var.env_name
-  origin_type              = "s3"
-  normalize_double_slashes = true
+  domain_name        = local.edlib_contentauthor_cdn_domain
+  origin_domain_name = module.edlib-contentauthor-s3[0].bucket_regional_domain_name
+  zone_id            = aws_route53_zone.env-ndla-no[0].zone_id
+  env_name           = var.env_name
+  origin_type        = "s3"
 }
 
 resource "aws_route53_record" "edlib_contentauthor_cdn" {
