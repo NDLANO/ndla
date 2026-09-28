@@ -247,6 +247,11 @@ data "onepassword_item" "bookstack_gmail_credentials" {
   title = "Bookstack GMAIL Credentials"
 }
 
+data "onepassword_item" "bookstack_app_key" {
+  vault = data.onepassword_vault.ndla-vault.uuid
+  title = "Bookstack APP_KEY ${var.env_name}"
+}
+
 resource "kubernetes_secret" "bookstack-secret" {
   count = var.enable_bookstack ? 1 : 0
   metadata {
@@ -258,6 +263,7 @@ resource "kubernetes_secret" "bookstack-secret" {
     GPID = "1000"
 
     APP_URL = "https://${local.bookstack_domain}"
+    APP_KEY = data.onepassword_item.bookstack_app_key.credential
 
     DB_HOST     = local.META_SERVER
     DB_PORT     = local.META_PORT
