@@ -6,6 +6,12 @@ locals {
       type = 301
       host = var.host_helpers.tld
     }
+    editorial-frontend-metrics = {
+      from = "/metrics"
+      to   = { path = "/404" }
+      type = 301
+      host = var.host_helpers.editorialfrontend
+    }
     forlarere = {
       from = "/forlarere"
       to   = { scheme = "https", host = "statisk.ndla.no", path = "/forlarere/" }
