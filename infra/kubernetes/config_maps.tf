@@ -187,6 +187,7 @@ resource "kubernetes_config_map" "ndla-frontend-config-map" {
       ENABLE_DIALOG_API              = "false"
       ENABLE_SENTRY                  = "true"
       ENABLE_QUIZ                    = "false"
+      GITHUB_ICON_ENABLED            = "true"
     },
     lookup({
       test = {
