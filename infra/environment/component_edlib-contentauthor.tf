@@ -77,11 +77,12 @@ module "edlib_contentauthor_cloudfront" {
     aws.virginia = aws.virginia
   }
 
-  domain_name        = local.edlib_contentauthor_cdn_domain
-  origin_domain_name = module.edlib-contentauthor-s3[0].bucket_regional_domain_name
-  zone_id            = aws_route53_zone.env-ndla-no[0].zone_id
-  env_name           = var.env_name
-  origin_type        = "s3"
+  domain_name              = local.edlib_contentauthor_cdn_domain
+  origin_domain_name       = module.edlib-contentauthor-s3[0].bucket_regional_domain_name
+  zone_id                  = aws_route53_zone.env-ndla-no[0].zone_id
+  env_name                 = var.env_name
+  origin_type              = "s3"
+  normalize_double_slashes = true
 }
 
 resource "aws_route53_record" "edlib_contentauthor_cdn" {

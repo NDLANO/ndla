@@ -9,7 +9,7 @@ locals {
   cache_key_headers      = coalesce(var.cache_key_headers, var.forward_host ? ["Host"] : ["Origin"])
   aliases                = concat([var.domain_name], var.additional_domain_names)
 
-  viewer_request_function_arn = var.viewer_request_function_arn
+  viewer_request_function_arn = var.normalize_double_slashes ? aws_cloudfront_function.normalize_url[0].arn : var.viewer_request_function_arn
 }
 
 resource "aws_cloudfront_cache_policy" "this" {
@@ -77,6 +77,24 @@ resource "aws_cloudfront_origin_request_policy" "this" {
   query_strings_config {
     query_string_behavior = local.query_string_behavior
   }
+}
+
+resource "aws_cloudfront_function" "normalize_url" {
+  provider = aws.virginia
+  count    = var.normalize_double_slashes ? 1 : 0
+
+  name    = "${local.name}-normalize-url"
+  runtime = "cloudfront-js-2.0"
+  comment = "Rewrite consecutive slashes to a single slash."
+  publish = true
+
+  code = <<-EOT
+    function handler(event) {
+        var request = event.request;
+        request.uri = request.uri.replace(/\/+/g, '/');
+        return request;
+    }
+  EOT
 }
 
 resource "aws_cloudfront_origin_access_control" "s3" {

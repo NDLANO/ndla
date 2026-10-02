@@ -157,10 +157,22 @@ variable "enable_additional_metrics" {
   default     = false
 }
 
+variable "normalize_double_slashes" {
+  description = "When true, attaches a CloudFront Function that rewrites consecutive slashes in the URI to a single slash before cache lookup."
+  type        = bool
+  nullable    = false
+  default     = false
+}
+
 variable "viewer_request_function_arn" {
-  description = "ARN of a CloudFront Function to run on viewer requests."
+  description = "ARN of a CloudFront Function to run on viewer requests. Mutually exclusive with `normalize_double_slashes`."
   type        = string
   default     = null
+
+  validation {
+    condition     = var.viewer_request_function_arn == null || !var.normalize_double_slashes
+    error_message = "Only one viewer request function can be attached, so `viewer_request_function_arn` cannot be combined with `normalize_double_slashes`."
+  }
 }
 
 variable "enable_access_logs" {
