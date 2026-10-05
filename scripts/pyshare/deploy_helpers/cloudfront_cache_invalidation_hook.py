@@ -22,17 +22,12 @@ def _find_distribution_id(
     return None
 
 
-def _invalidate_frontend_cloudfront(
-    component_info: ComponentInfo, deploy_info: DeploymentInfo
+def _invalidate_cloudfront(
+    component_info: ComponentInfo, aliases: set[str], paths: list[str]
 ) -> None:
     env = component_info.environment
-    if env not in settings.aws_accounts:
-        return
-
-    base_host = settings.ndla_frontend_host(env)
-    aliases = {base_host, f"www.{base_host}", f"stier.{base_host}"}
     info_message(
-        "Triggering CloudFront cache invalidation for ndla-frontend "
+        f"Triggering CloudFront cache invalidation for {component_info.component_name} "
         f"({env}) using aliases: {', '.join(sorted(aliases))}."
     )
 
@@ -50,10 +45,35 @@ def _invalidate_frontend_cloudfront(
         cloudfront.create_invalidation(
             DistributionId=distribution_id,
             InvalidationBatch={
-                "Paths": {"Quantity": 1, "Items": ["/*"]},
+                "Paths": {"Quantity": len(paths), "Items": paths},
                 "CallerReference": caller_reference,
             },
         )
         info_message(
             f"CloudFront invalidation started for distribution '{distribution_id}'."
         )
+
+
+def _invalidate_frontend_cloudfront(
+    component_info: ComponentInfo, deploy_info: DeploymentInfo
+) -> None:
+    env = component_info.environment
+    if env not in settings.aws_accounts:
+        return
+
+    base_host = settings.ndla_frontend_host(env)
+    aliases = {base_host, f"www.{base_host}", f"stier.{base_host}"}
+    _invalidate_cloudfront(component_info, aliases, ["/*"])
+
+
+def _invalidate_backend_cloudfront(
+    component_info: ComponentInfo, deploy_info: DeploymentInfo
+) -> None:
+    env = component_info.environment
+    if env not in settings.aws_accounts:
+        return
+
+    aliases = {settings.ndla_api_host(env)}
+    _invalidate_cloudfront(
+        component_info, aliases, [f"/{component_info.component_name}/api-docs"]
+    )

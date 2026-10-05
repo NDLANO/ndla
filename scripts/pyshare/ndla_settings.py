@@ -138,6 +138,10 @@ def ndla_frontend_host(env: str) -> str:
     return "ndla.no" if env == "prod" else "{}.ndla.no".format(env)
 
 
+def ndla_api_host(env: str) -> str:
+    return "api.ndla.no" if env == "prod" else "api.{}.ndla.no".format(env)
+
+
 def static_s3_bucket() -> str:
     return "statisk.ndla.no"
 
