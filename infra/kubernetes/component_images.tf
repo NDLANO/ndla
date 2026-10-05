@@ -22,7 +22,7 @@ locals {
   ecr_repo = "950645517739.dkr.ecr.eu-central-1.amazonaws.com"
   component_images = {
     for component in local.components :
-    component => "${local.ecr_repo}/ndla/${component}:master"
+    component => "${local.ecr_repo}/ndla/${component}:main"
   }
 }
 

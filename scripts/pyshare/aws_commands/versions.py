@@ -317,7 +317,7 @@ def _primary_tag(tags: list[str]) -> str:
     if not tags:
         return ""
 
-    master_tag = sanitize_docker_tag("master")
+    master_tag = sanitize_docker_tag("main")
 
     for tag in tags:
         if _COMMIT_TAG_PATTERN.fullmatch(tag):
