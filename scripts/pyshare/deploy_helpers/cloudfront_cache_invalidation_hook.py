@@ -75,5 +75,5 @@ def _invalidate_backend_cloudfront(
 
     aliases = {settings.ndla_api_host(env)}
     _invalidate_cloudfront(
-        component_info, aliases, [f"/{component_info.component_name}/api-docs"]
+        component_info, aliases, [f"/{component_info.component_name}"]
     )
