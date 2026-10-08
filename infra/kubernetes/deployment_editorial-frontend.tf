@@ -38,7 +38,7 @@ module "deployment_editorial_frontend" {
     // This cannot be set in ConfigMap, or else the OTEL operator will override the value.
     {
       name  = "NODE_OPTIONS"
-      value = "--max-old-space-size=3072"
+      value = "--max-old-space-size-percentage=75"
     }
   ]
 

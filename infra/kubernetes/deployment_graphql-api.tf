@@ -26,12 +26,11 @@ module "deployment_graphql_api" {
     "graphql-api-secrets",
   ]
 
-  # Set as a direct container env (not via configmap envFrom) so the operator
-  # appends its --require flag to NODE_OPTIONS instead of overriding it.
   env = [
+    // This cannot be set in ConfigMap, or else the OTEL operator will override the value.
     {
       name  = "NODE_OPTIONS"
-      value = "--max-old-space-size=1536"
+      value = "--max-old-space-size-percentage=75"
     },
   ]
 }

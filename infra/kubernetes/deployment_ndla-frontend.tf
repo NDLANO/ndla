@@ -31,6 +31,14 @@ module "deployment_ndla_frontend" {
     }
   ]
 
+  env = [
+    // This cannot be set in ConfigMap, or else the OTEL operator will override the value.
+    {
+      name  = "NODE_OPTIONS"
+      value = "--max-old-space-size-percentage=75"
+    }
+  ]
+
   env_from_config_maps = [
     "common",
     kubernetes_config_map.ndla_frontend_runtime.metadata[0].name,
