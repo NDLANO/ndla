@@ -108,11 +108,11 @@ locals {
     }
     "ndla-frontend" = {
       limits = {
-        memory = "768Mi"
+        memory = "1Gi"
       }
       requests = {
         cpu    = "300m"
-        memory = "768Mi"
+        memory = "1Gi"
       }
     }
     "oembed-proxy" = {
