@@ -65,7 +65,7 @@ resource "aws_elasticache_subnet_group" "api-gateway-redis-subnet" {
 resource "aws_elasticache_cluster" "api_gateway_redis" {
   cluster_id           = "gw-redis-${var.env_name}"
   engine               = "redis"
-  node_type            = "cache.t2.medium"
+  node_type            = "cache.t4g.medium"
   num_cache_nodes      = 1
   parameter_group_name = "default.redis7"
   engine_version       = "7.1"
