@@ -117,9 +117,10 @@ variable "max_ttl" {
 }
 
 variable "cache_key_headers" {
-  description = "Headers to include in the cache key. Defaults to `Host` when forwarding the host header, and `Origin` otherwise."
+  description = "Additional headers to include in the cache key. `Origin` is always included, and so is `Host` when forwarding the host header."
   type        = list(string)
-  default     = null
+  nullable    = false
+  default     = []
 }
 
 variable "cache_key_cookies" {

@@ -6,8 +6,9 @@ locals {
   query_string_behavior = var.forward_query_string ? "all" : "none"
   // S3 website endpoints only speak HTTP
   origin_protocol_policy = var.origin_type == "s3_website" ? "http-only" : var.origin_protocol_policy
-  cache_key_headers      = coalesce(var.cache_key_headers, var.forward_host ? ["Host"] : ["Origin"])
-  aliases                = concat([var.domain_name], var.additional_domain_names)
+  // The gateway echoes the request Origin in Access-Control-Allow-Origin, so it has to be part of the cache key
+  cache_key_headers = distinct(concat(var.forward_host ? ["Host", "Origin"] : ["Origin"], var.cache_key_headers))
+  aliases           = concat([var.domain_name], var.additional_domain_names)
 
   viewer_request_function_arn = var.normalize_double_slashes ? aws_cloudfront_function.normalize_url[0].arn : var.viewer_request_function_arn
 }
@@ -25,14 +26,10 @@ resource "aws_cloudfront_cache_policy" "this" {
     enable_accept_encoding_gzip   = true
 
     headers_config {
-      header_behavior = length(local.cache_key_headers) > 0 ? "whitelist" : "none"
+      header_behavior = "whitelist"
 
-      dynamic "headers" {
-        for_each = length(local.cache_key_headers) > 0 ? [1] : []
-
-        content {
-          items = local.cache_key_headers
-        }
+      headers {
+        items = local.cache_key_headers
       }
     }
 
