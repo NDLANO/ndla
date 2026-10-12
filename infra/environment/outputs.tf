@@ -61,12 +61,6 @@ output "postgres_configs" {
   }
 }
 
-output "api_gateway_redis_host" {
-  description = "Host for redis used for api-gateway redis"
-  value       = aws_elasticache_cluster.api_gateway_redis.cache_nodes[0].address
-}
-
-
 output "kubernetes_provider_info_cluster" {
   description = "Info to use with kubernetes providers"
   value = {
