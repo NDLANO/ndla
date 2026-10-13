@@ -1,0 +1,39 @@
+name: OpenTofu Checks
+on: [push, pull_request]
+jobs:
+  tofu-fmt:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v6
+      - uses: jdx/mise-action@v3
+      - name: OpenTofu Format
+        run: tofu fmt -check -recursive
+
+  tofu-validate:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        root:
+          - infra/prod/main
+          - infra/prod/kubernetes
+          - infra/prod/auth0
+          - infra/staging/main
+          - infra/staging/kubernetes
+          - infra/staging/auth0
+          - infra/test/main
+          - infra/test/kubernetes
+          - infra/test/auth0
+          - infra/local/kubernetes
+    defaults:
+      run:
+        working-directory: ${{ matrix.root }}
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v6
+      - uses: jdx/mise-action@v3
+      - name: OpenTofu Init
+        run: tofu init -backend=false -lockfile=readonly -input=false
+      - name: OpenTofu Validate
+        run: tofu validate
