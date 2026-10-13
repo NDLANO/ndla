@@ -75,6 +75,7 @@ module "frontend_cloudfront" {
   zone_id                 = aws_route53_zone.env-ndla-no[0].zone_id
 
   origin_protocol_policy = "https-only"
+  allowed_methods        = ["GET", "HEAD", "OPTIONS", "PUT", "POST", "PATCH", "DELETE"]
 
   default_ttl = 0
   max_ttl     = 86400

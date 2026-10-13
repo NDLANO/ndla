@@ -79,6 +79,7 @@ module "cloudfront-distribution-intranett" {
   zone_id            = module.prod.route53_zone_id
   env_name           = local.env_name
   origin_type        = "s3_website"
+  allowed_methods    = ["GET", "HEAD", "OPTIONS"]
 }
 
 resource "aws_route53_record" "i-ndla-no-A" {
@@ -131,6 +132,7 @@ module "cloudfront-distribution-om" {
   zone_id            = module.prod.route53_zone_id
   env_name           = local.env_name
   origin_type        = "s3_website"
+  allowed_methods    = ["GET", "HEAD", "OPTIONS"]
 }
 
 resource "aws_route53_record" "om-ndla-no-A" {
@@ -183,6 +185,7 @@ module "cloudfront-distribution-brukskvalitet" {
   zone_id            = module.prod.route53_zone_id
   env_name           = local.env_name
   origin_type        = "s3_website"
+  allowed_methods    = ["GET", "HEAD", "OPTIONS"]
 }
 
 resource "aws_route53_record" "brukskvalitet-ndla-no-A" {
@@ -235,6 +238,7 @@ module "cloudfront-distribution-brukskvalitetsplattform" {
   zone_id            = module.prod.route53_zone_id
   env_name           = local.env_name
   origin_type        = "s3_website"
+  allowed_methods    = ["GET", "HEAD", "OPTIONS"]
 }
 
 resource "aws_route53_record" "brukskvalitetsplattform-ndla-no-A" {
@@ -282,6 +286,7 @@ module "cloudfront-distribution-ai" {
   zone_id            = module.prod.route53_zone_id
   env_name           = local.env_name
   origin_type        = "s3_website"
+  allowed_methods    = ["GET", "HEAD", "OPTIONS"]
 }
 
 resource "aws_route53_record" "ai-ndla-no-A" {

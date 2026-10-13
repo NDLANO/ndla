@@ -68,10 +68,18 @@ variable "origin_keepalive_timeout" {
 }
 
 variable "allowed_methods" {
-  description = "HTTP methods CloudFront forwards to the origin."
+  description = "HTTP methods CloudFront forwards to the origin. CloudFront only supports `[\"GET\", \"HEAD\"]`, `[\"GET\", \"HEAD\", \"OPTIONS\"]`, or all methods."
   type        = list(string)
   nullable    = false
-  default     = ["GET", "HEAD", "OPTIONS"]
+
+  validation {
+    condition = contains([
+      "GET,HEAD",
+      "GET,HEAD,OPTIONS",
+      "DELETE,GET,HEAD,OPTIONS,PATCH,POST,PUT",
+    ], join(",", sort(var.allowed_methods)))
+    error_message = "allowed_methods must be [\"GET\", \"HEAD\"], [\"GET\", \"HEAD\", \"OPTIONS\"], or [\"GET\", \"HEAD\", \"OPTIONS\", \"PUT\", \"POST\", \"PATCH\", \"DELETE\"]."
+  }
 }
 
 variable "cached_methods" {

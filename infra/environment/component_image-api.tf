@@ -42,6 +42,7 @@ module "image_api_cloudfront" {
   zone_id                   = aws_route53_zone.env-ndla-no[0].zone_id
   env_name                  = var.env_name
   origin_path               = "/image-api/raw"
+  allowed_methods           = ["GET", "HEAD", "OPTIONS"]
   forward_query_string      = true
   forward_host              = true
   enable_access_logs        = true

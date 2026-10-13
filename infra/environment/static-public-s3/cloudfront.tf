@@ -19,6 +19,7 @@ module "cloudfront" {
   origin_domain_name = aws_s3_bucket_website_configuration.static-bucket-website-configuration.website_endpoint
   zone_id            = var.zone_id
   origin_type        = "s3_website"
+  allowed_methods    = ["GET", "HEAD", "OPTIONS"]
   price_class        = "PriceClass_All"
 
   cache_key_headers = ["Origin", "Access-Control-Request-Headers", "Access-Control-Request-Method"]

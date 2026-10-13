@@ -82,6 +82,7 @@ module "edlib_contentauthor_cloudfront" {
   zone_id                  = aws_route53_zone.env-ndla-no[0].zone_id
   env_name                 = var.env_name
   origin_type              = "s3"
+  allowed_methods          = ["GET", "HEAD", "OPTIONS"]
   normalize_double_slashes = true
 }
 
