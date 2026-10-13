@@ -7,28 +7,23 @@ language {
 terraform {
   required_providers {
     aws = {
-      source  = "hashicorp/aws"
-      version = "6.59.0"
+      source = "hashicorp/aws"
     }
 
     kubernetes = {
-      source  = "hashicorp/kubernetes"
-      version = "2.38.0"
+      source = "hashicorp/kubernetes"
     }
 
     helm = {
-      source  = "hashicorp/helm"
-      version = "3.0.2"
+      source = "hashicorp/helm"
     }
 
     kubectl = {
-      source  = "alekc/kubectl"
-      version = "2.1.3"
+      source = "alekc/kubectl"
     }
 
     onepassword = {
-      source  = "1Password/onepassword"
-      version = "3.3.1"
+      source = "1Password/onepassword"
     }
   }
 }

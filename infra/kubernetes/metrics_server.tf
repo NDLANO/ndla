@@ -1,7 +1,7 @@
 resource "helm_release" "metrics-server" {
   count      = local.aws_count
   name       = "metrics-server"
-  repository = local.helm_repositories.metrics-server.url
+  repository = "https://kubernetes-sigs.github.io/metrics-server/"
   chart      = "metrics-server"
   version    = "3.11.0"
 

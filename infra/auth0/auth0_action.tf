@@ -9,7 +9,8 @@ resource "auth0_action" "add_custom_data_to_user" {
   name    = "Add custom data to user"
   runtime = "node22"
   dependencies {
-    name    = "uid-safe"
+    name = "uid-safe"
+    # renovate: datasource=npm depName=uid-safe
     version = "2.1.5"
   }
   supported_triggers {
@@ -35,7 +36,8 @@ resource "auth0_action" "link_accounts_with_same_email_address" {
   name    = "Link accounts with same email address"
   runtime = "node22"
   dependencies {
-    name    = "auth0"
+    name = "auth0"
+    # renovate: datasource=npm depName=auth0
     version = "2.37.0"
   }
   supported_triggers {
@@ -50,7 +52,8 @@ resource "auth0_action" "add_roles_to_new_users" {
   name    = "Add roles to new users"
   runtime = "node22"
   dependencies {
-    name    = "auth0"
+    name = "auth0"
+    # renovate: datasource=npm depName=auth0
     version = "4.26.0"
   }
   supported_triggers {

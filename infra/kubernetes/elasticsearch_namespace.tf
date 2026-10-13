@@ -41,7 +41,7 @@ resource "helm_release" "elastic-eck" {
   version          = "3.4.0"
   namespace        = "elastic-system"
   create_namespace = true
-  repository       = local.helm_repositories.elastic.url
+  repository       = "https://helm.elastic.co"
   name             = "elastic-operator"
 }
 

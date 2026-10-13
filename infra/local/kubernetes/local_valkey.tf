@@ -1,6 +1,5 @@
 locals {
-  local_valkey_image = "valkey/valkey:9.0"
-  local_valkey_port  = 6379
+  local_valkey_port = 6379
 }
 
 resource "kubernetes_deployment_v1" "valkey-deployment" {
@@ -26,7 +25,7 @@ resource "kubernetes_deployment_v1" "valkey-deployment" {
       spec {
         container {
           name  = "valkey"
-          image = local.local_valkey_image
+          image = "valkey/valkey:9.0"
           port {
             container_port = local.local_valkey_port
           }

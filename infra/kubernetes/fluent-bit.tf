@@ -2,7 +2,7 @@ resource "helm_release" "fluentbit-cloudwatch" {
   count      = local.aws_count
   chart      = "aws-for-fluent-bit"
   name       = "fluent-bit-cloudwatch"
-  repository = local.helm_repositories.eks.url
+  repository = "https://aws.github.io/eks-charts/"
   version    = "0.2.0"
 
   values = [

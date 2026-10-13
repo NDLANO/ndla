@@ -1,5 +1,6 @@
 locals {
-  karpenter_namespace     = "karpenter"
+  karpenter_namespace = "karpenter"
+  # renovate: datasource=docker depName=public.ecr.aws/karpenter/karpenter
   karpenter_chart_version = "1.13.0"
 }
 
@@ -8,7 +9,7 @@ resource "helm_release" "karpenter_crd" {
   name             = "karpenter-crd"
   namespace        = local.karpenter_namespace
   create_namespace = true
-  repository       = local.helm_repositories.karpenter.url
+  repository       = "oci://public.ecr.aws/karpenter"
   chart            = "karpenter-crd"
   version          = local.karpenter_chart_version
 }
@@ -19,7 +20,7 @@ resource "helm_release" "karpenter" {
   name             = "karpenter"
   namespace        = local.karpenter_namespace
   create_namespace = true
-  repository       = local.helm_repositories.karpenter.url
+  repository       = "oci://public.ecr.aws/karpenter"
   chart            = "karpenter"
   version          = local.karpenter_chart_version
   wait             = false

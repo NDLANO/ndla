@@ -1,4 +1,4 @@
-FROM ghcr.io/astral-sh/uv:python3.13-alpine
+FROM ghcr.io/astral-sh/uv:0.13.0-python3.13-alpine
 
 ENV NDLA_HOME=/ndla
 ENV NDLA_DEPLOY=/ndla/deploy
@@ -10,6 +10,7 @@ RUN apk add --no-cache gcc \
     git \
     kubectl
 
+# renovate: datasource=docker depName=1password/op
 ARG OP_VERSION=2.34.0
 RUN ARCH=$(apk --print-arch) && \
     case "$ARCH" in \

@@ -14,7 +14,6 @@
 # =====================================================================
 
 locals {
-  local_mysql_image    = "mariadb:11"
   local_mysql_port     = 3306
   local_mysql_password = "hemmelig"
   local_mysql_database = "edlibcontentauthor"
@@ -71,7 +70,7 @@ resource "kubernetes_deployment_v1" "mysql-deployment" {
         }
         container {
           name  = "mysql"
-          image = local.local_mysql_image
+          image = "mariadb:11"
           volume_mount {
             name       = "data"
             mount_path = "/var/lib/mysql"

@@ -9,17 +9,13 @@ resource "kubernetes_namespace" "monitoring-namespace" {
   }
 }
 
-data "local_file" "kube-prometheus-stack-version" {
-  filename = "${path.module}/kube-prometheus-stack-version.txt"
-}
-
 // https://github.com/prometheus-community/helm-charts/tree/main/charts/kube-prometheus-stack
 resource "helm_release" "kube-prometheus-stack" {
   count      = 1
   chart      = "kube-prometheus-stack"
   name       = "monitoring-stack"
-  repository = local.helm_repositories.prometheus_community.url
-  version    = trimspace(data.local_file.kube-prometheus-stack-version.content)
+  repository = "https://prometheus-community.github.io/helm-charts"
+  version    = "92.3.0"
   namespace  = kubernetes_namespace.monitoring-namespace.metadata.0.name
   values     = [yamlencode(local.monitoring_stack_values)]
 

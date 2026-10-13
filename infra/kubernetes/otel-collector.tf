@@ -1,7 +1,3 @@
-data "local_file" "otel-collector-version" {
-  filename = "${path.module}/otel-collector-version.txt"
-}
-
 locals {
   otel_collector_values = {
     mode = "deployment"
@@ -39,8 +35,8 @@ locals {
 resource "helm_release" "opentelemetry-collector" {
   chart      = "opentelemetry-collector"
   name       = "opentelemetry-collector"
-  repository = local.helm_repositories.opentelemetry.url
-  version    = trimspace(data.local_file.otel-collector-version.content)
+  repository = "https://open-telemetry.github.io/opentelemetry-helm-charts"
+  version    = "0.158.1"
   namespace  = kubernetes_namespace.monitoring-namespace.metadata.0.name
   values     = [yamlencode(local.otel_collector_values)]
 

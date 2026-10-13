@@ -11,7 +11,3 @@ output "elasticsearch_hostnames" {
   } : {}
 }
 
-output "helm_repositories" {
-  value = local.helm_repositories
-}
-

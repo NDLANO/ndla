@@ -7,7 +7,7 @@ resource "kubernetes_namespace_v1" "goldilocks-namespace" {
 resource "helm_release" "goldilocks" {
   count      = local.aws_count # TODO: Consider this locally later
   name       = "goldilocks"
-  repository = local.helm_repositories.fairwinds.url
+  repository = "https://charts.fairwinds.com/stable"
   chart      = "goldilocks"
   namespace  = kubernetes_namespace_v1.goldilocks-namespace.metadata.0.name
   version    = "8.0.2"

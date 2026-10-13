@@ -20,8 +20,9 @@ module "edlib-contentauthor-mariadb" {
   alarms_sns_topic_arn = aws_sns_topic.alert-topic.arn
   multi_az             = var.env_name == "prod" ? true : false
 
-  port                 = "3306"
-  engine               = "mariadb"
+  port   = "3306"
+  engine = "mariadb"
+  # renovate: datasource=endoflife-date depName=amazon-rds-mariadb
   engine_version       = "11.4.10"
   db_family            = "mariadb11.4"
   major_engine_version = "11.4"

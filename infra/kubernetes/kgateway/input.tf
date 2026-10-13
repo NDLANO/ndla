@@ -22,12 +22,6 @@ variable "cluster_issuer_name" {
   description = "The name of the cert-manager cluster issuer to use for issuing certificates"
 }
 
-variable "helm_repositories" {
-  type        = map(object({ url = string }))
-  nullable    = false
-  description = "A map of helm repositories to use for installing charts"
-}
-
 variable "aws_count" {
   type        = number
   nullable    = false

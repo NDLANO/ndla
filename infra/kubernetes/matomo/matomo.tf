@@ -18,8 +18,9 @@ locals {
   matomo_docker_tag   = "e7a326d"
   matomo_docker_image = "950645517739.dkr.ecr.eu-central-1.amazonaws.com/ndla/matomo"
 
-  metabase_docker_tag   = trimspace("${file("${path.module}/metabase-version.txt")}")
   metabase_docker_image = "metabase/metabase"
+  # renovate: datasource=docker depName=metabase/metabase versioning=regex:^v0\.(?<major>\d+)\.(?<minor>\d+)(?:\.(?<patch>\d+))?$
+  metabase_docker_tag = "v0.64.1.5"
 
   metabase_details = local.environment.matomo.metabase-database-details
   metabase_database = {

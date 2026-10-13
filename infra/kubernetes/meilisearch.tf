@@ -1,5 +1,7 @@
 locals {
-  edlib_meilisearch_image      = "getmeili/meilisearch:v1.12.0"
+  # renovate: datasource=docker depName=getmeili/meilisearch
+  edlib_meilisearch_version    = "v1.12.0"
+  edlib_meilisearch_image      = "getmeili/meilisearch:${local.edlib_meilisearch_version}"
   edlib_meilisearch_zone       = try(local.environment.edlib-data.meilisearch.availability_zone, null)
   edlib_meilisearch_volume_id  = try(local.environment.edlib-data.meilisearch.volume_id, null)
   edlib_meilisearch_master_key = try(local.environment.edlib-data.meilisearch.master_key, null)

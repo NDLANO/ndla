@@ -1,8 +1,5 @@
 locals {
-  // Chart version is different from app version!
-  airbyte_v2_chart_version = trimspace(file("${path.module}/airbyte-v2-helm-chart-version.txt"))
-  airbyte_version          = trimspace(file("${path.module}/airbyte-helm-app-version.txt"))
-  airbyte_v2_namespace     = "airbyte-v2"
+  airbyte_v2_namespace = "airbyte-v2"
 
   airbyte_v2_database_details = local.environment.matomo.airbyte-database-details
   airbyte_v2_s3_bucket_name   = local.environment.airbyte-s3-bucket-name
@@ -41,14 +38,11 @@ resource "kubernetes_secret_v1" "airbyte-v2-db-secret" {
 resource "helm_release" "airbyte-v2-release" {
   name       = "airbyte-v2"
   chart      = "airbyte"
-  version    = local.airbyte_v2_chart_version
-  repository = var.repositories.airbyte-v2.url
+  version    = "2.4.0"
+  repository = "https://airbytehq.github.io/charts"
   namespace  = local.airbyte_v2_namespace
 
   set = [{
-    name  = "global.image.tag"
-    value = local.airbyte_version
-    }, {
     name  = "global.auth.enabled"
     value = "false"
     }, {

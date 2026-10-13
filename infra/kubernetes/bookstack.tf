@@ -9,6 +9,9 @@ locals {
   bookstack_docker_image = "950645517739.dkr.ecr.eu-central-1.amazonaws.com/ndla/bookstack"
   bookstack_docker_tag   = "c79f6f9"
 
+  # renovate: datasource=docker depName=lscr.io/linuxserver/bookstack versioning=regex:^version-v(?<major>\d+)\.(?<minor>\d+)(?:\.(?<patch>\d+))?$
+  bookstack_upstream_tag = "version-v26.09.1"
+
   META_PASSWORD    = try(local.environment.bookstack-data.database[0].password, null)
   META_PORT        = try(local.environment.bookstack-data.database[0].port, null)
   META_RESOURCE    = try(local.environment.bookstack-data.database[0].database, null)
@@ -102,7 +105,7 @@ resource "kubernetes_deployment" "bookstack-deployment" {
 
         container {
           name              = "bookstack-bookstack"
-          image             = var.enable_bookstack_cronjob ? "${local.bookstack_docker_image}:${local.bookstack_docker_tag}" : trimspace("lscr.io/linuxserver/bookstack:${file("${path.module}/bookstack-version.txt")}")
+          image             = var.enable_bookstack_cronjob ? "${local.bookstack_docker_image}:${local.bookstack_docker_tag}" : "lscr.io/linuxserver/bookstack:${local.bookstack_upstream_tag}"
           image_pull_policy = "IfNotPresent"
 
           port {

@@ -56,7 +56,8 @@ variable "create_option_group" {
 variable "engine_version" {
   type        = string
   description = "The database engine version"
-  default     = "17.9"
+  # renovate: datasource=endoflife-date depName=amazon-rds-postgresql
+  default = "17.9"
 }
 
 variable "db_family" {

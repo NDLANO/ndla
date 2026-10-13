@@ -8,22 +8,24 @@ terraform {
   required_providers {
     aws = {
       source                = "hashicorp/aws"
-      version               = "6.59.0"
       configuration_aliases = [aws.virginia]
     }
 
     onepassword = {
-      source  = "1Password/onepassword"
-      version = "3.3.1"
+      source = "1Password/onepassword"
     }
   }
 }
 
 locals {
   module_versions = {
-    eks              = "21.25.0" # terraform-aws-modules/eks/aws
-    eks_pod_identity = "2.8.1"   # terraform-aws-modules/eks-pod-identity/aws
-    lambda           = "8.1.0"   # terraform-aws-modules/lambda/aws
-    vpc              = "6.0.1"   # terraform-aws-modules/vpc/aws
+    # renovate: datasource=terraform-module depName=terraform-aws-modules/eks/aws
+    eks = "21.25.0"
+    # renovate: datasource=terraform-module depName=terraform-aws-modules/eks-pod-identity/aws
+    eks_pod_identity = "2.8.1"
+    # renovate: datasource=terraform-module depName=terraform-aws-modules/lambda/aws
+    lambda = "8.1.0"
+    # renovate: datasource=terraform-module depName=terraform-aws-modules/vpc/aws
+    vpc = "6.0.1"
   }
 }

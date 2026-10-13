@@ -20,7 +20,8 @@ module "bookstack-mysql" {
 
   port = "3306"
 
-  engine               = "mysql"
+  engine = "mysql"
+  # renovate: datasource=endoflife-date depName=amazon-rds-mysql
   engine_version       = "8.4.9"
   db_family            = "mysql8.4"
   major_engine_version = "8.4"

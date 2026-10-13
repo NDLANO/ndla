@@ -55,7 +55,7 @@ resource "helm_release" "cert-manager" {
   chart      = "cert-manager"
   name       = "cert-manager"
   namespace  = kubernetes_namespace.cert-manager-ns.metadata[0].name
-  repository = local.helm_repositories.jetstack.url
+  repository = "https://charts.jetstack.io"
   version    = "v1.18.2"
   wait       = true
   values = [yamlencode({

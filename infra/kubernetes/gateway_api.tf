@@ -1,4 +1,5 @@
 locals {
+  # renovate: datasource=github-releases depName=kubernetes-sigs/gateway-api
   gateway_api_version = "v1.4.0"
 }
 

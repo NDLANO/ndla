@@ -1,6 +1,6 @@
 [tools]
 1password-cli = "2.32.1"
-helm = "3.20"
-kubectl = "1.36"
+helm = "3.20.2"
+kubectl = "1.36.5"
 opentofu = "1.12.5"
 uv = "0.7.22"

@@ -15,6 +15,7 @@ locals {
   // Karpenter: https://karpenter.sh/docs/upgrading/compatibility/
   // ECK: https://www.elastic.co/support/matrix#matrix_kubernetes
   // As well as the installed EKS addons.
+  # renovate: datasource=endoflife-date depName=amazon-eks extractVersion=^(?<version>\d+\.\d+)
   kubernetes_version  = "1.36"
   karpenter_namespace = "karpenter"
 

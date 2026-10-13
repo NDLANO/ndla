@@ -1,6 +1,4 @@
 locals {
-  local_postgres_image = "postgres:17.9"
-
   postgres_schemas = [
     "article-api",
     "audio-api",
@@ -62,7 +60,7 @@ resource "kubernetes_deployment_v1" "postgres-deployment" {
         }
         container {
           name  = "postgres"
-          image = local.local_postgres_image
+          image = "postgres:17.9"
           volume_mount {
             name       = "data"
             mount_path = "/var/lib/postgresql/data"
