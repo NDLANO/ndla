@@ -62,9 +62,14 @@ resource "helm_release" "karpenter" {
   })]
 }
 
+locals {
+  // TODO: Remove when Edlib supports Arm in all envs
+  ami_arch = var.env_name == "test" ? "arm64" : "x86_64"
+}
+
 data "aws_ssm_parameter" "al2023_ami_version" {
   count = local.aws_count
-  name  = "/aws/service/eks/optimized-ami/${local.environment.kubernetes_version}/amazon-linux-2023/x86_64/standard/recommended/release_version"
+  name  = "/aws/service/eks/optimized-ami/${local.environment.kubernetes_version}/amazon-linux-2023/${local.ami_arch}/standard/recommended/release_version"
 }
 
 data "onepassword_item" "worker_login" {
@@ -160,7 +165,7 @@ resource "kubectl_manifest" "karpenter-node-pool" {
             {
               key      = "kubernetes.io/arch"
               operator = "In"
-              values   = ["amd64"]
+              values   = [var.env_name == "test" ? "arm64" : "amd64"] // TODO: Remove when Edlib supports Arm in all envs
             },
             {
               key      = "kubernetes.io/os"
