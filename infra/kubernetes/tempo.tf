@@ -52,7 +52,7 @@ resource "helm_release" "tempo" {
   chart      = "tempo"
   name       = "tempo"
   repository = "https://grafana-community.github.io/helm-charts"
-  version    = "2.2.0"
+  version    = "3.1.0"
   namespace  = kubernetes_namespace.monitoring-namespace.metadata.0.name
   values     = [yamlencode(local.tempo_values)]
 }
