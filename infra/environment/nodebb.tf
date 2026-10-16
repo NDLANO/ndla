@@ -28,7 +28,7 @@ module "nodebb-postgres" {
   availability_zone = local.nodebb_availability_zone
   multi_az          = false
 
-  instance_class       = lookup(var.db_components, "nodebb_instance_type", "db.t3.micro")
+  instance_class       = lookup(var.db_components, "nodebb_instance_type", "db.t4g.micro")
   alarms_sns_topic_arn = aws_sns_topic.alert-topic.arn
 }
 resource "aws_efs_file_system" "nodebb-uploads" {

@@ -10,7 +10,7 @@ module "article-api-postgres" {
   instance_class = lookup(
     var.db_components,
     "article_api_instance_type",
-    "db.t3.micro",
+    "db.t4g.micro",
   )
   alarms_sns_topic_arn      = aws_sns_topic.alert-topic.arn
   freeable_memory_threshold = 40000000

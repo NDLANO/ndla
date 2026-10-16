@@ -22,15 +22,15 @@ module "prod" {
 
 
   db_components = {
-    article_api_instance_type      = "db.t3.small"
+    article_api_instance_type      = "db.t4g.small"
+    concept_api_instance_type      = "db.t4g.small"
     taxonomy_api_instance_type     = "db.t4g.xlarge"
-    matomo_instance_type           = "***REMOVED***"
-    metabase_instance_type         = "db.t3.small"
-    learningpath_api_instance_type = "db.t3.small"
-    myndla_api_instance_type       = "db.t3.small"
-    api_gateway_instance_type      = "db.t3.small"
-    bookstack_instance_type        = "db.t3.small"
-    nodebb_instance_type           = "db.t3.small"
+    matomo_instance_type           = "db.t4g.2xlarge"
+    metabase_instance_type         = "db.t4g.small"
+    learningpath_api_instance_type = "db.t4g.small"
+    myndla_api_instance_type       = "db.t4g.small"
+    bookstack_instance_type        = "db.t4g.small"
+    nodebb_instance_type           = "db.t4g.small"
     airbyte_instance_type          = "db.t4g.small"
     edlib_hub_instance_type        = "db.m5.large"
   }

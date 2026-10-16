@@ -17,7 +17,7 @@ module "staging" {
   aws_region = local.aws_region
 
   db_components = {
-    article_api_instance_type = "db.t3.small"
+    article_api_instance_type = "db.t4g.small"
   }
 
   ingress_domain_name = local.ingress_domain_name

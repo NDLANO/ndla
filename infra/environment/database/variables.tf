@@ -69,7 +69,7 @@ variable "db_family" {
 variable "instance_class" {
   type        = string
   description = "The database instance class"
-  default     = "db.t3.micro"
+  default     = "db.t4g.micro"
 }
 
 variable "storage_size" {
