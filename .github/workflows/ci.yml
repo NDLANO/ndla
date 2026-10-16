@@ -4,6 +4,8 @@ on:
     inputs: {}
   pull_request:
   push:
+    branches:
+      - master
 env:
   NDLA_DEPLOY: ${{ github.workspace }}
   NDLA_HOME: "${{ github.workspace }}/../"

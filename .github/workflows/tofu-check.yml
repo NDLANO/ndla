@@ -1,5 +1,11 @@
 name: OpenTofu Checks
-on: [push, pull_request]
+on:
+  workflow_dispatch:
+    inputs: {}
+  pull_request:
+  push:
+    branches:
+      - master
 jobs:
   tofu-fmt:
     runs-on: ubuntu-latest
