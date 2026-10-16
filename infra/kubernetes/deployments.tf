@@ -36,11 +36,11 @@ locals {
     }
     "concept-api" = {
       limits = {
-        memory = "512Mi"
+        memory = "1Gi"
       }
       requests = {
         cpu    = "40m"
-        memory = "512Mi"
+        memory = "1Gi"
       }
     }
     "draft-api" = {
