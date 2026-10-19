@@ -87,7 +87,7 @@ resource "kubernetes_cron_job_v1" "inactive_users_cronjob" {
             restart_policy = "Never"
             container {
               name  = "curl"
-              image = "curlimages/curl:latest"
+              image = "curlimages/curl:latest@sha256:a134550be58ab783810e613ae96fd253c38f7bdd16d9bf9be350700c7a29ac06"
               args  = ["-X", "POST", "http://myndla-api.default.svc.cluster.local/intern/cleanup-inactive-users"]
             }
           }

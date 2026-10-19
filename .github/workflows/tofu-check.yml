@@ -11,8 +11,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v6
-      - uses: jdx/mise-action@v3
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: jdx/mise-action@5228313ee0372e111a38da051671ca30fc5a96db # v3
       - name: OpenTofu Format
         run: tofu fmt -check -recursive
 
@@ -37,8 +37,8 @@ jobs:
         working-directory: ${{ matrix.root }}
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v6
-      - uses: jdx/mise-action@v3
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: jdx/mise-action@5228313ee0372e111a38da051671ca30fc5a96db # v3
       - name: OpenTofu Init
         run: tofu init -backend=false -lockfile=readonly -input=false
       - name: OpenTofu Validate

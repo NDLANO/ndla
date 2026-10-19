@@ -60,7 +60,7 @@ resource "kubernetes_deployment_v1" "postgres-deployment" {
         }
         container {
           name  = "postgres"
-          image = "postgres:17.9"
+          image = "postgres:17.9@sha256:2a0d0fe14825b0939f78a8cad5cd4e6aa68bf94d0e5dd96e24b6d23af4315545"
           volume_mount {
             name       = "data"
             mount_path = "/var/lib/postgresql/data"
