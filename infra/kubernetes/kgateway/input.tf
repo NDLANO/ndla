@@ -45,3 +45,9 @@ variable "environment" {
   nullable    = false
   description = "'environment' remote state (or fallback environment)"
 }
+
+variable "monitoring_namespace" {
+  type        = string
+  nullable    = false
+  description = "The namespace the OpenTelemetry collector runs in"
+}
