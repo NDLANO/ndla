@@ -40,6 +40,28 @@ locals {
           }
         }
       }
+
+      metricsGenerator = {
+        enabled = true
+        storage = {
+          path = "/var/tempo/generator/wal"
+          remote_write = [
+            {
+              url            = "http://monitoring-stack-kube-prom-prometheus.monitoring.svc.cluster.local:9090/api/v1/write"
+              send_exemplars = true
+            }
+          ]
+        }
+      }
+
+      overrides = {
+        defaults = {
+          metrics_generator = {
+            processors          = ["service-graphs", "span-metrics"]
+            trace_id_label_name = "trace_id"
+          }
+        }
+      }
     }
 
     persistence = {
@@ -75,6 +97,9 @@ datasources:
     uid: tempo
     access: proxy
     url: http://tempo.monitoring.svc.cluster.local:3200
+    jsonData:
+      serviceMap:
+        datasourceUid: prometheus
 EOF
   }
 }

@@ -97,6 +97,9 @@ locals {
       retention = "90d"
       affinity  = local.monitoring_affinity
 
+      enableRemoteWriteReceiver = true
+      enableFeatures            = ["exemplar-storage"]
+
       storageSpec = local.is_aws ? {
         volumeClaimTemplate = {
           spec = {
@@ -133,9 +136,15 @@ locals {
     }
     plugins = ["yesoreyeram-infinity-datasource"]
     sidecar = {
-      datasources = { enabled = true }
-      notifiers   = { enabled = true }
-      alerts      = { enabled = true }
+      datasources = {
+        enabled = true
+        exemplarTraceIdDestinations = {
+          datasourceUid    = "tempo"
+          traceIdLabelName = "trace_id"
+        }
+      }
+      notifiers = { enabled = true }
+      alerts    = { enabled = true }
     }
     adminPassword = data.onepassword_item.grafana_password.password
     envFromSecret = local.is_aws ? kubernetes_secret.grafana-database[0].metadata[0].name : ""
