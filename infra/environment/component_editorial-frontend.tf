@@ -25,6 +25,20 @@ resource "aws_bedrock_inference_profile" "bedrock_inference_profile" {
   }
 }
 
+data "aws_bedrock_foundation_model_agreement_offers" "bedrock_model" {
+  model_id   = local.bedrock-model
+  offer_type = "PUBLIC"
+}
+
+resource "aws_bedrock_foundation_model_agreement" "bedrock_model" {
+  model_id    = data.aws_bedrock_foundation_model_agreement_offers.bedrock_model.model_id
+  offer_token = data.aws_bedrock_foundation_model_agreement_offers.bedrock_model.offers[0].offer_token
+
+  lifecycle {
+    ignore_changes = [offer_token]
+  }
+}
+
 output "bedrock-model" {
   value = {
     model_id = aws_bedrock_inference_profile.bedrock_inference_profile.arn

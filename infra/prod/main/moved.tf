@@ -57,3 +57,8 @@ moved {
   from = module.prod.aws_route53_record.kvalitet-bookstack-prod[0]
   to   = module.prod.aws_route53_record.kvalitet-bookstack[0]
 }
+
+import {
+  to = module.prod.aws_bedrock_foundation_model_agreement.bedrock_model
+  id = "anthropic.claude-haiku-4-5-20251001-v1:0"
+}
