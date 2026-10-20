@@ -51,8 +51,3 @@ resource "aws_route53_record" "api" {
     evaluate_target_health = false
   }
 }
-
-moved {
-  from = aws_route53_record.root_record_env
-  to   = aws_route53_record.api
-}

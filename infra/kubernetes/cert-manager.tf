@@ -1,22 +1,3 @@
-moved {
-  from = helm_release.cert-manager[0]
-  to   = helm_release.cert-manager
-}
-
-removed {
-  from = kubectl_manifest.staging-cluster-issuer
-  lifecycle {
-    destroy = false
-  }
-}
-
-removed {
-  from = kubectl_manifest.prod-cluster-issuer
-  lifecycle {
-    destroy = false
-  }
-}
-
 locals {
   // If you are hitting rate limits from LE, you can temporarily enable the 'staging' environment below. Otherwise,
   // 'prod' should always be used.
