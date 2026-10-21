@@ -8,7 +8,7 @@ locals {
     "learningpath-api" = "LEARNINGPATH_API_HOST"
   }
 
-  index-api-image-tag = "3c53c18"
+  index-api-image-tag = "0e31a05"
   index-api-image     = "${local.ecr_repository}/ndla/cronjob-index-api:${local.index-api-image-tag}"
 
 }
