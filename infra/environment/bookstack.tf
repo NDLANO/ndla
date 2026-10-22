@@ -38,17 +38,6 @@ resource "aws_ebs_volume" "bookstack-persistent-volume" {
   multi_attach_enabled = false
 }
 
-resource "aws_ebs_volume" "bookstack-sitemap-volume" {
-  count = var.enable_bookstack_cronjob ? 1 : 0
-  tags = {
-    Name = "${var.env_name}-bookstack-sitemap-volume"
-  }
-  type                 = "gp3"
-  size                 = 1
-  availability_zone    = local.bookstack_availability_zone
-  multi_attach_enabled = false
-}
-
 resource "aws_route53_record" "kvalitet-bookstack" {
   count   = local.create_dns_records && var.enable_bookstack ? 1 : 0
   zone_id = aws_route53_zone.env-ndla-no[count.index].id
@@ -67,7 +56,6 @@ output "bookstack-data" {
   value = {
     bookstack_availability_zone = local.bookstack_availability_zone
     bookstack_persistent_volume = aws_ebs_volume.bookstack-persistent-volume.*.id
-    bookstack_sitemap_volume    = var.enable_bookstack_cronjob ? aws_ebs_volume.bookstack-sitemap-volume.*.id[0] : null
     database                    = module.bookstack-mysql.*.database-details
   }
 }

@@ -53,9 +53,3 @@ variable "enable_edlib_urls" {
   type        = bool
   default     = false
 }
-
-variable "enable_bookstack_cronjob" {
-  description = "Whether bookstack EBS for cronjob should be created"
-  type        = bool
-  default     = false
-}

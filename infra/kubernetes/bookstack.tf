@@ -3,11 +3,7 @@ locals {
   bookstack_zone      = try(local.environment.bookstack-data.bookstack_availability_zone, null)
   bookstack_url       = var.env_name == "prod" ? "https://kvalitet.ndla.no" : "https://kvalitet.${var.env_name}.ndla.no"
 
-  persistent_volume_id         = try(local.environment.bookstack-data.bookstack_persistent_volume[0], null)
-  persistent_volume_sitemap_id = try(local.environment.bookstack-data.bookstack_sitemap_volume[0], null)
-
-  bookstack_docker_image = "950645517739.dkr.ecr.eu-central-1.amazonaws.com/ndla/bookstack"
-  bookstack_docker_tag   = "c79f6f9"
+  persistent_volume_id = try(local.environment.bookstack-data.bookstack_persistent_volume[0], null)
 
   # renovate: datasource=docker depName=lscr.io/linuxserver/bookstack versioning=regex:^version-v(?<major>\d+)\.(?<minor>\d+)(?:\.(?<patch>\d+))?$
   bookstack_upstream_tag = "version-v26.09.2"
@@ -105,7 +101,7 @@ resource "kubernetes_deployment" "bookstack-deployment" {
 
         container {
           name              = "bookstack-bookstack"
-          image             = var.enable_bookstack_cronjob ? "${local.bookstack_docker_image}:${local.bookstack_docker_tag}" : "lscr.io/linuxserver/bookstack:${local.bookstack_upstream_tag}"
+          image             = "lscr.io/linuxserver/bookstack:${local.bookstack_upstream_tag}"
           image_pull_policy = "IfNotPresent"
 
           port {
@@ -178,15 +174,6 @@ resource "kubernetes_deployment" "bookstack-deployment" {
             mount_path = "/config"
             name       = "persistent-storage"
           }
-
-          dynamic "volume_mount" {
-            for_each = var.enable_bookstack_cronjob == true ? [1] : []
-            content {
-              mount_path = "/app/www/public/sitemap"
-              name       = "sitemap-storage"
-            }
-          }
-
         }
 
         volume {
@@ -200,15 +187,6 @@ resource "kubernetes_deployment" "bookstack-deployment" {
           name = "persistent-storage"
           aws_elastic_block_store {
             volume_id = local.persistent_volume_id
-          }
-        }
-        dynamic "volume" {
-          for_each = var.enable_bookstack_cronjob == true ? [1] : []
-          content {
-            name = "sitemap-storage"
-            aws_elastic_block_store {
-              volume_id = local.persistent_volume_sitemap_id
-            }
           }
         }
       }

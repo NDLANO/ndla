@@ -59,9 +59,3 @@ variable "edlib_ca_h5p_storage_claim" {
   type        = string
   default     = null
 }
-
-variable "enable_bookstack_cronjob" {
-  description = "Whether bookstack cronjob should be installed and own image used"
-  type        = bool
-  default     = false
-}
