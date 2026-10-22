@@ -1,4 +1,4 @@
-FROM linuxserver/bookstack:23.08.2
+FROM linuxserver/bookstack:26.09.2
 
 COPY sitemap-script/php-generate-sitemap.php /
 

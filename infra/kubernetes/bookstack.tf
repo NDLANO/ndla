@@ -10,7 +10,7 @@ locals {
   bookstack_docker_tag   = "c79f6f9"
 
   # renovate: datasource=docker depName=lscr.io/linuxserver/bookstack versioning=regex:^version-v(?<major>\d+)\.(?<minor>\d+)(?:\.(?<patch>\d+))?$
-  bookstack_upstream_tag = "version-v26.09.1"
+  bookstack_upstream_tag = "version-v26.09.2"
 
   META_PASSWORD    = try(local.environment.bookstack-data.database[0].password, null)
   META_PORT        = try(local.environment.bookstack-data.database[0].port, null)
