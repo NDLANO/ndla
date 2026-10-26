@@ -1,4 +1,4 @@
-FROM ghcr.io/astral-sh/uv:0.13.1-python3.13-alpine@sha256:d739b9119aa2a83e34636abb747e7aff0891c14a798f6bd756f0e1e74530d34b
+FROM ghcr.io/astral-sh/uv:0.13.5-python3.13-alpine@sha256:1fd17509ae6051e6cad9dc1b83705483c0b24a15740b3c4d230b6b6f2e2a0241
 
 ENV NDLA_HOME=/ndla
 ENV NDLA_DEPLOY=/ndla/deploy
