@@ -87,7 +87,7 @@ resource "kubernetes_cron_job_v1" "cronjob_frontpage_top_pages" {
             restart_policy = "Never"
             container {
               name  = "curl"
-              image = "curlimages/curl:latest@sha256:a134550be58ab783810e613ae96fd253c38f7bdd16d9bf9be350700c7a29ac06"
+              image = "curlimages/curl:latest@sha256:11e64e28c5f58c8d93ee95fcf22ac055f48b0bc440e0ce7d8013bbb5ad6aa8ac"
               args  = ["-X", "POST", "http://frontpage-api.default.svc.cluster.local/intern/matomo/popular-articles"]
             }
           }
