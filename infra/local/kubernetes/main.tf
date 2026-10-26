@@ -116,7 +116,7 @@ module "kubernetes" {
   enable_matomo    = false
   enable_nodebb    = false
   elasticsearch    = false
-  enable_edlib     = true
+  enable_edlib     = false
 
   # This doesn't matter when using local k3d
   max_cluster_nodes = null
