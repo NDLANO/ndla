@@ -17,7 +17,7 @@ module "deployment_ndla_frontend" {
   source                 = "./deployment"
   count                  = local.deployment_count
   env_name               = var.env_name
-  instrumentation_inject = "nodejs"
+  instrumentation_inject = "sdk"
 
   name      = local.component_names.ndla_frontend
   component = local.component_names.ndla_frontend

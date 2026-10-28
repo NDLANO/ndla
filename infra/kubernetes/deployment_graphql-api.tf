@@ -2,7 +2,7 @@ module "deployment_graphql_api" {
   source                 = "./deployment"
   count                  = local.deployment_count
   env_name               = var.env_name
-  instrumentation_inject = "nodejs"
+  instrumentation_inject = "sdk"
 
   name      = local.component_names.graphql_api
   component = local.component_names.graphql_api
