@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 from base64 import b64decode
 from typing import Callable, Dict, Any, cast
@@ -55,8 +56,21 @@ def preload_k3d_image(
 
 def build_snapshot_component(component_info: ComponentInfo) -> dict[str, str]:
     """Build a snapshot artifact and return the environment variable mapping."""
-    with cd(component_info.build_directory):
-        subprocess.call(component_info.build_command())
+    if component_info.bake_file:
+        subprocess.call(
+            component_info.bake_command(
+                tags=[f"ndla/{component_info.component_name}:{settings.snapshot_tag}"],
+                output="type=docker",
+            ),
+            cwd=settings.monorepo_root,
+            env={
+                **os.environ,
+                **component_info.bake_variables(settings.snapshot_tag),
+            },
+        )
+    else:
+        with cd(component_info.build_directory):
+            subprocess.call(component_info.build_command())
 
     tag_key = component_tag_key(component_info.component_name)
     return {tag_key: component_info.tag}

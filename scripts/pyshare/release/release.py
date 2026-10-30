@@ -159,8 +159,11 @@ def _build_release(
     component: ComponentInfo, summary: ReleaseSummary, ecr: ECR
 ) -> ReleaseSummary:
     component_name = component.component_name
+    bake_file = component.bake_file
 
-    if not os.path.isfile(os.path.join(component.build_directory, "build.sh")):
+    if not bake_file and not os.path.isfile(
+        os.path.join(component.build_directory, "build.sh")
+    ):
         return summary.with_error(
             "Could not find file %s!"
             % (os.path.join(component.build_directory, "build.sh"))
@@ -171,10 +174,28 @@ def _build_release(
         return summary
 
     _ensure_ecr_login(ecr)
+    milestone_message("Building component {}".format(component_name))
+
+    if bake_file:
+        platforms = None if summary.platforms == ["default"] else summary.platforms
+        subprocess.run(
+            component.bake_command(
+                tags=[f"{summary.repo_url}:{tag}" for tag in summary.tags],
+                output="type=registry",
+                platforms=platforms,
+            ),
+            cwd=settings.monorepo_root,
+            env={
+                **os.environ,
+                **component.bake_variables(summary.release_version or "SNAPSHOT"),
+            },
+            check=True,
+        )
+        return summary
+
     build_env = _buildx_env(summary.repo_url, summary.tags, summary.platforms)
 
     with cd(component.build_directory):
-        milestone_message("Building component {}".format(component_name))
         subprocess.run(
             component.build_command([summary.release_version or ""]),
             env=build_env,

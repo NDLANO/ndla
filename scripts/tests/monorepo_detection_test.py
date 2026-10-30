@@ -143,3 +143,83 @@ def test_env_override_pointing_at_non_monorepo_raises(
 
     with pytest.raises(EnvironmentError):
         settings._resolve_monorepo_root()
+
+
+def test_frontend_component_bakes_from_monorepo_root(
+    ndla_home: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = ndla_home / "ndla"
+    _make_monorepo(root, frontend_components=("ndla-frontend",))
+    (root / "docker-bake.hcl").touch()
+    _refresh_monorepo_root(monkeypatch)
+
+    component = ComponentInfo("test", "ndla-frontend", None)
+
+    assert component.bake_file == str(root / "docker-bake.hcl")
+    assert component.bake_variables("1.2.3") == {"COMPONENT_VERSION": "1.2.3"}
+    assert component.bake_command(
+        tags=["repo/ndla-frontend:1.2.3", "repo/ndla-frontend:latest"],
+        output="type=registry",
+        platforms=["linux/amd64", "linux/arm64"],
+    ) == [
+        "docker",
+        "buildx",
+        "bake",
+        "-f",
+        str(root / "docker-bake.hcl"),
+        "ndla-frontend",
+        "--set",
+        "ndla-frontend.tags=repo/ndla-frontend:1.2.3",
+        "--set",
+        "ndla-frontend.tags=repo/ndla-frontend:latest",
+        "--set",
+        "*.platform=linux/amd64,linux/arm64",
+        "--set",
+        "ndla-frontend.output=type=registry",
+    ]
+
+
+def test_backend_component_bakes_the_shared_backend_target(
+    ndla_home: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = ndla_home / "ndla"
+    _make_monorepo(root, backend_components=("article-api",))
+    (root / "docker-bake.hcl").touch()
+    _refresh_monorepo_root(monkeypatch)
+
+    component = ComponentInfo("test", "article-api", None)
+
+    assert component.bake_file == str(root / "docker-bake.hcl")
+    assert component.bake_variables("1.2.3") == {
+        "COMPONENT_VERSION": "1.2.3",
+        "MODULE": "article-api",
+    }
+    assert component.bake_command(
+        tags=["ndla/article-api:SNAPSHOT"], output="type=docker"
+    ) == [
+        "docker",
+        "buildx",
+        "bake",
+        "-f",
+        str(root / "docker-bake.hcl"),
+        "backend",
+        "--set",
+        "backend.tags=ndla/article-api:SNAPSHOT",
+        "--set",
+        "backend.output=type=docker",
+    ]
+
+
+def test_monorepo_without_bake_file_does_not_bake(
+    ndla_home: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = ndla_home / "ndla"
+    _make_monorepo(
+        root,
+        backend_components=("article-api",),
+        frontend_components=("ndla-frontend",),
+    )
+    _refresh_monorepo_root(monkeypatch)
+
+    assert ComponentInfo("test", "article-api", None).bake_file is None
+    assert ComponentInfo("test", "ndla-frontend", None).bake_file is None

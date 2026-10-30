@@ -204,6 +204,42 @@ class ComponentInfo(object):
         return path if os.path.isdir(path) else None
 
     @property
+    def bake_file(self) -> str | None:
+        """The monorepo docker-bake.hcl that builds this component, if there is one."""
+        if not settings.monorepo_root:
+            return None
+        if not (self.is_backend_monorepo or self.frontend_monorepo_component_path):
+            return None
+        path = os.path.join(settings.monorepo_root, "docker-bake.hcl")
+        return path if os.path.isfile(path) else None
+
+    @property
+    def bake_target(self) -> str:
+        return "backend" if self.is_backend_monorepo else self._component_directory
+
+    def bake_variables(self, version: str) -> dict[str, str]:
+        variables = {"COMPONENT_VERSION": version}
+        if self.is_backend_monorepo:
+            variables["MODULE"] = self._component_directory
+        return variables
+
+    def bake_command(
+        self, *, tags: list[str], output: str, platforms: list[str] | None = None
+    ) -> list[str]:
+        """Bakes this component from the monorepo root. Platforms are set on every
+        target, since the stages a target links in do not inherit its platform."""
+        if not self.bake_file:
+            raise RuntimeError("Component has no docker-bake.hcl")
+        target = self.bake_target
+        cmd = ["docker", "buildx", "bake", "-f", self.bake_file, target]
+        for tag in tags:
+            cmd += ["--set", f"{target}.tags={tag}"]
+        if platforms:
+            cmd += ["--set", f"*.platform={','.join(platforms)}"]
+        cmd += ["--set", f"{target}.output={output}"]
+        return cmd
+
+    @property
     def build_directory(self) -> str:
         if self.is_backend_monorepo:
             return self.backend_monorepo_path
