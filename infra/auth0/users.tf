@@ -8,7 +8,6 @@ locals {
         "***REMOVED***",
         "***REMOVED***",
         "***REMOVED***",
-        "***REMOVED***",
         "***REMOVED***"
       ]
     }
@@ -18,7 +17,6 @@ locals {
       emails = [
         "***REMOVED***",
         "***REMOVED***",
-        "***REMOVED***",
         "***REMOVED***"
       ]
     }
@@ -26,7 +24,6 @@ locals {
       id          = auth0_role.ai_users.id
       permissions = auth0_role_permissions.ai_users.permissions.*.name
       emails = [
-        "***REMOVED***",
         "***REMOVED***",
         "***REMOVED***",
         "***REMOVED***",
