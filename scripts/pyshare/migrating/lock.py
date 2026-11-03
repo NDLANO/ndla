@@ -8,7 +8,7 @@ from .db_util import (
 )
 from .. import ndla_settings as settings
 from ..ndla_utils import (
-    get_all_local_components,
+    get_all_db_components,
     warning_message,
     confirm,
     fail_with_message,
@@ -34,7 +34,7 @@ class DbLockCommand(Command):
                 "Locking database for local environment is not supported..."
             )
         components_to_lock = list(
-            filter(lambda x: x in get_all_local_components(), self.args.component)
+            filter(lambda x: x in get_all_db_components(), self.args.component)
         )
         will_lock = self.args.only_lock or not self.args.only_unlock
         will_unlock = self.args.only_unlock or not self.args.only_lock

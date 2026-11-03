@@ -100,6 +100,10 @@ def get_all_local_components() -> list[str]:
     return list(components_config["services"].keys())
 
 
+def get_all_db_components() -> list[str]:
+    return get_all_local_components() + settings.non_local_db_components
+
+
 def get_component_in_current_dir() -> str:
     curdir = os.getcwd()
     containingdir = os.path.dirname(curdir)

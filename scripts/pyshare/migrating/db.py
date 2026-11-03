@@ -19,7 +19,7 @@ from .. import ndla_settings as settings
 from ..command import Command
 from ..ndla_utils import cd
 from ..ndla_utils import (
-    get_all_local_components,
+    get_all_db_components,
     milestone_message,
     info_message,
     confirm,
@@ -106,7 +106,7 @@ class MigrateDB(Command):
 
     def start(self) -> None:
         components_to_migrate = list(
-            filter(lambda x: x in get_all_local_components(), self.args.component)
+            filter(lambda x: x in get_all_db_components(), self.args.component)
         )
 
         if len([x for x in ["pg_dump", "pg_restore"] if which(x) is None]) > 1:

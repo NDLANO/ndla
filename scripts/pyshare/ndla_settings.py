@@ -92,6 +92,8 @@ ndla_backend_services = [
 
 custom_components = ["postgres", "valkey", "search-engine"]
 
+non_local_db_components = ["edlib-hub"]
+
 
 _MONOREPO_DIR_NAMES = ("ndla", "code")
 
