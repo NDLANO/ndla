@@ -1,11 +1,3 @@
-resource "auth0_connection" "facebook" {
-  name     = "facebook"
-  strategy = "facebook"
-  options {
-    scopes = ["email"]
-  }
-}
-
 data "onepassword_vault" "ndla-vault" {
   name = "320-NDLA"
 }

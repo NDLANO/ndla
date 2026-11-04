@@ -16,11 +16,6 @@ resource "auth0_connection_clients" "google_oauth2" {
   ])
 }
 
-resource "auth0_connection_clients" "facebook" {
-  connection_id   = auth0_connection.facebook.id
-  enabled_clients = []
-}
-
 resource "auth0_connection_clients" "username_password_authentication" {
   connection_id = auth0_connection.username_password_authentication.id
   enabled_clients = {
