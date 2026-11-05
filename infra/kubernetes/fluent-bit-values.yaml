@@ -212,9 +212,25 @@ additionalOutputs: |
 
   [OUTPUT]
       Name cloudwatch_logs
-      Match kube.var.log.containers.kgateway-**
+      Match_Regex ^kube\.var\.log\.containers\.kgateway-(?!edge|internal).*
       region eu-west-1
       log_group_name ${NDLA_ENVIRONMENT}-kgateway
+      log_stream_prefix fluentbit-
+      auto_create_group true
+
+  [OUTPUT]
+      Name cloudwatch_logs
+      Match kube.var.log.containers.kgateway-edge-**
+      region eu-west-1
+      log_group_name ${NDLA_ENVIRONMENT}-kgateway-edge
+      log_stream_prefix fluentbit-
+      auto_create_group true
+
+  [OUTPUT]
+      Name cloudwatch_logs
+      Match kube.var.log.containers.kgateway-internal-**
+      region eu-west-1
+      log_group_name ${NDLA_ENVIRONMENT}-kgateway-internal
       log_stream_prefix fluentbit-
       auto_create_group true
 

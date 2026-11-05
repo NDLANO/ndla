@@ -24,6 +24,8 @@ locals {
     elasticsearch      = { json = true, component_label = "elasticsearch.k8s.elastic.co/cluster-name" }
 
     api-gateway         = { json = false }
+    kgateway-edge       = { json = false }
+    kgateway-internal   = { json = false }
     ndla-ingress        = { json = false }
     nodebb              = { json = false }
     matomo              = { json = false }

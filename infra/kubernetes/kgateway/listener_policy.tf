@@ -70,6 +70,7 @@ resource "kubectl_manifest" "listener_policy" {
                   connection_termination_details = "%CONNECTION_TERMINATION_DETAILS%"
                   correlation_id                 = "%REQ(X-CORRELATION-ID)%"
                   method                         = "%REQ(X-ENVOY-ORIGINAL-METHOD?:METHOD)%"
+                  origin                         = "%REQ(ORIGIN)%"
                   path                           = "%REQ(X-ENVOY-ORIGINAL-PATH?:PATH)%"
                   protocol                       = "%PROTOCOL%"
                   req_x_forwarded_for            = "%REQ(X-FORWARDED-FOR)%"
