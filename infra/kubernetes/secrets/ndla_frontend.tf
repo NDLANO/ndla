@@ -50,15 +50,14 @@ resource "kubernetes_secret" "ndla-frontend-secret" {
   data = merge({
     test = {
       MATOMO_URL           = "https://tall.ndla.no"
-      MATOMO_SITE_ID       = "2"
       MATOMO_TAGMANAGER_ID = "container_sp23zBP7_test_8c894f44539601c6f3ce54df"
     }
     staging = {
-      MATOMO_SITE_ID       = "2"
+      MATOMO_URL           = "https://tall.ndla.no"
       MATOMO_TAGMANAGER_ID = "container_sp23zBP7_staging_b0b232bb2aed52950f3a2913"
     }
     prod = {
-      MATOMO_SITE_ID       = "3"
+      MATOMO_URL           = "https://tall.ndla.no"
       MATOMO_TAGMANAGER_ID = "container_sp23zBP7"
       MONSIDO_TOKEN        = try(data.onepassword_item.monsido[0].credential, "")
     }
