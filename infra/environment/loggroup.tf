@@ -23,11 +23,13 @@ locals {
     elastic-operator   = { json = true, component_label = "app.kubernetes.io/name" }
     elasticsearch      = { json = true, component_label = "elasticsearch.k8s.elastic.co/cluster-name" }
 
-    api-gateway     = { json = false }
-    ndla-ingress    = { json = false }
-    nodebb          = { json = false }
-    matomo          = { json = false }
-    kubernetes-rest = { json = false }
+    api-gateway         = { json = false }
+    ndla-ingress        = { json = false }
+    nodebb              = { json = false }
+    matomo              = { json = false }
+    edlib-hub           = { json = false }
+    edlib-contentauthor = { json = false }
+    kubernetes-rest     = { json = false }
   }
 
   json_log_groups = { for k, v in local.log_group_map : k => v if v.json }
