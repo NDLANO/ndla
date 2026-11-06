@@ -264,6 +264,7 @@ Log level rankings: \n  {level_str}"""
         parser.epilog = """Examples:
   $ {prog} test ndla-frontend         # tail logs for ndla-frontend in test environment
   $ {prog} ndla-frontend --level warn # tail warnings and errors for ndla-frontend
+  $ {prog} test edlib --namespace edlib # tail logs for pods matching edlib in the edlib namespace
   $ {prog} prod ndla-frontend --aws --start="1721009252" --end="1721009254" # get logs between unix timestamps
   $ {prog} prod ndla-frontend --aws --start="2024-07-23T08:50:35" --end="2024-07-24T08:50:35" # get logs between unix timestamps
   """.format(prog=parser.prog)
@@ -279,6 +280,12 @@ Log level rankings: \n  {level_str}"""
             help="Pod query to pass to stern, a regex matching pod name.",
         )
         pqarg.completer = lambda **kwargs: get_all_local_components()  # type: ignore[attr-defined]
+        parser.add_argument(
+            "--namespace",
+            "-N",
+            action="append",
+            help="Kubernetes namespace to read logs from. Can be repeated. Defaults to all namespaces.",
+        )
         parser.add_argument(
             "--hide-pod-names",
             "-p",
@@ -550,11 +557,16 @@ Log level rankings: \n  {level_str}"""
 
     def read_kubernetes_logs(self, env: str) -> subprocess.Popen[bytes]:
         check_for_stern()
+        namespace_args = (
+            [arg for ns in self.args.namespace for arg in ("-n", ns)]
+            if self.args.namespace
+            else ["-A"]
+        )
         cmd = [
             "stern",
             "--context",
             env,
-            "-A",
+            *namespace_args,
             "--color",
             "always",
             "-o",
