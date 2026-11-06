@@ -20,9 +20,16 @@ cloudWatch:
   enabled: false
 
 cloudWatchLogs:
-  enabled: false
-
-# Remember to add new logs to be captured both as a new output and as a new group in the regex in the kubernetes-rest loggroup
+  enabled: true
+  match: kube.*
+  region: eu-west-1
+  logGroupName: ${NDLA_ENVIRONMENT}-kubernetes-rest
+  logGroupTemplate: ${NDLA_ENVIRONMENT}-$log_group
+  logStreamPrefix: fluentbit-
+  autoCreateGroup: true
+  logRetentionDays: 365
+  extraOutputs: |
+    workers 2
 
 filter:
   keepLog: "Off"
@@ -49,213 +56,136 @@ additionalFilters: |
       Nest_under data
       Remove_prefix data_
 
-additionalOutputs: |
-  [OUTPUT]
-      Name cloudwatch_logs
-      Match kube.var.log.containers.article-api**
-      region eu-west-1
-      log_group_name ${NDLA_ENVIRONMENT}-article-api
-      log_stream_prefix fluentbit-
-      auto_create_group true
+  # Picks the CloudWatch log group (`<env>-<log_group>`) by pod name prefix. `Add` only sets missing keys, so the first
+  # matching filter wins and unmatched pods fall through to kubernetes-rest. New groups must also exist in
+  # infra/environment/loggroup.tf.
 
-  [OUTPUT]
-      Name cloudwatch_logs
-      Match kube.var.log.containers.draft-api**
-      region eu-west-1
-      log_group_name ${NDLA_ENVIRONMENT}-draft-api
-      log_stream_prefix fluentbit-
-      auto_create_group true
+  [FILTER]
+      Name  modify
+      Match kube.var.log.containers.article-api*
+      Add   log_group article-api
 
-  [OUTPUT]
-      Name cloudwatch_logs
-      Match kube.var.log.containers.graphql-api**
-      region eu-west-1
-      log_group_name ${NDLA_ENVIRONMENT}-graphql-api
-      log_stream_prefix fluentbit-
-      auto_create_group true
+  [FILTER]
+      Name  modify
+      Match kube.var.log.containers.draft-api*
+      Add   log_group draft-api
 
-  [OUTPUT]
-      Name cloudwatch_logs
-      Match kube.var.log.containers.image-api**
-      region eu-west-1
-      log_group_name ${NDLA_ENVIRONMENT}-image-api
-      log_stream_prefix fluentbit-
-      auto_create_group true
+  [FILTER]
+      Name  modify
+      Match kube.var.log.containers.graphql-api*
+      Add   log_group graphql-api
 
-  [OUTPUT]
-      Name cloudwatch_logs
-      Match kube.var.log.containers.search-api**
-      region eu-west-1
-      log_group_name ${NDLA_ENVIRONMENT}-search-api
-      log_stream_prefix fluentbit-
-      auto_create_group true
+  [FILTER]
+      Name  modify
+      Match kube.var.log.containers.image-api*
+      Add   log_group image-api
 
-  [OUTPUT]
-      Name cloudwatch_logs
-      Match kube.var.log.containers.ndla-frontend**
-      region eu-west-1
-      log_group_name ${NDLA_ENVIRONMENT}-ndla-frontend
-      log_stream_prefix fluentbit-
-      auto_create_group true
+  [FILTER]
+      Name  modify
+      Match kube.var.log.containers.search-api*
+      Add   log_group search-api
 
-  [OUTPUT]
-      Name cloudwatch_logs
-      Match kube.var.log.containers.cronjob-sitemap**
-      region eu-west-1
-      log_group_name ${NDLA_ENVIRONMENT}-cronjob-sitemap
-      log_stream_prefix fluentbit-
-      auto_create_group true
+  [FILTER]
+      Name  modify
+      Match kube.var.log.containers.ndla-frontend*
+      Add   log_group ndla-frontend
 
-  [OUTPUT]
-      Name cloudwatch_logs
-      Match kube.var.log.containers.frontpage-api**
-      region eu-west-1
-      log_group_name ${NDLA_ENVIRONMENT}-frontpage-api
-      log_stream_prefix fluentbit-
-      auto_create_group true
+  [FILTER]
+      Name  modify
+      Match kube.var.log.containers.cronjob-sitemap*
+      Add   log_group cronjob-sitemap
 
-  [OUTPUT]
-      Name cloudwatch_logs
-      Match kube.var.log.containers.learningpath-api**
-      region eu-west-1
-      log_group_name ${NDLA_ENVIRONMENT}-learningpath-api
-      log_stream_prefix fluentbit-
-      auto_create_group true
+  [FILTER]
+      Name  modify
+      Match kube.var.log.containers.frontpage-api*
+      Add   log_group frontpage-api
 
-  [OUTPUT]
-      Name cloudwatch_logs
-      Match kube.var.log.containers.editorial-frontend**
-      region eu-west-1
-      log_group_name ${NDLA_ENVIRONMENT}-editorial-frontend
-      log_stream_prefix fluentbit-
-      auto_create_group true
+  [FILTER]
+      Name  modify
+      Match kube.var.log.containers.learningpath-api*
+      Add   log_group learningpath-api
 
-  [OUTPUT]
-      Name cloudwatch_logs
-      Match kube.var.log.containers.api-documentation**
-      region eu-west-1
-      log_group_name ${NDLA_ENVIRONMENT}-api-documentation
-      log_stream_prefix fluentbit-
-      auto_create_group true
+  [FILTER]
+      Name  modify
+      Match kube.var.log.containers.editorial-frontend*
+      Add   log_group editorial-frontend
 
-  [OUTPUT]
-      Name cloudwatch_logs
-      Match kube.var.log.containers.audio-api**
-      region eu-west-1
-      log_group_name ${NDLA_ENVIRONMENT}-audio-api
-      log_stream_prefix fluentbit-
-      auto_create_group true
+  [FILTER]
+      Name  modify
+      Match kube.var.log.containers.api-documentation*
+      Add   log_group api-documentation
 
-  [OUTPUT]
-      Name cloudwatch_logs
-      Match kube.var.log.containers.oembed-proxy**
-      region eu-west-1
-      log_group_name ${NDLA_ENVIRONMENT}-oembed-proxy
-      log_stream_prefix fluentbit-
-      auto_create_group true
+  [FILTER]
+      Name  modify
+      Match kube.var.log.containers.audio-api*
+      Add   log_group audio-api
 
-  [OUTPUT]
-      Name cloudwatch_logs
-      Match kube.var.log.containers.taxonomy-api**
-      region eu-west-1
-      log_group_name ${NDLA_ENVIRONMENT}-taxonomy-api
-      log_stream_prefix fluentbit-
-      auto_create_group true
+  [FILTER]
+      Name  modify
+      Match kube.var.log.containers.oembed-proxy*
+      Add   log_group oembed-proxy
 
-  [OUTPUT]
-      Name cloudwatch_logs
-      Match kube.var.log.containers.concept-api**
-      region eu-west-1
-      log_group_name ${NDLA_ENVIRONMENT}-concept-api
-      log_stream_prefix fluentbit-
-      auto_create_group true
+  [FILTER]
+      Name  modify
+      Match kube.var.log.containers.taxonomy-api*
+      Add   log_group taxonomy-api
 
-  [OUTPUT]
-      Name cloudwatch_logs
-      Match kube.var.log.containers.myndla-api**
-      region eu-west-1
-      log_group_name ${NDLA_ENVIRONMENT}-myndla-api
-      log_stream_prefix fluentbit-
-      auto_create_group true
+  [FILTER]
+      Name  modify
+      Match kube.var.log.containers.concept-api*
+      Add   log_group concept-api
 
-  [OUTPUT]
-      Name cloudwatch_logs
-      Match kube.var.log.containers.nodebb**
-      region eu-west-1
-      log_group_name ${NDLA_ENVIRONMENT}-nodebb
-      log_stream_prefix fluentbit-
-      auto_create_group true
+  [FILTER]
+      Name  modify
+      Match kube.var.log.containers.myndla-api*
+      Add   log_group myndla-api
 
-  [OUTPUT]
-      Name cloudwatch_logs
-      Match kube.var.log.containers.matomo**
-      region eu-west-1
-      log_group_name ${NDLA_ENVIRONMENT}-matomo
-      log_stream_prefix fluentbit-
-      auto_create_group true
+  [FILTER]
+      Name  modify
+      Match kube.var.log.containers.nodebb*
+      Add   log_group nodebb
 
-  [OUTPUT]
-      Name cloudwatch_logs
-      Match kube.var.log.containers.elastic-operator**
-      region eu-west-1
-      log_group_name ${NDLA_ENVIRONMENT}-elastic-operator
-      log_stream_prefix fluentbit-
-      auto_create_group true
+  [FILTER]
+      Name  modify
+      Match kube.var.log.containers.matomo*
+      Add   log_group matomo
 
-  [OUTPUT]
-      Name cloudwatch_logs
-      Match kube.var.log.containers.eck-**
-      region eu-west-1
-      log_group_name ${NDLA_ENVIRONMENT}-elasticsearch
-      log_stream_prefix fluentbit-
-      auto_create_group true
+  [FILTER]
+      Name  modify
+      Match kube.var.log.containers.elastic-operator*
+      Add   log_group elastic-operator
 
-  [OUTPUT]
-      Name cloudwatch_logs
-      Match_Regex ^kube\.var\.log\.containers\.kgateway-(?!edge|internal).*
-      region eu-west-1
-      log_group_name ${NDLA_ENVIRONMENT}-kgateway
-      log_stream_prefix fluentbit-
-      auto_create_group true
+  [FILTER]
+      Name  modify
+      Match kube.var.log.containers.eck-*
+      Add   log_group elasticsearch
 
-  [OUTPUT]
-      Name cloudwatch_logs
-      Match kube.var.log.containers.kgateway-edge-**
-      region eu-west-1
-      log_group_name ${NDLA_ENVIRONMENT}-kgateway-edge
-      log_stream_prefix fluentbit-
-      auto_create_group true
+  [FILTER]
+      Name  modify
+      Match kube.var.log.containers.kgateway-edge-*
+      Add   log_group kgateway-edge
 
-  [OUTPUT]
-      Name cloudwatch_logs
-      Match kube.var.log.containers.kgateway-internal-**
-      region eu-west-1
-      log_group_name ${NDLA_ENVIRONMENT}-kgateway-internal
-      log_stream_prefix fluentbit-
-      auto_create_group true
+  [FILTER]
+      Name  modify
+      Match kube.var.log.containers.kgateway-internal-*
+      Add   log_group kgateway-internal
 
-  [OUTPUT]
-      Name cloudwatch_logs
-      Match kube.var.log.containers.edlib-hub**
-      region eu-west-1
-      log_group_name ${NDLA_ENVIRONMENT}-edlib-hub
-      log_stream_prefix fluentbit-
-      auto_create_group true
+  [FILTER]
+      Name  modify
+      Match kube.var.log.containers.kgateway-*
+      Add   log_group kgateway
 
-  [OUTPUT]
-      Name cloudwatch_logs
-      Match kube.var.log.containers.edlib-contentauthor**
-      region eu-west-1
-      log_group_name ${NDLA_ENVIRONMENT}-edlib-contentauthor
-      log_stream_prefix fluentbit-
-      auto_create_group true
+  [FILTER]
+      Name  modify
+      Match kube.var.log.containers.edlib-hub*
+      Add   log_group edlib-hub
 
-  [OUTPUT]
-      Name cloudwatch_logs
-      Match_Regex ^kube\.var\.log\.containers\.(?!(article|audio|concept|draft|frontpage|graphql|image|learningpath|myndla|search|taxonomy)-api|(editorial|ndla)-frontend|edlib-(hub|contentauthor)|oembed-proxy|api-documentation|cronjob-sitemap|nodebb|matomo|elastic-operator|eck-|kgateway-).*
-      region eu-west-1
-      log_group_name ${NDLA_ENVIRONMENT}-kubernetes-rest
-      log_stream_prefix fluentbit-
-      auto_create_group true
+  [FILTER]
+      Name  modify
+      Match kube.var.log.containers.edlib-contentauthor*
+      Add   log_group edlib-contentauthor
 
-# Remember to add new logs to be captured both as a new output and as a new group in the regex in the kubernetes-rest loggroup
+  [FILTER]
+      Name  modify
+      Match kube.*
+      Add   log_group kubernetes-rest
