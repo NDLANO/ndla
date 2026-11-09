@@ -6,7 +6,7 @@ networks:
 
 services:
   postgres:
-    image: postgres:17.9
+    image: postgres:17.9@sha256:2a0d0fe14825b0939f78a8cad5cd4e6aa68bf94d0e5dd96e24b6d23af4315545
     restart: unless-stopped
     container_name: postgres
     ports:
@@ -25,7 +25,7 @@ services:
       - ./backup:/backup
 
   valkey:
-    image: valkey/valkey:9.0
+    image: valkey/valkey:9.0@sha256:7e1deda01b64ece3167d370ab5be3452d29734feec22cbcbc69b3a64f6859d6d
     restart: unless-stopped
     container_name: valkey
     ports:
