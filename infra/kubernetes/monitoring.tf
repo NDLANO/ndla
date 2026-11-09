@@ -69,16 +69,7 @@ resource "kubernetes_secret" "grafana-datasources" {
   }
 
   data = {
-    "datasources.yaml" = <<EOF
-apiVersion: 1
-
-datasources:
-  - name: CloudWatch
-    type: cloudwatch
-    jsonData:
-      authType: default
-      defaultRegion: eu-west-1
-EOF
+    "datasources.yaml" = file("${path.module}/monitoring-config/datasources/cloudwatch.yaml")
   }
 }
 
