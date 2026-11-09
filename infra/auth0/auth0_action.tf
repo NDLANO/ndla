@@ -38,7 +38,7 @@ resource "auth0_action" "link_accounts_with_same_email_address" {
   dependencies {
     name = "auth0"
     # renovate: datasource=npm depName=auth0
-    version = "2.37.0"
+    version = "2.44.1"
   }
   supported_triggers {
     id      = "post-login"
