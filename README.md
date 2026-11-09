@@ -22,6 +22,18 @@ Contains scripts used for administrative tasks for the ndla components.
 
 ### Setup environment
 
+### Install tools
+
+All tools are managed by [mise](https://mise.jdx.dev). Install it by following the [getting started guide](https://mise.jdx.dev/getting-started.html), then run the following in the repository to install the versions from `mise.toml` (OpenTofu, kubectl, helm, uv, argcomplete, the AWS CLI and the 1Password CLI):
+
+```sh
+mise trust
+mise install
+```
+
+Python and the python dependencies are downloaded by `uv` the first time you run `ndla`.
+The `ndla` command runs through mise, so it always uses the tools from `mise.toml`, regardless of which directory you run it from.
+
 ### Setup docker
 
 Setup docker:
@@ -75,17 +87,13 @@ IDs and keys must be generated / obtained by someone with access.
     # The default region for amazon
     export AWS_DEFAULT_REGION=eu-west-1
 
-    # Setup `ndla` command alias
+    # Setup `ndla` command alias and tab-completion
+    # For fish: $NDLA_DEPLOY/scripts/bin/ndla init fish | source
     eval "$($NDLA_DEPLOY/scripts/bin/ndla init -)"
 
     # Tell OpenTofu which 1password account to use, if you already use the 1password cli for other things
     # you might have to set this differently
     OP_ACCOUNT=knowit.1password.eu
-
-    # Optional tab-completion script (requires installed and activated argcomplete https://kislyuk.github.io/argcomplete/#installation)
-    eval "$(register-python-argcomplete ndla)"
-
-Managing versions of installed dependencies can be annoying, we recommend using a version manager, like [asdf](https://asdf-vm.com) or [mise](https://mise.jdx.dev)
 
 Remember to use correct License-header for every source file
 The following header should be present in the top of all source-code files:
@@ -96,52 +104,15 @@ The following header should be present in the top of all source-code files:
 
     See LICENSE
 
-Install OpenTofu. Using `mise` is recommended to ensure that the installed version is consistent with other team members and CI:
+### Configure kubectl
+
+To be able to release and deploy components to the kubernetes environments you need a [kubectl](https://kubernetes.io/docs/reference/kubectl/kubectl/) configuration. Set it up with:
 
 ```sh
-# Run 'install' while in the repository to install all missing tools
-$ mise install
+ndla env kubeconfig
 ```
 
-If you would rather install OpenTofu manually, see the [OpenTofu documentation](https://opentofu.org/docs/intro/install/).
-
-
-Install python & dependencies
-
-The project requires Python 3.x with [`uv`](https://docs.astral.sh/uv/getting-started/installation/).
-Running the project with `uv` will automatically download dependencies.
-
-<details>
-    <summary>pg_config executable not found</summary>
-    (You might get the following error while installing python requirements: `Error: pg_config executable not found` This is due to pg_config requiring python-dev dependencies. On Ubuntu you can solve this error by running:
-
-        sudo apt install libpq-dev python3-dev
-
-    and installing python requirements again)
-
-</details>
-
-Install kubectl
-
-To be able to release and deploy components to the kubernetes environments you will need to setup [Kubectl](https://kubernetes.io/docs/reference/kubectl/kubectl/)
-
-An installation guide can be found [here](https://kubernetes.io/docs/tasks/tools/install-kubectl/).
-Make sure you install maximum 1 version above the kubernetes version we are targeting (Ex: We are currently targeting 1.35, so 1.36 can be installed).
-
-<details>
-  <summary>Configuring kubectl</summary>
-
-  We have a command for setting up the kubectl configuration.
-  This requires the python dependencies to be installed, as well as [awscli v2](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html).
-
-```sh
-# If using asdf
-$ asdf plugin-add awscli && asdf install awscli 2.8.2 && asdf global awscli
-
-$ ndla env kubeconfig
-```
-
-</details>
+The tools from `mise.toml` are only active inside this repository. To use `kubectl` and `helm` from other directories, install them globally as well: `mise use -g kubectl helm aws-cli`.
 
 ### Common commands
 
@@ -224,9 +195,8 @@ It is expected that each component has exactly one configuration file.
 Secrets such as shared AWS credentials and API tokens live in the NDLA 1Password vault. Nothing is encrypted directly in git anymore, so you need the 1Password CLI available locally to fetch or update any of these values.
 
 1. Ask the team for access to the relevant vault(s) in 1Password (320-NDLA).
-2. [Install the 1Password CLI](https://developer.1password.com/docs/cli/get-started/)
-3. Add the knowit account once: `op signin`.
-4. Add the `OP_ACCOUNT=knowit.1password.eu` environment variable to your environment variables.
+2. Add the knowit account once by running `op signin` inside this repository (the 1Password CLI is installed by `mise install`).
+3. Add the `OP_ACCOUNT=knowit.1password.eu` environment variable to your environment variables.
 4. It should now magically work since the `ndla` tool uses the 1Password CLI under the hood to fetch secrets as needed.
 
 ### Auth0

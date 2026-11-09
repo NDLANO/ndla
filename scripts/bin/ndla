@@ -1,12 +1,23 @@
 #!/bin/sh
 
-if [ "$1" = "init" ]; then
-  cat << EOF
-function ndla() {
-  uv --project $NDLA_DEPLOY run ndla \$@
-}
-EOF
-else
-  uv --project $NDLA_DEPLOY run ndla $@
+eval "$(mise -C "$NDLA_DEPLOY" env -s bash)"
+
+if [ "$1" != "init" ]; then
+  exec uv --project "$NDLA_DEPLOY" run --frozen ndla "$@"
 fi
 
+if [ "$2" = "fish" ]; then
+  cat << EOF
+function ndla
+  $NDLA_DEPLOY/scripts/bin/ndla \$argv
+end
+EOF
+  exec register-python-argcomplete --shell fish ndla
+fi
+
+cat << EOF
+function ndla() {
+  $NDLA_DEPLOY/scripts/bin/ndla "\$@"
+}
+EOF
+exec register-python-argcomplete ndla
