@@ -37,6 +37,32 @@ module "deployment_search_api" {
   env_from_secrets = [
     "search-api-secrets",
   ]
+
+  standalone_cronjobs = {
+    index = merge(local.index_cronjob, {
+      schedule = "0 4 * * *"
+      # TODO: Remove when search-api supporting `STANDALONE_JOB` is deployed to all environments
+      env = concat(local.index_cronjob.env, [
+        {
+          name  = "STANDALONE_INDEXING_ENABLED"
+          value = "true"
+        },
+      ])
+      resources = local.kubernetes_resources[local.component_names.search_api].requests == null ? null : {
+        limits = {
+          memory = "14G"
+        }
+        requests = {
+          cpu = local.kubernetes_resources[local.component_names.search_api].requests.cpu
+        }
+      }
+    })
+  }
+}
+
+moved {
+  from = kubernetes_cron_job_v1.search_api_index[0]
+  to   = module.deployment_search_api[0].kubernetes_cron_job_v1.standalone["index"]
 }
 
 resource "kubernetes_service_v1" "search_api" {
@@ -65,121 +91,6 @@ resource "kubernetes_service_v1" "search_api" {
       name        = "http"
       port        = 80
       target_port = "http"
-    }
-  }
-}
-
-
-resource "kubernetes_cron_job_v1" "search_api_index" {
-  count = local.cronjob_count
-
-  lifecycle {
-    ignore_changes = [
-      metadata[0].annotations["kubernetes.io/change-cause"],
-      spec[0].job_template[0].spec[0].template[0].spec[0].container[0].image,
-      spec[0].job_template[0].spec[0].template[0].metadata[0].annotations
-    ]
-  }
-
-  metadata {
-    name      = "search-api-index-job"
-    namespace = "default"
-    labels = {
-      component = local.component_names.search_api
-      name      = "search-api-index-job"
-    }
-  }
-
-  spec {
-    schedule                      = "0 4 * * *"
-    successful_jobs_history_limit = 1
-    suspend                       = local.cronjob_suspend
-
-    job_template {
-      metadata {
-        labels = {
-          component = local.component_names.search_api
-        }
-      }
-
-      spec {
-        template {
-          metadata {
-            labels = {
-              component = local.component_names.search_api
-            }
-            annotations = {
-              "instrumentation.opentelemetry.io/inject-java" = "true"
-            }
-          }
-
-          spec {
-            restart_policy = "Never"
-
-
-            container {
-              name  = "search-api-index-job"
-              image = local.component_images[local.component_names.search_api]
-              dynamic "resources" {
-                for_each = local.kubernetes_resources[local.component_names.search_api].requests == null ? [] : [local.kubernetes_resources[local.component_names.search_api]]
-                content {
-                  limits = {
-                    memory = "14G"
-                  }
-                  requests = {
-                    cpu = resources.value.requests.cpu
-                  }
-                }
-              }
-
-              env_from {
-                config_map_ref {
-                  name = "common"
-                }
-              }
-
-              env_from {
-                config_map_ref {
-                  name = kubernetes_config_map_v1.common_java_opts.metadata[0].name
-                }
-              }
-
-              env_from {
-                config_map_ref {
-                  name = "shared-search"
-                }
-              }
-
-              env_from {
-                config_map_ref {
-                  name = kubernetes_config_map.search_api_config.metadata[0].name
-                }
-              }
-
-              env_from {
-                secret_ref {
-                  name = "cronjob-index-search-api-secrets"
-                }
-              }
-
-              env {
-                name  = "OTEL_SERVICE_NAME"
-                value = "search-api-index-job"
-              }
-
-              env {
-                name  = "STANDALONE_INDEXING_ENABLED"
-                value = "true"
-              }
-
-              env {
-                name  = "SLACK_ERROR_ENABLED"
-                value = "true"
-              }
-            }
-          }
-        }
-      }
     }
   }
 }

@@ -39,10 +39,6 @@ def get_repoless_component(name: str) -> RepolessComponent | None:
 def get_repoless_components() -> list[RepolessComponent]:
     return [
         RepolessComponent(
-            "cronjob-index-api",
-            dockerfile_path=os.path.join(settings.config_path, "scripts", "index_api"),
-        ),
-        RepolessComponent(
             "cronjob-sitemap",
             dockerfile_path=os.path.join(settings.config_path, "scripts", "sitemap"),
             build_context=os.path.join(settings.ndla_deploy_path),

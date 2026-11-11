@@ -6,6 +6,18 @@ locals {
 
   ecr_repository = "950645517739.dkr.ecr.eu-central-1.amazonaws.com"
 
+  # Reindexes all the search indexes of an API, and reports failures to Slack
+  index_cronjob = {
+    schedule         = "0 3 * * *"
+    env_from_secrets = ["cronjob-index-search-api-secrets"]
+    env = [
+      {
+        name  = "SLACK_ERROR_ENABLED"
+        value = "true"
+      },
+    ]
+  }
+
   kubernetes_resource_defaults = {
     "api-documentation" = {
       limits = {

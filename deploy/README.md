@@ -160,6 +160,9 @@ Pass `--yes`/`-y` to skip the confirmation. Without a checkout the check is skip
 
 ### Index the search-engine for a component
 
+Runs the standalone `index` job of the component as a Kubernetes Job (or a container in the local docker environment), using the version deployed in the environment unless `--version` is set.
+The same job also runs every night as the `<component>-index-job` CronJob.
+
     ndla index build <environment> <component>
 
 ### Copying remote database to local (requires `pg_dump`, `pg_restore` and a local postgres running)

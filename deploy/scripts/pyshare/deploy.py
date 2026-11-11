@@ -13,7 +13,7 @@ from .command import Command
 from .componentinfo import ComponentInfo
 from .ecr import ECR
 from .docker_tags import COMMIT_TAG_PATTERN, extract_branch_from_tags
-from .deploy_helpers.companions import get_companions
+from .deploy_helpers.companions import COMPANION_LABEL
 from .deploy_helpers.deploy_notices import (
     confirm_deploy_notices,
     report_deploy_notices,
@@ -242,58 +242,48 @@ class Deploy(Command):
         milestone_message(
             f"Deployment '{component_info.component_name}' is running image '{deploy_info.new_image}'."
         )
-        self._deploy_companions(component_info, timeout)
+        self._deploy_companions(component_info, deploy_info.new_image)
 
         run_post_deploy_hooks(component_info, deploy_info)
 
-    def _deploy_companions(self, component_info: ComponentInfo, timeout: str) -> None:
-        """Update any companion workloads that should inherit this deployment's image."""
-        companions = get_companions(component_info.component_name)
-        if not companions:
-            return
-
-        tag = component_info.tag
-        for companion in companions:
-            companion_info = ComponentInfo(
-                component_info.environment,
-                companion.name,
-                tag,
-            )
-            namespace = companion.namespace or companion_info.namespace
-            info_message(
-                f"Updating companion {companion.kind} '{companion.name}' "
-                f"in namespace '{namespace}' to match '{component_info.component_name}'."
+    def _deploy_companions(self, component_info: ComponentInfo, image: str) -> None:
+        """Update the CronJobs labeled as companions of the component to run `image`."""
+        for cronjob_name in self._get_labeled_companion_cronjobs(component_info):
+            self._update_cronjob_image(
+                ComponentInfo(
+                    component_info.environment,
+                    cronjob_name,
+                    component_info.requested_tag,
+                ),
+                component_info.namespace,
+                image,
             )
 
-            match companion.kind:
-                case "deployment":
-                    self._update_deployment_image(
-                        companion_info,
-                        timeout,
-                        namespace_override=namespace,
-                        container_hint=companion.container_name,
-                    )
-                case "cronjob":
-                    self._update_cronjob_image(
-                        companion_info,
-                        namespace,
-                        container_hint=companion.container_name,
-                    )
+    def _get_labeled_companion_cronjobs(
+        self, component_info: ComponentInfo
+    ) -> list[str]:
+        """Return the names of CronJobs labeled as companions of the component."""
+        kubectl = self._require_kubectl()
+        try:
+            return kubectl.get_cronjob_names(
+                f"{COMPANION_LABEL}={component_info.component_name}",
+                namespace=component_info.namespace,
+            )
+        except subprocess.CalledProcessError as exc:
+            kubectl.fail_from_kubectl(exc)
 
     def _update_deployment_image(
         self,
         component_info: ComponentInfo,
         timeout: str,
         *,
-        namespace_override: str | None = None,
-        container_hint: str | None = None,
         check_notices: bool = False,
     ) -> DeploymentInfo:
         """Patch the deployment to point to a new image and wait for rollout."""
-        namespace = namespace_override or component_info.namespace
+        namespace = component_info.namespace
         deployment = self._get_deployment(component_info, namespace)
         container_name, current_image = extract_deployment_container_image(
-            deployment, component_info, container_hint
+            deployment, component_info
         )
         desired_image = build_target_image_for_component(current_image, component_info)
         deploy_info = DeploymentInfo(
@@ -380,15 +370,13 @@ class Deploy(Command):
         self,
         component_info: ComponentInfo,
         namespace: str,
-        *,
-        container_hint: str | None = None,
+        desired_image: str,
     ) -> str:
-        """Patch a CronJob to ensure it runs the same image tag."""
+        """Patch a CronJob to ensure it runs `desired_image`."""
         cronjob = self._get_cronjob(component_info, namespace)
         container_name, current_image = extract_cronjob_container_image(
-            cronjob, component_info, container_hint
+            cronjob, component_info
         )
-        desired_image = build_target_image_for_component(current_image, component_info)
 
         if current_image == desired_image:
             info_message(

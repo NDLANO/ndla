@@ -202,6 +202,17 @@ class Kubectl(object):
             raise RuntimeError(f"kubectl get cronjob {name} returned no output.")
         return cast(Dict[Any, Any], json.loads(proc.stdout))
 
+    def get_cronjob_names(
+        self, selector: str, namespace: Optional[str] = None
+    ) -> list[str]:
+        proc = self._run(
+            f"get cronjobs -l {selector} -o json",
+            namespace=namespace,
+            capture_output=True,
+        )
+        items = json.loads(proc.stdout or "{}").get("items", [])
+        return [str(item["metadata"]["name"]) for item in items]
+
     def set_deployment_image(
         self,
         name: str,
@@ -406,8 +417,13 @@ class Pods(Kubectl):
             ]
             pod_name = item["metadata"]["name"]
             all_containers_ready = set(container_statuses) == {True}
+            owners = item["metadata"].get("ownerReferences", [])
 
-            entry = {"name": pod_name, "ready": all_containers_ready}
+            entry = {
+                "name": pod_name,
+                "ready": all_containers_ready,
+                "job": any(owner.get("kind") == "Job" for owner in owners),
+            }
 
             if name and name == pod_name:
                 return entry
@@ -446,16 +462,16 @@ class Pods(Kubectl):
             pod_port: int,
             local_port: int | None = None,
         ):
-            selected_pod = next(
-                iter(
-                    [
-                        pod["name"]
-                        for pod in Pods(env_name).get()
-                        if pod["name"].startswith(pod_name)
-                    ]
-                ),
-                None,
-            )
+            matching_pods = [
+                pod for pod in Pods(env_name).get() if pod["name"].startswith(pod_name)
+            ]
+            # Prefer ready pods not run by a Job, as standalone job pods share the name prefix of their component.
+            # Running job pods have no readiness probe, so they are ready without serving anything.
+            selected_pod: str | None = min(
+                matching_pods,
+                key=lambda pod: (pod["job"], not pod["ready"]),
+                default={},
+            ).get("name")
             if not selected_pod:
                 raise Exception("Could not find any pods with name {}".format(pod_name))
 
