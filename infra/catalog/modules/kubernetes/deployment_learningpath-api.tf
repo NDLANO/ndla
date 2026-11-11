@@ -20,6 +20,10 @@ module "deployment_learningpath_api" {
     "learningpath-api-secrets",
     "learningpath-api-database",
   ]
+
+  standalone_cronjobs = {
+    index = local.index_cronjob
+  }
 }
 
 resource "kubernetes_service_v1" "learningpath_api" {

@@ -83,6 +83,25 @@ variable "env" {
   default = []
 }
 
+variable "standalone_cronjobs" {
+  type = map(object({
+    schedule                = string
+    active_deadline_seconds = optional(number, 43200)
+    resources = optional(object({
+      limits   = optional(map(string))
+      requests = optional(map(string))
+    }))
+    env_from_secrets = optional(list(string), [])
+    env = optional(list(object({
+      name  = string
+      value = string
+    })), [])
+  }))
+  default     = {}
+  nullable    = false
+  description = "Standalone jobs to run on a schedule with the image and configuration of the deployment, keyed by the job name passed in `STANDALONE_JOB`. A job running longer than `active_deadline_seconds` is stopped and marked as failed, so a hanging job doesn't block later runs. `resources` replaces the resources of the deployment, `env_from_secrets` and `env` are added to the configuration of the deployment."
+}
+
 variable "startup_probe" {
   type = object({
     path                  = optional(string)
