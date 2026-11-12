@@ -1,6 +1,6 @@
 locals {
   # renovate: datasource=github-releases depName=kubernetes-sigs/gateway-api
-  gateway_api_version = "v1.6.3"
+  gateway_api_version = "v1.7.0"
 }
 
 data "http" "gateway_api" {
@@ -12,6 +12,7 @@ data "kubectl_file_documents" "gateway_api" {
 }
 
 resource "kubectl_manifest" "gateway_api" {
-  for_each  = data.kubectl_file_documents.gateway_api.manifests
-  yaml_body = each.value
+  for_each          = data.kubectl_file_documents.gateway_api.manifests
+  yaml_body         = each.value
+  server_side_apply = true
 }
