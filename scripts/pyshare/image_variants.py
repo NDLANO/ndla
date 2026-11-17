@@ -23,7 +23,7 @@ from .ndla_utils import (
 COMPONENT_NAME = "image-api"
 ENABLED_ENV_KEY = "STANDALONE_VARIANT_GENERATION_ENABLED"
 MODE_ENV_KEY = "STANDALONE_VARIANT_GENERATION_MODE"
-AVAILABLE_MODES = ["MissingOnly", "ReplaceAll", "CleanupLegacyKeys"]
+AVAILABLE_MODES = ["MissingOnly", "ReplaceAll"]
 
 
 def _normalize_mode(value: str) -> str:
