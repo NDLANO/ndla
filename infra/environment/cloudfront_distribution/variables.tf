@@ -210,6 +210,7 @@ variable "access_log_record_fields" {
     "c-country",
     "cs-method",
     "cs(Host)",
+    "x-host-header",
     "cs-uri-stem",
     "cs-uri-query",
     "cs-protocol-version",

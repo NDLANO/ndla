@@ -25,3 +25,11 @@ output "certificate_arn" {
 output "waf_web_acl_arn" {
   value = one(aws_wafv2_web_acl.this[*].arn)
 }
+
+output "access_log_group_name" {
+  value = one(aws_cloudwatch_log_group.access_logs[*].name)
+}
+
+output "access_log_group_arn" {
+  value = one(aws_cloudwatch_log_group.access_logs[*].arn)
+}
