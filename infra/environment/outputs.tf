@@ -152,3 +152,11 @@ output "image_api_cloudfront_domain" {
 output "image_api_cloudfront_distribution_id" {
   value = module.image_api_cloudfront.cloudfront_distribution_id
 }
+
+output "nat_public_ips" {
+  value = module.vpc.nat_public_ips
+}
+
+output "api_cloudfront_access_log_group_name" {
+  value = try(module.api_cloudfront[0].access_log_group_name, null)
+}

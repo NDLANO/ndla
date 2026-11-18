@@ -87,6 +87,23 @@ resource "kubernetes_config_map" "grafana-dashboards" {
   }
 }
 
+resource "kubernetes_config_map" "grafana-dashboard-api-consumers" {
+  count = local.aws_count
+  metadata {
+    name      = "api-consumers.json"
+    namespace = kubernetes_namespace.monitoring-namespace.metadata.0.name
+    labels = {
+      grafana_dashboard = "1"
+    }
+  }
+  data = {
+    "api-consumers.json" = templatefile("${path.module}/monitoring-config/dashboard-templates/api-consumers.json.tftpl", {
+      log_group_name = local.environment.api_cloudfront_access_log_group_name
+      own_ips        = join(", ", formatlist("'%s'", local.environment.nat_public_ips))
+    })
+  }
+}
+
 data "onepassword_item" "grafana-slack-app-token" {
   title = "knowit-slack-token"
   vault = data.onepassword_vault.ndla-vault.uuid
