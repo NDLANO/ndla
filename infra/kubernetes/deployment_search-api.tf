@@ -28,7 +28,7 @@ module "deployment_search_api" {
   env_from_config_maps = [
     "common",
     kubernetes_config_map_v1.common_java_opts.metadata[0].name,
-    "search-api-search",
+    local.use_shared_elasticsearch ? "shared-search" : "search-api-search",
     kubernetes_config_map.search_api_config.metadata[0].name,
     "backend-valkey-config",
   ]
@@ -145,7 +145,7 @@ resource "kubernetes_cron_job_v1" "search_api_index" {
 
               env_from {
                 config_map_ref {
-                  name = "search-api-search"
+                  name = local.use_shared_elasticsearch ? "shared-search" : "search-api-search"
                 }
               }
 

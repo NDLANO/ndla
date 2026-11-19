@@ -15,7 +15,7 @@ module "deployment_draft_api" {
     "common",
     kubernetes_config_map_v1.common_java_opts.metadata[0].name,
     "draft-api-config",
-    "draft-api-search",
+    local.use_shared_elasticsearch ? "shared-search" : "draft-api-search",
   ]
 
   env_from_secrets = [

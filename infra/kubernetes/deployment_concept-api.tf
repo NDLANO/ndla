@@ -12,7 +12,7 @@ module "deployment_concept_api" {
   env_from_config_maps = [
     "common",
     kubernetes_config_map_v1.common_java_opts.metadata[0].name,
-    "concept-api-search",
+    local.use_shared_elasticsearch ? "shared-search" : "concept-api-search",
     "concept-api-config",
   ]
 

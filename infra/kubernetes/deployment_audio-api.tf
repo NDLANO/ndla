@@ -14,7 +14,7 @@ module "deployment_audio_api" {
   env_from_config_maps = [
     "common",
     kubernetes_config_map_v1.common_java_opts.metadata[0].name,
-    "audio-api-search",
+    local.use_shared_elasticsearch ? "shared-search" : "audio-api-search",
     "audio-api-config",
   ]
 
