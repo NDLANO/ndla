@@ -8,7 +8,7 @@
 
 import type { ImageMetaInformationV3DTO } from "@ndla/types-backend/image-api";
 import type { MetaData } from "./baseTypes";
-import type { ContactCardEmbedAttributes, ContactSectionEmbedAttributes } from "./generated/embedAttributes";
+import type { ContactCardEmbedAttributes, ContactSectionEmbedAttributes } from "./embedAttributes";
 
 export type ContactSectionEmbedData = ContactSectionEmbedAttributes;
 

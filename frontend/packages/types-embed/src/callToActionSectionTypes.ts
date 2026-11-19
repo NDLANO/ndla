@@ -7,7 +7,7 @@
  */
 
 import type { MetaData } from "./baseTypes";
-import type { CallToActionSectionEmbedAttributes } from "./generated/embedAttributes";
+import type { CallToActionSectionEmbedAttributes } from "./embedAttributes";
 
 export type CallToActionSectionEmbedData = CallToActionSectionEmbedAttributes;
 

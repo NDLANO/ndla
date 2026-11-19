@@ -7,7 +7,7 @@
  */
 
 import type { MetaData } from "./baseTypes";
-import type { NewsletterLinkEmbedAttributes, NewsletterLinksEmbedAttributes } from "./generated/embedAttributes";
+import type { NewsletterLinkEmbedAttributes, NewsletterLinksEmbedAttributes } from "./embedAttributes";
 
 export type NewsletterLinksEmbedData = NewsletterLinksEmbedAttributes;
 

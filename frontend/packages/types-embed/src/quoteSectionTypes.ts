@@ -7,7 +7,7 @@
  */
 
 import type { MetaData } from "./baseTypes";
-import type { QuoteSectionEmbedAttributes } from "./generated/embedAttributes";
+import type { QuoteSectionEmbedAttributes } from "./embedAttributes";
 
 export type QuoteSectionEmbedData = QuoteSectionEmbedAttributes;
 
