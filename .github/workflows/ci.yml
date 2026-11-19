@@ -228,6 +228,18 @@ jobs:
             git --no-pager diff -- "${generated[@]}"
             exit 1
           fi
+      - name: "Check generated embed types are committed"
+        if: contains(fromJson(needs.frontend-plan.outputs.projects), '@ndla/types-embed')
+        env:
+          TYPES_DIR: packages/types-embed/src/generated
+        run: |
+          pnpm --filter @ndla/types-embed generate
+          if [ -n "$(git status --porcelain "$TYPES_DIR")" ]; then
+            echo "::error::Generated embed types are out of date. Run 'pnpm --filter @ndla/types-embed generate' in frontend/ and commit $TYPES_DIR."
+            git status --short "$TYPES_DIR"
+            git --no-pager diff -- "$TYPES_DIR"
+            exit 1
+          fi
       - name: "Build graphql-api"
         if: contains(fromJson(needs.frontend-plan.outputs.projects), 'graphql-api')
         run: pnpm exec nx build graphql-api

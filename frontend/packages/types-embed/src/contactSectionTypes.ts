@@ -8,26 +8,13 @@
 
 import type { ImageMetaInformationV3DTO } from "@ndla/types-backend/image-api";
 import type { MetaData } from "./baseTypes";
+import type { ContactCardEmbedAttributes, ContactSectionEmbedAttributes } from "./generated/embedAttributes";
 
-export interface ContactSectionEmbedData {
-  resource: "contact-section";
-  title: string;
-  description?: string;
-  background?: "neutral" | "brand1";
-}
+export type ContactSectionEmbedData = ContactSectionEmbedAttributes;
 
 export type ContactSectionMetaData = MetaData<ContactSectionEmbedData, undefined>;
 
-export interface ContactCardEmbedData {
-  resource: "contact-card";
-  name: string;
-  jobTitle?: string;
-  email?: string;
-  description?: string;
-  url?: string;
-  imageId?: string;
-  alt?: string;
-}
+export type ContactCardEmbedData = ContactCardEmbedAttributes;
 
 export interface ContactCardMeta {
   image?: ImageMetaInformationV3DTO;

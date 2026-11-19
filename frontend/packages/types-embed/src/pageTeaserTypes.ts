@@ -8,17 +8,9 @@
 
 import type { ImageMetaInformationV3DTO } from "@ndla/types-backend/image-api";
 import type { MetaData } from "./baseTypes";
+import type { PageTeaserEmbedAttributes } from "./generated/embedAttributes";
 
-export interface PageTeaserEmbedData {
-  resource: "page-teaser";
-  title: string;
-  imageId?: string;
-  alt?: string;
-  imageSide?: "left" | "right";
-  background?: "neutral" | "brand1";
-  url?: string;
-  urlText?: string;
-}
+export type PageTeaserEmbedData = PageTeaserEmbedAttributes;
 
 export interface PageTeaserMeta {
   image?: ImageMetaInformationV3DTO;

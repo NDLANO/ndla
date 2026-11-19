@@ -7,14 +7,8 @@
  */
 
 import type { MetaData } from "./baseTypes";
+import type { CallToActionSectionEmbedAttributes } from "./generated/embedAttributes";
 
-export interface CallToActionSectionEmbedData {
-  resource: "call-to-action-section";
-  title: string;
-  description?: string;
-  icon?: "download" | "mail" | "rss";
-  url: string;
-  urlText?: string;
-}
+export type CallToActionSectionEmbedData = CallToActionSectionEmbedAttributes;
 
 export type CallToActionSectionMetaData = MetaData<CallToActionSectionEmbedData, undefined>;

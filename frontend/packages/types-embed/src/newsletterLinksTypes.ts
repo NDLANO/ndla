@@ -7,20 +7,12 @@
  */
 
 import type { MetaData } from "./baseTypes";
+import type { NewsletterLinkEmbedAttributes, NewsletterLinksEmbedAttributes } from "./generated/embedAttributes";
 
-export interface NewsletterLinksEmbedData {
-  resource: "newsletter-links";
-  title: string;
-}
+export type NewsletterLinksEmbedData = NewsletterLinksEmbedAttributes;
 
 export type NewsletterLinksMetaData = MetaData<NewsletterLinksEmbedData, undefined>;
 
-export interface NewsletterLinkEmbedData {
-  resource: "newsletter-link";
-  title: string;
-  url: string;
-  date?: string;
-  description?: string;
-}
+export type NewsletterLinkEmbedData = NewsletterLinkEmbedAttributes;
 
 export type NewsletterLinkMetaData = MetaData<NewsletterLinkEmbedData, undefined>;

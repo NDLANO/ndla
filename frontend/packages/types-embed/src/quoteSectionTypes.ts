@@ -7,12 +7,8 @@
  */
 
 import type { MetaData } from "./baseTypes";
+import type { QuoteSectionEmbedAttributes } from "./generated/embedAttributes";
 
-export interface QuoteSectionEmbedData {
-  resource: "quote-section";
-  quote: string;
-  language?: string;
-  caption?: string;
-}
+export type QuoteSectionEmbedData = QuoteSectionEmbedAttributes;
 
 export type QuoteSectionMetaData = MetaData<QuoteSectionEmbedData, undefined>;

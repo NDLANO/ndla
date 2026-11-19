@@ -8,24 +8,13 @@
 
 import type { ImageMetaInformationV3DTO } from "@ndla/types-backend/image-api";
 import type { MetaData } from "./baseTypes";
+import type { GoalCardEmbedAttributes, GoalsSectionEmbedAttributes } from "./generated/embedAttributes";
 
-export interface GoalsSectionEmbedData {
-  resource: "goals-section";
-  title: string;
-  description?: string;
-}
+export type GoalsSectionEmbedData = GoalsSectionEmbedAttributes;
 
 export type GoalsSectionMetaData = MetaData<GoalsSectionEmbedData, undefined>;
 
-export interface GoalCardEmbedData {
-  resource: "goal-card";
-  title: string;
-  label?: string;
-  imageId?: string;
-  alt?: string;
-  url?: string;
-  urlText?: string;
-}
+export type GoalCardEmbedData = GoalCardEmbedAttributes;
 
 export interface GoalCardMeta {
   image?: ImageMetaInformationV3DTO;
