@@ -1,5 +1,5 @@
 module "draft-api-multi-elasticsearch" {
-  count  = var.elasticsearch ? 1 : 0
+  count  = var.elasticsearch && !local.use_shared_elasticsearch ? 1 : 0
   source = "./elasticsearch-multi"
 
   env_name                = var.env_name
