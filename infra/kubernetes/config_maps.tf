@@ -197,6 +197,7 @@ resource "kubernetes_config_map" "ndla-frontend-config-map" {
       }
       staging = {
         ENABLE_DIALOG_API = "false"
+        ENABLE_QUIZ       = "true"
       }
       local = {
         AUTOLOGIN_COOKIE_ENABLED = "true"
