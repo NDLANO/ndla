@@ -122,7 +122,7 @@ resource "kubernetes_deployment" "matomo-frontend" {
       spec {
         container {
           name              = "matomo-nginx"
-          image             = "nginx:alpine@sha256:fed7e14be83cbd2661a75cdc5b872d936cf155d46c327084d30b8df19ae88d72"
+          image             = "nginx:alpine@sha256:fb4658584bd9a916ffb6f6e365f97c25cfdb2923801f551ea08356e695f14ff7"
           image_pull_policy = "IfNotPresent"
 
           port {
