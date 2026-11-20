@@ -1,4 +1,4 @@
-FROM matomo:5.14.2-fpm-alpine@sha256:43f4c619873154350c8a8cdf6dd4dcf046cdf827a8a931241e61cf6a94566c9e
+FROM matomo:5.14.3-fpm-alpine@sha256:9dd9e01efee9e6b3790142706404463f3dea32cbca3d3c62ea551ceaa7eab020
 
 # suid needed to run crontab as www-data
 RUN apk add --update busybox-suid
