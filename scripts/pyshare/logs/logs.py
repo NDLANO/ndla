@@ -420,7 +420,11 @@ Log level rankings: \n  {level_str}"""
     def parse_awslogs_line(self, line: bytes) -> Logline:
         loaded = json.loads(line.decode("utf-8"))
         pod_name = loaded.get("kubernetes", {}).get("pod_name", self.args.pod_query)
-        return Logline(pod_name=pod_name, message=loaded["log"])
+        # Fluent Bit drops `log` (Keep_Log Off) when it parsed the line as JSON into `data`
+        message = (
+            loaded["log"] if "log" in loaded else json.dumps(loaded.get("data", loaded))
+        )
+        return Logline(pod_name=pod_name, message=message)
 
     def should_render_level(self, level: str) -> bool:
         if not self.args.level:
@@ -611,14 +615,20 @@ Log level rankings: \n  {level_str}"""
             else:
                 return self.read_stdin()
 
-        p = self.run_log_command(env)
+        return self.read_process(self.run_log_command(env))
 
-        def read_stuff_process() -> bytes:
-            if not p.stdout:
-                raise Exception("Failed to start logging subprocess")
-            return p.stdout.readline()
+    def read_process(self, p: subprocess.Popen[bytes]) -> Iterator[bytes]:
+        if not p.stdout:
+            raise Exception("Failed to start logging subprocess")
 
-        return iter(read_stuff_process, b"")
+        got_output = False
+        for line in iter(p.stdout.readline, b""):
+            got_output = True
+            yield line
+
+        if not got_output and self.args.aws and p.stderr:
+            sys.stderr.buffer.write(p.stderr.read())
+            sys.stderr.buffer.flush()
 
     def start(self) -> None:
         log_iterator = self.read_logs(self.args.environment)
