@@ -229,7 +229,9 @@ jobs:
             exit 1
           fi
       - name: "Check generated embed tag rules are committed"
-        if: contains(fromJson(needs.frontend-plan.outputs.projects), '@ndla/types-embed')
+        if: >-
+          contains(fromJson(needs.frontend-plan.outputs.projects), '@ndla/types-embed') ||
+          contains(fromJson(needs.frontend-plan.outputs.projects), '@ndla/editor')
         env:
           RULES_FILE: packages/types-embed/rules/embed-tag-rules.json
         run: |
