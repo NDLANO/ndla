@@ -1,6 +1,6 @@
 [tools]
 1password-cli = "2.42.0"
-aws-cli = "2.39.4"
+aws-cli = "2.41.2"
 helm = "3.22.1"
 kubectl = "1.36.5"
 opentofu = "1.12.5"
