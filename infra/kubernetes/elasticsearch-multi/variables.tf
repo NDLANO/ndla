@@ -7,11 +7,6 @@ variable "single_node" {
   default     = false
 }
 
-variable "data_node_count" {
-  description = "Number of data nodes in the cluster"
-  default     = 2
-}
-
 variable "elasticsearch_namespace" {
   description = "Kubernetes namespace to install elasticsearch deployments in."
 }

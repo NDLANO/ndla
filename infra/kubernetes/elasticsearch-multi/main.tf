@@ -11,9 +11,10 @@ locals {
   service_name = kubernetes_service_v1.client_node_service.metadata.0.name
   endpoint     = "${local.service_name}.${var.elasticsearch_namespace}.svc.cluster.local:9200"
   storage      = var.storage_size
+
+  data_count   = var.env_name == "prod" ? 5 : 2 # Scale up to 10 in prod during exam periods
   master_count = 3
   client_count = 2
-  data_count   = var.data_node_count
 
   init_container_spec = {
     initContainers = [

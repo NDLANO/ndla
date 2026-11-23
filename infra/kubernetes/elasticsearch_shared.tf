@@ -9,8 +9,6 @@ module "shared-elasticsearch" {
   component_name          = "shared"
   elasticsearch_namespace = kubernetes_namespace.elasticsearch-ns.metadata.0.name
   storage_size            = "20Gi"
-  # Scale up to 10 during exam periods
-  data_node_count = 5
 
   eck_status = var.crd_applied
 
