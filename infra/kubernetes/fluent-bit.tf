@@ -3,7 +3,7 @@ resource "helm_release" "fluentbit-cloudwatch" {
   chart      = "aws-for-fluent-bit"
   name       = "fluent-bit-cloudwatch"
   repository = "https://aws.github.io/eks-charts/"
-  version    = "0.2.0"
+  version    = "0.2.1"
 
   values = [
     file("${path.module}/fluent-bit-values.yaml")
