@@ -85,22 +85,35 @@ locals {
     volumes = local.dictionary_volumes
   }
 
-  default_pod_template = {
-    podTemplate = {
-      spec = merge(
-        local.init_container_spec,
-        local.dictionary_container_spec
-      )
-    }
-  }
+  default_pod_spec = merge(
+    local.init_container_spec,
+    local.dictionary_container_spec
+  )
 
+  data_pod_spec = merge(
+    local.init_container_spec,
+    local.data_container_spec
+  )
 
-  data_pod_template = {
-    podTemplate = {
-      spec = merge(
-        local.init_container_spec,
-        local.data_container_spec
-      )
+  # Replaces ECK's default anti-affinity, which spreads every pod in the cluster onto its own node. Karpenter treats
+  # that preference as required when it can launch a new node, so it would keep one node per Elasticsearch pod.
+  nodeset_affinity = {
+    for nodeset in ["master", "client", "data"] : nodeset => {
+      podAntiAffinity = {
+        preferredDuringSchedulingIgnoredDuringExecution = [
+          {
+            weight = 100
+            podAffinityTerm = {
+              labelSelector = {
+                matchLabels = {
+                  "elasticsearch.k8s.elastic.co/statefulset-name" = "${local.cluster_name}-es-${nodeset}"
+                }
+              }
+              topologyKey = "kubernetes.io/hostname"
+            }
+          }
+        ]
+      }
     }
   }
 
@@ -131,7 +144,10 @@ locals {
         "node.roles"       = ["master"]
         "xpack.ml.enabled" = false
       }
-    }, local.default_pod_template, local.storage_object),
+      podTemplate = {
+        spec = merge(local.default_pod_spec, { affinity = local.nodeset_affinity["master"] })
+      }
+    }, local.storage_object),
     merge({
       name  = "client"
       count = local.client_count
@@ -146,7 +162,10 @@ locals {
           }
         }
       }
-    }, local.default_pod_template, local.storage_object),
+      podTemplate = {
+        spec = merge(local.default_pod_spec, { affinity = local.nodeset_affinity["client"] })
+      }
+    }, local.storage_object),
     merge({
       name  = "data"
       count = local.data_count
@@ -154,7 +173,10 @@ locals {
         "node.roles"       = ["data", "ingest"]
         "xpack.ml.enabled" = false
       }
-    }, local.data_pod_template, local.storage_object)
+      podTemplate = {
+        spec = merge(local.data_pod_spec, { affinity = local.nodeset_affinity["data"] })
+      }
+    }, local.storage_object)
   ]
 
   single_node_set = [
@@ -172,7 +194,10 @@ locals {
           }
         }
       }
-    }, local.data_pod_template)
+      podTemplate = {
+        spec = local.data_pod_spec
+      }
+    })
   ]
 }
 
