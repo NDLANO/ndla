@@ -186,24 +186,21 @@ resource "kubernetes_config_map" "ndla-frontend-config-map" {
       DISPLAY_STATIC_OTHER_RESOURCES = "true"
       ENABLE_DIALOG_API              = "false"
       ENABLE_SENTRY                  = "true"
-      ENABLE_QUIZ                    = "false"
+      ENABLE_QUIZ                    = "true"
       GITHUB_ICON_ENABLED            = "true"
     },
     lookup({
       test = {
         AUTOLOGIN_COOKIE_ENABLED = "true"
         ENABLE_DIALOG_API        = "false"
-        ENABLE_QUIZ              = "true"
       }
       staging = {
         ENABLE_DIALOG_API = "false"
-        ENABLE_QUIZ       = "true"
       }
       local = {
         AUTOLOGIN_COOKIE_ENABLED = "true"
         NDLA_API_URL             = "https://api.local.ndla.no"
         ENABLE_SENTRY            = "false"
-        ENABLE_QUIZ              = "true"
       }
     }, var.env_name, {}),
   )
