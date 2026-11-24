@@ -2,9 +2,7 @@ locals {
   edlib_hub_image = "ghcr.io/cerpus/edlib-hub"
   edlib_hub_tag   = var.edlib_version != null ? var.edlib_version : trimspace(file("${path.module}/edlib-version.txt"))
 
-  # php-/web- tags select the FPM and nginx images from the same repo.
-  edlib_hub_app_image = "${local.edlib_hub_image}:php-${local.edlib_hub_tag}"
-  edlib_hub_nginx_img = "${local.edlib_hub_image}:web-${local.edlib_hub_tag}"
+  edlib_hub_images = { for k, v in data.docker_registry_image.edlib_hub : k => "${v.name}@${v.sha256_digest}" }
 
   edlib_hub_db_env = [
     { name = "DB_HOST", secret = "edlib-hub-database", key = "META_SERVER" },
@@ -18,6 +16,13 @@ locals {
   hub_env_from_config_maps = [
     "edlib-hub-config", "common"
   ]
+}
+
+data "docker_registry_image" "edlib_hub" {
+  # php-/web- tags select the FPM and nginx images from the same repo.
+  for_each = var.enable_edlib ? toset(["php", "web"]) : toset([])
+
+  name = "${local.edlib_hub_image}:${each.key}-${local.edlib_hub_tag}"
 }
 
 # Referenced by name by the pod-identity association (grants S3 access).
@@ -69,7 +74,7 @@ resource "kubernetes_job_v1" "edlib_hub_migrate" {
 
         container {
           name              = "migrate"
-          image             = local.edlib_hub_app_image
+          image             = local.edlib_hub_images.php
           image_pull_policy = "IfNotPresent"
           command           = ["startup.sh"]
 
@@ -163,7 +168,7 @@ resource "kubernetes_deployment_v1" "edlib_hub" {
 
         container {
           name              = "php-fpm"
-          image             = local.edlib_hub_app_image
+          image             = local.edlib_hub_images.php
           image_pull_policy = "IfNotPresent"
 
           port {
@@ -240,7 +245,7 @@ resource "kubernetes_deployment_v1" "edlib_hub" {
 
         container {
           name              = "nginx"
-          image             = local.edlib_hub_nginx_img
+          image             = local.edlib_hub_images.web
           image_pull_policy = "IfNotPresent"
 
           port {
@@ -350,7 +355,7 @@ resource "kubernetes_deployment_v1" "edlib_hub_worker" {
 
         container {
           name              = "worker"
-          image             = local.edlib_hub_app_image
+          image             = local.edlib_hub_images.php
           image_pull_policy = "IfNotPresent"
           command           = ["php", "artisan", "queue:work", "--tries=3", "--timeout=120"]
 
@@ -447,7 +452,7 @@ resource "kubernetes_deployment_v1" "edlib_hub_scheduler" {
 
         container {
           name              = "scheduler"
-          image             = local.edlib_hub_app_image
+          image             = local.edlib_hub_images.php
           image_pull_policy = "IfNotPresent"
           command           = ["php", "artisan", "schedule:work"]
 

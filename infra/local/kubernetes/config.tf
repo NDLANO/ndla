@@ -10,6 +10,10 @@ terraform {
       source  = "hashicorp/aws"
       version = "6.59.0"
     }
+    docker = {
+      source  = "kreuzwerker/docker"
+      version = "4.7.0"
+    }
     helm = {
       source  = "hashicorp/helm"
       version = "3.0.2"

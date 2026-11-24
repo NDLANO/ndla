@@ -2,15 +2,20 @@ locals {
   edlib_ca_image = "ghcr.io/cerpus/edlib-contentauthor"
   edlib_ca_tag   = var.edlib_version != null ? var.edlib_version : trimspace(file("${path.module}/edlib-version.txt"))
 
-  # php-/web- tags select the FPM and nginx images from the same repo.
-  edlib_ca_app_image = "${local.edlib_ca_image}:php-${local.edlib_ca_tag}"
-  edlib_ca_nginx_img = "${local.edlib_ca_image}:web-${local.edlib_ca_tag}"
+  edlib_ca_images = { for k, v in data.docker_registry_image.edlib_ca : k => "${v.name}@${v.sha256_digest}" }
 
   edlib_ca_h5p_storage_claim = try(local.environment.edlib-data.contentauthor.storage, null)
 
   env_from_config_maps = [
     "edlib-contentauthor-config", "common"
   ]
+}
+
+data "docker_registry_image" "edlib_ca" {
+  # php-/web- tags select the FPM and nginx images from the same repo.
+  for_each = var.enable_edlib ? toset(["php", "web"]) : toset([])
+
+  name = "${local.edlib_ca_image}:${each.key}-${local.edlib_ca_tag}"
 }
 
 # Referenced by name by the pod-identity association (grants S3 access).
@@ -62,7 +67,7 @@ resource "kubernetes_job_v1" "edlib_contentauthor_migrate" {
 
         container {
           name              = "migrate"
-          image             = local.edlib_ca_app_image
+          image             = local.edlib_ca_images.php
           image_pull_policy = "IfNotPresent"
           command           = ["startup.sh"]
 
@@ -149,7 +154,7 @@ resource "kubernetes_deployment_v1" "edlib_contentauthor" {
 
         container {
           name              = "php-fpm"
-          image             = local.edlib_ca_app_image
+          image             = local.edlib_ca_images.php
           image_pull_policy = "IfNotPresent"
 
           port {
@@ -228,7 +233,7 @@ resource "kubernetes_deployment_v1" "edlib_contentauthor" {
 
         container {
           name              = "nginx"
-          image             = local.edlib_ca_nginx_img
+          image             = local.edlib_ca_images.web
           image_pull_policy = "IfNotPresent"
 
           port {
@@ -378,7 +383,7 @@ resource "kubernetes_deployment_v1" "edlib_contentauthor_worker" {
 
         container {
           name              = "worker"
-          image             = local.edlib_ca_app_image
+          image             = local.edlib_ca_images.php
           image_pull_policy = "IfNotPresent"
           command           = ["php", "artisan", "queue:work", "--tries=3", "--timeout=120"]
 
@@ -469,7 +474,7 @@ resource "kubernetes_deployment_v1" "edlib_contentauthor_scheduler" {
 
         container {
           name              = "scheduler"
-          image             = local.edlib_ca_app_image
+          image             = local.edlib_ca_images.php
           image_pull_policy = "IfNotPresent"
           command           = ["php", "artisan", "schedule:work"]
 

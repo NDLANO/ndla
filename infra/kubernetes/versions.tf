@@ -25,5 +25,9 @@ terraform {
     onepassword = {
       source = "1Password/onepassword"
     }
+
+    docker = {
+      source = "kreuzwerker/docker"
+    }
   }
 }
