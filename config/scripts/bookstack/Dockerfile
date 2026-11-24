@@ -1,4 +1,4 @@
-FROM linuxserver/bookstack:26.09.3@sha256:42d8c8a5b74e2fd8613547ce14a1c011293765ceb3cd50ef4e751597b457798b
+FROM linuxserver/bookstack:26.09.3@sha256:2ab643f9bce3e29b3347b595e369977eea3a40cef72d887fce635faf1cea3abc
 
 COPY sitemap-script/php-generate-sitemap.php /
 
