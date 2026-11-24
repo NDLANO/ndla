@@ -57,7 +57,7 @@ module "edlib-hub-s3" {
 module "edlib_hub_pod_identity" {
   count   = var.enable_edlib ? 1 : 0
   source  = "terraform-aws-modules/eks-pod-identity/aws"
-  version = "2.7.0"
+  version = local.module_versions.eks_pod_identity
 
   name                 = "edlib-hub"
   attach_custom_policy = true

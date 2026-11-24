@@ -23,7 +23,7 @@ locals {
 
 module "db" {
   source  = "terraform-aws-modules/rds/aws"
-  version = "6.12.0"
+  version = "6.13.1"
 
   db_name    = "data_${var.env_name}_${replace(var.name, "-", "_")}_ndla"
   identifier = local.identifier

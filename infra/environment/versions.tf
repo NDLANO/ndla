@@ -20,12 +20,12 @@ terraform {
 locals {
   module_versions = {
     # renovate: datasource=terraform-module depName=terraform-aws-modules/eks/aws
-    eks = "21.25.0"
+    eks = "21.30.2"
     # renovate: datasource=terraform-module depName=terraform-aws-modules/eks-pod-identity/aws
-    eks_pod_identity = "2.8.1"
+    eks_pod_identity = "2.11.0"
     # renovate: datasource=terraform-module depName=terraform-aws-modules/lambda/aws
-    lambda = "8.1.0"
+    lambda = "8.13.2"
     # renovate: datasource=terraform-module depName=terraform-aws-modules/vpc/aws
-    vpc = "6.0.1"
+    vpc = "6.8.0"
   }
 }

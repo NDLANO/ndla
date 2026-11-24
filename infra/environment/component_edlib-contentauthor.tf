@@ -104,7 +104,7 @@ resource "aws_route53_record" "edlib_contentauthor_cdn" {
 module "edlib_contentauthor_pod_identity" {
   count   = var.enable_edlib ? 1 : 0
   source  = "terraform-aws-modules/eks-pod-identity/aws"
-  version = "2.7.0"
+  version = local.module_versions.eks_pod_identity
 
   name                 = "edlib-contentauthor"
   attach_custom_policy = true
