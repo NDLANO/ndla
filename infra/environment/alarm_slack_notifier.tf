@@ -14,9 +14,9 @@ module "cloudwatch_alert_lambda_function" {
   attach_create_log_group_permission = false
 
   source_path = [{
-    path             = "${path.module}/lambdas/cloudwatch_alarm/"
-    pip_requirements = true
-    patterns         = ["!(.*/)?\\..*"]
+    path       = "${path.module}/lambdas/cloudwatch_alarm/"
+    uv_install = true
+    patterns   = ["!(.*/)?\\..*"]
   }]
   trigger_on_package_timestamp = false
 
