@@ -43,7 +43,11 @@ module "matomo_ai_chatbot_lambda" {
   destination_on_failure                    = aws_sqs_queue.matomo_ai_chatbot_failed[0].arn
   attach_async_event_policy                 = true
 
-  source_path = "${path.root}/../../../config/scripts/matomo_ai_chatbot_tracking/"
+  source_path = [{
+    path     = "${path.module}/lambdas/matomo_ai_chatbot_tracking/"
+    patterns = ["!(.*/)?\\..*"]
+  }]
+  trigger_on_package_timestamp = false
 
   tags = {
     Name = local.matomo_ai_chatbot_lambda_name

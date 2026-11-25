@@ -1,40 +1,30 @@
 module "legacy_records" {
   source      = "./legacy_dns_records"
-  env_name    = local.env_name
-  tld_zone_id = module.prod.route53_zone_id
-}
-
-data "terraform_remote_state" "auth0" {
-  backend = "s3"
-
-  config = {
-    bucket = "terraform-state-files.ndla"
-    key    = "kubernetes/${local.env_name}-auth0.tfstate"
-    region = "eu-central-1"
-  }
+  env_name    = var.env_name
+  tld_zone_id = module.environment.route53_zone_id
 }
 
 locals {
-  frontend_route53_alias = module.prod.frontend_cloudfront != null ? {
-    name                   = module.prod.frontend_cloudfront.domain_name
-    zone_id                = module.prod.frontend_cloudfront.hosted_zone_id
+  frontend_route53_alias = module.environment.frontend_cloudfront != null ? {
+    name                   = module.environment.frontend_cloudfront.domain_name
+    zone_id                = module.environment.frontend_cloudfront.hosted_zone_id
     evaluate_target_health = false
     } : {
-    name                   = local.ingress_domain_name
-    zone_id                = module.prod.route53_zone_id
+    name                   = var.ingress_domain_name
+    zone_id                = module.environment.route53_zone_id
     evaluate_target_health = true
   }
 }
 
 // Temp 410 to blogg
 resource "aws_route53_record" "blogg-ndla-no-A" {
-  zone_id = module.prod.route53_zone_id
+  zone_id = module.environment.route53_zone_id
   name    = "blogg.ndla.no"
   type    = "A"
 
   alias {
-    name                   = local.ingress_domain_name
-    zone_id                = module.prod.elb_route53_zone_ids[local.aws_region]
+    name                   = var.ingress_domain_name
+    zone_id                = module.environment.elb_route53_zone_ids[var.aws_region]
     evaluate_target_health = true
   }
 }
@@ -76,14 +66,14 @@ module "cloudfront-distribution-intranett" {
 
   domain_name        = "i.ndla.no"
   origin_domain_name = aws_s3_bucket_website_configuration.intranett-ndla-no.website_endpoint
-  zone_id            = module.prod.route53_zone_id
-  env_name           = local.env_name
+  zone_id            = module.environment.route53_zone_id
+  env_name           = var.env_name
   origin_type        = "s3_website"
   allowed_methods    = ["GET", "HEAD", "OPTIONS"]
 }
 
 resource "aws_route53_record" "i-ndla-no-A" {
-  zone_id = module.prod.route53_zone_id
+  zone_id = module.environment.route53_zone_id
   name    = "i.ndla.no."
   type    = "A"
   alias {
@@ -129,14 +119,14 @@ module "cloudfront-distribution-om" {
 
   domain_name        = "om.ndla.no"
   origin_domain_name = aws_s3_bucket_website_configuration.om-ndla-no.website_endpoint
-  zone_id            = module.prod.route53_zone_id
-  env_name           = local.env_name
+  zone_id            = module.environment.route53_zone_id
+  env_name           = var.env_name
   origin_type        = "s3_website"
   allowed_methods    = ["GET", "HEAD", "OPTIONS"]
 }
 
 resource "aws_route53_record" "om-ndla-no-A" {
-  zone_id = module.prod.route53_zone_id
+  zone_id = module.environment.route53_zone_id
   name    = "om.ndla.no."
   type    = "A"
   alias {
@@ -182,14 +172,14 @@ module "cloudfront-distribution-brukskvalitet" {
 
   domain_name        = "brukskvalitet.ndla.no"
   origin_domain_name = aws_s3_bucket_website_configuration.brukskvalitet-ndla-no.website_endpoint
-  zone_id            = module.prod.route53_zone_id
-  env_name           = local.env_name
+  zone_id            = module.environment.route53_zone_id
+  env_name           = var.env_name
   origin_type        = "s3_website"
   allowed_methods    = ["GET", "HEAD", "OPTIONS"]
 }
 
 resource "aws_route53_record" "brukskvalitet-ndla-no-A" {
-  zone_id = module.prod.route53_zone_id
+  zone_id = module.environment.route53_zone_id
   name    = "brukskvalitet.ndla.no."
   type    = "A"
   alias {
@@ -235,14 +225,14 @@ module "cloudfront-distribution-brukskvalitetsplattform" {
 
   domain_name        = "brukskvalitetsplattform.ndla.no"
   origin_domain_name = aws_s3_bucket_website_configuration.brukskvalitetsplattform-ndla-no.website_endpoint
-  zone_id            = module.prod.route53_zone_id
-  env_name           = local.env_name
+  zone_id            = module.environment.route53_zone_id
+  env_name           = var.env_name
   origin_type        = "s3_website"
   allowed_methods    = ["GET", "HEAD", "OPTIONS"]
 }
 
 resource "aws_route53_record" "brukskvalitetsplattform-ndla-no-A" {
-  zone_id = module.prod.route53_zone_id
+  zone_id = module.environment.route53_zone_id
   name    = "brukskvalitetsplattform.ndla.no."
   type    = "A"
   alias {
@@ -283,14 +273,14 @@ module "cloudfront-distribution-ai" {
 
   domain_name        = "ai.ndla.no"
   origin_domain_name = aws_s3_bucket_website_configuration.ai-ndla-no.website_endpoint
-  zone_id            = module.prod.route53_zone_id
-  env_name           = local.env_name
+  zone_id            = module.environment.route53_zone_id
+  env_name           = var.env_name
   origin_type        = "s3_website"
   allowed_methods    = ["GET", "HEAD", "OPTIONS"]
 }
 
 resource "aws_route53_record" "ai-ndla-no-A" {
-  zone_id = module.prod.route53_zone_id
+  zone_id = module.environment.route53_zone_id
   name    = "ai.ndla.no."
   type    = "A"
   alias {

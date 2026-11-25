@@ -15,10 +15,10 @@ def config(env: str) -> None:
         tf_path = tofu_utils.tofu_env_dir(env, "auth0")
         tofu_utils.initialize_tofu(tf_path)
         with cd(tf_path, verbose=True):
-            return_code = call(["tofu", "apply"])
+            return_code = call(["terragrunt", "run", "--", "apply"])
             if return_code != 0:
                 fail_with_message(
-                    "tofu apply failed with non-zero exit code for auth0 configuration."
+                    "terragrunt apply failed with non-zero exit code for auth0 configuration."
                 )
 
         milestone_message("Time: {}".format(datetime.datetime.now().time().isoformat()))
@@ -33,10 +33,10 @@ def init(env: str) -> None:
         tf_path = tofu_utils.tofu_env_dir(env, "auth0")
         tofu_utils.initialize_tofu(tf_path)
         with cd(tf_path, verbose=True):
-            return_code = call(["tofu", "init", "-upgrade"])
+            return_code = call(["terragrunt", "run", "--", "init"])
             if return_code != 0:
                 fail_with_message(
-                    "tofu init failed with non-zero exit code for auth0 configuration."
+                    "terragrunt init failed with non-zero exit code for auth0 configuration."
                 )
 
         milestone_message("Time: {}".format(datetime.datetime.now().time().isoformat()))

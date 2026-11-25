@@ -28,7 +28,16 @@ class TofuOutput(object):
         with AWSClient(self.env):
             for path in tofu_utils.tofu_env_dirs(self.env):
                 with cd(path):
-                    out = subprocess.check_output("tofu output -json", shell=True)
+                    out = subprocess.check_output(
+                        [
+                            "terragrunt",
+                            "run",
+                            "--tf-forward-stdout",
+                            "--",
+                            "output",
+                            "-json",
+                        ]
+                    )
                     outputs = json.loads(out)["all"]["value"]
                     output_dict.update(outputs)
 

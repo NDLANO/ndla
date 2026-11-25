@@ -83,6 +83,8 @@ def env_folders(include_local: bool = False) -> list[str]:
             "environment",
             "kubernetes",
             "auth0",
+            "roots",
+            "units",
         ]:
             envs.append(name)
     if include_local:
@@ -270,7 +272,7 @@ def environment_is_correctly_set_up() -> bool:
     if is_missing_deploy_var:
         error_message("Missing NDLA_DEPLOY environment variable")
 
-    required_programs = ["kubectl", "tofu"]
+    required_programs = ["kubectl", "tofu", "terragrunt"]
     missing_programs = [
         program for program in required_programs if which(program) is None
     ]

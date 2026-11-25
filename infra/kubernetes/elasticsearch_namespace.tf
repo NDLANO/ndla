@@ -12,6 +12,7 @@ resource "kubernetes_config_map_v1" "elasticsearch_hyph" {
   binary_data = {
     for f in fileset("${path.module}/elasticsearch-multi/files/hyph", "*") :
     f => filebase64("${path.module}/elasticsearch-multi/files/hyph/${f}")
+    if !startswith(f, ".")
   }
 }
 

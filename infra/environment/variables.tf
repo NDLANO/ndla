@@ -53,3 +53,8 @@ variable "enable_edlib_urls" {
   type        = bool
   default     = false
 }
+
+variable "auth0_custom_domain_record" {
+  type        = string
+  description = "CNAME target for the Auth0 custom login domain"
+}

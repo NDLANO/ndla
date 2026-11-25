@@ -13,7 +13,12 @@ module "cloudwatch_alert_lambda_function" {
   cloudwatch_logs_retention_in_days  = 365
   attach_create_log_group_permission = false
 
-  source_path = "${path.root}/../../../config/scripts/cloudwatch_alarm/"
+  source_path = [{
+    path             = "${path.module}/lambdas/cloudwatch_alarm/"
+    pip_requirements = true
+    patterns         = ["!(.*/)?\\..*"]
+  }]
+  trigger_on_package_timestamp = false
 
   tags = {
     Name = local.lambda_name

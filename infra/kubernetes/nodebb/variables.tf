@@ -6,3 +6,7 @@ variable "env_name" {
 variable "onepassword_vault_uuid" {
   type = string
 }
+
+variable "environment" {
+  type = any
+}

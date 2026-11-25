@@ -72,12 +72,12 @@ def call_tofu_for_all_states(command: str, env_name: str, tfenvs: list[str]) -> 
     for path in tofu_utils.tofu_env_dirs(env_name):
         with cd(path, verbose=True):
             if command == "init":
-                call(shlex.split("tofu init -reconfigure"))
+                call(shlex.split("terragrunt run -- init -reconfigure"))
 
-            call(shlex.split("tofu get"))
+            call(shlex.split("terragrunt run -- get"))
 
             variable_command = "".join([f" -var {var}" for var in tfenvs or []])
-            built_command = f"tofu {command}{variable_command}"
+            built_command = f"terragrunt run -- {command}{variable_command}"
 
             return_code = call(shlex.split(built_command))
             if return_code != 0:

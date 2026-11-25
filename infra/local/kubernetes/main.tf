@@ -144,5 +144,5 @@ module "kubernetes" {
     edlib-contentauthor-worker = { min = 1, max = 1 }
   }
 
-  fallback-environment = local.environment
+  environment = local.environment
 }

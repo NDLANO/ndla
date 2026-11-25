@@ -1,13 +1,3 @@
-data "terraform_remote_state" "auth0" {
-  backend = "s3"
-
-  config = {
-    bucket = "terraform-state-files.ndla"
-    key    = "kubernetes/${var.env_name}-auth0.tfstate"
-    region = "eu-central-1"
-  }
-}
-
 resource "aws_route53_delegation_set" "main" {
   count = var.env_name != "prod" ? 1 : 0
 }
@@ -97,7 +87,7 @@ resource "aws_route53_record" "auth0_login_domain" {
   name    = "login"
   type    = "CNAME"
   ttl     = "300"
-  records = [data.terraform_remote_state.auth0.outputs.auth0_custom_domain_record]
+  records = [var.auth0_custom_domain_record]
 }
 
 module "cert_manager_pod_identity" {

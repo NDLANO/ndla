@@ -1,6 +1,6 @@
 locals {
   nodebb_namespace    = "default"
-  environment         = data.terraform_remote_state.environment_nodebb.outputs.all
+  environment         = var.environment
   efs_id              = local.environment.nodebb-data.nodebb_efs_id
   redis_host          = local.environment.nodebb-data.nodebb_redis_host
   nodebb_docker_tag   = trimspace(file("${path.module}/docker-tag.txt"))
@@ -30,16 +30,6 @@ locals {
   }
 
   main_config_json = merge(local.config_json, { jobsDisabled = false })
-}
-
-data "terraform_remote_state" "environment_nodebb" {
-  backend = "s3"
-
-  config = {
-    bucket = "terraform-state-files.ndla"
-    key    = "kubernetes/${var.env_name}-environment.tfstate"
-    region = "eu-central-1"
-  }
 }
 
 resource "kubernetes_secret_v1" "nodebb-config-json" {
