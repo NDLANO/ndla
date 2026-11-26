@@ -10,7 +10,7 @@ on:
 
 jobs:
   release:
-    uses: ndlano/reusable-workflows/.github/workflows/release.yaml@main
+    uses: NDLANO/ndla/.github/workflows/release.yml@main
     secrets: inherit
     with:
       component: nodebb
