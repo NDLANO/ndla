@@ -13,7 +13,7 @@ module "deployment_article_api" {
     "common",
     kubernetes_config_map_v1.common_java_opts.metadata[0].name,
     "article-api-config",
-    local.use_shared_elasticsearch ? "shared-search" : "article-api-search",
+    "shared-search",
     "backend-valkey-config",
   ]
 

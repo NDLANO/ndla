@@ -1,9 +1,5 @@
-locals {
-  use_shared_elasticsearch = var.env_name == "test"
-}
-
 module "shared-elasticsearch" {
-  count                   = var.elasticsearch && local.use_shared_elasticsearch ? 1 : 0
+  count                   = var.elasticsearch ? 1 : 0
   source                  = "./elasticsearch-multi"
   env_name                = var.env_name
   component_name          = "shared"

@@ -15,7 +15,7 @@ module "deployment_image_api" {
     "common",
     kubernetes_config_map_v1.common_java_opts.metadata[0].name,
     "image-api-config",
-    local.use_shared_elasticsearch ? "shared-search" : "image-api-search",
+    "shared-search",
     "backend-valkey-config",
   ]
 

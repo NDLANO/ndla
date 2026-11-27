@@ -12,7 +12,7 @@ module "deployment_learningpath_api" {
   env_from_config_maps = [
     "common",
     kubernetes_config_map_v1.common_java_opts.metadata[0].name,
-    local.use_shared_elasticsearch ? "shared-search" : "learningpath-api-search",
+    "shared-search",
     "backend-valkey-config",
   ]
 
