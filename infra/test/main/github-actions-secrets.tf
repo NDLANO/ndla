@@ -161,18 +161,6 @@ resource "github_actions_organization_secret_repositories" "sentry_token" {
   selected_repository_ids = local.frontend_repository_ids
 }
 
-resource "github_actions_organization_secret" "ci_gh_now_token" {
-  secret_name = "CI_NOW_GH_TOKEN"
-  value       = data.onepassword_item.ci_github_token.credential
-  visibility  = "all"
-}
-
-resource "github_dependabot_organization_secret" "ci_gh_now_token" {
-  secret_name = "CI_NOW_GH_TOKEN"
-  value       = data.onepassword_item.ci_github_token.credential
-  visibility  = "all"
-}
-
 data "onepassword_item" "open_public_test_auth0_client" {
   vault = local.onepassword_vault_id
   title = "OPEN_PUBLIC_TEST_CLIENT"
