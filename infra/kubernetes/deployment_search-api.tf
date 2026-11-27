@@ -9,8 +9,9 @@ resource "kubernetes_config_map" "search_api_config" {
   }
 
   data = {
-    SEARCH_INDEX_SHARDS   = "1"
-    SEARCH_INDEX_REPLICAS = "4"
+    SEARCH_INDEX_SHARDS               = "1"
+    SEARCH_INDEX_REPLICAS             = var.env_name == "prod" ? "4" : "1"
+    SEARCH_INDEX_AUTO_EXPAND_REPLICAS = "1-all"
   }
 }
 
