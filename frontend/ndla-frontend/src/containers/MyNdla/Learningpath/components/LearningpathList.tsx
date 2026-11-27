@@ -7,11 +7,11 @@
  */
 
 import { useSuspenseQuery } from "@apollo/client/react";
-import { Text } from "@ndla/primitives";
 import { styled } from "@ndla/styled-system/jsx";
-import parse from "html-react-parser";
 import { Suspense } from "react";
 import { useTranslation } from "react-i18next";
+import { EmptyState } from "../../../../components/MyNdla/EmptyState";
+import { SkeletonListIllustration } from "../../../../components/MyNdla/SkeletonListIllustration";
 import { PageRainbowSpinner } from "../../../../components/PageSpinner";
 import type { GQLMyNdlaLearningpathFragment } from "../../../../graphqlTypes";
 import { SettingsMenu } from "../../components/SettingsMenu";
@@ -41,17 +41,21 @@ const LearningpathListContent = () => {
   // TODO: Better error handling https://github.com/NDLANO/Issues/issues/4242
   const { data } = useSuspenseQuery(myLearningpathQuery);
 
+  if (!data?.myLearningpaths?.length) {
+    return (
+      <EmptyState
+        illustration={<SkeletonListIllustration variant="learningpath" />}
+        title={t("myNdla.emptyState.learningpaths.title")}
+        description={t("myNdla.emptyState.learningpaths.description")}
+      />
+    );
+  }
+
   return (
     <StyledOl>
-      {data?.myLearningpaths && data.myLearningpaths.length > 0 ? (
-        data.myLearningpaths.map((learningpath) => (
-          <LearningpathItemWithMenu learningpath={learningpath} key={learningpath.id} />
-        ))
-      ) : (
-        <Text textStyle="label.medium" fontWeight="light">
-          {parse(t("myNdla.learningpath.noPath"))}
-        </Text>
-      )}
+      {data.myLearningpaths.map((learningpath) => (
+        <LearningpathItemWithMenu learningpath={learningpath} key={learningpath.id} />
+      ))}
     </StyledOl>
   );
 };

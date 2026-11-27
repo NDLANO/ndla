@@ -58,7 +58,8 @@ export const sortAndFilterResources = (
   resources: GQLMyNdlaResourceFragment[],
 ) => {
   let _resources = resources;
-  const tagFilters = params.get("tags")?.split(",").filter(Boolean) ?? [];
+  const availableTags = new Set(resources.flatMap((r) => r.tags));
+  const tagFilters = (params.get("tags")?.split(",") ?? []).filter((tag) => availableTags.has(tag));
   if (tagFilters.length > 0) {
     _resources = _resources.filter((r) => tagFilters.some((tag) => r.tags.includes(tag)));
   }

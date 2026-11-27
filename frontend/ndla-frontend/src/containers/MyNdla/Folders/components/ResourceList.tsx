@@ -8,13 +8,15 @@
 
 import { useSuspenseQuery } from "@apollo/client/react";
 import { CloseLine } from "@ndla/icons";
-import { Button, CheckboxGroup, DialogContent, DialogRoot, DialogTrigger, Text } from "@ndla/primitives";
+import { Button, CheckboxGroup, DialogContent, DialogRoot, DialogTrigger } from "@ndla/primitives";
 import { styled } from "@ndla/styled-system/jsx";
 import { keyBy } from "@ndla/util";
 import { Suspense, useCallback, useContext, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AuthContext } from "../../../../components/AuthenticationContext";
 import { BlockWrapper } from "../../../../components/MyNdla/BlockWrapper";
+import { EmptyState } from "../../../../components/MyNdla/EmptyState";
+import { HeartArticleIllustration } from "../../../../components/MyNdla/HeartIllustrations";
 import type {
   GQLFolderFragment,
   GQLMyNdlaResourceFragment,
@@ -150,8 +152,14 @@ const ResourceListView = ({ selectedFolder, resources, labelledBy, keyedData, lo
     return sortAndFilterResources(params, keyedData, resources);
   }, [params, keyedData, resources]);
 
-  if (!sortedAndFilteredResources.length) {
-    return <Text>{t("myNdla.folder.noResources")}</Text>;
+  if (!resources.length) {
+    return (
+      <EmptyState
+        illustration={<HeartArticleIllustration />}
+        title={t("myNdla.emptyState.resources.title")}
+        description={t("myNdla.emptyState.resources.description")}
+      />
+    );
   }
 
   const pageCount = Math.ceil(sortedAndFilteredResources.length / RESOURCE_PAGE_SIZE);

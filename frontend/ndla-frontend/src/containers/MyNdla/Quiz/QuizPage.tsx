@@ -13,7 +13,9 @@ import { styled } from "@ndla/styled-system/jsx";
 import { startTransition, Suspense, useContext } from "react";
 import { useTranslation } from "react-i18next";
 import { AuthContext } from "../../../components/AuthenticationContext";
+import { EmptyState } from "../../../components/MyNdla/EmptyState";
 import { MyNdlaTitle } from "../../../components/MyNdla/MyNdlaTitle";
+import { SkeletonListIllustration } from "../../../components/MyNdla/SkeletonListIllustration";
 import { PageRainbowSpinner } from "../../../components/PageSpinner";
 import { PageTitle } from "../../../components/PageTitle";
 import type { GQLQuizSummaryFragment } from "../../../graphqlTypes";
@@ -98,9 +100,11 @@ const QuizList = () => {
 
   if (!totalCount) {
     return (
-      <Text textStyle="label.medium" fontWeight="light">
-        {t("myNdla.quiz.noQuiz")}
-      </Text>
+      <EmptyState
+        illustration={<SkeletonListIllustration variant="quiz" />}
+        title={t("myNdla.emptyState.quizzes.title")}
+        description={t("myNdla.emptyState.quizzes.description")}
+      />
     );
   }
 
@@ -146,9 +150,11 @@ const SavedQuizList = () => {
 
   if (!totalCount) {
     return (
-      <Text textStyle="label.medium" fontWeight="light">
-        {t("myNdla.quiz.savedQuizzes.empty")}
-      </Text>
+      <EmptyState
+        illustration={<SkeletonListIllustration variant="quiz" />}
+        title={t("myNdla.emptyState.savedQuizzes.title")}
+        description={t("myNdla.emptyState.savedQuizzes.description")}
+      />
     );
   }
 

@@ -385,7 +385,6 @@ const translations = {
         "Her kan du opprette dine egne læringsstier og dele dem med elevene dine. Læringsstiene kan inneholde artikler fra NDLA, lenker til andre ressurser samt korte tekster du lager selv.",
       created: "Opprettet: {{ created }}",
       shared: "Delt: {{ shared }}",
-      noPath: "Det ser ut til at du ikke har laget noen læringsstier. Klikk på <em>Ny</em> knappen for å lage en sti!",
       menu: {
         new: "Ny",
         edit: "Endre",
@@ -481,13 +480,11 @@ const translations = {
       title: "Mine kvisser",
       description: "Her kan du opprette dine egne kvisser og dele dem med elevene dine.",
       newQuiz: "Opprett ny kviss",
-      noQuiz: "Du har ikke laget noen kviss ennå.",
       pagination: "Kvissider",
       descriptionStudent:
         "Her kan du se kvisser du har lagret. Du kan dessverre ikke lage dine egne kvisser, det er det bare lærere som har tilgang til.",
       savedQuizzes: {
         title: "Kvisser andre har delt",
-        empty: "Du har ikke lagret noen kvisser fra andre ennå.",
         pagination: "Sider med kvisser andre har delt",
       },
       estimatedTime_one: "Estimert tid: ~{{count}} minutt",
@@ -704,9 +701,6 @@ const translations = {
       folders: "Mapper",
       resources: "Ressurser",
       resourcesPagination: "Sider med ressurser",
-      noResources: "Du har ikke lagt til noen ressurser her ennå.",
-      noSharedFolders: "Du har ikke lagret noen delte mapper ennå.",
-      noFolders: "Du har ikke opprettet noen mapper her ennå.",
       filterByTags: "Filtrer på emneknagger",
       navigation: "Mappenavigasjon",
       delete: "Slett mappe",
@@ -821,8 +815,39 @@ const translations = {
     detailView: "Detaljert listevisning",
     shortView: "Kort visning",
     userPictureAltText: "Profilbilde",
+    emptyState: {
+      favoriteSubjects: {
+        title: untranslated,
+        loggedOutTitle: untranslated,
+        description: untranslated,
+        link: untranslated,
+      },
+      resources: {
+        title: untranslated,
+        description: untranslated,
+      },
+      folders: {
+        title: untranslated,
+        description: untranslated,
+      },
+      sharedFolders: {
+        title: untranslated,
+        description: untranslated,
+      },
+      learningpaths: {
+        title: untranslated,
+        description: untranslated,
+      },
+      quizzes: {
+        title: untranslated,
+        description: untranslated,
+      },
+      savedQuizzes: {
+        title: untranslated,
+        description: untranslated,
+      },
+    },
     myPage: {
-      noRecents: "Du har ikke lagt til noen ressurser ennå. Slik kommer du i gang:",
       confirmDeleteAccount: "Er du sikker på at du vil slette kontoen?",
       confirmDeleteAccountButton: "Slett konto",
       myPage: "Min side",
@@ -850,13 +875,8 @@ const translations = {
       recentFavourites: {
         title: "Nylig lagt til i mine mapper",
         link: "Se alle mappene dine",
-        search: "Søk etter ressurser",
-        unauthorized: "Oops. Her var det tomt! Hjertemerk noen ressurser for å vise dem her.",
       },
       favouriteSubjects: {
-        noFavorites:
-          "Ingen favorittfag? Bruk hjerteknappen for å legge til favorittfag, så finner du dem enkelt igjen!",
-        search: "Se alle fag",
         viewAll: "Se alle favorittfag",
       },
       feide: "Dette henter vi om deg gjennom Feide",
@@ -879,7 +899,6 @@ const translations = {
       title: "Mine fag",
       subjects_one: "{{count}} fag",
       subjects_other: "{{count}} fag",
-      noFavorites: "Hjertemerk fag, så dukker de opp her.",
       goToAllSubjects: "Gå til alle fag",
     },
     tools: "Verktøy",
