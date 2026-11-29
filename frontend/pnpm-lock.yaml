@@ -317,7 +317,7 @@ catalogs:
       specifier: ^4.17.12
       version: 4.17.12
     '@types/node':
-      specifier: ^26.6.7
+      specifier: ^26.6.11
       version: 26.6.11
     '@types/prismjs':
       specifier: ^1.26.6
