@@ -39,7 +39,7 @@ variable "storage_size" {
 variable "es-version" {
   description = "Elasticsearch version"
   # renovate: datasource=docker depName=docker.elastic.co/elasticsearch/elasticsearch
-  default = "9.5.6"
+  default = "9.5.7"
 }
 
 variable "hyph_config_map_name" {
