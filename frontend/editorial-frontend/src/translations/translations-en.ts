@@ -1890,8 +1890,6 @@ const translations = {
       topic: "topics",
       confirmDelete: "Are you sure you want to delete this {{ nodeType }}?",
       deletionType: {
-        unpublish: "This resource is only used here, and will be unpublished.",
-        delete: "This resource is only used here, and will be deleted.",
         deleteConnection: "Deleting this resource will not affect it elsewhere.",
       },
       deletionError: {

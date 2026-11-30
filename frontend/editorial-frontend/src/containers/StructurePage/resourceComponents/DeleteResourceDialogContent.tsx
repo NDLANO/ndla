@@ -8,13 +8,11 @@
 
 import { useDialogContext } from "@ark-ui/react/dialog";
 import { Button, DialogBody, DialogFooter, DialogHeader, DialogTitle, Text } from "@ndla/primitives";
-import type { MultiSearchSummaryDTO } from "@ndla/types-backend/search-api";
 import type { NodeChild } from "@ndla/types-backend/taxonomy-api";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { DialogCloseButton } from "../../../components/DialogCloseButton";
-import { updateDraftStatusMutationOptions } from "../../../modules/draft/draftMutations";
 import { learningpathsWithArticleQueryOptions } from "../../../modules/learningpath/learningpathQueries";
 import { deleteNodeConnectionMutationOptions } from "../../../modules/nodes/nodeMutations";
 import { getContentUriInfo } from "../../../util/taxonomyHelpers";
@@ -22,16 +20,13 @@ import { useTaxonomyVersion } from "../../StructureVersion/TaxonomyVersionProvid
 
 interface Props {
   resource: NodeChild;
-  contentMeta: MultiSearchSummaryDTO | undefined;
   invalidate: () => void;
-  isMultidisciplinary: boolean;
 }
 
-export const DeleteResourceDialogContent = ({ resource, contentMeta, invalidate, isMultidisciplinary }: Props) => {
+export const DeleteResourceDialogContent = ({ resource, invalidate }: Props) => {
   const { t } = useTranslation();
   const { setOpen } = useDialogContext();
   const deleteNodeConnectionMutation = useMutation(deleteNodeConnectionMutationOptions());
-  const updateArticleMutation = useMutation(updateDraftStatusMutationOptions());
   const { taxonomyVersion } = useTaxonomyVersion();
 
   const articleId = useMemo(() => {
@@ -44,45 +39,13 @@ export const DeleteResourceDialogContent = ({ resource, contentMeta, invalidate,
     enabled: !!articleId,
   });
 
-  const isPublished =
-    contentMeta?.status?.current === "PUBLISHED" || !!contentMeta?.status?.other?.includes("PUBLISHED");
-
-  const deletionType = useMemo(() => {
-    if (isMultidisciplinary) return "deleteConnection";
-    if (resource.contexts.length === 1) {
-      return isPublished ? "unpublish" : "delete";
-    }
-    return "deleteConnection";
-  }, [isPublished, resource.contexts.length, isMultidisciplinary]);
-
   const onDelete = useCallback(async () => {
-    updateArticleMutation.reset();
-    if (!isMultidisciplinary) {
-      if (deletionType === "unpublish" && articleId) {
-        await updateArticleMutation.mutateAsync({ id: articleId, status: "UNPUBLISHED" });
-      } else if (deletionType === "delete" && articleId) {
-        await updateArticleMutation.mutateAsync({ id: articleId, status: "ARCHIVED" });
-      }
-    }
-
-    if (updateArticleMutation.isError) return;
-
     await deleteNodeConnectionMutation.mutateAsync(
       { id: resource.connectionId, taxonomyVersion },
       { onSuccess: () => invalidate() },
     );
     setOpen(false);
-  }, [
-    articleId,
-    deleteNodeConnectionMutation,
-    deletionType,
-    invalidate,
-    isMultidisciplinary,
-    resource.connectionId,
-    setOpen,
-    taxonomyVersion,
-    updateArticleMutation,
-  ]);
+  }, [deleteNodeConnectionMutation, invalidate, resource.connectionId, setOpen, taxonomyVersion]);
 
   return (
     <>
@@ -92,16 +55,9 @@ export const DeleteResourceDialogContent = ({ resource, contentMeta, invalidate,
       </DialogHeader>
       <DialogBody>
         <Text>{t("taxonomy.resource.confirmDelete")}</Text>
-        <Text fontWeight="bold">
-          {articleId
-            ? t(`taxonomy.delete.deletionType.${deletionType}`)
-            : t("taxonomy.delete.deletionType.deleteConnection")}
-        </Text>
+        <Text fontWeight="bold">{t("taxonomy.delete.deletionType.deleteConnection")}</Text>
         {!!deleteNodeConnectionMutation.isError && (
           <Text color="text.error">{t("taxonomy.delete.deletionError.connectionError")}</Text>
-        )}
-        {!!updateArticleMutation.isError && (
-          <Text color="text.error">{t("taxonomy.delete.deletionError.articleError")}</Text>
         )}
         <Text color="text.error">{}</Text>
       </DialogBody>
@@ -110,9 +66,7 @@ export const DeleteResourceDialogContent = ({ resource, contentMeta, invalidate,
           {t("form.abort")}
         </Button>
         <Button
-          loading={
-            lpsWithArticleQuery.isLoading || deleteNodeConnectionMutation.isPending || updateArticleMutation.isPending
-          }
+          loading={lpsWithArticleQuery.isLoading || deleteNodeConnectionMutation.isPending}
           onClick={onDelete}
           variant="danger"
         >

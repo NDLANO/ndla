@@ -1887,8 +1887,6 @@ const translations = {
       topic: "emner",
       confirmDelete: "Er du sikker på at du vil slette dette {{ nodeType }}?",
       deletionType: {
-        unpublish: "Denne ressursen brukes kun her, og vil bli avpublisert.",
-        delete: "Denne ressursen brukes kun her, og vil få status slettet.",
         deleteConnection: "Dette vil ikke påvirke plasseringen andre steder.",
       },
       deletionError: {

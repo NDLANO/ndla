@@ -314,9 +314,7 @@ const Resource = ({
                 <DialogContent>
                   <DeleteResourceDialogContent
                     resource={resource}
-                    contentMeta={contentMeta}
                     invalidate={invalidate}
-                    isMultidisciplinary={type === "link"}
                   />
                 </DialogContent>
               </DialogRoot>
