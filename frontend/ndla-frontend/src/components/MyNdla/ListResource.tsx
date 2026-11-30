@@ -88,7 +88,7 @@ const TraitsText = styled(Text, {
   base: {
     flexShrink: "0",
     tablet: {
-      maxWidth: "[40%]",
+      maxWidth: "2/5",
       textAlign: "end",
     },
   },
