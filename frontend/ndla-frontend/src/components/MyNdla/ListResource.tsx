@@ -53,10 +53,10 @@ const MenuWrapper = styled("div", {
 
 const StyledListItemImage = styled(ListItemImage, {
   base: {
-    minHeight: "[48px]",
-    maxHeight: "[48px]",
-    minWidth: "[64px]",
-    maxWidth: "[64px]",
+    minHeight: "24",
+    maxHeight: "24",
+    minWidth: "32",
+    maxWidth: "32",
     tabletDown: {
       display: "none",
     },
