@@ -48,22 +48,22 @@ locals {
   external_public_route_variants = {
     for name, cfg in local.external_services :
     "${name}-public" => merge(cfg, {
-      backend_name    = "${name}-external"
-      route_name      = "${name}-external-kgateway"
-      parent_gateways = local.edge_gateway_names
-      parent_section  = "https"
-      hostnames       = try(cfg.hostnames, [var.host_helpers.api_gateway])
+      backend_name   = "${name}-external"
+      route_name     = "${name}-external-kgateway"
+      parent_gateway = local.gateway_name
+      parent_section = "https"
+      hostnames      = try(cfg.hostnames, [var.host_helpers.api_gateway])
     })
   }
 
   external_internal_route_variants = {
     for name, cfg in local.external_services :
     "${name}-internal" => merge(cfg, {
-      backend_name    = "${name}-external"
-      route_name      = "${name}-external-internal-kgateway"
-      parent_gateways = [local.internal_gateway_name]
-      parent_section  = "http"
-      hostnames       = []
+      backend_name   = "${name}-external"
+      route_name     = "${name}-external-internal-kgateway"
+      parent_gateway = local.internal_gateway_name
+      parent_section = "http"
+      hostnames      = []
     })
     if try(cfg.hostnames, null) == null
   }
@@ -132,8 +132,7 @@ resource "kubectl_manifest" "external_backend_tls" {
 resource "kubectl_manifest" "external_route" {
   for_each = local.external_route_variants
   depends_on = [
-    kubectl_manifest.kgateway_gateway,
-    kubectl_manifest.kgateway_gateway_v2,
+    kubectl_manifest.kgateway_edge_gateway,
     kubectl_manifest.kgateway_internal_gateway,
     kubectl_manifest.external_backend,
   ]
@@ -147,8 +146,8 @@ resource "kubectl_manifest" "external_route" {
     }
     spec = {
       parentRefs = [
-        for gateway in each.value.parent_gateways : {
-          name        = gateway
+        {
+          name        = each.value.parent_gateway
           namespace   = local.kgateway_namespace
           sectionName = each.value.parent_section
         }

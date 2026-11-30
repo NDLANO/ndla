@@ -76,11 +76,11 @@ locals {
   auth_route_variants = {
     for name, route in local.kgateway_service_routes :
     "${name}-auth" => merge(route, {
-      route_name      = "${name}-auth-kgateway"
-      parent_gateways = local.edge_gateway_names
-      parent_section  = "https"
-      validate_jwt    = true
-      internal        = false
+      route_name     = "${name}-auth-kgateway"
+      parent_gateway = local.gateway_name
+      parent_section = "https"
+      validate_jwt   = true
+      internal       = false
     })
     if route.jwt_auth
   }
@@ -88,23 +88,23 @@ locals {
   anon_route_variants = {
     for name, route in local.kgateway_service_routes :
     "${name}-anon" => merge(route, {
-      route_name      = "${name}-anon-kgateway"
-      parent_gateways = local.edge_gateway_names
-      parent_section  = "https"
-      validate_jwt    = false
-      internal        = false
+      route_name     = "${name}-anon-kgateway"
+      parent_gateway = local.gateway_name
+      parent_section = "https"
+      validate_jwt   = false
+      internal       = false
     })
   }
 
   internal_route_variants = {
     for name, route in local.kgateway_service_routes :
     "${name}-internal" => merge(route, {
-      route_name      = "${name}-internal-kgateway"
-      parent_gateways = [local.internal_gateway_name]
-      parent_section  = "http"
-      hostnames       = []
-      validate_jwt    = false
-      internal        = true
+      route_name     = "${name}-internal-kgateway"
+      parent_gateway = local.internal_gateway_name
+      parent_section = "http"
+      hostnames      = []
+      validate_jwt   = false
+      internal       = true
     })
     if route.internal_eligible
   }
@@ -118,8 +118,7 @@ locals {
 
 resource "kubectl_manifest" "service_route" {
   depends_on = [
-    kubectl_manifest.kgateway_gateway,
-    kubectl_manifest.kgateway_gateway_v2,
+    kubectl_manifest.kgateway_edge_gateway,
     kubectl_manifest.kgateway_internal_gateway,
   ]
   for_each = local.kgateway_route_variants
@@ -133,8 +132,8 @@ resource "kubectl_manifest" "service_route" {
     }
     spec = {
       parentRefs = [
-        for gateway in each.value.parent_gateways : {
-          name        = gateway
+        {
+          name        = each.value.parent_gateway
           namespace   = local.kgateway_namespace
           sectionName = each.value.parent_section
         }

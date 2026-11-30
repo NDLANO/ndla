@@ -35,7 +35,7 @@ locals {
 
 resource "kubectl_manifest" "redirect_route" {
   for_each   = local.redirects
-  depends_on = [kubectl_manifest.kgateway_gateway, kubectl_manifest.kgateway_gateway_v2]
+  depends_on = [kubectl_manifest.kgateway_edge_gateway]
 
   yaml_body = yamlencode({
     apiVersion = "gateway.networking.k8s.io/v1"
@@ -46,8 +46,8 @@ resource "kubectl_manifest" "redirect_route" {
     }
     spec = {
       parentRefs = [
-        for gateway in local.edge_gateway_names : {
-          name        = gateway
+        {
+          name        = local.gateway_name
           namespace   = local.kgateway_namespace
           sectionName = "https"
         }
