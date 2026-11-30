@@ -916,6 +916,7 @@ const translations = {
       'You have republished a resource without changing the "last updated" date. Consider if the resource should be updated with a new date (editorial assessment).',
     unpublishedChanges: "(Changed since last publish)",
     unpublishedConcepts: "The article contains unpublished concepts",
+    multipleTaxonomyContexts: "NB! The resurce is used in {{count}} subjects or topics.",
     lowQualityEvaluation:
       "You have published a resource with a quality rating between 3-5. Evaluate whether the republishing leads to a better grade.",
     moveContent: "Move content into the text",

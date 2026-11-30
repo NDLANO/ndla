@@ -17,7 +17,7 @@ import type {
   ArticleRevisionHistoryDTO,
   Priority,
 } from "@ndla/types-backend/draft-api";
-import type { Node } from "@ndla/types-backend/taxonomy-api";
+import type { Node, TaxonomyContext } from "@ndla/types-backend/taxonomy-api";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import type { FormikHelpers } from "formik";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -95,6 +95,7 @@ type HooksInputObject<T extends ArticleFormType> = {
   articleLanguage: string;
   rules?: RulesType<T, ArticleDTO>;
   node?: Node;
+  contexts?: TaxonomyContext[];
   articleRevisionHistory: UseQueryResult<ArticleRevisionHistoryDTO> | undefined;
 };
 
@@ -108,6 +109,7 @@ export function useArticleFormHooks<T extends ArticleFormType>({
   articleLanguage,
   rules,
   node,
+  contexts,
   articleRevisionHistory,
 }: HooksInputObject<T>) {
   const { id, revision } = article ?? {};
@@ -138,6 +140,7 @@ export function useArticleFormHooks<T extends ArticleFormType>({
 
   const articleStatus = article?.status?.current;
   const qualityGrade = node?.qualityEvaluation?.grade;
+  const contextCount = contexts?.length ?? 0;
 
   const handleSubmit: HandleSubmitFunc<T> = useCallback(
     async (values, formikHelpers) => {
@@ -177,6 +180,13 @@ export function useArticleFormHooks<T extends ArticleFormType>({
           if (lowQualityEvaluation) {
             createMessage({
               message: t("form.lowQualityEvaluation"),
+              timeToLive: 0,
+              severity: "warning",
+            });
+          }
+          if (contextCount > 1) {
+            createMessage({
+              message: t("form.multipleTaxonomyContexts", { count: contextCount }),
               timeToLive: 0,
               severity: "warning",
             });
@@ -231,6 +241,7 @@ export function useArticleFormHooks<T extends ArticleFormType>({
       licenses,
       ndlaId,
       qualityGrade,
+      contextCount,
       revision,
       rules,
       t,

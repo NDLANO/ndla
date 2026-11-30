@@ -916,6 +916,7 @@ const translations = {
       'Du har republisert ein ressurs uten å endre "Sist oppdatert"-dato. Vurder om ressursen skal få ny dato (redaksjonell vurdering).',
     unpublishedChanges: "(Endra sidan siste publisering)",
     unpublishedConcepts: "Artikkelen inneheld upubliserte forklaringar",
+    multipleTaxonomyContexts: "NB! Ressursen er brukt i {{count}} fag eller emner.",
     lowQualityEvaluation:
       "Du har republisert ein ressurs som har ein kvalitetsvurdering mellom 3-5. Vurder om republiseringa medfører ein betre karakter.",
     moveContent: "Flytt innhald inn i teksten",
