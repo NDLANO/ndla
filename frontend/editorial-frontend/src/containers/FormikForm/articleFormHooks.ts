@@ -203,6 +203,14 @@ export function useArticleFormHooks<T extends ArticleFormType>({
           }
         }
 
+        if (newStatus === "UNPUBLISHED" && newStatus !== initialStatus && contextCount > 1) {
+          createMessage({
+            message: `${t("form.multipleTaxonomyContexts", { count: contextCount })} ${t("form.cleanupTaxonomy")}`,
+            timeToLive: 0,
+            severity: "warning",
+          });
+        }
+
         if (rules) {
           const newInitialWarnings = getWarnings(newInitialValues, rules, t, [], savedArticle);
           formikHelpers.setStatus({ warnings: newInitialWarnings });

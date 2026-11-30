@@ -917,6 +917,7 @@ const translations = {
     unpublishedChanges: "(Changed since last publish)",
     unpublishedConcepts: "The article contains unpublished concepts",
     multipleTaxonomyContexts: "NB! The resurce is used in {{count}} subjects or topics.",
+    cleanupTaxonomy: "Consider cleaning up the taxonomy.",
     lowQualityEvaluation:
       "You have published a resource with a quality rating between 3-5. Evaluate whether the republishing leads to a better grade.",
     moveContent: "Move content into the text",

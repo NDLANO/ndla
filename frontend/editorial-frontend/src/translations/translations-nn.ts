@@ -917,6 +917,7 @@ const translations = {
     unpublishedChanges: "(Endra sidan siste publisering)",
     unpublishedConcepts: "Artikkelen inneheld upubliserte forklaringar",
     multipleTaxonomyContexts: "NB! Ressursen er brukt i {{count}} fag eller emner.",
+    cleanupTaxonomy: "Vurder å rydde i taksonomi.",
     lowQualityEvaluation:
       "Du har republisert ein ressurs som har ein kvalitetsvurdering mellom 3-5. Vurder om republiseringa medfører ein betre karakter.",
     moveContent: "Flytt innhald inn i teksten",
