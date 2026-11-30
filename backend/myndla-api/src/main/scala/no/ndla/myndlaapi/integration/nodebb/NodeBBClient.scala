@@ -8,7 +8,6 @@
 
 package no.ndla.myndlaapi.integration.nodebb
 
-import cats.implicits.catsSyntaxOptionId
 import com.typesafe.scalalogging.StrictLogging
 import io.circe.generic.auto.*
 import io.circe.parser.parse
@@ -20,7 +19,7 @@ import sttp.client4.quick.*
 import sttp.model.headers.CookieWithMeta
 
 import scala.annotation.tailrec
-import scala.util.{Failure, Success, Try, boundary}
+import scala.util.{Failure, Success, Try}
 
 class NodeBBClient(using props: Props) extends StrictLogging {
   private val baseUrl: String = props.nodeBBUrl
@@ -55,18 +54,11 @@ class NodeBBClient(using props: Props) extends StrictLogging {
     }
   }
 
-  def getUserId(feideToken: FeideIdToken): Try[Option[Long]] = boundary {
-    permitTry {
-      val request = quickRequest
-        .get(uri"$baseUrl/api/config")
-        .header("FeideAuthorization", s"Bearer ${feideToken.originalToken}")
-      val resp = doReq(request).?
-
-      if (resp.code.code == 403) boundary.break(Success(None))
-
-      val body = resp.body
-      parse(body).flatMap(_.as[UserSelf]).toTry.map(_.uid.some)
-    }
+  def getUserId(feideToken: FeideIdToken): Try[Option[Long]] = {
+    val request = quickRequest
+      .get(uri"$baseUrl/api/config")
+      .header("FeideAuthorization", s"Bearer ${feideToken.originalToken}")
+    doReq(request).flatMap(resp => NodeBBClient.userIdFromConfigResponse(resp.code.code, resp.body))
   }
 
   def deleteUser(userId: Option[Long], feideToken: FeideIdToken): Try[Unit] = {
@@ -92,5 +84,12 @@ class NodeBBClient(using props: Props) extends StrictLogging {
       logger.error(msg)
       Failure(new Exception(msg))
     }
+  }
+}
+
+object NodeBBClient {
+  def userIdFromConfigResponse(statusCode: Int, body: String): Try[Option[Long]] = {
+    if (statusCode == 403) Success(None)
+    else parse(body).flatMap(_.as[UserSelf]).toTry.map(user => Option.when(user.uid > 0)(user.uid))
   }
 }
