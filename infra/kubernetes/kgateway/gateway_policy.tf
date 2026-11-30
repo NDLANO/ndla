@@ -1,5 +1,5 @@
 resource "kubectl_manifest" "gateway_policy" {
-  depends_on = [kubectl_manifest.kgateway_gateway, kubectl_manifest.jwt_extension]
+  depends_on = [kubectl_manifest.kgateway_gateway, kubectl_manifest.kgateway_gateway_v2, kubectl_manifest.jwt_extension]
 
   yaml_body = yamlencode({
     apiVersion = "gateway.kgateway.dev/v1alpha1"
@@ -10,10 +10,10 @@ resource "kubectl_manifest" "gateway_policy" {
     }
     spec = {
       targetRefs = [
-        {
+        for gateway in local.edge_gateway_names : {
           group = "gateway.networking.k8s.io"
           kind  = "Gateway"
-          name  = local.gateway_name
+          name  = gateway
         }
       ]
       jwtAuth = {

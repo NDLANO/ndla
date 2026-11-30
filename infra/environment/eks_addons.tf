@@ -95,6 +95,32 @@ module "efs_csi_controller_pod_identity" {
   }
 }
 
+module "aws_load_balancer_controller_pod_identity" {
+  source  = "terraform-aws-modules/eks-pod-identity/aws"
+  version = local.module_versions.eks_pod_identity
+
+  name                            = "aws-load-balancer-controller"
+  attach_aws_lb_controller_policy = true
+
+  // Required by aws-load-balancer-controller v3, but not yet included in the module's policy
+  attach_custom_policy = true
+  policy_statements = [
+    {
+      actions   = ["ec2:ValidateSecurityGroupQuotasForInterface"]
+      resources = ["*"]
+      effect    = "Allow"
+    }
+  ]
+
+  associations = {
+    this = {
+      cluster_name    = module.eks_cluster.cluster_name
+      namespace       = "kube-system"
+      service_account = "aws-load-balancer-controller"
+    }
+  }
+}
+
 module "efs_csi_node_pod_identity" {
   source  = "terraform-aws-modules/eks-pod-identity/aws"
   version = local.module_versions.eks_pod_identity

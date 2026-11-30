@@ -24,6 +24,10 @@ output "cluster_name" {
   value       = local.cluster_name
 }
 
+output "vpc_id" {
+  value = module.vpc.vpc_id
+}
+
 output "kubernetes_version" {
   value = local.kubernetes_version
 }

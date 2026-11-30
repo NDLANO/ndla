@@ -69,6 +69,7 @@ resource "kubectl_manifest" "direct_response_route" {
   for_each = local.direct_response_routes
   depends_on = [
     kubectl_manifest.kgateway_gateway,
+    kubectl_manifest.kgateway_gateway_v2,
     kubectl_manifest.direct_response_backend,
   ]
 
@@ -81,8 +82,8 @@ resource "kubectl_manifest" "direct_response_route" {
     }
     spec = {
       parentRefs = [
-        {
-          name        = local.gateway_name
+        for gateway in local.edge_gateway_names : {
+          name        = gateway
           namespace   = local.kgateway_namespace
           sectionName = "https"
         }

@@ -24,5 +24,8 @@ locals {
 resource "kubernetes_namespace_v1" "kgateway" {
   metadata {
     name = "kgateway-system"
+    labels = var.aws_count == 1 ? {
+      "elbv2.k8s.aws/pod-readiness-gate-inject" = "enabled"
+    } : {}
   }
 }
