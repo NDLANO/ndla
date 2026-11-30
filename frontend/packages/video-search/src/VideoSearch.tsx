@@ -49,23 +49,18 @@ export const VideoSearch = ({ onVideoSelect, searchVideos, onError, translations
   const [query, setQuery] = useState("");
   const [offset, setOffset] = useState(0);
   const [videos, setVideos] = useState<BrightcoveApiType[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
 
   const fetchVideos = useCallback(
-    async (query: string, offset: number, isAppending?: boolean) => {
-      setIsLoading(true);
-      try {
-        const results = await searchVideos({
-          query,
-          offset: offset,
-          limit: VIDEO_FETCH_LIMIT,
-        });
-        setVideos((prev) => (isAppending ? prev.concat(results) : results));
-      } catch (e) {
-        onError(e);
-      }
-      setIsLoading(false);
-    },
+    (query: string, offset: number, isAppending?: boolean) =>
+      searchVideos({
+        query,
+        offset: offset,
+        limit: VIDEO_FETCH_LIMIT,
+      })
+        .then((results) => setVideos((prev) => (isAppending ? prev.concat(results) : results)))
+        .catch(onError)
+        .finally(() => setIsLoading(false)),
     [searchVideos, onError],
   );
 
@@ -76,12 +71,14 @@ export const VideoSearch = ({ onVideoSelect, searchVideos, onError, translations
 
   const onSearch = useCallback(() => {
     setOffset(0);
+    setIsLoading(true);
     fetchVideos(query, 0);
   }, [fetchVideos, query]);
 
   const onShowMore = useCallback(() => {
     const newOffset = offset + VIDEO_FETCH_LIMIT;
     setOffset(newOffset);
+    setIsLoading(true);
     fetchVideos(query, newOffset, true);
   }, [fetchVideos, offset, query]);
 

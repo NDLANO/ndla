@@ -106,7 +106,7 @@ export const ImageSearch = ({
     pageSize: 16,
   });
   const [selectedImage, setSelectedImage] = useState<ImageMetaInformationV3DTO | undefined>();
-  const [searching, setSearching] = useState<boolean>(false);
+  const [searching, setSearching] = useState<boolean>(true);
   const [searchResult, setSearchResult] = useState<SearchResultV3DTO | undefined>();
 
   const { page } = queryObject;
@@ -121,8 +121,7 @@ export const ImageSearch = ({
     }
   };
 
-  const searchImages = (queryObject: SearchParamsDTO) => {
-    setSearching(true);
+  const fetchImages = (queryObject: SearchParamsDTO) => {
     search(queryObject.query, queryObject.page)
       .then((result) => {
         setQueryObject({
@@ -139,6 +138,11 @@ export const ImageSearch = ({
       });
   };
 
+  const searchImages = (queryObject: SearchParamsDTO) => {
+    setSearching(true);
+    fetchImages(queryObject);
+  };
+
   const handleQueryChange = ({ target: { value } }: ChangeEvent<HTMLInputElement>) => {
     setQueryObject((prevState) => ({
       ...prevState,
@@ -153,7 +157,7 @@ export const ImageSearch = ({
   };
 
   useEffect(() => {
-    searchImages(queryObject);
+    fetchImages(queryObject);
     // oxlint-disable-next-line react/exhaustive-deps
   }, []);
 
