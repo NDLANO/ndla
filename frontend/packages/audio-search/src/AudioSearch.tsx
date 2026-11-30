@@ -96,14 +96,13 @@ export const AudioSearch = ({
   loadingIndicator,
 }: Props) => {
   const [queryObject, setQueryObject] = useState<QueryObject>(query);
-  const [searching, setSearching] = useState(false);
+  const [searching, setSearching] = useState(true);
   const [searchResult, setSearchResult] = useState<AudioSummarySearchResultDTO | undefined>();
   const noResultsFound = !searching && searchResult?.results.length === 0;
 
   const { locale } = queryObject ?? {};
 
-  const searchAudios = (queryObject: QueryObject) => {
-    setSearching(true);
+  const fetchAudios = (queryObject: QueryObject) => {
     search(queryObject)
       .then((result) => {
         setQueryObject({
@@ -123,8 +122,13 @@ export const AudioSearch = ({
       });
   };
 
+  const searchAudios = (queryObject: QueryObject) => {
+    setSearching(true);
+    fetchAudios(queryObject);
+  };
+
   useEffect(() => {
-    searchAudios(queryObject);
+    fetchAudios(queryObject);
     // oxlint-disable-next-line react/exhaustive-deps
   }, []);
 
