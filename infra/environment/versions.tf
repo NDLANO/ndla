@@ -24,8 +24,8 @@ locals {
     # renovate: datasource=terraform-module depName=terraform-aws-modules/eks-pod-identity/aws
     eks_pod_identity = "2.11.0"
     # renovate: datasource=terraform-module depName=terraform-aws-modules/lambda/aws
-    lambda = "8.13.2"
+    lambda = "8.13.3"
     # renovate: datasource=terraform-module depName=terraform-aws-modules/vpc/aws
-    vpc = "6.8.0"
+    vpc = "6.9.0"
   }
 }
