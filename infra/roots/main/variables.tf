@@ -19,6 +19,11 @@ variable "ingress_domain_name" {
   default = ""
 }
 
+variable "lookup_ingress_domain_name" {
+  type    = bool
+  default = true
+}
+
 variable "db_components" {
   type    = map(string)
   default = {}

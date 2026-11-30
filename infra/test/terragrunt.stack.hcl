@@ -4,8 +4,6 @@ locals {
   }
 
   main = {
-    ingress_domain_name = "a2050a2b5a0f948a39d90ba8f19d294c-03c2efc6ec23aaa9.elb.eu-west-1.amazonaws.com"
-
     enable_matomo     = true
     enable_nodebb     = true
     enable_bookstack  = true

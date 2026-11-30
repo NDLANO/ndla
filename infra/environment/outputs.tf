@@ -6,6 +6,10 @@ output "route53_zone_id" {
   value = try(aws_route53_zone.env-ndla-no[0].zone_id, null)
 }
 
+output "ingress_domain_name" {
+  value = local.ingress_domain_name
+}
+
 output "elb_route53_zone_ids" {
   description = "A map of elb route53 zone ids based on aws region"
   value       = local.elb_route_53_zone_ids

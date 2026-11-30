@@ -21,7 +21,7 @@ locals {
 
   vpc_name = "${var.env_name}-vpc"
 
-  create_dns_records = var.ingress_domain_name != ""
+  create_dns_records = local.ingress_domain_name != ""
 
   // https://docs.aws.amazon.com/general/latest/gr/elb.html
   elb_route_53_zone_ids = {

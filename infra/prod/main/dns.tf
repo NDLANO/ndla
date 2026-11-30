@@ -10,7 +10,7 @@ locals {
     zone_id                = module.environment.frontend_cloudfront.hosted_zone_id
     evaluate_target_health = false
     } : {
-    name                   = var.ingress_domain_name
+    name                   = module.environment.ingress_domain_name
     zone_id                = module.environment.route53_zone_id
     evaluate_target_health = true
   }
@@ -23,7 +23,7 @@ resource "aws_route53_record" "blogg-ndla-no-A" {
   type    = "A"
 
   alias {
-    name                   = var.ingress_domain_name
+    name                   = module.environment.ingress_domain_name
     zone_id                = module.environment.elb_route53_zone_ids[var.aws_region]
     evaluate_target_health = true
   }

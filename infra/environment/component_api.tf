@@ -15,7 +15,7 @@ module "api_cloudfront" {
   env_name           = var.env_name
   name               = "api"
   domain_name        = local.api_domain
-  origin_domain_name = var.ingress_domain_name
+  origin_domain_name = local.ingress_domain_name
   zone_id            = aws_route53_zone.env-ndla-no[0].zone_id
 
   origin_protocol_policy = "https-only"

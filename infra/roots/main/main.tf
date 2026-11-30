@@ -11,6 +11,7 @@ module "environment" {
   aws_region = var.aws_region
 
   ingress_domain_name        = var.ingress_domain_name
+  lookup_ingress_domain_name = var.lookup_ingress_domain_name
   auth0_custom_domain_record = var.auth0_custom_domain_record
   db_components              = var.db_components
 

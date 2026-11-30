@@ -38,7 +38,7 @@ module "image_api_cloudfront" {
   depends_on = [aws_cloudwatch_log_resource_policy.cloudfront_vended_logs]
 
   domain_name               = local.image_api_cf_domain
-  origin_domain_name        = var.ingress_domain_name
+  origin_domain_name        = local.ingress_domain_name
   zone_id                   = aws_route53_zone.env-ndla-no[0].zone_id
   env_name                  = var.env_name
   origin_path               = "/image-api/raw"

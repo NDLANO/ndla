@@ -5,7 +5,7 @@ resource "aws_route53_record" "ed-env" {
   type    = "A"
 
   alias {
-    name                   = var.ingress_domain_name
+    name                   = local.ingress_domain_name
     zone_id                = local.elb_route_53_zone_ids[local.aws_region]
     evaluate_target_health = true
   }

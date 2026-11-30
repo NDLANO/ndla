@@ -4,8 +4,6 @@ locals {
   }
 
   main = {
-    ingress_domain_name = "a98cc034673c546e1a9796c23e70ca76-fad4093544ed1f51.elb.eu-west-1.amazonaws.com"
-
     db_components = {
       article_api_instance_type = "db.t4g.small"
     }

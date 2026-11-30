@@ -47,22 +47,22 @@ Terragrunt copies the code into a `.terragrunt-cache` directory in each unit bef
 
 ## Notes about DNS
 
-The Kubernetes cluster exposes only one public internet facing [ingress](https://kubernetes.io/docs/concepts/services-networking/ingress/).
-This ingress is given a public domain name only after it has been created. This domain name is unique for each environment, and must be sent as input to
-the [environment module](./environment/variables.tf) with the name `ingress_domain_name`.
-DNS records will be created only when this variable is set.
+The Kubernetes cluster exposes only one public internet facing gateway, `kgateway-edge-v2`, behind an NLB created by the AWS Load Balancer Controller.
+The NLB is created by the `kubernetes` unit, so the [environment module](./environment/ingress.tf) looks it up by its tags to get its hostname.
+`ingress_domain_name` can be set under `main` to override the looked up hostname.
+DNS records will be created only when a hostname is found or set.
 
 ## How to set up a new environment
 
 1. Create a new folder in this directory and name it after the environment, with an `env.hcl` (see [test/env.hcl](./test/env.hcl)).
 2. Copy `terragrunt.stack.hcl` from an existing environment. [root.hcl](./root.hcl) derives the state keys from the unit folder names.
 3. Adjust the values in its `locals`.
-Since we have not yet deployed the kubernetes ingress, you will not be able to set `ingress_domain_name` for the `main` unit yet.
+Since the edge NLB doesn't exist yet, set `lookup_ingress_domain_name = false` under `main` for now.
 Route53 DNS records will be created later.
 4. Run `ndla aws apply <name of env>`
 5. You will find the kubeconf file in the directory for your new environment. Install this in `~/.kube/config`.
     - You can use `ndla env kubeconfig` to update your local config
-6. Execute `kubectl --context <name of env> get services`. You will find a service `<release name>-nginx-ingress-controller`. Copy the host name of this service (the `EXTERNAL-IP` column).
-7. Put this hostname in `ingress_domain_name` under `main` in your environment's `terragrunt.stack.hcl`.
+6. Check that `kubectl --context <name of env> -n kgateway-system get svc kgateway-edge-v2` shows a hostname in the `EXTERNAL-IP` column.
+7. Remove `lookup_ingress_domain_name = false` from your environment's `terragrunt.stack.hcl`.
 8. Run `ndla aws apply <name of env>` again. This time Route53 DNS records should be created.
 9. Deploy rest of components / cronjobs.
