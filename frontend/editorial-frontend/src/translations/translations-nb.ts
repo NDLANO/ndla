@@ -1941,7 +1941,8 @@ const translations = {
     removeConnectionConfirm:
       "Er du sikker på at du vil fjerne denne plasseringen?\
     Husk å fjerne kompetansemål som ikke lenger er relevante",
-    removeResourceDisabled: "Du kan ikke slette en primærkobling",
+    removeResourceDisabled:
+      "Du kan ikke slette en primærkobling, eller den siste plasseringen til en publisert ressurs",
     removeLastPublishedPlacementDisabled: "Du kan ikke slette den siste plasseringen til en publisert ressurs",
     searchResource: "Søk etter ressurs",
     searchArticle: "Søk etter emneartikkel",

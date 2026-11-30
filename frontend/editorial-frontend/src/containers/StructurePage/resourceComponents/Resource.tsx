@@ -181,7 +181,9 @@ const Resource = ({
 
   const ref = useRef(null);
   const isVisible = useElementIsVisible(ref, showMatomoStats);
-  const deleteDisabled = resource.isPrimary && resource.contexts.length > 1;
+  const hasPublished =
+    contentMeta?.status?.current === "PUBLISHED" || contentMeta?.status?.other?.includes("PUBLISHED");
+  const deleteDisabled = (resource.isPrimary && resource.contexts.length > 1) || !!hasPublished;
 
   const {
     data: matomoStatsData,
@@ -279,7 +281,7 @@ const Resource = ({
             </Text>
           </TextWrapper>
           <ControlButtonGroup>
-            {!!(contentMeta?.status?.current === "PUBLISHED" || contentMeta?.status?.other?.includes("PUBLISHED")) && (
+            {!!hasPublished && (
               <SafeLinkIconButton
                 target="_blank"
                 to={`${config.ndlaFrontendDomain}${resource.context?.url}?versionHash=${taxonomyVersion}`}
@@ -312,10 +314,7 @@ const Resource = ({
                   </IconButton>
                 </DialogTrigger>
                 <DialogContent>
-                  <DeleteResourceDialogContent
-                    resource={resource}
-                    invalidate={invalidate}
-                  />
+                  <DeleteResourceDialogContent resource={resource} invalidate={invalidate} />
                 </DialogContent>
               </DialogRoot>
             )}

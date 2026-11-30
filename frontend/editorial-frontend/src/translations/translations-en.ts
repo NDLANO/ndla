@@ -1944,7 +1944,7 @@ const translations = {
     removeConnectionConfirm:
       "Are you sure you want to remove this placement?\
     Remember to remove competence aims that are no longer relevant",
-    removeResourceDisabled: "You cannot remove a primary connection",
+    removeResourceDisabled: "You cannot remove a primary connection, or the last placement of a published resource",
     removeLastPublishedPlacementDisabled: "You cannot remove the last placement of a published resource",
     searchResource: "Search for resource",
     searchArticle: "Search for topic article",
