@@ -54,22 +54,6 @@ const StyledPopoverContent = styled(PopoverContent, {
   },
 });
 
-const HiddenButton = styled(Button, {
-  base: {
-    "&:not(:focus)": {
-      position: "absolute",
-      width: "[1px]",
-      height: "[1px]",
-      padding: "0",
-      margin: "[-1px]",
-      overflow: "hidden",
-      clip: "rect(0,0,0,0)",
-      whiteSpace: "nowrap",
-      borderWidth: "0",
-    },
-  },
-});
-
 export const UuDisclaimerEmbed = ({ embed, transformedDisclaimer, children }: Props) => {
   const { t } = useTranslation();
   const skipRef = useRef<HTMLDivElement>(null);
@@ -102,7 +86,7 @@ export const UuDisclaimerEmbed = ({ embed, transformedDisclaimer, children }: Pr
         <Portal>
           <StyledPopoverContent ref={contentRef}>
             <div>{transformedDisclaimer}</div>
-            <HiddenButton onClick={() => skipRef.current?.focus()}>{t("uuDisclaimer.skipContent")}</HiddenButton>
+            <Button onClick={() => skipRef.current?.focus()}>{t("uuDisclaimer.skipContent")}</Button>
           </StyledPopoverContent>
         </Portal>
       </PopoverRoot>
