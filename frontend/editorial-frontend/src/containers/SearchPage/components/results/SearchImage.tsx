@@ -9,8 +9,9 @@
 import { ImageLine } from "@ndla/icons";
 import { ImageMeta } from "@ndla/image-search";
 import { getLicenseByAbbreviation } from "@ndla/licenses";
-import { ListItemContent, ListItemHeading, ListItemRoot } from "@ndla/primitives";
+import { ListItemContent, ListItemHeading, ListItemRoot, Text } from "@ndla/primitives";
 import { SafeLink } from "@ndla/safelink";
+import { styled } from "@ndla/styled-system/jsx";
 import type { ImageMetaInformationV3DTO } from "@ndla/types-backend/image-api";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -18,6 +19,12 @@ import { licenseQuery } from "../../../../modules/draft/draftQueries";
 import { routes } from "../../../../util/routeHelpers";
 import { SearchContentWrapper } from "./SearchContentWrapper";
 import { SearchListItemImage } from "./SearchListItemImage";
+
+const LicenseText = styled("span", {
+  base: {
+    whiteSpace: "nowrap",
+  },
+});
 
 interface Props {
   image: ImageMetaInformationV3DTO;
@@ -34,8 +41,8 @@ const SearchImage = ({ image }: Props) => {
         src={image.image.imageUrl}
         alt={image.alttext.alttext}
         fallbackElement={<ImageLine />}
-        sizes="56px"
-        fallbackWidth={56}
+        sizes="240px"
+        fallbackWidth={240}
       />
       <ListItemContent>
         <SearchContentWrapper>
@@ -44,6 +51,7 @@ const SearchImage = ({ image }: Props) => {
               {image.title.title || t("imageSearch.noTitle")}
             </SafeLink>
           </ListItemHeading>
+          <Text>{`${t("form.name.alttext")}: ${image.alttext.alttext}`}</Text>
           <ImageMeta
             contentType={image.image.contentType}
             fileSize={image.image.size}
@@ -52,7 +60,9 @@ const SearchImage = ({ image }: Props) => {
             locale={i18n.language}
           />
         </SearchContentWrapper>
-        {!!license && <span>{getLicenseByAbbreviation(license.license, i18n.language).abbreviation}</span>}
+        {!!license && (
+          <LicenseText>{getLicenseByAbbreviation(license.license, i18n.language).abbreviation}</LicenseText>
+        )}
       </ListItemContent>
     </ListItemRoot>
   );
