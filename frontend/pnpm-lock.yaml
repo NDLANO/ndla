@@ -634,7 +634,7 @@ importers:
         version: 0.144.0(slate@0.147.4)
       slate-react:
         specifier: 'catalog:'
-        version: 0.147.6(@types/lodash@4.17.27)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(slate-dom@0.147.3(slate@0.147.4))(slate@0.147.4)
+        version: 0.147.6(@types/lodash@4.17.28)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(slate-dom@0.147.3(slate@0.147.4))(slate@0.147.4)
       storybook:
         specifier: 'catalog:'
         version: 10.6.9(@types/react@19.3.3)(prettier@3.10.1)(react@19.3.1)
@@ -1058,7 +1058,7 @@ importers:
         version: 0.138.3(slate@0.147.4)
       slate-react:
         specifier: 'catalog:'
-        version: 0.147.6(@types/lodash@4.17.27)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(slate-dom@0.147.3(slate@0.147.4))(slate@0.147.4)
+        version: 0.147.6(@types/lodash@4.17.28)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(slate-dom@0.147.3(slate@0.147.4))(slate@0.147.4)
       winston:
         specifier: 'catalog:'
         version: 3.19.0
@@ -1281,8 +1281,8 @@ importers:
         specifier: 'catalog:'
         version: 1.2.3
       '@types/lodash':
-        specifier: ^4.17.27
-        version: 4.17.27
+        specifier: ^4.17.28
+        version: 4.17.28
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11
@@ -1474,7 +1474,7 @@ importers:
         version: 0.138.3(slate@0.147.4)
       slate-react:
         specifier: 'catalog:'
-        version: 0.147.6(@types/lodash@4.17.27)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(slate-dom@0.147.3(slate@0.147.4))(slate@0.147.4)
+        version: 0.147.6(@types/lodash@4.17.28)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(slate-dom@0.147.3(slate@0.147.4))(slate@0.147.4)
       winston:
         specifier: 'catalog:'
         version: 3.19.0
@@ -1848,7 +1848,7 @@ importers:
         version: 0.144.0(slate@0.147.4)
       slate-react:
         specifier: 'catalog:'
-        version: 0.147.6(@types/lodash@4.17.27)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(slate-dom@0.147.3(slate@0.147.4))(slate@0.147.4)
+        version: 0.147.6(@types/lodash@4.17.28)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(slate-dom@0.147.3(slate@0.147.4))(slate@0.147.4)
       tsdown:
         specifier: 'catalog:'
         version: 0.23.7(oxc-resolver@11.21.2)(tsx@4.23.15)(typescript@7.0.2)
@@ -1894,7 +1894,7 @@ importers:
         version: 0.144.0(slate@0.147.4)
       slate-react:
         specifier: 'catalog:'
-        version: 0.147.6(@types/lodash@4.17.27)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(slate-dom@0.147.3(slate@0.147.4))(slate@0.147.4)
+        version: 0.147.6(@types/lodash@4.17.28)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(slate-dom@0.147.3(slate@0.147.4))(slate@0.147.4)
       tsdown:
         specifier: 'catalog:'
         version: 0.23.7(oxc-resolver@11.21.2)(tsx@4.23.15)(typescript@7.0.2)
@@ -6613,8 +6613,8 @@ packages:
   '@types/lodash-es@4.17.12':
     resolution: {integrity: sha512-0NgftHUcV4v34VhXm8QBSftKVXtbkBG3ViCjs6+eJ5a6y6Mi/jiFGPc1sC7QK+9BFhWrURE3EOggmWaSxL9OzQ==}
 
-  '@types/lodash@4.17.27':
-    resolution: {integrity: sha512-VenMRv/eKNrspX9v3H4dbmjsrnCOYdYBG3kxXKk3dG6X+urBGcj2Prww3xw1U5K4FV/mE4h5GbWd0szEKf+9ew==}
+  '@types/lodash@4.17.28':
+    resolution: {integrity: sha512-2iP9dTMtHQOGZq086o7CyIVz5h3hCS7xqG1dZg3hfbxqcB5/ZaFD+vOp9ebR8YlbCQr84OQjBiv/qgITjHSrYA==}
 
   '@types/long@4.0.2':
     resolution: {integrity: sha512-MqTGEo5bj5t157U6fA/BiDynNkn0YknVdh48CMPkTSpFTVmvao5UQmm7uEF6xBEo7qIMAlY/JSleYaE6VOdpaA==}
@@ -16887,9 +16887,9 @@ snapshots:
 
   '@types/lodash-es@4.17.12':
     dependencies:
-      '@types/lodash': 4.17.27
+      '@types/lodash': 4.17.28
 
-  '@types/lodash@4.17.27': {}
+  '@types/lodash@4.17.28': {}
 
   '@types/long@4.0.2': {}
 
@@ -22380,7 +22380,7 @@ snapshots:
     dependencies:
       slate: 0.147.4
 
-  slate-react@0.147.6(@types/lodash@4.17.27)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(slate-dom@0.147.3(slate@0.147.4))(slate@0.147.4):
+  slate-react@0.147.6(@types/lodash@4.17.28)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(slate-dom@0.147.3(slate@0.147.4))(slate@0.147.4):
     dependencies:
       '@juggle/resize-observer': 3.4.0
       direction: 1.0.4
@@ -22393,7 +22393,7 @@ snapshots:
       slate-dom: 0.147.3(slate@0.147.4)
       tiny-invariant: 1.3.1
     optionalDependencies:
-      '@types/lodash': 4.17.27
+      '@types/lodash': 4.17.28
       '@types/react': 19.3.3
 
   slate@0.147.4: {}
