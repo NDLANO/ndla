@@ -6,12 +6,12 @@ unit "auth0" {
   values = local.auth0
 }
 
-unit "main" {
-  source                  = "../units/main"
-  path                    = "main"
+unit "aws" {
+  source                  = "../units/aws"
+  path                    = "aws"
   no_dot_terragrunt_stack = true
 
-  values = local.main
+  values = local.aws
 
   autoinclude {
     dependency "auth0" {
@@ -37,8 +37,8 @@ unit "kubernetes" {
   values = local.kubernetes
 
   autoinclude {
-    dependency "main" {
-      config_path = unit.main.path
+    dependency "aws" {
+      config_path = unit.aws.path
 
       mock_outputs = {
         cluster_name = "mock"
@@ -47,8 +47,8 @@ unit "kubernetes" {
     }
 
     inputs = {
-      # Falls back to the single "all" output that main had before infra/roots was removed, until main is applied.
-      environment = try(dependency.main.outputs.all, dependency.main.outputs)
+      # Falls back to the single "all" output that the aws unit had before infra/roots was removed, until it is applied.
+      environment = try(dependency.aws.outputs.all, dependency.aws.outputs)
     }
   }
 }

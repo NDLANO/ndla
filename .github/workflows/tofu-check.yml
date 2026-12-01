@@ -42,7 +42,7 @@ jobs:
       fail-fast: false
       matrix:
         root:
-          - infra/environment
+          - infra/aws
           - infra/kubernetes
           - infra/auth0
           - infra/local/kubernetes

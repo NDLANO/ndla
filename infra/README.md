@@ -7,10 +7,11 @@ Each environment (`prod`, `staging`, `test`) is a [Terragrunt stack](https://ter
 | Unit         | OpenTofu code                    | State key                                           |
 |--------------|----------------------------------|-----------------------------------------------------|
 | `auth0`      | [auth0](./auth0)                 | `kubernetes/<env>-auth0.tfstate`                    |
-| `main`       | [environment](./environment)     | `kubernetes/<env>-environment.tfstate`              |
+| `aws`        | [aws](./aws)                     | `kubernetes/<env>-environment.tfstate`              |
 | `kubernetes` | [kubernetes](./kubernetes)       | `kubernetes/<env>-kubernetes-new-terraform.tfstate` |
 
-The units depend on each other in that order: `main` gets the Auth0 login domain from `auth0`, and `kubernetes` gets the outputs of `main` as the `environment` variable.
+The units depend on each other in that order: `aws` gets the Auth0 login domain from `auth0`, and `kubernetes` gets the outputs of `aws` as the `environment` variable.
+The `aws` unit keeps the `environment` state key it had before it was renamed.
 
 - [root.hcl](./root.hcl) holds the S3 backend configuration (generated into each unit as `backend.tf`) and the inputs shared by every unit.
 - [units/](./units) holds one Terragrunt unit template per unit type. Each points at its module and passes the stack's `values` on as inputs.
@@ -19,10 +20,10 @@ The `kubernetes` unit also generates the provider configuration, since [local/ku
 - [units.stack.hcl](./units.stack.hcl) defines the units of an environment and the dependencies between them. Every environment includes it.
 - `<env>/terragrunt.stack.hcl` holds the `values` for each unit in that environment, as `locals`.
 - `terragrunt stack generate` (run automatically by `terragrunt run --all` and the `ndla` CLI) generates the units into `<env>/<unit>/`. The generated files are gitignored.
-- `.tf` files in `<env>/<unit>/` are copied into the module when Terragrunt runs. This is where resources that only exist in one environment live, like the DNS records in [prod/main](./prod/main) or the GitHub secrets in [test/main](./test/main).
+- `.tf` files in `<env>/<unit>/` are copied into the module when Terragrunt runs. This is where resources that only exist in one environment live, like the DNS records in [prod/aws](./prod/aws) or the GitHub secrets in [test/aws](./test/aws).
 A file with the same name as one in the module replaces it, so give these files names that don't exist in the module.
 
-The OpenTofu modules live in [environment/](./environment) (VPC, EKS cluster, databases etc.), [kubernetes/](./kubernetes) and [auth0/](./auth0).
+The OpenTofu modules live in [aws/](./aws) (VPC, EKS cluster, databases etc.), [kubernetes/](./kubernetes) and [auth0/](./auth0).
 
 [local/kubernetes](./local/kubernetes) is the local k3d environment. It uses local state and is run with plain `tofu` (see [local/README.md](./local/README.md)).
 
@@ -50,8 +51,8 @@ Terragrunt copies the code into a `.terragrunt-cache` directory in each unit bef
 ## Notes about DNS
 
 The Kubernetes cluster exposes only one public internet facing gateway, `kgateway-edge-v2`, behind an NLB created by the AWS Load Balancer Controller.
-The NLB is created by the `kubernetes` unit, so the [environment module](./environment/ingress.tf) looks it up by its tags to get its hostname.
-`ingress_domain_name` can be set under `main` to override the looked up hostname.
+The NLB is created by the `kubernetes` unit, so the [aws module](./aws/ingress.tf) looks it up by its tags to get its hostname.
+`ingress_domain_name` can be set under `aws` to override the looked up hostname.
 DNS records will be created only when a hostname is found or set.
 
 ## How to set up a new environment
@@ -59,7 +60,7 @@ DNS records will be created only when a hostname is found or set.
 1. Create a new folder in this directory and name it after the environment, with an `env.hcl` (see [test/env.hcl](./test/env.hcl)).
 2. Copy `terragrunt.stack.hcl` from an existing environment. [root.hcl](./root.hcl) derives the state keys from the unit folder names.
 3. Adjust the values in its `locals`.
-Since the edge NLB doesn't exist yet, set `lookup_ingress_domain_name = false` under `main` for now.
+Since the edge NLB doesn't exist yet, set `lookup_ingress_domain_name = false` under `aws` for now.
 Route53 DNS records will be created later.
 4. Run `ndla aws apply <name of env>`
 5. You will find the kubeconf file in the directory for your new environment. Install this in `~/.kube/config`.

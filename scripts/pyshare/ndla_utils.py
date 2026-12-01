@@ -80,7 +80,7 @@ def env_folders(include_local: bool = False) -> list[str]:
     envs = []
     for name in os.listdir(settings.tofu_dir):
         if os.path.isdir(os.path.join(settings.tofu_dir, name)) and name not in [
-            "environment",
+            "aws",
             "kubernetes",
             "auth0",
             "units",

@@ -1,5 +1,5 @@
 variable "environment" {
-  description = "Outputs from the environment's main unit"
+  description = "Outputs from the environment's aws unit"
   type        = any
 }
 

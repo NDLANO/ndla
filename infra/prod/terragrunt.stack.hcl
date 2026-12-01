@@ -3,7 +3,7 @@ locals {
     auth0_domain = "ndla.eu.auth0.com"
   }
 
-  main = {
+  aws = {
     enable_matomo     = true
     enable_nodebb     = true
     enable_bookstack  = true

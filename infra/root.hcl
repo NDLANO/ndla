@@ -3,7 +3,7 @@ locals {
   unit = basename(get_terragrunt_dir())
 
   state_key_suffix = {
-    main       = "environment"
+    aws        = "environment"
     kubernetes = "kubernetes-new-terraform"
     auth0      = "auth0"
   }

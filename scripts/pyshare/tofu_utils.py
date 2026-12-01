@@ -15,7 +15,7 @@ def tofu_env_dir(env: str, state: str) -> str:
 
 def tofu_env_dirs(env: str) -> list[str]:
     base_path = tofu_base_dir(env)
-    return [os.path.join(base_path, "main"), os.path.join(base_path, "kubernetes")]
+    return [os.path.join(base_path, "aws"), os.path.join(base_path, "kubernetes")]
 
 
 tofu_initalized: dict[str, bool] = {}

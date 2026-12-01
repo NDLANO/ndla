@@ -20,7 +20,7 @@ locals {
   local_mysql_user     = "root"
 
   # Shape matches `module.edlib-contentauthor-mariadb.database-details`
-  # from terraform/environment/component_edlib-contentauthor.tf so that
+  # from infra/aws/component_edlib-contentauthor.tf so that
   # the secrets module's `try(var.edlib_data.contentauthor.database, ...)`
   # access pattern works identically in local and AWS.
   local_mysql_config = {
