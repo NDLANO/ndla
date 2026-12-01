@@ -8,6 +8,11 @@ variable "env_name" {
   description = "The name to give the environment"
 }
 
+variable "account_id" {
+  type        = string
+  description = "The AWS account the environment lives in"
+}
+
 variable "lookup_ingress_domain_name" {
   type        = bool
   nullable    = false

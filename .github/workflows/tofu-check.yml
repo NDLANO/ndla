@@ -42,9 +42,9 @@ jobs:
       fail-fast: false
       matrix:
         root:
-          - infra/roots/kubernetes
-          - infra/roots/auth0
-          - infra/roots/main
+          - infra/environment
+          - infra/kubernetes
+          - infra/auth0
           - infra/local/kubernetes
     defaults:
       run:

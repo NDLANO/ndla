@@ -83,7 +83,6 @@ def env_folders(include_local: bool = False) -> list[str]:
             "environment",
             "kubernetes",
             "auth0",
-            "roots",
             "units",
         ]:
             envs.append(name)

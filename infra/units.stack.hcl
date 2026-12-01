@@ -41,15 +41,14 @@ unit "kubernetes" {
       config_path = unit.main.path
 
       mock_outputs = {
-        all = {
-          cluster_name = "mock"
-        }
+        cluster_name = "mock"
       }
       mock_outputs_allowed_terraform_commands = ["init", "validate"]
     }
 
     inputs = {
-      environment = dependency.main.outputs.all
+      # Falls back to the single "all" output that main had before infra/roots was removed, until main is applied.
+      environment = try(dependency.main.outputs.all, dependency.main.outputs)
     }
   }
 }

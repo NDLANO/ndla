@@ -9,10 +9,6 @@ provider "github" {
   }
 }
 
-data "onepassword_vault" "ndla-vault" {
-  name = "320-NDLA"
-}
-
 data "onepassword_item" "ndla-terraform-private-key" {
   vault = local.onepassword_vault_id
   title = "ndla-terraform-private-key.pem"

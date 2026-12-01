@@ -71,6 +71,7 @@ output "postgres_configs" {
 
 output "kubernetes_provider_info_cluster" {
   description = "Info to use with kubernetes providers"
+  sensitive   = true
   value = {
     config_path            = "kubeconfig_${var.env_name}-eks-cluster-new"
     config_context         = var.env_name
@@ -92,6 +93,7 @@ output "valkey_cache_port" {
 }
 
 output "matomo" {
+  sensitive = true
   value = {
     persistent-volume-id       = try(module.matomo[0].matomo-persistent-volume_id, {})
     matomo-efs-id              = try(module.matomo[0].matomo-efs-id, {})

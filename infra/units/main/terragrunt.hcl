@@ -3,7 +3,7 @@ include "root" {
 }
 
 terraform {
-  source                   = "${dirname(find_in_parent_folders("root.hcl"))}//roots/main"
+  source                   = "${dirname(find_in_parent_folders("root.hcl"))}//environment"
   copy_terraform_lock_file = false
   exclude_from_copy        = ["local/**"]
 }

@@ -1,7 +1,3 @@
-data "onepassword_vault" "ndla-vault" {
-  name = "320-NDLA"
-}
-
 data "onepassword_item" "auth0-credentials" {
   vault = data.onepassword_vault.ndla-vault.uuid
   title = "Auth0 Management Client - ${var.env_name}"

@@ -1,3 +1,10 @@
+locals {
+  default_tags = {
+    Environment = var.env_name
+    Terraform   = "true"
+  }
+}
+
 provider "aws" {
   region              = var.aws_region
   allowed_account_ids = [var.account_id]

@@ -4,23 +4,25 @@ This directory contains the OpenTofu setup for configuration of our infrastructu
 
 Each environment (`prod`, `staging`, `test`) is a [Terragrunt stack](https://terragrunt.gruntwork.io/docs/getting-started/terminology/#stack) of three units:
 
-| Unit         | OpenTofu code                                    | State key                                         |
-|--------------|--------------------------------------------------|---------------------------------------------------|
-| `auth0`      | [roots/auth0](./roots/auth0)                     | `kubernetes/<env>-auth0.tfstate`                  |
-| `main`       | [roots/main](./roots/main)                       | `kubernetes/<env>-environment.tfstate`            |
-| `kubernetes` | [roots/kubernetes](./roots/kubernetes)           | `kubernetes/<env>-kubernetes-new-terraform.tfstate` |
+| Unit         | OpenTofu code                    | State key                                           |
+|--------------|----------------------------------|-----------------------------------------------------|
+| `auth0`      | [auth0](./auth0)                 | `kubernetes/<env>-auth0.tfstate`                    |
+| `main`       | [environment](./environment)     | `kubernetes/<env>-environment.tfstate`              |
+| `kubernetes` | [kubernetes](./kubernetes)       | `kubernetes/<env>-kubernetes-new-terraform.tfstate` |
 
 The units depend on each other in that order: `main` gets the Auth0 login domain from `auth0`, and `kubernetes` gets the outputs of `main` as the `environment` variable.
 
-- [root.hcl](./root.hcl) holds the S3 backend configuration and the inputs shared by every unit.
-- [units/](./units) holds one Terragrunt unit template per unit type. Each points at its root in [roots/](./roots) and passes the stack's `values` on as inputs.
+- [root.hcl](./root.hcl) holds the S3 backend configuration (generated into each unit as `backend.tf`) and the inputs shared by every unit.
+- [units/](./units) holds one Terragrunt unit template per unit type. Each points at its module and passes the stack's `values` on as inputs.
+The `kubernetes` unit also generates the provider configuration, since [local/kubernetes](./local/kubernetes) uses the `kubernetes` module as a child module.
 - `<env>/env.hcl` holds the environment name, AWS account and region.
 - [units.stack.hcl](./units.stack.hcl) defines the units of an environment and the dependencies between them. Every environment includes it.
 - `<env>/terragrunt.stack.hcl` holds the `values` for each unit in that environment, as `locals`.
 - `terragrunt stack generate` (run automatically by `terragrunt run --all` and the `ndla` CLI) generates the units into `<env>/<unit>/`. The generated files are gitignored.
-- `.tf` files in `<env>/<unit>/` are copied in alongside the shared root when Terragrunt runs. This is where resources that only exist in one environment live, like the DNS records in [prod/main](./prod/main) or the GitHub secrets in [test/main](./test/main).
+- `.tf` files in `<env>/<unit>/` are copied into the module when Terragrunt runs. This is where resources that only exist in one environment live, like the DNS records in [prod/main](./prod/main) or the GitHub secrets in [test/main](./test/main).
+A file with the same name as one in the module replaces it, so give these files names that don't exist in the module.
 
-The shared OpenTofu modules live in [environment/](./environment) (VPC, EKS cluster, databases etc.), [kubernetes/](./kubernetes) and [auth0/](./auth0).
+The OpenTofu modules live in [environment/](./environment) (VPC, EKS cluster, databases etc.), [kubernetes/](./kubernetes) and [auth0/](./auth0).
 
 [local/kubernetes](./local/kubernetes) is the local k3d environment. It uses local state and is run with plain `tofu` (see [local/README.md](./local/README.md)).
 

@@ -11,6 +11,10 @@ locals {
 
 remote_state {
   backend = "s3"
+  generate = {
+    path      = "backend.tf"
+    if_exists = "overwrite_terragrunt"
+  }
   config = {
     bucket              = "terraform-state-files.ndla"
     key                 = "kubernetes/${local.env.env_name}-${local.state_key_suffix[local.unit]}.tfstate"
