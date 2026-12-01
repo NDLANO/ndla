@@ -47,8 +47,7 @@ unit "kubernetes" {
     }
 
     inputs = {
-      # Falls back to the single "all" output that the aws unit had before infra/roots was removed, until it is applied.
-      environment = try(dependency.aws.outputs.all, dependency.aws.outputs)
+      environment = dependency.aws.outputs
     }
   }
 }

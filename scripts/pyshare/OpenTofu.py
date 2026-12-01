@@ -38,12 +38,12 @@ class TofuOutput(object):
                             "-json",
                         ]
                     )
-                    outputs = {
-                        name: output["value"]
-                        for name, output in json.loads(out).items()
-                    }
-                    # Units not applied since infra/roots was removed still have a single "all" output.
-                    output_dict.update(outputs.get("all", outputs))
+                    output_dict.update(
+                        {
+                            name: output["value"]
+                            for name, output in json.loads(out).items()
+                        }
+                    )
 
         self._all_cached = output_dict
         return output_dict
