@@ -64,6 +64,14 @@ const StyledListItemHeading = styled(ListItemHeading, {
   },
 });
 
+const TitleWrapper = styled("div", {
+  base: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "4xsmall",
+  },
+});
+
 const StyledListItemContent = styled(ListItemContent, {
   base: {
     tabletDown: {
@@ -73,7 +81,7 @@ const StyledListItemContent = styled(ListItemContent, {
   },
 });
 
-export const Folder = ({ menu, folder: { id, status, name }, isFavorited, nonInteractive, link }: Props) => {
+export const Folder = ({ menu, folder: { id, status, name, owner }, isFavorited, nonInteractive, link }: Props) => {
   const { t } = useTranslation();
   const isShared = status === "shared";
   const defaultLink = isFavorited ? routes.folder(id) : routes.myNdla.folders(id);
@@ -82,13 +90,23 @@ export const Folder = ({ menu, folder: { id, status, name }, isFavorited, nonInt
     <StyledListItemRoot nonInteractive={nonInteractive} id={id}>
       <StyledFolderLine />
       <StyledListItemContent>
-        {nonInteractive ? (
-          <StyledListItemHeading>{name}</StyledListItemHeading>
-        ) : (
-          <StyledListItemHeading asChild consumeCss css={linkOverlay.raw()}>
-            <SafeLink to={link ?? defaultLink}>{name}</SafeLink>
-          </StyledListItemHeading>
-        )}
+        <TitleWrapper>
+          {nonInteractive ? (
+            <StyledListItemHeading>{name}</StyledListItemHeading>
+          ) : (
+            <StyledListItemHeading asChild consumeCss css={linkOverlay.raw()}>
+              <SafeLink to={link ?? defaultLink}>{name}</SafeLink>
+            </StyledListItemHeading>
+          )}
+          {!!isFavorited && (
+            <Text textStyle="label.small" color="text.subtle">
+              {t("myNdla.sharedFolder.sharedBy", {
+                sharedBy: owner?.name ?? t("myNdla.folder.professional"),
+                interpolation: { escapeValue: false },
+              })}
+            </Text>
+          )}
+        </TitleWrapper>
         <StatusText textStyle="label.xsmall" color="text.subtle">
           {isShared ? <LinkMedium size="small" /> : <LockLine size="small" />}
           {isShared ? t("myNdla.folder.sharing.shared") : t("myNdla.folder.sharing.private")}
