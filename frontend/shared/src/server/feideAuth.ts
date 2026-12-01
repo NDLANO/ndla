@@ -59,15 +59,15 @@ export interface StartFeideLoginOptions {
   redirectUri: string;
   scope?: string;
   loginHint?: string;
+  state?: string;
 }
 
 export const startFeideLogin = async (
   config: Configuration,
-  { redirectUri, scope = FEIDE_SCOPES, loginHint }: StartFeideLoginOptions,
+  { redirectUri, scope = FEIDE_SCOPES, loginHint, state = randomState() }: StartFeideLoginOptions,
 ): Promise<FeideLoginHandshake> => {
   const codeVerifier = randomPKCECodeVerifier();
   const codeChallenge = await calculatePKCECodeChallenge(codeVerifier);
-  const state = randomState();
   const nonce = randomNonce();
 
   const parameters: Record<string, string> = {
