@@ -96,7 +96,7 @@ export const RichTextToolbar = ({ variant = "full" }: Props) => {
     if (!container || !(e.target instanceof HTMLElement)) return;
     const items = getItems(container);
     const index = items.indexOf(e.target);
-    if (index === -1) return;
+    if (index === -1 || e.target.getAttribute("aria-expanded") === "true") return;
     let next: number;
     if (e.key === "ArrowRight") next = (index + 1) % items.length;
     else if (e.key === "ArrowLeft") next = (index - 1 + items.length) % items.length;
@@ -104,6 +104,7 @@ export const RichTextToolbar = ({ variant = "full" }: Props) => {
     else if (e.key === "End") next = items.length - 1;
     else return;
     e.preventDefault();
+    e.stopPropagation();
     items[next]?.focus();
   }, []);
 
@@ -112,7 +113,7 @@ export const RichTextToolbar = ({ variant = "full" }: Props) => {
       ref={ref}
       variant={variant}
       onMouseDown={onMouseDown}
-      {...(roving ? { role: "toolbar", "aria-orientation": "horizontal", onFocus, onKeyDown } : {})}
+      {...(roving ? { role: "toolbar", "aria-orientation": "horizontal", onFocus, onKeyDownCapture: onKeyDown } : {})}
     >
       <MarkToolbarButton mark="bold" shortcut={BOLD_SHORTCUT}>
         <Bold />
