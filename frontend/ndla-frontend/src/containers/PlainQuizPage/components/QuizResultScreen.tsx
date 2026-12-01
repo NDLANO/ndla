@@ -493,6 +493,7 @@ const MultiChoiceBreakdown = ({
       {!!isPartial && !!selectedIncorrect && (
         <MessageBox variant="warning">
           {t("myNdla.quiz.take.result.partialFeedback", {
+            count: rightCount,
             correct: numberToWord(i18n.language, "neuter", rightCount),
             incorrect: numberToWord(i18n.language, "neuter", wrongCount),
             missing: capitalize(numberToWord(i18n.language, "neuter", missing)),
