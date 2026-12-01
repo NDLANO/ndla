@@ -39,8 +39,6 @@ data "github_repositories" "statisk" {
 locals {
   knowit_repository_ids = [
     data.github_repository.ndla.repo_id,
-    data.github_repository.api-documentation.repo_id,
-    data.github_repository.search-engine.repo_id,
     data.github_repository.deploy.repo_id,
     data.github_repository.nodebb-plugin.repo_id,
     data.github_repository.nodebb-oauth-plugin.repo_id
@@ -96,16 +94,6 @@ resource "github_actions_organization_secret_repositories" "ci_aws_client_id" {
   selected_repository_ids = local.knowit_repository_ids
 }
 
-resource "github_dependabot_organization_secret" "ci_aws_client_id" {
-  secret_name = "CI_AWS_CLIENT_ID"
-  value       = data.onepassword_item.ci_aws_credentials.username
-  visibility  = "selected"
-}
-resource "github_dependabot_organization_secret_repositories" "ci_aws_client_id" {
-  secret_name             = github_actions_organization_secret.ci_aws_client_id.secret_name
-  selected_repository_ids = local.knowit_repository_ids
-}
-
 resource "github_actions_organization_secret" "ci_aws_client_secret" {
   secret_name = "CI_AWS_CLIENT_SECRET"
   value       = data.onepassword_item.ci_aws_credentials.credential
@@ -115,17 +103,6 @@ resource "github_actions_organization_secret_repositories" "ci_aws_client_secret
   secret_name             = github_actions_organization_secret.ci_aws_client_secret.secret_name
   selected_repository_ids = local.knowit_repository_ids
 }
-
-resource "github_dependabot_organization_secret" "ci_aws_client_secret" {
-  secret_name = "CI_AWS_CLIENT_SECRET"
-  value       = data.onepassword_item.ci_aws_credentials.credential
-  visibility  = "selected"
-}
-resource "github_dependabot_organization_secret_repositories" "ci_aws_client_secret" {
-  secret_name             = github_dependabot_organization_secret.ci_aws_client_secret.secret_name
-  selected_repository_ids = local.knowit_repository_ids
-}
-
 
 data "onepassword_item" "ci_github_token" {
   vault = local.onepassword_vault_id
@@ -203,16 +180,6 @@ resource "github_actions_organization_secret_repositories" "docker_hub_username"
   selected_repository_ids = local.knowit_repository_ids
 }
 
-resource "github_dependabot_organization_secret" "docker_hub_username" {
-  secret_name = "DOCKER_HUB_USERNAME"
-  value       = data.onepassword_item.dockerhub.username
-  visibility  = "selected"
-}
-resource "github_dependabot_organization_secret_repositories" "docker_hub_username" {
-  secret_name             = github_actions_organization_secret.docker_hub_username.secret_name
-  selected_repository_ids = local.knowit_repository_ids
-}
-
 resource "github_actions_organization_secret" "docker_hub_password" {
   secret_name = "DOCKER_HUB_PASSWORD"
   value       = data.onepassword_item.dockerhub.credential
@@ -220,16 +187,6 @@ resource "github_actions_organization_secret" "docker_hub_password" {
 }
 resource "github_actions_organization_secret_repositories" "docker_hub_password" {
   secret_name             = github_actions_organization_secret.docker_hub_password.secret_name
-  selected_repository_ids = local.knowit_repository_ids
-}
-
-resource "github_dependabot_organization_secret" "docker_hub_password" {
-  secret_name = "DOCKER_HUB_PASSWORD"
-  value       = data.onepassword_item.dockerhub.credential
-  visibility  = "selected"
-}
-resource "github_dependabot_organization_secret_repositories" "docker_hub_password" {
-  secret_name             = github_dependabot_organization_secret.docker_hub_password.secret_name
   selected_repository_ids = local.knowit_repository_ids
 }
 
@@ -268,16 +225,6 @@ resource "github_actions_organization_secret" "vercel_token" {
 }
 resource "github_actions_organization_secret_repositories" "vercel_token" {
   secret_name             = github_actions_organization_secret.vercel_token.secret_name
-  selected_repository_ids = local.frontend_repository_ids
-}
-
-resource "github_dependabot_organization_secret" "vercel_token" {
-  secret_name = "VERCEL_TOKEN"
-  value       = data.onepassword_item.vercel_token.credential
-  visibility  = "selected"
-}
-resource "github_dependabot_organization_secret_repositories" "vercel_token" {
-  secret_name             = github_dependabot_organization_secret.vercel_token.secret_name
   selected_repository_ids = local.frontend_repository_ids
 }
 
