@@ -18,6 +18,13 @@ import type { GQLQuizSummaryFragment } from "../../../../graphqlTypes";
 import { routes } from "../../../../routeHelpers";
 import { QuizTypeIcon } from "./QuizTypeIcon";
 
+const StyledListItemRoot = styled(ListItemRoot, {
+  base: {
+    borderStyle: "none",
+    paddingInline: "xsmall",
+  },
+});
+
 const StatusText = styled(Text, {
   base: {
     display: "flex",
@@ -75,7 +82,7 @@ export const QuizItem = ({ quiz, context, menu, to, showAuthor, ...rest }: Props
   }, [i18n.language, quiz.created, quiz.owner?.name, showAuthor, t]);
 
   return (
-    <ListItemRoot {...rest} asChild={context === "list"} consumeCss={context === "list"} css={{ borderStyle: "none" }}>
+    <StyledListItemRoot {...rest} asChild={context === "list"} consumeCss={context === "list"}>
       <MaybeWrapper>
         <QuizTypeIcon variant="question" />
         <ListItemContent>
@@ -94,6 +101,6 @@ export const QuizItem = ({ quiz, context, menu, to, showAuthor, ...rest }: Props
         </ListItemContent>
         {menu ? <MenuWrapper>{menu}</MenuWrapper> : null}
       </MaybeWrapper>
-    </ListItemRoot>
+    </StyledListItemRoot>
   );
 };
