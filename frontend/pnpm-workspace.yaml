@@ -95,7 +95,7 @@ catalog:
   openid-client: ^6.9.1
   oxfmt: ^0.80.0
   oxlint: ^1.95.0
-  oxlint-tsgolint: ^7.0.2008
+  oxlint-tsgolint: ^7.0.2009
   postcss: ^8.5.33
   postcss-preset-env: ^11.6.3
   prismjs: ^1.30.0
