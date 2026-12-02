@@ -1,17 +1,5 @@
 # Buckets for use by local components
 
-provider "aws" {
-  alias               = "central_local"
-  region              = "eu-central-1"
-  allowed_account_ids = [var.account_id]
-  default_tags {
-    tags = {
-      Environment = "local"
-      Terraform   = "true"
-    }
-  }
-}
-
 resource "aws_s3_bucket" "local_images_s3_bucket" {
   provider = aws.central_local
   bucket   = "local.images.ndla"

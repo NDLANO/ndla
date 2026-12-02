@@ -38,29 +38,35 @@ New units use this layout:
 - A unit used by every environment goes in [live/common.stack.hcl](./live/common.stack.hcl). A unit used by only one environment goes in that environment's `terragrunt.stack.hcl`.
 - [live/root.hcl](./live/root.hcl) gives each new unit the state key `<env>/<unit>/tofu.tfstate`, from the unit's path relative to `infra/live/`.
 
-| Unit                 | Environments | OpenTofu code                                                              | Contents                                           |
-|----------------------|--------------|----------------------------------------------------------------------------|----------------------------------------------------|
-| `github-org-secrets` | `test`       | [catalog/modules/github-org-secrets](./catalog/modules/github-org-secrets) | GitHub Actions secrets for the NDLANO organization |
+| Unit                 | Environments | OpenTofu code                                                              | Contents                                                            |
+|----------------------|--------------|----------------------------------------------------------------------------|---------------------------------------------------------------------|
+| `github-org-secrets` | `test`       | [catalog/modules/github-org-secrets](./catalog/modules/github-org-secrets) | GitHub Actions secrets for the NDLANO organization                  |
+| `local-s3-buckets`   | `test`       | [catalog/modules/local-s3-buckets](./catalog/modules/local-s3-buckets)     | S3 buckets used by [live/local/kubernetes](./live/local/kubernetes) |
 
 The `ndla` CLI runs these units along with `aws` and `kubernetes` (see [Running](#running)).
 
 ### Moving resources into a new unit
 
-`moved` blocks don't work across states, so move the resources between local copies of the two states with `tofu state mv`.
-The state files contain secrets in plain text, so work in a private temporary directory and delete it afterwards.
+`moved` blocks don't work across states, so let the new unit import the resources and the old unit forget them:
 
-1. In the old unit, replace the resources with `removed` blocks with `lifecycle { destroy = false }`, so that applying the old unit before the move can't destroy them.
-2. Pull both states, move the resources, and push both states back (new unit first).
+1. In the old unit, replace the resources with `removed` blocks with `lifecycle { destroy = false }`, so that applying the old unit can't destroy them.
+2. In the new unit, add an `import` block for each resource. The provider docs give the import ID of each resource type.
+3. Apply both units, in any order. Once both have been applied in every environment, the `import` and `removed` blocks can be deleted.
+
+Resources that can't be imported can instead be moved between local copies of the two states with `tofu state mv`, in place of step 2 and 3.
+The state files contain secrets in plain text, so work in a private temporary directory and delete it afterwards.
 Terragrunt runs OpenTofu in `.terragrunt-cache`, so give `state push` absolute paths.
-    ```sh
-    tmp=$(mktemp -d)
-    (cd infra/live/<env>/<old unit> && terragrunt run -- state pull > "$tmp/old.tfstate")
-    (cd "$tmp" && tofu state mv -state=old.tfstate -state-out=new.tfstate <address> <address>)  # Once per resource
-    (cd infra/live/<env>/<new unit> && terragrunt run -- state push "$tmp/new.tfstate")
-    (cd infra/live/<env>/<old unit> && terragrunt run -- state push "$tmp/old.tfstate")
-    rm -rf "$tmp"
-    ```
-3. Both units should now plan without changes. The `removed` blocks can then be deleted.
+
+```sh
+tmp=$(mktemp -d)
+(cd infra/live/<env>/<old unit> && terragrunt run -- state pull > "$tmp/old.tfstate")
+(cd "$tmp" && tofu state mv -state=old.tfstate -state-out=new.tfstate <address> <address>)  # Once per resource
+(cd infra/live/<env>/<new unit> && terragrunt run -- state push "$tmp/new.tfstate")
+(cd infra/live/<env>/<old unit> && terragrunt run -- state push "$tmp/old.tfstate")
+rm -rf "$tmp"
+```
+
+Both units should then plan without changes, and the `removed` blocks can be deleted.
 
 [live/local/kubernetes](./live/local/kubernetes) is the local k3d environment. It uses local state and is run with plain `tofu` (see [live/local/README.md](./live/local/README.md)).
 

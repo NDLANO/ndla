@@ -30,3 +30,9 @@ unit "github-org-secrets" {
   path                    = "github-org-secrets"
   no_dot_terragrunt_stack = true
 }
+
+unit "local-s3-buckets" {
+  source                  = "../../catalog/units/local-s3-buckets"
+  path                    = "local-s3-buckets"
+  no_dot_terragrunt_stack = true
+}
