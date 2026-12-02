@@ -7,23 +7,29 @@
  */
 
 import { Text } from "@ndla/primitives";
+import { SafeLinkButton } from "@ndla/safelink";
+import { styled } from "@ndla/styled-system/jsx";
 import { useTranslation } from "react-i18next";
 import { MyNdlaTitle } from "../../../components/MyNdla/MyNdlaTitle";
 import { PageTitle } from "../../../components/PageTitle";
+import { routes } from "../../../routeHelpers";
 import { PrivateRoute } from "../../PrivateRoute/PrivateRoute";
 import { MyNdlaPageSection, MyNdlaPageContent } from "../components/MyNdlaPageSection";
 import { MyNdlaPageWrapper } from "../components/MyNdlaPageWrapper";
-import { PageActions } from "../components/PageActions";
-import { useLearningpathActionHooks } from "./components/LearningpathActionHooks";
 import { LearningpathList } from "./components/LearningpathList";
 
 const Component = () => {
   return <PrivateRoute element={<LearningpathPage />} />;
 };
 
+const StyledSafeLinkButton = styled(SafeLinkButton, {
+  base: {
+    alignSelf: "flex-start",
+  },
+});
+
 export const LearningpathPage = () => {
   const { t } = useTranslation();
-  const menuItems = useLearningpathActionHooks();
 
   return (
     <MyNdlaPageWrapper>
@@ -33,7 +39,9 @@ export const LearningpathPage = () => {
         <Text>{t("myNdla.learningpath.description")}</Text>
       </MyNdlaPageContent>
       <MyNdlaPageSection>
-        <PageActions actions={menuItems} />
+        <StyledSafeLinkButton to={routes.myNdla.learningpathNew} variant="secondary" size="small">
+          {t("myNdla.learningpath.createLearningpath")}
+        </StyledSafeLinkButton>
         <LearningpathList />
       </MyNdlaPageSection>
     </MyNdlaPageWrapper>

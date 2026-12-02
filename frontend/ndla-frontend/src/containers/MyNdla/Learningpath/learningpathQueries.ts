@@ -18,9 +18,14 @@ import type {
 } from "../../../graphqlTypes";
 
 export const myLearningpathQuery: TypedDocumentNode<GQLMyLearningpathsQuery, GQLMyLearningpathsQueryVariables> = gql`
-  query MyLearningpaths($includeSteps: Boolean = false) {
-    myLearningpaths {
-      ...MyNdlaLearningpath
+  query MyLearningpaths($page: Int, $pageSize: Int, $sort: String, $includeSteps: Boolean = false) {
+    myLearningpaths(page: $page, pageSize: $pageSize, sort: $sort) {
+      totalCount
+      page
+      pageSize
+      results {
+        ...MyNdlaLearningpath
+      }
     }
   }
   ${learningpathFragment}
