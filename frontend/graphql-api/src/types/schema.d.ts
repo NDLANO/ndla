@@ -219,6 +219,7 @@ export type GQLBaseLearningpathStep = {
   metaUrl: Scalars['String']['output'];
   oembed?: Maybe<GQLLearningpathStepOembed>;
   opengraph?: Maybe<GQLExternalOpengraph>;
+  quizId?: Maybe<Scalars['String']['output']>;
   resource?: Maybe<GQLResource>;
   revision: Scalars['Int']['output'];
   seqNo: Scalars['Int']['output'];
@@ -774,6 +775,7 @@ export type GQLLearningpathStep = GQLBaseLearningpathStep & {
   metaUrl: Scalars['String']['output'];
   oembed?: Maybe<GQLLearningpathStepOembed>;
   opengraph?: Maybe<GQLExternalOpengraph>;
+  quizId?: Maybe<Scalars['String']['output']>;
   resource?: Maybe<GQLResource>;
   revision: Scalars['Int']['output'];
   seqNo: Scalars['Int']['output'];
@@ -820,6 +822,7 @@ export type GQLLearningpathStepOembed = {
 export type GQLLearningpathStepType =
   | 'ARTICLE'
   | 'EXTERNAL'
+  | 'QUIZ'
   | 'TEXT';
 
 export type GQLLearningpathStepUpdateInput = {
@@ -1325,6 +1328,7 @@ export type GQLMyNdlaLearningpathStep = GQLBaseLearningpathStep & {
   metaUrl: Scalars['String']['output'];
   oembed?: Maybe<GQLLearningpathStepOembed>;
   opengraph?: Maybe<GQLExternalOpengraph>;
+  quizId?: Maybe<Scalars['String']['output']>;
   resource?: Maybe<GQLResource>;
   revision: Scalars['Int']['output'];
   seqNo: Scalars['Int']['output'];
@@ -3531,6 +3535,7 @@ export type GQLLearningpathStepResolvers<ContextType = any, ParentType extends G
   metaUrl?: Resolver<GQLResolversTypes['String'], ParentType, ContextType>;
   oembed?: Resolver<Maybe<GQLResolversTypes['LearningpathStepOembed']>, ParentType, ContextType>;
   opengraph?: Resolver<Maybe<GQLResolversTypes['ExternalOpengraph']>, ParentType, ContextType>;
+  quizId?: Resolver<Maybe<GQLResolversTypes['String']>, ParentType, ContextType>;
   resource?: Resolver<Maybe<GQLResolversTypes['Resource']>, ParentType, ContextType, Partial<GQLLearningpathStepResourceArgs>>;
   revision?: Resolver<GQLResolversTypes['Int'], ParentType, ContextType>;
   seqNo?: Resolver<GQLResolversTypes['Int'], ParentType, ContextType>;
@@ -3756,6 +3761,7 @@ export type GQLMyNdlaLearningpathStepResolvers<ContextType = any, ParentType ext
   metaUrl?: Resolver<GQLResolversTypes['String'], ParentType, ContextType>;
   oembed?: Resolver<Maybe<GQLResolversTypes['LearningpathStepOembed']>, ParentType, ContextType>;
   opengraph?: Resolver<Maybe<GQLResolversTypes['ExternalOpengraph']>, ParentType, ContextType>;
+  quizId?: Resolver<Maybe<GQLResolversTypes['String']>, ParentType, ContextType>;
   resource?: Resolver<Maybe<GQLResolversTypes['Resource']>, ParentType, ContextType, Partial<GQLMyNdlaLearningpathStepResourceArgs>>;
   revision?: Resolver<GQLResolversTypes['Int'], ParentType, ContextType>;
   seqNo?: Resolver<GQLResolversTypes['Int'], ParentType, ContextType>;

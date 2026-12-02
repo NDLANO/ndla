@@ -7,6 +7,7 @@
  */
 
 import { gql } from "@apollo/client";
+import config from "../../../config";
 import type {
   GQLLearningpathStep_LearningpathFragment,
   GQLLearningpathStep_LearningpathStepFragment,
@@ -17,6 +18,7 @@ import { ArticleStep } from "./ArticleStep";
 import { EmbedStep } from "./EmbedStep";
 import { ExternalStep } from "./ExternalStep";
 import { LearningpathStepTitle } from "./LearningpathStepTitle";
+import { QuizStep } from "./QuizStep";
 import { TextStep } from "./TextStep";
 
 const regex = new RegExp(`^\\/(${supportedLanguages.join("|")})($|\\/)`, "");
@@ -68,6 +70,18 @@ export const LearningpathStep = ({
           subjectId={subjectId}
           breadcrumbItems={ldCrumbs}
           skipToContentId={skipToContentId}
+          isInactive={isInactive}
+        />
+      </>
+    );
+  } else if (learningpathStep.type === "QUIZ" && learningpathStep.quizId && config.enableQuiz) {
+    return (
+      <>
+        <LearningpathStepTitle learningpathStep={learningpathStep} skipToContentId={skipToContentId} />
+        <QuizStep
+          key={learningpathStep.id}
+          quizId={learningpathStep.quizId}
+          skipToContentId={learningpathStep.showTitle ? undefined : skipToContentId}
           isInactive={isInactive}
         />
       </>
@@ -130,11 +144,13 @@ LearningpathStep.fragments = {
       ...LearningpathStepTitle_LearningpathStep
       ...TextStep_LearningpathStep
       ...ExternalStep_LearningpathStep
+      ...QuizStep_LearningpathStep
     }
     ${ArticleStep.fragments.learningpathStep}
     ${LearningpathStepTitle.fragments.learningpathStep}
     ${TextStep.fragments.learningpathStep}
     ${ExternalStep.fragments.learningpathStep}
+    ${QuizStep.fragments.learningpathStep}
   `,
   learningpath: gql`
     fragment LearningpathStep_Learningpath on BaseLearningpath {

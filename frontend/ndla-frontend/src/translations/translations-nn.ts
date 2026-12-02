@@ -314,6 +314,9 @@ const translations = {
         },
         content: {
           title: "Legg til innhald",
+          quiz: {
+            editingDisabled: "Steg med kviss kan førebels ikkje redigerast her.",
+          },
           resource: {
             label: "Læringsressurs frå NDLA",
             labelHelper: "Søk etter læringsressurs",
@@ -370,6 +373,7 @@ const translations = {
           ARTICLE: "Innhald frå NDLA",
           EXTERNAL: "Innhald frå ein annan nettstad",
           FOLDER: "Innhald frå ei av mine mapper i Min NDLA",
+          QUIZ: "Kviss",
         },
         steps: {
           next: "Neste: {{ next }}",

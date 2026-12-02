@@ -8,13 +8,12 @@
 
 import { useSuspenseQuery } from "@apollo/client/react";
 import { KvissLine, QuestionLine, TimeLine } from "@ndla/icons";
-import { Button, DialogRoot, DialogTrigger, Text } from "@ndla/primitives";
+import { Button, DialogRoot, DialogTrigger, Heading, Text } from "@ndla/primitives";
 import { styled } from "@ndla/styled-system/jsx";
 import { Suspense, useContext } from "react";
 import { useTranslation } from "react-i18next";
 import { AuthContext } from "../../../components/AuthenticationContext";
 import { LoginModalContent } from "../../../components/MyNdla/LoginModalContent";
-import { MyNdlaTitle } from "../../../components/MyNdla/MyNdlaTitle";
 import { useToast } from "../../../components/ToastContext";
 import type { GQLQuizFragment, GQLQuizQuery } from "../../../graphqlTypes";
 import { useSaveQuizMutation, useUnsaveQuizMutation } from "../../../mutations/quiz/quizMutations";
@@ -174,9 +173,11 @@ interface Props {
   quiz: GQLQuizQuery["quiz"];
   questionCount: number;
   onStart: () => void;
+  titleId?: string;
+  showActions?: boolean;
 }
 
-export const QuizStartScreen = ({ quiz, questionCount, onStart }: Props) => {
+export const QuizStartScreen = ({ quiz, questionCount, onStart, titleId, showActions }: Props) => {
   const { authenticated, user } = useContext(AuthContext);
   const { t } = useTranslation();
   const estimatedMinutes = estimateQuizMinutes(quiz);
@@ -189,7 +190,9 @@ export const QuizStartScreen = ({ quiz, questionCount, onStart }: Props) => {
             <KvissLine size="large" />
           </AvatarBox>
           <HeroMeta>
-            <MyNdlaTitle title={quiz.title} />
+            <Heading textStyle="heading.medium" id={titleId}>
+              {quiz.title}
+            </Heading>
             <Text textStyle="label.small" color="text.subtle">
               {t("myNdla.quiz.take.sharedBy", {
                 sharedBy: quiz.owner?.name ?? t("myNdla.quiz.take.sharedByFallback"),
@@ -248,27 +251,29 @@ export const QuizStartScreen = ({ quiz, questionCount, onStart }: Props) => {
           <StartButton onClick={onStart}>{t("myNdla.quiz.take.start")}</StartButton>
         </StartButtonRow>
       </Content>
-      <ButtonRow>
-        {user?.role === "employee" && <CopyQuiz quizId={quiz.id} />}
-        {authenticated ? (
-          <Suspense
-            fallback={
-              <Button variant="tertiary" loading>
-                {t("myNdla.quiz.take.saveQuizLink")}
-              </Button>
-            }
-          >
-            <SaveQuizButton quiz={quiz} />
-          </Suspense>
-        ) : (
-          <DialogRoot>
-            <DialogTrigger asChild>
-              <Button variant="tertiary">{t("myNdla.quiz.take.saveQuizLink")}</Button>
-            </DialogTrigger>
-            <LoginModalContent title={t("myNdla.quiz.take.loginSaveQuizPitch")} />
-          </DialogRoot>
-        )}
-      </ButtonRow>
+      {!!showActions && (
+        <ButtonRow>
+          {user?.role === "employee" && <CopyQuiz quizId={quiz.id} />}
+          {authenticated ? (
+            <Suspense
+              fallback={
+                <Button variant="tertiary" loading>
+                  {t("myNdla.quiz.take.saveQuizLink")}
+                </Button>
+              }
+            >
+              <SaveQuizButton quiz={quiz} />
+            </Suspense>
+          ) : (
+            <DialogRoot>
+              <DialogTrigger asChild>
+                <Button variant="tertiary">{t("myNdla.quiz.take.saveQuizLink")}</Button>
+              </DialogTrigger>
+              <LoginModalContent title={t("myNdla.quiz.take.loginSaveQuizPitch")} />
+            </DialogRoot>
+          )}
+        </ButtonRow>
+      )}
     </Wrapper>
   );
 };
