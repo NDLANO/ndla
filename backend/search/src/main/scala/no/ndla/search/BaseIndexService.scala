@@ -304,7 +304,7 @@ abstract class BaseIndexService(using e4sClient: NdlaE4sClient, props: BaseProps
     */
   def cleanupIndexes(indexName: String = searchIndex): Try[String] = {
     val childPrefix = s"${indexName}_"
-    e4sClient.execute(getAliases()) match {
+    e4sClient.execute(getAliases(s"$childPrefix*", Nil)) match {
       case Success(s) =>
         val indexes                             = s.result.mappings.filter(_._1.name.startsWith(childPrefix))
         val unreferencedIndexes                 = indexes.filter(_._2.isEmpty).map(_._1.name).toList
@@ -387,7 +387,7 @@ abstract class BaseIndexService(using e4sClient: NdlaE4sClient, props: BaseProps
 
   def findAllIndexes(indexName: String): Try[Seq[String]] = {
     val response = e4sClient.execute {
-      getAliases()
+      getAliases(s"${indexName}_*", Nil)
     }
 
     response match {
