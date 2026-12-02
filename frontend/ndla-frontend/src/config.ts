@@ -51,7 +51,7 @@ const ndlaFrontendDomain = (ndlaEnvironment: string): string => {
   }
 };
 
-const ndlaKiDomain = (ndlaEnvironment: string): string => {
+const ndlaKiUrl = (ndlaEnvironment: string): string => {
   const ndlaEnvironmentHostname = ndlaEnvironment.replace("_", "-");
   switch (ndlaEnvironment) {
     case "local":
@@ -116,7 +116,7 @@ export type ConfigType = {
   graphqlApiHost: string | undefined;
   apiGatewayHost: string | undefined;
   ndlaFrontendDomain: string;
-  ndlaKiDomain: string;
+  ndlaKiUrl: string;
   zendeskWidgetKey: string | undefined;
   localGraphQLApi: boolean;
   graphqlApiPort: string;
@@ -155,7 +155,7 @@ const getServerSideConfig = (): ConfigType => {
     graphqlApiHost: getEnvironmentVariable("GRAPHQL_API_HOST"),
     apiGatewayHost: getEnvironmentVariable("API_GATEWAY_HOST"),
     ndlaFrontendDomain: getEnvironmentVariable("FRONTEND_DOMAIN", ndlaFrontendDomain(ndlaEnvironment)),
-    ndlaKiDomain: ndlaKiDomain(ndlaEnvironment),
+    ndlaKiUrl: ndlaKiUrl(ndlaEnvironment),
     zendeskWidgetKey: getEnvironmentVariable("NDLA_ZENDESK_WIDGET_KEY"),
     localGraphQLApi: getEnvironmentVariable("LOCAL_GRAPHQL_API", false),
     graphqlApiPort: getEnvironmentVariable("LOCAL_GRAPHQL_API_PORT", "4000"),
