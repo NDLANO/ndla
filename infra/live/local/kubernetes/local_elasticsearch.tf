@@ -1,6 +1,6 @@
 module "local-elasticsearch" {
   depends_on              = [module.kubernetes.eck-operator-name]
-  source                  = "../../kubernetes/elasticsearch-multi"
+  source                  = "../../../catalog/modules/kubernetes/elasticsearch-multi"
   component_name          = "local"
   elasticsearch_namespace = module.kubernetes.elasticsearch-ns-name
   env_name                = "local"

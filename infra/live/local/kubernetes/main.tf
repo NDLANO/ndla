@@ -108,7 +108,7 @@ resource "kubernetes_persistent_volume_claim_v1" "edlib-contentauthor-h5p-storag
 }
 
 module "kubernetes" {
-  source   = "../../kubernetes"
+  source   = "../../../catalog/modules/kubernetes"
   env_name = local.env_name
 
 

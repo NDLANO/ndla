@@ -3,7 +3,6 @@ include "root" {
 }
 
 terraform {
-  source                   = "${dirname(find_in_parent_folders("root.hcl"))}//catalog/modules/github-org-secrets"
+  source                   = "${find_in_parent_folders("catalog/modules")}//github-org-secrets"
   copy_terraform_lock_file = false
-  exclude_from_copy        = ["local/**"]
 }

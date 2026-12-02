@@ -7,7 +7,7 @@ from . import ndla_utils
 
 
 def tofu_base_dir(env: str) -> str:
-    return os.path.join(settings.tofu_dir, env)
+    return os.path.join(settings.tofu_live_dir, env)
 
 
 def tofu_env_dirs(env: str) -> list[str]:

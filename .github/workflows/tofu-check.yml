@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: infra
+        working-directory: infra/live
     steps:
       - name: Checkout Repository
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -42,11 +42,11 @@ jobs:
       fail-fast: false
       matrix:
         root:
-          - infra/aws
-          - infra/kubernetes
-          - infra/auth0
+          - infra/catalog/modules/aws
+          - infra/catalog/modules/kubernetes
+          - infra/catalog/modules/auth0
           - infra/catalog/modules/github-org-secrets
-          - infra/local/kubernetes
+          - infra/live/local/kubernetes
     defaults:
       run:
         working-directory: ${{ matrix.root }}

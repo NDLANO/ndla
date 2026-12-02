@@ -58,7 +58,7 @@ additionalFilters: |
 
   # Picks the CloudWatch log group (`<env>-<log_group>`) by pod name prefix. `Add` only sets missing keys, so the first
   # matching filter wins and unmatched pods fall through to kubernetes-rest. New groups must also exist in
-  # infra/aws/loggroup.tf.
+  # infra/catalog/modules/aws/loggroup.tf.
 
   [FILTER]
       Name  modify

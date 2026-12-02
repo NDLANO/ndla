@@ -15,7 +15,7 @@
   minimumReleaseAge: "3 days",
   // Many registries here (ghcr, ECR, lscr, endoflife.date) don't report release timestamps.
   minimumReleaseAgeBehaviour: "timestamp-optional",
-  // The default also ignores **/test/**, which would skip the infra/test root modules.
+  // The default also ignores **/test/**, which would skip infra/live/test.
   ignorePaths: ["**/node_modules/**"],
 
   "docker-compose": {

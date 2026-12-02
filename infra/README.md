@@ -1,38 +1,42 @@
 # OpenTofu + Terragrunt layout
 
 This directory contains the OpenTofu setup for configuration of our infrastructure in AWS, orchestrated with [Terragrunt](https://terragrunt.com).
+It follows the layout Terragrunt recommends:
 
-Each environment (`prod`, `staging`, `test`) is a [Terragrunt stack](https://terragrunt.gruntwork.io/docs/getting-started/terminology/#stack) of three units:
+- [catalog/modules/](./catalog/modules) holds the OpenTofu modules.
+- [catalog/units/](./catalog/units) holds one Terragrunt unit template per unit type. Each points at its module and passes the stack's `values` on as inputs.
+- [live/](./live) holds the environments (`prod`, `staging`, `test`) and the configuration they share, as well as the local k3d environment in [live/local](./live/local).
 
-| Unit         | OpenTofu code                    | State key                                           |
-|--------------|----------------------------------|-----------------------------------------------------|
-| `auth0`      | [auth0](./auth0)                 | `kubernetes/<env>-auth0.tfstate`                    |
-| `aws`        | [aws](./aws)                     | `kubernetes/<env>-environment.tfstate`              |
-| `kubernetes` | [kubernetes](./kubernetes)       | `kubernetes/<env>-kubernetes-new-terraform.tfstate` |
+Each environment is a [Terragrunt stack](https://terragrunt.gruntwork.io/docs/getting-started/terminology/#stack) of three units:
+
+| Unit         | OpenTofu code                                              | State key                                           |
+|--------------|------------------------------------------------------------|-----------------------------------------------------|
+| `auth0`      | [catalog/modules/auth0](./catalog/modules/auth0)           | `kubernetes/<env>-auth0.tfstate`                    |
+| `aws`        | [catalog/modules/aws](./catalog/modules/aws)               | `kubernetes/<env>-environment.tfstate`              |
+| `kubernetes` | [catalog/modules/kubernetes](./catalog/modules/kubernetes) | `kubernetes/<env>-kubernetes-new-terraform.tfstate` |
 
 The units depend on each other in that order: `aws` gets the Auth0 login domain from `auth0`, and `kubernetes` gets the outputs of `aws` as the `environment` variable.
 The `aws` unit keeps the `environment` state key it had before it was renamed.
 
-- [root.hcl](./root.hcl) holds the S3 backend configuration (generated into each unit as `backend.tf`) and the inputs shared by every unit.
-- [units/](./units) holds one Terragrunt unit template per unit type. Each points at its module and passes the stack's `values` on as inputs.
-The `kubernetes` unit also generates the provider configuration, since [local/kubernetes](./local/kubernetes) uses the `kubernetes` module as a child module.
-- `<env>/env.hcl` holds the environment name, AWS account and region.
-- [units.stack.hcl](./units.stack.hcl) defines the units of an environment and the dependencies between them. Every environment includes it.
-- `<env>/terragrunt.stack.hcl` holds the `values` for each unit in that environment, as `locals`.
-- `terragrunt stack generate` (run automatically by `terragrunt run --all` and the `ndla` CLI) generates the units into `<env>/<unit>/`. The generated files are gitignored.
-- `.tf` files in `<env>/<unit>/` are copied into the module when Terragrunt runs. This is where resources that only exist in one environment live, like the DNS records in [prod/aws](./prod/aws) or the IAM users in [test/aws](./test/aws).
+- [live/root.hcl](./live/root.hcl) holds the S3 backend configuration (generated into each unit as `backend.tf`) and the inputs shared by every unit.
+- The [kubernetes unit template](./catalog/units/kubernetes/terragrunt.hcl) also generates the provider configuration, since [live/local/kubernetes](./live/local/kubernetes) uses the `kubernetes` module as a child module.
+- `live/<env>/env.hcl` holds the environment name, AWS account and region.
+- [live/common.stack.hcl](./live/common.stack.hcl) defines the units of an environment and the dependencies between them. Every environment includes it.
+- `live/<env>/terragrunt.stack.hcl` holds the `values` for each unit in that environment, as `locals`.
+- `terragrunt stack generate` (run automatically by `terragrunt run --all` and the `ndla` CLI) generates the units into `live/<env>/<unit>/`. The generated files are gitignored.
+- `.tf` files in `live/<env>/<unit>/` are copied into the module when Terragrunt runs. This is where resources that only exist in one environment live, like the DNS records in [live/prod/aws](./live/prod/aws) or the IAM users in [live/test/aws](./live/test/aws).
 A file with the same name as one in the module replaces it, so give these files names that don't exist in the module.
 
-The OpenTofu modules live in [aws/](./aws) (VPC, EKS cluster, databases etc.), [kubernetes/](./kubernetes) and [auth0/](./auth0).
+The `aws` module holds the VPC, EKS cluster, databases etc.
 
 ## Smaller units
 
 The `aws` and `kubernetes` units are large, so we are gradually moving parts of them into smaller units.
 New units use this layout:
 
-- [catalog/units/](./catalog/units) holds the Terragrunt unit templates, and [catalog/modules/](./catalog/modules) holds the OpenTofu modules they point at.
-- A unit used by every environment goes in [units.stack.hcl](./units.stack.hcl). A unit used by only one environment goes in that environment's `terragrunt.stack.hcl`.
-- [root.hcl](./root.hcl) gives each new unit the state key `<env>/<unit>/tofu.tfstate`, from the unit's path relative to `infra/`.
+- The OpenTofu module goes in [catalog/modules/](./catalog/modules), and the unit template pointing at it in [catalog/units/](./catalog/units).
+- A unit used by every environment goes in [live/common.stack.hcl](./live/common.stack.hcl). A unit used by only one environment goes in that environment's `terragrunt.stack.hcl`.
+- [live/root.hcl](./live/root.hcl) gives each new unit the state key `<env>/<unit>/tofu.tfstate`, from the unit's path relative to `infra/live/`.
 
 | Unit                 | Environments | OpenTofu code                                                              | Contents                                           |
 |----------------------|--------------|----------------------------------------------------------------------------|----------------------------------------------------|
@@ -50,15 +54,15 @@ The state files contain secrets in plain text, so work in a private temporary di
 Terragrunt runs OpenTofu in `.terragrunt-cache`, so give `state push` absolute paths.
     ```sh
     tmp=$(mktemp -d)
-    (cd infra/<env>/<old unit> && terragrunt run -- state pull > "$tmp/old.tfstate")
+    (cd infra/live/<env>/<old unit> && terragrunt run -- state pull > "$tmp/old.tfstate")
     (cd "$tmp" && tofu state mv -state=old.tfstate -state-out=new.tfstate <address> <address>)  # Once per resource
-    (cd infra/<env>/<new unit> && terragrunt run -- state push "$tmp/new.tfstate")
-    (cd infra/<env>/<old unit> && terragrunt run -- state push "$tmp/old.tfstate")
+    (cd infra/live/<env>/<new unit> && terragrunt run -- state push "$tmp/new.tfstate")
+    (cd infra/live/<env>/<old unit> && terragrunt run -- state push "$tmp/old.tfstate")
     rm -rf "$tmp"
     ```
 3. Both units should now plan without changes. The `removed` blocks can then be deleted.
 
-[local/kubernetes](./local/kubernetes) is the local k3d environment. It uses local state and is run with plain `tofu` (see [local/README.md](./local/README.md)).
+[live/local/kubernetes](./live/local/kubernetes) is the local k3d environment. It uses local state and is run with plain `tofu` (see [live/local/README.md](./live/local/README.md)).
 
 ## Running
 
@@ -71,31 +75,31 @@ To run Terragrunt by hand:
 
 ```sh
 # All units of an environment, in dependency order
-cd infra/test
+cd infra/live/test
 terragrunt run --all plan
 
 # A single unit (generate the stack first if you haven't run anything in this environment yet)
-cd infra/test
+cd infra/live/test
 terragrunt stack generate
 cd kubernetes
 terragrunt plan
 ```
 
-Terragrunt copies the code into a `.terragrunt-cache` directory in each unit before running OpenTofu, so code may not reference files outside of `infra/`.
+Terragrunt copies the code into a `.terragrunt-cache` directory in each unit before running OpenTofu, so module code may not reference files outside of `catalog/modules/`.
 
-[.terragrunt-filters](./.terragrunt-filters) keeps `terragrunt run --all` and `terragrunt hcl validate` from treating the templates in `units/` and `catalog/` as units when run from `infra/`.
+Run `terragrunt run --all` and `terragrunt hcl validate` from `live/` or an environment in it, not from `infra/`, since the unit templates in `catalog/units/` aren't units on their own.
 
 ## Notes about DNS
 
 The Kubernetes cluster exposes only one public internet facing gateway, `kgateway-edge-v2`, behind an NLB created by the AWS Load Balancer Controller.
-The NLB is created by the `kubernetes` unit, so the [aws module](./aws/ingress.tf) looks it up by its tags to get its hostname.
+The NLB is created by the `kubernetes` unit, so the [aws module](./catalog/modules/aws/ingress.tf) looks it up by its tags to get its hostname.
 `ingress_domain_name` can be set under `aws` to override the looked up hostname.
 DNS records will be created only when a hostname is found or set.
 
 ## How to set up a new environment
 
-1. Create a new folder in this directory and name it after the environment, with an `env.hcl` (see [test/env.hcl](./test/env.hcl)).
-2. Copy `terragrunt.stack.hcl` from an existing environment. [root.hcl](./root.hcl) derives the state keys from the unit folder names.
+1. Create a new folder in [live/](./live) and name it after the environment, with an `env.hcl` (see [live/test/env.hcl](./live/test/env.hcl)).
+2. Copy `terragrunt.stack.hcl` from an existing environment. [live/root.hcl](./live/root.hcl) derives the state keys from the unit folder names.
 3. Adjust the values in its `locals`.
 Since the edge NLB doesn't exist yet, set `lookup_ingress_domain_name = false` under `aws` for now.
 Route53 DNS records will be created later.

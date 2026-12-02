@@ -25,6 +25,6 @@ locals {
   }
 }
 
-include "units" {
-  path = "../units.stack.hcl"
+include "common" {
+  path = "../common.stack.hcl"
 }

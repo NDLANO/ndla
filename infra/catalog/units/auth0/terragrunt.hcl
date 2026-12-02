@@ -3,9 +3,8 @@ include "root" {
 }
 
 terraform {
-  source                   = "${dirname(find_in_parent_folders("root.hcl"))}//aws"
+  source                   = "${find_in_parent_folders("catalog/modules")}//auth0"
   copy_terraform_lock_file = false
-  exclude_from_copy        = ["local/**"]
 }
 
 inputs = values

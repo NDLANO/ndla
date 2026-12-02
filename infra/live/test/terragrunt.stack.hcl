@@ -21,12 +21,12 @@ locals {
   }
 }
 
-include "units" {
-  path = "../units.stack.hcl"
+include "common" {
+  path = "../common.stack.hcl"
 }
 
 unit "github-org-secrets" {
-  source                  = "../catalog/units/github-org-secrets"
+  source                  = "../../catalog/units/github-org-secrets"
   path                    = "github-org-secrets"
   no_dot_terragrunt_stack = true
 }

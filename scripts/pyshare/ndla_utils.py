@@ -79,8 +79,8 @@ def check_deploy_branch(args: Namespace) -> None:
 def env_folders(include_local: bool = False) -> list[str]:
     envs = [
         name
-        for name in os.listdir(settings.tofu_dir)
-        if os.path.isfile(os.path.join(settings.tofu_dir, name, "env.hcl"))
+        for name in os.listdir(settings.tofu_live_dir)
+        if os.path.isfile(os.path.join(settings.tofu_live_dir, name, "env.hcl"))
     ]
     if include_local:
         envs.extend(settings.local_environments)

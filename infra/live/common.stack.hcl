@@ -1,5 +1,5 @@
 unit "auth0" {
-  source                  = "../units/auth0"
+  source                  = "../../catalog/units/auth0"
   path                    = "auth0"
   no_dot_terragrunt_stack = true
 
@@ -7,7 +7,7 @@ unit "auth0" {
 }
 
 unit "aws" {
-  source                  = "../units/aws"
+  source                  = "../../catalog/units/aws"
   path                    = "aws"
   no_dot_terragrunt_stack = true
 
@@ -30,7 +30,7 @@ unit "aws" {
 }
 
 unit "kubernetes" {
-  source                  = "../units/kubernetes"
+  source                  = "../../catalog/units/kubernetes"
   path                    = "kubernetes"
   no_dot_terragrunt_stack = true
 

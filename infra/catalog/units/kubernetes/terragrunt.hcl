@@ -4,12 +4,11 @@ include "root" {
 }
 
 terraform {
-  source                   = "${dirname(find_in_parent_folders("root.hcl"))}//kubernetes"
+  source                   = "${find_in_parent_folders("catalog/modules")}//kubernetes"
   copy_terraform_lock_file = false
-  exclude_from_copy        = ["local/**"]
 }
 
-# The providers are generated here rather than kept in the module, since local/kubernetes uses it as a child module.
+# The providers are generated here rather than kept in the module, since live/local/kubernetes uses it as a child module.
 generate "providers" {
   path      = "providers.tf"
   if_exists = "overwrite_terragrunt"

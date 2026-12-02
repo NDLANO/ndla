@@ -14,6 +14,7 @@ class Apply(Command):
         self.tofu_dir = os.path.join(
             ndla_deploy_path,
             "infra",
+            "live",
             "local",
             "kubernetes",
         )

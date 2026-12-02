@@ -11,7 +11,7 @@ Contains scripts used for administrative tasks for the ndla components.
 
 ### Add AWS user
 
-1. Someone with administrative access adds a new username in the file [iam_admin.tf](/infra/test/aws/iam_admin.tf) and [auth_config.tf](/infra/kubernetes/auth_config.tf)
+1. Someone with administrative access adds a new username in the file [iam_admin.tf](/infra/live/test/aws/iam_admin.tf) and [auth_config.tf](/infra/catalog/modules/kubernetes/auth_config.tf)
 2. Run `ndla aws plan test`
 3. Run `ndla aws apply test`
 4. Give new user a password in iam-console [IAM Console](https://us-east-1.console.aws.amazon.com/iamv2/home?region=eu-west-1#/users).
@@ -202,7 +202,7 @@ Secrets such as shared AWS credentials and API tokens live in the NDLA 1Password
 ### Auth0
 
 The system uses Auth0 as an authentication service (online).
-The configuration of the authentication service is defined in `infra/auth0/`.
+The configuration of the authentication service is defined in `infra/catalog/modules/auth0/`.
 
 The configuration is applied with the rest of the environment by `ndla aws apply <env>`. To only apply the Auth0 configuration, run `ndla aws apply <env> -u auth0`.
 
