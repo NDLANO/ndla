@@ -76,16 +76,15 @@ const syncTabIndex = (container: HTMLElement, active?: HTMLElement | null) => {
 
 export const RichTextToolbar = ({ variant = "full" }: Props) => {
   const ref = useRef<HTMLDivElement>(null);
-  const roving = variant === "simple";
 
   useEffect(() => {
     const container = ref.current;
-    if (!container || !roving) return;
+    if (!container) return;
     syncTabIndex(container);
     const observer = new MutationObserver(() => syncTabIndex(container));
     observer.observe(container, { childList: true, subtree: true, attributes: true, attributeFilter: ["disabled"] });
     return () => observer.disconnect();
-  }, [roving]);
+  }, []);
 
   const onFocus = useCallback((e: FocusEvent<HTMLDivElement>) => {
     if (ref.current && e.target instanceof HTMLElement) syncTabIndex(ref.current, e.target);
@@ -113,7 +112,10 @@ export const RichTextToolbar = ({ variant = "full" }: Props) => {
       ref={ref}
       variant={variant}
       onMouseDown={onMouseDown}
-      {...(roving ? { role: "toolbar", "aria-orientation": "horizontal", onFocus, onKeyDownCapture: onKeyDown } : {})}
+      role="toolbar"
+      aria-orientation="horizontal"
+      onFocus={onFocus}
+      onKeyDownCapture={onKeyDown}
     >
       <MarkToolbarButton mark="bold" shortcut={BOLD_SHORTCUT}>
         <Bold />
