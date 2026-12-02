@@ -9,6 +9,7 @@
 import { Bold, Italic, ListOrdered, ListUnordered } from "@ndla/icons";
 import { styled } from "@ndla/styled-system/jsx";
 import { useCallback, useEffect, useRef, type FocusEvent, type KeyboardEvent, type MouseEvent } from "react";
+import { useTranslation } from "react-i18next";
 import { HeadingToolbarSelect } from "../plugins/heading/HeadingToolbarSelect";
 import { LinkToolbarButton } from "../plugins/link/LinkToolbarButton";
 import { LINK_SHORTCUT } from "../plugins/link/linkUtils";
@@ -58,10 +59,11 @@ const onMouseDown = (e: MouseEvent<HTMLDivElement>) => {
 
 interface Props {
   variant?: RichTextEditorVariant;
+  label?: string;
 }
 
 const getItems = (container: HTMLElement) =>
-  Array.from(container.querySelectorAll<HTMLElement>("button:not([disabled])")).filter(
+  Array.from(container.querySelectorAll<HTMLElement>("button:not([disabled], [hidden])")).filter(
     (el) => el.closest('[role="toolbar"]') === container,
   );
 
@@ -74,7 +76,8 @@ const syncTabIndex = (container: HTMLElement, active?: HTMLElement | null) => {
   });
 };
 
-export const RichTextToolbar = ({ variant = "full" }: Props) => {
+export const RichTextToolbar = ({ variant = "full", label }: Props) => {
+  const { t } = useTranslation();
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -82,7 +85,12 @@ export const RichTextToolbar = ({ variant = "full" }: Props) => {
     if (!container) return;
     syncTabIndex(container);
     const observer = new MutationObserver(() => syncTabIndex(container));
-    observer.observe(container, { childList: true, subtree: true, attributes: true, attributeFilter: ["disabled"] });
+    observer.observe(container, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["disabled"],
+    });
     return () => observer.disconnect();
   }, []);
 
@@ -114,6 +122,7 @@ export const RichTextToolbar = ({ variant = "full" }: Props) => {
       onMouseDown={onMouseDown}
       role="toolbar"
       aria-orientation="horizontal"
+      aria-label={label ? `${t("richTextEditor.toolbarFor")} ${label}` : t("richTextEditor.toolbar")}
       onFocus={onFocus}
       onKeyDownCapture={onKeyDown}
     >

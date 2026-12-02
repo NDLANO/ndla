@@ -1106,6 +1106,8 @@ const translations = {
     },
   },
   richTextEditor: {
+    toolbar: "Toolbar",
+    toolbarFor: "Toolbar for",
     plugin: {
       link: {
         edit: "Edit link",

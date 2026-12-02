@@ -1103,6 +1103,8 @@ const translations = {
     },
   },
   richTextEditor: {
+    toolbar: "Verktøylinje",
+    toolbarFor: "Verktøylinje for",
     plugin: {
       link: {
         edit: "Rediger lenke",
