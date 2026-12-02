@@ -45,6 +45,7 @@ jobs:
           - infra/aws
           - infra/kubernetes
           - infra/auth0
+          - infra/catalog/modules/github-org-secrets
           - infra/local/kubernetes
     defaults:
       run:

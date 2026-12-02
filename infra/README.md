@@ -20,10 +20,43 @@ The `kubernetes` unit also generates the provider configuration, since [local/ku
 - [units.stack.hcl](./units.stack.hcl) defines the units of an environment and the dependencies between them. Every environment includes it.
 - `<env>/terragrunt.stack.hcl` holds the `values` for each unit in that environment, as `locals`.
 - `terragrunt stack generate` (run automatically by `terragrunt run --all` and the `ndla` CLI) generates the units into `<env>/<unit>/`. The generated files are gitignored.
-- `.tf` files in `<env>/<unit>/` are copied into the module when Terragrunt runs. This is where resources that only exist in one environment live, like the DNS records in [prod/aws](./prod/aws) or the GitHub secrets in [test/aws](./test/aws).
+- `.tf` files in `<env>/<unit>/` are copied into the module when Terragrunt runs. This is where resources that only exist in one environment live, like the DNS records in [prod/aws](./prod/aws) or the IAM users in [test/aws](./test/aws).
 A file with the same name as one in the module replaces it, so give these files names that don't exist in the module.
 
 The OpenTofu modules live in [aws/](./aws) (VPC, EKS cluster, databases etc.), [kubernetes/](./kubernetes) and [auth0/](./auth0).
+
+## Smaller units
+
+The `aws` and `kubernetes` units are large, so we are gradually moving parts of them into smaller units.
+New units use this layout:
+
+- [catalog/units/](./catalog/units) holds the Terragrunt unit templates, and [catalog/modules/](./catalog/modules) holds the OpenTofu modules they point at.
+- A unit used by every environment goes in [units.stack.hcl](./units.stack.hcl). A unit used by only one environment goes in that environment's `terragrunt.stack.hcl`.
+- [root.hcl](./root.hcl) gives each new unit the state key `<env>/<unit>/tofu.tfstate`, from the unit's path relative to `infra/`.
+
+| Unit                 | Environments | OpenTofu code                                                              | Contents                                           |
+|----------------------|--------------|----------------------------------------------------------------------------|----------------------------------------------------|
+| `github-org-secrets` | `test`       | [catalog/modules/github-org-secrets](./catalog/modules/github-org-secrets) | GitHub Actions secrets for the NDLANO organization |
+
+The `ndla` CLI only runs the `aws` and `kubernetes` units, so run these units with Terragrunt (see [Running](#running)).
+
+### Moving resources into a new unit
+
+`moved` blocks don't work across states, so move the resources between local copies of the two states with `tofu state mv`.
+The state files contain secrets in plain text, so work in a private temporary directory and delete it afterwards.
+
+1. In the old unit, replace the resources with `removed` blocks with `lifecycle { destroy = false }`, so that applying the old unit before the move can't destroy them.
+2. Pull both states, move the resources, and push both states back (new unit first).
+Terragrunt runs OpenTofu in `.terragrunt-cache`, so give `state push` absolute paths.
+    ```sh
+    tmp=$(mktemp -d)
+    (cd infra/<env>/<old unit> && terragrunt run -- state pull > "$tmp/old.tfstate")
+    (cd "$tmp" && tofu state mv -state=old.tfstate -state-out=new.tfstate <address> <address>)  # Once per resource
+    (cd infra/<env>/<new unit> && terragrunt run -- state push "$tmp/new.tfstate")
+    (cd infra/<env>/<old unit> && terragrunt run -- state push "$tmp/old.tfstate")
+    rm -rf "$tmp"
+    ```
+3. Both units should now plan without changes. The `removed` blocks can then be deleted.
 
 [local/kubernetes](./local/kubernetes) is the local k3d environment. It uses local state and is run with plain `tofu` (see [local/README.md](./local/README.md)).
 
@@ -46,7 +79,7 @@ terragrunt plan
 
 Terragrunt copies the code into a `.terragrunt-cache` directory in each unit before running OpenTofu, so code may not reference files outside of `infra/`.
 
-[.terragrunt-filters](./.terragrunt-filters) keeps `terragrunt run --all` and `terragrunt hcl validate` from treating the templates in `units/` as units when run from `infra/`.
+[.terragrunt-filters](./.terragrunt-filters) keeps `terragrunt run --all` and `terragrunt hcl validate` from treating the templates in `units/` and `catalog/` as units when run from `infra/`.
 
 ## Notes about DNS
 

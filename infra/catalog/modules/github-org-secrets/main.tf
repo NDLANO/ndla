@@ -1,12 +1,5 @@
-provider "github" {
-  owner = "NDLANO"
-  app_auth {
-    # App ID can be found here: https://github.com/organizations/NDLANO/settings/apps/ndla-terraform
-    id = "149847"
-    # Installation ID can be found under installed github apps in the organization: https://github.com/organizations/NDLANO/settings/installations/20527474
-    installation_id = "20527474"
-    pem_file        = data.onepassword_item.ndla-terraform-private-key.private_key
-  }
+data "onepassword_vault" "ndla-vault" {
+  name = "320-NDLA"
 }
 
 data "onepassword_item" "ndla-terraform-private-key" {
@@ -24,8 +17,6 @@ locals {
 }
 
 data "github_repository" "ndla" { full_name = "NDLANO/ndla" }
-data "github_repository" "api-documentation" { full_name = "NDLANO/api-documentation" }
-data "github_repository" "search-engine" { full_name = "NDLANO/search-engine" }
 data "github_repository" "deploy" { full_name = "NDLANO/deploy" }
 data "github_repository" "nodebb-plugin" { full_name = "NDLANO/nodebb-plugin-session-sharing-feide" }
 data "github_repository" "nodebb-oauth-plugin" { full_name = "NDLANO/nodebb-plugin-feide-oauth" }

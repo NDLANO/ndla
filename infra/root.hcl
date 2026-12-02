@@ -2,10 +2,10 @@ locals {
   env  = read_terragrunt_config(find_in_parent_folders("env.hcl")).locals
   unit = basename(get_terragrunt_dir())
 
-  state_key_suffix = {
-    aws        = "environment"
-    kubernetes = "kubernetes-new-terraform"
-    auth0      = "auth0"
+  legacy_state_keys = {
+    auth0      = "kubernetes/${local.env.env_name}-auth0.tfstate"
+    aws        = "kubernetes/${local.env.env_name}-environment.tfstate"
+    kubernetes = "kubernetes/${local.env.env_name}-kubernetes-new-terraform.tfstate"
   }
 }
 
@@ -17,7 +17,7 @@ remote_state {
   }
   config = {
     bucket              = "terraform-state-files.ndla"
-    key                 = "kubernetes/${local.env.env_name}-${local.state_key_suffix[local.unit]}.tfstate"
+    key                 = lookup(local.legacy_state_keys, local.unit, "${path_relative_to_include()}/tofu.tfstate")
     region              = "eu-central-1"
     encrypt             = true
     use_lockfile        = true
