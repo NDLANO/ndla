@@ -6,22 +6,16 @@
  *
  */
 
-import {
-  ListItemContent,
-  ListItemHeading,
-  ListItemImage,
-  ListItemRoot,
-  type ListItemVariantProps,
-  Skeleton,
-  Text,
-} from "@ndla/primitives";
+import { ListItemContent, ListItemImage, type ListItemVariantProps, Skeleton, Text } from "@ndla/primitives";
 import { SafeLink } from "@ndla/safelink";
+import { css, cva } from "@ndla/styled-system/css";
 import { styled } from "@ndla/styled-system/jsx";
 import { linkOverlay } from "@ndla/styled-system/patterns";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useListItemTraits } from "../../util/listItemTraits";
 import { ContentTypeFallbackIcon } from "../ContentTypeFallbackIcon";
+import { MyNdlaListItemHeading, MyNdlaListItemRoot } from "./MyNdlaListItem";
 
 export interface ListResourceProps {
   id: string;
@@ -73,17 +67,6 @@ const StyledListItemImage = styled(ListItemImage, {
   },
 });
 
-const StyledListItemHeading = styled(ListItemHeading, {
-  base: {
-    textStyle: "label.medium",
-    fontWeight: "normal",
-    color: "text.default",
-    textDecoration: "none",
-    lineClamp: "2",
-    overflowWrap: "anywhere",
-  },
-});
-
 const TraitsText = styled(Text, {
   base: {
     flexShrink: "0",
@@ -94,20 +77,14 @@ const TraitsText = styled(Text, {
   },
 });
 
-const LoadingListItemRoot = styled(ListItemRoot, {
-  base: {
-    width: "full",
-    borderStyle: "none",
-    paddingInline: "xsmall",
-    pointerEvents: "none",
-  },
+const loadingListItemRootCss = css.raw({
+  width: "full",
+  pointerEvents: "none",
 });
 
-const StyledListItemRoot = styled(ListItemRoot, {
+const listItemRootRecipe = cva({
   base: {
     width: "full",
-    borderStyle: "none",
-    paddingInline: "xsmall",
     tabletDown: {
       "& picture": {
         display: "none",
@@ -118,6 +95,12 @@ const StyledListItemRoot = styled(ListItemRoot, {
     isSelected: {
       true: {
         backgroundColor: "surface.action.brand.1.selected",
+        _hover: {
+          backgroundColor: "surface.action.brand.1.selected",
+        },
+        _active: {
+          backgroundColor: "surface.action.brand.1.selected",
+        },
       },
       false: {},
     },
@@ -151,19 +134,24 @@ export const ListResource = ({
 
   if (isLoading) {
     return (
-      <LoadingListItemRoot aria-label={t("loading")} aria-busy={true} nonInteractive={nonInteractive}>
+      <MyNdlaListItemRoot
+        aria-label={t("loading")}
+        aria-busy={true}
+        nonInteractive={nonInteractive}
+        css={loadingListItemRootCss}
+      >
         <Skeleton>
           <StyledListItemImage alt="" />
         </Skeleton>
         <Skeleton css={{ width: "2/5" }}>
-          <StyledListItemHeading>&nbsp;</StyledListItemHeading>
+          <MyNdlaListItemHeading>&nbsp;</MyNdlaListItemHeading>
         </Skeleton>
-      </LoadingListItemRoot>
+      </MyNdlaListItemRoot>
     );
   }
 
   return (
-    <StyledListItemRoot id={id} nonInteractive={nonInteractive} isSelected={isSelected}>
+    <MyNdlaListItemRoot id={id} nonInteractive={nonInteractive} css={listItemRootRecipe.raw({ isSelected })}>
       <StyledListItemImage
         src={resourceImage.src}
         alt=""
@@ -172,16 +160,16 @@ export const ListResource = ({
       />
       <StyledListItemContent>
         {nonInteractive ? (
-          <StyledListItemHeading color={!storedResourceType ? "text.subtle" : undefined}>{title}</StyledListItemHeading>
+          <MyNdlaListItemHeading color={!storedResourceType ? "text.subtle" : undefined}>{title}</MyNdlaListItemHeading>
         ) : (
-          <StyledListItemHeading
+          <MyNdlaListItemHeading
             asChild
             consumeCss
             css={linkOverlay.raw()}
             color={!storedResourceType ? "text.subtle" : undefined}
           >
             <SafeLink to={link}>{title}</SafeLink>
-          </StyledListItemHeading>
+          </MyNdlaListItemHeading>
         )}
         {!!listItemTraits.length && (
           <TraitsText textStyle="label.xsmall" color="text.subtle">
@@ -190,6 +178,6 @@ export const ListResource = ({
         )}
       </StyledListItemContent>
       {menu ? <MenuWrapper>{menu}</MenuWrapper> : null}
-    </StyledListItemRoot>
+    </MyNdlaListItemRoot>
   );
 };

@@ -7,7 +7,7 @@
  */
 
 import { FolderLine, LinkMedium, LockLine } from "@ndla/icons";
-import { ListItemContent, ListItemHeading, ListItemRoot, Text } from "@ndla/primitives";
+import { ListItemContent, Text } from "@ndla/primitives";
 import { SafeLink } from "@ndla/safelink";
 import { styled } from "@ndla/styled-system/jsx";
 import { linkOverlay } from "@ndla/styled-system/patterns";
@@ -15,6 +15,7 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { GQLFolderFragment, GQLSharedFolderFragment } from "../../graphqlTypes";
 import { routes } from "../../routeHelpers";
+import { MyNdlaListItemHeading, MyNdlaListItemRoot } from "./MyNdlaListItem";
 
 interface Props {
   description?: string;
@@ -24,13 +25,6 @@ interface Props {
   link?: string;
   nonInteractive?: boolean;
 }
-
-const StyledListItemRoot = styled(ListItemRoot, {
-  base: {
-    borderStyle: "none",
-    paddingInline: "xsmall",
-  },
-});
 
 const StyledFolderLine = styled(FolderLine, {
   base: {
@@ -50,17 +44,6 @@ const StatusText = styled(Text, {
 const MenuWrapper = styled("div", {
   base: {
     position: "relative",
-  },
-});
-
-const StyledListItemHeading = styled(ListItemHeading, {
-  base: {
-    textStyle: "label.medium",
-    fontWeight: "normal",
-    color: "text.default",
-    textDecoration: "none",
-    lineClamp: "2",
-    overflowWrap: "anywhere",
   },
 });
 
@@ -87,16 +70,16 @@ export const Folder = ({ menu, folder: { id, status, name, owner }, isFavorited,
   const defaultLink = isFavorited ? routes.folder(id) : routes.myNdla.folders(id);
 
   return (
-    <StyledListItemRoot nonInteractive={nonInteractive} id={id}>
+    <MyNdlaListItemRoot nonInteractive={nonInteractive} id={id}>
       <StyledFolderLine />
       <StyledListItemContent>
         <TitleWrapper>
           {nonInteractive ? (
-            <StyledListItemHeading>{name}</StyledListItemHeading>
+            <MyNdlaListItemHeading>{name}</MyNdlaListItemHeading>
           ) : (
-            <StyledListItemHeading asChild consumeCss css={linkOverlay.raw()}>
+            <MyNdlaListItemHeading asChild consumeCss css={linkOverlay.raw()}>
               <SafeLink to={link ?? defaultLink}>{name}</SafeLink>
-            </StyledListItemHeading>
+            </MyNdlaListItemHeading>
           )}
           {!!isFavorited && (
             <Text textStyle="label.small" color="text.subtle">
@@ -113,6 +96,6 @@ export const Folder = ({ menu, folder: { id, status, name, owner }, isFavorited,
         </StatusText>
       </StyledListItemContent>
       {menu ? <MenuWrapper>{menu}</MenuWrapper> : null}
-    </StyledListItemRoot>
+    </MyNdlaListItemRoot>
   );
 };

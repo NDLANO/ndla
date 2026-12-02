@@ -7,41 +7,32 @@
  */
 
 import { LockLine, LinkMedium } from "@ndla/icons";
-import { ListItemContent, ListItemHeading, ListItemRoot, type ListItemVariantProps, Text } from "@ndla/primitives";
+import { ListItemContent, type ListItemVariantProps, Text } from "@ndla/primitives";
 import { SafeLink } from "@ndla/safelink";
 import { styled } from "@ndla/styled-system/jsx";
 import { linkOverlay } from "@ndla/styled-system/patterns";
 import { toIntlLanguage } from "@ndla/util";
 import { Fragment, type ReactNode, useMemo } from "react";
 import { useTranslation } from "react-i18next";
+import { MyNdlaListItemHeading, MyNdlaListItemRoot } from "../../../../components/MyNdla/MyNdlaListItem";
 import type { GQLQuizSummaryFragment } from "../../../../graphqlTypes";
 import { routes } from "../../../../routeHelpers";
 import { QuizTypeIcon } from "./QuizTypeIcon";
 
-const StyledListItemRoot = styled(ListItemRoot, {
-  base: {
-    borderStyle: "none",
-    paddingInline: "xsmall",
-  },
-});
-
 const StatusText = styled(Text, {
   base: {
     display: "flex",
-    gap: "xsmall",
+    gap: "xxsmall",
     alignItems: "center",
     flexShrink: "0",
   },
 });
 
-const StyledListItemHeading = styled(ListItemHeading, {
+const TitleWrapper = styled("div", {
   base: {
-    textStyle: "label.medium",
-    fontWeight: "normal",
-    color: "text.default",
-    textDecoration: "none",
-    lineClamp: "2",
-    overflowWrap: "anywhere",
+    display: "flex",
+    flexDirection: "column",
+    gap: "4xsmall",
   },
 });
 
@@ -82,18 +73,18 @@ export const QuizItem = ({ quiz, context, menu, to, showAuthor, ...rest }: Props
   }, [i18n.language, quiz.created, quiz.owner?.name, showAuthor, t]);
 
   return (
-    <StyledListItemRoot {...rest} asChild={context === "list"} consumeCss={context === "list"}>
+    <MyNdlaListItemRoot {...rest} asChild={context === "list"} consumeCss={context === "list"}>
       <MaybeWrapper>
         <QuizTypeIcon variant="question" />
         <ListItemContent>
-          <div>
-            <StyledListItemHeading asChild consumeCss css={linkOverlay.raw()}>
+          <TitleWrapper>
+            <MyNdlaListItemHeading asChild consumeCss css={linkOverlay.raw()}>
               <SafeLink to={to ?? routes.myNdla.quizEdit(quiz.id)}>{quiz.title}</SafeLink>
-            </StyledListItemHeading>
+            </MyNdlaListItemHeading>
             <TimestampText textStyle="label.small" color="text.subtle">
               {createdString}
             </TimestampText>
-          </div>
+          </TitleWrapper>
           <StatusText textStyle="label.xsmall" color="text.subtle">
             {quiz.status === "PUBLIC" ? <LinkMedium size="small" /> : <LockLine size="small" />}
             {quiz.status === "PUBLIC" ? t("myNdla.quiz.status.public") : t("myNdla.quiz.status.private")}
@@ -101,6 +92,6 @@ export const QuizItem = ({ quiz, context, menu, to, showAuthor, ...rest }: Props
         </ListItemContent>
         {menu ? <MenuWrapper>{menu}</MenuWrapper> : null}
       </MaybeWrapper>
-    </StyledListItemRoot>
+    </MyNdlaListItemRoot>
   );
 };
