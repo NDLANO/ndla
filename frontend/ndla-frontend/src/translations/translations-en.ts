@@ -867,7 +867,7 @@ const translations = {
       deleteAccount: "Delete profile",
       loginPitch:
         "Welcome to My NDLA! Here you can save your favourite resources from NDLA, organize them and share them with others. Log in with your Feide account to get started.",
-      loginPitchButton: "Log in to My NDLA",
+      loginPitchButton: "Log in with Feide",
       welcome:
         "Welcome to my NDLA! You can now save your favourite resources from NDLA and organise them in folders with tags",
       read: { read: "Read our", our: "." },

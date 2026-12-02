@@ -854,7 +854,7 @@ const translations = {
       deleteAccount: "Slett brukerprofil",
       loginPitch:
         "Velkommen til Min NDLA! Her kan du lagre favorittressursene dine fra NDLA, organisere dem og dele dem med andre. Logg inn med din Feide-konto for å komme i gang.",
-      loginPitchButton: "Logg inn i Min NDLA",
+      loginPitchButton: "Logg inn med Feide",
       logout: "Logg ut av Min NDLA",
       loginIngress:
         "Her kan du organisere fagstoffet på <b>din</b> måte! Bruk hjerteknappen til å markere dine favorittfag eller ressurser, og finne dem enkelt igjen.",

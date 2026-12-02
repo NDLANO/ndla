@@ -7,7 +7,7 @@
  */
 
 import { skipToken, useSuspenseQuery } from "@apollo/client/react";
-import { Feide, ArrowRightLine } from "@ndla/icons";
+import { ArrowRightLine } from "@ndla/icons";
 import { Button, DialogRoot, DialogTrigger, Heading, Text } from "@ndla/primitives";
 import { SafeLink } from "@ndla/safelink";
 import { styled } from "@ndla/styled-system/jsx";
@@ -52,6 +52,12 @@ const StyledArrowRightLine = styled(ArrowRightLine, {
   },
 });
 
+const LoginButton = styled(Button, {
+  base: {
+    alignSelf: "flex-start",
+  },
+});
+
 export const MyNdlaPage = () => {
   const { authenticated } = useContext(AuthContext);
   const { t } = useTranslation();
@@ -73,18 +79,15 @@ export const MyNdlaPage = () => {
         <Text textStyle="body.xlarge">
           {authenticated ? t("myNdla.myPage.welcome") : t("myNdla.myPage.loginPitch")}
         </Text>
+        {!authenticated && (
+          <DialogRoot>
+            <DialogTrigger asChild>
+              <LoginButton variant="primary">{t("myNdla.myPage.loginPitchButton")}</LoginButton>
+            </DialogTrigger>
+            <LoginModalContent masthead />
+          </DialogRoot>
+        )}
       </MyNdlaPageContent>
-      {!authenticated && (
-        <DialogRoot>
-          <DialogTrigger asChild>
-            <Button variant="primary" aria-label={t("myNdla.myPage.loginPitchButton")}>
-              {t("myNdla.myPage.loginPitchButton")}
-              <Feide />
-            </Button>
-          </DialogTrigger>
-          <LoginModalContent masthead />
-        </DialogRoot>
-      )}
       <Suspense fallback={null}>
         <FavouriteSubjectsSection />
       </Suspense>
