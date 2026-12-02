@@ -56,6 +56,15 @@ test("a state expires after ten minutes", () => {
   expect(getFeideRelayTarget(state)).toBeUndefined();
 });
 
+test("a state issued in the future is rejected", () => {
+  vi.useFakeTimers();
+  const now = Date.now();
+  vi.setSystemTime(now + 1);
+  const state = createFeideRelayState(PREVIEW);
+  vi.setSystemTime(now);
+  expect(getFeideRelayTarget(state)).toBeUndefined();
+});
+
 test("a state signed with another secret is rejected", () => {
   vi.stubEnv("FEIDE_RELAY_SECRET", "another-secret");
   const state = createFeideRelayState(PREVIEW);

@@ -37,7 +37,7 @@ export const getFeideRelayTarget = (state: string): string | undefined => {
     return undefined;
   }
   const age = Date.now() - Number(issuedAt);
-  if (Number.isNaN(age) || age > MAX_AGE_MS) return undefined;
+  if (Number.isNaN(age) || age < 0 || age > MAX_AGE_MS) return undefined;
   const expected = Buffer.from(sign(secret, [hostname, issuedAt, random].join(SEPARATOR)));
   const actual = Buffer.from(signature);
   return actual.length === expected.length && timingSafeEqual(actual, expected) ? hostname : undefined;
