@@ -94,7 +94,13 @@ export const Layout = ({ children }: LayoutProps) => {
 `,
           }}
         />
-        <script type="text/javascript" defer src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/mml-chtml.js" />
+        <script
+          type="text/javascript"
+          dangerouslySetInnerHTML={{
+            __html: `MathJax = { loader: { paths: ${JSON.stringify(import.meta.env.MATHJAX_PATHS)} } };`,
+          }}
+        />
+        <script type="text/javascript" defer src={import.meta.env.MATHJAX_SRC} />
         <Formbricks />
         <div id="root">{children}</div>
         <Scripts />

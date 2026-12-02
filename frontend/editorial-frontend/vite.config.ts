@@ -8,12 +8,16 @@
 
 import { reactRouter } from "@react-router/dev/vite";
 import react from "@vitejs/plugin-react";
-import { defineNdlaConfig, ndlaJsdomTest, ndlaSentryPlugin } from "../vite.config.base.mts";
+import { defineNdlaConfig, ndlaJsdomTest, ndlaMathJaxPlugin, ndlaSentryPlugin } from "../vite.config.base.mts";
 
 export default defineNdlaConfig(
   ({ command }) => ({
     test: ndlaJsdomTest(),
-    plugins: [process.env.VITEST ? react() : reactRouter(), ndlaSentryPlugin("editorial-frontend")],
+    plugins: [
+      process.env.VITEST ? react() : reactRouter(),
+      ndlaMathJaxPlugin(import.meta.dirname),
+      ndlaSentryPlugin("editorial-frontend"),
+    ],
     server: {
       warmup: {
         ssrFiles: ["./src/entry.server.tsx"],

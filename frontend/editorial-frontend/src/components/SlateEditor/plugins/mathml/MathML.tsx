@@ -35,7 +35,8 @@ const MathML = ({ innerHTML, children, ref, ...rest }: Props) => {
 
   useLayoutEffect(() => {
     const curr = spanRef.current;
-    if (!window.MathJax || !curr) return;
+    // window.MathJax is only the config object until the MathJax script has loaded
+    if (typeof window.MathJax?.typesetPromise !== "function" || !curr) return;
     curr.innerHTML = innerHTML;
     typesetting.current = true;
     window.MathJax.typesetPromise([curr]).then(() => {
@@ -43,7 +44,7 @@ const MathML = ({ innerHTML, children, ref, ...rest }: Props) => {
     });
     return () => {
       typesetting.current = false;
-      window.MathJax.typesetClear([curr]);
+      window.MathJax.typesetClear?.([curr]);
     };
   }, [innerHTML]);
 

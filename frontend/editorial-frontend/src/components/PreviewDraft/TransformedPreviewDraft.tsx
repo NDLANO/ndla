@@ -34,7 +34,8 @@ interface Props {
 export const TransformedPreviewDraft = ({ article, draft, contentType }: Props) => {
   const { t } = useTranslation();
   useEffect(() => {
-    if (window.MathJax) {
+    // window.MathJax is only the config object until the MathJax script has loaded
+    if (typeof window.MathJax?.typesetPromise === "function") {
       window.MathJax.typesetPromise();
     }
   }, [article]);
