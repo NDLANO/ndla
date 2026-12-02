@@ -8,6 +8,7 @@
 
 package no.ndla.learningpathapi.model.api
 
+import no.ndla.common.model.api.learningpath.CopyrightDTO
 import io.circe.generic.semiauto.{deriveDecoder, deriveEncoder}
 import io.circe.{Decoder, Encoder}
 import sttp.tapir.Schema.annotations.description

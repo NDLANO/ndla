@@ -1,12 +1,12 @@
 /*
- * Part of NDLA learningpath-api
+ * Part of NDLA common
  * Copyright (C) 2018 NDLA
  *
  * See LICENSE
  *
  */
 
-package no.ndla.learningpathapi.model.api
+package no.ndla.common.model.api.learningpath
 import io.circe.generic.semiauto.{deriveDecoder, deriveEncoder}
 import io.circe.{Decoder, Encoder}
 import no.ndla.common.model.NDLADate

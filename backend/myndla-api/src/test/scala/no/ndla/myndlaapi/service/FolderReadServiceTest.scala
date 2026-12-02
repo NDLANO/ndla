@@ -9,7 +9,7 @@
 package no.ndla.myndlaapi.service
 
 import no.ndla.common.errors.{AccessDeniedException, NotFoundException}
-import no.ndla.common.model.api.learningpath.LearningPathStatsDTO
+import no.ndla.common.model.api.learningpath.{LearningPathStatsDTO, LearningPathV2DTO}
 import no.ndla.common.model.domain.ResourceType
 import no.ndla.common.model.domain.myndla.{FolderStatus, MyNDLAGroup, MyNDLAUser, UserRole}
 import no.ndla.myndlaapi.TestData.{emptyApiFolder, emptyDomainFolder, emptyDomainResource, emptyMyNDLAUser}
@@ -391,6 +391,41 @@ class FolderReadServiceTest extends UnitTestSuite with TestEnvironment {
         QuizStatsDTO(6, 3, 8, 2, 4, 4, 2, 5),
       )
     )
+  }
+
+  test("That exportUserData includes the users learningpaths when includeLearningpaths is true") {
+    val feideId      = "feide1"
+    val idToken      = mock[FeideIdToken]
+    val learningpath = mock[LearningPathV2DTO]
+    when(idToken.originalToken).thenReturn("token")
+    when(folderRepository.getRootResources(eqTo(feideId))(using any)).thenReturn(Success(List.empty))
+    when(folderRepository.foldersWithFeideAndParentID(eqTo(None), eqTo(feideId))(using any)).thenReturn(
+      Success(List.empty)
+    )
+    when(folderRepository.getSavedSharedFolders(any)(using any)).thenReturn(Success(List.empty))
+    when(userRepository.userWithFeideId(any)(using any[DBSession])).thenReturn(Success(None))
+    when(learningPathApiClient.getMyLearningpaths(eqTo("token"))).thenReturn(Success(List(learningpath)))
+
+    val feide  = FeideUserWrapper(emptyMyNDLAUser.copy(feideId = feideId), idToken)
+    val result = service.exportUserData(feide, includeLearningpaths = true).get
+
+    result.learningpaths should be(Some(List(learningpath)))
+    verify(learningPathApiClient, times(1)).getMyLearningpaths(eqTo("token"))
+  }
+
+  test("That exportUserData does not fetch learningpaths when includeLearningpaths is false") {
+    val feideId = "feide1"
+    when(folderRepository.getRootResources(eqTo(feideId))(using any)).thenReturn(Success(List.empty))
+    when(folderRepository.foldersWithFeideAndParentID(eqTo(None), eqTo(feideId))(using any)).thenReturn(
+      Success(List.empty)
+    )
+    when(folderRepository.getSavedSharedFolders(any)(using any)).thenReturn(Success(List.empty))
+    when(userRepository.userWithFeideId(any)(using any[DBSession])).thenReturn(Success(None))
+
+    val result = service.exportUserData(feideWrapper(feideId), includeLearningpaths = false).get
+
+    result.learningpaths should be(None)
+    verify(learningPathApiClient, times(0)).getMyLearningpaths(any)
   }
 
   test("That getSharedFolder returns folder with empty tags") {

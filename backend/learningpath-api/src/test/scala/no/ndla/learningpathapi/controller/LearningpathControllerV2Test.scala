@@ -8,6 +8,13 @@
 
 package no.ndla.learningpathapi.controller
 
+import no.ndla.common.model.api.learningpath.{
+  TitleDTO,
+  DescriptionDTO,
+  IntroductionDTO,
+  LearningPathTagsDTO,
+  CopyrightDTO,
+}
 import no.ndla.common.{CirceUtil, Clock}
 import no.ndla.common.model.{NDLADate, api as commonApi}
 import no.ndla.common.model.domain.learningpath.{LearningPathStatus, VerificationStatus}
@@ -41,22 +48,21 @@ class LearningpathControllerV2Test extends UnitSuite with TestEnvironment with T
     when(searchConverterService.asApiSearchResult(any)).thenCallRealMethod()
   }
 
-  val copyright: api.CopyrightDTO =
-    api.CopyrightDTO(commonApi.LicenseDTO(License.CC_BY_SA.toString, None, None), List())
+  val copyright: CopyrightDTO = CopyrightDTO(commonApi.LicenseDTO(License.CC_BY_SA.toString, None, None), List())
 
   val DefaultLearningPathSummary: LearningPathSummaryV2DTO = api.LearningPathSummaryV2DTO(
     1,
     None,
-    api.TitleDTO("Tittel", "nb"),
-    api.DescriptionDTO("", "nb"),
-    api.IntroductionDTO("", "nb"),
+    TitleDTO("Tittel", "nb"),
+    DescriptionDTO("", "nb"),
+    IntroductionDTO("", "nb"),
     "",
     None,
     None,
     LearningPathStatus.PRIVATE,
     NDLADate.now(),
     NDLADate.now(),
-    api.LearningPathTagsDTO(Seq(), "nb"),
+    LearningPathTagsDTO(Seq(), "nb"),
     copyright,
     List("nb"),
     None,
@@ -104,7 +110,7 @@ class LearningpathControllerV2Test extends UnitSuite with TestEnvironment with T
     val res = quickRequest.get(uri"http://localhost:$serverPort/learningpath-api/v2/learningpaths?$queryParams").send()
     res.code.code should be(200)
     val convertedBody = CirceUtil.unsafeParseAs[api.SearchResultV2DTO](res.body)
-    convertedBody.results.head.title should equal(api.TitleDTO("Tittel", "nb"))
+    convertedBody.results.head.title should equal(TitleDTO("Tittel", "nb"))
   }
 
   test("That GET / will handle all empty query-params as missing query params") {
@@ -158,7 +164,7 @@ class LearningpathControllerV2Test extends UnitSuite with TestEnvironment with T
       .send()
     res.code.code should be(200)
     val convertedBody = CirceUtil.unsafeParseAs[api.SearchResultV2DTO](res.body)
-    convertedBody.results.head.title should equal(api.TitleDTO("Tittel", "nb"))
+    convertedBody.results.head.title should equal(TitleDTO("Tittel", "nb"))
   }
 
   test("That GET /licenses with filter sat to by only returns creative common licenses") {

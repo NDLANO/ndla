@@ -8,6 +8,7 @@
 
 package no.ndla.learningpathapi.controller
 
+import no.ndla.common.model.api.learningpath.{LearningPathV2DTO, LearningStepV2DTO}
 import cats.implicits.catsSyntaxEitherId
 import no.ndla.common.model.api.CommaSeparatedList.*
 import no.ndla.common.model.api.{AuthorDTO, LanguageCode, LicenseDTO}

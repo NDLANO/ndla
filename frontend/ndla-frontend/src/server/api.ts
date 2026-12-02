@@ -7,7 +7,6 @@
  */
 
 import { isApiError, resolveJsonOrRejectWithError } from "@ndla/shared/apiClient";
-import type { LearningPathV2DTO } from "@ndla/types-backend/learningpath-api";
 import type { ExportedUserDataDTO } from "@ndla/types-backend/myndla-api";
 import express from "express";
 import { ABOUT_PATH, FILM_PAGE_URL, UKR_PAGE_URL, programmeRedirects } from "../constants";
@@ -157,25 +156,17 @@ router.get("/api/user-data-dump", async (req, res) => {
   const token = getFeideCookie(req.headers.cookie ?? "");
   if (!token) {
     res.status(401).json({ message: "Unauthorized" });
+    return;
   }
 
   try {
-    const userData = await fetch(apiResourceUrl("/myndla-api/v1/users/export"), {
+    const userData = await fetch(apiResourceUrl("/myndla-api/v1/users/export?include-learningpaths=true"), {
       headers: {
         FeideAuthorization: `Bearer ${token}`,
       },
     }).then((r) => resolveJsonOrRejectWithError<ExportedUserDataDTO>(r));
 
-    const learningpaths = await fetch(apiResourceUrl("/learningpath-api/v2/learningpaths/mine"), {
-      headers: {
-        FeideAuthorization: `Bearer ${token}`,
-      },
-    }).then((r) => resolveJsonOrRejectWithError<LearningPathV2DTO[]>(r));
-
-    res.json({
-      ...userData,
-      learningpaths,
-    });
+    res.json(userData);
   } catch (e) {
     res.status(isApiError(e) ? e.status : INTERNAL_SERVER_ERROR).json({ message: "Error fetching user data" });
   }

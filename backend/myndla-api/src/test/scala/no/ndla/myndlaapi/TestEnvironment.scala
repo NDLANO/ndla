@@ -98,6 +98,7 @@ trait TestEnvironment extends TapirApplication[MyNdlaApiProperties] with Mockito
     reset(robotController)
     reset(ndlaClient)
     reset(searchApiClient)
+    reset(learningPathApiClient)
     reset(robotService)
     reset(quizRepository)
     reset(quizReadService)

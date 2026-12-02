@@ -64,15 +64,20 @@ class UserController(using
     .withFeideUser
     .serverLogicPure(feide => _ => userService.deleteAllUserData(feide))
 
+  private val includeLearningpaths = query[Boolean]("include-learningpaths")
+    .description("Choose if the users learningpaths should be included in the export")
+    .default(false)
+
   def exportUserData: ServerEndpoint[Any, Eff] = endpoint
     .get
     .summary("Export all stored user-related data as a json structure")
     .description("Export all stored user-related data as a json structure")
     .in("export")
+    .in(includeLearningpaths)
     .out(jsonBody[ExportedUserDataDTO])
     .errorOut(errorOutputsFor(401, 403))
     .withFeideUser
-    .serverLogicPure(feide => _ => folderReadService.exportUserData(feide))
+    .serverLogicPure(feide => includeLearningpaths => folderReadService.exportUserData(feide, includeLearningpaths))
 
   def importUserData: ServerEndpoint[Any, Eff] = endpoint
     .post

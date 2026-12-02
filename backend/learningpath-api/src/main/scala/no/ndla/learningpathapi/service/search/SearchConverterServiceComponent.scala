@@ -8,6 +8,7 @@
 
 package no.ndla.learningpathapi.service.search
 
+import no.ndla.common.model.api.learningpath.{TitleDTO, DescriptionDTO, IntroductionDTO, LearningPathTagsDTO}
 import com.sksamuel.elastic4s.requests.searches.SearchHit
 import no.ndla.common.implicits.toTry
 import no.ndla.common.model.api.search.{LanguageValue, SearchableLanguageList, SearchableLanguageValues}
@@ -19,7 +20,6 @@ import no.ndla.language.Language.{
   sortLanguagesByPriority,
 }
 import no.ndla.learningpathapi.Props
-import no.ndla.learningpathapi.model.*
 import no.ndla.learningpathapi.model.api.{LearningPathSummaryV2DTO, SearchResultV2DTO}
 import no.ndla.learningpathapi.model.domain.*
 import no.ndla.learningpathapi.model.search.*
@@ -33,32 +33,32 @@ class SearchConverterServiceComponent(using converterService: ConverterService, 
       searchableLearningPath: SearchableLearningPath,
       language: String,
   ): Try[LearningPathSummaryV2DTO] = {
-    val titles       = searchableLearningPath.titles.languageValues.map(lv => api.TitleDTO(lv.value, lv.language))
+    val titles       = searchableLearningPath.titles.languageValues.map(lv => TitleDTO(lv.value, lv.language))
     val descriptions = searchableLearningPath
       .descriptions
       .languageValues
-      .map(lv => api.DescriptionDTO(lv.value, lv.language))
+      .map(lv => DescriptionDTO(lv.value, lv.language))
     val introductions = searchableLearningPath
       .introductions
       .languageValues
-      .map(lv => api.IntroductionDTO(lv.value, lv.language))
-    val tags               = searchableLearningPath.tags.languageValues.map(lv => api.LearningPathTagsDTO(lv.value, lv.language))
+      .map(lv => IntroductionDTO(lv.value, lv.language))
+    val tags               = searchableLearningPath.tags.languageValues.map(lv => LearningPathTagsDTO(lv.value, lv.language))
     val supportedLanguages = getSupportedLanguages(titles, descriptions, introductions, tags)
 
     createUrlToLearningPath(searchableLearningPath.id).map(url =>
       LearningPathSummaryV2DTO(
         searchableLearningPath.id,
         revision = None,
-        findByLanguageOrBestEffort(titles, language).getOrElse(api.TitleDTO("", props.DefaultLanguage)),
-        findByLanguageOrBestEffort(descriptions, language).getOrElse(api.DescriptionDTO("", props.DefaultLanguage)),
-        findByLanguageOrBestEffort(introductions, language).getOrElse(api.IntroductionDTO("", props.DefaultLanguage)),
+        findByLanguageOrBestEffort(titles, language).getOrElse(TitleDTO("", props.DefaultLanguage)),
+        findByLanguageOrBestEffort(descriptions, language).getOrElse(DescriptionDTO("", props.DefaultLanguage)),
+        findByLanguageOrBestEffort(introductions, language).getOrElse(IntroductionDTO("", props.DefaultLanguage)),
         url,
         searchableLearningPath.coverPhotoUrl,
         searchableLearningPath.duration,
         searchableLearningPath.status,
         searchableLearningPath.created,
         searchableLearningPath.lastUpdated,
-        findByLanguageOrBestEffort(tags, language).getOrElse(api.LearningPathTagsDTO(Seq(), props.DefaultLanguage)),
+        findByLanguageOrBestEffort(tags, language).getOrElse(LearningPathTagsDTO(Seq(), props.DefaultLanguage)),
         searchableLearningPath.copyright,
         supportedLanguages,
         searchableLearningPath.isBasedOn,

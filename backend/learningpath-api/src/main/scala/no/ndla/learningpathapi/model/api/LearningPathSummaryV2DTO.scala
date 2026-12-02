@@ -8,6 +8,13 @@
 
 package no.ndla.learningpathapi.model.api
 
+import no.ndla.common.model.api.learningpath.{
+  TitleDTO,
+  DescriptionDTO,
+  IntroductionDTO,
+  LearningPathTagsDTO,
+  CopyrightDTO,
+}
 import io.circe.generic.semiauto.{deriveDecoder, deriveEncoder}
 import io.circe.{Decoder, Encoder}
 import no.ndla.common.model.NDLADate

@@ -8,17 +8,23 @@
 
 package no.ndla.learningpathapi.service
 
+import no.ndla.common.model.api.learningpath.{
+  LearningPathV2DTO,
+  LearningStepV2DTO,
+  TitleDTO,
+  DescriptionDTO,
+  IntroductionDTO,
+  EmbedUrlV2DTO,
+  CoverPhotoDTO,
+  LearningPathTagsDTO,
+  CopyrightDTO,
+}
 import no.ndla.common.errors.{NotFoundException, ValidationException}
 import no.ndla.common.model.domain.learningpath.*
 import no.ndla.common.model.domain.{ContributorType, Priority, Tag, Title}
 import no.ndla.common.model.{NDLADate, api as commonApi}
 import no.ndla.learningpathapi.model.api
-import no.ndla.learningpathapi.model.api.{
-  CoverPhotoDTO,
-  NewCopyLearningPathV2DTO,
-  NewLearningPathV2DTO,
-  NewLearningStepV2DTO,
-}
+import no.ndla.learningpathapi.model.api.{NewCopyLearningPathV2DTO, NewLearningPathV2DTO, NewLearningStepV2DTO}
 import no.ndla.learningpathapi.{TestData, UnitSuite, UnitTestEnvironment}
 import no.ndla.mapping.License
 import no.ndla.mapping.License.CC_BY
@@ -36,15 +42,15 @@ class ConverterServiceTest extends UnitSuite with UnitTestEnvironment {
     Some("Public Domain"),
     Some("https://creativecommons.org/about/pdm"),
   )
-  val copyright: api.CopyrightDTO = api.CopyrightDTO(license, List(clinton))
-  val owner                       = TokenUser("me", Set.empty, None)
+  val copyright: CopyrightDTO = CopyrightDTO(license, List(clinton))
+  val owner                   = TokenUser("me", Set.empty, None)
 
-  val apiLearningPath: api.LearningPathV2DTO = api.LearningPathV2DTO(
+  val apiLearningPath: LearningPathV2DTO = LearningPathV2DTO(
     id = 1,
     revision = 1,
     isBasedOn = None,
-    title = api.TitleDTO("Tittel", "nb"),
-    description = api.DescriptionDTO("Beskrivelse", "nb"),
+    title = TitleDTO("Tittel", "nb"),
+    description = DescriptionDTO("Beskrivelse", "nb"),
     metaUrl = "",
     learningsteps = List(),
     learningstepUrl = "",
@@ -54,7 +60,7 @@ class ConverterServiceTest extends UnitSuite with UnitTestEnvironment {
     verificationStatus = VerificationStatus.CREATED_BY_NDLA,
     created = today,
     lastUpdated = today,
-    tags = api.LearningPathTagsDTO(List(), "nb"),
+    tags = LearningPathTagsDTO(List(), "nb"),
     copyright = copyright,
     canEdit = true,
     supportedLanguages = List("nb"),
@@ -66,7 +72,7 @@ class ConverterServiceTest extends UnitSuite with UnitTestEnvironment {
     comments = Seq.empty,
     priority = Priority.Unspecified,
     revisions = Seq.empty,
-    introduction = api.IntroductionDTO("<section><p>Introduksjon</p></section>", "nb"),
+    introduction = IntroductionDTO("<section><p>Introduksjon</p></section>", "nb"),
     Seq.empty,
   )
 
@@ -118,7 +124,7 @@ class ConverterServiceTest extends UnitSuite with UnitTestEnvironment {
       ),
       articleId = Some(123L),
     )
-  val apiTags: List[api.LearningPathTagsDTO] = List(api.LearningPathTagsDTO(Seq("tag"), props.DefaultLanguage))
+  val apiTags: List[LearningPathTagsDTO] = List(LearningPathTagsDTO(Seq("tag"), props.DefaultLanguage))
 
   val randomDate: NDLADate      = clock.now()
   var service: ConverterService = scala.compiletime.uninitialized
@@ -155,12 +161,12 @@ class ConverterServiceTest extends UnitSuite with UnitTestEnvironment {
 
   test("asApiLearningpathV2 converts domain to api LearningPathV2") {
     val expected = Success(
-      api.LearningPathV2DTO(
+      LearningPathV2DTO(
         1,
         1,
         None,
-        api.TitleDTO("tittel", props.DefaultLanguage),
-        api.DescriptionDTO("deskripsjon", props.DefaultLanguage),
+        TitleDTO("tittel", props.DefaultLanguage),
+        DescriptionDTO("deskripsjon", props.DefaultLanguage),
         "http://api-gateway.ndla-local/learningpath-api/v2/learningpaths/1",
         List.empty,
         "http://api-gateway.ndla-local/learningpath-api/v2/learningpaths/1/learningsteps",
@@ -170,8 +176,8 @@ class ConverterServiceTest extends UnitSuite with UnitTestEnvironment {
         VerificationStatus.CREATED_BY_NDLA,
         randomDate,
         randomDate,
-        api.LearningPathTagsDTO(Seq("tag"), props.DefaultLanguage),
-        api.CopyrightDTO(
+        LearningPathTagsDTO(Seq("tag"), props.DefaultLanguage),
+        CopyrightDTO(
           commonApi.LicenseDTO(
             CC_BY.toString,
             Some("Creative Commons Attribution 4.0 International"),
@@ -189,7 +195,7 @@ class ConverterServiceTest extends UnitSuite with UnitTestEnvironment {
         Seq.empty,
         Priority.Unspecified,
         TestData.revisionMetaSeq.map(commonConverter.revisionMetaDomainToApi),
-        api.IntroductionDTO("<section><p>introduction</p></section>", props.DefaultLanguage),
+        IntroductionDTO("<section><p>introduction</p></section>", props.DefaultLanguage),
         Seq.empty,
       )
     )
@@ -213,12 +219,12 @@ class ConverterServiceTest extends UnitSuite with UnitTestEnvironment {
 
   test("asApiLearningpathV2 converts domain to api LearningPathV2 with fallback if true") {
     val expected = Success(
-      api.LearningPathV2DTO(
+      LearningPathV2DTO(
         1,
         1,
         None,
-        api.TitleDTO("tittel", props.DefaultLanguage),
-        api.DescriptionDTO("deskripsjon", props.DefaultLanguage),
+        TitleDTO("tittel", props.DefaultLanguage),
+        DescriptionDTO("deskripsjon", props.DefaultLanguage),
         "http://api-gateway.ndla-local/learningpath-api/v2/learningpaths/1",
         List.empty,
         "http://api-gateway.ndla-local/learningpath-api/v2/learningpaths/1/learningsteps",
@@ -228,8 +234,8 @@ class ConverterServiceTest extends UnitSuite with UnitTestEnvironment {
         VerificationStatus.CREATED_BY_NDLA,
         randomDate,
         randomDate,
-        api.LearningPathTagsDTO(Seq("tag"), props.DefaultLanguage),
-        api.CopyrightDTO(
+        LearningPathTagsDTO(Seq("tag"), props.DefaultLanguage),
+        CopyrightDTO(
           commonApi.LicenseDTO(
             CC_BY.toString,
             Some("Creative Commons Attribution 4.0 International"),
@@ -247,7 +253,7 @@ class ConverterServiceTest extends UnitSuite with UnitTestEnvironment {
         Seq.empty,
         Priority.Unspecified,
         TestData.revisionMetaSeq.map(commonConverter.revisionMetaDomainToApi),
-        api.IntroductionDTO("<section><p>introduction</p></section>", props.DefaultLanguage),
+        IntroductionDTO("<section><p>introduction</p></section>", props.DefaultLanguage),
         Seq.empty,
       )
     )
@@ -261,13 +267,13 @@ class ConverterServiceTest extends UnitSuite with UnitTestEnvironment {
 
   test("asApiLearningStepV2 converts domain learningstep to api LearningStepV2") {
     val learningstep = Success(
-      api.LearningStepV2DTO(
+      LearningStepV2DTO(
         id = 1,
         revision = 1,
         seqNo = 1,
-        title = api.TitleDTO("tittel", props.DefaultLanguage),
+        title = TitleDTO("tittel", props.DefaultLanguage),
         introduction = None,
-        description = Some(api.DescriptionDTO("deskripsjon", props.DefaultLanguage)),
+        description = Some(DescriptionDTO("deskripsjon", props.DefaultLanguage)),
         embedUrl = None,
         articleId = None,
         quizId = None,
@@ -313,13 +319,13 @@ class ConverterServiceTest extends UnitSuite with UnitTestEnvironment {
     "asApiLearningStepV2 converts domain learningstep to api LearningStepV2 if fallback is true and language undefined"
   ) {
     val learningstep = Success(
-      api.LearningStepV2DTO(
+      LearningStepV2DTO(
         id = 1,
         revision = 1,
         seqNo = 1,
-        title = api.TitleDTO("tittel", props.DefaultLanguage),
+        title = TitleDTO("tittel", props.DefaultLanguage),
         introduction = None,
-        description = Some(api.DescriptionDTO("deskripsjon", props.DefaultLanguage)),
+        description = Some(DescriptionDTO("deskripsjon", props.DefaultLanguage)),
         embedUrl = None,
         articleId = None,
         quizId = None,
@@ -350,7 +356,7 @@ class ConverterServiceTest extends UnitSuite with UnitTestEnvironment {
       api.LearningStepSummaryV2DTO(
         1,
         1,
-        api.TitleDTO("tittel", props.DefaultLanguage),
+        TitleDTO("tittel", props.DefaultLanguage),
         "TEXT",
         "http://api-gateway.ndla-local/learningpath-api/v2/learningpaths/1/learningsteps/1",
       )
@@ -365,7 +371,7 @@ class ConverterServiceTest extends UnitSuite with UnitTestEnvironment {
       api.LearningStepSummaryV2DTO(
         1,
         1,
-        api.TitleDTO("tittel", props.DefaultLanguage),
+        TitleDTO("tittel", props.DefaultLanguage),
         "TEXT",
         "http://api-gateway.ndla-local/learningpath-api/v2/learningpaths/1/learningsteps/1",
       )
@@ -411,14 +417,14 @@ class ConverterServiceTest extends UnitSuite with UnitTestEnvironment {
   }
 
   test("asEmbedUrl returns embedUrl if embedType is oembed") {
-    service.asEmbedUrlV2(api.EmbedUrlV2DTO("http://test.no/2/oembed/", "oembed"), "nb") should
+    service.asEmbedUrlV2(EmbedUrlV2DTO("http://test.no/2/oembed/", "oembed"), "nb") should
       equal(EmbedUrl("http://test.no/2/oembed/", "nb", EmbedType.OEmbed))
   }
 
   test("asEmbedUrl throws error if an not allowed value for embedType is used") {
     assertResult("Validation Error:\n\tembedType: 'test' is not a valid embed type.") {
       intercept[ValidationException] {
-        service.asEmbedUrlV2(api.EmbedUrlV2DTO("http://test.no/2/oembed/", "test"), "nb")
+        service.asEmbedUrlV2(EmbedUrlV2DTO("http://test.no/2/oembed/", "test"), "nb")
       }.getMessage
     }
   }
@@ -432,11 +438,11 @@ class ConverterServiceTest extends UnitSuite with UnitTestEnvironment {
   test("asDomainEmbed should only use context path if hostname is ndla-frontend but full url when not") {
     val url = "https://ndla.no/subjects/resource:1234?a=test"
     when(oembedProxyClient.getIframeUrl(eqTo(url))).thenReturn(Success(url))
-    service.asDomainEmbedUrl(api.EmbedUrlV2DTO(url, "oembed"), "nb") should
+    service.asDomainEmbedUrl(EmbedUrlV2DTO(url, "oembed"), "nb") should
       equal(Success(EmbedUrl(s"/subjects/resource:1234?a=test", "nb", EmbedType.IFrame)))
 
     val externalUrl = "https://youtube.com/watch?v=8992BFHks"
-    service.asDomainEmbedUrl(api.EmbedUrlV2DTO(externalUrl, "oembed"), "nb") should
+    service.asDomainEmbedUrl(EmbedUrlV2DTO(externalUrl, "oembed"), "nb") should
       equal(Success(EmbedUrl(externalUrl, "nb", EmbedType.OEmbed)))
   }
 
@@ -465,7 +471,7 @@ class ConverterServiceTest extends UnitSuite with UnitTestEnvironment {
       Some("Public Domain"),
       Some("https://creativecommons.org/about/pdm"),
     )
-    val apiCopyright = api.CopyrightDTO(apiLicense, List(apiRubio))
+    val apiCopyright = CopyrightDTO(apiLicense, List(apiRubio))
 
     val newCopyLp = NewCopyLearningPathV2DTO(
       "Tittel",
@@ -527,7 +533,7 @@ class ConverterServiceTest extends UnitSuite with UnitTestEnvironment {
       "nb",
       None,
       None,
-      Some(api.EmbedUrlV2DTO("", "oembed")),
+      Some(EmbedUrlV2DTO("", "oembed")),
       true,
       "TEXT",
       None,
@@ -598,7 +604,7 @@ class ConverterServiceTest extends UnitSuite with UnitTestEnvironment {
       commonApi.UpdateWith("Introduksjon på bokmål oppdatert"),
       "nb",
       commonApi.UpdateWith("Beskrivelse på bokmål oppdatert"),
-      commonApi.UpdateWith(api.EmbedUrlV2DTO("https://ndla.no/subjects/resource:1234?a=test", "iframe")),
+      commonApi.UpdateWith(EmbedUrlV2DTO("https://ndla.no/subjects/resource:1234?a=test", "iframe")),
       commonApi.UpdateWith(456),
       commonApi.Missing,
       None,

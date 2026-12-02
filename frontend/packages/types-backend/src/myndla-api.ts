@@ -1008,6 +1008,15 @@ export type components = {
             /** @description Whether this alternative is correct (visible to the owner only) */
             isCorrect?: boolean;
         };
+        /**
+         * AuthorDTO
+         * @description Information about an author
+         */
+        AuthorDTO: {
+            type: components["schemas"]["ContributorType"];
+            /** @description The name of the of the author */
+            name: string;
+        };
         /** BreadcrumbDTO */
         BreadcrumbDTO: {
             /**
@@ -1025,6 +1034,24 @@ export type components = {
         CheckQuizDTO: {
             /** @description Answers for each question */
             answers: components["schemas"]["QuestionAnswerDTO"][];
+        };
+        /**
+         * CommentDTO
+         * @description Information about a comment attached to an article
+         */
+        CommentDTO: {
+            /** @description Id of the comment */
+            id: string;
+            /** @description Content of the comment */
+            content: string;
+            /** @description When the comment was created */
+            created: string;
+            /** @description When the comment was last updated */
+            updated: string;
+            /** @description If the comment is open or closed */
+            isOpen: boolean;
+            /** @description If the comment is solved or not */
+            solved: boolean;
         };
         /**
          * ConfigKey
@@ -1060,6 +1087,12 @@ export type components = {
             /** @description Value to set configuration param to. */
             value: string[] | boolean;
         };
+        /**
+         * ContributorType
+         * @description The description of the author. Eg. Photographer or Supplier
+         * @enum {string}
+         */
+        ContributorType: "artist" | "cowriter" | "compiler" | "composer" | "correction" | "director" | "distributor" | "editorial" | "facilitator" | "idea" | "illustrator" | "linguistic" | "originator" | "photographer" | "processor" | "publisher" | "reader" | "rightsholder" | "scriptwriter" | "supplier" | "translator" | "writer";
         /** CopyResourcesDTO */
         CopyResourcesDTO: {
             /**
@@ -1070,6 +1103,21 @@ export type components = {
             /** @description The resources to move */
             resourceIds: string[];
         };
+        /** CopyrightDTO */
+        CopyrightDTO: {
+            /** @description Describes the license of the learningpath */
+            license: components["schemas"]["LicenseDTO"];
+            /** @description List of authors */
+            contributors: components["schemas"]["AuthorDTO"][];
+        };
+        /**
+         * CoverPhotoDTO
+         * @description Information about where the cover photo can be found
+         */
+        CoverPhotoDTO: {
+            url: string;
+            metaUrl: string;
+        };
         /**
          * CreateRobotDefinitionDTO
          * @description DTO for creating a new robot definition
@@ -1078,6 +1126,13 @@ export type components = {
             status?: components["schemas"]["RobotStatus"];
             /** @description DTO for robot configuration */
             configuration: components["schemas"]["RobotConfigurationDTO"];
+        };
+        /** DescriptionDTO */
+        DescriptionDTO: {
+            /** @description The learningpath description. Basic HTML allowed */
+            description: string;
+            /** @description ISO 639-1 code that represents the language used in description */
+            language: string;
         };
         /**
          * DisplaySettings
@@ -1089,6 +1144,16 @@ export type components = {
             /** Format: int32 */
             questionCount?: number;
             alternativesRandomOrder: boolean;
+        };
+        /**
+         * EmbedUrlV2DTO
+         * @description The embed content for the learningstep
+         */
+        EmbedUrlV2DTO: {
+            /** @description The url */
+            url: string;
+            /** @description Type of embed content */
+            embedType: string;
         };
         /**
          * ErrorBody
@@ -1115,6 +1180,8 @@ export type components = {
             folders: components["schemas"]["FolderDTO"][];
             /** @description Resources saved on the root level */
             rootResources: components["schemas"]["ResourceDTO"][];
+            /** @description The users learningpaths. Only included when exporting with `include-learningpaths` */
+            learningpaths?: components["schemas"]["LearningPathV2DTO"][];
         };
         /** FeideAccessTokenDTO */
         FeideAccessTokenDTO: {
@@ -1180,6 +1247,166 @@ export type components = {
             /** @description Definition or translation */
             definition: string;
         };
+        /** IntroductionDTO */
+        IntroductionDTO: {
+            /** @description The introduction to the learningpath. Basic HTML allowed */
+            introduction: string;
+            /** @description ISO 639-1 code that represents the language used in introduction */
+            language: string;
+        };
+        /**
+         * LearningPathStatus
+         * @description The publishing status of the learningpath
+         * @enum {string}
+         */
+        LearningPathStatus: "PUBLISHED" | "PRIVATE" | "DELETED" | "UNLISTED";
+        /**
+         * LearningPathTagsDTO
+         * @description Searchable tags for the learningpath
+         */
+        LearningPathTagsDTO: {
+            /** @description The searchable tags. Must be plain text */
+            tags: string[];
+            /** @description ISO 639-1 code that represents the language used in tag */
+            language: string;
+        };
+        /**
+         * LearningPathV2DTO
+         * @description Meta information for a learningpath
+         */
+        LearningPathV2DTO: {
+            /**
+             * Format: int64
+             * @description The unique id of the learningpath
+             */
+            id: number;
+            /**
+             * Format: int32
+             * @description The revision number for this learningpath
+             */
+            revision: number;
+            /**
+             * Format: int64
+             * @description The id this learningpath is based on, if any
+             */
+            isBasedOn?: number;
+            /** @description The title of the learningpath */
+            title: components["schemas"]["TitleDTO"];
+            /** @description The description of the learningpath */
+            description: components["schemas"]["DescriptionDTO"];
+            /** @description The full url to where the complete metainformation about the learningpath can be found */
+            metaUrl: string;
+            /** @description The learningsteps-summaries for this learningpath */
+            learningsteps: components["schemas"]["LearningStepV2DTO"][];
+            /** @description The full url to where the learningsteps can be found */
+            learningstepUrl: string;
+            coverPhoto?: components["schemas"]["CoverPhotoDTO"];
+            /**
+             * Format: int32
+             * @description The duration of the learningpath in minutes
+             */
+            duration?: number;
+            status: components["schemas"]["LearningPathStatus"];
+            verificationStatus: components["schemas"]["VerificationStatus"];
+            /** @description The date when this learningpath was created. */
+            created: string;
+            /** @description The date when this learningpath was last updated. */
+            lastUpdated: string;
+            tags: components["schemas"]["LearningPathTagsDTO"];
+            /** @description Describes the copyright information for the learningpath */
+            copyright: components["schemas"]["CopyrightDTO"];
+            /** @description True if authenticated user may edit this learningpath */
+            canEdit: boolean;
+            /** @description The supported languages for this learningpath */
+            supportedLanguages: string[];
+            /** @description Id identifying the owner of the LearningPath */
+            ownerId?: string;
+            message?: components["schemas"]["MessageDTO"];
+            /** @description The date when this learningpath was made available to the public. */
+            madeAvailable?: string;
+            /** @description Whether the owner of the learningpath is a MyNDLA user or not */
+            isMyNDLAOwner: boolean;
+            responsible?: components["schemas"]["ResponsibleDTO"];
+            /** @description Information about comments attached to the learningpath */
+            comments: components["schemas"]["CommentDTO"][];
+            priority: components["schemas"]["Priority"];
+            /** @description A list of revisions planned for the learningpath */
+            revisions: components["schemas"]["RevisionMetaDTO"][];
+            /** @description An introduction for the learningpath */
+            introduction: components["schemas"]["IntroductionDTO"];
+            /** @description A list of codes from GREP API connected to the article */
+            grepCodes: string[];
+        };
+        /**
+         * LearningStepV2DTO
+         * @description Information about a learningstep
+         */
+        LearningStepV2DTO: {
+            /**
+             * Format: int64
+             * @description The id of the learningstep
+             */
+            id: number;
+            /**
+             * Format: int32
+             * @description The revision number for this learningstep
+             */
+            revision: number;
+            /**
+             * Format: int32
+             * @description The sequence number for the step. The first step has seqNo 0.
+             */
+            seqNo: number;
+            /** @description The title of the learningstep */
+            title: components["schemas"]["TitleDTO"];
+            /** @description The introduction of the learningstep */
+            introduction?: components["schemas"]["IntroductionDTO"];
+            /** @description The description of the learningstep */
+            description?: components["schemas"]["DescriptionDTO"];
+            embedUrl?: components["schemas"]["EmbedUrlV2DTO"];
+            /**
+             * Format: int64
+             * @description The id of the article that this learningstep is associated with
+             */
+            articleId?: number;
+            /**
+             * Format: uuid
+             * @description The id of the quiz that this learningstep is associated with
+             */
+            quizId?: string;
+            /** @description Determines if the title of the step should be displayed in viewmode */
+            showTitle: boolean;
+            type: components["schemas"]["StepType"];
+            /**
+             * @deprecated
+             * @description Describes the copyright information for the learningstep
+             */
+            license?: components["schemas"]["LicenseDTO"];
+            /** @description Describes the copyright information for the learningstep */
+            copyright?: components["schemas"]["CopyrightDTO"];
+            /** @description The full url to where the complete metainformation about the learningstep can be found */
+            metaUrl: string;
+            /** @description True if authenticated user may edit this learningstep */
+            canEdit: boolean;
+            status: components["schemas"]["StepStatus"];
+            /** @description The date when this learningstep was created. */
+            created: string;
+            /** @description The date when this learningstep was last updated. */
+            lastUpdated: string;
+            /** @description The supported languages of the learningstep */
+            supportedLanguages: string[];
+            /** @description Id identifying the owner of LearningStep */
+            ownerId?: string;
+        };
+        /** LicenseDTO */
+        LicenseDTO: {
+            /** @description The name of the license */
+            license: string;
+            /** @description Description of the license */
+            description?: string;
+            /** @description Url to where the license can be found */
+            url?: string;
+        };
         /**
          * ListOfRobotDefinitionsDTO
          * @description DTO for listing all robot definitions
@@ -1194,6 +1421,16 @@ export type components = {
         /** Map_Map_String_Long */
         Map_Map_String_Long: {
             [key: string]: components["schemas"]["Map_Long"];
+        };
+        /**
+         * MessageDTO
+         * @description Message set by administrator. Visible if administrator or owner of LearningPath
+         */
+        MessageDTO: {
+            /** @description Message left on a learningpath by administrator */
+            message: string;
+            /** @description When the message was left */
+            date: string;
         };
         /** MoveResourceDTO */
         MoveResourceDTO: {
@@ -1353,6 +1590,12 @@ export type components = {
              */
             id: number;
         };
+        /**
+         * Priority
+         * @description If the learningpath should be prioritized. Possible values are prioritized, on-hold, unspecified
+         * @enum {string}
+         */
+        Priority: "prioritized" | "on-hold" | "unspecified";
         /**
          * QuestionAnswerDTO
          * @description Selected answer for a single question
@@ -1626,6 +1869,30 @@ export type components = {
          * @enum {string}
          */
         ResourceType: "article" | "audio" | "concept" | "image" | "learningpath" | "multidisciplinary" | "topic" | "video";
+        /**
+         * ResponsibleDTO
+         * @description Object with data representing the editor responsible for this learningpath
+         */
+        ResponsibleDTO: {
+            /** @description NDLA ID of responsible editor */
+            responsibleId: string;
+            /** @description Date of when the responsible editor was last updated */
+            lastUpdated: string;
+        };
+        /**
+         * RevisionMetaDTO
+         * @description Information about the editorial notes
+         */
+        RevisionMetaDTO: {
+            /** @description An unique uuid of the revision. If none supplied, one is generated. */
+            id?: string;
+            /** @description A date on which the article would need to be revised */
+            revisionDate: string;
+            /** @description Notes to keep track of what needs to happen before revision */
+            note: string;
+            /** @description Status of a revision, either 'revised' or 'needs-revision' */
+            status: string;
+        };
         /** RobotConfigurationDTO */
         RobotConfigurationDTO: {
             version: string;
@@ -1728,6 +1995,25 @@ export type components = {
             favourited: components["schemas"]["Map_Long"];
             users: components["schemas"]["UserStatsDTO"];
             quizzes: components["schemas"]["QuizStatsDTO"];
+        };
+        /**
+         * StepStatus
+         * @description The status of the learningstep
+         * @enum {string}
+         */
+        StepStatus: "ACTIVE" | "DELETED";
+        /**
+         * StepType
+         * @description The type of the step
+         * @enum {string}
+         */
+        StepType: "ARTICLE" | "TEXT" | "EXTERNAL" | "QUIZ";
+        /** TitleDTO */
+        TitleDTO: {
+            /** @description The title of the content. Must be plain text */
+            title: string;
+            /** @description ISO 639-1 code that represents the language used in title */
+            language: string;
         };
         /**
          * UpdatedDisplaySettingsDTO
@@ -1895,6 +2181,12 @@ export type components = {
             /** @description The validation message */
             message: string;
         };
+        /**
+         * VerificationStatus
+         * @description Verification status
+         * @enum {string}
+         */
+        VerificationStatus: "EXTERNAL" | "CREATED_BY_NDLA" | "VERIFIED_BY_NDLA";
     };
     responses: never;
     parameters: never;
@@ -1904,15 +2196,22 @@ export type components = {
 };
 export type AllErrors = components['schemas']['AllErrors'];
 export type AlternativeDTO = components['schemas']['AlternativeDTO'];
+export type AuthorDTO = components['schemas']['AuthorDTO'];
 export type BreadcrumbDTO = components['schemas']['BreadcrumbDTO'];
 export type CheckQuizDTO = components['schemas']['CheckQuizDTO'];
+export type CommentDTO = components['schemas']['CommentDTO'];
 export type ConfigKey = components['schemas']['ConfigKey'];
 export type ConfigMetaDTO = components['schemas']['ConfigMetaDTO'];
 export type ConfigMetaRestrictedDTO = components['schemas']['ConfigMetaRestrictedDTO'];
 export type ConfigMetaValueDTO = components['schemas']['ConfigMetaValueDTO'];
+export type ContributorType = components['schemas']['ContributorType'];
 export type CopyResourcesDTO = components['schemas']['CopyResourcesDTO'];
+export type CopyrightDTO = components['schemas']['CopyrightDTO'];
+export type CoverPhotoDTO = components['schemas']['CoverPhotoDTO'];
 export type CreateRobotDefinitionDTO = components['schemas']['CreateRobotDefinitionDTO'];
+export type DescriptionDTO = components['schemas']['DescriptionDTO'];
 export type DisplaySettings = components['schemas']['DisplaySettings'];
+export type EmbedUrlV2DTO = components['schemas']['EmbedUrlV2DTO'];
 export type ErrorBody = components['schemas']['ErrorBody'];
 export type ExportedUserDataDTO = components['schemas']['ExportedUserDataDTO'];
 export type FeideAccessTokenDTO = components['schemas']['FeideAccessTokenDTO'];
@@ -1921,9 +2220,16 @@ export type FolderDataDTO = components['schemas']['FolderDataDTO'];
 export type FolderSortRequestDTO = components['schemas']['FolderSortRequestDTO'];
 export type FolderStatus = components['schemas']['FolderStatus'];
 export type GlossaryPairDTO = components['schemas']['GlossaryPairDTO'];
+export type IntroductionDTO = components['schemas']['IntroductionDTO'];
+export type LearningPathStatus = components['schemas']['LearningPathStatus'];
+export type LearningPathTagsDTO = components['schemas']['LearningPathTagsDTO'];
+export type LearningPathV2DTO = components['schemas']['LearningPathV2DTO'];
+export type LearningStepV2DTO = components['schemas']['LearningStepV2DTO'];
+export type LicenseDTO = components['schemas']['LicenseDTO'];
 export type ListOfRobotDefinitionsDTO = components['schemas']['ListOfRobotDefinitionsDTO'];
 export type Map_Long = components['schemas']['Map_Long'];
 export type Map_Map_String_Long = components['schemas']['Map_Map_String_Long'];
+export type MessageDTO = components['schemas']['MessageDTO'];
 export type MoveResourceDTO = components['schemas']['MoveResourceDTO'];
 export type MoveResourcesDTO = components['schemas']['MoveResourcesDTO'];
 export type MyNDLAGroupDTO = components['schemas']['MyNDLAGroupDTO'];
@@ -1935,6 +2241,7 @@ export type NewQuizDTO = components['schemas']['NewQuizDTO'];
 export type NewResourceDTO = components['schemas']['NewResourceDTO'];
 export type NotFoundWithSupportedLanguages = components['schemas']['NotFoundWithSupportedLanguages'];
 export type OwnerDTO = components['schemas']['OwnerDTO'];
+export type Priority = components['schemas']['Priority'];
 export type QuestionAnswerDTO = components['schemas']['QuestionAnswerDTO'];
 export type QuestionDTO = components['schemas']['QuestionDTO'];
 export type QuestionResultDTO = components['schemas']['QuestionResultDTO'];
@@ -1949,12 +2256,17 @@ export type ResourceConnectionDTO = components['schemas']['ResourceConnectionDTO
 export type ResourceDTO = components['schemas']['ResourceDTO'];
 export type ResourceStatsDTO = components['schemas']['ResourceStatsDTO'];
 export type ResourceType = components['schemas']['ResourceType'];
+export type ResponsibleDTO = components['schemas']['ResponsibleDTO'];
+export type RevisionMetaDTO = components['schemas']['RevisionMetaDTO'];
 export type RobotConfigurationDTO = components['schemas']['RobotConfigurationDTO'];
 export type RobotDefinitionDTO = components['schemas']['RobotDefinitionDTO'];
 export type RobotSettingsDTO = components['schemas']['RobotSettingsDTO'];
 export type RobotStatus = components['schemas']['RobotStatus'];
 export type SingleResourceStatsDTO = components['schemas']['SingleResourceStatsDTO'];
 export type StatsDTO = components['schemas']['StatsDTO'];
+export type StepStatus = components['schemas']['StepStatus'];
+export type StepType = components['schemas']['StepType'];
+export type TitleDTO = components['schemas']['TitleDTO'];
 export type UpdatedDisplaySettingsDTO = components['schemas']['UpdatedDisplaySettingsDTO'];
 export type UpdatedFolderDTO = components['schemas']['UpdatedFolderDTO'];
 export type UpdatedMyNDLAUserDTO = components['schemas']['UpdatedMyNDLAUserDTO'];
@@ -1966,6 +2278,7 @@ export type UserRole = components['schemas']['UserRole'];
 export type UserStatsDTO = components['schemas']['UserStatsDTO'];
 export type ValidationErrorBody = components['schemas']['ValidationErrorBody'];
 export type ValidationMessage = components['schemas']['ValidationMessage'];
+export type VerificationStatus = components['schemas']['VerificationStatus'];
 export type $defs = Record<string, never>;
 export interface operations {
     "getMyndla-apiV1Users": {
@@ -2212,7 +2525,10 @@ export interface operations {
     };
     "getMyndla-apiV1UsersExport": {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Choose if the users learningpaths should be included in the export */
+                "include-learningpaths"?: boolean;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -6017,10 +6333,16 @@ type ReadonlyArray<T> = [
     unknown[]
 ] ? Readonly<Exclude<T, undefined>> : Readonly<Exclude<T, undefined>[]>;
 export const configKeyValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ConfigKey"]> = ["MY_NDLA_WRITE_RESTRICTED"];
+export const contributorTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ContributorType"]> = ["artist", "cowriter", "compiler", "composer", "correction", "director", "distributor", "editorial", "facilitator", "idea", "illustrator", "linguistic", "originator", "photographer", "processor", "publisher", "reader", "rightsholder", "scriptwriter", "supplier", "translator", "writer"];
 export const folderStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["FolderStatus"]> = ["private", "shared"];
+export const learningPathStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["LearningPathStatus"]> = ["PUBLISHED", "PRIVATE", "DELETED", "UNLISTED"];
+export const priorityValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Priority"]> = ["prioritized", "on-hold", "unspecified"];
 export const questionTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["QuestionType"]> = ["SINGLE_CHOICE", "MULTI_CHOICE", "MATCHING"];
 export const quizSortValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["QuizSort"]> = ["-created", "created"];
 export const quizStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["QuizStatus"]> = ["PRIVATE", "PUBLIC"];
 export const resourceTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ResourceType"]> = ["article", "audio", "concept", "image", "learningpath", "multidisciplinary", "topic", "video"];
 export const robotStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["RobotStatus"]> = ["PRIVATE", "SHARED", "PUBLIC", "PUBLISHED"];
+export const stepStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["StepStatus"]> = ["ACTIVE", "DELETED"];
+export const stepTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["StepType"]> = ["ARTICLE", "TEXT", "EXTERNAL", "QUIZ"];
 export const userRoleValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["UserRole"]> = ["employee", "student"];
+export const verificationStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["VerificationStatus"]> = ["EXTERNAL", "CREATED_BY_NDLA", "VERIFIED_BY_NDLA"];

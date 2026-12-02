@@ -10,6 +10,7 @@ package no.ndla.myndlaapi.model.api
 
 import io.circe.generic.semiauto.{deriveDecoder, deriveEncoder}
 import io.circe.{Decoder, Encoder}
+import no.ndla.common.model.api.learningpath.LearningPathV2DTO
 import no.ndla.common.model.api.myndla.MyNDLAUserDTO
 import sttp.tapir.Schema.annotations.description
 
@@ -20,6 +21,8 @@ case class ExportedUserDataDTO(
     folders: List[FolderDTO],
     @description("Resources saved on the root level")
     rootResources: List[ResourceDTO],
+    @description("The users learningpaths. Only included when exporting with `include-learningpaths`")
+    learningpaths: Option[List[LearningPathV2DTO]],
 )
 
 object ExportedUserDataDTO {

@@ -8,6 +8,13 @@
 
 package no.ndla.learningpathapi.service
 
+import no.ndla.common.model.api.learningpath.{
+  TitleDTO,
+  DescriptionDTO,
+  EmbedUrlV2DTO,
+  LearningPathTagsDTO,
+  CopyrightDTO,
+}
 import no.ndla.common.auth.Permission.{LEARNINGPATH_API_ADMIN, LEARNINGPATH_API_PUBLISH, LEARNINGPATH_API_WRITE}
 import no.ndla.common.errors.{
   AccessDeniedException,
@@ -20,7 +27,6 @@ import no.ndla.common.model.domain.learningpath.*
 import no.ndla.common.model.domain.{Author, ContributorType, Title, learningpath}
 import no.ndla.common.model.{NDLADate, api as commonApi, domain as common}
 import no.ndla.learningpathapi.*
-import no.ndla.learningpathapi.model.*
 import no.ndla.learningpathapi.model.api.*
 import no.ndla.learningpathapi.model.domain.OptimisticLockException
 import no.ndla.mapping.License
@@ -171,7 +177,7 @@ class UpdateServiceTest extends UnitSuite with UnitTestEnvironment {
     "nb",
     None,
     None,
-    Some(api.EmbedUrlV2DTO("", "oembed")),
+    Some(EmbedUrlV2DTO("", "oembed")),
     true,
     "TEXT",
     None,
@@ -202,7 +208,7 @@ class UpdateServiceTest extends UnitSuite with UnitTestEnvironment {
     Some("Public Domain"),
     Some("https://creativecommons.org/about/pdm"),
   )
-  val apiCopyright: CopyrightDTO = api.CopyrightDTO(apiLicense, List(apiRubio))
+  val apiCopyright: CopyrightDTO = CopyrightDTO(apiLicense, List(apiRubio))
 
   val PUBLISHED_LEARNINGPATH: LearningPath = LearningPath(
     id = Some(PUBLISHED_ID),
@@ -1527,11 +1533,10 @@ class UpdateServiceTest extends UnitSuite with UnitTestEnvironment {
       verificationStatus = VerificationStatus.CREATED_BY_NDLA,
       owner = PRIVATE_OWNER.id,
       lastUpdated = now,
-      title = Seq(converterService.asTitle(api.TitleDTO(titlesToOverride, "nb"))),
+      title = Seq(converterService.asTitle(TitleDTO(titlesToOverride, "nb"))),
       description =
-        descriptionsToOverride.map(desc => converterService.asDescription(api.DescriptionDTO(desc, "nb"))).toSeq,
-      tags =
-        tagsToOverride.map(tagSeq => converterService.asLearningPathTags(api.LearningPathTagsDTO(tagSeq, "nb"))).toSeq,
+        descriptionsToOverride.map(desc => converterService.asDescription(DescriptionDTO(desc, "nb"))).toSeq,
+      tags = tagsToOverride.map(tagSeq => converterService.asLearningPathTags(LearningPathTagsDTO(tagSeq, "nb"))).toSeq,
       coverPhotoId = Some(coverPhotoId),
       duration = durationOverride,
     )
