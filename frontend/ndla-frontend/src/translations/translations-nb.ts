@@ -817,7 +817,7 @@ const translations = {
     emptyState: {
       favoriteSubjects: {
         title: "Du har ingen favorittfag",
-        loggedOutTitle: "Når du er logget inn kan du lagre dine favorittfag her.",
+        loggedOutTitle: "Når du er logget inn, kan du lagre dine favorittfag her.",
         description:
           "Finn ditt favorittfag på ndla.no og hjertemerk det, så vil det dukke opp her. Du finner det også i menyen og på Alle fag-siden.",
         link: "Legg til et favorittfag",
@@ -828,7 +828,7 @@ const translations = {
       },
       folders: {
         title: "Du har ingen mapper enda",
-        description: "Når du lager en ny mappe dukker den opp i listen her.",
+        description: "Når du lager en ny mappe, dukker den opp i listen her.",
       },
       sharedFolders: {
         title: "Ingen delte mapper",
@@ -836,11 +836,11 @@ const translations = {
       },
       learningpaths: {
         title: "Du har ikke laget noen læringsstier enda",
-        description: "Når du lager en ny læringssti dukker den opp i listen her.",
+        description: "Når du lager en ny læringssti, dukker den opp i listen her.",
       },
       quizzes: {
         title: "Du har ikke laget en kviss enda",
-        description: "Når du lager en ny kviss dukker den opp i listen her.",
+        description: "Når du lager en ny kviss, dukker den opp i listen her.",
       },
       savedQuizzes: {
         title: "Ingen delte kvisser her",
