@@ -13,7 +13,7 @@ def config(env: str) -> None:
 
     with AWSClient(env):
         tf_path = tofu_utils.tofu_env_dir(env, "auth0")
-        tofu_utils.initialize_tofu(tf_path)
+        tofu_utils.generate_stack(env)
         with cd(tf_path, verbose=True):
             return_code = call(["terragrunt", "run", "--", "apply"])
             if return_code != 0:
@@ -31,7 +31,7 @@ def init(env: str) -> None:
 
     with AWSClient(env):
         tf_path = tofu_utils.tofu_env_dir(env, "auth0")
-        tofu_utils.initialize_tofu(tf_path)
+        tofu_utils.generate_stack(env)
         with cd(tf_path, verbose=True):
             return_code = call(["terragrunt", "run", "--", "init"])
             if return_code != 0:

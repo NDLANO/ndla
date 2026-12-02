@@ -13,16 +13,11 @@ class TofuOutput(object):
     def __init__(self, env: str):
         self.env = env
 
-    def __tofu_init(self) -> None:
-        with AWSClient(self.env):
-            for path in tofu_utils.tofu_env_dirs(self.env):
-                tofu_utils.initialize_tofu(path)
-
     def _all(self) -> dict[Any, Any]:
         if self._all_cached:
             return self._all_cached
 
-        self.__tofu_init()
+        tofu_utils.generate_stack(self.env)
 
         output_dict = {}
         with AWSClient(self.env):

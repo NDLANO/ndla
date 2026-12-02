@@ -30,11 +30,6 @@ def get_name_tag(tags: list[dict[str, str]]) -> str | None:
     return tagdict.get("Name")
 
 
-def initialize_local_state(env_name: str) -> None:
-    for path in tofu_utils.tofu_env_dirs(env_name):
-        tofu_utils.initialize_tofu(path)
-
-
 def call_tofu_on_env(
     command: str,
     env_name: str,
@@ -55,7 +50,7 @@ def call_tofu_on_env(
             return
 
     with AWSClient(env_name) as client:
-        initialize_local_state(env_name)
+        tofu_utils.generate_stack(env_name)
 
         if skip_tofu:
             warning_message("Skipping OpenTofu execution...")
@@ -73,8 +68,6 @@ def call_tofu_for_all_states(command: str, env_name: str, tfenvs: list[str]) -> 
         with cd(path, verbose=True):
             if command == "init":
                 call(shlex.split("terragrunt run -- init -reconfigure"))
-
-            call(shlex.split("terragrunt run -- get"))
 
             variable_command = "".join([f" -var {var}" for var in tfenvs or []])
             built_command = f"terragrunt run -- {command}{variable_command}"
