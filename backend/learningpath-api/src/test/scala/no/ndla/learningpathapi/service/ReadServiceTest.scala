@@ -30,6 +30,7 @@ import scalikejdbc.DBSession
 import scala.util.{Failure, Success}
 import no.ndla.common.model.domain.Priority
 import no.ndla.learningpathapi.model.api.LearningPathStatusDTO
+import no.ndla.learningpathapi.model.domain.MyLearningPathsSort
 
 class ReadServiceTest extends UnitSuite with UnitTestEnvironment {
   override implicit lazy val converterService: ConverterService = new ConverterService
@@ -156,6 +157,22 @@ class ReadServiceTest extends UnitSuite with UnitTestEnvironment {
   override def beforeEach(): Unit = {
     service = new ReadService
     resetMocks()
+  }
+
+  test("That withOwnerV2 returns the requested page of the users learningpaths with the total count") {
+    when(learningPathRepository.countWithOwner(eqTo(PRIVATE_OWNER.id))(using any[DBSession])).thenReturn(Success(3L))
+    when(
+      learningPathRepository.withOwner(eqTo(PRIVATE_OWNER.id), eqTo(MyLearningPathsSort.ByCreatedAsc), eqTo(2), eqTo(2))
+    ).thenReturn(Success(List(PRIVATE_LEARNINGPATH)))
+
+    val result = service
+      .withOwnerV2(PRIVATE_OWNER.toCombined, "nb", fallback = true, MyLearningPathsSort.ByCreatedAsc, 2, 2)
+      .get
+
+    result.totalCount should be(3)
+    result.page should be(2)
+    result.pageSize should be(2)
+    result.results.map(_.id) should be(Seq(PRIVATE_ID))
   }
 
   test("That withIdV2 returns None when id does not exist") {

@@ -14,6 +14,7 @@ import no.ndla.common.model.api.learningpath.{
   IntroductionDTO,
   LearningPathTagsDTO,
   CopyrightDTO,
+  MyLearningPathsResultDTO,
 }
 import no.ndla.common.{CirceUtil, Clock}
 import no.ndla.common.model.{NDLADate, api as commonApi}
@@ -28,7 +29,7 @@ import no.ndla.mapping.License
 import no.ndla.mapping.License.getLicenses
 import no.ndla.network.model.CombinedUser
 import no.ndla.network.tapir.{Cachable, ErrorHandling, ErrorHelpers, NdlaServer, TapirController}
-import no.ndla.tapirtesting.TapirControllerTest
+import no.ndla.tapirtesting.{NdlaAuthTestTokens, TapirControllerTest}
 import no.ndla.testbase.NullSafeMockito.*
 import sttp.client4.quick.*
 
@@ -333,5 +334,42 @@ class LearningpathControllerV2Test extends UnitSuite with TestEnvironment with T
     val res = quickRequest.get(uri"http://localhost:$serverPort/learningpath-api/v2/learningpaths/ids?ids=1").send()
     res.code.code should be(200)
     res.header("Cache-Control") should be(Some("private"))
+  }
+
+  test("That GET /mine uses default sort and paging when no query params are given") {
+    when(readService.withOwnerV2(any, any, any, any, any, any)).thenReturn(
+      Success(MyLearningPathsResultDTO(totalCount = 0, page = 1, pageSize = 10, results = Seq.empty))
+    )
+
+    val res = quickRequest
+      .get(uri"http://localhost:$serverPort/learningpath-api/v2/learningpaths/mine")
+      .header("Authorization", s"Bearer ${NdlaAuthTestTokens.NoPermissions}")
+      .send()
+    res.code.code should be(200)
+    verify(readService, times(1)).withOwnerV2(any, any, any, eqTo(MyLearningPathsSort.ByCreatedDesc), eqTo(10), eqTo(1))
+  }
+
+  test("That GET /mine sends sort and paging query params to the read service") {
+    when(readService.withOwnerV2(any, any, any, any, any, any)).thenReturn(
+      Success(MyLearningPathsResultDTO(totalCount = 0, page = 3, pageSize = 25, results = Seq.empty))
+    )
+
+    val res = quickRequest
+      .get(uri"http://localhost:$serverPort/learningpath-api/v2/learningpaths/mine?sort=created&page=3&page-size=25")
+      .header("Authorization", s"Bearer ${NdlaAuthTestTokens.NoPermissions}")
+      .send()
+    res.code.code should be(200)
+    verify(readService, times(1)).withOwnerV2(any, any, any, eqTo(MyLearningPathsSort.ByCreatedAsc), eqTo(25), eqTo(3))
+  }
+
+  test("That GET /mine returns 400 for invalid sort and paging query params") {
+    for ((key, value) <- List("page" -> "0", "page-size" -> "-1", "sort" -> "invalid")) {
+      val res = quickRequest
+        .get(uri"http://localhost:$serverPort/learningpath-api/v2/learningpaths/mine?$key=$value")
+        .header("Authorization", s"Bearer ${NdlaAuthTestTokens.NoPermissions}")
+        .send()
+      res.code.code should be(400)
+    }
+    verify(readService, never).withOwnerV2(any, any, any, any, any, any)
   }
 }

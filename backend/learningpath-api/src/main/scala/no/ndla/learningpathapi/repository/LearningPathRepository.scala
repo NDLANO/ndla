@@ -47,10 +47,25 @@ class LearningPathRepository(using dbUtility: DBUtility, dbLearningPath: DBLearn
     learningPathWhere(sqls"lp.external_id = $externalId")
   }
 
-  def withOwner(owner: String): Try[List[LearningPath]] = {
+  def withOwner(owner: String, sort: MyLearningPathsSort, pageSize: Int, page: Int): Try[List[LearningPath]] = {
+    val direction = sort match {
+      case MyLearningPathsSort.ByCreatedDesc => sqls"desc"
+      case MyLearningPathsSort.ByCreatedAsc  => sqls"asc"
+    }
+    val offset = (page.toLong - 1) * pageSize
     learningPathsWhere(
-      sqls"lp.document->>'owner' = $owner AND lp.document->>'status' <> ${LearningPathStatus.DELETED.toString} order by lp.document->>'created' DESC"
+      sqls"""lp.document->>'owner' = $owner AND lp.document->>'status' <> ${LearningPathStatus.DELETED.toString}
+             order by lp.document->>'created' $direction, lp.id $direction
+             limit $pageSize offset $offset"""
     )
+  }
+
+  def countWithOwner(owner: String)(implicit session: DBSession = dbUtility.readOnlySession): Try[Long] = {
+    val lp = dbLearningPath.syntax("lp")
+    tsql"""
+           select count(*) from ${dbLearningPath.as(lp)}
+           where document->>'owner' = $owner and document->>'status' != ${LearningPathStatus.DELETED.toString}
+         """.decode(_.required[Long]("count")).runSingle().map(_.getOrElse(0L))
   }
 
   def getIdFromExternalId(
