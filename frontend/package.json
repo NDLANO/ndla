@@ -68,7 +68,7 @@
     "slate-react": "catalog:",
     "storybook": "catalog:",
     "svgo": "catalog:",
-    "syncpack": "^15.3.4",
+    "syncpack": "^15.3.5",
     "tsdown": "catalog:",
     "typescript": "catalog:ts6",
     "typescript-eslint": "catalog:",
