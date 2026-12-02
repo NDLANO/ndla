@@ -204,7 +204,7 @@ Secrets such as shared AWS credentials and API tokens live in the NDLA 1Password
 The system uses Auth0 as an authentication service (online).
 The configuration of the authentication service is defined in `infra/auth0/`.
 
-To configure Auth0 run the following command `ndla auth config <env>` to apply the configuration for the given environment.
+The configuration is applied with the rest of the environment by `ndla aws apply <env>`. To only apply the Auth0 configuration, run `ndla aws apply <env> -u auth0`.
 
 #### New OpenTofu infrastructure documentation
 

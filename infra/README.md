@@ -38,7 +38,7 @@ New units use this layout:
 |----------------------|--------------|----------------------------------------------------------------------------|----------------------------------------------------|
 | `github-org-secrets` | `test`       | [catalog/modules/github-org-secrets](./catalog/modules/github-org-secrets) | GitHub Actions secrets for the NDLANO organization |
 
-The `ndla` CLI only runs the `aws` and `kubernetes` units, so run these units with Terragrunt (see [Running](#running)).
+The `ndla` CLI runs these units along with `aws` and `kubernetes` (see [Running](#running)).
 
 ### Moving resources into a new unit
 
@@ -62,8 +62,12 @@ Terragrunt runs OpenTofu in `.terragrunt-cache`, so give `state push` absolute p
 
 ## Running
 
-The `ndla` CLI runs Terragrunt for you (`ndla aws plan <env>`, `ndla aws apply <env>`, `ndla auth config <env>`).
-To run it by hand:
+The `ndla` CLI runs Terragrunt for you.
+`ndla aws plan <env>` and `ndla aws apply <env>` run every unit in the environment with `terragrunt run --all`, in dependency order.
+Units that don't depend on each other run in parallel, except when `apply` and `destroy` ask for approval in each unit.
+Use `-u <unit>` to run only some of them (passed on as `--filter <unit>`), e.g. `ndla aws plan test -u aws -u github-org-secrets`.
+
+To run Terragrunt by hand:
 
 ```sh
 # All units of an environment, in dependency order

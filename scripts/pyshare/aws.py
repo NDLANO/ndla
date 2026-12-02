@@ -80,6 +80,7 @@ class Aws(Command):
         parser.formatter_class = RawTextHelpFormatter
         parser.epilog = """Examples:
         $ {prog} plan <env> # Check inconsistensies between environment-description and running environment <env>.
+        $ {prog} plan <env> -u <unit> # Only plan the Terragrunt unit <unit> in <env>.
         $ {prog} destroy <env> # Removes all services in the environment <env>. Needs an additional yes-answer.
         $ {prog} refresh <env> # Updates local cache of the running state in <env>.
         $ {prog} apply <env> # Make environment <env> apply the description. Verify that all services are running, create non-existing services, and start non-running services.

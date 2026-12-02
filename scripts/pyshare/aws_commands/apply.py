@@ -25,4 +25,9 @@ class ApplyCommand(TofuCommand):
             help="Don't deploy new components in environment",
             action="store_true",
         )
+        parser.add_argument(
+            "--auto-approve",
+            help="Apply each unit without asking for approval.",
+            action="store_true",
+        )
         TofuCommand.add_common_arguments(parser, include_execution_flags=True)

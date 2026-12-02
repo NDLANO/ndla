@@ -15,6 +15,8 @@ class TofuCommand(Command):
             getattr(self.args, "skip_tofu", False),
             getattr(self.args, "only_tofu", False),
             getattr(self.args, "tfvar", []),
+            getattr(self.args, "units", None),
+            getattr(self.args, "auto_approve", False),
         )
 
     @staticmethod
@@ -22,9 +24,22 @@ class TofuCommand(Command):
         return "Run OpenTofu command"
 
     @staticmethod
+    def add_unit_argument(parser: ArgumentParser) -> None:
+        parser.add_argument(
+            "-u",
+            "--unit",
+            action="append",
+            dest="units",
+            metavar="UNIT",
+            help="Only run the given Terragrunt unit. Can be given multiple times.\n"
+            "Defaults to every unit in the environment.",
+        )
+
+    @staticmethod
     def add_common_arguments(
         parser: ArgumentParser, *, include_execution_flags: bool = False
     ) -> None:
+        TofuCommand.add_unit_argument(parser)
         parser.add_argument(
             "-e",
             "--tfvar",

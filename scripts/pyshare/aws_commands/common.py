@@ -1,7 +1,6 @@
 import datetime
 import multiprocessing.dummy
 import re
-import shlex
 from subprocess import call
 from typing import Any, Tuple
 
@@ -30,12 +29,24 @@ def get_name_tag(tags: list[dict[str, str]]) -> str | None:
     return tagdict.get("Name")
 
 
+def validate_units(env_name: str, units: list[str]) -> None:
+    all_units = tofu_utils.stack_units(env_name)
+    unknown = [unit for unit in units if unit not in all_units]
+    if unknown:
+        fail_with_message(
+            f"Unknown units for {env_name}: {', '.join(unknown)}. "
+            f"Valid units are: {', '.join(all_units)}"
+        )
+
+
 def call_tofu_on_env(
     command: str,
     env_name: str,
     skip_tofu: bool = False,
     only_tofu: bool = False,
     tfenvs: list[str] | None = None,
+    units: list[str] | None = None,
+    auto_approve: bool = False,
 ) -> None:
     if tfenvs is None:
         tfenvs = []
@@ -44,37 +55,49 @@ def call_tofu_on_env(
         error_message("Environment is not correctly set up. Bailing out")
         return
 
+    if units:
+        validate_units(env_name, units)
+
     if env_name == settings.production_environment and command in ["apply"]:
         if not confirm(f"Do you really want to alter {env_name}?", default=False):
             milestone_message(f"Aborted altering of {env_name}")
             return
 
     with AWSClient(env_name) as client:
-        tofu_utils.generate_stack(env_name)
-
         if skip_tofu:
             warning_message("Skipping OpenTofu execution...")
         else:
-            call_tofu_for_all_states(command, env_name, tfenvs)
+            call_tofu_for_units(command, env_name, units, tfenvs, auto_approve)
 
-        if command == "apply" and not only_tofu:
+        if command == "apply" and not only_tofu and (not units or "aws" in units):
             prepare_databases(env_name)
         print_accountinfo(client, env_name)
         milestone_message("Time: {}".format(datetime.datetime.now().time().isoformat()))
 
 
-def call_tofu_for_all_states(command: str, env_name: str, tfenvs: list[str]) -> None:
-    for path in tofu_utils.tofu_env_dirs(env_name):
-        with cd(path, verbose=True):
-            if command == "init":
-                call(shlex.split("terragrunt run -- init -reconfigure"))
+def call_tofu_for_units(
+    command: str,
+    env_name: str,
+    units: list[str] | None,
+    tfenvs: list[str],
+    auto_approve: bool = False,
+) -> None:
+    """Run the command in the given units, or in every unit if none are given."""
+    args = ["terragrunt", "run", "--all", "--fail-fast"]
+    if command in ["apply", "destroy"] and not auto_approve:
+        args.append("--no-auto-approve")
+    for unit in units or []:
+        args += ["--filter", unit]
 
-            variable_command = "".join([f" -var {var}" for var in tfenvs or []])
-            built_command = f"terragrunt run -- {command}{variable_command}"
+    args += ["--", command]
+    if command == "init":
+        args.append("-reconfigure")
+    for var in tfenvs:
+        args += ["-var", var]
 
-            return_code = call(shlex.split(built_command))
-            if return_code != 0:
-                fail_with_message("OpenTofu terminated with non-zero exit-code.")
+    with cd(tofu_utils.tofu_base_dir(env_name), verbose=True):
+        if call(args) != 0:
+            fail_with_message("OpenTofu terminated with non-zero exit-code.")
 
 
 def print_accountinfo(aws_client: AWSClient, env_name: str) -> None:

@@ -33,7 +33,6 @@ class CmdRef:
 # fmt: off
 available_commands: CommandDict = {
     "articles":           CmdRef("pyshare.articles", "Articles", "scripts related to searching articles"),
-    "auth":               CmdRef("pyshare.auth", "Auth", "Perform auth0 related tasks"),
     "aws":                CmdRef("pyshare.aws", "Aws", "AWS related commands"),
     "benchmark":          CmdRef("pyshare.benchmark", "Benchmark", "Benchmarking commands"),
     "concepts":           CmdRef("pyshare.concept", "Concepts", "Concepts command"),
