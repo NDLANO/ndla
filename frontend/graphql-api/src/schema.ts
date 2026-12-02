@@ -375,6 +375,13 @@ export const typeDefs = gql`
     isMyNDLAOwner: Boolean!
   }
 
+  type MyNdlaLearningpathSearchResult {
+    totalCount: Int!
+    page: Int!
+    pageSize: Int!
+    results: [MyNdlaLearningpath!]!
+  }
+
   enum LearningpathContributorType {
     writer
   }
@@ -1595,7 +1602,7 @@ export const typeDefs = gql`
     filmfrontpage: FilmFrontpage
     learningpath(pathId: String!): Learningpath
     myNdlaLearningpath(pathId: String!): MyNdlaLearningpath
-    myLearningpaths: [MyNdlaLearningpath!]
+    myLearningpaths(page: Int, pageSize: Int, sort: String): MyNdlaLearningpathSearchResult!
     programmes: [ProgrammePage!]
     programme(path: String, contextId: String): ProgrammePage
     subjects(metadataFilterKey: String, metadataFilterValue: String, filterVisible: Boolean, ids: [String!]): [Subject!]

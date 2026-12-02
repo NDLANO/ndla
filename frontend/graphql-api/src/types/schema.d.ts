@@ -1304,6 +1304,14 @@ export type GQLMyNdlaLearningpathResourceMeta = GQLMyNdlaResourceMeta & {
   type: Scalars['String']['output'];
 };
 
+export type GQLMyNdlaLearningpathSearchResult = {
+  __typename?: 'MyNdlaLearningpathSearchResult';
+  page: Scalars['Int']['output'];
+  pageSize: Scalars['Int']['output'];
+  results: Array<GQLMyNdlaLearningpath>;
+  totalCount: Scalars['Int']['output'];
+};
+
 export type GQLMyNdlaLearningpathStep = GQLBaseLearningpathStep & {
   __typename?: 'MyNdlaLearningpathStep';
   articleId?: Maybe<Scalars['Int']['output']>;
@@ -1578,7 +1586,7 @@ export type GQLQuery = {
   imageV3?: Maybe<GQLImageMetaInformationV3>;
   learningpath?: Maybe<GQLLearningpath>;
   learningpathStepOembed: GQLLearningpathStepOembed;
-  myLearningpaths?: Maybe<Array<GQLMyNdlaLearningpath>>;
+  myLearningpaths: GQLMyNdlaLearningpathSearchResult;
   myNdlaLearningpath?: Maybe<GQLMyNdlaLearningpath>;
   myNdlaResource?: Maybe<GQLMyNdlaResource>;
   myNdlaResourceConnections: Array<GQLMyNdlaResourceConnection>;
@@ -1720,6 +1728,13 @@ export type GQLQueryLearningpathArgs = {
 
 export type GQLQueryLearningpathStepOembedArgs = {
   url: Scalars['String']['input'];
+};
+
+
+export type GQLQueryMyLearningpathsArgs = {
+  page?: InputMaybe<Scalars['Int']['input']>;
+  pageSize?: InputMaybe<Scalars['Int']['input']>;
+  sort?: InputMaybe<Scalars['String']['input']>;
 };
 
 
@@ -2670,6 +2685,7 @@ export type GQLResolversTypes = {
   MyNdlaImageResourceMeta: ResolverTypeWrapper<GQLMyNdlaImageResourceMeta>;
   MyNdlaLearningpath: ResolverTypeWrapper<GQLMyNdlaLearningpath>;
   MyNdlaLearningpathResourceMeta: ResolverTypeWrapper<GQLMyNdlaLearningpathResourceMeta>;
+  MyNdlaLearningpathSearchResult: ResolverTypeWrapper<GQLMyNdlaLearningpathSearchResult>;
   MyNdlaLearningpathStep: ResolverTypeWrapper<GQLMyNdlaLearningpathStep>;
   MyNdlaPersonalData: ResolverTypeWrapper<GQLMyNdlaPersonalData>;
   MyNdlaResource: ResolverTypeWrapper<GQLMyNdlaResource>;
@@ -2851,6 +2867,7 @@ export type GQLResolversParentTypes = {
   MyNdlaImageResourceMeta: GQLMyNdlaImageResourceMeta;
   MyNdlaLearningpath: GQLMyNdlaLearningpath;
   MyNdlaLearningpathResourceMeta: GQLMyNdlaLearningpathResourceMeta;
+  MyNdlaLearningpathSearchResult: GQLMyNdlaLearningpathSearchResult;
   MyNdlaLearningpathStep: GQLMyNdlaLearningpathStep;
   MyNdlaPersonalData: GQLMyNdlaPersonalData;
   MyNdlaResource: GQLMyNdlaResource;
@@ -3720,6 +3737,13 @@ export type GQLMyNdlaLearningpathResourceMetaResolvers<ContextType = any, Parent
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
+export type GQLMyNdlaLearningpathSearchResultResolvers<ContextType = any, ParentType extends GQLResolversParentTypes['MyNdlaLearningpathSearchResult'] = GQLResolversParentTypes['MyNdlaLearningpathSearchResult']> = {
+  page?: Resolver<GQLResolversTypes['Int'], ParentType, ContextType>;
+  pageSize?: Resolver<GQLResolversTypes['Int'], ParentType, ContextType>;
+  results?: Resolver<Array<GQLResolversTypes['MyNdlaLearningpath']>, ParentType, ContextType>;
+  totalCount?: Resolver<GQLResolversTypes['Int'], ParentType, ContextType>;
+};
+
 export type GQLMyNdlaLearningpathStepResolvers<ContextType = any, ParentType extends GQLResolversParentTypes['MyNdlaLearningpathStep'] = GQLResolversParentTypes['MyNdlaLearningpathStep']> = {
   articleId?: Resolver<Maybe<GQLResolversTypes['Int']>, ParentType, ContextType>;
   canEdit?: Resolver<GQLResolversTypes['Boolean'], ParentType, ContextType>;
@@ -3951,7 +3975,7 @@ export type GQLQueryResolvers<ContextType = any, ParentType extends GQLResolvers
   imageV3?: Resolver<Maybe<GQLResolversTypes['ImageMetaInformationV3']>, ParentType, ContextType, RequireFields<GQLQueryImageV3Args, 'id'>>;
   learningpath?: Resolver<Maybe<GQLResolversTypes['Learningpath']>, ParentType, ContextType, RequireFields<GQLQueryLearningpathArgs, 'pathId'>>;
   learningpathStepOembed?: Resolver<GQLResolversTypes['LearningpathStepOembed'], ParentType, ContextType, RequireFields<GQLQueryLearningpathStepOembedArgs, 'url'>>;
-  myLearningpaths?: Resolver<Maybe<Array<GQLResolversTypes['MyNdlaLearningpath']>>, ParentType, ContextType>;
+  myLearningpaths?: Resolver<GQLResolversTypes['MyNdlaLearningpathSearchResult'], ParentType, ContextType, Partial<GQLQueryMyLearningpathsArgs>>;
   myNdlaLearningpath?: Resolver<Maybe<GQLResolversTypes['MyNdlaLearningpath']>, ParentType, ContextType, RequireFields<GQLQueryMyNdlaLearningpathArgs, 'pathId'>>;
   myNdlaResource?: Resolver<Maybe<GQLResolversTypes['MyNdlaResource']>, ParentType, ContextType, RequireFields<GQLQueryMyNdlaResourceArgs, 'path'>>;
   myNdlaResourceConnections?: Resolver<Array<GQLResolversTypes['MyNdlaResourceConnection']>, ParentType, ContextType, RequireFields<GQLQueryMyNdlaResourceConnectionsArgs, 'path'>>;
@@ -4473,6 +4497,7 @@ export type GQLResolvers<ContextType = any> = {
   MyNdlaImageResourceMeta?: GQLMyNdlaImageResourceMetaResolvers<ContextType>;
   MyNdlaLearningpath?: GQLMyNdlaLearningpathResolvers<ContextType>;
   MyNdlaLearningpathResourceMeta?: GQLMyNdlaLearningpathResourceMetaResolvers<ContextType>;
+  MyNdlaLearningpathSearchResult?: GQLMyNdlaLearningpathSearchResultResolvers<ContextType>;
   MyNdlaLearningpathStep?: GQLMyNdlaLearningpathStepResolvers<ContextType>;
   MyNdlaPersonalData?: GQLMyNdlaPersonalDataResolvers<ContextType>;
   MyNdlaResource?: GQLMyNdlaResourceResolvers<ContextType>;
