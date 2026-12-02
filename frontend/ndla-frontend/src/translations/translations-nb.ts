@@ -825,6 +825,7 @@ const translations = {
       resources: {
         title: "Oj, her var det tomt.",
         description: "Hjertemerk noen læringsressurser på NDLA for å se dem her.",
+        link: "Søk etter ressurser",
       },
       folders: {
         title: "Du har ingen mapper enda",

@@ -829,6 +829,7 @@ const translations = {
       resources: {
         title: "Oops, it's empty here.",
         description: "Mark some learning resources on NDLA with a heart to see them here.",
+        link: "Search for resources",
       },
       folders: {
         title: "You don't have any folders yet",

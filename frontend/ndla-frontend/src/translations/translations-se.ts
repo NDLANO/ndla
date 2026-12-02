@@ -825,6 +825,7 @@ const translations = {
       resources: {
         title: untranslated,
         description: untranslated,
+        link: untranslated,
       },
       folders: {
         title: untranslated,

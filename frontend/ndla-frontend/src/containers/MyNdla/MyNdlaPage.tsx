@@ -211,11 +211,17 @@ const RecentlyFavouritedSection = () => {
           </SafeLink>
         </>
       ) : (
-        <EmptyState
-          illustration={<SkeletonListIllustration variant="article" />}
-          title={t("myNdla.emptyState.resources.title")}
-          description={t("myNdla.emptyState.resources.description")}
-        />
+        <>
+          <EmptyState
+            illustration={<SkeletonListIllustration variant="article" />}
+            title={t("myNdla.emptyState.resources.title")}
+            description={t("myNdla.emptyState.resources.description")}
+          />
+          <SafeLink to="/search">
+            {t("myNdla.emptyState.resources.link")}
+            <StyledArrowRightLine />
+          </SafeLink>
+        </>
       )}
     </MyNdlaPageSection>
   );

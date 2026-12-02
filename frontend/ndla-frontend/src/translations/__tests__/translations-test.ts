@@ -91,6 +91,7 @@ test("keys still awaiting translation", () => {
         "myNdla.emptyState.favoriteSubjects.link",
         "myNdla.emptyState.resources.title",
         "myNdla.emptyState.resources.description",
+        "myNdla.emptyState.resources.link",
         "myNdla.emptyState.folders.title",
         "myNdla.emptyState.folders.description",
         "myNdla.emptyState.sharedFolders.title",
