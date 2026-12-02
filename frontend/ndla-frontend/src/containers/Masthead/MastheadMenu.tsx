@@ -41,6 +41,7 @@ import type {
 } from "../../graphqlTypes";
 import { routes } from "../../routeHelpers";
 import { useRawLocation } from "../../util/localePath";
+import { getNdlaKiUrl } from "../../util/robotUtil";
 import { toHref } from "../../util/urlHelper";
 import { MastheadPopoverBackdrop, MastheadPopoverContent } from "./MastheadPopover";
 
@@ -467,7 +468,7 @@ const MyNdlaPart = () => {
           {t("welcomePage.quickLinks.arena.title")}
           <ExternalLinkLine />
         </MyNdlaSafeLinkButton>
-        <MyNdlaSafeLinkButton to={config.ndlaKiDomain} target="_blank" rel="noopener noreferrer" variant="secondary">
+        <MyNdlaSafeLinkButton to={getNdlaKiUrl(user)} target="_blank" rel="noopener noreferrer" variant="secondary">
           <RobotFill />
           {t("welcomePage.quickLinks.chatRobot.title")}
           <ExternalLinkLine />
