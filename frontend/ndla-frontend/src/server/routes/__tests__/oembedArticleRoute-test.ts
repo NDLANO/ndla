@@ -62,6 +62,71 @@ test("oembedArticleRoute learningpath fail", async () => {
   expect(nock.pendingMocks()).toStrictEqual([]);
 });
 
+const quizId = "0b9a3c1e-6f2d-4a7b-9c8e-1d2f3a4b5c6d";
+
+test("oembedArticleRoute quiz success", async () => {
+  nock("http://ndla-api")
+    .post("/graphql-api/graphql")
+    .reply(200, { data: { quiz: { __typename: "Quiz", id: quizId, title: "Kviss for alle" } } });
+
+  const response = await oembedArticleRoute({
+    query: {
+      url: `https://test.ndla.no/nn/quiz/${quizId}`,
+    },
+  } as any as Request);
+
+  expect(response).toMatchSnapshot();
+  expect(nock.pendingMocks()).toStrictEqual([]);
+});
+
+test("oembedArticleRoute quiz not found", async () => {
+  nock("http://ndla-api")
+    .post("/graphql-api/graphql")
+    .reply(200, { data: null, errors: [{ message: "Not found", extensions: { status: 404 } }] });
+
+  const response = await oembedArticleRoute({
+    query: {
+      url: `https://test.ndla.no/quiz/${quizId}`,
+    },
+  } as any as Request);
+
+  expect(response).toEqual({ status: 404, data: "Not found" });
+  expect(nock.pendingMocks()).toStrictEqual([]);
+});
+
+test("oembedArticleRoute quiz api failure", async () => {
+  nock("http://ndla-api")
+    .post("/graphql-api/graphql")
+    .reply(200, { data: null, errors: [{ message: "Bad gateway", extensions: { status: 502 } }] });
+
+  const response = await oembedArticleRoute({
+    query: {
+      url: `https://test.ndla.no/quiz/${quizId}`,
+    },
+  } as any as Request);
+
+  expect(response.status).toBe(500);
+  expect(nock.pendingMocks()).toStrictEqual([]);
+});
+
+test("oembedArticleRoute escapes quiz titles in the iframe html", async () => {
+  nock("http://ndla-api")
+    .post("/graphql-api/graphql")
+    .reply(200, { data: { quiz: { __typename: "Quiz", id: quizId, title: `"><script>alert(1)</script> & co` } } });
+
+  const response = await oembedArticleRoute({
+    query: {
+      url: `https://test.ndla.no/quiz/${quizId}`,
+    },
+  } as any as Request);
+
+  expect(response.status).toBe(200);
+  expect(typeof response.data !== "string" && response.data.html).toContain(
+    'aria-label="&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt; &amp; co"',
+  );
+  expect(nock.pendingMocks()).toStrictEqual([]);
+});
+
 test("oembedArticleRoute invalid url", async () => {
   const response = await oembedArticleRoute({
     query: {
@@ -340,6 +405,14 @@ describe("parseAndMatchUrl", () => {
       h5pId: "4809",
       lang: "nn",
     });
+  });
+  it("supports quiz paths", () => {
+    expect(parseOembedUrl(`https://test.ndla.no/quiz/${quizId}`)).toEqual({ quizId });
+    expect(parseOembedUrl(`https://test.ndla.no/nn/quiz/${quizId}`)).toEqual({ quizId, lang: "nn" });
+  });
+  it("supports quiz-iframe paths", () => {
+    expect(parseOembedUrl(`https://test.ndla.no/quiz-iframe/${quizId}`)).toEqual({ quizId });
+    expect(parseOembedUrl(`https://test.ndla.no/quiz-iframe/nn/${quizId}`)).toEqual({ quizId, lang: "nn" });
   });
   it("rejects malformed numeric ids", () => {
     expect(parseOembedUrl("https://test.ndla.no/image/53751).")).toBeUndefined();

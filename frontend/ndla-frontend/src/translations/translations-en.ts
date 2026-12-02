@@ -315,6 +315,9 @@ const translations = {
         },
         content: {
           title: "Append content",
+          quiz: {
+            editingDisabled: "Quiz steps can't be edited here yet.",
+          },
           resource: {
             label: "Article from NDLA",
             labelHelper: "Search for an article",
@@ -371,6 +374,7 @@ const translations = {
           ARTICLE: "Content from NDLA",
           EXTERNAL: "Content from a external website",
           FOLDER: "Content from one of my folder in My NDLA",
+          QUIZ: "Quiz",
         },
         steps: {
           next: "Neste: {{ next }}",

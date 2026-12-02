@@ -205,6 +205,7 @@ export const typeDefs = gql`
     ARTICLE
     EXTERNAL
     TEXT
+    QUIZ
   }
 
   enum LearningPathStatus {
@@ -241,6 +242,7 @@ export const typeDefs = gql`
     supportedLanguages: [String!]!
     type: LearningpathStepType!
     articleId: Int
+    quizId: String
     resource(rootId: String, parentId: String): Resource
     showTitle: Boolean!
     oembed: LearningpathStepOembed
@@ -263,6 +265,7 @@ export const typeDefs = gql`
     supportedLanguages: [String!]!
     type: LearningpathStepType!
     articleId: Int
+    quizId: String
     resource(rootId: String, parentId: String): Resource
     showTitle: Boolean!
     oembed: LearningpathStepOembed
@@ -285,6 +288,7 @@ export const typeDefs = gql`
     supportedLanguages: [String!]!
     type: LearningpathStepType!
     articleId: Int
+    quizId: String
     resource(rootId: String, parentId: String): Resource
     showTitle: Boolean!
     oembed: LearningpathStepOembed
