@@ -14,3 +14,69 @@ jobs:
     with:
       component: matomo
       single-runner: true
+
+  bump-docker-tag:
+    name: "Open PR with new docker tag"
+    needs: release
+    # A manual run from another branch would open a PR into master carrying that branch's commits
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Run one at a time so two releases close together don't force-push the bot branch at the same time
+    concurrency:
+      group: bump-matomo-docker-tag
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      TF_FILE: infra/kubernetes/matomo/matomo.tf
+      BRANCH: bot/matomo-docker-tag
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          token: ${{ secrets.CI_GITHUB_TOKEN }}
+      - name: "Compute released tag"
+        id: tag
+        run: |
+          # Same tag as `ndla release` uses (scripts/pyshare/release/release.py). Computed in the same
+          # shallow clone as the release job, before fetching more history, so the abbreviation matches.
+          echo "tag=$(git rev-parse --short=7 "$GITHUB_SHA")" >> "$GITHUB_OUTPUT"
+          echo "version=$(sed -nE 's/^FROM matomo:([^-@]+).*/\1/p' config/scripts/matomo/Dockerfile)" >> "$GITHUB_OUTPUT"
+      - name: "Open or update PR"
+        env:
+          GH_TOKEN: ${{ secrets.CI_GITHUB_TOKEN }}
+          KNOWIT_EMAIL: ${{ secrets.KNOWIT_EMAIL }}
+          TAG: ${{ steps.tag.outputs.tag }}
+          VERSION: ${{ steps.tag.outputs.version }}
+        run: |
+          git fetch --unshallow origin +refs/heads/master:refs/remotes/origin/master
+          if [ -n "$(git log --format=%h "$GITHUB_SHA..origin/master" -- config/scripts/matomo)" ]; then
+            echo "config/scripts/matomo changed on master after $GITHUB_SHA; the newer release will open the PR"
+            exit 0
+          fi
+          git switch -C "$BRANCH" origin/master
+          sed -i -E "s/^([[:space:]]*matomo_docker_tag[[:space:]]*=[[:space:]]*)\"[^\"]*\"/\1\"$TAG\"/" "$TF_FILE"
+          if ! grep -Eq "^[[:space:]]*matomo_docker_tag[[:space:]]*=[[:space:]]*\"$TAG\"" "$TF_FILE"; then
+            echo "::error::Could not find matomo_docker_tag in $TF_FILE"
+            exit 1
+          fi
+          if git diff --quiet; then
+            echo "master already deploys $TAG, nothing to do"
+            # An open bot PR now points at a different tag; merging it would roll the deploy back
+            if [ "$(gh pr view "$BRANCH" --json state -q .state 2>/dev/null)" = "OPEN" ]; then
+              gh pr close "$BRANCH" --delete-branch --comment "Superseded: master already deploys \`$TAG\`."
+            fi
+            exit 0
+          fi
+          title="chore(matomo): deploy Matomo $VERSION ($TAG)"
+          body="Sets \`matomo_docker_tag\` in \`$TF_FILE\` to \`$TAG\`, the image built from $GITHUB_SHA by [this release run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)."
+          git config user.name "github-actions"
+          git config user.email "$KNOWIT_EMAIL"
+          git commit -m "$title" -- "$TF_FILE"
+          git push --force origin "$BRANCH"
+          if [ "$(gh pr view "$BRANCH" --json state -q .state 2>/dev/null)" = "OPEN" ]; then
+            gh pr edit "$BRANCH" --title "$title" --body "$body"
+          else
+            gh pr create --base master --head "$BRANCH" --title "$title" --body "$body"
+          fi
