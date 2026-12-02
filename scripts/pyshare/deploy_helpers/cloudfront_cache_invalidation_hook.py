@@ -66,6 +66,9 @@ def _invalidate_frontend_cloudfront(
     _invalidate_cloudfront(component_info, aliases, ["/*"])
 
 
+_api_path_prefixes: dict[str, str] = {"taxonomy-api": "/taxonomy"}
+
+
 def _invalidate_backend_cloudfront(
     component_info: ComponentInfo, deploy_info: DeploymentInfo
 ) -> None:
@@ -73,7 +76,7 @@ def _invalidate_backend_cloudfront(
     if env not in settings.aws_accounts:
         return
 
+    name = component_info.component_name
+    prefix = _api_path_prefixes.get(name, f"/{name}")
     aliases = {settings.ndla_api_host(env)}
-    _invalidate_cloudfront(
-        component_info, aliases, [f"/{component_info.component_name}"]
-    )
+    _invalidate_cloudfront(component_info, aliases, [f"{prefix}/*"])

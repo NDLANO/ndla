@@ -3,9 +3,9 @@ from unittest.mock import Mock
 
 import pytest
 
-from pyshare import deploy
+from pyshare import deploy, ndla_settings
 from pyshare.componentinfo import ComponentInfo
-from pyshare.deploy_helpers import deploy_hooks
+from pyshare.deploy_helpers import cloudfront_cache_invalidation_hook, deploy_hooks
 from pyshare.deploy_helpers.notifications import DeploymentInfo
 
 
@@ -82,3 +82,24 @@ def test_deploy_triggers_post_deploy_hooks(monkeypatch: pytest.MonkeyPatch) -> N
     deploy_cmd._deploy_to_server(component_info, "5m0s")
 
     run_post_hook.assert_called_once_with(component_info, deploy_info)
+
+
+@pytest.mark.parametrize(
+    ("component", "path"),
+    [("article-api", "/article-api/*"), ("taxonomy-api", "/taxonomy/*")],
+)
+def test_invalidate_backend_cloudfront_uses_gateway_path(
+    monkeypatch: pytest.MonkeyPatch, component: str, path: str
+) -> None:
+    invalidate = Mock()
+    monkeypatch.setattr(
+        cloudfront_cache_invalidation_hook, "_invalidate_cloudfront", invalidate
+    )
+    monkeypatch.setitem(ndla_settings.aws_accounts, "test", "123")
+    component_info = ComponentInfo("test", component, "123")
+
+    cloudfront_cache_invalidation_hook._invalidate_backend_cloudfront(
+        component_info, DeploymentInfo(component, "old", "new")
+    )
+
+    invalidate.assert_called_once_with(component_info, {"api.test.ndla.no"}, [path])
