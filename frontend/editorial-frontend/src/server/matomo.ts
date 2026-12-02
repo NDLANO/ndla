@@ -31,13 +31,28 @@ interface MatomoError {
 const isMatomoError = (data: unknown): data is MatomoError =>
   typeof data === "object" && data !== null && "result" in data && data.result === "error";
 
-const buildBulkRequestUrl = (url: string) => {
-  const withLang = [`/nb${url}`, `/nn${url}`, `/en${url}`, `/se${url}`, url];
-  const bulkRequest = withLang.map(
-    (langUrl, index) =>
-      `urls[${index}]=${encodeURIComponent(`method=Actions.getPageUrl&idSite=${config.matomoSiteId}&pageUrl=${langUrl}&period=month&date=last12&showColumns=nb_visits,nb_hits,avg_time_on_page`)}`,
-  );
-  return `https://${config.matomoUrl}/index.php?module=API&method=API.getBulkRequest&format=JSON&token_auth=${matomoApiToken}&${bulkRequest.join("&")}`;
+const bulkRequestUrl = `${config.matomoUrl}/index.php`;
+
+const buildSingleBulkUrl = (pageUrl: string): string =>
+  new URLSearchParams({
+    method: "Actions.getPageUrl",
+    idSite: config.matomoSiteId ?? "",
+    pageUrl,
+    period: "month",
+    date: "last12",
+    showColumns: "nb_visits,nb_hits,avg_time_on_page",
+  }).toString();
+
+const buildBulkRequestBody = (url: string) => {
+  const urlsWithLang = [`/nb${url}`, `/nn${url}`, `/en${url}`, `/se${url}`, url];
+  const urls = urlsWithLang.map((pageUrl, index) => [`urls[${index}]`, buildSingleBulkUrl(pageUrl)] as const);
+  return new URLSearchParams({
+    module: "API",
+    method: "API.getBulkRequest",
+    format: "JSON",
+    token_auth: matomoApiToken ?? "",
+    ...Object.fromEntries(urls),
+  });
 };
 
 /**
@@ -58,7 +73,11 @@ const statsCache = new LRUCache<string, MatomoPageData[]>({
   ttl: MATOMO_CACHE_TTL_MS,
   fetchMethod: (url) =>
     limit(async () => {
-      const res = await fetch(buildBulkRequestUrl(url), { signal: AbortSignal.timeout(MATOMO_FETCH_TIMEOUT_MS) });
+      const res = await fetch(bulkRequestUrl, {
+        method: "POST",
+        body: buildBulkRequestBody(url),
+        signal: AbortSignal.timeout(MATOMO_FETCH_TIMEOUT_MS),
+      });
       if (!res.ok) throw new Error(`Matomo responded with status ${res.status}`);
       return parseBulkResponse(await res.json());
     }),

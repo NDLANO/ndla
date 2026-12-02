@@ -87,13 +87,13 @@ const getAuth0Hostname = (ndlaEnvironment: string, prettyUrl = false) => {
   }
 };
 
-const matomoDomain = (ndlaEnvironment: string): string => {
+const matomoUrl = (ndlaEnvironment: string): string => {
   switch (ndlaEnvironment) {
     case "staging":
     case "prod":
-      return "tall.ndla.no";
+      return "https://tall.ndla.no";
     default:
-      return "tall.test.ndla.no";
+      return "https://tall.test.ndla.no";
   }
 };
 
@@ -208,7 +208,7 @@ const getServerSideConfig = (): ConfigType => {
     enableH5pCopy: getEnvironmentVariabel("ENABLE_H5P_COPY", "true") === "true",
     licenseAll: getEnvironmentVariabel("LICENSE_ALL", "all"),
     matomoSiteId: getEnvironmentVariabel("MATOMO_SITE_ID"),
-    matomoUrl: getEnvironmentVariabel("MATOMO_URL", matomoDomain(ndlaEnvironment)),
+    matomoUrl: getEnvironmentVariabel("MATOMO_URL", matomoUrl(ndlaEnvironment)),
     s3AudioRoot: getAudioS3Root(ndlaEnvironment),
     norgesfilmNewUrl: getEnvironmentVariabel("NORGESFILM_NEW_URL", "false") === "true",
     formbricksId: getEnvironmentVariabel("FORMBRICKS_ID", ""),
