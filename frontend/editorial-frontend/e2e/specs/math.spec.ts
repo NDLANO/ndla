@@ -78,3 +78,17 @@ test("can provide modal when leaving unchecked edits", async ({ page }) => {
   await alertDialog.getByRole("button", { name: "Fortsett" }).click();
   await page.locator("[data-trigger][data-state='closed']").waitFor();
 });
+
+test("renders mathml with mathjax", async ({ page }) => {
+  const mathEditor = page.getByRole("dialog").getByRole("application");
+  await mathEditor.waitFor({ state: "visible" });
+  await mathEditor.locator(".wrs_panelContainer").waitFor({ state: "visible" });
+  await page.getByTestId("save-math").click();
+  await page.locator("[data-trigger][data-state='closed']").waitFor();
+
+  const math = page.getByTestId("math");
+  // MathJax replaces the raw <math> element with its own CHTML output
+  await expect(math.locator("mjx-container[jax='CHTML'] mjx-math")).toBeVisible();
+  await expect(math.locator("math:not(mjx-container math)")).toHaveCount(0);
+  expect(await page.evaluate(() => window.MathJax?.version)).toMatch(/^4\./);
+});
