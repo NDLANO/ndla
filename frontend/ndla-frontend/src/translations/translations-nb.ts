@@ -667,8 +667,8 @@ const translations = {
           partialFeedback_other: "Du har {{correct}} rette svar og {{incorrect}} feil svar.",
           partialNoIncorrectFeedback_one: "Du har {{correct}} rett svar og ingen feil svar.",
           partialNoIncorrectFeedback_other: "Du har {{correct}} riktige svar og ingen feil svar.",
-          allCorrectFeedback: "Du valgte alle de riktige svaralternativene.",
-          allIncorrectFeedback: "Ingen av svarene du valgte var riktige.",
+          allCorrectFeedback: "Du valgte alle de rette svaralternativene.",
+          allIncorrectFeedback: "Ingen av svarene du valgte var rette.",
         },
       },
       copy: {
