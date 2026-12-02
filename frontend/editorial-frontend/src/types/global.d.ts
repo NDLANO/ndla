@@ -10,3 +10,9 @@ interface Window {
   h5pResizerInitialized?: boolean;
 }
 /*eslint-enable*/
+
+interface ImportMetaEnv {
+  // Defined by ndlaMathJaxPlugin in vite.config.base.mts
+  readonly MATHJAX_SRC: string;
+  readonly MATHJAX_PATHS: { mathjax: string; fonts: string };
+}

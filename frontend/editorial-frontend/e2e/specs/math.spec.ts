@@ -80,6 +80,16 @@ test("can provide modal when leaving unchecked edits", async ({ page }) => {
 });
 
 test("renders mathml with mathjax", async ({ page }) => {
+  // Math still renders when the lazy-loaded parts of MathJax (fonts, speech rules) are missing, so check them explicitly
+  const failedMathJaxAssets: string[] = [];
+  page.on("response", (res) => {
+    if (res.url().includes("/assets/mathjax") && res.status() >= 400)
+      failedMathJaxAssets.push(`${res.status()} ${res.url()}`);
+  });
+  page.on("requestfailed", (req) => {
+    if (req.url().includes("/assets/mathjax")) failedMathJaxAssets.push(`failed ${req.url()}`);
+  });
+  const fontLoaded = page.waitForResponse((res) => /\/assets\/mathjax-fonts\/.+\.woff2$/.test(res.url()) && res.ok());
   const mathEditor = page.getByRole("dialog").getByRole("application");
   await mathEditor.waitFor({ state: "visible" });
   await mathEditor.locator(".wrs_panelContainer").waitFor({ state: "visible" });
@@ -91,4 +101,6 @@ test("renders mathml with mathjax", async ({ page }) => {
   await expect(math.locator("mjx-container[jax='CHTML'] mjx-math")).toBeVisible();
   await expect(math.locator("math:not(mjx-container math)")).toHaveCount(0);
   expect(await page.evaluate(() => window.MathJax?.version)).toMatch(/^4\./);
+  await fontLoaded;
+  expect(failedMathJaxAssets).toEqual([]);
 });

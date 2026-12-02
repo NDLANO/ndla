@@ -30,6 +30,7 @@ export function getArticleScripts(requiredLibraries: Library[], transformedConte
   if (transformedContent && transformedContent.indexOf("<math") > -1 && config.isClient) {
     if (!window.MathJax) {
       window.MathJax = {
+        loader: { paths: import.meta.env.MATHJAX_PATHS },
         options: {
           enableMenu: true,
           menuOptions: {
@@ -52,7 +53,7 @@ export function getArticleScripts(requiredLibraries: Library[], transformedConte
     }
 
     scripts.push({
-      src: "https://cdn.jsdelivr.net/npm/mathjax@4.1.3/mml-chtml.js",
+      src: import.meta.env.MATHJAX_SRC,
       type: "text/javascript",
       async: true,
       defer: true,

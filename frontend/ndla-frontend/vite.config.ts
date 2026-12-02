@@ -9,7 +9,7 @@
 import { reactRouter } from "@react-router/dev/vite";
 import react from "@vitejs/plugin-react";
 import { gqlPlugin } from "vite-plugin-graphql-tag";
-import { defineNdlaConfig, ndlaJsdomTest, ndlaSentryPlugin } from "../vite.config.base.mts";
+import { defineNdlaConfig, ndlaJsdomTest, ndlaMathJaxPlugin, ndlaSentryPlugin } from "../vite.config.base.mts";
 
 export default defineNdlaConfig(
   ({ command }) => ({
@@ -17,6 +17,7 @@ export default defineNdlaConfig(
     plugins: [
       gqlPlugin({ strip: true }),
       process.env.VITEST ? react() : reactRouter(),
+      ndlaMathJaxPlugin(import.meta.dirname),
       ndlaSentryPlugin("ndla-frontend"),
     ],
     server: {
