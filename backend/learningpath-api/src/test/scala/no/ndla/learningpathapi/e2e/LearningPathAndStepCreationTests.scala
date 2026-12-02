@@ -8,6 +8,7 @@
 
 package no.ndla.learningpathapi.e2e
 
+import no.ndla.common.model.api.learningpath.{LearningPathV2DTO, LearningStepV2DTO, EmbedUrlV2DTO}
 import io.circe.Decoder
 import no.ndla.common.{CirceUtil, Clock}
 import no.ndla.common.configuration.Prop

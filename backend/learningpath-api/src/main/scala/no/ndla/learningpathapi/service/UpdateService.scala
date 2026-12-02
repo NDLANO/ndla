@@ -8,6 +8,7 @@
 
 package no.ndla.learningpathapi.service
 
+import no.ndla.common.model.api.learningpath.{LearningPathV2DTO, LearningStepV2DTO}
 import cats.implicits.toTraverseOps
 import no.ndla.common.Clock
 import no.ndla.common.errors.{AccessDeniedException, NotFoundException, ValidationException}

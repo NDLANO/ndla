@@ -8,6 +8,7 @@
 
 package no.ndla.learningpathapi.service
 
+import no.ndla.common.model.api.learningpath.{LearningPathV2DTO, LearningStepV2DTO, LearningPathTagsDTO}
 import cats.implicits.*
 import no.ndla.common.errors.{AccessDeniedException, NotFoundException, ValidationException}
 import no.ndla.common.model.api as commonApi

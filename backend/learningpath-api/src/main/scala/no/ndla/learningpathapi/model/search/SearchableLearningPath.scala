@@ -8,12 +8,12 @@
 
 package no.ndla.learningpathapi.model.search
 
+import no.ndla.common.model.api.learningpath.CopyrightDTO
 import io.circe.generic.semiauto.{deriveDecoder, deriveEncoder}
 import io.circe.{Decoder, Encoder}
 import no.ndla.common.model.NDLADate
 import no.ndla.common.model.api.search.{SearchableLanguageList, SearchableLanguageValues}
 import no.ndla.common.model.domain.learningpath.{LearningPathStatus, VerificationStatus}
-import no.ndla.learningpathapi.model.api.CopyrightDTO
 
 case class SearchableLearningPath(
     id: Long,

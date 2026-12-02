@@ -283,14 +283,18 @@ class FolderReadService(using
     )
   }
 
-  def exportUserData(feide: FeideUserWrapper): Try[ExportedUserDataDTO] = {
+  def exportUserData(feide: FeideUserWrapper, includeLearningpaths: Boolean): Try[ExportedUserDataDTO] = {
     for {
       rootResources <- getRootResources(feide)
       folders       <- getFoldersAuthenticated(includeSubfolders = true, includeResources = true, feide.user.feideId)
+      learningpaths <-
+        if (includeLearningpaths) learningPathApiClient.getMyLearningpaths(feide.idToken.originalToken).map(Some(_))
+        else Success(None)
     } yield api.ExportedUserDataDTO(
       userData = folderConverterService.toApiUserData(feide.user),
       folders = folders.folders,
       rootResources = rootResources,
+      learningpaths = learningpaths,
     )
   }
 

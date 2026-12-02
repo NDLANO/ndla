@@ -8,6 +8,18 @@
 
 package no.ndla.learningpathapi.service
 
+import no.ndla.common.model.api.learningpath.{
+  LearningPathV2DTO,
+  LearningStepV2DTO,
+  TitleDTO,
+  DescriptionDTO,
+  IntroductionDTO,
+  EmbedUrlV2DTO,
+  CoverPhotoDTO,
+  LearningPathTagsDTO,
+  CopyrightDTO,
+  MessageDTO,
+}
 import cats.implicits.*
 import io.lemonlabs.uri.typesafe.dsl.*
 import no.ndla.common.converter.CommonConverter
@@ -53,28 +65,28 @@ class ConverterService(using
     commonConverter: CommonConverter,
     props: Props,
 ) {
-  def asEmbedUrlV2(embedUrl: api.EmbedUrlV2DTO, language: String): EmbedUrl = {
+  def asEmbedUrlV2(embedUrl: EmbedUrlV2DTO, language: String): EmbedUrl = {
     learningpath.EmbedUrl(embedUrl.url, language, EmbedType.valueOfOrError(embedUrl.embedType))
   }
 
-  def asDescription(description: api.DescriptionDTO): learningpath.Description = {
+  def asDescription(description: DescriptionDTO): learningpath.Description = {
     Description(description.description, description.language)
   }
 
-  def asTitle(title: api.TitleDTO): common.Title = {
+  def asTitle(title: TitleDTO): common.Title = {
     common.Title(title.title, title.language)
   }
 
-  def asLearningPathTags(tags: api.LearningPathTagsDTO): common.Tag = {
+  def asLearningPathTags(tags: LearningPathTagsDTO): common.Tag = {
     common.Tag(tags.tags, tags.language)
   }
 
-  private def asApiLearningPathTags(tags: common.Tag): api.LearningPathTagsDTO = {
-    api.LearningPathTagsDTO(tags.tags, tags.language)
+  private def asApiLearningPathTags(tags: common.Tag): LearningPathTagsDTO = {
+    LearningPathTagsDTO(tags.tags, tags.language)
   }
 
-  def asApiCopyright(copyright: learningpath.LearningpathCopyright): api.CopyrightDTO = {
-    api.CopyrightDTO(asApiLicense(copyright.license), copyright.contributors.map(_.toApi))
+  def asApiCopyright(copyright: learningpath.LearningpathCopyright): CopyrightDTO = {
+    CopyrightDTO(asApiLicense(copyright.license), copyright.contributors.map(_.toApi))
   }
 
   def asApiLicense(license: String): commonApi.LicenseDTO = getLicense(license) match {
@@ -91,10 +103,10 @@ class ConverterService(using
     val metaUrl  = createUrlToImageApi(imageId)
     val imageUrl = createUrlToImageApiRaw(imageId)
 
-    Some(api.CoverPhotoDTO(imageUrl, metaUrl))
+    Some(CoverPhotoDTO(imageUrl, metaUrl))
   }
 
-  private def asCopyright(copyright: api.CopyrightDTO): learningpath.LearningpathCopyright = {
+  private def asCopyright(copyright: CopyrightDTO): learningpath.LearningpathCopyright = {
     learningpath.LearningpathCopyright(copyright.license.license, copyright.contributors.map(_.toDomain))
   }
 
@@ -115,7 +127,7 @@ class ConverterService(using
       language: String,
       fallback: Boolean,
       userInfo: CombinedUser,
-  ): Try[api.LearningPathV2DTO] = {
+  ): Try[LearningPathV2DTO] = {
     val supportedLanguages = lp.supportedLanguages
     if (languageIsSupported(supportedLanguages, language) || fallback) {
 
@@ -123,18 +135,18 @@ class ConverterService(using
 
       val title = findByLanguageOrBestEffort(lp.title, language)
         .map(asApiTitle)
-        .getOrElse(api.TitleDTO("", DefaultLanguage))
+        .getOrElse(TitleDTO("", DefaultLanguage))
 
       val description = findByLanguageOrBestEffort(lp.description, language)
         .map(asApiDescription)
-        .getOrElse(api.DescriptionDTO("", DefaultLanguage))
+        .getOrElse(DescriptionDTO("", DefaultLanguage))
 
       val introduction = findByLanguageOrBestEffort(lp.introduction, language)
         .map(asApiIntroduction)
-        .getOrElse(api.IntroductionDTO("", DefaultLanguage))
+        .getOrElse(IntroductionDTO("", DefaultLanguage))
       val tags = findByLanguageOrBestEffort(lp.tags, language)
         .map(asApiLearningPathTags)
-        .getOrElse(api.LearningPathTagsDTO(Seq(), DefaultLanguage))
+        .getOrElse(LearningPathTagsDTO(Seq(), DefaultLanguage))
       val learningSteps = lp
         .learningsteps
         .flatMap(ls => asApiLearningStepV2(ls, lp, searchLanguage, fallback, userInfo).toOption)
@@ -180,8 +192,7 @@ class ConverterService(using
     )
   }
 
-  private def asApiMessage(message: learningpath.Message): api.MessageDTO =
-    api.MessageDTO(message.message, message.date)
+  private def asApiMessage(message: learningpath.Message): MessageDTO = MessageDTO(message.message, message.date)
 
   private def extractImageId(url: String): Option[String] = {
     learningPathValidator.validateCoverPhoto(url) match {
@@ -617,13 +628,13 @@ class ConverterService(using
       language: String,
       fallback: Boolean,
       user: CombinedUser,
-  ): Try[api.LearningStepV2DTO] = {
+  ): Try[LearningStepV2DTO] = {
     val supportedLanguages = ls.supportedLanguages
 
     if (languageIsSupported(supportedLanguages, language) || fallback) {
       val title = findByLanguageOrBestEffort(ls.title, language)
         .map(asApiTitle)
-        .getOrElse(api.TitleDTO("", DefaultLanguage))
+        .getOrElse(TitleDTO("", DefaultLanguage))
       val introduction = findByLanguageOrBestEffort(ls.introduction, language).map(asApiIntroduction)
       val description  = findByLanguageOrBestEffort(ls.description, language).map(asApiDescription)
       val embedUrl     = findByLanguageOrBestEffort(ls.embedUrl, language).map(asApiEmbedUrlV2).map(createEmbedUrl)
@@ -631,7 +642,7 @@ class ConverterService(using
       val copyright = ls.copyright.map(asApiCopyright)
 
       Success(
-        api.LearningStepV2DTO(
+        LearningStepV2DTO(
           id = ls.id.get,
           revision = ls.revision.getOrElse(1),
           seqNo = ls.seqNo,
@@ -709,7 +720,7 @@ class ConverterService(using
     }
 
   def asApiLearningPathTagsSummary(
-      allTags: List[api.LearningPathTagsDTO],
+      allTags: List[LearningPathTagsDTO],
       language: String,
       fallback: Boolean,
   ): Option[api.LearningPathTagsSummaryDTO] = {
@@ -723,23 +734,23 @@ class ConverterService(using
     } else None
   }
 
-  private def asApiTitle(title: common.Title): api.TitleDTO = {
-    api.TitleDTO(title.title, title.language)
+  private def asApiTitle(title: common.Title): TitleDTO = {
+    TitleDTO(title.title, title.language)
   }
 
-  private def asApiIntroduction(introduction: Introduction): api.IntroductionDTO = {
-    api.IntroductionDTO(introduction.introduction, introduction.language)
+  private def asApiIntroduction(introduction: Introduction): IntroductionDTO = {
+    IntroductionDTO(introduction.introduction, introduction.language)
   }
 
-  private def asApiDescription(description: Description): api.DescriptionDTO = {
-    api.DescriptionDTO(description.description, description.language)
+  private def asApiDescription(description: Description): DescriptionDTO = {
+    DescriptionDTO(description.description, description.language)
   }
 
-  private def asApiEmbedUrlV2(embedUrl: EmbedUrl): api.EmbedUrlV2DTO = {
-    api.EmbedUrlV2DTO(embedUrl.url, embedUrl.embedType.toString)
+  private def asApiEmbedUrlV2(embedUrl: EmbedUrl): EmbedUrlV2DTO = {
+    EmbedUrlV2DTO(embedUrl.url, embedUrl.embedType.toString)
   }
 
-  def asDomainEmbedUrl(embedUrl: api.EmbedUrlV2DTO, language: String): Try[EmbedUrl] = {
+  def asDomainEmbedUrl(embedUrl: EmbedUrlV2DTO, language: String): Try[EmbedUrl] = {
     val hostOpt = embedUrl.url.hostOption
 
     lazy val domainEmbedUrl =
@@ -772,7 +783,7 @@ class ConverterService(using
     s"${props.Domain}${props.LearningpathControllerPath}${lp.id.get}"
   }
 
-  def createUrlToLearningPath(lp: api.LearningPathV2DTO): String = {
+  def createUrlToLearningPath(lp: LearningPathV2DTO): String = {
     s"${props.Domain}${props.LearningpathControllerPath}${lp.id}"
   }
 

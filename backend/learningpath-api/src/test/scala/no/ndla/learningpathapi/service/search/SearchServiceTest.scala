@@ -8,6 +8,7 @@
 
 package no.ndla.learningpathapi.service.search
 
+import no.ndla.common.model.api.learningpath.CopyrightDTO
 import no.ndla.common.model.{NDLADate, api as commonApi}
 import no.ndla.common.model.domain.learningpath.{
   Description,
@@ -33,7 +34,6 @@ import no.ndla.testbase.NullSafeMockito.{any, doReturn}
 
 import scala.util.Success
 import no.ndla.common.model.domain.Priority
-import no.ndla.learningpathapi.model.api.CopyrightDTO
 import no.ndla.search.{Elastic4sClientFactory, NdlaE4sClient, SearchLanguage}
 
 class SearchServiceTest extends ElasticsearchIntegrationSuite with UnitSuite with TestEnvironment {
