@@ -160,7 +160,7 @@ resource "kubectl_manifest" "karpenter-node-pool" {
             {
               key      = "kubernetes.io/arch"
               operator = "In"
-              values   = ["arm64"]
+              values   = ["arm64", "amd64"]
             },
             {
               key      = "kubernetes.io/os"
@@ -183,14 +183,9 @@ resource "kubectl_manifest" "karpenter-node-pool" {
               values   = ["4"]
             },
             {
-              key      = "karpenter.k8s.aws/instance-cpu"
+              key      = "karpenter.k8s.aws/instance-size"
               operator = "In"
-              values   = ["8"]
-            },
-            {
-              key      = "karpenter.k8s.aws/instance-memory"
-              operator = "In"
-              values   = ["65536"]
+              values   = ["xlarge", "2xlarge"]
             }
           ]
           nodeClassRef = {
