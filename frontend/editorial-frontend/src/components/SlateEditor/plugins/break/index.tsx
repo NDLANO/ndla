@@ -8,6 +8,7 @@
 
 import { breakSerializer as _breakSerializer, breakPlugin as _breakPlugin } from "@ndla/editor";
 import { ASIDE_ELEMENT_TYPE } from "../aside/asideTypes";
+import { BACKGROUND_BLOCK_ELEMENT_TYPE } from "../backgroundBlock/backgroundBlockTypes";
 import { COPYRIGHT_ELEMENT_TYPE } from "../copyright/types";
 import { DETAILS_ELEMENT_TYPE } from "../details/detailsTypes";
 import { DIV_ELEMENT_TYPE } from "../div/types";
@@ -30,6 +31,7 @@ export const breakPlugin = _breakPlugin.configure({
     validBreakParents: [
       DIV_ELEMENT_TYPE,
       FRAMED_CONTENT_ELEMENT_TYPE,
+      BACKGROUND_BLOCK_ELEMENT_TYPE,
       ASIDE_ELEMENT_TYPE,
       DETAILS_ELEMENT_TYPE,
       GRID_CELL_ELEMENT_TYPE,

@@ -11,6 +11,7 @@ import type { Node } from "slate";
 import type { ElementType } from "./interfaces";
 import { ASIDE_ELEMENT_TYPE } from "./plugins/aside/asideTypes";
 import { AUDIO_ELEMENT_TYPE } from "./plugins/audio/audioTypes";
+import { BACKGROUND_BLOCK_ELEMENT_TYPE } from "./plugins/backgroundBlock/backgroundBlockTypes";
 import { CAMPAIGN_BLOCK_ELEMENT_TYPE } from "./plugins/campaignBlock/types";
 import { CODE_BLOCK_ELEMENT_TYPE } from "./plugins/codeBlock/types";
 import { COMMENT_INLINE_ELEMENT_TYPE } from "./plugins/comment/inline/types";
@@ -49,6 +50,7 @@ export const inlines: ElementType[] = [
 export const blocks: ElementType[] = [
   ASIDE_ELEMENT_TYPE,
   FRAMED_CONTENT_ELEMENT_TYPE,
+  BACKGROUND_BLOCK_ELEMENT_TYPE,
   CODE_BLOCK_ELEMENT_TYPE,
   DETAILS_ELEMENT_TYPE,
   AUDIO_ELEMENT_TYPE,

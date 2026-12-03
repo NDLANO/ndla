@@ -8,7 +8,7 @@
 
 import { FramedContent } from "@ndla/primitives";
 import type { RelatedContentMetaData } from "@ndla/types-embed";
-import { FileListEmbed, RelatedArticleList, Grid, type GridType, GridItem } from "@ndla/ui";
+import { BackgroundBlock, FileListEmbed, RelatedArticleList, Grid, type GridType, GridItem } from "@ndla/ui";
 import { domToReact, attributesToProps, Element, type DOMNode } from "html-react-parser";
 import type { PluginType } from "./types";
 
@@ -42,6 +42,14 @@ export const divPlugin: PluginType = (node, opts) => {
       <FramedContent colorTheme={variant === "colored" ? "brand1" : undefined} {...props}>
         {domToReact(node.children as DOMNode[], opts)}
       </FramedContent>
+    );
+  }
+  if (node.attribs["data-type"] === "background-block") {
+    const { "data-variant": variant, ...props } = attributesToProps(node.attribs);
+    return (
+      <BackgroundBlock variant={variant === "colored" ? "colored" : "neutral"} {...props}>
+        {domToReact(node.children as DOMNode[], opts)}
+      </BackgroundBlock>
     );
   }
   if (node.attribs["data-type"] === "related-content" && node.children.length) {

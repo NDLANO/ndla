@@ -22,6 +22,7 @@ import { FormField } from "../../../../components/FormField";
 import { FormActionsContainer, FormContent } from "../../../../components/FormikForm";
 import LastUpdatedLine from "../../../../components/LastUpdatedLine/LastUpdatedLine";
 import { AUDIO_ELEMENT_TYPE } from "../../../../components/SlateEditor/plugins/audio/audioTypes";
+import { BACKGROUND_BLOCK_ELEMENT_TYPE } from "../../../../components/SlateEditor/plugins/backgroundBlock/backgroundBlockTypes";
 import { frontpageActions } from "../../../../components/SlateEditor/plugins/blockPicker/actions";
 import { createBlockpickerOptions } from "../../../../components/SlateEditor/plugins/blockPicker/options";
 import SlateBlockPicker from "../../../../components/SlateEditor/plugins/blockPicker/SlateBlockPicker";
@@ -81,6 +82,10 @@ const actionsToShowInAreas = {
   details: actions,
   aside: actions,
   framedContent: actions,
+  // Everything except a nested background block can be inserted into a background block
+  [BACKGROUND_BLOCK_ELEMENT_TYPE]: frontpageActions
+    .map((action) => action.data.type)
+    .filter((type) => type !== BACKGROUND_BLOCK_ELEMENT_TYPE),
   "table-cell": [IMAGE_ELEMENT_TYPE],
   "grid-cell": [IMAGE_ELEMENT_TYPE, KEY_FIGURE_ELEMENT_TYPE, PITCH_ELEMENT_TYPE],
 };
