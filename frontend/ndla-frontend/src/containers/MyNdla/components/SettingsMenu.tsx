@@ -191,7 +191,13 @@ export const SettingsMenu = ({ menuItems, modalHeader, elementSize = "medium" }:
         onOpenChange={(details) => setMenuOpen(details.open)}
       >
         <StyledMenuTrigger asChild ref={dropdownTriggerRef}>
-          <IconButton title={title} aria-label={title} variant="clear" disabled={!menuItems?.length} size={elementSize}>
+          <IconButton
+            title={title}
+            aria-label={title}
+            variant="tertiary"
+            disabled={!menuItems?.length}
+            size={elementSize}
+          >
             <MoreLine />
           </IconButton>
         </StyledMenuTrigger>
