@@ -47,6 +47,7 @@ jobs:
           - infra/catalog/modules/auth0
           - infra/catalog/modules/github-org-secrets
           - infra/catalog/modules/local-s3-buckets
+          - infra/catalog/modules/account
           - infra/live/local/kubernetes
     defaults:
       run:

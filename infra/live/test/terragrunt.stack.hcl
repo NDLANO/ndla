@@ -1,4 +1,8 @@
 locals {
+  account = {
+    account_alias = "ndlano"
+  }
+
   auth0 = {
     auth0_domain = "ndla-test.eu.auth0.com"
   }

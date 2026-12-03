@@ -1,3 +1,11 @@
+unit "account" {
+  source                  = "../../catalog/units/account"
+  path                    = "account"
+  no_dot_terragrunt_stack = true
+
+  values = local.account
+}
+
 unit "auth0" {
   source                  = "../../catalog/units/auth0"
   path                    = "auth0"

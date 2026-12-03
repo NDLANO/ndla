@@ -24,8 +24,7 @@ The `aws` unit keeps the `environment` state key it had before it was renamed.
 - [live/common.stack.hcl](./live/common.stack.hcl) defines the units of an environment and the dependencies between them. Every environment includes it.
 - `live/<env>/terragrunt.stack.hcl` holds the `values` for each unit in that environment, as `locals`.
 - `terragrunt stack generate` (run automatically by `terragrunt run --all` and the `ndla` CLI) generates the units into `live/<env>/<unit>/`. The generated files are gitignored.
-- `.tf` files in `live/<env>/<unit>/` are copied into the module when Terragrunt runs. This is where resources that only exist in one environment live, like the DNS records in [live/prod/aws](./live/prod/aws) or the IAM users in [live/test/aws](./live/test/aws).
-A file with the same name as one in the module replaces it, so give these files names that don't exist in the module.
+- Resources that only exist in some environments go in a unit of their own (see [Smaller units](#smaller-units)), or in a submodule enabled by `env_name`, like [catalog/modules/aws/prod_dns](./catalog/modules/aws/prod_dns).
 
 The `aws` module holds the VPC, EKS cluster, databases etc.
 
@@ -40,8 +39,11 @@ New units use this layout:
 
 | Unit                 | Environments | OpenTofu code                                                              | Contents                                                            |
 |----------------------|--------------|----------------------------------------------------------------------------|---------------------------------------------------------------------|
+| `account`            | All          | [catalog/modules/account](./catalog/modules/account)                       | Account alias, IAM users, groups and roles                          |
 | `github-org-secrets` | `test`       | [catalog/modules/github-org-secrets](./catalog/modules/github-org-secrets) | GitHub Actions secrets for the NDLANO organization                  |
 | `local-s3-buckets`   | `test`       | [catalog/modules/local-s3-buckets](./catalog/modules/local-s3-buckets)     | S3 buckets used by [live/local/kubernetes](./live/local/kubernetes) |
+
+The IAM resources differ between the accounts, so the `account` module has a submodule per environment, enabled by `env_name`.
 
 The `ndla` CLI runs these units along with `aws` and `kubernetes` (see [Running](#running)).
 
@@ -101,6 +103,8 @@ The Kubernetes cluster exposes only one public internet facing gateway, `kgatewa
 The NLB is created by the `kubernetes` unit, so the [aws module](./catalog/modules/aws/ingress.tf) looks it up by its tags to get its hostname.
 `ingress_domain_name` can be set under `aws` to override the looked up hostname.
 DNS records will be created only when a hostname is found or set.
+
+The records and redirect sites in the `ndla.no` zone that only exist in `prod` are in [catalog/modules/aws/prod_dns](./catalog/modules/aws/prod_dns).
 
 ## How to set up a new environment
 
