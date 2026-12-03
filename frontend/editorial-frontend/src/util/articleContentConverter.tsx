@@ -23,6 +23,7 @@ import { asideSerializer } from "../components/SlateEditor/plugins/aside/asideSe
 import { audioSerializer } from "../components/SlateEditor/plugins/audio/audioSerializer";
 import { blockQuoteSerializer } from "../components/SlateEditor/plugins/blockquote/blockquoteSerializer";
 import { breakSerializer } from "../components/SlateEditor/plugins/break";
+import { callToActionSectionSerializer } from "../components/SlateEditor/plugins/callToActionSection";
 import { campaignBlockSerializer } from "../components/SlateEditor/plugins/campaignBlock";
 import { codeblockSerializer } from "../components/SlateEditor/plugins/codeBlock";
 import { commentBlockSerializer } from "../components/SlateEditor/plugins/comment/block";
@@ -61,6 +62,7 @@ import { noopSerializer } from "../components/SlateEditor/plugins/noop";
 import { pageTeaserSerializer } from "../components/SlateEditor/plugins/pageTeaser";
 import { paragraphSerializer } from "../components/SlateEditor/plugins/paragraph";
 import { pitchSerializer } from "../components/SlateEditor/plugins/pitch";
+import { quoteSectionSerializer } from "../components/SlateEditor/plugins/quoteSection";
 import { relatedSerializer } from "../components/SlateEditor/plugins/related";
 import { sectionSerializer } from "../components/SlateEditor/plugins/section";
 import { spanSerializer } from "../components/SlateEditor/plugins/span";
@@ -142,6 +144,8 @@ const extendedRules: SlateSerializer<any>[] = [
   campaignBlockSerializer,
   pageTeaserSerializer,
   goalsSectionSerializer,
+  quoteSectionSerializer,
+  callToActionSectionSerializer,
   linkBlockListSerializer,
   audioSerializer,
   imageSerializer,

@@ -18,6 +18,7 @@ import {
   GlobalLine,
   ImageLine,
   LayoutColumnLine,
+  Quote,
   LineChartLine,
   LinkMedium,
   MegaphoneLine,
@@ -36,6 +37,7 @@ import type { Element } from "slate";
 import type { BlockPickerActionKey } from "../../../../util/translationKeys";
 import { ASIDE_ELEMENT_TYPE } from "../aside/asideTypes";
 import { AUDIO_ELEMENT_TYPE } from "../audio/audioTypes";
+import { CALL_TO_ACTION_SECTION_ELEMENT_TYPE } from "../callToActionSection/types";
 import { CAMPAIGN_BLOCK_ELEMENT_TYPE } from "../campaignBlock/types";
 import { CODE_BLOCK_ELEMENT_TYPE } from "../codeBlock/types";
 import { COMMENT_BLOCK_ELEMENT_TYPE } from "../comment/block/types";
@@ -53,6 +55,7 @@ import { KEY_FIGURE_ELEMENT_TYPE } from "../keyFigure/types";
 import { LINK_BLOCK_LIST_ELEMENT_TYPE } from "../linkBlockList/types";
 import { PAGE_TEASER_ELEMENT_TYPE } from "../pageTeaser/types";
 import { PITCH_ELEMENT_TYPE } from "../pitch/types";
+import { QUOTE_SECTION_ELEMENT_TYPE } from "../quoteSection/types";
 import { RELATED_ELEMENT_TYPE } from "../related/types";
 import { TABLE_ELEMENT_TYPE } from "../table/types";
 import { DISCLAIMER_ELEMENT_TYPE } from "../uuDisclaimer/types";
@@ -179,6 +182,14 @@ const landingPageSectionActions: Action[] = [
   {
     data: { type: GOALS_SECTION_ELEMENT_TYPE, object: "goalsSection" },
     icon: <FocusMode />,
+  },
+  {
+    data: { type: QUOTE_SECTION_ELEMENT_TYPE, object: "quoteSection" },
+    icon: <Quote />,
+  },
+  {
+    data: { type: CALL_TO_ACTION_SECTION_ELEMENT_TYPE, object: "callToActionSection" },
+    icon: <DownloadLine />,
   },
 ];
 

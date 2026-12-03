@@ -11,6 +11,7 @@ import type { Node } from "slate";
 import type { ElementType } from "./interfaces";
 import { ASIDE_ELEMENT_TYPE } from "./plugins/aside/asideTypes";
 import { AUDIO_ELEMENT_TYPE } from "./plugins/audio/audioTypes";
+import { CALL_TO_ACTION_SECTION_ELEMENT_TYPE } from "./plugins/callToActionSection/types";
 import { CAMPAIGN_BLOCK_ELEMENT_TYPE } from "./plugins/campaignBlock/types";
 import { CODE_BLOCK_ELEMENT_TYPE } from "./plugins/codeBlock/types";
 import { COMMENT_INLINE_ELEMENT_TYPE } from "./plugins/comment/inline/types";
@@ -29,6 +30,7 @@ import { LINK_ELEMENT_TYPE, CONTENT_LINK_ELEMENT_TYPE } from "./plugins/link/typ
 import { MATH_ELEMENT_TYPE } from "./plugins/mathml/mathTypes";
 import { PAGE_TEASER_ELEMENT_TYPE } from "./plugins/pageTeaser/types";
 import { PITCH_ELEMENT_TYPE } from "./plugins/pitch/types";
+import { QUOTE_SECTION_ELEMENT_TYPE } from "./plugins/quoteSection/types";
 import { RELATED_ELEMENT_TYPE } from "./plugins/related/types";
 import { REPHRASE_ELEMENT_TYPE } from "./plugins/rephrase/rephraseTypes";
 import { SPAN_ELEMENT_TYPE } from "./plugins/span/types";
@@ -68,6 +70,8 @@ export const blocks: ElementType[] = [
   CAMPAIGN_BLOCK_ELEMENT_TYPE,
   PAGE_TEASER_ELEMENT_TYPE,
   GOALS_SECTION_ELEMENT_TYPE,
+  QUOTE_SECTION_ELEMENT_TYPE,
+  CALL_TO_ACTION_SECTION_ELEMENT_TYPE,
 ];
 
 export const isVisualElementSlateElement = (node: Node | undefined) =>

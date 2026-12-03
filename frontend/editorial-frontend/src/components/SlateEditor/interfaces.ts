@@ -22,6 +22,7 @@ import type { ReactEditor } from "slate-react";
 import type { AsideElement } from "./plugins/aside/asideTypes";
 import type { AudioElement } from "./plugins/audio/audioTypes";
 import type { BlockQuoteElement } from "./plugins/blockquote/blockquoteTypes";
+import type { CallToActionSectionElement } from "./plugins/callToActionSection/types";
 import type { CampaignBlockElement } from "./plugins/campaignBlock/types";
 import type { CodeBlockElement } from "./plugins/codeBlock/types";
 import type { CommentBlockElement } from "./plugins/comment/block/types";
@@ -54,6 +55,7 @@ import type { CustomTextWithMarks } from "./plugins/mark";
 import type { MathmlElement } from "./plugins/mathml/mathTypes";
 import type { PageTeaserElement } from "./plugins/pageTeaser/types";
 import type { PitchElement } from "./plugins/pitch/types";
+import type { QuoteSectionElement } from "./plugins/quoteSection/types";
 import type { RelatedElement } from "./plugins/related/types";
 import type { RephraseElement } from "./plugins/rephrase/rephraseTypes";
 import type { SpanElement } from "./plugins/span/types";
@@ -137,6 +139,8 @@ type CustomElement =
   | PageTeaserElement
   | GoalsSectionElement
   | GoalCardElement
+  | QuoteSectionElement
+  | CallToActionSectionElement
   | LinkBlockListElement
   | DisclaimerElement
   | NoopElement

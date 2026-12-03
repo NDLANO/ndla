@@ -12,6 +12,7 @@ import { audioPlugin } from "../../../../components/SlateEditor/plugins/audio/au
 import { blockPickerPlugin } from "../../../../components/SlateEditor/plugins/blockPicker";
 import { blockQuotePlugin } from "../../../../components/SlateEditor/plugins/blockquote/blockquotePlugin";
 import { breakPlugin } from "../../../../components/SlateEditor/plugins/break";
+import { callToActionSectionPlugin } from "../../../../components/SlateEditor/plugins/callToActionSection";
 import { campaignBlockPlugin } from "../../../../components/SlateEditor/plugins/campaignBlock";
 import { codeblockPlugin } from "../../../../components/SlateEditor/plugins/codeBlock";
 import { commentBlockPlugin } from "../../../../components/SlateEditor/plugins/comment/block";
@@ -48,6 +49,7 @@ import { pageTeaserPlugin } from "../../../../components/SlateEditor/plugins/pag
 import { paragraphPlugin } from "../../../../components/SlateEditor/plugins/paragraph";
 import { pastePlugin } from "../../../../components/SlateEditor/plugins/paste";
 import { pitchPlugin } from "../../../../components/SlateEditor/plugins/pitch";
+import { quoteSectionPlugin } from "../../../../components/SlateEditor/plugins/quoteSection";
 import { relatedPlugin } from "../../../../components/SlateEditor/plugins/related";
 import { rephrasePlugin } from "../../../../components/SlateEditor/plugins/rephrase/rephrasePlugin";
 import saveHotkeyPlugin from "../../../../components/SlateEditor/plugins/saveHotkey";
@@ -129,6 +131,8 @@ export const frontpagePlugins: SlatePlugin[] = [
   pageTeaserPlugin,
   goalsSectionPlugin,
   goalCardPlugin,
+  quoteSectionPlugin,
+  callToActionSectionPlugin,
   linkBlockListPlugin,
   disclaimerPlugin,
   copyrightPlugin,

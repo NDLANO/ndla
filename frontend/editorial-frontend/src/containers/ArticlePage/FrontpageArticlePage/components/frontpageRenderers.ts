@@ -11,6 +11,7 @@ import { asideRenderer } from "../../../../components/SlateEditor/plugins/aside/
 import { audioRenderer } from "../../../../components/SlateEditor/plugins/audio/render";
 import { blockQuoteRenderer } from "../../../../components/SlateEditor/plugins/blockquote/render";
 import { breakRenderer } from "../../../../components/SlateEditor/plugins/break/render";
+import { callToActionSectionRenderer } from "../../../../components/SlateEditor/plugins/callToActionSection/render";
 import { campaignBlockRenderer } from "../../../../components/SlateEditor/plugins/campaignBlock/render";
 import { codeblockRenderer } from "../../../../components/SlateEditor/plugins/codeBlock/render";
 import { commentBlockRenderer } from "../../../../components/SlateEditor/plugins/comment/block/render";
@@ -41,6 +42,7 @@ import { mathRenderer } from "../../../../components/SlateEditor/plugins/mathml/
 import { pageTeaserRenderer } from "../../../../components/SlateEditor/plugins/pageTeaser/render";
 import { paragraphRenderer } from "../../../../components/SlateEditor/plugins/paragraph/render";
 import { pitchRenderer } from "../../../../components/SlateEditor/plugins/pitch/render";
+import { quoteSectionRenderer } from "../../../../components/SlateEditor/plugins/quoteSection/render";
 import { relatedRenderer } from "../../../../components/SlateEditor/plugins/related/relatedRenderer";
 import { rephraseRenderer } from "../../../../components/SlateEditor/plugins/rephrase/render";
 import { sectionRenderer } from "../../../../components/SlateEditor/plugins/section/render";
@@ -92,6 +94,8 @@ export const frontpageRenderers: SlatePlugin[] = [
   campaignBlockRenderer,
   pageTeaserRenderer,
   goalsSectionRenderer,
+  quoteSectionRenderer,
+  callToActionSectionRenderer,
   linkBlockListRenderer,
   disclaimerRenderer,
   copyrightRenderer,
