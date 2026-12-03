@@ -15,6 +15,7 @@ import type {
   BrightcoveApiType,
   BrightcoveCopyright,
 } from "./brightcoveTypes";
+import type { CallToActionSectionEmbedData, CallToActionSectionMetaData } from "./callToActionSectionTypes";
 import type { CampaignBlockEmbedData, CampaignBlockMeta, CampaignBlockMetaData } from "./campaignBlockTypes";
 import type { CodeEmbedData, CodeMetaData } from "./codeTypes";
 import type { CommentEmbedData, CommentMetaData } from "./commentTypes";
@@ -26,11 +27,25 @@ import type {
   ConceptVisualElementMeta,
 } from "./conceptTypes";
 import type { ContactBlockEmbedData, ContactBlockMetaData } from "./contactBlockTypes";
+import type {
+  ContactCardEmbedData,
+  ContactCardMeta,
+  ContactCardMetaData,
+  ContactSectionEmbedData,
+  ContactSectionMetaData,
+} from "./contactSectionTypes";
 import type { ContentLinkData, ContentLinkEmbedData, ContentLinkMetaData } from "./contentLinkTypes";
 import type { CopyrightEmbedData, CopyrightMetaData } from "./copyrightTypes";
 import type { OembedEmbedData, OembedMetaData, OembedData } from "./externalTypes";
 import type { FileEmbedData, FileMetaData } from "./fileTypes";
 import type { FootnoteData, FootnoteEmbedData, FootnoteMetaData } from "./footnoteTypes";
+import type {
+  GoalCardEmbedData,
+  GoalCardMeta,
+  GoalCardMetaData,
+  GoalsSectionEmbedData,
+  GoalsSectionMetaData,
+} from "./goalsSectionTypes";
 import type {
   H5pMetaData,
   H5pEmbedData,
@@ -45,7 +60,15 @@ import type { IframeMetaData, IframeEmbedData, IframeData } from "./iframeTypes"
 import type { ImageEmbedData, ImageMetaData } from "./imageTypes";
 import type { KeyFigureEmbedData, KeyFigureMeta, KeyFigureMetaData } from "./keyFigureTypes";
 import type { LinkBlockEmbedData, LinkBlockMetaData } from "./linkBlockTypes";
+import type {
+  NewsletterLinkEmbedData,
+  NewsletterLinkMetaData,
+  NewsletterLinksEmbedData,
+  NewsletterLinksMetaData,
+} from "./newsletterLinksTypes";
+import type { PageTeaserEmbedData, PageTeaserMeta, PageTeaserMetaData } from "./pageTeaserTypes";
 import type { PitchEmbedData, PitchMetaData, PitchMeta } from "./pitchTypes";
+import type { QuoteSectionEmbedData, QuoteSectionMetaData } from "./quoteSectionTypes";
 import type { RelatedContentData, RelatedContentEmbedData, RelatedContentMetaData } from "./relatedContentTypes";
 import type { SymbolEmbedData, SymbolMetaData } from "./symbolTypes";
 import type { UUDisclaimerData, UuDisclaimerEmbedData, UuDisclaimerMetaData } from "./uuDisclaimerTypes";
@@ -72,7 +95,16 @@ export type EmbedData =
   | UuDisclaimerEmbedData
   | CopyrightEmbedData
   | CommentEmbedData
-  | SymbolEmbedData;
+  | SymbolEmbedData
+  | PageTeaserEmbedData
+  | GoalsSectionEmbedData
+  | GoalCardEmbedData
+  | QuoteSectionEmbedData
+  | CallToActionSectionEmbedData
+  | ContactSectionEmbedData
+  | ContactCardEmbedData
+  | NewsletterLinksEmbedData
+  | NewsletterLinkEmbedData;
 
 export type EmbedMetaData =
   | AudioMetaData
@@ -95,7 +127,16 @@ export type EmbedMetaData =
   | UuDisclaimerMetaData
   | CopyrightMetaData
   | CommentMetaData
-  | SymbolMetaData;
+  | SymbolMetaData
+  | PageTeaserMetaData
+  | GoalsSectionMetaData
+  | GoalCardMetaData
+  | QuoteSectionMetaData
+  | CallToActionSectionMetaData
+  | ContactSectionMetaData
+  | ContactCardMetaData
+  | NewsletterLinksMetaData
+  | NewsletterLinkMetaData;
 
 export type {
   ConceptMetaData,
@@ -118,6 +159,15 @@ export type {
   CopyrightMetaData,
   CommentMetaData,
   SymbolMetaData,
+  PageTeaserMetaData,
+  GoalsSectionMetaData,
+  GoalCardMetaData,
+  QuoteSectionMetaData,
+  CallToActionSectionMetaData,
+  ContactSectionMetaData,
+  ContactCardMetaData,
+  NewsletterLinksMetaData,
+  NewsletterLinkMetaData,
 };
 export type {
   ConceptEmbedData,
@@ -140,6 +190,15 @@ export type {
   CopyrightEmbedData,
   CommentEmbedData,
   SymbolEmbedData,
+  PageTeaserEmbedData,
+  GoalsSectionEmbedData,
+  GoalCardEmbedData,
+  QuoteSectionEmbedData,
+  CallToActionSectionEmbedData,
+  ContactSectionEmbedData,
+  ContactCardEmbedData,
+  NewsletterLinksEmbedData,
+  NewsletterLinkEmbedData,
 };
 
 export type { PitchMeta };
@@ -154,6 +213,7 @@ export type { ConceptData, ConceptVisualElement, ConceptVisualElementMeta };
 export type { AudioMeta };
 export type { H5pData };
 export type { CampaignBlockMeta };
+export type { PageTeaserMeta, GoalCardMeta, ContactCardMeta };
 export type { OembedProxyData, H5pPreviewResponse, H5pOembedData, H5pLicenseInformation, H5pInfo };
 export type { UUDisclaimerData };
 export type { MetaData } from "./baseTypes";

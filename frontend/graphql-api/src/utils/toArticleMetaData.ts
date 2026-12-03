@@ -231,6 +231,9 @@ export const toArticleMetaData = (embeds: (EmbedMetaData | undefined)[]): Omit<G
         }
         case "contact-block":
         case "campaign-block":
+        case "page-teaser":
+        case "goal-card":
+        case "contact-card":
           if (curr.data.image) {
             imageMetaData(curr.data.image, acc);
           }
@@ -252,6 +255,12 @@ export const toArticleMetaData = (embeds: (EmbedMetaData | undefined)[]): Omit<G
         case "uu-disclaimer":
         case "comment":
         case "symbol":
+        case "goals-section":
+        case "quote-section":
+        case "call-to-action-section":
+        case "contact-section":
+        case "newsletter-links":
+        case "newsletter-link":
           break;
         default:
           unreachable(curr);

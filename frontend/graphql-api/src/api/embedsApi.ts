@@ -30,6 +30,9 @@ import type {
   ConceptVisualElementMeta,
   CampaignBlockMetaData,
   ConceptData,
+  PageTeaserMetaData,
+  GoalCardMetaData,
+  ContactCardMetaData,
 } from "@ndla/types-embed";
 import { load } from "cheerio";
 import { decode } from "he";
@@ -303,6 +306,19 @@ const campaignBlockMeta: Fetch<CampaignBlockMetaData> = async ({ embedData, cont
   return { image };
 };
 
+const optionalImageMeta = async (imageId: string | undefined, context: Context) => {
+  const image = imageId ? await fetchImageV3(imageId, context) : undefined;
+  return { image };
+};
+
+const pageTeaserMeta: Fetch<PageTeaserMetaData> = ({ embedData, context }) =>
+  optionalImageMeta(embedData.imageId, context);
+
+const goalCardMeta: Fetch<GoalCardMetaData> = ({ embedData, context }) => optionalImageMeta(embedData.imageId, context);
+
+const contactCardMeta: Fetch<ContactCardMetaData> = ({ embedData, context }) =>
+  optionalImageMeta(embedData.imageId, context);
+
 const endsWithPunctuationRegex = /[.!?]$/;
 export const parseCaption = (caption: string, skipPunctuation: boolean = false): string => {
   const htmlCaption = parseMarkdown({ markdown: caption, inline: true });
@@ -422,6 +438,21 @@ export const transformEmbed = async (
       meta = await keyFigureMeta({ embedData, context, index, opts });
     } else if (embedData.resource === "campaign-block") {
       meta = await campaignBlockMeta({ embedData, context, index, opts });
+    } else if (embedData.resource === "page-teaser") {
+      meta = await pageTeaserMeta({ embedData, context, index, opts });
+    } else if (embedData.resource === "goal-card") {
+      meta = await goalCardMeta({ embedData, context, index, opts });
+    } else if (embedData.resource === "contact-card") {
+      meta = await contactCardMeta({ embedData, context, index, opts });
+    } else if (
+      embedData.resource === "goals-section" ||
+      embedData.resource === "quote-section" ||
+      embedData.resource === "call-to-action-section" ||
+      embedData.resource === "contact-section" ||
+      embedData.resource === "newsletter-links" ||
+      embedData.resource === "newsletter-link"
+    ) {
+      meta = undefined;
     } else if (embedData.resource === "link-block") {
       meta = undefined;
     } else if (embedData.resource === "copyright") {
