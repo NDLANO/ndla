@@ -38,6 +38,7 @@ import { apiBaseUrl } from "../util/apiHelpers";
 import { isActiveSession } from "../util/authHelpers";
 import { log } from "../util/logger/logger";
 import { constructNewPath } from "../util/urlHelper";
+import { createFeideRelayState, FEIDE_RELAY_ORIGIN, getFeideRelayTarget, usesFeideRelay } from "./helpers/feideRelay";
 
 const usernameSanitizerRegexp = new RegExp(/[^'"\s\-.*0-9\u00BF-\u1FFF\u2C00-\uD7FF\w]+/);
 
@@ -103,6 +104,9 @@ const parseSafeRedirect = (url: string): string | URL | undefined => {
 
 const getConfig = () => getFeideOidcConfig(FEIDE_CLIENT_ID);
 
+const callbackOrigin = (req: Request) =>
+  usesFeideRelay(req.hostname) ? FEIDE_RELAY_ORIGIN : `${PROTOCOL}://${req.hostname}${PORT}`;
+
 router.get(["/login", "/:lang/login"], async (req: Request, res: Response) => {
   res.setHeader("Cache-Control", "no-store");
   const activeSessionCookie = getCookie(SESSION_EXPIRY_COOKIE, req.headers.cookie ?? "");
@@ -125,7 +129,8 @@ router.get(["/login", "/:lang/login"], async (req: Request, res: Response) => {
   }
 
   const handshake = await startFeideLogin(await getConfig(), {
-    redirectUri: `${PROTOCOL}://${req.hostname}${PORT}/login/success`,
+    redirectUri: `${callbackOrigin(req)}/login/success`,
+    state: usesFeideRelay(req.hostname) ? createFeideRelayState(req.hostname) : undefined,
     loginHint: config.loginHint,
   });
 
@@ -137,8 +142,13 @@ router.get(["/login", "/:lang/login"], async (req: Request, res: Response) => {
 });
 
 router.get("/login/success", async (req, res) => {
-  const code = typeof req.query.code === "string" ? req.query.code : undefined;
   res.setHeader("Cache-Control", "no-store");
+  const relayTarget = typeof req.query.state === "string" ? getFeideRelayTarget(req.query.state) : undefined;
+  if (relayTarget && relayTarget !== req.hostname) {
+    return res.redirect(`https://${relayTarget}${req.url}`);
+  }
+
+  const code = typeof req.query.code === "string" ? req.query.code : undefined;
   const verifier = getCookie(PKCE_CODE_COOKIE, req.headers.cookie ?? "");
   const state = getCookie(STATE_COOKIE, req.headers.cookie ?? "");
   const nonce = getCookie(NONCE_COOKIE, req.headers.cookie ?? "");
@@ -159,7 +169,7 @@ router.get("/login/success", async (req, res) => {
   }
 
   const tokens = await completeFeideLogin(await getConfig(), {
-    currentUrl: `${PROTOCOL}://${req.hostname}${PORT}${req.url}`,
+    currentUrl: `${callbackOrigin(req)}${req.url}`,
     codeVerifier: verifier,
     state,
     nonce,
@@ -246,6 +256,10 @@ router.get(["/logout", "/:lang/logout"], async (req, res) => {
   res.clearCookie(FEIDE_ID_TOKEN_COOKIE, idTokenOptions);
   res.clearCookie(SESSION_EXPIRY_COOKIE, sessionExpiryOptions);
   res.clearCookie(NODEBB_AUTH_COOKIE, nodeBbOptions);
+
+  if (usesFeideRelay(req.hostname)) {
+    return res.redirect("/logout/session");
+  }
 
   return res.redirect(
     buildFeideLogoutUrl(oidcConfig, {
