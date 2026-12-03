@@ -23,7 +23,7 @@ import no.ndla.common.model.api.{
 }
 import sttp.tapir.Schema.annotations.description
 import sttp.tapir.Schema
-import no.ndla.common.model.domain.Priority
+import no.ndla.common.model.domain.{PageTemplate, Priority}
 import no.ndla.common.DeriveHelpers
 import no.ndla.common.model.api.search.ArticleTrait
 
@@ -87,6 +87,8 @@ case class ArticleDTO(
     responsible: Option[ResponsibleDTO],
     @description("The path to the frontpage article")
     slug: Option[String],
+    @description("The page template used to render the frontpage article. Possible values are landing, article")
+    pageTemplate: Option[PageTemplate],
     @description("Information about comments attached to the article")
     comments: Seq[CommentDTO],
     @description("If the article should be prioritized. Possible values are prioritized, on-hold, unspecified")

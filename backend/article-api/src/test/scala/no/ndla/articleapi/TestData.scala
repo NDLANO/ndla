@@ -82,6 +82,7 @@ class TestData {
     relatedContent = Seq.empty,
     revisionDate = None,
     slug = None,
+    pageTemplate = None,
     disclaimer = None,
     traits = List.empty,
   )
@@ -129,6 +130,7 @@ class TestData {
     relatedContent = Seq.empty,
     revisionDate = None,
     slug = None,
+    pageTemplate = None,
     disclaimer = None,
     traits = List.empty,
   )
@@ -163,6 +165,7 @@ class TestData {
     relatedContent = Seq.empty,
     revisionDate = Some(NDLADate.now().withNano(0)),
     slug = None,
+    pageTemplate = None,
     disclaimer = OptLanguageFields.empty,
     traits = List.empty,
   )
@@ -192,6 +195,7 @@ class TestData {
     relatedContent = Seq.empty,
     revisionDate = None,
     slug = None,
+    pageTemplate = None,
     disclaimer = OptLanguageFields.empty,
     traits = List.empty,
   )
@@ -221,6 +225,7 @@ class TestData {
     relatedContent = Seq.empty,
     revisionDate = None,
     slug = None,
+    pageTemplate = None,
     disclaimer = OptLanguageFields.empty,
     traits = List.empty,
   )
@@ -262,6 +267,7 @@ class TestData {
     relatedContent = Seq.empty,
     revisionDate = None,
     slug = None,
+    pageTemplate = None,
     disclaimer = OptLanguageFields.empty,
     traits = List.empty,
   )
@@ -310,6 +316,7 @@ class TestData {
     relatedContent = Seq.empty,
     revisionDate = None,
     slug = None,
+    pageTemplate = None,
     disclaimer = None,
     traits = List.empty,
   )
@@ -348,6 +355,7 @@ class TestData {
       relatedContent = Seq.empty,
       revisionDate = None,
       slug = None,
+      pageTemplate = None,
       disclaimer = OptLanguageFields.empty,
       traits = List.empty,
     )

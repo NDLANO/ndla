@@ -613,6 +613,7 @@ export type components = {
             responsible?: components["schemas"]["ResponsibleDTO"];
             /** @description The path to the frontpage article */
             slug?: string;
+            pageTemplate?: components["schemas"]["PageTemplate"];
             /** @description Information about comments attached to the article */
             comments: components["schemas"]["CommentDTO"][];
             priority: components["schemas"]["Priority"];
@@ -976,6 +977,7 @@ export type components = {
             responsibleId?: string;
             /** @description The path to the frontpage article */
             slug?: string;
+            pageTemplate?: components["schemas"]["PageTemplate"];
             /** @description Information about a comment attached to an article */
             comments?: components["schemas"]["NewCommentDTO"][];
             priority?: components["schemas"]["Priority"];
@@ -1019,6 +1021,12 @@ export type components = {
              */
             statusCode: number;
         };
+        /**
+         * PageTemplate
+         * @description The page template used to render the frontpage article. Possible values are landing, article
+         * @enum {string}
+         */
+        PageTemplate: "landing" | "article";
         /**
          * PartialArticleFieldsDTO
          * @enum {string}
@@ -1213,6 +1221,8 @@ export type components = {
             responsibleId?: string | null;
             /** @description The path to the frontpage article */
             slug?: string;
+            /** @description The page template used to render the frontpage article. Possible values are landing, article */
+            pageTemplate?: components["schemas"]["PageTemplate"] | null;
             /** @description Information about a comment attached to an article */
             comments?: components["schemas"]["UpdatedCommentDTO"][];
             priority?: components["schemas"]["Priority"];
@@ -1361,6 +1371,7 @@ export type NewArticleDTO = components['schemas']['NewArticleDTO'];
 export type NewArticleMetaImageDTO = components['schemas']['NewArticleMetaImageDTO'];
 export type NewCommentDTO = components['schemas']['NewCommentDTO'];
 export type NotFoundWithSupportedLanguages = components['schemas']['NotFoundWithSupportedLanguages'];
+export type PageTemplate = components['schemas']['PageTemplate'];
 export type PartialArticleFieldsDTO = components['schemas']['PartialArticleFieldsDTO'];
 export type PartialBulkArticlesDTO = components['schemas']['PartialBulkArticlesDTO'];
 export type PartialPublishFailureDTO = components['schemas']['PartialPublishFailureDTO'];
@@ -3308,6 +3319,7 @@ export const articleTraitValues: ReadonlyArray<FlattenedDeepRequired<components>
 export const contributorTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ContributorType"]> = ["artist", "cowriter", "compiler", "composer", "correction", "director", "distributor", "editorial", "facilitator", "idea", "illustrator", "linguistic", "originator", "photographer", "processor", "publisher", "reader", "rightsholder", "scriptwriter", "supplier", "translator", "writer"];
 export const draftStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["DraftStatus"]> = ["IMPORTED", "PLANNED", "IN_PROGRESS", "EXTERNAL_REVIEW", "INTERNAL_REVIEW", "QUALITY_ASSURANCE", "LANGUAGE", "FOR_APPROVAL", "END_CONTROL", "PUBLISH_DELAYED", "PUBLISHED", "REPUBLISH", "UNPUBLISHED", "ARCHIVED"];
 export const gradeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Grade"]> = [1, 2, 3, 4, 5];
+export const pageTemplateValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["PageTemplate"]> = ["landing", "article"];
 export const partialArticleFieldsDTOValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["PartialArticleFieldsDTO"]> = ["availability", "grepCodes", "license", "metaDescription", "relatedContent", "tags", "revisionDate", "revised"];
 export const priorityValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Priority"]> = ["prioritized", "on-hold", "unspecified"];
 export const sortValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Sort"]> = ["-relevance", "relevance", "-title", "title", "-lastUpdated", "lastUpdated", "-id", "id"];

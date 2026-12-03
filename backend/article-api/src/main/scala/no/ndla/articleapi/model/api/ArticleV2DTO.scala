@@ -14,6 +14,7 @@ import no.ndla.common.implicits.*
 import no.ndla.common.model.NDLADate
 import no.ndla.common.model.api.search.ArticleTrait
 import no.ndla.common.model.api.{CopyrightDTO, DisclaimerDTO, RelatedContent, RelatedContentLinkDTO}
+import no.ndla.common.model.domain.PageTemplate
 import no.ndla.common.model.domain.article.{ArticleMetaDescriptionDTO, ArticleTagDTO}
 import sttp.tapir.Schema.annotations.description
 
@@ -69,6 +70,8 @@ case class ArticleV2DTO(
     revisionDate: Option[NDLADate],
     @description("The path to the frontpage article")
     slug: Option[String],
+    @description("The page template used to render the frontpage article. Possible values are landing, article")
+    pageTemplate: Option[PageTemplate],
     @description("The disclaimer of the article")
     disclaimer: Option[DisclaimerDTO],
     @description("Traits extracted from the article content")
