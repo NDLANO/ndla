@@ -858,7 +858,7 @@ const translations = {
       myPage: "My page",
       logout: "Log out of My NDLA",
       loginIngress:
-        "This page allows you to organize your articles in <b>your own</b> way! Use the heart button to highlight your favorite subjects or resources, and share them with students and colleagues across the country.",
+        "In My NDLA you can organize your articles in <b>your own</b> way! Use the heart button to highlight your favorite subjects or resources, and share them with students and colleagues across the country.",
       loginText:
         "In order to use the My NDLA service you have to be a student or work at a school in a county that partakes in the NDLA collaboration.",
       loginTextLink: "Read our privacy policy here",
