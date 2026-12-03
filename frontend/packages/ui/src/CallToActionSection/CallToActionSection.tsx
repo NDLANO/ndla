@@ -8,20 +8,20 @@
 
 import { PageContent, Text } from "@ndla/primitives";
 import { styled } from "@ndla/styled-system/jsx";
-import type { ReactNode } from "react";
+import type { ComponentPropsWithRef, ReactNode } from "react";
 import type { HeadingLevel } from "../types";
 
-export interface CallToActionSectionProps {
+export interface CallToActionSectionProps extends Omit<ComponentPropsWithRef<"section">, "title"> {
   title: ReactNode;
   description?: ReactNode;
   icon?: ReactNode;
   headingLevel?: HeadingLevel;
   children?: ReactNode;
-  className?: string;
 }
 
 const StyledSection = styled("section", {
   base: {
+    fontFamily: "sans",
     "--slant": "spacing.large",
     background: "surface.brand.2.moderate",
     clipPath: "polygon(0 var(--slant), 100% 0, 100% 100%, 0 100%)",
@@ -92,9 +92,9 @@ export const CallToActionSection = ({
   icon,
   headingLevel: InternalHeading = "h2",
   children,
-  className,
+  ...rest
 }: CallToActionSectionProps) => (
-  <StyledSection className={className} data-embed-type="call-to-action-section">
+  <StyledSection data-embed-type="call-to-action-section" data-section="" {...rest}>
     <PageContent variant="page">
       <Wrapper>
         {!!icon && <IconWrapper aria-hidden="true">{icon}</IconWrapper>}

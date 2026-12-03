@@ -62,20 +62,26 @@ export const StrategyPage = () => {
       />
       <PageTeaser
         title={content.teaser.title}
-        description={content.teaser.description}
         image={<img src="/static/strategi/teaser.webp" alt="" width={1080} height={720} loading="lazy" />}
-      />
+      >
+        <p>{content.teaser.description}</p>
+      </PageTeaser>
       <GoalsSection title={content.goals.title} description={content.goals.description}>
         {content.goals.items.map((goal) => (
           <GoalCard
             key={goal.label}
             label={goal.label}
             title={goal.title}
-            points={goal.points}
             image={
               <img src={goal.image.src} alt="" width={goal.image.width} height={goal.image.height} loading="lazy" />
             }
-          />
+          >
+            <ul>
+              {goal.points.map((point) => (
+                <li key={point}>{point}</li>
+              ))}
+            </ul>
+          </GoalCard>
         ))}
       </GoalsSection>
       <QuoteSection quote={content.quote.text} caption={content.quote.caption} />
