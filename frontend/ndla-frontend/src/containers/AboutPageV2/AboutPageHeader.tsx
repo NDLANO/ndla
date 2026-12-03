@@ -9,24 +9,25 @@
 import { Heading, PageContent, Text } from "@ndla/primitives";
 import { styled } from "@ndla/styled-system/jsx";
 import { HomeBreadcrumb, type SimpleBreadcrumbItem } from "@ndla/ui";
+import type { ReactNode } from "react";
 import { SKIP_TO_CONTENT_ID } from "../../constants";
 
 interface Props {
-  title: string;
-  introduction: string;
-  breadcrumbs: SimpleBreadcrumbItem[];
-  imageSrc: string;
-  imageSrcSet: string;
+  title: ReactNode;
+  introduction?: ReactNode;
+  breadcrumbs?: SimpleBreadcrumbItem[];
+  hero?: ReactNode;
+  variant?: "frontpage" | "article";
 }
 
-const HeroImage = styled("img", {
+const HeroWrapper = styled("div", {
   base: {
-    display: "block",
-    width: "full",
-    aspectRatio: "1440/550",
-    objectFit: "cover",
-    objectPosition: "bottom",
-    filter: "[brightness(0.8)]",
+    "& img": {
+      display: "block",
+      width: "full",
+      aspectRatio: "1440/550",
+      objectFit: "cover",
+    },
   },
 });
 
@@ -69,26 +70,18 @@ const Introduction = styled(Text, {
   },
 });
 
-export const StrategyHeader = ({ title, introduction, breadcrumbs, imageSrc, imageSrcSet }: Props) => (
+export const AboutPageHeader = ({ title, introduction, breadcrumbs, hero, variant = "frontpage" }: Props) => (
   <div>
-    <HeroImage
-      src={imageSrc}
-      srcSet={imageSrcSet}
-      sizes="100vw"
-      alt=""
-      width={2880}
-      height={1094}
-      fetchPriority="high"
-    />
+    {!!hero && <HeroWrapper>{hero}</HeroWrapper>}
     <HeaderSection>
-      <PageContent variant="page">
+      <PageContent variant={variant === "article" ? "content" : "page"}>
         <HeaderContent>
-          <HomeBreadcrumb items={breadcrumbs} />
+          {!!breadcrumbs?.length && <HomeBreadcrumb items={breadcrumbs} />}
           <TitleWrapper>
             <Heading id={SKIP_TO_CONTENT_ID} tabIndex={-1}>
               {title}
             </Heading>
-            <Introduction textStyle="body.xlarge">{introduction}</Introduction>
+            {!!introduction && <Introduction textStyle="body.xlarge">{introduction}</Introduction>}
           </TitleWrapper>
         </HeaderContent>
       </PageContent>
