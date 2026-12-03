@@ -844,4 +844,121 @@ class EmbedTagValidatorTest extends UnitSuite {
     val res = TagValidator.validate("content", s"""<$EmbedTagName $attrs></$EmbedTagName>""")
     res.headOption should be(None)
   }
+
+  private val goalCard = generateTagWithAttrsAndChildren(
+    Map(
+      TagAttribute.DataResource -> EmbedType.GoalCard.toString,
+      TagAttribute.DataTitle    -> "Mål",
+      TagAttribute.DataLabel    -> "Mål 1",
+      TagAttribute.DataImage_Id -> "123",
+    ),
+    "<ul><li>Punkt</li></ul>",
+  )
+
+  test("validate should accept goal cards inside a goals section") {
+    val section = generateTagWithAttrsAndChildren(
+      Map(TagAttribute.DataResource -> EmbedType.GoalsSection.toString, TagAttribute.DataTitle -> "Tre mål"),
+      goalCard,
+    )
+    TagValidator.validate("content", section) should be(Seq.empty)
+  }
+
+  test("validate should reject goal cards outside a goals section") {
+    val res = TagValidator.validate("content", goalCard)
+    findErrorByMessage(res, "requires a parent 'ndlaembed'") should not be None
+  }
+
+  test("validate should reject goals sections without cards or with other children") {
+    val empty = generateTagWithAttrs(
+      Map(TagAttribute.DataResource -> EmbedType.GoalsSection.toString, TagAttribute.DataTitle -> "Tre mål")
+    )
+    findErrorByMessage(TagValidator.validate("content", empty), "requires at least one child") should not be None
+
+    val withParagraph = generateTagWithAttrsAndChildren(
+      Map(TagAttribute.DataResource -> EmbedType.GoalsSection.toString, TagAttribute.DataTitle -> "Tre mål"),
+      "<p>Tekst</p>",
+    )
+    findErrorByMessage(
+      TagValidator.validate("content", withParagraph),
+      "can only have the following children tags",
+    ) should not be None
+  }
+
+  test("validate should accept rich text in page teasers but not headings") {
+    val attrs = Map[TagAttribute, String](
+      TagAttribute.DataResource   -> EmbedType.PageTeaser.toString,
+      TagAttribute.DataTitle      -> "Om strategien",
+      TagAttribute.DataImageSide  -> "left",
+      TagAttribute.DataBackground -> "brand1",
+    )
+    val valid = generateTagWithAttrsAndChildren(attrs, "<p>Tekst</p><ul><li>Punkt</li></ul>")
+    TagValidator.validate("content", valid) should be(Seq.empty)
+
+    val invalid = generateTagWithAttrsAndChildren(attrs, "<h2>Overskrift</h2>")
+    findErrorByMessage(TagValidator.validate("content", invalid), "can only have the following children tags") should
+      not be None
+  }
+
+  test("validate should reject an unknown background on page teasers") {
+    val tag = generateTagWithAttrs(
+      Map(
+        TagAttribute.DataResource   -> EmbedType.PageTeaser.toString,
+        TagAttribute.DataTitle      -> "Om strategien",
+        TagAttribute.DataBackground -> "pink",
+      )
+    )
+    TagValidator.validate("content", tag).map(_.field) should be(Seq("content"))
+  }
+
+  test("validate should reject children in quote sections") {
+    val tag = generateTagWithAttrsAndChildren(
+      Map(TagAttribute.DataResource -> EmbedType.QuoteSection.toString, TagAttribute.DataQuote -> "Sitat"),
+      "<p>Tekst</p>",
+    )
+    findErrorByMessage(TagValidator.validate("content", tag), "cannot have children") should not be None
+  }
+
+  test("validate should require a url on call to action sections") {
+    val tag = generateTagWithAttrs(
+      Map(
+        TagAttribute.DataResource -> EmbedType.CallToAction.toString,
+        TagAttribute.DataTitle    -> "Last ned",
+        TagAttribute.DataIcon     -> "download",
+      )
+    )
+    findErrorByMessage(TagValidator.validate("content", tag), "data-url") should not be None
+  }
+
+  test("validate should check e-mail addresses on contact cards") {
+    def section(email: String) = generateTagWithAttrsAndChildren(
+      Map(TagAttribute.DataResource -> EmbedType.ContactSection.toString, TagAttribute.DataTitle -> "Kontakt"),
+      generateTagWithAttrs(
+        Map(
+          TagAttribute.DataResource -> EmbedType.ContactCard.toString,
+          TagAttribute.DataName     -> "Ola Nordmann",
+          TagAttribute.DataEmail    -> email,
+        )
+      ),
+    )
+    TagValidator.validate("content", section("ola@ndla.no")) should be(Seq.empty)
+    TagValidator.validate("content", section("ikke-epost")).size should be(1)
+  }
+
+  test("validate should accept newsletter links inside a newsletter links section") {
+    val link = generateTagWithAttrs(
+      Map(
+        TagAttribute.DataResource    -> EmbedType.NewsletterLink.toString,
+        TagAttribute.DataTitle       -> "Lær KI-triks av en lærer",
+        TagAttribute.DataUrl         -> "https://pub.dialogapi.no/s/abc",
+        TagAttribute.DataDate        -> "2026-10-12",
+        TagAttribute.DataDescription -> "Ingress",
+      )
+    )
+    val section = generateTagWithAttrsAndChildren(
+      Map(TagAttribute.DataResource -> EmbedType.NewsletterLinks.toString, TagAttribute.DataTitle -> "Smakebit"),
+      link,
+    )
+    TagValidator.validate("content", section) should be(Seq.empty)
+    findErrorByMessage(TagValidator.validate("content", link), "requires a parent 'ndlaembed'") should not be None
+  }
 }

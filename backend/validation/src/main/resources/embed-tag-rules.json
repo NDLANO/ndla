@@ -1371,6 +1371,616 @@
           }
         }
       ]
+    },
+    "page-teaser": {
+      "fields": [
+        {
+          "name": "data-resource",
+          "validation": {
+            "required": true
+          }
+        },
+        {
+          "name": "data-title",
+          "validation": {
+            "required": true,
+            "dataType": "TEXT",
+            "allowedHtml": [
+              "code",
+              "em",
+              "span",
+              "strong",
+              "sub",
+              "sup"
+            ]
+          }
+        },
+        {
+          "name": "data-title-language",
+          "validation": {
+            "required": false
+          }
+        },
+        {
+          "name": "data-heading-level",
+          "validation": {
+            "required": false,
+            "dataType": "ENUM",
+            "allowedValues": [
+              "h2",
+              "h3",
+              "h4"
+            ]
+          }
+        },
+        {
+          "name": "data-image-id",
+          "validation": {
+            "required": false,
+            "dataType": "NUMBER"
+          }
+        },
+        {
+          "name": "data-alt",
+          "validation": {
+            "required": false,
+            "dataType": "TEXT"
+          }
+        },
+        {
+          "name": "data-image-side",
+          "validation": {
+            "required": false,
+            "dataType": "ENUM",
+            "allowedValues": [
+              "left",
+              "right"
+            ]
+          }
+        },
+        {
+          "name": "data-background",
+          "validation": {
+            "required": false,
+            "dataType": "ENUM",
+            "allowedValues": [
+              "neutral",
+              "brand1"
+            ]
+          }
+        },
+        {
+          "name": "data-url",
+          "validation": {
+            "required": false,
+            "dataType": "URL"
+          }
+        },
+        {
+          "name": "data-url-text",
+          "validation": {
+            "required": false,
+            "dataType": "TEXT",
+            "allowedHtml": [
+              "code",
+              "em",
+              "span",
+              "strong",
+              "sub",
+              "sup"
+            ]
+          }
+        }
+      ],
+      "children": {
+        "required": false,
+        "allowedChildren": [
+          "ol",
+          "p",
+          "ul"
+        ]
+      }
+    },
+    "goals-section": {
+      "fields": [
+        {
+          "name": "data-resource",
+          "validation": {
+            "required": true
+          }
+        },
+        {
+          "name": "data-title",
+          "validation": {
+            "required": true,
+            "dataType": "TEXT",
+            "allowedHtml": [
+              "code",
+              "em",
+              "span",
+              "strong",
+              "sub",
+              "sup"
+            ]
+          }
+        },
+        {
+          "name": "data-title-language",
+          "validation": {
+            "required": false
+          }
+        },
+        {
+          "name": "data-description",
+          "validation": {
+            "required": false,
+            "dataType": "TEXT",
+            "allowedHtml": [
+              "code",
+              "em",
+              "span",
+              "strong",
+              "sub",
+              "sup"
+            ]
+          }
+        },
+        {
+          "name": "data-description-language",
+          "validation": {
+            "required": false
+          }
+        }
+      ],
+      "children": {
+        "required": true,
+        "allowedChildren": [
+          "ndlaembed"
+        ]
+      }
+    },
+    "goal-card": {
+      "fields": [
+        {
+          "name": "data-resource",
+          "validation": {
+            "required": true
+          }
+        },
+        {
+          "name": "data-title",
+          "validation": {
+            "required": true,
+            "dataType": "TEXT",
+            "allowedHtml": [
+              "code",
+              "em",
+              "span",
+              "strong",
+              "sub",
+              "sup"
+            ]
+          }
+        },
+        {
+          "name": "data-title-language",
+          "validation": {
+            "required": false
+          }
+        },
+        {
+          "name": "data-label",
+          "validation": {
+            "required": false,
+            "dataType": "TEXT"
+          }
+        },
+        {
+          "name": "data-image-id",
+          "validation": {
+            "required": false,
+            "dataType": "NUMBER"
+          }
+        },
+        {
+          "name": "data-alt",
+          "validation": {
+            "required": false,
+            "dataType": "TEXT"
+          }
+        },
+        {
+          "name": "data-url",
+          "validation": {
+            "required": false,
+            "dataType": "URL"
+          }
+        },
+        {
+          "name": "data-url-text",
+          "validation": {
+            "required": false,
+            "dataType": "TEXT",
+            "allowedHtml": [
+              "code",
+              "em",
+              "span",
+              "strong",
+              "sub",
+              "sup"
+            ]
+          }
+        }
+      ],
+      "children": {
+        "required": false,
+        "allowedChildren": [
+          "ol",
+          "p",
+          "ul"
+        ]
+      },
+      "mustBeDirectChildOf": {
+        "name": "ndlaembed",
+        "requiredAttr": [
+          [
+            "data-resource",
+            "goals-section"
+          ]
+        ]
+      }
+    },
+    "quote-section": {
+      "fields": [
+        {
+          "name": "data-resource",
+          "validation": {
+            "required": true
+          }
+        },
+        {
+          "name": "data-quote",
+          "validation": {
+            "required": true,
+            "dataType": "TEXT",
+            "allowedHtml": [
+              "code",
+              "em",
+              "span",
+              "strong",
+              "sub",
+              "sup"
+            ]
+          }
+        },
+        {
+          "name": "data-language",
+          "validation": {
+            "required": false
+          }
+        },
+        {
+          "name": "data-caption",
+          "validation": {
+            "required": false,
+            "dataType": "TEXT"
+          }
+        }
+      ]
+    },
+    "call-to-action-section": {
+      "fields": [
+        {
+          "name": "data-resource",
+          "validation": {
+            "required": true
+          }
+        },
+        {
+          "name": "data-title",
+          "validation": {
+            "required": true,
+            "dataType": "TEXT",
+            "allowedHtml": [
+              "code",
+              "em",
+              "span",
+              "strong",
+              "sub",
+              "sup"
+            ]
+          }
+        },
+        {
+          "name": "data-title-language",
+          "validation": {
+            "required": false
+          }
+        },
+        {
+          "name": "data-description",
+          "validation": {
+            "required": false,
+            "dataType": "TEXT",
+            "allowedHtml": [
+              "code",
+              "em",
+              "span",
+              "strong",
+              "sub",
+              "sup"
+            ]
+          }
+        },
+        {
+          "name": "data-description-language",
+          "validation": {
+            "required": false
+          }
+        },
+        {
+          "name": "data-icon",
+          "validation": {
+            "required": false,
+            "dataType": "ENUM",
+            "allowedValues": [
+              "download",
+              "mail",
+              "rss"
+            ]
+          }
+        },
+        {
+          "name": "data-url",
+          "validation": {
+            "required": true,
+            "dataType": "URL"
+          }
+        },
+        {
+          "name": "data-url-text",
+          "validation": {
+            "required": false,
+            "dataType": "TEXT",
+            "allowedHtml": [
+              "code",
+              "em",
+              "span",
+              "strong",
+              "sub",
+              "sup"
+            ]
+          }
+        }
+      ]
+    },
+    "contact-section": {
+      "fields": [
+        {
+          "name": "data-resource",
+          "validation": {
+            "required": true
+          }
+        },
+        {
+          "name": "data-title",
+          "validation": {
+            "required": true,
+            "dataType": "TEXT",
+            "allowedHtml": [
+              "code",
+              "em",
+              "span",
+              "strong",
+              "sub",
+              "sup"
+            ]
+          }
+        },
+        {
+          "name": "data-title-language",
+          "validation": {
+            "required": false
+          }
+        },
+        {
+          "name": "data-description",
+          "validation": {
+            "required": false,
+            "dataType": "TEXT",
+            "allowedHtml": [
+              "code",
+              "em",
+              "span",
+              "strong",
+              "sub",
+              "sup"
+            ]
+          }
+        },
+        {
+          "name": "data-description-language",
+          "validation": {
+            "required": false
+          }
+        },
+        {
+          "name": "data-background",
+          "validation": {
+            "required": false,
+            "dataType": "ENUM",
+            "allowedValues": [
+              "neutral",
+              "brand1"
+            ]
+          }
+        }
+      ],
+      "children": {
+        "required": true,
+        "allowedChildren": [
+          "ndlaembed"
+        ]
+      }
+    },
+    "contact-card": {
+      "fields": [
+        {
+          "name": "data-resource",
+          "validation": {
+            "required": true
+          }
+        },
+        {
+          "name": "data-name",
+          "validation": {
+            "required": true,
+            "dataType": "TEXT"
+          }
+        },
+        {
+          "name": "data-job-title",
+          "validation": {
+            "required": false,
+            "dataType": "TEXT"
+          }
+        },
+        {
+          "name": "data-email",
+          "validation": {
+            "required": false,
+            "dataType": "EMAIL"
+          }
+        },
+        {
+          "name": "data-description",
+          "validation": {
+            "required": false,
+            "dataType": "TEXT"
+          }
+        },
+        {
+          "name": "data-url",
+          "validation": {
+            "required": false,
+            "dataType": "URL"
+          }
+        },
+        {
+          "name": "data-image-id",
+          "validation": {
+            "required": false,
+            "dataType": "NUMBER"
+          }
+        },
+        {
+          "name": "data-alt",
+          "validation": {
+            "required": false,
+            "dataType": "TEXT"
+          }
+        }
+      ],
+      "mustBeDirectChildOf": {
+        "name": "ndlaembed",
+        "requiredAttr": [
+          [
+            "data-resource",
+            "contact-section"
+          ]
+        ]
+      }
+    },
+    "newsletter-links": {
+      "fields": [
+        {
+          "name": "data-resource",
+          "validation": {
+            "required": true
+          }
+        },
+        {
+          "name": "data-title",
+          "validation": {
+            "required": true,
+            "dataType": "TEXT",
+            "allowedHtml": [
+              "code",
+              "em",
+              "span",
+              "strong",
+              "sub",
+              "sup"
+            ]
+          }
+        },
+        {
+          "name": "data-title-language",
+          "validation": {
+            "required": false
+          }
+        }
+      ],
+      "children": {
+        "required": true,
+        "allowedChildren": [
+          "ndlaembed"
+        ]
+      }
+    },
+    "newsletter-link": {
+      "fields": [
+        {
+          "name": "data-resource",
+          "validation": {
+            "required": true
+          }
+        },
+        {
+          "name": "data-title",
+          "validation": {
+            "required": true,
+            "dataType": "TEXT",
+            "allowedHtml": [
+              "code",
+              "em",
+              "span",
+              "strong",
+              "sub",
+              "sup"
+            ]
+          }
+        },
+        {
+          "name": "data-url",
+          "validation": {
+            "required": true,
+            "dataType": "URL"
+          }
+        },
+        {
+          "name": "data-date",
+          "validation": {
+            "required": false
+          }
+        },
+        {
+          "name": "data-description",
+          "validation": {
+            "required": false,
+            "dataType": "TEXT"
+          }
+        }
+      ],
+      "mustBeDirectChildOf": {
+        "name": "ndlaembed",
+        "requiredAttr": [
+          [
+            "data-resource",
+            "newsletter-links"
+          ]
+        ]
+      }
     }
   },
   "tags": []
