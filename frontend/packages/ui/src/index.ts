@@ -120,6 +120,16 @@ export {
 export { CampaignBlockEmbed } from "./CampaignBlock/CampaignBlockEmbed";
 export { Grid, GridItem } from "./Grid/Grid";
 export type { GridProps as GridType, GridItemProps } from "./Grid/Grid";
+export { PageTeaser } from "./PageTeaser/PageTeaser";
+export type { PageTeaserProps } from "./PageTeaser/PageTeaser";
+export { GoalsSection } from "./GoalsSection/GoalsSection";
+export type { GoalsSectionProps } from "./GoalsSection/GoalsSection";
+export { GoalCard } from "./GoalsSection/GoalCard";
+export type { GoalCardProps } from "./GoalsSection/GoalCard";
+export { QuoteSection } from "./QuoteSection/QuoteSection";
+export type { QuoteSectionProps } from "./QuoteSection/QuoteSection";
+export { CallToActionSection } from "./CallToActionSection/CallToActionSection";
+export type { CallToActionSectionProps } from "./CallToActionSection/CallToActionSection";
 
 export { Gloss } from "./Gloss/Gloss";
 export { GlossExample } from "./Gloss/GlossExample";
