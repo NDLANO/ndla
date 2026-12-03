@@ -77,7 +77,7 @@ const PreviewDraftPage = () => {
   const firstResource = resources.data?.[0];
   const contentType = firstResource ? getContentTypeFromResourceTypes(firstResource.resourceTypes) : undefined;
 
-  if (isWide) {
+  if (isWide || draft.data?.pageTemplate === "landing") {
     return (
       <PageContent variant="page">
         <LanguageSelector supportedLanguages={draft.data?.supportedLanguages ?? []} />

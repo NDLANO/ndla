@@ -59,7 +59,7 @@ interface Props {
 const FrontpageArticlePanels = ({ article, articleRevisionHistory, articleLanguage, articleChanged }: Props) => {
   const [hideComments, setHideComments] = useLocalStorageBooleanState(STORED_HIDE_COMMENTS);
   const { t } = useTranslation();
-  const { errors } = useFormikContext<FrontpageArticleFormType>();
+  const { errors, values } = useFormikContext<FrontpageArticleFormType>();
   const { toggleWideArticles, isWideArticle } = useWideArticle();
 
   const contentTitleFields = useMemo<FlatArticleKeys[]>(
@@ -106,7 +106,7 @@ const FrontpageArticlePanels = ({ article, articleRevisionHistory, articleLangua
             }
             hasError={!!(errors.title || errors.introduction || errors.content)}
           >
-            <PageContent variant={isWideArticle ? "page" : "content"}>
+            <PageContent variant={isWideArticle || values.pageTemplate === "landing" ? "page" : "content"}>
               <FrontpageArticleFormContent articleLanguage={articleLanguage} />
             </PageContent>
           </FormAccordion>

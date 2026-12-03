@@ -22,7 +22,7 @@ import { FormField } from "../../../../components/FormField";
 import { FormActionsContainer, FormContent } from "../../../../components/FormikForm";
 import LastUpdatedLine from "../../../../components/LastUpdatedLine/LastUpdatedLine";
 import { AUDIO_ELEMENT_TYPE } from "../../../../components/SlateEditor/plugins/audio/audioTypes";
-import { frontpageActions } from "../../../../components/SlateEditor/plugins/blockPicker/actions";
+import { frontpageActions, landingPageActions } from "../../../../components/SlateEditor/plugins/blockPicker/actions";
 import { createBlockpickerOptions } from "../../../../components/SlateEditor/plugins/blockPicker/options";
 import SlateBlockPicker from "../../../../components/SlateEditor/plugins/blockPicker/SlateBlockPicker";
 import { CODE_BLOCK_ELEMENT_TYPE } from "../../../../components/SlateEditor/plugins/codeBlock/types";
@@ -51,6 +51,7 @@ import VisualElementField from "../../../FormikForm/components/VisualElementFiel
 import { useSession } from "../../../Session/SessionProvider";
 import { frontpagePlugins } from "./frontpagePlugins";
 import { frontpageRenderers } from "./frontpageRenderers";
+import { PageTemplateField } from "./PageTemplateField";
 
 const StyledDiv = styled("div", {
   base: {
@@ -97,7 +98,7 @@ const FrontpageArticleFormContent = ({ articleLanguage }: Props) => {
   const [field, meta, helpers] = useField("content");
 
   const { initialValues, values, isSubmitting } = useFormikContext<FrontpageArticleFormType>();
-  const { slug, id, creators, language } = values;
+  const { slug, id, creators, language, pageTemplate } = values;
 
   const [showAlert, setShowAlert] = useState(false);
   const pathname = useBasePathname();
@@ -147,6 +148,7 @@ const FrontpageArticleFormContent = ({ articleLanguage }: Props) => {
         </StyledDiv>
       </div>
       <IngressField />
+      <PageTemplateField />
       <VisualElementField types={["image"]} />
       <AlertDialog
         title={t("editorFooter.changeHeader")}
@@ -173,7 +175,7 @@ const FrontpageArticleFormContent = ({ articleLanguage }: Props) => {
           language={articleLanguage}
           blockPicker={
             <SlateBlockPicker
-              actions={frontpageActions}
+              actions={pageTemplate === "landing" ? landingPageActions : frontpageActions}
               articleLanguage={articleLanguage}
               {...createBlockpickerOptions({ actionsToShowInAreas })}
             />

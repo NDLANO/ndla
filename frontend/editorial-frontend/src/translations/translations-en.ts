@@ -744,6 +744,12 @@ const translations = {
     isFrontpageArticle: {
       toggleArticle: "Wide editor",
     },
+    pageTemplate: {
+      label: "Page template",
+      none: "Default",
+      landing: "Landing page",
+      article: "Article page",
+    },
   },
   gridForm: {
     title: "Grid",
