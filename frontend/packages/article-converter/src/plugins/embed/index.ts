@@ -23,6 +23,17 @@ import { iframeEmbedPlugin } from "./iframeEmbedPlugin";
 import { imageEmbedPlugin } from "./imageEmbedPlugin";
 import { keyFigureEmbedPlugin } from "./KeyFigureEmbedPlugin";
 import { linkBlockPlugin } from "./linkBlockEmbedPlugin";
+import {
+  callToActionSectionEmbedPlugin,
+  contactCardEmbedPlugin,
+  contactSectionEmbedPlugin,
+  goalCardEmbedPlugin,
+  goalsSectionEmbedPlugin,
+  newsletterLinkEmbedPlugin,
+  newsletterLinksEmbedPlugin,
+  pageTeaserEmbedPlugin,
+  quoteSectionEmbedPlugin,
+} from "./omNdlaEmbedPlugins";
 import { pitchEmbedPlugin } from "./pitchEmbedPlugin";
 import { relatedContentEmbedPlugin } from "./relatedContentEmbedPlugin";
 import { symbolEmbedPlugin } from "./symbolEmbedPlugin";
@@ -49,4 +60,13 @@ export const embedPlugins: Record<string, PluginType> = {
   "uu-disclaimer": uuDisclaimerEmbedPlugin,
   copyright: copyrightEmbedPlugin,
   symbol: symbolEmbedPlugin,
+  "page-teaser": pageTeaserEmbedPlugin,
+  "goals-section": goalsSectionEmbedPlugin,
+  "goal-card": goalCardEmbedPlugin,
+  "quote-section": quoteSectionEmbedPlugin,
+  "call-to-action-section": callToActionSectionEmbedPlugin,
+  "contact-section": contactSectionEmbedPlugin,
+  "contact-card": contactCardEmbedPlugin,
+  "newsletter-links": newsletterLinksEmbedPlugin,
+  "newsletter-link": newsletterLinkEmbedPlugin,
 };
