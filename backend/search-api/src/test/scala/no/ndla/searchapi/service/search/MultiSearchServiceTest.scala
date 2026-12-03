@@ -746,13 +746,13 @@ class MultiSearchServiceTest extends ElasticsearchIntegrationSuite with UnitSuit
 
   test("That searches for embedResource does not partial match") {
     val Success(results) = multiSearchService.matchingQuery(
-      searchSettings.copy(embedResource = List("vid"), embedId = Some("55"))
+      searchSettings.copy(embedResource = List("vid"), embedIds = List("55"))
     ): @unchecked
     results.totalCount should be(0)
   }
 
   test("That searches for data-resource_id matches") {
-    val Success(results) = multiSearchService.matchingQuery(searchSettings.copy(embedId = Some("66"))): @unchecked
+    val Success(results) = multiSearchService.matchingQuery(searchSettings.copy(embedIds = List("66"))): @unchecked
     val hits             = results.summaryResults
     results.totalCount should be(1)
     hits.head.id should be(12)
@@ -763,7 +763,7 @@ class MultiSearchServiceTest extends ElasticsearchIntegrationSuite with UnitSuit
       searchSettings.copy(
         query = Some(NonEmptyString.fromString("Ekstra").get),
         embedResource = List("brightcove"),
-        embedId = Some("77"),
+        embedIds = List("77"),
       )
     ): @unchecked
     val hits = results.summaryResults
@@ -776,7 +776,7 @@ class MultiSearchServiceTest extends ElasticsearchIntegrationSuite with UnitSuit
       searchSettings.copy(
         query = Some(NonEmptyString.fromString("query-string-without-match").get),
         embedResource = List("brightcove"),
-        embedId = Some("77"),
+        embedIds = List("77"),
       )
     ): @unchecked
     results.totalCount should be(0)
@@ -791,7 +791,7 @@ class MultiSearchServiceTest extends ElasticsearchIntegrationSuite with UnitSuit
   }
 
   test("That search on embed data-content-id matches") {
-    val Success(results) = multiSearchService.matchingQuery(searchSettings.copy(embedId = Some("111"))): @unchecked
+    val Success(results) = multiSearchService.matchingQuery(searchSettings.copy(embedIds = List("111"))): @unchecked
     val hits             = results.summaryResults
     results.totalCount should be(1)
     hits.head.id should be(12)
@@ -799,7 +799,7 @@ class MultiSearchServiceTest extends ElasticsearchIntegrationSuite with UnitSuit
 
   test("That search on embed data-url matches") {
     val Success(results) =
-      multiSearchService.matchingQuery(searchSettings.copy(embedId = Some("http://test"))): @unchecked
+      multiSearchService.matchingQuery(searchSettings.copy(embedIds = List("http://test"))): @unchecked
     val hits = results.summaryResults
     results.totalCount should be(1)
     hits.head.id should be(12)
@@ -807,21 +807,21 @@ class MultiSearchServiceTest extends ElasticsearchIntegrationSuite with UnitSuit
 
   test("That search on embed content-link with type matches") {
     {
-      val Success(results) = multiSearchService.matchingQuery(searchSettings.copy(embedId = Some("666"))): @unchecked
+      val Success(results) = multiSearchService.matchingQuery(searchSettings.copy(embedIds = List("666"))): @unchecked
       val hits             = results.summaryResults
       results.totalCount should be(2)
       hits.map(_.id) should be(Seq(11, 12))
     }
     {
       val Success(results) =
-        multiSearchService.matchingQuery(searchSettings.copy(embedId = Some("article:666"))): @unchecked
+        multiSearchService.matchingQuery(searchSettings.copy(embedIds = List("article:666"))): @unchecked
       val hits = results.summaryResults
       results.totalCount should be(1)
       hits.head.id should be(11)
     }
     {
       val Success(results) =
-        multiSearchService.matchingQuery(searchSettings.copy(embedId = Some("learningpath:666"))): @unchecked
+        multiSearchService.matchingQuery(searchSettings.copy(embedIds = List("learningpath:666"))): @unchecked
       val hits = results.summaryResults
       results.totalCount should be(1)
       hits.head.id should be(12)
@@ -866,7 +866,7 @@ class MultiSearchServiceTest extends ElasticsearchIntegrationSuite with UnitSuit
 
   test("That search on embed id with language filter does only return correct language") {
     val Success(results) =
-      multiSearchService.matchingQuery(searchSettings.copy(language = "en", embedId = Some("222"))): @unchecked
+      multiSearchService.matchingQuery(searchSettings.copy(language = "en", embedIds = List("222"))): @unchecked
     val hits = results.summaryResults
     results.totalCount should be(1)
     hits.head.id should be(12)
@@ -874,14 +874,14 @@ class MultiSearchServiceTest extends ElasticsearchIntegrationSuite with UnitSuit
 
   test("That search on embed id with language filter=all matches ") {
     val Success(results) =
-      multiSearchService.matchingQuery(searchSettings.copy(language = AllLanguages, embedId = Some("222"))): @unchecked
+      multiSearchService.matchingQuery(searchSettings.copy(language = AllLanguages, embedIds = List("222"))): @unchecked
     val hits = results.summaryResults
     results.totalCount should be(2)
     hits.map(_.id) should be(Seq(11, 12))
   }
 
   test("That search on visual element id matches ") {
-    val Success(results) = multiSearchService.matchingQuery(searchSettings.copy(embedId = Some("333"))): @unchecked
+    val Success(results) = multiSearchService.matchingQuery(searchSettings.copy(embedIds = List("333"))): @unchecked
     val hits             = results.summaryResults
     results.totalCount should be(1)
     hits.map(_.id) should be(Seq(12))
@@ -889,7 +889,7 @@ class MultiSearchServiceTest extends ElasticsearchIntegrationSuite with UnitSuit
 
   test("That search on meta image url matches ") {
     val Success(results) =
-      multiSearchService.matchingQuery(searchSettings.copy(language = "*", embedId = Some("442"))): @unchecked
+      multiSearchService.matchingQuery(searchSettings.copy(language = "*", embedIds = List("442"))): @unchecked
     val hits = results.summaryResults
     results.totalCount should be(1)
     hits.map(_.id) should be(Seq(10))
@@ -977,7 +977,7 @@ class MultiSearchServiceTest extends ElasticsearchIntegrationSuite with UnitSuit
 
   test("That searches on embedId and embedResource only returns results with an embed matching both params.") {
     val Success(results) = multiSearchService.matchingQuery(
-      searchSettings.copy(language = AllLanguages, embedResource = List("concept"), embedId = Some("222"))
+      searchSettings.copy(language = AllLanguages, embedResource = List("concept"), embedIds = List("222"))
     ): @unchecked
     val hits = results.summaryResults
     results.totalCount should be(1)
@@ -985,9 +985,10 @@ class MultiSearchServiceTest extends ElasticsearchIntegrationSuite with UnitSuit
   }
 
   test("That search on embed id supports embed with multiple id attributes") {
-    val Success(search1) = multiSearchService.matchingQuery(searchSettings.copy(embedId = Some("test-id1"))): @unchecked
+    val Success(search1) =
+      multiSearchService.matchingQuery(searchSettings.copy(embedIds = List("test-id1"))): @unchecked
     val Success(search2) =
-      multiSearchService.matchingQuery(searchSettings.copy(embedId = Some("http://test"))): @unchecked
+      multiSearchService.matchingQuery(searchSettings.copy(embedIds = List("http://test"))): @unchecked
 
     search1.totalCount should be(1)
     search1.summaryResults.head.id should be(12)
