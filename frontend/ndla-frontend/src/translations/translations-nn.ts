@@ -860,7 +860,7 @@ const translations = {
       loginPitchButton: "Logg inn med Feide",
       logout: "Logg ut av Min NDLA",
       loginIngress:
-        "Her kan du organisere fagstoffet på <b>din</b> måte! Bruk hjarteknappen for å markere favorittfaga eller favorittressursane dine og enkelt finne dei igjen.",
+        "I Min NDLA kan du organisere fagstoffet på <b>din</b> måte! Bruk hjarteknappen for å markere favorittfaga eller favorittressursane dine og enkelt finne dei igjen.",
       loginText:
         "For å kunne bruke tjenesten Min NDLA må du vere elev eller jobbe på ein skule i eit fylke som er med i NDLA-samarbeidet.",
       loginTextLink: "Les personvernerklæringa vår her",
