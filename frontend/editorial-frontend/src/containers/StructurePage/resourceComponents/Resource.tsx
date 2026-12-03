@@ -181,6 +181,9 @@ const Resource = ({
 
   const ref = useRef(null);
   const isVisible = useElementIsVisible(ref, showMatomoStats);
+  const hasPublished =
+    contentMeta?.status?.current === "PUBLISHED" || contentMeta?.status?.other?.includes("PUBLISHED");
+  const deleteDisabled = (resource.isPrimary && resource.contexts.length > 1) || !!hasPublished;
 
   const {
     data: matomoStatsData,
@@ -278,7 +281,7 @@ const Resource = ({
             </Text>
           </TextWrapper>
           <ControlButtonGroup>
-            {!!(contentMeta?.status?.current === "PUBLISHED" || contentMeta?.status?.other?.includes("PUBLISHED")) && (
+            {!!hasPublished && (
               <SafeLinkIconButton
                 target="_blank"
                 to={`${config.ndlaFrontendDomain}${resource.context?.url}?versionHash=${taxonomyVersion}`}
@@ -301,24 +304,17 @@ const Resource = ({
               <DialogRoot>
                 <DialogTrigger asChild>
                   <IconButton
-                    aria-label={
-                      resource.isPrimary ? t("taxonomy.removeResourceDisabled") : t("taxonomy.removeResource")
-                    }
-                    title={resource.isPrimary ? t("taxonomy.removeResourceDisabled") : t("taxonomy.removeResource")}
+                    aria-label={deleteDisabled ? t("taxonomy.removeResourceDisabled") : t("taxonomy.removeResource")}
+                    title={deleteDisabled ? t("taxonomy.removeResourceDisabled") : t("taxonomy.removeResource")}
                     size="small"
                     variant="danger"
-                    disabled={resource.isPrimary}
+                    disabled={deleteDisabled}
                   >
                     <DeleteBinLine />
                   </IconButton>
                 </DialogTrigger>
                 <DialogContent>
-                  <DeleteResourceDialogContent
-                    resource={resource}
-                    contentMeta={contentMeta}
-                    invalidate={invalidate}
-                    isMultidisciplinary={type === "link"}
-                  />
+                  <DeleteResourceDialogContent resource={resource} invalidate={invalidate} />
                 </DialogContent>
               </DialogRoot>
             )}

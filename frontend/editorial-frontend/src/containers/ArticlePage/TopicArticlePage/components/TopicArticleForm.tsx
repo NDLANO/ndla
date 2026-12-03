@@ -56,6 +56,8 @@ const TopicArticleForm = ({
 
   const validate = useCallback((values: TopicArticleFormType) => validateFormik(values, topicArticleRules, t), [t]);
 
+  const contexts = useMemo(() => articleTaxonomy?.flatMap((node) => node.contexts), [articleTaxonomy]);
+
   const {
     savedToServer,
     formikRef,
@@ -69,6 +71,7 @@ const TopicArticleForm = ({
     articleLanguage,
     rules: topicArticleRules,
     articleRevisionHistory: articleRevisionHistory,
+    contexts,
   });
 
   const initialWarnings = useMemo(

@@ -64,6 +64,8 @@ const LearningResourceForm = ({
     [t],
   );
 
+  const contexts = useMemo(() => articleTaxonomy?.flatMap((node) => node.contexts), [articleTaxonomy]);
+
   const {
     savedToServer,
     formikRef,
@@ -78,8 +80,8 @@ const LearningResourceForm = ({
     articleLanguage,
     rules: learningResourceRules,
     node: articleTaxonomy?.[0],
+    contexts,
   });
-  const contexts = useMemo(() => articleTaxonomy?.flatMap((node) => node.contexts), [articleTaxonomy]);
 
   const handleSubmit: HandleSubmitFunc<LearningResourceFormType> = useCallback(
     async (values, helpers) => {

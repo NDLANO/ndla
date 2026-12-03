@@ -916,6 +916,8 @@ const translations = {
       'Du har republisert ein ressurs uten å endre "Sist oppdatert"-dato. Vurder om ressursen skal få ny dato (redaksjonell vurdering).',
     unpublishedChanges: "(Endra sidan siste publisering)",
     unpublishedConcepts: "Artikkelen inneheld upubliserte forklaringar",
+    multipleTaxonomyContexts: "NB! Ressursen er brukt i {{count}} fag eller emner.",
+    cleanupTaxonomy: "Vurder å rydde i taksonomi.",
     lowQualityEvaluation:
       "Du har republisert ein ressurs som har ein kvalitetsvurdering mellom 3-5. Vurder om republiseringa medfører ein betre karakter.",
     moveContent: "Flytt innhald inn i teksten",
@@ -1029,7 +1031,6 @@ const translations = {
     validate: "Valider",
     publish: "Publiser",
     unpublish: "Avpubliser",
-    unpublishInTaxonomy: "Kan ikkje avpublisere ein læringssti som er plassert i taksonomien",
     savedOk: "Lagra OK",
     publishedOk: "Publisert OK",
     validationOk: "Ingen valideringsfeil funnet",
@@ -1891,8 +1892,6 @@ const translations = {
       topic: "emner",
       confirmDelete: "Er du sikker på at du vil slette dette {{ nodeType }}?",
       deletionType: {
-        unpublish: "Denne ressursen brukast kun her, og vil bli avpublisert.",
-        delete: "Denne ressursen brukast kun her, og vil få status sletta.",
         deleteConnection: "Dette vil ikkje påverke plasseringa andre steder.",
       },
       deletionError: {
@@ -1945,7 +1944,12 @@ const translations = {
     setPrimary: "Sett til primærkobling",
     addResource: "Legg til ressurs",
     removeResource: "Fjern ressurs frå emne",
-    removeResourceDisabled: "Du kan ikkje slette ei primærkopling",
+    removeConnectionConfirm:
+      "Er du sikker på at du vil fjerne denne plasseringa?\
+    Hugs å fjerne kompetansemål som ikkje er relevante lenger",
+    removeResourceDisabled:
+      "Du kan ikkje slette ei primærkopling, eller den siste plasseringa til ein publisert ressurs",
+    removeLastPublishedPlacementDisabled: "Du kan ikkje slette den siste plasseringa til ein publisert ressurs",
     searchResource: "Søk etter ressurs",
     searchArticle: "Søk etter emneartikkel",
     or: "Eller",
@@ -2054,6 +2058,7 @@ const translations = {
       title: "Kompetansemål i {{subject}}",
       description: "Kryss av for kompetansemåla som skal knytast til ressursen.",
       empty: "Fann ingen kompetansemål for faget",
+      deleteWithGoals: "Slett og fjern kompetansemål",
     },
     copyRevisionDates: {
       text: "Er du heilt sikker på at du ønsker å kopiere denne revisjonsdatoen? Dette vil sette alle revisjonsdatoar frå denne noden til alle undernoder og ressursar.",
@@ -2106,7 +2111,6 @@ const translations = {
     warnings: {
       addPrimaryConnectionCompetenceGoals: "Hugs å leggje til kompetansemål",
       newPrimaryConnectionDepartment: "Dersom ny redaksjon overtek primærkoblinga må du seie frå",
-      removeConnectionCompetenceGoals: "Hugs å fjerne kompetansemål som ikkje er relevante lenger",
     },
     core: {
       title: "Læringsressursar",

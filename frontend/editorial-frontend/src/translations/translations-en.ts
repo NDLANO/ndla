@@ -916,6 +916,8 @@ const translations = {
       'You have republished a resource without changing the "last updated" date. Consider if the resource should be updated with a new date (editorial assessment).',
     unpublishedChanges: "(Changed since last publish)",
     unpublishedConcepts: "The article contains unpublished concepts",
+    multipleTaxonomyContexts: "NB! The resurce is used in {{count}} subjects or topics.",
+    cleanupTaxonomy: "Consider cleaning up the taxonomy.",
     lowQualityEvaluation:
       "You have published a resource with a quality rating between 3-5. Evaluate whether the republishing leads to a better grade.",
     moveContent: "Move content into the text",
@@ -1030,7 +1032,6 @@ const translations = {
     validate: "Validate",
     publish: "Publish",
     unpublish: "Unpublish",
-    unpublishInTaxonomy: "Cannot unpublish a learning path that is placed in the taxonomy",
     savedOk: "Saved OK",
     publishedOk: "Published OK",
     validationOk: "No validation errors found",
@@ -1891,8 +1892,6 @@ const translations = {
       topic: "topics",
       confirmDelete: "Are you sure you want to delete this {{ nodeType }}?",
       deletionType: {
-        unpublish: "This resource is only used here, and will be unpublished.",
-        delete: "This resource is only used here, and will be deleted.",
         deleteConnection: "Deleting this resource will not affect it elsewhere.",
       },
       deletionError: {
@@ -1944,7 +1943,11 @@ const translations = {
     setPrimary: "Set as primary link",
     addResource: "Add resource",
     removeResource: "Remove resource from topic",
-    removeResourceDisabled: "You cannot remove a primary connection",
+    removeConnectionConfirm:
+      "Are you sure you want to remove this placement?\
+    Remember to remove competence aims that are no longer relevant",
+    removeResourceDisabled: "You cannot remove a primary connection, or the last placement of a published resource",
+    removeLastPublishedPlacementDisabled: "You cannot remove the last placement of a published resource",
     searchResource: "Search for resource",
     searchArticle: "Search for topic article",
     or: "Eller",
@@ -2056,6 +2059,7 @@ const translations = {
       title: "Competence goals in {{subject}}",
       description: "Check the competence goals that should be connected to the resource.",
       empty: "Found no competence goals for this subject",
+      deleteWithGoals: "Delete and remove competence goals",
     },
     copyRevisionDates: {
       text: "Are you sure you want to copy this revision date? This will apply for all nodes and resources underneath this node",
@@ -2108,7 +2112,6 @@ const translations = {
       addPrimaryConnectionCompetenceGoals: "Remember to add competence aims",
       newPrimaryConnectionDepartment:
         "If a new editorial team takes over the primary connection, remember to notify them",
-      removeConnectionCompetenceGoals: "Remember to remove competence aims that are no longer relevant",
     },
     core: {
       title: "Learning resources",
