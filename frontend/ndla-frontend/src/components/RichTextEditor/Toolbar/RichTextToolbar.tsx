@@ -122,7 +122,7 @@ export const RichTextToolbar = ({ variant = "full", label }: Props) => {
       onMouseDown={onMouseDown}
       role="toolbar"
       aria-orientation="horizontal"
-      aria-label={label ? `${t("richTextEditor.toolbarFor")} ${label}` : t("richTextEditor.toolbar")}
+      aria-label={label ? t("richTextEditor.toolbarFor", { label }) : t("richTextEditor.toolbar")}
       onFocus={onFocus}
       onKeyDownCapture={onKeyDown}
     >
