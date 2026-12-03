@@ -14,10 +14,6 @@ terraform {
       source  = "1Password/onepassword"
       version = "3.3.1"
     }
-    github = {
-      source  = "integrations/github"
-      version = "6.13.0"
-    }
   }
 }
 
