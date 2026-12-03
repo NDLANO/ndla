@@ -886,6 +886,7 @@ const translations = {
       campaignBlock: "Kampanjeblokk",
       linkBlockList: "Link block",
       pageTeaser: "Page teaser",
+      goalsSection: "Goals section",
       gloss: "Gloss",
       disclaimer: "Accessability disclaimer",
       comment: "Comment",
@@ -2422,6 +2423,16 @@ const translations = {
       neutral: "White",
       brand1: "Purple",
     },
+  },
+  goalsSectionForm: {
+    title: "Edit goals section",
+    delete: "Remove goals section",
+    addCard: "Add goal",
+  },
+  goalCardForm: {
+    title: "Edit goal",
+    delete: "Remove goal",
+    label: "Label (e.g. Goal 1)",
   },
   pageTeaserForm: {
     title: "Edit page teaser",

@@ -885,6 +885,7 @@ const translations = {
       campaignBlock: "Kampanjeblokk",
       linkBlockList: "Lenkeblokk",
       pageTeaser: "Sideteaser",
+      goalsSection: "Målseksjon",
       gloss: "Glose",
       disclaimer: "UU-advarsel",
       comment: "Kommentar",
@@ -2417,6 +2418,16 @@ const translations = {
       neutral: "Hvit",
       brand1: "Lilla",
     },
+  },
+  goalsSectionForm: {
+    title: "Rediger målseksjon",
+    delete: "Fjern målseksjon",
+    addCard: "Legg til mål",
+  },
+  goalCardForm: {
+    title: "Rediger mål",
+    delete: "Fjern mål",
+    label: "Merkelapp (f.eks. Mål 1)",
   },
   pageTeaserForm: {
     title: "Rediger sideteaser",

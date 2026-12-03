@@ -43,6 +43,7 @@ import type { ExternalElement, IframeElement } from "./plugins/external/types";
 import type { FileElement } from "./plugins/file";
 import type { FootnoteElement } from "./plugins/footnote/types";
 import type { FramedContentElement } from "./plugins/framedContent/framedContentTypes";
+import type { GoalCardElement, GoalsSectionElement } from "./plugins/goalsSection/types";
 import type { GridCellElement, GridElement } from "./plugins/grid/types";
 import type { H5pElement } from "./plugins/h5p/types";
 import type { ImageElement } from "./plugins/image/types";
@@ -134,6 +135,8 @@ type CustomElement =
   | ContactBlockElement
   | CampaignBlockElement
   | PageTeaserElement
+  | GoalsSectionElement
+  | GoalCardElement
   | LinkBlockListElement
   | DisclaimerElement
   | NoopElement
