@@ -19,6 +19,8 @@ import no.ndla.common.model.api.search.{
 }
 import no.ndla.common.model.domain.Responsible
 import no.ndla.scalatestsuite.ElasticsearchIntegrationSuite
+import no.ndla.common.model.EmbedType
+import no.ndla.search.model.domain.EmbedValues
 import no.ndla.search.{Elastic4sClientFactory, NdlaE4sClient, SearchLanguage}
 import no.ndla.search.TestUtility.{getFields, getMappingFields}
 import no.ndla.searchapi.model.search.SearchableConcept
@@ -68,6 +70,7 @@ class DraftConceptIndexServiceTest extends ElasticsearchIntegrationSuite with Un
       favorited = 0,
       learningResourceType = LearningResourceType.Concept,
       typeName = List("concept"),
+      embedResourcesAndIds = List(EmbedValues(id = List("123"), resource = Some(EmbedType.Image), language = "nb")),
     )
     val searchableFields = searchableToTestWith.asJson
     val fields           = getFields(searchableFields, None, Seq("domainObject"))

@@ -15,8 +15,10 @@ import { styled } from "@ndla/styled-system/jsx";
 import type { ImageMetaInformationV3DTO } from "@ndla/types-backend/image-api";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import { EmbedConnectionDialog } from "../../../../components/HeaderWithLanguage/EmbedInformation/EmbedConnectionDialog";
 import { licenseQuery } from "../../../../modules/draft/draftQueries";
 import { routes } from "../../../../util/routeHelpers";
+import type { ImageUsages } from "../../useImageUsages";
 import { SearchContentWrapper } from "./SearchContentWrapper";
 import { SearchListItemImage } from "./SearchListItemImage";
 
@@ -26,11 +28,21 @@ const LicenseText = styled("span", {
   },
 });
 
+const ActionsWrapper = styled("div", {
+  base: {
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "flex-end",
+    gap: "xxsmall",
+  },
+});
+
 interface Props {
   image: ImageMetaInformationV3DTO;
+  usages?: ImageUsages;
 }
 
-const SearchImage = ({ image }: Props) => {
+const SearchImage = ({ image, usages }: Props) => {
   const { t, i18n } = useTranslation();
   const { data: licenses } = useQuery(licenseQuery());
   const license = licenses && licenses.find((l) => image.copyright.license.license === l.license);
@@ -61,9 +73,12 @@ const SearchImage = ({ image }: Props) => {
             locale={i18n.language}
           />
         </SearchContentWrapper>
-        {!!license && (
-          <LicenseText>{getLicenseByAbbreviation(license.license, i18n.language).abbreviation}</LicenseText>
-        )}
+        <ActionsWrapper>
+          {!!license && (
+            <LicenseText>{getLicenseByAbbreviation(license.license, i18n.language).abbreviation}</LicenseText>
+          )}
+          {!!usages && <EmbedConnectionDialog type="image" articles={usages.articles} concepts={usages.concepts} />}
+        </ActionsWrapper>
       </ListItemContent>
     </ListItemRoot>
   );
