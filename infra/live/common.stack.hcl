@@ -1,23 +1,20 @@
 unit "account" {
-  source                  = "../../catalog/units/account"
-  path                    = "account"
-  no_dot_terragrunt_stack = true
+  source = "../../catalog/units/account"
+  path   = "account"
 
   values = local.account
 }
 
 unit "auth0" {
-  source                  = "../../catalog/units/auth0"
-  path                    = "auth0"
-  no_dot_terragrunt_stack = true
+  source = "../../catalog/units/auth0"
+  path   = "auth0"
 
   values = local.auth0
 }
 
 unit "aws" {
-  source                  = "../../catalog/units/aws"
-  path                    = "aws"
-  no_dot_terragrunt_stack = true
+  source = "../../catalog/units/aws"
+  path   = "aws"
 
   values = local.aws
 
@@ -38,9 +35,8 @@ unit "aws" {
 }
 
 unit "kubernetes" {
-  source                  = "../../catalog/units/kubernetes"
-  path                    = "kubernetes"
-  no_dot_terragrunt_stack = true
+  source = "../../catalog/units/kubernetes"
+  path   = "kubernetes"
 
   values = local.kubernetes
 

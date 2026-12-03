@@ -30,13 +30,11 @@ include "common" {
 }
 
 unit "github-org-secrets" {
-  source                  = "../../catalog/units/github-org-secrets"
-  path                    = "github-org-secrets"
-  no_dot_terragrunt_stack = true
+  source = "../../catalog/units/github-org-secrets"
+  path   = "github-org-secrets"
 }
 
 unit "local-s3-buckets" {
-  source                  = "../../catalog/units/local-s3-buckets"
-  path                    = "local-s3-buckets"
-  no_dot_terragrunt_stack = true
+  source = "../../catalog/units/local-s3-buckets"
+  path   = "local-s3-buckets"
 }

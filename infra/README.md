@@ -23,7 +23,7 @@ The `aws` unit keeps the `environment` state key it had before it was renamed.
 - `live/<env>/env.hcl` holds the environment name, AWS account and region.
 - [live/common.stack.hcl](./live/common.stack.hcl) defines the units of an environment and the dependencies between them. Every environment includes it.
 - `live/<env>/terragrunt.stack.hcl` holds the `values` for each unit in that environment, as `locals`.
-- `terragrunt stack generate` (run automatically by `terragrunt run --all` and the `ndla` CLI) generates the units into `live/<env>/<unit>/`. The generated files are gitignored.
+- `terragrunt stack generate` (run automatically by `terragrunt run --all` and the `ndla` CLI) generates the units into `live/<env>/.terragrunt-stack/<unit>/`, which is gitignored.
 - Resources that only exist in some environments go in a unit of their own (see [Smaller units](#smaller-units)), or in a submodule enabled by `env_name`, like [catalog/modules/aws/prod_dns](./catalog/modules/aws/prod_dns).
 
 The `aws` module holds the VPC, EKS cluster, databases etc.
@@ -61,10 +61,10 @@ Terragrunt runs OpenTofu in `.terragrunt-cache`, so give `state push` absolute p
 
 ```sh
 tmp=$(mktemp -d)
-(cd infra/live/<env>/<old unit> && terragrunt run -- state pull > "$tmp/old.tfstate")
+(cd infra/live/<env>/.terragrunt-stack/<old unit> && terragrunt run -- state pull > "$tmp/old.tfstate")
 (cd "$tmp" && tofu state mv -state=old.tfstate -state-out=new.tfstate <address> <address>)  # Once per resource
-(cd infra/live/<env>/<new unit> && terragrunt run -- state push "$tmp/new.tfstate")
-(cd infra/live/<env>/<old unit> && terragrunt run -- state push "$tmp/old.tfstate")
+(cd infra/live/<env>/.terragrunt-stack/<new unit> && terragrunt run -- state push "$tmp/new.tfstate")
+(cd infra/live/<env>/.terragrunt-stack/<old unit> && terragrunt run -- state push "$tmp/old.tfstate")
 rm -rf "$tmp"
 ```
 

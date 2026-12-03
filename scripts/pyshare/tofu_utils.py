@@ -11,8 +11,8 @@ def tofu_base_dir(env: str) -> str:
 
 
 def tofu_env_dirs(env: str) -> list[str]:
-    base_path = tofu_base_dir(env)
-    return [os.path.join(base_path, "aws"), os.path.join(base_path, "kubernetes")]
+    stack_dir = os.path.join(tofu_base_dir(env), ".terragrunt-stack")
+    return [os.path.join(stack_dir, "aws"), os.path.join(stack_dir, "kubernetes")]
 
 
 stacks_generated: set[str] = set()
@@ -30,7 +30,7 @@ def generate_stack(env: str) -> None:
 
 
 def stack_units(env: str) -> list[str]:
-    """Return the paths of the units in the environment's stack, in dependency order."""
+    """Return the names of the units in the environment's stack, in dependency order."""
     env_dir = tofu_base_dir(env)
     generate_stack(env)
     with ndla_utils.cd(env_dir):
@@ -39,4 +39,8 @@ def stack_units(env: str) -> list[str]:
         )
     if result.returncode != 0:
         ndla_utils.fail_with_message(f"terragrunt find failed in {env_dir}")
-    return [c["path"] for c in json.loads(result.stdout) if c["type"] == "unit"]
+    return [
+        os.path.basename(c["path"])
+        for c in json.loads(result.stdout)
+        if c["type"] == "unit"
+    ]

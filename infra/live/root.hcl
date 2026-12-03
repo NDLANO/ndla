@@ -17,7 +17,7 @@ remote_state {
   }
   config = {
     bucket              = "terraform-state-files.ndla"
-    key                 = lookup(local.legacy_state_keys, local.unit, "${path_relative_to_include()}/tofu.tfstate")
+    key                 = lookup(local.legacy_state_keys, local.unit, "${local.env.env_name}/${local.unit}/tofu.tfstate")
     region              = "eu-central-1"
     encrypt             = true
     use_lockfile        = true
