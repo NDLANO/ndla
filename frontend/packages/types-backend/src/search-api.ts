@@ -275,6 +275,8 @@ export type components = {
             embedResource?: string[];
             /** @description Return only results with embed data-resource_id, data-videoid or data-url with the specified id. */
             embedId?: string;
+            /** @description Return only results with embed data-resource_id, data-videoid or data-url matching one of the specified ids. Combined with embedId if both are given. Each result will list the matching ids in matchedEmbedIds. */
+            embedIds?: string[];
             /** @description Whether or not to include the 'other' status field when filtering with 'status' param. */
             includeOtherStatuses?: boolean;
             /** @description Return only results having next revision after this date. */
@@ -733,6 +735,8 @@ export type components = {
             resultType: components["schemas"]["SearchType"];
             /** @description List of codes the resource is tagged with */
             grepCodes: string[];
+            /** @description The requested embed ids (embedIds/embedId) that the resource contains. Only set when searching by embed ids. */
+            matchedEmbedIds?: string[];
             typename: components["schemas"]["MultiSearchSummaryDTO1"];
         };
         /**
@@ -890,6 +894,8 @@ export type components = {
             embedResource?: string[];
             /** @description Return only results with embed data-resource_id, data-videoid or data-url with the specified id. */
             embedId?: string;
+            /** @description Return only results with embed data-resource_id, data-videoid or data-url matching one of the specified ids. Combined with embedId if both are given. Each result will list the matching ids in matchedEmbedIds. */
+            embedIds?: string[];
             /** @description Filter out inactive taxonomy contexts. */
             filterInactive?: boolean;
             /** @description Which types the search request should return */

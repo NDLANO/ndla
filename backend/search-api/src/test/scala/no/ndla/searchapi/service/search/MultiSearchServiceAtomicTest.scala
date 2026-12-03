@@ -99,14 +99,14 @@ class MultiSearchServiceAtomicTest extends ElasticsearchIntegrationSuite with Un
     })
 
     val Success(search1) = multiSearchService.matchingQuery(
-      TestData.searchSettings.copy(embedId = Some("3"), embedResource = List("content-link"))
+      TestData.searchSettings.copy(embedIds = List("3"), embedResource = List("content-link"))
     ): @unchecked
 
     search1.totalCount should be(1)
     search1.summaryResults.map(_.id) should be(List(2))
 
     val Success(search2) = multiSearchService.matchingQuery(
-      TestData.searchSettings.copy(embedId = Some("3"), embedResource = List("content-link", "related-content"))
+      TestData.searchSettings.copy(embedIds = List("3"), embedResource = List("content-link", "related-content"))
     ): @unchecked
 
     search2.totalCount should be(2)

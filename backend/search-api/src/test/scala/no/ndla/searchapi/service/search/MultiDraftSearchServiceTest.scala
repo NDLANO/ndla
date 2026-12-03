@@ -938,14 +938,14 @@ class MultiDraftSearchServiceTest extends ElasticsearchIntegrationSuite with Uni
 
   test("That searches for embedResource does not partial match") {
     val Success(results) = multiDraftSearchService.matchingQuery(
-      multiDraftSearchSettings.copy(embedResource = List("conc"), embedId = Some("55"))
+      multiDraftSearchSettings.copy(embedResource = List("conc"), embedIds = List("55"))
     ): @unchecked
     results.totalCount should be(0)
   }
 
   test("That searches for data-resource_id matches") {
     val Success(results) =
-      multiDraftSearchService.matchingQuery(multiDraftSearchSettings.copy(embedId = Some("222"))): @unchecked
+      multiDraftSearchService.matchingQuery(multiDraftSearchSettings.copy(embedIds = List("222"))): @unchecked
     val hits = results.summaryResults
     results.totalCount should be(1)
     hits.head.id should be(12)
@@ -956,7 +956,7 @@ class MultiDraftSearchServiceTest extends ElasticsearchIntegrationSuite with Uni
       multiDraftSearchSettings.copy(
         query = Some(NonEmptyString.fromString("Ekstra").get),
         embedResource = List("image"),
-        embedId = Some("55"),
+        embedIds = List("55"),
       )
     ): @unchecked
     val hits = results.summaryResults
@@ -969,7 +969,7 @@ class MultiDraftSearchServiceTest extends ElasticsearchIntegrationSuite with Uni
       multiDraftSearchSettings.copy(
         query = Some(NonEmptyString.fromString("aaaaaaaaaaaaaaaaaaaaaaaaaaaa").get),
         embedResource = List("concept"),
-        embedId = Some("77"),
+        embedIds = List("77"),
       )
     ): @unchecked
     results.totalCount should be(0)
@@ -986,7 +986,7 @@ class MultiDraftSearchServiceTest extends ElasticsearchIntegrationSuite with Uni
 
   test("That search on embed data-url matches") {
     val Success(results) = multiDraftSearchService.matchingQuery(
-      multiDraftSearchSettings.copy(embedId = Some("http://test.test"))
+      multiDraftSearchSettings.copy(embedIds = List("http://test.test"))
     ): @unchecked
     val hits = results.summaryResults
     results.totalCount should be(1)
@@ -996,21 +996,21 @@ class MultiDraftSearchServiceTest extends ElasticsearchIntegrationSuite with Uni
   test("That search on embed content-link with type matches") {
     {
       val Success(results) =
-        multiDraftSearchService.matchingQuery(multiDraftSearchSettings.copy(embedId = Some("666"))): @unchecked
+        multiDraftSearchService.matchingQuery(multiDraftSearchSettings.copy(embedIds = List("666"))): @unchecked
       val hits = results.summaryResults
       results.totalCount should be(2)
       hits.map(_.id) should be(Seq(12, 13))
     }
     {
       val Success(results) =
-        multiDraftSearchService.matchingQuery(multiDraftSearchSettings.copy(embedId = Some("article:666"))): @unchecked
+        multiDraftSearchService.matchingQuery(multiDraftSearchSettings.copy(embedIds = List("article:666"))): @unchecked
       val hits = results.summaryResults
       results.totalCount should be(1)
       hits.head.id should be(13)
     }
     {
       val Success(results) = multiDraftSearchService.matchingQuery(
-        multiDraftSearchSettings.copy(embedId = Some("learningpath:666"))
+        multiDraftSearchSettings.copy(embedIds = List("learningpath:666"))
       ): @unchecked
       val hits = results.summaryResults
       results.totalCount should be(1)
@@ -1065,7 +1065,7 @@ class MultiDraftSearchServiceTest extends ElasticsearchIntegrationSuite with Uni
 
   test("That search on embed data-content-id matches") {
     val Success(results) =
-      multiDraftSearchService.matchingQuery(multiDraftSearchSettings.copy(embedId = Some("111"))): @unchecked
+      multiDraftSearchService.matchingQuery(multiDraftSearchSettings.copy(embedIds = List("111"))): @unchecked
     val hits = results.summaryResults
     results.totalCount should be(1)
     hits.head.id should be(12)
@@ -1073,7 +1073,7 @@ class MultiDraftSearchServiceTest extends ElasticsearchIntegrationSuite with Uni
 
   test("That search on embed id with language filter does only return correct language") {
     val Success(results) = multiDraftSearchService.matchingQuery(
-      multiDraftSearchSettings.copy(language = "en", embedId = Some("222"))
+      multiDraftSearchSettings.copy(language = "en", embedIds = List("222"))
     ): @unchecked
     val hits = results.summaryResults
     results.totalCount should be(1)
@@ -1082,7 +1082,7 @@ class MultiDraftSearchServiceTest extends ElasticsearchIntegrationSuite with Uni
 
   test("That search on embed id with language filter=all matches") {
     val Success(results) = multiDraftSearchService.matchingQuery(
-      multiDraftSearchSettings.copy(language = "*", embedId = Some("222"))
+      multiDraftSearchSettings.copy(language = "*", embedIds = List("222"))
     ): @unchecked
     val hits = results.summaryResults
     results.totalCount should be(2)
@@ -1091,7 +1091,7 @@ class MultiDraftSearchServiceTest extends ElasticsearchIntegrationSuite with Uni
 
   test("That search on visual element id matches") {
     val Success(results) =
-      multiDraftSearchService.matchingQuery(multiDraftSearchSettings.copy(embedId = Some("333"))): @unchecked
+      multiDraftSearchService.matchingQuery(multiDraftSearchSettings.copy(embedIds = List("333"))): @unchecked
     val hits = results.summaryResults
     results.totalCount should be(1)
     hits.map(_.id) should be(Seq(12))
@@ -1099,11 +1099,27 @@ class MultiDraftSearchServiceTest extends ElasticsearchIntegrationSuite with Uni
 
   test("That search on meta image url matches ") {
     val Success(results) = multiDraftSearchService.matchingQuery(
-      multiDraftSearchSettings.copy(language = "*", embedId = Some("123"))
+      multiDraftSearchSettings.copy(language = "*", embedIds = List("123"))
     ): @unchecked
     val hits = results.summaryResults
     results.totalCount should be(1)
     hits.map(_.id) should be(Seq(10))
+  }
+
+  test("That search on multiple embed ids matches any of them and lists matched ids per hit") {
+    val Success(results) = multiDraftSearchService.matchingQuery(
+      multiDraftSearchSettings.copy(language = "*", embedIds = List("111", "333", "123", "does-not-exist"))
+    ): @unchecked
+    val hits = results.summaryResults.sortBy(_.id)
+    results.totalCount should be(2)
+    hits.map(_.id) should be(Seq(10, 12))
+    hits.map(_.matchedEmbedIds.map(_.toSet)) should be(Seq(Some(Set("123")), Some(Set("111", "333"))))
+  }
+
+  test("That matchedEmbedIds is not set when not searching by embed id") {
+    val Success(results) =
+      multiDraftSearchService.matchingQuery(multiDraftSearchSettings.copy(embedResource = List("concept"))): @unchecked
+    results.summaryResults.flatMap(_.matchedEmbedIds) should be(Seq.empty)
   }
 
   test("That exact word search works for special characters") {
@@ -1194,7 +1210,7 @@ class MultiDraftSearchServiceTest extends ElasticsearchIntegrationSuite with Uni
 
   test("That searches on embedId and embedResource only returns results with an embed matching both params.") {
     val Success(results) = multiDraftSearchService.matchingQuery(
-      multiDraftSearchSettings.copy(language = AllLanguages, embedResource = List("concept"), embedId = Some("222"))
+      multiDraftSearchSettings.copy(language = AllLanguages, embedResource = List("concept"), embedIds = List("222"))
     ): @unchecked
     val hits = results.summaryResults
     results.totalCount should be(1)
@@ -1203,9 +1219,10 @@ class MultiDraftSearchServiceTest extends ElasticsearchIntegrationSuite with Uni
 
   test("That search on embed id supports embed with multiple id attributes") {
     val Success(search1) =
-      multiDraftSearchService.matchingQuery(multiDraftSearchSettings.copy(embedId = Some("test-image.id"))): @unchecked
-    val Success(search2) =
-      multiDraftSearchService.matchingQuery(multiDraftSearchSettings.copy(embedId = Some("test-image.url"))): @unchecked
+      multiDraftSearchService.matchingQuery(multiDraftSearchSettings.copy(embedIds = List("test-image.id"))): @unchecked
+    val Success(search2) = multiDraftSearchService.matchingQuery(
+      multiDraftSearchSettings.copy(embedIds = List("test-image.url"))
+    ): @unchecked
 
     search1.totalCount should be(1)
     search1.summaryResults.head.id should be(12)

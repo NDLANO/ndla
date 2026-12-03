@@ -84,6 +84,11 @@ class DraftConceptIndexService(using
       ObjectField("responsible", properties = Seq(keywordField("responsibleId"), dateField("lastUpdated"))),
       textField("gloss"),
       longField("favorited"),
+      nestedField("embedResourcesAndIds").fields(
+        keywordField("resource"),
+        keywordField("id"),
+        keywordField("language"),
+      ),
       ObjectField("domainObject", enabled = Some(false)),
     )
     val dynamics = languageValuesMapping("title", keepRaw = true) ++

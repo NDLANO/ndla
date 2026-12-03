@@ -72,6 +72,10 @@ case class SearchParamsDTO(
     embedResource: Option[List[String]],
     @description("Return only results with embed data-resource_id, data-videoid or data-url with the specified id.")
     embedId: Option[String],
+    @description(
+      "Return only results with embed data-resource_id, data-videoid or data-url matching one of the specified ids. Combined with embedId if both are given. Each result will list the matching ids in matchedEmbedIds."
+    )
+    embedIds: Option[List[String]],
     @description("Filter out inactive taxonomy contexts.")
     filterInactive: Option[Boolean],
     @description("Which types the search request should return")

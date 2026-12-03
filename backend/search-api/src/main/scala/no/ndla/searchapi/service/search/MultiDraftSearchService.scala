@@ -24,6 +24,7 @@ import no.ndla.common.model.domain.learningpath.LearningPathStatus
 import no.ndla.language.Language.AllLanguages
 import no.ndla.language.model.Iso639
 import no.ndla.network.tapir.auth.TokenUser
+import no.ndla.search.EmbedFilter
 import no.ndla.search.AggregationBuilder.{buildTermsAggregation, getAggregationsFromResult}
 import no.ndla.search.{BaseIndexService, NdlaE4sClient, SearchLanguage}
 import no.ndla.searchapi.Props
@@ -190,8 +191,8 @@ class MultiDraftSearchService(using
         Some(nestedQuery("contexts", contextIdQuery).ignoreUnmapped(true)),
         Some(termQuery("contextids", queryString.underlying)),
         Some(idsQuery(queryString.underlying)),
-        buildNestedEmbedField(List(queryString.underlying), None, settings.language, settings.fallback),
-        buildNestedEmbedField(List.empty, Some(queryString.underlying), settings.language, settings.fallback),
+        buildNestedEmbedField(List(queryString.underlying), List.empty, settings.language, settings.fallback),
+        buildNestedEmbedField(List.empty, List(queryString.underlying), settings.language, settings.fallback),
       ).flatten
 
       val draftFieldQueries = draftSearchFields
@@ -262,7 +263,12 @@ class MultiDraftSearchService(using
     e4sClient.execute(searchWithScroll) match {
       case Success(response) =>
         // For draft search we don't want to filter contexts from the result
-        getHits(response.result, settings.language, false).map(hits => {
+        getHits(
+          response.result,
+          settings.language,
+          false,
+          EmbedFilter.fromSettings(settings.embedIds, settings.embedResource, settings.language, settings.fallback),
+        ).map(hits => {
           SearchResult(
             totalCount = response.result.totalHits,
             page = Some(settings.page),
@@ -319,7 +325,7 @@ class MultiDraftSearchService(using
     val hasPublishedVersionFilter = settings.hasPublishedVersion.map(hasPublishedVersionQuery)
 
     val embedResourceAndIdFilter =
-      buildNestedEmbedField(settings.embedResource, settings.embedId, settings.language, settings.fallback)
+      buildNestedEmbedField(settings.embedResource, settings.embedIds, settings.language, settings.fallback)
 
     val statusFilter       = draftStatusFilter(settings.statusFilter, settings.includeOtherStatuses)
     val usersFilter        = boolUsersFilter(settings.userFilter)
