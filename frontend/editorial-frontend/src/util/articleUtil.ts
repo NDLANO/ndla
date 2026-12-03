@@ -30,6 +30,7 @@ export const convertUpdateToNewDraft = (article: UpdatedArticleDTO): NewArticleD
     conceptIds: article.conceptIds ?? [],
     relatedContent: article.relatedContent ?? [],
     responsibleId: article.responsibleId ?? undefined,
+    pageTemplate: article.pageTemplate ?? undefined,
     comments: article.comments ?? [],
   };
 };
