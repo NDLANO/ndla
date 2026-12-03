@@ -7,50 +7,42 @@
  */
 
 import { gql } from "@apollo/client";
-import { AccordionRoot, Heading, Hero, HeroBackground, HeroContent, PageContent, Text } from "@ndla/primitives";
+import { extractEmbedMeta } from "@ndla/article-converter";
+import { AccordionRoot, Image, PageContent } from "@ndla/primitives";
 import { styled } from "@ndla/styled-system/jsx";
+import type { ImageMetaData } from "@ndla/types-embed";
 import {
   ArticleContent,
   ArticleFooter,
-  ArticleHeader,
   ArticleWrapper,
-  HomeBreadcrumb,
   ArticleBylineAccordionItem,
+  ImageEmbed,
+  getCrop,
+  getFocalPoint,
   licenseAttributes,
+  type SimpleBreadcrumbItem,
 } from "@ndla/ui";
 import type { TFunction } from "i18next";
-import { useEffect, useMemo } from "react";
+import { type ReactNode, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { LdJson } from "../../components/LdJson";
 import { LicenseBox } from "../../components/license/LicenseBox";
 import { PageTitle } from "../../components/PageTitle";
 import { SocialMediaMetadata } from "../../components/SocialMediaMetadata";
 import config from "../../config";
-import { SKIP_TO_CONTENT_ID, ABOUT_PATH } from "../../constants";
+import { ABOUT_PATH } from "../../constants";
 import type { GQLAboutPageLeaf_ArticleFragment } from "../../graphqlTypes";
 import type { Breadcrumb } from "../../interfaces";
 import { getArticleScripts } from "../../util/getArticleScripts";
 import { structuredArticleDataFragment } from "../../util/getStructuredDataFromArticle";
+import { unreachable } from "../../util/guards";
 import { baseArticleFragment, transformArticle } from "../../util/transformArticle";
+import { AboutPageHeader } from "./AboutPageHeader";
 
 interface Props {
   article: GQLAboutPageLeaf_ArticleFragment;
   crumbs: Breadcrumb[];
 }
-
-const StyledHeroContent = styled(HeroContent, {
-  base: {
-    "& a:focus-within": {
-      outlineColor: "current",
-    },
-  },
-});
-
-const StyledPageContent = styled(PageContent, {
-  base: {
-    overflowX: "clip",
-  },
-});
 
 const StyledArticleContent = styled(ArticleContent, {
   base: {
@@ -58,7 +50,131 @@ const StyledArticleContent = styled(ArticleContent, {
   },
 });
 
+const ArticleBody = styled(PageContent, {
+  base: {
+    overflowX: "clip",
+    paddingBlockStart: "xxlarge",
+  },
+});
+
+// Normal block flow rather than a grid, so floated images and collapsing margins keep working in ordinary content.
+// Full-width sections break out of the text column with container query units.
+const LandingArticleContent = styled(ArticleContent, {
+  base: {
+    "--gutter": "spacing.small",
+    "--wide-width": "min(token(sizes.surface.pageMax), calc(100cqi - var(--gutter) * 2))",
+    containerType: "inline-size",
+    tablet: {
+      "--gutter": "spacing.medium",
+    },
+    "& > section": {
+      width: "[min(token(sizes.surface.contentMax), calc(100% - var(--gutter) * 2))]",
+      marginInline: "auto",
+    },
+    "& > section > [data-section]": {
+      clear: "both",
+      marginInline: "[calc(50% - 50cqi)]",
+      textStyle: "body.medium",
+    },
+    "& > section > [data-section]:first-child": {
+      marginBlockStart: "0",
+    },
+    "& > section > [data-section]:last-child": {
+      marginBlockEnd: "0",
+    },
+    '& > section > [data-embed-type="brightcove"]': {
+      clear: "both",
+      width: "var(--wide-width)",
+      marginInline: "[calc((100% - var(--wide-width)) / 2)]",
+    },
+  },
+});
+
 const getDocumentTitle = (t: TFunction, title: string) => t("htmlTitles.aboutPage", { name: title });
+
+const isImageMeta = (meta: ReturnType<typeof extractEmbedMeta>): meta is ImageMetaData => meta?.resource === "image";
+
+const HeroImage = ({ embed }: { embed: ImageMetaData }) => {
+  if (embed.status !== "success") return null;
+  return (
+    <Image
+      src={embed.data.image.imageUrl}
+      alt={embed.embedData.alt ?? ""}
+      variants={embed.data.image.variants}
+      crop={getCrop(embed.embedData)}
+      focalPoint={getFocalPoint(embed.embedData)}
+      sizes="100vw"
+      fetchPriority="high"
+    />
+  );
+};
+
+interface TemplateProps {
+  title: ReactNode;
+  introduction: ReactNode;
+  content: ReactNode;
+  licenseProps: ReturnType<typeof licenseAttributes>;
+  licenseAccordion: ReactNode;
+  breadcrumbs: SimpleBreadcrumbItem[];
+  visualElement?: ImageMetaData;
+}
+
+const LandingTemplate = ({ title, introduction, content, licenseProps, breadcrumbs, visualElement }: TemplateProps) => (
+  <>
+    <AboutPageHeader
+      title={title}
+      introduction={introduction}
+      breadcrumbs={breadcrumbs}
+      hero={!!visualElement && <HeroImage embed={visualElement} />}
+    />
+    <ArticleWrapper {...licenseProps}>
+      <LandingArticleContent>{content}</LandingArticleContent>
+    </ArticleWrapper>
+  </>
+);
+
+const ArticleTemplate = ({
+  title,
+  introduction,
+  content,
+  licenseProps,
+  licenseAccordion,
+  breadcrumbs,
+  visualElement,
+}: TemplateProps) => (
+  <>
+    <AboutPageHeader variant="article" title={title} introduction={introduction} breadcrumbs={breadcrumbs} />
+    <ArticleBody variant="article" gutters="tabletUp">
+      <PageContent variant="content" asChild>
+        <ArticleWrapper {...licenseProps}>
+          {!!visualElement && (
+            <ImageEmbed
+              embed={{ ...visualElement, embedData: { ...visualElement.embedData, hideByline: "true", caption: "" } }}
+            />
+          )}
+          <StyledArticleContent>{content}</StyledArticleContent>
+          <ArticleFooter>{licenseAccordion}</ArticleFooter>
+        </ArticleWrapper>
+      </PageContent>
+    </ArticleBody>
+  </>
+);
+
+interface AboutPageBodyProps extends TemplateProps {
+  pageTemplate: GQLAboutPageLeaf_ArticleFragment["pageTemplate"];
+}
+
+const AboutPageBody = ({ pageTemplate, breadcrumbs, ...props }: AboutPageBodyProps) => {
+  switch (pageTemplate) {
+    case "landing":
+      return <LandingTemplate {...props} breadcrumbs={breadcrumbs.length > 2 ? breadcrumbs : []} />;
+    case "article":
+    case null:
+      return <ArticleTemplate {...props} breadcrumbs={breadcrumbs} />;
+    default:
+      return unreachable(pageTemplate);
+  }
+};
 
 export const AboutPageLeaf = ({ article: _article, crumbs }: Props) => {
   const { t, i18n } = useTranslation();
@@ -82,6 +198,13 @@ export const AboutPageLeaf = ({ article: _article, crumbs }: Props) => {
     ];
   }, [_article, i18n.language])!;
 
+  const visualElementContent = _article.visualElementEmbed?.content;
+  const visualElement = useMemo(() => {
+    if (!visualElementContent) return undefined;
+    const embedMeta = extractEmbedMeta(visualElementContent);
+    return isImageMeta(embedMeta) ? embedMeta : undefined;
+  }, [visualElementContent]);
+
   useEffect(() => {
     if (window.MathJax && typeof window.MathJax.typeset === "function") {
       try {
@@ -92,7 +215,13 @@ export const AboutPageLeaf = ({ article: _article, crumbs }: Props) => {
     }
   });
 
-  const licenseProps = licenseAttributes(article.copyright?.license?.license, i18n.language, undefined);
+  const licenseAccordion = (
+    <AccordionRoot multiple>
+      <ArticleBylineAccordionItem accordionTitle={t("article.useContent")} value="rulesForUse">
+        <LicenseBox article={article} copyText={article?.transformedContent?.metaData?.copyText} oembed={null} />
+      </ArticleBylineAccordionItem>
+    </AccordionRoot>
+  );
 
   return (
     <main>
@@ -110,40 +239,16 @@ export const AboutPageLeaf = ({ article: _article, crumbs }: Props) => {
         trackableContent={article}
         useLocationForCanonicalPath={true}
       />
-      <Hero variant="primary">
-        <HeroBackground />
-        <PageContent variant="article">
-          <StyledHeroContent>
-            <HomeBreadcrumb items={crumbs.map((bc) => ({ ...bc, to: bc.url }))} />
-          </StyledHeroContent>
-        </PageContent>
-        <StyledPageContent variant="article" gutters="tabletUp">
-          <PageContent variant="content" asChild>
-            <ArticleWrapper {...licenseProps}>
-              <ArticleHeader>
-                <Heading id={SKIP_TO_CONTENT_ID} tabIndex={-1}>
-                  {article.transformedContent.title}
-                </Heading>
-                {!!article.transformedContent.introduction && (
-                  <Text textStyle="body.xlarge">{article.transformedContent.introduction}</Text>
-                )}
-              </ArticleHeader>
-              <StyledArticleContent>{article.transformedContent.content}</StyledArticleContent>
-              <ArticleFooter>
-                <AccordionRoot multiple>
-                  <ArticleBylineAccordionItem accordionTitle={t("article.useContent")} value="rulesForUse">
-                    <LicenseBox
-                      article={article}
-                      copyText={article?.transformedContent?.metaData?.copyText}
-                      oembed={null}
-                    />
-                  </ArticleBylineAccordionItem>
-                </AccordionRoot>
-              </ArticleFooter>
-            </ArticleWrapper>
-          </PageContent>
-        </StyledPageContent>
-      </Hero>
+      <AboutPageBody
+        pageTemplate={_article.pageTemplate}
+        title={article.transformedContent.title}
+        introduction={article.transformedContent.introduction}
+        content={article.transformedContent.content}
+        licenseProps={licenseAttributes(article.copyright?.license?.license, i18n.language, undefined)}
+        licenseAccordion={licenseAccordion}
+        breadcrumbs={crumbs.map((crumb) => ({ ...crumb, to: crumb.url }))}
+        visualElement={visualElement}
+      />
     </main>
   );
 };
@@ -160,6 +265,10 @@ AboutPageLeaf.fragments = {
       slug
       language
       published
+      pageTemplate
+      visualElementEmbed {
+        content
+      }
       requiredLibraries {
         url
         mediaType

@@ -97,6 +97,8 @@ export type GQLMyNdlaResourceMetaSearchInput = {
   resourceType: string;
 };
 
+export type GQLPageTemplate = "article" | "landing";
+
 export type GQLQuestionAnswerInput = {
   questionId: string;
   selectedAlternativeIds: Array<string>;
@@ -3061,12 +3063,14 @@ export type GQLAboutPageLeaf_ArticleFragment = {
   slug: string | null;
   language: string;
   published: string;
+  pageTemplate: GQLPageTemplate | null;
   htmlTitle: string;
   revised: string;
   revisionDate: string | null;
   title: string;
   metaDescription: string;
   supportedLanguages: Array<string>;
+  visualElementEmbed: { __typename: "ResourceEmbed"; content: string } | null;
   requiredLibraries: Array<{ __typename: "ArticleRequiredLibrary"; url: string; mediaType: string }>;
   transformedContent: {
     __typename: "TransformedArticleContent";
@@ -3450,6 +3454,7 @@ export type GQLAboutPageQuery = {
     slug: string | null;
     language: string;
     published: string;
+    pageTemplate: GQLPageTemplate | null;
     title: string;
     oembed: string | null;
     htmlTitle: string;
@@ -3457,6 +3462,7 @@ export type GQLAboutPageQuery = {
     revisionDate: string | null;
     metaDescription: string;
     supportedLanguages: Array<string>;
+    visualElementEmbed: { __typename: "ResourceEmbed"; content: string } | null;
     requiredLibraries: Array<{ __typename: "ArticleRequiredLibrary"; url: string; mediaType: string }>;
     transformedContent: {
       __typename: "TransformedArticleContent";
@@ -3609,7 +3615,6 @@ export type GQLAboutPageQuery = {
       image: { __typename: "ImageV3"; imageUrl: string };
       alttext: { __typename: "ImageAltText"; alttext: string };
     } | null;
-    visualElementEmbed: { __typename: "ResourceEmbed"; content: string } | null;
     copyright: {
       __typename: "Copyright";
       processed: boolean | null;

@@ -59,7 +59,7 @@ const AboutPageContent = () => {
   const crumb = findBreadcrumb(data.frontpage.menu, slug);
   const currentItem = crumb.at(-1);
 
-  if (currentItem?.menu?.length) {
+  if (!data.article.pageTemplate && currentItem?.menu?.length) {
     return <AboutPageNode article={data.article} menuItems={currentItem.menu} crumbs={getBreadcrumb(crumb, t)} />;
   }
 
