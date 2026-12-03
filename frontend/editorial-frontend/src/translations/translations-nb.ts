@@ -743,6 +743,12 @@ const translations = {
     isFrontpageArticle: {
       toggleArticle: "Bred editor",
     },
+    pageTemplate: {
+      label: "Sidemal",
+      none: "Standard",
+      landing: "Forside",
+      article: "Artikkelside",
+    },
   },
   gridForm: {
     title: "Grid",

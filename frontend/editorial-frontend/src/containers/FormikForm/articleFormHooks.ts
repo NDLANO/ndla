@@ -15,6 +15,7 @@ import type {
   AuthorDTO,
   CommentDTO,
   ArticleRevisionHistoryDTO,
+  PageTemplate,
   Priority,
 } from "@ndla/types-backend/draft-api";
 import type { Node, TaxonomyContext } from "@ndla/types-backend/taxonomy-api";
@@ -85,6 +86,7 @@ export interface TopicArticleFormType extends ArticleFormType {
 
 export interface FrontpageArticleFormType extends ArticleFormType {
   visualElement: Descendant[];
+  pageTemplate?: PageTemplate;
 }
 
 type HooksInputObject<T extends ArticleFormType> = {
