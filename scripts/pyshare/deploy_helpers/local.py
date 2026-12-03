@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import os
 import subprocess
+import tempfile
 from base64 import b64decode
 from typing import Callable, Dict, Any, cast
 
@@ -40,18 +41,40 @@ def preload_k3d_image(
         f"Preloading image '{image_name}' into k3d cluster '{k3d_cluster_name}'"
     )
 
-    subprocess.call(
+    import_image_into_k3d(image_name, k3d_cluster_name)
+
+
+def import_image_into_k3d(image_name: str, cluster_name: str) -> None:
+    """Import a local Docker image into a k3d cluster.
+
+    With Docker's containerd image store, images built by buildx are saved as an
+    OCI index with attestation manifests, which `k3d image import <name>` fails
+    to stream into the cluster. Exporting a single-platform tarball first avoids
+    that.
+    """
+    platform = subprocess.run(
         [
-            "k3d",
+            "docker",
             "image",
-            "import",
+            "inspect",
             image_name,
-            "--cluster",
-            k3d_cluster_name,
-            "--mode",
-            "direct",
-        ]
-    )
+            "--format",
+            "{{.Os}}/{{.Architecture}}",
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.strip()
+    with tempfile.TemporaryDirectory() as tmpdir:
+        tarball = os.path.join(tmpdir, "image.tar")
+        subprocess.run(
+            ["docker", "save", "--platform", platform, image_name, "-o", tarball],
+            check=True,
+        )
+        subprocess.run(
+            ["k3d", "image", "import", tarball, "--cluster", cluster_name],
+            check=True,
+        )
 
 
 def build_snapshot_component(component_info: ComponentInfo) -> dict[str, str]:

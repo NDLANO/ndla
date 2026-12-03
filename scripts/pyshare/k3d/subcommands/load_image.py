@@ -1,9 +1,7 @@
 import argparse
-import os
-import subprocess
-import tempfile
 
 from ...command import Command
+from ...deploy_helpers.local import import_image_into_k3d
 
 
 class LoadImage(Command):
@@ -22,52 +20,9 @@ class LoadImage(Command):
     def help() -> str:
         return "Helper to load images into k3d cluster"
 
-    def get_image_platform(self, image_name: str) -> str:
-        result = subprocess.run(
-            [
-                "docker",
-                "image",
-                "inspect",
-                image_name,
-                "--format",
-                "{{.Os}}/{{.Architecture}}",
-            ],
-            check=True,
-            capture_output=True,
-            text=True,
-        )
-        return result.stdout.strip()
-
     def load_image_into_k3d_cluster(self, image_name: str) -> None:
         print(f"Loading image '{image_name}' into k3d cluster '{self.cluster_name}'...")
-        # `k3d image import <name>` fails on images with attestation manifests,
-        # so we export a single-platform tarball and import that instead.
-        platform = self.get_image_platform(image_name)
-        with tempfile.TemporaryDirectory() as tmpdir:
-            tarball = os.path.join(tmpdir, "image.tar")
-            subprocess.run(
-                [
-                    "docker",
-                    "save",
-                    "--platform",
-                    platform,
-                    image_name,
-                    "-o",
-                    tarball,
-                ],
-                check=True,
-            )
-            subprocess.run(
-                [
-                    "k3d",
-                    "image",
-                    "import",
-                    tarball,
-                    "--cluster",
-                    self.cluster_name,
-                ],
-                check=True,
-            )
+        import_image_into_k3d(image_name, self.cluster_name)
         print(
             f"Successfully loaded image '{image_name}' into k3d cluster '{self.cluster_name}'."
         )
