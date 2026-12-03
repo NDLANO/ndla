@@ -22,6 +22,7 @@ import { COPYRIGHT_ELEMENT_TYPE } from "../copyright/types";
 import { GOAL_CARD_ELEMENT_TYPE, GOALS_SECTION_ELEMENT_TYPE } from "../goalsSection/types";
 import { IMAGE_ELEMENT_TYPE } from "../image/types";
 import { KEY_FIGURE_ELEMENT_TYPE } from "../keyFigure/types";
+import { NEWSLETTER_LINK_ELEMENT_TYPE, NEWSLETTER_LINKS_ELEMENT_TYPE } from "../newsletterLinks/types";
 import { PAGE_TEASER_ELEMENT_TYPE } from "../pageTeaser/types";
 import { PITCH_ELEMENT_TYPE } from "../pitch/types";
 import { TABLE_CAPTION_ELEMENT_TYPE } from "../table/types";
@@ -70,6 +71,7 @@ export const dndPlugin = createPlugin<any, DndPluginOptions>({
       [GOALS_SECTION_ELEMENT_TYPE]: [GOAL_CARD_ELEMENT_TYPE],
       [GOAL_CARD_ELEMENT_TYPE]: [PARAGRAPH_ELEMENT_TYPE, LIST_ELEMENT_TYPE],
       [CONTACT_SECTION_ELEMENT_TYPE]: [CONTACT_CARD_ELEMENT_TYPE],
+      [NEWSLETTER_LINKS_ELEMENT_TYPE]: [NEWSLETTER_LINK_ELEMENT_TYPE],
     },
   },
   transform: (editor) => {

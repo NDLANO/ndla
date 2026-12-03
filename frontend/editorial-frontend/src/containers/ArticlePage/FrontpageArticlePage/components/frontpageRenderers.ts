@@ -40,6 +40,7 @@ import { linkBlockListRenderer } from "../../../../components/SlateEditor/plugin
 import { listRenderer } from "../../../../components/SlateEditor/plugins/list/render";
 import { markRenderer } from "../../../../components/SlateEditor/plugins/mark/render";
 import { mathRenderer } from "../../../../components/SlateEditor/plugins/mathml/mathRenderer";
+import { newsletterLinksRenderer } from "../../../../components/SlateEditor/plugins/newsletterLinks/render";
 import { pageTeaserRenderer } from "../../../../components/SlateEditor/plugins/pageTeaser/render";
 import { paragraphRenderer } from "../../../../components/SlateEditor/plugins/paragraph/render";
 import { pitchRenderer } from "../../../../components/SlateEditor/plugins/pitch/render";
@@ -98,6 +99,7 @@ export const frontpageRenderers: SlatePlugin[] = [
   quoteSectionRenderer,
   callToActionSectionRenderer,
   contactSectionRenderer,
+  newsletterLinksRenderer,
   linkBlockListRenderer,
   disclaimerRenderer,
   copyrightRenderer,
