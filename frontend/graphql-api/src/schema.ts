@@ -226,6 +226,11 @@ export const typeDefs = gql`
     VERIFIED_BY_NDLA
   }
 
+  enum PageTemplate {
+    landing
+    article
+  }
+
   interface BaseLearningpathStep {
     id: Int!
     title: String!
@@ -772,6 +777,7 @@ export const typeDefs = gql`
     title: String!
     htmlTitle: String!
     slug: String
+    pageTemplate: PageTemplate
     introduction: String
     htmlIntroduction: String
     content: String!
