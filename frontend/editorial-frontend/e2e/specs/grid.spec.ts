@@ -24,13 +24,11 @@ test("can select multiple different sizes", async ({ page }) => {
   await page.getByTestId("grid-form-save-button").click();
   await expect(page.getByTestId("slate-grid-cell")).toHaveCount(4);
   await page.getByTestId("edit-grid-button").click();
-  await page.getByRole("radiogroup").getByText("2x2").click();
-  await page.getByTestId("grid-form-save-button").click();
-  await expect(page.getByTestId("slate-grid-cell")).toHaveCount(4);
-  await page.getByTestId("edit-grid-button").click();
   await page.getByRole("radiogroup").getByText("2", { exact: true }).click();
   await page.getByTestId("grid-form-save-button").click();
-  await expect(page.getByTestId("slate-grid-cell")).toHaveCount(2);
+  await expect(page.getByTestId("slate-grid-cell")).toHaveCount(4);
+  await page.getByTestId("remove-grid-cell-button").last().click();
+  await expect(page.getByTestId("slate-grid-cell")).toHaveCount(3);
 });
 
 test("can set border", async ({ page }) => {

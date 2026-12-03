@@ -22,6 +22,7 @@ import { EmbedWrapper, GridItem } from "@ndla/ui";
 import { useTranslation } from "react-i18next";
 import type { Editor } from "slate";
 import type { RenderElementProps } from "slate-react";
+import DeleteButton from "../../../DeleteButton";
 import { DialogCloseButton } from "../../../DialogCloseButton";
 import { useEditableElement } from "../../utils/useEditableElement";
 import { GridCellForm } from "./GridCellForm";
@@ -34,6 +35,8 @@ interface Props extends RenderElementProps {
 
 const ButtonContainer = styled("div", {
   base: {
+    display: "flex",
+    gap: "3xsmall",
     position: "absolute",
     right: "3xsmall",
     top: "3xsmall",
@@ -45,12 +48,18 @@ const ButtonContainer = styled("div", {
 
 const GridCell = ({ editor, element, attributes, children }: Props) => {
   const { t } = useTranslation();
-  const { handleEditingChange, handleSave, dialogProps } = useEditableElement(element, editor);
+  const { handleEditingChange, handleSave, handleRemove, dialogProps } = useEditableElement(element, editor);
 
   return (
     <DialogRoot size="small" {...dialogProps}>
       <EmbedWrapper {...attributes}>
         <ButtonContainer contentEditable={false}>
+          <DeleteButton
+            aria-label={t("gridCellForm.delete")}
+            data-testid="remove-grid-cell-button"
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={handleRemove}
+          />
           <DialogTrigger asChild>
             <IconButton
               variant="tertiary"

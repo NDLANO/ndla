@@ -84,10 +84,8 @@ type GridItemVariantProps = NonNullable<StyledVariantProps<typeof StyledGridItem
 export interface GridItemProps extends ComponentProps<"div">, GridItemVariantProps {}
 
 export const Grid = ({ columns, border, children, ...rest }: GridProps) => {
-  const amountOfColumns = children?.length === 3 ? "3" : columns;
-
   return (
-    <GridContainer data-embed-type="grid" border={border} columns={amountOfColumns} {...rest}>
+    <GridContainer data-embed-type="grid" border={border} columns={columns} {...rest}>
       {children}
     </GridContainer>
   );
