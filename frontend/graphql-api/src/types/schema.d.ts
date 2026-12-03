@@ -49,6 +49,7 @@ export type GQLArticle = {
   metaImage?: Maybe<GQLImageMetaInformationV3>;
   oembed?: Maybe<Scalars['String']['output']>;
   oldNdlaUrl?: Maybe<Scalars['String']['output']>;
+  pageTemplate?: Maybe<GQLPageTemplate>;
   published: Scalars['String']['output'];
   relatedContent?: Maybe<Array<GQLRelatedContent>>;
   requiredLibraries: Array<GQLArticleRequiredLibrary>;
@@ -1481,6 +1482,10 @@ export type GQLOwner = {
   name: Scalars['String']['output'];
 };
 
+export type GQLPageTemplate =
+  | 'article'
+  | 'landing';
+
 export type GQLPodcastLicense = {
   __typename?: 'PodcastLicense';
   copyText?: Maybe<Scalars['String']['output']>;
@@ -2704,6 +2709,7 @@ export type GQLResolversTypes = {
   Node: ResolverTypeWrapper<GQLNode>;
   NodeSearchResult: ResolverTypeWrapper<GQLNodeSearchResult>;
   Owner: ResolverTypeWrapper<GQLOwner>;
+  PageTemplate: GQLPageTemplate;
   PodcastLicense: ResolverTypeWrapper<GQLPodcastLicense>;
   PodcastMeta: ResolverTypeWrapper<GQLPodcastMeta>;
   PodcastSeries: ResolverTypeWrapper<GQLPodcastSeries>;
@@ -2982,6 +2988,7 @@ export type GQLArticleResolvers<ContextType = any, ParentType extends GQLResolve
   metaImage?: Resolver<Maybe<GQLResolversTypes['ImageMetaInformationV3']>, ParentType, ContextType>;
   oembed?: Resolver<Maybe<GQLResolversTypes['String']>, ParentType, ContextType>;
   oldNdlaUrl?: Resolver<Maybe<GQLResolversTypes['String']>, ParentType, ContextType>;
+  pageTemplate?: Resolver<Maybe<GQLResolversTypes['PageTemplate']>, ParentType, ContextType>;
   published?: Resolver<GQLResolversTypes['String'], ParentType, ContextType>;
   relatedContent?: Resolver<Maybe<Array<GQLResolversTypes['RelatedContent']>>, ParentType, ContextType, Partial<GQLArticleRelatedContentArgs>>;
   requiredLibraries?: Resolver<Array<GQLResolversTypes['ArticleRequiredLibrary']>, ParentType, ContextType>;
