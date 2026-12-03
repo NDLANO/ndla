@@ -387,7 +387,6 @@ const translations = {
         "Here you can create your own learning paths and share them with your students. The learning paths can include articles from NDLA, links to other resources, and short texts you create yourself.",
       created: "Created: {{ created }}",
       shared: "Shared: {{ shared }}",
-      noPath: "You haven't created any learning paths yet. Click the <em>Add</em> button to start creating one",
       menu: {
         new: "New",
         edit: "Edit",
@@ -483,13 +482,11 @@ const translations = {
       title: "My quizzes",
       description: "Here you can create your own quizzes and share them with your students.",
       newQuiz: "Create new quiz",
-      noQuiz: "You haven't created any quizzes yet.",
       pagination: "Quiz pages",
       descriptionStudent:
         "Here you can see quizzes you have saved. Unfortunately, you cannot create your own quizzes, only teachers have access to that.",
       savedQuizzes: {
         title: "Quizzes shared by others",
-        empty: "You haven't saved any quizzes from others yet.",
         pagination: "Pages of quizzes shared by others",
       },
       estimatedTime_one: "Estimated time: ~{{count}} minute",
@@ -706,9 +703,6 @@ const translations = {
       folders: "Folders",
       resources: "Resources",
       resourcesPagination: "Resource pages",
-      noResources: "You have not added any resources here yet.",
-      noSharedFolders: "You have not saved any shared folders yet.",
-      noFolders: "You have not created any folders here yet.",
       filterByTags: "Filter by tags",
       navigation: "Folder navigation",
       delete: "Delete folder",
@@ -824,8 +818,41 @@ const translations = {
     detailView: "Detailed listview",
     shortView: "Card view",
     userPictureAltText: "Profile picture",
+    emptyState: {
+      favoriteSubjects: {
+        title: "You have no favourite subjects",
+        loggedOutTitle: "When you are logged in, you can save your favourite subjects here.",
+        description:
+          "Find your favourite subject on ndla.no and mark it with a heart, and it will show up here. You can also find it in the menu and on the All subjects page.",
+        link: "Add a favourite subject",
+      },
+      resources: {
+        title: "Oops, it's empty here.",
+        description: "Mark some learning resources on NDLA with a heart to see them here.",
+        link: "Search for resources",
+      },
+      folders: {
+        title: "You don't have any folders yet",
+        description: "When you create a new folder, it will show up in the list here.",
+      },
+      sharedFolders: {
+        title: "No shared folders",
+        description: "When you save a folder someone else has shared, it will show up in the list here.",
+      },
+      learningpaths: {
+        title: "You haven't created any learning paths yet",
+        description: "When you create a new learning path, it will show up in the list here.",
+      },
+      quizzes: {
+        title: "You haven't created a quiz yet",
+        description: "When you create a new quiz, it will show up in the list here.",
+      },
+      savedQuizzes: {
+        title: "No shared quizzes here",
+        description: "When you save a quiz someone else has shared, it will show up in the list here.",
+      },
+    },
     myPage: {
-      noRecents: "You haven't added any resources yet. This is how you get started:",
       confirmDeleteAccount: "Are you sure you want to delete your account?",
       confirmDeleteAccountButton: "Delete account",
       myPage: "My page",
@@ -841,7 +868,7 @@ const translations = {
       deleteAccount: "Delete profile",
       loginPitch:
         "Welcome to My NDLA! Here you can save your favourite resources from NDLA, organize them and share them with others. Log in with your Feide account to get started.",
-      loginPitchButton: "Log in to My NDLA",
+      loginPitchButton: "Log in with Feide",
       welcome:
         "Welcome to my NDLA! You can now save your favourite resources from NDLA and organise them in folders with tags",
       read: { read: "Read our", our: "." },
@@ -856,13 +883,8 @@ const translations = {
       recentFavourites: {
         title: "Recently added to my folders",
         link: "View all of your folders",
-        search: "Search for resources",
-        unauthorized: "Nothing here? Add a heart to some resources to show them here.",
       },
       favouriteSubjects: {
-        noFavorites:
-          "No favourite subjects? Use the heart button to add your favourite subjects, and you can easily find them again!",
-        search: "See all subjects",
         viewAll: "See all favourite subjects",
       },
     },
@@ -882,7 +904,6 @@ const translations = {
       title: "My subjects",
       subjects_one: "{{count}} subject",
       subjects_other: "{{count}} subjects",
-      noFavorites: "Add a heart to subjects, and they will show up here.",
       goToAllSubjects: "Go to all subjects",
     },
     tools: "Tools",

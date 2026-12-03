@@ -13,6 +13,8 @@ import { styled } from "@ndla/styled-system/jsx";
 import { Suspense, useContext } from "react";
 import { useTranslation } from "react-i18next";
 import { AuthContext } from "../../../components/AuthenticationContext";
+import { EmptyState } from "../../../components/MyNdla/EmptyState";
+import { HeartClickIllustration } from "../../../components/MyNdla/HeartIllustrations";
 import { MyNdlaTitle } from "../../../components/MyNdla/MyNdlaTitle";
 import { PageTitle } from "../../../components/PageTitle";
 import { favouriteSubjectsQueryDef } from "../../../mutations/folder/folderQueries";
@@ -44,6 +46,15 @@ const LoadingItem = styled(Skeleton, {
   },
 });
 
+const LoadingSubjects = () => (
+  <LoadingGrid>
+    <LoadingItem />
+    <LoadingItem />
+    <LoadingItem />
+    <LoadingItem />
+  </LoadingGrid>
+);
+
 const Component = () => {
   return <PrivateRoute element={<FavoriteSubjectsPage />} />;
 };
@@ -71,16 +82,7 @@ export const FavoriteSubjectsPage = () => {
       </MyNdlaPageContent>
       <MyNdlaPageSection>
         <PageActions actions={menuItems} />
-        <Suspense
-          fallback={
-            <LoadingGrid>
-              <LoadingItem />
-              <LoadingItem />
-              <LoadingItem />
-              <LoadingItem />
-            </LoadingGrid>
-          }
-        >
+        <Suspense fallback={<LoadingSubjects />}>
           <FavoriteSubjectsList />
         </Suspense>
       </MyNdlaPageSection>
@@ -90,14 +92,24 @@ export const FavoriteSubjectsPage = () => {
 
 const FavoriteSubjectsList = () => {
   const { t } = useTranslation();
-  const { user } = useContext(AuthContext);
+  const { user, authContextLoaded } = useContext(AuthContext);
   const favouriteSubjectsQuery = useSuspenseQuery(
     favouriteSubjectsQueryDef,
     !user?.favoriteSubjects.length ? skipToken : { variables: { ids: user.favoriteSubjects.toReversed() } },
   );
 
+  if (!authContextLoaded) {
+    return <LoadingSubjects />;
+  }
+
   if (!favouriteSubjectsQuery.data?.subjects?.length) {
-    return <p>{t("myNdla.favoriteSubjects.noFavorites")}</p>;
+    return (
+      <EmptyState
+        illustration={<HeartClickIllustration />}
+        title={t("myNdla.emptyState.favoriteSubjects.title")}
+        description={t("myNdla.emptyState.favoriteSubjects.description")}
+      />
+    );
   }
 
   return (

@@ -386,8 +386,6 @@ const translations = {
         "Her kan du lage dine eigne læringsstiar og dele dei med elevane dine. Læringsstiane kan innehalde artiklar frå NDLA, lenker til andre ressursar og korte tekstar du lagar sjølv.",
       created: "Oppretta: {{ created }}",
       shared: "Delt {{ shared }}",
-      noPath:
-        "Det ser ikkje ut til at du har laga nokon læringsstiar. Klikk på <em>Ny</em>-knappen over for å lage ein sti!",
       menu: {
         new: "Ny",
         edit: "Endre",
@@ -483,13 +481,11 @@ const translations = {
       title: "Mine kvisser",
       description: "Her kan du opprette dine eigne kvisser og dele dei med elevane dine.",
       newQuiz: "Opprett ny kviss",
-      noQuiz: "Du har ikkje laga nokon kviss enno.",
       pagination: "Kvissider",
       descriptionStudent:
         "Her kan du sjå kvissar du har lagra. Du kan diverre ikkje lage dine eigne kvissar, det er det berre lærarar som har tilgang til.",
       savedQuizzes: {
         title: "Kvissar andre har delt",
-        empty: "Du har ikkje lagra nokon kvissar frå andre enno.",
         pagination: "Sider med kvissar andre har delt",
       },
       questionCount_one: "{{count}} spørsmål",
@@ -706,9 +702,6 @@ const translations = {
       folders: "Mapper",
       resources: "Ressursar",
       resourcesPagination: "Sider med ressursar",
-      noResources: "Du har ikkje lagt til nokon ressursar her enno.",
-      noSharedFolders: "Du har ikkje lagra nokon delte mapper enno.",
-      noFolders: "Du har ikkje oppretta nokon mapper her enno.",
       filterByTags: "Filtrer etter emneknaggar",
       navigation: "Mappenavigasjon",
       delete: "Slett mappe",
@@ -823,15 +816,48 @@ const translations = {
     detailView: "Detaljert listevisning",
     shortView: "Kortvisning",
     userPictureAltText: "Profilbilete",
+    emptyState: {
+      favoriteSubjects: {
+        title: "Du har ingen favorittfag",
+        loggedOutTitle: "Når du er logga inn, kan du lagre favorittfaga dine her.",
+        description:
+          "Finn favorittfaget ditt på ndla.no og hjartemerk det, så dukkar det opp her. Du finn det òg i menyen og på Alle fag-sida.",
+        link: "Legg til eit favorittfag",
+      },
+      resources: {
+        title: "Oi, her var det tomt.",
+        description: "Hjartemerk nokre læringsressursar på NDLA for å sjå dei her.",
+        link: "Søk etter ressursar",
+      },
+      folders: {
+        title: "Du har ingen mapper enno",
+        description: "Når du lagar ei ny mappe, dukkar ho opp i lista her.",
+      },
+      sharedFolders: {
+        title: "Ingen delte mapper",
+        description: "Når du lagrar ei mappe som nokon andre har delt, dukkar ho opp i lista her.",
+      },
+      learningpaths: {
+        title: "Du har ikkje laga nokon læringsstiar enno",
+        description: "Når du lagar ein ny læringssti, dukkar han opp i lista her.",
+      },
+      quizzes: {
+        title: "Du har ikkje laga nokon kviss enno",
+        description: "Når du lagar ein ny kviss, dukkar han opp i lista her.",
+      },
+      savedQuizzes: {
+        title: "Ingen delte kvissar her",
+        description: "Når du lagrar ein kviss som nokon andre har delt, dukkar han opp i lista her.",
+      },
+    },
     myPage: {
-      noRecents: "Du har ikkje lagt til ressursar enno. Slik kjem du i gang:",
       confirmDeleteAccount: "Er du sikker på at du vil slette kontoen?",
       confirmDeleteAccountButton: "Slett konto",
       myPage: "Mi side",
       deleteAccount: "Slett brukarprofil",
       loginPitch:
         "Velkommen til Min NDLA! Her kan du lagre favorittressursane dine frå NDLA, organisere dei og dele dei med andre. Logg inn med din Feide-konto for å komme i gang.",
-      loginPitchButton: "Logg inn i Min NDLA",
+      loginPitchButton: "Logg inn med Feide",
       logout: "Logg ut av Min NDLA",
       loginIngress:
         "Her kan du organisere fagstoffet på <b>din</b> måte! Bruk hjarteknappen for å markere favorittfaga eller favorittressursane dine og enkelt finne dei igjen.",
@@ -852,12 +878,8 @@ const translations = {
       recentFavourites: {
         title: "Nyleg lagt til i mappene mine",
         link: "Sjå alle mappene dine",
-        search: "Søk etter ressursar",
-        unauthorized: "Oops. Her var det tomt! Hjartemerk nokre ressursar for å sjå dei her.",
       },
       favouriteSubjects: {
-        noFavorites: "Ingen favorittfag? Bruk hjarteknappen for å legge til favorittfag, så finn du dei enkelt att!",
-        search: "Sjå alle fag",
         viewAll: "Sjå alle favorittfag",
       },
       feide: "Dette hentar vi om deg gjennom Feide",
@@ -880,7 +902,6 @@ const translations = {
       title: "Mine fag",
       subjects_one: "{{count}} fag",
       subjects_other: "{{count}} fag",
-      noFavorites: "Hjartemerk fag, så dukkar dei opp her.",
       goToAllSubjects: "Gå til alle fag",
     },
     tools: "Verktøy",

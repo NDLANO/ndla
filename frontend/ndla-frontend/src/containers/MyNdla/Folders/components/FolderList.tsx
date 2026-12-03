@@ -6,9 +6,10 @@
  *
  */
 
-import { Text } from "@ndla/primitives";
 import { useTranslation } from "react-i18next";
 import { BlockWrapper } from "../../../../components/MyNdla/BlockWrapper";
+import { EmptyState } from "../../../../components/MyNdla/EmptyState";
+import { SkeletonListIllustration } from "../../../../components/MyNdla/SkeletonListIllustration";
 import type { GQLFolderFragment } from "../../../../graphqlTypes";
 import { folderId, sharedFolderId } from "../util";
 import { FolderWithMenu } from "./FolderWithMenu";
@@ -21,6 +22,7 @@ interface Props {
 
 export const FolderList = ({ folders, isFavorited, labelledBy }: Props) => {
   const { t } = useTranslation();
+  const emptyStateKey = isFavorited ? "sharedFolders" : "folders";
 
   return folders.length ? (
     <BlockWrapper aria-labelledby={labelledBy}>
@@ -33,6 +35,10 @@ export const FolderList = ({ folders, isFavorited, labelledBy }: Props) => {
       ))}
     </BlockWrapper>
   ) : (
-    <Text>{isFavorited ? t("myNdla.folder.noSharedFolders") : t("myNdla.folder.noFolders")}</Text>
+    <EmptyState
+      illustration={<SkeletonListIllustration variant="folder" />}
+      title={t(`myNdla.emptyState.${emptyStateKey}.title`)}
+      description={t(`myNdla.emptyState.${emptyStateKey}.description`)}
+    />
   );
 };
