@@ -6,6 +6,7 @@
  *
  */
 
+import { LIST_ELEMENT_TYPE } from "@ndla/editor";
 import { ContentEditableFieldLabel } from "@ndla/editor-components";
 import { LinkMedium } from "@ndla/icons";
 import { Button, FieldErrorMessage, FieldRoot, IconButton } from "@ndla/primitives";
@@ -13,7 +14,7 @@ import { styled } from "@ndla/styled-system/jsx";
 import { useField, useFormikContext } from "formik";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { Descendant } from "slate";
+import type { Descendant, Element } from "slate";
 import { AlertDialog } from "../../../../components/AlertDialog/AlertDialog";
 import { EditMarkupLink } from "../../../../components/EditMarkupLink";
 import { FieldWarning } from "../../../../components/Form/FieldWarning";
@@ -25,6 +26,7 @@ import { AUDIO_ELEMENT_TYPE } from "../../../../components/SlateEditor/plugins/a
 import { frontpageActions, landingPageActions } from "../../../../components/SlateEditor/plugins/blockPicker/actions";
 import { createBlockpickerOptions } from "../../../../components/SlateEditor/plugins/blockPicker/options";
 import SlateBlockPicker from "../../../../components/SlateEditor/plugins/blockPicker/SlateBlockPicker";
+import { BLOCK_QUOTE_ELEMENT_TYPE } from "../../../../components/SlateEditor/plugins/blockquote/blockquoteTypes";
 import { CODE_BLOCK_ELEMENT_TYPE } from "../../../../components/SlateEditor/plugins/codeBlock/types";
 import { COMMENT_BLOCK_ELEMENT_TYPE } from "../../../../components/SlateEditor/plugins/comment/block/types";
 import { EXTERNAL_ELEMENT_TYPE, IFRAME_ELEMENT_TYPE } from "../../../../components/SlateEditor/plugins/external/types";
@@ -33,6 +35,7 @@ import { GRID_ELEMENT_TYPE } from "../../../../components/SlateEditor/plugins/gr
 import { H5P_ELEMENT_TYPE } from "../../../../components/SlateEditor/plugins/h5p/types";
 import { IMAGE_ELEMENT_TYPE } from "../../../../components/SlateEditor/plugins/image/types";
 import { KEY_FIGURE_ELEMENT_TYPE } from "../../../../components/SlateEditor/plugins/keyFigure/types";
+import { PAGE_TEASER_ELEMENT_TYPE } from "../../../../components/SlateEditor/plugins/pageTeaser/types";
 import { PITCH_ELEMENT_TYPE } from "../../../../components/SlateEditor/plugins/pitch/types";
 import { TABLE_ELEMENT_TYPE } from "../../../../components/SlateEditor/plugins/table/types";
 import { UNSUPPORTED_ELEMENT_TYPE } from "../../../../components/SlateEditor/plugins/unsupported/types";
@@ -85,6 +88,8 @@ const actionsToShowInAreas = {
   "table-cell": [IMAGE_ELEMENT_TYPE],
   "grid-cell": [IMAGE_ELEMENT_TYPE, KEY_FIGURE_ELEMENT_TYPE, PITCH_ELEMENT_TYPE],
 };
+
+const illegalAreas: Element["type"][] = [BLOCK_QUOTE_ELEMENT_TYPE, LIST_ELEMENT_TYPE, PAGE_TEASER_ELEMENT_TYPE];
 
 interface Props {
   articleLanguage: string;
@@ -177,7 +182,7 @@ const FrontpageArticleFormContent = ({ articleLanguage }: Props) => {
             <SlateBlockPicker
               actions={pageTemplate === "landing" ? landingPageActions : frontpageActions}
               articleLanguage={articleLanguage}
-              {...createBlockpickerOptions({ actionsToShowInAreas })}
+              {...createBlockpickerOptions({ actionsToShowInAreas, illegalAreas })}
             />
           }
           placeholder={t("form.content.placeholder")}

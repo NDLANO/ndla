@@ -885,6 +885,7 @@ const translations = {
       grid: "Grid",
       campaignBlock: "Kampanjeblokk",
       linkBlockList: "Lenkeblokk",
+      pageTeaser: "Sideteaser",
       gloss: "Glose",
       disclaimer: "UU-åtvaring",
       comment: "Kommentar",
@@ -2413,6 +2414,17 @@ const translations = {
       left: "Venstre",
       right: "Høgre",
     },
+  },
+  sectionBlocks: {
+    background: "Bakgrunn",
+    backgrounds: {
+      neutral: "Kvit",
+      brand1: "Lilla",
+    },
+  },
+  pageTeaserForm: {
+    title: "Rediger sideteaser",
+    delete: "Fjern sideteaser",
   },
   linkBlock: {
     deleteBlock: "Fjern lenkeblokk",
