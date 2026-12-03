@@ -86,7 +86,7 @@ catalog:
   is-hotkey: ^0.2.1
   jsdom: ^31.0.1
   lodash-es: ^4.18.1
-  lru-cache: ^11.5.3
+  lru-cache: ^11.5.4
   nock: ^15.0.7
   nx: 24.1.0
   open-graph-scraper: ^6.13.0
