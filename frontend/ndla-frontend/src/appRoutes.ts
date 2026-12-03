@@ -139,6 +139,7 @@ export const routes: AppRoute[] = [
         ],
       },
       { path: "om/:slug", file: "containers/AboutPageV2/AboutPageV2.tsx" },
+      { path: "om/strategi", file: "containers/StrategyPage/StrategyPage.tsx" },
       { path: "arena", file: "containers/ArenaCampaignPage/ArenaCampaignPage.tsx" },
       { path: "folder/:folderId", file: "containers/SharedFolderPage/SharedFolderPage.tsx" },
       { path: "folder/:folderId/print", file: "containers/SharedFolderPage/FolderPrintPage.tsx" },

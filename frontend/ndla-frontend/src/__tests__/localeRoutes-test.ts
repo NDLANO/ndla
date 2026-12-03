@@ -87,6 +87,12 @@ describe("locale branches", () => {
     expect(leafOf(localeRoutes, "/samling/en")).toBe("containers/CollectionPage/CollectionPage.tsx");
   });
 
+  test("resolves the static strategy page before the generic about page", () => {
+    expect(leafOf(localeRoutes, "/om/strategi")).toBe("containers/StrategyPage/StrategyPage.tsx");
+    expect(leafOf(localeRoutes, "/nn/om/strategi")).toBe("containers/StrategyPage/StrategyPage.tsx");
+    expect(leafOf(localeRoutes, "/om/om-ndla")).toBe("containers/AboutPageV2/AboutPageV2.tsx");
+  });
+
   test("keeps an unknown first segment a 404", () => {
     const notFound = "containers/NotFoundPage/NotFoundPage.tsx";
     expect(leafOf(unprefixedRoutes, "/xx/search")).toBe(notFound);
