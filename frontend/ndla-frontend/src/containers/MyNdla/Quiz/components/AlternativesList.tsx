@@ -217,6 +217,7 @@ const AlternativeRow = memo(
               <div role="presentation" onClick={preventLabelActivation} onPointerDown={stopPropagation}>
                 <RichTextEditor
                   variant="simple"
+                  toolbarLabel={t("myNdla.quiz.form.alternativeNumber", { number: index + 1 })}
                   initialValue={initialText}
                   focusOnMount={focusOnMount}
                   onChange={onChange}

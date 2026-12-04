@@ -185,6 +185,7 @@ export const QuestionCard = memo(
           <ContentEditableFieldLabel>{t("myNdla.quiz.form.questionTitle")}</ContentEditableFieldLabel>
           <RichTextEditor
             variant="simple"
+            toolbarLabel={t("myNdla.quiz.form.questionNumber", { number: index + 1 })}
             initialValue={initialTitle}
             onChange={onTitleChange}
             placeholder={t("myNdla.quiz.form.questionTitlePlaceholder")}
