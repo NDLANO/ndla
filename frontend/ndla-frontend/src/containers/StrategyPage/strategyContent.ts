@@ -32,8 +32,8 @@ export interface StrategyContent {
 
 const goalImages = [
   { src: "/static/strategi/goal-1.webp", width: 800, height: 450 },
-  { src: "/static/strategi/goal-2.webp", width: 800, height: 466 },
-  { src: "/static/strategi/goal-3.webp", width: 800, height: 533 },
+  { src: "/static/strategi/goal-2.webp", width: 800, height: 450 },
+  { src: "/static/strategi/goal-3.webp", width: 800, height: 450 },
 ];
 
 const nb: StrategyContent = {
