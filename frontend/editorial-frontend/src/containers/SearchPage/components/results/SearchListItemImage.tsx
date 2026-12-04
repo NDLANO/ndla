@@ -13,8 +13,8 @@ import type { Ref } from "react";
 const listItemStyle = css.raw({
   minWidth: "[240px]",
   maxWidth: "[240px]",
-  minHeight: "[144px]",
-  maxHeight: "[144px]",
+  minHeight: "[160px]",
+  maxHeight: "[160px]",
 });
 
 interface Props extends ImageProps {

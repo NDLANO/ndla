@@ -42,6 +42,7 @@ const SearchImage = ({ image }: Props) => {
         alt={image.alttext.alttext}
         fallbackElement={<ImageLine />}
         sizes="240px"
+        loading="lazy"
         fallbackWidth={240}
       />
       <ListItemContent>
