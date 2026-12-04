@@ -1026,6 +1026,8 @@ const translations = {
     otherResources: "Eará resurssat",
     programme: "Utdanningsprogram",
     grades: "Trinn",
+    programPrerequisites: "Fullført grunnskole",
+    programType: "Utdanningsprogram i vidaregåande opplæring",
   },
   aboutPage: {
     menuItems: "Undersider",
