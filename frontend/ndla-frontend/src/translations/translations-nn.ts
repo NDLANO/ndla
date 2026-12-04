@@ -1079,6 +1079,7 @@ const translations = {
     externalWarning:
       "Denne læringsstien er utarbeidd av ein ekstern lærar, som har det redaksjonelle ansvaret. Ver merksam på at ho kan innehalde tekstar og lenkjer som ikkje kjem frå ndla.no.",
     externalLink: "Opne i nytt vindauge",
+    saveLink: "Lagre lenkje til læringssti",
     bylineSuffix:
       "Læringsstien er satt saman av ein lærar. NDLA har ikkje redaksjonelt ansvar for denne stien. Stien kan innehalde tekstar og lenker som ikkje kjem frå ndla.no.",
   },
