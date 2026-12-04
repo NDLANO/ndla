@@ -8,18 +8,17 @@
 
 import { gql } from "@apollo/client";
 import { CheckLine } from "@ndla/icons";
-import { Text } from "@ndla/primitives";
+import { Button, Text } from "@ndla/primitives";
 import { styled } from "@ndla/styled-system/jsx";
 import { linkOverlay } from "@ndla/styled-system/patterns";
 import { ArticleByline } from "@ndla/ui";
-import { useContext, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import config from "../../config";
 import type { GQLLearningpathMenu_LearningpathFragment } from "../../graphqlTypes";
 import { routes, toLearningPath } from "../../routeHelpers";
 import { formatDate } from "../../util/formatDate";
 import { FavoriteButton } from "../Article/FavoritesButton";
-import { AuthContext } from "../AuthenticationContext";
 import { AddResourceToFolderModal } from "../MyNdla/AddResourceToFolderModal";
 import { Launchpad } from "../Resource/Launchpad";
 import {
@@ -46,6 +45,15 @@ interface Props {
 const StyledStepperList = styled(StepperList, {
   base: {
     gap: "xxsmall",
+  },
+});
+
+const ButtonContainer = styled("div", {
+  base: {
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "flex-start",
+    gap: "xsmall",
   },
 });
 
@@ -83,7 +91,11 @@ export const LearningpathMenu = ({
   const { t, i18n } = useTranslation();
 
   const indicatorOffset = hasIntroduction ? 2 : 1;
-  const { user } = useContext(AuthContext);
+
+  const path = learningpath ? (resourcePath ?? toLearningPath(learningpath.id)) : undefined;
+  const resource = learningpath
+    ? { id: learningpath.id.toString(), path: path!, resourceType: "learningpath" as const }
+    : undefined;
 
   if (currentId !== prevCurrentId) {
     setPrevCurrentId(currentId);
@@ -99,19 +111,10 @@ export const LearningpathMenu = ({
       name={learningpath?.title ?? ""}
       context={displayContext}
       actions={
-        learningpath && context === "default" ? (
-          <>
-            <AddResourceToFolderModal
-              resource={{
-                id: learningpath.id.toString(),
-                path: resourcePath ?? toLearningPath(learningpath.id),
-                resourceType: "learningpath",
-              }}
-            >
-              <FavoriteButton path={resourcePath ?? toLearningPath(learningpath.id)} />
-            </AddResourceToFolderModal>
-            {user?.role === "employee" && <CopyLearningPath learningpath={learningpath} />}
-          </>
+        learningpath && context === "default" && !learningpath.isMyNDLAOwner ? (
+          <AddResourceToFolderModal resource={resource!}>
+            <FavoriteButton path={path!} />
+          </AddResourceToFolderModal>
         ) : null
       }
       loading={loading}
@@ -198,6 +201,14 @@ export const LearningpathMenu = ({
                 ))}
               </StyledStepperList>
             </StepperRoot>
+            {!collapsed && context === "default" && learningpath.isMyNDLAOwner && (
+              <ButtonContainer>
+                <CopyLearningPath learningpath={learningpath} />
+                <AddResourceToFolderModal resource={resource!}>
+                  <Button variant="secondary">{t("learningpathPage.saveLink")}</Button>
+                </AddResourceToFolderModal>
+              </ButtonContainer>
+            )}
             {!collapsed && (
               <ArticleByline
                 authors={learningpath.copyright.contributors}
