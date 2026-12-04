@@ -38,7 +38,7 @@ export const PlainQuizPage = () => (
 );
 
 const PlainQuizPageContent = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { quizId } = useParams();
   const { data, error } = useSuspenseQuery(quizQuery, !quizId ? skipToken : { variables: { id: quizId } });
 
@@ -54,7 +54,7 @@ const PlainQuizPageContent = () => {
     sharedBy: quiz.owner?.name ?? t("myNdla.quiz.take.sharedByFallback"),
     interpolation: { escapeValue: false },
   });
-  const oembedUrl = `${config.ndlaFrontendDomain}/oembed?url=${sharedQuizLink(quiz.id)}`;
+  const oembedUrl = `${config.ndlaFrontendDomain}/oembed?url=${sharedQuizLink(quiz.id, i18n.language)}`;
 
   return (
     <StyledLayout>

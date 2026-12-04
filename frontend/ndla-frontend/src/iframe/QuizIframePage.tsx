@@ -17,6 +17,7 @@ import { DefaultErrorMessagePage } from "../components/DefaultErrorMessage";
 import { PageContainer, PageLayout } from "../components/Layout/PageContainer";
 import { PageRainbowSpinner } from "../components/PageSpinner";
 import { PageTitle } from "../components/PageTitle";
+import { RestrictedContent } from "../components/RestrictedBlock";
 import { RobotsMeta } from "../components/RobotsMeta";
 import { ToastProvider } from "../components/ToastContext";
 import { SKIP_TO_CONTENT_ID } from "../constants";
@@ -37,7 +38,6 @@ const StyledLayout = styled(PageLayout, {
 const Content = styled("div", {
   base: {
     position: "relative",
-    zIndex: "[1]",
     display: "flex",
     flexDirection: "column",
     gap: "4xlarge",
@@ -101,7 +101,9 @@ const QuizIframePageContent = () => {
       <Content data-quiz-embed="">
         <PageContainer variant="content" padding="none" asChild consumeCss>
           <main>
-            <QuizFlow key={quiz.id} quiz={quiz} titleId={SKIP_TO_CONTENT_ID} />
+            <RestrictedContent>
+              <QuizFlow key={quiz.id} quiz={quiz} titleId={SKIP_TO_CONTENT_ID} />
+            </RestrictedContent>
           </main>
         </PageContainer>
         <Footer>
