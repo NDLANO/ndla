@@ -26,7 +26,7 @@ export interface StrategyContent {
   aboutNdla: string;
   teaser: { title: string; description: string };
   goals: { title: string; description: string; items: Goal[] };
-  quote: { text: string; lang?: string; caption: string };
+  quote: { text: string; caption: string };
   callToAction: { title: string; description: string; linkText: string };
 }
 
@@ -35,9 +35,6 @@ const goalImages = [
   { src: "/static/strategi/goal-2.webp", width: 800, height: 466 },
   { src: "/static/strategi/goal-3.webp", width: 800, height: 533 },
 ];
-
-const quote =
-  "Eit klart mål: å vidareutvikle NDLA som ein trygg nasjonal læringsarena og vere den beste støttespelaren for læraren";
 
 const nb: StrategyContent = {
   title: "Strategi 2032",
@@ -88,7 +85,10 @@ const nb: StrategyContent = {
       },
     ],
   },
-  quote: { text: quote, lang: "nn", caption: "NDLA strategi mot 2032" },
+  quote: {
+    text: "Et klart mål: å videreutvikle NDLA som en trygg nasjonal læringsarena og være den beste støttespilleren for læreren",
+    caption: "NDLA strategi mot 2032",
+  },
   callToAction: {
     title: "Vil du lære mer om strategien vår?",
     description:
@@ -146,7 +146,10 @@ const nn: StrategyContent = {
       },
     ],
   },
-  quote: { text: quote, caption: "NDLA strategi mot 2032" },
+  quote: {
+    text: "Eit klart mål: å vidareutvikle NDLA som ein trygg nasjonal læringsarena og vere den beste støttespelaren for læraren",
+    caption: "NDLA strategi mot 2032",
+  },
   callToAction: {
     title: "Vil du lære meir om strategien vår?",
     description:

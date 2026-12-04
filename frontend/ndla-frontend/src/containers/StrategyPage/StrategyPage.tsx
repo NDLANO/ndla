@@ -67,10 +67,7 @@ export const StrategyPage = () => {
           />
         ))}
       </GoalsSection>
-      <QuoteSection
-        quote={content.quote.lang ? <span lang={content.quote.lang}>{content.quote.text}</span> : content.quote.text}
-        caption={content.quote.caption}
-      />
+      <QuoteSection quote={content.quote.text} caption={content.quote.caption} />
       {!!strategyPdfUrl && (
         <CallToActionSection
           title={content.callToAction.title}
