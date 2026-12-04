@@ -35,7 +35,7 @@ const DEFAULT_PARAMS: SearchParamsDTO = {
   fallback: false,
   license: config.licenseAll,
   page: 1,
-  pageSize: 10,
+  pageSize: 100,
   sort: "-relevance",
 };
 

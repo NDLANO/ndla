@@ -9,6 +9,7 @@
 import { BroadcastLine } from "@ndla/icons";
 import { ListItemContent, ListItemHeading, ListItemRoot } from "@ndla/primitives";
 import { SafeLink } from "@ndla/safelink";
+import { css } from "@ndla/styled-system/css";
 import type { SeriesSummaryDTO } from "@ndla/types-backend/audio-api";
 import { useTranslation } from "react-i18next";
 import { routes } from "../../../../util/routeHelpers";
@@ -19,6 +20,13 @@ interface Props {
   series: SeriesSummaryDTO;
 }
 
+const podcastImageStyle = css.raw({
+  minWidth: "[102px]",
+  maxWidth: "[102px]",
+  minHeight: "[102px]",
+  maxHeight: "[102px]",
+});
+
 const SearchPodcastSeries = ({ series }: Props) => {
   const { t } = useTranslation();
 
@@ -27,8 +35,10 @@ const SearchPodcastSeries = ({ series }: Props) => {
       <SearchListItemImage
         src={series.coverPhoto.url}
         alt={series.coverPhoto.altText}
-        sizes="56px"
-        fallbackWidth={56}
+        sizes="240px"
+        fallbackWidth={240}
+        css={podcastImageStyle}
+        loading="lazy"
         fallbackElement={<BroadcastLine />}
       />
       <ListItemContent>
