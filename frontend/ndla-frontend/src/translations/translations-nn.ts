@@ -38,7 +38,7 @@ const translations = {
     learningpathPreviewPage: `Førehandsvis - {{name}} - Læringssti - ${titleTemplate}`,
     learningpathSavePage: `Lagre - {{name}} - Læringssti - ${titleTemplate}`,
     learningpathNewPage: `Ny læringssti - ${titleTemplate}`,
-    quizPage: `Mine kvisser - ${titleTemplate}`,
+    quizPage: `Mine kvissar - ${titleTemplate}`,
     quizNewPage: `Ny kviss - ${titleTemplate}`,
     quizEditPage: `Rediger kviss - ${titleTemplate}`,
     collectionPage: `Ressursar på $t(languages.{{language}}) - ${titleTemplate}`,
@@ -478,8 +478,8 @@ const translations = {
       dragHandle: "Sorter svaralternativ {{name}}",
     },
     quiz: {
-      title: "Mine kvisser",
-      description: "Her kan du opprette dine eigne kvisser og dele dei med elevane dine.",
+      title: "Mine kvissar",
+      description: "Her kan du opprette dine eigne kvissar og dele dei med elevane dine.",
       newQuiz: "Opprett ny kviss",
       pagination: "Kvissider",
       descriptionStudent:
@@ -671,8 +671,7 @@ const translations = {
       },
       copy: {
         button: "Kopier til mine kvissar",
-        description:
-          "Ved å kopiere ein kviss, leggast han til i lista over dine kvisser. Du kan deretter redigere og tilpasse kvissen slik du ønskjer.",
+        description: "Du får ein kopi av kvissen i lista over kvissane dine. Kopien kan du endre slik du vil.",
         title: "Kopier kviss",
         error: "Noko gjekk gale ved kopiering av kvissen.",
         success: {

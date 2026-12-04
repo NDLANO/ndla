@@ -669,8 +669,7 @@ const translations = {
       },
       copy: {
         button: "Kopier til mine kvisser",
-        description:
-          "Ved å kopiere en kviss, legges den til i listen over dine kvisser. Du kan deretter redigere og tilpasse kvissen slik du ønsker.",
+        description: "Du får en kopi av kvissen i listen over kvissene dine. Kopien kan du endre slik du vil.",
         title: "Kopier kviss",
         error: "Noe gikk galt ved kopiering av kvissen.",
         success: {
