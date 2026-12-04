@@ -65,6 +65,7 @@ class MultiSearchSummaryDTOTest extends UnitTestSuiteBase {
       favorited = None,
       resultType = SearchType.Articles,
       grepCodes = Seq.empty,
+      matchedEmbedIds = None,
       revision = None,
       started = false,
     )
