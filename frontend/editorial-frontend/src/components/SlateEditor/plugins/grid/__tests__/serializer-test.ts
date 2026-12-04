@@ -213,4 +213,36 @@ describe("grid serializing tests", () => {
     const res = blockContentToEditorValue(htmlFillCell);
     expect(res).toMatchObject(editorFillCell);
   });
+
+  const editorNoCellPadding: Descendant[] = [
+    {
+      type: SECTION_ELEMENT_TYPE,
+      children: [
+        { type: PARAGRAPH_ELEMENT_TYPE, children: [{ text: "" }] },
+        {
+          type: GRID_ELEMENT_TYPE,
+          data: { columns: "2", cellPadding: "none" },
+          children: [
+            {
+              type: GRID_CELL_ELEMENT_TYPE,
+              data: {},
+              children: [{ type: PARAGRAPH_ELEMENT_TYPE, children: [{ text: "a" }] }],
+            },
+          ],
+        },
+        { type: PARAGRAPH_ELEMENT_TYPE, children: [{ text: "" }] },
+      ],
+    },
+  ];
+
+  const htmlNoCellPadding =
+    '<section><div data-type="grid" data-columns="2" data-cell-padding="none"><div data-type="grid-cell"><p>a</p></div></div></section>';
+
+  test("serializing grid without cell padding", () => {
+    expect(blockContentToHTML(editorNoCellPadding)).toMatch(htmlNoCellPadding);
+  });
+
+  test("deserializing grid without cell padding", () => {
+    expect(blockContentToEditorValue(htmlNoCellPadding)).toMatchObject(editorNoCellPadding);
+  });
 });
