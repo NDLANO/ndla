@@ -14,6 +14,21 @@ exports[`oembedArticleRoute learningpath fail 1`] = `
 }
 `;
 
+exports[`oembedArticleRoute quiz success 1`] = `
+{
+  "data": {
+    "height": 854,
+    "html": "<iframe aria-label="Kviss for alle" src="https://test.ndla.no/quiz-iframe/nn/0b9a3c1e-6f2d-4a7b-9c8e-1d2f3a4b5c6d" height="854" width="854" allowfullscreen="" style="border: none;" />",
+    "iframeSrc": "https://test.ndla.no/quiz-iframe/nn/0b9a3c1e-6f2d-4a7b-9c8e-1d2f3a4b5c6d",
+    "title": "Kviss for alle",
+    "type": "rich",
+    "version": "1.0",
+    "width": 854,
+  },
+  "status": 200,
+}
+`;
+
 exports[`oembedArticleRoute success 1`] = `
 {
   "data": {

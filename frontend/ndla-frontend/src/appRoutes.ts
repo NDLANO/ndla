@@ -167,6 +167,16 @@ export const standaloneRoutes: AppRoute[] = [
     children: [{ index: true, file: "iframe/EmbedIframePageContainer.tsx" }],
   },
   {
+    path: "quiz-iframe/:lang?/:quizId",
+    file: "iframe/IframeLayout.tsx",
+    children: [
+      {
+        file: "containers/MyNdla/Quiz/QuizFeatureGate.tsx",
+        children: [{ index: true, file: "iframe/QuizIframePage.tsx" }],
+      },
+    ],
+  },
+  {
     path: "lti",
     file: "lti/LtiLayout.tsx",
     children: [
