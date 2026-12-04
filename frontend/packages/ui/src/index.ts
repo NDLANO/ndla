@@ -54,6 +54,13 @@ export { PdfFile } from "./FileList/PdfFile";
 
 export { FactBox } from "./FactBox/FactBox";
 
+export { BackgroundBlock } from "./BackgroundBlock/BackgroundBlock";
+export type {
+  BackgroundBlockProps,
+  BackgroundBlockVariant,
+  BackgroundBlockVariantProps,
+} from "./BackgroundBlock/BackgroundBlock";
+
 export { ResourceBox } from "./ResourceBox/ResourceBox";
 
 export { AudioPlayer } from "./AudioPlayer/AudioPlayer";

@@ -21,6 +21,7 @@ import type { Descendant } from "slate";
 import { blocks, inlines, isVisualElementSlateElement } from "../components/SlateEditor/helpers";
 import { asideSerializer } from "../components/SlateEditor/plugins/aside/asideSerializer";
 import { audioSerializer } from "../components/SlateEditor/plugins/audio/audioSerializer";
+import { backgroundBlockSerializer } from "../components/SlateEditor/plugins/backgroundBlock/backgroundBlockSerializer";
 import { blockQuoteSerializer } from "../components/SlateEditor/plugins/blockquote/blockquoteSerializer";
 import { breakSerializer } from "../components/SlateEditor/plugins/break";
 import { campaignBlockSerializer } from "../components/SlateEditor/plugins/campaignBlock";
@@ -149,6 +150,7 @@ const extendedRules: SlateSerializer<any>[] = [
   symbolSerializer,
   embedSerializer,
   framedContentSerializer,
+  backgroundBlockSerializer,
   divSerializer,
   spanSerializer,
   unsupportedElementSerializer,

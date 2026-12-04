@@ -861,6 +861,7 @@ const translations = {
       factAside: "Factbox",
       table: "Table",
       framedContent: "Text in frame",
+      backgroundBlock: "Background color",
       details: "Expandable box",
       image: "Image",
       video: "Film",
@@ -2453,6 +2454,12 @@ const translations = {
     languageSelect: "Select language:",
     save: "Save",
     abort: "Abort",
+  },
+  backgroundBlockForm: {
+    changeVariant: {
+      colored: "Use colored variant",
+      neutral: "Use neutral variant",
+    },
   },
   framedContentForm: {
     changeVariant: {

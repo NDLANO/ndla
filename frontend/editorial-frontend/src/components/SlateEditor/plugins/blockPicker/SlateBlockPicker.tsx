@@ -34,6 +34,8 @@ import type { BlockPickerActionKey } from "../../../../util/translationKeys";
 import { ASIDE_ELEMENT_TYPE } from "../aside/asideTypes";
 import { defaultAsideBlock } from "../aside/utils";
 import { AUDIO_ELEMENT_TYPE } from "../audio/audioTypes";
+import { BACKGROUND_BLOCK_ELEMENT_TYPE } from "../backgroundBlock/backgroundBlockTypes";
+import { defaultBackgroundBlock } from "../backgroundBlock/utils";
 import { CAMPAIGN_BLOCK_ELEMENT_TYPE } from "../campaignBlock/types";
 import { defaultCampaignBlock } from "../campaignBlock/utils";
 import { CODE_BLOCK_ELEMENT_TYPE } from "../codeBlock/types";
@@ -90,6 +92,8 @@ export const getAction = (data: ActionData): BlockReturnType | VisualElementRetu
   switch (data.type) {
     case FRAMED_CONTENT_ELEMENT_TYPE:
       return { type: "block", element: defaultFramedContentBlock(), focus: true };
+    case BACKGROUND_BLOCK_ELEMENT_TYPE:
+      return { type: "block", element: defaultBackgroundBlock(), focus: true };
     case DETAILS_ELEMENT_TYPE:
       return { type: "block", element: defaultDetailsBlock(), focus: true };
     case TABLE_ELEMENT_TYPE:

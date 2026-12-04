@@ -23,6 +23,7 @@ import {
   MovieLine,
   OrganizationChart,
   SlideshowLine,
+  SquareFill,
   SquareLine,
   StickyNoteAddLine,
   TableLine,
@@ -34,6 +35,7 @@ import type { Element } from "slate";
 import type { BlockPickerActionKey } from "../../../../util/translationKeys";
 import { ASIDE_ELEMENT_TYPE } from "../aside/asideTypes";
 import { AUDIO_ELEMENT_TYPE } from "../audio/audioTypes";
+import { BACKGROUND_BLOCK_ELEMENT_TYPE } from "../backgroundBlock/backgroundBlockTypes";
 import { CAMPAIGN_BLOCK_ELEMENT_TYPE } from "../campaignBlock/types";
 import { CODE_BLOCK_ELEMENT_TYPE } from "../codeBlock/types";
 import { COMMENT_BLOCK_ELEMENT_TYPE } from "../comment/block/types";
@@ -140,6 +142,10 @@ export const commonActions: Action[] = [
 ];
 
 export const frontpageActions = commonActions.concat(
+  {
+    data: { type: BACKGROUND_BLOCK_ELEMENT_TYPE, object: "backgroundBlock" },
+    icon: <SquareFill />,
+  },
   {
     data: { type: GRID_ELEMENT_TYPE, object: "grid" },
     icon: <LayoutColumnLine />,

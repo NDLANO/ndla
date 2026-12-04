@@ -21,6 +21,7 @@ import type { HistoryEditor } from "slate-history";
 import type { ReactEditor } from "slate-react";
 import type { AsideElement } from "./plugins/aside/asideTypes";
 import type { AudioElement } from "./plugins/audio/audioTypes";
+import type { BackgroundBlockElement } from "./plugins/backgroundBlock/backgroundBlockTypes";
 import type { BlockQuoteElement } from "./plugins/blockquote/blockquoteTypes";
 import type { CampaignBlockElement } from "./plugins/campaignBlock/types";
 import type { CodeBlockElement } from "./plugins/codeBlock/types";
@@ -121,6 +122,7 @@ type CustomElement =
   | ErrorEmbedElement
   | H5pElement
   | FramedContentElement
+  | BackgroundBlockElement
   | DivElement
   | SpanElement
   | DefinitionListElement

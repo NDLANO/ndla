@@ -860,6 +860,7 @@ const translations = {
       factAside: "Faktaboks",
       table: "Tabell",
       framedContent: "Tekst i ramme",
+      backgroundBlock: "Bakgrunnsfarge",
       details: "Ekspanderende boks",
       image: "Bilde",
       video: "Film",
@@ -2449,6 +2450,12 @@ const translations = {
     languageSelect: "Velg kodespråk:",
     save: "Lagre",
     abort: "Avbryt",
+  },
+  backgroundBlockForm: {
+    changeVariant: {
+      colored: "Bruk farget variant",
+      neutral: "Bruk nøytral variant",
+    },
   },
   framedContentForm: {
     changeVariant: {

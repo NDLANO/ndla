@@ -9,6 +9,7 @@
 import type { SlatePlugin } from "../../../../components/SlateEditor/interfaces";
 import { asideRenderer } from "../../../../components/SlateEditor/plugins/aside/render";
 import { audioRenderer } from "../../../../components/SlateEditor/plugins/audio/render";
+import { backgroundBlockRenderer } from "../../../../components/SlateEditor/plugins/backgroundBlock/render";
 import { blockQuoteRenderer } from "../../../../components/SlateEditor/plugins/blockquote/render";
 import { breakRenderer } from "../../../../components/SlateEditor/plugins/break/render";
 import { campaignBlockRenderer } from "../../../../components/SlateEditor/plugins/campaignBlock/render";
@@ -62,6 +63,7 @@ export const frontpageRenderers: SlatePlugin[] = [
   h5pRenderer,
   videoRenderer,
   framedContentRenderer,
+  backgroundBlockRenderer,
   asideRenderer,
   detailsRenderer,
   blockQuoteRenderer,
