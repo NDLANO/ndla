@@ -201,7 +201,7 @@ export const LearningpathMenu = ({
                 ))}
               </StyledStepperList>
             </StepperRoot>
-            {!collapsed && context === "default" && learningpath.isMyNDLAOwner && (
+            {!collapsed && context === "default" && !!learningpath.isMyNDLAOwner && (
               <ButtonContainer>
                 <CopyLearningPath learningpath={learningpath} />
                 <AddResourceToFolderModal resource={resource!}>
