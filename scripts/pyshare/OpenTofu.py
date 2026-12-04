@@ -6,6 +6,8 @@ from . import tofu_utils
 from .ndla_utils import cd
 from .ndla_boto3 import AWSClient
 
+OUTPUT_UNITS = ["aws", "kubernetes"]
+
 
 class TofuOutput(object):
     _all_cached: dict[Any, Any] | None = None
@@ -19,26 +21,15 @@ class TofuOutput(object):
 
         tofu_utils.generate_stack(self.env)
 
+        with AWSClient(self.env), cd(tofu_utils.tofu_base_dir(self.env)):
+            out = subprocess.check_output(
+                ["terragrunt", "stack", "output", "--format", "json"]
+            )
+        unit_outputs = json.loads(out)
+
         output_dict = {}
-        with AWSClient(self.env):
-            for path in tofu_utils.tofu_env_dirs(self.env):
-                with cd(path):
-                    out = subprocess.check_output(
-                        [
-                            "terragrunt",
-                            "run",
-                            "--tf-forward-stdout",
-                            "--",
-                            "output",
-                            "-json",
-                        ]
-                    )
-                    output_dict.update(
-                        {
-                            name: output["value"]
-                            for name, output in json.loads(out).items()
-                        }
-                    )
+        for unit in OUTPUT_UNITS:
+            output_dict.update(unit_outputs[unit])
 
         self._all_cached = output_dict
         return output_dict

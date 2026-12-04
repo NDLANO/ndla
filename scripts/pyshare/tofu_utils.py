@@ -10,11 +10,6 @@ def tofu_base_dir(env: str) -> str:
     return os.path.join(settings.tofu_live_dir, env)
 
 
-def tofu_env_dirs(env: str) -> list[str]:
-    stack_dir = os.path.join(tofu_base_dir(env), ".terragrunt-stack")
-    return [os.path.join(stack_dir, "aws"), os.path.join(stack_dir, "kubernetes")]
-
-
 stacks_generated: set[str] = set()
 
 
