@@ -234,7 +234,7 @@ jobs:
     if: needs.frontend-plan.outputs.changed == 'true' && needs.frontend-plan.outputs.e2e != '[]'
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    container: mcr.microsoft.com/playwright:v1.65.1-noble
+    container: mcr.microsoft.com/playwright:v1.65.2-noble
     strategy:
       fail-fast: false
       matrix:
