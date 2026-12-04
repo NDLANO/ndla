@@ -34,6 +34,7 @@ import validateFormik, { type RulesType } from "../../../formikValidationSchema"
 interface GridFormValues {
   columns: GridType["columns"];
   border: boolean;
+  noCellPadding: boolean;
 }
 
 const rules: RulesType<GridFormValues> = {
@@ -46,6 +47,7 @@ const toInitialValues = (initialData?: GridType): GridFormValues => {
   return {
     columns: (initialData?.columns?.toString() ?? "2") as GridType["columns"],
     border: initialData?.border === "lightBlue" ? true : false,
+    noCellPadding: initialData?.cellPadding === "none",
   };
 };
 
@@ -61,7 +63,7 @@ const StyledCheckboxRoot = styled(CheckboxRoot, {
   },
 });
 
-const columns: GridType["columns"][] = ["2", "4", "2x2"];
+const columns: GridType["columns"][] = ["2", "3", "4"];
 
 const GridForm = ({ initialData, onSave, onCancel }: Props) => {
   const { t } = useTranslation();
@@ -73,6 +75,7 @@ const GridForm = ({ initialData, onSave, onCancel }: Props) => {
       const newData: GridType = {
         columns: values.columns,
         border: values.border ? "lightBlue" : undefined,
+        cellPadding: values.noCellPadding ? "none" : undefined,
       };
       onSave(newData);
     },
@@ -131,6 +134,24 @@ const GridForm = ({ initialData, onSave, onCancel }: Props) => {
                     </CheckboxIndicator>
                   </CheckboxControl>
                   <CheckboxLabel>{t("form.name.border")}</CheckboxLabel>
+                  <CheckboxHiddenInput />
+                </StyledCheckboxRoot>
+              </FieldRoot>
+            )}
+          </FormField>
+          <FormField name="noCellPadding">
+            {({ field, helpers }) => (
+              <FieldRoot>
+                <StyledCheckboxRoot
+                  checked={field.value}
+                  onCheckedChange={(details) => helpers.setValue(details.checked, true)}
+                >
+                  <CheckboxControl>
+                    <CheckboxIndicator asChild>
+                      <CheckLine />
+                    </CheckboxIndicator>
+                  </CheckboxControl>
+                  <CheckboxLabel>{t("gridForm.noCellPadding")}</CheckboxLabel>
                   <CheckboxHiddenInput />
                 </StyledCheckboxRoot>
               </FieldRoot>

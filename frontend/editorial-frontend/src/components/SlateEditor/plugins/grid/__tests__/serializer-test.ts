@@ -139,6 +139,40 @@ const editorMultipleChildrenGridCell: Descendant[] = [
 const htmlMultipleChildrenGridCell =
   '<section><div data-type="grid" data-columns="4"><div data-type="grid-cell"><p>a</p><p>a</p></div><div data-type="grid-cell"><p>a</p><p>a</p><p>a</p></div><div data-type="grid-cell" data-border="true"><p>a</p><p>a</p></div><div data-type="grid-cell"><p>a</p><p>a</p><p>a</p></div></div></section>';
 
+const editorFillCell: Descendant[] = [
+  {
+    type: SECTION_ELEMENT_TYPE,
+    children: [
+      { type: PARAGRAPH_ELEMENT_TYPE, children: [{ text: "" }] },
+      {
+        type: GRID_ELEMENT_TYPE,
+        data: { columns: "2" },
+        children: [
+          {
+            type: GRID_CELL_ELEMENT_TYPE,
+            data: {},
+            children: [{ type: PARAGRAPH_ELEMENT_TYPE, children: [{ text: "a" }] }],
+          },
+          {
+            type: GRID_CELL_ELEMENT_TYPE,
+            data: {},
+            children: [{ type: PARAGRAPH_ELEMENT_TYPE, children: [{ text: "b" }] }],
+          },
+          {
+            type: GRID_CELL_ELEMENT_TYPE,
+            data: { border: "true", fill: "true" },
+            children: [{ type: PARAGRAPH_ELEMENT_TYPE, children: [{ text: "c" }] }],
+          },
+        ],
+      },
+      { type: PARAGRAPH_ELEMENT_TYPE, children: [{ text: "" }] },
+    ],
+  },
+];
+
+const htmlFillCell =
+  '<section><div data-type="grid" data-columns="2"><div data-type="grid-cell"><p>a</p></div><div data-type="grid-cell"><p>b</p></div><div data-type="grid-cell" data-border="true" data-fill="true"><p>c</p></div></div></section>';
+
 describe("grid serializing tests", () => {
   test("serializing 2x1 grid", () => {
     const res = blockContentToHTML(editor2);
@@ -168,5 +202,47 @@ describe("grid serializing tests", () => {
   test("deserializing multiple children inside grid_cell", () => {
     const res = blockContentToHTML(editorMultipleChildrenGridCell);
     expect(res).toMatch(htmlMultipleChildrenGridCell);
+  });
+
+  test("serializing grid cell with fill", () => {
+    const res = blockContentToHTML(editorFillCell);
+    expect(res).toMatch(htmlFillCell);
+  });
+
+  test("deserializing grid cell with fill", () => {
+    const res = blockContentToEditorValue(htmlFillCell);
+    expect(res).toMatchObject(editorFillCell);
+  });
+
+  const editorNoCellPadding: Descendant[] = [
+    {
+      type: SECTION_ELEMENT_TYPE,
+      children: [
+        { type: PARAGRAPH_ELEMENT_TYPE, children: [{ text: "" }] },
+        {
+          type: GRID_ELEMENT_TYPE,
+          data: { columns: "2", cellPadding: "none" },
+          children: [
+            {
+              type: GRID_CELL_ELEMENT_TYPE,
+              data: {},
+              children: [{ type: PARAGRAPH_ELEMENT_TYPE, children: [{ text: "a" }] }],
+            },
+          ],
+        },
+        { type: PARAGRAPH_ELEMENT_TYPE, children: [{ text: "" }] },
+      ],
+    },
+  ];
+
+  const htmlNoCellPadding =
+    '<section><div data-type="grid" data-columns="2" data-cell-padding="none"><div data-type="grid-cell"><p>a</p></div></div></section>';
+
+  test("serializing grid without cell padding", () => {
+    expect(blockContentToHTML(editorNoCellPadding)).toMatch(htmlNoCellPadding);
+  });
+
+  test("deserializing grid without cell padding", () => {
+    expect(blockContentToEditorValue(htmlNoCellPadding)).toMatchObject(editorNoCellPadding);
   });
 });

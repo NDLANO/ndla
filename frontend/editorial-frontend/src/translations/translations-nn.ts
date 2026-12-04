@@ -746,6 +746,7 @@ const translations = {
   },
   gridForm: {
     title: "Grid",
+    noCellPadding: "La innhaldet fylle cellene (utan luft)",
     background: {
       white: "Kvit",
       transparent: "Transparent",
@@ -756,6 +757,8 @@ const translations = {
   },
   gridCellForm: {
     edit: "Rediger grid-celle",
+    delete: "Slett grid-celle",
+    fill: "Fyll rada når cella står åleine",
   },
   pitchForm: {
     title: "Rediger pitch",

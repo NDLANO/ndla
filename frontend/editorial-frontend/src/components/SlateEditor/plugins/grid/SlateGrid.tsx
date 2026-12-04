@@ -20,14 +20,15 @@ import {
 import { styled } from "@ndla/styled-system/jsx";
 import { EmbedWrapper, Grid } from "@ndla/ui";
 import { useTranslation } from "react-i18next";
-import type { Editor } from "slate";
-import type { RenderElementProps } from "slate-react";
+import { type Editor, Transforms } from "slate";
+import { ReactEditor, type RenderElementProps } from "slate-react";
 import DeleteButton from "../../../DeleteButton";
 import { DialogCloseButton } from "../../../DialogCloseButton";
 import { useEditableElement } from "../../utils/useEditableElement";
 import { GridProvider } from "./GridContext";
 import GridForm from "./GridForm";
 import type { GridElement } from "./types";
+import { defaultGridCellBlock } from "./utils";
 
 interface Props extends RenderElementProps {
   element: GridElement;
@@ -47,6 +48,19 @@ const ButtonContainer = styled("div", {
 export const SlateGrid = ({ element, editor, children, attributes }: Props) => {
   const { t } = useTranslation();
   const { handleRemove, handleSave, handleEditingChange, dialogProps } = useEditableElement(element, editor);
+
+  const onSave = (data: GridElement["data"]) => {
+    const missingCells = Number(data.columns) - element.children.length;
+    if (missingCells > 0) {
+      const path = ReactEditor.findPath(editor, element);
+      Transforms.insertNodes(
+        editor,
+        Array.from({ length: missingCells }, () => defaultGridCellBlock()),
+        { at: path.concat(element.children.length) },
+      );
+    }
+    handleSave({ data });
+  };
 
   return (
     <DialogRoot size="small" {...dialogProps}>
@@ -71,17 +85,18 @@ export const SlateGrid = ({ element, editor, children, attributes }: Props) => {
                 <DialogCloseButton />
               </DialogHeader>
               <DialogBody>
-                <GridForm
-                  onCancel={() => handleEditingChange(false)}
-                  initialData={element.data}
-                  onSave={(data) => handleSave({ data })}
-                />
+                <GridForm onCancel={() => handleEditingChange(false)} initialData={element.data} onSave={onSave} />
               </DialogBody>
             </DialogContent>
           </Portal>
         </ButtonContainer>
         <GridProvider value={true}>
-          <Grid border={element.data.border} columns={element.data.columns} {...attributes}>
+          <Grid
+            border={element.data.border}
+            columns={element.data.columns}
+            cellPadding={element.data.cellPadding}
+            {...attributes}
+          >
             {children}
           </Grid>
         </GridProvider>
