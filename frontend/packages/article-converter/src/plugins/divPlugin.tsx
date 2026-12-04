@@ -83,8 +83,9 @@ export const divPlugin: PluginType = (node, opts) => {
     const props = attributesToProps(node.attribs);
     const columns = props["data-columns"] as GridType["columns"];
     const border = props["data-border"] as GridType["border"];
+    const cellPadding = props["data-cell-padding"] as GridType["cellPadding"];
     return (
-      <Grid border={border} columns={columns} {...props}>
+      <Grid border={border} columns={columns} cellPadding={cellPadding} {...props}>
         {/* @ts-expect-error - This works, the types just won't match entirely */}
         {domToReact(node.children, opts)}
       </Grid>

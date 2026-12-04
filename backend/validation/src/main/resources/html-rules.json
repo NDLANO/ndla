@@ -66,6 +66,9 @@
           "name": "data-fill"
         },
         {
+          "name": "data-cell-padding"
+        },
+        {
           "name": "data-background"
         },
         {

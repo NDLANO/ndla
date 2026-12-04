@@ -747,6 +747,7 @@ const translations = {
   },
   gridForm: {
     title: "Grid",
+    noCellPadding: "Let content fill the cells (no padding)",
     background: {
       white: "White",
       transparent: "Transparent",
