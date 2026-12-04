@@ -33,7 +33,7 @@ test("can select multiple different sizes", async ({ page }) => {
 
 test("can set border", async ({ page }) => {
   await page.getByTestId("edit-grid-button").click();
-  let checkbox = page.locator('[data-scope="checkbox"][data-part="root"]');
+  let checkbox = page.locator('[data-scope="checkbox"][data-part="root"]', { hasText: "Vis ramme" });
   await checkbox.click();
   await page.getByTestId("grid-form-save-button").click();
 
