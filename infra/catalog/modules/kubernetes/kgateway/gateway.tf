@@ -157,18 +157,3 @@ resource "kubernetes_pod_disruption_budget_v1" "kgateway_edge_gateway" {
     }
   }
 }
-
-moved {
-  from = kubectl_manifest.kgateway_gateway_v2[0]
-  to   = kubectl_manifest.kgateway_edge_gateway
-}
-
-moved {
-  from = kubectl_manifest.kgateway_gateway_v2_parameters
-  to   = kubectl_manifest.kgateway_edge_gateway_parameters
-}
-
-moved {
-  from = kubernetes_pod_disruption_budget_v1.kgateway_edge_v2[0]
-  to   = kubernetes_pod_disruption_budget_v1.kgateway_edge_gateway
-}
