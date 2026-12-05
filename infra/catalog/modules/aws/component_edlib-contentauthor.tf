@@ -67,7 +67,7 @@ module "edlib-contentauthor-s3" {
 }
 
 locals {
-  edlib_contentauthor_cdn_domain = "cdn.${local.dns_root_domain}"
+  edlib_contentauthor_cdn_domain = "cdn.${var.dns_root_domain}"
 }
 
 module "edlib_contentauthor_cloudfront" {
@@ -80,7 +80,7 @@ module "edlib_contentauthor_cloudfront" {
 
   domain_name              = local.edlib_contentauthor_cdn_domain
   origin_domain_name       = module.edlib-contentauthor-s3[0].bucket_regional_domain_name
-  zone_id                  = aws_route53_zone.env-ndla-no[0].zone_id
+  zone_id                  = data.aws_route53_zone.env-ndla-no.zone_id
   env_name                 = var.env_name
   origin_type              = "s3"
   allowed_methods          = ["GET", "HEAD", "OPTIONS"]
@@ -89,7 +89,7 @@ module "edlib_contentauthor_cloudfront" {
 
 resource "aws_route53_record" "edlib_contentauthor_cdn" {
   count   = local.create_dns_records && var.enable_edlib && var.enable_edlib_urls ? 1 : 0
-  zone_id = aws_route53_zone.env-ndla-no[0].zone_id
+  zone_id = data.aws_route53_zone.env-ndla-no.zone_id
   name    = local.edlib_contentauthor_cdn_domain
   type    = "A"
 
@@ -133,7 +133,7 @@ module "edlib_contentauthor_pod_identity" {
 
 resource "aws_route53_record" "edlib-contentauthor" {
   count   = local.create_dns_records && var.enable_edlib && var.enable_edlib_urls ? 1 : 0
-  zone_id = aws_route53_zone.env-ndla-no[count.index].id
+  zone_id = data.aws_route53_zone.env-ndla-no.zone_id
   name    = "ca.h5p"
   type    = "A"
 

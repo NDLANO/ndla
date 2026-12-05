@@ -12,26 +12,18 @@ unit "auth0" {
   values = local.auth0
 }
 
+unit "dns" {
+  source = "../../catalog/units/dns"
+  path   = "dns"
+
+  values = local.dns
+}
+
 unit "aws" {
   source = "../../catalog/units/aws"
   path   = "aws"
 
   values = local.aws
-
-  autoinclude {
-    dependency "auth0" {
-      config_path = unit.auth0.path
-
-      mock_outputs = {
-        auth0_custom_domain_record = "mock.auth0.com"
-      }
-      mock_outputs_allowed_terraform_commands = ["init", "validate"]
-    }
-
-    inputs = {
-      auth0_custom_domain_record = dependency.auth0.outputs.auth0_custom_domain_record
-    }
-  }
 }
 
 unit "kubernetes" {

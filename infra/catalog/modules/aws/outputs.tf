@@ -2,10 +2,6 @@ output "aws_region" {
   value = local.aws_region
 }
 
-output "route53_zone_id" {
-  value = try(aws_route53_zone.env-ndla-no[0].zone_id, null)
-}
-
 output "ingress_domain_name" {
   value = local.ingress_domain_name
 }
@@ -77,7 +73,6 @@ output "kubernetes_provider_info_cluster" {
     config_context         = var.env_name
     host                   = data.aws_eks_cluster.cluster_new.endpoint
     cluster_ca_certificate = base64decode(data.aws_eks_cluster.cluster_new.certificate_authority.0.data)
-    token                  = data.aws_eks_cluster_auth.cluster_new.token
   }
 
 }

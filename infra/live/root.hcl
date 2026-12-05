@@ -26,7 +26,8 @@ remote_state {
 }
 
 inputs = {
-  env_name   = local.env.env_name
-  account_id = local.env.account_id
-  aws_region = local.env.aws_region
+  env_name        = local.env.env_name
+  account_id      = local.env.account_id
+  aws_region      = local.env.aws_region
+  dns_root_domain = local.env.dns_root_domain
 }

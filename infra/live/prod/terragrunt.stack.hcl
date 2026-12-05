@@ -7,6 +7,8 @@ locals {
     auth0_domain = "ndla.eu.auth0.com"
   }
 
+  dns = {}
+
   aws = {
     enable_matomo     = true
     enable_nodebb     = true

@@ -1,10 +1,10 @@
 data "aws_caller_identity" "current" {}
 
-data "aws_eks_cluster" "cluster_new" {
-  name = module.eks_cluster.cluster_name
+data "aws_route53_zone" "env-ndla-no" {
+  name = var.dns_root_domain
 }
 
-data "aws_eks_cluster_auth" "cluster_new" {
+data "aws_eks_cluster" "cluster_new" {
   name = module.eks_cluster.cluster_name
 }
 

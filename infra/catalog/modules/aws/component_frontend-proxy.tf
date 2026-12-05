@@ -1,15 +1,15 @@
 resource "aws_route53_record" "www-env" {
   count   = local.create_dns_records ? 1 : 0
-  zone_id = aws_route53_zone.env-ndla-no[count.index].id
-  name    = "www.${local.dns_root_domain}."
+  zone_id = data.aws_route53_zone.env-ndla-no.zone_id
+  name    = "www.${var.dns_root_domain}."
   type    = "CNAME"
   ttl     = "3600"
-  records = ["${local.dns_root_domain}."]
+  records = ["${var.dns_root_domain}."]
 }
 
 resource "aws_route53_record" "friendly-tld-env" {
   count   = local.create_dns_records ? 1 : 0
-  zone_id = aws_route53_zone.env-ndla-no[count.index].zone_id
+  zone_id = data.aws_route53_zone.env-ndla-no.zone_id
   name    = var.env_name == "prod" ? "ndla.no" : ""
   type    = "A"
 
@@ -22,8 +22,8 @@ resource "aws_route53_record" "friendly-tld-env" {
 
 resource "aws_route53_record" "learningpath-frontend-friendly-env" {
   count   = local.create_dns_records ? 1 : 0
-  zone_id = aws_route53_zone.env-ndla-no[count.index].id
-  name    = "stier.${local.dns_root_domain}"
+  zone_id = data.aws_route53_zone.env-ndla-no.zone_id
+  name    = "stier.${var.dns_root_domain}"
   type    = "A"
 
   alias {

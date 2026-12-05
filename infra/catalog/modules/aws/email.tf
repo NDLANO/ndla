@@ -1,11 +1,11 @@
 resource "aws_ses_domain_identity" "domain" {
-  domain = local.dns_root_domain
+  domain = var.dns_root_domain
 }
 
 resource "aws_route53_record" "ses_verification" {
   count   = local.create_dns_records ? 1 : 0
-  zone_id = aws_route53_zone.env-ndla-no[count.index].id
-  name    = "_amazonses.${local.dns_root_domain}"
+  zone_id = data.aws_route53_zone.env-ndla-no.zone_id
+  name    = "_amazonses.${var.dns_root_domain}"
   type    = "TXT"
   ttl     = 300
   records = [aws_ses_domain_identity.domain.verification_token]
@@ -25,8 +25,8 @@ resource "aws_ses_domain_dkim" "dkim" {
 
 resource "aws_route53_record" "dkim" {
   count   = local.create_dns_records ? 3 : 0
-  zone_id = aws_route53_zone.env-ndla-no[0].id
-  name    = "${aws_ses_domain_dkim.dkim[0].dkim_tokens[count.index]}._domainkey.${local.dns_root_domain}"
+  zone_id = data.aws_route53_zone.env-ndla-no.zone_id
+  name    = "${aws_ses_domain_dkim.dkim[0].dkim_tokens[count.index]}._domainkey.${var.dns_root_domain}"
   type    = "CNAME"
   ttl     = 300
   records = ["${aws_ses_domain_dkim.dkim[0].dkim_tokens[count.index]}.dkim.amazonses.com"]
@@ -35,13 +35,13 @@ resource "aws_route53_record" "dkim" {
 resource "aws_ses_domain_mail_from" "mail_from" {
   count            = local.create_dns_records ? 1 : 0
   domain           = aws_ses_domain_identity.domain.domain
-  mail_from_domain = "mail.${local.dns_root_domain}"
+  mail_from_domain = "mail.${var.dns_root_domain}"
 }
 
 resource "aws_route53_record" "mail_from_mx" {
   count   = local.create_dns_records ? 1 : 0
-  zone_id = aws_route53_zone.env-ndla-no[0].id
-  name    = "mail.${local.dns_root_domain}"
+  zone_id = data.aws_route53_zone.env-ndla-no.zone_id
+  name    = "mail.${var.dns_root_domain}"
   type    = "MX"
   ttl     = 300
   records = ["10 feedback-smtp.eu-west-1.amazonses.com"]
@@ -49,8 +49,8 @@ resource "aws_route53_record" "mail_from_mx" {
 
 resource "aws_route53_record" "mail_from_spf" {
   count   = local.create_dns_records ? 1 : 0
-  zone_id = aws_route53_zone.env-ndla-no[0].id
-  name    = "mail.${local.dns_root_domain}"
+  zone_id = data.aws_route53_zone.env-ndla-no.zone_id
+  name    = "mail.${var.dns_root_domain}"
   type    = "TXT"
   ttl     = 300
   records = ["v=spf1 include:amazonses.com -all"]
@@ -58,8 +58,8 @@ resource "aws_route53_record" "mail_from_spf" {
 
 resource "aws_route53_record" "txt-dns-record" {
   count   = local.create_dns_records ? 1 : 0
-  zone_id = aws_route53_zone.env-ndla-no[0].id
-  name    = local.dns_root_domain
+  zone_id = data.aws_route53_zone.env-ndla-no.zone_id
+  name    = var.dns_root_domain
   type    = "TXT"
   ttl     = "3600"
   records = [
@@ -72,8 +72,8 @@ resource "aws_route53_record" "txt-dns-record" {
 
 resource "aws_route53_record" "dmarc" {
   count   = local.create_dns_records ? 1 : 0
-  zone_id = aws_route53_zone.env-ndla-no[0].id
-  name    = "_dmarc.${local.dns_root_domain}"
+  zone_id = data.aws_route53_zone.env-ndla-no.zone_id
+  name    = "_dmarc.${var.dns_root_domain}"
   type    = "TXT"
   ttl     = 300
   records = ["v=DMARC1; p=reject; rua=mailto:hjelp+dmarc@ndla.no"]

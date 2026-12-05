@@ -15,16 +15,17 @@ Each environment is a [Terragrunt stack](https://terragrunt.gruntwork.io/docs/ge
 | `aws`        | [catalog/modules/aws](./catalog/modules/aws)               | `kubernetes/<env>-environment.tfstate`              |
 | `kubernetes` | [catalog/modules/kubernetes](./catalog/modules/kubernetes) | `kubernetes/<env>-kubernetes-new-terraform.tfstate` |
 
-The units depend on each other in that order: `aws` gets the Auth0 login domain from `auth0`, and `kubernetes` gets the outputs of `aws` as the `environment` variable.
+`kubernetes` depends on `aws`, and gets its outputs as the `environment` variable.
+`auth0` and `aws` look up the Route53 zone of the [`dns` unit](#smaller-units) by name, so they don't depend on it, but it has to exist before they are applied.
 The `aws` unit keeps the `environment` state key it had before it was renamed.
 
 - [live/root.hcl](./live/root.hcl) holds the S3 backend configuration (generated into each unit as `backend.tf`) and the inputs shared by every unit.
 - The [kubernetes unit template](./catalog/units/kubernetes/terragrunt.hcl) also generates the provider configuration, since [live/local/kubernetes](./live/local/kubernetes) uses the `kubernetes` module as a child module.
-- `live/<env>/env.hcl` holds the environment name, AWS account and region.
+- `live/<env>/env.hcl` holds the environment name, AWS account and region, and the domain of its Route53 zone.
 - [live/common.stack.hcl](./live/common.stack.hcl) defines the units of an environment and the dependencies between them. Every environment includes it.
 - `live/<env>/terragrunt.stack.hcl` holds the `values` for each unit in that environment, as `locals`.
 - `terragrunt stack generate` (run automatically by `terragrunt run --all` and the `ndla` CLI) generates the units into `live/<env>/.terragrunt-stack/<unit>/`, which is gitignored.
-- Resources that only exist in some environments go in a unit of their own (see [Smaller units](#smaller-units)), or in a submodule enabled by `env_name`, like [catalog/modules/aws/prod_dns](./catalog/modules/aws/prod_dns).
+- Resources that only exist in some environments go in a unit of their own (see [Smaller units](#smaller-units)), or in a submodule enabled by `env_name`, like [catalog/modules/dns/prod](./catalog/modules/dns/prod).
 
 The `aws` module holds the VPC, EKS cluster, databases etc.
 
@@ -37,11 +38,12 @@ New units use this layout:
 - A unit used by every environment goes in [live/common.stack.hcl](./live/common.stack.hcl). A unit used by only one environment goes in that environment's `terragrunt.stack.hcl`.
 - [live/root.hcl](./live/root.hcl) gives each new unit the state key `<env>/<unit>/tofu.tfstate`, from the unit's path relative to `infra/live/`.
 
-| Unit                 | Environments | OpenTofu code                                                              | Contents                                                            |
-|----------------------|--------------|----------------------------------------------------------------------------|---------------------------------------------------------------------|
-| `account`            | All          | [catalog/modules/account](./catalog/modules/account)                       | Account alias, IAM users, groups and roles                          |
-| `github-org-secrets` | `test`       | [catalog/modules/github-org-secrets](./catalog/modules/github-org-secrets) | GitHub Actions secrets for the NDLANO organization                  |
-| `local-s3-buckets`   | `test`       | [catalog/modules/local-s3-buckets](./catalog/modules/local-s3-buckets)     | S3 buckets used by [live/local/kubernetes](./live/local/kubernetes) |
+| Unit                 | Environments | OpenTofu code                                                              | Contents                                                                   |
+|----------------------|--------------|----------------------------------------------------------------------------|----------------------------------------------------------------------------|
+| `account`            | All          | [catalog/modules/account](./catalog/modules/account)                       | Account alias, IAM users, groups and roles                                 |
+| `dns`                | All          | [catalog/modules/dns](./catalog/modules/dns)                               | Route53 zone and DNSSEC, and the records that don't belong to another unit |
+| `github-org-secrets` | `test`       | [catalog/modules/github-org-secrets](./catalog/modules/github-org-secrets) | GitHub Actions secrets for the NDLANO organization                         |
+| `local-s3-buckets`   | `test`       | [catalog/modules/local-s3-buckets](./catalog/modules/local-s3-buckets)     | S3 buckets used by [live/local/kubernetes](./live/local/kubernetes)        |
 
 The IAM resources differ between the accounts, so the `account` module has a submodule per environment, enabled by `env_name`.
 
@@ -100,23 +102,25 @@ Run `terragrunt run --all` and `terragrunt hcl validate` from `live/` or an envi
 ## Notes about DNS
 
 The Kubernetes cluster exposes only one public internet facing gateway, `kgateway-edge-v2`, behind an NLB created by the AWS Load Balancer Controller.
-The NLB is created by the `kubernetes` unit, so the [aws module](./catalog/modules/aws/ingress.tf) looks it up by its tags to get its hostname.
-`ingress_domain_name` can be set under `aws` to override the looked up hostname.
-DNS records will be created only when a hostname is found or set.
+The NLB is created by the `kubernetes` unit, so the [aws](./catalog/modules/aws/ingress.tf) and [dns](./catalog/modules/dns/ingress.tf) modules look it up by its tags to get its hostname.
+`ingress_domain_name` can be set under `aws` and `dns` to override the looked up hostname.
+The `aws` unit creates its DNS records only when a hostname is found or set, and so does the `dns` unit for the records pointing at the NLB.
 
-The records and redirect sites in the `ndla.no` zone that only exist in `prod` are in [catalog/modules/aws/prod_dns](./catalog/modules/aws/prod_dns).
+The zone is in the `dns` unit, along with the records and redirect sites in the `ndla.no` zone that only exist in `prod`, which are in [catalog/modules/dns/prod](./catalog/modules/dns/prod).
+The `login` record of the Auth0 custom domain is in the `auth0` unit, so that it exists before Auth0 verifies the domain.
 
 ## How to set up a new environment
 
 1. Create a new folder in [live/](./live) and name it after the environment, with an `env.hcl` (see [live/test/env.hcl](./live/test/env.hcl)).
 2. Copy `terragrunt.stack.hcl` from an existing environment. [live/root.hcl](./live/root.hcl) derives the state keys from the unit folder names.
 3. Adjust the values in its `locals`.
-Since the edge NLB doesn't exist yet, set `lookup_ingress_domain_name = false` under `aws` for now.
+Since the edge NLB doesn't exist yet, set `lookup_ingress_domain_name = false` under `aws` and `dns` for now.
 Route53 DNS records will be created later.
-4. Run `ndla aws apply <name of env>`
-5. You will find the kubeconf file in the directory for your new environment. Install this in `~/.kube/config`.
+4. Run `ndla aws apply <name of env> -u dns` to create the Route53 zone, which `auth0` and `aws` look up.
+5. Run `ndla aws apply <name of env>`
+6. You will find the kubeconf file in the directory for your new environment. Install this in `~/.kube/config`.
     - You can use `ndla env kubeconfig` to update your local config
-6. Check that `kubectl --context <name of env> -n kgateway-system get svc kgateway-edge-v2` shows a hostname in the `EXTERNAL-IP` column.
-7. Remove `lookup_ingress_domain_name = false` from your environment's `terragrunt.stack.hcl`.
-8. Run `ndla aws apply <name of env>` again. This time Route53 DNS records should be created.
-9. Deploy rest of components / cronjobs.
+7. Check that `kubectl --context <name of env> -n kgateway-system get svc kgateway-edge-v2` shows a hostname in the `EXTERNAL-IP` column.
+8. Remove `lookup_ingress_domain_name = false` from your environment's `terragrunt.stack.hcl`.
+9. Run `ndla aws apply <name of env>` again. This time Route53 DNS records should be created.
+10. Deploy rest of components / cronjobs.

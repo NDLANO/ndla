@@ -66,7 +66,7 @@ variable "enable_edlib_urls" {
   default     = false
 }
 
-variable "auth0_custom_domain_record" {
+variable "dns_root_domain" {
   type        = string
-  description = "CNAME target for the Auth0 custom login domain"
+  description = "Domain of the environment's Route53 zone, created by the dns unit"
 }

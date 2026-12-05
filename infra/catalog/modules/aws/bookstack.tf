@@ -40,7 +40,7 @@ resource "aws_ebs_volume" "bookstack-persistent-volume" {
 
 resource "aws_route53_record" "kvalitet-bookstack" {
   count   = local.create_dns_records && var.enable_bookstack ? 1 : 0
-  zone_id = aws_route53_zone.env-ndla-no[count.index].id
+  zone_id = data.aws_route53_zone.env-ndla-no.zone_id
   name    = "kvalitet"
   type    = "A"
 

@@ -15,5 +15,10 @@ terraform {
       source  = "1Password/onepassword"
       version = "3.3.1"
     }
+
+    aws = {
+      source  = "hashicorp/aws"
+      version = "6.59.0"
+    }
   }
 }

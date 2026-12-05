@@ -72,7 +72,7 @@ module "frontend_cloudfront" {
   domain_name             = local.frontend_base_domain
   additional_domain_names = local.frontend_aliases
   origin_domain_name      = local.ingress_domain_name
-  zone_id                 = aws_route53_zone.env-ndla-no[0].zone_id
+  zone_id                 = data.aws_route53_zone.env-ndla-no.zone_id
 
   origin_protocol_policy = "https-only"
   allowed_methods        = ["GET", "HEAD", "OPTIONS", "PUT", "POST", "PATCH", "DELETE"]

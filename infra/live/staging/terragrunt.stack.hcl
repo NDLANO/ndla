@@ -7,6 +7,8 @@ locals {
     auth0_domain = "ndla-staging.eu.auth0.com"
   }
 
+  dns = {}
+
   aws = {
     db_components = {
       article_api_instance_type = "db.t4g.small"

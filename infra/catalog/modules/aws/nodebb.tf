@@ -5,7 +5,7 @@ locals {
 
 resource "aws_route53_record" "arena" {
   count   = local.create_dns_records && var.enable_nodebb ? 1 : 0
-  zone_id = aws_route53_zone.env-ndla-no[count.index].id
+  zone_id = data.aws_route53_zone.env-ndla-no.zone_id
   name    = "arena"
   type    = "A"
 

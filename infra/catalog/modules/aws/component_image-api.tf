@@ -25,7 +25,7 @@ output "image-api-s3-bucket-name" {
 }
 
 locals {
-  image_api_cf_domain = "images.${local.dns_root_domain}"
+  image_api_cf_domain = "images.${var.dns_root_domain}"
 }
 
 module "image_api_cloudfront" {
@@ -39,7 +39,7 @@ module "image_api_cloudfront" {
 
   domain_name               = local.image_api_cf_domain
   origin_domain_name        = local.ingress_domain_name
-  zone_id                   = aws_route53_zone.env-ndla-no[0].zone_id
+  zone_id                   = data.aws_route53_zone.env-ndla-no.zone_id
   env_name                  = var.env_name
   origin_path               = "/image-api/raw"
   allowed_methods           = ["GET", "HEAD", "OPTIONS"]
@@ -50,7 +50,7 @@ module "image_api_cloudfront" {
 }
 
 resource "aws_route53_record" "images_ndla_no_A" {
-  zone_id = aws_route53_zone.env-ndla-no[0].zone_id
+  zone_id = data.aws_route53_zone.env-ndla-no.zone_id
   name    = "${local.image_api_cf_domain}."
   type    = "A"
   alias {

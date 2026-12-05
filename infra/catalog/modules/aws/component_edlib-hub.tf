@@ -92,7 +92,7 @@ module "edlib_hub_pod_identity" {
 
 resource "aws_route53_record" "edlib-hub" {
   count   = local.create_dns_records && var.enable_edlib && var.enable_edlib_urls ? 1 : 0
-  zone_id = aws_route53_zone.env-ndla-no[count.index].id
+  zone_id = data.aws_route53_zone.env-ndla-no.zone_id
   name    = "hub.h5p"
   type    = "A"
 
@@ -105,7 +105,7 @@ resource "aws_route53_record" "edlib-hub" {
 
 resource "aws_route53_record" "edlib-root" {
   count   = local.create_dns_records && var.enable_edlib && var.enable_edlib_urls ? 1 : 0
-  zone_id = aws_route53_zone.env-ndla-no[count.index].id
+  zone_id = data.aws_route53_zone.env-ndla-no.zone_id
   name    = "h5p"
   type    = "A"
 

@@ -1,5 +1,5 @@
 locals {
-  api_domain = "api.${local.dns_root_domain}"
+  api_domain = "api.${var.dns_root_domain}"
 }
 
 module "api_cloudfront" {
@@ -16,7 +16,7 @@ module "api_cloudfront" {
   name               = "api"
   domain_name        = local.api_domain
   origin_domain_name = local.ingress_domain_name
-  zone_id            = aws_route53_zone.env-ndla-no[0].zone_id
+  zone_id            = data.aws_route53_zone.env-ndla-no.zone_id
 
   origin_protocol_policy = "https-only"
   // Try to match Gateway's timeout and keepalive
@@ -41,7 +41,7 @@ module "api_cloudfront" {
 
 resource "aws_route53_record" "api" {
   count   = local.create_dns_records ? 1 : 0
-  zone_id = aws_route53_zone.env-ndla-no[count.index].id
+  zone_id = data.aws_route53_zone.env-ndla-no.zone_id
   name    = local.api_domain
   type    = "A"
 
