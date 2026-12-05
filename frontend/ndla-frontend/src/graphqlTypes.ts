@@ -6350,80 +6350,89 @@ export type GQLResourcePickerSearchQuery = {
 };
 
 export type GQLMyLearningpathsQueryVariables = Exact<{
+  page?: number | null | undefined;
+  pageSize?: number | null | undefined;
+  sort?: string | null | undefined;
   includeSteps?: boolean | null | undefined;
 }>;
 
 export type GQLMyLearningpathsQuery = {
-  myLearningpaths: Array<{
-    __typename: "MyNdlaLearningpath";
-    id: number;
-    title: string;
-    description: string;
-    introduction: string | null;
-    created: string;
-    canEdit: boolean;
-    status: GQLLearningPathStatus;
-    madeAvailable: string | null;
-    revision: number;
-    supportedLanguages: Array<string>;
-    coverphoto: {
-      __typename: "ImageMetaInformationV3";
-      metaUrl: string;
-      image: { __typename: "ImageV3"; imageUrl: string };
-    } | null;
-    learningsteps?: Array<{
-      __typename: "MyNdlaLearningpathStep";
+  myLearningpaths: {
+    __typename: "MyNdlaLearningpathSearchResult";
+    totalCount: number;
+    page: number;
+    pageSize: number;
+    results: Array<{
+      __typename: "MyNdlaLearningpath";
       id: number;
       title: string;
-      seqNo: number;
-      canEdit: boolean;
-      articleId: number | null;
-      description: string | null;
+      description: string;
       introduction: string | null;
-      type: GQLLearningpathStepType;
-      supportedLanguages: Array<string>;
-      showTitle: boolean;
+      created: string;
+      canEdit: boolean;
+      status: GQLLearningPathStatus;
+      madeAvailable: string | null;
       revision: number;
-      embedUrl: { __typename: "LearningpathStepEmbedUrl"; url: string; embedType: string } | null;
-      oembed: {
-        __typename: "LearningpathStepOembed";
-        type: string;
-        version: string;
-        height: number;
-        html: string;
-        width: number;
+      supportedLanguages: Array<string>;
+      coverphoto: {
+        __typename: "ImageMetaInformationV3";
+        metaUrl: string;
+        image: { __typename: "ImageV3"; imageUrl: string };
       } | null;
-      opengraph: {
-        __typename: "ExternalOpengraph";
-        title: string | null;
+      learningsteps?: Array<{
+        __typename: "MyNdlaLearningpathStep";
+        id: number;
+        title: string;
+        seqNo: number;
+        canEdit: boolean;
+        articleId: number | null;
         description: string | null;
-        url: string | null;
-      } | null;
-      resource: {
-        __typename: "Resource";
-        id: string;
-        url: string | null;
-        breadcrumbs: Array<string>;
-        resourceTypes: Array<{ __typename: "ResourceType"; id: string; name: string }>;
-        article: {
-          __typename: "Article";
-          id: number;
-          metaDescription: string;
-          created: string;
-          updated: string;
-          articleType: string;
-          title: string;
-          traits: Array<string>;
-          language: string;
+        introduction: string | null;
+        type: GQLLearningpathStepType;
+        supportedLanguages: Array<string>;
+        showTitle: boolean;
+        revision: number;
+        embedUrl: { __typename: "LearningpathStepEmbedUrl"; url: string; embedType: string } | null;
+        oembed: {
+          __typename: "LearningpathStepOembed";
+          type: string;
+          version: string;
+          height: number;
+          html: string;
+          width: number;
         } | null;
-      } | null;
-      copyright: {
-        __typename: "LearningpathCopyright";
-        license: { __typename: "License"; license: string };
-        contributors: Array<{ __typename: "Contributor"; type: string; name: string }>;
-      } | null;
+        opengraph: {
+          __typename: "ExternalOpengraph";
+          title: string | null;
+          description: string | null;
+          url: string | null;
+        } | null;
+        resource: {
+          __typename: "Resource";
+          id: string;
+          url: string | null;
+          breadcrumbs: Array<string>;
+          resourceTypes: Array<{ __typename: "ResourceType"; id: string; name: string }>;
+          article: {
+            __typename: "Article";
+            id: number;
+            metaDescription: string;
+            created: string;
+            updated: string;
+            articleType: string;
+            title: string;
+            traits: Array<string>;
+            language: string;
+          } | null;
+        } | null;
+        copyright: {
+          __typename: "LearningpathCopyright";
+          license: { __typename: "License"; license: string };
+          contributors: Array<{ __typename: "Contributor"; type: string; name: string }>;
+        } | null;
+      }>;
     }>;
-  }> | null;
+  };
 };
 
 export type GQLMyNdlaLearningpathQueryVariables = Exact<{

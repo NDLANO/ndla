@@ -13,6 +13,8 @@ import type {
   LearningStepV2DTO,
   AuthorDTO,
   CopyrightDTO,
+  MyLearningPathsResultDTO,
+  MyLearningPathsSort,
 } from "@ndla/types-backend/learningpath-api";
 import type {
   GQLLearningpathSeqNo,
@@ -24,6 +26,7 @@ import type {
   GQLMutationUpdateLearningpathStatusArgs,
   GQLMutationUpdateLearningpathStepArgs,
   GQLMutationUpdateLearningpathStepSeqNoArgs,
+  GQLQueryMyLearningpathsArgs,
 } from "../types/schema";
 import { getNumberIdOrThrow } from "../utils/apiHelpers";
 import { createAuthClient } from "../utils/openapi-fetch/utils";
@@ -57,8 +60,21 @@ export async function fetchLearningpaths(
   });
 }
 
-export async function fetchMyLearningpaths(_context: Context): Promise<Array<LearningPathV2DTO>> {
-  return cachelessClient.GET("/learningpath-api/v2/learningpaths/mine").then(resolveJsonOATS);
+export async function fetchMyLearningpaths(
+  { page, pageSize, sort }: GQLQueryMyLearningpathsArgs,
+  _context: Context,
+): Promise<MyLearningPathsResultDTO> {
+  return cachelessClient
+    .GET("/learningpath-api/v2/learningpaths/mine", {
+      params: {
+        query: {
+          page,
+          "page-size": pageSize,
+          sort: (sort ?? undefined) as MyLearningPathsSort | undefined,
+        },
+      },
+    })
+    .then(resolveJsonOATS);
 }
 
 export async function fetchMyLearningpath(id: string, context: Context): Promise<LearningPathV2DTO> {

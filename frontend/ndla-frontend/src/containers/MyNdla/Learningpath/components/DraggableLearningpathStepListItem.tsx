@@ -8,12 +8,13 @@
 
 import { useSortable } from "@dnd-kit/react/sortable";
 import { PencilLine, CloseLine } from "@ndla/icons";
-import { ListItemContent, ListItemRoot, Text } from "@ndla/primitives";
+import { ListItemContent, Text } from "@ndla/primitives";
 import { SafeLinkButton } from "@ndla/safelink";
 import { styled } from "@ndla/styled-system/jsx";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router";
+import { MyNdlaListItemHeading, MyNdlaListItemRoot } from "../../../../components/MyNdla/MyNdlaListItem";
 import type { GQLMyNdlaLearningpathStepFragment } from "../../../../graphqlTypes";
 import { routes } from "../../../../routeHelpers";
 import { DraggableListItem } from "../../components/DraggableListItem";
@@ -27,12 +28,6 @@ export const DragWrapper = styled("div", {
     height: "full",
     background: "surface.default",
     flexGrow: "1",
-  },
-});
-
-const StyledListItemRoot = styled(ListItemRoot, {
-  base: {
-    flexDirection: "column",
   },
 });
 
@@ -95,13 +90,15 @@ export const DraggableLearningpathStepListItem = ({
         tabIndex={stepId ? -1 : 0}
       />
       <DragWrapper>
-        <StyledListItemRoot nonInteractive>
+        <MyNdlaListItemRoot nonInteractive css={{ flexDirection: "column" }}>
           <ListItemContent>
             <TextWrapper>
-              <Text fontWeight="bold" textStyle="label.medium">
-                {step.title}
+              <MyNdlaListItemHeading asChild consumeCss>
+                <p>{step.title}</p>
+              </MyNdlaListItemHeading>
+              <Text textStyle="label.small" color="text.subtle">
+                {t(`myNdla.learningpath.form.options.${step.type}`)}
               </Text>
-              <Text textStyle="label.small">{t(`myNdla.learningpath.form.options.${step.type}`)}</Text>
             </TextWrapper>
             {!isEditingStep ? (
               <SafeLinkButton
@@ -126,7 +123,7 @@ export const DraggableLearningpathStepListItem = ({
             )}
           </ListItemContent>
           {!!isEditingStep && <LearningpathStepForm step={step} language={language} />}
-        </StyledListItemRoot>
+        </MyNdlaListItemRoot>
       </DragWrapper>
     </DraggableListItem>
   );

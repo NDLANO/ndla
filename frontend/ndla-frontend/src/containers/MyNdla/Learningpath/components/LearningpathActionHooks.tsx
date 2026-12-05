@@ -6,7 +6,7 @@
  *
  */
 
-import { PencilLine, DeleteBinLine, CloseLine, AddLine, ArrowRightLine, ShareLine, FileCopyLine } from "@ndla/icons";
+import { PencilLine, DeleteBinLine, CloseLine, ArrowRightLine, ShareLine, FileCopyLine } from "@ndla/icons";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useToast } from "../../../../components/ToastContext";
@@ -20,7 +20,6 @@ import {
 import { routes } from "../../../../routeHelpers";
 import { useLocaleNavigate } from "../../../../util/localePath";
 import type { MenuItemProps } from "../../components/SettingsMenu";
-import { myLearningpathQuery } from "../learningpathQueries";
 import {
   copyLearningpathSharingLink,
   LEARNINGPATH_PRIVATE,
@@ -30,7 +29,7 @@ import {
 import { LearningpathDeleteDialogContent } from "./LearningpathDeleteDialogContent";
 import { LearningpathShareDialogContent } from "./LearningpathShareDialogContent";
 
-export const useLearningpathActionHooks = (learningpath?: GQLMyNdlaLearningpathFragment) => {
+export const useLearningpathActionHooks = (learningpath: GQLMyNdlaLearningpathFragment) => {
   const toast = useToast();
   const navigate = useLocaleNavigate();
   const { t, i18n } = useTranslation();
@@ -40,18 +39,6 @@ export const useLearningpathActionHooks = (learningpath?: GQLMyNdlaLearningpathF
   const [copyLearningpath] = useCopyLearningpathMutation();
 
   const actionItems: MenuItemProps[] = useMemo(() => {
-    if (!learningpath) {
-      const newLearningpath: MenuItemProps = {
-        type: "link",
-        link: routes.myNdla.learningpathNew,
-        icon: <AddLine />,
-        text: t("myNdla.learningpath.menu.new"),
-        value: t("myNdla.learningpath.menu.new"),
-      };
-
-      return [newLearningpath];
-    }
-
     const editLearningpath: MenuItemProps = {
       type: "link",
       text: t("myNdla.learningpath.menu.edit"),
@@ -76,10 +63,7 @@ export const useLearningpathActionHooks = (learningpath?: GQLMyNdlaLearningpathF
               .find((el) => el?.tagName === "LI")
               ?.querySelector("a");
 
-            const res = await onDeleteLearningpath({
-              variables: { id: learningpath.id },
-              refetchQueries: [{ query: myLearningpathQuery }],
-            });
+            const res = await onDeleteLearningpath({ variables: { id: learningpath.id } });
             // TODO: Better error handling https://github.com/NDLANO/Issues/issues/4242
             if (!res.error) {
               toast.create({
@@ -130,7 +114,7 @@ export const useLearningpathActionHooks = (learningpath?: GQLMyNdlaLearningpathF
       },
     };
 
-    const isShared = learningpath?.status === LEARNINGPATH_SHARED;
+    const isShared = learningpath.status === LEARNINGPATH_SHARED;
 
     const shareLearningpath: MenuItemProps = {
       type: "dialog",

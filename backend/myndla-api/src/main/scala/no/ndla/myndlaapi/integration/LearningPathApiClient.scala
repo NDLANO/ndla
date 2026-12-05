@@ -10,23 +10,39 @@ package no.ndla.myndlaapi.integration
 
 import com.typesafe.scalalogging.StrictLogging
 import io.circe.Decoder
-import no.ndla.common.model.api.learningpath.{LearningPathStatsDTO, LearningPathV2DTO}
+import no.ndla.common.model.api.learningpath.{LearningPathStatsDTO, LearningPathV2DTO, MyLearningPathsResultDTO}
 import no.ndla.myndlaapi.Props
 import no.ndla.network.NdlaClient
 import sttp.client4.{UriContext, quickRequest}
 
+import scala.annotation.tailrec
 import scala.concurrent.duration.DurationInt
-import scala.util.Try
+import scala.util.{Failure, Success, Try}
 
 class LearningPathApiClient(using ndlaClient: NdlaClient, props: Props) extends StrictLogging {
-  private val learningPathTimeout = 20.seconds
+  private val learningPathTimeout     = 20.seconds
+  private val myLearningpathsPageSize = 100
 
   def getStats: Try[LearningPathStatsDTO] = get[LearningPathStatsDTO](s"${props.LearningpathApiUrl}/intern/stats")
 
   def getMyLearningpaths(feideToken: String): Try[List[LearningPathV2DTO]] = {
+    @tailrec
+    def fetchFrom(page: Int, fetched: List[LearningPathV2DTO]): Try[List[LearningPathV2DTO]] = {
+      getMyLearningpathsPage(feideToken, page) match {
+        case Failure(ex)                                                            => Failure(ex)
+        case Success(result) if page * myLearningpathsPageSize >= result.totalCount =>
+          Success(fetched ++ result.results)
+        case Success(result) => fetchFrom(page + 1, fetched ++ result.results)
+      }
+    }
+    fetchFrom(1, List.empty)
+  }
+
+  private def getMyLearningpathsPage(feideToken: String, page: Int): Try[MyLearningPathsResultDTO] = {
     val url     = s"${props.LearningpathApiUrl}/learningpath-api/v2/learningpaths/mine"
-    val request = quickRequest.get(uri"$url").readTimeout(learningPathTimeout)
-    ndlaClient.fetchWithForwardedFeideAuth[List[LearningPathV2DTO]](request, Some(feideToken))
+    val params  = Map("page" -> page.toString, "page-size" -> myLearningpathsPageSize.toString)
+    val request = quickRequest.get(uri"$url".withParams(params)).readTimeout(learningPathTimeout)
+    ndlaClient.fetchWithForwardedFeideAuth[MyLearningPathsResultDTO](request, Some(feideToken))
   }
 
   private def get[A: Decoder](url: String, params: (String, String)*): Try[A] = {

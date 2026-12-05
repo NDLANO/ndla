@@ -91,8 +91,8 @@ export type paths = {
             cookie?: never;
         };
         /**
-         * Fetch all learningspaths you have created
-         * @description Shows your learningpaths.
+         * Fetch the learningpaths you have created
+         * @description Shows your learningpaths, paginated.
          */
         get: operations["getLearningpath-apiV2LearningpathsMine"];
         put?: never;
@@ -852,6 +852,35 @@ export type components = {
             date: string;
         };
         /**
+         * MyLearningPathsResultDTO
+         * @description Paginated list of the learningpaths owned by the user
+         */
+        MyLearningPathsResultDTO: {
+            /**
+             * Format: int64
+             * @description Total number of learningpaths owned by the user
+             */
+            totalCount: number;
+            /**
+             * Format: int32
+             * @description Current page number
+             */
+            page: number;
+            /**
+             * Format: int32
+             * @description Number of results per page
+             */
+            pageSize: number;
+            /** @description The learningpaths on this page */
+            results: components["schemas"]["LearningPathV2DTO"][];
+        };
+        /**
+         * MyLearningPathsSort
+         * @default -created
+         * @enum {string}
+         */
+        MyLearningPathsSort: "-created" | "created";
+        /**
          * NewCommentDTO
          * @description Information about a comment attached to an article
          */
@@ -1262,6 +1291,8 @@ export type LearningStepSummaryV2DTO = components['schemas']['LearningStepSummar
 export type LearningStepV2DTO = components['schemas']['LearningStepV2DTO'];
 export type LicenseDTO = components['schemas']['LicenseDTO'];
 export type MessageDTO = components['schemas']['MessageDTO'];
+export type MyLearningPathsResultDTO = components['schemas']['MyLearningPathsResultDTO'];
+export type MyLearningPathsSort = components['schemas']['MyLearningPathsSort'];
 export type NewCommentDTO = components['schemas']['NewCommentDTO'];
 export type NewCopyLearningPathV2DTO = components['schemas']['NewCopyLearningPathV2DTO'];
 export type NewLearningPathV2DTO = components['schemas']['NewLearningPathV2DTO'];
@@ -1588,7 +1619,14 @@ export interface operations {
     };
     "getLearningpath-apiV2LearningpathsMine": {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The sorting used on results. The following are supported: -created, created. */
+                sort?: components["schemas"]["MyLearningPathsSort"];
+                /** @description The number of learningpaths to display for each page. */
+                "page-size"?: number;
+                /** @description The page number of the learningpaths to display. */
+                page?: number;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -1600,7 +1638,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["LearningPathV2DTO"][];
+                    "application/json": components["schemas"]["MyLearningPathsResultDTO"];
                 };
             };
             400: {
@@ -3276,6 +3314,7 @@ type ReadonlyArray<T> = [
 ] ? Readonly<Exclude<T, undefined>> : Readonly<Exclude<T, undefined>[]>;
 export const contributorTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ContributorType"]> = ["artist", "cowriter", "compiler", "composer", "correction", "director", "distributor", "editorial", "facilitator", "idea", "illustrator", "linguistic", "originator", "photographer", "processor", "publisher", "reader", "rightsholder", "scriptwriter", "supplier", "translator", "writer"];
 export const learningPathStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["LearningPathStatus"]> = ["PUBLISHED", "PRIVATE", "DELETED", "UNLISTED"];
+export const myLearningPathsSortValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["MyLearningPathsSort"]> = ["-created", "created"];
 export const priorityValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Priority"]> = ["prioritized", "on-hold", "unspecified"];
 export const sortValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Sort"]> = ["-id", "id", "-relevance", "relevance", "-lastUpdated", "lastUpdated", "-duration", "duration", "-title", "title"];
 export const stepStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["StepStatus"]> = ["ACTIVE", "DELETED"];

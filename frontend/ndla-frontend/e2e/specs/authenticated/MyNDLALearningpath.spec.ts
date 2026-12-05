@@ -23,7 +23,7 @@ test.beforeEach(async ({ page, waitGraphql }) => {
 test("can create learningpaths", async ({ page, harCheckpoint, waitGraphql }) => {
   await expect(page.locator("ol")).toBeVisible();
   const paths = await page.getByRole("main").getByRole("listitem").count();
-  await page.getByRole("link", { name: "Ny", exact: true }).click();
+  await page.getByRole("link", { name: "Opprett ny læringssti", exact: true }).click();
   await page.getByRole("textbox").first().fill("TEST LÆRINGSSTI");
   await page.getByRole("button", { name: "Gå videre" }).click();
   await harCheckpoint();

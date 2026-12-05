@@ -8,7 +8,12 @@
 
 package no.ndla.learningpathapi.e2e
 
-import no.ndla.common.model.api.learningpath.{LearningPathV2DTO, LearningStepV2DTO, EmbedUrlV2DTO}
+import no.ndla.common.model.api.learningpath.{
+  LearningPathV2DTO,
+  LearningStepV2DTO,
+  EmbedUrlV2DTO,
+  MyLearningPathsResultDTO,
+}
 import io.circe.Decoder
 import no.ndla.common.{CirceUtil, Clock}
 import no.ndla.common.configuration.Prop
@@ -349,9 +354,10 @@ class LearningPathAndStepCreationTests
 
     val mineRes = sendAuthed(quickRequest.get(uri"$learningpathApiLPUrl/mine"))
     mineRes.code.code should be(200)
-    val mine = parseAs[List[LearningPathV2DTO]](mineRes)
-    mine.map(_.id) should contain(created.id)
-    mine.map(_.id) should contain(copied.id)
+    val mine = parseAs[MyLearningPathsResultDTO](mineRes)
+    mine.totalCount should be(2)
+    mine.results.map(_.id) should contain(created.id)
+    mine.results.map(_.id) should contain(copied.id)
 
     val deleteCopyRes = deleteLearningPath(copied.id)
     deleteCopyRes.code.code should be(204)
