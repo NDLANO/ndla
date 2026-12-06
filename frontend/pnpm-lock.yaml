@@ -272,10 +272,10 @@ catalogs:
       specifier: ^8.5.3
       version: 8.5.3
     '@sentry/react':
-      specifier: ^11.22.0
+      specifier: ^11.23.0
       version: 11.23.0
     '@sentry/vite-plugin':
-      specifier: ^11.22.0
+      specifier: ^11.23.0
       version: 11.23.0
     '@storybook/addon-a11y':
       specifier: ^10.6.10
