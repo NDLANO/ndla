@@ -41,7 +41,7 @@
     "software.amazon.awssdk:cloudfront": "2.60.0",
     "software.amazon.awssdk:s3": "2.60.0",
     "software.amazon.awssdk:sesv2": "2.60.0",
-    "software.amazon.awssdk:transcribe": "2.59.16",
+    "software.amazon.awssdk:transcribe": "2.60.0",
     "ws.schild:jave-all-deps": "4.2.0",
     "ws.schild:jave-core": "4.2.0"
   },
