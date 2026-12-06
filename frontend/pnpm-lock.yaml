@@ -1169,7 +1169,7 @@ importers:
   graphql-api:
     dependencies:
       '@apollo/server':
-        specifier: ^5.5.3
+        specifier: ^5.5.4
         version: 5.5.4(graphql@17.1.0)(supports-color@10.2.2)
       '@as-integrations/express5':
         specifier: ^1.1.2
