@@ -36,7 +36,7 @@ import InlineImageSearch from "../../../../containers/ConceptPage/components/Inl
 import { useSession } from "../../../../containers/Session/SessionProvider";
 import type { WhitelistProvider } from "../../../../interfaces";
 import { fetchExternalOembed } from "../../../../util/apiHelpers";
-import { getIframeSrcFromHtmlString, urlDomain } from "../../../../util/htmlHelpers";
+import { domainMatches, getIframeSrcFromHtmlString, urlDomain } from "../../../../util/htmlHelpers";
 import { getStartTime, getStopTime, getYoutubeEmbedUrl, removeYoutubeTimeStamps } from "../../../../util/videoUtil";
 import { FormField } from "../../../FormField";
 import { FormActionsContainer, FormikForm } from "../../../FormikForm";
@@ -114,7 +114,9 @@ interface ExternalFormValues {
 
 const getWhitelistedProvider = (url: string): WhitelistProvider | undefined => {
   const domain = urlDomain(url);
-  return EXTERNAL_WHITELIST_PROVIDERS.find((provider) => provider.url.includes(domain));
+  return EXTERNAL_WHITELIST_PROVIDERS.find((provider) =>
+    provider.url.some((pattern) => domainMatches(pattern, domain)),
+  );
 };
 
 const rules: RulesType<ExternalFormValues> = {

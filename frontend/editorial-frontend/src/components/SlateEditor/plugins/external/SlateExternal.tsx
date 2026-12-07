@@ -31,7 +31,7 @@ import { ReactEditor, type RenderElementProps, useSelected } from "slate-react";
 import { EXTERNAL_WHITELIST_PROVIDERS } from "../../../../constants";
 import type { WhitelistProvider } from "../../../../interfaces";
 import { externalEmbedQueryOptions } from "../../../../modules/embed/queries";
-import { urlDomain } from "../../../../util/htmlHelpers";
+import { domainMatches, urlDomain } from "../../../../util/htmlHelpers";
 import { DialogCloseButton } from "../../../DialogCloseButton";
 import { useArticleLanguage } from "../../ArticleLanguageProvider";
 import { useEditableElement } from "../../utils/useEditableElement";
@@ -87,7 +87,7 @@ const getAllowedProvider = (embed: OembedMetaData | IframeMetaData | undefined):
 
   const embedUrlOrigin = embed?.embedData.url ? urlDomain(embed?.embedData.url) : undefined;
   return EXTERNAL_WHITELIST_PROVIDERS.find((whitelistProvider) => {
-    return whitelistProvider.url.includes(embedUrlOrigin ?? "");
+    return whitelistProvider.url.some((pattern) => domainMatches(pattern, embedUrlOrigin ?? ""));
   });
 };
 

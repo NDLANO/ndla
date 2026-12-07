@@ -182,10 +182,11 @@ const frameSrc = (() => {
     "ki-kviss.lovable.app",
     "video.reddbarna.no",
   ];
+  const envFrameSrc = config.ndlaEnvironment === "test" ? ["*.lovable.app"] : [];
   if (import.meta.env.MODE === "development") {
-    return [...defaultFrameSrc, "http://localhost:*"];
+    return [...defaultFrameSrc, ...envFrameSrc, "http://localhost:*"];
   }
-  return defaultFrameSrc;
+  return [...defaultFrameSrc, ...envFrameSrc];
 })();
 
 const fontSrc = (() => {
