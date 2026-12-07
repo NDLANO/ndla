@@ -1,4 +1,5 @@
 server.port: 5000
+server.tomcat.max-locale-count: -1
 
 spring:
   datasource:
