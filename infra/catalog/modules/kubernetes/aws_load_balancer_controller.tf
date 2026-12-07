@@ -4,7 +4,7 @@ resource "helm_release" "aws_load_balancer_controller" {
   namespace  = "kube-system"
   repository = "https://aws.github.io/eks-charts"
   chart      = "aws-load-balancer-controller"
-  version    = "3.7.0"
+  version    = "3.7.1"
 
   values = [yamlencode({
     clusterName = local.environment.cluster_name
