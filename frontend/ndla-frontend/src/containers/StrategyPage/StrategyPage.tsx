@@ -43,6 +43,7 @@ export const StrategyPage = () => {
         title={content.title}
         introduction={content.introduction}
         imageSrc="/static/strategi/hero.webp"
+        imageSrcSet="/static/strategi/hero-1440.webp 1440w, /static/strategi/hero.webp 2880w"
         breadcrumbs={[
           { name: t("breadcrumb.toFrontpage"), to: "/" },
           { name: content.aboutNdla, to: toAbout("om-ndla") },

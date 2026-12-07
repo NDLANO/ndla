@@ -16,6 +16,7 @@ interface Props {
   introduction: string;
   breadcrumbs: SimpleBreadcrumbItem[];
   imageSrc: string;
+  imageSrcSet: string;
 }
 
 const HeroImage = styled("img", {
@@ -68,9 +69,17 @@ const Introduction = styled(Text, {
   },
 });
 
-export const StrategyHeader = ({ title, introduction, breadcrumbs, imageSrc }: Props) => (
+export const StrategyHeader = ({ title, introduction, breadcrumbs, imageSrc, imageSrcSet }: Props) => (
   <div>
-    <HeroImage src={imageSrc} alt="" width={1653} height={807} fetchPriority="high" />
+    <HeroImage
+      src={imageSrc}
+      srcSet={imageSrcSet}
+      sizes="100vw"
+      alt=""
+      width={2880}
+      height={1094}
+      fetchPriority="high"
+    />
     <HeaderSection>
       <PageContent variant="page">
         <HeaderContent>
