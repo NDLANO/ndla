@@ -168,6 +168,31 @@ Pass `--yes`/`-y` to skip the confirmation. Without a checkout the check is skip
 
 </details>
 
+### Test your local API in the test environment
+
+`ndla dev tunnel` sends a component's traffic in test to a server on your laptop, for everyone, until you stop it.
+Your server uses test's database, search index and other APIs.
+
+    # All draft-api traffic through the gateways in test now reaches localhost:30022.
+    ndla dev tunnel draft-api:30022 --run './mill -i draft-api.run'
+
+    # Several components, which call each other on your laptop.
+    ndla dev tunnel draft-api:30022 article-api:30002
+
+    ndla dev list
+    ndla dev stop --mine
+
+- Traffic is taken over on both the edge gateway (`api.test.ndla.no`) and the internal gateway (used by e.g.
+  graphql-api). Services that call the component's Service directly (`*_API_HOST`) still reach the deployed pods.
+- A component can only be tunnelled by one session at a time. `--replace` takes over someone else's session.
+- The command writes the component's test configuration to `~/.cache/ndla/dev-tunnel/<session>.<component>.env` with
+  database, search and API hosts pointing at forwards through the tunnel. `--run` starts your server with it.
+- It refuses to start if your checkout has database migrations the test database hasn't run, since your server
+  would run them against the shared database (`--allow-migrations` to override).
+- Cleanup is automatic: Ctrl+C ends the session at once, and if the command dies or your laptop sleeps, the
+  tunnel pod notices within about two minutes and Kubernetes removes the session's Job, Services and routes, so
+  traffic goes back to the deployed pods. Sessions also end after `--max-hours` (default 12).
+
 ### Folder structure
 
 **bin/**

@@ -1,0 +1,598 @@
+import argparse
+import json
+import os
+import shutil
+import signal
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+from dataclasses import dataclass
+from pathlib import Path
+from types import FrameType
+from typing import IO, NoReturn
+
+from ..command import Command
+from ..ndla_utils import (
+    fail_with_message,
+    info_message,
+    milestone_message,
+    warning_message,
+)
+from .kube import DevKubectl
+from .local_env import Forward, ForwardPlanner, local_env, render_env_file
+from .manifests import RouteSource, job, route_source, session_children
+from .migrations import (
+    applied_versions,
+    find_source_root,
+    local_migration_versions,
+    pending_migrations,
+)
+from .session import (
+    ALLOWED_ENVIRONMENTS,
+    APP_LABEL,
+    APP_NAME,
+    COMPONENTS_ANNOTATION,
+    USER_LABEL,
+    Session,
+    Target,
+    create_session,
+    local_user,
+    parse_targets,
+)
+
+STATE_DIR = Path.home() / ".cache" / "ndla" / "dev-tunnel"
+START_SCRIPT = Path(__file__).with_name("start.sh")
+HTTPROUTE = "httproutes.gateway.networking.k8s.io"
+# The component's own routes on the edge gateway (api.<env>.ndla.no) and the internal gateway.
+GATEWAY_ROUTES = {"edge": "anon-kgateway", "internal": "internal-kgateway"}
+
+# Runs "$@" so that it stops when the CLI goes away, even after kill -9: the CLI holds the write end of
+# stdin, so cat returns as soon as the CLI's file descriptors are closed.
+TIED_WRAPPER = (
+    'exec 3<&0; "$@" </dev/null 3<&- & child=$!; '
+    '(cat <&3 >/dev/null; kill -TERM "$child" 2>/dev/null) & '
+    'wait "$child"'
+)
+
+
+class TunnelError(Exception):
+    pass
+
+
+@dataclass
+class TiedProcess:
+    name: str
+    process: subprocess.Popen[bytes]
+    log: IO[bytes] | None
+
+    @staticmethod
+    def start(
+        name: str,
+        command: list[str],
+        log_path: Path | None,
+        env: dict[str, str] | None = None,
+        own_session: bool = True,
+    ) -> "TiedProcess":
+        log = open(log_path, "ab") if log_path else None  # noqa: SIM115 - closed in stop()
+        process = subprocess.Popen(
+            ["sh", "-c", TIED_WRAPPER, name, *command],
+            stdin=subprocess.PIPE,
+            stdout=log,
+            stderr=subprocess.STDOUT if log else None,
+            env=env,
+            start_new_session=own_session,
+        )
+        return TiedProcess(name, process, log)
+
+    def alive(self) -> bool:
+        return self.process.poll() is None
+
+    def stop(self, timeout: float = 5) -> None:
+        if self.process.stdin and not self.process.stdin.closed:
+            self.process.stdin.close()
+        try:
+            self.process.wait(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            self.process.kill()
+            self.process.wait()
+        if self.log:
+            self.log.close()
+
+
+@dataclass(frozen=True)
+class ComponentConfig:
+    env: dict[str, str]
+    secret_keys: frozenset[str]
+    routes: list[RouteSource]
+
+
+def free_port() -> int:
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+        sock.bind(("127.0.0.1", 0))
+        port: int = sock.getsockname()[1]
+        return port
+
+
+def wait_for_port(port: int, timeout: float) -> bool:
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        try:
+            with socket.create_connection(("127.0.0.1", port), timeout=1):
+                return True
+        except OSError:
+            time.sleep(0.3)
+    return False
+
+
+def load_component(kubectl: DevKubectl, component: str) -> ComponentConfig:
+    deployment = kubectl.get_optional("deployment", component)
+    if deployment is None:
+        fail_with_message(f"No deployment named {component} in {kubectl.context}")
+    container = deployment["spec"]["template"]["spec"]["containers"][0]
+
+    env: dict[str, str] = {}
+    secret_keys: set[str] = set()
+    for source in container.get("envFrom", []):
+        prefix = source.get("prefix", "")
+        if "configMapRef" in source:
+            data = kubectl.configmap_data(source["configMapRef"]["name"])
+        elif "secretRef" in source:
+            data = kubectl.secret_data(source["secretRef"]["name"])
+            secret_keys |= {prefix + key for key in data}
+        else:
+            continue
+        env.update({prefix + key: value for key, value in data.items()})
+
+    for item in container.get("env", []):
+        name = item["name"]
+        value_from = item.get("valueFrom", {})
+        if "value" in item:
+            env[name] = item["value"]
+        elif "configMapKeyRef" in value_from:
+            ref = value_from["configMapKeyRef"]
+            env[name] = kubectl.configmap_data(ref["name"]).get(ref["key"], "")
+        elif "secretKeyRef" in value_from:
+            ref = value_from["secretKeyRef"]
+            env[name] = kubectl.secret_data(ref["name"]).get(ref["key"], "")
+            secret_keys.add(name)
+
+    routes: list[RouteSource] = []
+    for gateway, suffix in GATEWAY_ROUTES.items():
+        route = kubectl.get_optional(HTTPROUTE, f"{component}-{suffix}")
+        if route:
+            routes.append(route_source(gateway, route))
+    if not routes:
+        fail_with_message(
+            f"{component} has no gateway routes in {kubectl.context}, "
+            "so its traffic can't be sent to you"
+        )
+    return ComponentConfig(env, frozenset(secret_keys), routes)
+
+
+def _exit_on_signal(signum: int, _frame: FrameType | None) -> NoReturn:
+    raise SystemExit(128 + signum)
+
+
+class Tunnel:
+    def __init__(self, args: argparse.Namespace):
+        self.args = args
+        self.environment: str = args.environment
+        if self.environment not in ALLOWED_ENVIRONMENTS:
+            fail_with_message(
+                f"ndla dev tunnel supports {', '.join(ALLOWED_ENVIRONMENTS)} only"
+            )
+        try:
+            self.targets: list[Target] = parse_targets(args.targets)
+        except ValueError as error:
+            fail_with_message(str(error))
+        if args.run and len(self.targets) != 1:
+            fail_with_message(
+                "--run starts one server. With several components, start them yourself "
+                "with the env files this command writes."
+            )
+
+        self.kubectl = DevKubectl(self.environment)
+        self.port_forward: TiedProcess | None = None
+        self.ssh: TiedProcess | None = None
+        self.server: TiedProcess | None = None
+        self.key_dir: str | None = None
+        self.public_key = ""
+        self.pod = ""
+        self.session_created = False
+        self.env_files: list[Path] = []
+
+    # Setup
+
+    def run(self) -> int:
+        self.session: Session = create_session(local_user(), self.targets)
+        self.configs = {
+            target.component: load_component(self.kubectl, target.component)
+            for target in self.targets
+        }
+        planner = ForwardPlanner(free_port)
+        local_components = {t.component: t.local_port for t in self.targets}
+        self.envs = {
+            target.component: local_env(
+                self.configs[target.component].env,
+                target.local_port,
+                local_components,
+                planner,
+            )
+            for target in self.targets
+        }
+        self.forwards: list[Forward] = planner.forwards
+        STATE_DIR.mkdir(parents=True, exist_ok=True, mode=0o700)
+        self.log_path = STATE_DIR / f"{self.session.name}.log"
+
+        if self.args.dry_run:
+            self.print_dry_run()
+            return 0
+
+        signal.signal(signal.SIGTERM, _exit_on_signal)
+        signal.signal(signal.SIGHUP, _exit_on_signal)
+        try:
+            self.generate_key()
+            self.claim_components()
+            self.create_session()
+            self.connect()
+            self.check_migrations()
+            self.write_env_files()
+            self.start_server()
+            self.print_ready()
+            return self.supervise()
+        except TunnelError as error:
+            warning_message(str(error))
+            return 1
+        except KeyboardInterrupt:
+            return 130
+        finally:
+            self.teardown()
+
+    def generate_key(self) -> None:
+        self.key_dir = tempfile.mkdtemp(prefix="ndla-dev-tunnel-")
+        key = Path(self.key_dir) / "key"
+        subprocess.run(
+            [
+                "ssh-keygen",
+                "-q",
+                "-t",
+                "ed25519",
+                "-N",
+                "",
+                "-C",
+                APP_NAME,
+                "-f",
+                str(key),
+            ],
+            check=True,
+        )
+        self.public_key = Path(f"{key}.pub").read_text().strip()
+
+    def claim_components(self) -> None:
+        for existing in self.kubectl.list_by_label("jobs", f"{APP_LABEL}={APP_NAME}"):
+            metadata = existing["metadata"]
+            annotations: dict[str, str] = metadata.get("annotations") or {}
+            taken = set(annotations.get(COMPONENTS_ANNOTATION, "").split(","))
+            overlap = sorted(taken & set(self.session.components))
+            if not overlap:
+                continue
+            owner = metadata.get("labels", {}).get(USER_LABEL, "someone")
+            if owner != self.session.user and not self.args.replace:
+                raise TunnelError(
+                    f"{', '.join(overlap)} is already tunnelled by {owner} "
+                    f"(session {metadata['name']}). Use --replace to take over."
+                )
+            info_message(f"Replacing session {metadata['name']} by {owner}")
+            self.kubectl.delete_job(metadata["name"], cascade="foreground", wait=True)
+
+    def create_session(self) -> None:
+        manifest = job(
+            self.session,
+            self.public_key,
+            START_SCRIPT.read_text(),
+            int(self.args.max_hours * 3600),
+        )
+        created = self.kubectl.apply_objects([manifest])[0]
+        self.session_created = True
+        children = session_children(
+            self.session,
+            created["metadata"]["uid"],
+            {component: config.routes for component, config in self.configs.items()},
+        )
+        self.kubectl.apply_objects(children)
+        self.pod = self.wait_for_pod()
+
+    def wait_for_pod(self, timeout: float = 180) -> str:
+        info_message("Waiting for the tunnel pod")
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            for pod in self.kubectl.list_by_label(
+                "pods", f"job-name={self.session.name}"
+            ):
+                status = pod.get("status", {})
+                if status.get("phase") in ("Succeeded", "Failed"):
+                    raise TunnelError("The tunnel pod stopped before it was ready")
+                conditions: list[dict[str, str]] = status.get("conditions") or []
+                if any(
+                    c.get("type") == "Ready" and c.get("status") == "True"
+                    for c in conditions
+                ):
+                    name: str = pod["metadata"]["name"]
+                    return name
+            time.sleep(2)
+        raise TunnelError(f"The tunnel pod was not ready within {timeout:.0f}s")
+
+    def ssh_command(self, port: int) -> list[str]:
+        assert self.key_dir
+        command = [
+            "ssh",
+            "-N",
+            "-p",
+            str(port),
+            "-i",
+            str(Path(self.key_dir) / "key"),
+            "-o",
+            "IdentitiesOnly=yes",
+            "-o",
+            "BatchMode=yes",
+            "-o",
+            "StrictHostKeyChecking=no",
+            "-o",
+            "UserKnownHostsFile=/dev/null",
+            "-o",
+            "LogLevel=ERROR",
+            "-o",
+            "ExitOnForwardFailure=yes",
+            "-o",
+            "ServerAliveInterval=10",
+            "-o",
+            "ServerAliveCountMax=3",
+        ]
+        for target in self.targets:
+            command += [
+                "-R",
+                f"0.0.0.0:{target.reverse_port}:localhost:{target.local_port}",
+            ]
+        for forward in self.forwards:
+            command += [
+                "-L",
+                f"127.0.0.1:{forward.local_port}:{forward.remote_host}:{forward.remote_port}",
+            ]
+        return command + ["root@127.0.0.1"]
+
+    def connect(self, attempts: int = 3) -> None:
+        for attempt in range(1, attempts + 1):
+            self.stop_tunnel()
+            local_port = free_port()
+            self.port_forward = TiedProcess.start(
+                "port-forward",
+                self.kubectl.port_forward_command(self.pod, local_port, 22),
+                self.log_path,
+            )
+            if not wait_for_port(local_port, 30):
+                continue
+            self.ssh = TiedProcess.start(
+                "ssh", self.ssh_command(local_port), self.log_path
+            )
+            if self.forwards:
+                ready = wait_for_port(self.forwards[0].local_port, 30)
+            else:
+                time.sleep(3)
+                ready = True
+            if ready and self.ssh.alive() and self.port_forward.alive():
+                return
+            info_message(f"Tunnel attempt {attempt} failed, see {self.log_path}")
+        raise TunnelError(f"Could not open the tunnel, see {self.log_path}")
+
+    def check_migrations(self) -> None:
+        if self.args.allow_migrations:
+            return
+        for target in self.targets:
+            cluster_env = self.configs[target.component].env
+            env = self.envs[target.component]
+            if "META_SERVER" not in cluster_env:
+                continue
+            source = self.find_source(target.component)
+            if source is None:
+                warning_message(
+                    f"Could not find the ndla repo with backend/{target.component}, "
+                    "so the migration check is skipped. Use --source to point at it."
+                )
+                continue
+            applied = applied_versions(
+                "localhost",
+                int(env["META_PORT"]),
+                env["META_RESOURCE"],
+                env["META_USER_NAME"],
+                env["META_PASSWORD"],
+                env["META_SCHEMA"],
+            )
+            if applied is None:
+                warning_message(
+                    f"No migration history found for {target.component}, check skipped"
+                )
+                continue
+            pending = pending_migrations(
+                local_migration_versions(source, target.component), applied
+            )
+            if pending:
+                raise TunnelError(
+                    f"{target.component}: your checkout has migrations the {self.environment} "
+                    f"database hasn't run ({', '.join(pending)}). Your server would run "
+                    "them against the shared database on startup. Use --allow-migrations "
+                    "if that's intended."
+                )
+
+    def find_source(self, component: str) -> Path | None:
+        if self.args.source:
+            return Path(self.args.source).expanduser()
+        found = find_source_root(Path.cwd(), component)
+        if found:
+            return found
+        ndla_home = os.environ.get("NDLA_HOME")
+        if ndla_home and (Path(ndla_home) / "ndla" / "backend" / component).is_dir():
+            return Path(ndla_home) / "ndla"
+        return None
+
+    def write_env_files(self) -> None:
+        for target in self.targets:
+            path = STATE_DIR / f"{self.session.name}.{target.component}.env"
+            descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+            with os.fdopen(descriptor, "w") as file:
+                file.write(render_env_file(self.envs[target.component]))
+            self.env_files.append(path)
+
+    def start_server(self) -> None:
+        if not self.args.run:
+            return
+        target = self.targets[0]
+        env = {**os.environ, **self.envs[target.component]}
+        self.server = TiedProcess.start(
+            "server", ["sh", "-c", self.args.run], None, env=env, own_session=False
+        )
+
+    def print_ready(self) -> None:
+        milestone_message(f"Session {self.session.name} is up")
+        for target in self.targets:
+            for route in self.configs[target.component].routes:
+                hosts = ", ".join(route.hostnames) or route.gateway
+                paths = ", ".join(str(path.get("value")) for path in route.paths)
+                print(f"  {hosts} {paths} → localhost:{target.local_port}")
+        for path in self.env_files:
+            print(f"  Test config for your server: set -a; . {path}; set +a")
+        print(
+            "  Ctrl+C ends the session. If this process dies, the cluster removes the "
+            "session within about two minutes."
+        )
+
+    # Running
+
+    def supervise(self) -> int:
+        failures = 0
+        while True:
+            time.sleep(2)
+            if self.server and not self.server.alive():
+                code = self.server.process.returncode
+                info_message(f"Your server exited ({code}), ending the session")
+                return code or 0
+            if (
+                self.ssh
+                and self.ssh.alive()
+                and self.port_forward
+                and self.port_forward.alive()
+            ):
+                failures = 0
+                continue
+
+            warning_message("Lost the tunnel, reconnecting")
+            try:
+                if self.kubectl.get_optional("job", self.session.name) is None:
+                    info_message("The session ended in the cluster, starting it again")
+                    self.create_session()
+                else:
+                    self.pod = self.wait_for_pod(timeout=30)
+                self.connect()
+                info_message("Reconnected")
+                failures = 0
+            except TunnelError as error:
+                failures += 1
+                warning_message(f"{error}, retrying")
+                time.sleep(min(30, 2**failures))
+
+    # Teardown
+
+    def stop_tunnel(self) -> None:
+        for process in (self.ssh, self.port_forward):
+            if process:
+                process.stop()
+        self.ssh = None
+        self.port_forward = None
+
+    def teardown(self) -> None:
+        signal.signal(signal.SIGINT, signal.SIG_IGN)
+        if self.server:
+            self.server.stop(timeout=15)
+        self.stop_tunnel()
+        if self.session_created:
+            info_message(f"Ending session {self.session.name}")
+            self.kubectl.delete_job(self.session.name)
+        for path in self.env_files:
+            path.unlink(missing_ok=True)
+        if self.key_dir:
+            shutil.rmtree(self.key_dir, ignore_errors=True)
+
+    def print_dry_run(self) -> None:
+        manifest = job(
+            self.session, "<public key>", "<start.sh>", int(self.args.max_hours * 3600)
+        )
+        children = session_children(
+            self.session,
+            "<job uid>",
+            {component: config.routes for component, config in self.configs.items()},
+        )
+        print(json.dumps([manifest, *children], indent=2))
+        print("\nForwards from your laptop:")
+        for forward in self.forwards:
+            print(
+                f"  localhost:{forward.local_port} → {forward.remote_host}:{forward.remote_port}"
+                f" ({forward.name})"
+            )
+        for target in self.targets:
+            secret_keys = self.configs[target.component].secret_keys
+            print(f"\nEnvironment for {target.component}:")
+            for key, value in sorted(self.envs[target.component].items()):
+                shown = "<secret>" if key in secret_keys else value
+                print(f"  {key}={shown}")
+
+
+class DevTunnel(Command):
+    @staticmethod
+    def help() -> str:
+        return "Send a component's test traffic to a server on your laptop"
+
+    @staticmethod
+    def add_args(parser: argparse.ArgumentParser) -> None:
+        parser.description = DevTunnel.help()
+        parser.add_argument(
+            "targets",
+            nargs="+",
+            metavar="COMPONENT:PORT",
+            help="component and the local port your dev server listens on, e.g. draft-api:30022",
+        )
+        parser.add_argument("-e", "--environment", default="test", help="default: test")
+        parser.add_argument(
+            "--run",
+            metavar="COMMAND",
+            help="start your dev server with the component's test configuration (one component)",
+        )
+        parser.add_argument(
+            "--replace",
+            action="store_true",
+            help="take over components someone else is tunnelling",
+        )
+        parser.add_argument(
+            "--max-hours",
+            type=float,
+            default=12,
+            help="the session ends after this many hours (default: 12)",
+        )
+        parser.add_argument(
+            "--allow-migrations",
+            action="store_true",
+            help="start even if your checkout has migrations the environment hasn't run",
+        )
+        parser.add_argument(
+            "--source",
+            help="ndla repo checkout for the migration check (default: found from the "
+            "current directory, then $NDLA_HOME/ndla)",
+        )
+        parser.add_argument(
+            "--dry-run",
+            action="store_true",
+            help="print the manifests, forwards and environment without creating anything",
+        )
+
+    def start(self) -> None:
+        sys.exit(Tunnel(self.args).run())
