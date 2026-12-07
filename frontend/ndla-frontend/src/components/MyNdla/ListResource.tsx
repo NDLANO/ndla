@@ -94,12 +94,12 @@ const listItemRootRecipe = cva({
   variants: {
     isSelected: {
       true: {
-        backgroundColor: "surface.action.brand.1.selected",
+        backgroundColor: "surface.selected",
         _hover: {
-          backgroundColor: "surface.action.brand.1.selected",
+          backgroundColor: "surface.selected",
         },
         _active: {
-          backgroundColor: "surface.action.brand.1.selected",
+          backgroundColor: "surface.selected",
         },
       },
       false: {},

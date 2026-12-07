@@ -40,7 +40,7 @@ interface Props {
 const StyledLi = styled("li", {
   base: {
     display: "flex",
-    gap: "xsmall",
+    gap: "medium",
     alignItems: "center",
     width: "full",
   },

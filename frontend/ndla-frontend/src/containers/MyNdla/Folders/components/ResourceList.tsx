@@ -148,6 +148,8 @@ const ResourceListView = ({ selectedFolder, resources, labelledBy, keyedData, lo
     }, []);
   }, [keyedResources, selectedResourceIds]);
 
+  const hasSelectedResources = selectedResources.length > 0;
+
   const sortedAndFilteredResources = useMemo(() => {
     return sortAndFilterResources(params, keyedData, resources);
   }, [params, keyedData, resources]);
@@ -188,11 +190,13 @@ const ResourceListView = ({ selectedFolder, resources, labelledBy, keyedData, lo
           <ResourceSortOption />
         </ListOptionsWrapper>
       </ListActionsWrapper>
-      {!!selectedResources.length && (
+      {!!isBatchSelecting && (
         <BatchSelectOptionsWrapper visible>
           <DialogRoot>
             <DialogTrigger asChild>
-              <Button variant="secondary">{t("myNdla.resource.move")}</Button>
+              <Button variant="secondary" disabled={!hasSelectedResources}>
+                {t("myNdla.resource.move")}
+              </Button>
             </DialogTrigger>
             <DialogContent>
               <MoveResourcesDialogContent
@@ -204,7 +208,9 @@ const ResourceListView = ({ selectedFolder, resources, labelledBy, keyedData, lo
           </DialogRoot>
           <DialogRoot>
             <DialogTrigger asChild>
-              <Button variant="secondary">{t("myNdla.resource.copy")}</Button>
+              <Button variant="secondary" disabled={!hasSelectedResources}>
+                {t("myNdla.resource.copy")}
+              </Button>
             </DialogTrigger>
             <DialogContent>
               <CopyResourcesDialogContent
@@ -216,7 +222,9 @@ const ResourceListView = ({ selectedFolder, resources, labelledBy, keyedData, lo
           </DialogRoot>
           <DialogRoot>
             <DialogTrigger asChild>
-              <Button variant="secondary">{t("myNdla.resource.remove")}</Button>
+              <Button variant="secondary" disabled={!hasSelectedResources}>
+                {t("myNdla.resource.remove")}
+              </Button>
             </DialogTrigger>
             <DialogContent>
               <DeleteResourcesDialogContent
@@ -229,7 +237,9 @@ const ResourceListView = ({ selectedFolder, resources, labelledBy, keyedData, lo
           {user?.role === "employee" && (
             <DialogRoot>
               <DialogTrigger asChild>
-                <Button variant="secondary">{t("myNdla.resource.createLearningpath")}</Button>
+                <Button variant="secondary" disabled={!hasSelectedResources}>
+                  {t("myNdla.resource.createLearningpath")}
+                </Button>
               </DialogTrigger>
               <DialogContent>
                 <CreateLearningpathFromResourcesDialogContent
