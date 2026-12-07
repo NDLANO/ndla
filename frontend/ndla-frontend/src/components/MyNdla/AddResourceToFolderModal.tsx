@@ -71,7 +71,7 @@ export const AddResourceToFolderModal = ({ resource, children, defaultOpenFolder
     <DialogRoot open={open} onOpenChange={(details) => setOpen(details.open)}>
       <DialogTrigger asChild>{children}</DialogTrigger>
       {authenticated ? (
-        <DialogContent>
+        <DialogContent css={{ overflowX: "hidden" }}>
           <DialogHeader>
             <DialogTitle>{t("myNdla.resource.addToMyNdla")}</DialogTitle>
             <DialogCloseButton />
