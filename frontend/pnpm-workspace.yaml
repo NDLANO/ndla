@@ -106,11 +106,11 @@ catalog:
   react-router: ^8.5.3
   serialize-javascript: ^7.1.4
   sirv: ^3.0.2
-  slate: ^0.147.4
+  slate: ^0.147.7
   slate-dom: ^0.147.3
   slate-history: ^0.144.0
   slate-hyperscript: ^0.138.3
-  slate-react: ^0.147.6
+  slate-react: ^0.147.7
   storybook: ^10.6.10
   svgo: ^4.1.0
   tsdown: ^0.23.8

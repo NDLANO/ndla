@@ -455,8 +455,8 @@ catalogs:
       specifier: ^3.0.2
       version: 3.0.2
     slate:
-      specifier: ^0.147.4
-      version: 0.147.4
+      specifier: ^0.147.7
+      version: 0.147.7
     slate-dom:
       specifier: ^0.147.3
       version: 0.147.3
@@ -467,8 +467,8 @@ catalogs:
       specifier: ^0.138.3
       version: 0.138.3
     slate-react:
-      specifier: ^0.147.6
-      version: 0.147.6
+      specifier: ^0.147.7
+      version: 0.147.7
     storybook:
       specifier: ^10.6.10
       version: 10.6.10
@@ -625,16 +625,16 @@ importers:
         version: 8.5.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       slate:
         specifier: 'catalog:'
-        version: 0.147.4
+        version: 0.147.7
       slate-dom:
         specifier: 'catalog:'
-        version: 0.147.3(slate@0.147.4)
+        version: 0.147.3(slate@0.147.7)
       slate-history:
         specifier: 'catalog:'
-        version: 0.144.0(slate@0.147.4)
+        version: 0.144.0(slate@0.147.7)
       slate-react:
         specifier: 'catalog:'
-        version: 0.147.6(@types/lodash@4.17.28)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(slate-dom@0.147.3(slate@0.147.4))(slate@0.147.4)
+        version: 0.147.7(@types/lodash@4.17.28)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(slate-dom@0.147.3(slate@0.147.7))(slate@0.147.7)
       storybook:
         specifier: 'catalog:'
         version: 10.6.10(@types/react@19.3.3)(prettier@3.10.2)(react@19.3.1)
@@ -1046,19 +1046,19 @@ importers:
         version: 3.0.2
       slate:
         specifier: 'catalog:'
-        version: 0.147.4
+        version: 0.147.7
       slate-dom:
         specifier: 'catalog:'
-        version: 0.147.3(slate@0.147.4)
+        version: 0.147.3(slate@0.147.7)
       slate-history:
         specifier: 'catalog:'
-        version: 0.144.0(slate@0.147.4)
+        version: 0.144.0(slate@0.147.7)
       slate-hyperscript:
         specifier: 'catalog:'
-        version: 0.138.3(slate@0.147.4)
+        version: 0.138.3(slate@0.147.7)
       slate-react:
         specifier: 'catalog:'
-        version: 0.147.6(@types/lodash@4.17.28)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(slate-dom@0.147.3(slate@0.147.4))(slate@0.147.4)
+        version: 0.147.7(@types/lodash@4.17.28)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(slate-dom@0.147.3(slate@0.147.7))(slate@0.147.7)
       winston:
         specifier: 'catalog:'
         version: 3.19.0
@@ -1462,19 +1462,19 @@ importers:
         version: 3.0.2
       slate:
         specifier: 'catalog:'
-        version: 0.147.4
+        version: 0.147.7
       slate-dom:
         specifier: 'catalog:'
-        version: 0.147.3(slate@0.147.4)
+        version: 0.147.3(slate@0.147.7)
       slate-history:
         specifier: 'catalog:'
-        version: 0.144.0(slate@0.147.4)
+        version: 0.144.0(slate@0.147.7)
       slate-hyperscript:
         specifier: 'catalog:'
-        version: 0.138.3(slate@0.147.4)
+        version: 0.138.3(slate@0.147.7)
       slate-react:
         specifier: 'catalog:'
-        version: 0.147.6(@types/lodash@4.17.28)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(slate-dom@0.147.3(slate@0.147.4))(slate@0.147.4)
+        version: 0.147.7(@types/lodash@4.17.28)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(slate-dom@0.147.3(slate@0.147.7))(slate@0.147.7)
       winston:
         specifier: 'catalog:'
         version: 3.19.0
@@ -1817,7 +1817,7 @@ importers:
         version: 4.18.1
       slate-hyperscript:
         specifier: 'catalog:'
-        version: 0.138.3(slate@0.147.4)
+        version: 0.138.3(slate@0.147.7)
     devDependencies:
       '@types/escape-html':
         specifier: ^1.0.4
@@ -1839,16 +1839,16 @@ importers:
         version: 19.3.1(react@19.3.1)
       slate:
         specifier: 'catalog:'
-        version: 0.147.4
+        version: 0.147.7
       slate-dom:
         specifier: 'catalog:'
-        version: 0.147.3(slate@0.147.4)
+        version: 0.147.3(slate@0.147.7)
       slate-history:
         specifier: 'catalog:'
-        version: 0.144.0(slate@0.147.4)
+        version: 0.144.0(slate@0.147.7)
       slate-react:
         specifier: 'catalog:'
-        version: 0.147.6(@types/lodash@4.17.28)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(slate-dom@0.147.3(slate@0.147.4))(slate@0.147.4)
+        version: 0.147.7(@types/lodash@4.17.28)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(slate-dom@0.147.3(slate@0.147.7))(slate@0.147.7)
       tsdown:
         specifier: 'catalog:'
         version: 0.23.8(oxc-resolver@11.21.2)(tsx@4.23.15)(typescript@7.0.2)
@@ -1885,16 +1885,16 @@ importers:
         version: 19.3.1(react@19.3.1)
       slate:
         specifier: 'catalog:'
-        version: 0.147.4
+        version: 0.147.7
       slate-dom:
         specifier: 'catalog:'
-        version: 0.147.3(slate@0.147.4)
+        version: 0.147.3(slate@0.147.7)
       slate-history:
         specifier: 'catalog:'
-        version: 0.144.0(slate@0.147.4)
+        version: 0.144.0(slate@0.147.7)
       slate-react:
         specifier: 'catalog:'
-        version: 0.147.6(@types/lodash@4.17.28)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(slate-dom@0.147.3(slate@0.147.4))(slate@0.147.4)
+        version: 0.147.7(@types/lodash@4.17.28)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(slate-dom@0.147.3(slate@0.147.7))(slate@0.147.7)
       tsdown:
         specifier: 'catalog:'
         version: 0.23.8(oxc-resolver@11.21.2)(tsx@4.23.15)(typescript@7.0.2)
@@ -10983,8 +10983,8 @@ packages:
     peerDependencies:
       slate: '>=0.114.3'
 
-  slate-react@0.147.6:
-    resolution: {integrity: sha512-Di3QMTMf4TRpLaU9mCIvGzs6gmUnROAaBteg+VWLDgOg6bH7FP38qr+ibL4P3VN2t2jqAX+y5jahVR8Rvh8Eyw==}
+  slate-react@0.147.7:
+    resolution: {integrity: sha512-UVzCKsK4YyVVl9vPFbEnxqrp9gJ6TiR7pJVNakgp2QNpAxkCLPW+tej/4jELU+p6z04OuN4RC5YOwxeGBlRyRA==}
     peerDependencies:
       '@types/lodash': ^4.14.0
       '@types/react': '>=18.0.0'
@@ -10998,8 +10998,8 @@ packages:
       '@types/react':
         optional: true
 
-  slate@0.147.4:
-    resolution: {integrity: sha512-AaoMVtj+6AUhMAvMubk9OZn7cdA5MsZLWbt+jx5RvHimd3lDRhQhKVgLy6uegwT2lEYB8lDKqWGcN6vU8W2V9w==}
+  slate@0.147.7:
+    resolution: {integrity: sha512-+L1vm+KEILqzuFFBX/GE1RoJY0hWQTD9YDxMTa1U5LziOPQx3VySfGl8uZdcHu9LOuOvz5ZllEMQFJecNx6vXA==}
 
   slice-ansi@7.1.2:
     resolution: {integrity: sha512-iOBWFgUX7caIZiuutICxVgX1SdxwAVFFKwt1EvMYYec/NWO5meOJ6K5uQxhrYBdQJne4KxiqZc+KptFOWFSI9w==}
@@ -22146,7 +22146,7 @@ snapshots:
 
   sisteransi@1.0.5: {}
 
-  slate-dom@0.147.3(slate@0.147.4):
+  slate-dom@0.147.3(slate@0.147.7):
     dependencies:
       '@juggle/resize-observer': 3.4.0
       direction: 1.0.4
@@ -22154,18 +22154,18 @@ snapshots:
       is-plain-object: 5.1.0
       lodash: 4.18.1
       scroll-into-view-if-needed: 3.1.0
-      slate: 0.147.4
+      slate: 0.147.7
       tiny-invariant: 1.3.1
 
-  slate-history@0.144.0(slate@0.147.4):
+  slate-history@0.144.0(slate@0.147.7):
     dependencies:
-      slate: 0.147.4
+      slate: 0.147.7
 
-  slate-hyperscript@0.138.3(slate@0.147.4):
+  slate-hyperscript@0.138.3(slate@0.147.7):
     dependencies:
-      slate: 0.147.4
+      slate: 0.147.7
 
-  slate-react@0.147.6(@types/lodash@4.17.28)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(slate-dom@0.147.3(slate@0.147.4))(slate@0.147.4):
+  slate-react@0.147.7(@types/lodash@4.17.28)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(slate-dom@0.147.3(slate@0.147.7))(slate@0.147.7):
     dependencies:
       '@juggle/resize-observer': 3.4.0
       direction: 1.0.4
@@ -22174,14 +22174,14 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       scroll-into-view-if-needed: 3.1.0
-      slate: 0.147.4
-      slate-dom: 0.147.3(slate@0.147.4)
+      slate: 0.147.7
+      slate-dom: 0.147.3(slate@0.147.7)
       tiny-invariant: 1.3.1
     optionalDependencies:
       '@types/lodash': 4.17.28
       '@types/react': 19.3.3
 
-  slate@0.147.4: {}
+  slate@0.147.7: {}
 
   slice-ansi@7.1.2:
     dependencies:
