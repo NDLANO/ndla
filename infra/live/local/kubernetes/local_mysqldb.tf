@@ -70,7 +70,7 @@ resource "kubernetes_deployment_v1" "mysql-deployment" {
         }
         container {
           name  = "mysql"
-          image = "mariadb:11@sha256:d36f18d65a0459510b8b0f643b226a6d299e3206486e2b64ff20754a6d291707"
+          image = "mariadb:11@sha256:f9c8e1499321d4fef75cd16828bfa6e64a108710ab50c27a27e27812f22afc24"
           volume_mount {
             name       = "data"
             mount_path = "/var/lib/mysql"
