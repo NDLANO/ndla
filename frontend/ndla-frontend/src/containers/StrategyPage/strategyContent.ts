@@ -39,7 +39,7 @@ const goalImages = [
 const nb: StrategyContent = {
   title: "Strategi 2032",
   introduction:
-    "NDLA utvikler åpne digitale læremidler for videregående opplæring, på vegne av fylkeskommunene. Vår strategi mot 2032 bygger på tre hovedmål som skal forme framtidas læring. Vi styrker læreren, engasjerer elevene og utforsker ny teknologi i en trygg skolehverdag.",
+    "NDLA utvikler åpne digitale læremidler for videregående opplæring, på oppdrag fra fylkeskommunene. Vår strategi mot 2032 bygger på tre hovedmål som skal forme framtidas læring. Vi styrker læreren, engasjerer elevene og utforsker ny teknologi i en trygg skolehverdag.",
   metaDescription: "NDLAs strategi mot 2032 bygger på tre hovedmål som skal forme framtidas læring.",
   aboutNdla: "Om NDLA",
   teaser: {
@@ -56,9 +56,9 @@ const nb: StrategyContent = {
         label: "Mål 1",
         title: "NDLA har åpne digitale læremidler som fremmer lærelyst og læring",
         points: [
-          "NDLA har innhold av høy kvalitet som følger gjeldende læreplaner",
-          "NDLA har et bredt og variert innhold for å nå flest mulig",
-          "NDLA har flere modeller for å utvikle og tilby innhold",
+          "NDLA har innhold av høy kvalitet som følger gjeldende læreplaner.",
+          "NDLA har et bredt og variert innhold for å nå flest mulig.",
+          "NDLA har flere modeller for å utvikle og tilby innhold.",
         ],
         image: goalImages[0]!,
       },
@@ -66,10 +66,10 @@ const nb: StrategyContent = {
         label: "Mål 2",
         title: "NDLA støtter læreren i en kompleks skolehverdag",
         points: [
-          "NDLAs innhold og tjenester skaper god pedagogisk bruk av digitale ressurser",
-          "NDLA inspirerer lærere til å samarbeide, gjenbruke innhold og utvikle god praksis",
-          "NDLA møter lærerne der de er",
-          "NDLA bidrar til å utvikle fleksibel opplæring i videregående skole",
+          "NDLAs innhold og tjenester skaper god pedagogisk bruk av digitale ressurser.",
+          "NDLA inspirerer lærere til å samarbeide, gjenbruke innhold og utvikle god praksis.",
+          "NDLA møter lærerne der de er.",
+          "NDLA bidrar til å utvikle fleksibel opplæring i videregående skole.",
         ],
         image: goalImages[1]!,
       },
@@ -77,9 +77,9 @@ const nb: StrategyContent = {
         label: "Mål 3",
         title: "NDLA tar en aktiv rolle i å forme framtidas læring",
         points: [
-          "NDLA utforsker og tar i bruk ny teknologi gjennom samarbeid med fagmiljø og skole",
-          "NDLA bidrar til at lærere og elever bruker KI på måter som styrker læring",
-          "NDLAs teknologi og tjenester utvikler læring, og er trygge i bruk",
+          "NDLA utforsker og tar i bruk ny teknologi gjennom samarbeid med fagmiljø og skole.",
+          "NDLA bidrar til at lærere og elever bruker KI på måter som styrker læring.",
+          "NDLAs teknologi og tjenester utvikler læring og er trygge i bruk.",
         ],
         image: goalImages[2]!,
       },
@@ -87,12 +87,11 @@ const nb: StrategyContent = {
   },
   quote: {
     text: "Et klart mål: å videreutvikle NDLA som en trygg nasjonal læringsarena og være den beste støttespilleren for læreren",
-    caption: "NDLA strategi mot 2032",
+    caption: "Strategi mot 2032",
   },
   callToAction: {
-    title: "Vil du lære mer om strategien vår?",
-    description:
-      "Les representantskapets forord til strategien, og få et bredere innblikk i hvorfor NDLAs samfunnsoppdrag er viktigere enn noen gang.",
+    title: "Vil du lese mer om strategien vår?",
+    description: "Få et bredere innblikk i hvorfor NDLAs samfunnsoppdrag er viktigere enn noen gang.",
     linkText: "Last ned strategien mot 2032",
   },
 };
@@ -100,7 +99,7 @@ const nb: StrategyContent = {
 const nn: StrategyContent = {
   title: "Strategi 2032",
   introduction:
-    "NDLA utviklar opne digitale læremiddel for vidaregåande opplæring, på vegner av fylkeskommunane. Strategien vår mot 2032 byggjer på tre hovudmål som skal forme framtidas læring. Vi styrkjer læraren, engasjerer elevane og utforskar ny teknologi i ein trygg skulekvardag.",
+    "NDLA utviklar opne digitale læremiddel for vidaregåande opplæring, på oppdrag frå fylkeskommunane. Strategien vår mot 2032 byggjer på tre hovudmål som skal forme framtidas læring. Vi styrkjer læraren, engasjerer elevane og utforskar ny teknologi i ein trygg skulekvardag.",
   metaDescription: "Strategien til NDLA mot 2032 byggjer på tre hovudmål som skal forme framtidas læring.",
   aboutNdla: "Om NDLA",
   teaser: {
@@ -117,9 +116,9 @@ const nn: StrategyContent = {
         label: "Mål 1",
         title: "NDLA har opne digitale læremiddel som fremjar lærelyst og læring",
         points: [
-          "NDLA har innhald av høg kvalitet som følgjer gjeldande læreplanar",
-          "NDLA har eit breitt og variert innhald for å nå flest mogleg",
-          "NDLA har fleire modellar for å utvikle og tilby innhald",
+          "NDLA har innhald av høg kvalitet som følgjer gjeldande læreplanar.",
+          "NDLA har eit breitt og variert innhald for å nå flest mogleg.",
+          "NDLA har fleire modellar for å utvikle og tilby innhald.",
         ],
         image: goalImages[0]!,
       },
@@ -127,10 +126,10 @@ const nn: StrategyContent = {
         label: "Mål 2",
         title: "NDLA støttar læraren i ein kompleks skulekvardag",
         points: [
-          "Innhaldet og tenestene til NDLA skaper god pedagogisk bruk av digitale ressursar",
-          "NDLA inspirerer lærarar til å samarbeide, gjenbruke innhald og utvikle god praksis",
-          "NDLA møter lærarane der dei er",
-          "NDLA bidreg til å utvikle fleksibel opplæring i vidaregåande skule",
+          "Innhaldet og tenestene til NDLA skaper god pedagogisk bruk av digitale ressursar.",
+          "NDLA inspirerer lærarar til å samarbeide, gjenbruke innhald og utvikle god praksis.",
+          "NDLA møter lærarane der dei er.",
+          "NDLA bidreg til å utvikle fleksibel opplæring i vidaregåande skule.",
         ],
         image: goalImages[1]!,
       },
@@ -138,9 +137,9 @@ const nn: StrategyContent = {
         label: "Mål 3",
         title: "NDLA tek ei aktiv rolle i å forme framtidas læring",
         points: [
-          "NDLA utforskar og tek i bruk ny teknologi gjennom samarbeid med fagmiljø og skule",
-          "NDLA bidreg til at lærarar og elevar brukar KI på måtar som styrkjer læring",
-          "Teknologien og tenestene til NDLA utviklar læring, og er trygge i bruk",
+          "NDLA utforskar og tek i bruk ny teknologi gjennom samarbeid med fagmiljø og skule.",
+          "NDLA bidreg til at lærarar og elevar brukar KI på måtar som styrkjer læring.",
+          "Teknologien og tenestene til NDLA utviklar læring og er trygge i bruk.",
         ],
         image: goalImages[2]!,
       },
@@ -148,12 +147,11 @@ const nn: StrategyContent = {
   },
   quote: {
     text: "Eit klart mål: å vidareutvikle NDLA som ein trygg nasjonal læringsarena og vere den beste støttespelaren for læraren",
-    caption: "NDLA strategi mot 2032",
+    caption: "Strategi mot 2032",
   },
   callToAction: {
-    title: "Vil du lære meir om strategien vår?",
-    description:
-      "Les føreordet frå representantskapet til strategien, og få eit breiare innblikk i kvifor samfunnsoppdraget til NDLA er viktigare enn nokon gong.",
+    title: "Vil du lese meir om strategien vår?",
+    description: "Få eit breiare innblikk i kvifor samfunnsoppdraget til NDLA er viktigare enn nokon gong.",
     linkText: "Last ned strategien mot 2032",
   },
 };
@@ -161,7 +159,7 @@ const nn: StrategyContent = {
 const en: StrategyContent = {
   title: "Strategy 2032",
   introduction:
-    "NDLA develops open digital learning resources for upper secondary education on behalf of the county authorities. Our strategy towards 2032 is built on three main goals that will shape the learning of the future. We strengthen teachers, engage students and explore new technology in a safe school day.",
+    "NDLA develops open digital learning resources for upper secondary education, commissioned by the county authorities. Our strategy towards 2032 is built on three main goals that will shape the learning of the future. We strengthen teachers, engage students and explore new technology in a safe school day.",
   metaDescription:
     "NDLA's strategy towards 2032 is built on three main goals that will shape the learning of the future.",
   aboutNdla: "About NDLA",
@@ -179,9 +177,9 @@ const en: StrategyContent = {
         label: "Goal 1",
         title: "NDLA offers open digital learning resources that promote motivation and learning",
         points: [
-          "NDLA has high-quality content that follows the current curricula",
-          "NDLA has broad and varied content to reach as many people as possible",
-          "NDLA has several models for developing and providing content",
+          "NDLA has high-quality content that follows the current curricula.",
+          "NDLA has broad and varied content to reach as many people as possible.",
+          "NDLA has several models for developing and providing content.",
         ],
         image: goalImages[0]!,
       },
@@ -189,10 +187,10 @@ const en: StrategyContent = {
         label: "Goal 2",
         title: "NDLA supports teachers in a complex school day",
         points: [
-          "NDLA's content and services enable good pedagogical use of digital resources",
-          "NDLA inspires teachers to collaborate, reuse content and develop good practice",
-          "NDLA meets teachers where they are",
-          "NDLA helps develop flexible upper secondary education",
+          "NDLA's content and services enable good pedagogical use of digital resources.",
+          "NDLA inspires teachers to collaborate, reuse content and develop good practice.",
+          "NDLA meets teachers where they are.",
+          "NDLA helps develop flexible upper secondary education.",
         ],
         image: goalImages[1]!,
       },
@@ -200,9 +198,9 @@ const en: StrategyContent = {
         label: "Goal 3",
         title: "NDLA takes an active role in shaping the learning of the future",
         points: [
-          "NDLA explores and adopts new technology in collaboration with academic communities and schools",
-          "NDLA helps teachers and students use AI in ways that strengthen learning",
-          "NDLA's technology and services develop learning and are safe to use",
+          "NDLA explores and adopts new technology in collaboration with academic communities and schools.",
+          "NDLA helps teachers and students use AI in ways that strengthen learning.",
+          "NDLA's technology and services develop learning and are safe to use.",
         ],
         image: goalImages[2]!,
       },
@@ -210,12 +208,11 @@ const en: StrategyContent = {
   },
   quote: {
     text: "A clear goal: to further develop NDLA as a safe national learning arena and the best supporter of teachers",
-    caption: "NDLA strategy towards 2032",
+    caption: "Strategy towards 2032",
   },
   callToAction: {
-    title: "Want to learn more about our strategy?",
-    description:
-      "Read the Board of Representatives' foreword to the strategy, and gain a broader insight into why NDLA's mission to society is more important than ever.",
+    title: "Want to read more about our strategy?",
+    description: "Gain a broader insight into why NDLA's mission to society is more important than ever.",
     linkText: "Download the strategy towards 2032",
   },
 };
