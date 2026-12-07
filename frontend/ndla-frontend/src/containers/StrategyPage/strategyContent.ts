@@ -10,7 +10,7 @@ import type { LocaleType } from "../../interfaces";
 
 export const STRATEGY_SLUG = "strategi";
 
-export const strategyPdfUrl: string | undefined = undefined;
+export const strategyPdfUrl = "/static/strategi/ndla-strategi-2032.pdf";
 
 interface Goal {
   label: string;

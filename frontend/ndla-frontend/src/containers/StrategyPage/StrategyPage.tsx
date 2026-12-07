@@ -7,7 +7,7 @@
  */
 
 import { DownloadLine } from "@ndla/icons";
-import { SafeLinkButton } from "@ndla/safelink";
+import { Button } from "@ndla/primitives";
 import { styled } from "@ndla/styled-system/jsx";
 import { CallToActionSection, GoalCard, GoalsSection, PageTeaser, QuoteSection } from "@ndla/ui";
 import { useTranslation } from "react-i18next";
@@ -18,7 +18,7 @@ import { toAbout } from "../../routeHelpers";
 import { getStrategyContent, STRATEGY_SLUG, strategyPdfUrl } from "./strategyContent";
 import { StrategyHeader } from "./StrategyHeader";
 
-const DownloadLink = styled(SafeLinkButton, {
+const DownloadLink = styled(Button, {
   base: {
     color: "text.default",
   },
@@ -68,18 +68,18 @@ export const StrategyPage = () => {
         ))}
       </GoalsSection>
       <QuoteSection quote={content.quote.text} caption={content.quote.caption} />
-      {!!strategyPdfUrl && (
-        <CallToActionSection
-          title={content.callToAction.title}
-          description={content.callToAction.description}
-          icon={<DownloadLine />}
-        >
-          <DownloadLink to={strategyPdfUrl} variant="link">
+      <CallToActionSection
+        title={content.callToAction.title}
+        description={content.callToAction.description}
+        icon={<DownloadLine />}
+      >
+        <DownloadLink variant="link" asChild consumeCss>
+          <a href={strategyPdfUrl} download>
             {content.callToAction.linkText}
             <DownloadLine />
-          </DownloadLink>
-        </CallToActionSection>
-      )}
+          </a>
+        </DownloadLink>
+      </CallToActionSection>
     </main>
   );
 };
