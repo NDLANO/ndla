@@ -1766,7 +1766,7 @@ export type components = {
          * QuizSort
          * @enum {string}
          */
-        QuizSort: "-created" | "created";
+        QuizSort: "-created" | "created" | "title" | "-title";
         /**
          * QuizStatsDTO
          * @description Stats for quizzes
@@ -5345,7 +5345,7 @@ export interface operations {
                 pageSize?: number;
                 /** @description Page number */
                 page?: number;
-                /** @description Sort order of the results. Supported values: -created, created. Defaults to -created. */
+                /** @description Sort order of the results. Supported values: -created, created, title, -title. Defaults to -created. */
                 sort?: components["schemas"]["QuizSort"];
             };
             header?: never;
@@ -5479,7 +5479,7 @@ export interface operations {
                 pageSize?: number;
                 /** @description Page number */
                 page?: number;
-                /** @description Sort order of the results, by when the quiz was saved. Supported values: -created, created. Defaults to -created. */
+                /** @description Sort order of the results. The created sorts are by when the quiz was saved. Supported values: -created, created, title, -title. Defaults to -created. */
                 sort?: components["schemas"]["QuizSort"];
             };
             header?: never;
@@ -6338,7 +6338,7 @@ export const folderStatusValues: ReadonlyArray<FlattenedDeepRequired<components>
 export const learningPathStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["LearningPathStatus"]> = ["PUBLISHED", "PRIVATE", "DELETED", "UNLISTED"];
 export const priorityValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Priority"]> = ["prioritized", "on-hold", "unspecified"];
 export const questionTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["QuestionType"]> = ["SINGLE_CHOICE", "MULTI_CHOICE", "MATCHING"];
-export const quizSortValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["QuizSort"]> = ["-created", "created"];
+export const quizSortValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["QuizSort"]> = ["-created", "created", "title", "-title"];
 export const quizStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["QuizStatus"]> = ["PRIVATE", "PUBLIC"];
 export const resourceTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ResourceType"]> = ["article", "audio", "concept", "image", "learningpath", "multidisciplinary", "topic", "video"];
 export const robotStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["RobotStatus"]> = ["PRIVATE", "SHARED", "PUBLIC", "PUBLISHED"];

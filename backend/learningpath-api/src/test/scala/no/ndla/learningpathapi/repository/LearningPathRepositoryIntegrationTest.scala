@@ -164,15 +164,35 @@ class LearningPathRepositoryIntegrationTest extends DatabaseIntegrationSuite wit
 
     repository.countWithOwner(owner).get should be(3)
 
-    val firstPage  = repository.withOwner(owner, MyLearningPathsSort.ByCreatedDesc, 2, 1).get
-    val secondPage = repository.withOwner(owner, MyLearningPathsSort.ByCreatedDesc, 2, 2).get
+    val firstPage  = repository.withOwner(owner, "nb", MyLearningPathsSort.ByCreatedDesc, 2, 1).get
+    val secondPage = repository.withOwner(owner, "nb", MyLearningPathsSort.ByCreatedDesc, 2, 2).get
     firstPage.map(_.id) should be(List(newest.id, middle.id))
     secondPage.map(_.id) should be(List(oldest.id))
 
-    val ascending = repository.withOwner(owner, MyLearningPathsSort.ByCreatedAsc, 10, 1).get
+    val ascending = repository.withOwner(owner, "nb", MyLearningPathsSort.ByCreatedAsc, 10, 1).get
     ascending.map(_.id) should be(List(oldest.id, middle.id, newest.id))
 
-    repository.withOwner(owner, MyLearningPathsSort.ByCreatedDesc, 10, Int.MaxValue).get should be(List.empty)
+    repository.withOwner(owner, "nb", MyLearningPathsSort.ByCreatedDesc, 10, Int.MaxValue).get should be(List.empty)
+  }
+
+  test("That withOwner sorts by title in the requested language with Norwegian collation") {
+    val owner                        = "title-sorted-owner"
+    def insertTitled(titles: Title*) = repository.insert(DefaultLearningPath.copy(owner = owner, title = titles)).get
+
+    val aa     = insertTitled(Title("Åpen", "nb"))
+    val zebra  = insertTitled(Title("zebra", "nb"))
+    val oyster = insertTitled(Title("Østers", "nb"))
+    val bird   = insertTitled(Title("Bird", "en"), Title("Zzz", "nb"))
+    val apple  = insertTitled(Title("Apple", "en"), Title("Zulu", "nn"))
+
+    repository.withOwner(owner, "nb", MyLearningPathsSort.ByTitleAsc, 10, 1).get.map(_.id) should
+      be(List(zebra.id, apple.id, bird.id, oyster.id, aa.id))
+    repository.withOwner(owner, "nb", MyLearningPathsSort.ByTitleDesc, 10, 1).get.map(_.id) should
+      be(List(aa.id, oyster.id, bird.id, apple.id, zebra.id))
+    repository.withOwner(owner, "en", MyLearningPathsSort.ByTitleAsc, 10, 1).get.map(_.id) should
+      be(List(apple.id, bird.id, zebra.id, oyster.id, aa.id))
+    repository.withOwner(owner, "nb", MyLearningPathsSort.ByTitleAsc, 2, 2).get.map(_.id) should
+      be(List(bird.id, oyster.id))
   }
 
   test("That updating several times is not throwing optimistic locking exception") {
@@ -591,7 +611,7 @@ class LearningPathRepositoryIntegrationTest extends DatabaseIntegrationSuite wit
     repository
       .inTransaction { implicit session =>
         repository
-          .withOwner(owner, MyLearningPathsSort.ByCreatedDesc, Int.MaxValue, 1)
+          .withOwner(owner, "nb", MyLearningPathsSort.ByCreatedDesc, Int.MaxValue, 1)
           .flatMap(_.traverse(lp => repository.deletePath(lp.id.get)))
       }
       .get: Unit

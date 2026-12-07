@@ -18,6 +18,8 @@ sealed abstract class MyLearningPathsSort(override val entryName: String) extend
 object MyLearningPathsSort extends Enum[MyLearningPathsSort] with CirceEnum[MyLearningPathsSort] {
   case object ByCreatedDesc extends MyLearningPathsSort("-created")
   case object ByCreatedAsc  extends MyLearningPathsSort("created")
+  case object ByTitleAsc    extends MyLearningPathsSort("title")
+  case object ByTitleDesc   extends MyLearningPathsSort("-title")
 
   val values: IndexedSeq[MyLearningPathsSort] = findValues
 

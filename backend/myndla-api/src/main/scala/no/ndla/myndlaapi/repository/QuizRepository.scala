@@ -97,20 +97,16 @@ class QuizRepository(using dbQuiz: DBQuiz, dbSavedQuiz: DBSavedQuiz) extends Str
       }
   }
 
-  def getByOwner(
-      ownerId: String,
-      pageSize: Int,
-      page: Int,
-      sort: QuizSort,
-  )(using session: DBSession): Try[List[Quiz]] = {
-    val qz        = dbQuiz.syntax("qz")
-    val offset    = (page - 1) * pageSize
-    val direction = sortDirection(sort)
+  def getByOwner(ownerId: String, pageSize: Int, page: Int, sort: QuizSort, language: String)(using
+      session: DBSession
+  ): Try[List[Quiz]] = {
+    val qz     = dbQuiz.syntax("qz")
+    val offset = (page - 1) * pageSize
     tsql"""
       select ${qz.result.*}
       from ${dbQuiz.as(qz)}
       where qz.owner_id = $ownerId
-      order by qz.document->>'created' $direction, qz.id $direction
+      order by ${orderBy(sort, sqls"qz.document->>'created'", language)}
       limit $pageSize offset $offset
     """.decode(dbQuiz.fromResultSet(qz)).runList()
   }
@@ -129,19 +125,18 @@ class QuizRepository(using dbQuiz: DBQuiz, dbSavedQuiz: DBSavedQuiz) extends Str
       delete from ${dbSavedQuiz.table} where quiz_id = $quizId and feide_id = $feideId
     """.update().map(_ => ())
 
-  def getSavedByUser(feideId: FeideID, pageSize: Int, page: Int, sort: QuizSort)(using
+  def getSavedByUser(feideId: FeideID, pageSize: Int, page: Int, sort: QuizSort, language: String)(using
       session: DBSession
   ): Try[List[Quiz]] = {
-    val qz        = dbQuiz.syntax("qz")
-    val sq        = dbSavedQuiz.syntax("sq")
-    val offset    = (page - 1) * pageSize
-    val direction = sortDirection(sort)
+    val qz     = dbQuiz.syntax("qz")
+    val sq     = dbSavedQuiz.syntax("sq")
+    val offset = (page - 1) * pageSize
     tsql"""
       select ${qz.result.*}
       from ${dbQuiz.as(qz)}
       join ${dbSavedQuiz.as(sq)} on sq.quiz_id = qz.id
       where ${savedAndVisibleTo(feideId)}
-      order by sq.created $direction, qz.id $direction
+      order by ${orderBy(sort, sqls"sq.created", language)}
       limit $pageSize offset $offset
     """.decode(dbQuiz.fromResultSet(qz)).runList()
   }
@@ -170,9 +165,20 @@ class QuizRepository(using dbQuiz: DBQuiz, dbSavedQuiz: DBSavedQuiz) extends Str
       case _ => Success(Set.empty)
     }
 
-  private def sortDirection(sort: QuizSort): SQLSyntax = sort match {
-    case QuizSort.ByCreatedDesc => sqls"desc"
-    case QuizSort.ByCreatedAsc  => sqls"asc"
+  /** Same title as `QuizConverterService.toApiQuiz` picks, collated so that æ, ø and å sort after z */
+  private def titleFor(language: String): SQLSyntax = sqls"""
+    coalesce(
+      (select t->>'title' from jsonb_array_elements(qz.document->'title') t where t->>'language' = $language limit 1),
+      qz.document->'title'->0->>'title'
+    ) collate "nb-NO-x-icu"
+  """
+
+  /** @param created the column holding when the quiz was created or saved, depending on the listing */
+  private def orderBy(sort: QuizSort, created: SQLSyntax, language: String): SQLSyntax = sort match {
+    case QuizSort.ByCreatedDesc => sqls"$created desc, qz.id desc"
+    case QuizSort.ByCreatedAsc  => sqls"$created asc, qz.id asc"
+    case QuizSort.ByTitleAsc    => sqls"${titleFor(language)} asc, qz.id asc"
+    case QuizSort.ByTitleDesc   => sqls"${titleFor(language)} desc, qz.id desc"
   }
 
   def getStats(using session: DBSession): Try[QuizStatsDTO] = tsql"""

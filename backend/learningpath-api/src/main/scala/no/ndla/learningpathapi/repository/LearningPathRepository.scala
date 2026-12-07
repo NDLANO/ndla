@@ -14,6 +14,7 @@ import com.typesafe.scalalogging.StrictLogging
 import no.ndla.common.CirceUtil
 import no.ndla.common.model.domain.{Author, Tag}
 import no.ndla.common.model.domain.learningpath.{LearningPath, LearningPathStatus, LearningStep, LearningpathCopyright}
+import no.ndla.language.Language
 import no.ndla.learningpathapi.model.domain.*
 import org.postgresql.util.PGobject
 import scalikejdbc.*
@@ -47,18 +48,37 @@ class LearningPathRepository(using dbUtility: DBUtility, dbLearningPath: DBLearn
     learningPathWhere(sqls"lp.external_id = $externalId")
   }
 
-  def withOwner(owner: String, sort: MyLearningPathsSort, pageSize: Int, page: Int): Try[List[LearningPath]] = {
-    val direction = sort match {
-      case MyLearningPathsSort.ByCreatedDesc => sqls"desc"
-      case MyLearningPathsSort.ByCreatedAsc  => sqls"asc"
+  def withOwner(
+      owner: String,
+      language: String,
+      sort: MyLearningPathsSort,
+      pageSize: Int,
+      page: Int,
+  ): Try[List[LearningPath]] = {
+    val orderBy = sort match {
+      case MyLearningPathsSort.ByCreatedDesc => sqls"lp.document->>'created' desc, lp.id desc"
+      case MyLearningPathsSort.ByCreatedAsc  => sqls"lp.document->>'created' asc, lp.id asc"
+      case MyLearningPathsSort.ByTitleAsc    => sqls"${titleFor(language)} asc, lp.id asc"
+      case MyLearningPathsSort.ByTitleDesc   => sqls"${titleFor(language)} desc, lp.id desc"
     }
     val offset = (page.toLong - 1) * pageSize
     learningPathsWhere(
       sqls"""lp.document->>'owner' = $owner AND lp.document->>'status' <> ${LearningPathStatus.DELETED.toString}
-             order by lp.document->>'created' $direction, lp.id $direction
+             order by $orderBy
              limit $pageSize offset $offset"""
     )
   }
+
+  /** Same title as `Language.findByLanguageOrBestEffort` picks, collated so that æ, ø and å sort after z */
+  private def titleFor(language: String): SQLSyntax = sqls"""
+    (
+      select t->>'title' from jsonb_array_elements(lp.document->'title') t
+      order by
+        t->>'language' = $language desc,
+        array_position(array[${Language.languagePriority}]::text[], t->>'language') nulls last
+      limit 1
+    ) collate "nb-NO-x-icu"
+  """
 
   def countWithOwner(owner: String)(implicit session: DBSession = dbUtility.readOnlySession): Try[Long] = {
     val lp = dbLearningPath.syntax("lp")

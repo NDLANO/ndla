@@ -162,7 +162,13 @@ class ReadServiceTest extends UnitSuite with UnitTestEnvironment {
   test("That withOwnerV2 returns the requested page of the users learningpaths with the total count") {
     when(learningPathRepository.countWithOwner(eqTo(PRIVATE_OWNER.id))(using any[DBSession])).thenReturn(Success(3L))
     when(
-      learningPathRepository.withOwner(eqTo(PRIVATE_OWNER.id), eqTo(MyLearningPathsSort.ByCreatedAsc), eqTo(2), eqTo(2))
+      learningPathRepository.withOwner(
+        eqTo(PRIVATE_OWNER.id),
+        eqTo("nb"),
+        eqTo(MyLearningPathsSort.ByCreatedAsc),
+        eqTo(2),
+        eqTo(2),
+      )
     ).thenReturn(Success(List(PRIVATE_LEARNINGPATH)))
 
     val result = service

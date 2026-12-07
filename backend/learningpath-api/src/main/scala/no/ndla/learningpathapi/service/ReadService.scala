@@ -50,7 +50,7 @@ class ReadService(using learningPathRepository: LearningPathRepository, converte
   ): Try[MyLearningPathsResultDTO] = {
     for {
       totalCount    <- learningPathRepository.countWithOwner(user.id)
-      learningpaths <- learningPathRepository.withOwner(user.id, sort, pageSize, page)
+      learningpaths <- learningPathRepository.withOwner(user.id, language, sort, pageSize, page)
       results        =
         learningpaths.flatMap(value => converterService.asApiLearningpathV2(value, language, fallback, user).toOption)
     } yield MyLearningPathsResultDTO(totalCount = totalCount, page = page, pageSize = pageSize, results = results)

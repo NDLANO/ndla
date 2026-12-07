@@ -57,7 +57,7 @@ class QuizController(using
     s"Sort order of the results. Supported values: ${QuizSort.all.mkString(", ")}. Defaults to ${QuizSort.ByCreatedDesc.entryName}."
   )
   private val savedSort = query[Option[QuizSort]]("sort").description(
-    s"Sort order of the results, by when the quiz was saved. Supported values: ${QuizSort.all.mkString(", ")}. Defaults to ${QuizSort.ByCreatedDesc.entryName}."
+    s"Sort order of the results. The created sorts are by when the quiz was saved. Supported values: ${QuizSort.all.mkString(", ")}. Defaults to ${QuizSort.ByCreatedDesc.entryName}."
   )
 
   override val endpoints: List[ServerEndpoint[Any, Eff]] = List(

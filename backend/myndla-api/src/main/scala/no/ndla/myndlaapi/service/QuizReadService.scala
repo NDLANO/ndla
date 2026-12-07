@@ -69,7 +69,7 @@ class QuizReadService(using
     val ownerId = user.id
     for {
       total   <- quizRepository.countByOwner(ownerId)
-      quizzes <- quizRepository.getByOwner(ownerId, pageSize, page, sort)
+      quizzes <- quizRepository.getByOwner(ownerId, pageSize, page, sort, language)
       saved   <- quizRepository.savedQuizIds(quizzes.map(_.id), user)
       dtos    <-
         quizzes.traverse(quiz => toApiQuiz(quiz, language, canSeeAnswers = true, isSaved = saved.contains(quiz.id)))
@@ -85,7 +85,7 @@ class QuizReadService(using
   ): Try[QuizSearchResultDTO] = dbUtil.readOnly { implicit session =>
     for {
       total   <- quizRepository.countSavedByUser(user.id)
-      quizzes <- quizRepository.getSavedByUser(user.id, pageSize, page, sort)
+      quizzes <- quizRepository.getSavedByUser(user.id, pageSize, page, sort, language)
       dtos    <- quizzes.traverse(quiz =>
         toApiQuiz(quiz, language, canSeeAnswers = quizRepository.canSeeAnswers(quiz, user), isSaved = true)
       )

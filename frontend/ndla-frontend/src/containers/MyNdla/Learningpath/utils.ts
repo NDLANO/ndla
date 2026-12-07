@@ -19,14 +19,6 @@ export const copyLearningpathSharingLink = (id: number, language?: string) =>
 export const LEARNINGPATH_SHARED = "UNLISTED";
 export const LEARNINGPATH_PRIVATE = "PRIVATE";
 
-export const LEARNINGPATH_SORT_LAST_ADDED = "-created";
-export const LEARNINGPATH_SORT_FIRST_ADDED = "created";
-
-export type LearningpathSort = typeof LEARNINGPATH_SORT_LAST_ADDED | typeof LEARNINGPATH_SORT_FIRST_ADDED;
-
-export const parseLearningpathSort = (value: string | null): LearningpathSort =>
-  value === LEARNINGPATH_SORT_FIRST_ADDED ? LEARNINGPATH_SORT_FIRST_ADDED : LEARNINGPATH_SORT_LAST_ADDED;
-
 export const learningpathListItemId = (id: number) => `learningpath-${id}`;
 export const learningpathStepEditButtonId = (id: number) => `edit-button-${id}`;
 export const learningpathStepCloseButtonId = (id: number) => `close-button-${id}`;

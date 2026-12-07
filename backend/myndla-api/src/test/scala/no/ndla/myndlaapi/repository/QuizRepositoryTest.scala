@@ -9,6 +9,7 @@
 package no.ndla.myndlaapi.repository
 
 import no.ndla.common.model.NDLADate
+import no.ndla.common.model.domain.Title
 import no.ndla.common.model.domain.myndla.{MyNDLAUserDocument, UserRole}
 import no.ndla.database.{DBMigrator, DBUtility, DataSource}
 import no.ndla.database.implicits.*
@@ -103,11 +104,11 @@ class QuizRepositoryTest extends DatabaseIntegrationSuite with UnitSuite with Te
     repository.insert("owner1", oldest).get
     repository.insert("owner2", other).get
 
-    repository.getByOwner("owner1", 10, 1, QuizSort.ByCreatedDesc).get.map(_.id) should
+    repository.getByOwner("owner1", 10, 1, QuizSort.ByCreatedDesc, "nb").get.map(_.id) should
       be(List(newest.id, middle.id, oldest.id))
-    repository.getByOwner("owner1", 10, 1, QuizSort.ByCreatedAsc).get.map(_.id) should
+    repository.getByOwner("owner1", 10, 1, QuizSort.ByCreatedAsc, "nb").get.map(_.id) should
       be(List(oldest.id, middle.id, newest.id))
-    repository.getByOwner("owner1", 2, 2, QuizSort.ByCreatedDesc).get.map(_.id) should be(List(oldest.id))
+    repository.getByOwner("owner1", 2, 2, QuizSort.ByCreatedDesc, "nb").get.map(_.id) should be(List(oldest.id))
   }
 
   test("that getSavedByUser sorts by when the quiz was saved") {
@@ -134,12 +135,56 @@ class QuizRepositoryTest extends DatabaseIntegrationSuite with UnitSuite with Te
     saveQuizAt(first, "viewer1", 1)
     saveQuizAt(third, "viewer2", 4)
 
-    repository.getSavedByUser("viewer1", 10, 1, QuizSort.ByCreatedDesc).get.map(_.id) should
+    repository.getSavedByUser("viewer1", 10, 1, QuizSort.ByCreatedDesc, "nb").get.map(_.id) should
       be(List(third.id, second.id, first.id))
-    repository.getSavedByUser("viewer1", 10, 1, QuizSort.ByCreatedAsc).get.map(_.id) should
+    repository.getSavedByUser("viewer1", 10, 1, QuizSort.ByCreatedAsc, "nb").get.map(_.id) should
       be(List(first.id, second.id, third.id))
-    repository.getSavedByUser("viewer1", 2, 2, QuizSort.ByCreatedDesc).get.map(_.id) should be(List(first.id))
+    repository.getSavedByUser("viewer1", 2, 2, QuizSort.ByCreatedDesc, "nb").get.map(_.id) should be(List(first.id))
     repository.countSavedByUser("viewer1").get should be(3)
+  }
+
+  test("that getByOwner sorts by title in the requested language with Norwegian collation") {
+    implicit val session: DBSession = DBUtil.autoSession
+
+    def quizTitled(titles: Title*) = TestData
+      .publicQuiz(TestData.singleChoiceQuestion)
+      .copy(id = UUID.randomUUID().nn, title = titles)
+
+    val aa     = quizTitled(Title("Åpen", "nb"))
+    val zebra  = quizTitled(Title("zebra", "nb"))
+    val oyster = quizTitled(Title("Østers", "nb"))
+    val bird   = quizTitled(Title("Bird", "en"), Title("Zzz", "nb"))
+    val apple  = quizTitled(Title("Apple", "en"))
+
+    Seq(aa, zebra, oyster, bird, apple).foreach(repository.insert("owner1", _).get)
+
+    repository.getByOwner("owner1", 10, 1, QuizSort.ByTitleAsc, "nb").get.map(_.id) should
+      be(List(apple.id, zebra.id, bird.id, oyster.id, aa.id))
+    repository.getByOwner("owner1", 10, 1, QuizSort.ByTitleDesc, "nb").get.map(_.id) should
+      be(List(aa.id, oyster.id, bird.id, zebra.id, apple.id))
+    repository.getByOwner("owner1", 10, 1, QuizSort.ByTitleAsc, "en").get.map(_.id) should
+      be(List(apple.id, bird.id, zebra.id, oyster.id, aa.id))
+    repository.getByOwner("owner1", 2, 2, QuizSort.ByTitleAsc, "nb").get.map(_.id) should be(List(bird.id, oyster.id))
+  }
+
+  test("that getSavedByUser sorts by title") {
+    implicit val session: DBSession = DBUtil.autoSession
+
+    def quizTitled(title: String) = TestData
+      .publicQuiz(TestData.singleChoiceQuestion)
+      .copy(id = UUID.randomUUID().nn, title = Seq(Title(title, "nb")))
+
+    val first  = quizTitled("Alfa")
+    val second = quizTitled("bravo")
+    val third  = quizTitled("Æble")
+    Seq(third, first, second).foreach(repository.insert("owner1", _).get)
+    insertUser("viewer1")
+    Seq(second, third, first).foreach(quiz => repository.saveQuiz(quiz.id, "viewer1").get)
+
+    repository.getSavedByUser("viewer1", 10, 1, QuizSort.ByTitleAsc, "nb").get.map(_.id) should
+      be(List(first.id, second.id, third.id))
+    repository.getSavedByUser("viewer1", 10, 1, QuizSort.ByTitleDesc, "nb").get.map(_.id) should
+      be(List(third.id, second.id, first.id))
   }
 
   test("that saved quizzes are left out when the user can no longer view them") {
@@ -154,7 +199,7 @@ class QuizRepositoryTest extends DatabaseIntegrationSuite with UnitSuite with Te
     insertUser("viewer1")
     Seq(public, privateOwn, privateOthers).foreach(quiz => repository.saveQuiz(quiz.id, "viewer1").get)
 
-    repository.getSavedByUser("viewer1", 10, 1, QuizSort.ByCreatedDesc).get.map(_.id).toSet should
+    repository.getSavedByUser("viewer1", 10, 1, QuizSort.ByCreatedDesc, "nb").get.map(_.id).toSet should
       be(Set(public.id, privateOwn.id))
     repository.countSavedByUser("viewer1").get should be(2)
   }
