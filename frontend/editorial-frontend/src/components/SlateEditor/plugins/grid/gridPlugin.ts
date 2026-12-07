@@ -37,7 +37,6 @@ export const gridSerializer = createSerializer({
         data: {
           columns: attributes["columns"],
           border: attributes["border"],
-          cellPadding: attributes["cellPadding"],
         },
       },
       children,
@@ -49,7 +48,6 @@ export const gridSerializer = createSerializer({
       type: GRID_ELEMENT_TYPE,
       columns: node.data.columns,
       border: node.data.border,
-      cellPadding: node.data.cellPadding,
     });
     return createHtmlTag({ tag: "div", data, children });
   },

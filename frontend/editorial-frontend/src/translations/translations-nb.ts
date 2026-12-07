@@ -745,7 +745,6 @@ const translations = {
   },
   gridForm: {
     title: "Grid",
-    noCellPadding: "La innholdet fylle cellene (uten luft)",
     background: {
       white: "Hvit",
       transparent: "Transparent",

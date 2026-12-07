@@ -140,7 +140,6 @@ object TagAttribute extends Enum[TagAttribute] with CirceEnum[TagAttribute] {
   case object DataBackground          extends TagAttribute("data-background")
   case object DataBorder              extends TagAttribute("data-border")
   case object DataCaption             extends TagAttribute("data-caption")
-  case object DataCellPadding         extends TagAttribute("data-cell-padding")
   case object DataCodeFormat          extends TagAttribute("data-code-format")
   case object DataColumns             extends TagAttribute("data-columns")
   case object DataContent             extends TagAttribute("data-code-content")

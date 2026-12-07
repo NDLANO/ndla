@@ -68,13 +68,6 @@ const GridContainer = styled("div", {
         borderColor: "stroke.subtle",
       },
     },
-    cellPadding: {
-      none: {
-        "& [data-embed-type='grid-cell']": {
-          padding: "0",
-        },
-      },
-    },
   },
 });
 
