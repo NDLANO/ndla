@@ -8,7 +8,12 @@
 
 package no.ndla.learningpathapi.service
 
-import no.ndla.common.model.api.learningpath.{LearningPathV2DTO, LearningStepV2DTO, LearningPathTagsDTO}
+import no.ndla.common.model.api.learningpath.{
+  LearningPathV2DTO,
+  LearningStepV2DTO,
+  LearningPathTagsDTO,
+  MyLearningPathsResultDTO,
+}
 import cats.implicits.*
 import no.ndla.common.errors.{AccessDeniedException, NotFoundException, ValidationException}
 import no.ndla.common.model.api as commonApi
@@ -35,10 +40,20 @@ class ReadService(using learningPathRepository: LearningPathRepository, converte
       .map(_.map(author => commonApi.AuthorDTO(author.`type`, author.name)))
   }
 
-  def withOwnerV2(user: CombinedUserRequired, language: String, fallback: Boolean): Try[List[LearningPathV2DTO]] = {
-    learningPathRepository
-      .withOwner(user.id)
-      .map(_.flatMap(value => converterService.asApiLearningpathV2(value, language, fallback, user).toOption))
+  def withOwnerV2(
+      user: CombinedUserRequired,
+      language: String,
+      fallback: Boolean,
+      sort: MyLearningPathsSort,
+      pageSize: Int,
+      page: Int,
+  ): Try[MyLearningPathsResultDTO] = {
+    for {
+      totalCount    <- learningPathRepository.countWithOwner(user.id)
+      learningpaths <- learningPathRepository.withOwner(user.id, sort, pageSize, page)
+      results        =
+        learningpaths.flatMap(value => converterService.asApiLearningpathV2(value, language, fallback, user).toOption)
+    } yield MyLearningPathsResultDTO(totalCount = totalCount, page = page, pageSize = pageSize, results = results)
   }
 
   def withIdV2List(

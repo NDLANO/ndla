@@ -40,7 +40,9 @@ import type {
   GQLMutationDeleteLearningpathStepArgs,
   GQLMutationUpdateLearningpathStatusArgs,
   GQLMyNdlaLearningpath,
+  GQLMyNdlaLearningpathSearchResult,
   GQLMyNdlaLearningpathStep,
+  GQLQueryMyLearningpathsArgs,
   GQLExternalOpengraph,
   GQLMutationCopyLearningpathArgs,
   GQLLearningpathSeqNo,
@@ -68,9 +70,13 @@ export const Query = {
     const learningpath = await fetchMyLearningpath(pathId, context);
     return toGQLLearningpath(learningpath);
   },
-  async myLearningpaths(_: any, __: any, context: ContextWithLoaders): Promise<Array<GQLMyNdlaLearningpath>> {
-    const learningpaths = await fetchMyLearningpaths(context);
-    return learningpaths.map<GQLMyNdlaLearningpath>(toGQLLearningpath);
+  async myLearningpaths(
+    _: any,
+    params: GQLQueryMyLearningpathsArgs,
+    context: ContextWithLoaders,
+  ): Promise<GQLMyNdlaLearningpathSearchResult> {
+    const result = await fetchMyLearningpaths(params, context);
+    return { ...result, results: result.results.map<GQLMyNdlaLearningpath>(toGQLLearningpath) };
   },
 };
 

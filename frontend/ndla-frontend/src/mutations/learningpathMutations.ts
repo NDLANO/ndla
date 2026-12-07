@@ -43,16 +43,12 @@ const deleteLearningpathMutation: TypedDocumentNode<
 export const useDeleteLearningpath = (
   options?: useMutation.Options<GQLDeleteLearningpathMutation, GQLDeleteLearningpathMutationVariables>,
 ) => {
-  const client = useApolloClient();
   return useMutation(deleteLearningpathMutation, {
     ...options,
-    onCompleted: (_data, methodOptions) => {
-      // TODO: Is this problematic? We don't remove it from the root query
-      const normalizedId = client.cache.identify({
-        __ref: `MyNdlaLearningpath:${methodOptions?.variables?.id}`,
-      });
-      client.cache.evict({ id: normalizedId });
-      client.cache.gc();
+    update: (cache, _result, { variables }) => {
+      cache.evict({ id: cache.identify({ __typename: "MyNdlaLearningpath", id: variables?.id }) });
+      cache.evict({ fieldName: "myLearningpaths" });
+      cache.gc();
     },
   });
 };
@@ -87,17 +83,10 @@ const newLearningpathMutation: TypedDocumentNode<GQLNewLearningpathMutation, GQL
 export const useCreateLearningpath = (
   options?: useMutation.Options<GQLNewLearningpathMutation, GQLNewLearningpathMutationVariables>,
 ) => {
-  const [createLearningpath, { loading, error, client }] = useMutation(newLearningpathMutation, {
+  const [createLearningpath, { loading, error }] = useMutation(newLearningpathMutation, {
     ...options,
-    onCompleted: ({ newLearningpath }) => {
-      client.cache.modify({
-        fields: {
-          myLearningpaths: (existingPaths = []) =>
-            existingPaths.concat({
-              __ref: client.cache.identify(newLearningpath),
-            }),
-        },
-      });
+    update: (cache) => {
+      cache.evict({ fieldName: "myLearningpaths" });
     },
   });
 
@@ -247,18 +236,10 @@ const copyLearningpathMutation: TypedDocumentNode<GQLCopyLearningpathMutation, G
 export const useCopyLearningpathMutation = (
   options?: useMutation.Options<GQLCopyLearningpathMutation, GQLCopyLearningpathMutationVariables>,
 ) => {
-  const client = useApolloClient();
   return useMutation(copyLearningpathMutation, {
     ...options,
-    onCompleted: ({ copyLearningpath }) => {
-      client.cache.modify({
-        fields: {
-          myLearningpaths: (existingPaths = []) =>
-            existingPaths.concat({
-              __ref: client.cache.identify(copyLearningpath),
-            }),
-        },
-      });
+    update: (cache) => {
+      cache.evict({ fieldName: "myLearningpaths" });
     },
   });
 };

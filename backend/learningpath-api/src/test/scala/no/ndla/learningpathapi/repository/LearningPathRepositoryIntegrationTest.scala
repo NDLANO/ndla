@@ -150,8 +150,29 @@ class LearningPathRepositoryIntegrationTest extends DatabaseIntegrationSuite wit
       }
       fail("Exception should prevent normal execution")
     } catch {
-      case NonFatal(_) => repository.withOwner(owner).get.length should be(0)
+      case NonFatal(_) => repository.countWithOwner(owner).get should be(0)
     }
+  }
+
+  test("That withOwner sorts and paginates the learningpaths of the owner, and countWithOwner counts them") {
+    val owner  = "paginated-owner"
+    val oldest = repository.insert(DefaultLearningPath.copy(owner = owner, created = today.minusDays(2))).get
+    val middle = repository.insert(DefaultLearningPath.copy(owner = owner, created = today.minusDays(1))).get
+    val newest = repository.insert(DefaultLearningPath.copy(owner = owner, created = today)).get
+    repository.insert(DefaultLearningPath.copy(owner = owner, status = LearningPathStatus.DELETED)).get: Unit
+    repository.insert(DefaultLearningPath.copy(owner = "someone-else")).get: Unit
+
+    repository.countWithOwner(owner).get should be(3)
+
+    val firstPage  = repository.withOwner(owner, MyLearningPathsSort.ByCreatedDesc, 2, 1).get
+    val secondPage = repository.withOwner(owner, MyLearningPathsSort.ByCreatedDesc, 2, 2).get
+    firstPage.map(_.id) should be(List(newest.id, middle.id))
+    secondPage.map(_.id) should be(List(oldest.id))
+
+    val ascending = repository.withOwner(owner, MyLearningPathsSort.ByCreatedAsc, 10, 1).get
+    ascending.map(_.id) should be(List(oldest.id, middle.id, newest.id))
+
+    repository.withOwner(owner, MyLearningPathsSort.ByCreatedDesc, 10, Int.MaxValue).get should be(List.empty)
   }
 
   test("That updating several times is not throwing optimistic locking exception") {
@@ -569,7 +590,9 @@ class LearningPathRepositoryIntegrationTest extends DatabaseIntegrationSuite wit
   def deleteAllWithOwner(owner: String): Unit = {
     repository
       .inTransaction { implicit session =>
-        repository.withOwner(owner).flatMap(_.traverse(lp => repository.deletePath(lp.id.get)))
+        repository
+          .withOwner(owner, MyLearningPathsSort.ByCreatedDesc, Int.MaxValue, 1)
+          .flatMap(_.traverse(lp => repository.deletePath(lp.id.get)))
       }
       .get: Unit
   }

@@ -387,8 +387,9 @@ const translations = {
         "Here you can create your own learning paths and share them with your students. The learning paths can include articles from NDLA, links to other resources, and short texts you create yourself.",
       created: "Created: {{ created }}",
       shared: "Shared: {{ shared }}",
+      createLearningpath: "Create new learning path",
+      pagination: "Learning path pages",
       menu: {
-        new: "New",
         edit: "Edit",
         delete: "Delete",
         share: "Share",

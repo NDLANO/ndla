@@ -8,7 +8,7 @@
 
 package no.ndla.learningpathapi.controller
 
-import no.ndla.common.model.api.learningpath.{LearningPathV2DTO, LearningStepV2DTO}
+import no.ndla.common.model.api.learningpath.{LearningPathV2DTO, LearningStepV2DTO, MyLearningPathsResultDTO}
 import cats.implicits.catsSyntaxEitherId
 import no.ndla.common.model.api.CommaSeparatedList.*
 import no.ndla.common.model.api.{AuthorDTO, LanguageCode, LicenseDTO}
@@ -94,6 +94,19 @@ class LearningpathControllerV2(using
   private val ids = listQuery[Long]("ids").description(
     "Return only learningpaths that have one of the provided ids. To provide multiple ids, separate by comma (,)."
   )
+  private val myPage = query[Int]("page")
+    .description("The page number of the learningpaths to display.")
+    .default(1)
+    .validate(Validator.min(1))
+  private val myPageSize = query[Int]("page-size")
+    .description("The number of learningpaths to display for each page.")
+    .default(10)
+    .validate(Validator.min(0))
+  private val mySort = query[MyLearningPathsSort]("sort")
+    .description(
+      s"The sorting used on results. The following are supported: ${MyLearningPathsSort.all.mkString(", ")}."
+    )
+    .default(MyLearningPathsSort.ByCreatedDesc)
 
   /** Does a scroll with [[SearchService]] If no scrollId is specified execute the function @orFunction in the second
     * parameter list.
@@ -407,14 +420,19 @@ class LearningpathControllerV2(using
 
   private def getMyLearningpaths: ServerEndpoint[Any, Eff] = endpoint
     .get
-    .summary("Fetch all learningspaths you have created")
-    .description("Shows your learningpaths.")
+    .summary("Fetch the learningpaths you have created")
+    .description("Shows your learningpaths, paginated.")
     .in("mine")
-    .out(jsonBody[List[LearningPathV2DTO]])
-    .errorOut(errorOutputsFor(401, 403, 404))
+    .in(mySort)
+    .in(myPageSize)
+    .in(myPage)
+    .out(jsonBody[MyLearningPathsResultDTO])
+    .errorOut(errorOutputsFor(400, 401, 403, 404))
     .withRequiredMyNDLAUserOrTokenUser
-    .serverLogicPure { user => _ =>
-      readService.withOwnerV2(user, props.DefaultLanguage, true).handleErrorsOrOk
+    .serverLogicPure { user =>
+      { case (sort, pageSize, page) =>
+        readService.withOwnerV2(user, props.DefaultLanguage, true, sort, pageSize, page).handleErrorsOrOk
+      }
     }
 
   def getLicenses: ServerEndpoint[Any, Eff] = endpoint

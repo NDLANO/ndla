@@ -7,29 +7,38 @@
  */
 
 import { LockLine, LinkMedium, RouteLine } from "@ndla/icons";
-import { ListItemContent, ListItemHeading, ListItemRoot, type ListItemVariantProps, Text } from "@ndla/primitives";
+import { ListItemContent, type ListItemVariantProps, Text } from "@ndla/primitives";
 import { SafeLink } from "@ndla/safelink";
 import { styled } from "@ndla/styled-system/jsx";
 import { linkOverlay } from "@ndla/styled-system/patterns";
 import { toIntlLanguage } from "@ndla/util";
 import { Fragment, type ReactNode, useMemo } from "react";
 import { useTranslation } from "react-i18next";
+import { MyNdlaListItemHeading, MyNdlaListItemRoot } from "../../../../components/MyNdla/MyNdlaListItem";
 import type { GQLMyNdlaLearningpathFragment } from "../../../../graphqlTypes";
 import { routes } from "../../../../routeHelpers";
 import { LEARNINGPATH_PRIVATE, LEARNINGPATH_SHARED, learningpathListItemId } from "../utils";
+
+const StyledRouteLine = styled(RouteLine, {
+  base: {
+    flexShrink: "0",
+  },
+});
 
 const StatusText = styled(Text, {
   base: {
     display: "flex",
     gap: "xxsmall",
     alignItems: "center",
+    flexShrink: "0",
   },
 });
 
-const StyledListItemHeading = styled(ListItemHeading, {
+const TitleWrapper = styled("div", {
   base: {
-    lineClamp: "2",
-    overflowWrap: "anywhere",
+    display: "flex",
+    flexDirection: "column",
+    gap: "4xsmall",
   },
 });
 
@@ -60,39 +69,34 @@ export const LearningpathItem = ({ learningpath, context, menu, ...rest }: Props
   const createdString = useMemo(() => {
     const TIME_FORMAT = new Intl.DateTimeFormat(toIntlLanguage(i18n.language));
     const created = TIME_FORMAT.format(new Date(learningpath.created));
-    const arr = [t("myNdla.learningpath.created", { created })];
-    if (learningpath.madeAvailable && learningpath.status === LEARNINGPATH_SHARED) {
-      const shared = TIME_FORMAT.format(new Date(learningpath.madeAvailable));
-      arr.push(t("myNdla.learningpath.shared", { shared }));
-    }
-    return arr.join(" \\ ");
-  }, [i18n.language, learningpath.created, learningpath.madeAvailable, learningpath.status, t]);
+    return t("myNdla.learningpath.created", { created });
+  }, [i18n.language, learningpath.created, t]);
 
   return (
-    <ListItemRoot
+    <MyNdlaListItemRoot
       {...rest}
       id={learningpathListItemId(learningpath.id)}
       asChild={context === "list"}
       consumeCss={context === "list"}
     >
       <MaybeWrapper>
-        <RouteLine />
+        <StyledRouteLine />
         <ListItemContent>
-          <div>
-            <StyledListItemHeading asChild consumeCss css={linkOverlay.raw()}>
+          <TitleWrapper>
+            <MyNdlaListItemHeading asChild consumeCss css={linkOverlay.raw()}>
               <SafeLink to={routes.myNdla.learningpathEditSteps(learningpath.id)}>{learningpath.title}</SafeLink>
-            </StyledListItemHeading>
+            </MyNdlaListItemHeading>
             <TimestampText textStyle="label.small" color="text.subtle">
               {createdString}
             </TimestampText>
-          </div>
+          </TitleWrapper>
           {learningpath.status === LEARNINGPATH_SHARED ? (
-            <StatusText textStyle="label.small">
+            <StatusText textStyle="label.xsmall" color="text.subtle">
               <LinkMedium size="small" />
               {t("myNdla.learningpath.status.shared")}
             </StatusText>
           ) : learningpath.status === LEARNINGPATH_PRIVATE ? (
-            <StatusText textStyle="label.small">
+            <StatusText textStyle="label.xsmall" color="text.subtle">
               <LockLine size="small" />
               {t("myNdla.learningpath.status.private")}
             </StatusText>
@@ -100,6 +104,6 @@ export const LearningpathItem = ({ learningpath, context, menu, ...rest }: Props
         </ListItemContent>
         {menu ? <MenuWrapper>{menu}</MenuWrapper> : null}
       </MaybeWrapper>
-    </ListItemRoot>
+    </MyNdlaListItemRoot>
   );
 };

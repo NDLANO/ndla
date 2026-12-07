@@ -7,7 +7,7 @@
  */
 
 import { gql, type TypedDocumentNode } from "@apollo/client";
-import { useApolloClient, useMutation } from "@apollo/client/react";
+import { useMutation } from "@apollo/client/react";
 import { FileCopyLine } from "@ndla/icons";
 import {
   DialogRoot,
@@ -64,15 +64,10 @@ export const CopyLearningPath = ({ learningpath }: Props) => {
   const toast = useToast();
   const [open, setOpen] = useState(false);
   const { authenticated, user } = useContext(AuthContext);
-  const client = useApolloClient();
 
   const [copyLearningPath] = useMutation(copyLearningpathMutation, {
-    onCompleted: (vars) => {
-      client.cache.modify({
-        fields: {
-          myLearningpaths: (existing = []) => existing.concat({ __ref: client.cache.identify(vars.copyLearningpath) }),
-        },
-      });
+    update: (cache) => {
+      cache.evict({ fieldName: "myLearningpaths" });
     },
   });
 

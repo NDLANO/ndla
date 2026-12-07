@@ -386,8 +386,9 @@ const translations = {
         "Her kan du lage dine eigne læringsstiar og dele dei med elevane dine. Læringsstiane kan innehalde artiklar frå NDLA, lenker til andre ressursar og korte tekstar du lagar sjølv.",
       created: "Oppretta: {{ created }}",
       shared: "Delt {{ shared }}",
+      createLearningpath: "Opprett ny læringssti",
+      pagination: "Sider med læringsstiar",
       menu: {
-        new: "Ny",
         edit: "Endre",
         delete: "Slett",
         share: "Del",
