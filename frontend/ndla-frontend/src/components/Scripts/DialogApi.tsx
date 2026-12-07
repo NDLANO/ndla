@@ -6,10 +6,10 @@
  *
  */
 
-import config from "../../config";
+import config, { isFeatureEnabled } from "../../config";
 
 export const DialogApi = () => {
-  if (!config.enableDialogApi) return null;
+  if (!isFeatureEnabled(config.enableDialogApi)) return null;
   return (
     <script
       type="text/javascript"

@@ -23,6 +23,43 @@ export function getEnvironmentVariable(key: string, fallback?: string | boolean)
   return variableValue || fallback;
 }
 
+/**
+ * A feature flag that can optionally be limited to a time window.
+ * `start` and `end` are ISO 8601 timestamps (e.g. "2026-12-24T00:00:00+01:00").
+ * The flag is active when `enabled` is true and `start <= now < end`.
+ */
+export type FeatureFlag = {
+  enabled: boolean;
+  start?: string;
+  end?: string;
+};
+
+const getFeatureFlag = (key: string, fallback: boolean): FeatureFlag => {
+  const start = getEnvironmentVariable(`${key}_START`);
+  const end = getEnvironmentVariable(`${key}_END`);
+  for (const [name, value] of [
+    [`${key}_START`, start],
+    [`${key}_END`, end],
+  ]) {
+    if (value && Number.isNaN(Date.parse(value))) {
+      throw new Error(`Invalid date in environment variable ${name}: "${value}". Expected an ISO 8601 timestamp.`);
+    }
+  }
+  return { enabled: getEnvironmentVariable(key, fallback), start, end };
+};
+
+/**
+ * Checks whether a feature flag is active. Must be evaluated at use time (not at config creation)
+ * so that time-limited flags turn on and off without a restart.
+ */
+export const isFeatureEnabled = (flag: FeatureFlag, now: Date = new Date()): boolean => {
+  if (!flag.enabled) return false;
+  const time = now.getTime();
+  if (flag.start && time < Date.parse(flag.start)) return false;
+  if (flag.end && time >= Date.parse(flag.end)) return false;
+  return true;
+};
+
 const apiDomain = (ndlaEnvironment: string): string => {
   const ndlaEnvironmentHostname = ndlaEnvironment.replace("_", "-");
   switch (ndlaEnvironment) {
@@ -133,7 +170,7 @@ export type ConfigType = {
   arenaDomain: string;
   autologinCookieEnabled: boolean;
   loginHint: string | undefined;
-  enableDialogApi: boolean;
+  enableDialogApi: FeatureFlag;
   enableQuiz: boolean;
 };
 
@@ -175,7 +212,7 @@ const getServerSideConfig = (): ConfigType => {
     arenaDomain: getEnvironmentVariable("ARENA_DOMAIN", arenaDomain(ndlaEnvironment)),
     autologinCookieEnabled: getEnvironmentVariable("AUTOLOGIN_COOKIE_ENABLED", false),
     loginHint: loginHint(ndlaEnvironment, getEnvironmentVariable("AUTOLOGIN_COOKIE_ENABLED", false)),
-    enableDialogApi: getEnvironmentVariable("ENABLE_DIALOG_API", true),
+    enableDialogApi: getFeatureFlag("ENABLE_DIALOG_API", true),
     enableQuiz: getEnvironmentVariable("ENABLE_QUIZ", true),
   };
 };
