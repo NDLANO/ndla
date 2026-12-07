@@ -91,12 +91,7 @@ export const SlateGrid = ({ element, editor, children, attributes }: Props) => {
           </Portal>
         </ButtonContainer>
         <GridProvider value={true}>
-          <Grid
-            border={element.data.border}
-            columns={element.data.columns}
-            cellPadding={element.data.cellPadding}
-            {...attributes}
-          >
+          <Grid border={element.data.border} columns={element.data.columns} {...attributes}>
             {children}
           </Grid>
         </GridProvider>
