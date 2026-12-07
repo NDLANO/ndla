@@ -11,7 +11,7 @@ RUN apk add --no-cache gcc \
     kubectl
 
 # renovate: datasource=docker depName=1password/op
-ARG OP_VERSION=2.42.0
+ARG OP_VERSION=2.43.0
 RUN ARCH=$(apk --print-arch) && \
     case "$ARCH" in \
         x86_64) OP_ARCH=amd64 ;; \
