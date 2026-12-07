@@ -24,7 +24,7 @@ runs:
       run: pnpm exec nx build "$PROJECT"
     - name: "Install Vercel CLI"
       shell: bash
-      run: npm install --global vercel@66.6.0
+      run: npm install --global vercel@68.6.0
     - name: "Link and pull vercel project"
       shell: bash
       working-directory: frontend

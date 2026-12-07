@@ -25,7 +25,7 @@ jobs:
         project: [ndla-frontend, editorial-frontend, design-manual]
     steps:
       - name: "Install Vercel CLI"
-        run: npm install --global vercel@66.6.0
+        run: npm install --global vercel@68.6.0
       - name: "Remove alias"
         run: |
           set -euo pipefail
