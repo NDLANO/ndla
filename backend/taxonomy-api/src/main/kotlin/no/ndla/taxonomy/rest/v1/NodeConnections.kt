@@ -133,7 +133,9 @@ class NodeConnections(
   @PreAuthorize("hasAuthority('TAXONOMY_WRITE')")
   @Transactional
   fun deleteEntity(@PathVariable("id") id: URI) {
-    val connection = nodeConnectionRepository.getByPublicId(id)
+    val connection =
+        nodeConnectionRepository.findByPublicIdForUpdate(id)
+            ?: throw NotFoundException("entity", id)
     connectionService.disconnectParentChildConnection(connection)
   }
 

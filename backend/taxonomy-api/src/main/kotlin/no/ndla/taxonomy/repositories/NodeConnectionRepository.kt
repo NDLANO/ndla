@@ -7,12 +7,14 @@
 
 package no.ndla.taxonomy.repositories
 
+import jakarta.persistence.LockModeType
 import java.net.URI
 import no.ndla.taxonomy.domain.NodeConnection
 import no.ndla.taxonomy.domain.NodeConnectionType
 import no.ndla.taxonomy.domain.NodeType
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
+import org.springframework.data.jpa.repository.Lock
 import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
 
@@ -133,6 +135,14 @@ interface NodeConnectionRepository : TaxonomyRepository<NodeConnection> {
   }
 
   fun findFirstByPublicId(publicId: URI): NodeConnection?
+
+  /**
+   * Like [findByPublicId], but takes a row lock that is held until the transaction ends. A
+   * concurrent caller blocks until then, and gets null if the row was deleted in the meantime.
+   */
+  @Lock(LockModeType.PESSIMISTIC_WRITE)
+  @Query("SELECT nc FROM NodeConnection nc WHERE nc.publicId = :publicId")
+  fun findByPublicIdForUpdate(publicId: URI): NodeConnection?
 
   @Query(
       """
