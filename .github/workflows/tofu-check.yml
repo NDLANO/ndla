@@ -31,10 +31,13 @@ jobs:
         run: terragrunt stack generate
       - name: Terragrunt Validate Config
         run: terragrunt hcl validate --inputs
+      # The environments share the same modules, and test has every unit, so validating test is enough
       - name: Terragrunt Init
+        working-directory: infra/live/test
         run: terragrunt run --all --non-interactive --no-dependency-outputs -- init -backend=false -input=false
       - name: Terragrunt Validate Units
-        run: terragrunt run --all --non-interactive --no-dependency-outputs --no-auto-init -- validate
+        working-directory: infra/live/test
+        run: terragrunt run --all --parallelism 4 --non-interactive --no-dependency-outputs --no-auto-init -- validate
 
   tofu-validate:
     runs-on: ubuntu-latest
