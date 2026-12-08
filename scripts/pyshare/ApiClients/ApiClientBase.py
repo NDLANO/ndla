@@ -4,7 +4,7 @@ from multiprocessing.dummy import Pool
 from typing import Any, cast
 
 from requests import Response
-from ruamel import yaml
+from ruamel.yaml.main import YAML
 from typing_extensions import Self
 
 from .. import ndla_settings as settings
@@ -16,7 +16,8 @@ from ..ndla_utils import error_message, info_message, milestone_message, warning
 
 def _get_auth0_tenant(env: str) -> dict[str, str]:
     with open(auth0_config_file, "r") as f:
-        tenants = yaml.safe_load(f)["tenants"]
+        yaml = YAML(typ="safe", pure=True)
+        tenants = yaml.load(f)["tenants"]
     tenant = tenants.get(env) or tenants.get("test")
     return cast(dict[str, str], tenant)
 

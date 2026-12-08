@@ -2,7 +2,7 @@ import argparse
 import math
 from typing import cast, Any
 
-from ruamel import yaml
+from ruamel.yaml.main import YAML
 
 from ..auth0.internal.users_models import EmailUser
 from ..auth0.Auth0 import Auth0
@@ -13,7 +13,8 @@ from ..ndla_utils import info_message
 
 def get_all_tenants() -> dict[str, dict[str, str]]:
     with open(auth0_config_file, "r") as f:
-        return cast(dict[str, dict[str, str]], yaml.safe_load(f)["tenants"])
+        yaml = YAML(typ="safe", pure=True)
+        return cast(dict[str, dict[str, str]], yaml.load(f)["tenants"])
 
 
 def get_client_from_env(env: str) -> Auth0:

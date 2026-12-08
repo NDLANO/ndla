@@ -3,7 +3,7 @@ import os
 import subprocess
 from typing import Any
 
-from ruamel import yaml
+from ruamel.yaml.main import YAML
 
 from .util import (
     decrypted_file_is_out_of_date,
@@ -66,7 +66,8 @@ class OnePasswordFile:
     def yaml_content(self) -> Any:
         self.__decrypt_single_file()
         with open(self.dec_path) as fp:
-            return yaml.safe_load(fp)
+            yaml = YAML(typ="safe", pure=True)
+            return yaml.load(fp)
 
 
 class OnePasswordReferenceFile:
