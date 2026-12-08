@@ -449,8 +449,8 @@ catalogs:
       specifier: ^8.5.3
       version: 8.5.3
     serialize-javascript:
-      specifier: ^7.1.4
-      version: 7.1.4
+      specifier: ^7.1.5
+      version: 7.1.5
     sirv:
       specifier: ^3.0.2
       version: 3.0.2
@@ -1040,7 +1040,7 @@ importers:
         version: 0.14.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       serialize-javascript:
         specifier: 'catalog:'
-        version: 7.1.4
+        version: 7.1.5
       sirv:
         specifier: 'catalog:'
         version: 3.0.2
@@ -1456,7 +1456,7 @@ importers:
         version: 7.8.2
       serialize-javascript:
         specifier: 'catalog:'
-        version: 7.1.4
+        version: 7.1.5
       sirv:
         specifier: 'catalog:'
         version: 3.0.2
@@ -10695,8 +10695,8 @@ packages:
     resolution: {integrity: sha512-3NnuWfM6vBYoy5gZFvHiYsVbafvI9vZv/+jlIigFn4oP4zjNPK3LhcY0xSCgeb1a5L8jO71Mit9LlNoi2UfDDQ==}
     engines: {node: '>=10'}
 
-  serialize-javascript@7.1.4:
-    resolution: {integrity: sha512-FqlEuoTq/zRmA4Lg6aOqyH3lCHbUtCB0bmHCeFniX2GBdDqMJM3FwdvEhlE5Pim1dlt2FfBdVPmUNNiGhhKqpw==}
+  serialize-javascript@7.1.5:
+    resolution: {integrity: sha512-8YxzXvpSvNitephSjF3hUd6xaNJJx8IPXFldxorGn38OqGkRzzSjtzoa2R5BD54jZrZ7kIb3df+oeOzWXEQ+bw==}
     engines: {node: '>=20.0.0'}
 
   seroval-plugins@1.6.12:
@@ -21550,7 +21550,7 @@ snapshots:
     dependencies:
       type-fest: 0.20.2
 
-  serialize-javascript@7.1.4: {}
+  serialize-javascript@7.1.5: {}
 
   seroval-plugins@1.6.12(seroval@1.6.12):
     dependencies:
