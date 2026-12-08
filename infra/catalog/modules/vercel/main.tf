@@ -16,11 +16,6 @@ data "onepassword_item" "vercel_token" {
   title = "VERCEL_TOKEN"
 }
 
-data "vercel_project" "project" {
-  for_each = local.env_vars
-  name     = each.key
-}
-
 # The Vercel deployments run against the test environment, so they use the test credentials.
 data "onepassword_item" "feide_client" {
   vault = local.onepassword_vault_id
@@ -124,7 +119,7 @@ locals {
 resource "vercel_project_environment_variable" "env" {
   for_each = local.env_var_list
 
-  project_id = data.vercel_project.project[each.value.project].id
+  project_id = vercel_project.project[each.value.project].id
   key        = each.value.key
   value      = each.value.value
   target     = each.value.target

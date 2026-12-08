@@ -1,4 +1,39 @@
-# Takes over the environment variables that were created by hand. Delete once applied.
+# Takes over the team settings, projects, domains and environment variables that were created by hand. Delete once applied.
+
+import {
+  to = vercel_team_config.team
+  id = "team_W1U9glaaUGHS1E9vQkUkoKgu"
+}
+
+import {
+  to = vercel_project.project["ndla-frontend"]
+  id = "team_W1U9glaaUGHS1E9vQkUkoKgu/QmTvo7geXfkixEvwFL7oT77r3NkFoR5hGBBbAojmvRq4Jg"
+}
+
+import {
+  to = vercel_project.project["editorial-frontend"]
+  id = "team_W1U9glaaUGHS1E9vQkUkoKgu/QmdYRXnFQEWFYJB97tmUCM3aPbeXitMXHCJa2ZLe7qruxm"
+}
+
+import {
+  to = vercel_project.project["design-manual"]
+  id = "team_W1U9glaaUGHS1E9vQkUkoKgu/QmZBR22EgSXDTcXB9UvfCSGJ5WNiQ13X7MxZSChV8kTECR"
+}
+
+import {
+  to = vercel_project.ndla
+  id = "team_W1U9glaaUGHS1E9vQkUkoKgu/prj_v7JRytZ9f3TKYPCEfJojzAILzbQX"
+}
+
+import {
+  to = vercel_project_domain.ndla["ndla.vercel.app"]
+  id = "team_W1U9glaaUGHS1E9vQkUkoKgu/prj_v7JRytZ9f3TKYPCEfJojzAILzbQX/ndla.vercel.app"
+}
+
+import {
+  to = vercel_project_domain.ndla["designmanual.ndla.no"]
+  id = "team_W1U9glaaUGHS1E9vQkUkoKgu/prj_v7JRytZ9f3TKYPCEfJojzAILzbQX/designmanual.ndla.no"
+}
 
 import {
   to = vercel_project_environment_variable.env["ndla-frontend/AUTOLOGIN_COOKIE_ENABLED"]

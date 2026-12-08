@@ -44,7 +44,7 @@ New units use this layout:
 | `dns`                | All          | [catalog/modules/dns](./catalog/modules/dns)                               | Route53 zone and DNSSEC, and the records that don't belong to another unit |
 | `github-org-secrets` | `test`       | [catalog/modules/github-org-secrets](./catalog/modules/github-org-secrets) | GitHub Actions secrets for the NDLANO organization                         |
 | `local-s3-buckets`   | `test`       | [catalog/modules/local-s3-buckets](./catalog/modules/local-s3-buckets)     | S3 buckets used by [live/local/kubernetes](./live/local/kubernetes)        |
-| `vercel`             | `test`       | [catalog/modules/vercel](./catalog/modules/vercel)                         | Environment variables of the `ndla-frontend` and `editorial-frontend` Vercel projects |
+| `vercel`             | `test`       | [catalog/modules/vercel](./catalog/modules/vercel)                         | Vercel team settings, projects, domains and environment variables          |
 
 The IAM resources differ between the accounts, so the `account` module has a submodule per environment, enabled by `env_name`.
 
