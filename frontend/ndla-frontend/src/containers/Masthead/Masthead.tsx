@@ -6,10 +6,10 @@
  *
  */
 
-import { NdlaLogoText, PageContent } from "@ndla/primitives";
+import { NdlaLogo20, NdlaLogoText, PageContent } from "@ndla/primitives";
 import { SafeLink } from "@ndla/safelink";
 import { styled } from "@ndla/styled-system/jsx";
-import type { ComponentProps } from "react";
+import { useState, type ComponentProps } from "react";
 import { BannerAlerts } from "../../components/BannerAlerts";
 import { FeideLoginButton } from "../../components/FeideLoginButton/FeideLoginButton";
 import { LanguageSelector } from "../../components/LanguageSelector/LanguageSelector";
@@ -84,12 +84,19 @@ export const MastheadContainer = ({ skipToMainContentId, showAlerts, children, .
   );
 };
 
+export const MastheadLogo = () => {
+  const [is2027] = useState(() => new Date().getFullYear() === 2027);
+  return (
+    <SafeLink to="/" aria-label="NDLA" title="NDLA">
+      {is2027 ? <NdlaLogo20 /> : <NdlaLogoText />}
+    </SafeLink>
+  );
+};
+
 export const Masthead = () => {
   return (
     <MastheadContainer skipToMainContentId={SKIP_TO_CONTENT_ID} showAlerts>
-      <SafeLink to="/" aria-label="NDLA" title="NDLA">
-        <NdlaLogoText />
-      </SafeLink>
+      <MastheadLogo />
       <ButtonWrapper>
         <StyledLanguageSelector />
         <FeideLoginButton />
