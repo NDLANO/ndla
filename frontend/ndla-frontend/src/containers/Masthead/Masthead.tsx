@@ -85,6 +85,7 @@ export const MastheadContainer = ({ skipToMainContentId, showAlerts, children, .
 };
 
 export const MastheadLogo = () => {
+  // TODO: Can be removed after 2027
   const is2027 = useMemo(() => new Date().getFullYear() !== 2027, []);
   return (
     <Text asChild css={ { marginTop: "4", marginBottom: "[-7px]" , overflowY: "overlay" }}>
