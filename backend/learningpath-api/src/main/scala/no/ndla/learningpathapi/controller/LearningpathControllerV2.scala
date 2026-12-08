@@ -25,7 +25,7 @@ import no.ndla.mapping
 import no.ndla.mapping.LicenseDefinition
 import no.ndla.network.tapir.NoNullJsonPrinter.jsonBody
 import no.ndla.network.tapir.TapirUtil.errorOutputsFor
-import no.ndla.network.tapir.auth.CombinedAuth
+import no.ndla.network.tapir.auth.{CombinedAuth, FeideAuth}
 import no.ndla.network.tapir.{DynamicHeaders, ErrorHandling, ErrorHelpers, TapirController}
 import sttp.model.StatusCode
 import sttp.tapir.*
@@ -44,6 +44,7 @@ class LearningpathControllerV2(using
     errorHandling: ErrorHandling,
     errorHelpers: ErrorHelpers,
     combinedAuth: CombinedAuth,
+    feideAuth: FeideAuth,
 ) extends TapirController {
   import errorHelpers.*
   import errorHandling.*
@@ -192,6 +193,9 @@ class LearningpathControllerV2(using
     getTags,
     getLicenses,
     getMyLearningpaths,
+    getSavedLearningpaths,
+    saveLearningpath,
+    unsaveLearningpath,
     getContributors,
     getLearningPathExternalStepSamples,
     getLearningpathsByIds,
@@ -433,6 +437,56 @@ class LearningpathControllerV2(using
       { case (sort, pageSize, page) =>
         readService.withOwnerV2(user, props.DefaultLanguage, true, sort, pageSize, page).handleErrorsOrOk
       }
+    }
+
+  private def getSavedLearningpaths: ServerEndpoint[Any, Eff] = endpoint
+    .get
+    .summary("Fetch learningpaths the authenticated user has saved")
+    .description("Shows the learningpaths the authenticated user has saved, most recently saved first.")
+    .in("saved")
+    .in(language)
+    .in(fallback)
+    .in(pageNo)
+    .in(pageSize)
+    .out(jsonBody[SavedLearningPathsResultDTO])
+    .errorOut(errorOutputsFor(400, 401, 403))
+    .withFeideUser
+    .serverLogicPure { feide =>
+      { case (lang, fallback, page, size) =>
+        readService
+          .savedLearningPaths(
+            feide,
+            lang.code,
+            fallback,
+            page.getOrElse(1).max(1),
+            size.getOrElse(props.DefaultPageSize).max(1),
+          )
+          .handleErrorsOrOk
+      }
+    }
+
+  private def saveLearningpath: ServerEndpoint[Any, Eff] = endpoint
+    .post
+    .summary("Save a learningpath")
+    .description("Saves a MyNDLA learningpath to the authenticated user's saved learningpaths.")
+    .in(pathLearningpathId / "save")
+    .out(noContent)
+    .errorOut(errorOutputsFor(400, 401, 403, 404))
+    .withFeideUser
+    .serverLogicPure { feide => pathId =>
+      updateService.saveLearningPath(pathId, feide).handleErrorsOrOk
+    }
+
+  private def unsaveLearningpath: ServerEndpoint[Any, Eff] = endpoint
+    .delete
+    .summary("Remove a saved learningpath")
+    .description("Removes a learningpath from the authenticated user's saved learningpaths.")
+    .in(pathLearningpathId / "save")
+    .out(noContent)
+    .errorOut(errorOutputsFor(401, 403))
+    .withFeideUser
+    .serverLogicPure { feide => pathId =>
+      updateService.unsaveLearningPath(pathId, feide).handleErrorsOrOk
     }
 
   def getLicenses: ServerEndpoint[Any, Eff] = endpoint

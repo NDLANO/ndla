@@ -24,7 +24,7 @@ import no.ndla.learningpathapi.model.domain.UserInfo.*
 import no.ndla.learningpathapi.repository.LearningPathRepository
 import no.ndla.learningpathapi.service.search.SearchIndexService
 import no.ndla.learningpathapi.validation.{LearningPathValidator, LearningStepValidator}
-import no.ndla.network.model.{CombinedUser, CombinedUserRequired}
+import no.ndla.network.model.{CombinedUser, CombinedUserRequired, CombinedUserWithMyNDLAUser, FeideUserWrapper}
 import no.ndla.network.tapir.auth.TokenUser
 
 import scala.annotation.tailrec
@@ -61,6 +61,24 @@ class UpdateService(using
             .flatMap(l => converterService.asApiLearningpathV2(l, language, fallback, userInfo))
       }
     }
+  }
+
+  def saveLearningPath(learningPathId: Long, user: FeideUserWrapper): Try[Unit] = dBUtility.rollbackOnFailure {
+    implicit session =>
+      for {
+        lp <- readService.withIdAndAccessGranted(learningPathId, CombinedUserWithMyNDLAUser(None, user))
+        _  <- validateSavable(lp)
+        _  <- learningPathRepository.saveLearningPath(learningPathId, user.user.feideId)
+      } yield ()
+  }
+
+  def unsaveLearningPath(learningPathId: Long, user: FeideUserWrapper): Try[Unit] =
+    learningPathRepository.unsaveLearningPath(learningPathId, user.user.feideId)
+
+  // Learningpaths owned by NDLA are saved to folders, so only MyNDLA paths can be saved here.
+  private def validateSavable(lp: LearningPath): Try[Unit] = {
+    if (lp.isMyNDLAOwner) Success(())
+    else Failure(ValidationException("id", "Only learningpaths owned by MyNDLA users can be saved."))
   }
 
   def insertDump(dump: learningpath.LearningPath): Try[learningpath.LearningPath] = learningPathRepository.insert(dump)
