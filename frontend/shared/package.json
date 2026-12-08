@@ -46,6 +46,7 @@
     "tdd": "vitest"
   },
   "dependencies": {
+    "@ai-robots-txt/ai.robots.txt": "github:ai-robots-txt/ai.robots.txt#v2.3",
     "@ndla/types-backend": "workspace:*",
     "@opentelemetry/api": "catalog:",
     "@opentelemetry/auto-instrumentations-node": "catalog:",

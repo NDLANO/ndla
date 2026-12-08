@@ -2266,6 +2266,9 @@ importers:
 
   shared:
     dependencies:
+      '@ai-robots-txt/ai.robots.txt':
+        specifier: github:ai-robots-txt/ai.robots.txt#v2.3
+        version: https://codeload.github.com/ai-robots-txt/ai.robots.txt/tar.gz/ae597b230d08f5e8a2f45a1e24a3c35354052972
       '@ndla/types-backend':
         specifier: workspace:*
         version: link:../packages/types-backend
@@ -2365,6 +2368,10 @@ importers:
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
 
 packages:
+
+  '@ai-robots-txt/ai.robots.txt@https://codeload.github.com/ai-robots-txt/ai.robots.txt/tar.gz/ae597b230d08f5e8a2f45a1e24a3c35354052972':
+    resolution: {gitHosted: true, integrity: sha512-VOrNfOjOWXIlc1eiiUys/rQkAWJ2OE0dATy0gkAByPJTLbfMrDX79Auo6Noq74LOdWB2zUMLinSQUZviVL1wMQ==, tarball: https://codeload.github.com/ai-robots-txt/ai.robots.txt/tar.gz/ae597b230d08f5e8a2f45a1e24a3c35354052972}
+    version: 0.0.0
 
   '@apollo/cache-control-types@1.1.0':
     resolution: {integrity: sha512-XluQ6uZQXyhsVz+wIHhFU6m/aVWhq6CNKalROjDM3VPxcOhI5h771UKbw+hbO2VavExRroYfxuAxBVYCztNrHw==}
@@ -11778,6 +11785,8 @@ packages:
     resolution: {integrity: sha512-jEA1znR7b4C/NnaycInCU6h/d15ZzCd1jmsruqOKnZP6WXQSMH3W2GL+OXbkruslU4h+Tzuos0HdswzRUk/Vgg==}
 
 snapshots:
+
+  '@ai-robots-txt/ai.robots.txt@https://codeload.github.com/ai-robots-txt/ai.robots.txt/tar.gz/ae597b230d08f5e8a2f45a1e24a3c35354052972': {}
 
   '@apollo/cache-control-types@1.1.0(graphql@17.1.0)':
     dependencies:

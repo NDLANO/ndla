@@ -7,6 +7,7 @@
  */
 
 import { youtube } from "@googleapis/youtube";
+import { buildRobotsTxt } from "@ndla/shared/server";
 import express from "express";
 import { auth } from "express-oauth2-jwt-bearer";
 import openGraph from "open-graph-scraper";
@@ -34,6 +35,8 @@ import { isPromptType, isValidRequestBody } from "./utils";
 
 const googleApiKey = getEnvironmentVariabel("NDLA_GOOGLE_API_KEY");
 
+const robotsTxt = buildRobotsTxt("User-agent: *\nDisallow: /", { allowForAgents: ["/preview/"] });
+
 const router = express.Router();
 
 type NdlaUser = {
@@ -54,7 +57,7 @@ router.get("*splat", (req, res, next) => {
 
 router.get("/robots.txt", (_, res) => {
   res.type("text/plain");
-  res.send("User-agent: *\nAllow: /preview/\nDisallow: /");
+  res.send(robotsTxt);
 });
 
 router.post("/format-html", async (req, res) => {
