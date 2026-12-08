@@ -40,3 +40,8 @@ unit "local-s3-buckets" {
   source = "../../catalog/units/local-s3-buckets"
   path   = "local-s3-buckets"
 }
+
+unit "vercel" {
+  source = "../../catalog/units/vercel"
+  path   = "vercel"
+}
