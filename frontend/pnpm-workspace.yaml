@@ -89,7 +89,7 @@ catalog:
   lru-cache: ^11.5.4
   nock: ^15.0.7
   nx: 24.1.1
-  open-graph-scraper: ^6.13.0
+  open-graph-scraper: ^6.14.0
   openapi-fetch: ^0.17.0
   openapi-typescript-helpers: ^0.1.0
   openid-client: ^6.9.1
