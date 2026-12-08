@@ -6,7 +6,7 @@
  *
  */
 
-import { NdlaLogo20, NdlaLogoText, PageContent } from "@ndla/primitives";
+import { NdlaLogo20, NdlaLogoText, PageContent, Text } from "@ndla/primitives";
 import { SafeLink } from "@ndla/safelink";
 import { styled } from "@ndla/styled-system/jsx";
 import { useState, type ComponentProps } from "react";
@@ -85,11 +85,13 @@ export const MastheadContainer = ({ skipToMainContentId, showAlerts, children, .
 };
 
 export const MastheadLogo = () => {
-  const [is2027] = useState(() => new Date().getFullYear() === 2027);
+  const [is2027] = useState(() => new Date().getFullYear() !== 2027);
   return (
-    <SafeLink to="/" aria-label="NDLA" title="NDLA">
-      {is2027 ? <NdlaLogo20 /> : <NdlaLogoText />}
-    </SafeLink>
+    <Text asChild css={ is2027 ? { marginTop: "4", marginBottom: "-4" , overflowY: "overlay" } : {}}>
+      <SafeLink to="/" aria-label="NDLA" title="NDLA">
+        {is2027 ? <NdlaLogo20 /> : <NdlaLogoText />}
+      </SafeLink>
+    </Text>
   );
 };
 
