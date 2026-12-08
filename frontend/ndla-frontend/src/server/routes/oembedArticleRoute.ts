@@ -12,7 +12,12 @@ import type { Node } from "@ndla/types-backend/taxonomy-api";
 import type express from "express";
 import { matchPath, type Params } from "react-router";
 import config from "../../config";
-import type { GQLEmbedOembedQuery, GQLEmbedOembedQueryVariables } from "../../graphqlTypes";
+import type {
+  GQLEmbedOembedQuery,
+  GQLEmbedOembedQueryVariables,
+  GQLQuizOembedQuery,
+  GQLQuizOembedQueryVariables,
+} from "../../graphqlTypes";
 import { getHtmlLang, isValidLocale } from "../../i18n";
 import type { LocaleType, OembedResponse } from "../../interfaces";
 import { oembedRoutes } from "../../routePaths";
@@ -20,7 +25,7 @@ import { BAD_REQUEST, INTERNAL_SERVER_ERROR, NOT_FOUND, type OK } from "../../st
 import { apiResourceUrl, createApolloClient } from "../../util/apiHelpers";
 import { fetchArticle } from "../../util/articleApi";
 import { NotFoundError } from "../../util/error/StatusError";
-import { handleError, ensureError } from "../../util/handleError";
+import { handleError, ensureError, hasAccessDeniedStatus, hasNotFoundStatus } from "../../util/handleError";
 import { log } from "../../util/logger/logger";
 import { getArticleIdFromResource } from "../utils/resourceHelpers";
 
@@ -45,6 +50,9 @@ const queryNodeByContexts = async (contextId: string, locale: string): Promise<N
   return nodes[0];
 };
 
+const escapeAttribute = (value: string) =>
+  value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
 function getOembedResponse(
   req: express.Request,
   title: string,
@@ -54,7 +62,7 @@ function getOembedResponse(
   const width = isNaN(parsedWidth) ? 854 : parsedWidth;
   const parsedHeight = parseInt(typeof req.query.height === "string" ? req.query.height : "", 10);
   const height = isNaN(parsedHeight) ? 854 : parsedHeight;
-  const html = `<iframe aria-label="${title}" src="${iframeSrc}" height="${height}" width="${width}" allowfullscreen="" style="border: none;" />`;
+  const html = `<iframe aria-label="${escapeAttribute(title)}" src="${escapeAttribute(iframeSrc)}" height="${height}" width="${width}" allowfullscreen="" style="border: none;" />`;
   return {
     data: {
       type: "rich",
@@ -159,6 +167,37 @@ const getEmbedObject = async (lang: LocaleType, embedId: string, embedType: stri
   return getOembedResponse(req, title, iframeSrc);
 };
 
+const quizOembedQuery: TypedDocumentNode<GQLQuizOembedQuery, GQLQuizOembedQueryVariables> = gql`
+  query quizOembed($id: String!) {
+    quiz(id: $id) {
+      id
+      title
+    }
+  }
+`;
+
+const getQuizObject = async (lang: LocaleType, quizId: string, req: express.Request): Promise<OembedRouteResponse> => {
+  if (!config.enableQuiz) {
+    return { status: NOT_FOUND, data: "Not found" };
+  }
+  const { data, error } = await getApolloClient(lang).query({
+    query: quizOembedQuery,
+    variables: { id: quizId },
+    fetchPolicy: "no-cache",
+  });
+  if (hasNotFoundStatus(error) || hasAccessDeniedStatus(error)) {
+    return { status: NOT_FOUND, data: "Not found" };
+  }
+  if (error) {
+    throw error;
+  }
+  if (!data?.quiz) {
+    return { status: NOT_FOUND, data: "Not found" };
+  }
+  const iframeSrc = `${config.ndlaFrontendDomain}/quiz-iframe/${lang}/${quizId}`;
+  return getOembedResponse(req, data.quiz.title, iframeSrc);
+};
+
 type OembedReturnParams =
   | "subjectId"
   | "topicId"
@@ -171,7 +210,8 @@ type OembedReturnParams =
   | "videoId"
   | "imageId"
   | "conceptId"
-  | "h5pId";
+  | "h5pId"
+  | "quizId";
 
 const matchRoute = <ParamKey extends string = string>(
   pathname: string,
@@ -264,6 +304,7 @@ export async function oembedArticleRoute(req: express.Request): Promise<OembedRo
     audioId,
     conceptId,
     h5pId,
+    quizId,
     videoId,
     imageId,
     topicId,
@@ -283,6 +324,8 @@ export async function oembedArticleRoute(req: express.Request): Promise<OembedRo
       return await getEmbedObject(lang, imageId, "image", req);
     } else if (h5pId) {
       return await getEmbedObject(lang, h5pId, "h5p", req);
+    } else if (quizId) {
+      return await getQuizObject(lang, quizId, req);
     } else if (!resourceId && !topicId && !nodeId && !contextId) {
       const { articleId } = params;
       const article = await fetchArticle(articleId!, lang);

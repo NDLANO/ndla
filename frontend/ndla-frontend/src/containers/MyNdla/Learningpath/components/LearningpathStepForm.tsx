@@ -29,7 +29,7 @@ import { AuthContext } from "../../../../components/AuthenticationContext";
 import { TextStep } from "../../../../components/Learningpath/components/TextStep";
 import { useToast } from "../../../../components/ToastContext";
 import { SKIP_TO_CONTENT_ID } from "../../../../constants";
-import type { GQLLearningpathStepType, GQLMyNdlaLearningpathStepFragment } from "../../../../graphqlTypes";
+import type { GQLMyNdlaLearningpathStepFragment } from "../../../../graphqlTypes";
 import {
   useCreateLearningpathStep,
   useDeleteLearningpathStep,
@@ -83,7 +83,7 @@ export const LearningpathStepForm = ({ step, language }: Props) => {
 
   const methods = useForm<FormValues>({
     mode: "onSubmit",
-    defaultValues: toFormValues(step?.type ?? "TEXT", step),
+    defaultValues: toFormValues(step?.type && step.type !== "QUIZ" ? step.type : "TEXT", step),
   });
 
   useEffect(() => {
@@ -193,7 +193,7 @@ export const LearningpathStepForm = ({ step, language }: Props) => {
   return (
     <FormProvider {...methods}>
       <ContentForm onSubmit={onSubmit} noValidate ref={wrapperRef}>
-        {!step || step?.canEdit ? (
+        {!step || (step.canEdit && step.type !== "QUIZ") ? (
           <>
             <Controller
               name="type"
@@ -204,7 +204,7 @@ export const LearningpathStepForm = ({ step, language }: Props) => {
                   <FieldErrorMessage>{fieldState.error?.message}</FieldErrorMessage>
                   <RadioGroupRoot
                     onValueChange={(details) => {
-                      reset(toFormValues(details.value as GQLLearningpathStepType));
+                      reset(toFormValues(details.value as FormValues["type"]));
                       field.onChange(details.value);
                     }}
                     value={field.value}
@@ -229,7 +229,11 @@ export const LearningpathStepForm = ({ step, language }: Props) => {
           </>
         ) : (
           <>
-            <Text textStyle="body.medium">{t("myNdla.learningpath.form.content.text.editingDisabled.message")}</Text>
+            <Text textStyle="body.medium">
+              {stepType === "QUIZ"
+                ? t("myNdla.learningpath.form.content.quiz.editingDisabled")
+                : t("myNdla.learningpath.form.content.text.editingDisabled.message")}
+            </Text>
             {stepType === "TEXT" ? <TextStep learningpathStep={step} /> : null}
           </>
         )}

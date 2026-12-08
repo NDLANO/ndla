@@ -106,6 +106,8 @@ describe("locale branches", () => {
     expect(leafOf(localeRoutes, "/article-iframe/urn:topic:1/1")).toBe("iframe/IframePageContainer.tsx");
     expect(leafOf(localeRoutes, "/embed-iframe/nn/video/1")).toBe("iframe/EmbedIframePageContainer.tsx");
     expect(leafOf(localeRoutes, "/embed-iframe/video/1")).toBe("iframe/EmbedIframePageContainer.tsx");
+    expect(leafOf(localeRoutes, "/quiz-iframe/nb/abc")).toBe("iframe/QuizIframePage.tsx");
+    expect(leafOf(localeRoutes, "/quiz-iframe/abc")).toBe("iframe/QuizIframePage.tsx");
     expect(leafOf(localeRoutes, "/lti")).toBe("lti/LtiProvider.tsx");
     expect(leafOf(localeRoutes, "/lti/article-iframe/nb/urn:topic:1/1")).toBe("lti/LtiIframePage.tsx");
   });

@@ -7,9 +7,8 @@
  */
 
 import { skipToken, useSuspenseQuery } from "@apollo/client/react";
-import { Text } from "@ndla/primitives";
 import { styled } from "@ndla/styled-system/jsx";
-import { Suspense, useMemo, useState } from "react";
+import { Suspense } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router";
 import { DefaultErrorMessagePage } from "../../components/DefaultErrorMessage";
@@ -18,16 +17,13 @@ import { PageRainbowSpinner } from "../../components/PageSpinner";
 import { PageTitle } from "../../components/PageTitle";
 import { RestrictedContent } from "../../components/RestrictedBlock";
 import { SocialMediaMetadata } from "../../components/SocialMediaMetadata";
-import { useToast } from "../../components/ToastContext";
-import type { GQLCheckQuizMutation } from "../../graphqlTypes";
-import { useCheckQuizMutation } from "../../mutations/quiz/quizMutations";
+import config from "../../config";
+import { SKIP_TO_CONTENT_ID } from "../../constants";
 import { quizQuery } from "../../mutations/quiz/quizQueries";
 import { NDLAError } from "../../util/error/NDLAError";
 import { FavoritesHeart } from "../MyNdla/components/FavoritesHeart";
-import { buildQuizSession } from "../MyNdla/Quiz/utils";
-import { QuizQuestionScreen } from "./components/QuizQuestionScreen";
-import { QuizResultScreen } from "./components/QuizResultScreen";
-import { QuizStartScreen } from "./components/QuizStartScreen";
+import { sharedQuizLink } from "../MyNdla/Quiz/utils";
+import { QuizFlow } from "./components/QuizFlow";
 
 const StyledLayout = styled(PageLayout, {
   base: {
@@ -42,19 +38,11 @@ export const PlainQuizPage = () => (
 );
 
 const PlainQuizPageContent = () => {
-  const { t } = useTranslation();
-  const toast = useToast();
+  const { t, i18n } = useTranslation();
   const { quizId } = useParams();
   const { data, error } = useSuspenseQuery(quizQuery, !quizId ? skipToken : { variables: { id: quizId } });
 
   const quiz = data?.quiz;
-  const session = useMemo(() => (quiz ? buildQuizSession(quiz) : []), [quiz]);
-  const [started, setStarted] = useState(false);
-  const [questionIndex, setQuestionIndex] = useState(0);
-  const [previousQuestionNumber, setPreviousQuestionNumber] = useState(0);
-  const [answers, setAnswers] = useState<Record<string, string[]>>({});
-  const [result, setResult] = useState<GQLCheckQuizMutation["checkQuiz"] | null>(null);
-  const [checkQuiz, { loading: checking }] = useCheckQuizMutation();
 
   if (error || !quiz) {
     return (
@@ -62,71 +50,11 @@ const PlainQuizPageContent = () => {
     );
   }
 
-  const onStart = () => {
-    setQuestionIndex(0);
-    setPreviousQuestionNumber(0);
-    setResult(null);
-    setStarted(true);
-  };
-
-  const currentQuestionId = session[questionIndex]?.id;
   const sharedBy = t("myNdla.quiz.take.sharedBy", {
     sharedBy: quiz.owner?.name ?? t("myNdla.quiz.take.sharedByFallback"),
     interpolation: { escapeValue: false },
   });
-
-  const saveCurrentAnswer = (answerIds: string[]) => {
-    if (currentQuestionId) {
-      setAnswers((prev) => ({ ...prev, [currentQuestionId]: answerIds }));
-    }
-  };
-
-  const onFinish = async (answerIds: string[]) => {
-    saveCurrentAnswer(answerIds);
-    const finalAnswers = { ...answers, [currentQuestionId!]: answerIds };
-    const { data: checkData, error } = await checkQuiz({
-      variables: {
-        quizId: quiz.id,
-        answers: session.map((question) => ({
-          questionId: question.id,
-          selectedAlternativeIds: finalAnswers[question.id] ?? [],
-        })),
-      },
-    });
-    if (error || !checkData) {
-      toast.create({ title: t("myNdla.quiz.take.checkQuizFailed") });
-      return;
-    }
-    setResult(checkData.checkQuiz);
-  };
-
-  const onNextQuestion = (answerIds: string[]) => {
-    if (questionIndex === session.length - 1) {
-      onFinish(answerIds);
-      return;
-    }
-    saveCurrentAnswer(answerIds);
-    setPreviousQuestionNumber(questionIndex + 1);
-    setQuestionIndex((prev) => Math.min(prev + 1, session.length - 1));
-  };
-
-  const onPreviousQuestion = (answerIds: string[]) => {
-    saveCurrentAnswer(answerIds);
-    if (questionIndex === 0) {
-      setStarted(false);
-      return;
-    }
-    setPreviousQuestionNumber(questionIndex + 1);
-    setQuestionIndex((prev) => Math.max(prev - 1, 0));
-  };
-
-  const onRetry = () => {
-    setAnswers({});
-    setResult(null);
-    setQuestionIndex(0);
-    setPreviousQuestionNumber(0);
-    setStarted(false);
-  };
+  const oembedUrl = `${config.ndlaFrontendDomain}/oembed?url=${sharedQuizLink(quiz.id, i18n.language)}`;
 
   return (
     <StyledLayout>
@@ -153,39 +81,10 @@ const PlainQuizPageContent = () => {
             useLocationForCanonicalPath={true}
           >
             <meta name="robots" content="noindex, nofollow" />
+            <link rel="alternate" type="application/json+oembed" href={oembedUrl} title={quiz.title} />
           </SocialMediaMetadata>
           <RestrictedContent>
-            {!session.length ? (
-              <Text textStyle="label.medium" fontWeight="light">
-                {t("myNdla.quiz.take.noQuestions")}
-              </Text>
-            ) : !started ? (
-              <QuizStartScreen quiz={quiz} questionCount={session.length} onStart={onStart} />
-            ) : result ? (
-              <QuizResultScreen
-                quizTitle={quiz.title}
-                session={session}
-                answers={answers}
-                result={result}
-                randomOrder={quiz.displaySettings.randomOrder}
-                wantsSubset={quiz.displaySettings.randomSubset}
-                onRetry={onRetry}
-              />
-            ) : (
-              <QuizQuestionScreen
-                key={questionIndex}
-                quizTitle={quiz.title}
-                question={session[questionIndex]!}
-                questionNumber={questionIndex + 1}
-                previousQuestionNumber={previousQuestionNumber}
-                questionCount={session.length}
-                initialAnswerIds={answers[session[questionIndex]!.id]}
-                onBack={onPreviousQuestion}
-                onNext={onNextQuestion}
-                isLast={questionIndex === session.length - 1}
-                finishing={checking}
-              />
-            )}
+            <QuizFlow key={quiz.id} quiz={quiz} titleId={SKIP_TO_CONTENT_ID} showActions />
           </RestrictedContent>
         </main>
       </PageContainer>

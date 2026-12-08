@@ -25,6 +25,7 @@ const getAppType = (firstPathSegment: string | undefined): AppType => {
   switch (firstPathSegment) {
     case "article-iframe":
     case "embed-iframe":
+    case "quiz-iframe":
       return "iframe";
     case "lti":
       return "lti";

@@ -8,7 +8,9 @@
 
 import { Component } from "react";
 
-interface Props {}
+interface Props {
+  selector?: string;
+}
 interface State {
   width?: number;
   height: number;
@@ -52,7 +54,7 @@ export class PostResizeMessage extends Component<Props, State> {
 
   onWatchHeight = () => {
     this.intervalId = setInterval(() => {
-      const container = document.querySelector("[data-ndla-article]");
+      const container = document.querySelector(this.props.selector ?? "[data-ndla-article]");
       const height = container ? container.scrollHeight + 35 : 0;
       if (this.state.height !== height) {
         this.resizer();
@@ -68,7 +70,7 @@ export class PostResizeMessage extends Component<Props, State> {
   };
 
   resizer = (width?: number) => {
-    const container = document.querySelector("[data-ndla-article]");
+    const container = document.querySelector(this.props.selector ?? "[data-ndla-article]");
     const height = container ? container.scrollHeight + 35 : 0;
     const newState = width !== undefined ? { width, height } : { height };
     this.setState(newState, () =>

@@ -25,7 +25,6 @@ import { styled } from "@ndla/styled-system/jsx";
 import { type CSSProperties, type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { parseSimpleRichText } from "../../../components/RichTextEditor/parseSimpleRichText";
-import { SKIP_TO_CONTENT_ID } from "../../../constants";
 import type { GQLQuizFragment } from "../../../graphqlTypes";
 
 type QuizQuestion = GQLQuizFragment["questions"][number];
@@ -249,6 +248,7 @@ const AlternativeLabel = ({ index, text, multiChoice }: AlternativeLabelProps) =
 
 interface Props {
   quizTitle: string;
+  titleId?: string;
   question: QuizQuestion;
   questionNumber: number;
   previousQuestionNumber: number;
@@ -262,6 +262,7 @@ interface Props {
 
 export const QuizQuestionScreen = ({
   quizTitle,
+  titleId,
   question,
   questionNumber,
   previousQuestionNumber,
@@ -321,7 +322,7 @@ export const QuizQuestionScreen = ({
   return (
     <Wrapper>
       <StyledQuestionCard>
-        <QuizTitle textStyle="title.small" id={SKIP_TO_CONTENT_ID}>
+        <QuizTitle textStyle="title.small" id={titleId}>
           {quizTitle}
         </QuizTitle>
         <ProgressSection>

@@ -56,6 +56,8 @@ export const embedRoutes = [
   "embed-iframe/:lang/image/:imageId",
   "embed-iframe/:lang/concept/:conceptId",
   "embed-iframe/:lang/h5p/:h5pId",
+  "quiz-iframe/:quizId",
+  "quiz-iframe/:lang/:quizId",
 ];
 
 export const oembedRoutes = [
@@ -79,5 +81,6 @@ export const oembedRoutes = [
   "concept/:conceptId",
   "audio/:audioId",
   "h5p/:h5pId",
+  "quiz/:quizId",
   ...embedRoutes,
 ];

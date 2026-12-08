@@ -57,7 +57,7 @@ export type GQLLearningpathStepNewInput = {
   type: GQLLearningpathStepType;
 };
 
-export type GQLLearningpathStepType = "ARTICLE" | "EXTERNAL" | "TEXT";
+export type GQLLearningpathStepType = "ARTICLE" | "EXTERNAL" | "QUIZ" | "TEXT";
 
 export type GQLLearningpathStepUpdateInput = {
   articleId?: number | null | undefined;
@@ -412,6 +412,7 @@ type GQLLearningpathContent_LearningpathStep_LearningpathStep_Fragment = {
   type: GQLLearningpathStepType;
   description: string | null;
   showTitle: boolean;
+  quizId: string | null;
   opengraph: {
     __typename: "ExternalOpengraph";
     title: string | null;
@@ -640,6 +641,7 @@ type GQLLearningpathContent_LearningpathStep_MyNdlaLearningpathStep_Fragment = {
   type: GQLLearningpathStepType;
   description: string | null;
   showTitle: boolean;
+  quizId: string | null;
   opengraph: {
     __typename: "ExternalOpengraph";
     title: string | null;
@@ -1887,6 +1889,7 @@ type GQLLearningpathStep_LearningpathStep_LearningpathStep_Fragment = {
   description: string | null;
   introduction: string | null;
   showTitle: boolean;
+  quizId: string | null;
   opengraph: {
     __typename: "ExternalOpengraph";
     title: string | null;
@@ -2115,6 +2118,7 @@ type GQLLearningpathStep_LearningpathStep_MyNdlaLearningpathStep_Fragment = {
   description: string | null;
   introduction: string | null;
   showTitle: boolean;
+  quizId: string | null;
   opengraph: {
     __typename: "ExternalOpengraph";
     title: string | null;
@@ -2380,6 +2384,22 @@ type GQLLearningpathStepTitle_LearningpathStep_MyNdlaLearningpathStep_Fragment =
 export type GQLLearningpathStepTitle_LearningpathStepFragment =
   | GQLLearningpathStepTitle_LearningpathStep_LearningpathStep_Fragment
   | GQLLearningpathStepTitle_LearningpathStep_MyNdlaLearningpathStep_Fragment;
+
+type GQLQuizStep_LearningpathStep_LearningpathStep_Fragment = {
+  __typename: "LearningpathStep";
+  id: number;
+  quizId: string | null;
+};
+
+type GQLQuizStep_LearningpathStep_MyNdlaLearningpathStep_Fragment = {
+  __typename: "MyNdlaLearningpathStep";
+  id: number;
+  quizId: string | null;
+};
+
+export type GQLQuizStep_LearningpathStepFragment =
+  | GQLQuizStep_LearningpathStep_LearningpathStep_Fragment
+  | GQLQuizStep_LearningpathStep_MyNdlaLearningpathStep_Fragment;
 
 type GQLTextStep_LearningpathStep_LearningpathStep_Fragment = {
   __typename: "LearningpathStep";
@@ -4530,6 +4550,7 @@ export type GQLLearningpathPage_NodeFragment = {
       introduction: string | null;
       description: string | null;
       showTitle: boolean;
+      quizId: string | null;
       opengraph: {
         __typename: "ExternalOpengraph";
         title: string | null;
@@ -6049,6 +6070,7 @@ export type GQLPreviewLearningpathQuery = {
       type: GQLLearningpathStepType;
       description: string | null;
       showTitle: boolean;
+      quizId: string | null;
       opengraph: {
         __typename: "ExternalOpengraph";
         title: string | null;
@@ -7080,6 +7102,7 @@ export type GQLPlainLearningpathContainer_LearningpathFragment = {
     type: GQLLearningpathStepType;
     description: string | null;
     showTitle: boolean;
+    quizId: string | null;
     opengraph: {
       __typename: "ExternalOpengraph";
       title: string | null;
@@ -7338,6 +7361,7 @@ export type GQLPlainLearningpathPageQuery = {
       type: GQLLearningpathStepType;
       description: string | null;
       showTitle: boolean;
+      quizId: string | null;
       opengraph: {
         __typename: "ExternalOpengraph";
         title: string | null;
@@ -8343,6 +8367,7 @@ export type GQLResourcePageQuery = {
         introduction: string | null;
         description: string | null;
         showTitle: boolean;
+        quizId: string | null;
         opengraph: {
           __typename: "ExternalOpengraph";
           title: string | null;
@@ -14040,6 +14065,12 @@ export type GQLEmbedOembedQuery = {
     };
   };
 };
+
+export type GQLQuizOembedQueryVariables = Exact<{
+  id: string;
+}>;
+
+export type GQLQuizOembedQuery = { quiz: { __typename: "Quiz"; id: string; title: string } };
 
 export type GQLLmkDataQueryVariables = Exact<{ [key: string]: never }>;
 
