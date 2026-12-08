@@ -23,7 +23,5 @@ class MainClass(override val props: FrontpageApiProperties) extends NdlaTapirMai
     warmupRequest("/frontpage-api/v1/frontpage")
     warmupRequest("/frontpage-api/v1/subjectpage/1")
     warmupRequest("/health")
-
-    componentRegistry.healthController.setRunning()
   }
 }

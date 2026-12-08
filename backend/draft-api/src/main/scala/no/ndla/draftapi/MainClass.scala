@@ -21,8 +21,6 @@ class MainClass(override val props: DraftApiProperties) extends NdlaTapirMain[Co
     warmupRequest("/draft-api/v1/drafts", Map("query" -> "norge", "fallback" -> "true"))
     warmupRequest("/draft-api/v1/drafts/1", Map.empty)
     warmupRequest("/health", Map.empty)
-
-    componentRegistry.healthController.setRunning()
   }
 
   override def beforeStart(): Unit = {

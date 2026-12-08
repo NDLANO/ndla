@@ -22,8 +22,6 @@ class MainClass(override val props: ImageApiProperties) extends NdlaTapirMain[Co
     warmupRequest("/image-api/v2/images/1", Map("language" -> "nb"))
     warmupRequest("/image-api/raw/id/1", Map.empty)
     warmupRequest("/health", Map.empty)
-
-    componentRegistry.healthController.setRunning()
   }
 
   override def beforeStart(): Unit = {

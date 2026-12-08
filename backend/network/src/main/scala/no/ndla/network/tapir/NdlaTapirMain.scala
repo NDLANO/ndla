@@ -49,7 +49,7 @@ trait NdlaTapirMain[T <: TapirApplication[?]] extends StrictLogging {
   private def performWarmup(): Unit =
     if (!props.disableWarmup) {
       import scala.concurrent.ExecutionContext.Implicits.global
-      val _ = Future {
+      Future {
         // Since we don't really have a good way to check whether server is ready lets just wait a bit
         Thread.sleep(500)
         val warmupStart = System.currentTimeMillis()
@@ -59,6 +59,9 @@ trait NdlaTapirMain[T <: TapirApplication[?]] extends StrictLogging {
 
         val warmupTime = System.currentTimeMillis() - warmupStart
         logger.info(s"Warmup procedure finished in ${warmupTime}ms.")
+      }.onComplete { result =>
+        result.failed.foreach(ex => logger.error("Warmup procedure failed, marking service as running anyway", ex))
+        componentRegistry.healthController.setRunning()
       }
     } else {
       componentRegistry.healthController.setRunning()

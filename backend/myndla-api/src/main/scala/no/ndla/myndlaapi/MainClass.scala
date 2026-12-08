@@ -19,8 +19,6 @@ class MainClass(override val props: MyNdlaApiProperties) extends NdlaTapirMain[C
 
   override def warmup(): Unit = {
     warmupRequest("/health", Map.empty)
-
-    componentRegistry.healthController.setRunning()
   }
 
   override def beforeStart(): Unit = {
