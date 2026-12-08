@@ -104,7 +104,7 @@ catalog:
   react-dom: ^19.3.1
   react-i18next: ^18.0.3
   react-router: ^8.5.3
-  serialize-javascript: ^7.1.4
+  serialize-javascript: ^7.1.5
   sirv: ^3.0.2
   slate: ^0.147.7
   slate-dom: ^0.147.3
