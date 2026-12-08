@@ -6,4 +6,4 @@ CREATE TABLE IF NOT EXISTS saved_learningpaths (
     CONSTRAINT saved_learningpaths_learningpath_id_fkey FOREIGN KEY (learningpath_id) REFERENCES learningpaths(id) ON DELETE CASCADE
 );
 
-CREATE INDEX IF NOT EXISTS saved_learningpaths_feide_id_idx ON saved_learningpaths USING btree (feide_id);
+CREATE INDEX IF NOT EXISTS saved_learningpaths_feide_id_created_idx ON saved_learningpaths USING btree (feide_id, created DESC);

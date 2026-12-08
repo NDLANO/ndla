@@ -381,7 +381,7 @@ class LearningPathRepository(using dbUtility: DBUtility, dbLearningPath: DBLearn
       session: DBSession = dbUtility.readOnlySession
   ): Try[List[LearningPath]] = {
     val lp     = dbLearningPath.syntax("lp")
-    val offset = (page - 1) * pageSize
+    val offset = (page.toLong - 1) * pageSize
     tsql"""
       select ${lp.result.*}
       from ${dbLearningPath.as(lp)}
