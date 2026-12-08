@@ -8,7 +8,7 @@
 
 import type { LocaleType } from "../../interfaces";
 
-export const STRATEGY_SLUG = "strategi";
+export const STRATEGY_SLUG = "strategi-2032";
 
 export const strategyPdfUrl = "/static/strategi/ndla-strategi-2032.pdf";
 
