@@ -22,6 +22,16 @@ vi.mock("../../../config.ts", () => {
   };
 });
 
+// Masthead shows an anniversary logo in 2027. Pin the date so snapshots stay stable. Remove in 2028.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-06-01T12:00:00Z"));
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 test("ErrorPage renderers correctly", () => {
   const i18n = initializeI18n("nb");
   const { asFragment } = render(
