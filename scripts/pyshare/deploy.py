@@ -14,11 +14,16 @@ from .componentinfo import ComponentInfo
 from .ecr import ECR
 from .docker_tags import COMMIT_TAG_PATTERN, extract_branch_from_tags
 from .deploy_helpers.companions import get_companions
+from .deploy_helpers.deploy_notices import (
+    confirm_deploy_notices,
+    report_deploy_notices,
+)
 from .deploy_helpers.images import (
     build_change_cause,
     build_target_image_for_component,
     extract_cronjob_container_image,
     extract_deployment_container_image,
+    image_tag,
 )
 from .deploy_helpers.local import (
     build_snapshot_component,
@@ -43,7 +48,7 @@ from .ndla_utils import (
 )
 
 
-def _validate_branch(component_info: ComponentInfo) -> None:
+def _validate_branch(component_info: ComponentInfo, assume_yes: bool = False) -> None:
     """Warn the user when deploying a non-master branch to remote environments."""
     if component_info.is_local_env():
         return
@@ -53,7 +58,9 @@ def _validate_branch(component_info: ComponentInfo) -> None:
         warning_message(
             f"WARNING This release is not from default branch, but released from another branch ({branch})."
         )
-        if not confirm("Are you sure you want to deploy?", default=False):
+        if not assume_yes and not confirm(
+            "Are you sure you want to deploy?", default=False
+        ):
             fail_with_message("Canceled by user...")
 
 
@@ -85,10 +92,13 @@ def _release_branch_from_ecr(component_info: ComponentInfo) -> str | None:
     return None
 
 
-def deploy(component_info: ComponentInfo, timeout: str = "5m0s") -> None:
+def deploy(
+    component_info: ComponentInfo, timeout: str = "5m0s", assume_yes: bool = False
+) -> None:
     """Deploy a component using the default command wiring."""
     deploy_command = Deploy(argparse.Namespace())
     deploy_command.kubectl = Kubectl(component_info.environment)
+    deploy_command.assume_yes = assume_yes
     deploy_command.deploy_component(component_info, timeout=timeout)
 
 
@@ -103,6 +113,8 @@ def get_timeout(timeout: Optional[str], migration: bool | None = None) -> str:
 
 class Deploy(Command):
     kubectl: Kubectl | None = None
+    assume_yes: bool = False
+    check_deploy_notices: bool = False
 
     def _require_kubectl(self) -> Kubectl:
         """Ensure kubectl has been initialised before it is used."""
@@ -207,7 +219,7 @@ class Deploy(Command):
             error_message("Environment is not correctly set up. Cant deploy")
             return
 
-        _validate_branch(component_info)
+        _validate_branch(component_info, self.assume_yes)
 
         if component_info.is_k3d_env():
             full_image_tag = None
@@ -224,7 +236,9 @@ class Deploy(Command):
                     )
             preload_k3d_image(full_image_tag, component_info)
 
-        deploy_info = self._update_deployment_image(component_info, timeout)
+        deploy_info = self._update_deployment_image(
+            component_info, timeout, check_notices=self.check_deploy_notices
+        )
         milestone_message(
             f"Deployment '{component_info.component_name}' is running image '{deploy_info.new_image}'."
         )
@@ -273,6 +287,7 @@ class Deploy(Command):
         *,
         namespace_override: str | None = None,
         container_hint: str | None = None,
+        check_notices: bool = False,
     ) -> DeploymentInfo:
         """Patch the deployment to point to a new image and wait for rollout."""
         namespace = namespace_override or component_info.namespace
@@ -299,6 +314,10 @@ class Deploy(Command):
                 f"Deployment '{component_info.component_name}' already uses image '{desired_image}'."
             )
             return deploy_info
+
+        if check_notices and not component_info.is_local_env():
+            self._confirm_deploy_notices(component_info, current_image, desired_image)
+
         info_message(
             f"Updating deployment '{component_info.component_name}' in namespace "
             f"'{namespace}' from '{current_image}' to '{desired_image}'."
@@ -319,6 +338,23 @@ class Deploy(Command):
         self._wait_for_rollout(component_info, namespace, timeout)
 
         return deploy_info
+
+    def _confirm_deploy_notices(
+        self, component_info: ComponentInfo, current_image: str, desired_image: str
+    ) -> None:
+        """Show breaking changes and deploy notices between the images and ask to continue."""
+        found = report_deploy_notices(
+            [
+                (
+                    component_info.component_name,
+                    image_tag(current_image),
+                    image_tag(desired_image),
+                )
+            ]
+        )
+        if found and not self.assume_yes:
+            if not confirm_deploy_notices("Deploy anyway?"):
+                fail_with_message("Canceled by user...")
 
     def _restart_deployment(
         self,
@@ -478,6 +514,8 @@ class Deploy(Command):
         )
 
         timeout = get_timeout(self.args.timeout)
+        self.assume_yes = self.args.yes
+        self.check_deploy_notices = True
         component = ComponentInfo(
             self.args.environment, self.args.component, self.args.tag
         )
@@ -520,6 +558,12 @@ class Deploy(Command):
             type=int,
             default=4,
             help="Number of components to build/deploy in parallel when deploying 'all' to k3d, defaults to: 4",
+        )
+        parser.add_argument(
+            "--yes",
+            "-y",
+            action="store_true",
+            help="Skip interactive confirmations (non-default-branch releases, breaking changes and deploy notices).",
         )
 
     @staticmethod

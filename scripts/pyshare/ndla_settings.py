@@ -93,6 +93,28 @@ ndla_backend_services = [
     "search-api",
 ]
 
+monorepo_components: dict[str, list[str]] = {
+    "backend": [
+        "article-api",
+        "audio-api",
+        "concept-api",
+        "draft-api",
+        "frontpage-api",
+        "image-api",
+        "learningpath-api",
+        "myndla-api",
+        "oembed-proxy",
+        "search-api",
+        "taxonomy-api",
+    ],
+    "frontend": [
+        "api-documentation",
+        "editorial-frontend",
+        "graphql-api",
+        "ndla-frontend",
+    ],
+}
+
 custom_components = ["postgres", "valkey", "search-engine"]
 
 non_local_db_components = ["edlib-hub"]

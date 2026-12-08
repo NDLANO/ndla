@@ -149,6 +149,15 @@ The tools from `mise.toml` are only active inside this repository. To use `kubec
     # Deploy to production
     ndla deploy prod image-api <version>
 
+#### Breaking changes and deploy notices
+
+`ndla deploy` and `ndla migrate deployments` look up the commits between the running version and the one being deployed in your local checkout of the monorepo (`$NDLA_HOME/ndla`, or `NDLA_MONOREPO`), fetching `origin` there if a commit is missing. Commits that touch the component, code shared on its side of the monorepo or files at the repository root are listed before deploying, and you are asked to confirm, if they:
+
+- are marked breaking in a conventional commit header (`feat!:`, `fix(article-api)!:`), or
+- have a line starting with `BREAKING CHANGE:`, `BREAKING:` or `DEPLOY NOTICE:` in the commit message.
+
+Pass `--yes`/`-y` to skip the confirmation. Without a checkout the check is skipped with a warning.
+
 ### Index the search-engine for a component
 
     ndla index build <environment> <component>

@@ -11,10 +11,15 @@ from .. import ndla_settings as settings
 from ..command import Command
 from ..componentinfo import ComponentInfo
 from ..deploy import deploy, get_timeout
+from ..deploy_helpers.deploy_notices import (
+    confirm_deploy_notices,
+    report_deploy_notices,
+)
+from ..deploy_helpers.images import image_tag
+from ..docker_tags import COMMIT_TAG_PATTERN
 from ..ecr import ECR
 from ..kubectl import Kubectl
 from ..ndla_utils import (
-    confirm,
     fail_with_message,
     info_message,
     milestone_message,
@@ -54,13 +59,6 @@ def _deployment_image_for_component(
 
     image = container.get("image")
     return str(image) if image else None
-
-
-def _image_tag(image: str) -> str:
-    without_digest = image.split("@", 1)[0]
-    if ":" not in without_digest:
-        return ""
-    return without_digest.rsplit(":", 1)[1]
 
 
 def _image_digest(image: str) -> str | None:
@@ -175,8 +173,18 @@ class MigrateDeployments(Command):
         )
         print("\n" + tabs + "\n")
 
-        proceed = self.args.yes or confirm(
-            "Are you sure you would like to continue?", default=False
+        notices_found = report_deploy_notices(
+            self._changed_version_ranges(
+                components_to_migrate, from_deployments, to_deployments
+            )
+        )
+        if notices_found:
+            print()
+
+        proceed = self.args.yes or confirm_deploy_notices(
+            "Breaking changes or deploy notices are listed above. Are you sure you would like to continue?"
+            if notices_found
+            else "Are you sure you would like to continue?"
         )
         if proceed:
             milestone_message(f"Deploying the following versions to {self.to_env}...")
@@ -202,11 +210,25 @@ class MigrateDeployments(Command):
                     continue
 
                 timeout = get_timeout(self.args.timeout, self.args.migration)
-                deploy(info, timeout=timeout)
+                deploy(info, timeout=timeout, assume_yes=self.args.yes)
 
             milestone_message("Deployments finished!")
 
         return
+
+    @staticmethod
+    def _changed_version_ranges(
+        components: Iterable[str],
+        from_deployments: dict[str, DeploymentRevision],
+        to_deployments: dict[str, DeploymentRevision],
+    ) -> list[tuple[str, str, str]]:
+        ranges: list[tuple[str, str, str]] = []
+        for name in components:
+            existing = to_deployments.get(name)
+            upcoming = from_deployments.get(name)
+            if existing and upcoming and existing.tag != upcoming.tag:
+                ranges.append((name, existing.tag, upcoming.tag))
+        return ranges
 
     def _collect_environment_versions(
         self, environment: str, components: Iterable[str]
@@ -242,7 +264,7 @@ class MigrateDeployments(Command):
                 )
                 continue
 
-            tag = _image_tag(image)
+            tag = image_tag(image)
             if not tag:
                 digest = _image_digest(image)
                 repository = _repository_from_image(image)
@@ -279,7 +301,7 @@ class MigrateDeployments(Command):
             tags = latest.get("imageTags", [])
             if not tags:
                 continue
-            tag = tags[0]
+            tag = next((t for t in tags if COMMIT_TAG_PATTERN.fullmatch(t)), tags[0])
             revisions[component] = DeploymentRevision(
                 image=f"{repo}:{tag}",
                 tag=tag,

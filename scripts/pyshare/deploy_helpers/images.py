@@ -89,6 +89,14 @@ def extract_cronjob_container_image(
     )
 
 
+def image_tag(image: str) -> str:
+    """Return the tag of an image reference, or an empty string if it has none."""
+    without_digest = image.split("@", 1)[0]
+    if ":" not in without_digest:
+        return ""
+    return without_digest.rsplit(":", 1)[1]
+
+
 def build_target_image(current_image: str, tag: str) -> str:
     """Replace tag or digest in the current image reference with a new tag."""
     if "@" in current_image:

@@ -67,7 +67,7 @@ def test_deploy_triggers_post_deploy_hooks(monkeypatch: pytest.MonkeyPatch) -> N
     deploy_info = DeploymentInfo(component_info.component_name, "old", "new")
 
     monkeypatch.setattr(deploy, "environment_is_correctly_set_up", lambda: True)
-    monkeypatch.setattr(deploy, "_validate_branch", lambda _ci: None)
+    monkeypatch.setattr(deploy, "_validate_branch", lambda _ci, _assume_yes: None)
 
     run_post_hook = Mock()
     monkeypatch.setattr(deploy, "run_post_deploy_hooks", run_post_hook)
