@@ -72,8 +72,8 @@ class UpdateService(using
       } yield ()
   }
 
-  def unsaveLearningPath(learningPathId: Long, user: FeideUserWrapper): Try[Unit] =
-    learningPathRepository.unsaveLearningPath(learningPathId, user.user.feideId)
+  def unsaveLearningPath(learningPathId: Long, user: FeideUserWrapper): Try[Unit] = learningPathRepository
+    .unsaveLearningPath(learningPathId, user.user.feideId)
 
   // Learningpaths owned by NDLA are saved to folders, so only MyNDLA paths can be saved here.
   private def validateSavable(lp: LearningPath): Try[Unit] = {
