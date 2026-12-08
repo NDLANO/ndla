@@ -1769,7 +1769,9 @@ class UpdateServiceTest extends UnitSuite with UnitTestEnvironment {
 
   test("That unsaveLearningPath removes the saved learningpath for the user") {
     val feide = FeideAuthTestData.FrankForeleser
-    when(learningPathRepository.unsaveLearningPath(any[Long], any[String])(using any[DBSession])).thenReturn(Success(()))
+    when(learningPathRepository.unsaveLearningPath(any[Long], any[String])(using any[DBSession])).thenReturn(
+      Success(())
+    )
 
     service.unsaveLearningPath(PUBLISHED_ID, feide) should be(Success(()))
     verify(learningPathRepository, times(1)).unsaveLearningPath(eqTo(PUBLISHED_ID), eqTo(feide.user.feideId))(using any)

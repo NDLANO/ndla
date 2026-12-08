@@ -68,7 +68,7 @@ class ReadService(using learningPathRepository: LearningPathRepository, converte
     for {
       total <- learningPathRepository.countSavedByUser(feideId)
       paths <- learningPathRepository.getSavedByUser(feideId, pageSize, page)
-      dtos = paths.flatMap(converterService.asApiLearningpathV2(_, language, fallback, combined).toOption)
+      dtos   = paths.flatMap(converterService.asApiLearningpathV2(_, language, fallback, combined).toOption)
     } yield SavedLearningPathsResultDTO(total, page, pageSize, dtos)
   }
 
