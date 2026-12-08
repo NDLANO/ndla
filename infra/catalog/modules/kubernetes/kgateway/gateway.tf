@@ -41,6 +41,10 @@ resource "kubectl_manifest" "kgateway_edge_gateway" {
                 name = local.gateway_certificate_name
               }
             ]
+            options = {
+              // Envoy doesn't offer post-quantum key exchange by default yet
+              "kgateway.dev/ecdh-curves" = "X25519MLKEM768,X25519,P-256"
+            }
           }
         },
         {

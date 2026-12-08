@@ -79,6 +79,7 @@ resource "kubectl_manifest" "listener_policy" {
                   response_code_details          = "%RESPONSE_CODE_DETAILS%"
                   response_flags                 = "%RESPONSE_FLAGS_LONG%"
                   start_time                     = "%START_TIME%"
+                  tls_group                      = "%DOWNSTREAM_TLS_GROUP%"
                   total_duration                 = "%DURATION%"
                   user_agent                     = "%REQ(USER-AGENT)%"
                 }
