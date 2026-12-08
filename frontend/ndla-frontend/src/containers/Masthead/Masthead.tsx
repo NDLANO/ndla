@@ -9,7 +9,7 @@
 import { NdlaLogo20, NdlaLogoText, PageContent, Text } from "@ndla/primitives";
 import { SafeLink } from "@ndla/safelink";
 import { styled } from "@ndla/styled-system/jsx";
-import { useState, type ComponentProps } from "react";
+import { useMemo, type ComponentProps } from "react";
 import { BannerAlerts } from "../../components/BannerAlerts";
 import { FeideLoginButton } from "../../components/FeideLoginButton/FeideLoginButton";
 import { LanguageSelector } from "../../components/LanguageSelector/LanguageSelector";
@@ -36,7 +36,7 @@ const StyledMasthead = styled("header", {
 
 const StyledPageContent = styled(PageContent, {
   base: {
-    paddingBlock: "xsmall",
+    paddingBlock: "small",
   },
 });
 
@@ -44,7 +44,7 @@ const MastheadContent = styled("div", {
   base: {
     display: "flex",
     justifyContent: "space-between",
-    alignItems: "center",
+    alignItems: "start",
   },
 });
 
@@ -85,9 +85,9 @@ export const MastheadContainer = ({ skipToMainContentId, showAlerts, children, .
 };
 
 export const MastheadLogo = () => {
-  const [is2027] = useState(() => new Date().getFullYear() !== 2027);
+  const is2027 = useMemo(() => new Date().getFullYear() !== 2027, []);
   return (
-    <Text asChild css={ is2027 ? { marginTop: "4", marginBottom: "-4" , overflowY: "overlay" } : {}}>
+    <Text asChild css={ { marginTop: "4", marginBottom: "[-7px]" , overflowY: "overlay" }}>
       <SafeLink to="/" aria-label="NDLA" title="NDLA">
         {is2027 ? <NdlaLogo20 /> : <NdlaLogoText />}
       </SafeLink>
