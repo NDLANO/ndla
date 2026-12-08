@@ -12,6 +12,7 @@ import com.typesafe.scalalogging.StrictLogging
 import sttp.client4.quick._
 
 import scala.concurrent.duration.DurationInt
+import scala.util.{Failure, Success, Try}
 
 object Warmup extends StrictLogging {
   def warmupRequest(port: Int, path: String, params: Map[String, String]): Unit = {
@@ -20,8 +21,13 @@ object Warmup extends StrictLogging {
 
     val request = quickRequest.get(url).readTimeout(15.seconds).header("X-Correlation-ID", "WARMUP")
 
-    val response = request.send()
-    val time     = System.currentTimeMillis() - startTime
-    logger.info(s"Warming up with $url -> (${response.code}) and it took ${time}ms")
+    Try(request.send()) match {
+      case Success(response) =>
+        val time = System.currentTimeMillis() - startTime
+        logger.info(s"Warming up with $url -> (${response.code}) and it took ${time}ms")
+      case Failure(ex) =>
+        val time = System.currentTimeMillis() - startTime
+        logger.warn(s"Warmup request to $url failed after ${time}ms, continuing", ex)
+    }
   }
 }

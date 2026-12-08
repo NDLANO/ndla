@@ -21,8 +21,6 @@ class MainClass(val props: AudioApiProperties) extends NdlaTapirMain[ComponentRe
     warmupRequest("/audio-api/v1/series", Map("language" -> "nb"))
     warmupRequest("/audio-api/v1/series/1", Map("language" -> "nb"))
     warmupRequest("/health", Map.empty)
-
-    componentRegistry.healthController.setRunning()
   }
 
   def beforeStart(): Unit = {

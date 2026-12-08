@@ -20,8 +20,6 @@ class MainClass(override val props: SearchApiProperties) extends NdlaTapirMain[C
   override def warmup(): Unit = {
     warmupRequest("/search-api/v1/search", Map("query" -> "norge"))
     warmupRequest("/health", Map.empty)
-
-    componentRegistry.healthController.setRunning()
   }
 
   override def beforeStart(): Unit = {}
