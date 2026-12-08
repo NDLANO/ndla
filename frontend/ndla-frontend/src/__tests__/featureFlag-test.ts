@@ -6,8 +6,8 @@
  *
  */
 
-import { describe, expect, test } from "vitest";
-import { isFeatureEnabled } from "../config";
+import { afterEach, describe, expect, test, vi } from "vitest";
+import { getUniversalConfig, isFeatureEnabled } from "../config";
 
 const start = "2026-12-24T00:00:00+01:00";
 const end = "2027-01-01T00:00:00+01:00";
@@ -39,5 +39,32 @@ describe("isFeatureEnabled", () => {
 
   test("dates never enable a disabled flag", () => {
     expect(isFeatureEnabled({ enabled: false, start, end }, new Date("2026-12-27T12:00:00+01:00"))).toBe(false);
+  });
+});
+
+describe("config feature flags", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.useRealTimers();
+  });
+
+  test("are re-evaluated each time they are read", () => {
+    vi.stubEnv("ENABLE_DIALOG_API", "true");
+    vi.stubEnv("ENABLE_DIALOG_API_START", start);
+    vi.stubEnv("ENABLE_DIALOG_API_END", end);
+    vi.useFakeTimers();
+    const config = getUniversalConfig();
+
+    vi.setSystemTime(new Date("2026-12-20T12:00:00+01:00"));
+    expect(config.enableDialogApi).toBe(false);
+    vi.setSystemTime(new Date("2026-12-27T12:00:00+01:00"));
+    expect(config.enableDialogApi).toBe(true);
+    vi.setSystemTime(new Date("2027-01-02T12:00:00+01:00"));
+    expect(config.enableDialogApi).toBe(false);
+  });
+
+  test("survive spreading as a snapshot of the current value", () => {
+    vi.stubEnv("ENABLE_DIALOG_API", "false");
+    expect({ ...getUniversalConfig() }.enableDialogApi).toBe(false);
   });
 });
