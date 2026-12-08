@@ -103,6 +103,50 @@ export type paths = {
         patch?: never;
         trace?: never;
     };
+    "/learningpath-api/v2/learningpaths/saved": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Fetch learningpaths the authenticated user has saved
+         * @description Shows the learningpaths the authenticated user has saved, most recently saved first.
+         */
+        get: operations["getLearningpath-apiV2LearningpathsSaved"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/learningpath-api/v2/learningpaths/{learningpath_id}/save": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Save a learningpath
+         * @description Saves a MyNDLA learningpath to the authenticated user's saved learningpaths.
+         */
+        post: operations["postLearningpath-apiV2LearningpathsLearningpath_idSave"];
+        /**
+         * Remove a saved learningpath
+         * @description Removes a learningpath from the authenticated user's saved learningpaths.
+         */
+        delete: operations["deleteLearningpath-apiV2LearningpathsLearningpath_idSave"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/learningpath-api/v2/learningpaths/contributors": {
         parameters: {
             query?: never;
@@ -1040,6 +1084,29 @@ export type components = {
             status: string;
         };
         /**
+         * SavedLearningPathsResultDTO
+         * @description Learningpaths the user has saved
+         */
+        SavedLearningPathsResultDTO: {
+            /**
+             * Format: int64
+             * @description The total number of saved learningpaths visible to the user
+             */
+            totalCount: number;
+            /**
+             * Format: int32
+             * @description The page the results are shown from
+             */
+            page: number;
+            /**
+             * Format: int32
+             * @description The number of results per page
+             */
+            pageSize: number;
+            /** @description The saved learningpaths, most recently saved first */
+            results: components["schemas"]["LearningPathV2DTO"][];
+        };
+        /**
          * SearchParamsDTO
          * @description The search parameters
          */
@@ -1301,6 +1368,7 @@ export type NotFoundWithSupportedLanguages = components['schemas']['NotFoundWith
 export type Priority = components['schemas']['Priority'];
 export type ResponsibleDTO = components['schemas']['ResponsibleDTO'];
 export type RevisionMetaDTO = components['schemas']['RevisionMetaDTO'];
+export type SavedLearningPathsResultDTO = components['schemas']['SavedLearningPathsResultDTO'];
 export type SearchParamsDTO = components['schemas']['SearchParamsDTO'];
 export type SearchResultV2DTO = components['schemas']['SearchResultV2DTO'];
 export type Sort = components['schemas']['Sort'];
@@ -1640,6 +1708,194 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["MyLearningPathsResultDTO"];
                 };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AllErrors"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AllErrors"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AllErrors"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AllErrors"];
+                };
+            };
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AllErrors"];
+                };
+            };
+        };
+    };
+    "getLearningpath-apiV2LearningpathsSaved": {
+        parameters: {
+            query?: {
+                /** @description The ISO 639-1 language code describing language. */
+                language?: string;
+                /** @description Fallback to existing language if language is specified. */
+                fallback?: boolean;
+                /** @description The page number of the search hits to display. */
+                page?: number;
+                /** @description The number of search hits to display for each page. */
+                "page-size"?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedLearningPathsResultDTO"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AllErrors"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AllErrors"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AllErrors"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AllErrors"];
+                };
+            };
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AllErrors"];
+                };
+            };
+        };
+    };
+    "postLearningpath-apiV2LearningpathsLearningpath_idSave": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Id of the learningpath. */
+                learningpath_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AllErrors"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AllErrors"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AllErrors"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AllErrors"];
+                };
+            };
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AllErrors"];
+                };
+            };
+        };
+    };
+    "deleteLearningpath-apiV2LearningpathsLearningpath_idSave": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Id of the learningpath. */
+                learningpath_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             400: {
                 headers: {
