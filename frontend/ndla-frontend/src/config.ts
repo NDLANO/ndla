@@ -34,6 +34,10 @@ export type FeatureFlag = {
   end?: string;
 };
 
+type FeatureFlags = {
+  enableDialogApi: FeatureFlag;
+};
+
 const getFeatureFlag = (key: string, fallback: boolean): FeatureFlag => {
   const start = getEnvironmentVariable(`${key}_START`);
   const end = getEnvironmentVariable(`${key}_END`);
@@ -48,16 +52,28 @@ const getFeatureFlag = (key: string, fallback: boolean): FeatureFlag => {
   return { enabled: getEnvironmentVariable(key, fallback), start, end };
 };
 
-/**
- * Checks whether a feature flag is active. Must be evaluated at use time (not at config creation)
- * so that time-limited flags turn on and off without a restart.
- */
 export const isFeatureEnabled = (flag: FeatureFlag, now: Date = new Date()): boolean => {
   if (!flag.enabled) return false;
   const time = now.getTime();
   if (flag.start && time < Date.parse(flag.start)) return false;
   if (flag.end && time >= Date.parse(flag.end)) return false;
   return true;
+};
+
+/**
+ * Exposes each entry of `featureFlags` as a boolean getter on the config (e.g. `config.enableDialogApi`),
+ * evaluated at use time so that time-limited flags turn on and off without a restart.
+ * Serialization turns the getters into plain values, so this must be re-applied on the client.
+ */
+const withFeatureFlags = (config: Omit<ConfigType, keyof FeatureFlags>): ConfigType => {
+  for (const key of Object.keys(config.featureFlags) as (keyof FeatureFlags)[]) {
+    Object.defineProperty(config, key, {
+      get: () => isFeatureEnabled(config.featureFlags[key]),
+      enumerable: true,
+      configurable: true,
+    });
+  }
+  return config as ConfigType;
 };
 
 const apiDomain = (ndlaEnvironment: string): string => {
@@ -170,13 +186,13 @@ export type ConfigType = {
   arenaDomain: string;
   autologinCookieEnabled: boolean;
   loginHint: string | undefined;
-  enableDialogApi: FeatureFlag;
+  featureFlags: FeatureFlags;
   enableQuiz: boolean;
-};
+} & { readonly [K in keyof FeatureFlags]: boolean };
 
 const getServerSideConfig = (): ConfigType => {
   const ndlaEnvironment = getEnvironmentVariable("NDLA_ENVIRONMENT", "dev");
-  return {
+  return withFeatureFlags({
     defaultLocale: "nb",
     componentName: "ndla-frontend",
     componentVersion:
@@ -212,9 +228,11 @@ const getServerSideConfig = (): ConfigType => {
     arenaDomain: getEnvironmentVariable("ARENA_DOMAIN", arenaDomain(ndlaEnvironment)),
     autologinCookieEnabled: getEnvironmentVariable("AUTOLOGIN_COOKIE_ENABLED", false),
     loginHint: loginHint(ndlaEnvironment, getEnvironmentVariable("AUTOLOGIN_COOKIE_ENABLED", false)),
-    enableDialogApi: getFeatureFlag("ENABLE_DIALOG_API", true),
+    featureFlags: {
+      enableDialogApi: getFeatureFlag("ENABLE_DIALOG_API", true),
+    },
     enableQuiz: getEnvironmentVariable("ENABLE_QUIZ", true),
-  };
+  });
 };
 
 export function getUniversalConfig() {
@@ -222,7 +240,7 @@ export function getUniversalConfig() {
     return getServerSideConfig();
   }
 
-  return window.DATA.config;
+  return withFeatureFlags(window.DATA.config);
 }
 
 export default getUniversalConfig();
