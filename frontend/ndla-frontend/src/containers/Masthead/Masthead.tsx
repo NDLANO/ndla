@@ -86,9 +86,9 @@ export const MastheadContainer = ({ skipToMainContentId, showAlerts, children, .
 
 export const MastheadLogo = () => {
   // TODO: Can be removed after 2027
-  const is2027 = useMemo(() => new Date().getFullYear() !== 2027, []);
+  const is2027 = useMemo(() => new Date().getFullYear() === 2027, []);
   return (
-    <Text asChild css={ is2027 ? { alignSelf: "end" } : { alignSelf: "center" }}>
+    <Text asChild css={is2027 ? { alignSelf: "end" } : { alignSelf: "center" }}>
       <SafeLink to="/" aria-label="NDLA" title="NDLA">
         {is2027 ? <NdlaLogo20 /> : <NdlaLogoText />}
       </SafeLink>

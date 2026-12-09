@@ -23,7 +23,7 @@ const buttonCss = css.raw({
   },
   mobileWideDown: {
     display: "none",
-  }
+  },
 });
 
 const FeideLoginLabel = styled("span", {

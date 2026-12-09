@@ -7,15 +7,15 @@ exports[`ErrorPage renderers correctly 1`] = `
     id="masthead"
   >
     <div
-      class="d_grid ac_start grid-cg_var(--gutter,_0) grid-tc_1fr_min(var(--size),_calc(100%_-_(var(--gutter,_0)_*_2)))_1fr children:grid-c_2 --size_sizes.surface.pageMax --gutter_spacing.small tablet:--gutter_spacing.medium py_xsmall"
+      class="d_grid ac_start grid-cg_var(--gutter,_0) grid-tc_1fr_min(var(--size),_calc(100%_-_(var(--gutter,_0)_*_2)))_1fr children:grid-c_2 --size_sizes.surface.pageMax --gutter_spacing.small tablet:--gutter_spacing.medium py_small"
     >
       <div
-        class="d_flex jc_space-between ai_center"
+        class="d_flex jc_space-between ai_start"
         id="masthead-content"
       >
         <a
           aria-label="NDLA"
-          class=""
+          class="textStyle_body.medium as_center"
           data-discover="true"
           href="/"
           tabindex="0"
@@ -86,7 +86,7 @@ exports[`ErrorPage renderers correctly 1`] = `
             class="d_flex flex-wrap_wrap gap_3xsmall flex-d_column as_stretch @/tablet:flex-d_row @/tablet:as_flex-start"
           >
             <a
-              class="d_inline-flex ai_center jc_center gap_xxsmall cursor_pointer text-decoration_none fw_bold trs-prop_[all] trs-dur_fast trs-tmf_default ta_center bdr_xsmall ring_none bx-sh-c_stroke.default disabled:cursor_not-allowed disabled:c_text.onAction disabled:bg_surface.disabled disabled:bx-sh-c_surface.disabled disabled:[&_svg]:c_text.onAction disabled:hover:c_text.onAction disabled:hover:bg_surface.disabled focusVisible:bx-sh_[inset_0_0_0_var(--shadow-width,_3px)_var(--shadow-color),_inset_0px_0px_0px_calc(var(--shadow-width,_3px)_*_2)_currentcolor] motionReduce:trs_[none] motionReduce:trs-dur_[0s] c_text.onAction bg_surface.action hover:c_text.onAction hover:bg_surface.action.hover active:c_text.onAction active:bg_surface.action.active on:bg_surface.action.selected textStyle_label.medium px_small py_xxsmall min-h_24 [&_svg]:mx_0 [&_svg]:my_0 [&_svg]:w_medium [&_svg]:h_medium"
+              class="d_inline-flex ai_center jc_center gap_xxsmall cursor_pointer text-decoration_none fw_bold trs-prop_[all] trs-dur_fast trs-tmf_default ta_center bdr_xsmall ring_none bx-sh-c_stroke.default disabled:cursor_not-allowed disabled:c_text.onAction disabled:bg_surface.disabled disabled:bx-sh-c_surface.disabled disabled:[&_svg]:c_text.onAction disabled:hover:c_text.onAction disabled:hover:bg_surface.disabled focusVisible:bx-sh_[inset_0_0_0_var(--shadow-width,_3px)_var(--shadow-color),_inset_0px_0px_0px_calc(var(--shadow-width,_3px)_*_2)_currentcolor] motionReduce:trs_[none] motionReduce:trs-dur_[0s] c_text.onAction bg_surface.action hover:c_text.onAction hover:bg_surface.action.hover active:c_text.onAction active:bg_surface.action.active on:bg_surface.action.selected textStyle_label.medium px_small py_xsmall min-h_24 [&_svg]:mx_0 [&_svg]:my_0 [&_svg]:w_medium [&_svg]:h_medium"
               data-discover="true"
               href="/"
               tabindex="0"
@@ -94,7 +94,7 @@ exports[`ErrorPage renderers correctly 1`] = `
               Gå til forsiden
             </a>
             <a
-              class="d_inline-flex ai_center jc_center gap_xxsmall cursor_pointer text-decoration_none fw_bold trs-prop_[all] trs-dur_fast trs-tmf_default ta_center bdr_xsmall ring_none bx-sh-c_stroke.default disabled:cursor_not-allowed disabled:c_text.onAction disabled:bg_surface.disabled disabled:bx-sh-c_surface.disabled disabled:[&_svg]:c_text.onAction disabled:hover:c_text.onAction disabled:hover:bg_surface.disabled focusVisible:bx-sh_[inset_0_0_0_var(--shadow-width,_3px)_var(--shadow-color)] motionReduce:trs_[none] motionReduce:trs-dur_[0s] c_text.strong bg_surface.default bx-sh_[inset_0_0_0_1px_var(--shadow-color)] hover:bg_surface.actionSubtle.hover active:bg_surface.actionSubtle.hover.strong on:bg_surface.actionSubtle.active textStyle_label.medium px_small py_xxsmall min-h_24 [&_svg]:mx_0 [&_svg]:my_0 [&_svg]:w_medium [&_svg]:h_medium"
+              class="d_inline-flex ai_center jc_center gap_xxsmall cursor_pointer text-decoration_none fw_bold trs-prop_[all] trs-dur_fast trs-tmf_default ta_center bdr_xsmall ring_none bx-sh-c_stroke.default disabled:cursor_not-allowed disabled:c_text.onAction disabled:bg_surface.disabled disabled:bx-sh-c_surface.disabled disabled:[&_svg]:c_text.onAction disabled:hover:c_text.onAction disabled:hover:bg_surface.disabled focusVisible:bx-sh_[inset_0_0_0_var(--shadow-width,_3px)_var(--shadow-color)] motionReduce:trs_[none] motionReduce:trs-dur_[0s] c_text.strong bg_surface.default bx-sh_[inset_0_0_0_1px_var(--shadow-color)] hover:bg_surface.actionSubtle.hover active:bg_surface.actionSubtle.hover.strong on:bg_surface.actionSubtle.active textStyle_label.medium px_small py_xsmall min-h_24 [&_svg]:mx_0 [&_svg]:my_0 [&_svg]:w_medium [&_svg]:h_medium"
               data-discover="true"
               href="/subjects"
               tabindex="0"
@@ -172,7 +172,7 @@ exports[`ErrorPage renderers correctly 1`] = `
     class="pos_relative bg_primary c_text.onAction print:d_none"
   >
     <button
-      class="d_inline-flex ai_center jc_center gap_xxsmall cursor_pointer text-decoration_none fw_bold trs-prop_[all] trs-dur_fast trs-tmf_default ta_center bdr_xsmall ring_none bx-sh-c_stroke.default disabled:cursor_not-allowed disabled:c_text.onAction disabled:bg_surface.disabled disabled:bx-sh-c_surface.disabled disabled:[&_svg]:c_text.onAction disabled:hover:c_text.onAction disabled:hover:bg_surface.disabled focusVisible:bx-sh_[inset_0_0_0_var(--shadow-width,_3px)_var(--shadow-color)] motionReduce:trs_[none] motionReduce:trs-dur_[0s] c_text.strong bg_surface.default bx-sh_[inset_0_0_0_1px_var(--shadow-color)] hover:bg_surface.actionSubtle.hover active:bg_surface.actionSubtle.hover.strong on:bg_surface.actionSubtle.active textStyle_label.medium px_small py_xxsmall min-h_24 [&_svg]:mx_0 [&_svg]:my_0 [&_svg]:w_medium [&_svg]:h_medium pos_absolute right_xxlarge top_-medium z_docked"
+      class="d_inline-flex ai_center jc_center gap_xxsmall cursor_pointer text-decoration_none fw_bold trs-prop_[all] trs-dur_fast trs-tmf_default ta_center bdr_xsmall ring_none bx-sh-c_stroke.default disabled:cursor_not-allowed disabled:c_text.onAction disabled:bg_surface.disabled disabled:bx-sh-c_surface.disabled disabled:[&_svg]:c_text.onAction disabled:hover:c_text.onAction disabled:hover:bg_surface.disabled focusVisible:bx-sh_[inset_0_0_0_var(--shadow-width,_3px)_var(--shadow-color)] motionReduce:trs_[none] motionReduce:trs-dur_[0s] c_text.strong bg_surface.default bx-sh_[inset_0_0_0_1px_var(--shadow-color)] hover:bg_surface.actionSubtle.hover active:bg_surface.actionSubtle.hover.strong on:bg_surface.actionSubtle.active textStyle_label.medium px_small py_xsmall min-h_24 [&_svg]:mx_0 [&_svg]:my_0 [&_svg]:w_medium [&_svg]:h_medium pos_absolute right_xxlarge top_-medium z_docked"
       id="zendesk"
       type="button"
     >
