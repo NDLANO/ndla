@@ -9,7 +9,7 @@
 import { gql, type TypedDocumentNode } from "@apollo/client";
 import { useSuspenseQuery } from "@apollo/client/react";
 import { Heading } from "@ndla/primitives";
-import { Suspense, useContext, useMemo } from "react";
+import { Suspense, useContext } from "react";
 import { useTranslation } from "react-i18next";
 import { AuthContext } from "../../../components/AuthenticationContext";
 import { MyNdlaTitle } from "../../../components/MyNdla/MyNdlaTitle";
@@ -26,22 +26,22 @@ import {
   sharedFolderFragment,
 } from "../../../mutations/folder/folderFragments";
 import { useStableSearchParams } from "../../../util/useStableSearchParams";
+import {
+  LIST_SORT_FIRST_ADDED,
+  LIST_SORT_LAST_ADDED,
+  LIST_SORT_NAME_ASC,
+  LIST_SORT_NAME_DESC,
+  type ListSort,
+  ListSortSelect,
+  parseListSort,
+} from "../components/ListSortSelect";
 import { MyNdlaPageSection } from "../components/MyNdlaPageSection";
 import { MyNdlaPageWrapper } from "../components/MyNdlaPageWrapper";
 import { PageActions } from "../components/PageActions";
-import { SortSelect, type SortOption } from "../components/SortSelect";
 import { useFolderActions } from "./components/FolderActionHooks";
 import { FolderList } from "./components/FolderList";
 import { ResourceList } from "./components/ResourceList";
-import {
-  FOLDERS_HEADING_ID,
-  parseSharedFolderSort,
-  RESOURCES_HEADING_ID,
-  SHARED_FOLDERS_HEADING_ID,
-  SORT_FIRST_ADDED,
-  SORT_LAST_ADDED,
-  type SharedFolderSort,
-} from "./util";
+import { FOLDERS_HEADING_ID, RESOURCES_HEADING_ID, SHARED_FOLDERS_HEADING_ID } from "./util";
 
 const rootFoldersPageQuery: TypedDocumentNode<GQLRootFoldersPageQuery, GQLRootFoldersPageQueryVariables> = gql`
   query rootFoldersPage {
@@ -62,6 +62,22 @@ const rootFoldersPageQuery: TypedDocumentNode<GQLRootFoldersPageQuery, GQLRootFo
   ${myNdlaResourceFragment}
 `;
 
+const nameCollator = new Intl.Collator("nb");
+
+// Shared folders are returned in the order they were saved
+const sortSharedFolders = <T extends { name: string }>(folders: T[], sort: ListSort): T[] => {
+  switch (sort) {
+    case LIST_SORT_FIRST_ADDED:
+      return folders;
+    case LIST_SORT_NAME_ASC:
+      return folders.toSorted((a, b) => nameCollator.compare(a.name, b.name));
+    case LIST_SORT_NAME_DESC:
+      return folders.toSorted((a, b) => nameCollator.compare(b.name, a.name));
+    default:
+      return folders.toReversed();
+  }
+};
+
 const RootFoldersPage = () => (
   <Suspense fallback={<PageRainbowSpinner />}>
     <RootFoldersPageContent />
@@ -77,11 +93,10 @@ const RootFoldersPageContent = () => {
   const menuItems = useFolderActions(null, undefined, true);
 
   const [searchParams, setSearchParams] = useStableSearchParams();
-  const sharedFolderSort = parseSharedFolderSort(searchParams.get("sharedSort"));
+  const sharedFolderSort = parseListSort(searchParams.get("sharedSort"));
 
-  // Shared folders are returned in the order they were saved
   const sharedFolders = pageQuery.data?.folders.sharedFolders ?? [];
-  const sortedSharedFolders = sharedFolderSort === SORT_LAST_ADDED ? sharedFolders.toReversed() : sharedFolders;
+  const sortedSharedFolders = sortSharedFolders(sharedFolders, sharedFolderSort);
 
   return (
     <MyNdlaPageWrapper>
@@ -112,10 +127,13 @@ const RootFoldersPageContent = () => {
           <h2>{t("myNdla.sharedByOthersFolders")}</h2>
         </Heading>
         {!!sharedFolders.length && (
-          <SharedFolderSortSelect
+          <ListSortSelect
             value={sharedFolderSort}
-            onValueChange={(value) =>
-              setSearchParams({ sharedSort: value === SORT_LAST_ADDED ? null : value }, { preventScrollReset: true })
+            onChange={(value) =>
+              setSearchParams(
+                { sharedSort: value === LIST_SORT_LAST_ADDED ? null : value },
+                { preventScrollReset: true },
+              )
             }
           />
         )}
@@ -127,25 +145,6 @@ const RootFoldersPageContent = () => {
       </MyNdlaPageSection>
     </MyNdlaPageWrapper>
   );
-};
-
-interface SharedFolderSortSelectProps {
-  value: SharedFolderSort;
-  onValueChange: (value: SharedFolderSort) => void;
-}
-
-const SharedFolderSortSelect = ({ value, onValueChange }: SharedFolderSortSelectProps) => {
-  const { t } = useTranslation();
-
-  const options: SortOption<SharedFolderSort>[] = useMemo(
-    () => [
-      { value: SORT_LAST_ADDED, label: t("myNdla.sort.lastAdded") },
-      { value: SORT_FIRST_ADDED, label: t("myNdla.sort.firstAdded") },
-    ],
-    [t],
-  );
-
-  return <SortSelect value={value} options={options} onValueChange={onValueChange} />;
 };
 
 export default RootFoldersPage;
