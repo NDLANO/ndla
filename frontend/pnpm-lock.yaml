@@ -221,7 +221,7 @@ catalogs:
       specifier: ^7.0.0
       version: 7.0.0
     '@graphql-codegen/typescript-operations':
-      specifier: ^7.0.3
+      specifier: ^7.0.4
       version: 7.0.4
     '@graphql-eslint/eslint-plugin':
       specifier: ^5.0.0
