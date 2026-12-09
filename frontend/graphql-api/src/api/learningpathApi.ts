@@ -6,7 +6,7 @@
  *
  */
 
-import { resolveJsonOATS } from "@ndla/shared/apiClient";
+import { resolveJsonOATS, resolveOATS } from "@ndla/shared/apiClient";
 import type {
   paths,
   LearningPathV2DTO,
@@ -15,6 +15,7 @@ import type {
   CopyrightDTO,
   MyLearningPathsResultDTO,
   MyLearningPathsSort,
+  SavedLearningPathsResultDTO,
 } from "@ndla/types-backend/learningpath-api";
 import type {
   GQLLearningpathSeqNo,
@@ -26,7 +27,10 @@ import type {
   GQLMutationUpdateLearningpathStatusArgs,
   GQLMutationUpdateLearningpathStepArgs,
   GQLMutationUpdateLearningpathStepSeqNoArgs,
+  GQLMutationSaveLearningpathArgs,
+  GQLMutationUnsaveLearningpathArgs,
   GQLQueryMyLearningpathsArgs,
+  GQLQuerySavedLearningpathsArgs,
 } from "../types/schema";
 import { getNumberIdOrThrow } from "../utils/apiHelpers";
 import { createAuthClient } from "../utils/openapi-fetch/utils";
@@ -75,6 +79,57 @@ export async function fetchMyLearningpaths(
       },
     })
     .then(resolveJsonOATS);
+}
+
+export async function fetchSavedLearningpaths(
+  { page, pageSize }: GQLQuerySavedLearningpathsArgs,
+  context: Context,
+): Promise<SavedLearningPathsResultDTO> {
+  return cachelessClient
+    .GET("/learningpath-api/v2/learningpaths/saved", {
+      params: {
+        query: {
+          page: page ?? undefined,
+          "page-size": pageSize ?? undefined,
+          language: context.language,
+          fallback: true,
+        },
+      },
+    })
+    .then(resolveJsonOATS);
+}
+
+export async function fetchLearningpathIsSaved(learningpathId: number, _context: Context): Promise<boolean> {
+  const res = await cachelessClient
+    .GET("/learningpath-api/v2/learningpaths/{learningpath_id}/save", {
+      params: { path: { learningpath_id: learningpathId } },
+    })
+    .then(resolveJsonOATS);
+  return res.isSaved;
+}
+
+export async function saveLearningpath(
+  { learningpathId }: GQLMutationSaveLearningpathArgs,
+  _context: Context,
+): Promise<number> {
+  await cachelessClient
+    .POST("/learningpath-api/v2/learningpaths/{learningpath_id}/save", {
+      params: { path: { learningpath_id: learningpathId } },
+    })
+    .then(resolveOATS);
+  return learningpathId;
+}
+
+export async function unsaveLearningpath(
+  { learningpathId }: GQLMutationUnsaveLearningpathArgs,
+  _context: Context,
+): Promise<number> {
+  await cachelessClient
+    .DELETE("/learningpath-api/v2/learningpaths/{learningpath_id}/save", {
+      params: { path: { learningpath_id: learningpathId } },
+    })
+    .then(resolveOATS);
+  return learningpathId;
 }
 
 export async function fetchMyLearningpath(id: string, context: Context): Promise<LearningPathV2DTO> {

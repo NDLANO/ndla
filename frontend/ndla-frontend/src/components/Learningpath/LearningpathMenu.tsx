@@ -8,7 +8,7 @@
 
 import { gql } from "@apollo/client";
 import { CheckLine } from "@ndla/icons";
-import { Button, Text } from "@ndla/primitives";
+import { Text } from "@ndla/primitives";
 import { styled } from "@ndla/styled-system/jsx";
 import { linkOverlay } from "@ndla/styled-system/patterns";
 import { ArticleByline } from "@ndla/ui";
@@ -30,6 +30,7 @@ import {
   StepperSafeLink,
 } from "../Stepper";
 import { CopyLearningPath } from "./components/CopyLearningPath";
+import { SaveLearningpath } from "./components/SaveLearningpath";
 import type { LearningpathContext } from "./learningpathUtils";
 
 interface Props {
@@ -204,9 +205,7 @@ export const LearningpathMenu = ({
             {!collapsed && context === "default" && !!learningpath.isMyNDLAOwner && (
               <ButtonContainer>
                 <CopyLearningPath learningpath={learningpath} />
-                <AddResourceToFolderModal resource={resource!}>
-                  <Button variant="secondary">{t("learningpathPage.saveLink")}</Button>
-                </AddResourceToFolderModal>
+                <SaveLearningpath learningpath={learningpath} />
               </ButtonContainer>
             )}
             {!collapsed && (
@@ -247,7 +246,9 @@ LearningpathMenu.fragments = {
       basedOn
       isMyNDLAOwner
       ...CopyLearningpath_Learningpath
+      ...SaveLearningpath_Learningpath
     }
     ${CopyLearningPath.fragments.learningpath}
+    ${SaveLearningpath.fragments.learningpath}
   `,
 };

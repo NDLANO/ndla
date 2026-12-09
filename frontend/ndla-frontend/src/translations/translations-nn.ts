@@ -1084,6 +1084,14 @@ const translations = {
       "Denne læringsstien er utarbeidd av ein ekstern lærar, som har det redaksjonelle ansvaret. Ver merksam på at ho kan innehalde tekstar og lenkjer som ikkje kjem frå ndla.no.",
     externalLink: "Opne i nytt vindauge",
     saveLink: "Lagre lenkje til læringssti",
+    unsaveLink: "Fjern lagra lenkje til læringssti",
+    loginSaveLinkPitch: "Ønskjer du å lagre lenkja til denne læringsstien?",
+    toast: {
+      saved: '"{{title}}" er lagra',
+      saveFailed: "Kunne ikkje lagre læringsstien",
+      unsaved: 'Lagra lenkje til "{{title}}" er fjerna',
+      unsaveFailed: "Kunne ikkje fjerne lagra lenkje",
+    },
     bylineSuffix:
       "Læringsstien er satt saman av ein lærar. NDLA har ikkje redaksjonelt ansvar for denne stien. Stien kan innehalde tekstar og lenker som ikkje kjem frå ndla.no.",
   },

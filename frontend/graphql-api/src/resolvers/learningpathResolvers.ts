@@ -16,7 +16,11 @@ import {
   createLearningstep,
   deleteLearningpath,
   deleteLearningstep,
+  fetchLearningpathIsSaved,
   fetchMyLearningpath,
+  fetchSavedLearningpaths,
+  saveLearningpath,
+  unsaveLearningpath,
   updateLearningpath,
   updateLearningpathStatus,
   updateLearningpathStepSeqNo,
@@ -43,6 +47,10 @@ import type {
   GQLMyNdlaLearningpathSearchResult,
   GQLMyNdlaLearningpathStep,
   GQLQueryMyLearningpathsArgs,
+  GQLQuerySavedLearningpathsArgs,
+  GQLSavedLearningpathSearchResult,
+  GQLMutationSaveLearningpathArgs,
+  GQLMutationUnsaveLearningpathArgs,
   GQLExternalOpengraph,
   GQLMutationCopyLearningpathArgs,
   GQLLearningpathSeqNo,
@@ -77,6 +85,14 @@ export const Query = {
   ): Promise<GQLMyNdlaLearningpathSearchResult> {
     const result = await fetchMyLearningpaths(params, context);
     return { ...result, results: result.results.map<GQLMyNdlaLearningpath>(toGQLLearningpath) };
+  },
+  async savedLearningpaths(
+    _: any,
+    params: GQLQuerySavedLearningpathsArgs,
+    context: ContextWithLoaders,
+  ): Promise<GQLSavedLearningpathSearchResult> {
+    const result = await fetchSavedLearningpaths(params, context);
+    return { ...result, results: result.results.map<GQLLearningpath>(toGQLLearningpath) };
   },
 };
 
@@ -201,6 +217,12 @@ const transformIntroduction = async (
   return res.content;
 };
 
+const getIsSaved = async (learningpath: GQLLearningpath, _: any, context: ContextWithLoaders): Promise<boolean> => {
+  // Saving requires a Feide login, so there is nothing to look up for anonymous users.
+  if (!context.feideAuthorization) return false;
+  return fetchLearningpathIsSaved(learningpath.id, context);
+};
+
 const getLicense = async (learningstep: GQLLearningpathStep): Promise<GQLLicense | undefined> => {
   return learningstep.copyright?.license ?? undefined;
 };
@@ -210,6 +232,7 @@ export const resolvers = {
     coverphoto: getCoverphoto,
     basedOn: getBasedOn,
     introduction: transformIntroduction,
+    isSaved: getIsSaved,
   },
   MyNdlaLearningpath: {
     coverphoto: getCoverphoto,
@@ -243,6 +266,8 @@ export const Mutations: Pick<
   | "deleteLearningpathStep"
   | "copyLearningpath"
   | "updateLearningpathStepSeqNo"
+  | "saveLearningpath"
+  | "unsaveLearningpath"
 > = {
   async updateLearningpathStatus(_: any, params: GQLMutationUpdateLearningpathStatusArgs, context: ContextWithLoaders) {
     const learningpath = await updateLearningpathStatus(params, context);
@@ -300,5 +325,19 @@ export const Mutations: Pick<
     context: ContextWithLoaders,
   ): Promise<GQLLearningpathSeqNo> {
     return await updateLearningpathStepSeqNo(params, context);
+  },
+  async saveLearningpath(
+    _: any,
+    params: GQLMutationSaveLearningpathArgs,
+    context: ContextWithLoaders,
+  ): Promise<number> {
+    return await saveLearningpath(params, context);
+  },
+  async unsaveLearningpath(
+    _: any,
+    params: GQLMutationUnsaveLearningpathArgs,
+    context: ContextWithLoaders,
+  ): Promise<number> {
+    return await unsaveLearningpath(params, context);
   },
 };
