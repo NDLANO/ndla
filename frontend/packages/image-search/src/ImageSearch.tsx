@@ -152,6 +152,7 @@ export const ImageSearch = ({
 
   const onEnter = (e: KeyboardEvent<HTMLInputElement | HTMLButtonElement>) => {
     if (e.key === "Enter") {
+      e.preventDefault();
       searchImages(queryObject);
     }
   };
