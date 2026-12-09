@@ -80,13 +80,13 @@ export const Query = {
   },
 };
 
-const buildOembedFromIframeUrl = (url: string): GQLLearningpathStepOembed => {
+const buildOembedFromIframeUrl = (url: string, title: string): GQLLearningpathStepOembed => {
   return {
     type: "rich",
     version: "1.0",
     height: 800,
     width: 800,
-    html: `<iframe src="${url}" frameborder="0" allowFullscreen="" />`,
+    html: `<iframe src="${url}" title="${title}" frameborder="0" allowFullscreen="" />`,
   };
 };
 
@@ -99,7 +99,7 @@ const getOembed = async (
     return null;
   }
   if (learningpathStep.embedUrl && learningpathStep.embedUrl.embedType === "iframe") {
-    return buildOembedFromIframeUrl(learningpathStep.embedUrl.url);
+    return buildOembedFromIframeUrl(learningpathStep.embedUrl.url, learningpathStep.title);
   }
   if (
     learningpathStep.embedUrl &&
