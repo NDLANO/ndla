@@ -86,7 +86,7 @@ const buildOembedFromIframeUrl = (url: string, title: string): GQLLearningpathSt
     version: "1.0",
     height: 800,
     width: 800,
-    html: `<iframe src="${url}" title="${title}" frameborder="0" allowFullscreen="" />`,
+    html: `<iframe src="${url}" aria-label="${title}" frameborder="0" allowFullscreen="" />`,
   };
 };
 
