@@ -194,7 +194,7 @@ class LearningpathControllerV2(using
     getLicenses,
     getMyLearningpaths,
     getSavedLearningpaths,
-    getLearningpathSaved,
+    getSavedStatus,
     saveLearningpath,
     unsaveLearningpath,
     getContributors,
@@ -466,16 +466,17 @@ class LearningpathControllerV2(using
       }
     }
 
-  private def getLearningpathSaved: ServerEndpoint[Any, Eff] = endpoint
+  private def getSavedStatus: ServerEndpoint[Any, Eff] = endpoint
     .get
-    .summary("Check if a learningpath is saved")
-    .description("Checks whether the authenticated user has saved the given learningpath.")
-    .in(pathLearningpathId / "save")
-    .out(jsonBody[LearningPathSavedDTO])
-    .errorOut(errorOutputsFor(401, 403))
+    .summary("Check which of the given learningpaths are saved")
+    .description("Returns the ids, out of the provided ones, that the authenticated user has saved.")
+    .in("saved" / "status")
+    .in(ids)
+    .out(jsonBody[SavedLearningPathIdsDTO])
+    .errorOut(errorOutputsFor(400, 401, 403))
     .withFeideUser
-    .serverLogicPure { feide => pathId =>
-      readService.isSaved(pathId, feide).handleErrorsOrOk
+    .serverLogicPure { feide => idList =>
+      readService.savedIds(idList.values, feide).handleErrorsOrOk
     }
 
   private def saveLearningpath: ServerEndpoint[Any, Eff] = endpoint

@@ -16,7 +16,6 @@ import {
   createLearningstep,
   deleteLearningpath,
   deleteLearningstep,
-  fetchLearningpathIsSaved,
   fetchMyLearningpath,
   fetchSavedLearningpaths,
   saveLearningpath,
@@ -220,7 +219,7 @@ const transformIntroduction = async (
 const getIsSaved = async (learningpath: GQLLearningpath, _: any, context: ContextWithLoaders): Promise<boolean> => {
   // Saving requires a Feide login, so there is nothing to look up for anonymous users.
   if (!context.feideAuthorization) return false;
-  return fetchLearningpathIsSaved(learningpath.id, context);
+  return context.loaders.learningpathSavedLoader.load(learningpath.id);
 };
 
 const getLicense = async (learningstep: GQLLearningpathStep): Promise<GQLLicense | undefined> => {

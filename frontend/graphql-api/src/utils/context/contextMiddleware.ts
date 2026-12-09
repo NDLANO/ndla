@@ -14,6 +14,7 @@ import { defaultLanguage } from "../../config";
 import {
   articlesLoader,
   learningpathsLoader,
+  learningpathSavedLoader,
   frontpageLoader,
   subjectpageLoader,
   nodeLoader,
@@ -75,6 +76,7 @@ export function contextExpressMiddleware(req: Request, res: Response, next: Next
     loaders: {
       articlesLoader: articlesLoader(defaultContext),
       learningpathsLoader: learningpathsLoader(defaultContext),
+      learningpathSavedLoader: learningpathSavedLoader(defaultContext),
       nodeLoader: nodeLoader(defaultContext),
       nodesLoader: nodesLoader(defaultContext),
       frontpageLoader: frontpageLoader(defaultContext),

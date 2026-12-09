@@ -25,6 +25,7 @@ declare global {
   interface Loaders {
     articlesLoader: DataLoader<string, ArticleV2DTO | undefined>;
     learningpathsLoader: DataLoader<number, LearningPathV2DTO | undefined>;
+    learningpathSavedLoader: DataLoader<number, boolean>;
     nodeLoader: DataLoader<NodeLoaderParams, Node>;
     nodesLoader: DataLoader<NodeQueryParams, Node[]>;
     frontpageLoader: DataLoader<string, FrontPageDTO>;
