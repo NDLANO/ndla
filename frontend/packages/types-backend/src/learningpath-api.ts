@@ -130,7 +130,11 @@ export type paths = {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * Check if a learningpath is saved
+         * @description Checks whether the authenticated user has saved the given learningpath.
+         */
+        get: operations["getLearningpath-apiV2LearningpathsLearningpath_idSave"];
         put?: never;
         /**
          * Save a learningpath
@@ -610,6 +614,14 @@ export type components = {
             introduction: string;
             /** @description ISO 639-1 code that represents the language used in introduction */
             language: string;
+        };
+        /**
+         * LearningPathSavedDTO
+         * @description Whether the authenticated user has saved a learningpath
+         */
+        LearningPathSavedDTO: {
+            /** @description True if the authenticated user has saved the learningpath */
+            isSaved: boolean;
         };
         /**
          * LearningPathStatus
@@ -1345,6 +1357,7 @@ export type DescriptionDTO = components['schemas']['DescriptionDTO'];
 export type EmbedUrlV2DTO = components['schemas']['EmbedUrlV2DTO'];
 export type ErrorBody = components['schemas']['ErrorBody'];
 export type IntroductionDTO = components['schemas']['IntroductionDTO'];
+export type LearningPathSavedDTO = components['schemas']['LearningPathSavedDTO'];
 export type LearningPathStatus = components['schemas']['LearningPathStatus'];
 export type LearningPathStatusDTO = components['schemas']['LearningPathStatusDTO'];
 export type LearningPathSummaryV2DTO = components['schemas']['LearningPathSummaryV2DTO'];
@@ -1775,6 +1788,68 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SavedLearningPathsResultDTO"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AllErrors"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AllErrors"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AllErrors"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AllErrors"];
+                };
+            };
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AllErrors"];
+                };
+            };
+        };
+    };
+    "getLearningpath-apiV2LearningpathsLearningpath_idSave": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Id of the learningpath. */
+                learningpath_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearningPathSavedDTO"];
                 };
             };
             400: {

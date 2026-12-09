@@ -1088,6 +1088,14 @@ const translations = {
       "This learning path has been developed by an external teacher, who holds the editorial responsibility. Please note that it may contain texts and links that do not originate from ndla.no.",
     externalLink: "Open in a new window",
     saveLink: "Save link to learning path",
+    unsaveLink: "Remove saved link to learning path",
+    loginSaveLinkPitch: "Do you want to save the link to this learning path?",
+    toast: {
+      saved: '"{{title}}" has been saved',
+      saveFailed: "Could not save the learning path",
+      unsaved: 'The saved link to "{{title}}" has been removed',
+      unsaveFailed: "Could not remove the saved link",
+    },
     bylineSuffix:
       "The learning path has been developed by a teacher. NDLA does not have editorial responsibility for this learning path. The learning path may contain texts and links that do not originate from ndla.no.",
   },
