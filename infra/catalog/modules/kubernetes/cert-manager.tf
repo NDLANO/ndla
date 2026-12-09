@@ -111,7 +111,7 @@ resource "kubectl_manifest" "root-ca-certificate" {
       secretName = "root-ca-secret"
       privateKey = {
         algorithm = "ECDSA"
-        size      = 256
+        size      = 384
       }
       issuerRef = {
         name  = "selfsigned-issuer"

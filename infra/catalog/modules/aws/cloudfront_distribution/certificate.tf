@@ -3,6 +3,11 @@ resource "aws_acm_certificate" "cloudfront_cert" {
   domain_name               = var.domain_name
   subject_alternative_names = length(var.additional_domain_names) > 0 ? var.additional_domain_names : null
   validation_method         = "DNS"
+  key_algorithm             = "EC_secp384r1"
+
+  lifecycle {
+    create_before_destroy = true
+  }
 }
 
 resource "aws_route53_record" "cloudfront_cert_validation" {

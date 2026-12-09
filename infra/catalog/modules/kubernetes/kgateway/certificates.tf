@@ -16,6 +16,10 @@ resource "kubectl_manifest" "gateway-certificate" {
         "ca.h5p.${var.host_helpers.tld}",
         "hub.h5p.${var.host_helpers.tld}",
       ]
+      privateKey = {
+        algorithm = "ECDSA"
+        size      = 384
+      }
       issuerRef = {
         name = var.cluster_issuer_name
         kind = "ClusterIssuer"
