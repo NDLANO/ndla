@@ -19,11 +19,13 @@ import type {
   GQLUnsaveLearningpathMutationVariables,
 } from "../../../graphqlTypes";
 import { AuthContext } from "../../AuthenticationContext";
+import { FavoriteButton } from "../../MyNdla/FavoriteButton";
 import { LoginModalContent } from "../../MyNdla/LoginModalContent";
 import { useToast } from "../../ToastContext";
 
 interface Props {
   learningpath: GQLSaveLearningpath_LearningpathFragment;
+  variant?: "button" | "icon";
 }
 
 const saveLearningpathMutation: TypedDocumentNode<GQLSaveLearningpathMutation, GQLSaveLearningpathMutationVariables> =
@@ -42,7 +44,7 @@ const unsaveLearningpathMutation: TypedDocumentNode<
   }
 `;
 
-export const SaveLearningpath = ({ learningpath }: Props) => {
+export const SaveLearningpath = ({ learningpath, variant = "button" }: Props) => {
   const { t } = useTranslation();
   const toast = useToast();
   const { authenticated } = useContext(AuthContext);
@@ -70,7 +72,11 @@ export const SaveLearningpath = ({ learningpath }: Props) => {
     return (
       <DialogRoot>
         <DialogTrigger asChild>
-          <Button variant="secondary">{t("learningpathPage.saveLink")}</Button>
+          {variant === "icon" ? (
+            <FavoriteButton isFavorite={false} />
+          ) : (
+            <Button variant="secondary">{t("learningpathPage.saveLink")}</Button>
+          )}
         </DialogTrigger>
         <LoginModalContent title={t("learningpathPage.loginSaveLinkPitch")} />
       </DialogRoot>
@@ -97,6 +103,10 @@ export const SaveLearningpath = ({ learningpath }: Props) => {
       });
     }
   };
+
+  if (variant === "icon") {
+    return <FavoriteButton isFavorite={isSaved} onClick={onToggleSaved} disabled={saving || unsaving} />;
+  }
 
   return (
     <Button variant="secondary" onClick={onToggleSaved} loading={saving || unsaving}>
