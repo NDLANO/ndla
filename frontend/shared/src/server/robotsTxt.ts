@@ -26,25 +26,15 @@ const crawlers = new Set([
     .map(([userAgent]) => userAgent.toLowerCase()),
 ]);
 
-const isAgent = (userAgent: string) => !crawlers.has(userAgent.toLowerCase());
-
 const aiUserAgents = aiRobotEntries.map(([userAgent]) => userAgent);
-const agentUserAgents = aiUserAgents.filter(isAgent);
-const crawlerUserAgents = aiUserAgents.filter((userAgent) => !isAgent(userAgent));
+const agentUserAgents = aiUserAgents.filter((userAgent) => !crawlers.has(userAgent.toLowerCase()));
 
 const group = (userAgents: string[], rules: string[]) =>
   [...userAgents.map((userAgent) => `User-agent: ${userAgent}`), ...rules].join("\n");
 
-interface RobotsTxtOptions {
-  allowForAgents?: string[];
-}
+const withGroup = (rules: string, aiGroup: string) => `${rules.trim()}\n\n${aiGroup}\n`;
 
-export const buildRobotsTxt = (rules: string, { allowForAgents = [] }: RobotsTxtOptions = {}): string => {
-  const aiGroups = allowForAgents.length
-    ? [
-        group(crawlerUserAgents, ["Disallow: /"]),
-        group(agentUserAgents, [...allowForAgents.map((path) => `Allow: ${path}`), "Disallow: /"]),
-      ]
-    : [group(aiUserAgents, ["Disallow: /"])];
-  return `${[rules.trim(), ...aiGroups].join("\n\n")}\n`;
-};
+export const blockAiRobots = (rules: string): string => withGroup(rules, group(aiUserAgents, ["Disallow: /"]));
+
+export const allowAiAgents = (rules: string, paths: string[]): string =>
+  withGroup(rules, group(agentUserAgents, [...paths.map((path) => `Allow: ${path}`), "Disallow: /"]));

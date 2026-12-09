@@ -6,9 +6,9 @@
  *
  */
 
-import { buildRobotsTxt } from "@ndla/shared/server";
+import { blockAiRobots } from "@ndla/shared/server";
 
-export const ndlaRobotsTxt = buildRobotsTxt(`
+export const ndlaRobotsTxt = blockAiRobots(`
 User-agent: *
 # ndla-frontend paths
 Disallow: /health/
@@ -28,4 +28,4 @@ Disallow: *minndla/
 Disallow: /history/
 `);
 
-export const disallowAllRobotsTxt = buildRobotsTxt("User-agent: *\nDisallow: /");
+export const disallowAllRobotsTxt = blockAiRobots("User-agent: *\nDisallow: /");

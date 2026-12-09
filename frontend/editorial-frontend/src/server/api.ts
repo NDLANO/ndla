@@ -7,7 +7,7 @@
  */
 
 import { youtube } from "@googleapis/youtube";
-import { buildRobotsTxt } from "@ndla/shared/server";
+import { allowAiAgents } from "@ndla/shared/server";
 import express from "express";
 import { auth } from "express-oauth2-jwt-bearer";
 import openGraph from "open-graph-scraper";
@@ -35,7 +35,7 @@ import { isPromptType, isValidRequestBody } from "./utils";
 
 const googleApiKey = getEnvironmentVariabel("NDLA_GOOGLE_API_KEY");
 
-const robotsTxt = buildRobotsTxt("User-agent: *\nDisallow: /", { allowForAgents: ["/preview/"] });
+const robotsTxt = allowAiAgents("User-agent: *\nDisallow: /", ["/preview/"]);
 
 const router = express.Router();
 

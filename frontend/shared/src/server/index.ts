@@ -37,7 +37,7 @@ export {
 export type { LoggerContext, LoggerContextMiddlewareOptions } from "./loggerContextMiddleware";
 export { createMetricsMiddleware, getExpressRoutePaths, normalizeExpressRoutePath } from "./metricsMiddleware";
 export type { MetricsMiddlewareOptions } from "./metricsMiddleware";
-export { buildRobotsTxt } from "./robotsTxt";
+export { allowAiAgents, blockAiRobots } from "./robotsTxt";
 export {
   createFixedSpanNamingMiddleware,
   createSpanNamingMiddleware,
