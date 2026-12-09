@@ -43,6 +43,7 @@ import { routes } from "../../routeHelpers";
 import { useRawLocation } from "../../util/localePath";
 import { getNdlaKiUrl } from "../../util/robotUtil";
 import { toHref } from "../../util/urlHelper";
+import { addStrategyLink } from "../StrategyPage/strategyMenuLink";
 import { MastheadPopoverBackdrop, MastheadPopoverContent } from "./MastheadPopover";
 
 const NavLink = (props: SafeLinkProps) => {
@@ -336,16 +337,17 @@ interface DynamicLinksListProps {
 }
 
 const DynamicLinksList = ({ dynamicMenuQueryRef }: DynamicLinksListProps) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const dynamicMenuQuery = useReadQuery(dynamicMenuQueryRef);
   const menu = dynamicMenuQuery.data?.frontpage?.menu;
   const dynamicLinks = useMemo(() => {
     if (!menu?.length) return [];
-    return menu.map((item) => ({
+    const links = menu.map((item) => ({
       text: item.article.title,
       to: `/om/${item.article.slug}`,
     }));
-  }, [menu]);
+    return addStrategyLink(links, i18n.language);
+  }, [menu, i18n.language]);
 
   if (!dynamicLinks.length) return null;
 
