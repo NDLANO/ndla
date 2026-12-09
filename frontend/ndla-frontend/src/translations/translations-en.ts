@@ -1087,6 +1087,7 @@ const translations = {
     externalWarning:
       "This learning path has been developed by an external teacher, who holds the editorial responsibility. Please note that it may contain texts and links that do not originate from ndla.no.",
     externalLink: "Open in a new window",
+    saveLink: "Save link to learning path",
     bylineSuffix:
       "The learning path has been developed by a teacher. NDLA does not have editorial responsibility for this learning path. The learning path may contain texts and links that do not originate from ndla.no.",
   },

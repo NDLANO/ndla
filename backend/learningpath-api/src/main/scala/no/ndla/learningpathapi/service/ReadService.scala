@@ -23,7 +23,7 @@ import no.ndla.learningpathapi.model.api.*
 import no.ndla.learningpathapi.model.domain.*
 import no.ndla.learningpathapi.model.domain.UserInfo.*
 import no.ndla.learningpathapi.repository.LearningPathRepository
-import no.ndla.network.model.{CombinedUser, CombinedUserRequired}
+import no.ndla.network.model.{CombinedUser, CombinedUserRequired, CombinedUserWithMyNDLAUser, FeideUserWrapper}
 import no.ndla.network.tapir.Cachable
 
 import scala.math.max
@@ -54,6 +54,22 @@ class ReadService(using learningPathRepository: LearningPathRepository, converte
       results        =
         learningpaths.flatMap(value => converterService.asApiLearningpathV2(value, language, fallback, user).toOption)
     } yield MyLearningPathsResultDTO(totalCount = totalCount, page = page, pageSize = pageSize, results = results)
+  }
+
+  def savedLearningPaths(
+      user: FeideUserWrapper,
+      language: String,
+      fallback: Boolean,
+      page: Int,
+      pageSize: Int,
+  ): Try[SavedLearningPathsResultDTO] = {
+    val feideId  = user.user.feideId
+    val combined = CombinedUserWithMyNDLAUser(None, user)
+    for {
+      total <- learningPathRepository.countSavedByUser(feideId)
+      paths <- learningPathRepository.getSavedByUser(feideId, pageSize, page)
+      dtos   = paths.flatMap(converterService.asApiLearningpathV2(_, language, fallback, combined).toOption)
+    } yield SavedLearningPathsResultDTO(total, page, pageSize, dtos)
   }
 
   def withIdV2List(

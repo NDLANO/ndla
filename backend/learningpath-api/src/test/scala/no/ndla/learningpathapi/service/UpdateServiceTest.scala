@@ -1736,4 +1736,44 @@ class UpdateServiceTest extends UnitSuite with UnitTestEnvironment {
     verify(learningPathRepository, never).update(any[LearningPath])(using any)
     verify(searchIndexService, never).indexDocument(any[LearningPath])
   }
+
+  test("That saveLearningPath stores a learningpath owned by a MyNDLA user") {
+    val feide  = FeideAuthTestData.FrankForeleser
+    val myNdla = PUBLISHED_LEARNINGPATH.copy(isMyNDLAOwner = true)
+    when(readService.withIdAndAccessGranted(eqTo(PUBLISHED_ID), any)).thenReturn(Success(myNdla))
+    when(learningPathRepository.saveLearningPath(any[Long], any[String])(using any[DBSession])).thenReturn(Success(()))
+
+    service.saveLearningPath(PUBLISHED_ID, feide) should be(Success(()))
+    verify(learningPathRepository, times(1)).saveLearningPath(eqTo(PUBLISHED_ID), eqTo(feide.user.feideId))(using any)
+  }
+
+  test("That saveLearningPath rejects learningpaths not owned by a MyNDLA user") {
+    val feide = FeideAuthTestData.FrankForeleser
+    when(readService.withIdAndAccessGranted(eqTo(PUBLISHED_ID), any)).thenReturn(
+      Success(PUBLISHED_LEARNINGPATH.copy(isMyNDLAOwner = false))
+    )
+
+    service.saveLearningPath(PUBLISHED_ID, feide).failed.get shouldBe a[ValidationException]
+    verify(learningPathRepository, never).saveLearningPath(any[Long], any[String])(using any)
+  }
+
+  test("That saveLearningPath fails when the learningpath is not accessible") {
+    val feide = FeideAuthTestData.FrankForeleser
+    when(readService.withIdAndAccessGranted(eqTo(PRIVATE_ID), any)).thenReturn(
+      Failure(AccessDeniedException("no access"))
+    )
+
+    service.saveLearningPath(PRIVATE_ID, feide).failed.get shouldBe a[AccessDeniedException]
+    verify(learningPathRepository, never).saveLearningPath(any[Long], any[String])(using any)
+  }
+
+  test("That unsaveLearningPath removes the saved learningpath for the user") {
+    val feide = FeideAuthTestData.FrankForeleser
+    when(learningPathRepository.unsaveLearningPath(any[Long], any[String])(using any[DBSession])).thenReturn(
+      Success(())
+    )
+
+    service.unsaveLearningPath(PUBLISHED_ID, feide) should be(Success(()))
+    verify(learningPathRepository, times(1)).unsaveLearningPath(eqTo(PUBLISHED_ID), eqTo(feide.user.feideId))(using any)
+  }
 }
