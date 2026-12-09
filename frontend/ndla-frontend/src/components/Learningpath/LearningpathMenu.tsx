@@ -18,8 +18,6 @@ import config from "../../config";
 import type { GQLLearningpathMenu_LearningpathFragment } from "../../graphqlTypes";
 import { routes, toLearningPath } from "../../routeHelpers";
 import { formatDate } from "../../util/formatDate";
-import { FavoriteButton } from "../Article/FavoritesButton";
-import { AddResourceToFolderModal } from "../MyNdla/AddResourceToFolderModal";
 import { Launchpad } from "../Resource/Launchpad";
 import {
   CollapsedLinkComponent,
@@ -93,11 +91,6 @@ export const LearningpathMenu = ({
 
   const indicatorOffset = hasIntroduction ? 2 : 1;
 
-  const path = learningpath ? (resourcePath ?? toLearningPath(learningpath.id)) : undefined;
-  const resource = learningpath
-    ? { id: learningpath.id.toString(), path: path!, resourceType: "learningpath" as const }
-    : undefined;
-
   if (currentId !== prevCurrentId) {
     setPrevCurrentId(currentId);
     if (currentId && !completed.includes(currentId)) {
@@ -113,9 +106,7 @@ export const LearningpathMenu = ({
       context={displayContext}
       actions={
         learningpath && context === "default" && !learningpath.isMyNDLAOwner ? (
-          <AddResourceToFolderModal resource={resource!}>
-            <FavoriteButton path={path!} />
-          </AddResourceToFolderModal>
+          <SaveLearningpath learningpath={learningpath} variant="icon" />
         ) : null
       }
       loading={loading}
