@@ -8,23 +8,17 @@
 
 import { useSuspenseQuery } from "@apollo/client/react";
 import { styled } from "@ndla/styled-system/jsx";
-import { startTransition, Suspense, useMemo } from "react";
+import { startTransition, Suspense } from "react";
 import { useTranslation } from "react-i18next";
 import { EmptyState } from "../../../../components/MyNdla/EmptyState";
 import { SkeletonListIllustration } from "../../../../components/MyNdla/SkeletonListIllustration";
 import { PageRainbowSpinner } from "../../../../components/PageSpinner";
 import type { GQLMyNdlaLearningpathFragment } from "../../../../graphqlTypes";
 import { useStableSearchParams } from "../../../../util/useStableSearchParams";
+import { LIST_SORT_LAST_ADDED, type ListSort, ListSortSelect, parseListSort } from "../../components/ListSortSelect";
 import { MyNdlaPagination, parsePage } from "../../components/MyNdlaPagination";
 import { SettingsMenu } from "../../components/SettingsMenu";
-import { SortSelect, type SortOption } from "../../components/SortSelect";
 import { myLearningpathQuery } from "../learningpathQueries";
-import {
-  LEARNINGPATH_SORT_FIRST_ADDED,
-  LEARNINGPATH_SORT_LAST_ADDED,
-  type LearningpathSort,
-  parseLearningpathSort,
-} from "../utils";
 import { useLearningpathActionHooks } from "./LearningpathActionHooks";
 import { LearningpathItem } from "./LearningpathItem";
 
@@ -50,7 +44,7 @@ const LearningpathListContent = () => {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useStableSearchParams();
   const page = parsePage(searchParams.get("page"));
-  const sort = parseLearningpathSort(searchParams.get("sort"));
+  const sort = parseListSort(searchParams.get("sort"));
 
   // TODO: Better error handling https://github.com/NDLANO/Issues/issues/4242
   const { data } = useSuspenseQuery(myLearningpathQuery, {
@@ -72,17 +66,17 @@ const LearningpathListContent = () => {
 
   const onPageChange = (newPage: number) =>
     startTransition(() => setSearchParams({ page: newPage.toString() }, { preventScrollReset: true }));
-  const onSortChange = (newSort: LearningpathSort) =>
+  const onSortChange = (newSort: ListSort) =>
     startTransition(() =>
       setSearchParams(
-        { sort: newSort === LEARNINGPATH_SORT_LAST_ADDED ? null : newSort, page: null },
+        { sort: newSort === LIST_SORT_LAST_ADDED ? null : newSort, page: null },
         { preventScrollReset: true },
       ),
     );
 
   return (
     <>
-      <LearningpathSortSelect value={sort} onValueChange={onSortChange} />
+      <ListSortSelect value={sort} onChange={onSortChange} />
       <StyledOl>
         {learningpaths.map((learningpath) => (
           <LearningpathItemWithMenu learningpath={learningpath} key={learningpath.id} />
@@ -97,25 +91,6 @@ const LearningpathListContent = () => {
       />
     </>
   );
-};
-
-interface LearningpathSortSelectProps {
-  value: LearningpathSort;
-  onValueChange: (value: LearningpathSort) => void;
-}
-
-const LearningpathSortSelect = ({ value, onValueChange }: LearningpathSortSelectProps) => {
-  const { t } = useTranslation();
-
-  const options: SortOption<LearningpathSort>[] = useMemo(
-    () => [
-      { value: LEARNINGPATH_SORT_LAST_ADDED, label: t("myNdla.sort.lastAdded") },
-      { value: LEARNINGPATH_SORT_FIRST_ADDED, label: t("myNdla.sort.firstAdded") },
-    ],
-    [t],
-  );
-
-  return <SortSelect value={value} options={options} onValueChange={onValueChange} />;
 };
 
 interface LearningpathItemWithMenuProps {

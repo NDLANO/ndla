@@ -23,12 +23,12 @@ import { quizzesQuery, savedQuizzesQuery } from "../../../mutations/quiz/quizQue
 import { routes } from "../../../routeHelpers";
 import { useStableSearchParams } from "../../../util/useStableSearchParams";
 import { PrivateRoute } from "../../PrivateRoute/PrivateRoute";
+import { LIST_SORT_LAST_ADDED, ListSortSelect, parseListSort } from "../components/ListSortSelect";
 import { MyNdlaPageContent, MyNdlaPageSection } from "../components/MyNdlaPageSection";
 import { MyNdlaPageWrapper } from "../components/MyNdlaPageWrapper";
 import { MyNdlaPagination, parsePage } from "../components/MyNdlaPagination";
 import { SettingsMenu } from "../components/SettingsMenu";
 import { QuizItem } from "./components/QuizItem";
-import { parseQuizSort, QUIZ_SORT_LAST_ADDED, QuizSortSelect } from "./components/QuizSortSelect";
 import { useQuizActionHooks, useSavedQuizActionHooks } from "./components/useQuizActionHooks";
 
 const Component = () => {
@@ -92,7 +92,7 @@ const QuizList = () => {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useStableSearchParams();
   const page = parsePage(searchParams.get("page"));
-  const sort = parseQuizSort(searchParams.get("sort"));
+  const sort = parseListSort(searchParams.get("sort"));
   const { data } = useSuspenseQuery(quizzesQuery, { variables: { page, pageSize: QUIZ_PAGE_SIZE, sort } });
 
   const quizzes = data?.quizzes.results ?? [];
@@ -114,14 +114,14 @@ const QuizList = () => {
   const onSortChange = (newSort: string) =>
     startTransition(() =>
       setSearchParams(
-        { sort: newSort === QUIZ_SORT_LAST_ADDED ? null : newSort, page: null },
+        { sort: newSort === LIST_SORT_LAST_ADDED ? null : newSort, page: null },
         { preventScrollReset: true },
       ),
     );
 
   return (
     <>
-      <QuizSortSelect value={sort} onChange={onSortChange} />
+      <ListSortSelect value={sort} onChange={onSortChange} />
       <StyledOl>
         {quizzes.map((quiz) => (
           <QuizListItem quiz={quiz} key={quiz.id} />
@@ -142,7 +142,7 @@ const SavedQuizList = () => {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useStableSearchParams();
   const page = parsePage(searchParams.get("savedPage"));
-  const sort = parseQuizSort(searchParams.get("savedSort"));
+  const sort = parseListSort(searchParams.get("savedSort"));
   const { data } = useSuspenseQuery(savedQuizzesQuery, { variables: { page, pageSize: QUIZ_PAGE_SIZE, sort } });
 
   const quizzes = data?.savedQuizzes.results ?? [];
@@ -163,14 +163,14 @@ const SavedQuizList = () => {
   const onSortChange = (newSort: string) =>
     startTransition(() =>
       setSearchParams(
-        { savedSort: newSort === QUIZ_SORT_LAST_ADDED ? null : newSort, savedPage: null },
+        { savedSort: newSort === LIST_SORT_LAST_ADDED ? null : newSort, savedPage: null },
         { preventScrollReset: true },
       ),
     );
 
   return (
     <>
-      <QuizSortSelect value={sort} onChange={onSortChange} />
+      <ListSortSelect value={sort} onChange={onSortChange} />
       <StyledOl aria-labelledby={SAVED_QUIZZES_HEADING_ID}>
         {quizzes.map((quiz) => (
           <SavedQuizListItem quiz={quiz} key={quiz.id} />

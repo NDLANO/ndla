@@ -879,7 +879,7 @@ export type components = {
          * @default -created
          * @enum {string}
          */
-        MyLearningPathsSort: "-created" | "created";
+        MyLearningPathsSort: "-created" | "created" | "title" | "-title";
         /**
          * NewCommentDTO
          * @description Information about a comment attached to an article
@@ -1620,7 +1620,7 @@ export interface operations {
     "getLearningpath-apiV2LearningpathsMine": {
         parameters: {
             query?: {
-                /** @description The sorting used on results. The following are supported: -created, created. */
+                /** @description The sorting used on results. The following are supported: -created, created, title, -title. */
                 sort?: components["schemas"]["MyLearningPathsSort"];
                 /** @description The number of learningpaths to display for each page. */
                 "page-size"?: number;
@@ -3314,7 +3314,7 @@ type ReadonlyArray<T> = [
 ] ? Readonly<Exclude<T, undefined>> : Readonly<Exclude<T, undefined>[]>;
 export const contributorTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ContributorType"]> = ["artist", "cowriter", "compiler", "composer", "correction", "director", "distributor", "editorial", "facilitator", "idea", "illustrator", "linguistic", "originator", "photographer", "processor", "publisher", "reader", "rightsholder", "scriptwriter", "supplier", "translator", "writer"];
 export const learningPathStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["LearningPathStatus"]> = ["PUBLISHED", "PRIVATE", "DELETED", "UNLISTED"];
-export const myLearningPathsSortValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["MyLearningPathsSort"]> = ["-created", "created"];
+export const myLearningPathsSortValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["MyLearningPathsSort"]> = ["-created", "created", "title", "-title"];
 export const priorityValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Priority"]> = ["prioritized", "on-hold", "unspecified"];
 export const sortValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Sort"]> = ["-id", "id", "-relevance", "relevance", "-lastUpdated", "lastUpdated", "-duration", "duration", "-title", "title"];
 export const stepStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["StepStatus"]> = ["ACTIVE", "DELETED"];

@@ -71,9 +71,13 @@ class QuizReadServiceTest extends UnitTestSuite with TestEnvironment {
 
   test("savedQuizzes includes display name of quiz owner") {
     when(
-      quizRepository.getSavedByUser(eqTo("viewer-feide-id"), eqTo(10), eqTo(1), eqTo(QuizSort.ByCreatedDesc))(using
-        any[DBSession]
-      )
+      quizRepository.getSavedByUser(
+        eqTo("viewer-feide-id"),
+        eqTo(10),
+        eqTo(1),
+        eqTo(QuizSort.ByCreatedDesc),
+        eqTo("nb"),
+      )(using any[DBSession])
     ).thenReturn(Success(List(TestData.publicQuiz(TestData.singleChoiceQuestion))))
     when(quizRepository.countSavedByUser(eqTo("viewer-feide-id"))(using any[DBSession])).thenReturn(Success(1L))
     when(quizRepository.canSeeAnswers(any[Quiz], any[CombinedUser])).thenCallRealMethod()
