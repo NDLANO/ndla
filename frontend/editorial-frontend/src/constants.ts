@@ -227,7 +227,7 @@ export const EXTERNAL_WHITELIST_PROVIDERS: WhitelistProvider[] = [
   { name: "Nasjonalt senter for flerkulturell opplæring", url: ["nafoki.no"] },
   { name: "Viten-TV", url: ["www.vitentv.no", "api.frp2.ovp.kaltura.com"] },
   { name: "Google Maps", url: ["www.google.com"] },
-  { name: "Lovable", url: ["ki-kviss.lovable.app"] },
+  { name: "Lovable", url: config.ndlaEnvironment === "test" ? ["*.lovable.app"] : ["ki-kviss.lovable.app"] },
   { name: "Reddbarna", url: ["video.reddbarna.no"] },
 ];
 

@@ -26,6 +26,16 @@ export const urlDomain = (url: string) => {
   return a.hostname;
 };
 
+/**
+ * Checks if a hostname matches an allow list entry. Entries starting with "*." match any subdomain.
+ */
+export const domainMatches = (pattern: string, domain: string) => {
+  if (pattern.startsWith("*.")) {
+    return domain.endsWith(pattern.slice(1));
+  }
+  return pattern === domain;
+};
+
 export const urlOrigin = (url: string) => {
   const a = urlAsATag(url);
   return a.origin;

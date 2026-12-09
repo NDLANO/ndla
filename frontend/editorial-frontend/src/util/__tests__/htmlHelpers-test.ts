@@ -6,7 +6,7 @@
  *
  */
 
-import { isValidURL, isNDLAFrontendUrl, urlDomain, urlOrigin } from "../htmlHelpers";
+import { domainMatches, isValidURL, isNDLAFrontendUrl, urlDomain, urlOrigin } from "../htmlHelpers";
 
 test("util/htmlHelpers isValidUrl", () => {
   expect(isValidURL("http://en.wikipedia.org/wiki/Procter_&_Gamble")).toBeTruthy();
@@ -57,4 +57,13 @@ test("urlOrigin gets correct origin from url", () => {
   expect(urlOrigin("https://test.ndla.no/subject:6/topic:1:182849/topic:1:175043/resource:1:175253")).toBe(
     "https://test.ndla.no",
   );
+});
+
+test("util/htmlHelpers domainMatches", () => {
+  expect(domainMatches("ki-kviss.lovable.app", "ki-kviss.lovable.app")).toBe(true);
+  expect(domainMatches("ki-kviss.lovable.app", "other.lovable.app")).toBe(false);
+  expect(domainMatches("*.lovable.app", "ki-kviss.lovable.app")).toBe(true);
+  expect(domainMatches("*.lovable.app", "a.b.lovable.app")).toBe(true);
+  expect(domainMatches("*.lovable.app", "lovable.app")).toBe(false);
+  expect(domainMatches("*.lovable.app", "evillovable.app")).toBe(false);
 });
