@@ -184,7 +184,7 @@ export const buttonRecipe = cva({
       medium: {
         textStyle: "label.medium",
         paddingInline: "small",
-        paddingBlock: "xxsmall",
+        paddingBlock: "xsmall",
         minHeight: "24",
         "& svg": {
           marginInline: "0",
@@ -242,8 +242,8 @@ export const iconButtonRecipe = cva({
           width: "small",
           height: "small",
         },
-        paddingInline: "xxsmall",
-        paddingBlock: "xxsmall",
+        paddingInline: "xsmall",
+        paddingBlock: "4xsmall",
       },
     },
   },
