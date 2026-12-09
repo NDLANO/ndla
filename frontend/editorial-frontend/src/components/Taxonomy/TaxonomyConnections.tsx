@@ -24,7 +24,6 @@ import { matomoStatusQueryOptions } from "../../modules/matomo/matomoQueries";
 import { fetchChildNodes } from "../../modules/nodes/nodeApi";
 import type { NodeWithChildren } from "../../modules/nodes/nodeApiTypes";
 import {
-  deleteNodeConnectionMutationOptions,
   postNodeConnectionMutationOptions,
   postNodeMutationOptions,
   updateNodeConnectionMutationOptions,
@@ -90,10 +89,6 @@ export const TaxonomyConnections = ({
     taxonomyVersion,
     contentURI: `urn:${resourceType}:${resourceId}`,
     language,
-  });
-  const deleteNodeConnectionMutation = useMutation({
-    ...deleteNodeConnectionMutationOptions(),
-    onSettled: () => qc.invalidateQueries({ queryKey }),
   });
   const postNodeConnectionMutation = useMutation({
     ...postNodeConnectionMutationOptions(),
@@ -203,12 +198,7 @@ export const TaxonomyConnections = ({
     ],
   );
 
-  const removeConnection = useCallback(
-    async (id: string) => {
-      await deleteNodeConnectionMutation.mutateAsync({ id, taxonomyVersion });
-    },
-    [deleteNodeConnectionMutation, taxonomyVersion],
-  );
+  const invalidatePlacements = () => qc.invalidateQueries({ queryKey });
 
   const updateNodeConnection = useCallback(
     async (
@@ -275,7 +265,8 @@ export const TaxonomyConnections = ({
           <ActiveTopicConnection
             key={node.id}
             node={node}
-            removeConnection={removeConnection}
+            taxonomyVersion={taxonomyVersion}
+            invalidatePlacements={invalidatePlacements}
             type={type}
             updateConnection={updateNodeConnection}
             subject={subjectsQuery.data?.find((subject) => subject.id === node.context?.rootId)}
@@ -298,7 +289,6 @@ export const TaxonomyConnections = ({
           />
         ))}
       </StyledConnectionsList>
-      {!!deleteNodeConnectionMutation.isError && <Text>{t("taxonomy.errors.failedToDeleteConnection")}</Text>}
       {!!updateNodeConnectionMutation.isError && <Text>{t("taxonomy.errors.failedToUpdateConnection")}</Text>}
       {!!(postNodeMutation.isError || postNodeConnectionMutation.isError) && (
         <Text>{t("taxonomy.errors.failedToCreateConnection")}</Text>

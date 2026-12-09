@@ -7,14 +7,15 @@
  */
 
 import { DeleteBinLine } from "@ndla/icons";
-import { Button, IconButton, ListItemContent, ListItemHeading, ListItemRoot } from "@ndla/primitives";
+import { Button, IconButton, ListItemContent, ListItemHeading, ListItemRoot, Text } from "@ndla/primitives";
 import { styled } from "@ndla/styled-system/jsx";
 import type { Node, NodeConnection } from "@ndla/types-backend/taxonomy-api";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useField } from "formik";
 import { type ComponentProps, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { GREP_CODE_FORMATS } from "../../constants";
+import { deleteNodeConnectionMutationOptions } from "../../modules/nodes/nodeMutations";
 import { searchGrepCodesQueryOptions } from "../../modules/search/searchQueries";
 import { isGrepCodeValid } from "../../util/articleUtil";
 import { AlertDialog } from "../AlertDialog/AlertDialog";
@@ -48,7 +49,9 @@ const StyledPrimaryConnectionButton = styled(Button, {
 });
 
 interface Props {
-  removeConnection?: (id: string) => void;
+  taxonomyVersion: string;
+  /** Refetches the placements. The delete button stays loading until the returned promise settles. */
+  invalidatePlacements: () => Promise<void>;
   updateConnection?: (
     params: Pick<NodeConnection, "id" | "relevanceId" | "primary">,
     options?: { showPrimaryWarning?: boolean },
@@ -100,7 +103,8 @@ const DeleteWithCompetenceGoalsButton = ({ subject, onDelete }: DeleteWithCompet
 };
 
 const ActiveTopicConnection = ({
-  removeConnection,
+  taxonomyVersion,
+  invalidatePlacements,
   type,
   node,
   updateConnection,
@@ -113,6 +117,10 @@ const ActiveTopicConnection = ({
 }: Props) => {
   const { t } = useTranslation();
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const deleteNodeConnectionMutation = useMutation({
+    ...deleteNodeConnectionMutationOptions(),
+    onSettled: () => invalidatePlacements(),
+  });
 
   if (type === "topic" || !("connectionId" in node)) {
     return (
@@ -140,7 +148,7 @@ const ActiveTopicConnection = ({
 
   const onDelete = () => {
     setShowDeleteConfirm(false);
-    removeConnection?.(node.connectionId);
+    deleteNodeConnectionMutation.mutate({ id: node.connectionId, taxonomyVersion });
   };
 
   return (
@@ -175,6 +183,9 @@ const ActiveTopicConnection = ({
             />
             {!!matomoStats && <MatomoStats {...matomoStats} />}
             {!!subject && <CompetenceGoalsDialog subject={subject} hasNoGoalsFromSubject={hasNoGoalsFromSubject} />}
+            {!!deleteNodeConnectionMutation.isError && (
+              <Text color="text.error">{t("taxonomy.errors.failedToDeleteConnection")}</Text>
+            )}
             {!readOnly && (
               <IconButton
                 aria-label={deleteDisabledReason ?? t("taxonomy.removeResource")}
@@ -182,6 +193,7 @@ const ActiveTopicConnection = ({
                 variant="danger"
                 size="small"
                 disabled={deleteDisabled}
+                loading={deleteNodeConnectionMutation.isPending}
                 onClick={() => setShowDeleteConfirm(true)}
               >
                 <DeleteBinLine />
