@@ -123,7 +123,7 @@ export type paths = {
         patch?: never;
         trace?: never;
     };
-    "/learningpath-api/v2/learningpaths/{learningpath_id}/save": {
+    "/learningpath-api/v2/learningpaths/saved/status": {
         parameters: {
             query?: never;
             header?: never;
@@ -131,10 +131,26 @@ export type paths = {
             cookie?: never;
         };
         /**
-         * Check if a learningpath is saved
-         * @description Checks whether the authenticated user has saved the given learningpath.
+         * Check which of the given learningpaths are saved
+         * @description Returns the ids, out of the provided ones, that the authenticated user has saved.
          */
-        get: operations["getLearningpath-apiV2LearningpathsLearningpath_idSave"];
+        get: operations["getLearningpath-apiV2LearningpathsSavedStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/learningpath-api/v2/learningpaths/{learningpath_id}/save": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
         put?: never;
         /**
          * Save a learningpath
@@ -616,14 +632,6 @@ export type components = {
             language: string;
         };
         /**
-         * LearningPathSavedDTO
-         * @description Whether the authenticated user has saved a learningpath
-         */
-        LearningPathSavedDTO: {
-            /** @description True if the authenticated user has saved the learningpath */
-            isSaved: boolean;
-        };
-        /**
          * LearningPathStatus
          * @enum {string}
          */
@@ -1096,6 +1104,14 @@ export type components = {
             status: string;
         };
         /**
+         * SavedLearningPathIdsDTO
+         * @description Which of the requested learningpaths the authenticated user has saved
+         */
+        SavedLearningPathIdsDTO: {
+            /** @description Ids of the requested learningpaths that the authenticated user has saved */
+            savedIds: number[];
+        };
+        /**
          * SavedLearningPathsResultDTO
          * @description Learningpaths the user has saved
          */
@@ -1357,7 +1373,6 @@ export type DescriptionDTO = components['schemas']['DescriptionDTO'];
 export type EmbedUrlV2DTO = components['schemas']['EmbedUrlV2DTO'];
 export type ErrorBody = components['schemas']['ErrorBody'];
 export type IntroductionDTO = components['schemas']['IntroductionDTO'];
-export type LearningPathSavedDTO = components['schemas']['LearningPathSavedDTO'];
 export type LearningPathStatus = components['schemas']['LearningPathStatus'];
 export type LearningPathStatusDTO = components['schemas']['LearningPathStatusDTO'];
 export type LearningPathSummaryV2DTO = components['schemas']['LearningPathSummaryV2DTO'];
@@ -1381,6 +1396,7 @@ export type NotFoundWithSupportedLanguages = components['schemas']['NotFoundWith
 export type Priority = components['schemas']['Priority'];
 export type ResponsibleDTO = components['schemas']['ResponsibleDTO'];
 export type RevisionMetaDTO = components['schemas']['RevisionMetaDTO'];
+export type SavedLearningPathIdsDTO = components['schemas']['SavedLearningPathIdsDTO'];
 export type SavedLearningPathsResultDTO = components['schemas']['SavedLearningPathsResultDTO'];
 export type SearchParamsDTO = components['schemas']['SearchParamsDTO'];
 export type SearchResultV2DTO = components['schemas']['SearchResultV2DTO'];
@@ -1832,14 +1848,14 @@ export interface operations {
             };
         };
     };
-    "getLearningpath-apiV2LearningpathsLearningpath_idSave": {
+    "getLearningpath-apiV2LearningpathsSavedStatus": {
         parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Id of the learningpath. */
-                learningpath_id: number;
+            query?: {
+                /** @description Return only learningpaths that have one of the provided ids. To provide multiple ids, separate by comma (,). */
+                ids?: number[];
             };
+            header?: never;
+            path?: never;
             cookie?: never;
         };
         requestBody?: never;
@@ -1849,7 +1865,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["LearningPathSavedDTO"];
+                    "application/json": components["schemas"]["SavedLearningPathIdsDTO"];
                 };
             };
             400: {

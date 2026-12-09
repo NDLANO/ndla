@@ -30,7 +30,7 @@ import scalikejdbc.DBSession
 
 import scala.util.{Failure, Success}
 import no.ndla.common.model.domain.Priority
-import no.ndla.learningpathapi.model.api.{LearningPathSavedDTO, LearningPathStatusDTO}
+import no.ndla.learningpathapi.model.api.{LearningPathStatusDTO, SavedLearningPathIdsDTO}
 import no.ndla.learningpathapi.model.domain.MyLearningPathsSort
 
 class ReadServiceTest extends UnitSuite with UnitTestEnvironment {
@@ -489,14 +489,14 @@ class ReadServiceTest extends UnitSuite with UnitTestEnvironment {
     ex should be(AccessDeniedException("You do not have access to the requested resource."))
   }
 
-  test("That isSaved reports whether the user has saved the learningpath") {
+  test("That savedIds returns only the requested learningpaths the user has saved") {
     val feide = FeideAuthTestData.FrankForeleser
-    when(learningPathRepository.savedLearningPathIds(eqTo(Seq(PUBLISHED_ID)), eqTo(feide.user.feideId))(using any))
-      .thenReturn(Success(Set(PUBLISHED_ID)))
-    when(learningPathRepository.savedLearningPathIds(eqTo(Seq(PRIVATE_ID)), eqTo(feide.user.feideId))(using any))
-      .thenReturn(Success(Set.empty[Long]))
+    when(
+      learningPathRepository.savedLearningPathIds(eqTo(Seq(PUBLISHED_ID, PRIVATE_ID)), eqTo(feide.user.feideId))(using
+        any
+      )
+    ).thenReturn(Success(Set(PUBLISHED_ID)))
 
-    service.isSaved(PUBLISHED_ID, feide).get should be(LearningPathSavedDTO(true))
-    service.isSaved(PRIVATE_ID, feide).get should be(LearningPathSavedDTO(false))
+    service.savedIds(Seq(PUBLISHED_ID, PRIVATE_ID), feide).get should be(SavedLearningPathIdsDTO(Seq(PUBLISHED_ID)))
   }
 }

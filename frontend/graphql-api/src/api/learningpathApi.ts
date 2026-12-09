@@ -99,13 +99,16 @@ export async function fetchSavedLearningpaths(
     .then(resolveJsonOATS);
 }
 
-export async function fetchLearningpathIsSaved(learningpathId: number, _context: Context): Promise<boolean> {
+export async function fetchSavedLearningpathIds(
+  learningpathIds: readonly number[],
+  _context: Context,
+): Promise<number[]> {
   const res = await cachelessClient
-    .GET("/learningpath-api/v2/learningpaths/{learningpath_id}/save", {
-      params: { path: { learningpath_id: learningpathId } },
+    .GET("/learningpath-api/v2/learningpaths/saved/status", {
+      params: { query: { ids: [...learningpathIds] } },
     })
     .then(resolveJsonOATS);
-  return res.isSaved;
+  return res.savedIds;
 }
 
 export async function saveLearningpath(

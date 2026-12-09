@@ -72,9 +72,9 @@ class ReadService(using learningPathRepository: LearningPathRepository, converte
     } yield SavedLearningPathsResultDTO(total, page, pageSize, dtos)
   }
 
-  def isSaved(learningPathId: Long, user: FeideUserWrapper): Try[LearningPathSavedDTO] = learningPathRepository
-    .savedLearningPathIds(Seq(learningPathId), user.user.feideId)
-    .map(saved => LearningPathSavedDTO(saved.contains(learningPathId)))
+  def savedIds(learningPathIds: Seq[Long], user: FeideUserWrapper): Try[SavedLearningPathIdsDTO] = learningPathRepository
+    .savedLearningPathIds(learningPathIds, user.user.feideId)
+    .map(saved => SavedLearningPathIdsDTO(learningPathIds.filter(saved.contains).distinct))
 
   def withIdV2List(
       ids: Seq[Long],
