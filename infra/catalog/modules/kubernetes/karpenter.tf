@@ -1,7 +1,7 @@
 locals {
   karpenter_namespace = "karpenter"
   # renovate: datasource=docker depName=public.ecr.aws/karpenter/karpenter
-  karpenter_chart_version = "1.13.0"
+  karpenter_chart_version = "1.15.4"
 }
 
 resource "helm_release" "karpenter_crd" {
