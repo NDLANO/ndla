@@ -14,6 +14,7 @@ locals {
   // NOTE: When updating K8s, you should check compatibility with:
   // Karpenter: https://karpenter.sh/docs/upgrading/compatibility/
   // ECK: https://www.elastic.co/support/matrix#matrix_kubernetes
+  // cert-manager: https://cert-manager.io/docs/releases/
   // As well as the installed EKS addons.
   # renovate: datasource=endoflife-date depName=amazon-eks extractVersion=^(?<version>\d+\.\d+)
   kubernetes_version  = "1.36"
