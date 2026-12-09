@@ -9,7 +9,7 @@
 import { NdlaLogo20, NdlaLogoText, PageContent, Text } from "@ndla/primitives";
 import { SafeLink } from "@ndla/safelink";
 import { styled } from "@ndla/styled-system/jsx";
-import { useMemo, type ComponentProps } from "react";
+import { useState, type ComponentProps } from "react";
 import { BannerAlerts } from "../../components/BannerAlerts";
 import { FeideLoginButton } from "../../components/FeideLoginButton/FeideLoginButton";
 import { LanguageSelector } from "../../components/LanguageSelector/LanguageSelector";
@@ -86,7 +86,8 @@ export const MastheadContainer = ({ skipToMainContentId, showAlerts, children, .
 
 export const MastheadLogo = () => {
   // TODO: Can be removed after 2027
-  const is2027 = useMemo(() => new Date().getFullYear() === 2027, []);
+  const [is2027] = useState(() => new Date().getFullYear() === 2027);
+
   return (
     <Text asChild css={is2027 ? { alignSelf: "end" } : { alignSelf: "center" }}>
       <SafeLink to="/" aria-label="NDLA" title="NDLA">
