@@ -28,28 +28,46 @@ generate "providers" {
       name = var.environment.cluster_name
     }
 
-    data "aws_eks_cluster_auth" "this" {
-      name = var.environment.cluster_name
+    // The providers get their token from the AWS CLI when they connect, since a token from aws_eks_cluster_auth is
+    // saved in the plan and expires 15 minutes later.
+    locals {
+      eks_token_args = [
+        "eks", "get-token", "--output", "json",
+        "--region", "${include.root.locals.env.aws_region}",
+        "--cluster-name", var.environment.cluster_name,
+      ]
     }
 
     provider "helm" {
       kubernetes = {
         host                   = data.aws_eks_cluster.this.endpoint
         cluster_ca_certificate = base64decode(data.aws_eks_cluster.this.certificate_authority[0].data)
-        token                  = data.aws_eks_cluster_auth.this.token
+        exec = {
+          api_version = "client.authentication.k8s.io/v1beta1"
+          command     = "aws"
+          args        = local.eks_token_args
+        }
       }
     }
 
     provider "kubernetes" {
       host                   = data.aws_eks_cluster.this.endpoint
       cluster_ca_certificate = base64decode(data.aws_eks_cluster.this.certificate_authority[0].data)
-      token                  = data.aws_eks_cluster_auth.this.token
+      exec {
+        api_version = "client.authentication.k8s.io/v1beta1"
+        command     = "aws"
+        args        = local.eks_token_args
+      }
     }
 
     provider "kubectl" {
       host                   = data.aws_eks_cluster.this.endpoint
       cluster_ca_certificate = base64decode(data.aws_eks_cluster.this.certificate_authority[0].data)
-      token                  = data.aws_eks_cluster_auth.this.token
+      exec {
+        api_version = "client.authentication.k8s.io/v1beta1"
+        command     = "aws"
+        args        = local.eks_token_args
+      }
     }
 
     provider "onepassword" {
