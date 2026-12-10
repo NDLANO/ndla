@@ -63,7 +63,7 @@ const StyledMain = styled("main", {
 const SearchFieldWrapper = styled("div", {
   base: {
     display: "flex",
-    gap: "3xsmall",
+    gap: "4xsmall",
     alignItems: "center",
     width: "full",
   },
