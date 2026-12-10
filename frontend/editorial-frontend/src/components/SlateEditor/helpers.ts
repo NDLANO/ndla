@@ -20,6 +20,7 @@ import { EXTERNAL_ELEMENT_TYPE, IFRAME_ELEMENT_TYPE } from "./plugins/external/t
 import { FILE_ELEMENT_TYPE } from "./plugins/file/types";
 import { FOOTNOTE_ELEMENT_TYPE } from "./plugins/footnote/types";
 import { FRAMED_CONTENT_ELEMENT_TYPE } from "./plugins/framedContent/framedContentTypes";
+import { GOALS_SECTION_ELEMENT_TYPE } from "./plugins/goalsSection/types";
 import { GRID_ELEMENT_TYPE } from "./plugins/grid/types";
 import { H5P_ELEMENT_TYPE } from "./plugins/h5p/types";
 import { IMAGE_ELEMENT_TYPE } from "./plugins/image/types";
@@ -66,6 +67,7 @@ export const blocks: ElementType[] = [
   KEY_FIGURE_ELEMENT_TYPE,
   CAMPAIGN_BLOCK_ELEMENT_TYPE,
   PAGE_TEASER_ELEMENT_TYPE,
+  GOALS_SECTION_ELEMENT_TYPE,
 ];
 
 export const isVisualElementSlateElement = (node: Node | undefined) =>

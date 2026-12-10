@@ -845,6 +845,45 @@ class EmbedTagValidatorTest extends UnitSuite {
     res.headOption should be(None)
   }
 
+  private val goalCard = generateTagWithAttrsAndChildren(
+    Map(
+      TagAttribute.DataResource -> EmbedType.GoalCard.toString,
+      TagAttribute.DataTitle    -> "Mål",
+      TagAttribute.DataLabel    -> "Mål 1",
+      TagAttribute.DataImage_Id -> "123",
+    ),
+    "<ul><li>Punkt</li></ul>",
+  )
+
+  test("validate should accept goal cards inside a goals section") {
+    val section = generateTagWithAttrsAndChildren(
+      Map(TagAttribute.DataResource -> EmbedType.GoalsSection.toString, TagAttribute.DataTitle -> "Tre mål"),
+      goalCard,
+    )
+    TagValidator.validate("content", section) should be(Seq.empty)
+  }
+
+  test("validate should reject goal cards outside a goals section") {
+    val res = TagValidator.validate("content", goalCard)
+    findErrorByMessage(res, "requires a parent 'ndlaembed'") should not be None
+  }
+
+  test("validate should reject goals sections without cards or with other children") {
+    val empty = generateTagWithAttrs(
+      Map(TagAttribute.DataResource -> EmbedType.GoalsSection.toString, TagAttribute.DataTitle -> "Tre mål")
+    )
+    findErrorByMessage(TagValidator.validate("content", empty), "requires at least one child") should not be None
+
+    val withParagraph = generateTagWithAttrsAndChildren(
+      Map(TagAttribute.DataResource -> EmbedType.GoalsSection.toString, TagAttribute.DataTitle -> "Tre mål"),
+      "<p>Tekst</p>",
+    )
+    findErrorByMessage(
+      TagValidator.validate("content", withParagraph),
+      "can only have the following children tags",
+    ) should not be None
+  }
+
   test("validate should accept rich text in page teasers but not headings") {
     val attrs = Map[TagAttribute, String](
       TagAttribute.DataResource   -> EmbedType.PageTeaser.toString,

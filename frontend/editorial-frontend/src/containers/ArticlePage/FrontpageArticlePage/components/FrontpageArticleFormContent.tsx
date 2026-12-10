@@ -32,6 +32,10 @@ import { CODE_BLOCK_ELEMENT_TYPE } from "../../../../components/SlateEditor/plug
 import { COMMENT_BLOCK_ELEMENT_TYPE } from "../../../../components/SlateEditor/plugins/comment/block/types";
 import { EXTERNAL_ELEMENT_TYPE, IFRAME_ELEMENT_TYPE } from "../../../../components/SlateEditor/plugins/external/types";
 import { FILE_ELEMENT_TYPE } from "../../../../components/SlateEditor/plugins/file/types";
+import {
+  GOAL_CARD_ELEMENT_TYPE,
+  GOALS_SECTION_ELEMENT_TYPE,
+} from "../../../../components/SlateEditor/plugins/goalsSection/types";
 import { GRID_ELEMENT_TYPE } from "../../../../components/SlateEditor/plugins/grid/types";
 import { H5P_ELEMENT_TYPE } from "../../../../components/SlateEditor/plugins/h5p/types";
 import { IMAGE_ELEMENT_TYPE } from "../../../../components/SlateEditor/plugins/image/types";
@@ -89,7 +93,12 @@ const actionsToShowInAreas = {
   "grid-cell": [IMAGE_ELEMENT_TYPE, KEY_FIGURE_ELEMENT_TYPE, PITCH_ELEMENT_TYPE],
 };
 
-const illegalAreas: Element["type"][] = [...defaultIllegalAreas, PAGE_TEASER_ELEMENT_TYPE];
+const illegalAreas: Element["type"][] = [
+  ...defaultIllegalAreas,
+  PAGE_TEASER_ELEMENT_TYPE,
+  GOALS_SECTION_ELEMENT_TYPE,
+  GOAL_CARD_ELEMENT_TYPE,
+];
 
 interface Props {
   articleLanguage: string;

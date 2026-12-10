@@ -35,6 +35,8 @@ object EmbedType extends Enum[EmbedType] with CirceEnum[EmbedType] {
   case object ExternalContent extends EmbedType("external")
   case object File            extends EmbedType("file")
   case object FootNote        extends EmbedType("footnote")
+  case object GoalCard        extends EmbedType("goal-card")
+  case object GoalsSection    extends EmbedType("goals-section")
   case object H5P             extends EmbedType("h5p")
   case object IframeContent   extends EmbedType("iframe")
   case object Image           extends EmbedType("image")
