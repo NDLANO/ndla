@@ -4,12 +4,13 @@
     "config:best-practices",
     ":dependencyDashboard",
     ":semanticCommitTypeAll(chore)",
+    ":automergeStableNonMajor",
+    ":automergeDigest",
     "customManagers:dockerfileVersions",
   ],
   semanticCommits: "enabled",
   timezone: "Europe/Oslo",
-  // Weekly, since every infra update still has to be applied to each environment by hand.
-  schedule: ["* 0-5 * * 1"],
+  schedule: ["* 0-5 * * *"],
   prConcurrentLimit: 10,
   prHourlyLimit: 0,
   minimumReleaseAge: "3 days",
@@ -55,6 +56,7 @@
   ],
 
   packageRules: [
+    { matchManagers: ["pep621"], rangeStrategy: "bump" },
     {
       description: "NDLA's own images are released by their own pipelines",
       matchPackageNames: ["950645517739.dkr.ecr.eu-central-1.amazonaws.com/**", "ndla/**"],
@@ -104,16 +106,8 @@
       matchUpdateTypes: ["major"],
       enabled: false,
     },
-    {
-      matchDatasources: ["endoflife-date"],
-      matchPackageNames: ["amazon-rds-mysql"],
-      allowedVersions: "/^8\\.4\\./",
-    },
-    {
-      matchDatasources: ["endoflife-date"],
-      matchPackageNames: ["amazon-rds-mariadb"],
-      allowedVersions: "/^11\\.4\\./",
-    },
+    { matchDatasources: ["endoflife-date"], matchPackageNames: ["amazon-rds-mysql"], allowedVersions: "/^8\\.4\\./" },
+    { matchDatasources: ["endoflife-date"], matchPackageNames: ["amazon-rds-mariadb"], allowedVersions: "/^11\\.4\\./" },
     {
       description: "Local dev databases follow the major versions running in AWS",
       matchDatasources: ["docker"],
@@ -148,15 +142,22 @@
       matchCurrentVersion: "<3",
       allowedVersions: "<3",
     },
-
-    // Only create these PRs when approved on the Dependency Dashboard
-    { matchUpdateTypes: ["major"], dependencyDashboardApproval: true },
-    { matchDatasources: ["endoflife-date"], dependencyDashboardApproval: true },
     {
-      matchPackageNames: ["kubernetes-sigs/gateway-api", "getmeili/meilisearch"],
-      dependencyDashboardApproval: true,
+      description: "Minor versions of these often contain breaking changes, so they are merged by hand",
+      matchPackageNames: [
+        "amazon-eks",
+        "public.ecr.aws/karpenter/karpenter",
+        "cert-manager",
+        "kubernetes-sigs/gateway-api",
+        "cr.kgateway.dev/kgateway-dev/charts/kgateway",
+        "getmeili/meilisearch",
+        "python",
+      ],
+      matchUpdateTypes: ["minor"],
+      automerge: false,
     },
 
+    { matchManagers: ["github-actions"], groupName: "github-actions", schedule: ["* 0-5 * * 1"] },
     // Grouped dependencies that should be updated in a single PR
     {
       matchManagers: ["terraform"],
