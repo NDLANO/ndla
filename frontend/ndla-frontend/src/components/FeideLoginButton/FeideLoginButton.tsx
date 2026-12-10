@@ -21,6 +21,9 @@ const buttonCss = css.raw({
   tabletDown: {
     paddingInline: "xsmall",
   },
+  mobileWideDown: {
+    display: "none",
+  },
 });
 
 const FeideLoginLabel = styled("span", {

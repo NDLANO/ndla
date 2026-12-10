@@ -217,7 +217,7 @@ export type { MessageBoxVariantProps, MessageBoxProps } from "./MessageBox";
 export { MessageBox } from "./MessageBox";
 
 export type { LogoProps } from "./NdlaLogo";
-export { NdlaLogoEn, NdlaLogoNb, NdlaLogoText } from "./NdlaLogo";
+export { NdlaLogoEn, NdlaLogoNb, NdlaLogoText, NdlaLogo20 } from "./NdlaLogo";
 
 export type { PaginationRootProps } from "./Pagination";
 export {

@@ -6,8 +6,6 @@
  *
  */
 
-import { NdlaLogoText } from "@ndla/primitives";
-import { SafeLink } from "@ndla/safelink";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { ErrorNotice } from "../../components/ErrorNotice";
@@ -15,7 +13,7 @@ import { PageLayout } from "../../components/Layout/PageContainer";
 import { PageTitle } from "../../components/PageTitle";
 import { Status } from "../../components/Status";
 import { INTERNAL_SERVER_ERROR } from "../../statusCodes";
-import { MastheadContainer } from "../Masthead/Masthead";
+import { MastheadContainer, MastheadLogo } from "../Masthead/Masthead";
 import { Footer } from "../Page/components/Footer";
 
 interface ErrorPageLayoutProps {
@@ -25,9 +23,7 @@ interface ErrorPageLayoutProps {
 export const ErrorPageLayout = ({ children }: ErrorPageLayoutProps) => (
   <>
     <MastheadContainer>
-      <SafeLink to="/" aria-label="NDLA" title="NDLA">
-        <NdlaLogoText />
-      </SafeLink>
+      <MastheadLogo />
     </MastheadContainer>
     <PageLayout asChild consumeCss>
       <main>{children}</main>

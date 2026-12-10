@@ -6,10 +6,11 @@
  *
  */
 
-import { NdlaLogoText, PageContent } from "@ndla/primitives";
+import { NdlaLogo20, NdlaLogoText, PageContent, Text } from "@ndla/primitives";
 import { SafeLink } from "@ndla/safelink";
 import { styled } from "@ndla/styled-system/jsx";
-import type { ComponentProps } from "react";
+import { useState, type ComponentProps } from "react";
+import { useSearchParams } from "react-router";
 import { BannerAlerts } from "../../components/BannerAlerts";
 import { FeideLoginButton } from "../../components/FeideLoginButton/FeideLoginButton";
 import { LanguageSelector } from "../../components/LanguageSelector/LanguageSelector";
@@ -36,7 +37,7 @@ const StyledMasthead = styled("header", {
 
 const StyledPageContent = styled(PageContent, {
   base: {
-    paddingBlock: "xsmall",
+    paddingBlock: "small",
   },
 });
 
@@ -44,7 +45,7 @@ const MastheadContent = styled("div", {
   base: {
     display: "flex",
     justifyContent: "space-between",
-    alignItems: "center",
+    alignItems: "start",
   },
 });
 
@@ -84,12 +85,24 @@ export const MastheadContainer = ({ skipToMainContentId, showAlerts, children, .
   );
 };
 
+export const MastheadLogo = () => {
+  const [searchParams] = useSearchParams();
+  // TODO: Can be removed after 2027
+  const [is2027] = useState(() => new Date().getFullYear() === 2027 || searchParams.get("2027") === "true");
+
+  return (
+    <Text asChild css={is2027 ? { alignSelf: "end" } : { alignSelf: "center" }}>
+      <SafeLink to="/" aria-label="NDLA" title="NDLA">
+        {is2027 ? <NdlaLogo20 /> : <NdlaLogoText />}
+      </SafeLink>
+    </Text>
+  );
+};
+
 export const Masthead = () => {
   return (
     <MastheadContainer skipToMainContentId={SKIP_TO_CONTENT_ID} showAlerts>
-      <SafeLink to="/" aria-label="NDLA" title="NDLA">
-        <NdlaLogoText />
-      </SafeLink>
+      <MastheadLogo />
       <ButtonWrapper>
         <StyledLanguageSelector />
         <FeideLoginButton />
