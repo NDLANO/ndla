@@ -44,6 +44,7 @@ import { externalSerializer, iframeSerializer } from "../components/SlateEditor/
 import { fileSerializer } from "../components/SlateEditor/plugins/file";
 import { footnoteSerializer } from "../components/SlateEditor/plugins/footnote";
 import { framedContentSerializer } from "../components/SlateEditor/plugins/framedContent/framedContentSerializer";
+import { goalsSectionSerializer } from "../components/SlateEditor/plugins/goalsSection";
 import { gridCellSerializer } from "../components/SlateEditor/plugins/grid/gridCellPlugin";
 import { gridSerializer } from "../components/SlateEditor/plugins/grid/gridPlugin";
 import { h5pSerializer } from "../components/SlateEditor/plugins/h5p";
@@ -140,6 +141,7 @@ const extendedRules: SlateSerializer<any>[] = [
   contactBlockSerializer,
   campaignBlockSerializer,
   pageTeaserSerializer,
+  goalsSectionSerializer,
   linkBlockListSerializer,
   audioSerializer,
   imageSerializer,

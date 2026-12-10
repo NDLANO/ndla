@@ -18,6 +18,7 @@ import { Node } from "slate";
 import { textBlockElements } from "../../utils/normalizationHelpers";
 import { BLOCK_QUOTE_ELEMENT_TYPE } from "../blockquote/blockquoteTypes";
 import { COPYRIGHT_ELEMENT_TYPE } from "../copyright/types";
+import { GOAL_CARD_ELEMENT_TYPE, GOALS_SECTION_ELEMENT_TYPE } from "../goalsSection/types";
 import { IMAGE_ELEMENT_TYPE } from "../image/types";
 import { KEY_FIGURE_ELEMENT_TYPE } from "../keyFigure/types";
 import { PAGE_TEASER_ELEMENT_TYPE } from "../pageTeaser/types";
@@ -65,6 +66,8 @@ export const dndPlugin = createPlugin<any, DndPluginOptions>({
       details: textBlockElements,
       quote: [PARAGRAPH_ELEMENT_TYPE],
       [PAGE_TEASER_ELEMENT_TYPE]: [PARAGRAPH_ELEMENT_TYPE, LIST_ELEMENT_TYPE],
+      [GOALS_SECTION_ELEMENT_TYPE]: [GOAL_CARD_ELEMENT_TYPE],
+      [GOAL_CARD_ELEMENT_TYPE]: [PARAGRAPH_ELEMENT_TYPE, LIST_ELEMENT_TYPE],
     },
   },
   transform: (editor) => {
