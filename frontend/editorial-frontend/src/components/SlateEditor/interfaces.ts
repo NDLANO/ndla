@@ -22,6 +22,7 @@ import type { ReactEditor } from "slate-react";
 import type { AsideElement } from "./plugins/aside/asideTypes";
 import type { AudioElement } from "./plugins/audio/audioTypes";
 import type { BlockQuoteElement } from "./plugins/blockquote/blockquoteTypes";
+import type { CallToActionSectionElement } from "./plugins/callToActionSection/types";
 import type { CampaignBlockElement } from "./plugins/campaignBlock/types";
 import type { CodeBlockElement } from "./plugins/codeBlock/types";
 import type { CommentBlockElement } from "./plugins/comment/block/types";
@@ -139,6 +140,7 @@ type CustomElement =
   | GoalsSectionElement
   | GoalCardElement
   | QuoteSectionElement
+  | CallToActionSectionElement
   | LinkBlockListElement
   | DisclaimerElement
   | NoopElement

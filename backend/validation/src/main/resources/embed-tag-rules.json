@@ -1637,6 +1637,86 @@
           }
         }
       ]
+    },
+    "call-to-action-section": {
+      "fields": [
+        {
+          "name": "data-resource",
+          "validation": {
+            "required": true
+          }
+        },
+        {
+          "name": "data-title",
+          "validation": {
+            "required": true,
+            "dataType": "TEXT",
+            "allowedHtml": [
+              "code",
+              "em",
+              "span",
+              "strong",
+              "sub",
+              "sup"
+            ]
+          }
+        },
+        {
+          "name": "data-description",
+          "validation": {
+            "required": false,
+            "dataType": "TEXT",
+            "allowedHtml": [
+              "code",
+              "em",
+              "span",
+              "strong",
+              "sub",
+              "sup"
+            ]
+          }
+        },
+        {
+          "name": "data-description-language",
+          "validation": {
+            "required": false
+          }
+        },
+        {
+          "name": "data-icon",
+          "validation": {
+            "required": false,
+            "dataType": "ENUM",
+            "allowedValues": [
+              "download",
+              "mail",
+              "rss"
+            ]
+          }
+        },
+        {
+          "name": "data-url",
+          "validation": {
+            "required": true,
+            "dataType": "URL"
+          }
+        },
+        {
+          "name": "data-url-text",
+          "validation": {
+            "required": false,
+            "dataType": "TEXT",
+            "allowedHtml": [
+              "code",
+              "em",
+              "span",
+              "strong",
+              "sub",
+              "sup"
+            ]
+          }
+        }
+      ]
     }
   },
   "tags": []
