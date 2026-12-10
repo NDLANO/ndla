@@ -9,11 +9,11 @@ runs:
   steps:
     # An explicit ref skips the REST API lookup of the default branch, so checkout works while the token is rate limited.
     # When NDLANO/deploy itself calls this, check out the commit that triggered the run, so a release builds (and
-    # tags the image with) that commit and not whatever master has moved on to.
+    # tags the image with) that commit and not whatever main has moved on to.
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       with:
         repository: NDLANO/deploy
-        ref: ${{ github.repository == 'NDLANO/deploy' && github.sha || 'master' }}
+        ref: ${{ github.repository == 'NDLANO/deploy' && github.sha || 'main' }}
         token: ${{ inputs.token }}
         path: ndla/deploy
     - name: "Use the deploy repository's tools"
