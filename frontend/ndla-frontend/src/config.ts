@@ -28,17 +28,17 @@ export function getEnvironmentVariable(key: string, fallback?: string | boolean)
  * `start` and `end` are ISO 8601 timestamps (e.g. "2026-12-24T00:00:00+01:00").
  * The flag is active when `enabled` is true and `start <= now < end`.
  */
-export type FeatureFlag = {
+export type TimedFeatureFlag = {
   enabled: boolean;
   start?: string;
   end?: string;
 };
 
-type FeatureFlags = {
-  enableDialogApi: FeatureFlag;
+type TimedFeatureFlags = {
+  enableDialogApi: TimedFeatureFlag;
 };
 
-const getFeatureFlag = (key: string, fallback: boolean): FeatureFlag => {
+const getTimedFeatureFlag = (key: string, fallback: boolean): TimedFeatureFlag => {
   const start = getEnvironmentVariable(`${key}_START`);
   const end = getEnvironmentVariable(`${key}_END`);
   for (const [name, value] of [
@@ -52,7 +52,7 @@ const getFeatureFlag = (key: string, fallback: boolean): FeatureFlag => {
   return { enabled: getEnvironmentVariable(key, fallback), start, end };
 };
 
-export const isFeatureEnabled = (flag: FeatureFlag, now: Date = new Date()): boolean => {
+export const isTimedFeatureEnabled = (flag: TimedFeatureFlag, now: Date = new Date()): boolean => {
   if (!flag.enabled) return false;
   const time = now.getTime();
   if (flag.start && time < Date.parse(flag.start)) return false;
@@ -65,10 +65,10 @@ export const isFeatureEnabled = (flag: FeatureFlag, now: Date = new Date()): boo
  * evaluated at use time so that time-limited flags turn on and off without a restart.
  * Serialization turns the getters into plain values, so this must be re-applied on the client.
  */
-const withFeatureFlags = (config: Omit<ConfigType, keyof FeatureFlags>): ConfigType => {
-  for (const key of Object.keys(config.featureFlags) as (keyof FeatureFlags)[]) {
+const withTimedFeatureFlags = (config: Omit<ConfigType, keyof TimedFeatureFlags>): ConfigType => {
+  for (const key of Object.keys(config.featureFlags) as (keyof TimedFeatureFlags)[]) {
     Object.defineProperty(config, key, {
-      get: () => isFeatureEnabled(config.featureFlags[key]),
+      get: () => isTimedFeatureEnabled(config.featureFlags[key]),
       enumerable: true,
       configurable: true,
     });
@@ -186,13 +186,13 @@ export type ConfigType = {
   arenaDomain: string;
   autologinCookieEnabled: boolean;
   loginHint: string | undefined;
-  featureFlags: FeatureFlags;
+  featureFlags: TimedFeatureFlags;
   enableQuiz: boolean;
-} & { readonly [K in keyof FeatureFlags]: boolean };
+} & { readonly [K in keyof TimedFeatureFlags]: boolean };
 
 const getServerSideConfig = (): ConfigType => {
   const ndlaEnvironment = getEnvironmentVariable("NDLA_ENVIRONMENT", "dev");
-  return withFeatureFlags({
+  return withTimedFeatureFlags({
     defaultLocale: "nb",
     componentName: "ndla-frontend",
     componentVersion:
@@ -229,7 +229,7 @@ const getServerSideConfig = (): ConfigType => {
     autologinCookieEnabled: getEnvironmentVariable("AUTOLOGIN_COOKIE_ENABLED", false),
     loginHint: loginHint(ndlaEnvironment, getEnvironmentVariable("AUTOLOGIN_COOKIE_ENABLED", false)),
     featureFlags: {
-      enableDialogApi: getFeatureFlag("ENABLE_DIALOG_API", true),
+      enableDialogApi: getTimedFeatureFlag("ENABLE_DIALOG_API", true),
     },
     enableQuiz: getEnvironmentVariable("ENABLE_QUIZ", true),
   });
@@ -240,7 +240,7 @@ export function getUniversalConfig() {
     return getServerSideConfig();
   }
 
-  return withFeatureFlags(window.DATA.config);
+  return withTimedFeatureFlags(window.DATA.config);
 }
 
 export default getUniversalConfig();
