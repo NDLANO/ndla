@@ -1599,6 +1599,44 @@
           ]
         ]
       }
+    },
+    "quote-section": {
+      "fields": [
+        {
+          "name": "data-resource",
+          "validation": {
+            "required": true
+          }
+        },
+        {
+          "name": "data-quote",
+          "validation": {
+            "required": true,
+            "dataType": "TEXT",
+            "allowedHtml": [
+              "code",
+              "em",
+              "span",
+              "strong",
+              "sub",
+              "sup"
+            ]
+          }
+        },
+        {
+          "name": "data-language",
+          "validation": {
+            "required": false
+          }
+        },
+        {
+          "name": "data-caption",
+          "validation": {
+            "required": false,
+            "dataType": "TEXT"
+          }
+        }
+      ]
     }
   },
   "tags": []

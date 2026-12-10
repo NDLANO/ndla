@@ -29,6 +29,7 @@ import { LINK_ELEMENT_TYPE, CONTENT_LINK_ELEMENT_TYPE } from "./plugins/link/typ
 import { MATH_ELEMENT_TYPE } from "./plugins/mathml/mathTypes";
 import { PAGE_TEASER_ELEMENT_TYPE } from "./plugins/pageTeaser/types";
 import { PITCH_ELEMENT_TYPE } from "./plugins/pitch/types";
+import { QUOTE_SECTION_ELEMENT_TYPE } from "./plugins/quoteSection/types";
 import { RELATED_ELEMENT_TYPE } from "./plugins/related/types";
 import { REPHRASE_ELEMENT_TYPE } from "./plugins/rephrase/rephraseTypes";
 import { SPAN_ELEMENT_TYPE } from "./plugins/span/types";
@@ -68,6 +69,7 @@ export const blocks: ElementType[] = [
   CAMPAIGN_BLOCK_ELEMENT_TYPE,
   PAGE_TEASER_ELEMENT_TYPE,
   GOALS_SECTION_ELEMENT_TYPE,
+  QUOTE_SECTION_ELEMENT_TYPE,
 ];
 
 export const isVisualElementSlateElement = (node: Node | undefined) =>
