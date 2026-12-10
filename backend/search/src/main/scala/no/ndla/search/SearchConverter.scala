@@ -54,6 +54,7 @@ object SearchConverter {
     TagAttribute.DataContentId,
     TagAttribute.DataArticleId,
     TagAttribute.DataImageId,
+    TagAttribute.DataImage_Id,
   )
 
   private def stripIdPostfix(str: String): String = {
@@ -95,6 +96,7 @@ object SearchConverter {
             case TagAttribute.DataArticleId   => addTypeDiscriminator(embed, value)
             case TagAttribute.DataContentId   => addTypeDiscriminator(embed, value)
             case TagAttribute.DataImageId     => List(value)
+            case TagAttribute.DataImage_Id    => List(value)
             case TagAttribute.DataUrl         => extractIdFromUrl(value)
             case TagAttribute.DataVideoId     => List(stripIdPostfix(value))
             case TagAttribute.DataResource_Id => List(value)
