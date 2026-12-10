@@ -105,12 +105,10 @@ export const SearchResult = ({ searchResult }: Props) => {
   return (
     <StyledListItemRoot asChild consumeCss>
       <li>
-        {!!context && (
+        {!!context?.breadcrumbs[0] && (
           <Text color="text.subtle" textStyle="label.small">
-            <span className={visuallyHidden()}>
-              {`${t("breadcrumb.breadcrumb")}: ${context.breadcrumbs.join(",")}`}
-            </span>
-            <span aria-hidden>{context.breadcrumbs.join(" › ")}</span>
+            <span className={visuallyHidden()}>{`${t("breadcrumb.subject")}: ${context.breadcrumbs[0]}`}</span>
+            <span aria-hidden>{context.breadcrumbs[0]}</span>
             {searchResult.contexts.length > 1 && (
               <DialogRoot>
                 <DialogTrigger asChild>
