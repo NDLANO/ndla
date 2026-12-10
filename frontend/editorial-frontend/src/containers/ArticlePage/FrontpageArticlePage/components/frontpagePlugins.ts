@@ -46,6 +46,10 @@ import { linkBlockListPlugin } from "../../../../components/SlateEditor/plugins/
 import { listPlugin } from "../../../../components/SlateEditor/plugins/list";
 import { markPlugin } from "../../../../components/SlateEditor/plugins/mark";
 import { mathmlPlugin } from "../../../../components/SlateEditor/plugins/mathml/mathPlugin";
+import {
+  newsletterLinkPlugin,
+  newsletterLinksPlugin,
+} from "../../../../components/SlateEditor/plugins/newsletterLinks";
 import { pageTeaserPlugin } from "../../../../components/SlateEditor/plugins/pageTeaser";
 import { paragraphPlugin } from "../../../../components/SlateEditor/plugins/paragraph";
 import { pastePlugin } from "../../../../components/SlateEditor/plugins/paste";
@@ -136,6 +140,8 @@ export const frontpagePlugins: SlatePlugin[] = [
   callToActionSectionPlugin,
   contactSectionPlugin,
   contactCardPlugin,
+  newsletterLinksPlugin,
+  newsletterLinkPlugin,
   linkBlockListPlugin,
   disclaimerPlugin,
   copyrightPlugin,

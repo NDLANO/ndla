@@ -96,6 +96,24 @@ test("contact cards link the name to the e-mail address when no url is given", (
   expect(within(card).getByRole("link", { name: "Ola Nordmann" }).getAttribute("href")).toBe("mailto:ola@ndla.no");
 });
 
+test("newsletter links show a formatted date", () => {
+  const { container } = renderContent(
+    embed(
+      success({ resource: "newsletter-links", title: "Smakebit" }),
+      embed(
+        success({
+          resource: "newsletter-link",
+          title: "Lær KI-triks",
+          url: "https://pub.dialogapi.no/s/abc",
+          date: "2026-10-12",
+        }),
+      ),
+    ),
+  );
+  const link = container.querySelector('[data-embed-type="newsletter-link"]') as HTMLElement;
+  expect(within(link).getByText("12.10.2026").tagName).toBe("TIME");
+});
+
 test("quote sections mark the quote language", () => {
   const { container } = renderContent(
     embed(success({ resource: "quote-section", quote: "Eit klart mål", language: "nn", caption: "Strategi" })),

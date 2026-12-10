@@ -54,6 +54,7 @@ import type { ContentLinkElement, LinkElement } from "./plugins/link";
 import type { LinkBlockListElement } from "./plugins/linkBlockList/types";
 import type { CustomTextWithMarks } from "./plugins/mark";
 import type { MathmlElement } from "./plugins/mathml/mathTypes";
+import type { NewsletterLinkElement, NewsletterLinksElement } from "./plugins/newsletterLinks/types";
 import type { PageTeaserElement } from "./plugins/pageTeaser/types";
 import type { PitchElement } from "./plugins/pitch/types";
 import type { QuoteSectionElement } from "./plugins/quoteSection/types";
@@ -144,6 +145,8 @@ type CustomElement =
   | CallToActionSectionElement
   | ContactSectionElement
   | ContactCardElement
+  | NewsletterLinksElement
+  | NewsletterLinkElement
   | LinkBlockListElement
   | DisclaimerElement
   | NoopElement
