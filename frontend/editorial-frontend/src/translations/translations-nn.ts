@@ -743,6 +743,8 @@ const translations = {
     },
     isFrontpageArticle: {
       toggleArticle: "Brei visning",
+      landingBlocksOnly:
+        "Artikkelen har blokker som berre kan brukast med brei visning. Fjern dei før du slår av brei visning.",
     },
     headerLinks: {
       label: "Snarvegar",
@@ -889,6 +891,7 @@ const translations = {
       grid: "Grid",
       campaignBlock: "Kampanjeblokk",
       linkBlockList: "Lenkeblokk",
+      pageTeaser: "Sideteaser",
       gloss: "Glose",
       disclaimer: "UU-åtvaring",
       comment: "Kommentar",
@@ -2419,6 +2422,17 @@ const translations = {
       left: "Venstre",
       right: "Høgre",
     },
+  },
+  sectionBlocks: {
+    background: "Bakgrunn",
+    backgrounds: {
+      neutral: "Kvit",
+      brand1: "Lilla",
+    },
+  },
+  pageTeaserForm: {
+    title: "Rediger sideteaser",
+    delete: "Fjern sideteaser",
   },
   linkBlock: {
     deleteBlock: "Fjern lenkeblokk",

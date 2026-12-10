@@ -228,4 +228,16 @@ describe("articleToMarkdown", () => {
     };
     expect(articleToMarkdown(`<p>Keep ${embed(meta, "this")} text</p>`)).toBe("Keep this text");
   });
+
+  test("renders page teasers with their text and link", () => {
+    const meta = {
+      resource: "page-teaser",
+      status: "success",
+      embedData: { resource: "page-teaser", title: "Hvem er vi?", url: "/om/hvem-er-vi", urlText: "Les mer" },
+      data: {},
+    };
+    expect(articleToMarkdown(embed(meta, "<p>NDLA er et samarbeid.</p>"))).toBe(
+      "**Hvem er vi?**\n\nNDLA er et samarbeid.\n\n[Les mer](https://test.ndla.no/om/hvem-er-vi)",
+    );
+  });
 });
