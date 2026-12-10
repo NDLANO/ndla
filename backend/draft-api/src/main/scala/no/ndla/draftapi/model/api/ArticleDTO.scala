@@ -87,7 +87,7 @@ case class ArticleDTO(
     responsible: Option[ResponsibleDTO],
     @description("The path to the frontpage article")
     slug: Option[String],
-    @description("The page template used to render the frontpage article. Possible values are landing, article")
+    @description("The page template used to render the frontpage article. Possible values are landing")
     pageTemplate: Option[PageTemplate],
     @description("Information about comments attached to the article")
     comments: Seq[CommentDTO],

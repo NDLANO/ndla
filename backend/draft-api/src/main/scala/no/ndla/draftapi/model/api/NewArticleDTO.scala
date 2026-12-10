@@ -42,7 +42,7 @@ case class NewArticleDTO(
     @description("An object describing a future revision") revisionMeta: Option[Seq[RevisionMetaDTO]],
     @description("NDLA ID representing the editor responsible for this article") responsibleId: Option[String],
     @description("The path to the frontpage article") slug: Option[String],
-    @description("The page template used to render the frontpage article. Possible values are landing, article") pageTemplate: Option[PageTemplate],
+    @description("The page template used to render the frontpage article. Possible values are landing") pageTemplate: Option[PageTemplate],
     @description("Information about a comment attached to an article") comments: Option[List[NewCommentDTO]],
     @description("If the article should be prioritized. Possible values are prioritized, on-hold, unspecified") priority: Option[Priority],
     @description("The quality evaluation of the article. Consist of a score from 1 to 5 and a comment.") qualityEvaluation : Option[QualityEvaluationDTO],

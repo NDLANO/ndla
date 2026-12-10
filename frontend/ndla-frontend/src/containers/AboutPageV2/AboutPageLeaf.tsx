@@ -168,7 +168,6 @@ const AboutPageBody = ({ pageTemplate, breadcrumbs, ...props }: AboutPageBodyPro
   switch (pageTemplate) {
     case "landing":
       return <LandingTemplate {...props} breadcrumbs={breadcrumbs.length > 2 ? breadcrumbs : []} />;
-    case "article":
     case null:
       return <ArticleTemplate {...props} breadcrumbs={breadcrumbs} />;
     default:
