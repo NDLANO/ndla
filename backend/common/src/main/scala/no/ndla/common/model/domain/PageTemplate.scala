@@ -17,7 +17,6 @@ sealed abstract class PageTemplate(override val entryName: String) extends EnumE
 
 object PageTemplate extends Enum[PageTemplate] with CirceEnum[PageTemplate] {
   case object Landing extends PageTemplate("landing")
-  case object Article extends PageTemplate("article")
 
   val values: IndexedSeq[PageTemplate] = findValues
 

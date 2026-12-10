@@ -97,7 +97,7 @@ export type GQLMyNdlaResourceMetaSearchInput = {
   resourceType: string;
 };
 
-export type GQLPageTemplate = "article" | "landing";
+export type GQLPageTemplate = "landing";
 
 export type GQLQuestionAnswerInput = {
   questionId: string;

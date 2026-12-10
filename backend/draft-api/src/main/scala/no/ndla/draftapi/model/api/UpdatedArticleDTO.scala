@@ -81,7 +81,7 @@ case class UpdatedArticleDTO(
     responsibleId: UpdateOrDelete[String],
     @description("The path to the frontpage article")
     slug: Option[String],
-    @description("The page template used to render the frontpage article. Possible values are landing, article")
+    @description("The page template used to render the frontpage article. Possible values are landing")
     pageTemplate: UpdateOrDelete[PageTemplate],
     @description("Information about a comment attached to an article")
     comments: Option[List[UpdatedCommentDTO]],

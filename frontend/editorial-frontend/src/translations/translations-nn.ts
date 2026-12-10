@@ -741,13 +741,7 @@ const translations = {
       illegalSlug: "Bruk av ulovlige tegn i permalenken! Tillatte tegn er alle tall og bokstaver, og bindestrek",
     },
     isFrontpageArticle: {
-      toggleArticle: "Brei editor",
-    },
-    pageTemplate: {
-      label: "Sidemal",
-      none: "Standard",
-      landing: "Framside",
-      article: "Artikkelside",
+      toggleArticle: "Brei visning",
     },
   },
   gridForm: {

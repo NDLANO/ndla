@@ -70,7 +70,7 @@ case class ArticleV2DTO(
     revisionDate: Option[NDLADate],
     @description("The path to the frontpage article")
     slug: Option[String],
-    @description("The page template used to render the frontpage article. Possible values are landing, article")
+    @description("The page template used to render the frontpage article. Possible values are landing")
     pageTemplate: Option[PageTemplate],
     @description("The disclaimer of the article")
     disclaimer: Option[DisclaimerDTO],

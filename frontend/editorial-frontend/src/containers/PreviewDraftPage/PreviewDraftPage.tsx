@@ -16,7 +16,6 @@ import {
   transformedContentQueryOptions,
   transformedDisclaimerQueryOptions,
 } from "../../components/PreviewDraft/useTransformedArticle";
-import { useArticleIsWide } from "../../components/WideArticleEditorProvider";
 import { TAXONOMY_VERSION_DEFAULT } from "../../constants";
 import { draftQueryOptions } from "../../modules/draft/draftQueries";
 import { nodesQueryOptions } from "../../modules/nodes/nodeQueries";
@@ -68,7 +67,6 @@ const PreviewDraftPage = () => {
   const { taxonomyVersion } = useTaxonomyVersion();
   const draft = useQuery(draftQueryOptions({ id: draftId, language }));
   const resources = useQuery(resourcesQueryOptions(draftId, language, taxonomyVersion));
-  const isWide = useArticleIsWide(draftId);
 
   if (resources.isLoading || draft.isLoading) {
     return null;
@@ -77,7 +75,7 @@ const PreviewDraftPage = () => {
   const firstResource = resources.data?.[0];
   const contentType = firstResource ? getContentTypeFromResourceTypes(firstResource.resourceTypes) : undefined;
 
-  if (isWide || draft.data?.pageTemplate === "landing") {
+  if (draft.data?.pageTemplate === "landing") {
     return (
       <PageContent variant="page">
         <LanguageSelector supportedLanguages={draft.data?.supportedLanguages ?? []} />

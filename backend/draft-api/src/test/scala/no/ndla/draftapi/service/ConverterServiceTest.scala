@@ -565,29 +565,30 @@ class ConverterServiceTest extends UnitSuite with TestEnvironment {
   }
 
   test("toDomainArticle(UpdateArticle) should update pageTemplate correctly") {
-    val beforeUpdate = TestData.sampleDomainArticle.copy(pageTemplate = Some(PageTemplate.Article))
+    val withTemplate    = TestData.sampleDomainArticle.copy(pageTemplate = Some(PageTemplate.Landing))
+    val withoutTemplate = TestData.sampleDomainArticle.copy(pageTemplate = None)
 
     val Success(deleted) = service.toDomainArticle(
-      beforeUpdate,
+      withTemplate,
       TestData.sampleApiUpdateArticle.copy(pageTemplate = Delete),
       TestData.userWithWriteAccess,
     ): @unchecked
 
     val Success(updated) = service.toDomainArticle(
-      beforeUpdate,
+      withoutTemplate,
       TestData.sampleApiUpdateArticle.copy(pageTemplate = UpdateWith(PageTemplate.Landing)),
       TestData.userWithWriteAccess,
     ): @unchecked
 
     val Success(unchanged) = service.toDomainArticle(
-      beforeUpdate,
+      withTemplate,
       TestData.sampleApiUpdateArticle.copy(pageTemplate = Missing),
       TestData.userWithWriteAccess,
     ): @unchecked
 
     deleted.pageTemplate should be(None)
     updated.pageTemplate should be(Some(PageTemplate.Landing))
-    unchanged.pageTemplate should be(Some(PageTemplate.Article))
+    unchanged.pageTemplate should be(Some(PageTemplate.Landing))
   }
 
   test("toDomainArticle should clone files if existing files appear in new language") {

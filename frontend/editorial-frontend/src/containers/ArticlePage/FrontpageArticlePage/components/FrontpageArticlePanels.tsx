@@ -8,13 +8,12 @@
 
 import { PageContent, SwitchControl, SwitchHiddenInput, SwitchLabel, SwitchRoot, SwitchThumb } from "@ndla/primitives";
 import { styled } from "@ndla/styled-system/jsx";
-import type { ArticleRevisionHistoryDTO, ArticleDTO } from "@ndla/types-backend/draft-api";
-import { useFormikContext } from "formik";
+import type { ArticleRevisionHistoryDTO, ArticleDTO, PageTemplate } from "@ndla/types-backend/draft-api";
+import { useField, useFormikContext } from "formik";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import FormAccordion from "../../../../components/Accordion/FormAccordion";
 import FormAccordions from "../../../../components/Accordion/FormAccordions";
-import { useWideArticle } from "../../../../components/WideArticleEditorProvider";
 import { STORED_HIDE_COMMENTS } from "../../../../constants";
 import { CopyrightFieldGroup, VersionAndNotesPanel, MetaDataField } from "../../../FormikForm";
 import type { FrontpageArticleFormType } from "../../../FormikForm/articleFormHooks";
@@ -59,8 +58,9 @@ interface Props {
 const FrontpageArticlePanels = ({ article, articleRevisionHistory, articleLanguage, articleChanged }: Props) => {
   const [hideComments, setHideComments] = useLocalStorageBooleanState(STORED_HIDE_COMMENTS);
   const { t } = useTranslation();
-  const { errors, values } = useFormikContext<FrontpageArticleFormType>();
-  const { toggleWideArticles, isWideArticle } = useWideArticle();
+  const { errors } = useFormikContext<FrontpageArticleFormType>();
+  const [pageTemplateField, , pageTemplateHelpers] = useField<PageTemplate | undefined>("pageTemplate");
+  const isLandingPage = pageTemplateField.value === "landing";
 
   const contentTitleFields = useMemo<FlatArticleKeys[]>(
     () => ["title.title", "introduction.introduction", "content.content"],
@@ -73,15 +73,16 @@ const FrontpageArticlePanels = ({ article, articleRevisionHistory, articleLangua
   return (
     <>
       <StyledControls>
-        {!!article?.id && (
-          <SwitchRoot checked={isWideArticle} onCheckedChange={() => toggleWideArticles(article.id)}>
-            <SwitchLabel>{t("frontpageArticleForm.isFrontpageArticle.toggleArticle")}</SwitchLabel>
-            <SwitchControl>
-              <SwitchThumb />
-            </SwitchControl>
-            <SwitchHiddenInput />
-          </SwitchRoot>
-        )}
+        <SwitchRoot
+          checked={isLandingPage}
+          onCheckedChange={(details) => pageTemplateHelpers.setValue(details.checked ? "landing" : undefined)}
+        >
+          <SwitchLabel>{t("frontpageArticleForm.isFrontpageArticle.toggleArticle")}</SwitchLabel>
+          <SwitchControl>
+            <SwitchThumb />
+          </SwitchControl>
+          <SwitchHiddenInput />
+        </SwitchRoot>
         {!removeComments && (
           <SwitchRoot checked={!hideComments} onCheckedChange={() => setHideComments(!hideComments)}>
             <SwitchLabel>{t("form.comment.showComments")}</SwitchLabel>
@@ -106,7 +107,7 @@ const FrontpageArticlePanels = ({ article, articleRevisionHistory, articleLangua
             }
             hasError={!!(errors.title || errors.introduction || errors.content)}
           >
-            <PageContent variant={isWideArticle || values.pageTemplate === "landing" ? "page" : "content"}>
+            <PageContent variant={isLandingPage ? "page" : "content"}>
               <FrontpageArticleFormContent articleLanguage={articleLanguage} />
             </PageContent>
           </FormAccordion>
