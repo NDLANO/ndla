@@ -84,3 +84,10 @@ test("page teasers render rich content, background and link", () => {
   const heading = withoutText.querySelector('[data-embed-type="page-teaser"] h2')!;
   expect(heading.parentElement!.children).toHaveLength(1);
 });
+
+test("quote sections mark the quote language", () => {
+  const { container } = renderContent(
+    embed(success({ resource: "quote-section", quote: "Eit klart mål", language: "nn", caption: "Strategi" })),
+  );
+  expect(container.querySelector('blockquote [lang="nn"]')?.textContent).toBe("Eit klart mål");
+});

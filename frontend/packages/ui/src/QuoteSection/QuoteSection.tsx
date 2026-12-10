@@ -8,16 +8,16 @@
 
 import { PageContent, Text } from "@ndla/primitives";
 import { styled } from "@ndla/styled-system/jsx";
-import type { ReactNode } from "react";
+import type { ComponentPropsWithRef, ReactNode } from "react";
 
-export interface QuoteSectionProps {
+export interface QuoteSectionProps extends ComponentPropsWithRef<"section"> {
   quote: ReactNode;
   caption?: ReactNode;
-  className?: string;
 }
 
 const StyledSection = styled("section", {
   base: {
+    fontFamily: "sans",
     background: "background.default",
     paddingBlockStart: "xxlarge",
     paddingBlockEnd: "xxlarge",
@@ -36,6 +36,9 @@ const StyledFigure = styled("figure", {
     maxWidth: "surface.contentMax",
     marginInline: "auto",
     textAlign: "center",
+    "& blockquote": {
+      marginBlock: "0",
+    },
   },
 });
 
@@ -65,8 +68,8 @@ const Caption = styled("figcaption", {
   },
 });
 
-export const QuoteSection = ({ quote, caption, className }: QuoteSectionProps) => (
-  <StyledSection className={className} data-embed-type="quote-section">
+export const QuoteSection = ({ quote, caption, ...rest }: QuoteSectionProps) => (
+  <StyledSection data-embed-type="quote-section" data-section="" {...rest}>
     <PageContent variant="page">
       <StyledFigure>
         <QuoteIcon width="40" height="32" viewBox="0 0 40 32" fill="none" aria-hidden="true">

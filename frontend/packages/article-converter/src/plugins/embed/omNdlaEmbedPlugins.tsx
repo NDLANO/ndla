@@ -6,8 +6,13 @@
  *
  */
 
-import type { GoalCardMetaData, GoalsSectionMetaData, PageTeaserMetaData } from "@ndla/types-embed";
-import { GoalCardEmbed, GoalsSectionEmbed, PageTeaserEmbed } from "@ndla/ui";
+import type {
+  GoalCardMetaData,
+  GoalsSectionMetaData,
+  PageTeaserMetaData,
+  QuoteSectionMetaData,
+} from "@ndla/types-embed";
+import { GoalCardEmbed, GoalsSectionEmbed, PageTeaserEmbed, QuoteSectionEmbed } from "@ndla/ui";
 import { attributesToProps, type DOMNode, domToReact, type Element } from "html-react-parser";
 import type { PluginType } from "../types";
 
@@ -34,4 +39,8 @@ export const goalCardEmbedPlugin: PluginType = (element, opts, transformOpts) =>
   <GoalCardEmbed embed={parseMetaData<GoalCardMetaData>(element)} path={transformOpts.path}>
     {domToReact(element.children as DOMNode[], opts)}
   </GoalCardEmbed>
+);
+
+export const quoteSectionEmbedPlugin: PluginType = (element) => (
+  <QuoteSectionEmbed embed={parseMetaData<QuoteSectionMetaData>(element)} />
 );

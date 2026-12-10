@@ -54,6 +54,7 @@ import type { CustomTextWithMarks } from "./plugins/mark";
 import type { MathmlElement } from "./plugins/mathml/mathTypes";
 import type { PageTeaserElement } from "./plugins/pageTeaser/types";
 import type { PitchElement } from "./plugins/pitch/types";
+import type { QuoteSectionElement } from "./plugins/quoteSection/types";
 import type { RelatedElement } from "./plugins/related/types";
 import type { RephraseElement } from "./plugins/rephrase/rephraseTypes";
 import type { SpanElement } from "./plugins/span/types";
@@ -137,6 +138,7 @@ type CustomElement =
   | PageTeaserElement
   | GoalsSectionElement
   | GoalCardElement
+  | QuoteSectionElement
   | LinkBlockListElement
   | DisclaimerElement
   | NoopElement
