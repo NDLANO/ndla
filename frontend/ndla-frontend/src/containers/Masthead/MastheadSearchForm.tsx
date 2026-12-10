@@ -46,6 +46,7 @@ const StyledComboboxContent = styled(ComboboxContentStandalone, {
   base: {
     maxHeight: "surface.medium",
     gap: "xxsmall",
+    padding: "4xsmall",
   },
 });
 
@@ -53,16 +54,10 @@ const StyledComboboxItem = styled(ComboboxItem, {
   base: {
     minHeight: "[unset]",
     flexDirection: "column",
-    gap: "4xsmall",
+    gap: "small",
     "& > *": {
       width: "full",
     },
-  },
-});
-
-const StyledBadgesContainer = styled(BadgesContainer, {
-  base: {
-    marginBlockStart: "xsmall",
   },
 });
 
@@ -99,7 +94,6 @@ const TextWrapper = styled("div", {
     display: "flex",
     flexDirection: "column",
     alignItems: "flex-start",
-    gap: "4xsmall",
     flex: "1",
   },
 });
@@ -172,6 +166,13 @@ const StyledComboboxRoot = styled(ComboboxRoot<SearchResult>, {
 const StyledRainbowSpinner = styled(RainbowSpinner, {
   base: {
     marginInline: "auto",
+  },
+});
+
+const StyledListItemRoot = styled(ListItemRoot, {
+  base: {
+    borderStyle: "none",
+    paddingInline: "xsmall",
   },
 });
 
@@ -380,40 +381,34 @@ export const MastheadSearchForm = ({ root }: Props) => {
           ) : (
             searchHits.map((resource) => (
               <StyledComboboxItem key={resource.id} item={resource} asChild>
-                <ListItemRoot asChild>
+                <StyledListItemRoot asChild consumeCss>
                   <SafeLink
                     to={resource.url}
                     // used by matomo
                     data-search-item
                     onKeyDown={(e) => e.preventDefault()}
                   >
-                    <ComboboxItemText>{resource.htmlTitle}</ComboboxItemText>
-                    <TextWrapper>
-                      {resource.isSubject ? (
-                        <Text textStyle="label.small" color="text.subtle">
-                          {resource.metaDescription}
+                    {resource.context?.breadcrumbs.length ? (
+                      <TextWrapper>
+                        <Text
+                          textStyle="label.small"
+                          color="text.subtle"
+                          aria-label={`${t("breadcrumb.breadcrumb")}: ${resource.context?.breadcrumbs.join(", ")}`}
+                        >
+                          {resource.context.breadcrumbs.join(" › ")}
                         </Text>
-                      ) : (
-                        !!resource.context && (
-                          <Text
-                            textStyle="label.small"
-                            color="text.subtle"
-                            aria-label={`${t("breadcrumb.breadcrumb")}: ${resource.context?.breadcrumbs.join(", ")}`}
-                          >
-                            {resource.context.breadcrumbs.join(" › ")}
-                          </Text>
-                        )
-                      )}
-                    </TextWrapper>
-                    <StyledBadgesContainer>
+                      </TextWrapper>
+                    ) : undefined}
+                    <ComboboxItemText>{resource.htmlTitle}</ComboboxItemText>
+                    <BadgesContainer>
                       {resource.traits.map((trait) => (
                         <Badge size="small" key={`${resource.id}-${trait}`}>
                           {trait}
                         </Badge>
                       ))}
-                    </StyledBadgesContainer>
+                    </BadgesContainer>
                   </SafeLink>
-                </ListItemRoot>
+                </StyledListItemRoot>
               </StyledComboboxItem>
             ))
           )}
