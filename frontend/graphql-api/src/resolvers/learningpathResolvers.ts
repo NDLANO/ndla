@@ -59,6 +59,7 @@ import type {
 } from "../types/schema";
 import { getNumberId, nodeToTaxonomyEntity, toGQLLearningpath, toGQLLearningstep } from "../utils/apiHelpers";
 import { isNDLAEmbedUrl } from "../utils/articleHelpers";
+import getLogger from "../utils/logger";
 
 export const Query = {
   async learningpath(
@@ -219,7 +220,13 @@ const transformIntroduction = async (
 const getIsSaved = async (learningpath: GQLLearningpath, _: any, context: ContextWithLoaders): Promise<boolean> => {
   // Saving requires a Feide login, so there is nothing to look up for anonymous users.
   if (!context.feideAuthorization) return false;
-  return context.loaders.learningpathSavedLoader.load(learningpath.id);
+  try {
+    return await context.loaders.learningpathSavedLoader.load(learningpath.id);
+  } catch (error) {
+    // A failed saved-status lookup should not prevent the learningpath itself from being shown.
+    getLogger().warn(`Failed to look up saved status for learningpath ${learningpath.id}`, error);
+    return false;
+  }
 };
 
 const getLicense = async (learningstep: GQLLearningpathStep): Promise<GQLLicense | undefined> => {
