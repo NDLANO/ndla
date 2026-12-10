@@ -45,6 +45,7 @@ import { CONCEPT_BLOCK_ELEMENT_TYPE, GLOSS_BLOCK_ELEMENT_TYPE } from "../concept
 import { defaultConceptBlock } from "../concept/block/utils";
 import { CONTACT_BLOCK_ELEMENT_TYPE } from "../contactBlock/types";
 import { defaultContactBlock } from "../contactBlock/utils";
+import { CONTACT_CARD_ELEMENT_TYPE, CONTACT_SECTION_ELEMENT_TYPE } from "../contactSection/types";
 import { DETAILS_ELEMENT_TYPE } from "../details/detailsTypes";
 import { defaultDetailsBlock } from "../details/utils";
 import { EXTERNAL_ELEMENT_TYPE } from "../external/types";
@@ -71,6 +72,7 @@ import { defaultPitchBlock } from "../pitch/utils";
 import { QUOTE_SECTION_ELEMENT_TYPE } from "../quoteSection/types";
 import { defaultRelatedBlock } from "../related";
 import { RELATED_ELEMENT_TYPE } from "../related/types";
+import { defaultContainerBlock } from "../sectionBlocks/containerEmbedBlock";
 import { defaultVoidEmbedBlock } from "../sectionBlocks/voidEmbedBlock";
 import { defaultTableBlock } from "../table/defaultBlocks";
 import { isAnyTableCellElement } from "../table/queries";
@@ -138,6 +140,8 @@ export const getAction = (data: ActionData): BlockReturnType | VisualElementRetu
     case QUOTE_SECTION_ELEMENT_TYPE:
     case CALL_TO_ACTION_SECTION_ELEMENT_TYPE:
       return { type: "block", element: defaultVoidEmbedBlock(data.type) };
+    case CONTACT_SECTION_ELEMENT_TYPE:
+      return { type: "block", element: defaultContainerBlock(CONTACT_SECTION_ELEMENT_TYPE, CONTACT_CARD_ELEMENT_TYPE) };
     case LINK_BLOCK_LIST_ELEMENT_TYPE:
       return { type: "block", element: defaultLinkBlockList() };
     case GLOSS_BLOCK_ELEMENT_TYPE:

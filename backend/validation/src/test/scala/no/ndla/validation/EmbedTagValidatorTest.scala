@@ -928,4 +928,19 @@ class EmbedTagValidatorTest extends UnitSuite {
     )
     findErrorByMessage(TagValidator.validate("content", tag), "data-url") should not be None
   }
+
+  test("validate should check e-mail addresses on contact cards") {
+    def section(email: String) = generateTagWithAttrsAndChildren(
+      Map(TagAttribute.DataResource -> EmbedType.ContactSection.toString, TagAttribute.DataTitle -> "Kontakt"),
+      generateTagWithAttrs(
+        Map(
+          TagAttribute.DataResource -> EmbedType.ContactCard.toString,
+          TagAttribute.DataName     -> "Ola Nordmann",
+          TagAttribute.DataEmail    -> email,
+        )
+      ),
+    )
+    TagValidator.validate("content", section("ola@ndla.no")) should be(Seq.empty)
+    TagValidator.validate("content", section("ikke-epost")).size should be(1)
+  }
 }
