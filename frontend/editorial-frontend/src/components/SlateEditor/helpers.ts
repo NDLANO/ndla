@@ -11,6 +11,7 @@ import type { Node } from "slate";
 import type { ElementType } from "./interfaces";
 import { ASIDE_ELEMENT_TYPE } from "./plugins/aside/asideTypes";
 import { AUDIO_ELEMENT_TYPE } from "./plugins/audio/audioTypes";
+import { CALL_TO_ACTION_SECTION_ELEMENT_TYPE } from "./plugins/callToActionSection/types";
 import { CAMPAIGN_BLOCK_ELEMENT_TYPE } from "./plugins/campaignBlock/types";
 import { CODE_BLOCK_ELEMENT_TYPE } from "./plugins/codeBlock/types";
 import { COMMENT_INLINE_ELEMENT_TYPE } from "./plugins/comment/inline/types";
@@ -70,6 +71,7 @@ export const blocks: ElementType[] = [
   PAGE_TEASER_ELEMENT_TYPE,
   GOALS_SECTION_ELEMENT_TYPE,
   QUOTE_SECTION_ELEMENT_TYPE,
+  CALL_TO_ACTION_SECTION_ELEMENT_TYPE,
 ];
 
 export const isVisualElementSlateElement = (node: Node | undefined) =>

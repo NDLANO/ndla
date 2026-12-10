@@ -34,6 +34,7 @@ import type { BlockPickerActionKey } from "../../../../util/translationKeys";
 import { ASIDE_ELEMENT_TYPE } from "../aside/asideTypes";
 import { defaultAsideBlock } from "../aside/utils";
 import { AUDIO_ELEMENT_TYPE } from "../audio/audioTypes";
+import { CALL_TO_ACTION_SECTION_ELEMENT_TYPE } from "../callToActionSection/types";
 import { CAMPAIGN_BLOCK_ELEMENT_TYPE } from "../campaignBlock/types";
 import { defaultCampaignBlock } from "../campaignBlock/utils";
 import { CODE_BLOCK_ELEMENT_TYPE } from "../codeBlock/types";
@@ -135,6 +136,7 @@ export const getAction = (data: ActionData): BlockReturnType | VisualElementRetu
     case GOALS_SECTION_ELEMENT_TYPE:
       return { type: "block", element: defaultGoalsSectionBlock() };
     case QUOTE_SECTION_ELEMENT_TYPE:
+    case CALL_TO_ACTION_SECTION_ELEMENT_TYPE:
       return { type: "block", element: defaultVoidEmbedBlock(data.type) };
     case LINK_BLOCK_LIST_ELEMENT_TYPE:
       return { type: "block", element: defaultLinkBlockList() };
