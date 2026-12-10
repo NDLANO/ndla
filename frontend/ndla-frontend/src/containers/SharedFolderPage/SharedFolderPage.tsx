@@ -7,8 +7,8 @@
  */
 
 import { skipToken, useSuspenseQuery } from "@apollo/client/react";
-import { FolderUserLine } from "@ndla/icons";
-import { Button, Heading, Text } from "@ndla/primitives";
+import { FolderUserLine, InformationLine } from "@ndla/icons";
+import { Button, Heading, MessageBox, Text } from "@ndla/primitives";
 import { SafeLinkButton } from "@ndla/safelink";
 import { HStack, styled } from "@ndla/styled-system/jsx";
 import { keyBy } from "@ndla/util";
@@ -17,7 +17,7 @@ import { useTranslation } from "react-i18next";
 import { useParams } from "react-router";
 import { AuthContext } from "../../components/AuthenticationContext";
 import { DefaultErrorMessagePage } from "../../components/DefaultErrorMessage";
-import { PageContainer } from "../../components/Layout/PageContainer";
+import { PageContainer, PageLayout } from "../../components/Layout/PageContainer";
 import { BlockWrapper } from "../../components/MyNdla/BlockWrapper";
 import { CopyFolderModal } from "../../components/MyNdla/CopyFolderModal";
 import { Folder } from "../../components/MyNdla/Folder";
@@ -32,13 +32,21 @@ import { myNdlaResourceMetaSearchQuery, sharedFolderQueryDef } from "../../mutat
 import { routes } from "../../routeHelpers";
 import { NDLAError } from "../../util/error/NDLAError";
 import { useStableSearchParams } from "../../util/useStableSearchParams";
+import { FavoritesHeart } from "../MyNdla/components/FavoritesHeart";
 import { ResourceSortOption } from "../MyNdla/Folders/components/ResourceSortOption";
 import { keyId, sortAndFilterResources } from "../MyNdla/Folders/util";
 import { SaveLink } from "./components/SaveLink";
 
-const StyledPageContainer = styled(PageContainer, {
+const StyledLayout = styled(PageLayout, {
   base: {
     background: "background.strong",
+  },
+});
+
+const StyledPageContainer = styled(PageContainer, {
+  base: {
+    position: "relative",
+    zIndex: "[1]",
     gap: "xxlarge",
   },
 });
@@ -153,94 +161,107 @@ const SharedFolderPageContent = () => {
   const sortedResources = sortAndFilterResources(params, keyedData, folder.resources);
 
   return (
-    <StyledPageContainer asChild consumeCss>
-      <main>
-        <PageTitle title={folder.name} useLocationForCustomPath={true} />
-        <SocialMediaMetadata
-          type="website"
-          title={folder.name}
-          imageUrl={metaWithMetaImage?.metaImage?.url}
-          description={folder.description ?? t("myNdla.sharedFolder.description")}
-          useLocationForCanonicalPath={true}
-        >
-          <RobotsMeta />
-        </SocialMediaMetadata>
-        <InfoWrapper>
-          <HeadingWrapper>
-            <TitleRow>
-              <FolderUserLine size="large" />
-              <MyNdlaTitle title={folder.name} />
-            </TitleRow>
-            <Text textStyle="label.medium" color="text.subtle">
-              {t("myNdla.sharedFolder.sharedBy", {
+    <StyledLayout>
+      <FavoritesHeart position="top" />
+      <StyledPageContainer asChild consumeCss>
+        <main>
+          <PageTitle title={folder.name} useLocationForCustomPath={true} />
+          <SocialMediaMetadata
+            type="website"
+            title={folder.name}
+            imageUrl={metaWithMetaImage?.metaImage?.url}
+            description={folder.description ?? t("myNdla.sharedFolder.description")}
+            useLocationForCanonicalPath={true}
+          >
+            <RobotsMeta />
+          </SocialMediaMetadata>
+          <InfoWrapper>
+            <HeadingWrapper>
+              <TitleRow>
+                <FolderUserLine size="large" />
+                <MyNdlaTitle title={folder.name} />
+              </TitleRow>
+              <Text textStyle="label.medium" color="text.subtle">
+                {t("myNdla.sharedFolder.sharedBy", {
+                  sharedBy: folder.owner?.name ?? t("myNdla.folder.professional"),
+                })}
+              </Text>
+            </HeadingWrapper>
+            <Text textStyle="label.large">{folder.description ?? t("myNdla.folder.defaultPageDescription")}</Text>
+          </InfoWrapper>
+          <HStack gap="xsmall">
+            <CopyFolderModal folder={folder}>
+              <Button variant="secondary">{t("myNdla.folder.copy")}</Button>
+            </CopyFolderModal>
+            <SaveLink folder={folder} />
+            {!!authenticated && (
+              <SafeLinkButton to={routes.folderPrint(folder.id)} variant="secondary">
+                {t("myNdla.folder.sharing.button.print")}
+              </SafeLinkButton>
+            )}
+          </HStack>
+          {!!folder.subfolders.length && (
+            <ListSection>
+              <Heading asChild consumeCss textStyle="heading.small" id={foldersHeadingId}>
+                <h2>{t("myNdla.folder.folders")}</h2>
+              </Heading>
+              <BlockWrapper aria-labelledby={foldersHeadingId}>
+                {folder.subfolders.map((subFolder) =>
+                  containsFolder(subFolder as GQLSharedFolderFragment) ? (
+                    <li key={`folder-${subFolder.id}`}>
+                      <Folder folder={subFolder as GQLSharedFolderFragment} link={routes.folder(subFolder.id)} />
+                    </li>
+                  ) : null,
+                )}
+              </BlockWrapper>
+            </ListSection>
+          )}
+          {!!folder.resources.length && (
+            <ListSection>
+              <Heading asChild consumeCss textStyle="heading.small" id={resourcesHeadingId}>
+                <h2>{t("myNdla.folder.resources")}</h2>
+              </Heading>
+              <SortWrapper>
+                <ResourceSortOption />
+              </SortWrapper>
+              <BlockWrapper aria-labelledby={resourcesHeadingId}>
+                {sortedResources.map((resource) => {
+                  const resourceMeta = keyedData[keyId(resource.resourceType, resource.resourceId)];
+                  return resourceMeta ? (
+                    <li key={resource.id}>
+                      <ListResource
+                        id={resource.id}
+                        resourceImage={{
+                          src: resourceMeta?.metaImage?.url,
+                          alt: "",
+                        }}
+                        link={getResourceMetaPath(resource, resourceMeta)}
+                        storedResourceType={resource.resourceType}
+                        resourceTypes={resourceMeta.resourceTypes}
+                        traits={
+                          resourceMeta?.__typename === "MyNdlaArticleResourceMeta" ? resourceMeta.traits : undefined
+                        }
+                        title={resourceMeta ? resourceMeta.title : t("myNdla.sharedFolder.resourceRemovedTitle")}
+                      />
+                    </li>
+                  ) : null;
+                })}
+              </BlockWrapper>
+            </ListSection>
+          )}
+          <MessageBox variant="warning">
+            <InformationLine />
+            <Text fontWeight="bold">
+              {t("myNdla.sharedFolder.shared", {
                 sharedBy: folder.owner?.name ?? t("myNdla.folder.professional"),
+                interpolation: { escapeValue: false },
               })}
             </Text>
-          </HeadingWrapper>
-          <Text textStyle="label.large">{folder.description ?? t("myNdla.folder.defaultPageDescription")}</Text>
-        </InfoWrapper>
-        <HStack gap="small">
-          <CopyFolderModal folder={folder}>
-            <Button variant="secondary">{t("myNdla.folder.copy")}</Button>
-          </CopyFolderModal>
-          <SaveLink folder={folder} />
-          {!!authenticated && (
-            <SafeLinkButton to={routes.folderPrint(folder.id)} variant="secondary">
-              {t("myNdla.folder.sharing.button.print")}
-            </SafeLinkButton>
-          )}
-        </HStack>
-        {!!folder.subfolders.length && (
-          <ListSection>
-            <Heading asChild consumeCss textStyle="heading.small" id={foldersHeadingId}>
-              <h2>{t("myNdla.folder.folders")}</h2>
-            </Heading>
-            <BlockWrapper aria-labelledby={foldersHeadingId}>
-              {folder.subfolders.map((subFolder) =>
-                containsFolder(subFolder as GQLSharedFolderFragment) ? (
-                  <li key={`folder-${subFolder.id}`}>
-                    <Folder folder={subFolder as GQLSharedFolderFragment} link={routes.folder(subFolder.id)} />
-                  </li>
-                ) : null,
-              )}
-            </BlockWrapper>
-          </ListSection>
-        )}
-        {!!folder.resources.length && (
-          <ListSection>
-            <Heading asChild consumeCss textStyle="heading.small" id={resourcesHeadingId}>
-              <h2>{t("myNdla.folder.resources")}</h2>
-            </Heading>
-            <SortWrapper>
-              <ResourceSortOption />
-            </SortWrapper>
-            <BlockWrapper aria-labelledby={resourcesHeadingId}>
-              {sortedResources.map((resource) => {
-                const resourceMeta = keyedData[keyId(resource.resourceType, resource.resourceId)];
-                return resourceMeta ? (
-                  <li key={resource.id}>
-                    <ListResource
-                      id={resource.id}
-                      resourceImage={{
-                        src: resourceMeta?.metaImage?.url,
-                        alt: "",
-                      }}
-                      link={getResourceMetaPath(resource, resourceMeta)}
-                      storedResourceType={resource.resourceType}
-                      resourceTypes={resourceMeta.resourceTypes}
-                      traits={
-                        resourceMeta?.__typename === "MyNdlaArticleResourceMeta" ? resourceMeta.traits : undefined
-                      }
-                      title={resourceMeta ? resourceMeta.title : t("myNdla.sharedFolder.resourceRemovedTitle")}
-                    />
-                  </li>
-                ) : null;
-              })}
-            </BlockWrapper>
-          </ListSection>
-        )}
-      </main>
-    </StyledPageContainer>
+          </MessageBox>
+        </main>
+      </StyledPageContainer>
+      <FavoritesHeart position="bottom" />
+    </StyledLayout>
   );
 };
 
