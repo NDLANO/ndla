@@ -203,6 +203,10 @@ const renderEmbed = (meta: EmbedMetaData, inner: string, ctx: EmbedContext): str
       const caption = meta.embedData.caption ? `<p>– ${plain(meta.embedData.caption)}</p>` : "";
       return `<blockquote><p>${plain(meta.embedData.quote)}</p>${caption}</blockquote>`;
     }
+    case "call-to-action-section": {
+      const description = meta.embedData.description ? ` ${plain(meta.embedData.description)}` : "";
+      return `<p><strong>${plain(meta.embedData.title)}</strong>${description}</p><p>${link(blockUrl(meta.embedData.url), meta.embedData.urlText)}</p>`;
+    }
     case "symbol":
     case "comment":
       return inner;
