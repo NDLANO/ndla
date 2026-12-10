@@ -19,7 +19,7 @@ const embed = (meta: EmbedMetaData, children = "") => {
   return `<ndlaembed ${attrs} data-json="${json}">${children}</ndlaembed>`;
 };
 
-const withImageMeta = ["page-teaser"];
+const withImageMeta = ["page-teaser", "goal-card"];
 
 const success = <T extends EmbedMetaData["embedData"]>(embedData: T) =>
   ({
@@ -35,6 +35,32 @@ const renderContent = (html: string) =>
       {transform(`<section>${html}</section>`, { articleLanguage: "nb" })}
     </StaticRouter>,
   );
+
+test("goals sections render their goal cards and bullet lists", () => {
+  const card = (n: number) =>
+    embed(
+      success({ resource: "goal-card", title: `Mål nummer ${n}`, label: `Mål ${n}`, url: "/om", urlText: "Les mer" }),
+      `<ul><li>Punkt ${n}</li></ul>`,
+    );
+  const { container } = renderContent(
+    embed(
+      success({ resource: "goals-section", title: "Tre mål", description: "Beskrivelse" }),
+      `\n${card(1)}\n${card(2)}\n`,
+    ),
+  );
+
+  const section = container.querySelector('[data-embed-type="goals-section"]')!;
+  expect(section.hasAttribute("data-section")).toBe(true);
+  const cards = section.querySelectorAll('ul > [data-embed-type="goal-card"]');
+  expect(cards).toHaveLength(2);
+  expect(within(cards[1] as HTMLElement).getByText("Punkt 2")).toBeTruthy();
+  expect(
+    within(cards[0] as HTMLElement)
+      .getByRole("link")
+      .getAttribute("href"),
+  ).toBe("/om");
+  expect(Array.from(section.querySelector("ul")!.childNodes).every((node) => node.nodeType === 1)).toBe(true);
+});
 
 test("page teasers render rich content, background and link", () => {
   const { container } = renderContent(

@@ -31,6 +31,7 @@ import type {
   CampaignBlockMetaData,
   ConceptData,
   PageTeaserMetaData,
+  GoalCardMetaData,
 } from "@ndla/types-embed";
 import { load } from "cheerio";
 import { decode } from "he";
@@ -307,6 +308,8 @@ const campaignBlockMeta: Fetch<CampaignBlockMetaData> = ({ embedData, context })
 const pageTeaserMeta: Fetch<PageTeaserMetaData> = ({ embedData, context }) =>
   optionalImageMeta(embedData.imageId, context);
 
+const goalCardMeta: Fetch<GoalCardMetaData> = ({ embedData, context }) => optionalImageMeta(embedData.imageId, context);
+
 const endsWithPunctuationRegex = /[.!?]$/;
 export const parseCaption = (caption: string, skipPunctuation: boolean = false): string => {
   const htmlCaption = parseMarkdown({ markdown: caption, inline: true });
@@ -428,6 +431,10 @@ export const transformEmbed = async (
       meta = await campaignBlockMeta({ embedData, context, index, opts });
     } else if (embedData.resource === "page-teaser") {
       meta = await pageTeaserMeta({ embedData, context, index, opts });
+    } else if (embedData.resource === "goal-card") {
+      meta = await goalCardMeta({ embedData, context, index, opts });
+    } else if (embedData.resource === "goals-section") {
+      meta = undefined;
     } else if (embedData.resource === "link-block") {
       meta = undefined;
     } else if (embedData.resource === "copyright") {
