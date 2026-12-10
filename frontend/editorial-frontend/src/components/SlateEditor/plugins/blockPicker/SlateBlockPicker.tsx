@@ -67,8 +67,10 @@ import { PAGE_TEASER_ELEMENT_TYPE } from "../pageTeaser/types";
 import { defaultPageTeaserBlock } from "../pageTeaser/utils";
 import { PITCH_ELEMENT_TYPE } from "../pitch/types";
 import { defaultPitchBlock } from "../pitch/utils";
+import { QUOTE_SECTION_ELEMENT_TYPE } from "../quoteSection/types";
 import { defaultRelatedBlock } from "../related";
 import { RELATED_ELEMENT_TYPE } from "../related/types";
+import { defaultVoidEmbedBlock } from "../sectionBlocks/voidEmbedBlock";
 import { defaultTableBlock } from "../table/defaultBlocks";
 import { isAnyTableCellElement } from "../table/queries";
 import { TABLE_ELEMENT_TYPE } from "../table/types";
@@ -132,6 +134,8 @@ export const getAction = (data: ActionData): BlockReturnType | VisualElementRetu
       return { type: "block", element: defaultPageTeaserBlock() };
     case GOALS_SECTION_ELEMENT_TYPE:
       return { type: "block", element: defaultGoalsSectionBlock() };
+    case QUOTE_SECTION_ELEMENT_TYPE:
+      return { type: "block", element: defaultVoidEmbedBlock(data.type) };
     case LINK_BLOCK_LIST_ELEMENT_TYPE:
       return { type: "block", element: defaultLinkBlockList() };
     case GLOSS_BLOCK_ELEMENT_TYPE:

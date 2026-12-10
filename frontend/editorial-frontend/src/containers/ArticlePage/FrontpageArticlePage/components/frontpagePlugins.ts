@@ -48,6 +48,7 @@ import { pageTeaserPlugin } from "../../../../components/SlateEditor/plugins/pag
 import { paragraphPlugin } from "../../../../components/SlateEditor/plugins/paragraph";
 import { pastePlugin } from "../../../../components/SlateEditor/plugins/paste";
 import { pitchPlugin } from "../../../../components/SlateEditor/plugins/pitch";
+import { quoteSectionPlugin } from "../../../../components/SlateEditor/plugins/quoteSection";
 import { relatedPlugin } from "../../../../components/SlateEditor/plugins/related";
 import { rephrasePlugin } from "../../../../components/SlateEditor/plugins/rephrase/rephrasePlugin";
 import saveHotkeyPlugin from "../../../../components/SlateEditor/plugins/saveHotkey";
@@ -129,6 +130,7 @@ export const frontpagePlugins: SlatePlugin[] = [
   pageTeaserPlugin,
   goalsSectionPlugin,
   goalCardPlugin,
+  quoteSectionPlugin,
   linkBlockListPlugin,
   disclaimerPlugin,
   copyrightPlugin,

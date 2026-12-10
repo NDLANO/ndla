@@ -882,6 +882,7 @@ const translations = {
       linkBlockList: "Lenkeblokk",
       pageTeaser: "Sideteaser",
       goalsSection: "Målseksjon",
+      quoteSection: "Fremhevet sitat",
       gloss: "Glose",
       disclaimer: "UU-advarsel",
       comment: "Kommentar",
@@ -2424,6 +2425,14 @@ const translations = {
     title: "Rediger mål",
     delete: "Fjern mål",
     label: "Merkelapp (f.eks. Mål 1)",
+  },
+  quoteSectionForm: {
+    title: "Rediger fremhevet sitat",
+    delete: "Fjern fremhevet sitat",
+    quote: "Sitat",
+    language: "Språk i sitatet",
+    sameAsArticle: "Samme som artikkelen",
+    caption: "Kilde",
   },
   pageTeaserForm: {
     title: "Rediger sideteaser",

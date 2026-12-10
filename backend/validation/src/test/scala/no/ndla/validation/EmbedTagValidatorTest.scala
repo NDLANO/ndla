@@ -909,4 +909,12 @@ class EmbedTagValidatorTest extends UnitSuite {
     )
     TagValidator.validate("content", tag).map(_.field) should be(Seq("content"))
   }
+
+  test("validate should reject children in quote sections") {
+    val tag = generateTagWithAttrsAndChildren(
+      Map(TagAttribute.DataResource -> EmbedType.QuoteSection.toString, TagAttribute.DataQuote -> "Sitat"),
+      "<p>Tekst</p>",
+    )
+    findErrorByMessage(TagValidator.validate("content", tag), "cannot have children") should not be None
+  }
 }

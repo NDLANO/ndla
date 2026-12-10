@@ -130,6 +130,7 @@ export type { GoalCardProps } from "./GoalsSection/GoalCard";
 export { GoalsSectionEmbed, GoalCardEmbed } from "./GoalsSection/GoalsSectionEmbed";
 export { QuoteSection } from "./QuoteSection/QuoteSection";
 export type { QuoteSectionProps } from "./QuoteSection/QuoteSection";
+export { QuoteSectionEmbed } from "./QuoteSection/QuoteSectionEmbed";
 export { CallToActionSection } from "./CallToActionSection/CallToActionSection";
 export type { CallToActionSectionProps } from "./CallToActionSection/CallToActionSection";
 
