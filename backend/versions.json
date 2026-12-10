@@ -7,7 +7,7 @@
     "com.fasterxml.jackson.dataformat:jackson-dataformat-yaml": "2.23.0",
     "com.nimbusds:oauth2-oidc-sdk": "11.39.1",
     "com.sksamuel.scrimage:scrimage-core": "4.6.11",
-    "com.sksamuel.scrimage:scrimage-webp": "4.6.11",
+    "com.sksamuel.scrimage:scrimage-webp": "4.6.13",
     "com.zaxxer:HikariCP": "7.1.0",
     "commons-io:commons-io": "2.22.0",
     "io.hypersistence:hypersistence-utils-hibernate-73": "3.16.0",
