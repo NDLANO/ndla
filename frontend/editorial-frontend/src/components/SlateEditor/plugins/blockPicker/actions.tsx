@@ -18,6 +18,7 @@ import {
   GlobalLine,
   ImageLine,
   LayoutColumnLine,
+  Quote,
   LineChartLine,
   LinkMedium,
   MegaphoneLine,
@@ -53,6 +54,7 @@ import { KEY_FIGURE_ELEMENT_TYPE } from "../keyFigure/types";
 import { LINK_BLOCK_LIST_ELEMENT_TYPE } from "../linkBlockList/types";
 import { PAGE_TEASER_ELEMENT_TYPE } from "../pageTeaser/types";
 import { PITCH_ELEMENT_TYPE } from "../pitch/types";
+import { QUOTE_SECTION_ELEMENT_TYPE } from "../quoteSection/types";
 import { RELATED_ELEMENT_TYPE } from "../related/types";
 import { TABLE_ELEMENT_TYPE } from "../table/types";
 import { DISCLAIMER_ELEMENT_TYPE } from "../uuDisclaimer/types";
@@ -179,6 +181,10 @@ const landingPageSectionActions: Action[] = [
   {
     data: { type: GOALS_SECTION_ELEMENT_TYPE, object: "goalsSection" },
     icon: <FocusMode />,
+  },
+  {
+    data: { type: QUOTE_SECTION_ELEMENT_TYPE, object: "quoteSection" },
+    icon: <Quote />,
   },
 ];
 

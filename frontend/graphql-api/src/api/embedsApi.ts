@@ -433,7 +433,7 @@ export const transformEmbed = async (
       meta = await pageTeaserMeta({ embedData, context, index, opts });
     } else if (embedData.resource === "goal-card") {
       meta = await goalCardMeta({ embedData, context, index, opts });
-    } else if (embedData.resource === "goals-section") {
+    } else if (embedData.resource === "goals-section" || embedData.resource === "quote-section") {
       meta = undefined;
     } else if (embedData.resource === "link-block") {
       meta = undefined;
