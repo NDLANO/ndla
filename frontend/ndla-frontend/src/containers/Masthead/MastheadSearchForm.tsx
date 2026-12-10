@@ -388,14 +388,14 @@ export const MastheadSearchForm = ({ root }: Props) => {
                     data-search-item
                     onKeyDown={(e) => e.preventDefault()}
                   >
-                    {resource.context?.breadcrumbs.length ? (
+                    {resource.context?.breadcrumbs[0] ? (
                       <TextWrapper>
                         <Text
                           textStyle="label.small"
                           color="text.subtle"
-                          aria-label={`${t("breadcrumb.breadcrumb")}: ${resource.context?.breadcrumbs.join(", ")}`}
+                          aria-label={`${t("breadcrumb.subject")}: ${resource.context?.breadcrumbs[0]}`}
                         >
-                          {resource.context.breadcrumbs.join(" › ")}
+                          {resource.context.breadcrumbs[0]}
                         </Text>
                       </TextWrapper>
                     ) : undefined}
