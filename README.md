@@ -119,7 +119,7 @@ The tools from `mise.toml` are only active inside this repository. To use `kubec
 <details>
   <summary>Common commands</summary>
 
-### Release a component (This should automatically happen when pushed to master)
+### Release a component (This should automatically happen when pushed to main)
 
     # Release image api
     ndla release image-api

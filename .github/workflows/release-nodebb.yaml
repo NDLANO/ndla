@@ -4,7 +4,7 @@ on:
     inputs: {}
   push:
     branches:
-      - master
+      - main
     paths:
       - "config/scripts/nodebb/**"
 
@@ -19,8 +19,8 @@ jobs:
   bump-docker-tag:
     name: "Open PR with new docker tag"
     needs: release
-    # A manual run from another branch would open a PR into master carrying that branch's commits
-    if: github.ref == 'refs/heads/master'
+    # A manual run from another branch would open a PR into main carrying that branch's commits
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # Run one at a time so two releases close together don't force-push the bot branch at the same time
@@ -51,18 +51,18 @@ jobs:
           TAG: ${{ steps.tag.outputs.tag }}
           VERSION: ${{ steps.tag.outputs.version }}
         run: |
-          git fetch --unshallow origin +refs/heads/master:refs/remotes/origin/master
-          if [ -n "$(git log --format=%h "$GITHUB_SHA..origin/master" -- config/scripts/nodebb)" ]; then
-            echo "config/scripts/nodebb changed on master after $GITHUB_SHA; the newer release will open the PR"
+          git fetch --unshallow origin +refs/heads/main:refs/remotes/origin/main
+          if [ -n "$(git log --format=%h "$GITHUB_SHA..origin/main" -- config/scripts/nodebb)" ]; then
+            echo "config/scripts/nodebb changed on main after $GITHUB_SHA; the newer release will open the PR"
             exit 0
           fi
-          git switch -C "$BRANCH" origin/master
+          git switch -C "$BRANCH" origin/main
           echo "$TAG" > "$TAG_FILE"
           if git diff --quiet; then
-            echo "master already deploys $TAG, nothing to do"
+            echo "main already deploys $TAG, nothing to do"
             # An open bot PR now points at a different tag; merging it would roll the deploy back
             if [ "$(gh pr view "$BRANCH" --json state -q .state 2>/dev/null)" = "OPEN" ]; then
-              gh pr close "$BRANCH" --delete-branch --comment "Superseded: master already deploys \`$TAG\`."
+              gh pr close "$BRANCH" --delete-branch --comment "Superseded: main already deploys \`$TAG\`."
             fi
             exit 0
           fi
@@ -75,5 +75,5 @@ jobs:
           if [ "$(gh pr view "$BRANCH" --json state -q .state 2>/dev/null)" = "OPEN" ]; then
             gh pr edit "$BRANCH" --title "$title" --body "$body"
           else
-            gh pr create --base master --head "$BRANCH" --title "$title" --body "$body"
+            gh pr create --base main --head "$BRANCH" --title "$title" --body "$body"
           fi

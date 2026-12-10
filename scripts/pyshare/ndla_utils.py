@@ -49,9 +49,9 @@ def check_deploy_branch(args: Namespace) -> None:
             branches = git.branch().split("\n")
             current_branch = [x for x in branches if "*" in x][0].strip("*").strip()
             commits_behind = int(
-                git.rev_list("--left-right", "--count", "origin/master...@").split(
-                    "\t"
-                )[0]
+                git.rev_list("--left-right", "--count", "origin/main...@").split("\t")[
+                    0
+                ]
             )
 
             if commits_behind > 0:
@@ -61,7 +61,7 @@ def check_deploy_branch(args: Namespace) -> None:
                         colored("deploy", "yellow", attrs=["bold"]),
                         colored("branch '{}' is".format(current_branch), "yellow"),
                         colored("{}".format(commits_behind), "yellow", attrs=["bold"]),
-                        colored("commits behind 'master'.", "yellow"),
+                        colored("commits behind 'main'.", "yellow"),
                     ]
                 )
                 print("\n" + output, file=sys.stderr)
