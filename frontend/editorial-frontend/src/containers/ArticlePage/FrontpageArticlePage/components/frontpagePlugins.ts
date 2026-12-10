@@ -12,6 +12,7 @@ import { audioPlugin } from "../../../../components/SlateEditor/plugins/audio/au
 import { blockPickerPlugin } from "../../../../components/SlateEditor/plugins/blockPicker";
 import { blockQuotePlugin } from "../../../../components/SlateEditor/plugins/blockquote/blockquotePlugin";
 import { breakPlugin } from "../../../../components/SlateEditor/plugins/break";
+import { callToActionSectionPlugin } from "../../../../components/SlateEditor/plugins/callToActionSection";
 import { campaignBlockPlugin } from "../../../../components/SlateEditor/plugins/campaignBlock";
 import { codeblockPlugin } from "../../../../components/SlateEditor/plugins/codeBlock";
 import { commentBlockPlugin } from "../../../../components/SlateEditor/plugins/comment/block";
@@ -131,6 +132,7 @@ export const frontpagePlugins: SlatePlugin[] = [
   goalsSectionPlugin,
   goalCardPlugin,
   quoteSectionPlugin,
+  callToActionSectionPlugin,
   linkBlockListPlugin,
   disclaimerPlugin,
   copyrightPlugin,

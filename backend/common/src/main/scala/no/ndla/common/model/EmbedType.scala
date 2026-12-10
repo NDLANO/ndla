@@ -24,6 +24,7 @@ object EmbedType extends Enum[EmbedType] with CirceEnum[EmbedType] {
 
   case object Audio           extends EmbedType("audio")
   case object Brightcove      extends EmbedType("brightcove")
+  case object CallToAction    extends EmbedType("call-to-action-section")
   case object CampaignBlock   extends EmbedType("campaign-block")
   case object CodeBlock       extends EmbedType("code-block")
   case object Comment         extends EmbedType("comment")

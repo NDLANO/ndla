@@ -161,6 +161,7 @@ object TagAttribute extends Enum[TagAttribute] with CirceEnum[TagAttribute] {
   case object DataHeight              extends TagAttribute("data-height")
   case object DataHideByline          extends TagAttribute("data-hide-byline")
   case object DataHideCaption         extends TagAttribute("data-hide-caption")
+  case object DataIcon                extends TagAttribute("data-icon")
   case object DataImageId             extends TagAttribute("data-imageid")
   case object DataImageSide           extends TagAttribute("data-image-side")
   case object DataImage_Id            extends TagAttribute("data-image-id")

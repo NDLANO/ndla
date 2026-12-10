@@ -917,4 +917,15 @@ class EmbedTagValidatorTest extends UnitSuite {
     )
     findErrorByMessage(TagValidator.validate("content", tag), "cannot have children") should not be None
   }
+
+  test("validate should require a url on call to action sections") {
+    val tag = generateTagWithAttrs(
+      Map(
+        TagAttribute.DataResource -> EmbedType.CallToAction.toString,
+        TagAttribute.DataTitle    -> "Last ned",
+        TagAttribute.DataIcon     -> "download",
+      )
+    )
+    findErrorByMessage(TagValidator.validate("content", tag), "data-url") should not be None
+  }
 }

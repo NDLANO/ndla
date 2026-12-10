@@ -894,6 +894,7 @@ const translations = {
       pageTeaser: "Sideteaser",
       goalsSection: "Målseksjon",
       quoteSection: "Framheva sitat",
+      callToActionSection: "Avslutningsblokk",
       gloss: "Glose",
       disclaimer: "UU-åtvaring",
       comment: "Kommentar",
@@ -2449,6 +2450,17 @@ const translations = {
     language: "Språk i sitatet",
     sameAsArticle: "Same som artikkelen",
     caption: "Kjelde",
+  },
+  callToActionSectionForm: {
+    title: "Rediger avslutningsblokk",
+    delete: "Fjern avslutningsblokk",
+    icon: "Ikon",
+    icons: {
+      none: "Ingen",
+      download: "Last ned",
+      mail: "E-post",
+      rss: "RSS",
+    },
   },
   pageTeaserForm: {
     title: "Rediger sideteaser",
