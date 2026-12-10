@@ -407,6 +407,32 @@ class ContentValidatorTest extends UnitSuite with TestEnvironment {
     err2.message should be("An article must consist of one or more <section> blocks. Illegal tag(s) are div ")
   }
 
+  test("That validateArticleOnLanguage validates the language when its content changed") {
+    val oldArticle =
+      articleToValidate.copy(title = Seq(Title("Tittel", "nb")), content = Seq(ArticleContent(validDocument, "nb")))
+    val article = oldArticle.copy(content = Seq(ArticleContent(invalidDocument, "nb")))
+
+    val Failure(error: ValidationException) =
+      contentValidator.validateArticleOnLanguage(Some(oldArticle), article, Some("nb"))(using
+        dbUtility.readOnlySession
+      ): @unchecked
+    error.errors.map(_.field).distinct should be(Seq("content"))
+  }
+
+  test("That validateArticleOnLanguage does not validate other languages when content changed") {
+    val oldArticle = articleToValidate.copy(
+      title = Seq(Title("Tittel", "nb"), Title("Tittel", "nn")),
+      content = Seq(ArticleContent(validDocument, "nb"), ArticleContent(invalidDocument, "nn")),
+    )
+    val article = oldArticle.copy(content =
+      Seq(ArticleContent("""<section><h1>heisann</h1></section>""", "nb"), ArticleContent(invalidDocument, "nn"))
+    )
+
+    contentValidator
+      .validateArticleOnLanguage(Some(oldArticle), article, Some("nb"))(using dbUtility.readOnlySession)
+      .failIfFailure
+  }
+
   test("That validation succeeds if only editor fields are updated") {
     val oldArticle = TestData
       .sampleDomainArticle
