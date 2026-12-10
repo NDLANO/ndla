@@ -31,6 +31,7 @@ import { commentInlineSerializer } from "../components/SlateEditor/plugins/comme
 import { blockConceptSerializer } from "../components/SlateEditor/plugins/concept/block";
 import { inlineConceptSerializer } from "../components/SlateEditor/plugins/concept/inline";
 import { contactBlockSerializer } from "../components/SlateEditor/plugins/contactBlock";
+import { contactCardSerializer, contactSectionSerializer } from "../components/SlateEditor/plugins/contactSection";
 import { copyrightSerializer } from "../components/SlateEditor/plugins/copyright";
 import { definitionDescriptionSerializer } from "../components/SlateEditor/plugins/definitionList/definitionDescriptionPlugin";
 import { definitionListSerializer } from "../components/SlateEditor/plugins/definitionList/definitionListPlugin";
@@ -146,6 +147,8 @@ const extendedRules: SlateSerializer<any>[] = [
   goalsSectionSerializer,
   quoteSectionSerializer,
   callToActionSectionSerializer,
+  contactSectionSerializer,
+  contactCardSerializer,
   linkBlockListSerializer,
   audioSerializer,
   imageSerializer,

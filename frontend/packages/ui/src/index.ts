@@ -134,6 +134,11 @@ export { QuoteSectionEmbed } from "./QuoteSection/QuoteSectionEmbed";
 export { CallToActionSection } from "./CallToActionSection/CallToActionSection";
 export type { CallToActionSectionProps } from "./CallToActionSection/CallToActionSection";
 export { CallToActionSectionEmbed } from "./CallToActionSection/CallToActionSectionEmbed";
+export { ContactSection } from "./ContactSection/ContactSection";
+export type { ContactSectionProps } from "./ContactSection/ContactSection";
+export { ContactCard } from "./ContactSection/ContactCard";
+export type { ContactCardProps } from "./ContactSection/ContactCard";
+export { ContactSectionEmbed, ContactCardEmbed } from "./ContactSection/ContactSectionEmbed";
 
 export { Gloss } from "./Gloss/Gloss";
 export { GlossExample } from "./Gloss/GlossExample";

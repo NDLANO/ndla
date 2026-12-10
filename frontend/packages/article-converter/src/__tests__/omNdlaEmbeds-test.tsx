@@ -19,7 +19,7 @@ const embed = (meta: EmbedMetaData, children = "") => {
   return `<ndlaembed ${attrs} data-json="${json}">${children}</ndlaembed>`;
 };
 
-const withImageMeta = ["page-teaser", "goal-card"];
+const withImageMeta = ["page-teaser", "goal-card", "contact-card"];
 
 const success = <T extends EmbedMetaData["embedData"]>(embedData: T) =>
   ({
@@ -83,6 +83,17 @@ test("page teasers render rich content, background and link", () => {
   const withoutText = renderContent(embed(success({ resource: "page-teaser", title: "Uten tekst" }))).container;
   const heading = withoutText.querySelector('[data-embed-type="page-teaser"] h2')!;
   expect(heading.parentElement!.children).toHaveLength(1);
+});
+
+test("contact cards link the name to the e-mail address when no url is given", () => {
+  const { container } = renderContent(
+    embed(
+      success({ resource: "contact-section", title: "Kontakt", background: "brand1" }),
+      embed(success({ resource: "contact-card", name: "Ola Nordmann", jobTitle: "Leder", email: "ola@ndla.no" })),
+    ),
+  );
+  const card = container.querySelector('[data-embed-type="contact-card"]') as HTMLElement;
+  expect(within(card).getByRole("link", { name: "Ola Nordmann" }).getAttribute("href")).toBe("mailto:ola@ndla.no");
 });
 
 test("quote sections mark the quote language", () => {

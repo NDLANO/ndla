@@ -884,6 +884,7 @@ const translations = {
       goalsSection: "Målseksjon",
       quoteSection: "Fremhevet sitat",
       callToActionSection: "Avslutningsblokk",
+      contactSection: "Kontaktseksjon",
       gloss: "Glose",
       disclaimer: "UU-advarsel",
       comment: "Kommentar",
@@ -2445,6 +2446,15 @@ const translations = {
       mail: "E-post",
       rss: "RSS",
     },
+  },
+  contactSectionForm: {
+    title: "Rediger kontaktseksjon",
+    delete: "Fjern kontaktseksjon",
+    addCard: "Legg til person",
+  },
+  contactCardForm: {
+    title: "Rediger person",
+    delete: "Fjern person",
   },
   pageTeaserForm: {
     title: "Rediger sideteaser",

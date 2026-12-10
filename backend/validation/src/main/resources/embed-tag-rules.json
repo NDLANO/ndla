@@ -1717,6 +1717,137 @@
           }
         }
       ]
+    },
+    "contact-section": {
+      "fields": [
+        {
+          "name": "data-resource",
+          "validation": {
+            "required": true
+          }
+        },
+        {
+          "name": "data-title",
+          "validation": {
+            "required": true,
+            "dataType": "TEXT",
+            "allowedHtml": [
+              "code",
+              "em",
+              "span",
+              "strong",
+              "sub",
+              "sup"
+            ]
+          }
+        },
+        {
+          "name": "data-description",
+          "validation": {
+            "required": false,
+            "dataType": "TEXT",
+            "allowedHtml": [
+              "code",
+              "em",
+              "span",
+              "strong",
+              "sub",
+              "sup"
+            ]
+          }
+        },
+        {
+          "name": "data-description-language",
+          "validation": {
+            "required": false
+          }
+        },
+        {
+          "name": "data-background",
+          "validation": {
+            "required": false,
+            "dataType": "ENUM",
+            "allowedValues": [
+              "neutral",
+              "brand1"
+            ]
+          }
+        }
+      ],
+      "children": {
+        "required": true,
+        "allowedChildren": [
+          "ndlaembed"
+        ]
+      }
+    },
+    "contact-card": {
+      "fields": [
+        {
+          "name": "data-resource",
+          "validation": {
+            "required": true
+          }
+        },
+        {
+          "name": "data-name",
+          "validation": {
+            "required": true,
+            "dataType": "TEXT"
+          }
+        },
+        {
+          "name": "data-job-title",
+          "validation": {
+            "required": false,
+            "dataType": "TEXT"
+          }
+        },
+        {
+          "name": "data-email",
+          "validation": {
+            "required": false,
+            "dataType": "EMAIL"
+          }
+        },
+        {
+          "name": "data-description",
+          "validation": {
+            "required": false,
+            "dataType": "TEXT"
+          }
+        },
+        {
+          "name": "data-url",
+          "validation": {
+            "required": false,
+            "dataType": "URL"
+          }
+        },
+        {
+          "name": "data-image-id",
+          "validation": {
+            "required": false,
+            "dataType": "NUMBER"
+          }
+        },
+        {
+          "name": "data-alt",
+          "validation": {
+            "required": false,
+            "dataType": "TEXT"
+          }
+        }
+      ],
+      "mustBeDirectChildOf": {
+        "name": "ndlaembed",
+        "requiredAttr": [
+          [
+            "data-resource",
+            "contact-section"
+          ]
+        ]
+      }
     }
   },
   "tags": []
