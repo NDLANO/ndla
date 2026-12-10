@@ -943,4 +943,22 @@ class EmbedTagValidatorTest extends UnitSuite {
     TagValidator.validate("content", section("ola@ndla.no")) should be(Seq.empty)
     TagValidator.validate("content", section("ikke-epost")).size should be(1)
   }
+
+  test("validate should accept newsletter links inside a newsletter links section") {
+    val link = generateTagWithAttrs(
+      Map(
+        TagAttribute.DataResource    -> EmbedType.NewsletterLink.toString,
+        TagAttribute.DataTitle       -> "Lær KI-triks av en lærer",
+        TagAttribute.DataUrl         -> "https://pub.dialogapi.no/s/abc",
+        TagAttribute.DataDate        -> "2026-10-12",
+        TagAttribute.DataDescription -> "Ingress",
+      )
+    )
+    val section = generateTagWithAttrsAndChildren(
+      Map(TagAttribute.DataResource -> EmbedType.NewsletterLinks.toString, TagAttribute.DataTitle -> "Smakebit"),
+      link,
+    )
+    TagValidator.validate("content", section) should be(Seq.empty)
+    findErrorByMessage(TagValidator.validate("content", link), "requires a parent 'ndlaembed'") should not be None
+  }
 }

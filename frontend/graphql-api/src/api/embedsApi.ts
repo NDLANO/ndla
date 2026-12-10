@@ -443,7 +443,9 @@ export const transformEmbed = async (
       embedData.resource === "goals-section" ||
       embedData.resource === "quote-section" ||
       embedData.resource === "call-to-action-section" ||
-      embedData.resource === "contact-section"
+      embedData.resource === "contact-section" ||
+      embedData.resource === "newsletter-links" ||
+      embedData.resource === "newsletter-link"
     ) {
       meta = undefined;
     } else if (embedData.resource === "link-block") {

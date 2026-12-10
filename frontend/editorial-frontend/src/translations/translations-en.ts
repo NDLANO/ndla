@@ -886,6 +886,7 @@ const translations = {
       quoteSection: "Highlighted quote",
       callToActionSection: "Call to action",
       contactSection: "Contact section",
+      newsletterLinks: "Newsletter links",
       gloss: "Gloss",
       disclaimer: "Accessability disclaimer",
       comment: "Comment",
@@ -2460,6 +2461,16 @@ const translations = {
   contactCardForm: {
     title: "Edit person",
     delete: "Remove person",
+  },
+  newsletterLinksForm: {
+    title: "Edit newsletter links",
+    delete: "Remove newsletter links",
+    addLink: "Add newsletter",
+  },
+  newsletterLinkForm: {
+    title: "Edit newsletter",
+    delete: "Remove newsletter",
+    date: "Date",
   },
   pageTeaserForm: {
     title: "Edit page teaser",

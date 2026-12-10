@@ -29,6 +29,7 @@ import { IMAGE_ELEMENT_TYPE } from "./plugins/image/types";
 import { KEY_FIGURE_ELEMENT_TYPE } from "./plugins/keyFigure/types";
 import { LINK_ELEMENT_TYPE, CONTENT_LINK_ELEMENT_TYPE } from "./plugins/link/types";
 import { MATH_ELEMENT_TYPE } from "./plugins/mathml/mathTypes";
+import { NEWSLETTER_LINKS_ELEMENT_TYPE } from "./plugins/newsletterLinks/types";
 import { PAGE_TEASER_ELEMENT_TYPE } from "./plugins/pageTeaser/types";
 import { PITCH_ELEMENT_TYPE } from "./plugins/pitch/types";
 import { QUOTE_SECTION_ELEMENT_TYPE } from "./plugins/quoteSection/types";
@@ -74,6 +75,7 @@ export const blocks: ElementType[] = [
   QUOTE_SECTION_ELEMENT_TYPE,
   CALL_TO_ACTION_SECTION_ELEMENT_TYPE,
   CONTACT_SECTION_ELEMENT_TYPE,
+  NEWSLETTER_LINKS_ELEMENT_TYPE,
 ];
 
 export const isVisualElementSlateElement = (node: Node | undefined) =>
