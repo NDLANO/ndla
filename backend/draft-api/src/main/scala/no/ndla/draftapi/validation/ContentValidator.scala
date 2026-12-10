@@ -68,7 +68,7 @@ class ContentValidator(using
       DBSession
   ): Try[Draft] = {
     val toValidate    = language.map(getArticleOnLanguage(article, _)).getOrElse(article)
-    val oldToValidate = language.map(getArticleOnLanguage(article, _)).orElse(oldArticle)
+    val oldToValidate = oldArticle.map(old => language.map(getArticleOnLanguage(old, _)).getOrElse(old))
     validateArticle(oldToValidate, toValidate)
   }
 
