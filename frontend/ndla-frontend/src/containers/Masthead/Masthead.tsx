@@ -10,6 +10,7 @@ import { NdlaLogo20, NdlaLogoText, PageContent, Text } from "@ndla/primitives";
 import { SafeLink } from "@ndla/safelink";
 import { styled } from "@ndla/styled-system/jsx";
 import { useState, type ComponentProps } from "react";
+import { useSearchParams } from "react-router";
 import { BannerAlerts } from "../../components/BannerAlerts";
 import { FeideLoginButton } from "../../components/FeideLoginButton/FeideLoginButton";
 import { LanguageSelector } from "../../components/LanguageSelector/LanguageSelector";
@@ -85,8 +86,9 @@ export const MastheadContainer = ({ skipToMainContentId, showAlerts, children, .
 };
 
 export const MastheadLogo = () => {
+  const [searchParams] = useSearchParams();
   // TODO: Can be removed after 2027
-  const [is2027] = useState(() => new Date().getFullYear() === 2027);
+  const [is2027] = useState(() => new Date().getFullYear() === 2027 || searchParams.get("2027") === "true");
 
   return (
     <Text asChild css={is2027 ? { alignSelf: "end" } : { alignSelf: "center" }}>
