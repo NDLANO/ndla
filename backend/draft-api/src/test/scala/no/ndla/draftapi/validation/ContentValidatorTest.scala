@@ -457,4 +457,18 @@ class ContentValidatorTest extends UnitSuite with TestEnvironment {
     validationError.errors.length should be(1)
     validationError.errors.head.message should be("An article must contain at least one planned revision date")
   }
+
+  test("That validateArticleOnLanguage checks landing page blocks in every language") {
+    val teaser  = """<section><ndlaembed data-resource="page-teaser" data-title="Om strategien"></ndlaembed></section>"""
+    val article = articleToValidate.copy(
+      articleType = ArticleType.FrontpageArticle,
+      slug = Some("strategi"),
+      pageTemplate = None,
+      content = Seq(ArticleContent(validDocument, "nb"), ArticleContent(teaser, "nn")),
+    )
+
+    val Failure(error: ValidationException) =
+      contentValidator.validateArticleOnLanguage(None, article, Some("nb"))(using dbUtility.readOnlySession): @unchecked
+    error.errors.map(_.field) should be(Seq("content"))
+  }
 }

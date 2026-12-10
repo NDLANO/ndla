@@ -122,6 +122,7 @@ export { Grid, GridItem } from "./Grid/Grid";
 export type { GridProps as GridType, GridItemProps } from "./Grid/Grid";
 export { PageTeaser } from "./PageTeaser/PageTeaser";
 export type { PageTeaserProps } from "./PageTeaser/PageTeaser";
+export { PageTeaserEmbed } from "./PageTeaser/PageTeaserEmbed";
 export { GoalsSection } from "./GoalsSection/GoalsSection";
 export type { GoalsSectionProps } from "./GoalsSection/GoalsSection";
 export { GoalCard } from "./GoalsSection/GoalCard";

@@ -15,8 +15,12 @@ export default {
   tags: ["autodocs"],
   args: {
     title: "Om strategien",
-    description:
-      "NDLAs strategi tar utgangspunkt i vårt samfunnsoppdrag og gir klare og tydelige mål for hvordan vi skal løse dette i årene som kommer.",
+    children: (
+      <p>
+        NDLAs strategi tar utgangspunkt i vårt samfunnsoppdrag og gir klare og tydelige mål for hvordan vi skal løse
+        dette i årene som kommer.
+      </p>
+    ),
     image: <img src="https://api.test.ndla.no/image-api/raw/stokkmarknes_004_d013e.jpg" alt="" />,
   },
 } as Meta<typeof PageTeaser>;
@@ -36,6 +40,37 @@ export const WithLink: StoryObj<typeof PageTeaser> = {
       url: "#",
       text: "Les mer om hvem vi er",
     },
+  },
+};
+
+export const WithBackground: StoryObj<typeof PageTeaser> = {
+  args: {
+    title: "Hva gjør vi?",
+    imageSide: "left",
+    background: "brand1",
+    link: {
+      url: "#",
+      text: "Les mer om hva vi gjør",
+    },
+  },
+};
+
+export const WithList: StoryObj<typeof PageTeaser> = {
+  args: {
+    title: "Slik søker du jobb hos oss",
+    children: (
+      <>
+        <p>Her er noen viktige punkter du bør lese gjennom før du søker jobb hos oss:</p>
+        <ul>
+          <li>
+            <strong>Hvem kan søke?</strong> Du må være ansatt i en av landets fylkeskommuner.
+          </li>
+          <li>
+            <strong>Søknadsprosess:</strong> Send en skriftlig søknad og CV til stilling@ndla.no.
+          </li>
+        </ul>
+      </>
+    ),
   },
 };
 

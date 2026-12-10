@@ -19,7 +19,7 @@ import no.ndla.common.model.domain.language.OptLanguageFields
 import no.ndla.language.model.{Iso639, LanguageField}
 import no.ndla.mapping.License.getLicense
 import no.ndla.validation.HtmlTagRules.{allLegalTags, stringToJsoupDocument}
-import no.ndla.validation.PageTemplateValidator.validatePageTemplate
+import no.ndla.validation.PageTemplateValidator.{validateLandingPageEmbeds, validatePageTemplate}
 import no.ndla.validation.SlugValidator.validateSlug
 import no.ndla.validation.TextValidator
 import scalikejdbc.DBSession
@@ -72,7 +72,8 @@ class ContentValidator(using articleRepository: ArticleRepository, props: Props)
       article.visualElement.flatMap(v => validateVisualElement(v)) ++
       validateRevisionDate(article.revisionDate) ++
       validateSlug(article.slug, article.articleType, article.id, slugExists) ++
-      validatePageTemplate(article.pageTemplate, article.articleType)
+      validatePageTemplate(article.pageTemplate, article.articleType) ++
+      validateLandingPageEmbeds(article.pageTemplate, article.content)
     if (validationErrors.isEmpty) {
       Success(article)
     } else {

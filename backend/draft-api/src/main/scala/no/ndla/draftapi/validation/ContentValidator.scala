@@ -30,7 +30,7 @@ import no.ndla.language.model.Iso639
 import no.ndla.mapping.License.getLicense
 import no.ndla.network.tapir.auth.TokenUser
 import no.ndla.validation.HtmlTagRules.{allLegalTags, stringToJsoupDocument}
-import no.ndla.validation.PageTemplateValidator.validatePageTemplate
+import no.ndla.validation.PageTemplateValidator.{validateLandingPageEmbeds, validatePageTemplate}
 import no.ndla.validation.SlugValidator.validateSlug
 import scalikejdbc.DBSession
 
@@ -70,7 +70,12 @@ class ContentValidator(using
   ): Try[Draft] = {
     val toValidate    = language.map(getArticleOnLanguage(article, _)).getOrElse(article)
     val oldToValidate = language.map(getArticleOnLanguage(article, _)).orElse(oldArticle)
-    validateArticle(oldToValidate, toValidate)
+    // The page template applies to every language, so its blocks are checked in all of them.
+    val pageTemplateErrors = validateLandingPageEmbeds(article.pageTemplate, article.content)
+    validateArticle(oldToValidate, toValidate).flatMap(validated =>
+      if (pageTemplateErrors.isEmpty) Success(validated)
+      else Failure(new ValidationException(errors = pageTemplateErrors))
+    )
   }
 
   private def getArticleOnLanguage(article: Draft, language: String): Draft = {
@@ -109,6 +114,7 @@ class ContentValidator(using
         article.visualElement.flatMap(v => validateVisualElement(v)) ++
         validateSlug(article.slug, article.articleType, article.id, slugExists) ++
         validatePageTemplate(article.pageTemplate, article.articleType) ++
+        validateLandingPageEmbeds(article.pageTemplate, article.content) ++
         validateResponsible(article)
       else Seq.empty
 

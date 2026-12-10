@@ -231,6 +231,7 @@ export const toArticleMetaData = (embeds: (EmbedMetaData | undefined)[]): Omit<G
         }
         case "contact-block":
         case "campaign-block":
+        case "page-teaser":
           if (curr.data.image) {
             imageMetaData(curr.data.image, acc);
           }

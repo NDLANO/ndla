@@ -61,6 +61,8 @@ import { KEY_FIGURE_ELEMENT_TYPE } from "../keyFigure/types";
 import { defaultKeyFigureBlock } from "../keyFigure/utils";
 import { defaultLinkBlockList } from "../linkBlockList";
 import { LINK_BLOCK_LIST_ELEMENT_TYPE } from "../linkBlockList/types";
+import { PAGE_TEASER_ELEMENT_TYPE } from "../pageTeaser/types";
+import { defaultPageTeaserBlock } from "../pageTeaser/utils";
 import { PITCH_ELEMENT_TYPE } from "../pitch/types";
 import { defaultPitchBlock } from "../pitch/utils";
 import { defaultRelatedBlock } from "../related";
@@ -124,6 +126,8 @@ export const getAction = (data: ActionData): BlockReturnType | VisualElementRetu
       return { type: "block", element: defaultContactBlock() };
     case CAMPAIGN_BLOCK_ELEMENT_TYPE:
       return { type: "block", element: defaultCampaignBlock() };
+    case PAGE_TEASER_ELEMENT_TYPE:
+      return { type: "block", element: defaultPageTeaserBlock() };
     case LINK_BLOCK_LIST_ELEMENT_TYPE:
       return { type: "block", element: defaultLinkBlockList() };
     case GLOSS_BLOCK_ELEMENT_TYPE:

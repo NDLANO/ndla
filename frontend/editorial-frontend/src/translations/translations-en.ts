@@ -743,6 +743,8 @@ const translations = {
     },
     isFrontpageArticle: {
       toggleArticle: "Wide view",
+      landingBlocksOnly:
+        "The article has blocks that can only be used with wide view. Remove them before turning off wide view.",
     },
   },
   gridForm: {
@@ -879,6 +881,7 @@ const translations = {
       grid: "Grid",
       campaignBlock: "Kampanjeblokk",
       linkBlockList: "Link block",
+      pageTeaser: "Page teaser",
       gloss: "Gloss",
       disclaimer: "Accessability disclaimer",
       comment: "Comment",
@@ -2408,6 +2411,17 @@ const translations = {
       left: "Left",
       right: "Right",
     },
+  },
+  sectionBlocks: {
+    background: "Background",
+    backgrounds: {
+      neutral: "White",
+      brand1: "Purple",
+    },
+  },
+  pageTeaserForm: {
+    title: "Edit page teaser",
+    delete: "Remove page teaser",
   },
   linkBlock: {
     deleteBlock: "Remove link block",

@@ -10,29 +10,44 @@ import { ArrowRightLine } from "@ndla/icons";
 import { PageContent, Text } from "@ndla/primitives";
 import { SafeLinkButton } from "@ndla/safelink";
 import { styled } from "@ndla/styled-system/jsx";
-import type { ReactNode } from "react";
+import { Children, type ComponentPropsWithRef, type ReactNode } from "react";
 import type { HeadingLevel } from "../types";
 
-export interface PageTeaserProps {
+export interface PageTeaserProps extends Omit<ComponentPropsWithRef<"section">, "title"> {
   title: ReactNode;
-  description: ReactNode;
+  children?: ReactNode;
   image?: ReactNode;
   imageSide?: "left" | "right";
+  background?: "neutral" | "brand1";
   link?: {
     url: string;
     text: ReactNode;
   };
   headingLevel?: HeadingLevel;
-  className?: string;
+  /** Marks the parts that aren't editable text when the teaser is shown in the editor. */
+  inEditor?: boolean;
 }
 
 const StyledSection = styled("section", {
   base: {
-    background: "background.default",
+    fontFamily: "sans",
     paddingBlock: "xxlarge",
     desktop: {
       paddingBlock: "3xlarge",
     },
+  },
+  variants: {
+    background: {
+      neutral: {
+        background: "background.default",
+      },
+      brand1: {
+        background: "surface.brand.1.moderate",
+      },
+    },
+  },
+  defaultVariants: {
+    background: "neutral",
   },
 });
 
@@ -71,6 +86,19 @@ const Content = styled("div", {
   },
 });
 
+const Description = styled("div", {
+  base: {
+    alignSelf: "stretch",
+    display: "flex",
+    flexDirection: "column",
+    gap: "xsmall",
+    textStyle: "body.large",
+    "& :is(p, ul, ol)": {
+      marginBlock: "0",
+    },
+  },
+});
+
 const ImageWrapper = styled("div", {
   base: {
     width: "full",
@@ -96,29 +124,31 @@ const StyledSafeLinkButton = styled(SafeLinkButton, {
 
 export const PageTeaser = ({
   title,
-  description,
+  children,
   image,
   imageSide = "right",
+  background,
   link,
   headingLevel: InternalHeading = "h2",
-  className,
+  inEditor,
+  ...rest
 }: PageTeaserProps) => (
-  <StyledSection className={className} data-embed-type="page-teaser">
+  <StyledSection background={background} data-embed-type="page-teaser" data-section="" {...rest}>
     <PageContent variant="page">
       <Wrapper imageSide={imageSide}>
         <Content>
           <Text asChild consumeCss textStyle="heading.small">
-            <InternalHeading>{title}</InternalHeading>
+            <InternalHeading contentEditable={inEditor ? false : undefined}>{title}</InternalHeading>
           </Text>
-          <Text textStyle="body.large">{description}</Text>
+          {Children.toArray(children).length > 0 && <Description>{children}</Description>}
           {!!link?.url && (
-            <StyledSafeLinkButton to={link.url} variant="link">
+            <StyledSafeLinkButton to={link.url} variant="link" contentEditable={inEditor ? false : undefined}>
               {link.text}
               <ArrowRightLine />
             </StyledSafeLinkButton>
           )}
         </Content>
-        {!!image && <ImageWrapper>{image}</ImageWrapper>}
+        {!!image && <ImageWrapper contentEditable={inEditor ? false : undefined}>{image}</ImageWrapper>}
       </Wrapper>
     </PageContent>
   </StyledSection>

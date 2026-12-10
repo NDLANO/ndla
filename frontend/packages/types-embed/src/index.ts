@@ -45,6 +45,7 @@ import type { IframeMetaData, IframeEmbedData, IframeData } from "./iframeTypes"
 import type { ImageEmbedData, ImageMetaData } from "./imageTypes";
 import type { KeyFigureEmbedData, KeyFigureMeta, KeyFigureMetaData } from "./keyFigureTypes";
 import type { LinkBlockEmbedData, LinkBlockMetaData } from "./linkBlockTypes";
+import type { PageTeaserEmbedData, PageTeaserMeta, PageTeaserMetaData } from "./pageTeaserTypes";
 import type { PitchEmbedData, PitchMetaData, PitchMeta } from "./pitchTypes";
 import type { RelatedContentData, RelatedContentEmbedData, RelatedContentMetaData } from "./relatedContentTypes";
 import type { SymbolEmbedData, SymbolMetaData } from "./symbolTypes";
@@ -72,7 +73,8 @@ export type EmbedData =
   | UuDisclaimerEmbedData
   | CopyrightEmbedData
   | CommentEmbedData
-  | SymbolEmbedData;
+  | SymbolEmbedData
+  | PageTeaserEmbedData;
 
 export type EmbedMetaData =
   | AudioMetaData
@@ -95,7 +97,8 @@ export type EmbedMetaData =
   | UuDisclaimerMetaData
   | CopyrightMetaData
   | CommentMetaData
-  | SymbolMetaData;
+  | SymbolMetaData
+  | PageTeaserMetaData;
 
 export type {
   ConceptMetaData,
@@ -118,6 +121,7 @@ export type {
   CopyrightMetaData,
   CommentMetaData,
   SymbolMetaData,
+  PageTeaserMetaData,
 };
 export type {
   ConceptEmbedData,
@@ -140,6 +144,7 @@ export type {
   CopyrightEmbedData,
   CommentEmbedData,
   SymbolEmbedData,
+  PageTeaserEmbedData,
 };
 
 export type { PitchMeta };
@@ -154,6 +159,7 @@ export type { ConceptData, ConceptVisualElement, ConceptVisualElementMeta };
 export type { AudioMeta };
 export type { H5pData };
 export type { CampaignBlockMeta };
+export type { PageTeaserMeta };
 export type { OembedProxyData, H5pPreviewResponse, H5pOembedData, H5pLicenseInformation, H5pInfo };
 export type { UUDisclaimerData };
 export type { MetaData } from "./baseTypes";

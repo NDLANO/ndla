@@ -41,6 +41,7 @@ object EmbedType extends Enum[EmbedType] with CirceEnum[EmbedType] {
   case object KeyFigure       extends EmbedType("key-figure")
   case object LinkBlock       extends EmbedType("link-block")
   case object NRKContent      extends EmbedType("nrk")
+  case object PageTeaser      extends EmbedType("page-teaser")
   case object Pitch           extends EmbedType("pitch")
   case object RelatedContent  extends EmbedType("related-content")
   case object Symbol          extends EmbedType("symbol")

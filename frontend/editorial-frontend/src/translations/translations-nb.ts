@@ -741,6 +741,8 @@ const translations = {
     },
     isFrontpageArticle: {
       toggleArticle: "Bred visning",
+      landingBlocksOnly:
+        "Artikkelen har blokker som bare kan brukes med bred visning. Fjern dem før du slår av bred visning.",
     },
   },
   gridForm: {
@@ -878,6 +880,7 @@ const translations = {
       grid: "Grid",
       campaignBlock: "Kampanjeblokk",
       linkBlockList: "Lenkeblokk",
+      pageTeaser: "Sideteaser",
       gloss: "Glose",
       disclaimer: "UU-advarsel",
       comment: "Kommentar",
@@ -2403,6 +2406,17 @@ const translations = {
       left: "Venstre",
       right: "Høyre",
     },
+  },
+  sectionBlocks: {
+    background: "Bakgrunn",
+    backgrounds: {
+      neutral: "Hvit",
+      brand1: "Lilla",
+    },
+  },
+  pageTeaserForm: {
+    title: "Rediger sideteaser",
+    delete: "Fjern sideteaser",
   },
   linkBlock: {
     deleteBlock: "Fjern lenkeblokk",
