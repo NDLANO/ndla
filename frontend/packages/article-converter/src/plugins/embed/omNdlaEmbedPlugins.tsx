@@ -8,6 +8,8 @@
 
 import type {
   CallToActionSectionMetaData,
+  ContactCardMetaData,
+  ContactSectionMetaData,
   GoalCardMetaData,
   GoalsSectionMetaData,
   PageTeaserMetaData,
@@ -15,6 +17,8 @@ import type {
 } from "@ndla/types-embed";
 import {
   CallToActionSectionEmbed,
+  ContactCardEmbed,
+  ContactSectionEmbed,
   GoalCardEmbed,
   GoalsSectionEmbed,
   PageTeaserEmbed,
@@ -54,4 +58,14 @@ export const quoteSectionEmbedPlugin: PluginType = (element) => (
 
 export const callToActionSectionEmbedPlugin: PluginType = (element, _, transformOpts) => (
   <CallToActionSectionEmbed embed={parseMetaData<CallToActionSectionMetaData>(element)} path={transformOpts.path} />
+);
+
+export const contactSectionEmbedPlugin: PluginType = (element, opts) => (
+  <ContactSectionEmbed embed={parseMetaData<ContactSectionMetaData>(element)}>
+    {domToReact(elementChildren(element), opts)}
+  </ContactSectionEmbed>
+);
+
+export const contactCardEmbedPlugin: PluginType = (element, _, transformOpts) => (
+  <ContactCardEmbed embed={parseMetaData<ContactCardMetaData>(element)} path={transformOpts.path} />
 );

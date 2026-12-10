@@ -30,6 +30,7 @@ import type { CommentInlineElement } from "./plugins/comment/inline/types";
 import type { ConceptBlockElement } from "./plugins/concept/block/types";
 import type { ConceptInlineElement } from "./plugins/concept/inline/types";
 import type { ContactBlockElement } from "./plugins/contactBlock/types";
+import type { ContactCardElement, ContactSectionElement } from "./plugins/contactSection/types";
 import type { CopyrightElement } from "./plugins/copyright/types";
 import type {
   DefinitionListElement,
@@ -141,6 +142,8 @@ type CustomElement =
   | GoalCardElement
   | QuoteSectionElement
   | CallToActionSectionElement
+  | ContactSectionElement
+  | ContactCardElement
   | LinkBlockListElement
   | DisclaimerElement
   | NoopElement

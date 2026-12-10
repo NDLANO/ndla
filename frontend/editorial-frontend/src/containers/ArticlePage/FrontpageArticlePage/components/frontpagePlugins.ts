@@ -20,6 +20,7 @@ import { commentInlinePlugin } from "../../../../components/SlateEditor/plugins/
 import { blockConceptPlugin } from "../../../../components/SlateEditor/plugins/concept/block";
 import { inlineConceptPlugin } from "../../../../components/SlateEditor/plugins/concept/inline";
 import { contactBlockPlugin } from "../../../../components/SlateEditor/plugins/contactBlock";
+import { contactCardPlugin, contactSectionPlugin } from "../../../../components/SlateEditor/plugins/contactSection";
 import { copyrightPlugin } from "../../../../components/SlateEditor/plugins/copyright";
 import { definitionDescriptionPlugin } from "../../../../components/SlateEditor/plugins/definitionList/definitionDescriptionPlugin";
 import { definitionListPlugin } from "../../../../components/SlateEditor/plugins/definitionList/definitionListPlugin";
@@ -133,6 +134,8 @@ export const frontpagePlugins: SlatePlugin[] = [
   goalCardPlugin,
   quoteSectionPlugin,
   callToActionSectionPlugin,
+  contactSectionPlugin,
+  contactCardPlugin,
   linkBlockListPlugin,
   disclaimerPlugin,
   copyrightPlugin,
