@@ -23,6 +23,7 @@ object PageTemplateValidator {
     EmbedType.QuoteSection,
     EmbedType.CallToAction,
     EmbedType.ContactSection,
+    EmbedType.NewsletterLinks,
   )
 
   def validatePageTemplate(pageTemplate: Option[PageTemplate], articleType: ArticleType): Option[ValidationMessage] =
