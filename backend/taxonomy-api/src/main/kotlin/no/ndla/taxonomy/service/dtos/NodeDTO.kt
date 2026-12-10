@@ -26,7 +26,6 @@ import no.ndla.taxonomy.rest.v1.dtos.searchapi.LanguageFieldDTO
 import no.ndla.taxonomy.rest.v1.dtos.searchapi.SearchableTaxonomyResourceType
 import no.ndla.taxonomy.rest.v1.dtos.searchapi.TaxonomyContextDTO
 import no.ndla.taxonomy.rest.v1.dtos.searchapi.TaxonomyCrumbDTO
-import no.ndla.taxonomy.security.EvaluationAccess
 import no.ndla.taxonomy.util.PrettyUrlUtil
 
 @Schema(
@@ -182,23 +181,18 @@ open class NodeDTO @JsonCreator constructor() {
     private set
 
   @field:JsonProperty
-  @field:Schema(
-      description =
-          "Quality evaluation of the article. Only included for tokens with taxonomy:write, taxonomy:admin, drafts:write, drafts:publish or drafts:admin.")
+  @field:Schema(description = "Quality evaluation of the article")
   var qualityEvaluation: QualityEvaluationDTO? = null
     private set
 
   @field:JsonProperty
   @field:Schema(
-      description =
-          "A number representing the average grade of all children nodes recursively. Only included for tokens with taxonomy:write, taxonomy:admin, drafts:write, drafts:publish or drafts:admin.")
+      description = "A number representing the average grade of all children nodes recursively.")
   var gradeAverage: GradeAverageDTO? = null
     private set
 
   @field:JsonProperty
-  @field:Schema(
-      description =
-          "The technical evaluation of the node. Only included for tokens with taxonomy:write, taxonomy:admin, drafts:write, drafts:publish or drafts:admin.")
+  @field:Schema(description = "The technical evaluation of the node.")
   var technicalEvaluation: TechnicalEvaluationDTO? = null
     private set
 
@@ -251,11 +245,9 @@ open class NodeDTO @JsonCreator constructor() {
           !filterProgrammes || !ctx.rootId.contains(NodeType.PROGRAMME.typeName)
         }
 
-    if (EvaluationAccess.canViewEvaluations()) {
-      this.qualityEvaluation = QualityEvaluationDTO.fromNode(entity)
-      this.gradeAverage = GradeAverageDTO.fromNode(entity)
-      this.technicalEvaluation = TechnicalEvaluationDTO.fromNode(entity)
-    }
+    this.qualityEvaluation = QualityEvaluationDTO.fromNode(entity)
+    this.gradeAverage = GradeAverageDTO.fromNode(entity)
+    this.technicalEvaluation = TechnicalEvaluationDTO.fromNode(entity)
     this.id = entity.publicId
     this.contentUri = entity.contentUri
 
