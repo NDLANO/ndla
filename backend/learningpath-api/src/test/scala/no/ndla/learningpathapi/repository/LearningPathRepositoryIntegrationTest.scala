@@ -627,6 +627,19 @@ class LearningPathRepositoryIntegrationTest extends DatabaseIntegrationSuite wit
     repository.countSavedByUser("feide-1").get should be(2)
   }
 
+  test("That saveExistingLearningPath keeps the given date and skips deleted or missing learningpaths") {
+    val lp      = repository.insert(DefaultLearningPath.copy(status = LearningPathStatus.UNLISTED)).get
+    val deleted = repository.insert(DefaultLearningPath.copy(status = LearningPathStatus.DELETED)).get
+    val date    = NDLADate.of(2020, 1, 2, 3, 4, 5)
+
+    repository.saveExistingLearningPath(lp.id.get, "feide-1", date).get should be(true)
+    repository.saveExistingLearningPath(lp.id.get, "feide-1", date).get should be(false)
+    repository.saveExistingLearningPath(deleted.id.get, "feide-1", date).get should be(false)
+    repository.saveExistingLearningPath(Long.MaxValue, "feide-1", date).get should be(false)
+
+    repository.savedLearningPathIds(Seq(lp.id.get, deleted.id.get), "feide-1").get should be(Set(lp.id.get))
+  }
+
   test("That saved rows are removed when the learningpath is deleted") {
     val lp = repository.insert(DefaultLearningPath.copy(status = LearningPathStatus.UNLISTED)).get
     repository.saveLearningPath(lp.id.get, "feide-1").get

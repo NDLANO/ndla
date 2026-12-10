@@ -12,6 +12,7 @@ import cats.implicits.*
 import no.ndla.database.{ColumnDecoder, DBUtility, Row}
 import com.typesafe.scalalogging.StrictLogging
 import no.ndla.common.CirceUtil
+import no.ndla.common.model.NDLADate
 import no.ndla.common.model.domain.{Author, Tag}
 import no.ndla.common.model.domain.learningpath.{LearningPath, LearningPathStatus, LearningStep, LearningpathCopyright}
 import no.ndla.learningpathapi.model.domain.*
@@ -356,6 +357,23 @@ class LearningPathRepository(using dbUtility: DBUtility, dbLearningPath: DBLearn
       values ($learningPathId, $feideId)
       on conflict do nothing
     """.update().map(_ => logger.info(s"Saved learningpath $learningPathId for user $feideId"))
+  }
+
+  /** Saves the learningpath for the user, with a given save time. Does nothing if the learningpath does not exist or is
+    * deleted, or if it is already saved.
+    * @return
+    *   true if a new save was created
+    */
+  def saveExistingLearningPath(learningPathId: Long, feideId: String, created: NDLADate)(implicit
+      session: DBSession = dbUtility.autoSession
+  ): Try[Boolean] = {
+    tsql"""
+      insert into saved_learningpaths (learningpath_id, feide_id, created)
+      select lp.id, $feideId, $created
+      from ${dbLearningPath.table} lp
+      where lp.id = $learningPathId and lp.document->>'status' <> ${LearningPathStatus.DELETED.toString}
+      on conflict do nothing
+    """.update().map(_ > 0)
   }
 
   def unsaveLearningPath(learningPathId: Long, feideId: String)(implicit

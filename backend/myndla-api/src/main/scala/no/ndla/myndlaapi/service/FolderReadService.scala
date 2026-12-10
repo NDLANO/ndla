@@ -11,7 +11,7 @@ package no.ndla.myndlaapi.service
 import cats.implicits.*
 import no.ndla.common.errors.NotFoundException
 import no.ndla.common.implicits.*
-import no.ndla.common.model.api.SingleResourceStatsDTO
+import no.ndla.common.model.api.{FavoritedResourceDTO, SingleResourceStatsDTO}
 import no.ndla.common.model.api.learningpath.LearningPathStatsDTO
 import no.ndla.common.model.domain.TryMaybe.*
 import no.ndla.common.model.domain.{ResourceType, TryMaybe}
@@ -253,6 +253,11 @@ class FolderReadService(using
       numberOfUsersInArena,
     )
   }.value
+
+  def getFavoritedResources(resourceType: ResourceType, page: Int, pageSize: Int): Try[List[FavoritedResourceDTO]] =
+    folderRepository.getFavoritedResourcesOfType(resourceType, pageSize, (page - 1) * pageSize)(using
+      folderRepository.getSession(true)
+    )
 
   def getStats: TryMaybe[api.StatsDTO] = {
     implicit val session: DBSession = folderRepository.getSession(true)

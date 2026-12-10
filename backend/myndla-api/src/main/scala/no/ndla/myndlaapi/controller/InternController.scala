@@ -9,6 +9,8 @@
 package no.ndla.myndlaapi.controller
 
 import com.typesafe.scalalogging.StrictLogging
+import no.ndla.common.model.api.FavoritedResourceDTO
+import no.ndla.common.model.domain.ResourceType
 import no.ndla.common.model.domain.myndla.MyNDLAUser
 import no.ndla.network.tapir.NoNullJsonPrinter.jsonBody
 import no.ndla.network.tapir.TapirUtil.errorOutputsFor
@@ -19,11 +21,14 @@ import sttp.tapir.*
 import sttp.tapir.generic.auto.*
 import sttp.tapir.codec.enumeratum.*
 import no.ndla.myndlaapi.model.api.InactiveUserResultDTO
-import no.ndla.myndlaapi.service.UserService
+import no.ndla.myndlaapi.service.{FolderReadService, UserService}
 import no.ndla.network.model.{FeideIdToken, FeideUserWrapper}
 
-class InternController(using errorHandling: ControllerErrorHandling, userService: UserService)
-    extends TapirController
+class InternController(using
+    errorHandling: ControllerErrorHandling,
+    userService: UserService,
+    folderReadService: FolderReadService,
+) extends TapirController
     with StrictLogging {
   override val prefix: EndpointInput[Unit] = "intern"
   override val enableSwagger               = false
@@ -54,7 +59,20 @@ class InternController(using errorHandling: ControllerErrorHandling, userService
     .errorOut(errorOutputsFor(400))
     .serverLogicPure(userService.sendInactivityEmailIgnoreEnvironment)
 
+  private def getFavoritedResources: ServerEndpoint[Any, Eff] = endpoint
+    .summary("Get the resources of a type that users have favorited. Used to migrate favorites to other apis.")
+    .get
+    .in("favorited-resources")
+    .in(query[ResourceType]("resource-type"))
+    .in(query[Int]("page").default(1).validate(Validator.min(1)))
+    .in(query[Int]("page-size").default(100).validate(Validator.inRange(1, 1000)))
+    .out(jsonBody[List[FavoritedResourceDTO]])
+    .errorOut(errorOutputsFor(400))
+    .serverLogicPure { case (resourceType, page, pageSize) =>
+      folderReadService.getFavoritedResources(resourceType, page, pageSize).handleErrorsOrOk
+    }
+
   override val endpoints: List[ServerEndpoint[Any, Eff]] =
-    List(getFeideUserWrapper, cleanupInactiveUsers, sendTestEmail)
+    List(getFeideUserWrapper, cleanupInactiveUsers, sendTestEmail, getFavoritedResources)
 
 }
