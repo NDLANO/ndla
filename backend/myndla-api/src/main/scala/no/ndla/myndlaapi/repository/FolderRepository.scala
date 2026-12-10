@@ -12,6 +12,7 @@ import cats.implicits.*
 import com.typesafe.scalalogging.StrictLogging
 import no.ndla.common.errors.NotFoundException
 import no.ndla.common.model.NDLADate
+import no.ndla.common.model.api.FavoritedResourceDTO
 import no.ndla.common.model.domain.ResourceType
 import no.ndla.common.model.domain.myndla.{FolderStatus, MyNDLAUser}
 import no.ndla.common.{CirceUtil, Clock, UUIDUtil}
@@ -344,6 +345,29 @@ class FolderRepository(using
     )
     .runList()
     .map(_.groupMap(_._1)((_, resourceId, count) => resourceId -> count).view.mapValues(_.toMap).toMap)
+
+  /** Every (user, resource) pair of the given type that has been favorited, ordered so the result can be paged through.
+    * A resource that is in several of the user's folders is only returned once.
+    */
+  def getFavoritedResourcesOfType(resourceType: ResourceType, limit: Int, offset: Int)(implicit
+      session: DBSession = dbUtility.readOnlySession
+  ): Try[List[FavoritedResourceDTO]] = tsql"""
+          select r.feide_id, r.document->>'resourceId' as resource_id, min(fr.favorited_date) as favorited_date
+          from ${dbResourceConnection.table} fr
+          inner join ${dbResource.table} r on fr.resource_id = r.id
+          where r.resource_type = ${resourceType.entryName}
+          group by r.feide_id, r.document->>'resourceId'
+          order by r.feide_id, r.document->>'resourceId'
+          limit $limit offset $offset
+         """
+    .decode(row =>
+      for {
+        feideId       <- row.required[String]("feide_id")
+        resourceId    <- row.required[String]("resource_id")
+        favoritedDate <- row.required[NDLADate]("favorited_date")
+      } yield FavoritedResourceDTO(feideId, resourceId, favoritedDate)
+    )
+    .runList()
 
   /*
    * Gets the most recently favorited resources, independent from users! Used to display the "recently favorited" in ed.

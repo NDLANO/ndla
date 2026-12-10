@@ -66,20 +66,13 @@ class UpdateService(using
   def saveLearningPath(learningPathId: Long, user: FeideUserWrapper): Try[Unit] = dBUtility.rollbackOnFailure {
     implicit session =>
       for {
-        lp <- readService.withIdAndAccessGranted(learningPathId, CombinedUserWithMyNDLAUser(None, user))
-        _  <- validateSavable(lp)
-        _  <- learningPathRepository.saveLearningPath(learningPathId, user.user.feideId)
+        _ <- readService.withIdAndAccessGranted(learningPathId, CombinedUserWithMyNDLAUser(None, user))
+        _ <- learningPathRepository.saveLearningPath(learningPathId, user.user.feideId)
       } yield ()
   }
 
   def unsaveLearningPath(learningPathId: Long, user: FeideUserWrapper): Try[Unit] = learningPathRepository
     .unsaveLearningPath(learningPathId, user.user.feideId)
-
-  // Learningpaths owned by NDLA are saved to folders, so only MyNDLA paths can be saved here.
-  private def validateSavable(lp: LearningPath): Try[Unit] = {
-    if (lp.isMyNDLAOwner) Success(())
-    else Failure(ValidationException("id", "Only learningpaths owned by MyNDLA users can be saved."))
-  }
 
   def insertDump(dump: learningpath.LearningPath): Try[learningpath.LearningPath] = learningPathRepository.insert(dump)
 
