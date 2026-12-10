@@ -29,6 +29,8 @@ import {
   contactSectionEmbedPlugin,
   goalCardEmbedPlugin,
   goalsSectionEmbedPlugin,
+  newsletterLinkEmbedPlugin,
+  newsletterLinksEmbedPlugin,
   pageTeaserEmbedPlugin,
   quoteSectionEmbedPlugin,
 } from "./omNdlaEmbedPlugins";
@@ -65,4 +67,6 @@ export const embedPlugins: Record<string, PluginType> = {
   "call-to-action-section": callToActionSectionEmbedPlugin,
   "contact-section": contactSectionEmbedPlugin,
   "contact-card": contactCardEmbedPlugin,
+  "newsletter-links": newsletterLinksEmbedPlugin,
+  "newsletter-link": newsletterLinkEmbedPlugin,
 };

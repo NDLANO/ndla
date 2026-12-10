@@ -326,4 +326,28 @@ describe("articleToMarkdown", () => {
       "**Kontakt oss**\n\n**Kari Nordmann**, Redaktør ([kari@ndla.no](mailto:kari@ndla.no)): Svarer på spørsmål om fag",
     );
   });
+
+  test("renders newsletter links as a list of links", () => {
+    const item = embed({
+      resource: "newsletter-link",
+      status: "success",
+      embedData: {
+        resource: "newsletter-link",
+        title: "Desember",
+        url: "https://example.com/desember",
+        date: "2026-12-01",
+      },
+      data: {},
+    });
+    const list = embed(
+      {
+        resource: "newsletter-links",
+        status: "success",
+        embedData: { resource: "newsletter-links", title: "Nyhetsbrev" },
+        data: {},
+      },
+      item,
+    );
+    expect(articleToMarkdown(list)).toBe("**Nyhetsbrev**\n\n[Desember](https://example.com/desember) (2026-12-01)");
+  });
 });

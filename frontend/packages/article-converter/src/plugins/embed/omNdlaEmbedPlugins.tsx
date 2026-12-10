@@ -12,6 +12,8 @@ import type {
   ContactSectionMetaData,
   GoalCardMetaData,
   GoalsSectionMetaData,
+  NewsletterLinkMetaData,
+  NewsletterLinksMetaData,
   PageTeaserMetaData,
   QuoteSectionMetaData,
 } from "@ndla/types-embed";
@@ -21,6 +23,8 @@ import {
   ContactSectionEmbed,
   GoalCardEmbed,
   GoalsSectionEmbed,
+  NewsletterLinkEmbed,
+  NewsletterLinksEmbed,
   PageTeaserEmbed,
   QuoteSectionEmbed,
 } from "@ndla/ui";
@@ -68,4 +72,18 @@ export const contactSectionEmbedPlugin: PluginType = (element, opts) => (
 
 export const contactCardEmbedPlugin: PluginType = (element, _, transformOpts) => (
   <ContactCardEmbed embed={parseMetaData<ContactCardMetaData>(element)} path={transformOpts.path} />
+);
+
+export const newsletterLinksEmbedPlugin: PluginType = (element, opts) => (
+  <NewsletterLinksEmbed embed={parseMetaData<NewsletterLinksMetaData>(element)}>
+    {domToReact(elementChildren(element), opts)}
+  </NewsletterLinksEmbed>
+);
+
+export const newsletterLinkEmbedPlugin: PluginType = (element, _, transformOpts) => (
+  <NewsletterLinkEmbed
+    embed={parseMetaData<NewsletterLinkMetaData>(element)}
+    path={transformOpts.path}
+    articleLanguage={transformOpts.articleLanguage}
+  />
 );
