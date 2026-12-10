@@ -1,6 +1,6 @@
 [tools]
 java = "temurin-25"
-node = "26.14"
+node = "26.15"
 pnpm = "12.27.0"
 
 [tasks.dev]
