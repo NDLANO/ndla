@@ -51,7 +51,6 @@ import VisualElementField from "../../../FormikForm/components/VisualElementFiel
 import { useSession } from "../../../Session/SessionProvider";
 import { frontpagePlugins } from "./frontpagePlugins";
 import { frontpageRenderers } from "./frontpageRenderers";
-import { PageTemplateField } from "./PageTemplateField";
 
 const StyledDiv = styled("div", {
   base: {
@@ -148,7 +147,6 @@ const FrontpageArticleFormContent = ({ articleLanguage }: Props) => {
         </StyledDiv>
       </div>
       <IngressField />
-      <PageTemplateField />
       <VisualElementField types={["image"]} />
       <AlertDialog
         title={t("editorFooter.changeHeader")}

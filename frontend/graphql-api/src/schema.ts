@@ -228,7 +228,6 @@ export const typeDefs = gql`
 
   enum PageTemplate {
     landing
-    article
   }
 
   interface BaseLearningpathStep {

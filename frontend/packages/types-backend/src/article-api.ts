@@ -511,10 +511,10 @@ export type components = {
         };
         /**
          * PageTemplate
-         * @description The page template used to render the frontpage article. Possible values are landing, article
+         * @description The page template used to render the frontpage article. Possible values are landing
          * @enum {string}
          */
-        PageTemplate: "landing" | "article";
+        PageTemplate: "landing";
         /**
          * RelatedContentLinkDTO
          * @description External link related to the article
@@ -1302,5 +1302,5 @@ type ReadonlyArray<T> = [
 ] ? Readonly<Exclude<T, undefined>> : Readonly<Exclude<T, undefined>[]>;
 export const articleTraitValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ArticleTrait"]> = ["AUDIO", "INTERACTIVE", "PODCAST", "VIDEO"];
 export const contributorTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ContributorType"]> = ["artist", "cowriter", "compiler", "composer", "correction", "director", "distributor", "editorial", "facilitator", "idea", "illustrator", "linguistic", "originator", "photographer", "processor", "publisher", "reader", "rightsholder", "scriptwriter", "supplier", "translator", "writer"];
-export const pageTemplateValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["PageTemplate"]> = ["landing", "article"];
+export const pageTemplateValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["PageTemplate"]> = ["landing"];
 export const sortValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Sort"]> = ["-relevance", "relevance", "-title", "title", "-lastUpdated", "lastUpdated", "-id", "id"];

@@ -1483,7 +1483,6 @@ export type GQLOwner = {
 };
 
 export type GQLPageTemplate =
-  | 'article'
   | 'landing';
 
 export type GQLPodcastLicense = {

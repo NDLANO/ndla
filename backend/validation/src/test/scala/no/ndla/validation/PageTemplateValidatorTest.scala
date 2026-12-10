@@ -15,12 +15,11 @@ class PageTemplateValidatorTest extends UnitSuite {
 
   test("That a page template is allowed on frontpage articles") {
     validatePageTemplate(Some(PageTemplate.Landing), ArticleType.FrontpageArticle) should be(None)
-    validatePageTemplate(Some(PageTemplate.Article), ArticleType.FrontpageArticle) should be(None)
   }
 
   test("That a page template is rejected on other article types") {
     validatePageTemplate(Some(PageTemplate.Landing), ArticleType.Standard).map(_.field) should be(Some("pageTemplate"))
-    validatePageTemplate(Some(PageTemplate.Article), ArticleType.TopicArticle).map(_.field) should
+    validatePageTemplate(Some(PageTemplate.Landing), ArticleType.TopicArticle).map(_.field) should
       be(Some("pageTemplate"))
   }
 
