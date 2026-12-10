@@ -38,7 +38,25 @@ interface Props {
   setConcepts?: (concepts: ConceptSummaryDTO[]) => void;
 }
 
-type SearchEmbedTypes = "image" | "audio" | "concept" | "gloss" | "content-link" | "related-content";
+// Blocks that reference an image in data-image-id. Search indexes the image id under the block's own resource.
+const imageBlockTypes = [
+  "campaign-block",
+  "contact-block",
+  "key-figure",
+  "pitch",
+  "page-teaser",
+  "goal-card",
+  "contact-card",
+] as const;
+
+type SearchEmbedTypes =
+  | "image"
+  | "audio"
+  | "concept"
+  | "gloss"
+  | "content-link"
+  | "related-content"
+  | (typeof imageBlockTypes)[number];
 
 const convertToSearchEmbedTypes = (embedType: EmbedType): SearchEmbedTypes[] => {
   switch (embedType) {
@@ -46,6 +64,8 @@ const convertToSearchEmbedTypes = (embedType: EmbedType): SearchEmbedTypes[] => 
       return ["content-link", "related-content"];
     case "gloss":
       return ["concept"];
+    case "image":
+      return ["image", ...imageBlockTypes];
     default:
       return [embedType];
   }

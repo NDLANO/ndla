@@ -8,7 +8,7 @@
 
 package no.ndla.search
 
-import no.ndla.common.model.EmbedType.{Brightcove, IframeContent, Image}
+import no.ndla.common.model.EmbedType.{Brightcove, CampaignBlock, IframeContent, Image, PageTeaser}
 import no.ndla.search.model.domain.EmbedValues
 import no.ndla.testbase.UnitTestSuiteBase
 
@@ -65,6 +65,17 @@ class SearchConverterTest extends UnitTestSuiteBase {
       val expected = List(EmbedValues(id = List(videoUrl, videoId), resource = Some(IframeContent), language = "nb"))
       SearchConverter.getEmbedValues(html, "nb") should be(expected)
     }
+  }
+
+  test("That image ids in data-image-id are extracted") {
+    val html =
+      """<section><ndlaembed data-resource="campaign-block" data-title="Kampanje" data-image-id="123"></ndlaembed><ndlaembed data-resource="page-teaser" data-title="Om strategien" data-image-id="456"><p>Tekst</p></ndlaembed></section>"""
+
+    val expected = List(
+      EmbedValues(id = List("123"), resource = Some(CampaignBlock), language = "nb"),
+      EmbedValues(id = List("456"), resource = Some(PageTeaser), language = "nb"),
+    )
+    SearchConverter.getEmbedValues(html, "nb") should be(expected)
   }
 
 }
