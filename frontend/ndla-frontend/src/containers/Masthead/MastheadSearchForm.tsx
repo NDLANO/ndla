@@ -173,6 +173,9 @@ const StyledListItemRoot = styled(ListItemRoot, {
   base: {
     borderStyle: "none",
     paddingInline: "xsmall",
+    _hover: {
+      backgroundColor: "background.default",
+    },
   },
 });
 
