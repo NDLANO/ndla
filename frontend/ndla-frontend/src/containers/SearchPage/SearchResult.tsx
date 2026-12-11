@@ -45,6 +45,9 @@ const StyledListItemRoot = styled(ListItemRoot, {
     gap: "small",
     alignItems: "flex-start",
     paddingInline: "xsmall",
+    _hover: {
+      backgroundColor: "background.default",
+    },
   },
 });
 

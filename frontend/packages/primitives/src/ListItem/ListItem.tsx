@@ -71,9 +71,9 @@ export const listItemRecipe = sva({
           },
         },
         title: {
-          textDecoration: "underline",
+          textDecoration: "none",
           _hover: {
-            textDecoration: "none",
+            textDecoration: "underline",
           },
         },
       },
