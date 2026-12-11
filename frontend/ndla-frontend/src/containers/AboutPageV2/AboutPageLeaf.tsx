@@ -47,6 +47,10 @@ interface Props {
 const StyledArticleContent = styled(ArticleContent, {
   base: {
     overflowX: "visible",
+    // Without a visual element above it, the content starts right under the header, which already sets the gap.
+    "&:first-child > section:first-child > :first-child": {
+      marginBlockStart: "0",
+    },
   },
 });
 
@@ -54,6 +58,9 @@ const ArticleBody = styled(PageContent, {
   base: {
     overflowX: "clip",
     paddingBlockStart: "xxlarge",
+    desktop: {
+      paddingBlockStart: "3xlarge",
+    },
   },
 });
 
