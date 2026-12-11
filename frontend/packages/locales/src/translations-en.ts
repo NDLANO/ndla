@@ -283,6 +283,7 @@ const translations = {
   breadcrumb: {
     toFrontpage: "NDLA frontpage",
     breadcrumb: "Breadcrumb",
+    subject: "Subject",
   },
   codeBlock: {
     copiedCode: "Copied code",
