@@ -235,7 +235,7 @@ const getServerSideConfig = (): ConfigType => {
     autologinCookieEnabled: getEnvironmentVariable("AUTOLOGIN_COOKIE_ENABLED", false),
     loginHint: loginHint(ndlaEnvironment, getEnvironmentVariable("AUTOLOGIN_COOKIE_ENABLED", false)),
     featureFlags: {
-      enableDialogApi: getTimedFeatureFlag("ENABLE_DIALOG_API", true),
+      enableDialogApi: getTimedFeatureFlag("ENABLE_DIALOG_API", false),
     },
     enableQuiz: getEnvironmentVariable("ENABLE_QUIZ", true),
   });
