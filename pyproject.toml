@@ -27,7 +27,7 @@ dependencies = [
   "durationpy==0.12",
   "msgpack==1.2.4",
   "editables>=0.6",
-  "urllib3>=2.7.0",
+  "urllib3>=2.8.0",
 ]
 
 [project.scripts]

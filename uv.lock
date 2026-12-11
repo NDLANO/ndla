@@ -350,7 +350,7 @@ requires-dist = [
     { name = "tabulate", specifier = "==0.10.0" },
     { name = "termcolor", specifier = "==3.3.0" },
     { name = "tqdm", specifier = "==4.68.1" },
-    { name = "urllib3", specifier = ">=2.7.0" },
+    { name = "urllib3", specifier = ">=2.8.0" },
     { name = "xtermcolor", specifier = "==1.3" },
 ]
 
