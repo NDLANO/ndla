@@ -22,7 +22,7 @@ module "bookstack-mysql" {
 
   engine = "mysql"
   # renovate: datasource=endoflife-date depName=amazon-rds-mysql
-  engine_version       = "8.4.9"
+  engine_version       = "8.4.13"
   db_family            = "mysql8.4"
   major_engine_version = "8.4"
 }
