@@ -740,7 +740,7 @@ const translations = {
       illegalSlug: "Bruk av ulovlige tegn i permalenken! Tillatte tegn er alle tall og bokstaver, og bindestrek",
     },
     isFrontpageArticle: {
-      toggleArticle: "Bred editor",
+      toggleArticle: "Bred visning",
     },
   },
   gridForm: {

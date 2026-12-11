@@ -167,6 +167,10 @@ export const frontpageActions = commonActions.concat(
   },
 );
 
+const landingPageSectionActions: Action[] = [];
+
+export const landingPageActions = frontpageActions.concat(landingPageSectionActions);
+
 export const learningResourceActions = commonActions.concat(
   {
     data: { type: RELATED_ELEMENT_TYPE, object: "related" },

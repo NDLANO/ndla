@@ -742,7 +742,7 @@ const translations = {
       illegalSlug: "Use of illegal characters in permalink! Legal characters are numbers and letters, plus dashes.",
     },
     isFrontpageArticle: {
-      toggleArticle: "Wide editor",
+      toggleArticle: "Wide view",
     },
   },
   gridForm: {

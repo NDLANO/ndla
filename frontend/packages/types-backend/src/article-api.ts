@@ -410,6 +410,7 @@ export type components = {
             revisionDate?: string;
             /** @description The path to the frontpage article */
             slug?: string;
+            pageTemplate?: components["schemas"]["PageTemplate"];
             disclaimer?: components["schemas"]["DisclaimerDTO"];
             /** @description Traits extracted from the article content */
             traits: components["schemas"]["ArticleTrait"][];
@@ -508,6 +509,12 @@ export type components = {
              */
             statusCode: number;
         };
+        /**
+         * PageTemplate
+         * @description The page template used to render the frontpage article. Possible values are landing
+         * @enum {string}
+         */
+        PageTemplate: "landing";
         /**
          * RelatedContentLinkDTO
          * @description External link related to the article
@@ -653,6 +660,7 @@ export type DisclaimerDTO = components['schemas']['DisclaimerDTO'];
 export type ErrorBody = components['schemas']['ErrorBody'];
 export type LicenseDTO = components['schemas']['LicenseDTO'];
 export type NotFoundWithSupportedLanguages = components['schemas']['NotFoundWithSupportedLanguages'];
+export type PageTemplate = components['schemas']['PageTemplate'];
 export type RelatedContentLinkDTO = components['schemas']['RelatedContentLinkDTO'];
 export type RequiredLibraryDTO = components['schemas']['RequiredLibraryDTO'];
 export type SearchResultV2DTO = components['schemas']['SearchResultV2DTO'];
@@ -1294,4 +1302,5 @@ type ReadonlyArray<T> = [
 ] ? Readonly<Exclude<T, undefined>> : Readonly<Exclude<T, undefined>[]>;
 export const articleTraitValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ArticleTrait"]> = ["AUDIO", "INTERACTIVE", "PODCAST", "VIDEO"];
 export const contributorTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ContributorType"]> = ["artist", "cowriter", "compiler", "composer", "correction", "director", "distributor", "editorial", "facilitator", "idea", "illustrator", "linguistic", "originator", "photographer", "processor", "publisher", "reader", "rightsholder", "scriptwriter", "supplier", "translator", "writer"];
+export const pageTemplateValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["PageTemplate"]> = ["landing"];
 export const sortValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Sort"]> = ["-relevance", "relevance", "-title", "title", "-lastUpdated", "lastUpdated", "-id", "id"];
