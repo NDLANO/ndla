@@ -59,6 +59,12 @@ variable "enable_edlib" {
   default     = false
 }
 
+variable "enable_dev_tunnel" {
+  description = "Whether `ndla dev tunnel` can be used (installs the service account its tunnel pods use, and its janitor)"
+  type        = bool
+  default     = false
+}
+
 variable "edlib_version" {
   description = "Version of Edlib to install"
   type        = string

@@ -1,53 +1,23 @@
 import copy
-from dataclasses import dataclass
+import json
 from typing import Any
 
 from .session import (
-    COMPONENT_LABEL,
     COMPONENTS_ANNOTATION,
+    JOB_ANNOTATION,
+    RESTORE_ANNOTATION,
+    SERVICE_ACCOUNT,
     Session,
     Target,
-    resource_name,
 )
 
 type Manifest = dict[str, Any]
+type JsonPatch = list[dict[str, Any]]
 
 TUNNEL_IMAGE = "alpine:3"
-IDLE_SECONDS = 90
+IDLE_SECONDS = 30
 FIRST_CONNECT_SECONDS = 180
 READY_FILE = "/run/tunnel-ready"
-
-GATEWAY_API_GROUP = "gateway.networking.k8s.io"
-HTTP_METHODS = ("GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
-
-
-@dataclass(frozen=True)
-class RouteSource:
-    """The gateway, hostnames and paths of one of the component's own routes."""
-
-    gateway: str
-    parent_refs: list[Manifest]
-    hostnames: list[str]
-    paths: list[Manifest]
-
-
-def route_source(gateway: str, route: Manifest) -> RouteSource:
-    spec = route.get("spec", {})
-    paths: list[Manifest] = []
-    for rule in spec.get("rules", []):
-        for match in rule.get("matches", []):
-            path = match.get("path")
-            if path and path not in paths:
-                paths.append(copy.deepcopy(path))
-    if not paths:
-        name = route.get("metadata", {}).get("name")
-        raise ValueError(f"HTTPRoute {name} has no path matches to copy")
-    return RouteSource(
-        gateway=gateway,
-        parent_refs=copy.deepcopy(spec.get("parentRefs", [])),
-        hostnames=list(spec.get("hostnames", [])),
-        paths=paths,
-    )
 
 
 def job(session: Session, public_key: str, script: str, max_seconds: int) -> Manifest:
@@ -64,11 +34,14 @@ def job(session: Session, public_key: str, script: str, max_seconds: int) -> Man
             "ttlSecondsAfterFinished": 0,
             "activeDeadlineSeconds": max_seconds,
             "template": {
-                "metadata": {"labels": session.labels()},
+                "metadata": {
+                    "labels": session.labels(),
+                    "annotations": {"karpenter.sh/do-not-disrupt": "true"},
+                },
                 "spec": {
                     "restartPolicy": "Never",
-                    "terminationGracePeriodSeconds": 5,
-                    "automountServiceAccountToken": False,
+                    "terminationGracePeriodSeconds": 10,
+                    "serviceAccountName": SERVICE_ACCOUNT,
                     "containers": [
                         {
                             "name": "tunnel",
@@ -80,6 +53,17 @@ def job(session: Session, public_key: str, script: str, max_seconds: int) -> Man
                                 {
                                     "name": "FIRST_CONNECT_SECONDS",
                                     "value": str(FIRST_CONNECT_SECONDS),
+                                },
+                                {"name": "JOB_NAME", "value": session.name},
+                                {
+                                    "name": "SERVICES",
+                                    "value": " ".join(session.components),
+                                },
+                                {
+                                    "name": "NAMESPACE",
+                                    "valueFrom": {
+                                        "fieldRef": {"fieldPath": "metadata.namespace"}
+                                    },
                                 },
                             ],
                             "ports": [{"name": "ssh", "containerPort": 22}]
@@ -106,86 +90,69 @@ def job(session: Session, public_key: str, script: str, max_seconds: int) -> Man
     }
 
 
-def owner_reference(job_name: str, job_uid: str) -> Manifest:
-    return {
-        "apiVersion": "batch/v1",
-        "kind": "Job",
-        "name": job_name,
-        "uid": job_uid,
-        "blockOwnerDeletion": False,
-    }
+def _pointer(*parts: str) -> str:
+    return "".join("/" + part.replace("~", "~0").replace("/", "~1") for part in parts)
 
 
-def _metadata(name: str, session: Session, target: Target, owner: Manifest) -> Manifest:
-    return {
-        "name": name,
-        "labels": {**session.labels(), COMPONENT_LABEL: target.component},
-        "ownerReferences": [copy.deepcopy(owner)],
-    }
+def service_patches(
+    service: Manifest, session: Session, target: Target
+) -> tuple[JsonPatch, JsonPatch]:
+    """JSON patches that point the component's Service at the session's tunnel pod, and back again.
 
+    The redirect only applies to the Service as it was read, and the restore only while this session still
+    holds it, so neither can overwrite someone else's change.
+    """
+    metadata = service["metadata"]
+    spec = service["spec"]
+    annotations: dict[str, str] = metadata.get("annotations") or {}
+    if JOB_ANNOTATION in annotations:
+        raise ValueError(
+            f"Service {metadata['name']} is already pointed at {annotations[JOB_ANNOTATION]}"
+        )
+    if not spec.get("selector"):
+        raise ValueError(
+            f"Service {metadata['name']} has no selector to point elsewhere"
+        )
 
-def service(session: Session, target: Target, owner: Manifest) -> Manifest:
-    return {
-        "apiVersion": "v1",
-        "kind": "Service",
-        "metadata": _metadata(session.resource_name(target), session, target, owner),
-        "spec": {
-            "selector": session.labels(),
-            "ports": [
-                {
-                    "name": "http",
-                    "port": 80,
-                    "targetPort": target.reverse_port,
-                    "protocol": "TCP",
-                }
-            ],
+    restore: JsonPatch = [
+        {
+            "op": "test",
+            "path": _pointer("metadata", "annotations", JOB_ANNOTATION),
+            "value": session.name,
         },
-    }
+        {"op": "replace", "path": "/spec/selector", "value": spec["selector"]},
+        {"op": "replace", "path": "/spec/ports", "value": spec["ports"]},
+        {"op": "remove", "path": _pointer("metadata", "annotations", JOB_ANNOTATION)},
+        {
+            "op": "remove",
+            "path": _pointer("metadata", "annotations", RESTORE_ANNOTATION),
+        },
+    ]
 
-
-def http_route(
-    session: Session, target: Target, source: RouteSource, owner: Manifest
-) -> Manifest:
-    # A match with a method outranks the component's own routes for the same path, which match on path and
-    # at most headers. One match per method therefore takes over all of the component's traffic.
-    spec: Manifest = {
-        "parentRefs": copy.deepcopy(source.parent_refs),
-        "rules": [
-            {
-                "matches": [
-                    {"path": copy.deepcopy(path), "method": method}
-                    for path in source.paths
-                    for method in HTTP_METHODS
-                ],
-                "backendRefs": [
-                    {
-                        "group": "",
-                        "kind": "Service",
-                        "name": session.resource_name(target),
-                        "port": 80,
-                    }
-                ],
-            }
-        ],
-    }
-    if source.hostnames:
-        spec["hostnames"] = list(source.hostnames)
-    name = resource_name(session.resource_name(target), source.gateway)
-    return {
-        "apiVersion": f"{GATEWAY_API_GROUP}/v1",
-        "kind": "HTTPRoute",
-        "metadata": _metadata(name, session, target, owner),
-        "spec": spec,
-    }
-
-
-def session_children(
-    session: Session, job_uid: str, sources: dict[str, list[RouteSource]]
-) -> list[Manifest]:
-    owner = owner_reference(session.name, job_uid)
-    children: list[Manifest] = []
-    for target in session.targets:
-        children.append(service(session, target, owner))
-        for source in sources[target.component]:
-            children.append(http_route(session, target, source, owner))
-    return children
+    ports = copy.deepcopy(spec["ports"])
+    for port in ports:
+        port["targetPort"] = target.reverse_port
+    redirect: JsonPatch = [
+        {
+            "op": "test",
+            "path": "/metadata/resourceVersion",
+            "value": metadata["resourceVersion"],
+        }
+    ]
+    if "annotations" not in metadata:
+        redirect.append({"op": "add", "path": "/metadata/annotations", "value": {}})
+    redirect += [
+        {
+            "op": "add",
+            "path": _pointer("metadata", "annotations", JOB_ANNOTATION),
+            "value": session.name,
+        },
+        {
+            "op": "add",
+            "path": _pointer("metadata", "annotations", RESTORE_ANNOTATION),
+            "value": json.dumps(restore, separators=(",", ":")),
+        },
+        {"op": "replace", "path": "/spec/selector", "value": session.selector()},
+        {"op": "replace", "path": "/spec/ports", "value": ports},
+    ]
+    return redirect, restore

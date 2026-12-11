@@ -22,7 +22,7 @@ from ..ndla_utils import (
 )
 from .kube import DevKubectl
 from .local_env import Forward, ForwardPlanner, local_env, render_env_file
-from .manifests import RouteSource, job, route_source, session_children
+from .manifests import Manifest, job, service_patches
 from .migrations import (
     applied_versions,
     find_source_root,
@@ -34,6 +34,8 @@ from .session import (
     APP_LABEL,
     APP_NAME,
     COMPONENTS_ANNOTATION,
+    JOB_ANNOTATION,
+    SERVICE_ACCOUNT,
     USER_LABEL,
     Session,
     Target,
@@ -44,9 +46,8 @@ from .session import (
 
 STATE_DIR = Path.home() / ".cache" / "ndla" / "dev-tunnel"
 START_SCRIPT = Path(__file__).with_name("start.sh")
-HTTPROUTE = "httproutes.gateway.networking.k8s.io"
-# The component's own routes on the edge gateway (api.<env>.ndla.no) and the internal gateway.
-GATEWAY_ROUTES = {"edge": "anon-kgateway", "internal": "internal-kgateway"}
+# How long your server may stop answering before test goes back to the component's own pods.
+SERVER_GRACE_SECONDS = 10
 
 # Runs "$@" so that it stops when the CLI goes away, even after kill -9: the CLI holds the write end of
 # stdin, so cat returns as soon as the CLI's file descriptors are closed.
@@ -105,7 +106,6 @@ class TiedProcess:
 class ComponentConfig:
     env: dict[str, str]
     secret_keys: frozenset[str]
-    routes: list[RouteSource]
 
 
 def free_port() -> int:
@@ -113,6 +113,14 @@ def free_port() -> int:
         sock.bind(("127.0.0.1", 0))
         port: int = sock.getsockname()[1]
         return port
+
+
+def port_open(port: int) -> bool:
+    try:
+        with socket.create_connection(("127.0.0.1", port), timeout=0.5):
+            return True
+    except OSError:
+        return False
 
 
 def wait_for_port(port: int, timeout: float) -> bool:
@@ -158,17 +166,9 @@ def load_component(kubectl: DevKubectl, component: str) -> ComponentConfig:
             env[name] = kubectl.secret_data(ref["name"]).get(ref["key"], "")
             secret_keys.add(name)
 
-    routes: list[RouteSource] = []
-    for gateway, suffix in GATEWAY_ROUTES.items():
-        route = kubectl.get_optional(HTTPROUTE, f"{component}-{suffix}")
-        if route:
-            routes.append(route_source(gateway, route))
-    if not routes:
-        fail_with_message(
-            f"{component} has no gateway routes in {kubectl.context}, "
-            "so its traffic can't be sent to you"
-        )
-    return ComponentConfig(env, frozenset(secret_keys), routes)
+    if kubectl.get_optional("service", component) is None:
+        fail_with_message(f"No service named {component} in {kubectl.context}")
+    return ComponentConfig(env, frozenset(secret_keys))
 
 
 def _exit_on_signal(signum: int, _frame: FrameType | None) -> NoReturn:
@@ -202,6 +202,9 @@ class Tunnel:
         self.pod = ""
         self.session_created = False
         self.env_files: list[Path] = []
+        self.redirected: set[str] = set()
+        self.unanswered_since: dict[str, float] = {}
+        self.redirect_failures: dict[str, int] = {}
 
     # Setup
 
@@ -229,6 +232,11 @@ class Tunnel:
         if self.args.dry_run:
             self.print_dry_run()
             return 0
+        if self.kubectl.get_optional("serviceaccount", SERVICE_ACCOUNT) is None:
+            fail_with_message(
+                f"The dev tunnel isn't installed in {self.environment}: "
+                f"set enable_dev_tunnel for it in tofu"
+            )
 
         signal.signal(signal.SIGTERM, _exit_on_signal)
         signal.signal(signal.SIGHUP, _exit_on_signal)
@@ -240,7 +248,7 @@ class Tunnel:
             self.check_migrations()
             self.write_env_files()
             self.start_server()
-            self.print_ready()
+            self.print_connected()
             return self.supervise()
         except TunnelError as error:
             warning_message(str(error))
@@ -285,7 +293,19 @@ class Tunnel:
                     f"(session {metadata['name']}). Use --replace to take over."
                 )
             info_message(f"Replacing session {metadata['name']} by {owner}")
+            for service in self.kubectl.redirected_services():
+                if (
+                    service["metadata"]["annotations"][JOB_ANNOTATION]
+                    == metadata["name"]
+                ):
+                    self.kubectl.restore_service(service)
             self.kubectl.delete_job(metadata["name"], cascade="foreground", wait=True)
+
+        # Left pointed at a tunnel by a session that ended without putting it back, which the janitor would
+        # otherwise fix within a minute.
+        for service in self.kubectl.redirected_services():
+            if service["metadata"]["name"] in self.session.components:
+                self.kubectl.restore_service(service)
 
     def create_session(self) -> None:
         manifest = job(
@@ -294,14 +314,8 @@ class Tunnel:
             START_SCRIPT.read_text(),
             int(self.args.max_hours * 3600),
         )
-        created = self.kubectl.apply_objects([manifest])[0]
+        self.kubectl.apply_objects([manifest])
         self.session_created = True
-        children = session_children(
-            self.session,
-            created["metadata"]["uid"],
-            {component: config.routes for component, config in self.configs.items()},
-        )
-        self.kubectl.apply_objects(children)
         self.pod = self.wait_for_pod()
 
     def wait_for_pod(self, timeout: float = 180) -> str:
@@ -453,26 +467,96 @@ class Tunnel:
             "server", ["sh", "-c", self.args.run], None, env=env, own_session=False
         )
 
-    def print_ready(self) -> None:
-        milestone_message(f"Session {self.session.name} is up")
-        for target in self.targets:
-            for route in self.configs[target.component].routes:
-                hosts = ", ".join(route.hostnames) or route.gateway
-                paths = ", ".join(str(path.get("value")) for path in route.paths)
-                print(f"  {hosts} {paths} → localhost:{target.local_port}")
+    def print_connected(self) -> None:
+        milestone_message(f"Session {self.session.name} is connected")
         for path in self.env_files:
             print(f"  Test config for your server: set -a; . {path}; set +a")
+        for target in self.targets:
+            print(
+                f"  {target.component} in {self.environment} switches to localhost:{target.local_port} "
+                "as soon as your server answers there"
+            )
         print(
-            "  Ctrl+C ends the session. If this process dies, the cluster removes the "
-            "session within about two minutes."
+            "  Ctrl+C ends the session. If this process dies or your laptop sleeps, "
+            f"{self.environment} goes back to the components' own pods within about a minute."
         )
+
+    # Service redirects
+
+    def current_service(self, component: str) -> Manifest:
+        service = self.kubectl.get_optional("service", component)
+        if service is None:
+            raise TunnelError(f"The {component} service is gone")
+        return service
+
+    def redirect(self, target: Target) -> None:
+        service = self.current_service(target.component)
+        annotations: dict[str, str] = service["metadata"].get("annotations") or {}
+        if annotations.get(JOB_ANNOTATION) != self.session.name:
+            try:
+                patch, _ = service_patches(service, self.session, target)
+            except ValueError as error:
+                raise TunnelError(str(error)) from error
+            if not self.kubectl.patch_json("service", target.component, patch):
+                raise TunnelError(
+                    f"Could not point the {target.component} service at you"
+                )
+        self.redirected.add(target.component)
+        milestone_message(
+            f"{target.component} in {self.environment} → localhost:{target.local_port} "
+            "(gateways and in-cluster calls)"
+        )
+
+    def restore(self, target: Target) -> None:
+        service = self.kubectl.get_optional("service", target.component)
+        annotations: dict[str, str] = (service or {}).get("metadata", {}).get(
+            "annotations"
+        ) or {}
+        if (
+            service
+            and annotations.get(JOB_ANNOTATION) == self.session.name
+            and not self.kubectl.restore_service(service)
+        ):
+            warning_message(
+                f"Could not point {target.component} back at its own pods. "
+                "The dev tunnel janitor does so within a minute of the session ending."
+            )
+        self.redirected.discard(target.component)
+
+    def follow_local_servers(self) -> None:
+        """Points each component at you while your server answers, and back at its own pods while it doesn't,
+        so restarting your server doesn't break test for everyone else."""
+        now = time.monotonic()
+        for target in self.targets:
+            component = target.component
+            if port_open(target.local_port):
+                self.unanswered_since.pop(component, None)
+                if component not in self.redirected:
+                    try:
+                        self.redirect(target)
+                        self.redirect_failures.pop(component, None)
+                    except TunnelError as error:
+                        failures = self.redirect_failures.get(component, 0) + 1
+                        self.redirect_failures[component] = failures
+                        if failures >= 3:
+                            raise
+                        warning_message(f"{error}, trying again")
+                continue
+            if component not in self.redirected:
+                continue
+            since = self.unanswered_since.setdefault(component, now)
+            if now - since >= SERVER_GRACE_SECONDS:
+                self.restore(target)
+                info_message(
+                    f"Your server on localhost:{target.local_port} isn't answering, so "
+                    f"{component} uses its own pods until it does"
+                )
 
     # Running
 
     def supervise(self) -> int:
         failures = 0
         while True:
-            time.sleep(2)
             if self.server and not self.server.alive():
                 code = self.server.process.returncode
                 info_message(f"Your server exited ({code}), ending the session")
@@ -484,12 +568,15 @@ class Tunnel:
                 and self.port_forward.alive()
             ):
                 failures = 0
+                self.follow_local_servers()
+                time.sleep(2)
                 continue
 
             warning_message("Lost the tunnel, reconnecting")
             try:
                 if self.kubectl.get_optional("job", self.session.name) is None:
                     info_message("The session ended in the cluster, starting it again")
+                    self.redirected.clear()
                     self.create_session()
                 else:
                     self.pod = self.wait_for_pod(timeout=30)
@@ -512,6 +599,9 @@ class Tunnel:
 
     def teardown(self) -> None:
         signal.signal(signal.SIGINT, signal.SIG_IGN)
+        for target in self.targets:
+            if target.component in self.redirected:
+                self.restore(target)
         if self.server:
             self.server.stop(timeout=15)
         self.stop_tunnel()
@@ -527,12 +617,12 @@ class Tunnel:
         manifest = job(
             self.session, "<public key>", "<start.sh>", int(self.args.max_hours * 3600)
         )
-        children = session_children(
-            self.session,
-            "<job uid>",
-            {component: config.routes for component, config in self.configs.items()},
-        )
-        print(json.dumps([manifest, *children], indent=2))
+        print(json.dumps(manifest, indent=2))
+        for target in self.targets:
+            service = self.current_service(target.component)
+            redirect, _ = service_patches(service, self.session, target)
+            print(f"\nPatch for the {target.component} service:")
+            print(json.dumps(redirect, indent=2))
         print("\nForwards from your laptop:")
         for forward in self.forwards:
             print(

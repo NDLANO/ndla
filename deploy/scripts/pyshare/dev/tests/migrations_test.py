@@ -26,6 +26,14 @@ def test_local_versions_come_from_sql_and_code_migrations(tmp_path: Path) -> Non
 def test_pending_migrations_compare_normalized_versions() -> None:
     assert pending_migrations({"1", "2.1", "10", "11"}, {"1", "2_1", "10"}) == ["11"]
     assert pending_migrations({"1", "2"}, {"1", "2", "3"}) == []
+    assert pending_migrations({"1", "2"}, set()) == ["1", "2"]
+
+
+def test_only_versions_newer_than_the_newest_applied_are_pending() -> None:
+    # Flyway skips older unapplied versions, e.g. article-api's disabled V61 placeholder.
+    assert pending_migrations({"60", "61", "62", "71", "72"}, {"60", "62", "71"}) == [
+        "72"
+    ]
 
 
 def test_source_root_is_found_from_a_subdirectory(tmp_path: Path) -> None:

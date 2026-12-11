@@ -3,7 +3,13 @@ from dataclasses import dataclass
 from urllib.parse import urlsplit, urlunsplit
 
 DROPPED_KEYS = frozenset(
-    {"JAVA_OPTS", "JAVA_TOOL_OPTIONS", "NDLA_IS_KUBERNETES", "APPLICATION_PORT"}
+    {
+        "JAVA_OPTS",
+        "JAVA_TOOL_OPTIONS",
+        "NODE_OPTIONS",
+        "NDLA_IS_KUBERNETES",
+        "APPLICATION_PORT",
+    }
 )
 DROPPED_PREFIXES = ("OTEL_",)
 

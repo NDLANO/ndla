@@ -7,8 +7,13 @@ APP_LABEL = "app.kubernetes.io/name"
 APP_NAME = "ndla-dev-tunnel"
 SESSION_LABEL = "ndla.no/dev-session"
 USER_LABEL = "ndla.no/dev-user"
-COMPONENT_LABEL = "ndla.no/dev-component"
 COMPONENTS_ANNOTATION = "ndla.no/dev-components"
+# Set on a component's Service while a session points it at the tunnel pod: the session's Job, and the JSON
+# patch that puts the Service back.
+JOB_ANNOTATION = "ndla.no/dev-tunnel-job"
+RESTORE_ANNOTATION = "ndla.no/dev-tunnel-restore"
+# Installed by tofu (dev_tunnel.tf). Lets tunnel pods put their Services back.
+SERVICE_ACCOUNT = "ndla-dev-tunnel"
 
 ALLOWED_ENVIRONMENTS = ("test",)
 FIRST_REVERSE_PORT = 8080
@@ -35,8 +40,8 @@ class Session:
     def labels(self) -> dict[str, str]:
         return {APP_LABEL: APP_NAME, SESSION_LABEL: self.name, USER_LABEL: self.user}
 
-    def resource_name(self, target: Target) -> str:
-        return resource_name("dev", target.component)
+    def selector(self) -> dict[str, str]:
+        return {APP_LABEL: APP_NAME, SESSION_LABEL: self.name}
 
 
 def parse_targets(values: list[str]) -> list[Target]:

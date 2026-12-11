@@ -22,6 +22,7 @@ def _cluster_env() -> dict[str, str]:
         "JAVA_OPTS": "-Xmx4g",
         "OTEL_SERVICE_NAME": "draft-api",
         "NDLA_IS_KUBERNETES": "true",
+        "NODE_OPTIONS": "--max-old-space-size-percentage=75",
     }
 
 
@@ -60,6 +61,7 @@ def test_cluster_only_settings_are_dropped_and_the_port_set() -> None:
     assert "JAVA_OPTS" not in env
     assert "OTEL_SERVICE_NAME" not in env
     assert "NDLA_IS_KUBERNETES" not in env
+    assert "NODE_OPTIONS" not in env
     assert env["APPLICATION_PORT"] == "30022"
 
 

@@ -1,68 +1,61 @@
+import copy
+import json
 from typing import Any
 
 import pytest
 
-from pyshare.dev.manifests import (
-    HTTP_METHODS,
-    Manifest,
-    RouteSource,
-    job,
-    route_source,
-    session_children,
+from pyshare.dev.manifests import Manifest, job, service_patches
+from pyshare.dev.session import (
+    JOB_ANNOTATION,
+    RESTORE_ANNOTATION,
+    SERVICE_ACCOUNT,
+    Session,
+    create_session,
+    parse_targets,
 )
-from pyshare.dev.session import Session, create_session, parse_targets
 
 
-def _edge_route() -> Manifest:
+class PatchTestFailed(Exception):
+    pass
+
+
+def _apply(document: Manifest, patch: list[dict[str, Any]]) -> Manifest:
+    """Applies a JSON patch (RFC 6902) with the operations the tunnel uses, like the API server does."""
+    result = copy.deepcopy(document)
+    for operation in patch:
+        *parents, last = [
+            part.replace("~1", "/").replace("~0", "~")
+            for part in operation["path"].split("/")[1:]
+        ]
+        target = result
+        for part in parents:
+            target = target[part]
+        if operation["op"] == "test":
+            if target.get(last) != operation["value"]:
+                raise PatchTestFailed(operation["path"])
+        elif operation["op"] in ("add", "replace"):
+            if operation["op"] == "replace" and last not in target:
+                raise KeyError(operation["path"])
+            target[last] = copy.deepcopy(operation["value"])
+        elif operation["op"] == "remove":
+            del target[last]
+    return result
+
+
+def _service() -> Manifest:
     return {
-        "metadata": {"name": "draft-api-anon-kgateway"},
-        "spec": {
-            "parentRefs": [
-                {
-                    "group": "gateway.networking.k8s.io",
-                    "kind": "Gateway",
-                    "name": "kgateway-edge-v2",
-                    "namespace": "kgateway-system",
-                    "sectionName": "https",
-                }
-            ],
-            "hostnames": ["api.test.ndla.no"],
-            "rules": [
-                {
-                    "matches": [
-                        {"path": {"type": "PathPrefix", "value": "/draft-api"}}
-                    ],
-                    "backendRefs": [
-                        {"kind": "Service", "name": "draft-api", "port": 80}
-                    ],
-                }
-            ],
+        "apiVersion": "v1",
+        "kind": "Service",
+        "metadata": {
+            "name": "draft-api",
+            "namespace": "default",
+            "resourceVersion": "123",
+            "labels": {"component": "draft-api"},
         },
-    }
-
-
-def _internal_route() -> Manifest:
-    return {
-        "metadata": {"name": "draft-api-internal-kgateway"},
         "spec": {
-            "parentRefs": [
-                {
-                    "group": "gateway.networking.k8s.io",
-                    "kind": "Gateway",
-                    "name": "kgateway-internal",
-                    "namespace": "kgateway-system",
-                    "sectionName": "http",
-                }
-            ],
-            "rules": [
-                {
-                    "matches": [
-                        {"path": {"type": "PathPrefix", "value": "/draft-api"}}
-                    ],
-                    "backendRefs": [
-                        {"kind": "Service", "name": "draft-api", "port": 80}
-                    ],
-                }
+            "selector": {"component": "draft-api"},
+            "ports": [
+                {"name": "http", "port": 80, "protocol": "TCP", "targetPort": "http"}
             ],
         },
     }
@@ -72,81 +65,84 @@ def _session() -> Session:
     return create_session("jonas", parse_targets(["draft-api:30022"]))
 
 
-def _sources() -> dict[str, list[RouteSource]]:
-    return {
-        "draft-api": [
-            route_source("edge", _edge_route()),
-            route_source("internal", _internal_route()),
-        ]
-    }
-
-
-def _by_kind(manifests: list[Manifest], kind: str) -> list[Manifest]:
-    return [m for m in manifests if m["kind"] == kind]
-
-
-def test_route_source_copies_gateway_hostnames_and_paths() -> None:
-    source = route_source("edge", _edge_route())
-    assert source.paths == [{"type": "PathPrefix", "value": "/draft-api"}]
-    assert source.hostnames == ["api.test.ndla.no"]
-    assert source.parent_refs[0]["name"] == "kgateway-edge-v2"
-
-
-def test_route_source_needs_a_path() -> None:
-    route = _edge_route()
-    route["spec"]["rules"] = [{"matches": [{"headers": []}]}]
-    with pytest.raises(ValueError):
-        route_source("edge", route)
-
-
-def test_a_route_per_gateway_with_a_match_per_method() -> None:
-    children = session_children(_session(), "uid", _sources())
-    edge, internal = _by_kind(children, "HTTPRoute")
-
-    assert edge["metadata"]["name"] == "dev-draft-api-edge"
-    assert edge["spec"]["hostnames"] == ["api.test.ndla.no"]
-    assert internal["metadata"]["name"] == "dev-draft-api-internal"
-    assert "hostnames" not in internal["spec"]
-    assert internal["spec"]["parentRefs"][0]["name"] == "kgateway-internal"
-
-    for route in (edge, internal):
-        [rule] = route["spec"]["rules"]
-        assert [match["method"] for match in rule["matches"]] == list(HTTP_METHODS)
-        assert all(match["path"]["value"] == "/draft-api" for match in rule["matches"])
-        assert all("headers" not in match for match in rule["matches"])
-        assert rule["backendRefs"][0]["name"] == "dev-draft-api"
-
-
-def test_children_are_owned_by_the_job() -> None:
+def test_redirect_points_the_service_at_the_tunnel_pod_reverse_port() -> None:
     session = _session()
-    children = session_children(session, "uid-1", _sources())
-    assert {m["kind"] for m in children} == {"Service", "HTTPRoute"}
-    for manifest in children:
-        owners: list[dict[str, Any]] = manifest["metadata"]["ownerReferences"]
-        assert owners == [
-            {
-                "apiVersion": "batch/v1",
-                "kind": "Job",
-                "name": session.name,
-                "uid": "uid-1",
-                "blockOwnerDeletion": False,
-            }
-        ]
+    redirect, _ = service_patches(_service(), session, session.targets[0])
+    redirected = _apply(_service(), redirect)
+
+    assert redirected["spec"]["selector"] == session.selector()
+    assert redirected["spec"]["ports"] == [
+        {
+            "name": "http",
+            "port": 80,
+            "protocol": "TCP",
+            "targetPort": session.targets[0].reverse_port,
+        }
+    ]
+    assert redirected["metadata"]["annotations"][JOB_ANNOTATION] == session.name
 
 
-def test_service_sends_traffic_to_the_reverse_port_of_the_session_pod() -> None:
+def test_restore_puts_the_service_back_as_it_was() -> None:
     session = _session()
-    [service] = _by_kind(session_children(session, "uid", _sources()), "Service")
-    assert service["spec"]["selector"] == session.labels()
-    assert service["spec"]["ports"][0]["targetPort"] == session.targets[0].reverse_port
+    redirect, restore = service_patches(_service(), session, session.targets[0])
+    redirected = _apply(_service(), redirect)
+
+    stored = json.loads(redirected["metadata"]["annotations"][RESTORE_ANNOTATION])
+    assert stored == restore
+    restored = _apply(redirected, restore)
+    assert restored["spec"] == _service()["spec"]
+    assert restored["metadata"]["annotations"] == {}
 
 
-def test_job_cleans_itself_up() -> None:
-    manifest = job(_session(), "ssh-ed25519 AAA", "echo", 3600)
+def test_restore_only_applies_while_the_session_holds_the_service() -> None:
+    session = _session()
+    redirect, restore = service_patches(_service(), session, session.targets[0])
+    redirected = _apply(_service(), redirect)
+    redirected["metadata"]["annotations"][JOB_ANNOTATION] = "dev-someone-else"
+    with pytest.raises(PatchTestFailed):
+        _apply(redirected, restore)
+
+
+def test_redirect_only_applies_to_the_service_as_it_was_read() -> None:
+    session = _session()
+    redirect, _ = service_patches(_service(), session, session.targets[0])
+    changed = copy.deepcopy(_service())
+    changed["metadata"]["resourceVersion"] = "124"
+    with pytest.raises(PatchTestFailed):
+        _apply(changed, redirect)
+
+
+def test_existing_annotations_are_kept() -> None:
+    session = _session()
+    service = _service()
+    service["metadata"]["annotations"] = {"a/b": "c"}
+    redirect, restore = service_patches(service, session, session.targets[0])
+    restored = _apply(_apply(service, redirect), restore)
+    assert restored["metadata"]["annotations"] == {"a/b": "c"}
+
+
+def test_a_service_already_pointed_at_a_tunnel_is_refused() -> None:
+    session = _session()
+    service = _service()
+    service["metadata"]["annotations"] = {JOB_ANNOTATION: "dev-draft-api"}
+    with pytest.raises(ValueError, match="already pointed"):
+        service_patches(service, session, session.targets[0])
+
+
+def test_job_cleans_itself_up_and_can_restore_its_services() -> None:
+    session = create_session(
+        "jonas", parse_targets(["draft-api:30022", "article-api:30002"])
+    )
+    manifest = job(session, "ssh-ed25519 AAA", "echo", 3600)
     spec = manifest["spec"]
     assert spec["ttlSecondsAfterFinished"] == 0
     assert spec["activeDeadlineSeconds"] == 3600
     assert spec["backoffLimit"] == 0
-    container = spec["template"]["spec"]["containers"][0]
-    assert "exec" in container["readinessProbe"]
-    assert {"name": "AUTHORIZED_KEY", "value": "ssh-ed25519 AAA"} in container["env"]
+    pod = spec["template"]
+    assert pod["metadata"]["labels"].items() >= session.selector().items()
+    assert pod["spec"]["serviceAccountName"] == SERVICE_ACCOUNT
+    container = pod["spec"]["containers"][0]
+    env = {item["name"]: item.get("value") for item in container["env"]}
+    assert env["AUTHORIZED_KEY"] == "ssh-ed25519 AAA"
+    assert env["JOB_NAME"] == session.name
+    assert env["SERVICES"] == "draft-api article-api"

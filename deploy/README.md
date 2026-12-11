@@ -173,7 +173,7 @@ Pass `--yes`/`-y` to skip the confirmation. Without a checkout the check is skip
 `ndla dev tunnel` sends a component's traffic in test to a server on your laptop, for everyone, until you stop it.
 Your server uses test's database, search index and other APIs.
 
-    # All draft-api traffic through the gateways in test now reaches localhost:30022.
+    # All draft-api traffic in test now reaches localhost:30022.
     ndla dev tunnel draft-api:30022 --run './mill -i draft-api.run'
 
     # Several components, which call each other on your laptop.
@@ -182,16 +182,21 @@ Your server uses test's database, search index and other APIs.
     ndla dev list
     ndla dev stop --mine
 
-- Traffic is taken over on both the edge gateway (`api.test.ndla.no`) and the internal gateway (used by e.g.
-  graphql-api). Services that call the component's Service directly (`*_API_HOST`) still reach the deployed pods.
+- The component's Service is pointed at a tunnel pod, which forwards to your laptop over SSH. That covers all
+  of its traffic: both gateways (`api.test.ndla.no`, graphql-api) and services calling it directly (`*_API_HOST`).
+  The component's own pods are left alone and keep running.
+- Test only switches to your server once it answers on the local port, and switches back to the component's own
+  pods while it doesn't (after 10 seconds), so restarting your server doesn't break test for everyone else.
 - A component can only be tunnelled by one session at a time. `--replace` takes over someone else's session.
 - The command writes the component's test configuration to `~/.cache/ndla/dev-tunnel/<session>.<component>.env` with
   database, search and API hosts pointing at forwards through the tunnel. `--run` starts your server with it.
 - It refuses to start if your checkout has database migrations the test database hasn't run, since your server
   would run them against the shared database (`--allow-migrations` to override).
-- Cleanup is automatic: Ctrl+C ends the session at once, and if the command dies or your laptop sleeps, the
-  tunnel pod notices within about two minutes and Kubernetes removes the session's Job, Services and routes, so
-  traffic goes back to the deployed pods. Sessions also end after `--max-hours` (default 12).
+- Cleanup is automatic: Ctrl+C points the Services back at once. If the command dies or your laptop sleeps, the
+  tunnel pod notices within about a minute, points them back and ends the session. If the tunnel pod itself is
+  lost, a janitor CronJob does it within a minute. Sessions also end after `--max-hours` (default 12).
+- Needs `enable_dev_tunnel` in the environment's tofu, which installs the tunnel pods' service account and the
+  janitor. A `tofu apply` during a session points the Services back at the components' own pods.
 
 ### Folder structure
 
