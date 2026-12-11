@@ -1,4 +1,5 @@
 import argparse
+import io
 import json
 import os
 import shutil
@@ -171,7 +172,15 @@ def load_component(kubectl: DevKubectl, component: str) -> ComponentConfig:
     return ComponentConfig(env, frozenset(secret_keys))
 
 
+def _ignore_stop_signals() -> None:
+    for signum in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+        signal.signal(signum, signal.SIG_IGN)
+
+
 def _exit_on_signal(signum: int, _frame: FrameType | None) -> NoReturn:
+    # `uv run` forwards a signal the whole process group also got, so it can arrive twice. A second one must not
+    # cut the teardown short and leave test pointed at the laptop.
+    _ignore_stop_signals()
     raise SystemExit(128 + signum)
 
 
@@ -598,16 +607,34 @@ class Tunnel:
         self.port_forward = None
 
     def teardown(self) -> None:
-        signal.signal(signal.SIGINT, signal.SIG_IGN)
+        _ignore_stop_signals()
+        for step in (
+            self.restore_all,
+            self.stop_server,
+            self.stop_tunnel,
+            self.end_session,
+            self.remove_files,
+        ):
+            try:
+                step()
+            except (Exception, SystemExit) as error:  # noqa: BLE001
+                warning_message(f"Cleanup step {step.__name__} failed: {error}")
+
+    def restore_all(self) -> None:
         for target in self.targets:
             if target.component in self.redirected:
                 self.restore(target)
+
+    def stop_server(self) -> None:
         if self.server:
             self.server.stop(timeout=15)
-        self.stop_tunnel()
+
+    def end_session(self) -> None:
         if self.session_created:
             info_message(f"Ending session {self.session.name}")
             self.kubectl.delete_job(self.session.name)
+
+    def remove_files(self) -> None:
         for path in self.env_files:
             path.unlink(missing_ok=True)
         if self.key_dir:
@@ -685,4 +712,6 @@ class DevTunnel(Command):
         )
 
     def start(self) -> None:
+        if isinstance(sys.stdout, io.TextIOWrapper):
+            sys.stdout.reconfigure(line_buffering=True)
         sys.exit(Tunnel(self.args).run())
