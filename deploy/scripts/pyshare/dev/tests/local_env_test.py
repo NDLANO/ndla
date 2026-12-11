@@ -62,7 +62,7 @@ def test_cluster_only_settings_are_dropped_and_the_port_set() -> None:
     assert "OTEL_SERVICE_NAME" not in env
     assert "NDLA_IS_KUBERNETES" not in env
     assert "NODE_OPTIONS" not in env
-    assert env["APPLICATION_PORT"] == "30022"
+    assert env["APPLICATION_PORT"] == env["PORT"] == "30022"
 
 
 def test_components_in_a_session_share_forwards() -> None:

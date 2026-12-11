@@ -186,14 +186,22 @@ Pass `--yes`/`-y` to skip the confirmation. Without a checkout the check is skip
 `ndla dev tunnel` sends a component's traffic in test to a server on your laptop, for everyone, until you stop it.
 Your server uses test's database, search index and other APIs.
 
-    # All draft-api traffic in test now reaches localhost:30022.
-    ndla dev tunnel draft-api:30022 --run './mill -i draft-api.run'
+    # From your ndla checkout: build and start article-api and graphql-api with test's configuration, send their
+    # traffic in test to them, and start ndla-frontend on localhost:3001 against your graphql-api.
+    cd ~/dev/ndla/ndla
+    ndla dev tunnel article-api graphql-api --frontend
 
-    # Several components, which call each other on your laptop.
-    ndla dev tunnel draft-api:30022 article-api:30002
+    # Start draft-api yourself (e.g. in IntelliJ with a debugger) on localhost:30022.
+    ndla dev tunnel draft-api:30022 --attach
 
     ndla dev list
     ndla dev stop --mine
+
+- Scala APIs are built in one `./mill` call and run from their launchers; graphql-api runs `pnpm dev`. Each server's
+  output is shown with a `[component]` prefix and written to `~/.cache/ndla/dev-tunnel/<session>.<component>.log`.
+  Ports are free ones unless you give them (`article-api:30002`), except graphql-api, which uses 4000.
+- `--attach` starts nothing: it writes the env files and waits for your servers. `--run COMMAND` starts one
+  component with your own command.
 
 - The component's Service is pointed at a tunnel pod, which forwards to your laptop over SSH. That covers all
   of its traffic: both gateways (`api.test.ndla.no`, graphql-api) and services calling it directly (`*_API_HOST`).
@@ -201,8 +209,8 @@ Your server uses test's database, search index and other APIs.
 - Test only switches to your server once it answers on the local port, and switches back to the component's own
   pods while it doesn't (after 10 seconds), so restarting your server doesn't break test for everyone else.
 - A component can only be tunnelled by one session at a time. `--replace` takes over someone else's session.
-- The command writes the component's test configuration to `~/.cache/ndla/dev-tunnel/<session>.<component>.env` with
-  database, search and API hosts pointing at forwards through the tunnel. `--run` starts your server with it.
+- The servers get the component's test configuration, with database, search and API hosts pointing at forwards
+  through the tunnel. It's also written to `~/.cache/ndla/dev-tunnel/<session>.<component>.env`.
 - It refuses to start if your checkout has database migrations the test database hasn't run, since your server
   would run them against the shared database (`--allow-migrations` to override).
 - Cleanup is automatic: Ctrl+C points the Services back at once. If the command dies or your laptop sleeps, the

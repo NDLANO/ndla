@@ -26,9 +26,20 @@ from .local_env import Forward, ForwardPlanner, local_env, render_env_file
 from .manifests import Manifest, job, service_patches
 from .migrations import (
     applied_versions,
-    find_source_root,
     local_migration_versions,
     pending_migrations,
+)
+from .servers import (
+    FRONTEND,
+    FRONTEND_PORT,
+    Recipe,
+    Server,
+    build_command,
+    find_repo_root,
+    frontend_env,
+    frontend_recipe,
+    recipe,
+    stop_servers,
 )
 from .session import (
     ALLOWED_ENVIRONMENTS,
@@ -193,19 +204,20 @@ class Tunnel:
                 f"ndla dev tunnel supports {', '.join(ALLOWED_ENVIRONMENTS)} only"
             )
         try:
-            self.targets: list[Target] = parse_targets(args.targets)
+            self.targets: list[Target] = parse_targets(args.targets, free_port)
         except ValueError as error:
             fail_with_message(str(error))
         if args.run and len(self.targets) != 1:
             fail_with_message(
-                "--run starts one server. With several components, start them yourself "
-                "with the env files this command writes."
+                "--run starts one server. Leave it out to start every component's own "
+                "server, or use --attach to start them yourself."
             )
 
         self.kubectl = DevKubectl(self.environment)
         self.port_forward: TiedProcess | None = None
         self.ssh: TiedProcess | None = None
-        self.server: TiedProcess | None = None
+        self.servers: dict[str, Server] = {}
+        self.exited: set[str] = set()
         self.key_dir: str | None = None
         self.public_key = ""
         self.pod = ""
@@ -238,6 +250,9 @@ class Tunnel:
         STATE_DIR.mkdir(parents=True, exist_ok=True, mode=0o700)
         self.log_path = STATE_DIR / f"{self.session.name}.log"
 
+        self.source = self.find_root()
+        self.recipes = self.server_recipes()
+
         if self.args.dry_run:
             self.print_dry_run()
             return 0
@@ -252,11 +267,12 @@ class Tunnel:
         try:
             self.generate_key()
             self.claim_components()
+            self.build()
             self.create_session()
             self.connect()
             self.check_migrations()
             self.write_env_files()
-            self.start_server()
+            self.start_servers()
             self.print_connected()
             return self.supervise()
         except TunnelError as error:
@@ -448,16 +464,59 @@ class Tunnel:
                     "if that's intended."
                 )
 
-    def find_source(self, component: str) -> Path | None:
+    def find_root(self) -> Path | None:
         if self.args.source:
-            return Path(self.args.source).expanduser()
-        found = find_source_root(Path.cwd(), component)
+            return Path(self.args.source).expanduser().resolve()
+        found = find_repo_root(Path.cwd())
         if found:
             return found
-        ndla_home = os.environ.get("NDLA_HOME")
-        if ndla_home and (Path(ndla_home) / "ndla" / "backend" / component).is_dir():
-            return Path(ndla_home) / "ndla"
+        from .. import ndla_settings
+
+        return (
+            Path(ndla_settings.monorepo_root) if ndla_settings.monorepo_root else None
+        )
+
+    def find_source(self, component: str) -> Path | None:
+        if self.source and (self.source / "backend" / component).is_dir():
+            return self.source
         return None
+
+    def server_recipes(self) -> list[Recipe]:
+        if self.args.attach and not self.args.frontend:
+            return []
+        if self.source is None:
+            fail_with_message(
+                "Could not find your ndla checkout. Run this from it, point at it with --source, "
+                "or use --attach to start the servers yourself."
+            )
+        recipes: list[Recipe] = []
+        if not self.args.attach and not self.args.run:
+            try:
+                recipes = [recipe(self.source, t.component) for t in self.targets]
+            except ValueError as error:
+                fail_with_message(str(error))
+        if self.args.frontend:
+            recipes.append(frontend_recipe(self.source))
+        return recipes
+
+    def build(self) -> None:
+        command = build_command(self.recipes)
+        if not command or self.source is None:
+            return
+        info_message(f"Building {', '.join(command[2:])}")
+        builder = Server.start(
+            "build",
+            command,
+            self.source / "backend",
+            dict(os.environ),
+            STATE_DIR / f"{self.session.name}.build.log",
+        )
+        builder.process.wait()
+        if builder.process.returncode != 0:
+            raise TunnelError(
+                f"The build failed, see {builder.log_path}. Nothing was changed in "
+                f"{self.environment}."
+            )
 
     def write_env_files(self) -> None:
         for target in self.targets:
@@ -467,23 +526,53 @@ class Tunnel:
                 file.write(render_env_file(self.envs[target.component]))
             self.env_files.append(path)
 
-    def start_server(self) -> None:
-        if not self.args.run:
-            return
-        target = self.targets[0]
-        env = {**os.environ, **self.envs[target.component]}
-        self.server = TiedProcess.start(
-            "server", ["sh", "-c", self.args.run], None, env=env, own_session=False
-        )
+    def start_servers(self) -> None:
+        commands: list[tuple[str, list[str], Path, dict[str, str]]] = []
+        if self.args.run:
+            target = self.targets[0]
+            commands.append(
+                (target.component, ["sh", "-c", self.args.run], Path.cwd(), {})
+            )
+        for item in self.recipes:
+            if item.name == FRONTEND:
+                graphql = next(
+                    (
+                        t.local_port
+                        for t in self.targets
+                        if t.component == "graphql-api"
+                    ),
+                    None,
+                )
+                commands.append(
+                    (item.name, item.command, item.cwd, frontend_env(graphql))
+                )
+            else:
+                commands.append((item.name, item.command, item.cwd, {}))
+
+        for name, command, cwd, extra in commands:
+            env = {**os.environ, **self.envs.get(name, {}), **extra}
+            # graphql-api would use API_URL over the test env's API_GATEWAY_HOST.
+            env.pop("API_URL", None)
+            self.servers[name] = Server.start(
+                name, command, cwd, env, STATE_DIR / f"{self.session.name}.{name}.log"
+            )
 
     def print_connected(self) -> None:
         milestone_message(f"Session {self.session.name} is connected")
-        for path in self.env_files:
-            print(f"  Test config for your server: set -a; . {path}; set +a")
         for target in self.targets:
+            server = self.servers.get(target.component)
+            started = f", log: {server.log_path}" if server else ""
             print(
-                f"  {target.component} in {self.environment} switches to localhost:{target.local_port} "
-                "as soon as your server answers there"
+                f"  {target.component}: localhost:{target.local_port}{started}. {self.environment} "
+                "switches to it as soon as it answers there"
+            )
+        if not self.servers or self.args.attach:
+            for path in self.env_files:
+                print(f"  Test config for your server: set -a; . {path}; set +a")
+        if FRONTEND in self.servers:
+            print(
+                f"  {FRONTEND}: http://localhost:{FRONTEND_PORT}, "
+                f"log: {self.servers[FRONTEND].log_path}"
             )
         print(
             "  Ctrl+C ends the session. If this process dies or your laptop sleeps, "
@@ -563,13 +652,34 @@ class Tunnel:
 
     # Running
 
+    def check_servers(self) -> int | None:
+        """Reports servers that exited. Returns an exit code once every tunnelled one has."""
+        for name, server in self.servers.items():
+            if server.alive() or name in self.exited:
+                continue
+            self.exited.add(name)
+            fallback = (
+                f", so {name} in {self.environment} uses its own pods"
+                if name in self.session.components
+                else ""
+            )
+            warning_message(
+                f"{name} exited ({server.process.returncode}){fallback}. See {server.log_path}"
+            )
+        tunnelled = [s for n, s in self.servers.items() if n in self.session.components]
+        if tunnelled and all(not server.alive() for server in tunnelled):
+            info_message("All your servers have exited, ending the session")
+            return next(
+                (s.process.returncode for s in tunnelled if s.process.returncode), 0
+            )
+        return None
+
     def supervise(self) -> int:
         failures = 0
         while True:
-            if self.server and not self.server.alive():
-                code = self.server.process.returncode
-                info_message(f"Your server exited ({code}), ending the session")
-                return code or 0
+            code = self.check_servers()
+            if code is not None:
+                return code
             if (
                 self.ssh
                 and self.ssh.alive()
@@ -610,7 +720,7 @@ class Tunnel:
         _ignore_stop_signals()
         for step in (
             self.restore_all,
-            self.stop_server,
+            self.stop_servers,
             self.stop_tunnel,
             self.end_session,
             self.remove_files,
@@ -625,9 +735,9 @@ class Tunnel:
             if target.component in self.redirected:
                 self.restore(target)
 
-    def stop_server(self) -> None:
-        if self.server:
-            self.server.stop(timeout=15)
+    def stop_servers(self) -> None:
+        if self.servers:
+            stop_servers(list(self.servers.values()))
 
     def end_session(self) -> None:
         if self.session_created:
@@ -645,6 +755,13 @@ class Tunnel:
             self.session, "<public key>", "<start.sh>", int(self.args.max_hours * 3600)
         )
         print(json.dumps(manifest, indent=2))
+        build = build_command(self.recipes)
+        if build:
+            print(f"\nBuild in {self.source}/backend: {' '.join(build)}")
+        for item in self.recipes:
+            print(f"Start {item.name} in {item.cwd}: {' '.join(item.command)}")
+        for target in self.targets:
+            print(f"{target.component} listens on localhost:{target.local_port}")
         for target in self.targets:
             service = self.current_service(target.component)
             redirect, _ = service_patches(service, self.session, target)
@@ -675,14 +792,28 @@ class DevTunnel(Command):
         parser.add_argument(
             "targets",
             nargs="+",
-            metavar="COMPONENT:PORT",
-            help="component and the local port your dev server listens on, e.g. draft-api:30022",
+            metavar="COMPONENT[:PORT]",
+            help="component, and optionally the local port for its server, e.g. draft-api or "
+            "draft-api:30022 (default: a free port, 4000 for graphql-api)",
         )
         parser.add_argument("-e", "--environment", default="test", help="default: test")
-        parser.add_argument(
+        servers = parser.add_mutually_exclusive_group()
+        servers.add_argument(
+            "--attach",
+            action="store_true",
+            help="don't start the servers: write their env files and wait for the servers you "
+            "start yourself, e.g. in IntelliJ with a debugger",
+        )
+        servers.add_argument(
             "--run",
             metavar="COMMAND",
-            help="start your dev server with the component's test configuration (one component)",
+            help="start the server with this command instead (one component)",
+        )
+        parser.add_argument(
+            "--frontend",
+            action="store_true",
+            help=f"also start {FRONTEND} on localhost:{FRONTEND_PORT}, using your graphql-api if "
+            "it's one of the components",
         )
         parser.add_argument(
             "--replace",
@@ -702,8 +833,8 @@ class DevTunnel(Command):
         )
         parser.add_argument(
             "--source",
-            help="ndla repo checkout for the migration check (default: found from the "
-            "current directory, then $NDLA_HOME/ndla)",
+            help="ndla checkout to start the servers from and check migrations against "
+            "(default: found from the current directory, then $NDLA_HOME)",
         )
         parser.add_argument(
             "--dry-run",
