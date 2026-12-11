@@ -19,9 +19,7 @@ export const listItemRecipe = sva({
   base: {
     root: {
       minHeight: "3xlarge",
-      borderStyle: "solid",
-      borderWidth: "1px",
-      borderColor: "stroke.subtle",
+      borderStyle: "none",
       backgroundColor: "background.default",
       color: "text.default",
       position: "relative",
@@ -29,7 +27,7 @@ export const listItemRecipe = sva({
       gap: "small",
       alignItems: "center",
       paddingBlock: "xsmall",
-      paddingInline: "xxsmall",
+      paddingInline: "xsmall",
       transitionProperty: "[background-color, border-color, color]",
       transitionDuration: "superFast",
       transitionTimingFunction: "[ease-in-out]",
@@ -58,15 +56,9 @@ export const listItemRecipe = sva({
       false: {
         root: {
           _highlighted: {
-            borderColor: "stroke.hover",
-            backgroundColor: "surface.hover",
-          },
-          _hover: {
-            borderColor: "stroke.hover",
             backgroundColor: "surface.hover",
           },
           _active: {
-            borderColor: "stroke.hover",
             backgroundColor: "surface.active",
           },
         },

@@ -44,7 +44,6 @@ import VersionHistory from "./VersionHistory";
 const StyledListItemRoot = styled(ListItemRoot, {
   base: {
     width: "full",
-    borderColor: "transparent",
   },
 });
 

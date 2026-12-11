@@ -40,14 +40,9 @@ interface Props {
 
 const StyledListItemRoot = styled(ListItemRoot, {
   base: {
-    borderStyle: "none",
     flexDirection: "column",
     gap: "small",
     alignItems: "flex-start",
-    paddingInline: "xsmall",
-    _hover: {
-      backgroundColor: "background.default",
-    },
   },
 });
 
