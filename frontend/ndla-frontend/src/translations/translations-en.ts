@@ -1123,6 +1123,8 @@ const translations = {
     },
   },
   richTextEditor: {
+    toolbar: "Toolbar",
+    toolbarFor: "Toolbar for {{label}}",
     plugin: {
       link: {
         edit: "Edit link",

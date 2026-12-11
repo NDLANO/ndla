@@ -8,7 +8,8 @@
 
 import { Bold, Italic, ListOrdered, ListUnordered } from "@ndla/icons";
 import { styled } from "@ndla/styled-system/jsx";
-import type { MouseEvent } from "react";
+import { useCallback, useEffect, useRef, type FocusEvent, type KeyboardEvent, type MouseEvent } from "react";
+import { useTranslation } from "react-i18next";
 import { HeadingToolbarSelect } from "../plugins/heading/HeadingToolbarSelect";
 import { LinkToolbarButton } from "../plugins/link/LinkToolbarButton";
 import { LINK_SHORTCUT } from "../plugins/link/linkUtils";
@@ -58,30 +59,94 @@ const onMouseDown = (e: MouseEvent<HTMLDivElement>) => {
 
 interface Props {
   variant?: RichTextEditorVariant;
+  label?: string;
 }
 
-export const RichTextToolbar = ({ variant = "full" }: Props) => (
-  <ToolbarContainer variant={variant} onMouseDown={onMouseDown}>
-    <MarkToolbarButton mark="bold" shortcut={BOLD_SHORTCUT}>
-      <Bold />
-    </MarkToolbarButton>
-    <MarkToolbarButton mark="italic" shortcut={ITALIC_SHORTCUT}>
-      <Italic />
-    </MarkToolbarButton>
-    {variant === "full" ? (
-      <>
-        <ListToolbarButton listType="bulleted-list" shortcut={BULLETED_LIST_SHORTCUT}>
-          <ListUnordered />
-        </ListToolbarButton>
-        <ListToolbarButton listType="numbered-list" shortcut={NUMBERED_LIST_SHORTCUT}>
-          <ListOrdered />
-        </ListToolbarButton>
-        <LinkToolbarButton shortcut={LINK_SHORTCUT} />
-        <Separator />
-        <HeadingToolbarSelect />
-        <Separator />
-      </>
-    ) : null}
-    <LanguageToolbarSelect />
-  </ToolbarContainer>
-);
+const getItems = (container: HTMLElement) =>
+  Array.from(container.querySelectorAll<HTMLElement>("button:not([disabled], [hidden])")).filter(
+    (el) => el.closest('[role="toolbar"]') === container,
+  );
+
+const syncTabIndex = (container: HTMLElement, active?: HTMLElement | null) => {
+  const items = getItems(container);
+  const current = active && items.includes(active) ? active : (items.find((el) => el.tabIndex === 0) ?? items[0]);
+  items.forEach((el) => {
+    const tabIndex = el === current ? 0 : -1;
+    if (el.tabIndex !== tabIndex) el.tabIndex = tabIndex;
+  });
+};
+
+export const RichTextToolbar = ({ variant = "full", label }: Props) => {
+  const { t } = useTranslation();
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const container = ref.current;
+    if (!container) return;
+    syncTabIndex(container);
+    const observer = new MutationObserver(() => syncTabIndex(container));
+    observer.observe(container, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["disabled"],
+    });
+    return () => observer.disconnect();
+  }, []);
+
+  const onFocus = useCallback((e: FocusEvent<HTMLDivElement>) => {
+    if (ref.current && e.target instanceof HTMLElement) syncTabIndex(ref.current, e.target);
+  }, []);
+
+  const onKeyDown = useCallback((e: KeyboardEvent<HTMLDivElement>) => {
+    const container = ref.current;
+    if (!container || !(e.target instanceof HTMLElement)) return;
+    const items = getItems(container);
+    const index = items.indexOf(e.target);
+    if (index === -1 || e.target.getAttribute("aria-expanded") === "true") return;
+    let next: number;
+    if (e.key === "ArrowRight") next = (index + 1) % items.length;
+    else if (e.key === "ArrowLeft") next = (index - 1 + items.length) % items.length;
+    else if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = items.length - 1;
+    else return;
+    e.preventDefault();
+    e.stopPropagation();
+    items[next]?.focus();
+  }, []);
+
+  return (
+    <ToolbarContainer
+      ref={ref}
+      variant={variant}
+      onMouseDown={onMouseDown}
+      role="toolbar"
+      aria-orientation="horizontal"
+      aria-label={label ? t("richTextEditor.toolbarFor", { label }) : t("richTextEditor.toolbar")}
+      onFocus={onFocus}
+      onKeyDownCapture={onKeyDown}
+    >
+      <MarkToolbarButton mark="bold" shortcut={BOLD_SHORTCUT}>
+        <Bold />
+      </MarkToolbarButton>
+      <MarkToolbarButton mark="italic" shortcut={ITALIC_SHORTCUT}>
+        <Italic />
+      </MarkToolbarButton>
+      {variant === "full" ? (
+        <>
+          <ListToolbarButton listType="bulleted-list" shortcut={BULLETED_LIST_SHORTCUT}>
+            <ListUnordered />
+          </ListToolbarButton>
+          <ListToolbarButton listType="numbered-list" shortcut={NUMBERED_LIST_SHORTCUT}>
+            <ListOrdered />
+          </ListToolbarButton>
+          <LinkToolbarButton shortcut={LINK_SHORTCUT} />
+          <Separator />
+          <HeadingToolbarSelect />
+          <Separator />
+        </>
+      ) : null}
+      <LanguageToolbarSelect />
+    </ToolbarContainer>
+  );
+};
