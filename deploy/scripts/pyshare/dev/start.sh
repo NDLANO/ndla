@@ -1,10 +1,11 @@
 #!/bin/sh
 # Tunnel endpoint for `ndla dev tunnel`. Runs sshd so the laptop can open a reverse tunnel through
-# `kubectl port-forward`, and exits once the laptop has been gone for IDLE_SECONDS. Exiting completes the
-# Job, and Kubernetes then deletes the Job and everything it owns (Services, HTTPRoutes, TrafficPolicies).
+# `kubectl port-forward`, and exits once the laptop has been gone for IDLE_SECONDS. While the session runs,
+# the components' Services point at this pod. On the way out it points them back at the components' own pods,
+# and the dev tunnel janitor (tofu, dev_tunnel.tf) does the same for sessions that ended without it.
 set -eu
 
-apk add --no-cache openssh-server >/dev/null
+apk add --no-cache openssh-server curl jq >/dev/null
 ssh-keygen -A >/dev/null
 
 # OpenSSH refuses keys for locked accounts, and alpine locks root with '!'.
@@ -28,8 +29,26 @@ ClientAliveInterval 10
 ClientAliveCountMax 3
 EOF
 
+restore_services() {
+  account=/var/run/secrets/kubernetes.io/serviceaccount
+  for service in $SERVICES; do
+    url="https://kubernetes.default.svc/api/v1/namespaces/$NAMESPACE/services/$service"
+    patch=$(curl -sf --cacert "$account/ca.crt" -H "Authorization: Bearer $(cat "$account/token")" "$url" |
+      jq -r --arg job "$JOB_NAME" \
+        '.metadata.annotations // {} | select(.["ndla.no/dev-tunnel-job"] == $job) | .["ndla.no/dev-tunnel-restore"]') ||
+      continue
+    [ -n "$patch" ] || continue
+    if curl -sf -X PATCH --cacert "$account/ca.crt" -H "Authorization: Bearer $(cat "$account/token")" \
+      -H 'Content-Type: application/json-patch+json' --data "$patch" "$url" >/dev/null; then
+      echo "Pointed $service back at its own pods"
+    fi
+  done
+}
+
 /usr/sbin/sshd -D -e -f /etc/ssh/tunnel_config &
 sshd_pid=$!
+trap 'restore_services; kill "$sshd_pid" 2>/dev/null || true' EXIT
+trap 'exit 143' TERM INT
 touch /run/tunnel-ready
 
 connected() {
@@ -54,6 +73,7 @@ while kill -0 "$sshd_pid" 2>/dev/null; do
     echo "No tunnel connection for ${IDLE_SECONDS}s, ending the session"
     exit 0
   fi
-  sleep 5
+  sleep 5 &
+  wait $! || true
 done
 echo "sshd stopped, ending the session"

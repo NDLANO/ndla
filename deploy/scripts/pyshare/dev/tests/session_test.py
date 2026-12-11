@@ -44,4 +44,7 @@ def test_create_session_names_resources_after_the_components() -> None:
     )
     assert session.name == "dev-draft-api-article-api"
     assert session.user == "jonas-natten"
-    assert session.resource_name(session.targets[0]) == "dev-draft-api"
+    assert session.selector() == {
+        "app.kubernetes.io/name": "ndla-dev-tunnel",
+        "ndla.no/dev-session": "dev-draft-api-article-api",
+    }

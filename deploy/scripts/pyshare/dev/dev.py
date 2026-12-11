@@ -23,7 +23,7 @@ class Dev(Command):
         parser.description = Dev.help()
         parser.epilog = f"""Examples:
             $ {parser.prog} tunnel draft-api:30022
-                All draft-api traffic in test through the gateways goes to localhost:30022.
+                All draft-api traffic in test goes to localhost:30022.
             $ {parser.prog} tunnel draft-api:30022 --run './mill -i draft-api.run'
                 Also starts your server with draft-api's test configuration.
             $ {parser.prog} tunnel draft-api:30022 article-api:30002

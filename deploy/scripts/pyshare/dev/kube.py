@@ -1,10 +1,12 @@
 import json
+import shlex
 import subprocess
 from typing import Any
 
 from ..kubectl import Kubectl, Secrets, get_config_env
 from ..ndla_utils import fail_with_message
-from .manifests import Manifest
+from .manifests import JsonPatch, Manifest
+from .session import JOB_ANNOTATION, RESTORE_ANNOTATION
 
 
 class DevKubectl(Kubectl):
@@ -45,6 +47,32 @@ class DevKubectl(Kubectl):
         result = self._kubectl(f"get {kind} -l {selector} -o json")
         items: list[Manifest] = json.loads(result.stdout).get("items", [])
         return items
+
+    def list_all(self, kind: str) -> list[Manifest]:
+        result = self._kubectl(f"get {kind} -o json")
+        items: list[Manifest] = json.loads(result.stdout).get("items", [])
+        return items
+
+    def patch_json(self, kind: str, name: str, patch: JsonPatch | str) -> bool:
+        body = patch if isinstance(patch, str) else json.dumps(patch)
+        result = self._kubectl(
+            f"patch {kind} {name} --type=json -p {shlex.quote(body)}", check=False
+        )
+        return result.returncode == 0
+
+    def redirected_services(self) -> list[Manifest]:
+        return [
+            service
+            for service in self.list_all("services")
+            if JOB_ANNOTATION in (service["metadata"].get("annotations") or {})
+        ]
+
+    def restore_service(self, service: Manifest) -> bool:
+        annotations: dict[str, str] = service["metadata"].get("annotations") or {}
+        patch = annotations.get(RESTORE_ANNOTATION)
+        if not patch:
+            return False
+        return self.patch_json("service", service["metadata"]["name"], patch)
 
     def delete_job(
         self, name: str, cascade: str = "background", wait: bool = False

@@ -26,7 +26,13 @@ def local_migration_versions(source_root: Path, component: str) -> set[str]:
 
 
 def pending_migrations(local: set[str], applied: set[str]) -> list[str]:
-    return sorted(local - {_normalize(v) for v in applied}, key=_sort_key)
+    """Local migrations Flyway would run: those newer than the newest applied one. Flyway doesn't run older
+    unapplied versions (out of order is off), and some files are disabled placeholders, like article-api's V61."""
+    applied_keys = [_sort_key(_normalize(version)) for version in applied]
+    newest = max(applied_keys, default=())
+    return sorted(
+        (version for version in local if _sort_key(version) > newest), key=_sort_key
+    )
 
 
 def applied_versions(
