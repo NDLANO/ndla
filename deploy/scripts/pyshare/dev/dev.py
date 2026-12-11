@@ -22,12 +22,13 @@ class Dev(Command):
     def add_args(parser: argparse.ArgumentParser) -> None:
         parser.description = Dev.help()
         parser.epilog = f"""Examples:
-            $ {parser.prog} tunnel draft-api:30022
-                All draft-api traffic in test goes to localhost:30022.
-            $ {parser.prog} tunnel draft-api:30022 --run './mill -i draft-api.run'
-                Also starts your server with draft-api's test configuration.
-            $ {parser.prog} tunnel draft-api:30022 article-api:30002
-                Two components, which call each other on your laptop.
+            $ cd <your ndla checkout>
+            $ {parser.prog} tunnel article-api graphql-api --frontend
+                Builds and starts article-api and graphql-api from your checkout with test's
+                configuration, sends their traffic in test to them, and starts ndla-frontend on
+                localhost:3001 against your graphql-api.
+            $ {parser.prog} tunnel draft-api:30022 --attach
+                Waits for the draft-api you start yourself on localhost:30022, e.g. in IntelliJ.
             $ {parser.prog} list
             $ {parser.prog} stop --mine
             """

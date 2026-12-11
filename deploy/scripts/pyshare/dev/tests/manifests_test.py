@@ -15,6 +15,10 @@ from pyshare.dev.session import (
 )
 
 
+def _no_free_port() -> int:
+    raise AssertionError("every target has a port")
+
+
 class PatchTestFailed(Exception):
     pass
 
@@ -62,7 +66,7 @@ def _service() -> Manifest:
 
 
 def _session() -> Session:
-    return create_session("jonas", parse_targets(["draft-api:30022"]))
+    return create_session("jonas", parse_targets(["draft-api:30022"], _no_free_port))
 
 
 def test_redirect_points_the_service_at_the_tunnel_pod_reverse_port() -> None:
@@ -131,7 +135,7 @@ def test_a_service_already_pointed_at_a_tunnel_is_refused() -> None:
 
 def test_job_cleans_itself_up_and_can_restore_its_services() -> None:
     session = create_session(
-        "jonas", parse_targets(["draft-api:30022", "article-api:30002"])
+        "jonas", parse_targets(["draft-api:30022", "article-api:30002"], _no_free_port)
     )
     manifest = job(session, "ssh-ed25519 AAA", "echo", 3600)
     spec = manifest["spec"]

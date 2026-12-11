@@ -9,6 +9,7 @@ DROPPED_KEYS = frozenset(
         "NODE_OPTIONS",
         "NDLA_IS_KUBERNETES",
         "APPLICATION_PORT",
+        "PORT",
     }
 )
 DROPPED_PREFIXES = ("OTEL_",)
@@ -106,6 +107,7 @@ def local_env(
         env[key] = f"localhost:{planner.forward(name, host, port)}"
 
     env["APPLICATION_PORT"] = str(local_port)
+    env["PORT"] = str(local_port)
     return env
 
 

@@ -1,6 +1,7 @@
 import getpass
 import hashlib
 import re
+from collections.abc import Callable
 from dataclasses import dataclass
 
 APP_LABEL = "app.kubernetes.io/name"
@@ -17,6 +18,8 @@ SERVICE_ACCOUNT = "ndla-dev-tunnel"
 
 ALLOWED_ENVIRONMENTS = ("test",)
 FIRST_REVERSE_PORT = 8080
+# ndla-frontend's LOCAL_GRAPHQL_API expects graphql-api here.
+DEFAULT_PORTS = {"graphql-api": 4000}
 MAX_NAME_LENGTH = 63
 
 
@@ -44,15 +47,19 @@ class Session:
         return {APP_LABEL: APP_NAME, SESSION_LABEL: self.name}
 
 
-def parse_targets(values: list[str]) -> list[Target]:
+def parse_targets(values: list[str], pick_port: Callable[[], int]) -> list[Target]:
     targets: list[Target] = []
     for index, value in enumerate(values):
-        component, separator, port = value.rpartition(":")
-        if not separator or not component or not port.isdigit():
-            raise ValueError(f"Expected <component>:<local port>, got '{value}'")
-        if not 0 < int(port) < 65536:
-            raise ValueError(f"'{port}' is not a valid port in '{value}'")
-        targets.append(Target(component, int(port), FIRST_REVERSE_PORT + index))
+        component, separator, port = value.partition(":")
+        if not component or (separator and not port.isdigit()):
+            raise ValueError(f"Expected <component>[:<local port>], got '{value}'")
+        if separator:
+            local_port = int(port)
+            if not 0 < local_port < 65536:
+                raise ValueError(f"'{port}' is not a valid port in '{value}'")
+        else:
+            local_port = DEFAULT_PORTS.get(component) or pick_port()
+        targets.append(Target(component, local_port, FIRST_REVERSE_PORT + index))
 
     components = [target.component for target in targets]
     duplicates = sorted({c for c in components if components.count(c) > 1})
