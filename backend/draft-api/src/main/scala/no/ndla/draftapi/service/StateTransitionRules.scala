@@ -181,7 +181,7 @@ class StateTransitionRules(using
       (PUBLISH_DELAYED       -> PUBLISHED)             .require(DirectPublishRoles, articleHasEverBeenPublished) `withSideEffect` publishArticle `withSideEffect` resetResponsible,
       (PUBLISH_DELAYED       -> ARCHIVED)              .require(PublishRoles, articleHasNotBeenPublished) `withIllegalStatuses` Set(PUBLISHED) `withSideEffect` resetResponsible,
       (PUBLISHED             -> IN_PROGRESS)           `keepStates` Set(PUBLISHED) `withSideEffect` addResponsible keepCurrentOnTransition,
-      (PUBLISHED             -> UNPUBLISHED)           `keepStates` Set.empty `require` PublishRoles `withSideEffect` unpublishArticle `withSideEffect` resetResponsible,
+      (PUBLISHED             -> UNPUBLISHED)           `keepStates` Set.empty `withSideEffect` unpublishArticle `withSideEffect` resetResponsible,
       (PUBLISHED             -> ARCHIVED)              `keepStates` Set.empty `require` DirectPublishRoles `withSideEffect` unpublishArticle `withSideEffect` resetResponsible,
       REPUBLISH              -> REPUBLISH,
       REPUBLISH              -> IN_PROGRESS            `keepStates` Set(PUBLISHED),
