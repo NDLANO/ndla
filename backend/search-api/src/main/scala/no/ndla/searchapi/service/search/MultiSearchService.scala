@@ -25,6 +25,7 @@ import no.ndla.language.Language.AllLanguages
 import no.ndla.language.model.Iso639
 import no.ndla.mapping.License
 import no.ndla.network.tapir.NonEmptyString
+import no.ndla.search.EmbedFilter
 import no.ndla.search.AggregationBuilder.{buildTermsAggregation, getAggregationsFromResult}
 import no.ndla.search.{BaseIndexService, NdlaE4sClient, SearchLanguage}
 import no.ndla.searchapi.Props
@@ -128,8 +129,8 @@ class MultiSearchService(using
                 termQuery("contextids", q.underlying),
                 idsQuery(q.underlying),
               ) ++
-              buildNestedEmbedField(List(q.underlying), None, settings.language, settings.fallback) ++
-              buildNestedEmbedField(List.empty, Some(q.underlying), settings.language, settings.fallback)
+              buildNestedEmbedField(List(q.underlying), List.empty, settings.language, settings.fallback) ++
+              buildNestedEmbedField(List.empty, List(q.underlying), settings.language, settings.fallback)
           )
         )
         .should(typeNameQuery(q))
@@ -220,7 +221,12 @@ class MultiSearchService(using
         case Success(response) =>
           logShardErrors(response)
           printExplanations(response)
-          getHits(response.result, settings.language, settings.filterInactive).map(hits => {
+          getHits(
+            response.result,
+            settings.language,
+            settings.filterInactive,
+            EmbedFilter.fromSettings(settings.embedIds, settings.embedResource, settings.language, settings.fallback),
+          ).map(hits => {
             SearchResult(
               totalCount = response.result.totalHits,
               page = Some(settings.page),
@@ -304,7 +310,7 @@ class MultiSearchService(using
       } else None
 
     val embedResourceAndIdFilter =
-      buildNestedEmbedField(settings.embedResource, settings.embedId, settings.language, settings.fallback)
+      buildNestedEmbedField(settings.embedResource, settings.embedIds, settings.language, settings.fallback)
 
     val articleTypeFilter =
       Some(boolQuery().should(settings.articleTypes.map(articleType => termQuery("articleType", articleType))))
