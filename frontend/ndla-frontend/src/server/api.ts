@@ -20,6 +20,7 @@ import { log } from "../util/logger/logger";
 import authEndpoints from "./authEndpoints";
 import { generateOauthData } from "./helpers/oauthHelper";
 import { ltiConfig } from "./ltiConfig";
+import { disallowAllRobotsTxt, ndlaRobotsTxt } from "./robotsTxt";
 import { contextRedirectRoute } from "./routes/contextRedirectRoute";
 import { forwardingRoute } from "./routes/forwardingRoute";
 import { oembedArticleRoute } from "./routes/oembedArticleRoute";
@@ -30,14 +31,10 @@ import { fetchLmk } from "./siktEndpoints";
 const router = express.Router();
 
 router.get("/robots.txt", (req, res) => {
+  res.setHeader("Cache-Control", "public, max-age=300");
+  res.type("text/plain");
   // Using ndla.no robots.txt
-  if (req.hostname === "ndla.no") {
-    res.setHeader("Cache-Control", "public, max-age=300");
-    res.sendFile("robots.txt", { root: "build/client/static" });
-  } else {
-    res.type("text/plain");
-    res.send("User-agent: *\nDisallow: /");
-  }
+  res.send(req.hostname === "ndla.no" ? ndlaRobotsTxt : disallowAllRobotsTxt);
 });
 
 router.get("/ai.txt", (_, res) => {
