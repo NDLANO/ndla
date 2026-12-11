@@ -1,7 +1,7 @@
 [tools]
 1password-cli = "2.43.0"
 aws-cli = "2.43.4"
-helm = "3.22.1"
+helm = "3.22.2"
 kubectl = "1.36.5"
 opentofu = "1.12.5"
 "pipx:argcomplete" = "3.8.0"
