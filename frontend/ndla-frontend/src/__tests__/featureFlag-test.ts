@@ -7,7 +7,7 @@
  */
 
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { getUniversalConfig, isTimedFeatureEnabled } from "../config";
+import { getTimedFeatureFlag, getUniversalConfig, isTimedFeatureEnabled } from "../config";
 
 const start = "2026-12-24T00:00:00+01:00";
 const end = "2027-01-01T00:00:00+01:00";
@@ -42,6 +42,29 @@ describe("isFeatureEnabled", () => {
   });
 });
 
+describe("getTimedFeatureFlag", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  test("uses the fallback when no time window is set", () => {
+    expect(getTimedFeatureFlag("TEST_FLAG", false).enabled).toBe(false);
+    expect(getTimedFeatureFlag("TEST_FLAG", true).enabled).toBe(true);
+  });
+
+  test("is enabled by a time window alone, even with a false fallback", () => {
+    vi.stubEnv("TEST_FLAG_START", start);
+    expect(getTimedFeatureFlag("TEST_FLAG", false)).toEqual({ enabled: true, start, end: undefined });
+  });
+
+  test("can still be explicitly disabled when a time window is set", () => {
+    vi.stubEnv("TEST_FLAG", "false");
+    vi.stubEnv("TEST_FLAG_START", start);
+    vi.stubEnv("TEST_FLAG_END", end);
+    expect(getTimedFeatureFlag("TEST_FLAG", true).enabled).toBe(false);
+  });
+});
+
 describe("config feature flags", () => {
   afterEach(() => {
     vi.unstubAllEnvs();
@@ -61,6 +84,18 @@ describe("config feature flags", () => {
     expect(config.enableDialogApi).toBe(true);
     vi.setSystemTime(new Date("2027-01-02T12:00:00+01:00"));
     expect(config.enableDialogApi).toBe(false);
+  });
+
+  test("only need a time window to be enabled", () => {
+    vi.stubEnv("ENABLE_DIALOG_API_START", start);
+    vi.stubEnv("ENABLE_DIALOG_API_END", end);
+    vi.useFakeTimers();
+    const config = getUniversalConfig();
+
+    vi.setSystemTime(new Date("2026-12-20T12:00:00+01:00"));
+    expect(config.enableDialogApi).toBe(false);
+    vi.setSystemTime(new Date("2026-12-27T12:00:00+01:00"));
+    expect(config.enableDialogApi).toBe(true);
   });
 
   test("survive spreading as a snapshot of the current value", () => {

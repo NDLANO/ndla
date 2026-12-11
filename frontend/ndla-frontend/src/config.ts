@@ -38,7 +38,12 @@ type TimedFeatureFlags = {
   enableDialogApi: TimedFeatureFlag;
 };
 
-const getTimedFeatureFlag = (key: string, fallback: boolean): TimedFeatureFlag => {
+/**
+ * Reads `key`, `${key}_START` and `${key}_END` from the environment.
+ * Setting a start or end is enough to enable the flag within that window; `key` is then optional
+ * and only needed to explicitly disable it (`key=false`). Without a window, `key` falls back to `fallback`.
+ */
+export const getTimedFeatureFlag = (key: string, fallback: boolean): TimedFeatureFlag => {
   const start = getEnvironmentVariable(`${key}_START`);
   const end = getEnvironmentVariable(`${key}_END`);
   for (const [name, value] of [
@@ -49,7 +54,8 @@ const getTimedFeatureFlag = (key: string, fallback: boolean): TimedFeatureFlag =
       throw new Error(`Invalid date in environment variable ${name}: "${value}". Expected an ISO 8601 timestamp.`);
     }
   }
-  return { enabled: getEnvironmentVariable(key, fallback), start, end };
+  const hasTimeWindow = !!start || !!end;
+  return { enabled: getEnvironmentVariable(key, hasTimeWindow || fallback), start, end };
 };
 
 export const isTimedFeatureEnabled = (flag: TimedFeatureFlag, now: Date = new Date()): boolean => {
