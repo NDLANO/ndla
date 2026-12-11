@@ -61,7 +61,7 @@ const StyledCheckboxRoot = styled(CheckboxRoot, {
   },
 });
 
-const columns: GridType["columns"][] = ["2", "4", "2x2"];
+const columns: GridType["columns"][] = ["2", "3", "4"];
 
 const GridForm = ({ initialData, onSave, onCancel }: Props) => {
   const { t } = useTranslation();

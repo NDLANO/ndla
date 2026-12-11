@@ -10,6 +10,8 @@ import { styled } from "@ndla/styled-system/jsx";
 import type { StyledVariantProps } from "@ndla/styled-system/types";
 import type { ComponentProps, ReactNode } from "react";
 
+// Cells marked with data-fill="true" span the whole row when they are the last cell and start a new row,
+// i.e. when they are alone in their row. Selectors are written out per column count for Panda's static extraction.
 const GridContainer = styled("div", {
   base: {
     display: "grid",
@@ -32,6 +34,7 @@ const GridContainer = styled("div", {
     },
     tabletToDesktop: {
       gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+      "& > [data-fill='true']:last-child:nth-child(2n+1)": { gridColumn: "1 / -1" },
       "& > div:nth-child(3):last-child": {
         display: "flex",
         flexFlow: "column",
@@ -43,10 +46,20 @@ const GridContainer = styled("div", {
   },
   variants: {
     columns: {
-      "2": {},
-      "2x2": {},
-      "3": { desktop: { gridTemplateColumns: "repeat(3, minmax(0, 1fr))" } },
-      "4": { desktop: { gridTemplateColumns: "repeat(4, minmax(0, 1fr))" } },
+      "2": { desktop: { "& > [data-fill='true']:last-child:nth-child(2n+1)": { gridColumn: "1 / -1" } } },
+      "2x2": { desktop: { "& > [data-fill='true']:last-child:nth-child(2n+1)": { gridColumn: "1 / -1" } } },
+      "3": {
+        desktop: {
+          gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+          "& > [data-fill='true']:last-child:nth-child(3n+1)": { gridColumn: "1 / -1" },
+        },
+      },
+      "4": {
+        desktop: {
+          gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
+          "& > [data-fill='true']:last-child:nth-child(4n+1)": { gridColumn: "1 / -1" },
+        },
+      },
     },
     border: {
       lightBlue: {
@@ -84,10 +97,8 @@ type GridItemVariantProps = NonNullable<StyledVariantProps<typeof StyledGridItem
 export interface GridItemProps extends ComponentProps<"div">, GridItemVariantProps {}
 
 export const Grid = ({ columns, border, children, ...rest }: GridProps) => {
-  const amountOfColumns = children?.length === 3 ? "3" : columns;
-
   return (
-    <GridContainer data-embed-type="grid" border={border} columns={amountOfColumns} {...rest}>
+    <GridContainer data-embed-type="grid" border={border} columns={columns} {...rest}>
       {children}
     </GridContainer>
   );

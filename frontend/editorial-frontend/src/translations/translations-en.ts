@@ -757,6 +757,8 @@ const translations = {
   },
   gridCellForm: {
     edit: "Edit grid cell",
+    delete: "Delete grid cell",
+    fill: "Fill the row when the cell is alone",
   },
   pitchForm: {
     title: "Edit pitch",

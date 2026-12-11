@@ -12,14 +12,16 @@ import {
   createPlugin,
   createSerializer,
   defaultNormalizer,
+  isListItemElement,
   type NormalizerConfig,
   PARAGRAPH_ELEMENT_TYPE,
   parseElementAttributes,
 } from "@ndla/editor";
-import { Editor, Transforms } from "slate";
+import { isKeyHotkey } from "is-hotkey";
+import { Editor, Path, Transforms } from "slate";
 import { jsx as slatejsx } from "slate-hyperscript";
 import { afterOrBeforeTextBlockElement } from "../../utils/normalizationHelpers";
-import { isGridElement } from "./queries";
+import { isGridCellElement, isGridElement } from "./queries";
 import { GRID_CELL_ELEMENT_TYPE, GRID_ELEMENT_TYPE, GRID_PLUGIN } from "./types";
 import { defaultGridCellBlock } from "./utils";
 
@@ -69,27 +71,55 @@ const normalizerConfig: NormalizerConfig = {
 export const gridPlugin = createPlugin({
   name: GRID_PLUGIN,
   type: GRID_ELEMENT_TYPE,
+  shortcuts: {
+    onTab: {
+      keyCondition: isKeyHotkey("shift?+tab"),
+      handler: (editor, event, logger) => {
+        if (!editor.selection) return false;
+        const [cellEntry] = editor.nodes({
+          at: editor.selection.anchor.path,
+          match: isGridCellElement,
+          mode: "lowest",
+        });
+        if (!cellEntry) return false;
+        // Let lists inside grid cells handle indentation themselves.
+        const [listItemEntry] = editor.nodes({ at: editor.selection.anchor.path, match: isListItemElement });
+        if (listItemEntry && Path.isDescendant(listItemEntry[1], cellEntry[1])) return false;
+
+        event.preventDefault();
+        const cellPath = cellEntry[1];
+
+        if (event.shiftKey) {
+          if (!Path.hasPrevious(cellPath)) return true;
+          logger.log("Moving to previous grid cell");
+          Transforms.select(editor, Editor.end(editor, Path.previous(cellPath)));
+          return true;
+        }
+
+        const nextPath = Path.next(cellPath);
+        if (!Editor.hasPath(editor, nextPath)) {
+          logger.log("Tab in last grid cell, inserting new cell");
+          Transforms.insertNodes(editor, defaultGridCellBlock(), { at: nextPath });
+        } else {
+          logger.log("Moving to next grid cell");
+        }
+        Transforms.select(editor, Editor.start(editor, nextPath));
+        return true;
+      },
+    },
+  },
   normalize: (editor, node, path, logger) => {
     if (!isGridElement(node)) return false;
-    const columns = node.data.columns === "2x2" ? 4 : Number(node.data.columns);
 
-    if (node.children.length < columns) {
-      const missingColumns = columns - node.children.length;
-      logger.log("Too few columns in grid, adding {missingColumns} columns");
-      const newColumns = Array(missingColumns)
-        .fill(undefined)
-        .map(() => defaultGridCellBlock());
-      Transforms.insertNodes(editor, newColumns, { at: path.concat(node.children.length) });
+    if (node.data.columns === "2x2") {
+      logger.log("Grid has legacy 2x2 columns, converting to 2 columns");
+      Transforms.setNodes(editor, { data: { ...node.data, columns: "2" } }, { at: path });
       return true;
-    } else if (node.children.length > columns) {
-      Editor.withoutNormalizing(editor, () => {
-        const extraColumns = node.children.length - columns;
-        logger.log("Too many columns in grid, removing {extraColumns} columns");
-        const removeColumns = Array(extraColumns).fill(undefined);
-        removeColumns.forEach((_, index) => {
-          Transforms.removeNodes(editor, { at: path.concat(node.children.length - 1 - index) });
-        });
-      });
+    }
+
+    if (node.children.length === 0) {
+      logger.log("Grid has no cells, inserting one");
+      Transforms.insertNodes(editor, defaultGridCellBlock(), { at: path.concat(0) });
       return true;
     }
 

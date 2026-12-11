@@ -155,6 +155,7 @@ object TagAttribute extends Enum[TagAttribute] with CirceEnum[TagAttribute] {
   case object DataEmail               extends TagAttribute("data-email")
   case object DataExampleIds          extends TagAttribute("data-example-ids")
   case object DataExampleLangs        extends TagAttribute("data-example-langs")
+  case object DataFill                extends TagAttribute("data-fill")
   case object DataFocalX              extends TagAttribute("data-focal-x")
   case object DataFocalY              extends TagAttribute("data-focal-y")
   case object DataHeadingLevel        extends TagAttribute("data-heading-level")
