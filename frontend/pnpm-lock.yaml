@@ -377,8 +377,8 @@ catalogs:
       specifier: ^8.3.0
       version: 8.3.0
     html-react-parser:
-      specifier: ^6.1.10
-      version: 6.1.10
+      specifier: ^6.1.11
+      version: 6.1.12
     htmlparser2:
       specifier: ^12.0.0
       version: 12.0.0
@@ -583,7 +583,7 @@ importers:
         version: 7.37.5(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))
       html-react-parser:
         specifier: 'catalog:'
-        version: 6.1.10(@types/react@19.3.3)(react@19.3.1)
+        version: 6.1.12(@types/react@19.3.3)(react@19.3.1)
       htmlparser2:
         specifier: 'catalog:'
         version: 12.0.0
@@ -968,7 +968,7 @@ importers:
         version: 8.3.0
       html-react-parser:
         specifier: 'catalog:'
-        version: 6.1.10(@types/react@19.3.3)(react@19.3.1)
+        version: 6.1.12(@types/react@19.3.3)(react@19.3.1)
       htmldiff-js:
         specifier: ^1.0.5
         version: 1.0.5
@@ -1417,7 +1417,7 @@ importers:
         version: 8.3.0
       html-react-parser:
         specifier: 'catalog:'
-        version: 6.1.10(@types/react@19.3.3)(react@19.3.1)
+        version: 6.1.12(@types/react@19.3.3)(react@19.3.1)
       i18next:
         specifier: 'catalog:'
         version: 27.2.11(typescript@7.0.2)
@@ -1665,7 +1665,7 @@ importers:
         version: 10.16.0(jiti@2.7.0)(supports-color@10.2.2)
       html-react-parser:
         specifier: 'catalog:'
-        version: 6.1.10(@types/react@19.3.3)(react@19.3.1)
+        version: 6.1.12(@types/react@19.3.3)(react@19.3.1)
       htmlparser2:
         specifier: 'catalog:'
         version: 12.0.0
@@ -1725,7 +1725,7 @@ importers:
         version: link:../ui
       html-react-parser:
         specifier: 'catalog:'
-        version: 6.1.10(@types/react@19.3.3)(react@19.3.1)
+        version: 6.1.12(@types/react@19.3.3)(react@19.3.1)
     devDependencies:
       '@ndla/types-backend':
         specifier: workspace:^
@@ -2178,7 +2178,7 @@ importers:
         version: link:../util
       html-react-parser:
         specifier: 'catalog:'
-        version: 6.1.10(@types/react@19.3.3)(react@19.3.1)
+        version: 6.1.12(@types/react@19.3.3)(react@19.3.1)
     devDependencies:
       '@ndla/preset-panda':
         specifier: workspace:^
@@ -2409,6 +2409,7 @@ packages:
   '@apollo/server@5.5.4':
     resolution: {integrity: sha512-TeFZc4+uxcHA4h+xEl1TSJkY8VzJx9LARy3awoF1cjmNcUdfT6mCwssJ89uVbmulFdtnTxbCOz3L361P0ENaAQ==}
     engines: {node: '>=20'}
+    deprecated: Apollo Server v5 is deprecated and will be end-of-life on June 10, 2027. See https://www.apollographql.com/docs/apollo-server/previous-versions for details.
     peerDependencies:
       graphql: ^16.11.0
 
@@ -7978,6 +7979,7 @@ packages:
   dts-resolver@3.0.0:
     resolution: {integrity: sha512-1T1f+z+4tl9XD+m+0HBgWoL/nm0bOIffyWaUuUSBlFg/86IWvfx+wjNaO/ybU0AJzG9/Mi5hBUgGV6zCmWEN7Q==}
     engines: {node: ^22.18.0 || >=24.0.0}
+    deprecated: 'Deprecated: oxc-resolver now has a built-in .d.ts resolver. Use ResolverFactory#resolveDtsSync from oxc-resolver >= 11.25.0 instead. See https://github.com/sxzz/dts-resolver#migration'
     peerDependencies:
       oxc-resolver: '>=11.0.0'
     peerDependenciesMeta:
@@ -8660,8 +8662,8 @@ packages:
     resolution: {integrity: sha512-DeOnSPAvOndYKfw075gt8yZzQ7S2hNztw34zBTfhIzLhmBTswIBg5/y+pqu/VD5cYWm5goAFTusDmUEmKZ0PEQ==}
     engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0}
 
-  html-dom-parser@8.0.2:
-    resolution: {integrity: sha512-UnUW0rcyfkYo9OCgeo+5Pzc4lRaifZB4h8RlGRwYIJmEz97Q3OKIYhNVXhG53jmNKWvBrq9n4ZzZIZAECnatSw==}
+  html-dom-parser@8.1.0:
+    resolution: {integrity: sha512-/OSpl0BnMz+6d5cwW+uTBOg0oRc9QY+AgF42NQc5UysgbwQ9ju8tMdqPiRHOLmuaHm0ig2IwGL8OJgf9S5WJSA==}
 
   html-encoding-sniffer@7.0.0:
     resolution: {integrity: sha512-UikN5yr7xsCDAq87Or5or0PAlD3HJJOKVzM05az588WnpDJ4Ux7a2A53Qi6gofGg2/EtvF/H4hCi/TXfCW4Y6w==}
@@ -8670,8 +8672,8 @@ packages:
   html-parse-stringify@4.0.1:
     resolution: {integrity: sha512-0zHsZJrK7S3K2aucXWL6ycoYJ/iNtIcFHC/nYQgFklPtrv5LpJctIiSCroWZWeuoXvuyFdzp6KzjJQ+OT5MfFw==}
 
-  html-react-parser@6.1.10:
-    resolution: {integrity: sha512-MMsfO02B6eUl+Tvl5zR07nU8BgvBZwP6tcrjHOGjyzAy4/kQ6ltnVdplrCbJYj8LuxJ3NrgAvezlSJiNkiPa8A==}
+  html-react-parser@6.1.12:
+    resolution: {integrity: sha512-fmOAhmIK7OvPJA2IQ6/BX0j3nzI1vB0oRYFH+u99vWr4zY0UHiRtBVWmma03D2TJ3kxD8FXbGTXYes7SHSfU3w==}
     peerDependencies:
       '@types/react': 0.14 || 15 || 16 || 17 || 18 || 19
       react: 0.14 || 15 || 16 || 17 || 18 || 19
@@ -19063,7 +19065,7 @@ snapshots:
     dependencies:
       lru-cache: 11.5.4
 
-  html-dom-parser@8.0.2:
+  html-dom-parser@8.1.0:
     dependencies:
       domhandler: 6.0.1
       htmlparser2: 12.0.0
@@ -19076,10 +19078,10 @@ snapshots:
 
   html-parse-stringify@4.0.1: {}
 
-  html-react-parser@6.1.10(@types/react@19.3.3)(react@19.3.1):
+  html-react-parser@6.1.12(@types/react@19.3.3)(react@19.3.1):
     dependencies:
       domhandler: 6.0.1
-      html-dom-parser: 8.0.2
+      html-dom-parser: 8.1.0
       react: 19.3.1
       react-property: 2.0.2
       style-to-js: 2.0.2
