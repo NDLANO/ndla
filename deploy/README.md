@@ -72,11 +72,11 @@ The following needs to be added to your `~/.bash_profile`.
 IDs and keys must be generated / obtained by someone with access.
 (_Note: For some set-ups (e.g. `bash` in `gnome-terminal`), `.bash_profile` isn't automatically read. For cases like this, add `. ~/.bash_profile` at the bottom of your `~/.bashrc`_)
 
-    # Path to where NDLA-repos are located. E.g:
+    # Path to where NDLA-repos are located, with the monorepo (NDLANO/ndla) checked out as `ndla`. E.g:
     export NDLA_HOME=/home/user/sandboxes/ndla
 
-    # Path to the deploy repo. E.g:
-    export NDLA_DEPLOY=$NDLA_HOME/deploy
+    # Path to deploy/ in the monorepo. E.g:
+    export NDLA_DEPLOY=$NDLA_HOME/ndla/deploy
 
     # Your AWS_ACCESS_KEY_ID
     export AWS_ACCESS_KEY_ID=<your aws key here>
@@ -112,7 +112,7 @@ To be able to release and deploy components to the kubernetes environments you n
 ndla env kubeconfig
 ```
 
-The tools from `mise.toml` are only active inside this repository. To use `kubectl` and `helm` from other directories, install them globally as well: `mise use -g kubectl helm aws-cli`.
+The tools from `mise.toml` are only active inside `deploy/`. To use `kubectl` and `helm` from other directories, install them globally as well: `mise use -g kubectl helm aws-cli`.
 
 ### Common commands
 
@@ -151,7 +151,7 @@ The tools from `mise.toml` are only active inside this repository. To use `kubec
 
 #### Breaking changes and deploy notices
 
-`ndla deploy` and `ndla migrate deployments` look up the commits between the running version and the one being deployed in your local checkout of the monorepo (`$NDLA_HOME/ndla`, or `NDLA_MONOREPO`), fetching `origin` there if a commit is missing. Commits that touch the component, code shared on its side of the monorepo or files at the repository root are listed before deploying, and you are asked to confirm, if they:
+`ndla deploy` and `ndla migrate deployments` look up the commits between the running version and the one being deployed in your local checkout of the monorepo (`NDLA_MONOREPO` if it's set, otherwise the checkout `NDLA_DEPLOY` is in), fetching `origin` there if a commit is missing. Commits that touch the component, code shared on its side of the monorepo or files at the repository root are listed before deploying, and you are asked to confirm, if they:
 
 - are marked breaking in a conventional commit header (`feat!:`, `fix(article-api)!:`), or
 - have a line starting with `BREAKING CHANGE:`, `BREAKING:` or `DEPLOY NOTICE:` in the commit message.
@@ -204,7 +204,7 @@ It is expected that each component has exactly one configuration file.
 Secrets such as shared AWS credentials and API tokens live in the NDLA 1Password vault. Nothing is encrypted directly in git anymore, so you need the 1Password CLI available locally to fetch or update any of these values.
 
 1. Ask the team for access to the relevant vault(s) in 1Password (320-NDLA).
-2. Add the knowit account once by running `op signin` inside this repository (the 1Password CLI is installed by `mise install`).
+2. Add the knowit account once by running `op signin` inside `deploy/` (the 1Password CLI is installed by `mise install`).
 3. Add the `OP_ACCOUNT=knowit.1password.eu` environment variable to your environment variables.
 4. It should now magically work since the `ndla` tool uses the 1Password CLI under the hood to fetch secrets as needed.
 
