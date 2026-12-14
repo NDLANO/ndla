@@ -1359,15 +1359,12 @@ const translations = {
   },
   folderPrintPage: {
     subtitle: "Eksportert frå ndla.no {{date}} kl {{time}}",
-    disclaimer:
-      "Merk: Læringsressursane på <safelink>Nasjonal digital læringsarena - NDLA</safelink> kan ha blitt oppdaterte etter at denne PDF-en vart generert. Dersom du oppdagar feil i PDF-en, kan du sjekke den originale læringsressursen på NDLA.no. Vil du melde frå om ein feil i læringsressursen, send ein e-post til <a>hjelp@ndla.no</a>.",
+    disclaimer: "Lærestoffet på NDLA kan ha blitt oppdatert etter at denne PDF-en vart generert.",
     description:
-      "Denne PDF-en inneheld kanskje læringsressursar med innebygde filmer, simuleringar og andre interaktive elementer. Slikt innhold lar seg ikkje vise i ein PDF, og er difor ikkje med. Du kan finne innhaldet på ndla.no",
+      "Denne PDF-en inneheld kanskje læringsressursar med innebygde filmer, simuleringar og andre interaktive elementer. Slikt innhold lar seg ikkje vise i ein PDF, og er difor ikkje med. Du kan finne innhaldet på <safelink>ndla.no</safelink>",
     content: "Innhald",
     contentSubtitle: "{{number}} læringsressursar frå mappa {{folder}}",
     printOrExport: "Skriv ut eller lagre som PDF",
-    emailSubject: "Tilbakemelding frå PDF-eksport",
-    emailBody: "Mappeurl:[{{url}}] Omtale:[{{description}}]",
   },
 } satisfies typeof canonical;
 

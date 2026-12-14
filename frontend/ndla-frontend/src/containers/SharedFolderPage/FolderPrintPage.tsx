@@ -35,7 +35,7 @@ import { useStableSearchParams } from "../../util/useStableSearchParams";
 import { ResourceSortOption } from "../MyNdla/Folders/components/ResourceSortOption";
 import { keyId, sortAndFilterResources } from "../MyNdla/Folders/util";
 import { isPrintableResource, PrintResource, printResourceId, useTypesetQueue } from "./components/PrintResource";
-import { createMailtoLink, type FolderWithResources, getAllResources } from "./folderPrintUtil";
+import { type FolderWithResources, getAllResources } from "./folderPrintUtil";
 
 const PrintHeader = styled("header", {
   base: {
@@ -79,6 +79,17 @@ const StyledMessageBox = styled(MessageBox, {
       printColorAdjust: "exact",
       breakInside: "avoid",
       marginBlockEnd: "medium",
+    },
+  },
+});
+
+const MessageContent = styled("div", {
+  base: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "medium",
+    "& a": {
+      textDecoration: "underline",
     },
   },
 });
@@ -220,21 +231,6 @@ const FolderPrint = ({ folder }: FolderPrintProps) => {
     [t, i18n, renderedDate],
   );
 
-  const pageUrl = `${config.ndlaFrontendDomain}${location.pathname}`;
-
-  const emailTemplate = useMemo(
-    () =>
-      createMailtoLink("hjelp@ndla.no", {
-        subject: t("folderPrintPage.emailSubject"),
-        body: t("folderPrintPage.emailBody", {
-          url: pageUrl,
-          description: subtitle,
-          interpolation: { escapeValue: false },
-        }),
-      }),
-    [t, subtitle, pageUrl],
-  );
-
   return (
     <>
       <PageTitle title={folder.name} useLocationForCustomPath={true} />
@@ -254,18 +250,17 @@ const FolderPrint = ({ folder }: FolderPrintProps) => {
           <PrintButtonWrapper css={{ marginBlockStart: metaImageUrl ? "28" : "40" }}>
             <Button onClick={() => window.print()}>{t("folderPrintPage.printOrExport")}</Button>
           </PrintButtonWrapper>
-          <StyledMessageBox variant="warning">
-            <Text>
-              <Trans
-                i18nKey="folderPrintPage.disclaimer"
-                components={{
-                  safelink: <SafeLink to={config.ndlaFrontendDomain} />,
-                  a: <SafeLink to={emailTemplate} />,
-                }}
-              />
-            </Text>
+          <StyledMessageBox variant="success">
+            <MessageContent>
+              <Text>{t("folderPrintPage.disclaimer")}</Text>
+              <Text>
+                <Trans
+                  i18nKey="folderPrintPage.description"
+                  components={{ safelink: <SafeLink to={config.ndlaFrontendDomain} /> }}
+                />
+              </Text>
+            </MessageContent>
           </StyledMessageBox>
-          <StyledMessageBox variant="success">{t("folderPrintPage.description")}</StyledMessageBox>
           {resources.length > 1 && (
             <SortWrapper>
               <ResourceSortOption />
