@@ -6,10 +6,15 @@ on:
     branches:
       - main
     paths:
-      - "config/scripts/index_api/**"
+      - "deploy/config/scripts/index_api/**"
+permissions:
+  contents: read
 jobs:
   release:
-    uses: NDLANO/ndla/.github/workflows/release.yml@main
+    permissions:
+      contents: read
+      packages: read
+    uses: ./.github/workflows/release.yml
     secrets: inherit
     with:
       component: cronjob-index-api

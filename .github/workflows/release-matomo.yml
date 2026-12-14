@@ -6,10 +6,15 @@ on:
     branches:
       - main
     paths:
-      - "config/scripts/matomo/**"
+      - "deploy/config/scripts/matomo/**"
+permissions:
+  contents: read
 jobs:
   release:
-    uses: NDLANO/ndla/.github/workflows/release.yml@main
+    permissions:
+      contents: read
+      packages: read
+    uses: ./.github/workflows/release.yml
     secrets: inherit
     with:
       component: matomo
@@ -30,19 +35,19 @@ jobs:
       contents: write
       pull-requests: write
     env:
-      TF_FILE: infra/catalog/modules/kubernetes/matomo/matomo.tf
+      TF_FILE: deploy/infra/catalog/modules/kubernetes/matomo/matomo.tf
       BRANCH: bot/matomo-docker-tag
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           token: ${{ secrets.CI_GITHUB_TOKEN }}
       - name: "Compute released tag"
         id: tag
         run: |
-          # Same tag as `ndla release` uses (scripts/pyshare/release/release.py). Computed in the same
+          # Same tag as `ndla release` uses (deploy/scripts/pyshare/release/release.py). Computed in the same
           # shallow clone as the release job, before fetching more history, so the abbreviation matches.
           echo "tag=$(git rev-parse --short=7 "$GITHUB_SHA")" >> "$GITHUB_OUTPUT"
-          echo "version=$(sed -nE 's/^FROM matomo:([^-@]+).*/\1/p' config/scripts/matomo/Dockerfile)" >> "$GITHUB_OUTPUT"
+          echo "version=$(sed -nE 's/^FROM matomo:([^-@]+).*/\1/p' deploy/config/scripts/matomo/Dockerfile)" >> "$GITHUB_OUTPUT"
       - name: "Open or update PR"
         env:
           GH_TOKEN: ${{ secrets.CI_GITHUB_TOKEN }}
@@ -51,8 +56,8 @@ jobs:
           VERSION: ${{ steps.tag.outputs.version }}
         run: |
           git fetch --unshallow origin +refs/heads/main:refs/remotes/origin/main
-          if [ -n "$(git log --format=%h "$GITHUB_SHA..origin/main" -- config/scripts/matomo)" ]; then
-            echo "config/scripts/matomo changed on main after $GITHUB_SHA; the newer release will open the PR"
+          if [ -n "$(git log --format=%h "$GITHUB_SHA..origin/main" -- deploy/config/scripts/matomo)" ]; then
+            echo "deploy/config/scripts/matomo changed on main after $GITHUB_SHA; the newer release will open the PR"
             exit 0
           fi
           git switch -C "$BRANCH" origin/main

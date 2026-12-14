@@ -1,27 +1,24 @@
 name: "Deploy setup"
-description: "Check out NDLANO/deploy at ndla/deploy, next to the calling repository in ndla/, and install the ndla CLI and its tools."
+description: "Install the ndla CLI from the repository's deploy/ directory, with the tools pinned in its mise.toml."
 inputs:
-  token:
-    description: "Token that can read NDLANO/deploy"
+  path:
+    description: "Absolute path to deploy/ in a checkout that is not at the workspace root"
     required: true
 runs:
   using: composite
   steps:
-    # An explicit ref skips the REST API lookup of the default branch, so checkout works while the token is rate limited.
-    # When NDLANO/deploy itself calls this, check out the commit that triggered the run, so a release builds (and
-    # tags the image with) that commit and not whatever main has moved on to.
-    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      with:
-        repository: NDLANO/deploy
-        ref: ${{ github.repository == 'NDLANO/deploy' && github.sha || 'main' }}
-        token: ${{ inputs.token }}
-        path: ndla/deploy
-    - name: "Use the deploy repository's tools"
+    # Linked at the workspace root, deploy's mise.toml is the only config mise sees there, so the tools in the
+    # repository root's mise.toml are not installed as well.
+    - name: "Use the deploy tools"
       shell: bash
-      run: ln -s "$GITHUB_WORKSPACE/ndla/deploy/mise.toml" "$GITHUB_WORKSPACE/mise.toml"
+      env:
+        DEPLOY_PATH: ${{ inputs.path }}
+      run: ln -s "$DEPLOY_PATH/mise.toml" "$GITHUB_WORKSPACE/mise.toml"
     - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5
       with:
         working_directory: ${{ github.workspace }}
     - name: "Install the ndla CLI"
       shell: bash
-      run: uv --directory "$GITHUB_WORKSPACE/ndla/deploy" sync --locked
+      env:
+        DEPLOY_PATH: ${{ inputs.path }}
+      run: uv --directory "$DEPLOY_PATH" sync --locked
