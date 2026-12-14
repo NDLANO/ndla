@@ -1,0 +1,16 @@
+name: "Release: Cronjob Sitemap"
+on:
+  workflow_dispatch:
+    inputs: {}
+  push:
+    branches:
+      - main
+    paths:
+      - "config/scripts/sitemap/**"
+jobs:
+  release:
+    uses: NDLANO/ndla/.github/workflows/release.yml@main
+    secrets: inherit
+    with:
+      component: cronjob-sitemap
+      single-runner: true

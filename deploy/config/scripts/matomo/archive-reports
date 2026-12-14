@@ -1,0 +1,1 @@
+5   *   *   *   *   /usr/local/bin/php /var/www/html/console core:archive --url=https://tall.ndla.no > /home/www-data/matomo-archive.log

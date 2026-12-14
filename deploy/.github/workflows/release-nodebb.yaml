@@ -1,0 +1,79 @@
+name: "Release: NodeBB"
+on:
+  workflow_dispatch:
+    inputs: {}
+  push:
+    branches:
+      - main
+    paths:
+      - "config/scripts/nodebb/**"
+
+jobs:
+  release:
+    uses: NDLANO/ndla/.github/workflows/release.yml@main
+    secrets: inherit
+    with:
+      component: nodebb
+      single-runner: true
+
+  bump-docker-tag:
+    name: "Open PR with new docker tag"
+    needs: release
+    # A manual run from another branch would open a PR into main carrying that branch's commits
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Run one at a time so two releases close together don't force-push the bot branch at the same time
+    concurrency:
+      group: bump-nodebb-docker-tag
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      TAG_FILE: infra/catalog/modules/kubernetes/nodebb/docker-tag.txt
+      BRANCH: bot/nodebb-docker-tag
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          token: ${{ secrets.CI_GITHUB_TOKEN }}
+      - name: "Compute released tag"
+        id: tag
+        run: |
+          # Same tag as `ndla release` uses (scripts/pyshare/release/release.py). Computed in the same
+          # shallow clone as the release job, before fetching more history, so the abbreviation matches.
+          echo "tag=$(git rev-parse --short=7 "$GITHUB_SHA")" >> "$GITHUB_OUTPUT"
+          echo "version=$(head -n1 config/scripts/nodebb/version.txt)" >> "$GITHUB_OUTPUT"
+      - name: "Open or update PR"
+        env:
+          GH_TOKEN: ${{ secrets.CI_GITHUB_TOKEN }}
+          KNOWIT_EMAIL: ${{ secrets.KNOWIT_EMAIL }}
+          TAG: ${{ steps.tag.outputs.tag }}
+          VERSION: ${{ steps.tag.outputs.version }}
+        run: |
+          git fetch --unshallow origin +refs/heads/main:refs/remotes/origin/main
+          if [ -n "$(git log --format=%h "$GITHUB_SHA..origin/main" -- config/scripts/nodebb)" ]; then
+            echo "config/scripts/nodebb changed on main after $GITHUB_SHA; the newer release will open the PR"
+            exit 0
+          fi
+          git switch -C "$BRANCH" origin/main
+          echo "$TAG" > "$TAG_FILE"
+          if git diff --quiet; then
+            echo "main already deploys $TAG, nothing to do"
+            # An open bot PR now points at a different tag; merging it would roll the deploy back
+            if [ "$(gh pr view "$BRANCH" --json state -q .state 2>/dev/null)" = "OPEN" ]; then
+              gh pr close "$BRANCH" --delete-branch --comment "Superseded: main already deploys \`$TAG\`."
+            fi
+            exit 0
+          fi
+          title="chore(nodebb): deploy NodeBB $VERSION ($TAG)"
+          body="Sets \`$TAG_FILE\` to \`$TAG\`, the image built from $GITHUB_SHA by [this release run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)."
+          git config user.name "github-actions"
+          git config user.email "$KNOWIT_EMAIL"
+          git commit -m "$title" -- "$TAG_FILE"
+          git push --force origin "$BRANCH"
+          if [ "$(gh pr view "$BRANCH" --json state -q .state 2>/dev/null)" = "OPEN" ]; then
+            gh pr edit "$BRANCH" --title "$title" --body "$body"
+          else
+            gh pr create --base main --head "$BRANCH" --title "$title" --body "$body"
+          fi

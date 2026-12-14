@@ -1,0 +1,16 @@
+name: "Release: Cronjob Index API"
+on:
+  workflow_dispatch:
+    inputs: {}
+  push:
+    branches:
+      - main
+    paths:
+      - "config/scripts/index_api/**"
+jobs:
+  release:
+    uses: NDLANO/ndla/.github/workflows/release.yml@main
+    secrets: inherit
+    with:
+      component: cronjob-index-api
+      single-runner: true

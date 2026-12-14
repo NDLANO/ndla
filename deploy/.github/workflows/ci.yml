@@ -1,0 +1,107 @@
+name: CI
+on:
+  workflow_dispatch:
+    inputs: {}
+  pull_request:
+  push:
+    branches:
+      - main
+permissions:
+  contents: read
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    env:
+      NDLA_DEPLOY: ${{ github.workspace }}
+      NDLA_HOME: "${{ github.workspace }}/../"
+      NDLA_DISABLE_DECRYPT: "true"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - uses: jdx/mise-action@5228313ee0372e111a38da051671ca30fc5a96db # v3
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Check formatting
+        run: uv run ruff format --check ./
+
+      - name: Check linting
+        run: uv run ruff check ./
+
+      - name: Check type hinting
+        run: uv run zuban check --pretty
+
+      - name: Run tests
+        run: uv run pytest
+
+  tofu-fmt:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: jdx/mise-action@5228313ee0372e111a38da051671ca30fc5a96db # v3
+      - name: OpenTofu Format
+        run: tofu fmt -check -recursive
+      - name: Terragrunt Format
+        run: terragrunt hcl fmt --check
+
+  terragrunt-validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infra/live
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: jdx/mise-action@5228313ee0372e111a38da051671ca30fc5a96db # v3
+      - name: Terragrunt Generate Stacks
+        run: terragrunt stack generate
+      - name: Terragrunt Validate Config
+        run: terragrunt hcl validate --inputs
+      # The environments share the same modules, and test has every unit, so validating test is enough
+      - name: Terragrunt Init
+        working-directory: infra/live/test
+        run: terragrunt run --all --non-interactive --no-dependency-outputs -- init -backend=false -input=false
+      - name: Terragrunt Validate Units
+        working-directory: infra/live/test
+        run: terragrunt run --all --parallelism 4 --non-interactive --no-dependency-outputs --no-auto-init -- validate
+
+  tofu-validate:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        root:
+          - infra/catalog/modules/aws
+          - infra/catalog/modules/kubernetes
+          - infra/catalog/modules/auth0
+          - infra/catalog/modules/github-org-secrets
+          - infra/catalog/modules/local-s3-buckets
+          - infra/catalog/modules/account
+          - infra/catalog/modules/dns
+          - infra/catalog/modules/vercel
+          - infra/catalog/modules/platform
+          - infra/live/local/kubernetes
+    defaults:
+      run:
+        working-directory: ${{ matrix.root }}
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: jdx/mise-action@5228313ee0372e111a38da051671ca30fc5a96db # v3
+      - name: OpenTofu Init
+        run: tofu init -backend=false -lockfile=readonly -input=false
+      - name: OpenTofu Validate
+        run: tofu validate
+
+  result:
+    name: CI
+    needs: [python, tofu-fmt, terragrunt-validate, tofu-validate]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fail if any job failed
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1

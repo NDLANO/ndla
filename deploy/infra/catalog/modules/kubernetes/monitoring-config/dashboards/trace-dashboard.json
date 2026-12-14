@@ -1,0 +1,152 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "description": "A single trace from Tempo with the CloudWatch log lines that carry its trace ID",
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "links": [],
+  "panels": [
+    {
+      "datasource": {
+        "type": "tempo",
+        "uid": "tempo"
+      },
+      "gridPos": {
+        "h": 16,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "targets": [
+        {
+          "datasource": {
+            "type": "tempo",
+            "uid": "tempo"
+          },
+          "limit": 20,
+          "query": "$trace_id",
+          "queryType": "traceql",
+          "refId": "A"
+        }
+      ],
+      "title": "Trace",
+      "type": "traces"
+    },
+    {
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "P034F075C744B399F"
+      },
+      "description": "Log lines with this trace ID from the selected log groups. CloudWatch charges per GB scanned, so keep the time range close to when the trace happened.",
+      "gridPos": {
+        "h": 18,
+        "w": 24,
+        "x": 0,
+        "y": 16
+      },
+      "id": 2,
+      "options": {
+        "dedupStrategy": "none",
+        "enableLogDetails": true,
+        "prettifyLogMessage": false,
+        "showCommonLabels": false,
+        "showLabels": false,
+        "showTime": true,
+        "sortOrder": "Ascending",
+        "wrapLogMessage": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "P034F075C744B399F"
+          },
+          "expression": "fields @timestamp, coalesce(data.message, @message) as message, data.level as level, kubernetes.labels.component as component, @message\n| filter @message like /\"trace_id\":\"$trace_id\"/\n| sort @timestamp asc\n| limit 1000",
+          "id": "",
+          "logGroups": [
+            {
+              "arn": "$log_group_name"
+            }
+          ],
+          "namespace": "",
+          "queryMode": "Logs",
+          "refId": "A",
+          "region": "default",
+          "statsGroups": []
+        }
+      ],
+      "title": "Logs for this trace",
+      "type": "logs"
+    }
+  ],
+  "refresh": "",
+  "schemaVersion": 42,
+  "tags": [
+    "tempo",
+    "traces",
+    "cloudwatch",
+    "logs"
+  ],
+  "templating": {
+    "list": [
+      {
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "description": "32-character hex trace ID, e.g. from a log line or from Tempo",
+        "label": "Trace ID",
+        "name": "trace_id",
+        "options": [],
+        "query": "",
+        "type": "textbox"
+      },
+      {
+        "allValue": "",
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "datasource": {
+          "type": "cloudwatch",
+          "uid": "P034F075C744B399F"
+        },
+        "definition": "",
+        "includeAll": true,
+        "label": "Log groups",
+        "multi": true,
+        "name": "log_group_name",
+        "options": [],
+        "query": {
+          "dimensionFilters": {},
+          "dimensionKey": "LogGroupName",
+          "metricName": "IncomingLogEvents",
+          "namespace": "AWS/Logs",
+          "queryType": "dimensionValues",
+          "refId": "CloudWatchVariableQueryEditor-VariableQuery",
+          "region": "default"
+        },
+        "refresh": 1,
+        "regex": "/^[a-z]+-(?:(?:article|audio|concept|draft|frontpage|graphql|image|learningpath|myndla|search|taxonomy)-api|(?:ndla|editorial)-frontend|oembed-proxy)$/",
+        "sort": 1,
+        "type": "query"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "Trace",
+  "uid": "ndla-trace",
+  "version": 1
+}

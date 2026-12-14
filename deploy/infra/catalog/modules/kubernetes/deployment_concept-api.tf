@@ -1,0 +1,52 @@
+module "deployment_concept_api" {
+  source                 = "./deployment"
+  count                  = local.deployment_count
+  env_name               = var.env_name
+  instrumentation_inject = "java"
+
+  name      = local.component_names.concept_api
+  component = local.component_names.concept_api
+  image     = local.component_images[local.component_names.concept_api]
+  resources = local.kubernetes_resources[local.component_names.concept_api]
+
+  env_from_config_maps = [
+    "common",
+    kubernetes_config_map_v1.common_java_opts.metadata[0].name,
+    "shared-search",
+    "concept-api-config",
+  ]
+
+  env_from_secrets = [
+    "concept-api-database",
+  ]
+}
+
+resource "kubernetes_service_v1" "concept_api" {
+  count = local.deployment_service_count
+  metadata {
+    name      = local.component_names.concept_api
+    namespace = "default"
+    labels = {
+      component          = local.component_names.concept_api
+      name               = local.component_names.concept_api
+      prometheus-enabled = "true"
+    }
+    annotations = {
+      "helm.sh/resource-policy" = "keep"
+    }
+  }
+
+  spec {
+    selector = {
+      component = local.component_names.concept_api
+    }
+
+    type = "ClusterIP"
+
+    port {
+      name        = "http"
+      port        = 80
+      target_port = "http"
+    }
+  }
+}

@@ -1,0 +1,189 @@
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  extends: [
+    "config:best-practices",
+    ":dependencyDashboard",
+    ":semanticCommitTypeAll(chore)",
+    ":automergeStableNonMajor",
+    ":automergeDigest",
+    "customManagers:dockerfileVersions",
+  ],
+  semanticCommits: "enabled",
+  timezone: "Europe/Oslo",
+  schedule: ["* 0-5 * * *"],
+  prConcurrentLimit: 10,
+  prHourlyLimit: 0,
+  minimumReleaseAge: "3 days",
+  // Many registries here (ghcr, ECR, lscr, endoflife.date) don't report release timestamps.
+  minimumReleaseAgeBehaviour: "timestamp-optional",
+  // The default also ignores **/test/**, which would skip infra/live/test.
+  ignorePaths: ["**/node_modules/**"],
+
+  "docker-compose": {
+    managerFilePatterns: ["config/docker/local/all.yml.op"],
+  },
+
+  customManagers: [
+    {
+      // Usage, on the line directly above the value (fields in this order):
+      // # renovate: datasource=<ds> depName=<name> [packageName=…] [registryUrl=…] [versioning=…] [extractVersion=…]
+      customType: "regex",
+      description: "Versions annotated with a '# renovate:' comment",
+      managerFilePatterns: ["**/*.tf"],
+      matchStrings: [
+        '#\\s*renovate:\\s*datasource=(?<datasource>\\S+)\\s+depName=(?<depName>\\S+)(?:\\s+packageName=(?<packageName>\\S+))?(?:\\s+registryUrl=(?<registryUrl>\\S+))?(?:\\s+versioning=(?<versioning>\\S+))?(?:\\s+extractVersion=(?<extractVersion>\\S+))?[^\\S\\n]*\\n\\s*"?[\\w.-]+"?\\s*=\\s*"(?<currentValue>[^"@\\s]+)"',
+      ],
+    },
+    {
+      customType: "regex",
+      description: "OpenTofu minor version in language.compatible_with",
+      managerFilePatterns: ["infra/**/*.tf"],
+      matchStrings: ['opentofu\\s*=\\s*"~>\\s*(?<currentValue>\\d+\\.\\d+)\\.0"'],
+      depNameTemplate: "opentofu",
+      packageNameTemplate: "opentofu/opentofu",
+      datasourceTemplate: "github-releases",
+      extractVersionTemplate: "^v(?<version>\\d+\\.\\d+)\\.\\d+$",
+      versioningTemplate: "loose",
+    },
+    {
+      customType: "regex",
+      description: "NodeBB release built into the nodebb image",
+      managerFilePatterns: ["config/scripts/nodebb/version.txt"],
+      matchStrings: ["^(?<currentValue>\\S+)"],
+      depNameTemplate: "NodeBB/NodeBB",
+      datasourceTemplate: "github-releases",
+    },
+  ],
+
+  packageRules: [
+    { matchManagers: ["pep621"], rangeStrategy: "bump" },
+    {
+      description: "NDLA's own images are released by their own pipelines",
+      matchPackageNames: ["950645517739.dkr.ecr.eu-central-1.amazonaws.com/**", "ndla/**"],
+      enabled: false,
+    },
+    { matchPackageNames: ["ndlano/**"], pinDigests: false },
+    {
+      description: "The lock files point at the OpenTofu registry",
+      matchDatasources: ["terraform-provider", "terraform-module"],
+      registryUrls: ["https://registry.opentofu.org"],
+    },
+    {
+      description: "OCI charts and annotated values have no digest to pin",
+      matchManagers: ["custom.regex"],
+      pinDigests: false,
+    },
+    { matchManagers: ["terraform"], matchDepTypes: ["helm_release"], pinDigests: false },
+    {
+      description: "Keep provider branches apart from tools with the same name, like the helm CLI in mise",
+      matchManagers: ["terraform"],
+      matchDepTypes: ["provider", "required_provider"],
+      additionalBranchPrefix: "tofu-",
+    },
+    {
+      description: "The default lookup for 1password-cli (github.com/1password/cli) doesn't exist",
+      matchManagers: ["mise"],
+      matchDepNames: ["1password-cli"],
+      overrideDatasource: "docker",
+      overridePackageName: "1password/op",
+      pinDigests: false,
+    },
+    {
+      description: "Skip the date-stamped tags like 23.12.20240115",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["linuxserver/bookstack"],
+      versioning: "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d{1,2})$",
+    },
+    {
+      description: "The registry also has v-prefixed, -main-<sha> and pre-release tags",
+      matchPackageNames: ["cr.kgateway.dev/kgateway-dev/charts/kgateway"],
+      allowedVersions: "/^\\d+\\.\\d+\\.\\d+$/",
+    },
+    {
+      description: "Postgres and MySQL major upgrades also need major_engine_version and db_family",
+      matchDatasources: ["endoflife-date"],
+      matchPackageNames: ["amazon-rds-postgresql", "amazon-rds-mysql"],
+      matchUpdateTypes: ["major"],
+      enabled: false,
+    },
+    { matchDatasources: ["endoflife-date"], matchPackageNames: ["amazon-rds-mysql"], allowedVersions: "/^8\\.4\\./" },
+    { matchDatasources: ["endoflife-date"], matchPackageNames: ["amazon-rds-mariadb"], allowedVersions: "/^11\\.4\\./" },
+    {
+      description: "Local dev databases follow the major versions running in AWS",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["postgres", "valkey/valkey", "mariadb"],
+      matchUpdateTypes: ["major"],
+      enabled: false,
+    },
+    {
+      description: "Local Valkey follows ElastiCache, whose version is bumped by hand",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["valkey/valkey"],
+      matchUpdateTypes: ["minor"],
+      enabled: false,
+    },
+    {
+      description: "The Python version is shared with the sitemap image and the Lambda runtime, so it's bumped by hand",
+      matchManagers: ["pep621"],
+      matchDepTypes: ["requires-python"],
+      enabled: false,
+    },
+    {
+      description: "kubectl follows the EKS version",
+      matchManagers: ["mise"],
+      matchDepNames: ["kubectl"],
+      matchUpdateTypes: ["major", "minor"],
+      enabled: false,
+    },
+    {
+      description: "link_accounts_with_same_email_address uses the 2.x Auth0 SDK",
+      matchManagers: ["custom.regex"],
+      matchPackageNames: ["auth0"],
+      matchCurrentVersion: "<3",
+      allowedVersions: "<3",
+    },
+    {
+      description: "Minor versions of these often contain breaking changes, so they are merged by hand",
+      matchPackageNames: [
+        "amazon-eks",
+        "public.ecr.aws/karpenter/karpenter",
+        "cert-manager",
+        "kubernetes-sigs/gateway-api",
+        "cr.kgateway.dev/kgateway-dev/charts/kgateway",
+        "getmeili/meilisearch",
+        "python",
+      ],
+      matchUpdateTypes: ["minor"],
+      automerge: false,
+    },
+
+    { matchManagers: ["github-actions"], groupName: "github-actions", schedule: ["* 0-5 * * 1"] },
+    // Grouped dependencies that should be updated in a single PR
+    {
+      matchManagers: ["terraform"],
+      matchDepTypes: ["provider", "required_provider"],
+      matchUpdateTypes: ["minor", "patch"],
+      groupName: "OpenTofu providers",
+    },
+    {
+      matchDatasources: ["terraform-module"],
+      matchPackageNames: ["terraform-aws-modules/**"],
+      matchUpdateTypes: ["minor", "patch"],
+      groupName: "terraform-aws-modules",
+    },
+    {
+      matchDepNames: [
+        "opentelemetry-operator",
+        "opentelemetry-collector",
+        "ghcr.io/open-telemetry/opentelemetry-operator/autoinstrumentation-java",
+      ],
+      groupName: "opentelemetry",
+    },
+    { matchPackageNames: ["docker.elastic.co/elasticsearch/elasticsearch"], groupName: "elasticsearch" },
+    { matchPackageNames: ["linuxserver/bookstack", "lscr.io/linuxserver/bookstack"], groupName: "bookstack" },
+    { matchDepNames: ["opentofu"], groupName: "opentofu" },
+    { matchDepNames: ["uv", "ghcr.io/astral-sh/uv"], groupName: "uv" },
+    { matchDepNames: ["1password-cli", "1password/op"], groupName: "1password-cli" },
+    { matchManagers: ["pep621"], matchPackageNames: ["types-*"], groupName: "Python type stubs" },
+  ],
+}

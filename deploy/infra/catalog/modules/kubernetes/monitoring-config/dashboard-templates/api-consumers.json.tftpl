@@ -1,0 +1,481 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "description": "Who uses the API without going through NDLA's frontends, from the api CloudFront access logs (kept 90 days). Every panel runs a CloudWatch Logs Insights query billed per GB scanned: on prod roughly $0.15 per load for 24 hours and $1 for 7 days, so avoid long ranges and auto-refresh.",
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "links": [],
+  "panels": [
+    {
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "P034F075C744B399F"
+      },
+      "description": "Requests that did not come from an NDLA page (no Referer, or a Referer outside ndla.no). NDLA's own servers calling through the NAT gateway are left out.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          },
+          "unit": "short"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "share_pct"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "displayName",
+                "value": "Share of requests"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "external_requests"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Requests"
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 6,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "options": {
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "vertical",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value_and_name"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "P034F075C744B399F"
+          },
+          "expression": "$base\n| filter is_internal = 0\n| stats sum(is_external) / count(*) * 100 as share_pct, sum(is_external) as external_requests",
+          "id": "",
+          "logGroupNames": [
+            "${log_group_name}"
+          ],
+          "logGroups": [],
+          "namespace": "",
+          "queryMode": "Logs",
+          "refId": "A",
+          "region": "us-east-1",
+          "statsGroups": []
+        }
+      ],
+      "title": "Requests not from NDLA",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "P034F075C744B399F"
+      },
+      "description": "Requests per hour by category, excluding requests from NDLA pages.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "lineWidth": 1,
+            "showPoints": "never"
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 18,
+        "x": 6,
+        "y": 0
+      },
+      "id": 2,
+      "options": {
+        "legend": {
+          "calcs": [
+            "sum"
+          ],
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "P034F075C744B399F"
+          },
+          "expression": "$base\n| filter category != 'NDLA frontend'\n| stats count(*) as requests by bin(1h), category",
+          "id": "",
+          "logGroupNames": [
+            "${log_group_name}"
+          ],
+          "logGroups": [],
+          "namespace": "",
+          "queryMode": "Logs",
+          "refId": "A",
+          "region": "us-east-1",
+          "statsGroups": [
+            "category"
+          ]
+        }
+      ],
+      "title": "Requests by category",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "P034F075C744B399F"
+      },
+      "description": "User-Agents of requests that did not come from NDLA pages. 'Browser, no referer' can be direct visits, apps or scrapers using a browser User-Agent.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": true
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 12,
+        "w": 24,
+        "x": 0,
+        "y": 9
+      },
+      "id": 3,
+      "options": {
+        "cellHeight": "sm",
+        "showHeader": true,
+        "sortBy": [
+          {
+            "desc": true,
+            "displayName": "requests"
+          }
+        ]
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "P034F075C744B399F"
+          },
+          "expression": "$base\n| filter is_external = 1\n| stats count(*) as requests, count_distinct(`c-ip`) as ips, count_distinct(api) as apis by ua, category\n| sort requests desc\n| limit 100",
+          "id": "",
+          "logGroupNames": [
+            "${log_group_name}"
+          ],
+          "logGroups": [],
+          "namespace": "",
+          "queryMode": "Logs",
+          "refId": "A",
+          "region": "us-east-1",
+          "statsGroups": []
+        }
+      ],
+      "title": "Top User-Agents",
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "P034F075C744B399F"
+      },
+      "description": "Sites outside ndla.no whose pages call the API from the browser, based on the Referer header.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": true
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 0,
+        "y": 21
+      },
+      "id": 4,
+      "options": {
+        "cellHeight": "sm",
+        "showHeader": true,
+        "sortBy": [
+          {
+            "desc": true,
+            "displayName": "requests"
+          }
+        ]
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "P034F075C744B399F"
+          },
+          "expression": "$base\n| filter category = 'Browser, external site'\n| stats count(*) as requests, count_distinct(`c-ip`) as ips by ref_host\n| sort requests desc\n| limit 50",
+          "id": "",
+          "logGroupNames": [
+            "${log_group_name}"
+          ],
+          "logGroups": [],
+          "namespace": "",
+          "queryMode": "Logs",
+          "refId": "A",
+          "region": "us-east-1",
+          "statsGroups": []
+        }
+      ],
+      "title": "External sites using the API",
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "P034F075C744B399F"
+      },
+      "description": "First path segment of requests that did not come from NDLA pages.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": true
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 12,
+        "y": 21
+      },
+      "id": 5,
+      "options": {
+        "cellHeight": "sm",
+        "showHeader": true,
+        "sortBy": [
+          {
+            "desc": true,
+            "displayName": "requests"
+          }
+        ]
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "P034F075C744B399F"
+          },
+          "expression": "$base\n| filter is_external = 1\n| stats count(*) as requests, count_distinct(ua) as clients by api\n| sort requests desc\n| limit 50",
+          "id": "",
+          "logGroupNames": [
+            "${log_group_name}"
+          ],
+          "logGroups": [],
+          "namespace": "",
+          "queryMode": "Logs",
+          "refId": "A",
+          "region": "us-east-1",
+          "statsGroups": []
+        }
+      ],
+      "title": "APIs used by external clients",
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "P034F075C744B399F"
+      },
+      "description": "Client IPs with the most requests that did not come from NDLA pages.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": true
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 12,
+        "w": 24,
+        "x": 0,
+        "y": 31
+      },
+      "id": 6,
+      "options": {
+        "cellHeight": "sm",
+        "showHeader": true,
+        "sortBy": [
+          {
+            "desc": true,
+            "displayName": "requests"
+          }
+        ]
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "P034F075C744B399F"
+          },
+          "expression": "$base\n| filter is_external = 1\n| stats count(*) as requests, count_distinct(api) as apis by `c-ip` as ip, `c-country` as country, ua, category\n| sort requests desc\n| limit 50",
+          "id": "",
+          "logGroupNames": [
+            "${log_group_name}"
+          ],
+          "logGroups": [],
+          "namespace": "",
+          "queryMode": "Logs",
+          "refId": "A",
+          "region": "us-east-1",
+          "statsGroups": []
+        }
+      ],
+      "title": "Heaviest clients",
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "P034F075C744B399F"
+      },
+      "description": "NDLA's own services calling the public API through the NAT gateway instead of the internal gateway. Should drop to zero once they use the internal gateway.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": true
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 43
+      },
+      "id": 7,
+      "options": {
+        "cellHeight": "sm",
+        "showHeader": true,
+        "sortBy": [
+          {
+            "desc": true,
+            "displayName": "requests"
+          }
+        ]
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "P034F075C744B399F"
+          },
+          "expression": "$base\n| filter is_internal = 1\n| stats count(*) as requests by ua, api\n| sort requests desc\n| limit 20",
+          "id": "",
+          "logGroupNames": [
+            "${log_group_name}"
+          ],
+          "logGroups": [],
+          "namespace": "",
+          "queryMode": "Logs",
+          "refId": "A",
+          "region": "us-east-1",
+          "statsGroups": []
+        }
+      ],
+      "title": "NDLA internal traffic via NAT",
+      "type": "table"
+    }
+  ],
+  "preload": false,
+  "refresh": "",
+  "schemaVersion": 42,
+  "tags": [
+    "cloudfront",
+    "cloudwatch",
+    "logs"
+  ],
+  "templating": {
+    "list": [
+      {
+        "description": "Shared Logs Insights pipeline that categorizes each request",
+        "hide": 2,
+        "name": "base",
+        "query": "parse `cs(Referer)` /^https?:\\/\\/(?<ref_host>[^\\/:]+)/\n| parse `cs-uri-stem` /^\\/(?<api>[^\\/]+)/\n| fields replace(`cs(User-Agent)`, '%20', ' ') as ua\n| fields if(`c-ip` in [${own_ips}], 1, 0) as is_internal\n| fields if(is_internal = 1, 0, if(isempty(ref_host), 1, if(ref_host like /(^|\\.)ndla\\.no$/, 0, 1))) as is_external\n| fields if(is_internal = 1, 'NDLA internal (NAT)', if(is_external = 0, 'NDLA frontend', if(ua like /(?i)(gptbot|chatgpt|oai-searchbot|claude|anthropic|perplexity|ccbot|bytespider|amazonbot|meta-external|google-extended|gemini|mistral|cohere|ai2bot|diffbot|nvidiabot)/, 'AI agent', if(ua like /(?i)(bot|crawler|spider|slurp|facebookexternalhit|preview|onenote|ms-office|statuscake|upptime)/, 'Bot/preview', if(ua like /(?i)^(node|python|curl|wget|go-http|java|okhttp|axios|guzzle|php|ruby|postman|undici|libwww|ufetch|-)/, 'Script/library', if(ua like /^Mozilla/, if(isempty(ref_host), 'Browser, no referer', 'Browser, external site'), 'Other')))))) as category",
+        "skipUrlSync": true,
+        "type": "constant"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "API consumers",
+  "uid": "ndla-api-consumers",
+  "version": 1
+}
