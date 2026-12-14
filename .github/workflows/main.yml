@@ -224,6 +224,37 @@ jobs:
         with:
           prefix: nx-v1-
 
+  deploy-warm:
+    name: "Deploy: Warm cache"
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.component == '(affected)')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - id: shas
+        uses: nrwl/nx-set-shas@e602fada7ad5987b0f7b1905e7a99ea1c661514c # v5
+        with:
+          set-environment-variables-for-job: false
+      # The mise cache key hashes these files, and the jobs in ci.yml only read the cache
+      - id: changed
+        uses: ./.github/actions/changed-paths
+        with:
+          base: ${{ github.event_name == 'push' && steps.shas.outputs.base || '' }}
+          paths: |
+            deploy/mise.toml
+            mise.toml
+      - if: steps.changed.outputs.changed == 'true'
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5
+        with:
+          working_directory: deploy
+          install_args: opentofu terragrunt uv
+
   deploy:
     name: "Deploy"
     needs: frontend-plan

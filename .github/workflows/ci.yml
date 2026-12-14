@@ -287,9 +287,155 @@ jobs:
           token: ${{ secrets.VERCEL_TOKEN }}
           sha: ${{ github.event.pull_request.head.sha }}
 
+  deploy-plan:
+    name: "Deploy: Plan"
+    if: github.event_name != 'workflow_dispatch' || inputs.module == '(all)'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      changed: ${{ steps.changed.outputs.changed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 2
+      - id: changed
+        uses: ./.github/actions/changed-paths
+        with:
+          paths: |
+            deploy
+            ${{ env.CI_PATHS }}
+
+  deploy-python:
+    name: "Deploy: Python"
+    needs: deploy-plan
+    if: needs.deploy-plan.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NDLA_DEPLOY: ${{ github.workspace }}/deploy
+      NDLA_HOME: ${{ github.workspace }}/..
+      NDLA_DISABLE_DECRYPT: "true"
+    defaults:
+      run:
+        working-directory: deploy
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5
+        with:
+          working_directory: deploy
+          # One shared set of tools, so the jobs read the one cache that main.yml's Deploy: Warm cache saves
+          install_args: opentofu terragrunt uv
+          cache_save: false
+      - name: "Install dependencies"
+        run: uv sync --locked
+      - name: "Check formatting"
+        run: uv run ruff format --check .
+      - name: "Lint"
+        run: uv run ruff check .
+      - name: "Type-check"
+        run: uv run zuban check --pretty
+      - name: "Test"
+        run: uv run pytest
+
+  deploy-tofu-fmt:
+    name: "Deploy: OpenTofu format"
+    needs: deploy-plan
+    if: needs.deploy-plan.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: deploy
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5
+        with:
+          working_directory: deploy
+          install_args: opentofu terragrunt uv
+          cache_save: false
+      - name: "OpenTofu format"
+        run: tofu fmt -check -recursive
+      - name: "Terragrunt format"
+        run: terragrunt hcl fmt --check
+
+  deploy-terragrunt-validate:
+    name: "Deploy: Terragrunt validate"
+    needs: deploy-plan
+    if: needs.deploy-plan.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: deploy/infra/live
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5
+        with:
+          working_directory: deploy
+          install_args: opentofu terragrunt uv
+          cache_save: false
+      - name: "Generate stacks"
+        run: terragrunt stack generate
+      - name: "Validate config"
+        run: terragrunt hcl validate --inputs
+      # The environments share the same modules, and test has every unit, so validating test is enough
+      - name: "Init units"
+        working-directory: deploy/infra/live/test
+        run: terragrunt run --all --non-interactive --no-dependency-outputs -- init -backend=false -input=false
+      - name: "Validate units"
+        working-directory: deploy/infra/live/test
+        run: terragrunt run --all --parallelism 4 --non-interactive --no-dependency-outputs --no-auto-init -- validate
+
+  deploy-tofu-validate:
+    name: "Deploy: OpenTofu validate"
+    needs: deploy-plan
+    if: needs.deploy-plan.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        root:
+          - infra/catalog/modules/aws
+          - infra/catalog/modules/kubernetes
+          - infra/catalog/modules/auth0
+          - infra/catalog/modules/github-org-secrets
+          - infra/catalog/modules/local-s3-buckets
+          - infra/catalog/modules/account
+          - infra/catalog/modules/dns
+          - infra/catalog/modules/vercel
+          - infra/catalog/modules/platform
+          - infra/live/local/kubernetes
+    defaults:
+      run:
+        working-directory: deploy/${{ matrix.root }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5
+        with:
+          working_directory: deploy
+          install_args: opentofu terragrunt uv
+          cache_save: false
+      - name: "Init"
+        run: tofu init -backend=false -lockfile=readonly -input=false
+      - name: "Validate"
+        run: tofu validate
+
   result:
     name: "CI"
-    needs: [backend-plan, backend-test, backend-lint, backend-types, frontend-plan, frontend-checks, e2e]
+    needs:
+      - backend-plan
+      - backend-test
+      - backend-lint
+      - backend-types
+      - frontend-plan
+      - frontend-checks
+      - e2e
+      - deploy-plan
+      - deploy-python
+      - deploy-tofu-fmt
+      - deploy-terragrunt-validate
+      - deploy-tofu-validate
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
