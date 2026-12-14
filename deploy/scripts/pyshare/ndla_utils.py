@@ -14,7 +14,7 @@ from typing import Any, Generator, NoReturn
 
 import json
 import traceback
-from git import Repo
+from git import InvalidGitRepositoryError, NoSuchPathError, Repo
 from termcolor import colored
 from shutil import which
 from subprocess import Popen, PIPE
@@ -37,12 +37,11 @@ def check_deploy_branch(args: Namespace) -> None:
 
     def _check_branch_sync() -> None:
         if settings.runtime_env == "local":
-            deploy_repo_path = "{}/deploy".format(os.environ["NDLA_HOME"])
-
-            if not os.path.isdir(os.path.join(deploy_repo_path, ".git")):
+            try:
+                repo = Repo(settings.ndla_deploy_path, search_parent_directories=True)
+            except (InvalidGitRepositoryError, NoSuchPathError):
                 return
 
-            repo = Repo(path=deploy_repo_path)
             git = repo.git
 
             git.remote("update")

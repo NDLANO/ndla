@@ -33,7 +33,7 @@ def __decrypt_encrypted_files() -> None:
     if os.environ.get("NDLA_DISABLE_DECRYPT") == "true":
         return
 
-    repo = Repo(path=ndla_deploy_path)
+    repo = Repo(path=ndla_deploy_path, search_parent_directories=True)
     current_git_version = repo.head.commit.hexsha
 
     if __should_attempt_skip_decrypt():

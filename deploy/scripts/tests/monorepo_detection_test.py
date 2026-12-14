@@ -31,6 +31,7 @@ def _refresh_monorepo_root(monkeypatch: pytest.MonkeyPatch) -> None:
 @pytest.fixture
 def ndla_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setattr(settings, "ndla_home_path", str(tmp_path))
+    monkeypatch.setattr(settings, "ndla_deploy_path", str(tmp_path / "deploy"))
     monkeypatch.delenv("NDLA_MONOREPO", raising=False)
     return tmp_path
 
@@ -133,6 +134,47 @@ def test_env_override_with_relative_name(
     component = ComponentInfo("test", "article-api", None)
 
     assert component.build_directory == str(root / "backend")
+
+
+def test_monorepo_is_found_from_ndla_deploy(
+    ndla_home: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = ndla_home / "checkout"
+    _make_monorepo(root, backend_components=("article-api",))
+    monkeypatch.setattr(settings, "ndla_deploy_path", str(root / "deploy"))
+    _refresh_monorepo_root(monkeypatch)
+
+    component = ComponentInfo("test", "article-api", None)
+
+    assert settings.monorepo_root == str(root)
+    assert component.build_directory == str(root / "backend")
+
+
+def test_ndla_deploy_checkout_wins_over_one_named_ndla(
+    ndla_home: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _make_monorepo(ndla_home / "ndla")
+    root = ndla_home / "worktree"
+    _make_monorepo(root)
+    monkeypatch.setattr(settings, "ndla_deploy_path", str(root / "deploy"))
+    _refresh_monorepo_root(monkeypatch)
+
+    assert settings.monorepo_root == str(root)
+
+
+def test_env_override_wins_over_ndla_deploy(
+    ndla_home: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _make_monorepo(ndla_home / "worktree")
+    monkeypatch.setattr(
+        settings, "ndla_deploy_path", str(ndla_home / "worktree" / "deploy")
+    )
+    root = ndla_home / "custom-checkout"
+    _make_monorepo(root)
+    monkeypatch.setenv("NDLA_MONOREPO", str(root))
+    _refresh_monorepo_root(monkeypatch)
+
+    assert settings.monorepo_root == str(root)
 
 
 def test_env_override_pointing_at_non_monorepo_raises(

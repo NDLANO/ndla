@@ -143,6 +143,11 @@ def _resolve_monorepo_root() -> str | None:
             )
         return candidate
 
+    # Use the checkout that the ndla CLI itself runs from, whatever its directory is called
+    deploy_parent = os.path.dirname(os.path.normpath(ndla_deploy_path))
+    if _looks_like_monorepo(deploy_parent):
+        return deploy_parent
+
     for name in _MONOREPO_DIR_NAMES:
         candidate = os.path.join(ndla_home_path, name)
         if _looks_like_monorepo(candidate):
