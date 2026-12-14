@@ -65,7 +65,6 @@ const StyledMain = styled("main", {
 const MetaImage = styled("img", {
   base: {
     width: "full",
-    paddingBottom: "xxlarge",
     _print: {
       display: "block",
       marginInline: "auto",
@@ -94,7 +93,7 @@ const StyledListWrapper = styled("div", {
 
 const PrintButtonWrapper = styled("div", {
   base: {
-    padding: "xxlarge",
+    marginBlock: "28",
     display: "flex",
     justifyContent: "center",
     _print: {
@@ -251,6 +250,10 @@ const FolderPrint = ({ folder }: FolderPrintProps) => {
       <PageContent variant="content" asChild consumeCss>
         <StyledMain>
           {metaImageUrl ? <MetaImage src={metaImageUrl} alt="" /> : undefined}
+          {/* Nothing precedes the button without an image, so it needs the full 80px itself. */}
+          <PrintButtonWrapper css={{ marginBlockStart: metaImageUrl ? "28" : "40" }}>
+            <Button onClick={() => window.print()}>{t("folderPrintPage.printOrExport")}</Button>
+          </PrintButtonWrapper>
           <StyledMessageBox variant="warning">
             <Text>
               <Trans
@@ -263,9 +266,6 @@ const FolderPrint = ({ folder }: FolderPrintProps) => {
             </Text>
           </StyledMessageBox>
           <StyledMessageBox variant="success">{t("folderPrintPage.description")}</StyledMessageBox>
-          <PrintButtonWrapper>
-            <Button onClick={() => window.print()}>{t("folderPrintPage.printOrExport")}</Button>
-          </PrintButtonWrapper>
           {resources.length > 1 && (
             <SortWrapper>
               <ResourceSortOption />
