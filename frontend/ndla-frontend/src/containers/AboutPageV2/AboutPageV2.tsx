@@ -16,31 +16,39 @@ import { DefaultErrorMessagePage } from "../../components/DefaultErrorMessage";
 import type { GQLAboutPageQuery, GQLAboutPageQueryVariables } from "../../graphqlTypes";
 import { NotFoundPage } from "../NotFoundPage/NotFoundPage";
 import { AboutPageLeaf } from "./AboutPageLeaf";
-import { AboutPageNode } from "./AboutPageNode";
 import { findBreadcrumb, getBreadcrumb } from "./aboutPageUtils";
+
+const frontpageMenuFragment = gql`
+  fragment AboutPage_FrontpageMenu on FrontpageMenu {
+    articleId
+    article {
+      id
+      title
+      slug
+    }
+  }
+`;
 
 const aboutPageQuery: TypedDocumentNode<GQLAboutPageQuery, GQLAboutPageQueryVariables> = gql`
   query aboutPage($slug: String!, $transformArgs: TransformedArticleContentInput) {
     article(id: $slug) {
       ...AboutPageLeaf_Article
-      ...AboutPageNode_Article
     }
     frontpage {
-      ...AboutPageNode_FrontpageMenu
+      ...AboutPage_FrontpageMenu
       menu {
-        ...AboutPageNode_FrontpageMenu
+        ...AboutPage_FrontpageMenu
         menu {
-          ...AboutPageNode_FrontpageMenu
+          ...AboutPage_FrontpageMenu
           menu {
-            ...AboutPageNode_FrontpageMenu
+            ...AboutPage_FrontpageMenu
           }
         }
       }
     }
   }
   ${AboutPageLeaf.fragments.article}
-  ${AboutPageNode.fragments.article}
-  ${AboutPageNode.fragments.frontpageMenu}
+  ${frontpageMenuFragment}
 `;
 
 const AboutPageContent = () => {
@@ -57,11 +65,6 @@ const AboutPageContent = () => {
   }
 
   const crumb = findBreadcrumb(data.frontpage.menu, slug);
-  const currentItem = crumb.at(-1);
-
-  if (!data.article.pageTemplate && currentItem?.menu?.length) {
-    return <AboutPageNode article={data.article} menuItems={currentItem.menu} crumbs={getBreadcrumb(crumb, t)} />;
-  }
 
   return <AboutPageLeaf article={data.article} crumbs={getBreadcrumb(crumb, t)} />;
 };

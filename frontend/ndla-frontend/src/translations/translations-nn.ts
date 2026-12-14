@@ -1034,7 +1034,6 @@ const translations = {
     grades: "Trinn",
   },
   aboutPage: {
-    menuItems: "Undersidar",
     nav: "Informasjonssider",
   },
   subjectPage: {
