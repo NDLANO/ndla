@@ -650,8 +650,10 @@ class LearningPathRepositoryIntegrationTest extends DatabaseIntegrationSuite wit
   test("That saveExistingLearningPath keeps the given date and skips deleted, missing or non-MyNDLA learningpaths") {
     val lp      = repository.insert(DefaultLearningPath.copy(status = LearningPathStatus.UNLISTED, isMyNDLAOwner = true)).get
     val ndla    = repository.insert(DefaultLearningPath.copy(status = LearningPathStatus.UNLISTED)).get
-    val deleted = repository.insert(DefaultLearningPath.copy(status = LearningPathStatus.DELETED, isMyNDLAOwner = true)).get
-    val date    = NDLADate.of(2020, 1, 2, 3, 4, 5)
+    val deleted = repository
+      .insert(DefaultLearningPath.copy(status = LearningPathStatus.DELETED, isMyNDLAOwner = true))
+      .get
+    val date = NDLADate.of(2020, 1, 2, 3, 4, 5)
 
     repository.saveExistingLearningPath(lp.id.get, "feide-1", date).get should be(true)
     repository.saveExistingLearningPath(lp.id.get, "feide-1", date).get should be(false)
