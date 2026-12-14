@@ -138,6 +138,7 @@ class ArticleApiClientTest
     responsible = None,
     slug = None,
     pageTemplate = None,
+    headerLinks = None,
     comments = Seq.empty,
     priority = Priority.Unspecified,
     started = false,

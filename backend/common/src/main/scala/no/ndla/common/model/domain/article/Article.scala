@@ -42,6 +42,7 @@ case class Article(
     revisionDate: Option[NDLADate],
     slug: Option[String],
     pageTemplate: Option[PageTemplate],
+    headerLinks: Option[Seq[Long]],
     disclaimer: OptLanguageFields[String],
     traits: List[ArticleTrait],
 ) extends Content

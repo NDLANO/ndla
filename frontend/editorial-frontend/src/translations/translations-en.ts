@@ -744,6 +744,14 @@ const translations = {
     isFrontpageArticle: {
       toggleArticle: "Wide view",
     },
+    headerLinks: {
+      label: "Shortcuts",
+      description:
+        "Shown to the right of the introduction at the top of the landing page. Choose up to {{count}} frontpage articles.",
+      placeholder: "Search for frontpage articles",
+      changeOrder: "Change order",
+      remove: "Remove shortcut",
+    },
   },
   gridForm: {
     title: "Grid",
