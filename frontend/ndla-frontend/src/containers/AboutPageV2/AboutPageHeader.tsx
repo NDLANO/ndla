@@ -6,7 +6,7 @@
  *
  */
 
-import { Heading, PageContent, Text } from "@ndla/primitives";
+import { Heading, PageContent } from "@ndla/primitives";
 import { styled } from "@ndla/styled-system/jsx";
 import { HomeBreadcrumb, type SimpleBreadcrumbItem } from "@ndla/ui";
 import type { ReactNode } from "react";
@@ -36,14 +36,26 @@ const HeaderSection = styled("div", {
     "--slant": "spacing.large",
     background: "surface.brand.1.moderate",
     clipPath: "polygon(0 0, 100% 0, 100% calc(100% - var(--slant)), 0 100%)",
-    paddingBlockStart: "xxlarge",
-    paddingBlockEnd: "[calc(var(--slant) + token(spacing.xxlarge))]",
+    paddingBlockStart: "large",
+    paddingBlockEnd: "[calc(var(--slant) + token(spacing.large))]",
     tablet: {
       "--slant": "spacing.xxlarge",
+      paddingBlockStart: "xxlarge",
+      paddingBlockEnd: "[calc(var(--slant) + token(spacing.xxlarge))]",
     },
     desktop: {
       "--slant": "spacing.4xlarge",
       paddingBlockEnd: "[calc(var(--slant) + token(spacing.3xlarge))]",
+    },
+  },
+  variants: {
+    breadcrumbs: {
+      true: {},
+      false: {
+        desktop: {
+          paddingBlockStart: "4xlarge",
+        },
+      },
     },
   },
 });
@@ -52,7 +64,13 @@ const HeaderContent = styled("div", {
   base: {
     display: "flex",
     flexDirection: "column",
-    gap: "xxlarge",
+    gap: "medium",
+    tablet: {
+      gap: "large",
+    },
+    desktop: {
+      gap: "xxlarge",
+    },
   },
 });
 
@@ -60,20 +78,31 @@ const TitleWrapper = styled("div", {
   base: {
     display: "flex",
     flexDirection: "column",
-    gap: "xsmall",
+    gap: "small",
   },
 });
 
-const Introduction = styled(Text, {
+const Introduction = styled("p", {
   base: {
-    maxWidth: "surface.contentMax",
+    textStyle: "body.large",
+    tablet: {
+      textStyle: "body.xlarge",
+    },
+  },
+  variants: {
+    variant: {
+      frontpage: {
+        maxWidth: "surface.xxlarge",
+      },
+      article: {},
+    },
   },
 });
 
 export const AboutPageHeader = ({ title, introduction, breadcrumbs, hero, variant = "frontpage" }: Props) => (
   <div>
     {!!hero && <HeroWrapper>{hero}</HeroWrapper>}
-    <HeaderSection>
+    <HeaderSection breadcrumbs={!!breadcrumbs?.length}>
       <PageContent variant={variant === "article" ? "content" : "page"}>
         <HeaderContent>
           {!!breadcrumbs?.length && <HomeBreadcrumb items={breadcrumbs} />}
@@ -81,7 +110,7 @@ export const AboutPageHeader = ({ title, introduction, breadcrumbs, hero, varian
             <Heading id={SKIP_TO_CONTENT_ID} tabIndex={-1}>
               {title}
             </Heading>
-            {!!introduction && <Introduction textStyle="body.xlarge">{introduction}</Introduction>}
+            {!!introduction && <Introduction variant={variant}>{introduction}</Introduction>}
           </TitleWrapper>
         </HeaderContent>
       </PageContent>
