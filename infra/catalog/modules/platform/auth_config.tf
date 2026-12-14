@@ -13,11 +13,6 @@ locals {
       groups   = ["system:masters"]
     },
     {
-      userarn  = "arn:aws:iam::784120951859:user/travisci-release"
-      username = "travisci-release"
-      groups   = ["system:masters"]
-    },
-    {
       userarn  = "arn:aws:iam::784120951859:user/amatho"
       username = "amatho"
       groups   = ["system:masters"]

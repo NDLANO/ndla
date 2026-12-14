@@ -1,34 +1,26 @@
+data "onepassword_item" "registered_region_cidrs" {
+  vault = data.onepassword_vault.ndla-vault.uuid
+  title = "REGISTERED_REGION_CIDRS"
+}
+
 locals {
+  region_cidrs = jsondecode(nonsensitive(data.onepassword_item.registered_region_cidrs.note_value))
+
   frontend_base_domain = var.env_name == "prod" ? "ndla.no" : "${var.env_name}.ndla.no"
   frontend_aliases = [
     "www.${local.frontend_base_domain}",
     "stier.${local.frontend_base_domain}"
   ]
-  // ***REMOVED***
   registered_cidrs = {
     "Oslo" = {
       restrict = false
-      cidrs = [
-        "***REMOVED***/32",
-        "***REMOVED***",
-        "***REMOVED***",
-        "***REMOVED***",
-        "***REMOVED***",
-        "***REMOVED***",
-        "***REMOVED***",
-        "***REMOVED***",
-        "***REMOVED***",
-        "***REMOVED***"
-      ]
+      cidrs    = local.region_cidrs["Oslo"]
     }
     "Akershus" = {
-      cidrs = ["***REMOVED***"]
+      cidrs = local.region_cidrs["Akershus"]
     },
     "Vestland" = {
-      cidrs = [
-        "***REMOVED***",
-        "***REMOVED***"
-      ]
+      cidrs = local.region_cidrs["Vestland"]
     }
   }
 

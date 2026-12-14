@@ -5,7 +5,7 @@ This guide is for creating a new environment in a separate account. Typically us
 Create an environment using the management console of AWS. Use an @ndla.no email address as the account id and make sure you can read the mailbox. (Forwarding the mail to ndla@knowit.no might be a good idea).
 
 ### Billing
-The production environment (***REMOVED***) should send an invitation to get the new environment into consolidated billing. This is done from this page in the `amazonprod` account: https://console.aws.amazon.com/billing/home?region=eu-central-1#/consolidatedbilling
+The production account should send an invitation to get the new environment into consolidated billing. This is done from this page in the production account: https://console.aws.amazon.com/billing/home?region=eu-central-1#/consolidatedbilling
 
 The invitation has to be accepted typically using the link in the mail received, making sure that you are logged into the newly created environment.
 

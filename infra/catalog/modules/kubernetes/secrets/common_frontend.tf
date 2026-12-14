@@ -16,7 +16,6 @@ resource "kubernetes_secret" "common-frontend-secret" {
   }
 
   data = {
-    LOGGLY_API_KEY : local.LOGGLY_API_KEY
     NDLA_GOOGLE_API_URL : "https://www.googleapis.com"
     NDLA_GOOGLE_API_KEY : data.onepassword_item.google_api_credentials.credential
     UPTIME_API_TOKEN : data.onepassword_item.uptime_api_token.credential

@@ -5,5 +5,4 @@ locals {
   BRIGHTCOVE_PLAYER_ED_ID        = "10TpUPqB5"
   BRIGHTCOVE_PLAYER_360_ID       = "oB5bDFv99"
   BRIGHTCOVE_PLAYER_COPYRIGHT_ID = "wWQ015NyI"
-  LOGGLY_API_KEY                 = "***REMOVED***"
 }

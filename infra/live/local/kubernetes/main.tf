@@ -1,6 +1,16 @@
+data "onepassword_vault" "ndla-vault" {
+  name = "320-NDLA"
+}
+
+data "onepassword_item" "registered_region_cidrs" {
+  vault = data.onepassword_vault.ndla-vault.uuid
+  title = "REGISTERED_REGION_CIDRS"
+}
+
 locals {
   env_name        = "local"
   dns_root_domain = "local.ndla.no"
+  region_cidrs    = jsondecode(nonsensitive(data.onepassword_item.registered_region_cidrs.note_value))
 
 
   environment = {
@@ -47,26 +57,13 @@ locals {
     registered-region-cidr-map = {
       "Oslo" = {
         restrict = true
-        cidrs = [
-          "***REMOVED***",
-          "***REMOVED***",
-          "***REMOVED***",
-          "***REMOVED***",
-          "***REMOVED***",
-          "***REMOVED***",
-          "***REMOVED***",
-          "***REMOVED***",
-          "***REMOVED***"
-        ]
+        cidrs    = local.region_cidrs["Oslo"]
       }
       "Akershus" = {
-        cidrs = ["***REMOVED***"]
+        cidrs = local.region_cidrs["Akershus"]
       },
       "Vestland" = {
-        cidrs = [
-          "***REMOVED***",
-          "***REMOVED***"
-        ]
+        cidrs = local.region_cidrs["Vestland"]
       }
     }
   }

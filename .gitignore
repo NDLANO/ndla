@@ -35,3 +35,5 @@
 .decrypted_version
 
 /infra/catalog/modules/kubernetes/worker_private_key
+
+.mise.toml

@@ -47,7 +47,6 @@ resource "kubernetes_secret" "editorial-frontend-secret" {
     BRIGHTCOVE_PLAYER_ED_ID : local.BRIGHTCOVE_PLAYER_ED_ID
     BRIGHTCOVE_PLAYER_360_ID : local.BRIGHTCOVE_PLAYER_360_ID
     BRIGHTCOVE_PLAYER_COPYRIGHT_ID : local.BRIGHTCOVE_PLAYER_COPYRIGHT_ID
-    LOGGLY_API_KEY : local.LOGGLY_API_KEY
     NDLA_EDITORIAL_CLIENT_ID     = data.onepassword_item.auth0_ed_client.username
     NDLA_EDITORIAL_CLIENT_SECRET = data.onepassword_item.auth0_ed_client.credential
     NDLA_PERSONAL_CLIENT_ID      = data.onepassword_item.auth0_personal_client.username
