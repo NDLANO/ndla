@@ -1747,14 +1747,14 @@ class UpdateServiceTest extends UnitSuite with UnitTestEnvironment {
     verify(learningPathRepository, times(1)).saveLearningPath(eqTo(PUBLISHED_ID), eqTo(feide.user.feideId))(using any)
   }
 
-  test("That saveLearningPath stores a learningpath not owned by a MyNDLA user") {
+  test("That saveLearningPath rejects learningpaths not owned by a MyNDLA user") {
     val feide = FeideAuthTestData.FrankForeleser
-    val ndla  = PUBLISHED_LEARNINGPATH.copy(isMyNDLAOwner = false)
-    when(readService.withIdAndAccessGranted(eqTo(PUBLISHED_ID), any)).thenReturn(Success(ndla))
-    when(learningPathRepository.saveLearningPath(any[Long], any[String])(using any[DBSession])).thenReturn(Success(()))
+    when(readService.withIdAndAccessGranted(eqTo(PUBLISHED_ID), any)).thenReturn(
+      Success(PUBLISHED_LEARNINGPATH.copy(isMyNDLAOwner = false))
+    )
 
-    service.saveLearningPath(PUBLISHED_ID, feide) should be(Success(()))
-    verify(learningPathRepository, times(1)).saveLearningPath(eqTo(PUBLISHED_ID), eqTo(feide.user.feideId))(using any)
+    service.saveLearningPath(PUBLISHED_ID, feide).failed.get shouldBe a[ValidationException]
+    verify(learningPathRepository, never).saveLearningPath(any[Long], any[String])(using any)
   }
 
   test("That saveLearningPath fails when the learningpath is not accessible") {

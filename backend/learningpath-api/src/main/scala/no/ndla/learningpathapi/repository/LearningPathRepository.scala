@@ -379,8 +379,8 @@ class LearningPathRepository(using dbUtility: DBUtility, dbLearningPath: DBLearn
     """.update().map(_ => logger.info(s"Saved learningpath $learningPathId for user $feideId"))
   }
 
-  /** Saves the learningpath for the user, with a given save time. Does nothing if the learningpath does not exist or is
-    * deleted, or if it is already saved.
+  /** Saves the learningpath for the user, with a given save time. Does nothing if the learningpath does not exist, is
+    * deleted, is not owned by a MyNDLA user (NDLA paths are favorited in folders), or if it is already saved.
     * @return
     *   true if a new save was created
     */
@@ -391,7 +391,9 @@ class LearningPathRepository(using dbUtility: DBUtility, dbLearningPath: DBLearn
       insert into saved_learningpaths (learningpath_id, feide_id, created)
       select lp.id, $feideId, $created
       from ${dbLearningPath.table} lp
-      where lp.id = $learningPathId and lp.document->>'status' <> ${LearningPathStatus.DELETED.toString}
+      where lp.id = $learningPathId
+        and lp.document->>'status' <> ${LearningPathStatus.DELETED.toString}
+        and lp.document@>'{"isMyNDLAOwner": true}'
       on conflict do nothing
     """.update().map(_ > 0)
   }
