@@ -40,6 +40,7 @@ export type GQLArticle = {
   created: Scalars['String']['output'];
   crossSubjectTopics?: Maybe<Array<GQLCrossSubjectElement>>;
   grepCodes?: Maybe<Array<Scalars['String']['output']>>;
+  headerLinks: Array<GQLArticle>;
   htmlIntroduction?: Maybe<Scalars['String']['output']>;
   htmlTitle: Scalars['String']['output'];
   id: Scalars['Int']['output'];
@@ -2978,6 +2979,7 @@ export type GQLArticleResolvers<ContextType = any, ParentType extends GQLResolve
   created?: Resolver<GQLResolversTypes['String'], ParentType, ContextType>;
   crossSubjectTopics?: Resolver<Maybe<Array<GQLResolversTypes['CrossSubjectElement']>>, ParentType, ContextType, Partial<GQLArticleCrossSubjectTopicsArgs>>;
   grepCodes?: Resolver<Maybe<Array<GQLResolversTypes['String']>>, ParentType, ContextType>;
+  headerLinks?: Resolver<Array<GQLResolversTypes['Article']>, ParentType, ContextType>;
   htmlIntroduction?: Resolver<Maybe<GQLResolversTypes['String']>, ParentType, ContextType>;
   htmlTitle?: Resolver<GQLResolversTypes['String'], ParentType, ContextType>;
   id?: Resolver<GQLResolversTypes['Int'], ParentType, ContextType>;

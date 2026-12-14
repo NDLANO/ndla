@@ -25,6 +25,7 @@ const filmResourceMeta: RelatedContentMetaData = {
       id: 27911,
       revision: 40,
       traits: [],
+      headerLinks: [],
       title: {
         htmlTitle: "Dokumentaren «Influenser»",
         title: "Dokumentaren «Influenser»",
@@ -217,6 +218,7 @@ const learningResourceMeta: RelatedContentMetaData = {
   data: {
     article: {
       traits: [],
+      headerLinks: [],
       id: 22972,
       revision: 16,
       title: {

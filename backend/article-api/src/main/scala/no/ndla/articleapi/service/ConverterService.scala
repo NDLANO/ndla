@@ -289,6 +289,7 @@ class ConverterService(using props: Props) extends StrictLogging {
           revisionDate = article.revisionDate,
           slug = article.slug,
           pageTemplate = article.pageTemplate,
+          headerLinks = article.headerLinks.getOrElse(Seq.empty),
           disclaimer = disclaimer,
           traits = article.traits,
         )

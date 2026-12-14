@@ -83,6 +83,8 @@ case class UpdatedArticleDTO(
     slug: Option[String],
     @description("The page template used to render the frontpage article. Possible values are landing")
     pageTemplate: UpdateOrDelete[PageTemplate],
+    @description("Ids of the frontpage articles linked from the header of the frontpage article")
+    headerLinks: Option[Seq[Long]],
     @description("Information about a comment attached to an article")
     comments: Option[List[UpdatedCommentDTO]],
     @description("If the article should be prioritized. Possible values are prioritized, on-hold, unspecified")

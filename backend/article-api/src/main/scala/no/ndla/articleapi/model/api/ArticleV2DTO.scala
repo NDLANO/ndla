@@ -72,6 +72,8 @@ case class ArticleV2DTO(
     slug: Option[String],
     @description("The page template used to render the frontpage article. Possible values are landing")
     pageTemplate: Option[PageTemplate],
+    @description("Ids of the frontpage articles linked from the header of the frontpage article")
+    headerLinks: Seq[Long],
     @description("The disclaimer of the article")
     disclaimer: Option[DisclaimerDTO],
     @description("Traits extracted from the article content")
