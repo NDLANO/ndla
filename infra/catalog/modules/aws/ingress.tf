@@ -1,4 +1,4 @@
-// The edge NLB is created by the AWS Load Balancer Controller for the kgateway-edge-v2 Service in the kubernetes unit,
+// The edge NLB is created by the AWS Load Balancer Controller for the kgateway-edge-v2 Service in the platform unit,
 // so find it by the tags the controller puts on it. This fails if it doesn't exist, instead of removing every DNS record.
 data "aws_lb" "edge" {
   count = var.ingress_domain_name == "" && var.lookup_ingress_domain_name ? 1 : 0

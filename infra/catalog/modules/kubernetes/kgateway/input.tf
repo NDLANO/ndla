@@ -1,7 +1,12 @@
-variable "gateway_api" {
-  type        = any
+variable "gateway" {
+  type = object({
+    namespace             = string
+    edge_gateway_name     = string
+    internal_gateway_name = string
+    jwt_sub_header        = string
+  })
   nullable    = false
-  description = "Dummy variable to force a dependency on the K8s Gateway API CRDs"
+  description = "The kgateway Gateways from the platform unit"
 }
 
 variable "env_name" {
@@ -14,18 +19,6 @@ variable "host_helpers" {
   type        = map(string)
   nullable    = false
   description = "A map of host helpers to use for constructing hostnames"
-}
-
-variable "cluster_issuer_name" {
-  type        = string
-  nullable    = false
-  description = "The name of the cert-manager cluster issuer to use for issuing certificates"
-}
-
-variable "aws_count" {
-  type        = number
-  nullable    = false
-  description = "1 if running on AWS, 0 otherwise — toggles NLB / PROXY protocol annotations"
 }
 
 variable "enable_matomo" {

@@ -17,9 +17,11 @@ locals {
     enable_edlib_urls = true
   }
 
-  kubernetes = {
+  platform = {
     max_cluster_nodes = 20
+  }
 
+  kubernetes = {
     enable_bookstack = true
     enable_matomo    = true
     enable_edlib     = true

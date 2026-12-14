@@ -7,10 +7,10 @@ resource "helm_release" "aws_load_balancer_controller" {
   version    = "3.7.1"
 
   values = [yamlencode({
-    clusterName = local.environment.cluster_name
-    region      = local.environment.aws_region
+    clusterName = var.cluster_name
+    region      = var.aws_region
     // Pods can't reach the instance metadata service (hop limit 1), so the VPC can't be discovered
-    vpcId = local.environment.vpc_id
+    vpcId = var.vpc_id
     serviceAccount = {
       // Must match the Pod Identity association in the environment unit
       name = "aws-load-balancer-controller"

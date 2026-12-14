@@ -16,16 +16,10 @@ terraform {
 }
 
 locals {
-  kgateway_namespace = kubernetes_namespace_v1.kgateway.metadata[0].name
-  service_namespace  = "default"
-  lookup_env         = var.env_name == "local" ? "test" : var.env_name
-}
-
-resource "kubernetes_namespace_v1" "kgateway" {
-  metadata {
-    name = "kgateway-system"
-    labels = var.aws_count == 1 ? {
-      "elbv2.k8s.aws/pod-readiness-gate-inject" = "enabled"
-    } : {}
-  }
+  kgateway_namespace    = var.gateway.namespace
+  gateway_name          = var.gateway.edge_gateway_name
+  internal_gateway_name = var.gateway.internal_gateway_name
+  jwt_sub_header        = var.gateway.jwt_sub_header
+  service_namespace     = "default"
+  lookup_env            = var.env_name == "local" ? "test" : var.env_name
 }

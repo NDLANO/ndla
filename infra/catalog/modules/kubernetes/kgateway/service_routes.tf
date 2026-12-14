@@ -117,10 +117,6 @@ locals {
 }
 
 resource "kubectl_manifest" "service_route" {
-  depends_on = [
-    kubectl_manifest.kgateway_edge_gateway,
-    kubectl_manifest.kgateway_internal_gateway,
-  ]
   for_each = local.kgateway_route_variants
 
   yaml_body = yamlencode({

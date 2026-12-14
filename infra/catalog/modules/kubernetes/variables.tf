@@ -3,9 +3,21 @@ variable "env_name" {
   description = "The name to give the environment"
 }
 
-variable "max_cluster_nodes" {
-  type        = number
-  description = "The maximum number of nodes (in addition to the existing 'static' nodes) that Karpenter should be allowed to scale up"
+variable "kgateway" {
+  type = object({
+    namespace             = string
+    edge_gateway_name     = string
+    internal_gateway_name = string
+    jwt_sub_header        = string
+  })
+  nullable    = false
+  description = "The kgateway output of the platform unit: the Gateways that HTTPRoutes attach to"
+}
+
+variable "dns_root_domain" {
+  type        = string
+  nullable    = false
+  description = "Domain of the environment's Route53 zone, which the hostnames of the services are under"
 }
 
 variable "num_pod_replica_overrides" {

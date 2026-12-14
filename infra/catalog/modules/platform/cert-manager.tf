@@ -4,26 +4,6 @@ locals {
   // letsencrypt_env     = "staging"
   letsencrypt_env     = "prod"
   cluster_issuer_name = local.is_aws ? kubectl_manifest.cluster-issuer[local.letsencrypt_env].name : kubectl_manifest.ca-issuer[0].name
-
-  tld = var.env_name == "prod" ? "ndla.no" : "${var.env_name}.ndla.no"
-  host_helpers = {
-    tld                  = local.tld
-    grafana              = "grafana.${local.tld}"
-    api_gateway          = "api.${local.tld}"
-    images               = "images.${local.tld}"
-    ndlafrontend         = "www.${local.tld}"
-    editorialfrontend    = "ed.${local.tld}"
-    learningpathfrontend = "stier.${local.tld}"
-    bookstack_kvalitet   = "kvalitet.${local.tld}"
-    matomo_domain        = "tall.${local.tld}"
-    arena                = "arena.${local.tld}"
-    airbyte              = "airbyte.${local.tld}"
-    metabase_domain      = "metabase.${local.tld}"
-    blogg                = "blogg.${local.tld}"
-    edlib_hub            = "hub.h5p.${local.tld}"
-    edlib_ca             = "ca.h5p.${local.tld}"
-    edlib                = "h5p.${local.tld}"
-  }
 }
 
 resource "kubernetes_namespace" "cert-manager-ns" {

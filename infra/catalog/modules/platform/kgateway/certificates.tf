@@ -11,10 +11,10 @@ resource "kubectl_manifest" "gateway-certificate" {
     spec = {
       secretName = local.gateway_certificate_name
       dnsNames = [
-        var.host_helpers.tld,
-        "*.${var.host_helpers.tld}",
-        "ca.h5p.${var.host_helpers.tld}",
-        "hub.h5p.${var.host_helpers.tld}",
+        var.tld,
+        "*.${var.tld}",
+        "ca.h5p.${var.tld}",
+        "hub.h5p.${var.tld}",
       ]
       privateKey = {
         algorithm = "ECDSA"

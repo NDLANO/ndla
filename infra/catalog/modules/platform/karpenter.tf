@@ -29,9 +29,9 @@ resource "helm_release" "karpenter" {
     replicas  = 2
     dnsPolicy = "Default"
     settings = {
-      clusterName       = local.environment.cluster_name
-      clusterEndpoint   = local.environment.kubernetes_provider_info_cluster.host
-      interruptionQueue = local.environment.karpenter_interruption_queue
+      clusterName       = var.cluster_name
+      clusterEndpoint   = var.cluster_endpoint
+      interruptionQueue = var.karpenter_interruption_queue
     }
     controller = {
       resources = {
@@ -47,7 +47,7 @@ resource "helm_release" "karpenter" {
     }
     serviceAccount = {
       annotations = {
-        "eks.amazonaws.com/role-arn" = local.environment.karpenter_controller_iam_role_arn
+        "eks.amazonaws.com/role-arn" = var.karpenter_controller_iam_role_arn
       }
     }
     additionalLabels = {
@@ -64,7 +64,11 @@ resource "helm_release" "karpenter" {
 
 data "aws_ssm_parameter" "al2023_ami_version" {
   count = local.aws_count
-  name  = "/aws/service/eks/optimized-ami/${local.environment.kubernetes_version}/amazon-linux-2023/arm64/standard/recommended/release_version"
+  name  = "/aws/service/eks/optimized-ami/${var.kubernetes_version}/amazon-linux-2023/arm64/standard/recommended/release_version"
+}
+
+data "onepassword_vault" "ndla-vault" {
+  name = "320-NDLA"
 }
 
 data "onepassword_item" "worker_login" {
@@ -92,10 +96,10 @@ resource "kubectl_manifest" "karpenter-node-class-v1" {
         alias = "al2023@v${local.ami_alias}"
       }]
       role                = "karpenter-node-role-${var.env_name}"
-      subnetSelectorTerms = [for id in local.environment.cluster_node_subnet_ids : { id = id }]
+      subnetSelectorTerms = [for id in var.cluster_node_subnet_ids : { id = id }]
       securityGroupSelectorTerms = [{
         tags = {
-          "karpenter.sh/discovery" = local.environment.cluster_name
+          "karpenter.sh/discovery" = var.cluster_name
         }
       }]
       metadataOptions = {
@@ -111,7 +115,7 @@ resource "kubectl_manifest" "karpenter-node-class-v1" {
         }
       }]
       tags = {
-        "karpenter.sh/discovery" = local.environment.cluster_name
+        "karpenter.sh/discovery" = var.cluster_name
       }
       userData = <<-EOT
         #!/bin/bash

@@ -1,5 +1,5 @@
 module "local-elasticsearch" {
-  depends_on              = [module.kubernetes.eck-operator-name]
+  depends_on              = [module.platform.eck-operator-name]
   source                  = "../../../catalog/modules/kubernetes/elasticsearch-multi"
   component_name          = "shared"
   elasticsearch_namespace = module.kubernetes.elasticsearch-ns-name

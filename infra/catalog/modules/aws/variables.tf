@@ -16,7 +16,7 @@ variable "account_id" {
 variable "lookup_ingress_domain_name" {
   type        = bool
   nullable    = false
-  description = "Whether to look up the edge NLB created by the kubernetes unit. Disable on the first apply of a new environment, before that NLB exists."
+  description = "Whether to look up the edge NLB created by the platform unit. Disable on the first apply of a new environment, before that NLB exists."
   default     = true
 }
 

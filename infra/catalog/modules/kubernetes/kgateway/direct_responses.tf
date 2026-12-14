@@ -48,8 +48,7 @@ locals {
 }
 
 resource "kubectl_manifest" "direct_response_backend" {
-  for_each   = local.direct_response_routes
-  depends_on = [helm_release.kgateway-crds]
+  for_each = local.direct_response_routes
 
   yaml_body = yamlencode({
     apiVersion = "gateway.kgateway.dev/v1alpha1"
@@ -66,11 +65,8 @@ resource "kubectl_manifest" "direct_response_backend" {
 }
 
 resource "kubectl_manifest" "direct_response_route" {
-  for_each = local.direct_response_routes
-  depends_on = [
-    kubectl_manifest.kgateway_edge_gateway,
-    kubectl_manifest.direct_response_backend,
-  ]
+  for_each   = local.direct_response_routes
+  depends_on = [kubectl_manifest.direct_response_backend]
 
   yaml_body = yamlencode({
     apiVersion = "gateway.networking.k8s.io/v1"

@@ -1,5 +1,6 @@
 locals {
-  env_name = "local"
+  env_name        = "local"
+  dns_root_domain = "local.ndla.no"
 
 
   environment = {
@@ -107,9 +108,17 @@ resource "kubernetes_persistent_volume_claim_v1" "edlib-contentauthor-h5p-storag
   wait_until_bound = false
 }
 
+module "platform" {
+  source          = "../../../catalog/modules/platform"
+  env_name        = local.env_name
+  dns_root_domain = local.dns_root_domain
+}
+
 module "kubernetes" {
-  source   = "../../../catalog/modules/kubernetes"
-  env_name = local.env_name
+  source          = "../../../catalog/modules/kubernetes"
+  depends_on      = [module.platform]
+  env_name        = local.env_name
+  dns_root_domain = local.dns_root_domain
 
 
   enable_bookstack = false
@@ -118,8 +127,7 @@ module "kubernetes" {
   elasticsearch    = false
   enable_edlib     = false
 
-  # This doesn't matter when using local k3d
-  max_cluster_nodes = null
+  kgateway = module.platform.kgateway
 
   num_pod_replica_overrides = {
     api-documentation          = { min = 1, max = 1 }

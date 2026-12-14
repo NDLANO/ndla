@@ -27,9 +27,6 @@ resource "helm_release" "opentelemetry-operator" {
   version    = "0.90.4"
   namespace  = kubernetes_namespace.opentelemetry-operator-namespace.metadata[0].name
   values     = [yamlencode(local.opentelemetry_operator_values)]
-
-  # The webhook needs cert-manager CRDs/issuer available before it can start.
-  depends_on = [helm_release.cert-manager]
 }
 
 # Auto-instrumentation config resolved by the operator's pod-mutating webhook for any

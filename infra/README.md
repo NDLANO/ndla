@@ -16,11 +16,12 @@ Each environment is a [Terragrunt stack](https://terragrunt.gruntwork.io/docs/ge
 | `kubernetes` | [catalog/modules/kubernetes](./catalog/modules/kubernetes) | `kubernetes/<env>-kubernetes-new-terraform.tfstate` |
 
 `kubernetes` depends on `aws`, and gets its outputs as the `environment` variable.
+It also depends on the [`platform` unit](#smaller-units), and gets the Gateways its HTTPRoutes attach to as the `kgateway` variable.
 `auth0` and `aws` look up the Route53 zone of the [`dns` unit](#smaller-units) by name, so they don't depend on it, but it has to exist before they are applied.
 The `aws` unit keeps the `environment` state key it had before it was renamed.
 
 - [live/root.hcl](./live/root.hcl) holds the S3 backend configuration (generated into each unit as `backend.tf`) and the inputs shared by every unit.
-- The [kubernetes unit template](./catalog/units/kubernetes/terragrunt.hcl) also generates the provider configuration, since [live/local/kubernetes](./live/local/kubernetes) uses the `kubernetes` module as a child module.
+- The [kubernetes](./catalog/units/kubernetes/terragrunt.hcl) and [platform](./catalog/units/platform/terragrunt.hcl) unit templates also generate the provider configuration, since [live/local/kubernetes](./live/local/kubernetes) uses the `kubernetes` and `platform` modules as child modules.
 - `live/<env>/env.hcl` holds the environment name, AWS account and region, and the domain of its Route53 zone.
 - [live/common.stack.hcl](./live/common.stack.hcl) defines the units of an environment and the dependencies between them. Every environment includes it.
 - `live/<env>/terragrunt.stack.hcl` holds the `values` for each unit in that environment, as `locals`.
@@ -42,11 +43,16 @@ New units use this layout:
 |----------------------|--------------|----------------------------------------------------------------------------|----------------------------------------------------------------------------|
 | `account`            | All          | [catalog/modules/account](./catalog/modules/account)                       | Account alias, IAM users, groups and roles                                 |
 | `dns`                | All          | [catalog/modules/dns](./catalog/modules/dns)                               | Route53 zone and DNSSEC, and the records that don't belong to another unit |
+| `platform`           | All          | [catalog/modules/platform](./catalog/modules/platform)                     | The cluster add-ons and operators that `kubernetes` runs on                |
 | `github-org-secrets` | `test`       | [catalog/modules/github-org-secrets](./catalog/modules/github-org-secrets) | GitHub Actions secrets for the NDLANO organization                         |
 | `local-s3-buckets`   | `test`       | [catalog/modules/local-s3-buckets](./catalog/modules/local-s3-buckets)     | S3 buckets used by [live/local/kubernetes](./live/local/kubernetes)        |
 | `vercel`             | `test`       | [catalog/modules/vercel](./catalog/modules/vercel)                         | Vercel team settings, projects, domains and environment variables          |
 
 The IAM resources differ between the accounts, so the `account` module has a submodule per environment, enabled by `env_name`.
+
+`platform` holds Karpenter, the AWS Load Balancer Controller, cert-manager and its issuers, the Gateway API CRDs, kgateway with the `kgateway-edge-v2` and `kgateway-internal` Gateways, the ECK operator, metrics-server and the storage classes.
+It depends on `aws`, and [live/local/kubernetes](./live/local/kubernetes) uses it too, with the AWS-only parts disabled.
+The HTTPRoutes and the Elasticsearch cluster stay in `kubernetes`.
 
 The `ndla` CLI runs these units along with `aws` and `kubernetes` (see [Running](#running)).
 
@@ -56,7 +62,9 @@ The `ndla` CLI runs these units along with `aws` and `kubernetes` (see [Running]
 
 1. In the old unit, replace the resources with `removed` blocks with `lifecycle { destroy = false }`, so that applying the old unit can't destroy them.
 2. In the new unit, add an `import` block for each resource. The provider docs give the import ID of each resource type.
-3. Apply both units, in any order. Once both have been applied in every environment, the `import` and `removed` blocks can be deleted.
+   `import` blocks are only allowed in the root module, so if [live/local/kubernetes](./live/local/kubernetes) uses the new module as a child module, put them in the unit template's folder instead, like `catalog/units/platform/imports.tf`. Terragrunt copies the unit's files into the module.
+   [live/local/kubernetes](./live/local/kubernetes) keeps its own state, so give it `moved` blocks for the resources that move between modules there.
+3. Apply both units, in any order, unless the old unit reads outputs of the new one: then apply the new unit first. Once both have been applied in every environment, the `import`, `removed` and `moved` blocks can be deleted.
 
 Resources that can't be imported can instead be moved between local copies of the two states with `tofu state mv`, in place of step 2 and 3.
 The state files contain secrets in plain text, so work in a private temporary directory and delete it afterwards.
@@ -103,7 +111,7 @@ Run `terragrunt run --all` and `terragrunt hcl validate` from `live/` or an envi
 ## Notes about DNS
 
 The Kubernetes cluster exposes only one public internet facing gateway, `kgateway-edge-v2`, behind an NLB created by the AWS Load Balancer Controller.
-The NLB is created by the `kubernetes` unit, so the [aws](./catalog/modules/aws/ingress.tf) and [dns](./catalog/modules/dns/ingress.tf) modules look it up by its tags to get its hostname.
+The NLB is created by the `platform` unit, so the [aws](./catalog/modules/aws/ingress.tf) and [dns](./catalog/modules/dns/ingress.tf) modules look it up by its tags to get its hostname.
 `ingress_domain_name` can be set under `aws` and `dns` to override the looked up hostname.
 The `aws` unit creates its DNS records only when a hostname is found or set, and so does the `dns` unit for the records pointing at the NLB.
 

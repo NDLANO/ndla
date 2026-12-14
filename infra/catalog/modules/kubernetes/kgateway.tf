@@ -1,11 +1,9 @@
 module "kgateway" {
   source               = "./kgateway"
   count                = 1
-  gateway_api          = kubectl_manifest.gateway_api
-  aws_count            = local.aws_count
-  env_name             = var.env_name
+  gateway              = var.kgateway
   host_helpers         = local.host_helpers
-  cluster_issuer_name  = local.cluster_issuer_name
+  env_name             = var.env_name
   enable_matomo        = var.enable_matomo
   enable_edlib         = var.enable_edlib
   environment          = local.environment

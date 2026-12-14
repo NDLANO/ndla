@@ -75,8 +75,7 @@ locals {
 }
 
 resource "kubectl_manifest" "external_backend" {
-  for_each   = local.external_services
-  depends_on = [helm_release.kgateway-crds]
+  for_each = local.external_services
 
   yaml_body = yamlencode({
     apiVersion = "gateway.kgateway.dev/v1alpha1"
@@ -100,11 +99,8 @@ resource "kubectl_manifest" "external_backend" {
 }
 
 resource "kubectl_manifest" "external_backend_tls" {
-  for_each = local.external_services
-  depends_on = [
-    helm_release.kgateway-crds,
-    kubectl_manifest.external_backend,
-  ]
+  for_each   = local.external_services
+  depends_on = [kubectl_manifest.external_backend]
 
   yaml_body = yamlencode({
     apiVersion = "gateway.kgateway.dev/v1alpha1"
@@ -130,12 +126,8 @@ resource "kubectl_manifest" "external_backend_tls" {
 }
 
 resource "kubectl_manifest" "external_route" {
-  for_each = local.external_route_variants
-  depends_on = [
-    kubectl_manifest.kgateway_edge_gateway,
-    kubectl_manifest.kgateway_internal_gateway,
-    kubectl_manifest.external_backend,
-  ]
+  for_each   = local.external_route_variants
+  depends_on = [kubectl_manifest.external_backend]
 
   yaml_body = yamlencode({
     apiVersion = "gateway.networking.k8s.io/v1"

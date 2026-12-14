@@ -29,11 +29,7 @@ resource "kubectl_manifest" "listener_policy" {
   # Use one policy for each Gateway to avoid the OTel tracing service name leaking between them
   for_each = toset([local.gateway_name, local.internal_gateway_name])
 
-  depends_on = [
-    kubectl_manifest.kgateway_edge_gateway,
-    kubectl_manifest.kgateway_internal_gateway,
-    kubectl_manifest.otel_collector_reference_grant,
-  ]
+  depends_on = [kubectl_manifest.otel_collector_reference_grant]
 
   yaml_body = yamlencode({
     apiVersion = "gateway.kgateway.dev/v1alpha1"

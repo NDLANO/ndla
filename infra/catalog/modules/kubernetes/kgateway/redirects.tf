@@ -34,8 +34,7 @@ locals {
 }
 
 resource "kubectl_manifest" "redirect_route" {
-  for_each   = local.redirects
-  depends_on = [kubectl_manifest.kgateway_edge_gateway]
+  for_each = local.redirects
 
   yaml_body = yamlencode({
     apiVersion = "gateway.networking.k8s.io/v1"

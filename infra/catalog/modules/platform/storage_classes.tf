@@ -56,3 +56,18 @@ resource "kubernetes_annotations" "default-storageclass" {
     "storageclass.kubernetes.io/is-default-class" = "false"
   }
 }
+
+# We need a storage-class that has `WaitForFirstConsumer`
+# Might as well use gp3 since that is faster and cheaper than gp2 in most cases
+resource "kubernetes_storage_class" "gp3-storage-class" {
+  count               = local.aws_count
+  storage_provisioner = "ebs.csi.aws.com"
+  metadata {
+    name = "gp3-elasticsearch-sc"
+  }
+  parameters = {
+    type = "gp3"
+  }
+  reclaim_policy      = "Delete"
+  volume_binding_mode = "WaitForFirstConsumer"
+}

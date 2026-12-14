@@ -79,6 +79,7 @@ jobs:
           - infra/catalog/modules/account
           - infra/catalog/modules/dns
           - infra/catalog/modules/vercel
+          - infra/catalog/modules/platform
           - infra/live/local/kubernetes
     defaults:
       run:

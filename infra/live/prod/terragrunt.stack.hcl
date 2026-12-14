@@ -31,9 +31,11 @@ locals {
     }
   }
 
-  kubernetes = {
+  platform = {
     max_cluster_nodes = 40
+  }
 
+  kubernetes = {
     num_pod_replica_overrides = {
       article-api      = { min = 4 }
       audio-api        = { min = 4 }
