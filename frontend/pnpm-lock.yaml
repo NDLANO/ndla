@@ -212,8 +212,8 @@ catalogs:
       specifier: ^5.3.2
       version: 5.3.2
     '@googleapis/youtube':
-      specifier: ^40.1.1
-      version: 40.1.1
+      specifier: ^42.0.0
+      version: 42.0.0
     '@graphql-codegen/cli':
       specifier: ^8.0.0
       version: 8.0.0
@@ -863,7 +863,7 @@ importers:
         version: 5.3.2
       '@googleapis/youtube':
         specifier: 'catalog:'
-        version: 40.1.1(supports-color@10.2.2)
+        version: 42.0.0(supports-color@10.2.2)
       '@internationalized/date':
         specifier: 'catalog:'
         version: 3.12.4
@@ -1176,7 +1176,7 @@ importers:
         version: 1.1.2(@apollo/server@5.5.4(graphql@17.1.0)(supports-color@10.2.2))(express@5.3.0(supports-color@10.2.2))
       '@googleapis/youtube':
         specifier: 'catalog:'
-        version: 40.1.1(supports-color@10.2.2)
+        version: 42.0.0(supports-color@10.2.2)
       '@graphql-tools/schema':
         specifier: ^11.0.10
         version: 11.0.10(graphql@17.1.0)
@@ -3399,8 +3399,8 @@ packages:
     resolution: {integrity: sha512-GmzA9ckNokPypTg10pgpeHNQe7ph+iIKKmhKu3Ob9ANkswreCx7R3cKmY781K8QK3AqVL3xVh9A42JvIAbkkSA==}
     engines: {node: ^20.17.0 || >=22.9.0}
 
-  '@googleapis/youtube@40.1.1':
-    resolution: {integrity: sha512-c0pHNmTBqHbUdHpzOWfTexZNLAAZn5N9upRvD9InqZxo/5dxtHiQfDiFOtoVUOT86HmrBvw9gXuXHIUtE5N9wg==}
+  '@googleapis/youtube@42.0.0':
+    resolution: {integrity: sha512-8/cBadD5tFia66/C1RTZavWUKuAKhw/8mhEM2/wER9L8+ET5/5uzb8fDBag/WCaqePOxTm9i6TXcMtyn40zV/Q==}
     engines: {node: '>=22.0.0'}
 
   '@graphql-codegen/add@8.0.0':
@@ -13112,7 +13112,7 @@ snapshots:
 
   '@gar/promise-retry@1.0.3': {}
 
-  '@googleapis/youtube@40.1.1(supports-color@10.2.2)':
+  '@googleapis/youtube@42.0.0(supports-color@10.2.2)':
     dependencies:
       googleapis-common: 9.3.1(supports-color@10.2.2)
     transitivePeerDependencies:
