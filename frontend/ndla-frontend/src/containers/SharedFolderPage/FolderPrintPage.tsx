@@ -35,7 +35,7 @@ import { useStableSearchParams } from "../../util/useStableSearchParams";
 import { ResourceSortOption } from "../MyNdla/Folders/components/ResourceSortOption";
 import { keyId, sortAndFilterResources } from "../MyNdla/Folders/util";
 import { isPrintableResource, PrintResource, printResourceId, useTypesetQueue } from "./components/PrintResource";
-import { type FolderWithResources, getAllResources } from "./folderPrintUtil";
+import { createMailtoLink, type FolderWithResources, getAllResources } from "./folderPrintUtil";
 
 const PrintHeader = styled("header", {
   base: {
@@ -231,6 +231,21 @@ const FolderPrint = ({ folder }: FolderPrintProps) => {
     [t, i18n, renderedDate],
   );
 
+  const pageUrl = `${config.ndlaFrontendDomain}${location.pathname}`;
+
+  const emailTemplate = useMemo(
+    () =>
+      createMailtoLink("hjelp@ndla.no", {
+        subject: t("folderPrintPage.emailSubject"),
+        body: t("folderPrintPage.emailBody", {
+          url: pageUrl,
+          description: subtitle,
+          interpolation: { escapeValue: false },
+        }),
+      }),
+    [t, subtitle, pageUrl],
+  );
+
   return (
     <>
       <PageTitle title={folder.name} useLocationForCustomPath={true} />
@@ -256,7 +271,10 @@ const FolderPrint = ({ folder }: FolderPrintProps) => {
               <Text>
                 <Trans
                   i18nKey="folderPrintPage.description"
-                  components={{ safelink: <SafeLink to={config.ndlaFrontendDomain} /> }}
+                  components={{
+                    safelink: <SafeLink to={config.ndlaFrontendDomain} />,
+                    a: <SafeLink to={emailTemplate} />,
+                  }}
                 />
               </Text>
             </MessageContent>
