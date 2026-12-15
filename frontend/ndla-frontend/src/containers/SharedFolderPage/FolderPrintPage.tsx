@@ -65,7 +65,6 @@ const StyledMain = styled("main", {
 const MetaImage = styled("img", {
   base: {
     width: "full",
-    paddingBottom: "xxlarge",
     _print: {
       display: "block",
       marginInline: "auto",
@@ -84,6 +83,17 @@ const StyledMessageBox = styled(MessageBox, {
   },
 });
 
+const MessageContent = styled("div", {
+  base: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "medium",
+    "& a": {
+      textDecoration: "underline",
+    },
+  },
+});
+
 const StyledListWrapper = styled("div", {
   base: {
     display: "flex",
@@ -94,7 +104,7 @@ const StyledListWrapper = styled("div", {
 
 const PrintButtonWrapper = styled("div", {
   base: {
-    padding: "xxlarge",
+    marginBlock: "28",
     display: "flex",
     justifyContent: "center",
     _print: {
@@ -251,21 +261,28 @@ const FolderPrint = ({ folder }: FolderPrintProps) => {
       <PageContent variant="content" asChild consumeCss>
         <StyledMain>
           {metaImageUrl ? <MetaImage src={metaImageUrl} alt="" /> : undefined}
-          <StyledMessageBox variant="warning">
-            <Text>
-              <Trans
-                i18nKey="folderPrintPage.disclaimer"
-                components={{
-                  safelink: <SafeLink to={config.ndlaFrontendDomain} />,
-                  a: <SafeLink to={emailTemplate} />,
-                }}
-              />
-            </Text>
-          </StyledMessageBox>
-          <StyledMessageBox variant="success">{t("folderPrintPage.description")}</StyledMessageBox>
-          <PrintButtonWrapper>
+          <PrintButtonWrapper css={{ marginBlockStart: metaImageUrl ? "28" : "40" }}>
             <Button onClick={() => window.print()}>{t("folderPrintPage.printOrExport")}</Button>
           </PrintButtonWrapper>
+          <StyledMessageBox variant="success">
+            <MessageContent>
+              <Text>{t("folderPrintPage.disclaimer")}</Text>
+              <Text>
+                <Trans
+                  i18nKey="folderPrintPage.description"
+                  components={{ safelink: <SafeLink to={config.ndlaFrontendDomain} /> }}
+                />
+              </Text>
+              <Text>
+                <Trans
+                  i18nKey="folderPrintPage.reportError"
+                  components={{
+                    a: <SafeLink to={emailTemplate} />,
+                  }}
+                />
+              </Text>
+            </MessageContent>
+          </StyledMessageBox>
           {resources.length > 1 && (
             <SortWrapper>
               <ResourceSortOption />

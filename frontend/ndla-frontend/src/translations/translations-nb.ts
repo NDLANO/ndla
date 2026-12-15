@@ -1357,10 +1357,10 @@ const translations = {
   },
   folderPrintPage: {
     subtitle: "Eksportert fra ndla.no {{date}} kl {{time}}",
-    disclaimer:
-      "Merk: Læringsressursene på <safelink>Nasjonal digital læringsarena - NDLA</safelink> kan ha blitt oppdatert etter at denne PDF-en ble generert. Dersom du oppdager feil i PDF-en, kan du sjekke den originale læringsressursen på NDLA.no. Vil du melde fra om en feil i læringsressursen, send en e-post til <a>hjelp@ndla.no</a>.",
+    disclaimer: "Lærestoffet på NDLA kan ha blitt oppdatert etter at denne PDF-en ble generert.",
     description:
-      "Denne PDF-en inneholder kanskje læringsressurser med innebygde filmer, simuleringer og andre interaktive elementer. Slikt innhold lar seg ikke vise i en PDF, og er derfor ikke med. Du kan finne innholdet på ndla.no",
+      "Denne PDF-en inneholder kanskje læringsressurser med innebygde filmer, simuleringer og andre interaktive elementer. Slikt innhold lar seg ikke vise i en PDF, og er derfor ikke med. Du kan finne innholdet på <safelink>ndla.no</safelink>.",
+    reportError: "Vil du melde fra om en feil i læringsressursen, send en e-post til <a>hjelp@ndla.no</a>.",
     content: "Innhold",
     contentSubtitle: "{{number}} læringsressurser fra mappen {{folder}}",
     printOrExport: "Skriv ut eller lagre som PDF",
