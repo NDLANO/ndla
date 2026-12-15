@@ -1,6 +1,7 @@
 package build.validation
 
 import mill._, mill.scalalib._
+import mill.api.BuildCtx
 import build.modules.{BaseModule, SharedDependencies}
 
 object `package` extends BaseModule {
@@ -8,5 +9,12 @@ object `package` extends BaseModule {
   override def isComponent                                      = false
   override def dependencies(deps: SharedDependencies): Seq[Dep] = deps.logging ++ Seq(deps.jsoup, deps.scalaUri)
   override def moduleDeps                                       = Seq(build.common)
+
+  def embedTagRules: T[PathRef] =
+    Task.Source(BuildCtx.workspaceRoot / os.up / "frontend" / "packages" / "types-embed" / "rules")
+  override def resources: T[Seq[PathRef]] = Task {
+    super.resources() :+ embedTagRules()
+  }
+
   object test extends TestBase
 }
