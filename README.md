@@ -24,11 +24,11 @@ See [`deploy/README.md`](deploy/README.md)
 
 ## Toolchain
 
-Language and runtime versions are pinned in [`mise.toml`](mise.toml) so you don't have to guess. `deploy/` pins its
-own tools in [`deploy/mise.toml`](deploy/mise.toml).
+Language and runtime versions, and the tools `deploy/` uses, are pinned in [`mise.toml`](mise.toml) so you don't have
+to guess.
 
 Using [mise](https://mise.jdx.dev) is the easiest way to get the right versions;
-`mise install` in a project directory sets them up.
+`mise install` anywhere in the repository sets them up.
 
 ## License
 

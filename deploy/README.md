@@ -112,7 +112,7 @@ To be able to release and deploy components to the kubernetes environments you n
 ndla env kubeconfig
 ```
 
-The tools from `mise.toml` are only active inside `deploy/`. To use `kubectl` and `helm` from other directories, install them globally as well: `mise use -g kubectl helm aws-cli`.
+The tools from `mise.toml` are only active inside the repository. To use `kubectl` and `helm` from other directories, install them globally as well: `mise use -g kubectl helm aws-cli`.
 
 ### Common commands
 
@@ -204,7 +204,7 @@ It is expected that each component has exactly one configuration file.
 Secrets such as shared AWS credentials and API tokens live in the NDLA 1Password vault. Nothing is encrypted directly in git anymore, so you need the 1Password CLI available locally to fetch or update any of these values.
 
 1. Ask the team for access to the relevant vault(s) in 1Password (320-NDLA).
-2. Add the knowit account once by running `op signin` inside `deploy/` (the 1Password CLI is installed by `mise install`).
+2. Add the knowit account once by running `op signin` inside the repository (the 1Password CLI is installed by `mise install`).
 3. Add the `OP_ACCOUNT=knowit.1password.eu` environment variable to your environment variables.
 4. It should now magically work since the `ndla` tool uses the 1Password CLI under the hood to fetch secrets as needed.
 

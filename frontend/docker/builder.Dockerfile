@@ -9,7 +9,7 @@ COPY --from=mise /usr/local/bin/mise /usr/local/bin/mise
 
 ENV MISE_DATA_DIR=/mise
 ENV MISE_TRUSTED_CONFIG_PATHS=/home/app
-ENV MISE_DISABLE_TOOLS=java
+ENV MISE_ENABLE_TOOLS=node,pnpm
 ENV PATH=/mise/shims:$PATH
 WORKDIR /home/app
 

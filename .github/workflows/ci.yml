@@ -303,6 +303,7 @@ jobs:
         with:
           paths: |
             deploy
+            mise.toml
             ${{ env.CI_PATHS }}
 
   deploy-python:

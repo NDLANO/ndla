@@ -1,7 +1,15 @@
 [tools]
+1password-cli = "2.43.0"
+aws-cli = "2.43.5"
+helm = "3.22.2"
 java = "temurin-25"
+kubectl = "1.36.5"
 node = "26.15"
+opentofu = "1.12.5"
+"pipx:argcomplete" = "3.8.0"
 pnpm = "12.27.0"
+terragrunt = "1.2.4"
+uv = "0.13.12"
 
 [tasks.dev]
 description = "Start a frontend app or backend service in dev mode"
