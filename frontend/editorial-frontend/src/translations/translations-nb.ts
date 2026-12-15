@@ -548,6 +548,7 @@ const translations = {
       "too-small": "Altfor liten (< 1000px)",
       small: "For liten (1000–2000px)",
       hd: "HD (2000–4000px)",
+      "hd+": "HD+ (> 2000px)",
       "4k": "4K+ (> 4000px)",
       custom: "Egendefinert",
     },
