@@ -64,6 +64,7 @@ jobs:
             backend
             mise/config.backend.toml
             frontend/packages/types-backend
+            frontend/packages/types-embed/rules
             ${{ env.CI_PATHS }}
       - id: types
         if: steps.changed.outputs.changed == 'true'

@@ -37,7 +37,7 @@ A list of permitted HTML/MathML tags and attributes are specified in the repo [v
 The `tags` section defines permitted tags without attributes. The `attributes` section defines tags with a list of permitted attributes.
 
 Extra validation is performed on the `<ndlaembed>` tag: based on the `data-resource` attribute a different set of **required** attributes must also be present.
-These rules are defined in `src/main/resources/embed-tag-rules.json` in validation-repo. Should any attribute other than those in the required list be present,
+These rules are defined in [`frontend/packages/types-embed/rules/embed-tag-rules.json`](../../frontend/packages/types-embed/rules/embed-tag-rules.json). Should any attribute other than those in the required list be present,
 they will be stripped before validation (this step is only performed on `<ndlaembed>` tags).
 
 When an article is fetched with the `GET` API endpoint, the api will add a `data-url` attribute on every `<ndlaembed>` tag which also contains a `data-resource_id` attribute.
@@ -71,7 +71,7 @@ The embed tag contains a set of attributes which define what content should be i
 
 #### Optional attributes
 
-Optional attribute groups are defined in the validatin library [here](https://github.com/NDLANO/validation/blob/master/src/main/resources/embed-tag-rules.json).
+Optional attribute groups are defined in [`embed-tag-rules.json`](../../frontend/packages/types-embed/rules/embed-tag-rules.json).
 Every attribute in an attribute group must be specified. Otherwise validation will fail.
 The following attribute groups exists:
 * `data-open-in`: Can only be used for content embed-tags
