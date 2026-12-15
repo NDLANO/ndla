@@ -8,7 +8,7 @@
 
 import { rmSync } from "node:fs";
 import { join } from "node:path";
-import { splitTasks, toolVersionChanged, typesTasks } from "./affected.mts";
+import { splitTasks, typesTasks } from "./affected.mts";
 import { env, flag, repoRoot, report, setOutput, warning } from "./github.mts";
 import { asStringArray, run, runJson, runLines, toLines, tryRun } from "./shell.mts";
 
@@ -58,14 +58,10 @@ const findBase = (): string => {
 const forcedPathsChanged = (base: string): boolean =>
   forceAllPaths.length > 0 && tryGit(["diff", "--quiet", base, "HEAD", "--", ...forceAllPaths]) === undefined;
 
-const jdkChanged = (base: string): boolean =>
-  toolVersionChanged(toLines(tryGit(["diff", "-U0", base, "HEAD", "--", "mise.toml"]) ?? "+java ="), ["java"]);
-
 const decide = (base: string): { mode: Mode; why: string } => {
   if (only) return { mode: "only", why: `explicitly requested: ${only}` };
   if (all) return { mode: "all", why: "explicitly requested" };
   if (!base) return { mode: "all", why: "no base commit to compare against" };
-  if (jdkChanged(base)) return { mode: "all", why: "the JDK version in mise.toml changed" };
   if (forcedPathsChanged(base)) return { mode: "all", why: "a file Mill does not track changed" };
   return { mode: "selective", why: `comparing against ${base}` };
 };

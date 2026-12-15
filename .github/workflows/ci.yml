@@ -62,7 +62,7 @@ jobs:
         with:
           paths: |
             backend
-            mise.toml
+            mise/config.backend.toml
             frontend/packages/types-backend
             ${{ env.CI_PATHS }}
       - id: types
@@ -80,6 +80,7 @@ jobs:
           only: ${{ github.event_name == 'workflow_dispatch' && inputs.module != '(all)' && inputs.module || '' }}
           force-all-paths: |
             backend/mill
+            mise/config.backend.toml
             ${{ env.CI_PATHS }}
 
   backend-test:
@@ -184,7 +185,7 @@ jobs:
         with:
           paths: |
             frontend
-            mise.toml
+            mise/config.frontend.toml
             ${{ env.CI_PATHS }}
       - if: steps.changed.outputs.changed == 'true'
         uses: ./.github/actions/frontend-setup
@@ -195,7 +196,9 @@ jobs:
         uses: ./.github/actions/frontend-affected
         with:
           all: ${{ github.event_name == 'workflow_dispatch' }}
-          force-all-paths: ${{ env.CI_PATHS }}
+          force-all-paths: |
+            mise/config.frontend.toml
+            ${{ env.CI_PATHS }}
 
   frontend-checks:
     name: "Frontend: Checks"
@@ -303,7 +306,7 @@ jobs:
         with:
           paths: |
             deploy
-            mise.toml
+            mise/config.deploy.toml
             ${{ env.CI_PATHS }}
 
   deploy-python:
@@ -324,8 +327,8 @@ jobs:
       - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5
         with:
           working_directory: deploy
-          # One shared set of tools, so the jobs read the one cache that main.yml's Deploy: Warm cache saves
-          install_args: opentofu terragrunt uv
+          # The jobs read the cache that main.yml's Deploy: Warm cache saves
+          mise_env: deploy
           cache_save: false
       - name: "Install dependencies"
         run: uv sync --locked
@@ -352,7 +355,7 @@ jobs:
       - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5
         with:
           working_directory: deploy
-          install_args: opentofu terragrunt uv
+          mise_env: deploy
           cache_save: false
       - name: "OpenTofu format"
         run: tofu fmt -check -recursive
@@ -373,7 +376,7 @@ jobs:
       - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5
         with:
           working_directory: deploy
-          install_args: opentofu terragrunt uv
+          mise_env: deploy
           cache_save: false
       - name: "Generate stacks"
         run: terragrunt stack generate
@@ -415,7 +418,7 @@ jobs:
       - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5
         with:
           working_directory: deploy
-          install_args: opentofu terragrunt uv
+          mise_env: deploy
           cache_save: false
       - name: "Init"
         run: tofu init -backend=false -lockfile=readonly -input=false

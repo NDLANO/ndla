@@ -65,7 +65,7 @@ jobs:
           base: ${{ github.event_name == 'push' && steps.shas.outputs.base || '' }}
           paths: |
             backend
-            mise.toml
+            mise/config.backend.toml
             docker-bake.hcl
       - if: steps.changed.outputs.changed == 'true'
         uses: ./.github/actions/backend-setup
@@ -82,6 +82,7 @@ jobs:
             backend/mill
             backend/Dockerfile
             backend/jvm-runtime-options
+            mise/config.backend.toml
             docker-bake.hcl
 
   backend-warm:
@@ -161,7 +162,7 @@ jobs:
           base: ${{ github.event_name == 'push' && steps.shas.outputs.base || '' }}
           paths: |
             frontend
-            mise.toml
+            mise/config.frontend.toml
             .dockerignore
             docker-bake.hcl
       - if: steps.changed.outputs.changed == 'true'
@@ -177,6 +178,7 @@ jobs:
           force-all-paths: |
             .dockerignore
             frontend/docker
+            mise/config.frontend.toml
             docker-bake.hcl
 
   frontend-warm:
@@ -241,17 +243,17 @@ jobs:
         uses: nrwl/nx-set-shas@e602fada7ad5987b0f7b1905e7a99ea1c661514c # v5
         with:
           set-environment-variables-for-job: false
-      # The mise cache key hashes mise.toml, and the jobs in ci.yml only read the cache
+      # The mise cache key hashes all of these files, and the jobs in ci.yml only read the cache
       - id: changed
         uses: ./.github/actions/changed-paths
         with:
           base: ${{ github.event_name == 'push' && steps.shas.outputs.base || '' }}
-          paths: mise.toml
+          paths: mise
       - if: steps.changed.outputs.changed == 'true'
         uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5
         with:
           working_directory: deploy
-          install_args: opentofu terragrunt uv
+          mise_env: deploy
 
   deploy:
     name: "Deploy"

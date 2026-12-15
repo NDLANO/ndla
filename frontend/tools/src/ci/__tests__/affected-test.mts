@@ -6,23 +6,7 @@
  *
  */
 
-import { splitTasks, toolVersionChanged, typesTasks } from "../affected.mts";
-
-describe("toolVersionChanged", () => {
-  const diff = ["--- a/mise.toml", "+++ b/mise.toml", "@@ -3 +3 @@", '-node = "26.12"', '+node = "26.13"'];
-
-  it("detects a changed version line for a listed tool", () => {
-    expect(toolVersionChanged(diff, ["node", "pnpm"])).toBe(true);
-  });
-
-  it("ignores version lines of other tools", () => {
-    expect(toolVersionChanged(diff, ["java"])).toBe(false);
-  });
-
-  it("ignores changes outside the tool versions", () => {
-    expect(toolVersionChanged(["+[tasks.java]", '+description = "java = 1"'], ["java"])).toBe(false);
-  });
-});
+import { splitTasks, typesTasks } from "../affected.mts";
 
 describe("splitTasks", () => {
   it("separates typescript generation from the other tasks", () => {

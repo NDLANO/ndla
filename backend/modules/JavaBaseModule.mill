@@ -62,7 +62,7 @@ trait JavaBaseModule extends KotlinMavenModule, AutoEnvLoading, OpenAPITSPlugin,
     // invokeInitializers=true makes the synthetic no-arg constructor run property
     // initializers (e.g. `val foo: List<X> = mutableListOf()`), so Hibernate-created
     // instances aren't left with null fields that the Kotlin type system says are non-null.
-    // jvm-target matches the JDK (mise.toml, Dockerfile). Kotlin's 1.8 default can't inline JUnit 6's helpers.
+    // jvm-target matches the JDK (mise/config.backend.toml, Dockerfile). Kotlin's 1.8 default can't inline JUnit 6's helpers.
     super.kotlincOptions() ++ openAnnotationArguments ++ noArgAnnotations ++
       Seq("-P", "plugin:org.jetbrains.kotlin.noarg:invokeInitializers=true", "-jvm-target", "25")
   }

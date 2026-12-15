@@ -163,9 +163,7 @@
     { matchPackageNames: ["com.beachape:*"], groupName: "enumeratum" },
 
     // deploy/
-    { matchFileNames: ["deploy/**"], minimumReleaseAge: "3 days" },
-    // The tools in the root mise.toml that only deploy/ uses
-    { matchManagers: ["mise"], matchDepNames: ["!java", "!node", "!pnpm"], minimumReleaseAge: "3 days" },
+    { matchFileNames: ["deploy/**", "mise/config.deploy.toml"], minimumReleaseAge: "3 days" },
     { matchManagers: ["pep621"], rangeStrategy: "bump" },
     // NDLA's own images are released by their own pipelines
     { matchPackageNames: ["950645517739.dkr.ecr.eu-central-1.amazonaws.com/**", "ndla/**"], enabled: false },

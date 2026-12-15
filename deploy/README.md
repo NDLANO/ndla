@@ -24,7 +24,7 @@ Contains scripts used for administrative tasks for the ndla components.
 
 ### Install tools
 
-All tools are managed by [mise](https://mise.jdx.dev). Install it by following the [getting started guide](https://mise.jdx.dev/getting-started.html), then run the following in the repository to install the versions from `mise.toml` (OpenTofu, kubectl, helm, uv, argcomplete, the AWS CLI and the 1Password CLI):
+All tools are managed by [mise](https://mise.jdx.dev). Install it by following the [getting started guide](https://mise.jdx.dev/getting-started.html), then run the following in the repository to install the versions from `mise/config.deploy.toml` (OpenTofu, kubectl, helm, uv, argcomplete, the AWS CLI and the 1Password CLI):
 
 ```sh
 mise trust
@@ -32,7 +32,7 @@ mise install
 ```
 
 Python and the python dependencies are downloaded by `uv` the first time you run `ndla`.
-The `ndla` command runs through mise, so it always uses the tools from `mise.toml`, regardless of which directory you run it from.
+The `ndla` command runs through mise, so it always uses the tools from `mise/config.deploy.toml`, regardless of which directory you run it from.
 
 ### Setup docker
 
@@ -112,7 +112,7 @@ To be able to release and deploy components to the kubernetes environments you n
 ndla env kubeconfig
 ```
 
-The tools from `mise.toml` are only active inside the repository. To use `kubectl` and `helm` from other directories, install them globally as well: `mise use -g kubectl helm aws-cli`.
+The tools from `mise/config.deploy.toml` are only active inside the repository. To use `kubectl` and `helm` from other directories, install them globally as well: `mise use -g kubectl helm aws-cli`.
 
 ### Common commands
 

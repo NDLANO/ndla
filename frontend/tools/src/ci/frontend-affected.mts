@@ -7,7 +7,6 @@
  */
 
 import { join } from "node:path";
-import { toolVersionChanged } from "./affected.mts";
 import { env, flag, repoRoot, report, setOutput } from "./github.mts";
 import { asStringArray, runJson, runLines, toLines } from "./shell.mts";
 
@@ -18,13 +17,6 @@ const showProjects = (...args: string[]): string[] => {
   const argv = ["exec", "nx", "show", "projects", "--json", ...args];
   return asStringArray(runJson("pnpm", argv, { cwd: frontend }), `pnpm ${argv.join(" ")}`);
 };
-
-/** The images install node and pnpm from mise.toml, which sits outside the nx workspace and is invisible to `--affected`. */
-const toolVersionsChanged = (): boolean =>
-  toolVersionChanged(runLines("git", ["diff", "-U0", env("NX_BASE"), "HEAD", "--", "mise.toml"], { cwd: root }), [
-    "node",
-    "pnpm",
-  ]);
 
 /** Pathspecs no nx project owns, so `--affected` never selects anything for them. */
 const forceAllPaths = toLines(env("FORCE_ALL_PATHS"));
@@ -48,11 +40,6 @@ const resolve = (): { projects: string[]; why: string } => {
       why: "every project explicitly requested",
     };
   try {
-    if (toolVersionsChanged())
-      return {
-        projects: showProjects(),
-        why: `node/pnpm version changed in mise.toml since ${env("NX_BASE")}`,
-      };
     if (forcedPathsChanged())
       return {
         projects: showProjects(),
