@@ -42,8 +42,8 @@ export const ConceptFormHeader = ({ concept, language, initialTitle, type }: Pro
   const { t } = useTranslation();
   const [, titleField] = useField("title");
   const [, targetLanguageField] = useField("gloss.gloss");
-  const [articles, setArticles] = useState<MultiSearchSummaryDTO[]>([]);
-  const hasConnections = !!articles.length;
+  const [usages, setUsages] = useState<MultiSearchSummaryDTO[]>([]);
+  const hasConnections = !!usages.length;
 
   const statusText = concept?.status?.current ? t(`form.status.${lowerCased(concept?.status.current)}`) : "";
   const published = concept?.status?.current === "PUBLISHED" || concept?.status?.other?.includes("PUBLISHED");
@@ -68,7 +68,7 @@ export const ConceptFormHeader = ({ concept, language, initialTitle, type }: Pro
           </FormHeaderHeading>
         </FormHeaderHeadingContainer>
         <FormHeaderStatusWrapper>
-          <EmbedConnection id={concept?.id} type={type} articles={articles} setArticles={setArticles} />
+          <EmbedConnection id={concept?.id} type={type} usages={usages} setUsages={setUsages} />
           {!!published && !!concept?.id && <ResourcePublishedLink type="concept" slugOrId={concept.id} />}
           <HeaderFavoriteStatus id={concept?.id} type={type} />
           <div>

@@ -6,20 +6,16 @@
  *
  */
 
-import type { ConceptSummaryDTO } from "@ndla/types-backend/concept-api";
 import type { MultiSearchSummaryDTO } from "@ndla/types-backend/search-api";
 import { useEffect } from "react";
-import { postSearchConcepts } from "../../../modules/concept/conceptApi";
 import { searchDraft, searchPublic } from "../../../modules/search/searchApi";
 import { EmbedConnectionDialog, type EmbedType, mergeResults } from "./EmbedConnectionDialog";
 
 interface Props {
   id?: number;
   type: EmbedType;
-  articles: MultiSearchSummaryDTO[];
-  setArticles: (articles: MultiSearchSummaryDTO[]) => void;
-  concepts?: ConceptSummaryDTO[];
-  setConcepts?: (concepts: ConceptSummaryDTO[]) => void;
+  usages: MultiSearchSummaryDTO[];
+  setUsages: (usages: MultiSearchSummaryDTO[]) => void;
 }
 
 type SearchEmbedTypes = "image" | "audio" | "concept" | "gloss" | "content-link" | "related-content";
@@ -35,7 +31,7 @@ const convertToSearchEmbedTypes = (embedType: EmbedType): SearchEmbedTypes[] => 
   }
 };
 
-const EmbedConnection = ({ id, type, articles, setArticles, concepts, setConcepts }: Props) => {
+const EmbedConnection = ({ id, type, usages, setUsages }: Props) => {
   useEffect(() => {
     let shouldUpdateState = true;
     if (id) {
@@ -59,25 +55,16 @@ const EmbedConnection = ({ id, type, articles, setArticles, concepts, setConcept
         if (!shouldUpdateState) return;
         const drafts = draftResult.status === "fulfilled" ? draftResult.value.results : [];
         const published = publishedResult.status === "fulfilled" ? publishedResult.value.results : [];
-        setArticles(mergeResults(drafts, published));
+        setUsages(mergeResults(drafts, published));
       });
-      if (type === "image" || type === "audio") {
-        postSearchConcepts({
-          embedId: id.toString(),
-          embedResource: convertToSearchEmbedTypes(type),
-          pageSize: 50,
-        }).then((result) => {
-          if (shouldUpdateState) setConcepts?.(result.results);
-        });
-      }
     }
 
     return () => {
       shouldUpdateState = false;
     };
-  }, [id, type, setArticles, setConcepts]);
+  }, [id, type, setUsages]);
 
-  return <EmbedConnectionDialog type={type} articles={articles} concepts={concepts} />;
+  return <EmbedConnectionDialog type={type} usages={usages} />;
 };
 
 export default EmbedConnection;

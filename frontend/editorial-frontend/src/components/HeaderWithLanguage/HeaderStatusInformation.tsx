@@ -58,14 +58,14 @@ const HeaderStatusInformation = ({
 }: Props) => {
   const { t } = useTranslation();
   const [learningpaths, setLearningpaths] = useState<LearningPathSummaryV2DTO[]>([]);
-  const [articles, setArticles] = useState<MultiSearchSummaryDTO[]>([]);
+  const [usages, setUsages] = useState<MultiSearchSummaryDTO[]>([]);
 
   const hideFavoritedIcon = type === "frontpage-article";
   return (
     <FormHeaderStatusWrapper>
       {type === "standard" || type === "topic-article" ? (
         <>
-          <EmbedConnection id={id} type="article" articles={articles} setArticles={setArticles} />
+          <EmbedConnection id={id} type="article" usages={usages} setUsages={setUsages} />
           <LearningpathConnection id={id} learningpaths={learningpaths} setLearningpaths={setLearningpaths} />
           <LinkConnections nodes={nodes} />
           {!!expirationDate && <ResourceStatus expirationDate={expirationDate} />}

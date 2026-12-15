@@ -7,6 +7,7 @@
  */
 
 import { FileListLine } from "@ndla/icons";
+import { tDynamic } from "@ndla/locales";
 import {
   DialogBody,
   DialogContent,
@@ -17,7 +18,6 @@ import {
   IconButton,
   Text,
 } from "@ndla/primitives";
-import type { ConceptSummaryDTO } from "@ndla/types-backend/concept-api";
 import type { MultiSearchSummaryDTO } from "@ndla/types-backend/search-api";
 import { useTranslation } from "react-i18next";
 import { routes } from "../../../util/routeHelpers";
@@ -35,22 +35,28 @@ export const mergeResults = (drafts: MultiSearchSummaryDTO[], published: MultiSe
   return drafts.concat(published.filter((result) => !seen.has(getResourceKey(result))));
 };
 
-// Concepts come either from concept-api or from search-api, depending on where usages were looked up.
-type ConceptUsage = ConceptSummaryDTO | MultiSearchSummaryDTO;
-
-const isGloss = (concept: ConceptUsage) =>
-  "conceptType" in concept ? concept.conceptType === "gloss" : concept.learningResourceType === "gloss";
+const getEditUrl = (result: MultiSearchSummaryDTO, locale: string) => {
+  switch (result.resultType) {
+    case "learningpath":
+      return routes.learningpath.edit(result.id, locale);
+    case "concept":
+      return result.learningResourceType === "gloss"
+        ? routes.gloss.edit(result.id, locale)
+        : routes.concept.edit(result.id, locale);
+    default:
+      return routes.editArticle(result.id, result.learningResourceType ?? "standard", locale);
+  }
+};
 
 interface Props {
   type: EmbedType;
-  articles: MultiSearchSummaryDTO[];
-  concepts?: ConceptUsage[];
+  usages: MultiSearchSummaryDTO[];
 }
 
-export const EmbedConnectionDialog = ({ type, articles, concepts }: Props) => {
+export const EmbedConnectionDialog = ({ type, usages }: Props) => {
   const { i18n, t } = useTranslation();
 
-  if (!articles.length && !concepts?.length) {
+  if (!usages.length) {
     return null;
   }
 
@@ -77,52 +83,20 @@ export const EmbedConnectionDialog = ({ type, articles, concepts }: Props) => {
         </DialogHeader>
         <DialogBody>
           <Text>
-            {t("form.embedConnections.sectionTitleArticle", {
+            {t("form.embedConnections.sectionTitle", {
               resource: t(`form.embedConnections.type.${type}`),
             })}{" "}
-            <em>
-              (
-              {t("form.embedConnections.articles", {
-                count: articles.length,
-              })}
-              )
-            </em>
+            <em>({t("form.embedConnections.resources", { count: usages.length })})</em>
           </Text>
-          {articles.map((element) => (
+          {usages.map((element) => (
             <ListResource
               key={getResourceKey(element)}
               title={element.title.title}
+              description={tDynamic(t, `contentTypes.${element.learningResourceType ?? "standard"}`)}
               metaImage={element.metaImage}
-              url={routes.editArticle(element.id, element.learningResourceType ?? "standard", i18n.language)}
+              url={getEditUrl(element, i18n.language)}
             />
           ))}
-          {(type === "image" || type === "audio") && (
-            <>
-              <Text>
-                {t("form.embedConnections.sectionTitleConcept", {
-                  resource: t(`form.embedConnections.type.${type}`),
-                })}{" "}
-                <em>
-                  (
-                  {t("form.embedConnections.concepts", {
-                    count: concepts ? concepts.length : 0,
-                  })}
-                  )
-                </em>
-              </Text>
-              {concepts?.map((element) => (
-                <ListResource
-                  key={element.id}
-                  title={element.title.title}
-                  url={
-                    isGloss(element)
-                      ? routes.gloss.edit(element.id, i18n.language)
-                      : routes.concept.edit(element.id, i18n.language)
-                  }
-                />
-              ))}
-            </>
-          )}
         </DialogBody>
       </DialogContent>
     </DialogRoot>
