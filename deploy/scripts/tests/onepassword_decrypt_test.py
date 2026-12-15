@@ -3,9 +3,11 @@ import os
 import subprocess
 from pathlib import Path
 
+import dotenv
 import pytest
 
 from pyshare.onepassword.subcommands.decrypt import Decrypt
+from pyshare.onepassword.util import env as onepassword_env
 from pyshare.onepassword.util.onepasswordfile import OnePasswordFile
 
 
@@ -164,3 +166,75 @@ def test_onepassword_file_without_encrypted_file_keeps_decrypted_file(
 
     assert op_file.content == "hand written"
     assert recorded_commands == []
+
+
+@pytest.fixture
+def deploy_environment(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    decrypted_path = tmp_path / "secret.yml"
+    monkeypatch.setattr(onepassword_env, "DEPLOY_ENVIRONMENT_FILE", str(decrypted_path))
+    monkeypatch.setattr(dotenv, "load_dotenv", lambda *_: True)
+    monkeypatch.delenv("NDLA_DISABLE_DECRYPT", raising=False)
+    monkeypatch.delenv("NDLA_ALWAYS_DECRYPT", raising=False)
+    return decrypted_path
+
+
+def test_load_env_decrypts_missing_deploy_environment(
+    tmp_path: Path, deploy_environment: Path, recorded_commands: list[list[str]]
+) -> None:
+    _make_files(tmp_path, "v1", None, decrypted_is_newer=False)
+
+    onepassword_env.load_env()
+
+    assert len(recorded_commands) == 1
+    assert deploy_environment.read_text() == "injected v1"
+
+
+def test_load_env_decrypts_out_of_date_deploy_environment(
+    tmp_path: Path, deploy_environment: Path, recorded_commands: list[list[str]]
+) -> None:
+    _make_files(tmp_path, "v2", "injected v1", decrypted_is_newer=False)
+
+    onepassword_env.load_env()
+
+    assert len(recorded_commands) == 1
+    assert deploy_environment.read_text() == "injected v2"
+
+
+def test_load_env_skips_up_to_date_deploy_environment(
+    tmp_path: Path, deploy_environment: Path, recorded_commands: list[list[str]]
+) -> None:
+    _make_files(tmp_path, "v1", "injected v1", decrypted_is_newer=True)
+
+    onepassword_env.load_env()
+
+    assert recorded_commands == []
+
+
+def test_load_env_always_decrypt_decrypts_up_to_date_deploy_environment(
+    tmp_path: Path,
+    deploy_environment: Path,
+    recorded_commands: list[list[str]],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _make_files(tmp_path, "v1", "stale", decrypted_is_newer=True)
+    monkeypatch.setenv("NDLA_ALWAYS_DECRYPT", "true")
+
+    onepassword_env.load_env()
+
+    assert len(recorded_commands) == 1
+    assert deploy_environment.read_text() == "injected v1"
+
+
+def test_load_env_disable_decrypt_skips_missing_deploy_environment(
+    tmp_path: Path,
+    deploy_environment: Path,
+    recorded_commands: list[list[str]],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _make_files(tmp_path, "v1", None, decrypted_is_newer=False)
+    monkeypatch.setenv("NDLA_DISABLE_DECRYPT", "true")
+
+    onepassword_env.load_env()
+
+    assert recorded_commands == []
+    assert not deploy_environment.exists()
