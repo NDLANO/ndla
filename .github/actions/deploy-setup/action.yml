@@ -1,5 +1,5 @@
 name: "Deploy setup"
-description: "Install the ndla CLI from the repository's deploy/ directory, with the tools pinned in its mise.toml."
+description: "Install the ndla CLI from the repository's deploy/ directory, with the tools pinned in mise/config.deploy.toml."
 inputs:
   path:
     description: "Absolute path to deploy/ in a checkout that is not at the workspace root"
@@ -7,16 +7,10 @@ inputs:
 runs:
   using: composite
   steps:
-    # Linked at the workspace root, deploy's mise.toml is the only config mise sees there, so the tools in the
-    # repository root's mise.toml are not installed as well.
-    - name: "Use the deploy tools"
-      shell: bash
-      env:
-        DEPLOY_PATH: ${{ inputs.path }}
-      run: ln -s "$DEPLOY_PATH/mise.toml" "$GITHUB_WORKSPACE/mise.toml"
     - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5
       with:
-        working_directory: ${{ github.workspace }}
+        working_directory: ${{ inputs.path }}
+        mise_env: deploy
     - name: "Install the ndla CLI"
       shell: bash
       env:

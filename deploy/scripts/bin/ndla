@@ -1,6 +1,6 @@
 #!/bin/sh
 
-eval "$(mise -C "$NDLA_DEPLOY" env -s bash)"
+eval "$(mise -C "$NDLA_DEPLOY" -E deploy env -s bash)"
 
 if [ "$1" != "init" ]; then
   exec uv --project "$NDLA_DEPLOY" run --frozen ndla "$@"

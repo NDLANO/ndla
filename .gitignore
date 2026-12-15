@@ -11,6 +11,9 @@
 .env.*
 .mise.toml
 
+# Local choice of mise environments
+.miserc.local.toml
+
 # deploy/
 deploy/**/*.iml
 /deploy/.history

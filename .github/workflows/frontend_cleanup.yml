@@ -6,7 +6,7 @@ on:
     types: [closed]
     paths:
       - frontend/**
-      - mise.toml
+      - mise/config.frontend.toml
       - .github/workflows/ci.yml
       - .github/actions/**
       - frontend/tools/src/ci/**

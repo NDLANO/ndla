@@ -24,11 +24,18 @@ See [`deploy/README.md`](deploy/README.md)
 
 ## Toolchain
 
-Language and runtime versions are pinned in [`mise.toml`](mise.toml) so you don't have to guess. `deploy/` pins its
-own tools in [`deploy/mise.toml`](deploy/mise.toml).
+Language, runtime and tool versions are pinned in one file for each part of the repository, so you don't have to guess:
+[`mise/config.backend.toml`](mise/config.backend.toml), [`mise/config.deploy.toml`](mise/config.deploy.toml) and
+[`mise/config.frontend.toml`](mise/config.frontend.toml).
 
 Using [mise](https://mise.jdx.dev) is the easiest way to get the right versions;
-`mise install` in a project directory sets them up.
+`mise install` anywhere in the repository sets them up. [`.miserc.toml`](.miserc.toml) selects all of them by default.
+To only get some of them, list those in `.miserc.local.toml` in the repository root. The tasks in
+[`mise/config.toml`](mise/config.toml) need `frontend`:
+
+```toml
+env = ["backend", "frontend"]
+```
 
 ## License
 

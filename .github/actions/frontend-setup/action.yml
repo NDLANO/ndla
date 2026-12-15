@@ -36,7 +36,7 @@ runs:
   steps:
     - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5
       with:
-        install_args: node pnpm
+        mise_env: frontend
         cache_save: ${{ inputs.save }}
     - name: "Resolve pnpm store"
       if: inputs.deps-cache != 'none'

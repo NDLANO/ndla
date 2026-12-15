@@ -1,7 +1,4 @@
-[tools]
-java = "temurin-25"
-node = "26.15"
-pnpm = "12.27.0"
+min_version = "2026.1.1"
 
 [tasks.dev]
 description = "Start a frontend app or backend service in dev mode"

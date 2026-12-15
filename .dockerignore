@@ -1,8 +1,8 @@
-# Frontend images build from the repository root so mise.toml (node + pnpm versions)
-# is in the context (see docker-bake.hcl). Only frontend/ and mise.toml are sent;
+# Frontend images build from the repository root so mise/config.frontend.toml (node + pnpm versions)
+# is in the context (see docker-bake.hcl). Only frontend/ and mise/config.frontend.toml are sent;
 # installed deps and build output are regenerated inside the image.
 *
-!mise.toml
+!mise/config.frontend.toml
 !frontend
 frontend/**/node_modules
 frontend/**/build
