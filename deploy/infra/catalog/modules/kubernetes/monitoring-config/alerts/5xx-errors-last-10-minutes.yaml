@@ -1,0 +1,70 @@
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: NDLA-Alerts
+    folder: Slack
+    interval: 30s
+    rules:
+      - uid: cdkzp2543gnwgf
+        title: 5xx errors in last 10 minutes
+        condition: C
+        data:
+          - refId: combined_errors
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: prometheus
+            model:
+              datasource:
+                type: prometheus
+                uid: prometheus
+              editorMode: code
+              expr: |-
+                (floor(sum(increase(http_server_requests_seconds_count{uri!~"/actuator/.*",status=~"5\\d+"}[10m]))) OR on() vector(0))
+                +
+                (floor(sum(increase(http_request_duration_seconds_count{path!~"/health.*",status_code=~"5\\d+"}[10m]))) OR on() vector(0))
+                +
+                (floor(sum(increase(tapir_request_total{path!~"/health.*",status=~"500"}[10m]))) OR on() vector(0))
+              hide: false
+              instant: true
+              intervalMs: 1000
+              legendFormat: __auto
+              maxDataPoints: 43200
+              range: false
+              refId: combined_errors
+          - refId: C
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 30
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - C
+                  reducer:
+                    params: [ ]
+                    type: last
+                  type: query
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: combined_errors
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: C
+              type: threshold
+        noDataState: KeepLast
+        execErrState: Error
+        for: 30s
+        annotations:
+          summary: The components reported returning more 500 errors than we are configured to tolerate.
+        labels:
+          notify_slack: "true"
+        isPaused: false

@@ -1,0 +1,21 @@
+name: "Release: Cronjob Sitemap"
+on:
+  workflow_dispatch:
+    inputs: {}
+  push:
+    branches:
+      - main
+    paths:
+      - "deploy/config/scripts/sitemap/**"
+permissions:
+  contents: read
+jobs:
+  release:
+    permissions:
+      contents: read
+      packages: read
+    uses: ./.github/workflows/release.yml
+    secrets: inherit
+    with:
+      component: cronjob-sitemap
+      single-runner: true

@@ -1,0 +1,4 @@
+from pyshare.ndla_settings import local_docker_config_file_path
+from pyshare.onepassword.util.onepasswordfile import OnePasswordFile
+
+local_docker_config_file = OnePasswordFile(local_docker_config_file_path)

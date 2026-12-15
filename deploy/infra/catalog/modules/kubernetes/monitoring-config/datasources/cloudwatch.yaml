@@ -1,0 +1,22 @@
+apiVersion: 1
+
+datasources:
+  - name: CloudWatch
+    type: cloudwatch
+    jsonData:
+      authType: default
+      defaultRegion: eu-west-1
+    correlations:
+      - targetUID: tempo
+        label: Open trace
+        description: Open the trace this log line belongs to
+        type: query
+        config:
+          field: "@message"
+          target:
+            queryType: traceql
+            query: "$${trace_id}"
+          transformations:
+            - type: regex
+              expression: '"trace_id":"([0-9a-f]{32})"'
+              mapValue: trace_id

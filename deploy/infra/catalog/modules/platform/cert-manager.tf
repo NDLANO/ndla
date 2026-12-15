@@ -1,0 +1,121 @@
+locals {
+  // If you are hitting rate limits from LE, you can temporarily enable the 'staging' environment below. Otherwise,
+  // 'prod' should always be used.
+  // letsencrypt_env     = "staging"
+  letsencrypt_env     = "prod"
+  cluster_issuer_name = local.is_aws ? kubectl_manifest.cluster-issuer[local.letsencrypt_env].name : kubectl_manifest.ca-issuer[0].name
+}
+
+resource "kubernetes_namespace" "cert-manager-ns" {
+  metadata {
+    name = "cert-manager"
+  }
+}
+
+resource "helm_release" "cert-manager" {
+  chart      = "cert-manager"
+  name       = "cert-manager"
+  namespace  = kubernetes_namespace.cert-manager-ns.metadata[0].name
+  repository = "https://charts.jetstack.io"
+  version    = "v1.21.3"
+  wait       = true
+  values = [yamlencode({
+    crds = {
+      enabled = true
+    }
+    serviceAccount = {
+      name = "cert-manager"
+    }
+  })]
+}
+
+resource "kubectl_manifest" "cluster-issuer" {
+  for_each   = toset(local.is_aws ? ["staging", "prod"] : [])
+  depends_on = [helm_release.cert-manager]
+  yaml_body = yamlencode({
+    apiVersion = "cert-manager.io/v1"
+    kind       = "ClusterIssuer"
+    metadata = {
+      name = "letsencrypt-${each.value}-cluster-issuer"
+    }
+    spec = {
+      acme = {
+        email = "ndla@knowit.no"
+        privateKeySecretRef = {
+          name = "letsencrypt-secret-${each.value}-cluster-issuer"
+        }
+        server  = "https://acme-${each.value != "prod" ? format("%s-", each.value) : ""}v02.api.letsencrypt.org/directory"
+        profile = "tlsserver"
+        solvers = [
+          {
+            dns01 = {
+              route53 = {
+                region = "eu-west-1"
+              }
+            }
+          },
+        ]
+      }
+    }
+  })
+}
+
+resource "kubectl_manifest" "self-signed-issuer" {
+  count      = local.is_aws ? 0 : 1
+  depends_on = [helm_release.cert-manager]
+  yaml_body = yamlencode({
+    apiVersion = "cert-manager.io/v1"
+    kind       = "ClusterIssuer"
+    metadata = {
+      name = "selfsigned-issuer"
+    }
+    spec = {
+      selfSigned = {}
+    }
+  })
+}
+
+resource "kubectl_manifest" "root-ca-certificate" {
+  count = local.is_aws ? 0 : 1
+  yaml_body = yamlencode({
+
+    apiVersion = "cert-manager.io/v1"
+    kind       = "Certificate"
+    metadata = {
+      name      = "selfsigned-ca-cert"
+      namespace = helm_release.cert-manager.namespace
+    }
+    spec = {
+      isCA       = true
+      commonName = "selfsigned-root-certificate"
+      secretName = "root-ca-secret"
+      privateKey = {
+        algorithm = "ECDSA"
+        size      = 384
+      }
+      issuerRef = {
+        name  = "selfsigned-issuer"
+        kind  = "ClusterIssuer"
+        group = "cert-manager.io"
+      }
+
+    }
+  })
+}
+
+resource "kubectl_manifest" "ca-issuer" {
+  count      = local.is_aws ? 0 : 1
+  depends_on = [helm_release.cert-manager]
+  yaml_body = yamlencode({
+    apiVersion = "cert-manager.io/v1"
+    kind       = "ClusterIssuer"
+    metadata = {
+      name = "ca-issuer"
+    }
+    spec = {
+      ca = {
+        secretName = "root-ca-secret"
+      }
+    }
+  })
+}

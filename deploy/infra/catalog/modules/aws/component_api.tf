@@ -1,0 +1,53 @@
+locals {
+  api_domain = "api.${var.dns_root_domain}"
+}
+
+module "api_cloudfront" {
+  count  = local.create_dns_records ? 1 : 0
+  source = "./cloudfront_distribution"
+
+  providers = {
+    aws.virginia = aws.virginia
+  }
+
+  depends_on = [aws_cloudwatch_log_resource_policy.cloudfront_vended_logs]
+
+  env_name           = var.env_name
+  name               = "api"
+  domain_name        = local.api_domain
+  origin_domain_name = local.ingress_domain_name
+  zone_id            = data.aws_route53_zone.env-ndla-no.zone_id
+
+  origin_protocol_policy = "https-only"
+  // Try to match Gateway's timeout and keepalive
+  origin_read_timeout      = 120
+  origin_keepalive_timeout = 10
+
+  allowed_methods = ["GET", "HEAD", "OPTIONS", "PUT", "POST", "PATCH", "DELETE"]
+  is_ipv6_enabled = true
+
+  cache_key_headers    = ["Authorization", "FeideAuthorization", "Ndla-Bypass-Cache", "VersionHash"]
+  forward_query_string = true
+  forward_cookies      = true
+  forward_host         = true
+
+  enable_access_logs        = true
+  enable_additional_metrics = true
+
+  enable_waf               = true
+  waf_trusted_ip_addresses = [for ip in module.vpc.nat_public_ips : "${ip}/32"]
+  waf_allow_upptime_bot    = true
+}
+
+resource "aws_route53_record" "api" {
+  count   = local.create_dns_records ? 1 : 0
+  zone_id = data.aws_route53_zone.env-ndla-no.zone_id
+  name    = local.api_domain
+  type    = "A"
+
+  alias {
+    name                   = module.api_cloudfront[0].cloudfront_domain_name
+    zone_id                = module.api_cloudfront[0].cloudfront_hosted_zone_id
+    evaluate_target_health = false
+  }
+}

@@ -13,15 +13,15 @@ on:
 permissions:
   contents: read
   packages: read
-# Other repositories call this workflow too. The ndla CLI expects the calling repository and NDLANO/deploy side by side
-# in NDLA_HOME, and the actions are referenced by repository since local paths resolve against the caller.
+# The ndla CLI looks for the monorepo at NDLA_HOME/ndla, so the repository is checked out there and not at the
+# workspace root.
 env:
   CI_RELEASE_ROLE: ${{ secrets.CI_RELEASE_ROLE }}
   CI_GITHUB_TOKEN: ${{ secrets.CI_GITHUB_TOKEN }}
   NDLA_RELEASES: ${{ secrets.NDLA_RELEASES }}
   NDLA_ENVIRONMENT: local
   NDLA_HOME: ${{ github.workspace }}/ndla
-  NDLA_DEPLOY: ${{ github.workspace }}/ndla/deploy
+  NDLA_DEPLOY: ${{ github.workspace }}/ndla/ndla/deploy
   SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
   AWS_ACCESS_KEY_ID: ${{ secrets.CI_AWS_CLIENT_ID }}
   AWS_SECRET_ACCESS_KEY: ${{ secrets.CI_AWS_CLIENT_SECRET }}
@@ -38,11 +38,11 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          path: ndla/${{ github.event.repository.name }}
-      - uses: NDLANO/ndla/.github/actions/deploy-setup@main
+          path: ndla/ndla
+      - uses: ./ndla/ndla/.github/actions/deploy-setup
         with:
-          token: ${{ secrets.CI_GITHUB_TOKEN }}
-      - uses: NDLANO/ndla/.github/actions/ndla-login@main
+          path: ${{ env.NDLA_DEPLOY }}
+      - uses: ./ndla/ndla/.github/actions/ndla-login
         with:
           aws-client-id: ${{ secrets.CI_AWS_CLIENT_ID }}
           aws-client-secret: ${{ secrets.CI_AWS_CLIENT_SECRET }}
@@ -91,11 +91,11 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          path: ndla/${{ github.event.repository.name }}
-      - uses: NDLANO/ndla/.github/actions/deploy-setup@main
+          path: ndla/ndla
+      - uses: ./ndla/ndla/.github/actions/deploy-setup
         with:
-          token: ${{ secrets.CI_GITHUB_TOKEN }}
-      - uses: NDLANO/ndla/.github/actions/ndla-login@main
+          path: ${{ env.NDLA_DEPLOY }}
+      - uses: ./ndla/ndla/.github/actions/ndla-login
         with:
           aws-client-id: ${{ secrets.CI_AWS_CLIENT_ID }}
           aws-client-secret: ${{ secrets.CI_AWS_CLIENT_SECRET }}

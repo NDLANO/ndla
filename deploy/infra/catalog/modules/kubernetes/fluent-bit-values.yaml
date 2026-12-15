@@ -1,0 +1,191 @@
+env:
+  - name: NDLA_ENVIRONMENT
+    valueFrom:
+      configMapKeyRef:
+        name: common
+        key: NDLA_ENVIRONMENT
+
+serviceAccount:
+  create: true
+  name: fluent-bit
+
+firehose:
+  enabled: false
+kinesis:
+  enabled: false
+elasticsearch:
+  enabled: false
+
+cloudWatch:
+  enabled: false
+
+cloudWatchLogs:
+  enabled: true
+  match: kube.*
+  region: eu-west-1
+  logGroupName: ${NDLA_ENVIRONMENT}-kubernetes-rest
+  logGroupTemplate: ${NDLA_ENVIRONMENT}-$log_group
+  logStreamPrefix: fluentbit-
+  autoCreateGroup: true
+  logRetentionDays: 365
+  extraOutputs: |
+    workers 2
+
+filter:
+  keepLog: "Off"
+  bufferSize: 0
+
+additionalFilters: |
+  [FILTER]
+      Name nest
+      Match_Regex kube\.var\.log\.containers\.(elastic\-operator|eck\-).*
+      Operation lift
+      Nested_under data
+      Add_prefix data_
+
+  [FILTER]
+      Name modify
+      Match_Regex kube\.var\.log\.containers\.(elastic\-operator|eck\-).*
+      Rename data_log.level data_level
+
+  [FILTER]
+      Name nest
+      Match_Regex kube\.var\.log\.containers\.(elastic\-operator|eck\-).*
+      Operation nest
+      Wildcard data_*
+      Nest_under data
+      Remove_prefix data_
+
+  # Picks the CloudWatch log group (`<env>-<log_group>`) by pod name prefix. `Add` only sets missing keys, so the first
+  # matching filter wins and unmatched pods fall through to kubernetes-rest. New groups must also exist in
+  # infra/catalog/modules/aws/loggroup.tf.
+
+  [FILTER]
+      Name  modify
+      Match kube.var.log.containers.article-api*
+      Add   log_group article-api
+
+  [FILTER]
+      Name  modify
+      Match kube.var.log.containers.draft-api*
+      Add   log_group draft-api
+
+  [FILTER]
+      Name  modify
+      Match kube.var.log.containers.graphql-api*
+      Add   log_group graphql-api
+
+  [FILTER]
+      Name  modify
+      Match kube.var.log.containers.image-api*
+      Add   log_group image-api
+
+  [FILTER]
+      Name  modify
+      Match kube.var.log.containers.search-api*
+      Add   log_group search-api
+
+  [FILTER]
+      Name  modify
+      Match kube.var.log.containers.ndla-frontend*
+      Add   log_group ndla-frontend
+
+  [FILTER]
+      Name  modify
+      Match kube.var.log.containers.cronjob-sitemap*
+      Add   log_group cronjob-sitemap
+
+  [FILTER]
+      Name  modify
+      Match kube.var.log.containers.frontpage-api*
+      Add   log_group frontpage-api
+
+  [FILTER]
+      Name  modify
+      Match kube.var.log.containers.learningpath-api*
+      Add   log_group learningpath-api
+
+  [FILTER]
+      Name  modify
+      Match kube.var.log.containers.editorial-frontend*
+      Add   log_group editorial-frontend
+
+  [FILTER]
+      Name  modify
+      Match kube.var.log.containers.api-documentation*
+      Add   log_group api-documentation
+
+  [FILTER]
+      Name  modify
+      Match kube.var.log.containers.audio-api*
+      Add   log_group audio-api
+
+  [FILTER]
+      Name  modify
+      Match kube.var.log.containers.oembed-proxy*
+      Add   log_group oembed-proxy
+
+  [FILTER]
+      Name  modify
+      Match kube.var.log.containers.taxonomy-api*
+      Add   log_group taxonomy-api
+
+  [FILTER]
+      Name  modify
+      Match kube.var.log.containers.concept-api*
+      Add   log_group concept-api
+
+  [FILTER]
+      Name  modify
+      Match kube.var.log.containers.myndla-api*
+      Add   log_group myndla-api
+
+  [FILTER]
+      Name  modify
+      Match kube.var.log.containers.nodebb*
+      Add   log_group nodebb
+
+  [FILTER]
+      Name  modify
+      Match kube.var.log.containers.matomo*
+      Add   log_group matomo
+
+  [FILTER]
+      Name  modify
+      Match kube.var.log.containers.elastic-operator*
+      Add   log_group elastic-operator
+
+  [FILTER]
+      Name  modify
+      Match kube.var.log.containers.eck-*
+      Add   log_group elasticsearch
+
+  [FILTER]
+      Name  modify
+      Match kube.var.log.containers.kgateway-edge-*
+      Add   log_group kgateway-edge
+
+  [FILTER]
+      Name  modify
+      Match kube.var.log.containers.kgateway-internal-*
+      Add   log_group kgateway-internal
+
+  [FILTER]
+      Name  modify
+      Match kube.var.log.containers.kgateway-*
+      Add   log_group kgateway
+
+  [FILTER]
+      Name  modify
+      Match kube.var.log.containers.edlib-hub*
+      Add   log_group edlib-hub
+
+  [FILTER]
+      Name  modify
+      Match kube.var.log.containers.edlib-contentauthor*
+      Add   log_group edlib-contentauthor
+
+  [FILTER]
+      Name  modify
+      Match kube.*
+      Add   log_group kubernetes-rest

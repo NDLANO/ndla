@@ -1,0 +1,10 @@
+tenants:
+  prod:
+    management_audience: https://ndla.eu.auth0.com/api/v2/
+    base_url: https://ndla.eu.auth0.com
+  staging:
+    management_audience: https://ndla-staging.eu.auth0.com/api/v2/
+    base_url: https://ndla-staging.eu.auth0.com
+  test:
+    management_audience: https://ndla-test.eu.auth0.com/api/v2/
+    base_url: https://ndla-test.eu.auth0.com

@@ -1,0 +1,2 @@
+#!/bin/sh
+/usr/bin/php /php-generate-sitemap.php /app/www/public/sitemap/sitemap.xml >> /var/log/sitemap_generate.log 2>&1
