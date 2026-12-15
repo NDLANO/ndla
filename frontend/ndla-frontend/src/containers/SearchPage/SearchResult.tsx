@@ -23,7 +23,7 @@ import {
 } from "@ndla/primitives";
 import { SafeLink } from "@ndla/safelink";
 import { styled } from "@ndla/styled-system/jsx";
-import { linkOverlay, visuallyHidden } from "@ndla/styled-system/patterns";
+import { visuallyHidden } from "@ndla/styled-system/patterns";
 import { BadgesContainer } from "@ndla/ui";
 import parse from "html-react-parser";
 import { useTranslation } from "react-i18next";
@@ -152,7 +152,6 @@ export const SearchResult = ({ searchResult }: Props) => {
           <ListItemHeading asChild consumeCss>
             <SafeLink
               to={resultUrl(searchResult, ltiContext, i18n.language) ?? ""}
-              css={linkOverlay.raw({ textDecorationLine: "none" })}
             >
               {searchResult.__typename === "ArticleSearchResult" ||
               searchResult.__typename === "LearningpathSearchResult"
@@ -160,7 +159,7 @@ export const SearchResult = ({ searchResult }: Props) => {
                 : searchResult.title}
             </SafeLink>
           </ListItemHeading>
-          {!!searchResult.metaDescription && <Text textStyle="body.large">{searchResult.metaDescription}</Text>}
+          {!!searchResult.metaDescription && <Text textStyle="label.small" fontWeight="normal">{searchResult.metaDescription}</Text>}
         </MetaWrapper>
         <BadgesContainer>
           {listItemTraits.map((trait) => (
