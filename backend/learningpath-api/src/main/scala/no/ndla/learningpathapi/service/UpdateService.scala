@@ -68,7 +68,7 @@ class UpdateService(using
       for {
         lp <- readService.withIdAndAccessGranted(learningPathId, CombinedUserWithMyNDLAUser(None, user))
         _  <- validateSavable(lp)
-        _  <- learningPathRepository.saveLearningPath(learningPathId, user.user.feideId)
+        _  <- learningPathRepository.saveExistingLearningPath(learningPathId, user.user.feideId, clock.now())
       } yield ()
   }
 

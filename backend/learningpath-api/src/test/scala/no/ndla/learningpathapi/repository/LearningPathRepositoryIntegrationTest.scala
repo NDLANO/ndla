@@ -605,8 +605,8 @@ class LearningPathRepositoryIntegrationTest extends DatabaseIntegrationSuite wit
     val lp = repository.insert(DefaultLearningPath.copy(status = LearningPathStatus.UNLISTED, isMyNDLAOwner = true)).get
     val id = lp.id.get
 
-    repository.saveLearningPath(id, "feide-1").get
-    repository.saveLearningPath(id, "feide-1").get
+    repository.saveExistingLearningPath(id, "feide-1", NDLADate.now()).get
+    repository.saveExistingLearningPath(id, "feide-1", NDLADate.now()).get
     repository.countSavedByUser("feide-1").get should be(1)
     repository.savedLearningPathIds(Seq(id), "feide-1").get should be(Set(id))
     repository.savedLearningPathIds(Seq(id), "feide-2").get should be(Set.empty)
@@ -621,7 +621,11 @@ class LearningPathRepositoryIntegrationTest extends DatabaseIntegrationSuite wit
         .insert(DefaultLearningPath.copy(status = LearningPathStatus.UNLISTED, isMyNDLAOwner = true, owner = s"o-$i"))
         .get
     }
-    lps.foreach(lp => repository.saveLearningPath(lp.id.get, "feide-1").get)
+    lps
+      .zipWithIndex
+      .foreach { case (lp, i) =>
+        repository.saveExistingLearningPath(lp.id.get, "feide-1", NDLADate.now().plusSeconds(i.toLong)).get
+      }
 
     val all = repository.getSavedByUser("feide-1", pageSize = 10, page = 1).get
     all.map(_.id.get) should be(lps.map(_.id.get).reverse)
@@ -632,11 +636,21 @@ class LearningPathRepositoryIntegrationTest extends DatabaseIntegrationSuite wit
   }
 
   test("That saved learningpaths that are deleted or made private by someone else are left out") {
-    val unlisted = repository.insert(DefaultLearningPath.copy(status = LearningPathStatus.UNLISTED, owner = "o")).get
-    val deleted  = repository.insert(DefaultLearningPath.copy(status = LearningPathStatus.UNLISTED, owner = "o")).get
-    val private_ = repository.insert(DefaultLearningPath.copy(status = LearningPathStatus.UNLISTED, owner = "o")).get
-    val own      = repository.insert(DefaultLearningPath.copy(status = LearningPathStatus.UNLISTED, owner = "feide-1")).get
-    List(unlisted, deleted, private_, own).foreach(lp => repository.saveLearningPath(lp.id.get, "feide-1").get)
+    val unlisted = repository
+      .insert(DefaultLearningPath.copy(status = LearningPathStatus.UNLISTED, owner = "o", isMyNDLAOwner = true))
+      .get
+    val deleted = repository
+      .insert(DefaultLearningPath.copy(status = LearningPathStatus.UNLISTED, owner = "o", isMyNDLAOwner = true))
+      .get
+    val private_ = repository
+      .insert(DefaultLearningPath.copy(status = LearningPathStatus.UNLISTED, owner = "o", isMyNDLAOwner = true))
+      .get
+    val own = repository
+      .insert(DefaultLearningPath.copy(status = LearningPathStatus.UNLISTED, owner = "feide-1", isMyNDLAOwner = true))
+      .get
+    List(unlisted, deleted, private_, own).foreach(lp =>
+      repository.saveExistingLearningPath(lp.id.get, "feide-1", NDLADate.now()).get
+    )
 
     repository.update(deleted.copy(status = LearningPathStatus.DELETED)).get
     repository.update(private_.copy(status = LearningPathStatus.PRIVATE)).get
@@ -665,8 +679,8 @@ class LearningPathRepositoryIntegrationTest extends DatabaseIntegrationSuite wit
   }
 
   test("That saved rows are removed when the learningpath is deleted") {
-    val lp = repository.insert(DefaultLearningPath.copy(status = LearningPathStatus.UNLISTED)).get
-    repository.saveLearningPath(lp.id.get, "feide-1").get
+    val lp = repository.insert(DefaultLearningPath.copy(status = LearningPathStatus.UNLISTED, isMyNDLAOwner = true)).get
+    repository.saveExistingLearningPath(lp.id.get, "feide-1", NDLADate.now()).get
     repository.deletePath(lp.id.get).get
     repository.savedLearningPathIds(Seq(lp.id.get), "feide-1").get should be(Set.empty)
   }

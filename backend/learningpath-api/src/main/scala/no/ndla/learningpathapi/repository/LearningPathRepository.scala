@@ -369,16 +369,6 @@ class LearningPathRepository(using dbUtility: DBUtility, dbLearningPath: DBLearn
          """.decode(_.required[Long]("count")).runSingle().map(_.getOrElse(0L))
   }
 
-  def saveLearningPath(learningPathId: Long, feideId: String)(implicit
-      session: DBSession = dbUtility.autoSession
-  ): Try[Unit] = {
-    tsql"""
-      insert into saved_learningpaths (learningpath_id, feide_id)
-      values ($learningPathId, $feideId)
-      on conflict do nothing
-    """.update().map(_ => logger.info(s"Saved learningpath $learningPathId for user $feideId"))
-  }
-
   /** Saves the learningpath for the user, with a given save time. Does nothing if the learningpath does not exist, is
     * deleted, is not owned by a MyNDLA user (NDLA paths are favorited in folders), or if it is already saved.
     * @return
