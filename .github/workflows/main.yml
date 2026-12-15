@@ -134,6 +134,7 @@ jobs:
     secrets: inherit
     with:
       component: ${{ matrix.component }}
+      deploy-to: ${{ github.event_name == 'push' && 'test' || '' }}
 
   frontend-plan:
     name: "Frontend: Plan"
@@ -292,3 +293,4 @@ jobs:
     secrets: inherit
     with:
       component: ${{ matrix.component }}
+      deploy-to: ${{ github.event_name == 'push' && 'test' || '' }}
