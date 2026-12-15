@@ -89,7 +89,7 @@ export const RichTextToolbar = ({ variant = "full", label }: Props) => {
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ["disabled"],
+      attributeFilter: ["disabled", "hidden"],
     });
     return () => observer.disconnect();
   }, []);
