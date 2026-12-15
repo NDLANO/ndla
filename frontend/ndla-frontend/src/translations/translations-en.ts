@@ -1365,7 +1365,8 @@ const translations = {
     subtitle: "Exported from ndla.no {{date}} at {{time}}",
     disclaimer: "The learning material on NDLA might have been updated after this PDF was generated.",
     description:
-      "This PDF might contain articles with embedded films, simulations and other interactive elements. This kind of content is not printable in a PDF, and is therefore not present. You can find the original content on <safelink>ndla.no</safelink>. If you want to report an error in the learning resource, send an email to <a>hjelp@ndla.no</a>.",
+      "This PDF might contain articles with embedded films, simulations and other interactive elements. This kind of content is not printable in a PDF, and is therefore not present. You can find the original content on <safelink>ndla.no</safelink>.",
+    reportError: "If you want to report an error in the learning resource, send an email to <a>hjelp@ndla.no</a>.",
     content: "Content",
     contentSubtitle: "{{number}} learning resources from the folder {{folder}}",
     printOrExport: "Print or save as PDF",

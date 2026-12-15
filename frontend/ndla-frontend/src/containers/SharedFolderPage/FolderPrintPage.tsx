@@ -261,7 +261,6 @@ const FolderPrint = ({ folder }: FolderPrintProps) => {
       <PageContent variant="content" asChild consumeCss>
         <StyledMain>
           {metaImageUrl ? <MetaImage src={metaImageUrl} alt="" /> : undefined}
-          {/* Nothing precedes the button without an image, so it needs the full 80px itself. */}
           <PrintButtonWrapper css={{ marginBlockStart: metaImageUrl ? "28" : "40" }}>
             <Button onClick={() => window.print()}>{t("folderPrintPage.printOrExport")}</Button>
           </PrintButtonWrapper>
@@ -271,8 +270,13 @@ const FolderPrint = ({ folder }: FolderPrintProps) => {
               <Text>
                 <Trans
                   i18nKey="folderPrintPage.description"
+                  components={{ safelink: <SafeLink to={config.ndlaFrontendDomain} /> }}
+                />
+              </Text>
+              <Text>
+                <Trans
+                  i18nKey="folderPrintPage.reportError"
                   components={{
-                    safelink: <SafeLink to={config.ndlaFrontendDomain} />,
                     a: <SafeLink to={emailTemplate} />,
                   }}
                 />
