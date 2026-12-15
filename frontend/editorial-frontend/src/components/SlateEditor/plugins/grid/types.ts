@@ -25,7 +25,6 @@ export interface GridCellElement {
   type: "grid-cell";
   data: {
     border?: string;
-    fill?: string;
   };
   children: Descendant[];
 }

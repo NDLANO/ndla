@@ -36,7 +36,6 @@ export const gridCellSerializer = createSerializer({
     const data = createDataAttributes({
       type: GRID_CELL_ELEMENT_TYPE,
       border: node.data?.border ? "true" : undefined,
-      fill: node.data?.fill === "true" ? "true" : undefined,
     });
     return createHtmlTag({ tag: "div", data, children });
   },

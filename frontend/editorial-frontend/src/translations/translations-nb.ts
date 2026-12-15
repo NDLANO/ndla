@@ -756,7 +756,6 @@ const translations = {
   gridCellForm: {
     edit: "Rediger grid-celle",
     delete: "Slett grid-celle",
-    fill: "Fyll raden når cellen står alene",
   },
   pitchForm: {
     title: "Rediger pitch",

@@ -34,7 +34,6 @@ interface Props {
 
 interface GridCellFormValues {
   border: GridItemProps["border"];
-  fill: boolean;
 }
 
 const rules: RulesType<GridCellFormValues> = {};
@@ -42,7 +41,6 @@ const rules: RulesType<GridCellFormValues> = {};
 const toInitialValues = (initialData?: GridCellElement["data"]): GridCellFormValues => {
   return {
     border: initialData?.border === "true",
-    fill: initialData?.fill === "true",
   };
 };
 
@@ -61,7 +59,6 @@ export const GridCellForm = ({ initialData, onSave, onCancel }: Props) => {
     (values: GridCellFormValues) => {
       const newData: GridCellElement["data"] = {
         border: values.border ? values.border.toString() : undefined,
-        fill: values.fill ? "true" : undefined,
       };
       onSave(newData);
     },
@@ -91,24 +88,6 @@ export const GridCellForm = ({ initialData, onSave, onCancel }: Props) => {
                     </CheckboxIndicator>
                   </CheckboxControl>
                   <CheckboxLabel>{t("form.name.border")}</CheckboxLabel>
-                  <CheckboxHiddenInput />
-                </StyledCheckboxRoot>
-              </FieldRoot>
-            )}
-          </FormField>
-          <FormField name="fill">
-            {({ field, helpers }) => (
-              <FieldRoot>
-                <StyledCheckboxRoot
-                  checked={field.value}
-                  onCheckedChange={(details) => helpers.setValue(details.checked, true)}
-                >
-                  <CheckboxControl>
-                    <CheckboxIndicator asChild>
-                      <CheckLine />
-                    </CheckboxIndicator>
-                  </CheckboxControl>
-                  <CheckboxLabel>{t("gridCellForm.fill")}</CheckboxLabel>
                   <CheckboxHiddenInput />
                 </StyledCheckboxRoot>
               </FieldRoot>

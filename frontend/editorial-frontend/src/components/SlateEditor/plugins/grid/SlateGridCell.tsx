@@ -52,7 +52,7 @@ const GridCell = ({ editor, element, attributes, children }: Props) => {
 
   return (
     <DialogRoot size="small" {...dialogProps}>
-      <EmbedWrapper {...attributes} data-fill={element.data?.fill === "true" ? "true" : undefined}>
+      <EmbedWrapper {...attributes}>
         <ButtonContainer contentEditable={false}>
           <DeleteButton
             aria-label={t("gridCellForm.delete")}
