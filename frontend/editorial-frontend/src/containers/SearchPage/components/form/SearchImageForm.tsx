@@ -67,6 +67,7 @@ export const getImageSizeOptions = (t: TFunction) => [
   { id: "too-small", name: t("imageSearch.size.too-small") },
   { id: "small", name: t("imageSearch.size.small") },
   { id: "hd", name: t("imageSearch.size.hd") },
+  { id: "hd+", name: t("imageSearch.size.hd+") },
   { id: "4k", name: t("imageSearch.size.4k") },
   { id: "custom", name: t("imageSearch.size.custom"), disabled: true },
 ];
@@ -76,12 +77,13 @@ export interface ImageSizeRange {
   to?: string;
 }
 
-type ImageSize = "too-small" | "small" | "hd" | "4k";
+type ImageSize = "too-small" | "small" | "hd" | "hd+" | "4k";
 
 const imageSizeToRangeMap: Record<ImageSize, ImageSizeRange> = {
   "too-small": { from: undefined, to: "999" },
   small: { from: "1000", to: "2000" },
   hd: { from: "2000", to: "4000" },
+  "hd+": { from: "2000", to: undefined },
   "4k": { from: "4000", to: undefined },
 };
 
@@ -89,6 +91,7 @@ const rangeToImageSizeMap: Record<string, ImageSize> = {
   "undefined-999": "too-small",
   "1000-2000": "small",
   "2000-4000": "hd",
+  "2000-undefined": "hd+",
   "4000-undefined": "4k",
 };
 

@@ -550,6 +550,7 @@ const translations = {
       "too-small": "Way too small (< 1000px)",
       small: "Too small (1000–2000px)",
       hd: "HD (2000–4000px)",
+      "hd+": "HD+ (> 2000px)",
       "4k": "4K+ (> 4000px)",
       custom: "Custom",
     },
