@@ -63,7 +63,7 @@ const MetaWrapper = styled("div", {
   base: {
     display: "flex",
     flexDirection: "column",
-    gap: "xxsmall",
+    gap: "4xsmall",
   },
 });
 
