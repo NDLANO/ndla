@@ -12,11 +12,6 @@ import { useMemo } from "react";
 import { mergeResults } from "../../components/HeaderWithLanguage/EmbedInformation/EmbedConnectionDialog";
 import { searchQueryOptions, searchResourcesQueryOptions } from "../../modules/search/searchQueries";
 
-export interface ImageUsages {
-  articles: MultiSearchSummaryDTO[];
-  concepts: MultiSearchSummaryDTO[];
-}
-
 // Usages for all images on a result page are fetched in one request per endpoint, so the page size must
 // cover every resource using any of them. The backend caps page size at 10000.
 const USAGE_PAGE_SIZE = 1000;
@@ -33,7 +28,7 @@ const groupByEmbedId = (results: MultiSearchSummaryDTO[]) => {
 };
 
 /** Finds the articles, learningpaths, concepts and glosses using each of the given images. */
-export const useImageUsages = (embedIds: string[]): Map<string, ImageUsages> => {
+export const useImageUsages = (embedIds: string[]): Map<string, MultiSearchSummaryDTO[]> => {
   const enabled = embedIds.length > 0;
 
   const draftQuery = useQuery({
@@ -57,18 +52,8 @@ export const useImageUsages = (embedIds: string[]): Map<string, ImageUsages> => 
   });
 
   return useMemo(() => {
-    const draftResults = draftQuery.data?.results ?? [];
-    const drafts = groupByEmbedId(draftResults.filter((result) => result.resultType !== "concept"));
-    const concepts = groupByEmbedId(draftResults.filter((result) => result.resultType === "concept"));
+    const drafts = groupByEmbedId(draftQuery.data?.results ?? []);
     const published = groupByEmbedId(publishedQuery.data?.results ?? []);
-    return new Map(
-      embedIds.map((id) => [
-        id,
-        {
-          articles: mergeResults(drafts.get(id) ?? [], published.get(id) ?? []),
-          concepts: concepts.get(id) ?? [],
-        },
-      ]),
-    );
+    return new Map(embedIds.map((id) => [id, mergeResults(drafts.get(id) ?? [], published.get(id) ?? [])]));
   }, [embedIds, draftQuery.data, publishedQuery.data]);
 };

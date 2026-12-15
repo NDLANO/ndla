@@ -1686,8 +1686,7 @@ const translations = {
         gloss: "glosen",
         article: "artikkelen",
       },
-      sectionTitleArticle: "Artiklar som bruker {{resource}}",
-      sectionTitleConcept: "Forklaringar som bruker {{resource}}",
+      sectionTitle: "Ressursar som bruker {{resource}}",
       title: "Bruk av {{resource}}",
       info: {
         image: "Bruk av biletet i artiklar og/eller forklaringar",
@@ -1696,10 +1695,8 @@ const translations = {
         gloss: "Bruk av glosen i artikler",
         article: "Bruk av artikkelen i andre artiklar",
       },
-      articles_one: "1 artikkel",
-      articles_other: "{{count}} artikler",
-      concepts_one: "1 forklaring/glose",
-      concepts_other: "{{count}} forklaringar/gloser",
+      resources_one: "{{count}} ressurs",
+      resources_other: "{{count}} ressursar",
     },
     relatedConcepts: {
       placeholder: "Søk på tittel",

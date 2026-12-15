@@ -13,12 +13,12 @@ import { ListItemContent, ListItemHeading, ListItemRoot, Text } from "@ndla/prim
 import { SafeLink } from "@ndla/safelink";
 import { styled } from "@ndla/styled-system/jsx";
 import type { ImageMetaInformationV3DTO } from "@ndla/types-backend/image-api";
+import type { MultiSearchSummaryDTO } from "@ndla/types-backend/search-api";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { EmbedConnectionDialog } from "../../../../components/HeaderWithLanguage/EmbedInformation/EmbedConnectionDialog";
 import { licenseQuery } from "../../../../modules/draft/draftQueries";
 import { routes } from "../../../../util/routeHelpers";
-import type { ImageUsages } from "../../useImageUsages";
 import { SearchContentWrapper } from "./SearchContentWrapper";
 import { SearchListItemImage } from "./SearchListItemImage";
 
@@ -39,7 +39,7 @@ const ActionsWrapper = styled("div", {
 
 interface Props {
   image: ImageMetaInformationV3DTO;
-  usages?: ImageUsages;
+  usages?: MultiSearchSummaryDTO[];
 }
 
 const SearchImage = ({ image, usages }: Props) => {
@@ -77,7 +77,7 @@ const SearchImage = ({ image, usages }: Props) => {
           {!!license && (
             <LicenseText>{getLicenseByAbbreviation(license.license, i18n.language).abbreviation}</LicenseText>
           )}
-          {!!usages && <EmbedConnectionDialog type="image" articles={usages.articles} concepts={usages.concepts} />}
+          {!!usages && <EmbedConnectionDialog type="image" usages={usages} />}
         </ActionsWrapper>
       </ListItemContent>
     </ListItemRoot>
