@@ -1201,6 +1201,7 @@ const translations = {
       statusLabel: "Status",
       published: "Det finnes en publisert versjon av dette elementet.",
       multipleTaxonomy: "Artikkelen har flere oppføringer i taksonomi.",
+      hasDisclaimer: "Artikkelen har informasjon om tilgjengelighet.",
       currentStatus: "Gjeldende status: {{status}}.",
       expiration: {
         warn: "En av revisjonene utløper snart (Må revideres innen {{date}}).",
