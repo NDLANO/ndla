@@ -49,6 +49,7 @@ const HeaderWithLanguage = ({ type, article, articleRevisionHistory, language, n
         slug={article?.slug}
         traits={article?.traits}
         nodes={nodes}
+        hasDisclaimer={!!article?.disclaimer?.disclaimer}
       />
       {article ? (
         <HeaderActions

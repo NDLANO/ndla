@@ -6,7 +6,7 @@
  *
  */
 
-import { ErrorWarningFill } from "@ndla/icons";
+import { AccessibilityFill, ErrorWarningFill } from "@ndla/icons";
 import { styled } from "@ndla/styled-system/jsx";
 import type { LearningPathSummaryV2DTO } from "@ndla/types-backend/learningpath-api";
 import type { MultiSearchSummaryDTO } from "@ndla/types-backend/search-api";
@@ -36,9 +36,16 @@ interface Props {
   slug?: string;
   favoriteCount?: number;
   nodes: Node[] | undefined;
+  hasDisclaimer?: boolean;
 }
 
 const StyledErrorWarningFill = styled(ErrorWarningFill, {
+  base: {
+    fill: "icon.subtle",
+  },
+});
+
+const StyledAccessibilityFill = styled(AccessibilityFill, {
   base: {
     fill: "icon.subtle",
   },
@@ -55,6 +62,7 @@ const HeaderStatusInformation = ({
   responsibleName,
   slug,
   favoriteCount,
+  hasDisclaimer,
 }: Props) => {
   const { t } = useTranslation();
   const [learningpaths, setLearningpaths] = useState<LearningPathSummaryV2DTO[]>([]);
@@ -76,6 +84,13 @@ const HeaderStatusInformation = ({
         <StyledErrorWarningFill
           aria-label={t("form.workflow.multipleTaxonomy")}
           title={t("form.workflow.multipleTaxonomy")}
+          aria-hidden={false}
+        />
+      )}
+      {!!hasDisclaimer && (
+        <StyledAccessibilityFill
+          aria-label={t("form.workflow.hasDisclaimer")}
+          title={t("form.workflow.hasDisclaimer")}
           aria-hidden={false}
         />
       )}

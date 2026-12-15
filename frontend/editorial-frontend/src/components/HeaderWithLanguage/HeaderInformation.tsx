@@ -62,6 +62,7 @@ interface Props {
   slug?: string;
   traits: string[] | undefined;
   nodes: Node[] | undefined;
+  hasDisclaimer?: boolean;
 }
 
 const HeaderInformation = ({
@@ -78,6 +79,7 @@ const HeaderInformation = ({
   slug,
   nodes,
   traits,
+  hasDisclaimer,
 }: Props) => {
   const { t } = useTranslation();
   const [loading, setLoading] = useState(false);
@@ -151,6 +153,7 @@ const HeaderInformation = ({
         id={id}
         expirationDate={expirationDate}
         responsibleName={responsibleQuery.data?.[0]?.name}
+        hasDisclaimer={hasDisclaimer}
       />
     </FormHeaderSegment>
   );

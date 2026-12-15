@@ -1202,6 +1202,7 @@ const translations = {
       statusLabel: "Status",
       published: "There exists a published version of this item.",
       multipleTaxonomy: "The article has multiple entries in taxonomy.",
+      hasDisclaimer: "The article has accessibility information.",
       currentStatus: "Current status: {{ status }}.",
       expiration: {
         warn: "One of the revisions expires soon (Must be revised before {{date}}).",
