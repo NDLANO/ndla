@@ -8,13 +8,12 @@ import string
 
 import sys
 import shlex
-import threading
 from argparse import Namespace
 from typing import Any, Generator, NoReturn
 
 import json
 import traceback
-from git import InvalidGitRepositoryError, NoSuchPathError, Repo
+from git import GitCommandError, InvalidGitRepositoryError, NoSuchPathError, Repo
 from termcolor import colored
 from shutil import which
 from subprocess import Popen, PIPE
@@ -30,49 +29,58 @@ if TYPE_CHECKING:
     from typing_extensions import Self
 
 
+def running_on_ci() -> bool:
+    ci_env = os.environ.get("CI", "false").lower().strip()
+    return ci_env != "false"
+
+
 def check_deploy_branch(args: Namespace) -> None:
-    # If the command is `aws apply` we execute the check synchronously
-    # And prompt if the user wants to continue, otherwise this check happens async
-    do_sync = args.command == "aws" and args.subcommand == "apply"
+    if settings.runtime_env != "local" or running_on_ci():
+        return
 
-    def _check_branch_sync() -> None:
-        if settings.runtime_env == "local":
-            try:
-                repo = Repo(settings.ndla_deploy_path, search_parent_directories=True)
-            except (InvalidGitRepositoryError, NoSuchPathError):
-                return
+    try:
+        repo = Repo(settings.ndla_deploy_path, search_parent_directories=True)
+    except (InvalidGitRepositoryError, NoSuchPathError):
+        return
+    if repo.working_tree_dir is None:
+        return
 
-            git = repo.git
-
-            git.remote("update")
-            branches = git.branch().split("\n")
-            current_branch = [x for x in branches if "*" in x][0].strip("*").strip()
-            commits_behind = int(
-                git.rev_list("--left-right", "--count", "origin/main...@").split("\t")[
-                    0
-                ]
+    # Only `aws apply` fetches, and asks before it continues. Other commands compare with
+    # origin/main as `git fetch` or `jj git fetch` last left it.
+    is_aws_apply = args.command == "aws" and args.subcommand == "apply"
+    if is_aws_apply:
+        try:
+            repo.git.fetch("--quiet", "origin", "main")
+        except GitCommandError:
+            warning_message(
+                "Could not fetch 'main' from origin, comparing with your local 'origin/main'."
             )
 
-            if commits_behind > 0:
-                output = " ".join(
-                    [
-                        colored("WARNING: Your current", "yellow"),
-                        colored("deploy", "yellow", attrs=["bold"]),
-                        colored("branch '{}' is".format(current_branch), "yellow"),
-                        colored("{}".format(commits_behind), "yellow", attrs=["bold"]),
-                        colored("commits behind 'main'.", "yellow"),
-                    ]
-                )
-                print("\n" + output, file=sys.stderr)
+    deploy_dir = os.path.relpath(
+        os.path.realpath(settings.ndla_deploy_path),
+        os.path.realpath(repo.working_tree_dir),
+    )
+    try:
+        commits_behind = int(
+            repo.git.rev_list("--count", "HEAD..origin/main", "--", deploy_dir)
+        )
+    except GitCommandError:
+        return
 
-                if do_sync and not confirm("Do you want to continue?", default=False):
-                    sys.exit(1)
+    if commits_behind > 0:
+        output = " ".join(
+            [
+                colored("WARNING: 'origin/main' has", "yellow"),
+                colored(str(commits_behind), "yellow", attrs=["bold"]),
+                colored("commit(s) in", "yellow"),
+                colored(f"{deploy_dir}/", "yellow", attrs=["bold"]),
+                colored("that your checkout doesn't have.", "yellow"),
+            ]
+        )
+        print("\n" + output, file=sys.stderr)
 
-    if do_sync:
-        _check_branch_sync()
-    else:
-        t = threading.Thread(target=_check_branch_sync)
-        t.start()
+        if is_aws_apply and not confirm("Do you want to continue?", default=False):
+            sys.exit(1)
 
 
 def env_folders(include_local: bool = False) -> list[str]:
