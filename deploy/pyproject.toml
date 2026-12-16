@@ -19,7 +19,7 @@ dependencies = [
   "python-dotenv>=1.2.4",
   "beautifulsoup4>=4.15.0",
   "ratelimit==2.2.1",
-  "argcomplete==3.8.0",
+  "argcomplete==3.9.1",
   "locust==2.48.0",
   "dacite==1.9.3",
   "xtermcolor==1.3",
