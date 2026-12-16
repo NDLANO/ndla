@@ -169,16 +169,6 @@ const StyledRainbowSpinner = styled(RainbowSpinner, {
   },
 });
 
-const StyledListItemRoot = styled(ListItemRoot, {
-  base: {
-    borderStyle: "none",
-    paddingInline: "xsmall",
-    _hover: {
-      backgroundColor: "background.default",
-    },
-  },
-});
-
 const getActiveSubjectUrl = (id: string, query: string): string => {
   const searchParams = new URLSearchParams({
     query: query,
@@ -384,7 +374,7 @@ export const MastheadSearchForm = ({ root }: Props) => {
           ) : (
             searchHits.map((resource) => (
               <StyledComboboxItem key={resource.id} item={resource} asChild>
-                <StyledListItemRoot asChild consumeCss>
+                <ListItemRoot asChild consumeCss>
                   <SafeLink
                     to={resource.url}
                     // used by matomo
@@ -411,7 +401,7 @@ export const MastheadSearchForm = ({ root }: Props) => {
                       ))}
                     </BadgesContainer>
                   </SafeLink>
-                </StyledListItemRoot>
+                </ListItemRoot>
               </StyledComboboxItem>
             ))
           )}

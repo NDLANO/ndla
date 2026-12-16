@@ -92,7 +92,6 @@ const TextBlock = styled("div", {
 
 const StyledListItemRoot = styled(ListItemRoot, {
   base: {
-    borderRadius: "xsmall",
     paddingBlock: "medium",
     paddingInline: "medium",
     alignItems: "flex-start",

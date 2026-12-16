@@ -28,12 +28,6 @@ interface Props {
   responsibleName?: string;
 }
 
-const StyledListItemRoot = styled(ListItemRoot, {
-  base: {
-    paddingInline: "xsmall",
-  },
-});
-
 const StyledListItemContent = styled(ListItemContent, {
   base: {
     alignItems: "stretch",
@@ -262,7 +256,7 @@ const SearchContent = ({ content, responsibleName }: Props) => {
     !!userPermissions?.includes(DRAFT_HTML_SCOPE);
 
   return (
-    <StyledListItemRoot data-testid="content-search-result">
+    <ListItemRoot data-testid="content-search-result">
       <StyledListItemContent>
         <MainColumn>
           <StyledListItemHeading textStyle="label.large" asChild consumeCss>
@@ -328,7 +322,7 @@ const SearchContent = ({ content, responsibleName }: Props) => {
           </LinkStack>
         </SideColumn>
       </StyledListItemContent>
-    </StyledListItemRoot>
+    </ListItemRoot>
   );
 };
 
