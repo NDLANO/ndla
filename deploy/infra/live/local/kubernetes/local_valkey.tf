@@ -25,7 +25,7 @@ resource "kubernetes_deployment_v1" "valkey-deployment" {
       spec {
         container {
           name  = "valkey"
-          image = "valkey/valkey:9.0@sha256:80def298b278d20a574e6b68d34e244c785f4600c7902fccd5f22c55743d5420"
+          image = "valkey/valkey:9.0@sha256:576f01afef3e5fa0110d73dfc24b33369a16c74c16d5f31846c71fc345355d9d"
           port {
             container_port = local.local_valkey_port
           }
