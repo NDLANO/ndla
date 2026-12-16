@@ -38,7 +38,7 @@ resource "kubernetes_secret_v1" "airbyte-v2-db-secret" {
 resource "helm_release" "airbyte-v2-release" {
   name       = "airbyte-v2"
   chart      = "airbyte"
-  version    = "2.4.0"
+  version    = "2.6.0"
   repository = "https://airbytehq.github.io/charts"
   namespace  = local.airbyte_v2_namespace
 
