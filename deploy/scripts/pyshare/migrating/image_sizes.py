@@ -103,7 +103,7 @@ class MigrateImageSizes(Command):
                 warning_message(
                     f"Pillow could not open image '{image_id}' ('{image_key}'), maybe an svg?: {uie}"
                 )
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 error_message(
                     f"Unexpected error when downloading or parsing id '{image_id}' ({image_key}): {e}"
                 )

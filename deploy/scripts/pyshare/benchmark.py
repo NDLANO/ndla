@@ -2,13 +2,14 @@
 
 import sys
 from argparse import ArgumentParser
+from typing import Any, ClassVar
 
 from .benchmarks import ArticleSearch, ImageScaling, Locust
 from .command import Command
 
 
 class Benchmark(Command):
-    tasks = {
+    tasks: ClassVar[dict[str, Any]] = {
         "imagescaling": ImageScaling,
         "articlesearch": ArticleSearch,
         "locust": Locust,
@@ -39,8 +40,9 @@ class Benchmark(Command):
         parser.description = "Benchmark ndla services"
         parser.add_argument(
             "task",
-            help="The task to perform (%s)"
-            % (" or ".join(list(Benchmark.tasks.keys()))),
+            help="The task to perform ({})".format(
+                " or ".join(list(Benchmark.tasks.keys()))
+            ),
         )
         parser.add_argument("environment", help="The target environment")
         parser.add_argument(

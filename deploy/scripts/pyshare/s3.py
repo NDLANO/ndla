@@ -67,7 +67,7 @@ class S3:
         )
         try:
             return cast(dict[Any, Any], json.loads(s3_response_object["Body"].read()))
-        except Exception:
+        except ValueError:
             return {}
 
     def file_exists(self, key: str) -> bool:
@@ -83,7 +83,7 @@ class S3:
             code = get_code(err.response)
             if code == 404:
                 return False
-            raise err
+            raise
 
     def get_object_meta(self, key: str) -> dict[Any, Any]:
         return cast(

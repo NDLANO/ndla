@@ -211,13 +211,15 @@ def fetch_and_load_all_components() -> dict[str, str]:
         if component_name not in settings.custom_components
     ]
     for component in all_components:
-        tag_key, tag = list(
-            fetch_and_load_component(
-                ComponentInfo(
-                    settings.local_environment, component, settings.latest_tag
-                )
-            ).items()
-        )[0]
+        tag_key, tag = next(
+            iter(
+                fetch_and_load_component(
+                    ComponentInfo(
+                        settings.local_environment, component, settings.latest_tag
+                    )
+                ).items()
+            )
+        )
         component_tags[tag_key] = tag
     return component_tags
 

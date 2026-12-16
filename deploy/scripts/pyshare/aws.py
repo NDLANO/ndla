@@ -1,6 +1,5 @@
-#!/usr/bin/env python3
-
 from argparse import ArgumentParser, Namespace, RawTextHelpFormatter
+from typing import ClassVar
 
 from .aws_commands import (
     ApplyCommand,
@@ -32,15 +31,14 @@ def _validate_args(args: Namespace, available_commands: list[str]) -> None:
     if not components:
         return
 
-    if "all" in components:
-        if len(components) > 1:
-            fail_with_message(
-                f"Invalid component list: {components}. If using 'all' it must be the only item."
-            )
+    if "all" in components and len(components) > 1:
+        fail_with_message(
+            f"Invalid component list: {components}. If using 'all' it must be the only item."
+        )
 
 
 class Aws(Command):
-    available_commands: dict[str, type[Command]] = {
+    available_commands: ClassVar[dict[str, type[Command]]] = {
         "plan": PlanCommand,
         "apply": ApplyCommand,
         "refresh": RefreshCommand,

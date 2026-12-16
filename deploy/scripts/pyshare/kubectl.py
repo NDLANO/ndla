@@ -13,10 +13,12 @@ import traceback
 from os import _Environ
 from subprocess import PIPE, Popen
 from time import sleep
+from types import TracebackType
 from typing import Any, NoReturn, Self, cast
 
 import tabulate
 
+from .exceptions import NdlaError
 from .ndla_utils import fail_with_message, info_message, warning_message
 
 
@@ -96,7 +98,7 @@ class Kubectl:
         p = self._execute_command(cmd)
 
         if p.wait() != 0 or not p.stdout:
-            raise Exception("Failed to run container")
+            raise NdlaError("Failed to run container")
 
         status = json.loads(p.stdout.read())
         name = status["metadata"]["name"]
@@ -105,7 +107,7 @@ class Kubectl:
                 if pod["name"] == name and pod["ready"]:
                     return cast(str, pod["name"])
             time.sleep(0.1)
-        raise Exception("Timed out while waiting for pod to start")
+        raise NdlaError("Timed out while waiting for pod to start")
 
     def apply_raw(self, apply_string: str) -> bool:
         with tempfile.NamedTemporaryFile(suffix=".yml") as tmp:
@@ -308,7 +310,7 @@ class Deployments(Kubectl):
         cmd = self._build_command("get deployments -o json")
         p = self._execute_command(cmd)
         if not p.stdout:
-            raise Exception("Failed to get deployments")
+            raise NdlaError("Failed to get deployments")
         deployments = json.loads(p.stdout.read())
 
         ret = []
@@ -452,7 +454,7 @@ class Pods(Kubectl):
                 None,
             )
             if not selected_pod:
-                raise Exception(f"Could not find any pods with name {pod_name}")
+                raise NdlaError(f"Could not find any pods with name {pod_name}")
 
             self.p: Popen[bytes] | None = None
             self.env_name = env_name
@@ -469,7 +471,12 @@ class Pods(Kubectl):
         def __enter__(self) -> Self:
             return self.start()
 
-        def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> None:
+        def __exit__(
+            self,
+            exc_type: type[BaseException] | None,
+            exc_val: BaseException | None,
+            exc_tb: TracebackType | None,
+        ) -> None:
             if exc_type and exc_val and exc_tb:
                 traceback.print_tb(exc_tb)
                 print(exc_val)
@@ -479,7 +486,7 @@ class Pods(Kubectl):
             if retry_limit < 1:
                 msg = f"Failed to port-forward {self}..."
                 warning_message(msg)
-                raise Exception(msg)
+                raise NdlaError(msg)
 
             self.p = self.pod_obj.port_forward(
                 self.local_bind_port, self.pod_name, self.pod_port
@@ -521,7 +528,7 @@ class Pods(Kubectl):
 
                 sleep(0.3)
 
-            raise Exception(
+            raise NdlaError(
                 f"Socket for {self} could not be connected to after {retry} retries..."
             )
 
@@ -652,15 +659,15 @@ class Secrets(Kubectl):
 
     @staticmethod
     def encode(secrets: dict[Any, Any]) -> dict[Any, Any]:
-        for key in secrets:
-            to_encode = bytes(str(secrets[key]), "utf-8")
+        for key, value in secrets.items():
+            to_encode = bytes(str(value), "utf-8")
             secrets[key] = base64.b64encode(to_encode).decode("utf-8")
         return secrets
 
     @staticmethod
     def decode(secrets: dict[Any, Any]) -> dict[Any, Any]:
-        for key in secrets:
-            secrets[key] = str(base64.b64decode(secrets[key]), "utf-8")
+        for key, value in secrets.items():
+            secrets[key] = str(base64.b64decode(value), "utf-8")
 
         return secrets
 
@@ -716,7 +723,7 @@ class Jobs(Kubectl):
         p = self._execute_command(cmd)
         p.wait()
         if not p.stdout:
-            raise Exception(
+            raise NdlaError(
                 "Failed to read output after attempting to delete job. State is unknown."
             )
         return p.stdout.read().decode("utf-8")
@@ -731,5 +738,5 @@ class Logs(Kubectl):
         p = self._execute_command(cmd)
         p.wait()
         if not p.stdout:
-            raise Exception("Failed to read output of logs command")
+            raise NdlaError("Failed to read output of logs command")
         return p.stdout.read().decode("utf-8")

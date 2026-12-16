@@ -202,11 +202,8 @@ class ConceptConvert(Command):
         self.import_concepts(self.env, csv_file)
 
     def import_concepts(self, env: str, csv_file: str) -> None:
-        list_of_dicts = []
         with open(csv_file) as file:
-            concepts = csv.DictReader(file)
-            for row in concepts:
-                list_of_dicts.append(row)
+            list_of_dicts = list(csv.DictReader(file))
 
         for row in list_of_dicts:
             if not all(key in row for key in column_headers):
@@ -393,7 +390,7 @@ class ConceptConvert(Command):
             metaImage=concept.metaImage,
             metaDescription=metaDescriptions,
             tags=concept.tags,
-            status=Status(current="IN_PROGRESS", other=list()),
+            status=Status(current="IN_PROGRESS", other=[]),
             published=concept.updated,
             visualElement=[],
             responsible=concept.responsible,
@@ -403,19 +400,19 @@ class ConceptConvert(Command):
             availability="everyone",
             started=False,
             disclaimer={},
-            requiredLibraries=list(),
+            requiredLibraries=[],
             notes=[
                 EditorNote(
                     note=f"Importert fra forklaring {concept.id}",
                     user="System",
-                    status=Status(current="IN_PROGRESS", other=list()),
+                    status=Status(current="IN_PROGRESS", other=[]),
                     timestamp=datetime.now().isoformat(timespec="seconds"),
                 )
             ],
-            previousVersionsNotes=list(),
-            editorLabels=list(),
-            conceptIds=list(),
-            relatedContent=list(),
+            previousVersionsNotes=[],
+            editorLabels=[],
+            conceptIds=[],
+            relatedContent=[],
             revisionMeta=[
                 RevisionMeta(
                     id=str(uuid4()),
@@ -424,7 +421,7 @@ class ConceptConvert(Command):
                     status="needs-revision",
                 )
             ],
-            comments=list(),
+            comments=[],
         )
 
         res = self.internal_draft_api.import_article(asdict(new_article))

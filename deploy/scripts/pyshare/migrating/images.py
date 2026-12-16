@@ -53,7 +53,7 @@ class MigrateImages(MigrateContentBase):
                 new_image_file_datas.append(image_file_data)
             dump["images"] = new_image_file_datas
             return self.post_domain_dump(api_cli, old_id, dump)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             error_message(
                 f"Failed importing dump {old_id} because of exception '{e.__repr__()}..."
             )

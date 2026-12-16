@@ -1,6 +1,5 @@
 import argparse
 from argparse import Namespace
-from typing import Any
 
 from ..ApiClients.TaxonomyClient import TaxonomyApiClient
 from ..command import Command
@@ -8,8 +7,6 @@ from ..ndla_utils import info_message
 
 
 class SubjectContenturi(Command):
-    tax_mapping: dict[Any, Any] = {}
-
     def __init__(self, args: Namespace):
         super().__init__(args)
         self.from_env: str = self.args.from_environment

@@ -14,6 +14,7 @@ from argparse import Namespace
 from collections.abc import Generator
 from shutil import which
 from subprocess import PIPE, Popen
+from types import TracebackType
 from typing import TYPE_CHECKING, Any, NoReturn
 
 from git import GitCommandError, InvalidGitRepositoryError, NoSuchPathError, Repo
@@ -171,7 +172,7 @@ def sanitize_docker_tag(tag: str | None) -> str:
 
 def fail_with_message(message: Any) -> NoReturn:
     print(colored(f">>> {message}", "red"))
-    exit(1)
+    sys.exit(1)
 
 
 def error_message(message: Any) -> None:
@@ -218,7 +219,12 @@ class cd:
         self.create_if_not_exists = create_if_not_exists
         self.path = os.path.expanduser(path)
 
-    def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> None:
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> None:
         if exc_type and exc_val and exc_tb:
             traceback.print_tb(exc_tb)
             print(exc_val)
@@ -252,14 +258,12 @@ def get_selection(message: str, start: int, end: int, default: int = 0) -> int:
         selection = default if len(text_input) == 0 else int(text_input)
 
         if selection > end or selection < start:
-            print("Enter a number between %d and %d" % (start, end))
+            print(f"Enter a number between {start} and {end}")
             sys.exit(1)
 
         return selection
     except ValueError:
-        fail_with_message(
-            "Invalid input, enter a number between %d and %d" % (start, end)
-        )
+        fail_with_message(f"Invalid input, enter a number between {start} and {end}")
 
 
 def confirm(msg: str, default: bool = False) -> bool:

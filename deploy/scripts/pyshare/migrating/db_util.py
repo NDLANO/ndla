@@ -37,14 +37,14 @@ def get_tables_and_owner_in_schema(cursor: Any, schema: str) -> list[tuple[str, 
     cursor.execute(
         "select tablename, tableowner from pg_tables where schemaname = %s;", [schema]
     )
-    return list(map(lambda x: (x[0], x[1]), cursor.fetchall()))
+    return [(x[0], x[1]) for x in cursor.fetchall()]
 
 
 def get_sequences_in_schema(cursor: Any, schema: str) -> list[str]:
     cursor.execute(
         "select sequencename from pg_sequences where schemaname=%s", [schema]
     )
-    fetched = list(map(lambda x: x[0], cursor.fetchall()))
+    fetched = [x[0] for x in cursor.fetchall()]
     return fetched
 
 
@@ -54,7 +54,7 @@ def get_schemas_in_database(
     if schema != "taxonomy_api":
         return [schema]
 
-    con, cur = get_db_connection(host, port, db, username, password)
+    _con, cur = get_db_connection(host, port, db, username, password)
     cur.execute("SELECT schema_name from information_schema.schemata;")
 
     schemas = []
@@ -178,7 +178,7 @@ def _get_component_db_secrets(environment: str, component: str) -> DBSecret | No
 def _get_owners_in_schema(
     host: str, port: str | int, db: str, schema: str, username: str, password: str
 ) -> set[str]:
-    con, cur = get_db_connection(host, port, db, username, password)
+    _con, cur = get_db_connection(host, port, db, username, password)
     try:
         _, owners = zip(*get_tables_and_owner_in_schema(cur, schema))
         return set(owners)

@@ -44,7 +44,7 @@ def run_post_deploy_hooks(
     for hook in hooks:
         try:
             hook(component_info, deploy_info)
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             error_message(
                 f"Post-deploy hook '{hook.__name__}' failed for {component_info.component_name}: {exc}"
             )

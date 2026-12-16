@@ -23,10 +23,10 @@ class DbLockCommand(Command):
         return "Locks databases for components in specified environment"
 
     env: str
-    db_secrets: dict[str, DBSecret] = {}
 
     def __init__(self, args: argparse.Namespace):
         super().__init__(args)
+        self.db_secrets: dict[str, DBSecret] = {}
         self.env = self.args.environment
 
     def start(self) -> None:

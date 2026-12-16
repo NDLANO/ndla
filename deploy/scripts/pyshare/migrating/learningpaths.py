@@ -10,11 +10,10 @@ from .migrate_base import MigrateContentBase
 
 
 class MigrateLearningpaths(MigrateContentBase):
-    image_mapping: dict[Any, Any] = {}
-    article_mapping: dict[Any, Any] = {}
-
     def __init__(self, args: argparse.Namespace):
         super().__init__(args)
+        self.image_mapping: dict[Any, Any] = {}
+        self.article_mapping: dict[Any, Any] = {}
         self.dump_cli = LearningpathInternApiClient(self.from_env)
         self.upload_cli = LearningpathInternApiClient(self.to_env)
 
@@ -122,7 +121,7 @@ class MigrateLearningpaths(MigrateContentBase):
             new_dump = tmp_dump
 
             return self.post_domain_dump(api_cli, old_id, new_dump)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             error_message(
                 f"Failed importing dump {old_id} because of exception '{e.__repr__()}..."
             )

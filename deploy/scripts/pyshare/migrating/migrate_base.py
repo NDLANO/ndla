@@ -100,7 +100,7 @@ class MigrateContentBase(Command):
                     for res in mapping_obj["results"]
                 }
                 return mapping
-        except Exception:
+        except Exception:  # noqa: BLE001
             warning_message(f"Could not use '{mapping_file_path}'")
             return None
 
@@ -202,16 +202,15 @@ class MigrateContentBase(Command):
             dumps = self.dump_cli.get_sorted_dump(page_size=100)
 
             if self.args.id_file:
-                with open(self.args.id_file, "r") as id_file:
+                with open(self.args.id_file) as id_file:
                     self.ids_in_file = list(map(int, id_file.read().splitlines()))
 
             to_import = list(filter(self.should_include_id, dumps))
 
-            if self.ids_in_file:
-                if len(self.ids_in_file) != len(to_import):
-                    warning_message(
-                        f"{len(self.ids_in_file)} was found in file, but {len(to_import)} was found in dump."
-                    )
+            if self.ids_in_file and len(self.ids_in_file) != len(to_import):
+                warning_message(
+                    f"{len(self.ids_in_file)} was found in file, but {len(to_import)} was found in dump."
+                )
 
         imported = self.import_dumps(to_import)
 

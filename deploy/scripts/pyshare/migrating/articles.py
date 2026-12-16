@@ -12,12 +12,11 @@ from .migrate_base import MigrateContentBase
 
 
 class MigrateArticles(MigrateContentBase):
-    audio_mapping: dict[Any, Any] = {}
-    concept_mapping: dict[Any, Any] = {}
-    image_mapping: dict[Any, Any] = {}
-
     def __init__(self, args: argparse.Namespace):
         super().__init__(args)
+        self.audio_mapping: dict[Any, Any] = {}
+        self.concept_mapping: dict[Any, Any] = {}
+        self.image_mapping: dict[Any, Any] = {}
         self.dump_cli = DraftApiInternClient(self.from_env)
         self.upload_cli = DraftApiInternClient(self.to_env)
 
@@ -104,7 +103,7 @@ class MigrateArticles(MigrateContentBase):
 
                 metaImage["imageId"] = str(new_img.get("to_id", img_id))
 
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 return None, {
                     "from_id": old_dump_id,
                     "error": {
@@ -220,7 +219,7 @@ class MigrateArticles(MigrateContentBase):
             final_dump = self.convert_status(dump_with_converted_metaimage or {})
 
             return self.post_domain_dump(api_cli, old_id, final_dump)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             error_message(
                 f"Failed importing dump {old_id} because of exception '{e.__repr__()}..."
             )

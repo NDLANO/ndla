@@ -1,6 +1,5 @@
-#!/usr/bin/env python
-
 import argparse
+from typing import ClassVar
 
 from ..command import Command
 from .subcommands.build import BuildIndex
@@ -9,7 +8,7 @@ from .subcommands.update_replicas import UpdateReplicas
 
 
 class Index(Command):
-    available_commands = {
+    available_commands: ClassVar[dict[str, type[Command]]] = {
         "build": BuildIndex,
         "delete": DeleteIndexes,
         "update-replicas": UpdateReplicas,

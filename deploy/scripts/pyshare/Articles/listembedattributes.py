@@ -34,9 +34,9 @@ class ListEmbedAttributes(QuerysearchSubCommand):
 
         self._querysearch(self.args.query_string, match_callback)
 
-        for attr in found:
+        for attr, values in found.items():
             print(f"Found values for attribute '{attr}':")
-            for val in found[attr]:
+            for val in values:
                 print(f'  - "{val}"')
 
     @staticmethod

@@ -6,11 +6,13 @@ import socket
 import traceback
 from subprocess import Popen
 from time import sleep, time
+from types import TracebackType
 from typing import Any, Self, TypedDict, cast
 
 import tabulate
 
 from . import ndla_settings as settings
+from .exceptions import NdlaError
 from .kubectl import Kubectl, Pods
 from .migrating.db_util import DBSecret
 from .ndla_boto3 import AWSClient
@@ -20,7 +22,9 @@ tabulate.PRESERVE_WHITESPACE = True
 _serverlist_file = "/tmp/ndlaservers"
 
 
-InstanceDict = TypedDict("InstanceDict", {"name": str, "instance": Any})
+class InstanceDict(TypedDict):
+    name: str
+    instance: Any
 
 
 def get_running_ec2_instances(env: str) -> list[InstanceDict]:
@@ -53,24 +57,20 @@ def format_server_list(servers: list[Any]) -> str:
     return tabulate.tabulate(rows, headers, tablefmt="plain")
 
 
-ServerDict = TypedDict(
-    "ServerDict",
-    {
-        "name": str,
-        "public_ip": str,
-        "private_ip": str,
-        "instance_id": str,
-        "ami": str,
-        "uptime": str,
-    },
-)
+class ServerDict(TypedDict):
+    name: str
+    public_ip: str
+    private_ip: str
+    instance_id: str
+    ami: str
+    uptime: str
 
 
 def get_servers_uncached(env: str) -> list[ServerDict]:
     def _store_local(servers: list[ServerDict], env: str) -> None:
         obj = json.dumps({"updated": int(time()), "servers": servers}, indent=4)
 
-        with open("%s.%s" % (_serverlist_file, env), "w") as f:
+        with open(f"{_serverlist_file}.{env}", "w") as f:
             f.write(obj)
 
     servers: list[ServerDict] = []
@@ -86,7 +86,7 @@ def get_servers_uncached(env: str) -> list[ServerDict]:
         ) -> tuple[int, int, int, int]:
             return td.days, td.seconds // 3600, (td.seconds // 60) % 60, td.seconds % 60
 
-        time_delta = datetime.datetime.utcnow() - instance.launch_time
+        time_delta = datetime.datetime.now(datetime.UTC) - instance.launch_time
         up_days, up_hours, up_minutes, up_seconds = timedelta_to_days_hours_minutes(
             time_delta
         )
@@ -108,13 +108,13 @@ def get_servers_uncached(env: str) -> list[ServerDict]:
 
 def get_servers(env: str, force_update: bool) -> list[ServerDict]:
     def _get_local(env: str) -> Any | None:
-        filename = "%s.%s" % (_serverlist_file, env)
+        filename = f"{_serverlist_file}.{env}"
 
         if not os.path.isfile(filename):
             return None
 
-        f = open(filename, "r")
-        return json.loads(f.read())
+        with open(filename) as f:
+            return json.loads(f.read())
 
     local_file_update_interval = 60 * 30  # 30 minutes
     if force_update:
@@ -195,7 +195,12 @@ class PortForward:
             self.p.kill()
         Pods(self.env).delete_pod(self.pod_name)
 
-    def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> None:
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> None:
         if exc_type and exc_val and exc_tb:
             traceback.print_tb(exc_tb)
             print(exc_val)
@@ -207,7 +212,7 @@ class PortForward:
             if self.p:
                 self.p.kill()
             Pods(self.env).delete_pod(self.pod_name)
-            raise Exception(
+            raise NdlaError(
                 f"Too many retries to open connection to '{self.pod_name}'..."
             )
 
@@ -249,6 +254,11 @@ class DbTunnel:
             )
             return self.tunnel.__enter__()
 
-    def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> None:
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> None:
         if self.tunnel:
             self.tunnel.__exit__(exc_type, exc_val, exc_tb)

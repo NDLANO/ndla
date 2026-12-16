@@ -12,7 +12,7 @@ from ..ndla_utils import info_message
 
 
 def get_all_tenants() -> dict[str, dict[str, str]]:
-    with open(auth0_config_file, "r") as f:
+    with open(auth0_config_file) as f:
         yaml = YAML(typ="safe", pure=True)
         return cast(dict[str, dict[str, str]], yaml.load(f)["tenants"])
 

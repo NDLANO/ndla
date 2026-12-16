@@ -9,6 +9,7 @@ from ..ApiClients.DraftApiClient import DraftApiClient
 from ..ApiClients.LearningpathInternApiClient import LearningpathApiClient
 from ..ApiClients.TaxonomyClient import TaxonomyApiClient
 from ..command import Command
+from ..exceptions import NdlaError
 from ..ndla_utils import (
     error_message,
     info_message,
@@ -22,12 +23,12 @@ def get_id_from_response(response: Response) -> str:
     if not path:
         msg = f"Could not get new id from response with code {response.status_code} and '{response.text}'"
         warning_message(msg)
-        raise Exception(msg)
+        raise NdlaError(msg)
     split = path.split("/")
     if len(split) < 1:
         msg = f"Could not get new id from response with code {response.status_code} and '{response.text}'"
         warning_message(msg)
-        raise Exception(msg)
+        raise NdlaError(msg)
 
     return split[-1]
 

@@ -84,7 +84,7 @@ class RollNodes(Command):
                         migrate_nodes.drain_and_terminate_instance(
                             instance, awsclient, nodecli, self.env, self.node_names
                         )
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 print(f"An error occurred: {e}")
                 print(traceback.format_exc())
 

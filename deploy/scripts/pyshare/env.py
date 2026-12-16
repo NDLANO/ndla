@@ -1,6 +1,5 @@
-#!/usr/bin/env python3
-
 import argparse
+from typing import ClassVar
 
 from .command import Command
 from .env_commands.kubeconfig import KubeConfig
@@ -8,7 +7,10 @@ from .env_commands.vars import Vars
 
 
 class Env(Command):
-    available_commands = {"vars": Vars, "kubeconfig": KubeConfig}
+    available_commands: ClassVar[dict[str, type[Command]]] = {
+        "vars": Vars,
+        "kubeconfig": KubeConfig,
+    }
 
     def start(self) -> None:
         chosen_command = self.available_commands.get(self.args.subcommand)

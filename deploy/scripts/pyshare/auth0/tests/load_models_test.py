@@ -10,7 +10,7 @@ def test_loading_auth0_configuration() -> None:
     config_location = os.path.join(test_dir, "../../../../config/auth0-config.yml")
 
     yaml = YAML(typ="safe")
-    with open(config_location, "r") as file:
+    with open(config_location) as file:
         yaml_dict = yaml.load(file)
         loaded = auth0_config_from_dict(yaml_dict)
 

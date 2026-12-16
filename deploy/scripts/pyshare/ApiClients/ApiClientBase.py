@@ -1,7 +1,8 @@
 import math
 import time
 from multiprocessing.dummy import Pool
-from typing import Any, Self, cast
+from types import TracebackType
+from typing import Any, ClassVar, Self, cast
 
 from requests import Response
 from ruamel.yaml.main import YAML
@@ -14,7 +15,7 @@ from ..ndla_utils import error_message, info_message, milestone_message, warning
 
 
 def _get_auth0_tenant(env: str) -> dict[str, str]:
-    with open(auth0_config_file, "r") as f:
+    with open(auth0_config_file) as f:
         yaml = YAML(typ="safe", pure=True)
         tenants = yaml.load(f)["tenants"]
     tenant = tenants.get(env) or tenants.get("test")
@@ -51,7 +52,7 @@ class ApiClientBase(ApiClientWithAuth):
 
 
 class InternApiClientBase(ApiClientWithAuth):
-    dump_params: dict[str, str] = {}
+    dump_params: ClassVar[dict[str, str]] = {}
     default_content_type: str
 
     def __init__(
@@ -105,7 +106,12 @@ class InternApiClientBase(ApiClientWithAuth):
         self.__make_sure_tunnel_started()
         return self
 
-    def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> None:
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> None:
         if self.tunnel:
             self.tunnel.__exit__(exc_type, exc_val, exc_tb)
             self.__tunnel_started = False
@@ -120,7 +126,7 @@ class InternApiClientBase(ApiClientWithAuth):
         data: dict[Any, Any] | None = None,
         timeout: float | None = None,
         params: dict[Any, Any] | None = None,
-        headers: dict[Any, Any] = {},
+        headers: dict[Any, Any] | None = None,
         files: Any | None = None,
     ) -> Response:
         self.__make_sure_tunnel_started()
@@ -130,13 +136,16 @@ class InternApiClientBase(ApiClientWithAuth):
         self,
         path: str,
         params: dict[Any, Any] | None = None,
-        headers: dict[Any, Any] = {},
+        headers: dict[Any, Any] | None = None,
     ) -> Response:
         self.__make_sure_tunnel_started()
         return super().get(path, params, headers)
 
     def patch(
-        self, path: str, data: dict[Any, Any] | None, headers: dict[Any, Any] = {}
+        self,
+        path: str,
+        data: dict[Any, Any] | None,
+        headers: dict[Any, Any] | None = None,
     ) -> Response:
         self.__make_sure_tunnel_started()
         return super().patch(path, data, headers)
@@ -145,7 +154,7 @@ class InternApiClientBase(ApiClientWithAuth):
         self,
         path: str,
         data: dict[Any, Any] | None = None,
-        headers: dict[Any, Any] = {},
+        headers: dict[Any, Any] | None = None,
     ) -> Response:
         self.__make_sure_tunnel_started()
         return super().delete(path, data, headers)
@@ -156,7 +165,7 @@ class InternApiClientBase(ApiClientWithAuth):
         data: dict[Any, Any],
         timeout: float | None = None,
         params: dict[Any, Any] | None = None,
-        headers: dict[Any, Any] = {},
+        headers: dict[Any, Any] | None = None,
     ) -> Response:
         self.__make_sure_tunnel_started()
         return super().put(path, data, timeout, params, headers)
@@ -223,7 +232,7 @@ class InternApiClientBase(ApiClientWithAuth):
             range(1, num_pages_to_fetch + 1),
         )
 
-        status_codes = set([x.status_code for x in results])
+        status_codes = {x.status_code for x in results}
         if status_codes != {200}:
             return None
 

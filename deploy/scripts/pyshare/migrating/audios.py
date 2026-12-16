@@ -51,7 +51,7 @@ class MigrateAudios(MigrateContentBase):
                 fp["filePath"] = new_fn
 
             return self.post_domain_dump(api_cli, old_id, dump)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             error_message(
                 f"Failed importing dump {old_id} because of exception '{e.__repr__()}..."
             )

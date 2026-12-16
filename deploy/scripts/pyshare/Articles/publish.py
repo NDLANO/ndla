@@ -16,7 +16,7 @@ class Publish(Command):
     def derive_ids(self) -> list[int] | None:
         ids: list[int] = self.args.id or []
         if self.args.filename:
-            with open(self.args.filename, "r") as jf:
+            with open(self.args.filename) as jf:
                 ids_from_file = json.load(jf)
                 if not isinstance(ids_from_file, list) and all(
                     isinstance(x, int) for x in ids_from_file

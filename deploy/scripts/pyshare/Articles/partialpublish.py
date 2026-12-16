@@ -18,7 +18,7 @@ class PartialPublish(Command):
         ids: list[int] = self.args.id or []
         fields: list[str] = self.args.field or []
         if self.args.filename:
-            with open(self.args.filename, "r") as jf:
+            with open(self.args.filename) as jf:
                 file = json.load(jf)
                 ids_from_file = file["articleIds"]
                 fields_from_file = file["fields"]

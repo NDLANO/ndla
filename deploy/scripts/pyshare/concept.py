@@ -1,11 +1,14 @@
 import argparse
+from typing import ClassVar
 
 from .command import Command
 from .concepts.unpublish import UnpublishConcepts
 
 
 class Concepts(Command):
-    available_commands = {"unpublish": UnpublishConcepts}
+    available_commands: ClassVar[dict[str, type[Command]]] = {
+        "unpublish": UnpublishConcepts
+    }
 
     def start(self) -> None:
         chosen_command = self.available_commands.get(self.args.subcommand, None)

@@ -1,4 +1,5 @@
 import json
+from types import TracebackType
 from typing import Any, Self, cast
 
 from .docker_tags import COMMIT_TAG_PATTERN
@@ -18,7 +19,12 @@ class ECR:
         self.aws_cli.login(override_environment=False)
         return self
 
-    def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> None:
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> None:
         self.aws_cli.logout()
 
     def get_repositories(self) -> list[dict[str, Any]]:

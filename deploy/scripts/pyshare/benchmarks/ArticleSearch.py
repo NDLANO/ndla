@@ -48,7 +48,7 @@ class ArticleSearch:
         new_rps = None
         if os.path.exists("./rps"):
             try:
-                with open("rps", "r") as rpsf:
+                with open("rps") as rpsf:
                     new_rps = int(rpsf.read())
             finally:
                 self.rps = new_rps or self.rps
@@ -82,7 +82,8 @@ class ArticleSearch:
 
         try:
             while True:
-                list(map(lambda bar: bar.refresh(), self.bars))
+                for bar in self.bars:
+                    bar.refresh()
                 if self.rps > 0:
                     p.apply_async(
                         search_article_api, (self.cli,), callback=self.__print_request
@@ -94,8 +95,10 @@ class ArticleSearch:
                     self.__update_rps()
                 idx += 1
         except KeyboardInterrupt:
-            list(map(lambda bar: bar.clear(), self.bars))
-            list(map(lambda bar: bar.close(), self.bars))
+            for bar in self.bars:
+                bar.clear()
+            for bar in self.bars:
+                bar.close()
 
             print("Closing thread pool...")
             p.close()

@@ -25,7 +25,7 @@ from ..ssh_utils import PortForward
 
 
 def get_name_tag(tags: list[dict[str, str]]) -> str | None:
-    tagdict = dict([(x["Key"], x["Value"]) for x in tags or []])
+    tagdict = {x["Key"]: x["Value"] for x in tags or []}
     return tagdict.get("Name")
 
 
@@ -58,10 +58,13 @@ def call_tofu_on_env(
     if units:
         validate_units(env_name, units)
 
-    if env_name == settings.production_environment and command in ["apply"]:
-        if not confirm(f"Do you really want to alter {env_name}?", default=False):
-            milestone_message(f"Aborted altering of {env_name}")
-            return
+    if (
+        env_name == settings.production_environment
+        and command in ["apply"]
+        and not confirm(f"Do you really want to alter {env_name}?", default=False)
+    ):
+        milestone_message(f"Aborted altering of {env_name}")
+        return
 
     with AWSClient(env_name) as client:
         if skip_tofu:
@@ -150,7 +153,7 @@ def prepare_databases(env_name: str) -> list[tuple[Any, ...]]:
     info_message("Preparing databases", bold=True)
     databases = TofuOutput(env_name).databases()
 
-    dbs_with_env = list(map(lambda x: (env_name,) + x, databases.items()))
+    dbs_with_env = [(env_name,) + x for x in databases.items()]
     with multiprocessing.dummy.Pool(len(databases)) as p:
         db_properties = p.map(prepare_database, dbs_with_env)
 

@@ -1,4 +1,5 @@
 import argparse
+from typing import ClassVar
 
 from .Articles.archive import Archive
 from .Articles.cleancache import CleanCache
@@ -14,7 +15,7 @@ from .command import Command
 
 
 class Articles(Command):
-    available_commands = {
+    available_commands: ClassVar[dict[str, type[Command]]] = {
         "listembeds": ListEmbeds,
         "listh5p": ListH5P,
         "listfiles": ListFiles,

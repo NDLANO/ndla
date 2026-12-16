@@ -21,9 +21,9 @@ def _unlink_packages(path: str) -> None:
     subprocess.call(["yarn", "unlink"], cwd=path)
 
 
-def _link_packages(path: str, packages: list[str] = []) -> None:
+def _link_packages(path: str, packages: list[str] | None = None) -> None:
     yarn_link = ["yarn", "link"]
-    subprocess.call([*yarn_link, *packages], cwd=path)
+    subprocess.call([*yarn_link, *(packages or [])], cwd=path)
 
 
 def _install_packages(path: str) -> None:

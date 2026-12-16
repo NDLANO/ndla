@@ -1,4 +1,3 @@
-#!/usr/bin/python
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
@@ -45,10 +44,9 @@ class Sitemap:
     sitemap_file_tpl = "    <sitemap><loc>{}</loc></sitemap>\n"
     sitemap_footer = "</sitemapindex>\n"
 
-    subjects: list[Node] = []
-
     def __init__(self, environment: str, dry_run: bool, s3client: S3):
         url_environment = environment.replace("_", "-")
+        self.subjects: list[Node] = []
         self.s3 = s3client
         self.__taxonomy = TaxonomyApiClient(url_environment, None)
         self.__frontpage_api = FrontpageInternApiClient(url_environment)
@@ -219,11 +217,11 @@ class Sitemap:
         article_search = self.search_paginated(
             self.__article_api.search_articles, article_ids
         )
-        found_article_ids = list(map(lambda a: a.get("id"), article_search))
+        found_article_ids = [a.get("id") for a in article_search]
         learningpath_search = self.search_paginated(
             self.__learningpath_api.search_learningpaths, learningpath_ids
         )
-        found_learningpath_ids = list(map(lambda a: a.get("id"), learningpath_search))
+        found_learningpath_ids = [a.get("id") for a in learningpath_search]
 
         # pick correct path for current subject
         for element in tax_elements:

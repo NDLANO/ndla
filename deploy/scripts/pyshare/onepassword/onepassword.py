@@ -1,13 +1,12 @@
-#!/usr/bin/env python
-
 import argparse
+from typing import ClassVar
 
 from ..command import Command
 from .subcommands.decrypt import Decrypt
 
 
 class OnePassword(Command):
-    available_commands = {"decrypt": Decrypt}
+    available_commands: ClassVar[dict[str, type[Command]]] = {"decrypt": Decrypt}
 
     def start(self) -> None:
         chosen_command = self.available_commands.get(self.args.subcommand, None)

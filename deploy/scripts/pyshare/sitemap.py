@@ -1,4 +1,3 @@
-#!/usr/bin/python
 from argparse import ArgumentParser, Namespace
 
 from .command import Command

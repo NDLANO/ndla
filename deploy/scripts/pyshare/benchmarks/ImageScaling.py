@@ -41,10 +41,10 @@ class ImageScaling:
         return resp.status_code == 200
 
     def fetch_img_variations(self, url: str, widths: list[int]) -> int:
-        devnull = open(os.devnull, "wb")
         tot_succeeded = 0
-        for width in widths:
-            tot_succeeded += int(self.download_image(url, devnull, width))
+        with open(os.devnull, "wb") as devnull:
+            for width in widths:
+                tot_succeeded += int(self.download_image(url, devnull, width))
         return tot_succeeded
 
     def start(self) -> None:

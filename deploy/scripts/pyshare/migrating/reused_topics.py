@@ -2,6 +2,7 @@ import argparse
 import datetime
 from argparse import Namespace
 from collections.abc import Callable
+from types import TracebackType
 from typing import Any, Self, TextIO, cast
 
 from ..ApiClients.DraftApiClient import DraftApiClient
@@ -38,7 +39,12 @@ class ReusedTopicLogging:
             self.logfile = open(log_filename, "w")
         return self
 
-    def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> None:
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> None:
         if self.logfile:
             self.logfile.close()
 

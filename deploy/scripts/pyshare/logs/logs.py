@@ -16,6 +16,7 @@ from xtermcolor import colorize  # type: ignore[import-untyped]
 
 from .. import ndla_settings
 from ..command import Command
+from ..exceptions import NdlaError
 from ..ndla_boto3 import AWSClient
 from ..ndla_utils import env_folders, get_all_local_components
 from .log_level import AVAILABLE_ANSI_COLORS, LOG_LEVEL_COLORS, LOG_LEVEL_ORDER
@@ -249,6 +250,7 @@ available_colors = [
 
 class Logs(Command):
     def __init__(self, args: argparse.Namespace):
+        self.pod_name_colors: dict[str, str] = {}
         super().__init__(args)
 
     @staticmethod
@@ -360,8 +362,6 @@ Log level rankings: \n  {level_str}"""
             help="Only include logs that doesn't contain a string",
         )
 
-    pod_name_colors: dict[str, str] = {}
-
     def get_color(self, pod_name: str) -> str:
         if self.pod_name_colors.get(pod_name):
             return self.pod_name_colors[pod_name]
@@ -379,7 +379,7 @@ Log level rankings: \n  {level_str}"""
             fixed = fix_keys(parsed)
             converted = dacite.from_dict(ParsedMessage, fixed)
             return converted
-        except Exception:
+        except Exception:  # noqa: BLE001
             return ParsedMessage(
                 message=message,
                 timestamp=None,
@@ -409,7 +409,7 @@ Log level rankings: \n  {level_str}"""
                 pod_name=pod_name,
                 message=loaded["message"],
             )
-        except Exception:
+        except Exception:  # noqa: BLE001
             return self.parse_stdin_line(line)
 
     def parse_local_line(self, line: bytes) -> Logline:
@@ -508,15 +508,15 @@ Log level rankings: \n  {level_str}"""
         if timestamp.isnumeric():
             ts_to_parse = int(timestamp)
             if ts_to_parse > 250000000000:
-                d = datetime.datetime.utcfromtimestamp(ts_to_parse / 1000)
-                datestr = d.isoformat() + "Z"
+                d = datetime.datetime.fromtimestamp(ts_to_parse / 1000, datetime.UTC)
+                datestr = d.replace(tzinfo=None).isoformat() + "Z"
                 print(
                     f"Assuming timestamp '{timestamp}' is in milliseconds and resolves to: {datestr}"
                 )
                 return datestr
             else:
-                d = datetime.datetime.utcfromtimestamp(ts_to_parse)
-                datestr = d.isoformat() + "Z"
+                d = datetime.datetime.fromtimestamp(ts_to_parse, datetime.UTC)
+                datestr = d.replace(tzinfo=None).isoformat() + "Z"
                 print(
                     f"Assuming timestamp '{timestamp}' is in seconds and resolves to: {datestr}"
                 )
@@ -620,7 +620,7 @@ Log level rankings: \n  {level_str}"""
 
     def read_process(self, p: subprocess.Popen[bytes]) -> Iterator[bytes]:
         if not p.stdout:
-            raise Exception("Failed to start logging subprocess")
+            raise NdlaError("Failed to start logging subprocess")
 
         got_output = False
         for line in iter(p.stdout.readline, b""):

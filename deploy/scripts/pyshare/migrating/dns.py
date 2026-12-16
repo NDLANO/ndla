@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 import argparse
 import os
 import subprocess
@@ -50,7 +49,7 @@ class MigrateDNS(Command):
         with cd(self.old_tf_path):
             try:
                 code = subprocess.call(["tofu", "state", "rm", f"{path}"])
-            except Exception:
+            except OSError:
                 code = 1
 
         return code == 0
@@ -68,7 +67,7 @@ class MigrateDNS(Command):
                     for x in ol
                     if "id" in x and "zone_id" not in x
                 ]
-            except Exception:
+            except (OSError, subprocess.CalledProcessError, ValueError, IndexError):
                 output_list = []
 
             if len(output_list) == 1:
@@ -81,7 +80,7 @@ class MigrateDNS(Command):
         try:
             with cd(self.new_tf_path):
                 code = subprocess.call(["tofu", "import", f"{name}", f"{resource_id}"])
-        except Exception:
+        except OSError:
             print("Something went wrong during import")
             code = 1
         return code

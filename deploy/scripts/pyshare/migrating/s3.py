@@ -31,11 +31,10 @@ class MigrateS3Command(Command):
 
         command = f"aws s3 sync {from_bucket} {to_bucket} {'--acl public-read' if self.args.public else ''}"
         print(command)
-        if not self.args.yes:
-            if not confirm(
-                f"Executing '$ {command}' do you want to proceed?", default=True
-            ):
-                return
+        if not self.args.yes and not confirm(
+            f"Executing '$ {command}' do you want to proceed?", default=True
+        ):
+            return
         proc = subprocess.Popen(command, shell=True, env=os.environ)
         proc.wait()
 
@@ -65,7 +64,7 @@ class MigrateS3Command(Command):
     def get_all_buckets() -> list[Any] | dict[Any, Any]:
         def __get_buckets_from_temp_cache() -> dict[Any, Any] | None:
             try:
-                with open(_s3_temp_file, "r") as tf:
+                with open(_s3_temp_file) as tf:
                     cached = json.load(tf)
                     if time.time() - cached.get("updated", 0) > 300:
                         return None

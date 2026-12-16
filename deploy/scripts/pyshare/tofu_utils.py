@@ -30,7 +30,9 @@ def stack_units(env: str) -> list[str]:
     generate_stack(env)
     with ndla_utils.cd(env_dir):
         result = subprocess.run(
-            ["terragrunt", "find", "--dag", "--json"], stdout=subprocess.PIPE
+            ["terragrunt", "find", "--dag", "--json"],
+            stdout=subprocess.PIPE,
+            check=False,
         )
     if result.returncode != 0:
         ndla_utils.fail_with_message(f"terragrunt find failed in {env_dir}")

@@ -15,7 +15,7 @@ class UnpublishConcepts(Command):
         cli = ConceptApiClient(self.env)
         searchApi = SearchApiClient(self.env)
         if self.file:
-            with open(self.file, "r") as f:
+            with open(self.file) as f:
                 for line in f:
                     concept_id = line.strip()
                     result = searchApi.search_editorial(
@@ -26,7 +26,7 @@ class UnpublishConcepts(Command):
                         try:
                             cli.update_status(int(concept_id), "UNPUBLISHED")
                             cli.update_status(int(concept_id), "ARCHIVED")
-                        except Exception as e:
+                        except Exception as e:  # noqa: BLE001
                             print(f"Failed to delete concept with id {concept_id}")
                             print(e)
                     else:

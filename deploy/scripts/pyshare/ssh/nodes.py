@@ -170,7 +170,7 @@ class SSHNodes(Command):
             "ec2-user@localhost",
         ]
 
-        subprocess.run(ssh_command)
+        subprocess.run(ssh_command, check=False)
         if tunnel:
             tunnel.close()
 

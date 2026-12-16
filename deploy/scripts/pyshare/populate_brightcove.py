@@ -117,13 +117,13 @@ def _create_and_patch_text_tracks(files: list[str]) -> None:
     text_tracks: list[Any] = []
     current_id = ""
     for file in files:
-        prefix, video_id, srclang, file_ending = re.split("[/.|_]", file)
+        _prefix, video_id, srclang, _file_ending = re.split("[/.|_]", file)
         if current_id != video_id:
             if current_id != "":
                 _patch_brightcove(current_id, text_tracks)
                 text_tracks = []
             current_id = video_id
-        default = True if text_tracks == [] else False
+        default = text_tracks == []
         text_tracks.append(
             {
                 "src": f"https://{static_s3_bucket()}/{file}",

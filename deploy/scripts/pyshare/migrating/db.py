@@ -90,7 +90,7 @@ class MigrateDB(Command):
         elif len(owners) != 1:
             fail_with_message(f"Could not find owners of tables in schema '{schema}'.")
         else:
-            owner = list(owners)[0]
+            owner = next(iter(owners))
 
             all_credentials = [(master_user, master_password), *other_credentials]
 
@@ -124,9 +124,10 @@ class MigrateDB(Command):
             ),
             bold=True,
         )
-        if not self.args.yes:
-            if not confirm("Are you sure you want to proceed?", default=False):
-                return
+        if not self.args.yes and not confirm(
+            "Are you sure you want to proceed?", default=False
+        ):
+            return
 
         self.tmp_dir = tempfile.mkdtemp(prefix="ndla_database_dumps_")
         info_message(f"Using local temporary directory: '{self.tmp_dir}'")

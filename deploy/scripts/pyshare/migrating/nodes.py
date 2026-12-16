@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 import argparse
 import time
 from typing import Any, cast
@@ -50,10 +49,9 @@ class EC2Instance:
 
 
 class ReplaceK8sNodes(Command):
-    node_names: dict[Any, Any] = {}
-
     def __init__(self, args: argparse.Namespace):
         super().__init__(args)
+        self.node_names: dict[Any, Any] = {}
         self.env = self.args.environment
 
     @staticmethod
@@ -219,9 +217,7 @@ class ReplaceK8sNodes(Command):
         ):
             node = node_names.get(instance.dns_name, {})
             labels = node.get("metadata", {}).get("labels", {})
-            spot = (
-                True if labels.get("node.kubernetes.io/lifecycle") == "spot" else False
-            )
+            spot = labels.get("node.kubernetes.io/lifecycle") == "spot"
             spotcolor = "green" if spot else "red"
             roles = [
                 key.split("/")[-1]

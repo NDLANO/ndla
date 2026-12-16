@@ -6,6 +6,8 @@ from urllib.request import Request
 import requests
 from requests import Response, Session
 
+from .exceptions import NdlaError
+
 
 class CookieBlocker(CookiePolicy):
     def return_ok(self, cookie: Cookie, request: Request) -> bool:
@@ -61,7 +63,7 @@ class ApiClientWithAuth:
         )
 
         if not token_response.status_code == 200:
-            raise Exception(
+            raise NdlaError(
                 f"Error retrieving authentication token. Received status {token_response.status_code} and response {token_response.json()}"
             )
 
@@ -86,10 +88,10 @@ class ApiClientWithAuth:
         data: dict[Any, Any] | None = None,
         timeout: float | None = None,
         params: dict[Any, Any] | None = None,
-        headers: dict[str, str] = {},
+        headers: dict[str, str] | None = None,
         files: Any | None = None,
     ) -> Response:
-        headers["Authorization"] = f"Bearer {self.access_token()}"
+        headers = self.__with_auth(headers)
         return self.session.post(
             self.__url(path),
             headers=headers,
@@ -100,9 +102,12 @@ class ApiClientWithAuth:
         )
 
     def patch(
-        self, path: str, data: dict[Any, Any] | None, headers: dict[str, str] = {}
+        self,
+        path: str,
+        data: dict[Any, Any] | None,
+        headers: dict[str, str] | None = None,
     ) -> Response:
-        headers["Authorization"] = f"Bearer {self.access_token()}"
+        headers = self.__with_auth(headers)
         return self.session.patch(
             self.__url(path),
             headers=headers,
@@ -113,9 +118,9 @@ class ApiClientWithAuth:
         self,
         path: str,
         params: dict[Any, Any] | None = None,
-        headers: dict[str, str] = {},
+        headers: dict[str, str] | None = None,
     ) -> Response:
-        headers["Authorization"] = f"Bearer {self.access_token()}"
+        headers = self.__with_auth(headers)
         return self.session.get(
             self.__url(path),
             headers=headers,
@@ -126,9 +131,9 @@ class ApiClientWithAuth:
         self,
         path: str,
         data: dict[Any, Any] | None = None,
-        headers: dict[str, str] = {},
+        headers: dict[str, str] | None = None,
     ) -> Response:
-        headers["Authorization"] = f"Bearer {self.access_token()}"
+        headers = self.__with_auth(headers)
         return self.session.delete(
             self.__url(path),
             headers=headers,
@@ -141,9 +146,9 @@ class ApiClientWithAuth:
         data: dict[Any, Any],
         timeout: float | None = None,
         params: dict[Any, Any] | None = None,
-        headers: dict[str, str] = {},
+        headers: dict[str, str] | None = None,
     ) -> Response:
-        headers["Authorization"] = f"Bearer {self.access_token()}"
+        headers = self.__with_auth(headers)
         return self.session.put(
             self.__url(path),
             headers=headers,
@@ -151,6 +156,9 @@ class ApiClientWithAuth:
             timeout=timeout,
             params=params,
         )
+
+    def __with_auth(self, headers: dict[str, str] | None) -> dict[str, str]:
+        return {**(headers or {}), "Authorization": f"Bearer {self.access_token()}"}
 
     def __url(self, url: str) -> str:
         return f"{self.base_url}{url}"

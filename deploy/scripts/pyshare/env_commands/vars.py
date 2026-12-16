@@ -1,4 +1,3 @@
-#!/usr/bin/env python
 from argparse import ArgumentParser
 from typing import Any, cast
 

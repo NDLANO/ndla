@@ -9,6 +9,7 @@ from termcolor import colored
 
 from .. import ndla_settings as settings
 from ..command import Command
+from ..exceptions import NdlaError
 from ..ndla_utils import (
     confirm,
     fail_with_message,
@@ -108,12 +109,11 @@ class RestoreDB(Command):
         for conflict_schema_tuple in conflict_schemas:
             conflict_schema = conflict_schema_tuple[0]
             warning_message(f"Found {conflict_schema} in database '{db}' already.")
-            if not self.args.yes:
-                if not confirm(
-                    "Would you like to rename existing schema and proceed with restore?",
-                    default=False,
-                ):
-                    fail_with_message("Quitting...")
+            if not self.args.yes and not confirm(
+                "Would you like to rename existing schema and proceed with restore?",
+                default=False,
+            ):
+                fail_with_message("Quitting...")
 
             new_schema_name = f"{conflict_schema}_backup_{backup_time}"
             info_message(
@@ -181,7 +181,7 @@ class RestoreDB(Command):
         db_secrets = self.to_db_secrets.get(self.component_name)
 
         if not db_secrets:
-            raise Exception(
+            raise NdlaError(
                 f"Could not find database secrets for component: '{self.component_name}'."
             )
 

@@ -1,7 +1,8 @@
-from typing import Any, cast
+from typing import Any, ClassVar, cast
 
 from requests import Response
 
+from ..exceptions import NdlaError
 from .ApiClientBase import ApiClientBase, InternApiClientBase
 
 
@@ -29,7 +30,7 @@ class LearningpathApiClient(ApiClientBase):
 
 class LearningpathInternApiClient(InternApiClientBase):
     default_content_type = "learningpath"
-    dump_params = {"only-published": "false"}
+    dump_params: ClassVar[dict[str, str]] = {"only-published": "false"}
 
     def __init__(self, env: str):
         InternApiClientBase.__init__(self, env, "learningpath-api", 80, 30008)
@@ -43,7 +44,7 @@ class LearningpathInternApiClient(InternApiClientBase):
         )
         if response.status_code == 200:
             return cast(dict[Any, Any], response.json())
-        raise Exception(
+        raise NdlaError(
             f"Failed to import node {node_id}: HTTP status code={response.status_code}, message from server={response.text}"
         )
 

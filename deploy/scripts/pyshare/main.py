@@ -9,6 +9,7 @@ from typing import cast
 import argcomplete
 
 from pyshare.command import Command
+from pyshare.exceptions import NdlaError
 from pyshare.test_utils import is_pytest
 
 # NOTE: To keep startup fast, we avoid importing heavy modules here.
@@ -87,7 +88,7 @@ def __load_environment() -> None:
 def _load_command(command_name: str, cmds: CommandDict) -> type[Command]:
     spec = cmds.get(command_name)
     if not spec:
-        raise Exception(
+        raise NdlaError(
             f"Unknown command: {command_name}, not found in [{cmds.keys()}]"
         )
 

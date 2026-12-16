@@ -319,7 +319,7 @@ def parse_csv_list(
                             examples_headers.index("Oversettelse bokmål")
                         ],
                         "language": "nb",
-                        "transcriptions": dict(),
+                        "transcriptions": {},
                     }
                 )
             if "Oversettelse nynorsk" in examples_headers:
@@ -329,7 +329,7 @@ def parse_csv_list(
                             examples_headers.index("Oversettelse nynorsk")
                         ],
                         "language": "nn",
-                        "transcriptions": dict(),
+                        "transcriptions": {},
                     }
                 )
             found_gloss["examples"].append(gloss_example)

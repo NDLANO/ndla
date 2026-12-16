@@ -1,4 +1,3 @@
-#!/usr/bin/env python
 import argparse
 import json
 import subprocess
@@ -351,9 +350,12 @@ class Deploy(Command):
                 )
             ]
         )
-        if found and not self.assume_yes:
-            if not confirm_deploy_notices("Deploy anyway?"):
-                fail_with_message("Canceled by user...")
+        if (
+            found
+            and not self.assume_yes
+            and not confirm_deploy_notices("Deploy anyway?")
+        ):
+            fail_with_message("Canceled by user...")
 
     def _restart_deployment(
         self,

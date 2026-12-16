@@ -1,5 +1,6 @@
 #!/usr/bin/env python
 import argparse
+from typing import ClassVar
 
 from ..command import Command
 from .nodes import SSHNodes
@@ -7,7 +8,7 @@ from .pods import SSHPods
 
 
 class SSH(Command):
-    available_commands: dict[str, type[Command]] = {
+    available_commands: ClassVar[dict[str, type[Command]]] = {
         "nodes": SSHNodes,
         "pods": SSHPods,
     }

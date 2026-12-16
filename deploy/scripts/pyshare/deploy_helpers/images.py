@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any, cast
 
 from ..componentinfo import ComponentInfo
@@ -8,7 +8,7 @@ from .local import get_remote_image_name
 
 def build_change_cause(component_info: ComponentInfo, image: str) -> str:
     """Return a change-cause annotation string shared between resources."""
-    timestamp = datetime.utcnow().replace(microsecond=0).isoformat() + "Z"
+    timestamp = datetime.now(UTC).replace(microsecond=0, tzinfo=None).isoformat() + "Z"
     return f"Deployed {image} to {component_info.environment} at {timestamp}"
 
 

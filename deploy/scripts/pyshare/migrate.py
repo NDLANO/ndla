@@ -1,5 +1,5 @@
-#!/usr/bin/env python3
 import argparse
+from typing import ClassVar
 
 from .command import Command
 from .migrating.app_metadata import MigrateAppMetadata
@@ -27,7 +27,7 @@ from .migrating.users import MigrateUsers
 
 
 class Migrate(Command):
-    available_commands: dict[str, type[Command]] = {
+    available_commands: ClassVar[dict[str, type[Command]]] = {
         "lock": DbLockCommand,
         "db": MigrateDB,
         "db-restore": RestoreDB,

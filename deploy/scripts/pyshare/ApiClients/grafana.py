@@ -29,7 +29,7 @@ class GrafanaApiClient:
             )
             return None
         dt = datetime.datetime.now()
-        milliseconds = int(round(dt.timestamp() * 1000))
+        milliseconds = round(dt.timestamp() * 1000)
         data = {"text": text, "tags": tags, "time": milliseconds}
 
         res = requests.post(
