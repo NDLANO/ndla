@@ -57,7 +57,7 @@ variable "engine_version" {
   type        = string
   description = "The database engine version"
   # renovate: datasource=endoflife-date depName=amazon-rds-postgresql
-  default = "17.9"
+  default = "17.12"
 }
 
 variable "db_family" {
