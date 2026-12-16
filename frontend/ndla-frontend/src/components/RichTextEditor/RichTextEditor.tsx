@@ -51,6 +51,7 @@ interface Props extends Omit<TextareaHTMLAttributes<HTMLDivElement>, "onChange" 
    */
   variant?: RichTextEditorVariant;
   focusOnMount?: boolean;
+  toolbarLabel?: string;
 }
 
 export const simpleRichTextPlugins = [
@@ -149,88 +150,90 @@ const StyledEditable = styled(
   { baseComponent: true },
 );
 
-export const RichTextEditor = memo(({ initialValue, onChange, variant = "full", focusOnMount, ...rest }: Props) => {
-  const isPointerDown = useRef(false);
-  const [editor] = useState(() =>
-    createSlate({
-      value: initialValue,
-      plugins: editorConfig[variant].plugins,
-      elementRenderers: editorConfig[variant].elementRenderers,
-      leafRenderers: [MarkLeaf],
-      logger: new LoggerManager({ debug: true }),
-      shouldNormalize: true,
-    }),
-  );
-
-  const field = useFieldContext();
-  const fieldProps = useMemo(() => (field?.getTextareaProps() as EditableProps | undefined) ?? {}, [field]);
-
-  const onFocus = () => {
-    if (isPointerDown.current) return;
-    if (!editor.selection) Transforms.select(editor, Editor.end(editor, []));
-  };
-
-  const onMouseDown = () => {
-    isPointerDown.current = true;
-    document.addEventListener(
-      "mouseup",
-      () => {
-        isPointerDown.current = false;
-      },
-      { once: true },
+export const RichTextEditor = memo(
+  ({ initialValue, onChange, variant = "full", focusOnMount, toolbarLabel, ...rest }: Props) => {
+    const isPointerDown = useRef(false);
+    const [editor] = useState(() =>
+      createSlate({
+        value: initialValue,
+        plugins: editorConfig[variant].plugins,
+        elementRenderers: editorConfig[variant].elementRenderers,
+        leafRenderers: [MarkLeaf],
+        logger: new LoggerManager({ debug: true }),
+        shouldNormalize: true,
+      }),
     );
-  };
 
-  useEffect(() => {
-    if (!focusOnMount) return;
-    ReactEditor.focus(editor);
-  }, [focusOnMount, editor]);
+    const field = useFieldContext();
+    const fieldProps = useMemo(() => (field?.getTextareaProps() as EditableProps | undefined) ?? {}, [field]);
 
-  const renderElement = useCallback(
-    (props: RenderElementProps) => editor.renderElement?.(props) || <div {...props.attributes}>{props.children}</div>,
-    [editor],
-  );
+    const onFocus = () => {
+      if (isPointerDown.current) return;
+      if (!editor.selection) Transforms.select(editor, Editor.end(editor, []));
+    };
 
-  const renderLeaf = useCallback(
-    (props: RenderLeafProps) => editor.renderLeaf?.(props) || <span {...props.attributes}>{props.children}</span>,
-    [editor],
-  );
+    const onMouseDown = () => {
+      isPointerDown.current = true;
+      document.addEventListener(
+        "mouseup",
+        () => {
+          isPointerDown.current = false;
+        },
+        { once: true },
+      );
+    };
 
-  const styledEditable = (
-    <StyledEditable
-      variant={variant}
-      onKeyDown={editor.onKeyDown}
-      renderElement={renderElement}
-      renderLeaf={renderLeaf}
-      {...fieldProps}
-      aria-labelledby={field?.ids.label}
-      {...rest}
-    />
-  );
+    useEffect(() => {
+      if (!focusOnMount) return;
+      ReactEditor.focus(editor);
+    }, [focusOnMount, editor]);
 
-  const editable = (
-    <Slate editor={editor} initialValue={editor.children} onValueChange={onChange}>
-      <RichTextToolbar variant={variant} />
-      {variant === "simple" ? <Input asChild>{styledEditable}</Input> : styledEditable}
-    </Slate>
-  );
+    const renderElement = useCallback(
+      (props: RenderElementProps) => editor.renderElement?.(props) || <div {...props.attributes}>{props.children}</div>,
+      [editor],
+    );
 
-  if (variant === "simple") {
+    const renderLeaf = useCallback(
+      (props: RenderLeafProps) => editor.renderLeaf?.(props) || <span {...props.attributes}>{props.children}</span>,
+      [editor],
+    );
+
+    const styledEditable = (
+      <StyledEditable
+        variant={variant}
+        onKeyDown={editor.onKeyDown}
+        renderElement={renderElement}
+        renderLeaf={renderLeaf}
+        {...fieldProps}
+        aria-labelledby={field?.ids.label}
+        {...rest}
+      />
+    );
+
+    const editable = (
+      <Slate editor={editor} initialValue={editor.children} onValueChange={onChange}>
+        <RichTextToolbar variant={variant} label={toolbarLabel} />
+        {variant === "simple" ? <Input asChild>{styledEditable}</Input> : styledEditable}
+      </Slate>
+    );
+
+    if (variant === "simple") {
+      return (
+        <InputContainer
+          aria-invalid={field?.invalid || undefined}
+          css={{ flexDirection: "column", alignItems: "stretch", paddingInline: "0!" }}
+          onFocus={onFocus}
+          onMouseDown={onMouseDown}
+        >
+          {editable}
+        </InputContainer>
+      );
+    }
+
     return (
-      <InputContainer
-        aria-invalid={field?.invalid || undefined}
-        css={{ flexDirection: "column", alignItems: "stretch", paddingInline: "0!" }}
-        onFocus={onFocus}
-        onMouseDown={onMouseDown}
-      >
+      <EditorWrapper className="ndla-article" onFocus={onFocus} onMouseDown={onMouseDown}>
         {editable}
-      </InputContainer>
+      </EditorWrapper>
     );
-  }
-
-  return (
-    <EditorWrapper className="ndla-article" onFocus={onFocus} onMouseDown={onMouseDown}>
-      {editable}
-    </EditorWrapper>
-  );
-});
+  },
+);
