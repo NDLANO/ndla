@@ -1,8 +1,8 @@
-import re
 from datetime import UTC, datetime, timedelta
 
 import git
 
+from ..docker_tags import COMMIT_TAG_PREFIX_PATTERN, short_tag
 from ..ndla_utils import info_message
 from .deploy_notices import CommitNotFoundError, MonorepoHistory
 from .images import deployed_at, image_tag
@@ -10,12 +10,10 @@ from .images import deployed_at, image_tag
 BRANCH_BUILD_PROTECTION = timedelta(days=4)
 
 _MAIN_BRANCH_TAGS = ("main", "master")
-# Also matches tags with a suffix, like 1482cfe-linux-arm64 and 1482cfe-branch-main
-_COMMIT_PREFIX_RE = re.compile(r"^[0-9a-f]{7}(?=-|$)")
 
 
 def _resolve_tag(history: MonorepoHistory, tag: str) -> git.Commit | None:
-    match = _COMMIT_PREFIX_RE.match(tag)
+    match = COMMIT_TAG_PREFIX_PATTERN.match(tag)
     if match is None:
         return None
     try:
@@ -47,9 +45,9 @@ def fast_forward_blocker(
         if history.repo.is_ancestor(current, new):
             return None
         if history.repo.is_ancestor(new, current):
-            return f"{current_tag} is running, which already includes {new_tag}"
+            return f"{short_tag(current_tag)} is running, which already includes {short_tag(new_tag)}"
 
-    reason = f"{current_tag} is running, and {new_tag} doesn't include it"
+    reason = f"{short_tag(current_tag)} is running, and {short_tag(new_tag)} doesn't include it"
     deployed = deployed_at(change_cause, current_image)
     if deployed is None:
         return reason
@@ -57,7 +55,7 @@ def fast_forward_blocker(
     expires = deployed + BRANCH_BUILD_PROTECTION
     if (now or datetime.now(UTC)) >= expires:
         info_message(
-            f"Replacing {current_tag}, since it was deployed more than {BRANCH_BUILD_PROTECTION.days} days ago."
+            f"Replacing {short_tag(current_tag)}, since it was deployed more than {BRANCH_BUILD_PROTECTION.days} days ago."
         )
         return None
     return f"{reason}. It is protected until {expires:%Y-%m-%d %H:%M} UTC"

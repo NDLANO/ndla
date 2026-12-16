@@ -55,6 +55,15 @@ class ECR:
             return None
         return cast(dict[str, Any], details[0])
 
+    def get_tags(self, repo: str) -> list[str]:
+        paginator = self.aws_cli.ecr.get_paginator("list_images")
+        pages = paginator.paginate(
+            repositoryName=repo,
+            filter={"tagStatus": "TAGGED"},
+            PaginationConfig={"PageSize": 1000},
+        )
+        return [image["imageTag"] for page in pages for image in page["imageIds"]]
+
     def get_latest_component_tag(self, component_name: str) -> str:
         """Return a deployable tag for the component matching the preferred branch."""
         preferred_tags: list[str] = ["main", "master"]

@@ -13,6 +13,7 @@ from pyshare.deploy_helpers.deploy_notices import (
     FlaggedCommit,
     MonorepoHistory,
     find_deploy_notices,
+    format_deploy_notices,
     parse_commit_notices,
     report_deploy_notices,
 )
@@ -165,6 +166,21 @@ def test_find_deploy_notices_lists_flagged_commits_relevant_to_component(
 
     assert [commit.subject for commit in flagged] == expected
     assert not any(commit.rolled_back for commit in flagged)
+
+
+def test_find_deploy_notices_handles_old_and_full_tags(
+    monorepo: git.Repo, history: dict[str, str]
+) -> None:
+    new = monorepo.commit(history["head"]).hexsha
+
+    flagged = find_deploy_notices("article-api", history["base"], new)
+
+    assert flagged == find_deploy_notices(
+        "article-api", history["base"], history["head"]
+    )
+    assert f"{history['base']} -> {new[:7]} includes" in format_deploy_notices(
+        "article-api", history["base"], new, flagged
+    )
 
 
 def test_find_deploy_notices_reports_rolled_back_commits(

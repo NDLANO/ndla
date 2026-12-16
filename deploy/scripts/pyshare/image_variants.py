@@ -6,6 +6,7 @@ from typing import Any
 
 from .command import Command
 from .componentinfo import ComponentInfo
+from .deploy_helpers.commit_tags import expand_commit_tag
 from .deploy_helpers.images import (
     build_target_image_for_component,
     extract_deployment_container_image,
@@ -160,7 +161,8 @@ class ImageVariants(Command):
     def start(self) -> None:
         environment = self.args.environment
         mode = self.args.mode
-        component_info = ComponentInfo(environment, COMPONENT_NAME, self.args.version)
+        version = expand_commit_tag(COMPONENT_NAME, self.args.version)
+        component_info = ComponentInfo(environment, COMPONENT_NAME, version)
         job_name = self.args.name or (
             f"{COMPONENT_NAME}-variant-generation-{random_string(5).lower()}"
         )
