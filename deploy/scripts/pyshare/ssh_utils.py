@@ -1,28 +1,30 @@
+import datetime
 import json
-import traceback
-import random
 import os
+import random
 import socket
+import traceback
 from subprocess import Popen
+from time import sleep, time
+from types import TracebackType
+from typing import Any, Self, TypedDict, cast
 
 import tabulate
-from time import sleep, time
 
-from typing_extensions import Self
-
+from . import ndla_settings as settings
+from .exceptions import NdlaError
+from .kubectl import Kubectl, Pods
 from .migrating.db_util import DBSecret
 from .ndla_boto3 import AWSClient
-import datetime
-from .kubectl import Kubectl, Pods
 from .ndla_utils import random_string
-from . import ndla_settings as settings
-from typing import TypedDict, Tuple, Any, cast
 
 tabulate.PRESERVE_WHITESPACE = True
 _serverlist_file = "/tmp/ndlaservers"
 
 
-InstanceDict = TypedDict("InstanceDict", {"name": str, "instance": Any})
+class InstanceDict(TypedDict):
+    name: str
+    instance: Any
 
 
 def get_running_ec2_instances(env: str) -> list[InstanceDict]:
@@ -33,7 +35,7 @@ def get_running_ec2_instances(env: str) -> list[InstanceDict]:
         )
 
         for instance in instances:
-            instance_tags: list[Any] = getattr(instance, "tags") or []
+            instance_tags: list[Any] = instance.tags or []
             tags = {
                 k: v for k, v in [(x["Key"].lower(), x["Value"]) for x in instance_tags]
             }
@@ -55,24 +57,20 @@ def format_server_list(servers: list[Any]) -> str:
     return tabulate.tabulate(rows, headers, tablefmt="plain")
 
 
-ServerDict = TypedDict(
-    "ServerDict",
-    {
-        "name": str,
-        "public_ip": str,
-        "private_ip": str,
-        "instance_id": str,
-        "ami": str,
-        "uptime": str,
-    },
-)
+class ServerDict(TypedDict):
+    name: str
+    public_ip: str
+    private_ip: str
+    instance_id: str
+    ami: str
+    uptime: str
 
 
 def get_servers_uncached(env: str) -> list[ServerDict]:
     def _store_local(servers: list[ServerDict], env: str) -> None:
         obj = json.dumps({"updated": int(time()), "servers": servers}, indent=4)
 
-        with open("%s.%s" % (_serverlist_file, env), "w") as f:
+        with open(f"{_serverlist_file}.{env}", "w") as f:
             f.write(obj)
 
     servers: list[ServerDict] = []
@@ -85,10 +83,10 @@ def get_servers_uncached(env: str) -> list[ServerDict]:
 
         def timedelta_to_days_hours_minutes(
             td: datetime.timedelta,
-        ) -> Tuple[int, int, int, int]:
+        ) -> tuple[int, int, int, int]:
             return td.days, td.seconds // 3600, (td.seconds // 60) % 60, td.seconds % 60
 
-        time_delta = datetime.datetime.utcnow() - instance.launch_time
+        time_delta = datetime.datetime.now(datetime.UTC) - instance.launch_time
         up_days, up_hours, up_minutes, up_seconds = timedelta_to_days_hours_minutes(
             time_delta
         )
@@ -99,9 +97,7 @@ def get_servers_uncached(env: str) -> list[ServerDict]:
             "private_ip": instance.private_ip_address,
             "instance_id": instance.instance_id,
             "ami": instance.image_id,
-            "uptime": "{days: >3} days {hours: >2}h:{minutes: >2}m:{seconds: >2}s".format(
-                days=up_days, hours=up_hours, minutes=up_minutes, seconds=up_seconds
-            ),
+            "uptime": f"{up_days: >3} days {up_hours: >2}h:{up_minutes: >2}m:{up_seconds: >2}s",
         }
         servers.append(entry)
 
@@ -112,13 +108,13 @@ def get_servers_uncached(env: str) -> list[ServerDict]:
 
 def get_servers(env: str, force_update: bool) -> list[ServerDict]:
     def _get_local(env: str) -> Any | None:
-        filename = "%s.%s" % (_serverlist_file, env)
+        filename = f"{_serverlist_file}.{env}"
 
         if not os.path.isfile(filename):
             return None
 
-        f = open(filename, "r")
-        return json.loads(f.read())
+        with open(filename) as f:
+            return json.loads(f.read())
 
     local_file_update_interval = 60 * 30  # 30 minutes
     if force_update:
@@ -142,10 +138,8 @@ def build_ssh_into_component_server_command(
         + (extra_arguments or [])
         + [
             "-o",
-            "ProxyCommand ssh -W %h:%p -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null ndla@{}".format(
-                jumpserver_ip
-            ),
-            "ndla@{}".format(target_host_private_ip),
+            f"ProxyCommand ssh -W %h:%p -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null ndla@{jumpserver_ip}",
+            f"ndla@{target_host_private_ip}",
         ]
     )
 
@@ -181,12 +175,8 @@ class PortForward:
 
         self.p: Popen[Any] | None = None
 
-        pod_name = "port-forward-{}".format(random_string(5).lower())
-        command = "socat TCP-LISTEN:{proxy_port},fork TCP:{rmt_host}:{rmt_port}".format(
-            proxy_port=self.pod_port,
-            rmt_host=self.remote_host,
-            rmt_port=self.remote_port,
-        )
+        pod_name = f"port-forward-{random_string(5).lower()}"
+        command = f"socat TCP-LISTEN:{self.pod_port},fork TCP:{self.remote_host}:{self.remote_port}"
         self.pod_name = Kubectl(self.env).run(pod_name, "alpine/socat", command)
 
     def __enter__(self) -> Self:
@@ -205,7 +195,12 @@ class PortForward:
             self.p.kill()
         Pods(self.env).delete_pod(self.pod_name)
 
-    def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> None:
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> None:
         if exc_type and exc_val and exc_tb:
             traceback.print_tb(exc_tb)
             print(exc_val)
@@ -217,7 +212,7 @@ class PortForward:
             if self.p:
                 self.p.kill()
             Pods(self.env).delete_pod(self.pod_name)
-            raise Exception(
+            raise NdlaError(
                 f"Too many retries to open connection to '{self.pod_name}'..."
             )
 
@@ -259,6 +254,11 @@ class DbTunnel:
             )
             return self.tunnel.__enter__()
 
-    def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> None:
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> None:
         if self.tunnel:
             self.tunnel.__exit__(exc_type, exc_val, exc_tb)

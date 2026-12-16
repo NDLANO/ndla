@@ -35,7 +35,7 @@ ndla = "pyshare.main:main"
 
 [dependency-groups]
 dev = [
-  "ruff==0.15.16",
+  "ruff==0.17.7",
   "pytest==9.2.0",
   "types-tabulate>=0.10.0.20261206,<0.11",
   "types-termcolor>=1.1.6.2,<2",
@@ -58,6 +58,11 @@ dev-mode-exact = true
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
+
+[tool.ruff.lint]
+ignore = [
+  "N999", # Many modules are named after the class they contain
+]
 
 [tool.zuban]
 strict = true

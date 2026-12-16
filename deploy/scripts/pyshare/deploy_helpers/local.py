@@ -5,7 +5,6 @@ import os
 import subprocess
 import tempfile
 from base64 import b64decode
-from typing import Callable, Dict, Any, cast
 
 import docker
 from docker import DockerClient
@@ -132,8 +131,7 @@ def resolve_platform_digest(
     if not manifests:
         return None
 
-    info_fn = cast(Callable[[], dict[str, Any]], getattr(cli, "info"))
-    info = info_fn()
+    info = cli.info()
     os_type = str(info.get("OSType", "linux")).lower()
     arch = normalize_arch(str(info.get("Architecture", "")))
     for entry in manifests:
@@ -204,22 +202,24 @@ def fetch_and_load_component(component_info: ComponentInfo) -> dict[str, str]:
     return {tag_key: version}
 
 
-def fetch_and_load_all_components() -> Dict[str, str]:
+def fetch_and_load_all_components() -> dict[str, str]:
     """Load docker images for all default components."""
-    component_tags: Dict[str, str] = {}
+    component_tags: dict[str, str] = {}
     all_components = [
         component_name
         for component_name in get_all_local_components()
         if component_name not in settings.custom_components
     ]
     for component in all_components:
-        tag_key, tag = list(
-            fetch_and_load_component(
-                ComponentInfo(
-                    settings.local_environment, component, settings.latest_tag
-                )
-            ).items()
-        )[0]
+        tag_key, tag = next(
+            iter(
+                fetch_and_load_component(
+                    ComponentInfo(
+                        settings.local_environment, component, settings.latest_tag
+                    )
+                ).items()
+            )
+        )
         component_tags[tag_key] = tag
     return component_tags
 

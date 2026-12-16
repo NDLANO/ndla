@@ -1,9 +1,9 @@
-from argparse import Namespace, ArgumentParser
-
-from ..command import Command
-from ..ApiClients.DraftApiClient import DraftApiClient
-from ..ndla_utils import warning_message, milestone_message
 import json
+from argparse import ArgumentParser, Namespace
+
+from ..ApiClients.DraftApiClient import DraftApiClient
+from ..command import Command
+from ..ndla_utils import milestone_message, warning_message
 
 
 class Publish(Command):
@@ -16,7 +16,7 @@ class Publish(Command):
     def derive_ids(self) -> list[int] | None:
         ids: list[int] = self.args.id or []
         if self.args.filename:
-            with open(self.args.filename, "r") as jf:
+            with open(self.args.filename) as jf:
                 ids_from_file = json.load(jf)
                 if not isinstance(ids_from_file, list) and all(
                     isinstance(x, int) for x in ids_from_file

@@ -1,11 +1,14 @@
 import argparse
+from typing import ClassVar
 
 from .command import Command
 from .concepts.unpublish import UnpublishConcepts
 
 
 class Concepts(Command):
-    available_commands = {"unpublish": UnpublishConcepts}
+    available_commands: ClassVar[dict[str, type[Command]]] = {
+        "unpublish": UnpublishConcepts
+    }
 
     def start(self) -> None:
         chosen_command = self.available_commands.get(self.args.subcommand, None)
@@ -16,9 +19,9 @@ class Concepts(Command):
     @staticmethod
     def add_args(parser: argparse.ArgumentParser) -> None:
         parser.description = "Script performing concept related tasks."
-        parser.epilog = """Examples:
-        $ {prog} unpublish test -f filename # unpublishes concepts with ids in filename
-            """.format(prog=parser.prog)
+        parser.epilog = f"""Examples:
+        $ {parser.prog} unpublish test -f filename # unpublishes concepts with ids in filename
+            """
         parser.formatter_class = argparse.RawTextHelpFormatter
 
         subparser = parser.add_subparsers(

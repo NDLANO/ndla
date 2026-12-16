@@ -1,19 +1,20 @@
 import argparse
+
+from .. import ndla_settings as settings
 from ..command import Command
+from ..ndla_utils import (
+    confirm,
+    fail_with_message,
+    get_all_db_components,
+    warning_message,
+)
+from ..ssh_utils import DbTunnel
 from .db_util import (
+    DBSecret,
     _get_component_db_secrets,
     db_schema_lock,
     db_schema_unlock,
-    DBSecret,
 )
-from .. import ndla_settings as settings
-from ..ndla_utils import (
-    get_all_db_components,
-    warning_message,
-    confirm,
-    fail_with_message,
-)
-from ..ssh_utils import DbTunnel
 
 
 class DbLockCommand(Command):
@@ -22,10 +23,10 @@ class DbLockCommand(Command):
         return "Locks databases for components in specified environment"
 
     env: str
-    db_secrets: dict[str, DBSecret] = {}
 
     def __init__(self, args: argparse.Namespace):
         super().__init__(args)
+        self.db_secrets: dict[str, DBSecret] = {}
         self.env = self.args.environment
 
     def start(self) -> None:

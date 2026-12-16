@@ -1,6 +1,6 @@
-#!/usr/bin/python
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any, Callable, List, Optional
+from typing import Any
 
 from dacite import Config, from_dict
 
@@ -22,19 +22,19 @@ class Metadata:
 @dataclass
 class Node:
     id: str
-    contentUri: Optional[str]
-    parentId: Optional[str]
-    path: Optional[str]
-    url: Optional[str]
+    contentUri: str | None
+    parentId: str | None
+    path: str | None
+    url: str | None
     metadata: Metadata
-    topics: Optional[List["Node"]]
-    resources: Optional[List["Node"]]
+    topics: list["Node"] | None
+    resources: list["Node"] | None
 
 
 @dataclass
 class Menu:
     articleId: int
-    menu: Optional[List["Menu"]]
+    menu: list["Menu"] | None
 
 
 class Sitemap:
@@ -44,10 +44,9 @@ class Sitemap:
     sitemap_file_tpl = "    <sitemap><loc>{}</loc></sitemap>\n"
     sitemap_footer = "</sitemapindex>\n"
 
-    subjects: list[Node] = []
-
     def __init__(self, environment: str, dry_run: bool, s3client: S3):
         url_environment = environment.replace("_", "-")
+        self.subjects: list[Node] = []
         self.s3 = s3client
         self.__taxonomy = TaxonomyApiClient(url_environment, None)
         self.__frontpage_api = FrontpageInternApiClient(url_environment)
@@ -58,10 +57,10 @@ class Sitemap:
         if environment == "prod":
             self.__base_url = self.base.format("") + "{}"
         else:
-            self.__base_url = self.base.format("{}.".format(url_environment)) + "{}"
+            self.__base_url = self.base.format(f"{url_environment}.") + "{}"
 
     def send_to_s3(self, filename: str, data: str) -> None:
-        print("sending {} to s3".format(filename))
+        print(f"sending {filename} to s3")
         self.s3.upload_as_file(filename, data)
 
     def delete_old_sitemaps(self) -> None:
@@ -100,7 +99,7 @@ class Sitemap:
         frontpage_data = self.__frontpage_api.get_frontpage_data().json()
         menu = from_dict(data_class=Menu, data=frontpage_data)
 
-        def extract_article_ids(menu_items: List[Menu] | None) -> None:
+        def extract_article_ids(menu_items: list[Menu] | None) -> None:
             if menu_items is None:
                 return
             for menu_item in menu_items:
@@ -218,11 +217,11 @@ class Sitemap:
         article_search = self.search_paginated(
             self.__article_api.search_articles, article_ids
         )
-        found_article_ids = list(map(lambda a: a.get("id"), article_search))
+        found_article_ids = [a.get("id") for a in article_search]
         learningpath_search = self.search_paginated(
             self.__learningpath_api.search_learningpaths, learningpath_ids
         )
-        found_learningpath_ids = list(map(lambda a: a.get("id"), learningpath_search))
+        found_learningpath_ids = [a.get("id") for a in learningpath_search]
 
         # pick correct path for current subject
         for element in tax_elements:

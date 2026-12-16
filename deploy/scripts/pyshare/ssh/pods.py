@@ -1,9 +1,10 @@
 import argparse
 from argparse import Namespace
-from ..ndla_utils import get_selection
-from ..kubectl import Pods, format_pod_list
-from ..command import Command
+
 from .. import ndla_settings
+from ..command import Command
+from ..kubectl import Pods, format_pod_list
+from ..ndla_utils import get_selection
 
 
 class SSHPods(Command):

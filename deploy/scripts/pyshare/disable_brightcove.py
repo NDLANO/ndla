@@ -1,9 +1,9 @@
 import argparse
 import json
 
-from .command import Command
 from .ApiClients import BrightcoveApiClient
-from .ndla_utils import warning_message, info_message
+from .command import Command
+from .ndla_utils import info_message, warning_message
 
 
 def _patch_brightcove(video_id: str) -> None:

@@ -1,11 +1,11 @@
 import argparse
 import math
 
-from ..auth0.internal.users_models import EmailUser
-from ..command import Command
-from ..ndla_utils import info_message, warning_message, error_message
 from ..auth0.Auth0 import Auth0
+from ..auth0.internal.users_models import EmailUser
 from ..auth0.models import Auth0Tenant, auth0_config_from_config_file
+from ..command import Command
+from ..ndla_utils import error_message, info_message, warning_message
 
 
 def get_all_tenants() -> dict[str, Auth0Tenant]:

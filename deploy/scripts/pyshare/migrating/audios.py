@@ -1,12 +1,12 @@
 import argparse
-from typing import cast, Any
+from typing import Any, cast
 
-from .migrate_base import MigrateContentBase, get_extension
 from ..ApiClients.ApiClientBase import InternApiClientBase
 from ..ApiClients.AudioApiInternClient import AudioApiInternClient
-from ..ndla_utils import error_message
 from ..ndla_boto3 import AWSClient
+from ..ndla_utils import error_message
 from ..s3 import S3
+from .migrate_base import MigrateContentBase, get_extension
 
 
 class MigrateAudios(MigrateContentBase):
@@ -20,7 +20,7 @@ class MigrateAudios(MigrateContentBase):
         return "Migrate audios between environments"
 
     def migrate_file(self, from_s3_cli: S3, to_s3_cli: S3, old_filename: str) -> str:
-        filename = old_filename[1:] if old_filename.startswith("/") else old_filename
+        filename = old_filename.removeprefix("/")
         downloaded = from_s3_cli.download_fileobj(filename)
         downloaded_content_type = cast(
             str, from_s3_cli.get_object_meta(filename).get("ContentType")
@@ -51,7 +51,7 @@ class MigrateAudios(MigrateContentBase):
                 fp["filePath"] = new_fn
 
             return self.post_domain_dump(api_cli, old_id, dump)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             error_message(
                 f"Failed importing dump {old_id} because of exception '{e.__repr__()}..."
             )

@@ -1,8 +1,5 @@
-#!/usr/bin/env python3
-# coding:utf-8
-
 from argparse import ArgumentParser, Namespace, RawTextHelpFormatter
-from typing import Type
+from typing import ClassVar
 
 from .aws_commands import (
     ApplyCommand,
@@ -21,34 +18,27 @@ from .ndla_utils import env_folders, fail_with_message
 def _validate_args(args: Namespace, available_commands: list[str]) -> None:
     if args.subcommand not in available_commands:
         fail_with_message(
-            "Invalid command: {}, valid commands are: {}".format(
-                args.subcommand, available_commands
-            )
+            f"Invalid command: {args.subcommand}, valid commands are: {available_commands}"
         )
 
     components = getattr(args, "components", None)
 
     if components and len(components) != len(set(components)):
         fail_with_message(
-            "Invalid component list: {}. Each component must be unique.".format(
-                components
-            )
+            f"Invalid component list: {components}. Each component must be unique."
         )
 
     if not components:
         return
 
-    if "all" in components:
-        if len(components) > 1:
-            fail_with_message(
-                "Invalid component list: {}. If using 'all' it must be the only item.".format(
-                    components
-                )
-            )
+    if "all" in components and len(components) > 1:
+        fail_with_message(
+            f"Invalid component list: {components}. If using 'all' it must be the only item."
+        )
 
 
 class Aws(Command):
-    available_commands: dict[str, Type[Command]] = {
+    available_commands: ClassVar[dict[str, type[Command]]] = {
         "plan": PlanCommand,
         "apply": ApplyCommand,
         "refresh": RefreshCommand,
@@ -78,18 +68,18 @@ class Aws(Command):
     def add_args(parser: ArgumentParser) -> None:
         parser.description = "Script for verifying an environment on amazon"
         parser.formatter_class = RawTextHelpFormatter
-        parser.epilog = """Examples:
-        $ {prog} plan <env> # Check inconsistensies between environment-description and running environment <env>.
-        $ {prog} plan <env> -u <unit> # Only plan the Terragrunt unit <unit> in <env>.
-        $ {prog} destroy <env> # Removes all services in the environment <env>. Needs an additional yes-answer.
-        $ {prog} refresh <env> # Updates local cache of the running state in <env>.
-        $ {prog} apply <env> # Make environment <env> apply the description. Verify that all services are running, create non-existing services, and start non-running services.
-        $ {prog} apply <env> <comp_a> <comp_b> # In addition to apply, make sure an initial deployment of <comp_a> and <comp_b> are done.
-        $ {prog} apply <env> -n # Don't do any deploys of new components.
-        $ {prog} versions <env> # List the container versions for all servers.
-        $ {prog} versions <env> -w # Add the latest commit message and date to the list.
-        $ {prog} versions <env> -r # Show the date of the current release for each server.
-        """.format(prog=parser.prog)
+        parser.epilog = f"""Examples:
+        $ {parser.prog} plan <env> # Check inconsistensies between environment-description and running environment <env>.
+        $ {parser.prog} plan <env> -u <unit> # Only plan the Terragrunt unit <unit> in <env>.
+        $ {parser.prog} destroy <env> # Removes all services in the environment <env>. Needs an additional yes-answer.
+        $ {parser.prog} refresh <env> # Updates local cache of the running state in <env>.
+        $ {parser.prog} apply <env> # Make environment <env> apply the description. Verify that all services are running, create non-existing services, and start non-running services.
+        $ {parser.prog} apply <env> <comp_a> <comp_b> # In addition to apply, make sure an initial deployment of <comp_a> and <comp_b> are done.
+        $ {parser.prog} apply <env> -n # Don't do any deploys of new components.
+        $ {parser.prog} versions <env> # List the container versions for all servers.
+        $ {parser.prog} versions <env> -w # Add the latest commit message and date to the list.
+        $ {parser.prog} versions <env> -r # Show the date of the current release for each server.
+        """
 
         subparsers = parser.add_subparsers(
             title="subcommands",

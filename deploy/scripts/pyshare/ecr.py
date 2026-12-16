@@ -1,13 +1,13 @@
 import json
-from typing import Any, cast
-from typing_extensions import Self
+from types import TracebackType
+from typing import Any, Self, cast
 
 from .docker_tags import COMMIT_TAG_PATTERN
 from .ndla_boto3 import AWSClient
 from .ndla_settings import aws_accounts, latest_tag
 
 
-class ECR(object):
+class ECR:
     bucket_name: str | None = None
 
     def __init__(self, env_name: str = "prod"):
@@ -19,7 +19,12 @@ class ECR(object):
         self.aws_cli.login(override_environment=False)
         return self
 
-    def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> None:
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> None:
         self.aws_cli.logout()
 
     def get_repositories(self) -> list[dict[str, Any]]:
@@ -112,7 +117,7 @@ class ECR(object):
                     "Effect": "Allow",
                     "Principal": {
                         "AWS": [
-                            "arn:aws:iam::{account_id}:root".format(account_id=acc_id)
+                            f"arn:aws:iam::{acc_id}:root"
                             for acc_id in set(aws_accounts.values())
                         ]
                     },

@@ -3,7 +3,7 @@ import subprocess
 from typing import Any
 
 from ..ndla_settings import ndla_deploy_path
-from ..ndla_utils import info_message, cd
+from ..ndla_utils import cd, info_message
 
 
 class Locust:

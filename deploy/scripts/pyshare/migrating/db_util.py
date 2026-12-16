@@ -1,15 +1,14 @@
 import re
 from dataclasses import dataclass
-from dacite import from_dict
-
-from typing import Any, Tuple, List, Set, cast
+from typing import Any, cast
 
 import psycopg2
+from dacite import from_dict
 
 from .. import ndla_settings as settings
-from ..OpenTofu import TofuOutput
 from ..kubectl import Secrets as K8sSecrets
-from ..ndla_utils import info_message, fail_with_message
+from ..ndla_utils import fail_with_message, info_message
+from ..OpenTofu import TofuOutput
 
 
 @dataclass
@@ -26,7 +25,7 @@ class DBSecret:
 
 def get_db_connection(
     host: str, port: str | int, db: str, username: str, password: str
-) -> Tuple[Any, Any]:
+) -> tuple[Any, Any]:
     info_message(f"Connecting to {username}@{db} -> {host}:{port}")
     connection = psycopg2.connect(
         host=host, port=port, dbname=db, user=username, password=password
@@ -34,18 +33,18 @@ def get_db_connection(
     return connection, connection.cursor()
 
 
-def get_tables_and_owner_in_schema(cursor: Any, schema: str) -> List[Tuple[str, str]]:
+def get_tables_and_owner_in_schema(cursor: Any, schema: str) -> list[tuple[str, str]]:
     cursor.execute(
         "select tablename, tableowner from pg_tables where schemaname = %s;", [schema]
     )
-    return list(map(lambda x: (x[0], x[1]), cursor.fetchall()))
+    return [(x[0], x[1]) for x in cursor.fetchall()]
 
 
-def get_sequences_in_schema(cursor: Any, schema: str) -> List[str]:
+def get_sequences_in_schema(cursor: Any, schema: str) -> list[str]:
     cursor.execute(
         "select sequencename from pg_sequences where schemaname=%s", [schema]
     )
-    fetched = list(map(lambda x: x[0], cursor.fetchall()))
+    fetched = [x[0] for x in cursor.fetchall()]
     return fetched
 
 
@@ -55,7 +54,7 @@ def get_schemas_in_database(
     if schema != "taxonomy_api":
         return [schema]
 
-    con, cur = get_db_connection(host, port, db, username, password)
+    _con, cur = get_db_connection(host, port, db, username, password)
     cur.execute("SELECT schema_name from information_schema.schemata;")
 
     schemas = []
@@ -70,18 +69,14 @@ def get_schemas_in_database(
 
 def lock_sequence(db_cursor: Any, schema: str, sequence: str, master_user: str) -> None:
     info_message(f"Locking sequence {schema}.{sequence}")
-    sql = "alter sequence {schema_name}.{sequence_name} owner to {owner}".format(
-        schema_name=schema, sequence_name=sequence, owner=master_user
-    )
+    sql = f"alter sequence {schema}.{sequence} owner to {master_user}"
 
     db_cursor.execute(sql)
 
 
 def unlock_sequence(db_cursor: Any, schema: str, sequence: str, api_user: str) -> None:
     info_message(f"Unlocking sequence {schema}.{sequence}")
-    sql = "alter sequence {schema_name}.{sequence_name} owner to {owner}".format(
-        schema_name=schema, sequence_name=sequence, owner=api_user
-    )
+    sql = f"alter sequence {schema}.{sequence} owner to {api_user}"
 
     db_cursor.execute(sql)
 
@@ -91,10 +86,8 @@ def lock_table(
 ) -> None:
     info_message(f"Locking {schema}.{table}")
     sql = (
-        "alter table {schema_name}.{table_name} owner to {owner};"
-        "grant select on {schema_name}.{table_name} to {read_user};"
-    ).format(
-        schema_name=schema, table_name=table, owner=master_user, read_user=api_user
+        f"alter table {schema}.{table} owner to {master_user};"
+        f"grant select on {schema}.{table} to {api_user};"
     )
 
     db_cursor.execute(sql)
@@ -102,9 +95,7 @@ def lock_table(
 
 def unlock_table(db_cursor: Any, schema: str, table: str, api_user: str) -> None:
     info_message(f"Unlocking {schema}.{table}")
-    sql = "alter table {schema_name}.{table_name} owner to {owner};".format(
-        schema_name=schema, table_name=table, owner=api_user
-    )
+    sql = f"alter table {schema}.{table} owner to {api_user};"
 
     db_cursor.execute(sql)
 
@@ -186,8 +177,8 @@ def _get_component_db_secrets(environment: str, component: str) -> DBSecret | No
 
 def _get_owners_in_schema(
     host: str, port: str | int, db: str, schema: str, username: str, password: str
-) -> Set[str]:
-    con, cur = get_db_connection(host, port, db, username, password)
+) -> set[str]:
+    _con, cur = get_db_connection(host, port, db, username, password)
     try:
         _, owners = zip(*get_tables_and_owner_in_schema(cur, schema))
         return set(owners)

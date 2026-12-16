@@ -1,21 +1,20 @@
-#!/usr/bin/env python3
 import argparse
 import subprocess
 import sys
 import time
-from typing import Any, Tuple
+from typing import Any
 from urllib.parse import urlparse
 
-from .OpenTofu import TofuOutput
 from .command import Command
 from .kubectl import ConfigMaps, Pods, Secrets
 from .ndla_utils import error_message, milestone_message, warning_message
+from .OpenTofu import TofuOutput
 from .ssh_utils import PortForward
 
 
 def parse_connect_string(
-    pod_string: str, default_ports: Tuple[int, int] = (8080, 80)
-) -> Tuple[int, str, int] | None:
+    pod_string: str, default_ports: tuple[int, int] = (8080, 80)
+) -> tuple[int, str, int] | None:
     parts = pod_string.split(":")
     ports = []
     name = None
@@ -254,14 +253,14 @@ class Forward(Command):
     @staticmethod
     def add_args(parser: argparse.ArgumentParser) -> None:
         parser.description = "Perform port forwarding related tasks"
-        parser.epilog = """Examples:
-    $ {prog} test -d 5555:article-api            # Open tunnel from local port 5555 to article-api's database
-    $ {prog} test -c 5555:image-api:80           # Open tunnel from local port 5555 image-api pod port 80
-    $ {prog} test -r 5555:some-url:80            # Open tunnel from local port 5555 some-url's port 80 from inside the cluster
-    $ {prog} test -e 5555:article-api            # Open tunnel from local port 5555 article-api's elasticsearch cluster
-    $ {prog} test -v 5555:backend                # Open tunnel from local port 5555 backend's valkey cluster
-    $ {prog} test -b -d draft-api -d article-api # Open tunnels on default ports for draft-api & article-api and launch dbeaver with connections
-            """.format(prog=parser.prog)
+        parser.epilog = f"""Examples:
+    $ {parser.prog} test -d 5555:article-api            # Open tunnel from local port 5555 to article-api's database
+    $ {parser.prog} test -c 5555:image-api:80           # Open tunnel from local port 5555 image-api pod port 80
+    $ {parser.prog} test -r 5555:some-url:80            # Open tunnel from local port 5555 some-url's port 80 from inside the cluster
+    $ {parser.prog} test -e 5555:article-api            # Open tunnel from local port 5555 article-api's elasticsearch cluster
+    $ {parser.prog} test -v 5555:backend                # Open tunnel from local port 5555 backend's valkey cluster
+    $ {parser.prog} test -b -d draft-api -d article-api # Open tunnels on default ports for draft-api & article-api and launch dbeaver with connections
+            """
         parser.formatter_class = argparse.RawDescriptionHelpFormatter
         parser.add_argument("environment", help="The target environment")
         parser.add_argument(

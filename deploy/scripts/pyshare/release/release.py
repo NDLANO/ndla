@@ -1,47 +1,43 @@
-#!/usr/bin/env python3
-# coding:utf-8
 import argparse
-import sys
-
-import git
 import os
 import subprocess
+import sys
+from base64 import b64decode
 from pathlib import Path
+from typing import Any, cast
 
 import docker
+import git
 from docker.errors import ImageNotFound
-from base64 import b64decode
-
 from tabulate import tabulate
 
-from ..release.release_summary import ReleaseSummary
-from ..command import Command
 from .. import ndla_settings as settings
-from ..ndla_utils import (
-    get_all_local_components,
-    fail_with_message,
-    milestone_message,
-    cd,
-    confirm,
-    warning_message,
-    info_message,
-    environment_is_correctly_set_up,
-    running_on_ci,
-    sanitize_docker_tag,
-)
+from ..command import Command
 from ..componentinfo import (
-    get_repoless_component,
-    get_repoless_components,
     ComponentInfo,
     RepolessComponent,
+    get_repoless_component,
+    get_repoless_components,
 )
-from ..ecr import ECR
 from ..docker_tags import (
     COMMIT_TAG_PATTERN,
     build_commit_branch_tag,
     extract_branch_from_tags,
 )
-from typing import Tuple, Any, cast
+from ..ecr import ECR
+from ..ndla_utils import (
+    cd,
+    confirm,
+    environment_is_correctly_set_up,
+    fail_with_message,
+    get_all_local_components,
+    info_message,
+    milestone_message,
+    running_on_ci,
+    sanitize_docker_tag,
+    warning_message,
+)
+from ..release.release_summary import ReleaseSummary
 
 DEFAULT_PLATFORMS = ["linux/amd64", "linux/arm64"]
 
@@ -120,7 +116,7 @@ def _verify_clean_git_repo(component_dir: str) -> None:
     diff = repo.index.diff(None) + repo.index.diff("HEAD")
     if len(diff) > 0:
         raise RuntimeError(
-            "{} has uncommitted changes. Aborting release.".format(component_dir)
+            f"{component_dir} has uncommitted changes. Aborting release."
         )
 
 
@@ -132,7 +128,7 @@ def _abort_if_release_exists(summary: ReleaseSummary, ecr: ECR) -> ReleaseSummar
             _primary_tag(image.get("imageTags", []))
             for image in _get_releases(component_name, ecr)
         ]
-    except Exception:
+    except Exception:  # noqa: BLE001
         warning_message(
             f"Could not find existing releases for '{component_name}', if this is the first time the component is released this is expected."
         )
@@ -161,8 +157,9 @@ def _build_release(
         os.path.join(component.build_directory, "build.sh")
     ):
         return summary.with_error(
-            "Could not find file %s!"
-            % (os.path.join(component.build_directory, "build.sh"))
+            "Could not find file {}!".format(
+                os.path.join(component.build_directory, "build.sh")
+            )
         )
 
     summary = _abort_if_release_exists(summary, ecr)
@@ -170,7 +167,7 @@ def _build_release(
         return summary
 
     _ensure_ecr_login(ecr)
-    milestone_message("Building component {}".format(component_name))
+    milestone_message(f"Building component {component_name}")
 
     if bake_file:
         platforms = None if summary.platforms == ["default"] else summary.platforms
@@ -254,6 +251,7 @@ def _remote_image_exists(image_name_with_tag_and_prefix: str) -> bool:
         ["docker", "manifest", "inspect", image_name_with_tag_and_prefix],
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
+        check=False,
     )
     return result.returncode == 0
 
@@ -268,11 +266,10 @@ def _create_repository(repo_name: str, ecr: ECR) -> None:
 def create_repository_if_missing(component_with_prefix: str, ecr: ECR) -> None:
     repos = [repo["repositoryName"] for repo in ecr.get_repositories()]
 
-    if component_with_prefix not in repos:
-        if confirm(
-            f"No repository with name {component_with_prefix} exists. Do you wish to create it?"
-        ):
-            _create_repository(component_with_prefix, ecr)
+    if component_with_prefix not in repos and confirm(
+        f"No repository with name {component_with_prefix} exists. Do you wish to create it?"
+    ):
+        _create_repository(component_with_prefix, ecr)
 
 
 def _build_and_push_docker_image(
@@ -290,13 +287,11 @@ def _build_and_push_docker_image(
 
     if component_name not in _get_all_releasable_components():
         return summary.with_error(
-            "Component name {} is not releasable. "
-            "Component has to be one of these: {}".format(
-                component_name, _get_releasable_components()
-            )
+            f"Component name {component_name} is not releasable. "
+            f"Component has to be one of these: {_get_releasable_components()}"
         )
 
-    milestone_message("Releasing component {}".format(component_name))
+    milestone_message(f"Releasing component {component_name}")
 
     with ECR() as ecr:
         create_repository_if_missing(summary.image_name, ecr)
@@ -330,7 +325,7 @@ def _write_github_step_summary(result: ReleaseSummary) -> ReleaseSummary:
     return result
 
 
-def __get_release_info(component_dir: str) -> Tuple[str, str]:
+def __get_release_info(component_dir: str) -> tuple[str, str]:
     """Gets release commit, and the branch we're releasing from. Also handles branch name if on ci."""
     repo = git.Repo(component_dir, search_parent_directories=True)
     full_release_hash = repo.head.commit.hexsha
@@ -441,7 +436,7 @@ def _create_manifest(
 
 
 def _get_releases(component: str, ecr: ECR) -> list[dict[Any, Any]]:
-    images = ecr.get_images("ndla/{}".format(component))
+    images = ecr.get_images(f"ndla/{component}")
     images.sort(key=lambda x: x["imagePushedAt"], reverse=True)
     return images
 
@@ -452,7 +447,7 @@ def _get_repo_uri(component: str, ecr: ECR) -> str:
         lambda repo: repo["repositoryName"] == component_with_prefix,
         ecr.get_repositories(),
     )
-    return cast(str, next(map(lambda x: x["repositoryUri"], repo)))
+    return cast(str, next(x["repositoryUri"] for x in repo))
 
 
 def _primary_tag(tags: list[str]) -> str:
@@ -545,9 +540,7 @@ def _get_releasable_components() -> list[str]:
 
 
 def _get_all_releasable_components() -> list[str]:
-    return _get_releasable_components() + list(
-        map(lambda c: c.name, get_repoless_components())
-    )
+    return _get_releasable_components() + [c.name for c in get_repoless_components()]
 
 
 class Release(Command):
@@ -572,9 +565,9 @@ class Release(Command):
     @staticmethod
     def add_args(parser: argparse.ArgumentParser) -> None:
         parser.description = "Release a component"
-        parser.epilog = """Example:
-        $ {prog} <component> # Release component and upload to artifact registry.
-        """.format(prog=parser.prog)
+        parser.epilog = f"""Example:
+        $ {parser.prog} <component> # Release component and upload to artifact registry.
+        """
         parser.formatter_class = argparse.RawDescriptionHelpFormatter
         component_arg = parser.add_argument("component", help="Component to release")
         component_arg.completer = lambda **kwargs: _get_all_releasable_components()  # type: ignore[attr-defined]

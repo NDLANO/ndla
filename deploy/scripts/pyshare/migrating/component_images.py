@@ -5,7 +5,7 @@ import subprocess
 import sys
 from argparse import ArgumentParser, Namespace
 from collections import OrderedDict
-from typing import Any, Dict, cast
+from typing import Any, cast
 
 from ..command import Command
 
@@ -70,7 +70,7 @@ class ExportComponentImages(Command):
 
         json.dump(dict(sorted_images), sys.stdout)
 
-    def _kubectl_get(self, kind: str) -> Dict[str, Any]:
+    def _kubectl_get(self, kind: str) -> dict[str, Any]:
         cmd = [
             "kubectl",
             "--context",
@@ -88,10 +88,10 @@ class ExportComponentImages(Command):
             capture_output=True,
             text=True,
         )
-        return cast(Dict[str, Any], json.loads(completed.stdout))
+        return cast(dict[str, Any], json.loads(completed.stdout))
 
     def _extract_from_deployments(
-        self, payload: Dict[str, Any]
+        self, payload: dict[str, Any]
     ) -> OrderedDict[str, str]:
         images: OrderedDict[str, str] = OrderedDict()
         for item in payload.get("items", []):
@@ -106,7 +106,7 @@ class ExportComponentImages(Command):
                 images[component] = image
         return images
 
-    def _extract_from_cronjobs(self, payload: Dict[str, Any]) -> OrderedDict[str, str]:
+    def _extract_from_cronjobs(self, payload: dict[str, Any]) -> OrderedDict[str, str]:
         images: OrderedDict[str, str] = OrderedDict()
         for item in payload.get("items", []):
             component = self._component_name(item)
@@ -123,13 +123,13 @@ class ExportComponentImages(Command):
         return images
 
     @staticmethod
-    def _component_name(item: Dict[str, Any]) -> str | None:
+    def _component_name(item: dict[str, Any]) -> str | None:
         metadata = item.get("metadata", {})
-        labels: Dict[str, Any] = metadata.get("labels", {}) or {}
+        labels: dict[str, Any] = metadata.get("labels", {}) or {}
 
         component = labels.get("component")
         if not component:
-            annotations: Dict[str, Any] = metadata.get("annotations", {}) or {}
+            annotations: dict[str, Any] = metadata.get("annotations", {}) or {}
             release = annotations.get("meta.helm.sh/release-name")
             if release:
                 component = ExportComponentImages._strip_numeric_suffix(release)
@@ -145,7 +145,7 @@ class ExportComponentImages(Command):
     def _first_container_image(containers: list[Any]) -> str | None:
         if not containers:
             return None
-        container: Dict[str, Any] = containers[0] or {}
+        container: dict[str, Any] = containers[0] or {}
         return container.get("image")
 
     @staticmethod

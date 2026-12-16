@@ -1,18 +1,15 @@
-#!/usr/bin/env python
-# coding:utf-8
-
 import argparse
+from typing import ClassVar
 
 from ..command import Command
-
+from .subcommands.apply import Apply
 from .subcommands.bootstrap import Bootstrap
 from .subcommands.export_certificates import ExportCertificates
 from .subcommands.load_image import LoadImage
-from .subcommands.apply import Apply
 
 
 class K3d(Command):
-    available_commands = {
+    available_commands: ClassVar[dict[str, type[Command]]] = {
         "bootstrap": Bootstrap,
         "certificate-export": ExportCertificates,
         "load-image": LoadImage,

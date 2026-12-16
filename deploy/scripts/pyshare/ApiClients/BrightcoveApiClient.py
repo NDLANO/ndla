@@ -1,11 +1,11 @@
+import datetime as dt
 from typing import Any, cast
 
 import requests
-import datetime as dt
-
 from requests import Response
 
 from .. import ndla_settings
+from ..exceptions import NdlaError
 
 
 class BrightcoveApiClient:
@@ -28,7 +28,7 @@ class BrightcoveApiClient:
                 "https://oauth.brightcove.com/v4/access_token", params=params
             )
             if resp.status_code != 200:
-                raise Exception("Failed to renew brightcove access token!")
+                raise NdlaError("Failed to renew brightcove access token!")
             self.__expires_at = dt.datetime.now() + dt.timedelta(
                 seconds=int(resp.json()["expires_in"])
             )

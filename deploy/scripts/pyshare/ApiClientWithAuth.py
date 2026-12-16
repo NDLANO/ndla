@@ -1,11 +1,12 @@
+import datetime as dt
+from http.cookiejar import Cookie, CookiePolicy
 from typing import Any, cast
 from urllib.request import Request
 
 import requests
-import datetime as dt
-from http.cookiejar import CookiePolicy, Cookie
-
 from requests import Response, Session
+
+from .exceptions import NdlaError
 
 
 class CookieBlocker(CookiePolicy):
@@ -26,7 +27,7 @@ class CookieBlocker(CookiePolicy):
     hide_cookie2 = False
 
 
-class ApiClientWithAuth(object):
+class ApiClientWithAuth:
     base_url: str | None = None
 
     def __init__(
@@ -52,7 +53,7 @@ class ApiClientWithAuth(object):
 
     def refresh_access_token(self) -> None:
         token_response = self.session.post(
-            "{base_url}/oauth/token".format(base_url=self.auth0_base_url),
+            f"{self.auth0_base_url}/oauth/token",
             json={
                 "grant_type": "client_credentials",
                 "client_id": self.client_id,
@@ -62,10 +63,8 @@ class ApiClientWithAuth(object):
         )
 
         if not token_response.status_code == 200:
-            raise Exception(
-                "Error retrieving authentication token. Received status {} and response {}".format(
-                    token_response.status_code, token_response.json()
-                )
+            raise NdlaError(
+                f"Error retrieving authentication token. Received status {token_response.status_code} and response {token_response.json()}"
             )
 
         self.__access_token: dict[str, Any] = {
@@ -87,12 +86,12 @@ class ApiClientWithAuth(object):
         self,
         path: str,
         data: dict[Any, Any] | None = None,
-        timeout: float | int | None = None,
+        timeout: float | None = None,
         params: dict[Any, Any] | None = None,
-        headers: dict[str, str] = {},
+        headers: dict[str, str] | None = None,
         files: Any | None = None,
     ) -> Response:
-        headers["Authorization"] = "Bearer {}".format(self.access_token())
+        headers = self.__with_auth(headers)
         return self.session.post(
             self.__url(path),
             headers=headers,
@@ -103,9 +102,12 @@ class ApiClientWithAuth(object):
         )
 
     def patch(
-        self, path: str, data: dict[Any, Any] | None, headers: dict[str, str] = {}
+        self,
+        path: str,
+        data: dict[Any, Any] | None,
+        headers: dict[str, str] | None = None,
     ) -> Response:
-        headers["Authorization"] = "Bearer {}".format(self.access_token())
+        headers = self.__with_auth(headers)
         return self.session.patch(
             self.__url(path),
             headers=headers,
@@ -116,9 +118,9 @@ class ApiClientWithAuth(object):
         self,
         path: str,
         params: dict[Any, Any] | None = None,
-        headers: dict[str, str] = {},
+        headers: dict[str, str] | None = None,
     ) -> Response:
-        headers["Authorization"] = "Bearer {}".format(self.access_token())
+        headers = self.__with_auth(headers)
         return self.session.get(
             self.__url(path),
             headers=headers,
@@ -129,9 +131,9 @@ class ApiClientWithAuth(object):
         self,
         path: str,
         data: dict[Any, Any] | None = None,
-        headers: dict[str, str] = {},
+        headers: dict[str, str] | None = None,
     ) -> Response:
-        headers["Authorization"] = "Bearer {}".format(self.access_token())
+        headers = self.__with_auth(headers)
         return self.session.delete(
             self.__url(path),
             headers=headers,
@@ -142,11 +144,11 @@ class ApiClientWithAuth(object):
         self,
         path: str,
         data: dict[Any, Any],
-        timeout: int | float | None = None,
+        timeout: float | None = None,
         params: dict[Any, Any] | None = None,
-        headers: dict[str, str] = {},
+        headers: dict[str, str] | None = None,
     ) -> Response:
-        headers["Authorization"] = "Bearer {}".format(self.access_token())
+        headers = self.__with_auth(headers)
         return self.session.put(
             self.__url(path),
             headers=headers,
@@ -155,8 +157,11 @@ class ApiClientWithAuth(object):
             params=params,
         )
 
+    def __with_auth(self, headers: dict[str, str] | None) -> dict[str, str]:
+        return {**(headers or {}), "Authorization": f"Bearer {self.access_token()}"}
+
     def __url(self, url: str) -> str:
-        return "{}{}".format(self.base_url, url)
+        return f"{self.base_url}{url}"
 
     def _set_base_url(self, url: str) -> None:
         self.base_url = url

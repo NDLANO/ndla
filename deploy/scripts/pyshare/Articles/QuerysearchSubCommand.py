@@ -1,19 +1,19 @@
-import os
 import json
+import os
 import time
 from argparse import ArgumentParser, Namespace
+from collections.abc import Callable
 from datetime import datetime
-
 from itertools import groupby
-from typing import Callable, Any, TypeGuard, cast
+from pathlib import Path
+from typing import Any, TypeGuard, cast
 
 from bs4 import BeautifulSoup, ResultSet, Tag
-from pathlib import Path
 
-from ..ndla_utils import info_message
-from ..command import Command
 from ..ApiClients import ArticleApiInternClient, DraftApiInternClient
-from ..ndla_settings import ndla_frontend_host, ndla_deploy_path
+from ..command import Command
+from ..ndla_settings import ndla_deploy_path, ndla_frontend_host
+from ..ndla_utils import info_message
 
 
 def transform_dict(d: dict[Any, Any], key: str) -> list[dict[Any, Any]]:
@@ -86,7 +86,7 @@ class QuerysearchSubCommand(Command):
         grouped_by_article = groupby(sorted_urls, lambda x: x["article_id"])
 
         for article_id, urls in grouped_by_article:  # type: ignore
-            print("Artikkel: {}".format(article_id))
+            print(f"Artikkel: {article_id}")
             for url in urls:
                 print("    {}".format(url["embed_urls"]))
 

@@ -9,23 +9,20 @@ from typing import TypedDict
 import requests
 
 from .. import ndla_settings as settings
-from ..componentinfo import ComponentInfo
-from ..ndla_boto3 import AWSClient
 from ..ApiClients.grafana import GrafanaApiClient
+from ..componentinfo import ComponentInfo
+from ..exceptions import NdlaError
+from ..ndla_boto3 import AWSClient
 
 SLACK_ENDPOINT = "https://slack.com/api/chat.postMessage"
 
 
-AttachmentDict = TypedDict(
-    "AttachmentDict",
-    {
-        "title": str,
-        "title_link": str,
-        "color": str,
-        "ts": struct_time,
-        "text": str,
-    },
-)
+class AttachmentDict(TypedDict):
+    title: str
+    title_link: str
+    color: str
+    ts: struct_time
+    text: str
 
 
 def send_ndla_slack_message(component_info: ComponentInfo) -> None:
@@ -75,7 +72,7 @@ def send_ndla_slack_message(component_info: ComponentInfo) -> None:
     # Send message
     resp = requests.post(SLACK_ENDPOINT, data=payload)
     if resp.status_code != 200:
-        raise Exception(
+        raise NdlaError(
             f"Failed to publish results to slack: response ({resp.status_code}) "
             f"body was '{resp.text}'"
         )

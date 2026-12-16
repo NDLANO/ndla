@@ -1,8 +1,8 @@
 import argparse
 
 from .command import Command
+from .kubectl import ConfigMaps, Secrets
 from .ndla_utils import milestone_message
-from .kubectl import Secrets, ConfigMaps
 
 
 def _list_secrets(env: str, skip_secrets: bool, skip_configmaps: bool) -> None:
@@ -53,9 +53,9 @@ class RemoteSecrets(Command):
     @staticmethod
     def add_args(parser: argparse.ArgumentParser) -> None:
         parser.description = "Get secrets for a component"
-        parser.epilog = """Example:
-        $ {prog} <environment> <component> # Get secrets for a component in an environment
-        """.format(prog=parser.prog)
+        parser.epilog = f"""Example:
+        $ {parser.prog} <environment> <component> # Get secrets for a component in an environment
+        """
         parser.formatter_class = argparse.RawDescriptionHelpFormatter
         parser.add_argument("environment", help="Environment for the component")
         parser.add_argument("--regex", "-r", help="Regex of secrets to display")

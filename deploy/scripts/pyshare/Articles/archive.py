@@ -1,9 +1,9 @@
 import json
-from argparse import Namespace, ArgumentParser
+from argparse import ArgumentParser, Namespace
 
 from ..ApiClients.DraftApiClient import DraftApiClient
 from ..command import Command
-from ..ndla_utils import warning_message, milestone_message
+from ..ndla_utils import milestone_message, warning_message
 
 
 class Archive(Command):
@@ -16,7 +16,7 @@ class Archive(Command):
     def derive_ids(self) -> list[int] | None:
         ids: list[int] = self.args.id or []
         if self.args.filename:
-            with open(self.args.filename, "r") as jf:
+            with open(self.args.filename) as jf:
                 ids_from_file = json.load(jf)
                 if not isinstance(ids_from_file, list) and all(
                     isinstance(x, int) for x in ids_from_file

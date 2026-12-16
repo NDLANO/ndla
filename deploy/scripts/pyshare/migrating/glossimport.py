@@ -2,13 +2,13 @@ import argparse
 import csv
 from typing import Any
 
-from ..command import Command
 from ..ApiClients.ConceptApiClient import ConceptApiClient
 from ..ApiClients.DraftApiClient import DraftApiClient
+from ..command import Command
 from ..ndla_utils import (
-    warning_message,
-    milestone_message,
     fail_with_message,
+    milestone_message,
+    warning_message,
 )
 
 possible_glosses_headers = [
@@ -319,7 +319,7 @@ def parse_csv_list(
                             examples_headers.index("Oversettelse bokmål")
                         ],
                         "language": "nb",
-                        "transcriptions": dict(),
+                        "transcriptions": {},
                     }
                 )
             if "Oversettelse nynorsk" in examples_headers:
@@ -329,7 +329,7 @@ def parse_csv_list(
                             examples_headers.index("Oversettelse nynorsk")
                         ],
                         "language": "nn",
-                        "transcriptions": dict(),
+                        "transcriptions": {},
                     }
                 )
             found_gloss["examples"].append(gloss_example)

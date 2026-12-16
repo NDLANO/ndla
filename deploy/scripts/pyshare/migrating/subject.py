@@ -2,13 +2,15 @@ import argparse
 import json
 import os
 from argparse import Namespace
+from collections.abc import Callable
+from typing import Any, cast
 
 from requests import Response
 
-from ..command import Command
 from ..ApiClients.TaxonomyClient import TaxonomyApiClient
-from ..ndla_utils import info_message, warning_message, error_message
-from typing import Any, Callable, cast
+from ..command import Command
+from ..exceptions import NdlaError
+from ..ndla_utils import error_message, info_message, warning_message
 
 
 def get_id_from_response(response: Response) -> str | None:
@@ -30,11 +32,10 @@ def get_id_from_response(response: Response) -> str | None:
 
 
 class MigrateSubject(Command):
-    mapping: Any = {}
-    tax_mapping: dict[str, str] = {}
-
     def __init__(self, args: Namespace):
         super().__init__(args)
+        self.mapping: Any = {}
+        self.tax_mapping: dict[str, str] = {}
         self.from_env: str = self.args.from_environment
         self.to_env: str = self.args.to_environment
         self.dump_cli = TaxonomyApiClient(self.from_env)
@@ -131,7 +132,7 @@ class MigrateSubject(Command):
                         },
                     )
                 if not new_subject_id:
-                    raise Exception(
+                    raise NdlaError(
                         "No id returned from creating new subject, this seems like a problem..."
                     )
                 self.tax_mapping[subject["id"]] = new_subject_id
@@ -172,7 +173,7 @@ class MigrateSubject(Command):
                 node_connection["childId"] = new_topic_id
 
                 if not new_topic_id:
-                    raise Exception(
+                    raise NdlaError(
                         "No id returned from creating new topic, this seems like a problem..."
                     )
 
@@ -182,7 +183,7 @@ class MigrateSubject(Command):
                 )
                 tax_mapping_id: str | None = node.get("id")
                 if not new_topic_id:
-                    raise Exception(
+                    raise NdlaError(
                         "No id returned from creating new topic, this seems like a problem..."
                     )
                 if tax_mapping_id:
@@ -252,7 +253,7 @@ class MigrateSubject(Command):
                 )
                 resource_id = resource.get("id")
                 if not new_resource_id:
-                    raise Exception(
+                    raise NdlaError(
                         "No id returned from creating new resource, this seems like a problem..."
                     )
                 if resource_id:

@@ -1,9 +1,10 @@
+import json
+import sys
+import time
 from os import environ
 from typing import Any
-import json
-import time
+
 import requests
-import sys
 
 slack_channel = "ndla-indexing-errors"
 slack_token = environ["SLACK_TOKEN"]
@@ -15,14 +16,12 @@ component_name = environ["COMPONENT_NAME"]
 
 
 def index_search_api() -> dict[str, str]:
-    response = requests.post("http://{}:80/intern/index".format(hostname))
+    response = requests.post(f"http://{hostname}:80/intern/index")
 
     if response.status_code not in range(200, 300):
         return {
             "code": "error",
-            "message": "Failed to index {}. Response from server was '{}' with status code {}".format(
-                component_name, response.text, response.status_code
-            ),
+            "message": f"Failed to index {component_name}. Response from server was '{response.text}' with status code {response.status_code}",
         }
     return {"code": "success", "message": response.text}
 

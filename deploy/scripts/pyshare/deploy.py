@@ -1,18 +1,15 @@
-#!/usr/bin/env python
-# coding:utf-8
 import argparse
 import json
 import subprocess
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from typing import Any, Optional, cast
+from typing import Any, cast
 
+from pyshare.deploy_helpers.deploy_hooks import run_post_deploy_hooks
 from pyshare.deploy_helpers.local import get_remote_image_name
 
 from . import ndla_settings as settings
 from .command import Command
 from .componentinfo import ComponentInfo
-from .ecr import ECR
-from .docker_tags import COMMIT_TAG_PATTERN, extract_branch_from_tags
 from .deploy_helpers.companions import get_companions
 from .deploy_helpers.deploy_notices import (
     confirm_deploy_notices,
@@ -32,12 +29,13 @@ from .deploy_helpers.local import (
     preload_k3d_image,
 )
 from .deploy_helpers.notifications import DeploymentInfo
-from pyshare.deploy_helpers.deploy_hooks import run_post_deploy_hooks
+from .docker_tags import COMMIT_TAG_PATTERN, extract_branch_from_tags
+from .ecr import ECR
 from .kubectl import Kubectl
 from .ndla_utils import (
     confirm,
-    environment_is_correctly_set_up,
     env_folders,
+    environment_is_correctly_set_up,
     error_message,
     fail_with_message,
     get_all_local_components,
@@ -102,7 +100,7 @@ def deploy(
     deploy_command.deploy_component(component_info, timeout=timeout)
 
 
-def get_timeout(timeout: Optional[str], migration: bool | None = None) -> str:
+def get_timeout(timeout: str | None, migration: bool | None = None) -> str:
     """Return a timeout value based on manual overrides and migration hints."""
     if timeout:
         return timeout
@@ -352,9 +350,12 @@ class Deploy(Command):
                 )
             ]
         )
-        if found and not self.assume_yes:
-            if not confirm_deploy_notices("Deploy anyway?"):
-                fail_with_message("Canceled by user...")
+        if (
+            found
+            and not self.assume_yes
+            and not confirm_deploy_notices("Deploy anyway?")
+        ):
+            fail_with_message("Canceled by user...")
 
     def _restart_deployment(
         self,

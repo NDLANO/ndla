@@ -1,28 +1,30 @@
 import sys
 from argparse import ArgumentParser
 
-from .command import Command
 from .ApiClients import DraftApiClient
-from .ndla_utils import warning_message, info_message
+from .command import Command
+from .ndla_utils import info_message, warning_message
 
 
 class PublishArticlesFromFile(Command):
     def start(self) -> None:
         env = self.args.environment
         file_path = self.args.file_path
-        file = open(file_path, "r")
 
         client = DraftApiClient.DraftApiClient(env=env)
-        for line in file:
-            article_id = line.strip()
-            response = client.publish_article(article_id, False)
+        with open(file_path) as file:
+            for line in file:
+                article_id = line.strip()
+                response = client.publish_article(article_id, False)
 
-            if response.ok:
-                info_message(f"Article with ID {article_id} was successfully published")
-            else:
-                warning_message(
-                    f"Could not publish ID {article_id}. Failed with response: \n {response.text}"
-                )
+                if response.ok:
+                    info_message(
+                        f"Article with ID {article_id} was successfully published"
+                    )
+                else:
+                    warning_message(
+                        f"Could not publish ID {article_id}. Failed with response: \n {response.text}"
+                    )
 
         sys.exit(1)
 

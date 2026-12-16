@@ -1,9 +1,9 @@
+import datetime
 import textwrap
 
 import requests
-import datetime
 
-from ..ndla_settings import grafana_username, grafana_password, production_environment
+from ..ndla_settings import grafana_password, grafana_username, production_environment
 from ..ndla_utils import warning_message
 
 
@@ -29,7 +29,7 @@ class GrafanaApiClient:
             )
             return None
         dt = datetime.datetime.now()
-        milliseconds = int(round(dt.timestamp() * 1000))
+        milliseconds = round(dt.timestamp() * 1000)
         data = {"text": text, "tags": tags, "time": milliseconds}
 
         res = requests.post(

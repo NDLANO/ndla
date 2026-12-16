@@ -3,16 +3,17 @@ import re
 from socket import socket
 from typing import cast
 
-from ..elasticsearch_client import Elasticsearch
-from ...forward import forward_to_elasticsearch
 from ...command import Command
-from ...ssh_utils import PortForward
+from ...exceptions import NdlaError
+from ...forward import forward_to_elasticsearch
 from ...ndla_utils import (
-    info_message,
-    milestone_message,
     error_message,
     fail_with_message,
+    info_message,
+    milestone_message,
 )
+from ...ssh_utils import PortForward
+from ..elasticsearch_client import Elasticsearch
 
 
 class FakeEsTunnel:
@@ -97,7 +98,7 @@ class UpdateReplicas(Command):
                 tunnel = forward_to_elasticsearch(environment, connect_str)
 
             if not tunnel:
-                raise Exception("Tunnel to elasticsearch failed")
+                raise NdlaError("Tunnel to elasticsearch failed")
 
             es_client = Elasticsearch(tunnel.local_bind_address, tunnel.local_bind_port)
             self.update_settings(num_replicas, index_regex, es_client)

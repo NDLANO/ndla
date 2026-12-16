@@ -2,30 +2,30 @@ import datetime
 import multiprocessing.dummy
 import re
 from subprocess import call
-from typing import Any, Tuple
+from typing import Any
 
 from termcolor import colored
 
 from .. import ndla_settings as settings
 from .. import tofu_utils
-from ..OpenTofu import TofuOutput
 from ..database import Database
 from ..ndla_boto3 import AWSClient
 from ..ndla_utils import (
-    milestone_message,
-    fail_with_message,
-    warning_message,
-    error_message,
     cd,
-    info_message,
     confirm,
     environment_is_correctly_set_up,
+    error_message,
+    fail_with_message,
+    info_message,
+    milestone_message,
+    warning_message,
 )
+from ..OpenTofu import TofuOutput
 from ..ssh_utils import PortForward
 
 
 def get_name_tag(tags: list[dict[str, str]]) -> str | None:
-    tagdict = dict([(x["Key"], x["Value"]) for x in tags or []])
+    tagdict = {x["Key"]: x["Value"] for x in tags or []}
     return tagdict.get("Name")
 
 
@@ -58,10 +58,13 @@ def call_tofu_on_env(
     if units:
         validate_units(env_name, units)
 
-    if env_name == settings.production_environment and command in ["apply"]:
-        if not confirm(f"Do you really want to alter {env_name}?", default=False):
-            milestone_message(f"Aborted altering of {env_name}")
-            return
+    if (
+        env_name == settings.production_environment
+        and command in ["apply"]
+        and not confirm(f"Do you really want to alter {env_name}?", default=False)
+    ):
+        milestone_message(f"Aborted altering of {env_name}")
+        return
 
     with AWSClient(env_name) as client:
         if skip_tofu:
@@ -72,7 +75,7 @@ def call_tofu_on_env(
         if command == "apply" and not only_tofu and (not units or "aws" in units):
             prepare_databases(env_name)
         print_accountinfo(client, env_name)
-        milestone_message("Time: {}".format(datetime.datetime.now().time().isoformat()))
+        milestone_message(f"Time: {datetime.datetime.now().time().isoformat()}")
 
 
 def call_tofu_for_units(
@@ -120,7 +123,7 @@ def print_accountinfo(aws_client: AWSClient, env_name: str) -> None:
 
 
 def prepare_database(
-    env_name__db_name__db_details: Tuple[str, str, dict[str, Any]],
+    env_name__db_name__db_details: tuple[str, str, dict[str, Any]],
 ) -> None:
     env_name, db_name, db_details = env_name__db_name__db_details
 
@@ -150,7 +153,7 @@ def prepare_databases(env_name: str) -> list[tuple[Any, ...]]:
     info_message("Preparing databases", bold=True)
     databases = TofuOutput(env_name).databases()
 
-    dbs_with_env = list(map(lambda x: (env_name,) + x, databases.items()))
+    dbs_with_env = [(env_name,) + x for x in databases.items()]
     with multiprocessing.dummy.Pool(len(databases)) as p:
         db_properties = p.map(prepare_database, dbs_with_env)
 

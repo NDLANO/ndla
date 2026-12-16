@@ -1,9 +1,11 @@
 from __future__ import annotations
+
 import os
 from typing import TYPE_CHECKING, Any
 
 import dacite
 
+from ...exceptions import NdlaError
 from .RateLimiter import RateLimiter, _ratelimit_me
 from .users_models import EmailUser, SearchUserPage
 
@@ -17,7 +19,7 @@ class Users(RateLimiter):
 
     def __url(self, id: str | None = None) -> str:
         if id:
-            return "/api/v2/users/{id}".format(id=id)
+            return f"/api/v2/users/{id}"
         return "/api/v2/users"
 
     @_ratelimit_me
@@ -36,10 +38,8 @@ class Users(RateLimiter):
         }
         resp = self.client.get(self.__url(), params=search_params)
         if resp.status_code not in range(200, 300):
-            raise Exception(
-                "Error getting users. Received status {} and response {}".format(
-                    resp.status_code, resp.json()
-                )
+            raise NdlaError(
+                f"Error getting users. Received status {resp.status_code} and response {resp.json()}"
             )
 
         json_response = resp.json()
@@ -54,10 +54,8 @@ class Users(RateLimiter):
         }
         resp = self.client.get("/api/v2/users-by-email", params=search_params_dict)
         if resp.status_code not in range(200, 300):
-            raise Exception(
-                "Error getting users. Received status {} and response {}".format(
-                    resp.status_code, resp.json()
-                )
+            raise NdlaError(
+                f"Error getting users. Received status {resp.status_code} and response {resp.json()}"
             )
         result = []
         for user in resp.json():
@@ -70,10 +68,8 @@ class Users(RateLimiter):
             self.__url(user_id), {"app_metadata": user_data["app_metadata"]}
         )
         if resp.status_code not in range(200, 300):
-            raise Exception(
-                "Error getting users. Received status {} and response {}".format(
-                    resp.status_code, resp.json()
-                )
+            raise NdlaError(
+                f"Error getting users. Received status {resp.status_code} and response {resp.json()}"
             )
 
     @_ratelimit_me
@@ -82,8 +78,6 @@ class Users(RateLimiter):
             self.__url(os.path.join(user_id, "roles")), {"roles": roles}
         )
         if resp.status_code not in range(200, 300):
-            raise Exception(
-                "Error removing roles from user. Received status {} and response {}".format(
-                    resp.status_code, resp.json()
-                )
+            raise NdlaError(
+                f"Error removing roles from user. Received status {resp.status_code} and response {resp.json()}"
             )

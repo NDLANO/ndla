@@ -2,18 +2,17 @@ import argparse
 import json
 from typing import Any
 
-from .migrate_base import MigrateContentBase
 from ..ApiClients.ApiClientBase import InternApiClientBase
 from ..ApiClients.ConceptApiClient import ConceptInternClient
-from ..ndla_utils import error_message
 from ..ndla_boto3 import AWSClient
+from ..ndla_utils import error_message
+from .migrate_base import MigrateContentBase
 
 
 class MigrateConcepts(MigrateContentBase):
-    image_mapping: dict[Any, Any] = {}
-
     def __init__(self, args: argparse.Namespace):
         super().__init__(args)
+        self.image_mapping: dict[Any, Any] = {}
         self.dump_cli = ConceptInternClient(self.from_env)
         self.upload_cli = ConceptInternClient(self.to_env)
 
@@ -61,7 +60,7 @@ class MigrateConcepts(MigrateContentBase):
 
                 metaImage["imageId"] = str(new_img.get("to_id", img_id))
 
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 return None, {
                     "from_id": old_dump_id,
                     "error": {
@@ -105,7 +104,7 @@ class MigrateConcepts(MigrateContentBase):
                 return error
 
             return self.post_domain_dump(api_cli, old_id, new_dump)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             error_message(
                 f"Failed importing dump {old_id} because of exception '{e.__repr__()}..."
             )

@@ -1,7 +1,6 @@
 from argparse import ArgumentParser
 
 from ..command import Command
-
 from .common import call_tofu_on_env
 
 
@@ -52,10 +51,8 @@ class TofuCommand(Command):
             parser.add_argument(
                 "--skip-tofu",
                 "-s",
-                help="Skip OpenTofu execution for {prog} apply <env>.\n"
-                "Useful for debugging commands ran after tofu apply.".format(
-                    prog=parser.prog
-                ),
+                help=f"Skip OpenTofu execution for {parser.prog} apply <env>.\n"
+                "Useful for debugging commands ran after tofu apply.",
                 action="store_true",
             )
             parser.add_argument(

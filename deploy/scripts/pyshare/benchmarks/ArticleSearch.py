@@ -1,19 +1,20 @@
+import datetime
+import json
+import os
+import random
+import sys
+import time
+import uuid
+from multiprocessing import Pool
+from queue import Queue
 from typing import Any
 
-from ..ApiClients import ArticleApiClient
-from multiprocessing import Pool
-import time
+from requests import Response, Session
+from requests.adapters import HTTPAdapter
 from termcolor import colored
 from tqdm import tqdm
-import random
-import datetime
-from queue import Queue
-import json
-from requests import Session, Response
-from requests.adapters import HTTPAdapter
-import sys
-import os
-import uuid
+
+from ..ApiClients import ArticleApiClient
 
 
 def search_article_api(cli: ArticleApiClient) -> Response:
@@ -47,13 +48,11 @@ class ArticleSearch:
         new_rps = None
         if os.path.exists("./rps"):
             try:
-                with open("rps", "r") as rpsf:
+                with open("rps") as rpsf:
                     new_rps = int(rpsf.read())
             finally:
                 self.rps = new_rps or self.rps
-                self.rps_bar.set_description_str(
-                    "Current rps setting: {}".format(self.rps)
-                )
+                self.rps_bar.set_description_str(f"Current rps setting: {self.rps}")
 
     def __print_request(self, res: Response) -> None:
         if res.status_code in range(200, 300):
@@ -66,7 +65,7 @@ class ArticleSearch:
             code = colored(str(res.status_code), "red")
             self.rf_bar.update(1)
 
-        url_and_code = "{} -> {} ".format(res.url, code)
+        url_and_code = f"{res.url} -> {code} "
         out = url_and_code + str(res.text[:20].encode("utf-8"))
 
         if res.status_code not in list(range(200, 300)) or self.verbose:
@@ -76,16 +75,15 @@ class ArticleSearch:
     def start(self) -> None:
         p = Pool(processes=100)
         tqdm.write(
-            "Sending infinite requests at {} requests per second, press Ctrl-C (^C) to quit.".format(
-                self.rps
-            )
+            f"Sending infinite requests at {self.rps} requests per second, press Ctrl-C (^C) to quit."
         )
 
         idx = 0
 
         try:
             while True:
-                list(map(lambda bar: bar.refresh(), self.bars))
+                for bar in self.bars:
+                    bar.refresh()
                 if self.rps > 0:
                     p.apply_async(
                         search_article_api, (self.cli,), callback=self.__print_request
@@ -97,8 +95,10 @@ class ArticleSearch:
                     self.__update_rps()
                 idx += 1
         except KeyboardInterrupt:
-            list(map(lambda bar: bar.clear(), self.bars))
-            list(map(lambda bar: bar.close(), self.bars))
+            for bar in self.bars:
+                bar.clear()
+            for bar in self.bars:
+                bar.close()
 
             print("Closing thread pool...")
             p.close()
@@ -111,9 +111,7 @@ class ArticleSearch:
 
             if result_list:
                 timestamp = datetime.datetime.now().strftime("%d%m%Y-%H%M")
-                log_file_name = "{}-articlesearch-benchmarking-results.json".format(
-                    timestamp
-                )
+                log_file_name = f"{timestamp}-articlesearch-benchmarking-results.json"
 
                 with open(log_file_name, "w") as ef:
                     json.dump(result_list, ef)

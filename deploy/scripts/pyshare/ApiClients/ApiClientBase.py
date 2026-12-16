@@ -1,11 +1,11 @@
 import math
 import time
 from multiprocessing.dummy import Pool
-from typing import Any, cast
+from types import TracebackType
+from typing import Any, ClassVar, Self, cast
 
 from requests import Response
 from ruamel.yaml.main import YAML
-from typing_extensions import Self
 
 from .. import ndla_settings as settings
 from ..ApiClientWithAuth import ApiClientWithAuth
@@ -15,7 +15,7 @@ from ..ndla_utils import error_message, info_message, milestone_message, warning
 
 
 def _get_auth0_tenant(env: str) -> dict[str, str]:
-    with open(auth0_config_file, "r") as f:
+    with open(auth0_config_file) as f:
         yaml = YAML(typ="safe", pure=True)
         tenants = yaml.load(f)["tenants"]
     tenant = tenants.get(env) or tenants.get("test")
@@ -36,7 +36,7 @@ class ApiClientBase(ApiClientWithAuth):
                 env, "kgateway-internal.kgateway-system.svc.cluster.local"
             )
         elif env != "prod":
-            base_url = "https://api.{}.ndla.no".format(env)
+            base_url = f"https://api.{env}.ndla.no"
         else:
             base_url = "https://api.ndla.no"
 
@@ -52,7 +52,7 @@ class ApiClientBase(ApiClientWithAuth):
 
 
 class InternApiClientBase(ApiClientWithAuth):
-    dump_params: dict[str, str] = {}
+    dump_params: ClassVar[dict[str, str]] = {}
     default_content_type: str
 
     def __init__(
@@ -67,7 +67,7 @@ class InternApiClientBase(ApiClientWithAuth):
 
         self.remote_port = local_port if env == "local" else dest_port
         # Base url if local env. Updated if starting a tunnel.
-        self.__host = "http://localhost:{}".format(self.remote_port)
+        self.__host = f"http://localhost:{self.remote_port}"
         self.__tunnel_started = False
         self.tunnel: Pods.PortForward | None = None
 
@@ -106,7 +106,12 @@ class InternApiClientBase(ApiClientWithAuth):
         self.__make_sure_tunnel_started()
         return self
 
-    def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> None:
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> None:
         if self.tunnel:
             self.tunnel.__exit__(exc_type, exc_val, exc_tb)
             self.__tunnel_started = False
@@ -119,52 +124,51 @@ class InternApiClientBase(ApiClientWithAuth):
         self,
         path: str,
         data: dict[Any, Any] | None = None,
-        timeout: int | float | None = None,
+        timeout: float | None = None,
         params: dict[Any, Any] | None = None,
-        headers: dict[Any, Any] = {},
+        headers: dict[Any, Any] | None = None,
         files: Any | None = None,
     ) -> Response:
         self.__make_sure_tunnel_started()
-        return super(InternApiClientBase, self).post(
-            path, data, timeout, params, headers, files
-        )
+        return super().post(path, data, timeout, params, headers, files)
 
     def get(
         self,
         path: str,
         params: dict[Any, Any] | None = None,
-        headers: dict[Any, Any] = {},
+        headers: dict[Any, Any] | None = None,
     ) -> Response:
         self.__make_sure_tunnel_started()
-        return super(InternApiClientBase, self).get(path, params, headers)
+        return super().get(path, params, headers)
 
     def patch(
-        self, path: str, data: dict[Any, Any] | None, headers: dict[Any, Any] = {}
+        self,
+        path: str,
+        data: dict[Any, Any] | None,
+        headers: dict[Any, Any] | None = None,
     ) -> Response:
         self.__make_sure_tunnel_started()
-        return super(InternApiClientBase, self).patch(path, data, headers)
+        return super().patch(path, data, headers)
 
     def delete(
         self,
         path: str,
         data: dict[Any, Any] | None = None,
-        headers: dict[Any, Any] = {},
+        headers: dict[Any, Any] | None = None,
     ) -> Response:
         self.__make_sure_tunnel_started()
-        return super(InternApiClientBase, self).delete(path, data, headers)
+        return super().delete(path, data, headers)
 
     def put(
         self,
         path: str,
         data: dict[Any, Any],
-        timeout: int | float | None = None,
+        timeout: float | None = None,
         params: dict[Any, Any] | None = None,
-        headers: dict[Any, Any] = {},
+        headers: dict[Any, Any] | None = None,
     ) -> Response:
         self.__make_sure_tunnel_started()
-        return super(InternApiClientBase, self).put(
-            path, data, timeout, params, headers
-        )
+        return super().put(path, data, timeout, params, headers)
 
     def get_dump(self, page: int, page_size: int, content_type: str) -> Response:
         params = {"page": page, "page-size": page_size, **self.dump_params}
@@ -228,7 +232,7 @@ class InternApiClientBase(ApiClientWithAuth):
             range(1, num_pages_to_fetch + 1),
         )
 
-        status_codes = set([x.status_code for x in results])
+        status_codes = {x.status_code for x in results}
         if status_codes != {200}:
             return None
 

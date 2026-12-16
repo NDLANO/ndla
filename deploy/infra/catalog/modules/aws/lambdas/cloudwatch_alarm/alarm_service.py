@@ -1,10 +1,9 @@
-from __future__ import print_function
-
+import json
+import time
 from os import environ
 from typing import Any
-import json
+
 import requests
-import time
 from dateutil import parser
 
 ndla_environment = environ.get("NDLA_ENVIRONMENT", "dev")
@@ -59,12 +58,12 @@ def parse_event(event: dict[str, Any]) -> dict[str, Any] | None:
     reason = json.loads(sns_event["Message"])["NewStateReason"]
 
     timestamp = to_timestamp(sns_event["Timestamp"])
-    title = "{metric} - {summary}".format(metric=metric, summary=summary)
+    title = f"{metric} - {summary}"
     if new_state == "OK":
-        message = "{new_state}\n{reason}".format(new_state=new_state, reason=reason)
+        message = f"{new_state}\n{reason}"
         color = "#008800"
     else:
-        message = "{new_state}\n{reason}".format(new_state=new_state, reason=reason)
+        message = f"{new_state}\n{reason}"
         color = "#ff0000"
 
     return create_attachment(color, timestamp, title, message)

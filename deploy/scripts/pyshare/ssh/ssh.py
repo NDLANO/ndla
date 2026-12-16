@@ -1,12 +1,14 @@
 #!/usr/bin/env python
 import argparse
+from typing import ClassVar
+
 from ..command import Command
 from .nodes import SSHNodes
 from .pods import SSHPods
 
 
 class SSH(Command):
-    available_commands: dict[str, type[Command]] = {
+    available_commands: ClassVar[dict[str, type[Command]]] = {
         "nodes": SSHNodes,
         "pods": SSHPods,
     }
@@ -20,10 +22,10 @@ class SSH(Command):
     @staticmethod
     def add_args(parser: argparse.ArgumentParser) -> None:
         parser.description = SSH.help()
-        parser.epilog = """Examples:
-            $ {prog} ssh nodes test # Will ssh into a node in the test environment.
-            $ {prog} ssh pods test -s audio-api # Will open a shell into a pod running audio-api
-            """.format(prog=parser.prog)
+        parser.epilog = f"""Examples:
+            $ {parser.prog} ssh nodes test # Will ssh into a node in the test environment.
+            $ {parser.prog} ssh pods test -s audio-api # Will open a shell into a pod running audio-api
+            """
         parser.formatter_class = argparse.RawTextHelpFormatter
 
         subparser = parser.add_subparsers(

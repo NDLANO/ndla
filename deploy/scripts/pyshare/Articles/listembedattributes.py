@@ -1,7 +1,7 @@
 from argparse import ArgumentParser
 from typing import Any, cast
 
-from bs4 import Tag, ResultSet
+from bs4 import ResultSet, Tag
 
 from .QuerysearchSubCommand import QuerysearchSubCommand
 
@@ -34,13 +34,13 @@ class ListEmbedAttributes(QuerysearchSubCommand):
 
         self._querysearch(self.args.query_string, match_callback)
 
-        for attr in found:
+        for attr, values in found.items():
             print(f"Found values for attribute '{attr}':")
-            for val in found[attr]:
+            for val in values:
                 print(f'  - "{val}"')
 
     @staticmethod
     def get_html_path_to_tag(match: Tag) -> str:
         res = [match.name] + [parent.name for parent in match.parents]
         string_path = ".".join(reversed(res[:-1]))  # exclude the top "[document]" tag
-        return "'{}'".format(string_path)
+        return f"'{string_path}'"

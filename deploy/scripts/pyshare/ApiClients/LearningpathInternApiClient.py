@@ -1,7 +1,8 @@
-from typing import Any, cast
+from typing import Any, ClassVar, cast
 
 from requests import Response
 
+from ..exceptions import NdlaError
 from .ApiClientBase import ApiClientBase, InternApiClientBase
 
 
@@ -29,29 +30,27 @@ class LearningpathApiClient(ApiClientBase):
 
 class LearningpathInternApiClient(InternApiClientBase):
     default_content_type = "learningpath"
-    dump_params = {"only-published": "false"}
+    dump_params: ClassVar[dict[str, str]] = {"only-published": "false"}
 
     def __init__(self, env: str):
         InternApiClientBase.__init__(self, env, "learningpath-api", 80, 30008)
 
     def get_new_id_from_old(self, old_id: int) -> Response:
-        return self.get("/intern/id/{}".format(old_id))
+        return self.get(f"/intern/id/{old_id}")
 
     def import_learningpath(self, node_id: int, import_id: str) -> dict[Any, Any]:
         response = self.post(
-            "/intern/import/{}".format(node_id), params={"importId": import_id}
+            f"/intern/import/{node_id}", params={"importId": import_id}
         )
         if response.status_code == 200:
             return cast(dict[Any, Any], response.json())
-        raise Exception(
-            "Failed to import node {}: HTTP status code={}, message from server={}".format(
-                node_id, response.status_code, response.text
-            )
+        raise NdlaError(
+            f"Failed to import node {node_id}: HTTP status code={response.status_code}, message from server={response.text}"
         )
 
     def get_languages(self, id: int) -> dict[Any, Any]:
         c = self.get(
-            "/learningpath-api/v2/learningpaths/{}".format(id), params={"language": "*"}
+            f"/learningpath-api/v2/learningpaths/{id}", params={"language": "*"}
         )
         if c.status_code == 200:
             json = c.json()

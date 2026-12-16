@@ -28,6 +28,6 @@ def auth0_config_from_config_file() -> Auth0Config:
     from ..ndla_settings import auth0_config_file
 
     yaml = YAML(typ="safe")
-    with open(auth0_config_file, "r") as file:
+    with open(auth0_config_file) as file:
         config = yaml.load(file)
         return auth0_config_from_dict(config)

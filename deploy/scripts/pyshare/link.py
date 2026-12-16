@@ -1,9 +1,10 @@
-from .command import Command
-from . import ndla_utils as utils
-from . import ndla_settings as settings
-import subprocess
 import argparse
 import os
+import subprocess
+
+from . import ndla_settings as settings
+from . import ndla_utils as utils
+from .command import Command
 
 ndla_home_path = settings.ndla_home_path
 user_home_path = os.path.expanduser("~")
@@ -20,9 +21,9 @@ def _unlink_packages(path: str) -> None:
     subprocess.call(["yarn", "unlink"], cwd=path)
 
 
-def _link_packages(path: str, packages: list[str] = []) -> None:
+def _link_packages(path: str, packages: list[str] | None = None) -> None:
     yarn_link = ["yarn", "link"]
-    subprocess.call([*yarn_link, *packages], cwd=path)
+    subprocess.call([*yarn_link, *(packages or [])], cwd=path)
 
 
 def _install_packages(path: str) -> None:
@@ -147,14 +148,14 @@ class Link(Command):
     @staticmethod
     def add_args(parser: argparse.ArgumentParser) -> None:
         parser.description = "Script for linking frontend-packages locally. Default packages linked are: react, react-dom, react-router, react-router-dom, react-helmet-async"
-        parser.epilog = """Examples:
-        $ {prog} <target> -l <package-1> -l <package-2> ...
-        $ {prog} editorial-frontend -l button -l ndla-modal -l ndla-i18n
-        $ {prog} editorial-frontend -u button -u ndla-modal -u ndla-i18n
-        $ {prog} ndla-frontend -l button -l ndla-i18n -n apollo -n is-number # Link 2 packages from frontend-packages and link 2 additional packages from node_modules
-        $ {prog} ndla-frontend -u button -u ndla-i18n -n apollo -n is-number # Unlink 2 packages from frontend-packages and unlink those additional 2 packages from node_modules
-        $ {prog} -c
-        """.format(prog=parser.prog)
+        parser.epilog = f"""Examples:
+        $ {parser.prog} <target> -l <package-1> -l <package-2> ...
+        $ {parser.prog} editorial-frontend -l button -l ndla-modal -l ndla-i18n
+        $ {parser.prog} editorial-frontend -u button -u ndla-modal -u ndla-i18n
+        $ {parser.prog} ndla-frontend -l button -l ndla-i18n -n apollo -n is-number # Link 2 packages from frontend-packages and link 2 additional packages from node_modules
+        $ {parser.prog} ndla-frontend -u button -u ndla-i18n -n apollo -n is-number # Unlink 2 packages from frontend-packages and unlink those additional 2 packages from node_modules
+        $ {parser.prog} -c
+        """
         parser.formatter_class = argparse.RawDescriptionHelpFormatter
         parser.add_argument(
             "target",

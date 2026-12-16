@@ -1,22 +1,22 @@
 import argparse
 import json
-from typing import Tuple, cast, Any
+from typing import Any, cast
+
+from bs4 import BeautifulSoup, Tag
 
 from ..ApiClients.ApiClientBase import InternApiClientBase
-from .migrate_base import MigrateContentBase
 from ..ApiClients.DraftApiClient import DraftApiInternClient
-from ..ndla_utils import warning_message, error_message
 from ..ndla_boto3 import AWSClient
-from bs4 import BeautifulSoup, Tag
+from ..ndla_utils import error_message, warning_message
+from .migrate_base import MigrateContentBase
 
 
 class MigrateArticles(MigrateContentBase):
-    audio_mapping: dict[Any, Any] = {}
-    concept_mapping: dict[Any, Any] = {}
-    image_mapping: dict[Any, Any] = {}
-
     def __init__(self, args: argparse.Namespace):
         super().__init__(args)
+        self.audio_mapping: dict[Any, Any] = {}
+        self.concept_mapping: dict[Any, Any] = {}
+        self.image_mapping: dict[Any, Any] = {}
         self.dump_cli = DraftApiInternClient(self.from_env)
         self.upload_cli = DraftApiInternClient(self.to_env)
 
@@ -47,7 +47,7 @@ class MigrateArticles(MigrateContentBase):
 
     def convert_embeds(
         self, dump: dict[Any, Any]
-    ) -> Tuple[dict[str, Any] | None, dict[str, Any] | None]:
+    ) -> tuple[dict[str, Any] | None, dict[str, Any] | None]:
         contents = dump.get("content", [])
         visual_elements = dump.get("visualElement", [])
 
@@ -85,7 +85,7 @@ class MigrateArticles(MigrateContentBase):
 
     def convert_meta_images(
         self, dump: dict[str, Any]
-    ) -> Tuple[dict[Any, Any] | None, dict[Any, Any] | None]:
+    ) -> tuple[dict[Any, Any] | None, dict[Any, Any] | None]:
         old_dump_id = dump.get("id")
 
         # No reason to keep metaImages that doesn't have id or alttext
@@ -103,7 +103,7 @@ class MigrateArticles(MigrateContentBase):
 
                 metaImage["imageId"] = str(new_img.get("to_id", img_id))
 
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 return None, {
                     "from_id": old_dump_id,
                     "error": {
@@ -116,7 +116,7 @@ class MigrateArticles(MigrateContentBase):
 
     def convert_embed_string(
         self, html_string: str
-    ) -> Tuple[str | None, dict[Any, Any] | None]:
+    ) -> tuple[str | None, dict[Any, Any] | None]:
         html = BeautifulSoup(html_string, "html.parser")
 
         errors: list[dict[Any, Any]] = list(
@@ -219,7 +219,7 @@ class MigrateArticles(MigrateContentBase):
             final_dump = self.convert_status(dump_with_converted_metaimage or {})
 
             return self.post_domain_dump(api_cli, old_id, final_dump)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             error_message(
                 f"Failed importing dump {old_id} because of exception '{e.__repr__()}..."
             )

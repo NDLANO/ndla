@@ -8,7 +8,7 @@ class ImageApiClient(ApiClientBase):
         ApiClientBase.__init__(self, env)
 
     def get_image(self, id: str | int) -> dict[Any, Any] | None:
-        image = self.get("/image-api/v2/images/{}".format(id))
+        image = self.get(f"/image-api/v2/images/{id}")
         if image.status_code != 200:
             return None
         return cast(dict[Any, Any], image.json())
@@ -36,7 +36,7 @@ class ImageApiInternClient(InternApiClientBase):
         super().__init__(env, "image-api", dest_port=80, local_port=30001)
 
     def get_id_from_external_id(self, node_id: int) -> str | None:
-        resp = self.get("/intern/extern/{}".format(node_id))
+        resp = self.get(f"/intern/extern/{node_id}")
         if resp.status_code != 200:
             return None
         return cast(str, resp.json()["id"])

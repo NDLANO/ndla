@@ -1,18 +1,18 @@
 import argparse
 import math
-from typing import cast, Any
+from typing import Any, cast
 
 from ruamel.yaml.main import YAML
 
-from ..auth0.internal.users_models import EmailUser
 from ..auth0.Auth0 import Auth0
+from ..auth0.internal.users_models import EmailUser
 from ..command import Command
 from ..ndla_settings import auth0_config_file
 from ..ndla_utils import info_message
 
 
 def get_all_tenants() -> dict[str, dict[str, str]]:
-    with open(auth0_config_file, "r") as f:
+    with open(auth0_config_file) as f:
         yaml = YAML(typ="safe", pure=True)
         return cast(dict[str, dict[str, str]], yaml.load(f)["tenants"])
 

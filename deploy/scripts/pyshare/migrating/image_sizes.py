@@ -1,22 +1,22 @@
 import json
 import urllib.parse
+from argparse import ArgumentParser, Namespace
 from multiprocessing.pool import ThreadPool
-from typing import Tuple, Any, cast
-from argparse import Namespace, ArgumentParser
+from typing import Any, cast
 
-from PIL import Image, UnidentifiedImageError
 from botocore.exceptions import ClientError
+from PIL import Image, UnidentifiedImageError
 from tqdm import tqdm
 
-from ..command import Command
-from .db_util import _get_component_db_secrets, get_db_connection, DBSecret
 from .. import ndla_settings as settings
-from ..OpenTofu import TofuOutput
+from ..command import Command
 from ..forward import forward_to_db
-from ..ndla_utils import error_message, warning_message
 from ..ndla_boto3 import AWSClient
+from ..ndla_utils import error_message, warning_message
+from ..OpenTofu import TofuOutput
 from ..s3 import S3
 from ..ssh_utils import DbTunnel, PortForward
+from .db_util import DBSecret, _get_component_db_secrets, get_db_connection
 
 
 class MigrateImageSizes(Command):
@@ -62,8 +62,8 @@ class MigrateImageSizes(Command):
         schema: str,
         cur: Any,
         con: Any,
-        row: Tuple[Any, ...],
-        size: Tuple[int, int],
+        row: tuple[Any, ...],
+        size: tuple[int, int],
     ) -> None:
         image_id = row[0]
         new_document = row[1]
@@ -77,7 +77,7 @@ class MigrateImageSizes(Command):
         con.commit()
 
     def handle_image(
-        self, schema: str, cur: Any, con: Any, row: Tuple[Any, ...]
+        self, schema: str, cur: Any, con: Any, row: tuple[Any, ...]
     ) -> None:
         image_id = row[0]
         image_key = self.build_image_key(row[1]["imageUrl"])
@@ -103,7 +103,7 @@ class MigrateImageSizes(Command):
                 warning_message(
                     f"Pillow could not open image '{image_id}' ('{image_key}'), maybe an svg?: {uie}"
                 )
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 error_message(
                     f"Unexpected error when downloading or parsing id '{image_id}' ({image_key}): {e}"
                 )
@@ -123,7 +123,7 @@ class MigrateImageSizes(Command):
             f"SELECT id, metadata from {schema}.imagemetadata where metadata is not NULL ORDER BY id;"
         )
 
-        def func(r: Tuple[Any, ...]) -> None:
+        def func(r: tuple[Any, ...]) -> None:
             self.handle_image(schema, update_cursor, con, r)
 
         p = ThreadPool(20)

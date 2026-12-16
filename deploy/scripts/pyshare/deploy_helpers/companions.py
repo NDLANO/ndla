@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from typing import Literal, Tuple
+from typing import Literal
 
 
 @dataclass(frozen=True)
@@ -12,11 +12,11 @@ class CompanionResource:
     namespace: str | None = None
 
 
-COMPANION_RESOURCES: dict[str, Tuple[CompanionResource, ...]] = {
+COMPANION_RESOURCES: dict[str, tuple[CompanionResource, ...]] = {
     "search-api": (CompanionResource(kind="cronjob", name="search-api-index-job"),),
 }
 
 
-def get_companions(component_name: str) -> Tuple[CompanionResource, ...]:
+def get_companions(component_name: str) -> tuple[CompanionResource, ...]:
     """Return companion resources configured for a component."""
     return COMPANION_RESOURCES.get(component_name, ())

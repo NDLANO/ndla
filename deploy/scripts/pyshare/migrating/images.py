@@ -1,13 +1,13 @@
 import argparse
 import urllib.parse
-from typing import cast, Any
+from typing import Any, cast
 
-from .migrate_base import MigrateContentBase, get_extension
 from ..ApiClients.ApiClientBase import InternApiClientBase
 from ..ApiClients.ImageApiClient import ImageApiInternClient
-from ..ndla_utils import error_message
 from ..ndla_boto3 import AWSClient
+from ..ndla_utils import error_message
 from ..s3 import S3
+from .migrate_base import MigrateContentBase, get_extension
 
 
 class MigrateImages(MigrateContentBase):
@@ -38,7 +38,7 @@ class MigrateImages(MigrateContentBase):
             for image_file_data in dump_image_files:
                 dump_url = image_file_data.get("fileName")
                 image_url = urllib.parse.unquote(dump_url)
-                filename = image_url[1:] if image_url.startswith("/") else image_url
+                filename = image_url.removeprefix("/")
                 downloaded = from_s3_cli.download_fileobj(filename)
                 downloaded_content_type = cast(
                     str, from_s3_cli.get_object_meta(filename).get("ContentType")
@@ -53,7 +53,7 @@ class MigrateImages(MigrateContentBase):
                 new_image_file_datas.append(image_file_data)
             dump["images"] = new_image_file_datas
             return self.post_domain_dump(api_cli, old_id, dump)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             error_message(
                 f"Failed importing dump {old_id} because of exception '{e.__repr__()}..."
             )

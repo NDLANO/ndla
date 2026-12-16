@@ -1,34 +1,34 @@
 import os
 import subprocess
 import time
+from argparse import ArgumentParser, Namespace
 from shutil import which
-from typing import List, Dict, Any
-from argparse import Namespace, ArgumentParser
+from typing import Any
 
 from termcolor import colored
 
-from ..command import Command
-from .db_util import (
-    get_db_connection,
-    db_schema_lock,
-    db_schema_unlock,
-    _get_db_secrets,
-    DBSecret,
-)
 from .. import ndla_settings as settings
+from ..command import Command
+from ..exceptions import NdlaError
 from ..ndla_utils import (
-    milestone_message,
-    warning_message,
-    info_message,
     confirm,
     fail_with_message,
+    info_message,
+    milestone_message,
+    warning_message,
+)
+from ..ssh_utils import DbTunnel
+from .db_util import (
+    DBSecret,
+    _get_db_secrets,
+    db_schema_lock,
+    db_schema_unlock,
+    get_db_connection,
 )
 
-from ..ssh_utils import DbTunnel
 
-
-def _get_schemas_to_delete(backup_schemas: List[str], keep: int) -> List[str]:
-    backups: Dict[int, List[str]] = {}
+def _get_schemas_to_delete(backup_schemas: list[str], keep: int) -> list[str]:
+    backups: dict[int, list[str]] = {}
     for bschema in backup_schemas:
         if len(bschema) > 0:
             ts = int(bschema.split("_")[-1])
@@ -64,9 +64,7 @@ class RestoreDB(Command):
 
     def delete_old_backups(self, cursor: Any, schema: str, keep: int = 2) -> None:
         cursor.execute(
-            "SELECT schema_name from information_schema.schemata where schema_name like '{}%_backup_%';".format(
-                schema
-            )
+            f"SELECT schema_name from information_schema.schemata where schema_name like '{schema}%_backup_%';"
         )
         backup_schemas = [x[0] for x in cursor.fetchall()]
         schemas_to_delete = _get_schemas_to_delete(backup_schemas, keep)
@@ -97,12 +95,12 @@ class RestoreDB(Command):
         self, con: Any, cur: Any, db: str, schema: str
     ) -> None:
         cur.execute(
-            """
+            f"""
             SELECT schema_name
             FROM information_schema.schemata
-            WHERE schema_name = '{}'
-            OR (schema_name like '{}_%' AND schema_name not like '{}%_backup%');
-            """.format(schema, schema, schema)
+            WHERE schema_name = '{schema}'
+            OR (schema_name like '{schema}_%' AND schema_name not like '{schema}%_backup%');
+            """
         )
         conflict_schemas = cur.fetchall()
 
@@ -111,22 +109,17 @@ class RestoreDB(Command):
         for conflict_schema_tuple in conflict_schemas:
             conflict_schema = conflict_schema_tuple[0]
             warning_message(f"Found {conflict_schema} in database '{db}' already.")
-            if not self.args.yes:
-                if not confirm(
-                    "Would you like to rename existing schema and proceed with restore?",
-                    default=False,
-                ):
-                    fail_with_message("Quitting...")
+            if not self.args.yes and not confirm(
+                "Would you like to rename existing schema and proceed with restore?",
+                default=False,
+            ):
+                fail_with_message("Quitting...")
 
             new_schema_name = f"{conflict_schema}_backup_{backup_time}"
             info_message(
                 f"Renaming old schema '{conflict_schema}' to '{new_schema_name}"
             )
-            cur.execute(
-                "ALTER SCHEMA {old_schema_name} RENAME TO {new_schema_name};".format(
-                    old_schema_name=conflict_schema, new_schema_name=new_schema_name
-                )
-            )
+            cur.execute(f"ALTER SCHEMA {conflict_schema} RENAME TO {new_schema_name};")
             con.commit()
 
     def restore_db(
@@ -149,14 +142,8 @@ class RestoreDB(Command):
         os.environ["PGPASSWORD"] = password
 
         cmd = (
-            "pg_restore --no-password --host {host} "
-            "--username {username} --dbname {db_name} --port {port} --no-acl --no-owner {dump_filename}".format(
-                host=host,
-                username=username,
-                db_name=db,
-                port=port,
-                dump_filename=dump_path,
-            )
+            f"pg_restore --no-password --host {host} "
+            f"--username {username} --dbname {db} --port {port} --no-acl --no-owner {dump_path}"
         )
 
         popen = subprocess.Popen(cmd, shell=True)
@@ -174,16 +161,8 @@ class RestoreDB(Command):
                 f"This is *probably* harmless, but please look at the above output and the database before moving on."
             )
 
-        cur.execute(
-            "GRANT USAGE ON SCHEMA {schema_name} TO {user_name};".format(
-                schema_name=schema, user_name=api_user
-            )
-        )
-        cur.execute(
-            "GRANT CREATE ON SCHEMA {schema_name} to {user_name};".format(
-                schema_name=schema, user_name=api_user
-            )
-        )
+        cur.execute(f"GRANT USAGE ON SCHEMA {schema} TO {api_user};")
+        cur.execute(f"GRANT CREATE ON SCHEMA {schema} to {api_user};")
 
         self.delete_old_backups(cur, schema)
 
@@ -202,7 +181,7 @@ class RestoreDB(Command):
         db_secrets = self.to_db_secrets.get(self.component_name)
 
         if not db_secrets:
-            raise Exception(
+            raise NdlaError(
                 f"Could not find database secrets for component: '{self.component_name}'."
             )
 

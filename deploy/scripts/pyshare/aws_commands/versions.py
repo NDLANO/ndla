@@ -53,7 +53,7 @@ class VersionsCommand(Command):
                 namespace=namespace_filter,
                 all_namespaces=all_namespaces,
             )
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             if isinstance(exc, subprocess.CalledProcessError):
                 kubectl.fail_from_kubectl(exc)
             fail_with_message(str(exc))
@@ -110,7 +110,7 @@ def _print_legend(skip_colors: bool) -> None:
     print("Legend:")
     for row in legend_rows:
         print(f"\t{row}")
-    print("")
+    print()
 
 
 @dataclass(frozen=True)
@@ -234,7 +234,7 @@ def _format_deployment_timestamp(
 
     latest_ts = max(timestamps)
     try:
-        dt = datetime.datetime.fromisoformat(latest_ts.replace("Z", "+00:00"))
+        dt = datetime.datetime.fromisoformat(latest_ts)
         local_dt = dt.astimezone()
         return local_dt.strftime("%Y-%m-%d %H:%M:%S.%f %z %Z").strip()
     except ValueError:
@@ -252,14 +252,14 @@ def _get_latest_repo_versions(repositories: set[str]) -> dict[str, str]:
         def _fetch_latest_tag(repository: str) -> str | None:
             try:
                 images = ecr.get_images(repository)
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001
                 warning_message(f"Failed to fetch image info for {repository}: {exc}")
                 return None
 
             images.sort(
                 key=lambda image: (
                     image.get("imagePushedAt")
-                    or datetime.datetime.min.replace(tzinfo=datetime.timezone.utc)
+                    or datetime.datetime.min.replace(tzinfo=datetime.UTC)
                 ),
                 reverse=True,
             )
@@ -283,7 +283,7 @@ def _get_latest_repo_versions(repositories: set[str]) -> dict[str, str]:
                 repository = future_to_repo[future]
                 try:
                     latest_tag = future.result()
-                except Exception as exc:
+                except Exception as exc:  # noqa: BLE001
                     warning_message(
                         f"Failed to resolve latest version for {repository}: {exc}"
                     )

@@ -1,7 +1,7 @@
 import argparse
 import subprocess
 from copy import deepcopy
-from typing import Optional, Any, Dict, Tuple
+from typing import Any
 
 from ... import ndla_settings as settings
 from ...ApiClients.InternApiIndexClient import InternApiIndexClient
@@ -95,7 +95,7 @@ def get_version_from_environment(component_info: ComponentInfo) -> ComponentInfo
     return component_info
 
 
-def _set_env_value(container: Dict[str, Any], name: str, value: str) -> None:
+def _set_env_value(container: dict[str, Any], name: str, value: str) -> None:
     env_list = container.setdefault("env", [])
     for env in env_list:
         if env.get("name") == name:
@@ -108,8 +108,8 @@ def _build_index_pod_manifest(
     kubectl: Kubectl,
     component_info: ComponentInfo,
     pod_name: str,
-    search_server: Optional[str],
-) -> Dict[str, Any]:
+    search_server: str | None,
+) -> dict[str, Any]:
     try:
         deployment = kubectl.get_deployment(
             component_info.component_name, namespace=component_info.namespace
@@ -164,9 +164,9 @@ def _build_index_pod_manifest(
         _set_env_value(container, "SEARCH_SERVER", search_server)
 
     metadata = template.get("metadata", {})
-    annotations: Dict[str, Any] = deepcopy(metadata.get("annotations", {}) or {})
+    annotations: dict[str, Any] = deepcopy(metadata.get("annotations", {}) or {})
 
-    manifest: Dict[str, Any] = {
+    manifest: dict[str, Any] = {
         "apiVersion": "v1",
         "kind": "Pod",
         "metadata": {
@@ -187,8 +187,8 @@ def _build_index_pod_manifest(
 def _create_temporary_index_pod(
     kubectl: Kubectl,
     component_info: ComponentInfo,
-    search_server: Optional[str],
-) -> Tuple[str, Dict[str, Any]]:
+    search_server: str | None,
+) -> tuple[str, dict[str, Any]]:
     pod_name = (
         f"tmp-{component_info.component_name}-indexjob-{random_string(5).lower()}"
     )
@@ -216,17 +216,17 @@ def _index(
     spawn_new_instance: bool,
     get_version_from_env: bool,
     delete: bool,
-    search_server: Optional[str],
-    num_shards: Optional[int],
-    selected_index: Optional[str],
+    search_server: str | None,
+    num_shards: int | None,
+    selected_index: str | None,
 ) -> None:
     milestone_message(
         f"Indexing {component_info.component_name} in '{component_info.environment}' environment..."
     )
 
     kubectl: Kubectl | None = None
-    pod_manifest: Dict[str, Any] | None = None
-    temp_pod_name: Optional[str] = None
+    pod_manifest: dict[str, Any] | None = None
+    temp_pod_name: str | None = None
 
     if component_info.is_local_env() and not component_info.is_k3d_env():
         info_message("Using deployed version when running locally...")
@@ -286,11 +286,7 @@ def _index(
             response = client.index(delete, num_shards, selected_index)
             if response.status_code != 200:
                 error_message(
-                    "Failed to index '{}'. \nStatus code = '{}'\nMessage = {}".format(
-                        component_info.component_name,
-                        response.status_code,
-                        response.text,
-                    )
+                    f"Failed to index '{component_info.component_name}'. \nStatus code = '{response.status_code}'\nMessage = {response.text}"
                 )
             else:
                 milestone_message(response.text)
@@ -344,9 +340,9 @@ class BuildIndex(Command):
         parser.description = (
             "Index all resources of a component for the given environment."
         )
-        parser.epilog = """Example:
-        $ {prog} <action> <environment> <component> Index resources of component in environment.
-        """.format(prog=parser.prog)
+        parser.epilog = f"""Example:
+        $ {parser.prog} <action> <environment> <component> Index resources of component in environment.
+        """
         parser.formatter_class = argparse.RawDescriptionHelpFormatter
         parser.add_argument("environment", help="Environment")
         parser.add_argument("component", help="Component", nargs="+")

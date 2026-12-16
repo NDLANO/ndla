@@ -2,7 +2,7 @@ from typing import Any
 
 from requests import Response
 
-from .ApiClientBase import InternApiClientBase, ApiClientBase
+from .ApiClientBase import ApiClientBase, InternApiClientBase
 
 
 class ConceptInternClient(InternApiClientBase):
