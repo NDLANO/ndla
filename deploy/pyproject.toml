@@ -60,7 +60,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.ruff.lint]
-extend-ignore = [
+ignore = [
   "N999", # Many modules are named after the class they contain
 ]
 
