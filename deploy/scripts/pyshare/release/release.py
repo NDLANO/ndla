@@ -26,6 +26,7 @@ from ..ndla_utils import (
     warning_message,
     info_message,
     environment_is_correctly_set_up,
+    running_on_ci,
     sanitize_docker_tag,
 )
 from ..componentinfo import (
@@ -43,11 +44,6 @@ from ..docker_tags import (
 from typing import Tuple, Any, cast
 
 DEFAULT_PLATFORMS = ["linux/amd64", "linux/arm64"]
-
-
-def running_on_ci() -> bool:
-    ci_env = os.environ.get("CI", "false").lower().strip()
-    return ci_env != "false"
 
 
 def _ensure_ecr_login(ecr: ECR) -> None:
