@@ -95,8 +95,8 @@ export const listItemRecipe = sva({
             textDecoration: "underline",
           },
         },
-      }
-    }
+      },
+    },
   },
 });
 

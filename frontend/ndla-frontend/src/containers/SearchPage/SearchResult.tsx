@@ -150,16 +150,18 @@ export const SearchResult = ({ searchResult }: Props) => {
         )}
         <MetaWrapper>
           <ListItemHeading asChild consumeCss textStyle="label.medium">
-            <SafeLink
-              to={resultUrl(searchResult, ltiContext, i18n.language) ?? ""}
-            >
+            <SafeLink to={resultUrl(searchResult, ltiContext, i18n.language) ?? ""}>
               {searchResult.__typename === "ArticleSearchResult" ||
               searchResult.__typename === "LearningpathSearchResult"
                 ? parse(searchResult.htmlTitle)
                 : searchResult.title}
             </SafeLink>
           </ListItemHeading>
-          {!!searchResult.metaDescription && <Text textStyle="label.small" fontWeight="normal" fontSize="xxsmall">{searchResult.metaDescription}</Text>}
+          {!!searchResult.metaDescription && (
+            <Text textStyle="label.small" fontWeight="normal" fontSize="xxsmall">
+              {searchResult.metaDescription}
+            </Text>
+          )}
         </MetaWrapper>
         <BadgesContainer>
           {listItemTraits.map((trait) => (

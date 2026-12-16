@@ -9,13 +9,19 @@
 import { type HTMLArkProps, ark } from "@ark-ui/react/factory";
 import { css } from "@ndla/styled-system/css";
 import { styled } from "@ndla/styled-system/jsx";
-import type { ColorToken, FontSizeToken, FontWeightToken, StyledProps, TextStyleValue } from "@ndla/styled-system/types";
+import type {
+  ColorToken,
+  FontSizeToken,
+  FontWeightToken,
+  StyledProps,
+  TextStyleValue,
+} from "@ndla/styled-system/types";
 import { forwardRef } from "react";
 
 export interface TextProps {
   textStyle?: TextStyleValue;
   fontWeight?: FontWeightToken;
-  fontSize?: FontSizeToken,
+  fontSize?: FontSizeToken;
   color?: ColorToken;
   srOnly?: boolean;
 }
