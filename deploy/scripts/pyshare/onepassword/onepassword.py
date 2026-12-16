@@ -1,10 +1,8 @@
 #!/usr/bin/env python
-# coding:utf-8
 
 import argparse
 
 from ..command import Command
-
 from .subcommands.decrypt import Decrypt
 
 

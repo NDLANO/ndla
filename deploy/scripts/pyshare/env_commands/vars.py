@@ -1,13 +1,13 @@
 #!/usr/bin/env python
 from argparse import ArgumentParser
-from typing import Tuple, Dict, Optional, List, Any, cast
+from typing import Any, cast
 
 from ..command import Command
 from ..ndla_utils import fail_with_message
 from ..onepassword.files import local_docker_config_file
 
 
-def __parse_env_str(string: str) -> Tuple[str, str]:
+def __parse_env_str(string: str) -> tuple[str, str]:
     s = string.split("=")
     if len(s) < 2:
         return string, ""
@@ -32,7 +32,7 @@ PORT_MAPPING = {
 }
 
 
-def __get_port(component_name: str, component_yaml: dict[Any, Any]) -> Optional[str]:
+def __get_port(component_name: str, component_yaml: dict[Any, Any]) -> str | None:
     port = PORT_MAPPING.get(component_name)
     if port:
         return port
@@ -46,8 +46,8 @@ def __get_port(component_name: str, component_yaml: dict[Any, Any]) -> Optional[
 
 
 def __parse_environment(
-    env: Dict[str, str], component_name: str, component_yaml: Dict[Any, Any]
-) -> Dict[str, str]:
+    env: dict[str, str], component_name: str, component_yaml: dict[Any, Any]
+) -> dict[str, str]:
     port = __get_port(component_name, component_yaml)
     if port:
         env["APPLICATION_PORT"] = port
@@ -66,7 +66,7 @@ def get_all_components() -> list[str]:
     return [x for x in list(yml["services"].keys())]
 
 
-def get_environment_for_component(component: str, skip_parsing: bool) -> Dict[str, str]:
+def get_environment_for_component(component: str, skip_parsing: bool) -> dict[str, str]:
     yml = local_docker_config_file.yaml_content
     comp_info = yml["services"].get(component, None)
     if not comp_info:
@@ -74,8 +74,8 @@ def get_environment_for_component(component: str, skip_parsing: bool) -> Dict[st
             f"Could not find component in {local_docker_config_file.decrypted_path}"
         )
 
-    variables: List[str] = comp_info.get("environment", [])
-    environment: Dict[str, str] = {}
+    variables: list[str] = comp_info.get("environment", [])
+    environment: dict[str, str] = {}
     for var_str in variables:
         key, value = __parse_env_str(var_str)
         environment[key] = value
@@ -86,7 +86,7 @@ def get_environment_for_component(component: str, skip_parsing: bool) -> Dict[st
     return environment
 
 
-def _print_environment(env: Dict[str, str], export: bool) -> None:
+def _print_environment(env: dict[str, str], export: bool) -> None:
     for key, val in env.items():
         if export:
             print("export ", end="")

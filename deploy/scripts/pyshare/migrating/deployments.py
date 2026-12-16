@@ -1,11 +1,12 @@
 import subprocess
+from argparse import ArgumentParser, Namespace
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Any, Iterable
+from typing import Any
 
 import tabulate
 from termcolor import colored
-from argparse import Namespace, ArgumentParser
 
 from .. import ndla_settings as settings
 from ..command import Command
@@ -213,8 +214,6 @@ class MigrateDeployments(Command):
                 deploy(info, timeout=timeout, assume_yes=self.args.yes)
 
             milestone_message("Deployments finished!")
-
-        return
 
     @staticmethod
     def _changed_version_ranges(

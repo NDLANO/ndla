@@ -2,13 +2,14 @@ import argparse
 import json
 import os
 from argparse import Namespace
+from collections.abc import Callable
+from typing import Any, cast
 
 from requests import Response
 
-from ..command import Command
 from ..ApiClients.TaxonomyClient import TaxonomyApiClient
-from ..ndla_utils import info_message, warning_message, error_message
-from typing import Any, Callable, cast
+from ..command import Command
+from ..ndla_utils import error_message, info_message, warning_message
 
 
 def get_id_from_response(response: Response) -> str | None:

@@ -32,9 +32,7 @@ class KillServerCommand(Command):
 
         instance_to_kill = meta[selection]
         warning_message(
-            "Are you sure you would like to kill {}? (yes/no): ".format(
-                list(instance_to_kill.values())
-            )
+            f"Are you sure you would like to kill {list(instance_to_kill.values())}? (yes/no): "
         )
         choice = input().strip()
 

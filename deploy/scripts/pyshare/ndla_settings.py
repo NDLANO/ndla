@@ -1,15 +1,12 @@
-# coding=utf-8
 """
 General settings for use in NDLA-scripts
 """
 
 import os
 
-from .ndla_paths import (
-    ndla_home_path as _ndla_home_path,
-    ndla_deploy_path as _ndla_deploy_path,
-    runtime_env as _runtime_env,
-)
+from .ndla_paths import ndla_deploy_path as _ndla_deploy_path
+from .ndla_paths import ndla_home_path as _ndla_home_path
+from .ndla_paths import runtime_env as _runtime_env
 from .test_utils import is_pytest
 
 ndla_deploy_path: str = _ndla_deploy_path
@@ -25,7 +22,7 @@ def get_env(var_name: str) -> str:
     if value is None:
         if is_pytest():
             return f"TEST-{var_name}"
-        raise EnvironmentError(f"Missing required environment variable: {var_name}")
+        raise OSError(f"Missing required environment variable: {var_name}")
     return value
 
 
@@ -138,7 +135,7 @@ def _resolve_monorepo_root() -> str | None:
             else os.path.join(ndla_home_path, override)
         )
         if not _looks_like_monorepo(candidate):
-            raise EnvironmentError(
+            raise OSError(
                 "You have set `NDLA_MONOREPO` to a none monorepo path. Have you checked out the `NDLANO/ndla` repository at that path?"
             )
         return candidate
@@ -167,11 +164,11 @@ def resolve_environment(environment: str) -> str:
 
 
 def ndla_frontend_host(env: str) -> str:
-    return "ndla.no" if env == "prod" else "{}.ndla.no".format(env)
+    return "ndla.no" if env == "prod" else f"{env}.ndla.no"
 
 
 def ndla_api_host(env: str) -> str:
-    return "api.ndla.no" if env == "prod" else "api.{}.ndla.no".format(env)
+    return "api.ndla.no" if env == "prod" else f"api.{env}.ndla.no"
 
 
 def static_s3_bucket() -> str:

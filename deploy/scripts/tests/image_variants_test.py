@@ -1,4 +1,4 @@
-from typing import Any, Dict, cast
+from typing import Any, cast
 
 from pyshare.componentinfo import ComponentInfo
 from pyshare.image_variants import (
@@ -11,15 +11,15 @@ from pyshare.kubectl import Kubectl
 
 
 class FakeKubectl(Kubectl):
-    def __init__(self, deployment: Dict[str, Any]):
+    def __init__(self, deployment: dict[str, Any]):
         super().__init__("test")
         self.deployment = deployment
 
-    def get_deployment(self, name: str, namespace: str | None = None) -> Dict[Any, Any]:
+    def get_deployment(self, name: str, namespace: str | None = None) -> dict[Any, Any]:
         return self.deployment
 
 
-def _deployment() -> Dict[str, Any]:
+def _deployment() -> dict[str, Any]:
     return {
         "spec": {
             "template": {
@@ -49,9 +49,9 @@ def _deployment() -> Dict[str, Any]:
     }
 
 
-def _container(manifest: Dict[str, Any]) -> Dict[str, Any]:
+def _container(manifest: dict[str, Any]) -> dict[str, Any]:
     containers = manifest["spec"]["template"]["spec"]["containers"]
-    return cast(Dict[str, Any], containers[0])
+    return cast(dict[str, Any], containers[0])
 
 
 def test_normalize_mode_is_case_insensitive() -> None:

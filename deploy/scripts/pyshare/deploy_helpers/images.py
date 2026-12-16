@@ -2,8 +2,8 @@ from datetime import datetime
 from typing import Any, cast
 
 from ..componentinfo import ComponentInfo
-from .local import get_remote_image_name
 from ..ndla_utils import fail_with_message
+from .local import get_remote_image_name
 
 
 def build_change_cause(component_info: ComponentInfo, image: str) -> str:

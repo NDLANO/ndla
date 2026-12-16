@@ -1,14 +1,13 @@
 import argparse
 import datetime
 from argparse import Namespace
-from typing import Any, Callable, TextIO, cast
-
-from typing_extensions import Self
+from collections.abc import Callable
+from typing import Any, Self, TextIO, cast
 
 from ..ApiClients.DraftApiClient import DraftApiClient
 from ..ApiClients.TaxonomyClient import TaxonomyApiClient
 from ..command import Command
-from ..ndla_utils import milestone_message, error_message, info_message
+from ..ndla_utils import error_message, info_message, milestone_message
 
 
 class ReusedTopicLogging:
@@ -21,7 +20,7 @@ class ReusedTopicLogging:
         if self.enable_logging and self.logfile is not None:
             try:
                 self.logfile.write(msg + "\n")
-            except IOError:
+            except OSError:
                 error_message("Could not write to logfile.")
 
     def __init__(self, env: str, filename: str, enable_logging: bool):

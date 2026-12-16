@@ -2,7 +2,7 @@ import argparse
 import subprocess
 import time
 from copy import deepcopy
-from typing import Any, Dict
+from typing import Any
 
 from .command import Command
 from .componentinfo import ComponentInfo
@@ -34,7 +34,7 @@ def _normalize_mode(value: str) -> str:
     return value
 
 
-def _set_env_value(container: Dict[str, Any], name: str, value: str) -> None:
+def _set_env_value(container: dict[str, Any], name: str, value: str) -> None:
     env_list = container.setdefault("env", [])
     for env in env_list:
         if env.get("name") == name:
@@ -49,7 +49,7 @@ def _build_job_manifest(
     component_info: ComponentInfo,
     job_name: str,
     mode: str,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """Derive a one-shot Job from the image-api deployment running in the environment."""
     try:
         deployment = kubectl.get_deployment(
@@ -106,7 +106,7 @@ def _build_job_manifest(
     # Deliberately not reusing the deployment pod labels, they would make the
     # image-api service route traffic to this pod.
     labels = {"app": job_name, "ndla-job": "image-variant-generation"}
-    annotations: Dict[str, Any] = deepcopy(
+    annotations: dict[str, Any] = deepcopy(
         template.get("metadata", {}).get("annotations", {}) or {}
     )
 
@@ -193,10 +193,10 @@ class ImageVariants(Command):
     @staticmethod
     def add_args(parser: argparse.ArgumentParser) -> None:
         parser.description = ImageVariants.help()
-        parser.epilog = """Examples:
-        $ {prog} test MissingOnly # Generate the variants that are missing for images in test.
-        $ {prog} staging ReplaceAll # Regenerate every variant for all images in staging.
-        """.format(prog=parser.prog)
+        parser.epilog = f"""Examples:
+        $ {parser.prog} test MissingOnly # Generate the variants that are missing for images in test.
+        $ {parser.prog} staging ReplaceAll # Regenerate every variant for all images in staging.
+        """
         parser.formatter_class = argparse.RawDescriptionHelpFormatter
 
         env_arg = parser.add_argument("environment", help="Environment")

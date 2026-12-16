@@ -1,9 +1,9 @@
 import sys
 from argparse import ArgumentParser
 
-from .command import Command
 from .ApiClients import DraftApiClient
-from .ndla_utils import warning_message, info_message
+from .command import Command
+from .ndla_utils import info_message, warning_message
 
 
 class PublishArticlesFromFile(Command):

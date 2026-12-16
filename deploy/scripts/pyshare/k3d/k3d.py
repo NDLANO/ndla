@@ -1,14 +1,12 @@
 #!/usr/bin/env python
-# coding:utf-8
 
 import argparse
 
 from ..command import Command
-
+from .subcommands.apply import Apply
 from .subcommands.bootstrap import Bootstrap
 from .subcommands.export_certificates import ExportCertificates
 from .subcommands.load_image import LoadImage
-from .subcommands.apply import Apply
 
 
 class K3d(Command):

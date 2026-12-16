@@ -1,17 +1,17 @@
 import argparse
 import json
 import os
-import subprocess
 import shutil
+import subprocess
 from typing import Any, cast
 
 from ...command import Command
+from ...ndla_settings import ndla_deploy_path, tofu_live_dir
 from ...ndla_utils import (
-    info_message,
     fail_with_message,
+    info_message,
     milestone_message,
 )
-from ...ndla_settings import ndla_deploy_path, tofu_live_dir
 
 
 class Bootstrap(Command):

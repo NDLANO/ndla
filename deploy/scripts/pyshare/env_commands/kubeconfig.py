@@ -3,11 +3,11 @@
 import os
 import subprocess
 from argparse import ArgumentParser
+from shutil import which
 
 from ..command import Command
 from ..ndla_boto3 import AWSClient
 from ..ndla_utils import error_message
-from shutil import which
 
 
 def environment_is_good() -> bool:

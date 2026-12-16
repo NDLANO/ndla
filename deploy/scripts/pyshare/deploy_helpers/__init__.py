@@ -20,11 +20,11 @@ from .notifications import send_ndla_slack_message
 __all__ = [
     "CompanionResource",
     "build_change_cause",
+    "build_snapshot_component",
     "build_target_image",
     "deploy_to_local_environment",
     "extract_cronjob_container_image",
     "extract_deployment_container_image",
-    "build_snapshot_component",
     "fetch_and_load_all_components",
     "fetch_and_load_component",
     "get_companions",

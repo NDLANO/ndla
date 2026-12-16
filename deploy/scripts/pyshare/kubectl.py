@@ -1,22 +1,23 @@
-import json
-import random
-import tempfile
-import shlex
 import base64
+import builtins
+import json
+import os
+import random
+import re
+import shlex
+import socket
+import subprocess
+import tempfile
 import time
 import traceback
-import socket
-import os
 from os import _Environ
-from typing import List, Any, Dict, NoReturn, Optional, cast
-from typing_extensions import Self
+from subprocess import PIPE, Popen
+from time import sleep
+from typing import Any, NoReturn, Self, cast
 
 import tabulate
-import re
-import subprocess
-from time import sleep
-from subprocess import Popen, PIPE
-from .ndla_utils import info_message, warning_message, fail_with_message
+
+from .ndla_utils import fail_with_message, info_message, warning_message
 
 
 def get_config_env(env: str) -> _Environ[str]:
@@ -35,16 +36,16 @@ def stdout_to_json_dict(p: Popen[bytes]) -> dict[Any, Any]:
     return {}
 
 
-class Kubectl(object):
+class Kubectl:
     def __init__(self, context: str, verbose: bool = False):
         self.context = context
         self.verbose = verbose
-        self.kubectl_cmd = "kubectl --context {}".format(context)
+        self.kubectl_cmd = f"kubectl --context {context}"
 
     def _run(
         self,
         args_string: str,
-        namespace: Optional[str] = None,
+        namespace: str | None = None,
         capture_output: bool = False,
     ) -> subprocess.CompletedProcess[str]:
         namespace_str = f"-n {namespace} " if namespace else ""
@@ -58,7 +59,7 @@ class Kubectl(object):
         )
 
     def _build_command(self, args_string: str) -> list[str]:
-        cmd = "{kubectl} {args}".format(kubectl=self.kubectl_cmd, args=args_string)
+        cmd = f"{self.kubectl_cmd} {args_string}"
         return shlex.split(cmd)
 
     def fail_from_kubectl(self, exc: subprocess.CalledProcessError) -> NoReturn:
@@ -90,9 +91,7 @@ class Kubectl(object):
 
     def run(self, pod_name: str, image_name: str, command: str) -> str:
         cmd = self._build_command(
-            "run {name} --image {image} --command {cmd} -o json".format(
-                name=pod_name, image=image_name, cmd=command
-            )
+            f"run {pod_name} --image {image_name} --command {command} -o json"
         )
         p = self._execute_command(cmd)
 
@@ -115,7 +114,7 @@ class Kubectl(object):
 
             info_message(f"Kubectl: Applying raw temporary file {tmp.name}")
 
-            cmd = self._build_command("apply -f {filename}".format(filename=tmp.name))
+            cmd = self._build_command(f"apply -f {tmp.name}")
             p = self._execute_command(cmd)
             if p.wait() != 0:
                 out = p.stdout and p.stdout.read()
@@ -133,7 +132,7 @@ class Kubectl(object):
             name = apply_object.get("metadata", {}).get("name", "unknown")
             info_message(f"Kubectl: Applying object {name}")
 
-            cmd = self._build_command("apply -f {filename}".format(filename=tmp.name))
+            cmd = self._build_command(f"apply -f {tmp.name}")
             p = self._execute_command(cmd, stdout=PIPE, stderr=PIPE)
             out, err = p.communicate()
 
@@ -155,7 +154,7 @@ class Kubectl(object):
             name = apply_object.get("metadata", {}).get("name", "unknown")
             info_message(f"Kubectl: Deleting object {name}")
 
-            cmd = self._build_command("delete -f {filename}".format(filename=tmp.name))
+            cmd = self._build_command(f"delete -f {tmp.name}")
             p = self._execute_command(cmd, stdout=PIPE, stderr=PIPE)
             out, err = p.communicate()
 
@@ -180,9 +179,7 @@ class Kubectl(object):
             return False
         return True
 
-    def get_deployment(
-        self, name: str, namespace: Optional[str] = None
-    ) -> Dict[Any, Any]:
+    def get_deployment(self, name: str, namespace: str | None = None) -> dict[Any, Any]:
         proc = self._run(
             f"get deployment {name} -o json",
             namespace=namespace,
@@ -190,9 +187,9 @@ class Kubectl(object):
         )
         if not proc.stdout:
             raise RuntimeError(f"kubectl get deployment {name} returned no output.")
-        return cast(Dict[Any, Any], json.loads(proc.stdout))
+        return cast(dict[Any, Any], json.loads(proc.stdout))
 
-    def get_cronjob(self, name: str, namespace: Optional[str] = None) -> Dict[Any, Any]:
+    def get_cronjob(self, name: str, namespace: str | None = None) -> dict[Any, Any]:
         proc = self._run(
             f"get cronjob {name} -o json",
             namespace=namespace,
@@ -200,14 +197,14 @@ class Kubectl(object):
         )
         if not proc.stdout:
             raise RuntimeError(f"kubectl get cronjob {name} returned no output.")
-        return cast(Dict[Any, Any], json.loads(proc.stdout))
+        return cast(dict[Any, Any], json.loads(proc.stdout))
 
     def set_deployment_image(
         self,
         name: str,
         container: str,
         image: str,
-        namespace: Optional[str] = None,
+        namespace: str | None = None,
     ) -> None:
         self._run(
             f"set image deployment/{name} {container}={image}",
@@ -219,7 +216,7 @@ class Kubectl(object):
         name: str,
         container: str,
         image: str,
-        namespace: Optional[str] = None,
+        namespace: str | None = None,
     ) -> None:
         self._run(
             f"set image cronjob/{name} {container}={image}",
@@ -229,8 +226,8 @@ class Kubectl(object):
     def annotate_deployment(
         self,
         name: str,
-        annotations: Dict[str, str],
-        namespace: Optional[str] = None,
+        annotations: dict[str, str],
+        namespace: str | None = None,
         overwrite: bool = True,
     ) -> None:
         if not annotations:
@@ -247,8 +244,8 @@ class Kubectl(object):
     def annotate_cronjob(
         self,
         name: str,
-        annotations: Dict[str, str],
-        namespace: Optional[str] = None,
+        annotations: dict[str, str],
+        namespace: str | None = None,
         overwrite: bool = True,
     ) -> None:
         if not annotations:
@@ -262,14 +259,14 @@ class Kubectl(object):
             namespace=namespace,
         )
 
-    def restart_deployment(self, name: str, namespace: Optional[str] = None) -> None:
+    def restart_deployment(self, name: str, namespace: str | None = None) -> None:
         self._run(
             f"rollout restart deployment/{name}",
             namespace=namespace,
         )
 
     def wait_for_deployment_rollout(
-        self, name: str, timeout: str, namespace: Optional[str] = None
+        self, name: str, timeout: str, namespace: str | None = None
     ) -> None:
         self._run(
             f"rollout status deployment/{name} --timeout={timeout}",
@@ -277,7 +274,7 @@ class Kubectl(object):
         )
 
     def wait_for_pod_ready(
-        self, name: str, timeout: str = "300s", namespace: Optional[str] = None
+        self, name: str, timeout: str = "300s", namespace: str | None = None
     ) -> None:
         self._run(
             f"wait --for=condition=Ready pod/{name} --timeout={timeout}",
@@ -286,7 +283,7 @@ class Kubectl(object):
 
     def list_deployments(
         self,
-        namespace: Optional[str] = None,
+        namespace: str | None = None,
         all_namespaces: bool = False,
     ) -> list[dict[Any, Any]]:
         args = "get deployments -o json"
@@ -307,7 +304,7 @@ class Deployments(Kubectl):
     def __init__(self, context: str, verbose: bool = False):
         super().__init__(context, verbose)
 
-    def get(self) -> List[dict[Any, Any]]:
+    def get(self) -> list[dict[Any, Any]]:
         cmd = self._build_command("get deployments -o json")
         p = self._execute_command(cmd)
         if not p.stdout:
@@ -329,7 +326,7 @@ class Nodes(Kubectl):
     def __init__(self, context: str, verbose: bool = False):
         super().__init__(context, verbose)
 
-    def list(self) -> List[dict[Any, Any]]:
+    def list(self) -> list[dict[Any, Any]]:
         cmd = self._build_command("get nodes -o json")
         p = self._execute_command(cmd)
         out, err = p.communicate()
@@ -367,7 +364,7 @@ class Nodes(Kubectl):
 
         return retcode == 0
 
-    def get_non_ready_nodes(self) -> List[str]:
+    def get_non_ready_nodes(self) -> builtins.list[str]:
         nodes = self.list()
         non_ready_nodes = []
 
@@ -393,7 +390,7 @@ class Pods(Kubectl):
     def __init__(self, context: str, verbose: bool = False):
         super().__init__(context, verbose)
 
-    def get(self, name: str | None = None) -> dict[Any, Any] | List[dict[Any, Any]]:
+    def get(self, name: str | None = None) -> dict[Any, Any] | list[dict[Any, Any]]:
         cmd = self._build_command("get pods -o json")
         p = self._execute_command(cmd)
         pods = stdout_to_json_dict(p)
@@ -422,7 +419,7 @@ class Pods(Kubectl):
         return p
 
     def delete_pod(self, pod_name: str, wait_for_termination: bool = True) -> None:
-        cmd = self._build_command("delete pod {}".format(pod_name))
+        cmd = self._build_command(f"delete pod {pod_name}")
         p = self._execute_command(cmd)
         if wait_for_termination:
             p.wait()
@@ -431,9 +428,7 @@ class Pods(Kubectl):
         self, local_port: int, pod_name: str, pod_port: int
     ) -> Popen[bytes]:
         cmd = self._build_command(
-            "port-forward pods/{pod_name} {local_port}:{pod_port}".format(
-                pod_name=pod_name, local_port=local_port, pod_port=pod_port
-            )
+            f"port-forward pods/{pod_name} {local_port}:{pod_port}"
         )
         p = self._execute_command(cmd)
         return p
@@ -457,7 +452,7 @@ class Pods(Kubectl):
                 None,
             )
             if not selected_pod:
-                raise Exception("Could not find any pods with name {}".format(pod_name))
+                raise Exception(f"Could not find any pods with name {pod_name}")
 
             self.p: Popen[bytes] | None = None
             self.env_name = env_name
@@ -527,9 +522,7 @@ class Pods(Kubectl):
                 sleep(0.3)
 
             raise Exception(
-                "Socket for {tunnel} could not be connected to after {retries} retries...".format(
-                    tunnel=self, retries=retry
-                )
+                f"Socket for {self} could not be connected to after {retry} retries..."
             )
 
 
@@ -537,7 +530,7 @@ class ConfigMaps(Kubectl):
     def __init__(self, context: str, verbose: bool = False):
         super().__init__(context, verbose)
 
-    def list(self) -> List[str]:
+    def list(self) -> list[str]:
         cmd = self._build_command("get configmaps -o json")
         p = self._execute_command(cmd)
         try:
@@ -546,7 +539,7 @@ class ConfigMaps(Kubectl):
         except json.decoder.JSONDecodeError:
             return []
 
-    def get_multiple(self, regex: str) -> List[dict[Any, Any]]:
+    def get_multiple(self, regex: str) -> builtins.list[dict[Any, Any]]:
         cmd = self._build_command("get configmaps -o json")
         p = self._execute_command(cmd)
         try:
@@ -564,7 +557,7 @@ class ConfigMaps(Kubectl):
             return []
 
     def get(self, name: str) -> dict[Any, Any] | None:
-        cmd = self._build_command("get configmaps {} -o json".format(name))
+        cmd = self._build_command(f"get configmaps {name} -o json")
         p = self._execute_command(cmd)
         configmap = stdout_to_json_dict(p)
 
@@ -594,7 +587,7 @@ class Secrets(Kubectl):
     def __init__(self, context: str, verbose: bool = False):
         super().__init__(context, verbose)
 
-    def list(self) -> List[str]:
+    def list(self) -> list[str]:
         cmd = self._build_command("get secret -o json")
         p = self._execute_command(cmd)
         try:
@@ -603,7 +596,7 @@ class Secrets(Kubectl):
         except json.decoder.JSONDecodeError:
             return []
 
-    def get_multiple(self, regex: str) -> List[dict[Any, Any]]:
+    def get_multiple(self, regex: str) -> builtins.list[dict[Any, Any]]:
         cmd = self._build_command("get secret -o json")
         p = self._execute_command(cmd)
         try:
@@ -638,9 +631,7 @@ class Secrets(Kubectl):
 
     def update(self, name: str, data: dict[Any, Any]) -> None:
         data = Secrets.encode(data)
-        cmd = self._build_command(
-            "patch secret {name} -p '{data}'".format(name=name, data=json.dumps(data))
-        )
+        cmd = self._build_command(f"patch secret {name} -p '{json.dumps(data)}'")
 
         p = self._execute_command(cmd)
         if p.wait() != 0:
@@ -661,7 +652,7 @@ class Secrets(Kubectl):
 
     @staticmethod
     def encode(secrets: dict[Any, Any]) -> dict[Any, Any]:
-        for key in secrets.keys():
+        for key in secrets:
             to_encode = bytes(str(secrets[key]), "utf-8")
             secrets[key] = base64.b64encode(to_encode).decode("utf-8")
         return secrets
@@ -721,7 +712,7 @@ class Jobs(Kubectl):
         )
 
     def delete_job(self, job_name: str) -> str:
-        cmd = self._build_command("delete jobs {}".format(job_name))
+        cmd = self._build_command(f"delete jobs {job_name}")
         p = self._execute_command(cmd)
         p.wait()
         if not p.stdout:
@@ -736,7 +727,7 @@ class Logs(Kubectl):
         super().__init__(context, verbose)
 
     def get(self, pod_name: str) -> str:
-        cmd = self._build_command("logs {}".format(pod_name))
+        cmd = self._build_command(f"logs {pod_name}")
         p = self._execute_command(cmd)
         p.wait()
         if not p.stdout:

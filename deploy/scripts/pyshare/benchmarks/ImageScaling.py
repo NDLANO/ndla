@@ -1,12 +1,13 @@
 import os
-from typing import BinaryIO, Any
+import shutil
+import time
+from multiprocessing.dummy import Pool
+from typing import Any, BinaryIO
+
+import requests
+from tqdm import tqdm
 
 from ..ApiClients import ImageApiClient
-from multiprocessing.dummy import Pool
-import time
-import requests
-import shutil
-from tqdm import tqdm
 
 
 class ImageScaling:
@@ -50,7 +51,7 @@ class ImageScaling:
         urls = self.urls
         widths = list(range(100, 1500, 100))
 
-        print(("Using {} threads".format(self.threads)))
+        print(f"Using {self.threads} threads")
         p = Pool(self.threads)
 
         start = time.time()
@@ -61,9 +62,5 @@ class ImageScaling:
             )
         )
         print(
-            (
-                "Downloaded {} images with {} different widths. Total {} images in {:.1f} seconds".format(
-                    len(urls), len(widths), len(widths) * len(urls), time.time() - start
-                )
-            )
+            f"Downloaded {len(urls)} images with {len(widths)} different widths. Total {len(widths) * len(urls)} images in {time.time() - start:.1f} seconds"
         )

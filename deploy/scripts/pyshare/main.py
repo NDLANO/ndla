@@ -4,8 +4,10 @@ import argparse
 import importlib
 import os
 import sys
-from typing import Dict, Type, cast
+from typing import cast
+
 import argcomplete
+
 from pyshare.command import Command
 from pyshare.test_utils import is_pytest
 
@@ -14,7 +16,7 @@ from pyshare.test_utils import is_pytest
 # import path and class name. Help strings are kept lightweight here to
 # avoid importing each module just to construct help text.
 
-type CommandDict = Dict[str, CmdRef]
+type CommandDict = dict[str, CmdRef]
 
 
 class CmdRef:
@@ -62,7 +64,9 @@ available_commands: CommandDict = {
 
 def __load_environment() -> None:
     from shutil import which
+
     from termcolor import colored
+
     from pyshare.onepassword.util.env import load_env
 
     if which("op") is None:
@@ -80,7 +84,7 @@ def __load_environment() -> None:
     load_env()
 
 
-def _load_command(command_name: str, cmds: CommandDict) -> Type[Command]:
+def _load_command(command_name: str, cmds: CommandDict) -> type[Command]:
     spec = cmds.get(command_name)
     if not spec:
         raise Exception(
@@ -91,7 +95,7 @@ def _load_command(command_name: str, cmds: CommandDict) -> Type[Command]:
         __load_environment()
 
     module = importlib.import_module(spec.module_path)
-    return cast(Type[Command], getattr(module, spec.class_name))
+    return cast(type[Command], getattr(module, spec.class_name))
 
 
 def get_chosen_command() -> str | None:
@@ -113,9 +117,9 @@ def get_chosen_command() -> str | None:
 
 def setup_subcommand_parser_and_load_command(
     parser: argparse.ArgumentParser,
-) -> Type[Command] | None:
+) -> type[Command] | None:
     chosen = get_chosen_command()
-    command_class: Type[Command] | None = None
+    command_class: type[Command] | None = None
     subparser = parser.add_subparsers(
         title="subcommands", description="valid subcommands", dest="command"
     )

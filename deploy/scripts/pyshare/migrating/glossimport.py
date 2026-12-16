@@ -2,13 +2,13 @@ import argparse
 import csv
 from typing import Any
 
-from ..command import Command
 from ..ApiClients.ConceptApiClient import ConceptApiClient
 from ..ApiClients.DraftApiClient import DraftApiClient
+from ..command import Command
 from ..ndla_utils import (
-    warning_message,
-    milestone_message,
     fail_with_message,
+    milestone_message,
+    warning_message,
 )
 
 possible_glosses_headers = [

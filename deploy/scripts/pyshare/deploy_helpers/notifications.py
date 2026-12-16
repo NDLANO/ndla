@@ -9,9 +9,9 @@ from typing import TypedDict
 import requests
 
 from .. import ndla_settings as settings
+from ..ApiClients.grafana import GrafanaApiClient
 from ..componentinfo import ComponentInfo
 from ..ndla_boto3 import AWSClient
-from ..ApiClients.grafana import GrafanaApiClient
 
 SLACK_ENDPOINT = "https://slack.com/api/chat.postMessage"
 

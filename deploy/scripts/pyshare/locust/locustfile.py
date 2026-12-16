@@ -1,9 +1,10 @@
-from locust import HttpUser, TaskSet, between
+import json
+import os
 import random
 import string
-import os
-import json
-from typing import TextIO, Any
+from typing import Any, TextIO
+
+from locust import HttpUser, TaskSet, between
 
 logfile: TextIO | None = None
 
@@ -94,15 +95,13 @@ def get_article(locst: Any) -> None:
 
 def write_res_log(resp: Any) -> None:
     if logfile:
-        logfile.write(
-            "\n- fail: {}\n  time: {}".format(resp.status_code != 200, resp.elapsed)
-        )
+        logfile.write(f"\n- fail: {resp.status_code != 200}\n  time: {resp.elapsed}")
 
 
 def search_with_write_lapsed(locust: Any) -> None:
     q = "ViErEnApeKatt"
     with locust.client.get(
-        "/search-api/v1/search/?query={}".format(q),
+        f"/search-api/v1/search/?query={q}",
         headers={"Cache-control": "no-cache"},
         catch_response=True,
     ) as response:
@@ -112,7 +111,7 @@ def search_with_write_lapsed(locust: Any) -> None:
 def image_search_with_write_lapsed(locust: Any) -> None:
     q = "ViErEnApeKatt"
     with locust.client.get(
-        "/image-api/v2/images/?query={}".format(q),
+        f"/image-api/v2/images/?query={q}",
         headers={"Cache-control": "no-cache"},
         catch_response=True,
     ) as response:

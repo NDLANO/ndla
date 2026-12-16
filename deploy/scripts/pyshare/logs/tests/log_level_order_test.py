@@ -1,4 +1,4 @@
-from ..log_level import LOG_LEVEL_ORDER, LOG_LEVEL_COLORS
+from ..log_level import LOG_LEVEL_COLORS, LOG_LEVEL_ORDER
 
 
 def test_that_all_log_levels_have_colors() -> None:

@@ -5,7 +5,6 @@ from pathlib import Path
 
 import dotenv
 import pytest
-
 from pyshare.onepassword.subcommands.decrypt import Decrypt
 from pyshare.onepassword.util import env as onepassword_env
 from pyshare.onepassword.util.onepasswordfile import OnePasswordFile

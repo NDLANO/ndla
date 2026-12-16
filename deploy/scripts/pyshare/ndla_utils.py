@@ -1,32 +1,31 @@
 # -*- coding: UTF-8 -*-
 from __future__ import annotations
 
+import difflib
+import json
 import os
 import random
 import re
-import string
-
-import sys
 import shlex
-from argparse import Namespace
-from typing import Any, Generator, NoReturn
-
-import json
+import string
+import sys
 import traceback
+from argparse import Namespace
+from collections.abc import Generator
+from shutil import which
+from subprocess import PIPE, Popen
+from typing import TYPE_CHECKING, Any, NoReturn
+
 from git import GitCommandError, InvalidGitRepositoryError, NoSuchPathError, Repo
 from termcolor import colored
-from shutil import which
-from subprocess import Popen, PIPE
-import difflib
 
-from typing import TYPE_CHECKING
 from . import ndla_settings as settings
 from .logger import logger
 from .onepassword.files import local_docker_config_file
 
 # TODO: Maybe try to restructure the code so we don't have to avoid cyclic references like this
 if TYPE_CHECKING:
-    from typing_extensions import Self
+    from typing import Self
 
 
 def running_on_ci() -> bool:
@@ -171,7 +170,7 @@ def sanitize_docker_tag(tag: str | None) -> str:
 
 
 def fail_with_message(message: Any) -> NoReturn:
-    print(colored(">>> {}".format(message), "red"))
+    print(colored(f">>> {message}", "red"))
     exit(1)
 
 
@@ -179,21 +178,21 @@ def error_message(message: Any) -> None:
     if logger is not None:
         logger.error(message)
     else:
-        print(colored(">>> {}".format(message), "red"))
+        print(colored(f">>> {message}", "red"))
 
 
 def milestone_message(message: Any) -> None:
     if logger is not None:
         logger.info(message)
     else:
-        print(colored(">>> {}".format(message), "green"))
+        print(colored(f">>> {message}", "green"))
 
 
 def warning_message(message: Any) -> None:
     if logger is not None:
         logger.warn(message)
     else:
-        print(colored(">>> {}".format(message), "yellow"))
+        print(colored(f">>> {message}", "yellow"))
 
 
 def info_message(message: Any, bold: bool = False) -> None:
@@ -201,7 +200,7 @@ def info_message(message: Any, bold: bool = False) -> None:
         logger.info(message)
     else:
         attrs = ["bold"] if bold else []
-        print(colored(">>> {}".format(message), "white", None, attrs))
+        print(colored(f">>> {message}", "white", None, attrs))
 
 
 def print_json(message: Any, verbose: bool) -> None:
@@ -225,7 +224,7 @@ class cd:
             print(exc_val)
 
         if self.verbose:
-            info_message("Leaving directory {}".format(self.path))
+            info_message(f"Leaving directory {self.path}")
         os.chdir(self.old_path)
 
     def __create_if_not_exists(self) -> None:
@@ -234,7 +233,7 @@ class cd:
 
     def __enter__(self) -> Self:
         if self.verbose:
-            info_message("Entering directory {}".format(self.path))
+            info_message(f"Entering directory {self.path}")
         if self.create_if_not_exists:
             self.__create_if_not_exists()
 
@@ -248,7 +247,7 @@ def get_selection(message: str, start: int, end: int, default: int = 0) -> int:
     If the user passes an empty line, default is returned"""
 
     try:
-        print("{} ({}-{})[{}]:".format(message, start, end, default), end=" ")
+        print(f"{message} ({start}-{end})[{default}]:", end=" ")
         text_input = input()
         selection = default if len(text_input) == 0 else int(text_input)
 
@@ -265,7 +264,7 @@ def get_selection(message: str, start: int, end: int, default: int = 0) -> int:
 
 def confirm(msg: str, default: bool = False) -> bool:
     default_str = "Y/n" if default else "y/N"
-    res = input("{msg} [{default}]: ".format(msg=msg, default=default_str)).lower()
+    res = input(f"{msg} [{default_str}]: ").lower()
     return res == "yes" or res == "y" or res == "" and default
 
 

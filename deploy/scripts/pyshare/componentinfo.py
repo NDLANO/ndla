@@ -1,4 +1,3 @@
-# coding=utf-8
 import os
 
 from . import ndla_settings as settings
@@ -65,7 +64,7 @@ def get_repoless_components() -> list[RepolessComponent]:
     ]
 
 
-class ComponentInfo(object):
+class ComponentInfo:
     def __init__(self, environment: str, component: str, tag: str | None):
         self._environment = environment
         self._component = component
@@ -90,7 +89,7 @@ class ComponentInfo(object):
         return ""  # TODO: Is this okay?
 
     def __str__(self) -> str:
-        return "{}:{}".format(self.component_name, self.tag)
+        return f"{self.component_name}:{self.tag}"
 
     def is_helm_component(self) -> bool:
         if self.repoless_component:
@@ -165,13 +164,13 @@ class ComponentInfo(object):
     def verify_for_deployment(self) -> None:
         if self.tag is None:
             raise RuntimeError(
-                "Tag None is not valid for deploy to {}".format(self.environment)
+                f"Tag None is not valid for deploy to {self.environment}"
             )
 
     @property
     def docker_compose_file(self) -> str:
         environment_dir = os.path.join(settings.environments_path, self._environment)
-        return os.path.join(environment_dir, "{}.yml".format(self._component))
+        return os.path.join(environment_dir, f"{self._component}.yml")
 
     @property
     def all_compose_file(self) -> str:

@@ -3,13 +3,13 @@ import subprocess
 from typing import Any, cast
 
 from . import tofu_utils
-from .ndla_utils import cd
 from .ndla_boto3 import AWSClient
+from .ndla_utils import cd
 
 OUTPUT_UNITS = ["aws", "kubernetes"]
 
 
-class TofuOutput(object):
+class TofuOutput:
     _all_cached: dict[Any, Any] | None = None
 
     def __init__(self, env: str):

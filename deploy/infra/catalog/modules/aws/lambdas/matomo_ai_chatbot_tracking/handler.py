@@ -7,7 +7,7 @@ import os
 import re
 import urllib.error
 import urllib.request
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 from urllib.parse import unquote, urlencode
 
@@ -77,7 +77,7 @@ def build_tracking_request(log_event: dict[str, Any]) -> str | None:
     if URL_EXCLUDE_REGEX.search(url):
         return None
 
-    timestamp = datetime.fromtimestamp(log_event["timestamp"] / 1000, tz=timezone.utc)
+    timestamp = datetime.fromtimestamp(log_event["timestamp"] / 1000, tz=UTC)
     params: dict[str, str | int] = {
         "idsite": MATOMO_SITE_ID,
         "rec": 1,

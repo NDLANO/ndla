@@ -1,10 +1,10 @@
-from argparse import Namespace, ArgumentParser
-
-from .PartialPublishPayload import PartialPublishPayload
-from ..command import Command
-from ..ApiClients.DraftApiClient import DraftApiClient
-from ..ndla_utils import error_message, warning_message, milestone_message
 import json
+from argparse import ArgumentParser, Namespace
+
+from ..ApiClients.DraftApiClient import DraftApiClient
+from ..command import Command
+from ..ndla_utils import error_message, milestone_message, warning_message
+from .PartialPublishPayload import PartialPublishPayload
 
 
 class PartialPublish(Command):

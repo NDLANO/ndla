@@ -1,18 +1,19 @@
 import argparse
-from typing import Any, cast
-from argparse import Namespace
-
-from pyshare.forward import forward_to_host
-from ..ndla_utils import fail_with_message, get_selection
-from ..kubectl import Nodes
-from ..command import Command
-import tabulate
-from .. import ndla_settings
-import dateutil
-from datetime import datetime, timezone, timedelta
 import random
 import subprocess
+from argparse import Namespace
+from datetime import UTC, datetime, timedelta
+from typing import Any, cast
 
+import dateutil
+import tabulate
+
+from pyshare.forward import forward_to_host
+
+from .. import ndla_settings
+from ..command import Command
+from ..kubectl import Nodes
+from ..ndla_utils import fail_with_message, get_selection
 from ..onepassword.util.onepasswordfile import OnePasswordReferenceFile
 
 
@@ -47,7 +48,7 @@ def get_node_age(node: dict[Any, Any]) -> timedelta | None:
     if not creation_timestamp:
         return None
     created_time = dateutil.parser.isoparse(creation_timestamp)
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     return now - created_time
 
 

@@ -5,7 +5,6 @@ import subprocess
 from pathlib import Path
 
 import pytest
-
 from pyshare import ndla_settings as settings
 from pyshare import ndla_utils
 

@@ -1,5 +1,4 @@
 import pytest
-
 from pyshare import ndla_settings as settings
 from pyshare.componentinfo import ComponentInfo
 from pyshare.deploy_helpers.images import build_target_image_for_component

@@ -10,7 +10,7 @@ from .sitemaps import Sitemap
 def generate_sitemaps(args: Namespace) -> None:
     url_environment = args.environment.replace("_", "-")
     with AWSClient(args.environment) as aws_client:
-        s3client = S3(aws_client, "{}.sitemap.ndla".format(url_environment))
+        s3client = S3(aws_client, f"{url_environment}.sitemap.ndla")
         s = Sitemap(args.environment, args.dry_run, s3client)
         s.build_sitemaps_index()
 

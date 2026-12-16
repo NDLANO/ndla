@@ -1,9 +1,9 @@
+import datetime
 import textwrap
 
 import requests
-import datetime
 
-from ..ndla_settings import grafana_username, grafana_password, production_environment
+from ..ndla_settings import grafana_password, grafana_username, production_environment
 from ..ndla_utils import warning_message
 
 

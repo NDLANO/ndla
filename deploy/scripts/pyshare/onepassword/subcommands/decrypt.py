@@ -4,18 +4,19 @@ import subprocess
 
 from pyshare.onepassword.util.util import (
     decrypted_file_is_out_of_date,
-    without_extension,
-    with_extension,
     find_encrypted_files,
+    with_extension,
+    without_extension,
 )
+
 from ...command import Command
-from ...ndla_utils import (
-    info_message,
-    fail_with_message,
-    milestone_message,
-    error_message,
-)
 from ...ndla_settings import ndla_deploy_path
+from ...ndla_utils import (
+    error_message,
+    fail_with_message,
+    info_message,
+    milestone_message,
+)
 
 
 class Decrypt(Command):

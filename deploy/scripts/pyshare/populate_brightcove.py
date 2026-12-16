@@ -7,11 +7,11 @@ from typing import Any
 
 from botocore.exceptions import ClientError
 
+from .ApiClients import BrightcoveApiClient
 from .command import Command
 from .ndla_boto3 import AWSClient
-from .ApiClients import BrightcoveApiClient
-from .ndla_settings import static_s3_bucket, production_environment
-from .ndla_utils import warning_message, info_message, error_message
+from .ndla_settings import production_environment, static_s3_bucket
+from .ndla_utils import error_message, info_message, warning_message
 from .s3 import S3
 
 videotext_prefix = "videotekster"

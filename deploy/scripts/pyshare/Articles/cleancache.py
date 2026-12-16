@@ -1,11 +1,11 @@
 import os
 import sys
-from argparse import Namespace, ArgumentParser
+from argparse import ArgumentParser, Namespace
 
 from termcolor import colored
 
-from ..ndla_utils import info_message, confirm
 from ..ndla_settings import ndla_deploy_path
+from ..ndla_utils import confirm, info_message
 from .QuerysearchSubCommand import QuerysearchSubCommand
 
 

@@ -1,19 +1,20 @@
 import argparse
 from argparse import Namespace
+from collections.abc import Callable
+from typing import Any
 
 from requests import Response
 
-from ..command import Command
-from ..ApiClients.TaxonomyClient import TaxonomyApiClient
 from ..ApiClients.DraftApiClient import DraftApiClient
 from ..ApiClients.LearningpathInternApiClient import LearningpathApiClient
+from ..ApiClients.TaxonomyClient import TaxonomyApiClient
+from ..command import Command
 from ..ndla_utils import (
-    info_message,
-    warning_message,
     error_message,
+    info_message,
     milestone_message,
+    warning_message,
 )
-from typing import Callable, Any
 
 
 def get_id_from_response(response: Response) -> str:

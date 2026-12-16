@@ -1,14 +1,14 @@
 import abc
 import json
-from argparse import Namespace, ArgumentParser
+from argparse import ArgumentParser, Namespace
 from pprint import pprint
 from typing import Any
 
+from ..ApiClients.ApiClientBase import InternApiClientBase
 from ..command import Command
 from ..kubectl import ConfigMaps
 from ..ndla_boto3 import AWSClient
-from ..ndla_utils import info_message, warning_message, milestone_message, error_message
-from ..ApiClients.ApiClientBase import InternApiClientBase
+from ..ndla_utils import error_message, info_message, milestone_message, warning_message
 
 
 def get_extension(fn: str) -> str | None:

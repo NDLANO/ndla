@@ -1,20 +1,20 @@
 import argparse
 import csv
-from dataclasses import dataclass, asdict
+from dataclasses import asdict, dataclass
 from datetime import datetime, timedelta
-from typing import List, Optional, Any
+from typing import Any
 from uuid import uuid4
 
 from bs4 import BeautifulSoup
-from dacite import from_dict, Config, exceptions
+from dacite import Config, exceptions, from_dict
 
-from ..command import Command
 from ..ApiClients.ConceptApiClient import ConceptInternClient
-from ..ApiClients.DraftApiClient import DraftApiInternClient, DraftApiClient
+from ..ApiClients.DraftApiClient import DraftApiClient, DraftApiInternClient
 from ..ApiClients.TaxonomyClient import TaxonomyApiClient
+from ..command import Command
 from ..ndla_utils import (
-    milestone_message,
     fail_with_message,
+    milestone_message,
 )
 
 
@@ -44,11 +44,11 @@ class Content:
 
 @dataclass
 class Copyright:
-    license: Optional[str]
-    origin: Optional[str]
-    creators: List[Author]
-    processors: List[Author]
-    rightsholders: List[Author]
+    license: str | None
+    origin: str | None
+    creators: list[Author]
+    processors: list[Author]
+    rightsholders: list[Author]
     processed: bool
 
 
@@ -61,14 +61,14 @@ class MetaImage:
 
 @dataclass
 class Tag:
-    tags: List[str]
+    tags: list[str]
     language: str
 
 
 @dataclass
 class Status:
     current: str
-    other: List[str]
+    other: list[str]
 
 
 @dataclass
@@ -101,55 +101,55 @@ class RevisionMeta:
 
 @dataclass
 class ConceptDump:
-    id: Optional[int]
-    revision: Optional[int]
-    title: List[Title]
-    content: List[Content]
-    copyright: Optional[Copyright]
+    id: int | None
+    revision: int | None
+    title: list[Title]
+    content: list[Content]
+    copyright: Copyright | None
     created: str
     updated: str
-    updatedBy: List[str]
-    metaImage: List[MetaImage]
-    tags: List[Tag]
-    subjectIds: List[str]
+    updatedBy: list[str]
+    metaImage: list[MetaImage]
+    tags: list[Tag]
+    subjectIds: list[str]
     status: Status
-    visualElement: List[VisualElement]
-    responsible: Optional[Responsible]
+    visualElement: list[VisualElement]
+    responsible: Responsible | None
     conceptType: str
-    editorNotes: List[EditorNote]
+    editorNotes: list[EditorNote]
 
 
 @dataclass
 class ArticleDump:
-    id: Optional[int]
-    title: List[Title]
-    content: List[Content]
-    introduction: List[Introduction]
-    copyright: Optional[Copyright]
+    id: int | None
+    title: list[Title]
+    content: list[Content]
+    introduction: list[Introduction]
+    copyright: Copyright | None
     created: str
     updated: str
     updatedBy: str
-    metaImage: List[MetaImage]
-    metaDescription: List[Content]
-    tags: List[Tag]
+    metaImage: list[MetaImage]
+    metaDescription: list[Content]
+    tags: list[Tag]
     status: Status
     published: str
-    visualElement: List[VisualElement]
-    responsible: Optional[Responsible]
-    grepCodes: List[str]
+    visualElement: list[VisualElement]
+    responsible: Responsible | None
+    grepCodes: list[str]
     availability: str
     articleType: str
     priority: str
     started: bool
     disclaimer: Any
-    notes: List[EditorNote]
-    requiredLibraries: List[str]
-    previousVersionsNotes: List[str]
-    editorLabels: List[str]
-    conceptIds: List[str]
-    relatedContent: List[str]
-    revisionMeta: List[RevisionMeta]
-    comments: List[str]
+    notes: list[EditorNote]
+    requiredLibraries: list[str]
+    previousVersionsNotes: list[str]
+    editorLabels: list[str]
+    conceptIds: list[str]
+    relatedContent: list[str]
+    revisionMeta: list[RevisionMeta]
+    comments: list[str]
 
 
 @dataclass
@@ -161,7 +161,7 @@ class Draft:
 
 @dataclass
 class NodePost:
-    contentUri: Optional[str]
+    contentUri: str | None
     language: str
     name: str
     nodeType: str

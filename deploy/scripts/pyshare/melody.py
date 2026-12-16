@@ -3,8 +3,8 @@
 import random
 from argparse import ArgumentParser
 
-from .command import Command
 from . import ndla_settings as settings
+from .command import Command
 from .kubectl import Pods, format_pod_list
 from .ndla_utils import get_selection
 

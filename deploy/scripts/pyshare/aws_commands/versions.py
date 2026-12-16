@@ -110,7 +110,7 @@ def _print_legend(skip_colors: bool) -> None:
     print("Legend:")
     for row in legend_rows:
         print(f"\t{row}")
-    print("")
+    print()
 
 
 @dataclass(frozen=True)
@@ -259,7 +259,7 @@ def _get_latest_repo_versions(repositories: set[str]) -> dict[str, str]:
             images.sort(
                 key=lambda image: (
                     image.get("imagePushedAt")
-                    or datetime.datetime.min.replace(tzinfo=datetime.timezone.utc)
+                    or datetime.datetime.min.replace(tzinfo=datetime.UTC)
                 ),
                 reverse=True,
             )

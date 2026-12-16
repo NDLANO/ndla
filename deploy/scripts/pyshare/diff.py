@@ -3,7 +3,6 @@ import subprocess
 import tempfile
 from argparse import ArgumentParser
 from pathlib import Path
-from typing import List, Tuple, Optional
 from shutil import which
 
 from .command import Command
@@ -17,7 +16,7 @@ def run_diff_command(old: str, new: str) -> subprocess.Popen[bytes]:
     return subprocess.Popen(["git", "--no-pager", "diff", old, new])
 
 
-def get_file_at_commit(filename: str, commit: Optional[str]) -> bytes:
+def get_file_at_commit(filename: str, commit: str | None) -> bytes:
     try:
         if not commit:
             with open(filename, "rb") as fp:
@@ -38,7 +37,7 @@ def get_file_at_commit(filename: str, commit: Optional[str]) -> bytes:
     return decrypted_file
 
 
-def put_file_at(filename: str, commit: Optional[str], new_path: str) -> str:
+def put_file_at(filename: str, commit: str | None, new_path: str) -> str:
     content = get_file_at_commit(filename, commit)
 
     # strip off .gpg if it's there
@@ -54,7 +53,7 @@ def put_file_at(filename: str, commit: Optional[str], new_path: str) -> str:
     return new_path
 
 
-def build_filename_diff_list(old_commit: str, new_commit: Optional[str]) -> List[str]:
+def build_filename_diff_list(old_commit: str, new_commit: str | None) -> list[str]:
     if new_commit is None:
         return str(
             subprocess.check_output(["git", "diff", "--name-only", old_commit]), "utf-8"
@@ -76,7 +75,7 @@ class Diff(Command):
             old_path = os.path.join(tmpdirname, "old")
             new_path = os.path.join(tmpdirname, "new")
 
-            to_diff: List[Tuple[str, str]] = []
+            to_diff: list[tuple[str, str]] = []
 
             for fn in file_names:
                 old = os.path.join(old_path, fn)

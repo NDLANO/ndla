@@ -3,16 +3,16 @@ import re
 from socket import socket
 from typing import cast
 
-from ..elasticsearch_client import Elasticsearch
-from ...forward import forward_to_elasticsearch
 from ...command import Command
-from ...ssh_utils import PortForward
+from ...forward import forward_to_elasticsearch
 from ...ndla_utils import (
-    info_message,
-    milestone_message,
     error_message,
     fail_with_message,
+    info_message,
+    milestone_message,
 )
+from ...ssh_utils import PortForward
+from ..elasticsearch_client import Elasticsearch
 
 
 class FakeEsTunnel:

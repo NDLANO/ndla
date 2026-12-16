@@ -1,10 +1,10 @@
-from typing import cast, Any
+from typing import Any, cast
 
 from requests import Response
 
-from .ApiClientBase import InternApiClientBase, ApiClientBase
 from ..Articles.PartialPublishPayload import PartialPublishPayload
 from ..ndla_utils import fail_with_message
+from .ApiClientBase import ApiClientBase, InternApiClientBase
 
 
 class DraftApiInternClient(InternApiClientBase):
@@ -18,9 +18,7 @@ class DraftApiInternClient(InternApiClientBase):
         json_response = response.json()
         if response.status_code != 200:
             fail_with_message(
-                "Failed to retrieve node ids from article api. The error was: {}".format(
-                    str(json_response)
-                )
+                f"Failed to retrieve node ids from article api. The error was: {json_response!s}"
             )
         return cast(dict[Any, Any], json_response)
 

@@ -1,6 +1,7 @@
 import os
-from locust import HttpUser, task, between
 import random
+
+from locust import HttpUser, between, task
 
 env = os.environ.get("NDLA_LOCUST_ENV", "test")
 if env != "prod":

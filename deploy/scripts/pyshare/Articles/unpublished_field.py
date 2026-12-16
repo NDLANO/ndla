@@ -1,10 +1,10 @@
-from argparse import Namespace, ArgumentParser
-from typing import cast, Any
-
-from ..command import Command
-from ..ApiClients import ArticleApiInternClient, DraftApiInternClient
-from ..ndla_utils import warning_message, milestone_message, confirm
 import json
+from argparse import ArgumentParser, Namespace
+from typing import Any, cast
+
+from ..ApiClients import ArticleApiInternClient, DraftApiInternClient
+from ..command import Command
+from ..ndla_utils import confirm, milestone_message, warning_message
 
 
 class UnpublishedField(Command):

@@ -2,33 +2,32 @@
 import argparse
 
 from .command import Command
-from .migrating.lock import DbLockCommand
+from .migrating.app_metadata import MigrateAppMetadata
+from .migrating.articles import MigrateArticles
+from .migrating.audios import MigrateAudios
+from .migrating.clone_subject import CloneSubject
+from .migrating.component_images import ExportComponentImages
+from .migrating.concept_convert import ConceptConvert
+from .migrating.concepts import MigrateConcepts
 from .migrating.db import MigrateDB
 from .migrating.db_restore import RestoreDB
-from .migrating.s3 import MigrateS3Command
-from .migrating.dns import MigrateDNS
-from .migrating.nodes import ReplaceK8sNodes
 from .migrating.deployments import MigrateDeployments
-from .migrating.component_images import ExportComponentImages
-from .migrating.reused_topics import ReusedTopicArticles
-from .migrating.images import MigrateImages
-from .migrating.audios import MigrateAudios
-from .migrating.concepts import MigrateConcepts
-from .migrating.articles import MigrateArticles
-from .migrating.subject import MigrateSubject
-from .migrating.learningpaths import MigrateLearningpaths
-from .migrating.clone_subject import CloneSubject
-from .migrating.subject_contenturi import SubjectContenturi
-from .migrating.image_sizes import MigrateImageSizes
-from .migrating.users import MigrateUsers
-from .migrating.app_metadata import MigrateAppMetadata
+from .migrating.dns import MigrateDNS
 from .migrating.glossimport import GlossImport
-from .migrating.concept_convert import ConceptConvert
-from typing import Type
+from .migrating.image_sizes import MigrateImageSizes
+from .migrating.images import MigrateImages
+from .migrating.learningpaths import MigrateLearningpaths
+from .migrating.lock import DbLockCommand
+from .migrating.nodes import ReplaceK8sNodes
+from .migrating.reused_topics import ReusedTopicArticles
+from .migrating.s3 import MigrateS3Command
+from .migrating.subject import MigrateSubject
+from .migrating.subject_contenturi import SubjectContenturi
+from .migrating.users import MigrateUsers
 
 
 class Migrate(Command):
-    available_commands: dict[str, Type[Command]] = {
+    available_commands: dict[str, type[Command]] = {
         "lock": DbLockCommand,
         "db": MigrateDB,
         "db-restore": RestoreDB,
@@ -62,11 +61,11 @@ class Migrate(Command):
     @staticmethod
     def add_args(parser: argparse.ArgumentParser) -> None:
         parser.description = "Script performing migration related tasks. From old aws environments to k8s environments."
-        parser.epilog = """Examples:
-            $ {prog} lock test -c audio-api -c image-api # Will lock databases for audio-api and image-api in test environment.
-            $ {prog} db test local -c audio-api -c image-api # Will migrate databases for audio-api and image-api from test to local.
-            $ {prog} deployments test staging -c audio-api -c image-api # Deploy the versions deployed in test to the staging environment.
-            """.format(prog=parser.prog)
+        parser.epilog = f"""Examples:
+            $ {parser.prog} lock test -c audio-api -c image-api # Will lock databases for audio-api and image-api in test environment.
+            $ {parser.prog} db test local -c audio-api -c image-api # Will migrate databases for audio-api and image-api from test to local.
+            $ {parser.prog} deployments test staging -c audio-api -c image-api # Deploy the versions deployed in test to the staging environment.
+            """
         parser.formatter_class = argparse.RawTextHelpFormatter
 
         subparser = parser.add_subparsers(

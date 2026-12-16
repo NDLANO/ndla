@@ -1,12 +1,13 @@
-import json
-import time
 import io
-from typing import Any, cast
-
-from .ndla_boto3 import AWSClient
-from botocore.exceptions import ClientError
+import json
 import random
 import string
+import time
+from typing import Any, cast
+
+from botocore.exceptions import ClientError
+
+from .ndla_boto3 import AWSClient
 
 
 def random_string(string_length: int = 8) -> str:
@@ -21,7 +22,7 @@ def with_extension(fn: str, ext: str | None) -> str:
         return f"{fn}.{ext}"
 
 
-class S3(object):
+class S3:
     def __init__(
         self,
         aws_client: AWSClient,

@@ -3,7 +3,7 @@
 import sys
 from argparse import ArgumentParser
 
-from .benchmarks import ImageScaling, ArticleSearch, Locust
+from .benchmarks import ArticleSearch, ImageScaling, Locust
 from .command import Command
 
 
@@ -17,10 +17,8 @@ class Benchmark(Command):
     def start(self) -> None:
         if self.args.task not in self.tasks:
             print(
-                (
-                    "task must be one of {}. was {}".format(
-                        ", ".join(list(self.tasks.keys())), self.args.task
-                    )
+                "task must be one of {}. was {}".format(
+                    ", ".join(list(self.tasks.keys())), self.args.task
                 )
             )
             sys.exit(1)

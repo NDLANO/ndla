@@ -6,27 +6,26 @@ import tempfile
 import time
 from argparse import Namespace
 from shutil import which
-from typing import Tuple
 
-from .db_restore import RestoreDB
-from .db_util import (
-    _get_owners_in_schema,
-    _get_db_secrets,
-    get_schemas_in_database,
-    DBSecret,
-)
 from .. import ndla_settings as settings
 from ..command import Command
-from ..ndla_utils import cd
 from ..ndla_utils import (
-    get_all_db_components,
-    milestone_message,
-    info_message,
+    cd,
     confirm,
-    fail_with_message,
     env_folders,
+    fail_with_message,
+    get_all_db_components,
+    info_message,
+    milestone_message,
 )
 from ..ssh_utils import DbTunnel
+from .db_restore import RestoreDB
+from .db_util import (
+    DBSecret,
+    _get_db_secrets,
+    _get_owners_in_schema,
+    get_schemas_in_database,
+)
 
 
 class MigrateDB(Command):
@@ -57,11 +56,11 @@ class MigrateDB(Command):
         schema_string = " ".join([f"-n {s}" for s in schemas])
 
         os.environ["PGPASSWORD"] = password
-        filename = "{}-{}.dump".format(db, int(time.time()))
-        info_message("\rBacking up {db} to {fn}\r".format(db=db, fn=filename))
+        filename = f"{db}-{int(time.time())}.dump"
+        info_message(f"\rBacking up {db} to {filename}\r")
         with open(filename, "wb") as f:
-            cmd = "pg_dump -Fc -h localhost -U {username} {schema_string} {database} -p {port}".format(
-                username=username, schema_string=schema_string, port=port, database=db
+            cmd = (
+                f"pg_dump -Fc -h localhost -U {username} {schema_string} {db} -p {port}"
             )
 
             popen = subprocess.Popen(cmd, stdout=f, shell=True)
@@ -77,8 +76,8 @@ class MigrateDB(Command):
         schema: str,
         master_user: str,
         master_password: str,
-        *other_credentials: Tuple[str, str],
-    ) -> Tuple[str, str] | None:
+        *other_credentials: tuple[str, str],
+    ) -> tuple[str, str] | None:
         owners = _get_owners_in_schema(
             host, port, db, schema, master_user, master_password
         )
@@ -89,9 +88,7 @@ class MigrateDB(Command):
                 "Consider unlocking schema first.".format(owners=", ".join(set(owners)))
             )
         elif len(owners) != 1:
-            fail_with_message(
-                "Could not find owners of tables in schema '{}'.".format(schema)
-            )
+            fail_with_message(f"Could not find owners of tables in schema '{schema}'.")
         else:
             owner = list(owners)[0]
 

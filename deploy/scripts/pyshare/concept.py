@@ -16,9 +16,9 @@ class Concepts(Command):
     @staticmethod
     def add_args(parser: argparse.ArgumentParser) -> None:
         parser.description = "Script performing concept related tasks."
-        parser.epilog = """Examples:
-        $ {prog} unpublish test -f filename # unpublishes concepts with ids in filename
-            """.format(prog=parser.prog)
+        parser.epilog = f"""Examples:
+        $ {parser.prog} unpublish test -f filename # unpublishes concepts with ids in filename
+            """
         parser.formatter_class = argparse.RawTextHelpFormatter
 
         subparser = parser.add_subparsers(

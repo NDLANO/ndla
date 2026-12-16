@@ -1,9 +1,9 @@
 import json
-from argparse import Namespace, ArgumentParser
+from argparse import ArgumentParser, Namespace
 
 from ..ApiClients.DraftApiClient import DraftApiClient
 from ..command import Command
-from ..ndla_utils import warning_message, milestone_message
+from ..ndla_utils import milestone_message, warning_message
 
 
 class Archive(Command):

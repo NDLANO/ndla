@@ -4,7 +4,6 @@ from unittest.mock import Mock
 
 import git
 import pytest
-
 from pyshare import deploy, ndla_settings
 from pyshare.componentinfo import ComponentInfo
 from pyshare.deploy_helpers import deploy_notices

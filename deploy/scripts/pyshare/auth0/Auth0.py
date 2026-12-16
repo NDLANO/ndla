@@ -1,8 +1,8 @@
 from ratelimit import limits  # type: ignore[import-untyped]
 
-from .internal.Users import Users
 from ..ApiClientWithAuth import ApiClientWithAuth
 from ..onepassword.util.onepasswordfile import onepassword_reference_string
+from .internal.Users import Users
 
 
 class Auth0(ApiClientWithAuth):

@@ -9,18 +9,18 @@ from kubernetes.client.models import (  # type: ignore[import-untyped]
     V1PodList,
     V1StatefulSetList,
 )
+from termcolor import colored
 
-from ..ndla_boto3 import AWSClient
 from ..command import Command
+from ..kubectl import Nodes
+from ..ndla_boto3 import AWSClient
 from ..ndla_utils import (
     confirm,
+    fail_with_message,
     info_message,
     milestone_message,
     warning_message,
-    fail_with_message,
 )
-from ..kubectl import Nodes
-from termcolor import colored
 
 
 class EC2Instance:
@@ -86,9 +86,7 @@ class ReplaceK8sNodes(Command):
         return correct_env and is_running and exists_in_cluster
 
     def terminate_aws_instance(self, aws_cli: AWSClient, instance: EC2Instance) -> None:
-        info_message(
-            "Terminating EC2 Instance with id: '{}'".format(instance.instance_id)
-        )
+        info_message(f"Terminating EC2 Instance with id: '{instance.instance_id}'")
         aws_cli.ec2.terminate_instances(InstanceIds=[instance.instance_id])
 
     def attempt_delete(self, cli: Nodes, node_name: str) -> None:

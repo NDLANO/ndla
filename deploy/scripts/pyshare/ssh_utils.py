@@ -1,22 +1,20 @@
+import datetime
 import json
-import traceback
-import random
 import os
+import random
 import socket
+import traceback
 from subprocess import Popen
+from time import sleep, time
+from typing import Any, Self, TypedDict, cast
 
 import tabulate
-from time import sleep, time
 
-from typing_extensions import Self
-
+from . import ndla_settings as settings
+from .kubectl import Kubectl, Pods
 from .migrating.db_util import DBSecret
 from .ndla_boto3 import AWSClient
-import datetime
-from .kubectl import Kubectl, Pods
 from .ndla_utils import random_string
-from . import ndla_settings as settings
-from typing import TypedDict, Tuple, Any, cast
 
 tabulate.PRESERVE_WHITESPACE = True
 _serverlist_file = "/tmp/ndlaservers"
@@ -33,7 +31,7 @@ def get_running_ec2_instances(env: str) -> list[InstanceDict]:
         )
 
         for instance in instances:
-            instance_tags: list[Any] = getattr(instance, "tags") or []
+            instance_tags: list[Any] = instance.tags or []
             tags = {
                 k: v for k, v in [(x["Key"].lower(), x["Value"]) for x in instance_tags]
             }
@@ -85,7 +83,7 @@ def get_servers_uncached(env: str) -> list[ServerDict]:
 
         def timedelta_to_days_hours_minutes(
             td: datetime.timedelta,
-        ) -> Tuple[int, int, int, int]:
+        ) -> tuple[int, int, int, int]:
             return td.days, td.seconds // 3600, (td.seconds // 60) % 60, td.seconds % 60
 
         time_delta = datetime.datetime.utcnow() - instance.launch_time
@@ -99,9 +97,7 @@ def get_servers_uncached(env: str) -> list[ServerDict]:
             "private_ip": instance.private_ip_address,
             "instance_id": instance.instance_id,
             "ami": instance.image_id,
-            "uptime": "{days: >3} days {hours: >2}h:{minutes: >2}m:{seconds: >2}s".format(
-                days=up_days, hours=up_hours, minutes=up_minutes, seconds=up_seconds
-            ),
+            "uptime": f"{up_days: >3} days {up_hours: >2}h:{up_minutes: >2}m:{up_seconds: >2}s",
         }
         servers.append(entry)
 
@@ -142,10 +138,8 @@ def build_ssh_into_component_server_command(
         + (extra_arguments or [])
         + [
             "-o",
-            "ProxyCommand ssh -W %h:%p -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null ndla@{}".format(
-                jumpserver_ip
-            ),
-            "ndla@{}".format(target_host_private_ip),
+            f"ProxyCommand ssh -W %h:%p -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null ndla@{jumpserver_ip}",
+            f"ndla@{target_host_private_ip}",
         ]
     )
 
@@ -181,12 +175,8 @@ class PortForward:
 
         self.p: Popen[Any] | None = None
 
-        pod_name = "port-forward-{}".format(random_string(5).lower())
-        command = "socat TCP-LISTEN:{proxy_port},fork TCP:{rmt_host}:{rmt_port}".format(
-            proxy_port=self.pod_port,
-            rmt_host=self.remote_host,
-            rmt_port=self.remote_port,
-        )
+        pod_name = f"port-forward-{random_string(5).lower()}"
+        command = f"socat TCP-LISTEN:{self.pod_port},fork TCP:{self.remote_host}:{self.remote_port}"
         self.pod_name = Kubectl(self.env).run(pod_name, "alpine/socat", command)
 
     def __enter__(self) -> Self:

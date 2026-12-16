@@ -1,8 +1,7 @@
+import datetime as dt
 from typing import Any, cast
 
 import requests
-import datetime as dt
-
 from requests import Response
 
 from .. import ndla_settings

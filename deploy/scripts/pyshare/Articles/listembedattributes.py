@@ -1,7 +1,7 @@
 from argparse import ArgumentParser
 from typing import Any, cast
 
-from bs4 import Tag, ResultSet
+from bs4 import ResultSet, Tag
 
 from .QuerysearchSubCommand import QuerysearchSubCommand
 
@@ -43,4 +43,4 @@ class ListEmbedAttributes(QuerysearchSubCommand):
     def get_html_path_to_tag(match: Tag) -> str:
         res = [match.name] + [parent.name for parent in match.parents]
         string_path = ".".join(reversed(res[:-1]))  # exclude the top "[document]" tag
-        return "'{}'".format(string_path)
+        return f"'{string_path}'"

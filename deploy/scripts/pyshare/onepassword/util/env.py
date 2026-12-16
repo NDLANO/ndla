@@ -2,8 +2,8 @@ import os
 
 import dotenv
 
-from .onepasswordfile import OnePasswordFile
 from ...ndla_paths import DEPLOY_ENVIRONMENT_FILE
+from .onepasswordfile import OnePasswordFile
 
 
 def __decrypt_encrypted_files() -> None:

@@ -1,13 +1,13 @@
-from typing import Callable
+from collections.abc import Callable
 
-from .notifications import send_ndla_slack_message_hook, post_grafana_annotation
 from ..componentinfo import ComponentInfo
 from ..deploy_helpers.notifications import DeploymentInfo
 from ..ndla_utils import error_message
 from .cloudfront_cache_invalidation_hook import (
-    _invalidate_frontend_cloudfront,
     _invalidate_backend_cloudfront,
+    _invalidate_frontend_cloudfront,
 )
+from .notifications import post_grafana_annotation, send_ndla_slack_message_hook
 
 # Post-deploy hooks allow running follow-up actions for a specific component
 # after a successful deploy (e.g. cache invalidation).

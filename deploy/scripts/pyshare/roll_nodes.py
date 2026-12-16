@@ -1,13 +1,14 @@
+import time
 import traceback
 from argparse import ArgumentParser
 
-from .command import Command
-from .ndla_boto3 import AWSClient
 import kubernetes  # type: ignore[import-untyped]
+
+from .command import Command
 from .kubectl import Nodes
 from .migrating.nodes import ReplaceK8sNodes
+from .ndla_boto3 import AWSClient
 from .ndla_utils import info_message
-import time
 
 
 class RollNodes(Command):

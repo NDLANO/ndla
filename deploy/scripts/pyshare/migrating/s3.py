@@ -1,15 +1,15 @@
 import argparse
-from typing import Any, cast
-
-from ..command import Command
-from .. import ndla_settings as settings
-from ..ndla_boto3 import AWSClient
-from ..ndla_utils import fail_with_message, confirm
+import json
+import os
 import subprocess
 import tempfile
-import os
-import json
 import time
+from typing import Any, cast
+
+from .. import ndla_settings as settings
+from ..command import Command
+from ..ndla_boto3 import AWSClient
+from ..ndla_utils import confirm, fail_with_message
 
 _s3_temp_file = os.path.join(tempfile.gettempdir(), "ndla-tmp-s3buckets.json")
 
@@ -33,7 +33,7 @@ class MigrateS3Command(Command):
         print(command)
         if not self.args.yes:
             if not confirm(
-                "Executing '$ {}' do you want to proceed?".format(command), default=True
+                f"Executing '$ {command}' do you want to proceed?", default=True
             ):
                 return
         proc = subprocess.Popen(command, shell=True, env=os.environ)

@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 import argparse
+import os
 import subprocess
+
+from .. import ndla_settings as settings
+from ..command import Command
 from ..ndla_boto3 import AWSClient
 from ..ndla_utils import cd
-from ..command import Command
-from .. import ndla_settings as settings
-import os
 
 
 class MigrateDNS(Command):

@@ -2,25 +2,25 @@ import datetime
 import multiprocessing.dummy
 import re
 from subprocess import call
-from typing import Any, Tuple
+from typing import Any
 
 from termcolor import colored
 
 from .. import ndla_settings as settings
 from .. import tofu_utils
-from ..OpenTofu import TofuOutput
 from ..database import Database
 from ..ndla_boto3 import AWSClient
 from ..ndla_utils import (
-    milestone_message,
-    fail_with_message,
-    warning_message,
-    error_message,
     cd,
-    info_message,
     confirm,
     environment_is_correctly_set_up,
+    error_message,
+    fail_with_message,
+    info_message,
+    milestone_message,
+    warning_message,
 )
+from ..OpenTofu import TofuOutput
 from ..ssh_utils import PortForward
 
 
@@ -72,7 +72,7 @@ def call_tofu_on_env(
         if command == "apply" and not only_tofu and (not units or "aws" in units):
             prepare_databases(env_name)
         print_accountinfo(client, env_name)
-        milestone_message("Time: {}".format(datetime.datetime.now().time().isoformat()))
+        milestone_message(f"Time: {datetime.datetime.now().time().isoformat()}")
 
 
 def call_tofu_for_units(
@@ -120,7 +120,7 @@ def print_accountinfo(aws_client: AWSClient, env_name: str) -> None:
 
 
 def prepare_database(
-    env_name__db_name__db_details: Tuple[str, str, dict[str, Any]],
+    env_name__db_name__db_details: tuple[str, str, dict[str, Any]],
 ) -> None:
     env_name, db_name, db_details = env_name__db_name__db_details
 

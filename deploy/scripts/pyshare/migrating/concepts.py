@@ -2,11 +2,11 @@ import argparse
 import json
 from typing import Any
 
-from .migrate_base import MigrateContentBase
 from ..ApiClients.ApiClientBase import InternApiClientBase
 from ..ApiClients.ConceptApiClient import ConceptInternClient
-from ..ndla_utils import error_message
 from ..ndla_boto3 import AWSClient
+from ..ndla_utils import error_message
+from .migrate_base import MigrateContentBase
 
 
 class MigrateConcepts(MigrateContentBase):

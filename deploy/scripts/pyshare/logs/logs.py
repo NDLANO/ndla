@@ -6,8 +6,9 @@ import subprocess
 import sys
 import textwrap
 from collections import OrderedDict
+from collections.abc import Iterator
 from dataclasses import dataclass
-from typing import Any, Iterator
+from typing import Any
 
 import dacite
 from termcolor import colored
@@ -261,13 +262,13 @@ Log level rankings: \n  {level_str}"""
     @staticmethod
     def add_args(parser: argparse.ArgumentParser) -> None:
         parser.description = Logs.help()
-        parser.epilog = """Examples:
-  $ {prog} test ndla-frontend         # tail logs for ndla-frontend in test environment
-  $ {prog} ndla-frontend --level warn # tail warnings and errors for ndla-frontend
-  $ {prog} test edlib --namespace edlib # tail logs for pods matching edlib in the edlib namespace
-  $ {prog} prod ndla-frontend --aws --start="1721009252" --end="1721009254" # get logs between unix timestamps
-  $ {prog} prod ndla-frontend --aws --start="2024-07-23T08:50:35" --end="2024-07-24T08:50:35" # get logs between unix timestamps
-  """.format(prog=parser.prog)
+        parser.epilog = f"""Examples:
+  $ {parser.prog} test ndla-frontend         # tail logs for ndla-frontend in test environment
+  $ {parser.prog} ndla-frontend --level warn # tail warnings and errors for ndla-frontend
+  $ {parser.prog} test edlib --namespace edlib # tail logs for pods matching edlib in the edlib namespace
+  $ {parser.prog} prod ndla-frontend --aws --start="1721009252" --end="1721009254" # get logs between unix timestamps
+  $ {parser.prog} prod ndla-frontend --aws --start="2024-07-23T08:50:35" --end="2024-07-24T08:50:35" # get logs between unix timestamps
+  """
         parser.formatter_class = argparse.RawTextHelpFormatter
         env = parser.add_argument(
             "environment",

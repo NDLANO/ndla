@@ -1,10 +1,9 @@
 import atexit
 import os
 import threading
-from typing import Any, cast
+from typing import Any, Self, cast
 
 import boto3
-from typing_extensions import Self
 
 from . import ndla_settings as settings
 from .ndla_utils import fail_with_message, warning_message
@@ -54,9 +53,7 @@ class AWSClient:
 
         if not is_correct_account and is_test_account:
             role_name = self._role_to_use()
-            role_arn = "arn:aws:iam::{}:role/{}".format(
-                settings.aws_accounts.get(account_env), role_name
-            )
+            role_arn = f"arn:aws:iam::{settings.aws_accounts.get(account_env)}:role/{role_name}"
             sts_creds = self.sts.assume_role(
                 RoleArn=role_arn, RoleSessionName=credentials.access_key
             ).get("Credentials")

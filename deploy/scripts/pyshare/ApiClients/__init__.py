@@ -3,23 +3,23 @@ Inneholder klienter for apier
 """
 
 from .ArticleApiClient import ArticleApiClient, ArticleApiInternClient
-from .TaxonomyClient import TaxonomyApiClient
-from .LearningpathInternApiClient import LearningpathInternApiClient
-from .ImageApiClient import ImageApiClient, ImageApiInternClient
 from .AudioApiInternClient import AudioApiInternClient
+from .BrightcoveApiClient import BrightcoveApiClient
 from .DraftApiClient import DraftApiInternClient
 from .FrontpageInternApiClient import FrontpageInternApiClient
-from .BrightcoveApiClient import BrightcoveApiClient
+from .ImageApiClient import ImageApiClient, ImageApiInternClient
+from .LearningpathInternApiClient import LearningpathInternApiClient
+from .TaxonomyClient import TaxonomyApiClient
 
 __all__ = [
     "ArticleApiClient",
     "ArticleApiInternClient",
-    "TaxonomyApiClient",
-    "LearningpathInternApiClient",
-    "ImageApiInternClient",
-    "ImageApiClient",
     "AudioApiInternClient",
+    "BrightcoveApiClient",
     "DraftApiInternClient",
     "FrontpageInternApiClient",
-    "BrightcoveApiClient",
+    "ImageApiClient",
+    "ImageApiInternClient",
+    "LearningpathInternApiClient",
+    "TaxonomyApiClient",
 ]
