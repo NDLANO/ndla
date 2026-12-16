@@ -7,6 +7,7 @@ from ... import ndla_settings as settings
 from ...ApiClients.InternApiIndexClient import InternApiIndexClient
 from ...command import Command
 from ...componentinfo import ComponentInfo
+from ...deploy_helpers.commit_tags import expand_commit_tag
 from ...deploy_helpers.images import (
     build_target_image_for_component,
     extract_deployment_container_image,
@@ -325,8 +326,9 @@ class BuildIndex(Command):
         else:
             num_shards = None
         for component in self.args.component:
+            version = expand_commit_tag(component, self.args.version)
             _index(
-                ComponentInfo(self.args.environment, component, self.args.version),
+                ComponentInfo(self.args.environment, component, version),
                 spawn_new_instance=not self.args.existing_container,
                 get_version_from_env=not bool(self.args.version),
                 delete=self.delete,

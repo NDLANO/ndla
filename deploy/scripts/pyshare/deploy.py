@@ -11,6 +11,7 @@ from pyshare.deploy_helpers.local import get_remote_image_name
 from . import ndla_settings as settings
 from .command import Command
 from .componentinfo import ComponentInfo
+from .deploy_helpers.commit_tags import expand_commit_tag
 from .deploy_helpers.companions import get_companions
 from .deploy_helpers.deploy_notices import (
     DeployNoticeLookupError,
@@ -203,7 +204,9 @@ class Deploy(Command):
 
         def deploy_one(component_name: str) -> None:
             info = ComponentInfo(
-                component_info.environment, component_name, requested_tag
+                component_info.environment,
+                component_name,
+                expand_commit_tag(component_name, requested_tag),
             )
             self._deploy_to_server(info, timeout)
 
@@ -567,7 +570,9 @@ class Deploy(Command):
         self.check_deploy_notices = True
         self.fast_forward = self.args.fast_forward
         component = ComponentInfo(
-            self.args.environment, self.args.component, self.args.tag
+            self.args.environment,
+            self.args.component,
+            expand_commit_tag(self.args.component, self.args.tag),
         )
         if self.fast_forward and component.is_local_env():
             fail_with_message("--fast-forward is only supported in remote environments")
@@ -596,7 +601,7 @@ class Deploy(Command):
         tag_arg = parser.add_argument(
             "tag",
             nargs="?",
-            help="Revision of component to deploy, pass latest to deploy last master release.",
+            help="Commit to deploy, which can be abbreviated. Pass latest to deploy last master release.",
         )
         tag_arg.completer = lambda **kwargs: ["latest"]  # type: ignore[attr-defined]
         parser.add_argument(

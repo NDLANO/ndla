@@ -149,6 +149,8 @@ The tools from `mise/config.deploy.toml` are only active inside the repository. 
     # Deploy to production
     ndla deploy prod image-api <version>
 
+`<version>` is the commit the image was released from. Images are tagged with the full hash, but you can abbreviate it to 7 characters or more.
+
 #### Automatic deploys to test
 
 Every push to `main` releases the affected components and deploys them to `test` with `ndla deploy --fast-forward`. It only replaces the running version if that version is an ancestor of the new one, so what you deploy to `test` yourself is handled like this:

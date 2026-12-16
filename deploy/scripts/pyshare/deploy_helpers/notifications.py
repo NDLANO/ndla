@@ -11,6 +11,7 @@ import requests
 from .. import ndla_settings as settings
 from ..ApiClients.grafana import GrafanaApiClient
 from ..componentinfo import ComponentInfo
+from ..docker_tags import short_tag
 from ..exceptions import NdlaError
 from ..ndla_boto3 import AWSClient
 
@@ -53,7 +54,7 @@ def send_ndla_slack_message(component_info: ComponentInfo) -> None:
     )
     github_url = f"https://github.com/NDLANO/{repo}/tree/{tag}"
     description = (
-        f"Ny versjon av {component_info.component_name} med commit {tag} er lagt ut "
+        f"Ny versjon av {component_info.component_name} med commit {short_tag(tag)} er lagt ut "
         f"i {component_info.environment} av {aws_username}\n"
     )
     color = "#66e066"

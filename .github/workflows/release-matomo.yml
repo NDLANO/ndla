@@ -45,7 +45,7 @@ jobs:
         id: tag
         run: |
           # Same tag as `ndla release` uses (deploy/scripts/pyshare/release/release.py)
-          echo "tag=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+          echo "tag=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
           echo "version=$(sed -nE 's/^FROM matomo:([^-@]+).*/\1/p' deploy/config/scripts/matomo/Dockerfile)" >> "$GITHUB_OUTPUT"
       - name: "Open or update PR"
         env:
@@ -73,7 +73,7 @@ jobs:
             fi
             exit 0
           fi
-          title="chore(matomo): deploy Matomo $VERSION ($TAG)"
+          title="chore(matomo): deploy Matomo $VERSION (${TAG::7})"
           body="Sets \`matomo_docker_tag\` in \`$TF_FILE\` to \`$TAG\`, the image built from $GITHUB_SHA by [this release run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)."
           git config user.name "github-actions"
           git config user.email "$KNOWIT_EMAIL"

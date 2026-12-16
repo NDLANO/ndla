@@ -4,7 +4,7 @@ from dataclasses import dataclass
 import git
 
 from .. import ndla_settings as settings
-from ..docker_tags import COMMIT_TAG_PATTERN
+from ..docker_tags import COMMIT_TAG_PATTERN, short_tag
 from ..ndla_utils import confirm, info_message, warning_message
 
 _BREAKING_HEADER_RE = re.compile(
@@ -140,7 +140,13 @@ class MonorepoHistory:
     def _rev_parse(self, rev: str) -> str | None:
         try:
             return str(
-                self.repo.git.rev_parse("--verify", "--quiet", f"{rev}^{{commit}}")
+                # In a partial clone, git would download the history again to find a missing full hash
+                self.repo.git.rev_parse(
+                    "--verify",
+                    "--quiet",
+                    f"{rev}^{{commit}}",
+                    env={"GIT_NO_LAZY_FETCH": "1"},
+                )
             )
         except git.GitCommandError:
             return None
@@ -220,7 +226,7 @@ def format_deploy_notices(
     rolled_back = any(commit.rolled_back for commit in flagged)
     action = "rolls back" if rolled_back else "includes"
     lines = [
-        f"WARNING: {component} {old_tag} -> {new_tag} {action} commits flagged as breaking or with deploy notices:"
+        f"WARNING: {component} {short_tag(old_tag)} -> {short_tag(new_tag)} {action} commits flagged as breaking or with deploy notices:"
     ]
     for commit in flagged:
         lines.append(f"    {commit.sha[:7]} {commit.subject}")
@@ -252,7 +258,7 @@ def report_deploy_notices(ranges: list[tuple[str, str, str]]) -> bool:
             flagged = find_deploy_notices(component, old_tag, new_tag, history)
         except DeployNoticeLookupError as exc:
             warning_message(
-                f"Could not check {component} {old_tag} -> {new_tag} for breaking changes or deploy notices: {exc}"
+                f"Could not check {component} {short_tag(old_tag)} -> {short_tag(new_tag)} for breaking changes or deploy notices: {exc}"
             )
             continue
         if flagged:

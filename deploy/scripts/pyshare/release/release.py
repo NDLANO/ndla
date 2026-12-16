@@ -23,6 +23,7 @@ from ..docker_tags import (
     COMMIT_TAG_PATTERN,
     build_commit_branch_tag,
     extract_branch_from_tags,
+    short_tag,
 )
 from ..ecr import ECR
 from ..ndla_utils import (
@@ -328,8 +329,7 @@ def _write_github_step_summary(result: ReleaseSummary) -> ReleaseSummary:
 def __get_release_info(component_dir: str) -> tuple[str, str]:
     """Gets release commit, and the branch we're releasing from. Also handles branch name if on ci."""
     repo = git.Repo(component_dir, search_parent_directories=True)
-    # Not `git rev-parse --short`, which returns more than 7 characters if another object has the same prefix
-    release_name = repo.head.commit.hexsha[:7]
+    release_name = repo.head.commit.hexsha
     try:
         release_branch = repo.active_branch.name
     except TypeError:
@@ -496,7 +496,7 @@ def _get_release_list(component: str, ecr: ECR) -> list[Any]:
 
         releases.append(
             [
-                primary,
+                short_tag(primary),
                 release_date,
                 image_size_mib,
                 repo,

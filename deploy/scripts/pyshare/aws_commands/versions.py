@@ -1,5 +1,4 @@
 import datetime
-import re
 import subprocess
 from argparse import ArgumentParser
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -11,6 +10,7 @@ from termcolor import colored
 
 from .. import ndla_settings as settings
 from ..command import Command
+from ..docker_tags import COMMIT_TAG_PATTERN, short_tag
 from ..ecr import ECR
 from ..kubectl import Kubectl
 from ..ndla_utils import (
@@ -183,7 +183,7 @@ def _colorize_image_version(
     latest_versions: dict[str, str],
     skip_colors: bool,
 ) -> str:
-    display_value = version or "-"
+    display_value = short_tag(version) or "-"
     if skip_colors:
         return display_value
     if version == "SNAPSHOT":
@@ -310,9 +310,6 @@ def _format_ready(status: dict[str, Any], spec: dict[str, Any]) -> str:
     return f"{ready}/{desired}"
 
 
-_COMMIT_TAG_PATTERN = re.compile(r"^[0-9a-f]{7}$")
-
-
 def _primary_tag(tags: list[str]) -> str:
     if not tags:
         return ""
@@ -320,7 +317,7 @@ def _primary_tag(tags: list[str]) -> str:
     master_tag = sanitize_docker_tag("main")
 
     for tag in tags:
-        if _COMMIT_TAG_PATTERN.fullmatch(tag):
+        if COMMIT_TAG_PATTERN.fullmatch(tag):
             return tag
 
     for tag in tags:

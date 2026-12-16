@@ -14,6 +14,7 @@ from pyshare.deploy_helpers.images import build_change_cause, deployed_at
 AUTHOR = git.Actor("Test", "test@example.com")
 NOW = datetime(2026, 12, 15, 12, 0, tzinfo=UTC)
 MISSING_SHA = "0000000"
+MISSING_FULL_SHA = "0" * 39 + "1"
 
 
 @dataclass
@@ -31,14 +32,16 @@ def _change_cause(tag: str, age: timedelta) -> str:
     return f"Deployed {_image(tag)} to test at {(NOW - age):%Y-%m-%dT%H:%M:%SZ}"
 
 
-@pytest.fixture
-def history(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> History:
+@pytest.fixture(params=[7, 40], ids=["old-tags", "full-tags"])
+def history(
+    request: pytest.FixtureRequest, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> History:
     origin = git.Repo.init(tmp_path / "origin", initial_branch="main")
 
     def commit(message: str) -> str:
         return origin.index.commit(
             message, author=AUTHOR, committer=AUTHOR, skip_hooks=True
-        ).hexsha[:7]
+        ).hexsha[: request.param]
 
     old = commit("old")
     origin.git.checkout("-b", "feature")
@@ -54,6 +57,14 @@ def history(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> History:
 @pytest.mark.parametrize("suffix", ["", "-linux-arm64", "-branch-main"])
 def test_older_build_is_replaced(history: History, suffix: str) -> None:
     assert fast_forward_blocker(_image(history.old + suffix), history.new, None) is None
+
+
+def test_old_tag_is_replaced_by_full_tag(history: History) -> None:
+    assert ndla_settings.monorepo_root is not None
+    new = git.Repo(ndla_settings.monorepo_root).commit(history.new).hexsha
+
+    assert fast_forward_blocker(_image(history.old[:7]), new, None) is None
+    assert fast_forward_blocker(_image(history.branch[:7]), new, None) is not None
 
 
 def test_same_build_is_not_blocked(history: History) -> None:
@@ -98,7 +109,7 @@ def test_branch_build_is_protected_until_it_expires(
     )
 
 
-@pytest.mark.parametrize("tag", [MISSING_SHA, "some-branch"])
+@pytest.mark.parametrize("tag", [MISSING_SHA, MISSING_FULL_SHA, "some-branch"])
 def test_unknown_build_is_treated_as_branch_build(history: History, tag: str) -> None:
     recent = _change_cause(tag, timedelta(hours=1))
     expired = _change_cause(tag, timedelta(days=5))
@@ -180,7 +191,7 @@ def test_deploy_skips_and_reports_when_blocked(
 
     kubectl.set_deployment_image.assert_not_called()
     hooks.assert_not_called()
-    assert history.branch in summary.read_text()
+    assert f"{history.branch[:7]} is running" in summary.read_text()
     assert "ndla deploy test image-api latest" in summary.read_text()
 
 

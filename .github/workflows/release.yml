@@ -136,4 +136,4 @@ jobs:
         env:
           COMPONENT: ${{ inputs.component }}
           ENVIRONMENT: ${{ inputs.deploy-to }}
-        run: uv --directory "$NDLA_DEPLOY" run ndla deploy "$ENVIRONMENT" "$COMPONENT" "${GITHUB_SHA::7}" --fast-forward --yes --timeout 10m0s
+        run: uv --directory "$NDLA_DEPLOY" run ndla deploy "$ENVIRONMENT" "$COMPONENT" "$GITHUB_SHA" --fast-forward --yes --timeout 10m0s

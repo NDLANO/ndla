@@ -17,7 +17,7 @@ from ..deploy_helpers.deploy_notices import (
     report_deploy_notices,
 )
 from ..deploy_helpers.images import image_tag
-from ..docker_tags import COMMIT_TAG_PATTERN
+from ..docker_tags import COMMIT_TAG_PATTERN, short_tag
 from ..ecr import ECR
 from ..kubectl import Kubectl
 from ..ndla_utils import (
@@ -90,7 +90,7 @@ def _format_existing(info: DeploymentRevision | None) -> str:
     if info is None:
         return colored("MISSING (Component not deployed)", "yellow")
     return colored(
-        f"{info.tag or 'n/a'} ({_short_repository(info.image)})",
+        f"{short_tag(info.tag) or 'n/a'} ({_short_repository(info.image)})",
         attrs=["dark"],
     )
 
@@ -102,7 +102,7 @@ def _format_new(
         return colored("MISSING (Skipping deployment)", "red")
     if existing and existing.tag == new.tag:
         return "ALREADY DEPLOYED (Skipping deployment)"
-    return f"{new.tag or 'n/a'} ({_short_repository(new.image)})"
+    return f"{short_tag(new.tag) or 'n/a'} ({_short_repository(new.image)})"
 
 
 class MigrateDeployments(Command):
