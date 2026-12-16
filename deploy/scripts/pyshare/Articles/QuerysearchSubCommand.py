@@ -150,7 +150,7 @@ class QuerysearchSubCommand(Command):
                 },
                 df,
             )
-        return cast(list[dict[Any, Any]], dump)
+        return dump
 
     def _querysearch(
         self,
