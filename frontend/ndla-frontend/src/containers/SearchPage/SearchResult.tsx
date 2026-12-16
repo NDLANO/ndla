@@ -106,7 +106,7 @@ export const SearchResult = ({ searchResult }: Props) => {
   });
 
   return (
-    <StyledListItemRoot asChild consumeCss>
+    <StyledListItemRoot asChild consumeCss search>
       <li>
         {!!context?.breadcrumbs[0] && (
           <Text color="text.subtle" textStyle="label.small">
