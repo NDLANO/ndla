@@ -30,14 +30,20 @@ from .migrations import (
     pending_migrations,
 )
 from .servers import (
+    EDITORIAL,
+    EDITORIAL_PORT,
     FRONTEND,
     FRONTEND_PORT,
+    FRONTENDS,
     Recipe,
     Server,
     build_command,
     find_repo_root,
-    frontend_env,
-    frontend_recipe,
+    frontend_config_dir,
+    frontends_env,
+    frontends_recipe,
+    mill_modules,
+    mise_env,
     recipe,
     stop_servers,
 )
@@ -482,7 +488,7 @@ class Tunnel:
         return None
 
     def server_recipes(self) -> list[Recipe]:
-        if self.args.attach and not self.args.frontend:
+        if self.args.attach and not self.args.frontend and not self.args.editorial:
             return []
         if self.source is None:
             fail_with_message(
@@ -495,15 +501,41 @@ class Tunnel:
                 recipes = [recipe(self.source, t.component) for t in self.targets]
             except ValueError as error:
                 fail_with_message(str(error))
-        if self.args.frontend:
-            recipes.append(frontend_recipe(self.source))
+        if self.frontend_apps:
+            recipes.append(frontends_recipe(self.source, self.frontend_apps))
         return recipes
+
+    @property
+    def frontend_apps(self) -> list[str]:
+        wanted = ((FRONTEND, self.args.frontend), (EDITORIAL, self.args.editorial))
+        return [app for app, chosen in wanted if chosen]
+
+    def frontend_apps_env(self) -> dict[str, str]:
+        """The env from frontend/.mise.toml (logins and other secrets) for the frontends we start."""
+        if self.source is None or not any(r.name == FRONTENDS for r in self.recipes):
+            return {}
+        directory = frontend_config_dir(self.source)
+        if directory is None:
+            warning_message(
+                "No frontend/.mise.toml in your checkout or its main checkout, so the frontends "
+                "start without its settings (logins won't work)"
+            )
+            return {}
+        try:
+            env = mise_env(directory)
+        except ValueError as error:
+            warning_message(
+                f"Couldn't read the env from {directory}/.mise.toml: {error}"
+            )
+            return {}
+        info_message(f"The frontends get the env from {directory}/.mise.toml")
+        return env
 
     def build(self) -> None:
         command = build_command(self.recipes)
         if not command or self.source is None:
             return
-        info_message(f"Building {', '.join(command[2:])}")
+        info_message(f"Building {', '.join(mill_modules(self.recipes))}")
         builder = Server.start(
             "build",
             command,
@@ -533,24 +565,21 @@ class Tunnel:
             commands.append(
                 (target.component, ["sh", "-c", self.args.run], Path.cwd(), {})
             )
+        graphql = next(
+            (t.local_port for t in self.targets if t.component == "graphql-api"),
+            None,
+        )
         for item in self.recipes:
-            if item.name == FRONTEND:
-                graphql = next(
-                    (
-                        t.local_port
-                        for t in self.targets
-                        if t.component == "graphql-api"
-                    ),
-                    None,
-                )
-                commands.append(
-                    (item.name, item.command, item.cwd, frontend_env(graphql))
-                )
+            if item.name == FRONTENDS:
+                extra = frontends_env(self.environment, self.frontend_apps, graphql)
             else:
-                commands.append((item.name, item.command, item.cwd, {}))
+                extra = {}
+            commands.append((item.name, item.command, item.cwd, extra))
 
+        apps_env = self.frontend_apps_env()
         for name, command, cwd, extra in commands:
-            env = {**os.environ, **self.envs.get(name, {}), **extra}
+            config = apps_env if name == FRONTENDS else {}
+            env = {**os.environ, **config, **self.envs.get(name, {}), **extra}
             # graphql-api would use API_URL over the test env's API_GATEWAY_HOST.
             env.pop("API_URL", None)
             self.servers[name] = Server.start(
@@ -569,11 +598,11 @@ class Tunnel:
         if not self.servers or self.args.attach:
             for path in self.env_files:
                 print(f"  Test config for your server: set -a; . {path}; set +a")
-        if FRONTEND in self.servers:
-            print(
-                f"  {FRONTEND}: http://localhost:{FRONTEND_PORT}, "
-                f"log: {self.servers[FRONTEND].log_path}"
-            )
+        if FRONTENDS in self.servers:
+            ports = {FRONTEND: FRONTEND_PORT, EDITORIAL: EDITORIAL_PORT}
+            for app in self.frontend_apps:
+                print(f"  {app}: http://localhost:{ports[app]}")
+            print(f"  Frontends log: {self.servers[FRONTENDS].log_path}")
         print(
             "  Ctrl+C ends the session. If this process dies or your laptop sleeps, "
             f"{self.environment} goes back to the components' own pods within about a minute."
@@ -760,6 +789,10 @@ class Tunnel:
             print(f"\nBuild in {self.source}/backend: {' '.join(build)}")
         for item in self.recipes:
             print(f"Start {item.name} in {item.cwd}: {' '.join(item.command)}")
+        if self.source and any(r.name == FRONTENDS for r in self.recipes):
+            directory = frontend_config_dir(self.source)
+            shown = f"{directory}/.mise.toml" if directory else "nowhere (not found)"
+            print(f"The frontends get the env from {shown}")
         for target in self.targets:
             print(f"{target.component} listens on localhost:{target.local_port}")
         for target in self.targets:
@@ -814,6 +847,12 @@ class DevTunnel(Command):
             action="store_true",
             help=f"also start {FRONTEND} on localhost:{FRONTEND_PORT}, using your graphql-api if "
             "it's one of the components",
+        )
+        parser.add_argument(
+            "--editorial",
+            action="store_true",
+            help=f"also start {EDITORIAL} on localhost:{EDITORIAL_PORT}, linking to your "
+            f"{FRONTEND} with --frontend",
         )
         parser.add_argument(
             "--replace",
