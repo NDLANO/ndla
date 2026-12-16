@@ -43,6 +43,16 @@ data "aws_iam_policy_document" "ndla_release" {
     ]
     resources = ["*"]
   }
+
+  statement {
+    sid    = "AllowCloudFrontInvalidationAfterDeploy"
+    effect = "Allow"
+    actions = [
+      "cloudfront:ListDistributions",
+      "cloudfront:CreateInvalidation"
+    ]
+    resources = ["*"]
+  }
 }
 
 resource "aws_iam_user" "statisk-release" {

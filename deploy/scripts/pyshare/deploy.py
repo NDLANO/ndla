@@ -1,5 +1,6 @@
 import argparse
 import json
+import os
 import subprocess
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import Any, cast
@@ -12,8 +13,13 @@ from .command import Command
 from .componentinfo import ComponentInfo
 from .deploy_helpers.companions import get_companions
 from .deploy_helpers.deploy_notices import (
+    DeployNoticeLookupError,
     confirm_deploy_notices,
     report_deploy_notices,
+)
+from .deploy_helpers.fast_forward import (
+    BRANCH_BUILD_PROTECTION,
+    fast_forward_blocker,
 )
 from .deploy_helpers.images import (
     build_change_cause,
@@ -90,6 +96,23 @@ def _release_branch_from_ecr(component_info: ComponentInfo) -> str | None:
     return None
 
 
+def _report_skipped_deploy(component_info: ComponentInfo, reason: str) -> None:
+    """Tell why a deploy was skipped, also in the job summary when running in GitHub Actions."""
+    component = component_info.component_name
+    environment = component_info.environment
+    warning_message(f"Skipping deploy of {component} to {environment}: {reason}.")
+
+    summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if not summary_path:
+        return
+    with open(summary_path, "a", encoding="utf-8") as summary:
+        summary.write(
+            f"## ⏭️ Skipped deploy of `{component}` to `{environment}`\n\n"
+            f"{reason}.\n\n"
+            f"Run `ndla deploy {environment} {component} latest` to deploy the latest release from main.\n"
+        )
+
+
 def deploy(
     component_info: ComponentInfo, timeout: str = "5m0s", assume_yes: bool = False
 ) -> None:
@@ -113,6 +136,7 @@ class Deploy(Command):
     kubectl: Kubectl | None = None
     assume_yes: bool = False
     check_deploy_notices: bool = False
+    fast_forward: bool = False
 
     def _require_kubectl(self) -> Kubectl:
         """Ensure kubectl has been initialised before it is used."""
@@ -161,8 +185,7 @@ class Deploy(Command):
     def _deploy_all_to_k3d(self, component_info: ComponentInfo, timeout: str) -> None:
         """Build and deploy every NDLA component to the k3d cluster in parallel."""
         if not environment_is_correctly_set_up():
-            error_message("Environment is not correctly set up. Cant deploy")
-            return
+            fail_with_message("Environment is not correctly set up. Cant deploy")
 
         components = self._k3d_deployable_components()
         if not components:
@@ -214,8 +237,13 @@ class Deploy(Command):
     ) -> None:
         """Handle deployment to remote (non-local) Kubernetes clusters."""
         if not environment_is_correctly_set_up():
-            error_message("Environment is not correctly set up. Cant deploy")
-            return
+            fail_with_message("Environment is not correctly set up. Cant deploy")
+
+        if self.fast_forward:
+            blocker = self._fast_forward_blocker(component_info)
+            if blocker:
+                _report_skipped_deploy(component_info, blocker)
+                return
 
         _validate_branch(component_info, self.assume_yes)
 
@@ -243,6 +271,26 @@ class Deploy(Command):
         self._deploy_companions(component_info, timeout)
 
         run_post_deploy_hooks(component_info, deploy_info)
+
+    def _fast_forward_blocker(self, component_info: ComponentInfo) -> str | None:
+        """Return why the running image shouldn't be replaced, or None if it can be."""
+        deployment = self._get_deployment(component_info, component_info.namespace)
+        _, current_image = extract_deployment_container_image(
+            deployment, component_info
+        )
+        annotations: dict[str, str] = (
+            deployment.get("metadata", {}).get("annotations") or {}
+        )
+        try:
+            return fast_forward_blocker(
+                current_image,
+                component_info.tag,
+                annotations.get("kubernetes.io/change-cause"),
+            )
+        except DeployNoticeLookupError as exc:
+            fail_with_message(
+                f"Could not check if this is a fast-forward of {current_image}: {exc}"
+            )
 
     def _deploy_companions(self, component_info: ComponentInfo, timeout: str) -> None:
         """Update any companion workloads that should inherit this deployment's image."""
@@ -517,9 +565,12 @@ class Deploy(Command):
         timeout = get_timeout(self.args.timeout)
         self.assume_yes = self.args.yes
         self.check_deploy_notices = True
+        self.fast_forward = self.args.fast_forward
         component = ComponentInfo(
             self.args.environment, self.args.component, self.args.tag
         )
+        if self.fast_forward and component.is_local_env():
+            fail_with_message("--fast-forward is only supported in remote environments")
         self.kubectl = Kubectl(component.environment)
         self.deploy_component(component, timeout=timeout)
 
@@ -565,6 +616,14 @@ class Deploy(Command):
             "-y",
             action="store_true",
             help="Skip interactive confirmations (non-default-branch releases, breaking changes and deploy notices).",
+        )
+        parser.add_argument(
+            "--fast-forward",
+            action="store_true",
+            help=(
+                "Only deploy if the running version is an ancestor of the one being deployed. "
+                f"Builds from other branches are replaced after {BRANCH_BUILD_PROTECTION.days} days."
+            ),
         )
 
     @staticmethod

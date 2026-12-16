@@ -1,3 +1,4 @@
+import re
 from datetime import UTC, datetime
 from typing import Any, cast
 
@@ -5,11 +6,24 @@ from ..componentinfo import ComponentInfo
 from ..ndla_utils import fail_with_message
 from .local import get_remote_image_name
 
+_CHANGE_CAUSE_RE = re.compile(r"^Deployed (?P<image>\S+) to \S+ at (?P<timestamp>\S+)$")
+
 
 def build_change_cause(component_info: ComponentInfo, image: str) -> str:
     """Return a change-cause annotation string shared between resources."""
     timestamp = datetime.now(UTC).replace(microsecond=0, tzinfo=None).isoformat() + "Z"
     return f"Deployed {image} to {component_info.environment} at {timestamp}"
+
+
+def deployed_at(change_cause: str | None, image: str) -> datetime | None:
+    """Return when `image` was deployed, or None if the change-cause is missing or about another image."""
+    match = _CHANGE_CAUSE_RE.match(change_cause or "")
+    if match is None or match.group("image") != image:
+        return None
+    try:
+        return datetime.fromisoformat(match.group("timestamp"))
+    except ValueError:
+        return None
 
 
 def resolve_container_image(

@@ -328,8 +328,8 @@ def _write_github_step_summary(result: ReleaseSummary) -> ReleaseSummary:
 def __get_release_info(component_dir: str) -> tuple[str, str]:
     """Gets release commit, and the branch we're releasing from. Also handles branch name if on ci."""
     repo = git.Repo(component_dir, search_parent_directories=True)
-    full_release_hash = repo.head.commit.hexsha
-    release_name = repo.git.rev_parse(full_release_hash, short=7)
+    # Not `git rev-parse --short`, which returns more than 7 characters if another object has the same prefix
+    release_name = repo.head.commit.hexsha[:7]
     try:
         release_branch = repo.active_branch.name
     except TypeError:

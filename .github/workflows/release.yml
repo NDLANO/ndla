@@ -10,6 +10,10 @@ on:
         description: "Build every platform on one runner with QEMU, instead of one runner per platform and a manifest job"
         type: boolean
         default: false
+      deploy-to:
+        description: "Environment to deploy the released image to. Needs the multi-arch manifest, so it does nothing with single-runner"
+        type: string
+        default: ""
 permissions:
   contents: read
   packages: read
@@ -107,3 +111,29 @@ jobs:
         env:
           COMPONENT: ${{ inputs.component }}
         run: uv --directory "$NDLA_DEPLOY" run ndla release "$COMPONENT" --create-manifest --platforms linux/amd64,linux/arm64
+
+  deploy:
+    name: "Deploy to ${{ inputs.deploy-to }}"
+    if: inputs.deploy-to != ''
+    needs: manifest
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      # --fast-forward compares the running version with the history
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          path: ndla/ndla
+          fetch-depth: 0
+          filter: blob:none
+      - uses: ./ndla/ndla/.github/actions/deploy-setup
+        with:
+          path: ${{ env.NDLA_DEPLOY }}
+      - name: "Build kubernetes config"
+        env:
+          ENVIRONMENT: ${{ inputs.deploy-to }}
+        run: uv --directory "$NDLA_DEPLOY" run ndla env kubeconfig "$ENVIRONMENT"
+      - name: "Deploy"
+        env:
+          COMPONENT: ${{ inputs.component }}
+          ENVIRONMENT: ${{ inputs.deploy-to }}
+        run: uv --directory "$NDLA_DEPLOY" run ndla deploy "$ENVIRONMENT" "$COMPONENT" "${GITHUB_SHA::7}" --fast-forward --yes --timeout 10m0s

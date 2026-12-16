@@ -149,6 +149,17 @@ The tools from `mise/config.deploy.toml` are only active inside the repository. 
     # Deploy to production
     ndla deploy prod image-api <version>
 
+#### Automatic deploys to test
+
+Every push to `main` releases the affected components and deploys them to `test` with `ndla deploy --fast-forward`. It only replaces the running version if that version is an ancestor of the new one, so what you deploy to `test` yourself is handled like this:
+
+- A build from another branch is kept for 4 days after you deployed it. The job summary in GitHub Actions says when a deploy was skipped.
+- A build from `main` is replaced the next time the component is released, even if you deployed an older version on purpose.
+
+To go back to `main` before the 4 days have passed, run `ndla deploy test <component> latest`. A component that was skipped is not deployed when the 4 days are over, but the next time it's released.
+
+Breaking changes and deploy notices are printed in the job log, but don't stop automatic deploys.
+
 #### Breaking changes and deploy notices
 
 `ndla deploy` and `ndla migrate deployments` look up the commits between the running version and the one being deployed in your local checkout of the monorepo (`NDLA_MONOREPO` if it's set, otherwise the checkout `NDLA_DEPLOY` is in), fetching `origin` there if a commit is missing. Commits that touch the component, code shared on its side of the monorepo or files at the repository root are listed before deploying, and you are asked to confirm, if they:

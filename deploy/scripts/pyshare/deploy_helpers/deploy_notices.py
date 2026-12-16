@@ -35,6 +35,10 @@ class DeployNoticeLookupError(Exception):
     pass
 
 
+class CommitNotFoundError(DeployNoticeLookupError):
+    pass
+
+
 def parse_commit_notices(message: str) -> list[CommitNotice]:
     """Find conventional commit breaking markers and notice trailers in a commit message."""
     notices: list[CommitNotice] = []
@@ -154,7 +158,7 @@ class MonorepoHistory:
                 ) from exc
             sha = self._rev_parse(rev)
         if sha is None:
-            raise DeployNoticeLookupError(
+            raise CommitNotFoundError(
                 f"commit {rev} not found in '{self.repo.working_dir}', even after fetching origin"
             )
         return self.repo.commit(sha)
