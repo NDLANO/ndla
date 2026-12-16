@@ -109,7 +109,7 @@ export const SearchResult = ({ searchResult }: Props) => {
     <StyledListItemRoot asChild consumeCss search>
       <li>
         {!!context?.breadcrumbs[0] && (
-          <Text color="text.subtle" textStyle="label.small">
+          <Text color="text.subtle" textStyle="label.small" fontSize="xxsmall">
             <span className={visuallyHidden()}>{`${t("breadcrumb.subject")}: ${context.breadcrumbs[0]}`}</span>
             <span aria-hidden>{context.breadcrumbs[0]}</span>
             {searchResult.contexts.length > 1 && (
@@ -149,7 +149,7 @@ export const SearchResult = ({ searchResult }: Props) => {
           </Text>
         )}
         <MetaWrapper>
-          <ListItemHeading asChild consumeCss>
+          <ListItemHeading asChild consumeCss textStyle="label.medium">
             <SafeLink
               to={resultUrl(searchResult, ltiContext, i18n.language) ?? ""}
             >
@@ -159,11 +159,11 @@ export const SearchResult = ({ searchResult }: Props) => {
                 : searchResult.title}
             </SafeLink>
           </ListItemHeading>
-          {!!searchResult.metaDescription && <Text textStyle="label.small" fontWeight="normal">{searchResult.metaDescription}</Text>}
+          {!!searchResult.metaDescription && <Text textStyle="label.small" fontWeight="normal" fontSize="xxsmall">{searchResult.metaDescription}</Text>}
         </MetaWrapper>
         <BadgesContainer>
           {listItemTraits.map((trait) => (
-            <Badge size="small" key={`${searchResult.id}-${trait}`}>
+            <Badge size="xsmall" key={`${searchResult.id}-${trait}`}>
               {trait}
             </Badge>
           ))}

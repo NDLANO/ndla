@@ -9,12 +9,13 @@
 import { type HTMLArkProps, ark } from "@ark-ui/react/factory";
 import { css } from "@ndla/styled-system/css";
 import { styled } from "@ndla/styled-system/jsx";
-import type { ColorToken, FontWeightToken, StyledProps, TextStyleValue } from "@ndla/styled-system/types";
+import type { ColorToken, FontSizeToken, FontWeightToken, StyledProps, TextStyleValue } from "@ndla/styled-system/types";
 import { forwardRef } from "react";
 
 export interface TextProps {
   textStyle?: TextStyleValue;
   fontWeight?: FontWeightToken;
+  fontSize?: FontSizeToken,
   color?: ColorToken;
   srOnly?: boolean;
 }
@@ -24,8 +25,8 @@ const StyledP = styled(ark.p, {}, { baseComponent: true });
 export interface TextComponentProps extends Omit<HTMLArkProps<"p">, "color">, StyledProps, TextProps {}
 
 export const Text = forwardRef<HTMLParagraphElement, TextComponentProps>(
-  ({ textStyle = "body.medium", fontWeight, color, srOnly, css: cssProp, ...rest }, ref) => (
-    <StyledP css={css.raw({ textStyle, fontWeight, color, srOnly }, cssProp)} ref={ref} {...rest} />
+  ({ textStyle = "body.medium", fontWeight, fontSize, color, srOnly, css: cssProp, ...rest }, ref) => (
+    <StyledP css={css.raw({ textStyle, fontWeight, fontSize, color, srOnly }, cssProp)} ref={ref} {...rest} />
   ),
 );
 

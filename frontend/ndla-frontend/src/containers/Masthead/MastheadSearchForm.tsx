@@ -395,6 +395,7 @@ export const MastheadSearchForm = ({ root }: Props) => {
                       <TextWrapper>
                         <Text
                           textStyle="label.small"
+                          fontSize="xxsmall"
                           color="text.subtle"
                           aria-label={`${t("breadcrumb.subject")}: ${resource.context?.breadcrumbs[0]}`}
                         >
@@ -405,7 +406,7 @@ export const MastheadSearchForm = ({ root }: Props) => {
                     <ComboboxItemText>{resource.htmlTitle}</ComboboxItemText>
                     <BadgesContainer>
                       {resource.traits.map((trait) => (
-                        <Badge size="small" key={`${resource.id}-${trait}`}>
+                        <Badge size="xsmall" key={`${resource.id}-${trait}`}>
                           {trait}
                         </Badge>
                       ))}

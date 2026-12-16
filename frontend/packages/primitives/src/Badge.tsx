@@ -26,6 +26,11 @@ const badgeRecipe = cva({
   },
   variants: {
     size: {
+      xsmall: {
+        textStyle: "label.xsmall",
+        paddingBlock: "4xsmall",
+        paddingInline: "xxsmall",
+      },
       small: {
         textStyle: "label.small",
       },
