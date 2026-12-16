@@ -384,7 +384,7 @@ export const MastheadSearchForm = ({ root }: Props) => {
           ) : (
             searchHits.map((resource) => (
               <StyledComboboxItem key={resource.id} item={resource} asChild>
-                <StyledListItemRoot asChild consumeCss>
+                <StyledListItemRoot asChild consumeCss search>
                   <SafeLink
                     to={resource.url}
                     // used by matomo
