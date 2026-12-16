@@ -328,7 +328,7 @@ class Nodes(Kubectl):
     def __init__(self, context: str, verbose: bool = False):
         super().__init__(context, verbose)
 
-    def list(self) -> list[dict[Any, Any]]:
+    def list(self) -> builtins.list[dict[Any, Any]]:
         cmd = self._build_command("get nodes -o json")
         p = self._execute_command(cmd)
         out, err = p.communicate()
@@ -537,7 +537,7 @@ class ConfigMaps(Kubectl):
     def __init__(self, context: str, verbose: bool = False):
         super().__init__(context, verbose)
 
-    def list(self) -> list[str]:
+    def list(self) -> builtins.list[str]:
         cmd = self._build_command("get configmaps -o json")
         p = self._execute_command(cmd)
         try:
@@ -594,7 +594,7 @@ class Secrets(Kubectl):
     def __init__(self, context: str, verbose: bool = False):
         super().__init__(context, verbose)
 
-    def list(self) -> list[str]:
+    def list(self) -> builtins.list[str]:
         cmd = self._build_command("get secret -o json")
         p = self._execute_command(cmd)
         try:
