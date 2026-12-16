@@ -40,15 +40,14 @@ interface Props {
 
 const StyledListItemRoot = styled(ListItemRoot, {
   base: {
+    borderStyle: "none",
     flexDirection: "column",
-    gap: "4xsmall",
+    gap: "small",
     alignItems: "flex-start",
-  },
-});
-
-const StyledBadgesContainer = styled(BadgesContainer, {
-  base: {
-    marginBlockStart: "xsmall",
+    paddingInline: "xsmall",
+    _hover: {
+      backgroundColor: "background.default",
+    },
   },
 });
 
@@ -56,6 +55,15 @@ const StyledButton = styled(Button, {
   base: {
     marginInlineStart: "3xsmall",
     position: "relative",
+    zIndex: "docked",
+  },
+});
+
+const MetaWrapper = styled("div", {
+  base: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "xxsmall",
   },
 });
 
@@ -100,20 +108,10 @@ export const SearchResult = ({ searchResult }: Props) => {
   return (
     <StyledListItemRoot asChild consumeCss>
       <li>
-        <ListItemHeading asChild consumeCss>
-          <SafeLink to={resultUrl(searchResult, ltiContext, i18n.language) ?? ""} css={linkOverlay.raw()}>
-            {searchResult.__typename === "ArticleSearchResult" || searchResult.__typename === "LearningpathSearchResult"
-              ? parse(searchResult.htmlTitle)
-              : searchResult.title}
-          </SafeLink>
-        </ListItemHeading>
-        {!!searchResult.metaDescription && <Text textStyle="body.large">{searchResult.metaDescription}</Text>}
-        {!!context && (
+        {!!context?.breadcrumbs[0] && (
           <Text color="text.subtle" textStyle="label.small">
-            <span className={visuallyHidden()}>
-              {`${t("breadcrumb.breadcrumb")}: ${context.breadcrumbs.join(",")}`}
-            </span>
-            <span aria-hidden>{context.breadcrumbs.join(" › ")}</span>
+            <span className={visuallyHidden()}>{`${t("breadcrumb.subject")}: ${context.breadcrumbs[0]}`}</span>
+            <span aria-hidden>{context.breadcrumbs[0]}</span>
             {searchResult.contexts.length > 1 && (
               <DialogRoot>
                 <DialogTrigger asChild>
@@ -150,13 +148,27 @@ export const SearchResult = ({ searchResult }: Props) => {
             )}
           </Text>
         )}
-        <StyledBadgesContainer>
+        <MetaWrapper>
+          <ListItemHeading asChild consumeCss>
+            <SafeLink
+              to={resultUrl(searchResult, ltiContext, i18n.language) ?? ""}
+              css={linkOverlay.raw({ textDecorationLine: "none" })}
+            >
+              {searchResult.__typename === "ArticleSearchResult" ||
+              searchResult.__typename === "LearningpathSearchResult"
+                ? parse(searchResult.htmlTitle)
+                : searchResult.title}
+            </SafeLink>
+          </ListItemHeading>
+          {!!searchResult.metaDescription && <Text textStyle="body.large">{searchResult.metaDescription}</Text>}
+        </MetaWrapper>
+        <BadgesContainer>
           {listItemTraits.map((trait) => (
             <Badge size="small" key={`${searchResult.id}-${trait}`}>
               {trait}
             </Badge>
           ))}
-        </StyledBadgesContainer>
+        </BadgesContainer>
         {!!ltiContext && (
           <LtiEmbed
             item={{
