@@ -44,9 +44,8 @@ jobs:
       - name: "Compute released tag"
         id: tag
         run: |
-          # Same tag as `ndla release` uses (deploy/scripts/pyshare/release/release.py). Computed in the same
-          # shallow clone as the release job, before fetching more history, so the abbreviation matches.
-          echo "tag=$(git rev-parse --short=7 "$GITHUB_SHA")" >> "$GITHUB_OUTPUT"
+          # Same tag as `ndla release` uses (deploy/scripts/pyshare/release/release.py)
+          echo "tag=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
           echo "version=$(sed -nE 's/^FROM matomo:([^-@]+).*/\1/p' deploy/config/scripts/matomo/Dockerfile)" >> "$GITHUB_OUTPUT"
       - name: "Open or update PR"
         env:
