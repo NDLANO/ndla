@@ -1,3 +1,4 @@
+import json
 import subprocess
 import sys
 import threading
@@ -9,6 +10,9 @@ from typing import IO
 FRONTEND = "ndla-frontend"
 FRONTEND_PORT = 3001
 FRONTEND_REDIRECT_PORT = 3002
+EDITORIAL = "editorial-frontend"
+EDITORIAL_PORT = 3000
+FRONTENDS = "frontends"
 
 # Runs "$@" in the wrapper's process group, which Server.start gives it, and stops the whole group (pnpm's
 # children too) once the CLI goes away, even after kill -9: the CLI holds the write end of fd 3, so cat returns as
@@ -51,23 +55,94 @@ def recipe(source: Path, component: str) -> Recipe:
     raise ValueError(f"Can't find {component} in {source}, so it can't be started")
 
 
-def frontend_recipe(source: Path) -> Recipe:
-    return Recipe(FRONTEND, source / "frontend" / FRONTEND, ["pnpm", "dev"])
+def frontends_recipe(source: Path, apps: list[str]) -> Recipe:
+    """One nx run for the frontend apps, which also builds and watches the packages they use (like the panda
+    preset), so they start in a fresh checkout too."""
+    command = ["pnpm", "exec", "nx", "run-many", "-t", "dev", "-p", ",".join(apps)]
+    return Recipe(
+        FRONTENDS,
+        source / "frontend",
+        [*command, "--outputStyle=stream"],
+    )
+
+
+def mill_modules(recipes: list[Recipe]) -> list[str]:
+    return [r.mill_module for r in recipes if r.mill_module]
 
 
 def build_command(recipes: list[Recipe]) -> list[str] | None:
-    modules = [r.mill_module for r in recipes if r.mill_module]
-    return ["./mill", "--no-build-lock", *modules] if modules else None
+    modules = mill_modules(recipes)
+    if not modules:
+        return None
+    # mill takes everything after the first task as that task's arguments, so tasks are separated by +.
+    tasks = [part for module in modules for part in ("+", module)][1:]
+    return ["./mill", "--no-build-lock", *tasks]
 
 
-def frontend_env(graphql_port: int | None) -> dict[str, str]:
-    env = {
-        "NDLA_FRONTEND_PORT": str(FRONTEND_PORT),
-        "NDLA_REDIRECT_PORT": str(FRONTEND_REDIRECT_PORT),
-    }
-    if graphql_port is not None:
-        env["LOCAL_GRAPHQL_API"] = "true"
-        env["LOCAL_GRAPHQL_API_PORT"] = str(graphql_port)
+def _local_graphql_env(graphql_port: int | None) -> dict[str, str]:
+    if graphql_port is None:
+        return {}
+    return {"LOCAL_GRAPHQL_API": "true", "LOCAL_GRAPHQL_API_PORT": str(graphql_port)}
+
+
+def frontends_env(
+    environment: str, apps: list[str], graphql_port: int | None
+) -> dict[str, str]:
+    env = {"NDLA_ENVIRONMENT": environment, **_local_graphql_env(graphql_port)}
+    if FRONTEND in apps:
+        env["NDLA_FRONTEND_PORT"] = str(FRONTEND_PORT)
+        env["NDLA_REDIRECT_PORT"] = str(FRONTEND_REDIRECT_PORT)
+        env["FRONTEND_DOMAIN"] = f"http://localhost:{FRONTEND_PORT}"
+    if EDITORIAL in apps:
+        env["EDITORIAL_FRONTEND_PORT"] = str(EDITORIAL_PORT)
+    return env
+
+
+def main_checkouts(source: Path) -> list[Path]:
+    """The repo's main checkout when source is a jj workspace or a git worktree, which don't get ignored files."""
+    roots: list[Path] = []
+    jj_repo = source / ".jj" / "repo"
+    if jj_repo.is_file():
+        roots.append(
+            (jj_repo.parent / jj_repo.read_text().strip()).resolve().parent.parent
+        )
+    if (source / ".git").is_file():
+        result = subprocess.run(
+            [
+                "git",
+                "-C",
+                str(source),
+                "rev-parse",
+                "--path-format=absolute",
+                "--git-common-dir",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if result.returncode == 0:
+            roots.append(Path(result.stdout.strip()).parent)
+    return [root for root in dict.fromkeys(roots) if root != source]
+
+
+def frontend_config_dir(source: Path) -> Path | None:
+    """frontend/ of the first checkout with the ignored frontend/.mise.toml: source, then its main checkout."""
+    for root in [source, *main_checkouts(source)]:
+        if (root / "frontend" / ".mise.toml").is_file():
+            return root / "frontend"
+    return None
+
+
+def mise_env(directory: Path) -> dict[str, str]:
+    result = subprocess.run(
+        ["mise", "env", "--json", "-C", str(directory)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if result.returncode != 0:
+        raise ValueError(result.stderr.strip() or f"mise env failed in {directory}")
+    env: dict[str, str] = json.loads(result.stdout)
     return env
 
 

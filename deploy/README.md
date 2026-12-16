@@ -191,6 +191,9 @@ Your server uses test's database, search index and other APIs.
     cd ~/dev/ndla/ndla
     ndla dev tunnel article-api graphql-api --frontend
 
+    # Also start editorial-frontend on localhost:3000 against test, linking to your ndla-frontend.
+    ndla dev tunnel draft-api graphql-api --frontend --editorial
+
     # Start draft-api yourself (e.g. in IntelliJ with a debugger) on localhost:30022.
     ndla dev tunnel draft-api:30022 --attach
 
@@ -200,6 +203,10 @@ Your server uses test's database, search index and other APIs.
 - Scala APIs are built in one `./mill` call and run from their launchers; graphql-api runs `pnpm dev`. Each server's
   output is shown with a `[component]` prefix and written to `~/.cache/ndla/dev-tunnel/<session>.<component>.log`.
   Ports are free ones unless you give them (`article-api:30002`), except graphql-api, which uses 4000.
+- ndla-frontend and editorial-frontend run in one `nx run-many -t dev`, which also builds and watches the packages
+  they use, so they start in a fresh checkout. They get the env from `frontend/.mise.toml` (logins and other
+  secrets), read with `mise env`. The file is ignored by git, so a jj workspace or git worktree uses the one in its main checkout.
+  They run against the tunnel's environment (`NDLA_ENVIRONMENT`), whatever the file says.
 - `--attach` starts nothing: it writes the env files and waits for your servers. `--run COMMAND` starts one
   component with your own command.
 
