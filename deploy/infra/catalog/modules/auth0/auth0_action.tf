@@ -54,7 +54,7 @@ resource "auth0_action" "add_roles_to_new_users" {
   dependencies {
     name = "auth0"
     # renovate: datasource=npm depName=auth0
-    version = "4.37.2"
+    version = "7.10.0"
   }
   supported_triggers {
     id      = "post-login"
