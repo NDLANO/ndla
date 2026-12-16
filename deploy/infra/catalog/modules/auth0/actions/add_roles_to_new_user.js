@@ -22,7 +22,7 @@ exports.onExecutePostLogin = async (event, api) => {
   api.user.setAppMetadata("permissions", userPermissions);
 
   try {
-    const preExistingRoles = await management.users.getRoles({id: userId});
+    const preExistingRoles = await management.users.roles.list(userId);
     const preExistingRoleIds = new Set(preExistingRoles.data.map(r => r.id));
     const wantedRoles = new Set(roles.map(([_, roleData]) => roleData.id));
 
@@ -32,13 +32,13 @@ exports.onExecutePostLogin = async (event, api) => {
 
     if (missingRoleIds.length > 0) {
       console.log("Assigning roles to user:", userId, missingRoleIds);
-      const promise = management.users.assignRoles({id: userId}, {roles: missingRoleIds})
+      const promise = management.users.roles.assign(userId, {roles: missingRoleIds})
       promises.push(promise);
     }
 
     if (surplusRoleIds.length > 0) {
-      console.log("Deleting roles from user:", userId, missingRoleIds);
-      const promise = management.users.deleteRoles({id: userId}, {roles: surplusRoleIds})
+      console.log("Deleting roles from user:", userId, surplusRoleIds);
+      const promise = management.users.roles.delete(userId, {roles: surplusRoleIds})
       promises.push(promise);
     }
 
