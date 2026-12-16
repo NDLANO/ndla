@@ -15,6 +15,8 @@
   prHourlyLimit: 0,
   // Many registries in deploy/ (ghcr, ECR, lscr, endoflife.date) don't report release timestamps
   minimumReleaseAgeBehaviour: "timestamp-optional",
+  // ...so keep the warning Renovate logs about that off the Dependency Dashboard
+  logLevelRemap: [{ matchMessage: "/^Some release\\(s\\) did not have a releaseTimestamp/", newLogLevel: "info" }],
   // The default list without **/test/**, which would skip deploy/infra/live/test
   ignorePaths: [
     "**/node_modules/**",
@@ -175,6 +177,8 @@
     // OCI charts and annotated values have no digest to pin
     { matchFileNames: ["deploy/**"], matchManagers: ["custom.regex"], pinDigests: false },
     { matchManagers: ["terraform"], matchDepTypes: ["helm_release"], pinDigests: false },
+    // Module blocks with `version = local.module_versions.<name>` are bumped through the annotated locals
+    { matchManagers: ["terraform"], matchDepTypes: ["module"], matchCurrentValue: "/^\\$\\{/", enabled: false },
     // Keep provider branches apart from tools with the same name, like the helm CLI in mise
     {
       matchManagers: ["terraform"],
