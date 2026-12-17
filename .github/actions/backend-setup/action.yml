@@ -48,6 +48,11 @@ runs:
         path: ${{ steps.key.outputs.paths }}
         key: ${{ steps.key.outputs.key }}
         restore-keys: ${{ steps.key.outputs.restore-keys }}
+    # Maven Central rate-limits GitHub's runners. Google's mirror of it lags a few hours behind, so Coursier only goes to
+    # Central for releases the mirror doesn't have yet.
+    - name: "Prefer the Maven Central mirror"
+      shell: bash
+      run: echo "COURSIER_REPOSITORIES=ivy2Local|https://maven-central.storage-download.googleapis.com/maven2|central" >> "$GITHUB_ENV"
     # Maven Central intermittently answers 404 or 429 for the launcher's download.
     - name: "Fetch Mill"
       shell: bash

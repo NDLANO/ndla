@@ -2,6 +2,8 @@ ARG JAVA_MAJOR_VERSION=25
 
 FROM eclipse-temurin:${JAVA_MAJOR_VERSION}-alpine AS builder
 ARG MODULE
+# Maven Central rate-limits GitHub's runners, so resolve from Google's mirror of it and fall back to Central.
+ENV COURSIER_REPOSITORIES="ivy2Local|https://maven-central.storage-download.googleapis.com/maven2|central"
 WORKDIR /app
 RUN apk add --no-cache curl
 COPY . .
